@@ -208,8 +208,8 @@ begin
   LUnitName:= TPath.GetFileNameWithoutExtension(pOutFile);
   if Length(LPlan.Specs) > 0 then
   begin
-    WriteAsciiFile(pOutFile, TEnumGen.GenerateUnit(LUnitName, LPlan.Specs));
-    WriteAsciiFile(TPath.Combine(TPath.GetDirectoryName(TPath.GetFullPath(pOutFile)), LUnitName + 'Tests.pas'),
+    WriteGeneratedSource(pOutFile, TEnumGen.GenerateUnit(LUnitName, LPlan.Specs));
+    WriteGeneratedSource(TPath.Combine(TPath.GetDirectoryName(TPath.GetFullPath(pOutFile)), LUnitName + 'Tests.pas'),
       TEnumGen.GenerateTests(LUnitName, LPlan.Specs));
   end;
   Write(LReport);

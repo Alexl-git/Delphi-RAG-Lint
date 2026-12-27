@@ -484,8 +484,8 @@ begin
   pRepo:= MakeRepo(pFx, FieldB('ID', 'true', 'AsLargeInt', 'Int64', '8') + FieldB('NAME', 'false', 'AsString', 'string', '40'), 2, pStamp);
   pFresh:= pFx.P('fresh');
   TDirectory.CreateDirectory(pFresh);
-  var R1: TOrmRun:= Run(pFx, ['repo', 'gen-orm', '--repo', pRepo, '--code-dir', pFresh, '--table', 'ORDERS', '--apply', '--no-backup']);
-  var R2: TOrmRun:= Run(pFx, ['repo', 'gen-dataservice', '--repo', pRepo, '--server-dir', pFresh, '--client-dir', pFresh, '--table', 'ORDERS', '--apply', '--no-backup']);
+  var R1: TOrmRun:= Run(pFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', pRepo, '--code-dir', pFresh, '--table', 'ORDERS', '--apply', '--no-backup']);
+  var R2: TOrmRun:= Run(pFx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', pRepo, '--server-dir', pFresh, '--client-dir', pFresh, '--table', 'ORDERS', '--apply', '--no-backup']);
   var N: Integer:= 0;
   for var U: string in UnitNames do
     if TFile.Exists(TPath.Combine(pFresh, U)) then

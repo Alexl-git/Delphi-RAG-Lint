@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300OrmCarry.ConvertedColumnOfRenamedProperty
+TDLV300OrmCarry.NoneRecordWithoutParent
+TDLV300OrmCarry.RoutinesOfRenamedProperty
+TDLV300OrmForm.BinaryProjectStaysBinary
+TDLV300OrmForm.CallBehindCastIsListed
+TDLV300OrmForm.JsonMarksKeptUnits
+TDLV300OrmForm.MixedProjectKeepsEachForm
+TDLV300OrmForm.NewUnitsBesideOldOnes
+TDLV300OrmForm.OldBaseStopsOnlyNewUnits
+TDLV300OrmForm.OldClientBaseIsNamed
+TDLV300OrmForm.OldProjectGetsColumnsInBothForms
+TDLV300OrmForm.OldProjectIsLeftAlone
+TDLV300OrmForm.ServicesProjectStays
+TDLV300OrmTexts.ByteTagScriptQuotesTheName
+TDLV300OrmTexts.ConstUnitNamesItsSource
+TDLV300OrmTexts.DdlScriptsRunInIsql
+TDLV300OrmTexts.EnumUnitNamesItsColumn
+TDLV300OrmTexts.PlanBuildsTheSameText
+TDLV300OrmTexts.RowClassKeepsDefaultText
+TDLV300ParamArray.ChangedInputReplacesTheBlock
+TDLV300ParamArray.HandWorkIsKept
+TDLV300ParamArray.MissingEndMarkIsRefused
+TDLV300ParamArray.OldCopiesBecomeOneBlock
+TDLV300ParamArray.PlanShowsTheReplacement
+TDLV300ParamArray.PreparedProjectIsRepeatable
+TDLV300ParamArray.RenamedQueryReplacesTheBlock
+TDLV300ParamArray.SameInputChangesNothing

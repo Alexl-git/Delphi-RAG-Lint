@@ -183,6 +183,10 @@ var
     end
     else if (Receiver <> '') and ((LastSeg = 'leave') or (LastSeg = 'release')) then
       AHeld.Remove(Receiver)
+    { 2.10: a condition variable gives the lock it is passed back while it waits; a wait of 0 ms does not wait }
+    else if ((LastSeg = 'waitfor') and AHeld.ContainsKey(AFirstArg))
+      or (((LastSeg = 'waitfor') or (LastSeg = 'sleep')) and (AFirstArg = '0')) then
+      Exit
     else if (AHeld.Count > 0) and IsBlocking(LastSeg) then
       for Key in AHeld.Keys do
       begin

@@ -7,6 +7,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles) and `comment-in-form-file` are on; `modal-window-in-synchronize`, `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
+- `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
+- The note "no platform library" names eight more rules as degraded, `object-leak` among them.
 
 ### Small repairs
 - A comment block that is written again keeps the line ends of its old lines in a file with mixed ends (`document`, `doc-drift`, `missing-doc`, `doc-engine-refresh`).
@@ -52,11 +55,20 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
 - Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
 
+### Field repository and ORM generator
+- **Changes that scripts will notice: new ORM units have the binary stream form only.** Without `--stream-form` and without the repository setting, `gen-orm`, `gen-dataservice` and `gen-orm-tests` write no `Writer` / `Reader` and nothing needs `MStreams` (`--stream-form both` writes them as before). `update-orm` leaves every existing unit in the form it has, adds new columns in that form and says how many units hold the older one; `--stream-form binary` changes them, as in 2.7. `--save --stream-form both` is now stored; before 2.10 it cleared the setting, so save it once more in a repository that is to keep both forms.
+- **Changes that scripts will notice: generated files keep characters above 127.** `regen-plan`, `repo ddl`, `alter-table --to-bytetag`, `gen-const`, `enum-gen`, `gen-fib-consumer` and `gen-memtable` wrote them as `?`; so did `gen-orm` / `update-orm` in a text default, now `'Stra'#$00DF'e'`. SQL and plan files are now UTF-8 without a mark, and their first line says to run them with `isql -ch UTF8`; Pascal units are UTF-8 with a mark. A file without such a character has the same bytes as before. `alter-table --to-bytetag` no longer refuses a column with such a name; a plan of 2.9 that holds a `?` for such a character stays as it is: make it again.
+- `update-orm` over units of 2.8: a domain binding of a column whose property got another name in 2.9 (`MODIFIED` is `MODIFIED_2` now) was lost without a word. The units are left as they are and the output names the column and the option that keeps the binding.
+- `update-orm` without an index (`--db`): a unit that gets its first bytes, time stamp or list column gets the unit of that type in its `uses` clause; without it the unit did not compile. A `uses` clause that a section did not have is written right after `interface` or `implementation`, not behind the first declaration.
+- `repo gen-param-array` is repeatable. Every run added its block once more; now the block stands between two `// region DL-PARAM-ARRAY` lines. The same input changes nothing (`up-to-date`), another input replaces the block, and a block you changed by hand is kept (`edited-block`, exit 1). Copies without marks that earlier versions left become one block.
+
 ### Language server
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
-- A unit nested deeper than 4000 levels is named and left out; index, lint and the language server go on with the other files. Before, they ended with a stack overflow.
+- 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
+- Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
+- `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.
 - A unit nested deeper than 4000 levels and a form with more than 500 objects inside each other are named and left out; index, `lint` and the language server go on with the other files. A damaged form no longer takes gigabytes of memory.
 - A rule that runs out of stack costs that rule on that file, not the whole report.
 - An include file in C or C++ is left out of the index (the log names it).

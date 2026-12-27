@@ -81,7 +81,7 @@ begin
       TDirectory.CreateDirectory(FFx.P(Dir));
     Engine('init', []);
     Engine('seed-fb', ['--ddl', FFx.P(SCHEMA), '--apply']);
-    Engine('gen-orm', ['--code-dir', FFx.P(BOTH_DIR), '--apply']);
+    Engine('gen-orm', ['--code-dir', FFx.P(BOTH_DIR), '--stream-form', 'both', '--apply']);
     Engine('gen-orm', ['--code-dir', FFx.P(BINARY_DIR), '--base-units', 'on', '--save', '--apply']);
     Engine('gen-dataservice', ['--server-dir', FFx.P(BINARY_DIR), '--code-dir', FFx.P(BINARY_DIR), '--apply']);
   except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-24 v270 ORMBIN27: kept in FSetupError, every test asserts it is empty first

@@ -531,6 +531,18 @@ var
         'Comparison epsilon is smaller than any real difference, so the test is never true; use a tolerance such as 1E-9 (SameValue)', 'warning');
   end;
 
+  { SameValue(A, B, MinDouble): the limit of the call is as useless as in the comparison. }
+  procedure CheckSameValueEpsilon(const N: TTSNode);
+  const
+    EPSILON_ARG = 2;  { SameValue(A, B, Epsilon) }
+  begin
+    if not MatchText(Trim(NodeText(N.ChildByField('entity'), Src)), ['SameValue', 'Math.SameValue', 'System.Math.SameValue']) then Exit;
+    var LArgs: TTSNode:= N.ChildByField('args');
+    if (not LArgs.IsNull) and (LArgs.NamedChildCount = EPSILON_ARG + 1) and IsTinyEpsilon(Unparen(LArgs.NamedChild(EPSILON_ARG)), Src) then
+      EmitAt(N, 'epsilon-too-small', 'The limit of SameValue is smaller than any real difference, so only equal values pass; ' +
+        'leave it out or use a tolerance such as 1E-9', 'warning');
+  end;
+
   { ---- double-dictionary-lookup ---- }
   { Collect the ContainsKey calls that must hold for ACond to be true (the condition itself,
     or any operand of an `and` chain). }
@@ -751,7 +763,11 @@ var
       CheckBitMask(N);
       CheckEpsilon(N);
     end
-    else if T = 'exprCall' then CheckRegex(N)
+    else if T = 'exprCall' then
+    begin
+      CheckRegex(N);
+      CheckSameValueEpsilon(N);
+    end
     else if (T = 'if') or (T = 'ifElse') then CheckDoubleLookup(N)
     else if T = 'case' then CheckCase(N);
     CheckIndent(N);

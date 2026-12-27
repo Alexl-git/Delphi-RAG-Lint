@@ -728,8 +728,11 @@ begin
     Result:= pText
   else
   begin
-    { after the keyword line and the (blank) line that follows it, as the generator lays a unit out }
+    { after the keyword line and the blank line that follows it, as the generator lays a unit out; 2.10: without a blank line
+      right after the keyword (it stood behind the first declaration) }
     var At: Integer:= PosEx(#10, pText + #10, pSpan.Keyword) + 1;
+    if Copy(pText, pSpan.Keyword, At - pSpan.Keyword).Trim <> '' then
+      At:= pSpan.Keyword;
     Result:= Copy(pText, 1, At - 1) + UsesText(pUnits) + #13#10#13#10 + Copy(pText, At, MaxInt);
   end;
 end;

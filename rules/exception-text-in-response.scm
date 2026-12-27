@@ -22,6 +22,29 @@
   (#any-of? @prop "Content" "ContentText")
   (#any-of? @member "Message" "StackTrace" "ToString")
   (#in? @warn "exceptionHandler"))
+; 2.10: the text inside a longer one: 'Error: ' + E.Message, Format('%s', [E.Message])
+((assignment
+   lhs: (exprDot lhs: (identifier) @resp rhs: (identifier) @prop)
+   rhs: [(exprBinary) (exprCall)] @text) @warn
+  (#match? @resp "(?i)(response|res)$")
+  (#any-of? @prop "Content" "ContentText")
+  (#match? @text "(?i)\\b(\\w+\\.(Message|StackTrace)|E\\.ToString)\\b")
+  (#in? @warn "exceptionHandler"))
+((assignment
+   lhs: (exprDot lhs: (identifier) @resp rhs: (identifier) @prop)
+   rhs: [(exprBinary) (exprCall)] @text) @warn
+  (#not-match? @resp "(?i)(response|res)$")
+  (#declared-type? @resp "^(TIdHTTPResponseInfo|TWebResponse|TCustomWebResponse|THorseResponse|THTTPResponse)$")
+  (#any-of? @prop "Content" "ContentText")
+  (#match? @text "(?i)\\b(\\w+\\.(Message|StackTrace)|E\\.ToString)\\b")
+  (#in? @warn "exceptionHandler"))
+((exprCall
+   entity: (exprDot lhs: (identifier) @resp rhs: (identifier) @fn)
+   args: (exprArgs . [(exprBinary) (exprCall)] @text)) @warn
+  (#match? @resp "(?i)(response|res)$")
+  (#any-of? @fn "Send" "SendJSON" "Json")
+  (#match? @text "(?i)\\b(\\w+\\.(Message|StackTrace)|E\\.ToString)\\b")
+  (#in? @warn "exceptionHandler"))
 ((exprCall
    entity: (exprDot rhs: (identifier) @fn)
    args: (exprArgs . (exprDot lhs: (identifier) @exc rhs: (identifier) @member))) @warn

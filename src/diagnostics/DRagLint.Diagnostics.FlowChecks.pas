@@ -1295,9 +1295,11 @@ var
   Anc: string;
 begin
   Result:= False;
-  if (ALibStore = nil) or (AStore = nil) then Exit;
+  if AStore = nil then Exit;
+  { 2.10: without a library the well-known components answer; Create(Self) of a form must not look like a leak }
   for Anc in AStore.UnresolvedAncestorNames(ATypeName, AFileId) do
-    if ALibStore.IsDescendantOf(Anc, 'TComponent', 0) or SameText(Anc, 'TComponent') then Exit(True);
+    if SameText(Anc, 'TComponent') or TKnownClasses.IsComponent(TKnownClasses.Find(AStore, AFileId, Anc))
+       or ((ALibStore <> nil) and ALibStore.IsDescendantOf(Anc, 'TComponent', 0)) then Exit(True);
 end;
 
 function ConstructorTransfersOwnership(const AConstructorNode: TTSNode; const ASrc: TBytes;  // dl:ok too-many-exit-points@0f60 -- REVIEWED 2026-11-21 SLZ-S04: 11 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
@@ -6523,6 +6525,26 @@ begin
   Result := Fallback;
 end;
 
+{ True when AWith is a with statement over the parameter APName whose body calls a bare Free, Destroy or DisposeOf:
+  with L do begin ...; Free; end frees L. }
+function WithFreesParam(const AWith: TTSNode; const APName: string; const ASrc: TBytes): Boolean;
+
+  function BareFreeIn(const ANode: TTSNode): Boolean;
+  begin
+    if ANode.IsNull or (ANode.NodeType = 'exprDot') then Exit(False);
+    if ANode.NodeType = 'identifier' then Exit(MatchText(Trim(NodeStr(ANode, ASrc)), ['Free', 'Destroy', 'DisposeOf']));
+    for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+      if BareFreeIn(ANode.NamedChild(I)) then Exit(True);
+    Result := False;
+  end;
+
+begin
+  Result := False;
+  if AWith.NodeType <> 'with' then Exit;
+  for var I: Integer := 0 to AWith.NamedChildCount - 2 do
+    if BaseIdentText(AWith.NamedChild(I), ASrc) = APName then Exit(BareFreeIn(AWith.NamedChild(AWith.NamedChildCount - 1)));
+end;
+
 { True ONLY when param APName is used purely as a read/receiver in the callee
   body -- never freed, never passed as a call argument, never on an assignment
   rhs (aliased/stored). Such a callee clearly does NOT take ownership. }
@@ -6532,6 +6554,11 @@ var Body: TTSNode; Bad: Boolean;
   var I: Integer; Args, Arg, Rhs: TTSNode; M: string;
   begin
     if N.IsNull or Bad then Exit;
+    if WithFreesParam(N, APName, ASrc) then
+    begin
+      Bad := True;
+      Exit;
+    end;
     if N.NodeType = 'exprDot' then
     begin
       M := LowerCase(Trim(NodeStr(N.ChildByField('rhs'), ASrc)));
@@ -7882,6 +7909,11 @@ var
     for S in Syms do
       if S.Kind = skClass then IsCls := True
       else if S.Kind in [skInterface, skRecord] then Exit;
+    if (Length(Syms) = 0) and not IsCls then
+    begin
+      var Known: string := TKnownClasses.Find(AStore, AFileId, ATypeName, 0);
+      Exit((Known <> '') and not TKnownClasses.IsComponent(Known));
+    end;
     if not IsCls then Exit;
     for M in MANAGED do
     begin
@@ -8054,32 +8086,54 @@ var
 
   { AFree stands in the except part of a try whose try part frees the variable once, as its last statement: when that
     free has run, nothing is left in the try part that could raise into the except part. 2.9 GUARDS28: a free inside an
-    earlier statement (`if Done then begin L.Free; Log; Exit end`) counts too, unless Exit follows it at once. }
+    earlier statement (`if Done then begin L.Free; Log; Exit end`) counts too, unless Exit follows it at once.
+    2.10: the last statement may be an if whose branch ends with the free. }
   function FreedOnlyLastInTry(const AFree: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable; AVar: Integer): Boolean;
 
-    { A free of AVar inside AStmt with something behind it that could raise. }
-    function FreesWithin(const AStmt: TTSNode): Boolean;
+    { AStmt frees AVar at some place inside it. }
+    function FreesAnywhere(const AStmt: TTSNode): Boolean;
     begin
       var Kind: TFreeKind;
-      if (DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar) and (Kind = fkRawFree) then
-        Exit(AStmt.NextNamedSibling.IsNull or not SameText(Trim(NodeStr(AStmt.NextNamedSibling, ASrc)).TrimRight([';']), 'Exit'));
+      if DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar then Exit(True);
       for var K: Integer := 0 to AStmt.NamedChildCount - 1 do
-        if FreesWithin(AStmt.NamedChild(K)) then Exit(True);
+        if FreesAnywhere(AStmt.NamedChild(K)) then Exit(True);
       Result := False;
     end;
 
-    { Does the last statement of APart free AVar, and no statement before it? }
+    { A free of AVar inside AStmt with something behind it that could raise. ATail: nothing follows AStmt itself, so
+      a free that ends a branch of it has nothing behind it either (2.10); a loop or an inner try has. }
+    function FreesWithin(const AStmt: TTSNode; ATail: Boolean): Boolean;
+    begin
+      var Kind: TFreeKind;
+      if (DetectFreedVarKind(AStmt, ASrc, AVars, Kind) = AVar) and (Kind = fkRawFree) then
+      begin
+        var Next: TTSNode := AStmt.NextNamedSibling;
+        while (not Next.IsNull) and (Next.NodeType = 'comment') do Next := Next.NextNamedSibling;
+        if Next.IsNull or (Next.NodeType = 'kEnd') or (Next.NodeType = 'kElse') then Exit(not ATail);
+        Exit(not SameText(Trim(NodeStr(Next, ASrc)).TrimRight([';']), 'Exit'));
+      end;
+      var InTail: Boolean := ATail and not MatchText(AStmt.NodeType, ['for', 'foreach', 'while', 'repeat', 'try']);
+      for var K: Integer := 0 to AStmt.NamedChildCount - 1 do
+      begin
+        var Kid: TTSNode := AStmt.NamedChild(K);
+        var After: TTSNode := Kid.NextNamedSibling;
+        while (not After.IsNull) and (After.NodeType = 'comment') do After := After.NextNamedSibling;
+        if FreesWithin(Kid, InTail and (After.IsNull or MatchText(After.NodeType, ['kEnd', 'kElse', 'caseCase']))) then Exit(True);
+      end;
+      Result := False;
+    end;
+
+    { Does APart free AVar, each time with nothing behind the free that could raise? }
     function OnlyLastFrees(const APart: TTSNode): Boolean;
     begin
       var Last: TTSNode := Default(TTSNode);
-      var Kind: TFreeKind;
       for var K: Integer := 0 to APart.NamedChildCount - 1 do
         if APart.NamedChild(K).NodeType <> 'comment' then
         begin
-          if (not Last.IsNull) and FreesWithin(Last) then Exit(False);
+          if (not Last.IsNull) and FreesWithin(Last, False) then Exit(False);
           Last := APart.NamedChild(K);
         end;
-      Result := (not Last.IsNull) and (DetectFreedVarKind(Last, ASrc, AVars, Kind) = AVar);
+      Result := FreesAnywhere(APart) and not FreesWithin(Last, True);
     end;
 
   begin

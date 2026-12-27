@@ -8,6 +8,11 @@
    args: (exprArgs . (literalString) @url)) @warn
   (#match? @url "(?i)^'(ftp|telnet)://")
   (#not-match? @url "(?i)localhost|127\\.|::1|0\\.0\\.0\\.0"))
+; (a2) 2.10: the literal starts a longer text: Http.Get('ftp://host/' + Name)
+((exprCall
+   args: (exprArgs . (exprBinary) @url)) @warn
+  (#match? @url "(?i)^'(ftp|telnet)://")
+  (#not-match? @url "(?i)^'[^']*(localhost|127\\.|::1|0\\.0\\.0\\.0)"))
 ; (b) ftp:// or telnet:// literal assigned to .URL / .BaseURL / .Host / .Location
 ((assignment
    lhs: (exprDot rhs: (identifier) @prop)

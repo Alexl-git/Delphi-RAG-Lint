@@ -206,8 +206,8 @@ type
 
   /// <summary>E3: plans a CHAR(1) / SMALLINT -> D_BYTETAG move and prints the scripts and the report.</summary>
   /// <remarks>
-  /// Stateless; class methods only; thread-safe. Output is 7-bit ASCII with CRLF line ends and the same
-  /// bytes for the same inputs.
+  /// Stateless; class methods only; thread-safe. Output is 7-bit ASCII, but for the letters of a name above 127, with CRLF
+  /// line ends, and the same text for the same inputs.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
   /// <para>Used in units: DRagLint.CLI.RepoAlter</para>
@@ -246,14 +246,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: Default, DRagLint.FieldRepo.EnumAlter.AddChanges, DRagLint.FieldRepo.EnumAlter.ApplySelect, DRagLint.FieldRepo.EnumAlter.BuildColumn, DRagLint.FieldRepo.EnumAlter.FindColumn, DRagLint.FieldRepo.EnumAlter.IsAsciiName, DRagLint.FieldRepo.EnumAlter.JsonArr, DRagLint.FieldRepo.EnumAlter.JsonStr, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2, TJSONObject</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.EnumAlter.AddChanges, DRagLint.FieldRepo.EnumAlter.ApplySelect, DRagLint.FieldRepo.EnumAlter.BuildColumn, DRagLint.FieldRepo.EnumAlter.FindColumn, DRagLint.FieldRepo.EnumAlter.JsonArr, DRagLint.FieldRepo.EnumAlter.JsonStr, DRagLint.FieldRepo.EnumAlter.TEnumAlter.ParseMap, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2, TJSONObject</para>
     /// <para>Returns: Default(TEnumAlterPlan)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.AddChanges"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.ApplySelect"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.BuildColumn"/>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.FindColumn"/>
-    /// <seealso cref="DRagLint.FieldRepo.EnumAlter.IsAsciiName"/>
+
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Plan(const pJson, pMap, pSelect: string): TEnumAlterPlan; static;
@@ -729,12 +729,6 @@ begin
     end;
 end;
 
-function IsAsciiName(const pText: string): Boolean;
-begin
-  Result:= True;
-  for var VC: Char in pText do
-    if Ord(VC) > High(ShortInt) then Exit(False);
-end;
 
 class function TEnumAlter.Plan(const pJson, pMap, pSelect: string): TEnumAlterPlan;
 var
@@ -758,12 +752,7 @@ begin
     VGen:= TEnumGen.Plan(pJson, nil);
     for var VEntry: TEnumAlterMapEntry in VEntries do
     begin
-      { REVFIX-165: the scripts are 7-bit ASCII; a name above 127 would be written as '?' and name the wrong identifier }
-      if not IsAsciiName(VEntry.Table + VEntry.Column + VEntry.EnumType) then
-      begin
-        Result.Refusals:= Result.Refusals + [Format('%s.%s has a non-ASCII character: the scripts are 7-bit ASCII', [VEntry.Table, VEntry.Column])];
-        Continue;
-      end;
+
       if not FindColumn(VCandidates, VEntry.Table, VEntry.Column, VFound) then
       begin
         Result.Refusals:= Result.Refusals + [Format('%s.%s is not a column of any candidate in the input', [VEntry.Table, VEntry.Column])];

@@ -521,7 +521,7 @@ begin
       var LBefore: string:= Copy(AMasked, 1, LPos - 1);
       if TRegEx.IsMatch(LBefore, '\bwith\b', RX_OPTS) then Continue;
       var LRx: string:= '\b(self\s*\.\s*)?' + TRegEx.Escape(LRecv).Replace('\.', '\s*\.\s*');
-      if TRegEx.IsMatch(LBefore, LRx + '\s*\.\s*SQL\s*\.\s*(Clear|Assign|SetText)\b', RX_OPTS)
+      if TRegEx.IsMatch(LBefore, LRx + '\s*\.\s*SQL\s*\.\s*(Clear|Assign|SetText|Delete)\b', RX_OPTS)
         or TRegEx.IsMatch(LBefore, LRx + '\s*\.\s*SQL\s*(\.\s*Text\s*)?:=', RX_OPTS) then Continue;
       if ALocals.Contains(LRecv) and TRegEx.IsMatch(LBefore, '\b' + TRegEx.Escape(LRecv) + '\s*:=\s*T\w*\s*\.\s*Create\s*\(', RX_OPTS) then Continue;
       var LAfter: string:= Copy(AMasked, LPos, MaxInt);

@@ -43,8 +43,8 @@ type
     [Test] procedure PlanWithoutRecordsIsUnchanged;
     /// <summary>A record without a value for a required column stops regen-plan with the way out; nothing is written.</summary>
     [Test] procedure IncompleteRecordIsRefused;
-    /// <summary>The plan is 7-bit ASCII: a statement with another character is named on stderr and in report.txt; repo ddl names it on stderr. Control: a plan without one is silent.</summary>
-    [Test] procedure LostCharacterIsNamed;
+    /// <summary>A statement with a character above 127 keeps it (2.10: UTF-8 without a mark; a "?" before) and is named on stderr and in report.txt; the same for repo ddl. Control: a plan without one is silent.</summary>
+    [Test] procedure WideCharacterIsKept;
   end;
 
 implementation
@@ -147,7 +147,7 @@ begin
     '--none-record', 'TOOL:ID=0;LABEL=''N/A''', '--save']);
 end;
 
-procedure TDLV290RegenNone.LostCharacterIsNamed;
+procedure TDLV290RegenNone.WideCharacterIsKept;
 const
   LOST = 'above 127';
 begin
@@ -162,10 +162,13 @@ begin
     var Report: string:= TFile.ReadAllText(P(Name + '\report.txt'));
     Assert.AreEqual(Name = 'sharp', R.StdErr.Contains(LOST) and R.StdErr.Contains('AA'), 'stderr: ' + Copy(R.Both, 1, MSG_LEN));
     Assert.AreEqual(Name = 'sharp', Report.Contains(LOST), 'report.txt: ' + Copy(Report, 1, MSG_LEN));
+    Assert.Contains(TFile.ReadAllText(P(Name + '\20-tables.sql'), TEncoding.UTF8), Street);
+    Assert.AreEqual(Name = 'sharp', TFile.ReadAllText(P(Name + '\20-tables.sql'), TEncoding.UTF8).Contains('-ch UTF8'), 'the first line');
     TDirectory.CreateDirectory(P(Name + '_ddl'));
     R:= Verb(['ddl', '--repo', P(Name + '.dlrepo'), '--output', P(Name + '_ddl')]);
     Assert.AreEqual(EXIT_OK, Integer(R.ExitCode), Copy(R.Both, 1, MSG_LEN));
     Assert.AreEqual(Name = 'sharp', R.StdErr.Contains(LOST) and R.StdErr.Contains('AA'), 'repo ddl: ' + Copy(R.Both, 1, MSG_LEN));
+    Assert.Contains(TFile.ReadAllText(P(Name + '_ddl\ddl-1-tables.sql'), TEncoding.UTF8), Street);
   end;
 end;
 
