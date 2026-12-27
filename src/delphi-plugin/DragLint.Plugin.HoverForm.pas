@@ -1508,8 +1508,7 @@ begin
     else FBody.Cursor:= crDefault;
     Exit;
   end;
-  if (LineIdx >= 0) and (LineIdx < FBody.Lines.Count) and LineIsClickable(BodyLineAt(LineIdx)) then FBody.Cursor:= crHandPoint
-  else FBody.Cursor:= crDefault;
+  FBody.Cursor:= if (LineIdx >= 0) and (LineIdx < FBody.Lines.Count) and LineIsClickable(BodyLineAt(LineIdx)) then crHandPoint else crDefault;
 end;
 
 { ---- v0.94 structured Help-Insight body: colored, selectable render ---- }

@@ -29,7 +29,7 @@ type
     [TestCase('through a helper that is no test', 'TCart.Add|shopcases.TShopping.AddsAnItem', '|')]
     [TestCase('direct', 'TCart.Total|shopcases.TShopping.KnowsTheTotal', '|')]
     [TestCase('COUNTER: nothing calls it', 'TCart.Untouched|', '|')]
-    [TestCase('one name, call not resolved', 'TLog.Stamp|logtest.TLogTests.StampsElsewhere (same name only, not proved)', '|')]
+    [TestCase('one name, call not resolved', 'TLog.Stamp|logtest.TLogTests.StampsElsewhere (same name only)', '|')]
     [TestCase('COUNTER: a name of four routines says nothing', 'TOne.Clear|', '|')]
     [TestCase('COUNTER: the last of the four', 'TFour.Clear|', '|')]
     procedure Names(const pRoutine, pTests: string);
@@ -80,7 +80,7 @@ end;
 procedure TDLV300HoverCoveredByTest.MarkdownSaysTheSame;
 begin
   Assert.AreEqual('shopcases.TShopping.AddsAnItem', CoveredBy('shop.TCart.Add', 'md'));
-  Assert.AreEqual('logtest.TLogTests.StampsElsewhere (same name only, not proved)', CoveredBy('shop.TLog.Stamp', 'md'));
+  Assert.AreEqual('logtest.TLogTests.StampsElsewhere (same name only)', CoveredBy('shop.TLog.Stamp', 'md'));
 end;
 
 procedure TDLV300HoverCoveredByTest.DocumentationKeepsItsMark;

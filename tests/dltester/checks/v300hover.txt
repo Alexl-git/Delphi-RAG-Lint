@@ -1,0 +1,21 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300HoverCardTest.EveryCardFits
+@TDLV300HoverCardTest.WidestCard
+	.1366, 100 %: three fifths
+	.1920, 100 %
+	.1920, 200 %: three fifths
+	.3840, 100 %
+	.3840, 150 %
+	.3840, 200 %
+	.640, 100 %: the smallest
+	.800, 200 %: all of it
+TDLV300HoverCoveredByTest.DocumentationKeepsItsMark
+TDLV300HoverCoveredByTest.MarkdownSaysTheSame
+@TDLV300HoverCoveredByTest.Names
+	.COUNTER: a name of four routines says nothing
+	.COUNTER: nothing calls it
+	.COUNTER: the last of the four
+	.direct
+	.one name, call not resolved
+	.through a helper that is no test

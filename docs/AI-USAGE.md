@@ -942,7 +942,7 @@ define further codes.
 >   named `*Test.pas`/`Test*.pas` that holds no such attribute, a routine `Test*` or a
 >   method of a class named after a test. A test that only calls the same NAME, with
 >   no declaration found for the call, stands last and marked: `(unverified)` in a
->   documentation block, `(same name only, not proved)` in `hover`. When more than 3
+>   documentation block, `(same name only)` in `hover`. When more than 3
 >   routines carry the name, such a call is not listed. No line means: no test found.
 >
 > **Index-time, except one.** The first five facts above are computed **at

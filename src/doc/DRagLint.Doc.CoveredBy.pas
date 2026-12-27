@@ -30,7 +30,7 @@ function ComputeCoveredBy(const pStore: ISymbolStore; const pSymbol: TSymbol): s
 
 /// <summary>A line of facts as a hover shows it: the mark is written out.</summary>
 /// <param name="pFact">The line of the documentation block, for example 'Covered by: UShopTest.TShopTests.Sells (unverified)'.</param>
-/// <returns>The line with '(same name only, not proved)' behind such a test; any other line unchanged.</returns>
+/// <returns>The line with '(same name only)' behind such a test; any other line unchanged.</returns>
 function HoverFact(const pFact: string): string;
 
 /// <summary>pStore.FindResolvedCallers, asked once per routine.</summary>
@@ -64,28 +64,31 @@ const
   { a name more routines than this carry says nothing about one of them }
   SAME_NAME_MAX = 3;
   LABEL_TEXT = 'Covered by: ';
-  NAME_MATCH_TEXT = ' (same name only, not proved)';
+  NAME_MATCH_TEXT = ' (same name only)';
   TEST_WORD = 'Test';
   ROUTINES_SQL = '(''method'',''procedure'',''function'')';
 
 type
-  { The tests of one index. }
+  { The tests of one index, read file by file: an index has more tests than one question needs. }
   TIndexTests = class
   strict private
+    FFiles: TDictionary<Int64, Boolean>;
     FIds: TDictionary<Int64, Boolean>;
     FFixtures: TDictionary<Int64, Boolean>;
     FStore: Pointer;
+    FConnection: TFDConnection;
     FHasTestCase: Boolean;
-    procedure LoadByConvention(const pStore: ISymbolStore);
+    FIsEmpty: Boolean;
+    procedure LoadFile(pFileId: Int64);
+    procedure LoadByConvention(pFileId: Int64);
     function IsFixture(const pStore: ISymbolStore; pClassId: Int64): Boolean;
   public
     constructor Create(const pStore: ISymbolStore);
     destructor Destroy; override;
-    function IsEmpty: Boolean;
     function IsTest(const pStore: ISymbolStore; pSymbolId: Int64): Boolean;
+    property IsEmpty: Boolean read FIsEmpty;
     property Store: Pointer read FStore;
   end;
-
 var
   GCallers: TDictionary<string, TArray<TResolvedCaller>>;
   GSymbols: TDictionary<string, TSymbol>;
@@ -140,44 +143,47 @@ constructor TIndexTests.Create(const pStore: ISymbolStore);
 begin
   inherited Create;
   FStore:= Pointer(pStore);
+  FConnection:= ConnectionOf(pStore);
+  FFiles:= TDictionary<Int64, Boolean>.Create;
   FIds:= TDictionary<Int64, Boolean>.Create;
   FFixtures:= TDictionary<Int64, Boolean>.Create;
-  LoadTestMethodIds(ConnectionOf(pStore), FIds);
-  if pStore.HasTestRoutineMarkers then
-    LoadByConvention(pStore);
   FHasTestCase:= pStore.HasTestCaseAncestryNames;
+  FIsEmpty:= not FHasTestCase and not pStore.HasTestRoutineMarkers and not HasTestAttributes(FConnection);
 end;
 
 destructor TIndexTests.Destroy;
 begin
   FFixtures.Free;
   FIds.Free;
+  FFiles.Free;
   inherited;
 end;
 
-{ Files named Test* or *Test that hold no [Test] attribute: their routines Test* and the methods of their classes Test*, *Test, *Tests. }
-procedure TIndexTests.LoadByConvention(const pStore: ISymbolStore);
+procedure TIndexTests.LoadFile(pFileId: Int64);
 begin
-  var Files: TArray<string>:= [];
+  if not FFiles.TryAdd(pFileId, True) then
+    Exit;
+  if not LoadTestMethodIds(FConnection, FIds, pFileId) then
+    LoadByConvention(pFileId);
+end;
+
+{ A file named Test* or *Test that holds no [Test] attribute: its routines Test* and the methods of its classes Test*, *Test, *Tests. }
+procedure TIndexTests.LoadByConvention(pFileId: Int64);
+begin
   var Query:= TFDQuery.Create(nil);
   try
-    Query.Connection:= ConnectionOf(pStore);
-    Query.SQL.Text:= 'SELECT f.id, f.path FROM files f WHERE f.path LIKE ''%test%'' AND NOT EXISTS ' +
-      '(SELECT 1 FROM refs r WHERE r.file_id = f.id AND r.kind = ''attribute'' AND r.name_text IN (''Test'',''TestCase''))';
+    Query.Connection:= FConnection;
+    Query.SQL.Text:= 'SELECT path FROM files WHERE id = :f';
+    Query.ParamByName('f').AsLargeInt:= pFileId;
     Query.Open;
-    while not Query.Eof do
-    begin
-      var Name:= ChangeFileExt(ExtractFileName(Query.Fields[1].AsString), '');
-      if StartsText(TEST_WORD, Name) or EndsText(TEST_WORD, Name) then
-        Files:= Files + [Query.Fields[0].AsString];
-      Query.Next;
-    end;
-    if not Assigned(Files) then
+    var Name:= ChangeFileExt(ExtractFileName(Query.Fields[0].AsString), '');
+    if not StartsText(TEST_WORD, Name) and not EndsText(TEST_WORD, Name) then
       Exit;
     Query.Close;
-    Query.SQL.Text:= 'SELECT s.id FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.file_id IN (' + string.Join(',', Files) +
-      ') AND s.kind IN ' + ROUTINES_SQL + ' AND (s.name LIKE ''Test%'' OR (p.kind = ''class'' AND (p.name LIKE ''Test%'' OR ' +
-      'p.name LIKE ''%Test'' OR p.name LIKE ''%Tests'')))';
+    Query.SQL.Text:= 'SELECT s.id FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.file_id = :f AND s.kind IN ' +
+      ROUTINES_SQL + ' AND (s.name LIKE ''Test%'' OR (p.kind = ''class'' AND (p.name LIKE ''Test%'' OR p.name LIKE ''%Test'' OR ' +
+      'p.name LIKE ''%Tests'')))';
+    Query.ParamByName('f').AsLargeInt:= pFileId;
     Query.Open;
     while not Query.Eof do
     begin
@@ -188,12 +194,6 @@ begin
     Query.Free;
   end;
 end;
-
-function TIndexTests.IsEmpty: Boolean;
-begin
-  Result:= (FIds.Count = 0) and not FHasTestCase;
-end;
-
 function TIndexTests.IsFixture(const pStore: ISymbolStore; pClassId: Int64): Boolean;
 begin
   if FFixtures.TryGetValue(pClassId, Result) then
@@ -206,6 +206,7 @@ end;
 
 function TIndexTests.IsTest(const pStore: ISymbolStore; pSymbolId: Int64): Boolean;
 begin
+  LoadFile(MemoSymbol(pStore, pSymbolId).FileId);
   if FIds.ContainsKey(pSymbolId) then
     Exit(True);
   if not FHasTestCase then
@@ -262,6 +263,12 @@ begin
       Result:= Result + [Caller.EnclosingSymbolId];
 end;
 
+{ A routine inside another one: only that one can call it. }
+function IsNested(const pStore: ISymbolStore; const pSymbol: TSymbol): Boolean;
+begin
+  Result:= (pSymbol.ParentId > 0) and CanBeCallTarget(MemoSymbol(pStore, pSymbol.ParentId).Kind);
+end;
+
 function NewNames: TStringList;
 begin
   Result:= TStringList.Create(dupIgnore, True, False);
@@ -285,7 +292,7 @@ begin
   var Shown:= TList<string>.Create;
   try
     AddTests(pStore, [pSymbol.Id], HOPS_MAX, pSymbol.Id, Proved);
-    if RoutinesNamed(pStore, pSymbol.Name) <= SAME_NAME_MAX then
+    if not IsNested(pStore, pSymbol) and (RoutinesNamed(pStore, pSymbol.Name) <= SAME_NAME_MAX) then
     begin
       var Seeds:= UnresolvedCallers(pStore, pSymbol);
       if Assigned(Seeds) then

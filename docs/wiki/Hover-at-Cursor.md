@@ -99,7 +99,7 @@ Hovering a routine names its callers as the first analysis fact, `Called from: U
 resolved calls, directly or over up to 3 calls; at most 5 are listed. A test is
 a method with `[Test]` or `[TestCase]`, a method of a descendant of `TTestCase`,
 or a routine that is named after a test in a file named after a test.
-`(same name only, not proved)` behind an entry means: the test calls something
+`(same name only)` behind an entry means: the test calls something
 with this name, and the declaration of that call was not found. Such an entry is
 left out when more than 3 routines carry the name. No line means that no test was
 found; for more than 3 calls ask `ask tested-by`.
