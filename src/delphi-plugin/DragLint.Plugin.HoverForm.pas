@@ -472,6 +472,7 @@ type
       /// </remarks>
       function MeasureTextWidth(const ALines: array of string; ABold: Boolean): Integer;
       /// <summary>The lines a text box shows now; a line that is broken counts as often as it is broken.</summary>
+      /// <returns>At least 1.</returns>
       function VisualLines(pEdit: TRichEdit): Integer;
       /// <summary>Lets the title band show the whole signature at the present width, a third of the monitor at most.</summary>
       /// <param name="pAt">A point on that monitor.</param>
@@ -480,6 +481,7 @@ type
       procedure IndentBrokenLines(pEdit: TRichEdit);
       /// <summary>The whole line of the body a row on the screen belongs to.</summary>
       /// <param name="pRow">Zero-based row; a broken line has several.</param>
+      /// <returns>'' for a row that does not exist.</returns>
       function BodyLineAt(pRow: Integer): string;
       { a caller row in full: path, line and code; the grid ends a long code line with an ellipsis }
       procedure HandleCallerTip(Sender: TObject; pItem: TListItem; var pInfoTip: string);
@@ -487,18 +489,6 @@ type
       /// <param name="AX"><!-- drag-lint:auto type -->Integer</param>
       /// <param name="AY"><!-- drag-lint:auto type -->Integer</param>
       /// <returns>Pixels.</returns>
-      /// <remarks>
-      /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.TDragLintHoverForm.ShowAt/8 (DragLint.Plugin.HoverForm.pas)</para>
-      /// <para>Calls: Point</para>
-      /// <para>UI thread only -- touches Screen</para>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Create"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.CreateParams"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.DoClose"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.Emit"/>
-      /// <seealso cref="DragLint.Plugin.HoverForm.TDragLintHoverForm.EmitSignatureHeader"/>
-      /// <!-- drag-lint:auto END -->
-      /// </remarks>
       function MaxPopupWidthAt(AX, AY: Integer): Integer;
     protected
       { v(hover-resize): the popup is BorderStyle=bsNone by design (a bare info
