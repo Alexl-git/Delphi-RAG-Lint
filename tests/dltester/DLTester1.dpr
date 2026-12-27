@@ -1527,6 +1527,8 @@ uses
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
   DLT.V300formv6.Cut in 'areas\v300formv6\DLT.V300formv6.Cut.pas',
   DLT.Area.V300formv6 in 'areas\v300formv6\DLT.Area.V300formv6.pas',
+  DLT.V300formv13.Ideas in 'areas\v300formv13\DLT.V300formv13.Ideas.pas',
+  DLT.Area.V300formv13 in 'areas\v300formv13\DLT.Area.V300formv13.pas',
   DLT.V300FormV1.Classes in 'areas\v300formv1\DLT.V300FormV1.Classes.pas',
   DLT.V300FormV1.Model in 'areas\v300formv1\DLT.V300FormV1.Model.pas',
   DLT.V300FormV1.Merge in 'areas\v300formv1\DLT.V300FormV1.Merge.pas',
