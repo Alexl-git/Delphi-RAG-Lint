@@ -31,6 +31,15 @@ type
   end;
 
 const
+  { odds in a hundred }
+  HALF   = 50;
+  MOSTLY = 70;
+  OFTEN  = 25;
+  SELDOM = 8;
+  TAB_WIDTH = 2;
+  { smileys: low surrogates behind D83D }
+  FIRST_FACE = $DE00;
+  FACES      = $40;
   WORD_LEN = 5;
   LATIN: array[0..11] of Char = (#$00E4, #$00F6, #$00FC, #$00DF, #$00E9, #$00E8, #$00F1, #$00E5, #$00C4, #$00D8, 'a', 'Z');
   CYRILLIC: array[0..11] of Char = (#$0410, #$041D, #$0418, #$0420, #$042F, #$0430, #$0439, #$0440, #$0441, #$044F, #$0451, 'x');
@@ -71,13 +80,12 @@ begin
     ekBomStray: Exit; // its word holds the byte that is no UTF-8
     ekUtf8Astral, ekBomAstral, ekUtf16:
       begin
-        Result:= #$D83D + Char($DE00 + pDice.Below($40));
-        if pDice.Chance(50) then Result:= 'e' + Result else Result:= Result + #$4E2D;
+        Result:= #$D83D + Char(FIRST_FACE + pDice.Below(FACES));
+        Result:= if pDice.Chance(HALF) then 'e' + Result else Result + #$4E2D;
       end;
   end;
   while Length(Result) < WORD_LEN do
-    if pKind in [ekUtf8Latin, ekAnsi1252] then Result:= Result + LATIN[pDice.Below(Length(LATIN))]  // dl:ok concat-in-loop -- five characters
-    else Result:= Result + CYRILLIC[pDice.Below(Length(CYRILLIC))];  // dl:ok concat-in-loop -- five characters
+    Result:= Result + (if pKind in [ekUtf8Latin, ekAnsi1252] then LATIN[pDice.Below(Length(LATIN))] else CYRILLIC[pDice.Below(Length(CYRILLIC))]);
 end;
 
 { tabs, blanks at the end, comments with the word before and behind the code }
@@ -89,15 +97,15 @@ begin
   begin
     var At: Integer:= Pos('^', Result);
     Delete(Result, At, 1);
-    if pDice.Chance(70) then Insert(ENC_WORD, Result, At);
+    if pDice.Chance(MOSTLY) then Insert(ENC_WORD, Result, At);
   end;
   if Result.StartsWith('///') then Exit;
   var Indent: Integer:= Length(Result) - Length(Result.TrimLeft);
   var Code: string:= Result.TrimLeft;
-  if pDice.Chance(25) then Code:= '{' + ENC_WORD + (if pDice.Chance(30) then #9 else ' ') + '} ' + Code;
-  if pDice.Chance(25) then Code:= Code + (if pDice.Chance(50) then #9'// ' else ' // ') + ENC_WORD;
-  if pDice.Chance(8) then Code:= Code + (if pDice.Chance(50) then #9 else '  ');
-  Result:= (if pDice.Chance(20) then string.Create(#9, (Indent + 1) div 2) else string.Create(' ', Indent)) + Code;
+  if pDice.Chance(OFTEN) then Code:= '{' + ENC_WORD + (if pDice.Chance(OFTEN) then #9 else ' ') + '} ' + Code;
+  if pDice.Chance(OFTEN) then Code:= Code + (if pDice.Chance(HALF) then #9'// ' else ' // ') + ENC_WORD;
+  if pDice.Chance(SELDOM) then Code:= Code + (if pDice.Chance(HALF) then #9 else '  ');
+  Result:= (if pDice.Chance(OFTEN) then string.Create(#9, (Indent + 1) div TAB_WIDTH) else string.Create(' ', Indent)) + Code;
 end;
 
 function MakeUnit(var pDice: TDice; pRoutines: Integer): string;
@@ -107,13 +115,13 @@ begin
   for var I: Integer:= 1 to pRoutines do
   begin
     var Text: string:= ROUTINES[pDice.Below(Length(ROUTINES))].Replace('@', IntToStr(I));
-    Heads:= Heads + 'function Work' + IntToStr(I) + '(const pText: string; pCount: Integer): Integer;~';  // dl:ok concat-in-loop -- a few routines
-    Body:= Body + Text + '~~';  // dl:ok concat-in-loop -- a few routines
+    Heads:= Heads + 'function Work' + IntToStr(I) + '(const pText: string; pCount: Integer): Integer;~';  // dl:ok concat-in-loop@bbee -- a few routines
+    Body:= Body + Text + '~~';  // dl:ok concat-in-loop@a8cb -- a few routines
   end;
   var Lines: TArray<string>:= ('unit RndU;~~interface~~' + Heads + 'function Total(pStart: Integer): Integer;~~implementation~~uses~  System.SysUtils;~~' + Body +
     'function Total(pStart: Integer): Integer;~begin~  Result:= pStart + Work1(''^'', 2) + Work1(''z'', Work1(''^^'', 3));~end;~~end.').Split(['~']);
   for var N: Integer:= 1 to High(Lines) - 1 do Lines[N]:= Dressed(pDice, Lines[N]);
-  Result:= string.Join(#13#10, Lines) + (if pDice.Chance(80) then #13#10 else '');
+  Result:= string.Join(#13#10, Lines) + (if pDice.Chance(MOSTLY) then #13#10 else '');
 end;
 
 { line and column, from 1, of a word in the text; the word of the proof is as long as the real one, so the place is the same in both }
@@ -155,12 +163,12 @@ begin
   else
     Indexed:= False;
     var Rule: string:= RULES[Dice.Below(Length(RULES))];
-    if Dice.Chance(50) then Command:= 'lint|--file' + FileArg + '|--fix|--enable|' + string.Join(',', RULES) + WRITE
-    else Command:= 'lint|--file' + FileArg + '|--fix|--fix-rule|' + Rule + '|--enable|' + Rule + WRITE;
+    Command:= if Dice.Chance(HALF) then 'lint|--file' + FileArg + '|--fix|--enable|' + string.Join(',', RULES) + WRITE
+    else 'lint|--file' + FileArg + '|--fix|--fix-rule|' + Rule + '|--enable|' + Rule + WRITE;
   end;
   Result.Item.Name := Format('random %d: %s', [pSeed, Command.Replace('|', ' ')]);
-  if Indexed then Result.Item.Steps:= [INDEX_STEP, Command + DB]
-  else Result.Item.Steps:= [Command];
+  Result.Item.Steps:= [Command + (if Indexed then DB else '')];
+  if Indexed then Result.Item.Steps:= [INDEX_STEP] + Result.Item.Steps;
 end;
 
 end.

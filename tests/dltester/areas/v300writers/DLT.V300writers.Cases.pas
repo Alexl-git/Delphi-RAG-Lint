@@ -172,14 +172,14 @@ begin
   begin
     { rule, unit or mask, file = lint of the unit / index = lint-all with an index / library = with a library index too }
     var Cells: TArray<string>:= Line.Split([#9]);
-    if Line.StartsWith('#') or (Length(Cells) < 3) then Continue; // dl:ok magic-literal -- three columns, named above
+    if Line.StartsWith('#') or (Length(Cells) < 3) then Continue; // dl:ok magic-literal@1478 -- three columns, named above
     var C: TEncCase:= Default(TEncCase);
     C.Name:= 'fix:' + Cells[0];
     for var Path: string in FilesOfRow(TPath.Combine(pRepo, Cells[1].Replace('/', '\'))) do
     begin
       C.Files:= C.Files + [TPair<string, string>.Create(ExtractFileName(Path), Loaded(Path))];
       var Form: string:= ChangeFileExt(Path, '.dfm');
-      if (ExtractFileExt(Path) <> '.dfm') and TFile.Exists(Form) then C.Files:= C.Files + [TPair<string, string>.Create(ExtractFileName(Form), Loaded(Form))];
+      if not SameText(ExtractFileExt(Path), '.dfm') and TFile.Exists(Form) then C.Files:= C.Files + [TPair<string, string>.Create(ExtractFileName(Form), Loaded(Form))];
     end;
     var Lib: string:= (if Cells[2] = 'library' then LIBRARY_DB else 'none');
     var Db: string:= '|--db|{D}\p.sqlite|--library-db|' + Lib;

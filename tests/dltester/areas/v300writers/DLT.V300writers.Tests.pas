@@ -104,7 +104,7 @@ begin
   var Rows: TDictionary<string, TProofRow>:= ReadProofs(TDLPaths.Repo(PROOFS));
   try
     for var W: string in pWriters do
-      if not Rows.ContainsKey(W) then Result:= Result + #13#10 + W; // dl:ok concat-in-loop -- a short list
+      if not Rows.ContainsKey(W) then Result:= Result + #13#10 + W;
   finally
     Rows.Free;
   end;
@@ -130,10 +130,10 @@ begin
     for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot) + MoreFixCases(TDLPaths.RepoRoot) do Names.Add(C.Name);
     for var R: TProofRow in Rows.Values do
     begin
-      if not MatchStr(R.Writer, Writers) then Wrong:= Wrong + #13#10 + R.Writer + ': the program has no such writer'; // dl:ok concat-in-loop -- a short list
+      if not MatchStr(R.Writer, Writers) then Wrong:= Wrong + #13#10 + R.Writer + ': the program has no such writer';
       if R.State = psCase then
         for var N: string in R.Detail.Split([';']) do
-          if not Names.Contains(N.Trim) then Wrong:= Wrong + #13#10 + R.Writer + ': no case ' + N; // dl:ok concat-in-loop -- a short list
+          if not Names.Contains(N.Trim) then Wrong:= Wrong + #13#10 + R.Writer + ': no case ' + N;
     end;
     Assert.AreEqual('', Wrong);
   finally
@@ -193,7 +193,7 @@ begin
     var F: TWriterFinding:= pFound[I];
     if F.Verdict in [evSame, evFewer] then Inc(pProved);
     if (F.Fault = '') and F.Repeats and not MatchStr(pJobs[I].Item.Name, AGAIN_BY_DESIGN) then F.Fault:= 'a second run changes the file again: ' + F.Said;
-    if F.Fault <> '' then Result:= Result + #13#10 + JobName(pJobs[I]) + ' -- ' + F.Fault; // dl:ok concat-in-loop -- a short list
+    if F.Fault <> '' then Result:= Result + #13#10 + JobName(pJobs[I]) + ' -- ' + F.Fault;
   end;
 end;
 
@@ -201,14 +201,15 @@ end;
 function NeverWritten(const pJobs: TArray<TWriterJob>; const pFound: TArray<TWriterFinding>): string;
 begin
   Result:= '';
+  var AboutText: TRegEx:= TRegEx.Create('(?i)7-bit|ascii|encod|utf-?(8|16)|code page|byte');
   var Wrote: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
     for var I: Integer:= 0 to High(pJobs) do
       { a refusal counts when it is about the text of the file: any other one would hide a case that does not work }
-      if (pFound[I].Verdict in [evSame, evFewer, evWrong]) or ((pFound[I].Verdict = evRefused) and TRegEx.IsMatch(pFound[I].Said, '(?i)7-bit|ascii|encod|utf-?(8|16)|code page|byte')) then Wrote.AddOrSetValue(pJobs[I].Item.Name, '')
+      if (pFound[I].Verdict in [evSame, evFewer, evWrong]) or ((pFound[I].Verdict = evRefused) and AboutText.IsMatch(pFound[I].Said)) then Wrote.AddOrSetValue(pJobs[I].Item.Name, '')
       else Wrote.TryAdd(pJobs[I].Item.Name, ENC_VERDICT_NAMES[pFound[I].Verdict] + ' ' + pFound[I].Said + pFound[I].Fault);
     for var P: TPair<string, string> in Wrote do
-      if P.Value <> '' then Result:= Result + #13#10 + P.Key + ' -- ' + P.Value; // dl:ok concat-in-loop -- a short list
+      if P.Value <> '' then Result:= Result + #13#10 + P.Key + ' -- ' + P.Value;
   finally
     Wrote.Free;
   end;
@@ -238,12 +239,14 @@ const
   { neighbours in the list get different forms }
   FORMS: array[0..2] of TEncKind = (ekUtf8Cyrillic, ekBomAstral, ekAnsi1252);
   EOLS: array[0..2] of TEncEol = (elCrlf, elLf, elMixed);
+  { the edit is the whole comment block: in a file with mixed line ends its old lines get the usual one }
+  WHOLE_BLOCK: array[0..1] of string = ('fix:doc-drift', 'fix:missing-doc');
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in MoreFixCases(TDLPaths.RepoRoot) do
   begin
     var Form: Integer:= Length(Jobs) mod Length(FORMS);
-    var Job: TWriterJob:= JobOf(C, FORMS[Form], EOLS[Form], [wpPreview, wpAgain]);
+    var Job: TWriterJob:= JobOf(C, FORMS[Form], if MatchStr(C.Name, WHOLE_BLOCK) then elLf else EOLS[Form], [wpPreview, wpAgain]);
     Job.Place:= epOther;
     Jobs:= Jobs + [Job];
   end;

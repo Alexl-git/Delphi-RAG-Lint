@@ -85,12 +85,12 @@ begin
     var Current: string:= '';
     for var Line: string in pHelp.Replace(#13, '').Split([#10]) do
     begin
-      var Usage: TMatch:= TRegEx.Match(Line, '^\s*drag-lint ([a-z][\w-]*)(\s.*)?$');  // dl:ok regex-created-in-loop -- one help text
+      var Usage: TMatch:= TRegEx.Match(Line, '^\s*drag-lint ([a-z][\w-]*)(\s.*)?$');  // dl:ok regex-created-in-loop@bebd -- one help text
       if Usage.Success then Current:= NameOf(Usage.Groups[1].Value, if Usage.Groups.Count > 2 then Usage.Groups[2].Value else '')
-      else if TRegEx.IsMatch(Line, '^\S') then Current:= '';  // dl:ok regex-created-in-loop -- one help text
+      else if TRegEx.IsMatch(Line, '^\S') then Current:= '';  // dl:ok regex-created-in-loop@274b -- one help text
       { an example or a note names another command: it says nothing about the usage above it }
       if not Usage.Success and Line.Contains('drag-lint ') then Continue;
-      if (Current <> '') and TRegEx.IsMatch(Line, '--(apply|no-backup|dry-run)\b') then Found.Add(Current);  // dl:ok regex-created-in-loop -- one help text
+      if (Current <> '') and TRegEx.IsMatch(Line, '--(apply|no-backup|dry-run)\b') then Found.Add(Current);  // dl:ok regex-created-in-loop@f794 -- one help text
     end;
     Result:= Sorted(Found);
   finally

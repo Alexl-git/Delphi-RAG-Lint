@@ -6,6 +6,7 @@ unit DLT.V300writers.Compile;
 interface
 
 uses
+  System.SysUtils,
   System.Generics.Collections;
 
 /// <summary>Compiles every .pas and .dpr of a folder with dcc64.</summary>
@@ -16,28 +17,48 @@ function BrokenUnits(const pDir: string): TDictionary<string, string>;
 /// <summary>True when the compiler is installed.</summary>
 function CompilerThere: Boolean;
 
+/// <summary>One turn at the compiler: one for this process, and one of the slots all test programs of the machine share.</summary>
+/// <param name="pWork">What runs a compiler, itself or through the engine.</param>
+/// <remarks>Tests elsewhere wait until few compilers run: twelve threads with a compiler each would hold them up.</remarks>
+procedure WithCompiler(const pWork: TProc);
+
 implementation
 
 uses
-  System.SysUtils,
   System.StrUtils,
+  System.SyncObjs,
   System.IOUtils,
   Winapi.Windows,
+  DLT.T4e.Dcc,
   DLT.Process;
 
 const
-  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe'; // dl:ok hardcoded-absolute-path -- the tool chain of the repository, as in its build scripts
+  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe'; // dl:ok hardcoded-absolute-path@c40d -- the tool chain of the repository, as in its build scripts
   SPACES = '-NSSystem;Winapi;System.Win;Data;Vcl;FireDAC;Xml';
   LIMIT_MS = 120000;
+
+var
+  GTurn: TCriticalSection;
+
+procedure WithCompiler(const pWork: TProc);
+begin
+  GTurn.Enter;
+  try
+    var Slot: IT4eSlot:= TT4eDcc.Slot;
+    pWork();
+    Slot:= nil;
+  finally
+    GTurn.Leave;
+  end;
+end;
 
 function CompilerThere: Boolean;
 begin
   Result:= TFile.Exists(BIN);
 end;
 
-function BrokenUnits(const pDir: string): TDictionary<string, string>;
+procedure CompileAll(const pDir: string; pBroken: TDictionary<string, string>);
 begin
-  Result:= TDictionary<string, string>.Create;
   var Out: string:= pDir + '-dcu' + IntToStr(GetCurrentThreadId);
   TDirectory.CreateDirectory(Out);
   try
@@ -53,11 +74,29 @@ begin
           Said:= Line.Trim;
           Break;
         end;
-      Result.Add(LowerCase(ExtractFileName(F)), Said);
+      pBroken.Add(LowerCase(ExtractFileName(F)), Said);
     end;
   finally
     TDirectory.Delete(Out, True);
   end;
 end;
+
+function BrokenUnits(const pDir: string): TDictionary<string, string>;
+begin
+  var Broken: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  try
+    WithCompiler(procedure begin CompileAll(pDir, Broken); end);
+  except
+    Broken.Free;
+    raise;
+  end;
+  Result:= Broken;
+end;
+
+initialization
+  GTurn:= TCriticalSection.Create;
+
+finalization
+  GTurn.Free;
 
 end.

@@ -56,8 +56,10 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.Threading,
+  DLT.V300writers.Compile,
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir;
@@ -80,13 +82,18 @@ end;
 function JudgeOne(const pJob: TWriterJob; const pRoot, pExe: string): TWriterFinding;
 begin
   Result:= Default(TWriterFinding);
+  var Last: string:= ''; // all the last run said; the verdict shows the first part only
   var Run: TEncRunner:=
     function(const pArgs: TArray<string>; const pDir: string): TEncRun
     begin
-      var R: TDLProcResult:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
+      var R: TDLProcResult;
+      { with a project and no --no-compile-gate the engine builds before and after }
+      if MatchStr('--project', pArgs) and MatchStr('--apply', pArgs) and not MatchStr('--no-compile-gate', pArgs) then WithCompiler(procedure begin R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True); end)
+      else R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
       if R.TimedOut then raise ETimeout.Create('TIME LIMIT, no verdict: ' + string.Join(' ', pArgs));
       Result.Code:= R.ExitCode;
       Result.Text:= R.StdOut + R.StdErr;
+      Last:= Result.Text;
     end;
   var IndexStep: string:= if pJob.Item.Steps[0].StartsWith(INDEX_VERB) then pJob.Item.Steps[0] else '';
   var Twin: TWriterWatch:= TWriterWatch.Create(Run, IndexStep, pJob.Parts);
@@ -102,7 +109,7 @@ begin
     Result.Compared:= Twin.Compared + Real.Compared;
     Result.Compiled:= Real.Compiled;
     Result.Repeats := Twin.Repeats or Real.Repeats;
-    if R.Verdict in [evNothing, evRefused] then Result.Said:= R.Detail
+    if R.Verdict in [evNothing, evRefused] then Result.Said:= Last
     else if Result.Repeats then Result.Said:= (if Real.Repeats then Real.Repeated else Twin.Repeated);
     if R.Verdict in [evWrong, evSilent] then Result.Fault:= ENC_VERDICT_NAMES[R.Verdict] + ' ' + R.Detail
     else if Twin.Fault <> '' then Result.Fault:= 'ASCII twin: ' + Twin.Fault

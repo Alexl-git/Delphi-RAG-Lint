@@ -110,7 +110,7 @@ end;
 function Shown(const pText: string): string;
 begin
   Result:= '';
-  for var C: Char in Copy(pText, 1, SHOWN_LEN) do Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop -- a short text
+  for var C: Char in Copy(pText, 1, SHOWN_LEN) do Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop@c841 -- a short text
 end;
 
 function AsciiOnly(const pText: string): string;
@@ -118,7 +118,7 @@ begin
   Result:= TRegEx.Replace(pText.TrimRight([#13]), '[^\x20-\x7E]', '');
 end;
 
-function OutsideOfEdits(const pOld, pNow: TBytes; const pHunks: TStrings): string;
+function OutsideOfEdits(const pOld, pNow: TBytes; const pHunks: TStrings): string;  // dl:ok too-many-exit-points@aee0, cyclomatic-complexity@5fdc -- one guard for each kind of diff line, read from top to bottom
 begin
   Result:= '';
   var Old: TArray<string>:= Units(pOld).Split([#10]);
@@ -126,21 +126,24 @@ begin
   var O: Integer:= 0;
   var N: Integer:= 0;
   var Fault: string:= '';
+  var EndMoved: Boolean:= False; // the next line of the report is taken out: its line end stays behind this one
 
   var Same: TFunc<Boolean>:=
     function: Boolean
     begin
-      Result:= (O <= High(Old)) and (N <= High(New)) and (Old[O] = New[N]);
+      Result:= (O <= High(Old)) and (N <= High(New)) and ((Old[O] = New[N]) or EndMoved and (Old[O].TrimRight([#13]) = New[N].TrimRight([#13])));
       if not Result then Fault:= Format('old line %d [%s], new line %d [%s]', [O + 1, Shown(if O <= High(Old) then Old[O] else '(end)'), N + 1, Shown(if N <= High(New) then New[N] else '(end)')]);
       Inc(O);
       Inc(N);
     end;
 
-  for var Line: string in pHunks do
+  for var I: Integer:= 0 to pHunks.Count - 1 do
   begin
+    var Line: string:= pHunks[I];
+    EndMoved:= (I < pHunks.Count - 1) and pHunks[I + 1].StartsWith('-');
     if Line.StartsWith('@@') then
     begin
-      var Head: TMatch:= TRegEx.Match(Line, '^@@ -(\d+)(?:,(\d+))? ');  // dl:ok regex-created-in-loop -- a few hunks
+      var Head: TMatch:= TRegEx.Match(Line, '^@@ -(\d+)(?:,(\d+))? ');  // dl:ok regex-created-in-loop@a2a8 -- a few hunks
       if not Head.Success then Exit('no hunk: ' + Line);
       var First: Integer:= StrToInt(Head.Groups[1].Value);
       if (Head.Groups.Count > 2) and (Head.Groups[2].Value = '0') then Inc(First); // an empty old side names the line before it
@@ -164,6 +167,7 @@ begin
     end
     else if not Line.StartsWith('\') and ((O <= High(Old)) or (N <= High(New))) and not Same() then Exit('a line the report keeps: ' + Fault);
   end;
+  EndMoved:= False;
   while (O <= High(Old)) or (N <= High(New)) do
     if not Same() then Exit('behind the reported edits: ' + Fault);
 end;
@@ -238,12 +242,12 @@ begin
     if (Left <= 0) and Line.StartsWith('+++ ') then
     begin
       Lines:= TStringList.Create;
-      FHunks.AddOrSetValue(KeyOf(Line.Substring(4).Trim, pDir), Lines);
+      FHunks.AddOrSetValue(KeyOf(Line.Substring(Length('+++ ')).Trim, pDir), Lines);
       FReported:= True;
     end
     else if (Left <= 0) and Line.StartsWith('@@') and (Lines <> nil) then
     begin
-      var Head: TMatch:= TRegEx.Match(Line, '^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))?');  // dl:ok regex-created-in-loop -- a few hunks
+      var Head: TMatch:= TRegEx.Match(Line, '^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))?');  // dl:ok regex-created-in-loop@1fda -- a few hunks
       Left:= StrToIntDef(Head.Groups[1].Value, 1) + (if Head.Groups.Count > 2 then StrToIntDef(Head.Groups[2].Value, 1) else 1);
       Lines.Add(Line);
     end
@@ -261,7 +265,7 @@ begin
   for var A: string in pArgs do
     if not MatchStr(A, [APPLY, NO_BACKUP]) then Ask:= Ask + [A];
   if MatchStr(pArgs[0], PREVIEWS) then ReadJson(FRun(Ask + ['--preview-json'], pDir).Text, pDir)
-  else if pArgs[0] = 'lint' then ReadDiff(FRun(Ask + ['--diff'], pDir).Text, pDir);
+  else if pArgs[0] = 'lint' then ReadDiff(FRun(Ask + ['--diff', '--output-encoding', 'utf8'], pDir).Text, pDir); // else \uXXXX for a character outside ASCII
 end;
 
 procedure TWriterWatch.Before(const pDir: string; const pArgs: TArray<string>);
@@ -286,10 +290,10 @@ begin
     end;
     Inc(FCompared);
     if IsNew then Continue; // a new file has nothing to keep
-    var Fault: string:= OutsideOfEdits(Old, F.Value, Hunks);
-    if Fault <> '' then
+    var Said: string:= OutsideOfEdits(Old, F.Value, Hunks);
+    if Said <> '' then
     begin
-      FFault:= F.Key + ' ' + Fault;
+      FFault:= F.Key + ' ' + Said;
       Exit;
     end;
   end;
