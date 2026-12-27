@@ -304,6 +304,7 @@ uses
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
   System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
+  DRagLint.CLI.CycleNamesakes,  // 2.9 W42C: a unit name that fits several indexed files is refused
   DRagLint.CLI.CycleOwners,     // 2.9 W3-6: the other projects that hold a changed unit
   DRagLint.CLI.LibraryMarker,   // IsLibraryPendingNote: the note the verification does not compare
   DRagLint.CLI.LibraryReady,    // PlatformOfDproj: the project's active Platform (ruling a3)
@@ -2976,6 +2977,14 @@ begin
   Result:= CExitError; { the exit code the kept-scratch note prints when an exception leaves this code }
   var Opts: TCycleFixOptions:= pOpts;
   Opts.Platform:= CycleFixPlatform(pOpts); { ruling a3: every build, child run and JSON echo use ONE platform }
+  { 2.9 W42C: the plan knows units by name; two indexed files of one name = the wrong one could be written }
+  var Namesakes:= CycleNamesakeRefusal(pStore, pSccs,
+    if pOpts.CycleGiven then pOpts.CycleIndex else if pOpts.UnitStem <> '' then GroupOfUnit(pSccs, pOpts.UnitStem) else 0);
+  if Namesakes <> '' then
+  begin
+    ReportError(Opts, Namesakes);
+    Exit(CExitError);
+  end;
   { 1.52 (owner ruling B9b): neither switch = R3 for a group it breaks, the planner for every other group; --part
     always names the planner's parts }
   if (not Opts.HubSurface) and (not Opts.NoHubSurface) and (Opts.Part = '') then
