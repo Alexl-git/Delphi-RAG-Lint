@@ -272,6 +272,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A file that cannot hold the new text is refused (`REFUSED (not-written)`, exit 2); before, `?` was written (`move-member`, `change-signature`).
 - `fix: N certain, N possible` counts findings, not lines.
 - `dfm-input-control-on-form-root` and `dfm-component-unused` did not end when several units declare a class of the same name with itself as the parent (`TEdit = class(TEdit)`).
+- - `document --apply` and `document-all --apply` damaged the words of a doc comment that was already there when a UTF-8 file held characters outside ASCII: they were written encoded twice. This was so in 2.8.0 and earlier. UTF-16 files are read too.
+- - A refusal because of a character the encoding of the file cannot hold names the file, the character and its line. The encoding of a file is never changed silently.
+- - `font-replace` writes a UTF-16 unit; a UTF-16 form that names the font stops the change with that reason. `datamodule split` refuses UTF-16 files with a reason (`utf16-file`), and its new unit has the UTF-8 mark when the old one has it.
+- - `exceptions-sync`: a new unit is UTF-8 with a mark when its text needs it; before, `?` was written.
+- - A stray byte in a file with a UTF-8 mark no longer ends `document` with an error.
+- - A failed internal check of the parser library opened a window and the engine waited for a click, also under an editor or in a script (seen with 30000 nested anonymous methods). The text goes to stderr now and the program ends with exit code 0xC0000409.
 
 ### Repository
 - A test run that selects no test fails and says why.
