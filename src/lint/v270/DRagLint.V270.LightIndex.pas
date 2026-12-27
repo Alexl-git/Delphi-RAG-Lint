@@ -31,7 +31,7 @@ implementation
 uses
   System.SysUtils
   , DRagLint.Core.Interfaces
-  , DRagLint.Core.Model
+  , DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- the symbol record and its threadvar mark belong together
   , DRagLint.Lint.InReach
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the node kinds this unit reads; there is one table of them
   ;
