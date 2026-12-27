@@ -44,6 +44,7 @@ type
     /// <summary>Each refusal has its reason and a sentence with the name of what is in the way.</summary>
     [Test]
     [TestCase('CodeSetsPlace', 'HitCode|code-sets-place|of ucode.pas decides where controls are: it sets left of EdCode', '|')]
+    [TestCase('MadeInCode', 'HitMade|code-sets-place|of a control (fmade)', '|')]
     [TestCase('Heir', 'HitBase|heir|uPlaceHeir.dfm sets left of EdBase', '|')]
     [TestCase('HeirBeside', 'HitBeside|heir|uPlaceHeir.dfm puts HitHeir beside HitBeside', '|')]
     [TestCase('NotInThisFile', 'HitHeir|not-in-this-file|EdMore is set in uPlaceBase.dfm', '|')]

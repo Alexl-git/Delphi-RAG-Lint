@@ -1287,7 +1287,7 @@ Described in [font-report](../../docs/wiki/font-report.md).
 
 ### form-realign
 
-Gives texts that are cut, and labels that run under a field, the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
+Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
 
 ```text
 drag-lint form-realign (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --html] [--output <file>]

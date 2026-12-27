@@ -60,6 +60,7 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 
 - Texts are measured with the fonts of this machine at 96 pixels per inch.
 - Texts that an inherited form changes itself are not checked again after a change of the ancestor.
+- An edit field without a stored height is taken as at most 40 pixels high when its `AutoSize` gives the height; every other control without one as reaching to the end of its parent.
 - A number that is not written in the form file is never added.
 
 See also: [dfm-text-cut](visual-cut), [font-replace](font-replace).

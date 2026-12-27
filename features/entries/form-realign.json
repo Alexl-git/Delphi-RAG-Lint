@@ -4,7 +4,7 @@
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "experimental",
-  "summary": "Gives texts that are cut, and labels that run under a field, the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
+  "summary": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
   "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit.",
   "help": {
     "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
@@ -86,5 +86,11 @@
       "command": "drag-lint form-realign --project <App.dproj>   (every refused finding has its reason)"
     }
   ],
-  "access": "cli-only"
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+  }
 }

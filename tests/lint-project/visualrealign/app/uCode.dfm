@@ -40,4 +40,19 @@ object CodeForm: TCodeForm
       Caption = 'Customer number of the last order'
     end
   end
+  object PanelMade: TPanel
+    Left = 0
+    Top = 74
+    Width = 400
+    Height = 30
+    TabOrder = 1
+    object HitMade: TLabel
+      Left = 8
+      Top = 8
+      Width = 60
+      Height = 13
+      AutoSize = False
+      Caption = 'Customer number of the last order'
+    end
+  end
 end

@@ -73,6 +73,8 @@ const
   RULE_LABEL_OVERLAP = 'dfm-label-overlap';
   OVERLAP_PIXELS = 3;
   SELF_NAME = 'self';
+  { no edit of one line is higher with a font of up to 18 points }
+  EDIT_HEIGHT = 40;
   PLACE_NAMES: array[0..5] of string = ('left', 'top', 'width', 'height', 'align', 'anchors');
   SCALING: array[0..3] of string = ('scaleby', 'scaleforppi', 'changescale', 'scalecontrols');
   FORM_SIZE: array[0..5] of string = ('width', 'height', 'clientwidth', 'clientheight', 'setbounds', 'boundsrect');
@@ -98,9 +100,10 @@ type
     function Target: string;
   end;
 
-  { a control of the form at hand that code places }
+  { a control that code places: one of the form at hand, or one that code makes inside Home }
   TPlacedInCode = record
     Obj: TVisualObject;
+    Home: TVisualObject;
     Sentence: string;
   end;
 
@@ -116,6 +119,7 @@ type
     function InWith(const pWrite: TPlaceWrite): Boolean;
     function SetsPlace(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
     function SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
+    function HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
     function CodeObstacle(const pObj: TVisualObject): TRealignRefusal;
     procedure AddOverlaps(const pForm: TVisualForm; const pObj: TVisualObject; const pNeeds: TList<TRealignNeed>);
     function HeirObstacle(const pForm: TVisualForm; const pObj: TVisualObject): TRealignRefusal;
@@ -268,6 +272,31 @@ begin
     Result:= Format('it sets %s of %s, which may be a control', [pWrite.Name, pWrite.Receiver]);
 end;
 
+{ The controls of the form that become the parent of what the write is about, from the Parent assignments of the same name in its unit.
+  nil when there is none or when one is not known. }
+function THost.HomesOf(const pForm: TVisualForm; const pWrite: TPlaceWrite): TArray<TVisualObject>;
+const
+  ASSIGN = ':=';
+begin
+  Result:= nil;
+  for var Item in FWrites[pWrite.FilePath] do
+  begin
+    if (Item.Name <> 'parent') or (Item.Receiver <> pWrite.Receiver) then
+      Continue;
+    var Code:= FIndex.TextOf(Item.FilePath).CodeOf(Item.Line, Item.Line);
+    var Value:= LowerCase(Copy(Code, Pos(ASSIGN, Code) + ASSIGN.Length, MaxInt)).Split([';'])[0].Trim;
+    if Value.StartsWith(SELF_NAME + '.') then
+      Value:= Value.Substring(SELF_NAME.Length + 1);
+    var Home:= if (Value = SELF_NAME) or SameText(Value, pForm.Root.ObjName) then pForm.Root else ControlNamed(pForm, Value);
+    if (Pos(ASSIGN, Code) = 0) or (Home = nil) then
+    begin
+      Result:= nil;
+      Exit;
+    end;
+    Result:= Result + [Home];
+  end;
+end;
+
 { Another unit: only `Form1.Label1.Left` and `Form1.Width` are about this form. }
 function THost.SetsFromOutside(const pForm: TVisualForm; const pWrite: TPlaceWrite; out pControl: TVisualObject): string;
 begin
@@ -292,7 +321,7 @@ begin
   Result:= TRealignRefusal.None;
   FPlaced.Clear;
   FSized:= '';
-  var Placed: TPlacedInCode;
+  var Placed:= Default(TPlacedInCode);
   var Units:= UnitsOf(pForm);
   for var CodeUnit in Units do
   begin
@@ -313,7 +342,18 @@ begin
           Continue;
         end;
         if Placed.Obj = nil then
-          Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+        begin
+          var Homes:= if Write.Receiver = '' then nil else HomesOf(pForm, Write);
+          if Homes = nil then
+            Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+          for var Home in Homes do
+          begin
+            Placed.Home:= Home;
+            FPlaced.Add(Placed);
+          end;
+          Placed.Home:= nil;
+          Continue;
+        end;
         FPlaced.Add(Placed);
       end;
   end;
@@ -354,8 +394,10 @@ begin
     Exit(TRealignRefusal.Make(rrCodeSetsPlace, FSized));
   for var Placed in FPlaced do
   begin
-    if Placed.Obj.Parent = pObj.Parent then
+    if (if Placed.Home <> nil then Placed.Home else Placed.Obj.Parent) = pObj.Parent then
       Exit(TRealignRefusal.Make(rrCodeSetsPlace, Placed.Sentence));
+    if Placed.Home <> nil then
+      Continue;
     var Up:= pObj.Parent;
     while (Up <> nil) and (Up <> Placed.Obj) do
       Up:= Up.Parent;
@@ -406,6 +448,7 @@ begin
 end;
 
 { The largest place of a control whose file stores everything but the height, as many edits with AutoSize do: down to the end of the parent.
+  An edit whose AutoSize gives the height ends after EDIT_HEIGHT unless it has a large font of its own.
   Known, with Why set. What fits beside this box fits beside the control. }
 function AtMost(const pObj: TVisualObject; const pWhy: string): TVisualRect;
 begin
@@ -417,7 +460,10 @@ begin
   var Width:= pObj.Number('Width');
   if not (Left.Known and Top.Known and Width.Known) then
     Exit;
-  Result:= TVisualRect.Make(TRect.Create(Left.Value, Top.Value, Left.Value + Width.Value, Max(Top.Value + 1, pObj.Parent.Client.Rect.Bottom)));
+  var Bottom:= Max(Top.Value + 1, pObj.Parent.Client.Rect.Bottom);
+  if (pObj.Facts.Role = vrEdit) and (pObj.Flag('AutoSize') = vaYes) and not pObj.Has('Font.Height') and not pObj.Has('Style.Font.Height') then
+    Bottom:= Min(Bottom, Top.Value + EDIT_HEIGHT);
+  Result:= TVisualRect.Make(TRect.Create(Left.Value, Top.Value, Left.Value + Width.Value, Bottom));
   Result.Why:= pWhy;
 end;
 
