@@ -78,6 +78,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --jobs <n>` (1 to 32) looks at the files in n processes; the report is the same as with one. Fewer start when free memory is short, with a warning; a process that fails ends the run with exit code 2. A value that is no number from 1 to 32 is refused; before, it was ignored. With `--timings` the run also names the number of processes and their peak memory.
 - `lint-all --config <file>`: when that file declares no projects and so hides the ones of the workspace file, stderr and the notice `other-project-indexes` name the projects that were not asked.
 - `lint-all --jobs <n>` also shares the project-wide rules and the taint rules among the processes. Measured on the engine project (1,100 files) with 8 processes: 299 seconds instead of 585.
+- `lint` of one large unit reads the uses clauses once instead of again for every question. The largest unit of the engine project (one file, measured alternately with 2.8.0): 80 seconds instead of 91.
 - `repo update-orm` is about 20 times as fast for a table with some 250 columns (108 seconds before, 5 now). The written units are the same.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.

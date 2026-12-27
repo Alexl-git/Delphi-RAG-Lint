@@ -11,6 +11,7 @@ tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Exe
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.FieldSelectDialog.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.HelpIndex.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.LogPaths.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
+tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.MessageLoop.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.ProcRun.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Settings.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test
 tests/plugin/gridcopy/GridCopyCmdTests.dpr	src/delphi-plugin/DragLint.Plugin.Telemetry.pas	reached only through a conditional branch this test does not compile; listing it would pull ToolsAPI into the test

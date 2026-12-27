@@ -70,13 +70,26 @@ begin
   end;
 end;
 
+{ What the message loop of RAD Studio does in one turn: the calls of the threads, then the window messages. }
+procedure PumpOnce(AMs: Integer);
+var
+  Msg: TMsg;
+begin
+  CheckSynchronize(AMs);
+  while PeekMessage(Msg, 0, 0, 0, PM_REMOVE) do
+  begin
+    TranslateMessage(Msg);
+    DispatchMessage(Msg);
+  end;
+end;
+
 function PumpUntil(const ACond: TFunc<Boolean>; AMs: Cardinal): Boolean;
 var
   T0: UInt64;
 begin
   T0:= GetTickCount64;
   repeat
-    CheckSynchronize(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-11-04 int3: test data (pump slice, -99 unset sentinel, child argv position, slow-child factor)
+    PumpOnce(10);  // dl:ok magic-literal@0b14 -- REVIEWED 2026-11-04 int3: test data (pump slice, -99 unset sentinel, child argv position, slow-child factor)
     Result:= ACond();
   until Result or (GetTickCount64 - T0 >= AMs);
 end;
@@ -227,6 +240,27 @@ begin
   Slot.Free;  // dl:ok unprotected-object-free@2824 -- REVIEWED 2026-11-04 int3: the test IS the mid-run Free of the slot; a try-finally would hide the Free it exercises
   Pump(PUMP_QUIET_MS);
   Check('C8 queued answer dropped after the slot is freed', Calls = 0, IntToStr(Calls));
+
+  { C9, C10: the answer has left the queue and waits as a window message when the cancel comes, or the slot dies. }
+  Calls:= 0;
+  Slot:= TCliRunSlot.Create;
+  try
+    Slot.Start(ChildCmd(CHILD_FAST_MS, 'x', Marker('c9')), CLI_ASYNC_STALL_MS,
+      procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
+    Check('C9a the child finished, so the answer is queued', WaitChildDone(Marker('c9')));
+    Check('C9b the queue hands it on', CheckSynchronize(0) and (Calls = 0) and Slot.Running, IntToStr(Calls));
+    Slot.Cancel;
+    Pump(PUMP_QUIET_MS);
+    Check('C9c an answer waiting as a message is dropped by Cancel', Calls = 0, IntToStr(Calls));
+    Slot.Start(ChildCmd(CHILD_FAST_MS, 'x', Marker('c10')), CLI_ASYNC_STALL_MS,
+      procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
+    Check('C10a the child finished, so the answer is queued', WaitChildDone(Marker('c10')));
+    CheckSynchronize(0);
+  finally
+    Slot.Free;
+  end;
+  Pump(PUMP_QUIET_MS);
+  Check('C10b an answer waiting as a message is dropped with its slot', Calls = 0, IntToStr(Calls));
 end;
 
 procedure TestDoneIsSafe;
@@ -278,6 +312,10 @@ begin
     RunCliAsync(ChildCmd(CHILD_FAST_MS, 'x', Marker('e2')),
       procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
     Check('E0 the fast child finished, so its answer is queued; e1 is mid-run', WaitChildDone(Marker('e2')));
+    RunCliAsync(ChildCmd(CHILD_FAST_MS, 'x', Marker('e7')),
+      procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
+    CheckSynchronize(0);  { the answer of e2 now waits as a window message, the one of e7 in the queue }
+    Check('E7 the second fast child finished', WaitChildDone(Marker('e7')) and (Calls = 0), IntToStr(Calls));
     T0:= GetTickCount64;
     Ok:= StopAllCliRuns;
     Check('E1 every worker came back', Ok);
