@@ -1183,6 +1183,7 @@ implementation
 uses
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   TreeSitterLib,
   DRagLint.Lint.QueryRules, { DeclaredTypeAt }  // dl:ok circular-uses@74fa -- REVIEWED 2026-12-25: existing unit cycle through TypedRules2, broken by implementation-only coupling
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
@@ -1364,7 +1365,7 @@ var
   D        : TDictionary<string, Boolean>;
 begin
   D:= TDictionary<string, Boolean>.Create(256);
-  AllowPath:= TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules\builtin-symbols.txt');
+  AllowPath:= RuleDataFile('builtin-symbols.txt');
   if TFile.Exists(AllowPath) then
   begin
     Lines:= TSourceFile.ReadAllLines(AllowPath, TEncoding.ASCII);
@@ -5142,8 +5143,9 @@ var
   begin
     L:= LowerCase(Trim(ATypeText));
     { a type fact names the bare leaf: TArray; T...DynArray are the RTL names of System.Types }
-    Result:= L.StartsWith('tarray<') or L.StartsWith('array of') or L.StartsWith('set of') or MatchStr(L, ['tarray', 'tbytes'])
-      or (L.StartsWith('t') and L.EndsWith('dynarray'));
+    if MatchStr(L, ['tarray', 'tbytes']) then Exit(True);
+    if L.StartsWith('t') and L.EndsWith('dynarray') then Exit(True);
+    Result:= L.StartsWith('tarray<') or L.StartsWith('array of') or L.StartsWith('set of');
   end;
 
   { The target text of the type alias ATypeName (`type TRows = TArray<TRow>;`),

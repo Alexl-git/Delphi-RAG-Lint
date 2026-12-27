@@ -580,6 +580,7 @@ implementation
 uses
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
+  , DRagLint.Core.RuleFiles { RuleDataFile }
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: merging readers drop library rows of a file a project index holds as a conditional copy }
   , System.Classes
@@ -1078,8 +1079,7 @@ begin
   else if (Profile <> '') and not Result.UserProfileFound then
     { 2.3 HOUSEPROF23: a built-in house-style profile (dl-house, ...) from rules\house-profiles.json; a config
       profile of the same name wins, as for the compliance profiles }
-    Result.ApplyHouseProfile(TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir
-      else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
+    Result.ApplyHouseProfile(RuleDataFile(HOUSE_PROFILES_FILE, AArgs.RulesDir), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }

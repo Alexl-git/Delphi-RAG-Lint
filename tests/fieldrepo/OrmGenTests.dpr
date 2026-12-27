@@ -58,6 +58,7 @@ uses
   DRagLint.FieldRepo.FbTypes in '..\\..\\src\\sql\\DRagLint.FieldRepo.FbTypes.pas',
   DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',

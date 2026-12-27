@@ -587,12 +587,14 @@ const
 begin
   Result:= False;
   var Cur: string:= Trim(AType);
+  var ArrayName: TRegEx:= TRegEx.Create(ARRAY_NAME, [roIgnoreCase]);
+  var OneName: TRegEx:= TRegEx.Create('^[\w.]+$');
   var Types: TList<TTSNode>:= TList<TTSNode>.Create;
   try
     for var Hop: Integer:= 0 to MAX_HOPS do
     begin
-      if TRegEx.IsMatch(Cur, ARRAY_NAME, [roIgnoreCase]) then Exit(True);
-      if not TRegEx.IsMatch(Cur, '^[\w.]+$') then Exit;
+      if ArrayName.IsMatch(Cur) then Exit(True);
+      if not OneName.IsMatch(Cur) then Exit;
       if Hop = 0 then CollectAll(TopOf(AAt), 'declType', Types);
       var Next: string:= '';
       for var Decl: TTSNode in Types do

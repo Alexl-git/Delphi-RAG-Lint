@@ -930,6 +930,7 @@ uses
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Doc.Batch in '..\doc\DRagLint.Doc.Batch.pas',
   DRagLint.Doc.Document in '..\doc\DRagLint.Doc.Document.pas',
   DRagLint.Doc.Facts in '..\doc\DRagLint.Doc.Facts.pas',
