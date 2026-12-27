@@ -217,6 +217,7 @@ begin
   AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]);
   var Scoped: Integer:= 0;
   var Reasons: string:= '';
+  var Differs: Boolean:= False;
   for var Round: Integer:= 1 to ROUNDS do
   begin
     var Done: string:= '';
@@ -224,14 +225,14 @@ begin
     var Said: string:= AFx.Run(['index', Folder, '--db', Followed, '--library-db', LibraryDb]).Out;
     if Said.Contains('SCOPED pass') then Inc(Scoped)
     else Reasons:= Reasons + #13#10 + TRegEx.Match(Said, 'whole database because [^\r\n]*').Value;
-    { control: the index of the round before is not the index of this one }
-    if Round = 2 then
-      FRec.Add('edits-' + AName + '-differs', TH2.CompareDb(AFx.Work, Followed, Fresh).Code = 1, 'two different trees compare as equal');
+    { control: the index of the round before is not the index of this one. Edits can cancel each other, so more than one round. }
+    if (Round > 1) and not Differs then Differs:= TH2.CompareDb(AFx.Work, Followed, Fresh).Code = 1;
     TH2.RemoveDb(Fresh);
     AFx.Run(['index', Folder, '--db', Fresh, '--library-db', LibraryDb]);
     var Diff: TH2Diff:= TH2.CompareDb(AFx.Work, Followed, Fresh);
     FRec.Add(RoundId(AName, Round), Diff.Same, Done + #13#10 + Diff.Text);
   end;
+  FRec.Add('edits-' + AName + '-differs', Differs, 'two different trees compare as equal');
   FRec.Add('edits-' + AName + '-scoped', Scoped >= ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
 end;
 
