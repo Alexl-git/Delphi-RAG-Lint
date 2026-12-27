@@ -9,8 +9,7 @@ interface
 uses
   DUnitX.TestFramework,
   DRagLint.Visual.Model,
-  DRagLint.Visual.Text,
-  DRagLint.Visual.TextPlace;
+  DRagLint.Visual.Text;
 
 type
   /// <summary>Font chain and refusals.</summary>
@@ -48,7 +47,8 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.V300formtext.Classes;
+  DLT.V300formtext.Classes,
+  DRagLint.Visual.TextPlace;
 
 const
   DELPHI_5 = 13;

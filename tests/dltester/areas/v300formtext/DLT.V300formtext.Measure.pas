@@ -18,7 +18,7 @@ type
   TDLTV300MeasureTest = class
   strict private
     FMeter: TVisualTextMeter;
-    procedure CheckLikeLabel(const pFont: TVisualFont; const pText: string; const pStyle: TVisualTextStyle; pAutoText: Boolean = False);
+    procedure CheckLikeLabel(const pFont: TVisualFont; const pText: string; const pStyle: TVisualTextStyle);
   public
     /// <summary>One meter for all tests.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -118,7 +118,7 @@ begin
   if pFont.Underline then pTarget.Style:= pTarget.Style + [fsUnderline];
 end;
 
-procedure TDLTV300MeasureTest.CheckLikeLabel(const pFont: TVisualFont; const pText: string; const pStyle: TVisualTextStyle; pAutoText: Boolean);
+procedure TDLTV300MeasureTest.CheckLikeLabel(const pFont: TVisualFont; const pText: string; const pStyle: TVisualTextStyle);
 begin
   var Lbl: TLabel:= TLabel.Create(nil);
   try
