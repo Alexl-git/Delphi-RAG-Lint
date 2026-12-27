@@ -130,7 +130,7 @@ type
   TVisualChange = record
   strict private
     FKind: TVisualChangeKind;
-    FEdits: TArray<TVisualEdit>;
+    FEditList: TArray<TVisualEdit>;
     FFromFont, FToFont: string;
     FOldSize, FNewSize, FNumber: Integer;
   public
@@ -157,7 +157,7 @@ type
     /// <summary>What it does.</summary>
     property Kind: TVisualChangeKind read FKind;
     /// <summary>For Edits: the values.</summary>
-    property EditList: TArray<TVisualEdit> read FEdits;
+    property EditList: TArray<TVisualEdit> read FEditList;
     /// <summary>For Font: the old name.</summary>
     property FromFont: string read FFromFont;
     /// <summary>For Font: the new name.</summary>
@@ -320,7 +320,7 @@ class function TVisualChange.Edits(const pEdits: TArray<TVisualEdit>): TVisualCh
 begin
   Result:= Default(TVisualChange);
   Result.FKind:= vcEdits;
-  Result.FEdits:= pEdits;
+  Result.FEditList:= pEdits;
 end;
 
 class function TVisualChange.Font(const pFrom, pTo: string; pOldSize, pNewSize: Integer): TVisualChange;

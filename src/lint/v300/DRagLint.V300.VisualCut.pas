@@ -354,11 +354,9 @@ begin
     pLook.AddNotJudged(Rule, pObj, if Place.Known then pObj.Bounds.Why else Place.Why);
     Exit;
   end;
-  if pObj.Bounds.Rect.IsEmpty then
-    Exit;
   var Across: Boolean:= not Place.AutoSize or MatchText(pObj.Align, ['alTop', 'alBottom', 'alClient']);
   var Down: Boolean:= (pObj.Facts.Role <> vrGroup) and (not Place.AutoSize or MatchText(pObj.Align, ['alLeft', 'alRight', 'alClient']));
-  if not (Across or Down) then
+  if pObj.Bounds.Rect.IsEmpty or not (Across or Down) then
     Exit;
   if Place.AutoSize then
     UseStoredSize(Place, pObj);
