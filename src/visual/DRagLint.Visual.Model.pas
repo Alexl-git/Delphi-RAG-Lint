@@ -861,7 +861,7 @@ begin
 end;
 
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.PageBounds(const pPage: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points@b14d -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
   { what moves the tabs or changes their height; the table row is for the default of each }
@@ -922,7 +922,7 @@ begin
 end;
 
 { The edge around the client area that is the control's own window frame. }
-function TVisualCalculator.OwnFrame(const pObj: TVisualObject; out pEdge: Integer; out pWhy: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.OwnFrame(const pObj: TVisualObject; out pEdge: Integer; out pWhy: string): Boolean;  // dl:ok too-many-exit-points@e773 -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   pEdge:= 0;
   pWhy:= '';
@@ -987,7 +987,7 @@ begin
   Result:= False;
 end;
 
-function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points@8149 -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   if not pObj.Bounds.Known then
     Exit(TVisualRect.NotKnown(pObj.Bounds.Why));
@@ -1202,7 +1202,7 @@ begin
         Include(Result, Side);
 end;
 
-function TVisualCalculator.RootGrows: TVisualAnswer;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
+function TVisualCalculator.RootGrows: TVisualAnswer;  // dl:ok too-many-exit-points@2123 -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   if FKind <> rkForm then
     Exit(vaNotKnown); { a frame grows when the form it lies on lets it }
