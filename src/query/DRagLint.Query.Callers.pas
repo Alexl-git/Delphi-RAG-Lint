@@ -297,7 +297,7 @@ const
 /// <returns>True when rows were left out.</returns>
 /// <remarks>Lists of up to BUNDLE_MAX_CALLERS rows stay as they are. The choice is the one SelectCallers of the plugin makes: the
 /// sites of the routine itself, else the lines that name its class, else all; so the pop-up shows the same rows from the cut lists
-/// as from the whole ones. Pure.</remarks>
+/// as from the whole ones. Those rows stand first; other rows fill each list up to the limit. Pure.</remarks>
 function CutBundleCallers(const pTargetQName: string; var pResolved, pNames: TQueryCallerRows): Boolean;
 
 /// <summary>The references `usages` reports for <paramref name="AName"/> in one
@@ -1221,6 +1221,19 @@ begin
   end;
 end;
 
+{ pFirst, then the rows of pAll at other sites that pWanted takes, BUNDLE_MAX_CALLERS at most. }
+function FilledUp(const pFirst, pAll: TQueryCallerRows; const pWanted: TFunc<TQueryCallerRow, Boolean>): TQueryCallerRows;
+begin
+  var Taken: THashSet<string>:= THashSet<string>.Create;
+  try
+    for var R: TQueryCallerRow in pFirst do Taken.Add(SiteKeyOf(R));
+    Result:= pFirst + FirstSites(pAll, function(pRow: TQueryCallerRow): Boolean begin Result:= pWanted(pRow) and not Taken.Contains(SiteKeyOf(pRow)); end);
+    if Length(Result) > BUNDLE_MAX_CALLERS then SetLength(Result, BUNDLE_MAX_CALLERS);
+  finally
+    Taken.Free;
+  end;
+end;
+
 { 'Class.Member' of a qualified name; a name with one dot or none stays whole. }
 function ClassMemberOf(const pQName: string): string;
 begin
@@ -1234,6 +1247,8 @@ begin
   if not Result then Exit;
   var Qualified: string:= ClassMemberOf(Trim(pTargetQName));
   var All      : TFunc<TQueryCallerRow, Boolean>:= function(pRow: TQueryCallerRow): Boolean begin Result:= True; end;
+  var AllBound : TQueryCallerRows:= pResolved;
+  var AllNames : TQueryCallerRows:= pNames;
   var Mine     : THashSet<string>:= THashSet<string>.Create;
   var Sent     : THashSet<string>:= THashSet<string>.Create;
   try
@@ -1244,7 +1259,7 @@ begin
       { no site is bound to the routine: the rows of the others only say that the resolver knows the name }
       var OfClass: TQueryCallerRows:= FirstSites(pNames,
         function(pRow: TQueryCallerRow): Boolean begin Result:= (Qualified <> '') and pRow.CodeText.Contains(Qualified); end);
-      pNames   := if Length(OfClass) > 0 then OfClass else FirstSites(pNames, All);
+      pNames   := FilledUp(OfClass, AllNames, All);
       pResolved:= FirstSites(pResolved, All);
       Exit;
     end;
@@ -1258,6 +1273,9 @@ begin
         Result:= SameText(pRow.TargetQName, Trim(pTargetQName)) and (NoNames or Sent.Contains(SiteKeyOf(pRow)));
         if Result and not NoNames then Sent.Remove(SiteKeyOf(pRow));
       end);
+    { the card looks only at the rows above; the others keep the lists as full as they were for another reader }
+    pNames   := FilledUp(pNames, AllNames, All);
+    pResolved:= FilledUp(pResolved, AllBound, function(pRow: TQueryCallerRow): Boolean begin Result:= not SameText(pRow.TargetQName, Trim(pTargetQName)); end);
   finally
     Sent.Free;
     Mine.Free;

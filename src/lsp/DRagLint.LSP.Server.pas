@@ -5574,6 +5574,8 @@ begin
     FCtxCache.Clear;
     QueueContextNotification(FLastOpenPath);
     RepublishRetargeted;
+    { 2.10: in a proxy no request follows that would send the queue, so the client heard of the change with its next document }
+    if Assigned(FNoticeSink) then FlushPending;
   finally
     FWorkLock.Leave;
   end;
@@ -7367,6 +7369,8 @@ begin
         NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);  // dl:ok concat-in-loop@8159 -- arrays of rows, one joined block per open index (two or three), no string
     LapHoverTiming(HT, 'bundle-name-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
+    if Length(ResolvedRows) > BUNDLE_MAX_CALLERS then Res.AddPair('resolvedCallersTotal', TJSONNumber.Create(Length(ResolvedRows)));
+    if Length(NameRows) > BUNDLE_MAX_CALLERS then Res.AddPair('nameCallersTotal', TJSONNumber.Create(Length(NameRows)));
     if CutBundleCallers(Comp.Sel.QualifiedName, ResolvedRows, NameRows) then Res.AddPair('callersCut', TJSONBool.Create(True));
     var SrcCache: TDictionary<string, TArray<string>>:= TDictionary<string, TArray<string>>.Create;
     try

@@ -5,6 +5,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.10.0 -- unreleased
 
+### Small repairs (TAILS300B)
+- `lint-all --companion-db <db>` (repeatable): `speculative-generality` also looks for heirs in the index of the test program, so an interface whose second implementor is a test double is not reported.
+- Language server beside DelphiLSP: when you change the project, the note about its index appears at once; before, it waited for the next opened file.
+
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
 - Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first is on, the others are off.
