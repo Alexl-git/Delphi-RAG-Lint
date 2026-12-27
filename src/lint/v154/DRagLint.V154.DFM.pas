@@ -160,6 +160,7 @@ const
   SEV_INFO    = 'info';
   SEV_WARNING = 'warning';
   CAT_BUGS    = 'bug-patterns';
+  CAT_VISUAL  = 'visual';
   CAT_STRUCT  = 'structure';
 
 type
@@ -196,9 +197,9 @@ end;
 
 class procedure TV154DFMRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_DUP_TAB_ORDER, CAT_BUGS, SEV_INFO,
+  ADecls.Add(V151Rule(RULE_DUP_TAB_ORDER, CAT_VISUAL,SEV_INFO,
     'Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order'));
-  ADecls.Add(V151Rule(RULE_TAB_NOT_VISUAL, CAT_BUGS, SEV_HINT,
+  ADecls.Add(V151Rule(RULE_TAB_NOT_VISUAL, CAT_VISUAL,SEV_HINT,
     'The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row', False));
   ADecls.Add(V151Rule(RULE_CONFLICT_ACCEL, CAT_BUGS, SEV_INFO,
     'Two sibling captions (or two items of one menu level) use the same Alt key -- the second one can not be reached by its underlined letter'));

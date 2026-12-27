@@ -162,7 +162,7 @@ Rules, autofix, suppression markers and project-wide checks.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 307 | 48 |
+| bug-patterns | 304 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 15 | 3 |
@@ -184,7 +184,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| visual | 2 | - |
+| visual | 5 | - |
 | **Total** | **798** | **166** |
 
 | Feature | Surfaces | Status |
@@ -247,6 +247,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
+| [Form rules in one category: visual](visual-rules) | `rules` | experimental |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |

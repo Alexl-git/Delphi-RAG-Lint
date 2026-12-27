@@ -1,5 +1,7 @@
 # Form file rules: tab order, accelerators, shortcuts, actions, hints (DFM, 1.54)
 
+Since 2.10 `dfm-duplicate-tab-order` and `dfm-tab-order-not-visual` are in the category `visual`: see [form rules: the category visual](visual-rules).
+
 Eight checks over the text form file (.dfm) of a unit, and a shipped default for `disallowed-dfm-property`. They run in `lint`
 (on the unit, with its sibling .dfm) and in `lint-all`, in the IDE and in VS Code. A form saved in binary form is read as its text (2.7).
 

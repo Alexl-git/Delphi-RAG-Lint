@@ -1,0 +1,36 @@
+{
+  "id": "v300-visual-category",
+  "title": "Form rules in one category: visual",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "summary": "The form rules about what the user meets (cut text, covered control, Tab order, label accelerator) stand in the category visual",
+  "intro": "Read this to see which rules the category visual holds, which related rules stay elsewhere and what the move means for a configuration.",
+  "help": {
+    "what": "The category visual holds the lint rules about what the person who uses a form meets. The Tab order and label accelerator rules moved here from bug-patterns; ids and defaults did not change, so configuration files and dl:ok markers work as before.",
+    "when": "Use it to see all form rules of this kind together, on the options page or on the command line.",
+    "example": "drag-lint rules --category visual",
+    "flags": "--category `<name>` lists the rules of one category; --json prints them as JSON."
+  },
+  "wikiPage": "visual-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "rules",
+      "example": "drag-lint rules --category visual"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which rules check how my forms look and behave for the user?",
+      "command": "drag-lint rules --category visual"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.8.0",
+    "surfaceHash": "069c27b8db05dbacc99114beaeca2a3a6fd5d0c023b4accf37938567d71e33ba"
+  }
+}

@@ -1525,6 +1525,8 @@ uses
   DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas',
   DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.V300formv11.Category in 'areas\v300formv11\DLT.V300formv11.Category.pas',
+  DLT.Area.V300formv11 in 'areas\v300formv11\DLT.Area.V300formv11.pas',
   DLT.V300formv6.Cut in 'areas\v300formv6\DLT.V300formv6.Cut.pas',
   DLT.Area.V300formv6 in 'areas\v300formv6\DLT.Area.V300formv6.pas',
   DLT.V300FormV1.Classes in 'areas\v300formv1\DLT.V300FormV1.Classes.pas',
