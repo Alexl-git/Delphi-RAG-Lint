@@ -439,13 +439,13 @@ begin
       if RceDeclType(ARoutine.Decl, LWord) = '' then Continue;
       if RceDeclType(LPrefix, LWord) <> '' then Continue;
       { a local of a method inside the method }
-      if TRegEx.IsMatch(LArg, '\bvar\b(?:(?!\bbegin\b)[\s\S])*?\b' + TRegEx.Escape(LWord) + '\s*(?:,[\w\s,]*)?:(?!=)', RX_OPTS) then Continue;  // dl:ok regex-created-in-loop -- a few names of one routine; TRegEx keeps the pattern beside its use
+      if TRegEx.IsMatch(LArg, '\bvar\b(?:(?!\bbegin\b)[\s\S])*?\b' + TRegEx.Escape(LWord) + '\s*(?:,[\w\s,]*)?:(?!=)', RX_OPTS) then Continue;
       if TRegEx.IsMatch(ARoutine.Header, '\b(?:var|out)\s+(?:\w+\s*,\s*)*' + TRegEx.Escape(LWord) + '\b', RX_OPTS) then Continue;
       var LTail: string := Copy(ARoutine.Masked, AClose + 1, MaxInt);
       var LCounts: Boolean := False;  { the variable of a for loop: the loop itself gives it the next value }
       for var L: TRceSpan in ALoops do
         if (L.First <= ADispatch) and (L.Last >= ADispatch) and TRegEx.IsMatch(Copy(ARoutine.Masked, L.First, ADispatch - L.First), '^for\s+' + TRegEx.Escape(LWord) + '\b', RX_OPTS)
-          and not TRegEx.IsMatch(Copy(ARoutine.Masked, AClose + 1, L.Last - AClose), RX_WAIT, RX_OPTS) then  // dl:ok regex-created-in-loop -- a few names of one routine or form; TRegEx keeps the pattern beside its use
+          and not TRegEx.IsMatch(Copy(ARoutine.Masked, AClose + 1, L.Last - AClose), RX_WAIT, RX_OPTS) then  // dl:ok regex-created-in-loop@6d1e -- a few names of one routine or form; TRegEx keeps the pattern beside its use
         begin
           LCounts := True;
           Report(ARoutine, ADispatch, RULE_TASK_CAPTURES_LOCAL, Format(MSG_CAPTURE, [LWord, RceLine(ARoutine, L.First)]));
@@ -524,7 +524,7 @@ begin
     for var I: Integer := 0 to ADfm.Objs.Count - 1 do
     begin
       var O: TRceDfmObj := ADfm.Objs[I];
-      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or (FieldKindOf(O) <> '') then Continue;  // dl:ok regex-created-in-loop -- a few names of one routine or form; TRegEx keeps the pattern beside its use
+      if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or (FieldKindOf(O) <> '') then Continue;  // dl:ok regex-created-in-loop@8042 -- a few names of one routine or form; TRegEx keeps the pattern beside its use
       LNames.Add(O.Name);
       var LFieldName: string;
       if O.Props.TryGetValue('fieldname', LFieldName) then
@@ -577,7 +577,7 @@ begin
   for var I: Integer := 0 to ADfm.Objs.Count - 1 do
   begin
     var O: TRceDfmObj := ADfm.Objs[I];
-    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or  // dl:ok regex-created-in-loop -- a few names of one routine or form; TRegEx keeps the pattern beside its use
+    if (O.Parent <> ADs) or not TRegEx.IsMatch(O.Cls, '^T\w*Field$', RX_OPTS) or  // dl:ok regex-created-in-loop@b578 -- a few names of one routine or form; TRegEx keeps the pattern beside its use
        not SameText(FieldKindOf(O), KIND_CALCULATED) then Continue;
     var LReads: TList<Integer> := TList<Integer>.Create;
     try
