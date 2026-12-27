@@ -39,7 +39,8 @@ type
     /// does not stop the others.</summary>
     [Test]
     procedure TextCut;
-    /// <summary>dfm-caption-cut reports buttons, check boxes, radio buttons and group boxes. Silent: a caption that fits, a picture on the
+    /// <summary>dfm-caption-cut reports buttons, check boxes, radio buttons and group boxes; a TBitBtn with a long word although it has room for
+    /// more lines, because it does not break words as a TButton does. Silent: a caption that fits, a picture on the
     /// button, a split button, a class whose margins nobody measured, a button with room for a long word that is broken.</summary>
     [Test]
     procedure CaptionCut;
@@ -166,7 +167,7 @@ end;
 procedure TDLTV300VisualCutTest.CaptionCut;
 begin
   // positive-control: dfm-caption-cut
-  Assert.AreEqual('uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitWordButton',
+  Assert.AreEqual('uCaption.HitBitWord uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitWordButton',
     Reported(FAll, RULE_CAPTION));
 end;
 

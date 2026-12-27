@@ -464,13 +464,14 @@ begin
     for var Obj in Form.Objects do
       if (Panel = nil) and (Obj.Facts.Role = vrPanel) then
         Panel:= Obj;
+    Panel.SetProp(WrittenProp(Form, 'BevelKind', 'bkTile'));
     Panel.SetProp(WrittenProp(Form, 'DesignSize', '50 40'));
     Form.Calculate;
     var Keeps:= TKeeps.Create;
     var Check: IVisualCheck:= Keeps;
     Keeps.Key:= Panel.Key;
     Assert.IsTrue(SimulateChange(Form, [TVisualChange.Scale(192)], [Check]).Touched);
-    Assert.AreEqual('50x40 100x80 ', Keeps.Seen, 'before and scaled');
+    Assert.AreEqual('100x80 50x40 ', Keeps.Seen, 'scaled, then as before');
     Assert.AreEqual('50 40', Panel.Text('DesignSize'));
   finally
     Form.Free;

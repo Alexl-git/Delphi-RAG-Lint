@@ -191,14 +191,14 @@ object LiveForm: TLiveForm
   object BtnWord: TButton
     Left = 430
     Top = 180
-    Width = 70
+    Width = 90
     Height = 60
     Caption = 'Kundennummernverzeichnis'
     TabOrder = 5
     WordWrap = True
   end
   object ChkWord: TCheckBox
-    Left = 510
+    Left = 530
     Top = 180
     Width = 90
     Height = 60
@@ -209,7 +209,7 @@ object LiveForm: TLiveForm
   object BtnSome: TButton
     Left = 430
     Top = 250
-    Width = 80
+    Width = 90
     Height = 80
     Caption = 'Das Kundennummernverzeichnis hier'
     TabOrder = 7

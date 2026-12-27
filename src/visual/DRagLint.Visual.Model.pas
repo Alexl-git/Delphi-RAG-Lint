@@ -277,8 +277,8 @@ type
     property Height: TVisualValue read FHeight write FHeight;
     /// <summary>Left, Top, Width and Height as one rectangle in the parent's client area. For the form: 0, 0 and its size.</summary>
     property Bounds: TVisualRect read FBounds write FBounds;
-    /// <summary>The area Windows shows children in, from 0, 0: DesignSize where the file stores it, else calculated without the frame of
-    /// the window, of a bsSingle border and of the tabs. The bevel of a panel is inside it. For a repeater: one panel.</summary>
+    /// <summary>The area Windows shows children in, from 0, 0: without the frame of the window, of a bsSingle border and of the tabs. For a page, and
+    /// where the frame is not known, it is the DesignSize the file stores. The bevel of a panel is inside it. For a repeater: one panel.</summary>
     property Client: TVisualRect read FClient write FClient;
     /// <summary>Client without BorderWidth, bevels and Padding of a panel: where aligned children go and where nothing
     /// covers the bevel. In the coordinates of Client. Equal to Client for other parents without Padding; for a group box
@@ -1107,12 +1107,13 @@ begin
       Exit(TVisualRect.NotKnown(Fault));
     Exit(TVisualRect.Make(Rect(0, 0, Wide.Value, Tall.Value)));
   end;
-  if StoredArea(pObj, Stored) and (Stored.X <= pObj.Width.Value) and (Stored.Y <= pObj.Height.Value) then
-    Exit(TVisualRect.Make(Rect(0, 0, Stored.X, Stored.Y)));
   var Edge: Integer;
   var Why: string;
-  if not OwnFrame(pObj, Edge, Why) then
-    Exit(TVisualRect.NotKnown(Why));
+  if not OwnFrame(pObj, Edge, Why) then { a known frame is surer: a DesignSize that differs from it is that of another size of the control }
+    if StoredArea(pObj, Stored) and (Stored.X <= pObj.Width.Value) and (Stored.Y <= pObj.Height.Value) then
+      Exit(TVisualRect.Make(Rect(0, 0, Stored.X, Stored.Y)))
+    else
+      Exit(TVisualRect.NotKnown(Why));
   var Area:= Rect(0, 0, Max(0, pObj.Width.Value - 2 * Edge), Max(0, pObj.Height.Value - 2 * Edge));
   if pObj.Scrolls and BarsAppear(pObj, Area) then
     Exit(TVisualRect.NotKnown('scroll bars take room in ' + pObj.ObjName));

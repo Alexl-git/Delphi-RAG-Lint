@@ -1,5 +1,5 @@
 inherited AreaHeir: TAreaHeir
-  inherited Boxed: TPanel
+  inherited Bevelled: TPanel
     Width = 120
   end
   inherited Tabs: TPageControl

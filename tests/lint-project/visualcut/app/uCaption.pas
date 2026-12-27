@@ -3,7 +3,7 @@ unit uCaption;
 interface
 
 uses
-  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, cxCheckBox;
+  Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.Buttons, cxCheckBox;
 
 type
   TCaptionForm = class(TForm)
@@ -12,6 +12,7 @@ type
     HitCxCheck: TcxCheckBox;
     OkWordButton: TButton;
     HitWordButton: TButton;
+    HitBitWord: TBitBtn;
     HitButton: TButton;
     HitButtonLines: TButton;
     HitCheck: TCheckBox;

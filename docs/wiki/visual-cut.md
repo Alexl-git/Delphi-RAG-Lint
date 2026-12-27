@@ -30,7 +30,8 @@ The cause is the font size when the text fits with the font of the parent, a con
 * The text is measured and drawn in memory with the same Windows calls that the VCL uses. Only drawn pixels count, so a blank at the end or the empty part of a line is no loss. From
   two columns or two rows on, or half a line of several, the control is reported.
 * The room is the control without the margin of its class. The margins were measured on drawn controls.
-* With WordWrap a button, a check box and a TcxLabel break a word that is longer than the line, a TLabel and a TStaticText do not. The lines are counted that way.
+* With WordWrap a TButton, a check box, a radio button and a TcxLabel break a word that is longer than the line. A TLabel, a TStaticText, a TBitBtn and a TcxButton do not:
+  there the word is cut. Both were measured on 1620 drawn captions.
 * A control in an ancestor form is reported there, once. A form that gives it a larger font reports the texts which are cut only by that font, on the line of the font.
   A frame has no font of its own: a text in it is reported in the first form with the frame, on the line of the frame.
 

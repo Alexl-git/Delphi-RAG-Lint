@@ -14,11 +14,23 @@ object AreaForm: TAreaForm
       41)
     TabOrder = 0
   end
+  object Bevelled: TPanel
+    Left = 200
+    Top = 0
+    Width = 100
+    Height = 50
+    BevelKind = bkTile
+    DesignSize = (
+      96
+      46)
+    TabOrder = 6
+  end
   object Broken: TPanel
     Left = 100
     Top = 0
     Width = 100
     Height = 50
+    BevelKind = bkTile
     DesignSize = (
       100)
     TabOrder = 1
