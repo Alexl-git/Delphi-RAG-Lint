@@ -747,6 +747,8 @@ uses
   DLT.Area.V270extr27 in 'areas\v270extr27\DLT.Area.V270extr27.pas',
   DLT.V270extr27.StoredFacts in 'areas\v270extr27\DLT.V270extr27.StoredFacts.pas',
   DLT.V270extr27.BinaryForms in 'areas\v270extr27\DLT.V270extr27.BinaryForms.pas',
+  DLT.Area.V290speed29 in 'areas\v290speed29\DLT.Area.V290speed29.pas',
+  DLT.V290speed29.OneFile in 'areas\v290speed29\DLT.V290speed29.OneFile.pas',
   DLT.Area.V290lintspeed29a in 'areas\v290lintspeed29a\DLT.Area.V290lintspeed29a.pas',
   DLT.V290lintspeed29a.NarrowedRuns in 'areas\v290lintspeed29a\DLT.V290lintspeed29a.NarrowedRuns.pas',
   DLT.Area.V300r8 in 'areas\v300r8\DLT.Area.V300r8.pas',

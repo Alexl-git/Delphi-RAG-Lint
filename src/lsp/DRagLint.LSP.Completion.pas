@@ -475,6 +475,7 @@ uses
   DRagLint.V280.CompilerNeeds,
   DRagLint.Doc.Regions
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
+  , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
   , DRagLint.Lint.QueryRules { TQueryTypeOracleScope -- the .scm rules' type oracle (O2) }
   , DRagLint.Lint.HouseStyle { THouseStyleFilter: house-style params on the IDE path (2.4 HOUSEPROFB24) }
   , DRagLint.Core.Encoding  { TSourceFile.Report }
@@ -1329,8 +1330,10 @@ begin
     if AStore <> nil then QueryOracle:= CreateStoreTypeOracle(AStore, AStore.FindFileIdByPath(AFile));
     var QueryScope:= TQueryTypeOracleScope.Create(QueryOracle);
     try
+      InReachBeginRun; { 2.9: the uses clauses once for this check; dropped with it }
       Findings:= ALinter.LintFile(AFile);
     finally
+      InReachEndRun;
       QueryScope.Free;
     end;
     { When a store is present, the precise type-aware built-in supersedes the
