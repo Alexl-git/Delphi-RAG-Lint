@@ -39,6 +39,7 @@
 	.light_callback
 	.light_counts
 	.light_note
+	.light_rule_silent
 	.no_start
 	.one_creation_is_possible
 	.possible_one_thread

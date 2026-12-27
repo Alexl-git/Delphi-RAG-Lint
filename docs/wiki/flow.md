@@ -78,7 +78,7 @@ Looks at the whole project, so it takes no `--from`. It reports, it never change
 | `lock-order` | holds lock A, waits for lock B | holds lock B, waits for lock A |
 | `callback-under-lock` | an event or callback runs while a lock is held | its handlers, as far as they are known |
 
-The first three are the findings of the rules `main-thread-deadlock` and `waitfor-synchronize-deadlock`: same code, same number.
+The first three are the findings of the rules `main-thread-deadlock` and `waitfor-synchronize-deadlock`: same code, same number; on a platform library or a `--shallow` index the rules are silent and the report calls these possible.
 
 * `PROVED`: both sides are shown, each with the calls from the start of its thread, and both name the same lock. They can
   meet; whether they do is a matter of time.

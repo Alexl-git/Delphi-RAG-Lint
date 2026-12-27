@@ -37,7 +37,7 @@ with the number of other places when there are more.
 
 ## What it needs to see
 
-Both sides must be proven. If one is not certain, the rule is silent.
+Both sides must be proven. If one is not certain, the rule is silent. In the index of a platform library, or one made with `--shallow`, no side is certain, because the uses of variables are not in it.
 
 * **The main thread waits** for a lock (`TCriticalSection`, `EnterCriticalSection`, `TMonitor.Enter`,
   `TMultiReadExclusiveWriteSynchronizer`, `TThreadList.LockList`), or with
