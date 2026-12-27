@@ -10,7 +10,7 @@
     entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1)) @warn
   (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
-  (#match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
+  (#match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract(?!File)|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-match? @b1 "^'[^']*'$")
 )
 (
@@ -18,8 +18,8 @@
     entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1 . (_) @b2)) @warn
   (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
-  (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
-  (#match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
+  (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract(?!File)|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
+  (#match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract(?!File)|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-match? @b2 "^'[^']*'$")
   (#not-eq? @b1 @b2)
 )
@@ -28,8 +28,8 @@
     entity: [(identifier) (exprDot)] @fn
     args: (exprArgs . (_) . (_) @b1 (_)? @b2)) @warn
   (#match? @fn "^(?i)((System\\.)?(Math|StrUtils)\\.)?IfThen$")
-  (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
-  (#not-match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
+  (#not-match? @b1 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract(?!File)|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
+  (#not-match? @b2 "\\b(Add|Append|Ask|Call|Clear|Close|Connect|Copy|Create|Delete|Download|Exec|Execute|Extract(?!File)|Fetch|Free|Inc|Dec|Insert|InputBox|Load|Log|Move|Next|Open|Pop|Post|Prompt|Push|Query|Read|Remove|Run|Save|Send|Show|Start|Stop|Update|Write)(Box|[A-Z][A-Za-z0-9_]*)?\\s*\\(")
   (#not-eq? @b1 @b2)
   (#match? @warn "(?is)^(?:(?:System\\.)?(?:Math|StrUtils)\\.)?IfThen\\s*\\([^,]*(\\bAssigned\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\2\\s*[.^\\[]|(?<![\\w.])([\\w.]+)\\s*(?:<>|=)\\s*nil\\b[^,]*,.*(?<![\\w.])\\3\\s*[.^\\[]|\\bLength\\s*\\(\\s*([\\w.]+)\\s*\\)[^,]*,.*(?<![\\w.])\\4\\s*\\[|(?<![\\w.])([A-Za-z]\\w*)\\s*(?:(?:>=?|<[=>]?)\\s*-?[0-9]+|=\\s*(?:0|-1)\\b)[^,]*,.*(?:\\[\\s*\\5\\s*\\]|(?:/|\\bdiv|\\bmod)\\s*\\5\\b)|\\bnil\\s*(?:<>|=)\\s*([\\w.]+)[^,]*,.*(?<![\\w.])\\6\\s*[.^\\[]|(?<![\\w.])(?:-?[0-9]+\\s*(?:>=?|<[=>]?)|(?:0|-1)\\s*=)\\s*([A-Za-z]\\w*)\\b(?!\\s*[.(\\[])[^,]*,.*(?:\\[\\s*\\7\\s*\\]|(?:/|\\bdiv|\\bmod)\\s*\\7\\b)|(?<![\\w.])([\\w.]+)\\.Count\\s*(?:>=?|<>|=)\\s*[0-9]+[^,]*,.*(?<![\\w.])\\8\\s*\\[)")
 )

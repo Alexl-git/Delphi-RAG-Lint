@@ -1254,7 +1254,9 @@ begin
     CmpCollect(FRoot, 'declProp', L);
     for var P: TTSNode in L do
       if P.ChildByField('getter').IsNull and (not P.ChildByField('setter').IsNull) and (not P.ChildByField('type').IsNull)
-         and not HasChild(P, 'kWriteonly') then
+         and not HasChild(P, 'kWriteonly')
+         { 2.10: a secret is given to the object and not handed out again }
+         and not TRegEx.IsMatch(Txt(P.ChildByField('name')), '(?i)(password|passwd|passphrase|pwd|secret)') then
         Emit(CMP_WRITE_ONLY_PROPERTY_RULE, SEV_HINT,
           Format('Property %s can be written but not read: the Object Inspector and the debugger cannot show it and ' +
             'callers cannot check it. Add a read accessor or make it a Set%s method', [Txt(P.ChildByField('name')),

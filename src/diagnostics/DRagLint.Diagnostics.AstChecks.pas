@@ -4006,6 +4006,20 @@ var
     end;
   end;
 
+  { The statement N belongs to; N itself outside one. }
+  function StatementOf(const N: TTSNode): TTSNode;
+  begin
+    Result:= N;
+    var Up: TTSNode:= N.Parent;
+    while not Up.IsNull do
+    begin
+      if MatchStr(Up.NodeType, ['block', 'defProc', 'lambda', 'try', 'case', 'for', 'foreach', 'repeat']) then Break;
+      Result:= Up;
+      if MatchStr(Up.NodeType, ['statement', 'assignment', 'if', 'ifElse', 'while']) then Break;
+      Up:= Up.Parent;
+    end;
+  end;
+
   { 1.45 lane la (rows 1, 18-20): the type of an operand. The declared type of a plain
     identifier (LookupType) answers first, exactly as before; an identifier that map cannot
     type (no declaration, or AMBIGUOUS) and every dotted chain or call (`Rec.Total`,
@@ -4643,7 +4657,9 @@ var
             if OperandType(A0, T) then
             begin
               var Tl: string:= LowerCase(Trim(T));
-              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte) then
+              if MatchStr(Tl, ['nativeint', 'nativeuint', 'intptr', 'uintptr', 'ptrint', 'ptruint']) and not InNarrowBranch(PF.RawSrc, N.StartByte)
+                { 2.10: Integer(P) xor Integer(P shr 32): the statement takes the high half too }
+                and not TRegEx.IsMatch(NodeStr(StatementOf(N)), '(?i)\b' + TRegEx.Escape(NodeStr(A0)) + '\s+shr\s+32\b') then
               begin
                 P:= Entity.StartPoint;
                 F:= Default(TLintFinding);

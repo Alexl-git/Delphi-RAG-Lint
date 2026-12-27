@@ -105,6 +105,13 @@ type
     [TestCase('HasCertificate', 'tls-verification-disabled|function HasPeerCertificate: Boolean;~begin~  Result := True;~end;|-', '|')]
     [TestCase('FillOfOwnRecord', 'wrong-size-memory-op|procedure P;~var S: TFakeString;~begin~  FillChar(S, SizeOf(S), 0);~end;|-', '|')]
     [TestCase('FillOfAnsiString', 'wrong-size-memory-op|procedure P;~var S: AnsiString;~begin~  FillChar(S, SizeOf(S), 0);~end;|8', '|')]
+    [TestCase('BothHalvesTaken', 'nativeint-truncation|function H(P: NativeInt): Integer;~begin~  Result := Integer(P) xor Integer(P shr 32);~end;|-', '|')]
+    [TestCase('HighHalfLost', 'nativeint-truncation|function H(P: NativeInt): Integer;~begin~  Result := Integer(P);~end;|7', '|')]
+    [TestCase('AttributeNoGuid', 'guid-on-generic-interface|type~  IA<T> = interface~    [HPPGEN(''x'')]~    function G: T;~  end;|-', '|')]
+    [TestCase('GuidOfGeneric', 'guid-on-generic-interface|type~  IA<T> = interface~    [''{0C6C22BE-DBFD-4EBE-9E32-6E4BBA8AC382}'']~    function G: T;~  end;|6', '|')]
+    [TestCase('PasswordWriteOnly', 'write-only-property|type~  TA = class~  private~    FP: string;~  public~    property Password: string write FP;~  end;|-', '|')]
+    [TestCase('NameWriteOnly', 'write-only-property|type~  TA = class~  private~    FP: string;~  public~    property FileName: string write FP;~  end;|10', '|')]
+    [TestCase('IfThenPathOnly', 'ifthen-both-branches|function F(const S: string): string;~begin~  Result := IfThen(S <> '''', ExtractFilePath(S), ''x'');~end;|-', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
     /// <param name="pRule">The rule.</param>
@@ -149,6 +156,9 @@ uses
 // positive-control: same-call-twice-in-a-row
 // positive-control: raw-record-write
 // positive-control: invisible-char
+// positive-control: nativeint-truncation
+// positive-control: guid-on-generic-interface
+// positive-control: write-only-property
 // positive-control: double-free
 // positive-control: assign-override-unsafe-cast
 // positive-control: tls-verification-disabled
