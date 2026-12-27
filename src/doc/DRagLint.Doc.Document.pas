@@ -1129,7 +1129,7 @@ begin
   if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
      SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;
   Inc(GExistingDocReads);
-  Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath));
+  Src:= TSourceFile.ReadAllText(APath);
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
   // ascending, so FindDocRegionAbove can reject a region separated from ASym
   // by an intervening declaration (see its header comment).
@@ -1290,7 +1290,7 @@ begin
   Result.Line    := ASym.StartLine;
   if (Path = '') or (not TFile.Exists(Path)) then Exit;
 
-  Src:= TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(Path));
+  Src:= TSourceFile.ReadAllText(Path);
 
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
   // ascending, so FindDocRegionAbove can reject a region separated from ASym

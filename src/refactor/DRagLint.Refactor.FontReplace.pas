@@ -172,6 +172,8 @@ const
   PLAN_ID_LENGTH = 12;
   POINTS_PER_INCH = 72;
   FORM_EXTENSION = '.dfm';
+  UTF16_NAME = 'utf16-bom'; { as TextFileEncodingName says it }
+  UTF16_MARK = #$FEFF; { the shared reader leaves the byte order mark of a UTF-16 file in the text }
   LAST_ASCII = #126;
   { controls without AutoSize that never grow with their caption }
   FIXED_CLASSES: array[0..5] of string = ('TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TcxButton');
@@ -223,6 +225,7 @@ type
     function ChangedForm(const pPath: string; const pBytes: TBytes): TBytes;
     function ChangedCode(const pPath: string; const pBytes: TBytes): TBytes;
     procedure BuildOutputs;
+    procedure RefuseUtf16Forms;
     procedure FindHeldFiles;
   public
     constructor Create(const pRequest: TFontRequest; const pFiles: TArray<string>);
@@ -753,11 +756,16 @@ function TPlanner.ChangedCode(const pPath: string; const pBytes: TBytes): TBytes
 begin
   var Text: string;
   var FileFormat:= TTextFileFormat.Decode(pBytes, Text);
-  if Text <> FTexts[LowerCase(pPath)] then
+  if FileFormat.Loses then
+    raise EDfmValueEdit.Create('it holds a character that is not valid in its encoding and would be lost');
+  { the places count the mark, and Encode writes it by itself }
+  var Marked: Boolean:= FTexts[LowerCase(pPath)] = UTF16_MARK + Text;
+  if not Marked and (Text <> FTexts[LowerCase(pPath)]) then
     raise EDfmValueEdit.Create('its encoding is not clear: two readers give two texts');
-  var Again:= FileFormat.Encode(Text);
+  var Again:= FileFormat.Encode(Text, pPath);
   if (Length(Again) <> Length(pBytes)) or not CompareMem(@Again[0], @pBytes[0], Length(pBytes)) then
     raise EDfmValueEdit.Create('its encoding is not clear: written back, it would not have the same bytes');
+  if Marked then Text:= UTF16_MARK + Text;
   { from the end, so that the positions before stay true }
   var Order:= TList<Integer>.Create;
   try
@@ -779,7 +787,7 @@ begin
   finally
     Order.Free;
   end;
-  Result:= FileFormat.Encode(Text);
+  Result:= FileFormat.Encode(if Marked then Text.Substring(1) else Text, pPath);
 end;
 
 { The id covers every file with a place, chosen or not, so a choice made from a plan can be checked against a later one. }
@@ -850,6 +858,26 @@ begin
     end;
 end;
 
+{ The form reader finds no font in a UTF-16 form. Changing the code beside it alone would be half a change; with --select the user
+  chose the places. }
+procedure TPlanner.RefuseUtf16Forms;
+begin
+  if FRequest.HasIds then
+    Exit;
+  for var Path in FFiles do
+    if SameText(ExtractFileExt(Path), FORM_EXTENSION) and FileExists(Path) and not TSourceFile.WasUnreadable(Path) then
+    begin
+      var Text: string;
+      var Name: string:= TextFileEncodingName(TTextFileFormat.ReadFile(Path, Text));
+      if (Name <> UTF16_NAME) or not ContainsText(Text, FRequest.FromFont) then
+        Continue;
+      var Problem: TFontFileProblem;
+      Problem.FilePath:= Path;
+      Problem.Why:= 'the form is UTF-16 and names the font; forms are read as ANSI or UTF-8: save it as one of these first';
+      FPlan.RefusedFiles:= FPlan.RefusedFiles + [Problem];
+    end;
+end;
+
 procedure TPlanner.FindHeldFiles;
 
   procedure Add(const pPath, pWhy: string);
@@ -896,6 +924,7 @@ begin
   AddNotes;
   Choose;
   BuildOutputs;
+  RefuseUtf16Forms;
   FindHeldFiles;
   Result:= FPlan;
 end;
