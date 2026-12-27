@@ -19,7 +19,7 @@ type
     FForm: TVisualForm;
     procedure Load(const pFixture: string);
     function Obj(const pKey: string): TVisualObject;
-    function Describe(const pForm: TVisualForm): string;
+    class function Describe(const pForm: TVisualForm): string; static;
   public
     /// <summary>Reads Layout.dfm.</summary>
     [Setup] procedure Setup;
@@ -177,7 +177,7 @@ begin
   Assert.IsNotNull(Result, 'no object ' + pKey);
 end;
 
-function TDLV300FormModelTest.Describe(const pForm: TVisualForm): string;
+class function TDLV300FormModelTest.Describe(const pForm: TVisualForm): string;
 begin
   var Lines:= TStringBuilder.Create;
   try

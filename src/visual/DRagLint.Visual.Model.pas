@@ -743,16 +743,16 @@ type
     FKind: TVisualRootKind;
     FOrigins: TArray<TVisualRect>; { of each object: the top left corner of its client area in the form; only Left, Top }
     function OwnFrame(const pObj: TVisualObject; out pEdge: Integer; out pWhy: string): Boolean;
-    function Ctl3D(const pObj: TVisualObject): Boolean;
-    function BorderWidth(const pObj: TVisualObject): TVisualValue;
-    function BevelWidth(const pObj: TVisualObject; const pSide: string): TVisualValue;
+    class function Ctl3D(const pObj: TVisualObject): Boolean; static;
+    class function BorderWidth(const pObj: TVisualObject): TVisualValue; static;
+    class function BevelWidth(const pObj: TVisualObject; const pSide: string): TVisualValue; static;
     function PageBounds(const pPage: TVisualObject): TVisualRect;
     function ClientOf(const pObj: TVisualObject): TVisualRect;
     function InnerOf(const pObj: TVisualObject): TVisualRect;
-    function BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean;
-    function ActivePageOf(const pPages: TVisualObject): TVisualObject;
+    class function BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean; static;
+    class function ActivePageOf(const pPages: TVisualObject): TVisualObject; static;
     function RootGrows: TVisualAnswer;
-    function Grows(const pObj: TVisualObject; const pAxis: TAxis; const pParent: TVisualAnswer; const pSize: TVisualValue): TVisualAnswer;
+    class function Grows(const pObj: TVisualObject; const pAxis: TAxis; const pParent: TVisualAnswer; const pSize: TVisualValue): TVisualAnswer; static;
     procedure SetSize(const pObj: TVisualObject);
     procedure SetRootSize(const pObj: TVisualObject);
     procedure SetPlace(const pObj: TVisualObject);
@@ -861,7 +861,7 @@ begin
 end;
 
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject): TVisualRect;
+function TVisualCalculator.PageBounds(const pPage: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
   { what moves the tabs or changes their height; the table row is for the default of each }
@@ -903,7 +903,7 @@ begin
   Result:= TVisualRect.Make(Area);
 end;
 
-function TVisualCalculator.Ctl3D(const pObj: TVisualObject): Boolean;
+class function TVisualCalculator.Ctl3D(const pObj: TVisualObject): Boolean;
 begin
   var Up:= pObj; { ParentCtl3D is True until Ctl3D is written; a form starts with True }
   while Up <> nil do
@@ -916,13 +916,13 @@ begin
 end;
 
 { BorderWidth of TWinControl takes room outside the client area; TCustomPanel has one of its own that is painted inside. }
-function TVisualCalculator.BorderWidth(const pObj: TVisualObject): TVisualValue;
+class function TVisualCalculator.BorderWidth(const pObj: TVisualObject): TVisualValue;
 begin
   Result:= NumberOrZero(pObj, PROP_BORDER_WIDTH);
 end;
 
 { The edge around the client area that is the control's own window frame. }
-function TVisualCalculator.OwnFrame(const pObj: TVisualObject; out pEdge: Integer; out pWhy: string): Boolean;
+function TVisualCalculator.OwnFrame(const pObj: TVisualObject; out pEdge: Integer; out pWhy: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   pEdge:= 0;
   pWhy:= '';
@@ -940,7 +940,7 @@ begin
     Exit(False);
   end;
   var Style: string;
-  if not (Facts.Role in [vrPages, vrPage, vrForm]) then
+  if Facts.Role not in [vrPages, vrPage, vrForm] then
     if pObj.TextOrDefault(PROP_BORDER_STYLE, Style) then
     begin
       if SameText(Style, 'bsSingle') then
@@ -968,7 +968,7 @@ begin
 end;
 
 { A scroll bar takes room as soon as a child reaches over the edge. }
-function TVisualCalculator.BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean;
+class function TVisualCalculator.BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean;
 begin
   if pObj.Has('HorzScrollBar.Range') or pObj.Has('VertScrollBar.Range') then
     Exit(True);
@@ -979,23 +979,25 @@ begin
       var Y:= Child.Number(PROP_TOP);
       var W:= Child.Number(PROP_WIDTH);
       var H:= Child.Number(PROP_HEIGHT);
-      if X.Known and W.Known and (X.Value + W.Value > pClient.Right) or Y.Known and H.Known and (Y.Value + H.Value > pClient.Bottom) then
+      if X.Known and W.Known and (X.Value + W.Value > pClient.Right) then
+        Exit(True);
+      if Y.Known and H.Known and (Y.Value + H.Value > pClient.Bottom) then
         Exit(True);
     end;
   Result:= False;
 end;
 
-function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;
+function TVisualCalculator.ClientOf(const pObj: TVisualObject): TVisualRect;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   if not pObj.Bounds.Known then
     Exit(TVisualRect.NotKnown(pObj.Bounds.Why));
   if pObj.Parent = nil then
     case FKind of
       rkForm:
-        if not pObj.Has('ClientWidth') then
-          Exit(TVisualRect.NotKnown('the form scrolls, so the file stores its size with the window frame, which depends on Windows'))
+        if pObj.Has('ClientWidth') then
+          Exit(pObj.Bounds)
         else
-          Exit(pObj.Bounds);
+          Exit(TVisualRect.NotKnown('the form scrolls, so the file stores its size with the window frame, which depends on Windows'));
       rkFrame: Exit(pObj.Bounds);
       rkDataModule: Exit(TVisualRect.NotKnown('a data module has no client area'));
     else
@@ -1004,11 +1006,11 @@ begin
   if pObj.Facts.Role = vrRepeater then
   begin
     var Wide:= StoredNumber(pObj, 'PanelWidth');
-    var High:= StoredNumber(pObj, 'PanelHeight');
+    var Tall:= StoredNumber(pObj, 'PanelHeight');
     var Fault: string;
-    if FirstUnknown([Wide, High], Fault) then
+    if FirstUnknown([Wide, Tall], Fault) then
       Exit(TVisualRect.NotKnown(Fault));
-    Exit(TVisualRect.Make(Rect(0, 0, Wide.Value, High.Value)));
+    Exit(TVisualRect.Make(Rect(0, 0, Wide.Value, Tall.Value)));
   end;
   var Edge: Integer;
   var Why: string;
@@ -1020,7 +1022,7 @@ begin
   Result:= TVisualRect.Make(Area);
 end;
 
-function TVisualCalculator.BevelWidth(const pObj: TVisualObject; const pSide: string): TVisualValue;
+class function TVisualCalculator.BevelWidth(const pObj: TVisualObject; const pSide: string): TVisualValue;
 begin
   var Style: string;
   if not pObj.TextOrDefault(pSide, Style) then
@@ -1149,7 +1151,7 @@ begin
 end;
 
 { The page the form opens with; nil when the file does not say. }
-function TVisualCalculator.ActivePageOf(const pPages: TVisualObject): TVisualObject;
+class function TVisualCalculator.ActivePageOf(const pPages: TVisualObject): TVisualObject;
 const
   BY_NAME: array[0..2] of string = ('ActivePage', 'Properties.ActivePage', 'ActiveCard');
 begin
@@ -1200,7 +1202,7 @@ begin
         Include(Result, Side);
 end;
 
-function TVisualCalculator.RootGrows: TVisualAnswer;
+function TVisualCalculator.RootGrows: TVisualAnswer;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-26 FORM-V1: one guard for each reason why it is not known
 begin
   if FKind <> rkForm then
     Exit(vaNotKnown); { a frame grows when the form it lies on lets it }
@@ -1219,7 +1221,7 @@ begin
   Result:= vaNotKnown; { bsNone: code places it }
 end;
 
-function TVisualCalculator.Grows(const pObj: TVisualObject; const pAxis: TAxis; const pParent: TVisualAnswer;
+class function TVisualCalculator.Grows(const pObj: TVisualObject; const pAxis: TAxis; const pParent: TVisualAnswer;
   const pSize: TVisualValue): TVisualAnswer;
 begin
   if pParent = vaNo then

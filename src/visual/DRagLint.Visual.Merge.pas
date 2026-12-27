@@ -26,7 +26,7 @@ type
     FClasses: IVisualClasses;
     FModules: TObjectDictionary<TFormFile, TVisualForm>; { the forms controllers were looked up in; without class facts }
     FByName: TObjectDictionary<string, TList<TFormFile>>; { by the name of the form object }
-    function Build(const pSource: TFormFile; const pClasses: IVisualClasses): TVisualForm;
+    class function Build(const pSource: TFormFile; const pClasses: IVisualClasses): TVisualForm; static;
     function ModuleOf(const pSource: TFormFile): TVisualForm;
     procedure FindControllers(const pForm: TVisualForm);
     function FindController(const pForm: TVisualForm; const pObj: TVisualObject; const pName: string; out pWhy: string): TVisualObject;
@@ -235,7 +235,7 @@ begin
   inherited;
 end;
 
-function TVisualMerge.Build(const pSource: TFormFile; const pClasses: IVisualClasses): TVisualForm;
+class function TVisualMerge.Build(const pSource: TFormFile; const pClasses: IVisualClasses): TVisualForm;
 begin
   if Length(pSource.Objects) = 0 then
     raise EDfmReadError.CreateFmt('no object in the form file: %s', [pSource.Path]);
