@@ -152,6 +152,11 @@ type
   /// unhandled one into error[unreadable-file] and exit 2 instead of FATAL.</remarks>
   ESourceUnreadable = class(EInOutError);
 
+  /// <summary>A change that was not written: a file of it cannot hold the new text, or would lose characters. Nothing of the
+  /// change is on disk.</summary>
+  /// <remarks>The command line turns an unhandled one into "REFUSED (not-written)" and exit 2 instead of FATAL.</remarks>
+  ETextNotWritten = class(EEncodingError);
+
   /// <summary>2.7 LOCK27: a settings file of the run exists and could not be read. The run must stop: other settings
   /// would give another answer than the one the user configured.</summary>
   ESettingsUnreadable = class(ESourceUnreadable);
@@ -650,7 +655,15 @@ class function TSourceFile.DecodeText(const pBytes: TBytes): string;
 begin
   var Bom: Integer;
   var Enc: TEncoding:= EncodingOf(pBytes, Bom);
-  Result:= if Length(pBytes) > Bom then Enc.GetString(pBytes, Bom, Length(pBytes) - Bom) else '';
+  if Length(pBytes) = Bom then Exit('');
+  if (Enc <> TEncoding.UTF8) or IsValidUtf8(pBytes) then Exit(Enc.GetString(pBytes, Bom, Length(pBytes) - Bom));
+  { a stray byte behind a UTF-8 mark: TEncoding.UTF8 raises, this one reads it as U+FFFD }
+  var Lenient: TEncoding:= TMBCSEncoding.Create(CP_UTF8, 0, 0);
+  try
+    Result:= Lenient.GetString(pBytes, Bom, Length(pBytes) - Bom);
+  finally
+    Lenient.Free;
+  end;
 end;
 
 class function TSourceFile.WasUnreadable(const pPath: string): Boolean;

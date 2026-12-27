@@ -435,7 +435,8 @@ function DecodeSource(const pBytes: TBytes; out pEncoding: TEncoding): string;
 /// <param name="pText">The text.</param>
 /// <param name="pEncoding">The file's encoding from DecodeSource.</param>
 /// <returns>The bytes, with the BOM the file had.</returns>
-/// <exception cref="EEncodingError">The text holds U+FFFD: bytes of the file were not valid in its encoding.</exception>
+/// <exception cref="ETextNotWritten">The text holds U+FFFD (bytes of the file were not valid in its encoding), or a character that
+/// the encoding does not have.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.TRepairFile.Save (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.BuildGateFiles (DRagLint.Refactor.NarrowParam.pas) (+3 more)</para>
@@ -1579,8 +1580,11 @@ const
   CUnreadable = #$FFFD; // what stands for bytes that are not valid in the encoding: the file's own are lost
 begin
   if pText.Contains(CUnreadable) then
-    raise EEncodingError.Create('not written: the file holds a character that is not valid in its encoding and would be lost');
-  Result:= pEncoding.GetPreamble + pEncoding.GetBytes(pText);
+    raise ETextNotWritten.Create('not written: the file holds a character that is not valid in its encoding and would be lost');
+  Result:= pEncoding.GetBytes(pText);
+  if pEncoding.GetString(Result) <> pText then
+    raise ETextNotWritten.Create('not written: the new text holds a character that the encoding of the file does not have; save the file as UTF-8 first');
+  Result:= pEncoding.GetPreamble + Result;
 end;
 
 function ReadSourceLines(const pPath: string): TArray<string>;
