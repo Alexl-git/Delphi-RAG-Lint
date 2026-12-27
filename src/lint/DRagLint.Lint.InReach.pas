@@ -120,6 +120,8 @@ type
     Ancestors: TDictionary<Int64, TArray<Int64>>;
     Paths    : TDictionary<Int64, string>;
     Types    : TDictionary<string, TArray<TSymbol>>;
+    UsedFiles: TDictionary<Int64, Boolean>;  { 2.10: is that file a unit UsedBy uses? }
+    UsedBy   : Int64;                        { the file UsedFiles is about: rules ask for one file after the other }
     Callees  : TDictionary<string, TArray<TSymbol>>;  { by the name as written: another spelling may answer other rows }
     constructor Create;
     destructor Destroy; override;
@@ -145,10 +147,12 @@ begin
   Paths    := TDictionary<Int64, string>.Create;
   Types    := TDictionary<string, TArray<TSymbol>>.Create;
   Callees  := TDictionary<string, TArray<TSymbol>>.Create;
+  UsedFiles:= TDictionary<Int64, Boolean>.Create;
 end;
 
 destructor TStoreMemo.Destroy;
 begin
+  UsedFiles.Free;
   Callees.Free;
   Types.Free;
   Paths.Free;
@@ -227,6 +231,20 @@ begin
     Result:= Result or SameText(AUnit, LUse) or AUnit.EndsWith(DOT + LUse, {IgnoreCase=}True);
 end;
 
+{ True when the uses clauses AUses of the file AFileId name the unit in the file AOther. }
+function UsesFile(const AStore: ISymbolStore; AFileId, AOther: Int64; const AUses: TArray<string>): Boolean;
+begin
+  var LMemo: TStoreMemo:= MemoOf(AStore);
+  if LMemo <> nil then
+  begin
+    if LMemo.UsedBy <> AFileId then LMemo.UsedFiles.Clear;
+    LMemo.UsedBy:= AFileId;
+    if LMemo.UsedFiles.TryGetValue(AOther, Result) then Exit;
+  end;
+  Result:= IsUsedUnit(AUses, ChangeFileExt(ExtractFileName(PathOf(AStore, AOther)), ''));
+  if LMemo <> nil then LMemo.UsedFiles.Add(AOther, Result);
+end;
+
 { ABare: a member counts only for its class; else every member stays. }
 function Seen(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>; ABare: Boolean): TArray<TSymbol>;
 const
@@ -236,6 +254,8 @@ begin
   if (AStore = nil) or (ASymbols = nil) or (AFileId = IN_LIBRARY) then Exit(nil);
   if AFileId = 0 then Exit(ASymbols);
   Result:= nil;
+  SetLength(Result, Length(ASymbols)); { a common name has thousands }
+  var LCount: Integer:= 0;
   var LUses: TArray<string>:= nil;
   var LAncestors: TArray<Int64>:= nil;
   var LRead: Boolean:= False;
@@ -250,7 +270,7 @@ begin
       if not LRead and (LUses = nil) and not MatchText(ExtractFileExt(PathOf(AStore, AFileId)), HAS_USES) then Exit(ASymbols);
       LRead:= True;
       LSeen:= (LMember or not SameText(LSymbol.Section, SECTION_IMPLEMENTATION))
-        and IsUsedUnit(LUses, ChangeFileExt(ExtractFileName(PathOf(AStore, LSymbol.FileId)), ''));
+        and UsesFile(AStore, AFileId, LSymbol.FileId, LUses);
     end;
     if LMember and not LSeen then
     begin
@@ -258,8 +278,11 @@ begin
       LClimbed:= True;
       for var LId: Int64 in LAncestors do LSeen:= LSeen or (LId = LSymbol.ParentId);
     end;
-    if LSeen then Result:= Result + [LSymbol];
+    if not LSeen then Continue;
+    Result[LCount]:= LSymbol;
+    Inc(LCount);
   end;
+  SetLength(Result, LCount);
 end;
 
 function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
