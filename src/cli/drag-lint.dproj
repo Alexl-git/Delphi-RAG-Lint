@@ -623,6 +623,7 @@
         <DCCReference Include="..\lint\v290\DRagLint.V290.OtherShapes.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.TickCount.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.DprForms.pas"/>
+        <DCCReference Include="..\lint\v290\DRagLint.V290.UsesReach.pas"/>
         <DCCReference Include="..\lint\v280\DRagLint.V280.StartValue.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofRules.pas"/>
         <DCCReference Include="..\lint\v290\DRagLint.V290.ProofTree.pas"/>
