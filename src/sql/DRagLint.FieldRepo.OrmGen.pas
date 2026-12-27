@@ -369,6 +369,9 @@ type
     function BoundRefs: TArray<string>;
     { 2.6 ORMBIND26: UnitResolver, but a name of BoundRefs is always in the unit the binding names; nil without a resolver }
     function BoundResolver: TOrmUnitResolver;
+    { 2.10: the names the property of a column has had: the present one, then the plain one of 2.8 when no other column has it now
+      (MODIFIED is MODIFIED_2 since 2.9) }
+    function NamesOverTime(pField: TOrmField): TArray<string>;
     { 2.6 ORMBIND26: what a rewrite from pOld to pNew would drop of a domain binding or timestamp routine nobody declares
       any more, as the text of a REFUSED line; '' = nothing }
     function LostBinding(const pOld, pNew, pTimeStampBind: string): string;  // dl:ok feature-envy@2057 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
@@ -2873,6 +2876,29 @@ begin
     end;
 end;
 
+function TOrmGenerator.NamesOverTime(pField: TOrmField): TArray<string>;
+begin
+  Result:= [pField.GetCurrentFieldName];
+  var Plain: string:= OrmIdentifier(pField.FFieldName);
+  for var Other: TOrmField in FFieldList do
+    if SameText(Other.GetCurrentFieldName, Plain) then
+      Exit;
+  Result:= Result + [Plain];
+end;
+
+type
+  { SaveRegionBindRoutine or ResetRegionRoutine }
+  TRoutineFinder = function(const pText, pColumn: string): string;
+
+{ the first routine pFind finds in pText under one of the names, '' = none }
+function RoutineUnder(const pNames: TArray<string>; const pText: string; pFind: TRoutineFinder): string;
+begin
+  Result:= '';
+  for var Name: string in pNames do
+    if Result = '' then
+      Result:= pFind(pText, Name);
+end;
+
 function TOrmGenerator.LostBinding(const pOld, pNew, pTimeStampBind: string): string;
 const
   LEFT_ALONE = 'REFUSED, the unit is left unchanged: ';
@@ -2887,7 +2913,7 @@ const
   function LostSave(pField: TOrmField): string;
   begin
     Result:= '';
-    var Dropped: string:= SaveRegionBindRoutine(pOld, pField.GetCurrentFieldName);
+    var Dropped: string:= RoutineUnder(NamesOverTime(pField), pOld, SaveRegionBindRoutine);
     if (Dropped = '') or (SaveRegionBindRoutine(pNew, pField.GetCurrentFieldName) <> '') then
       Exit;
     if not SameText(pField.VAR_TYPE, 'TSQLTimeStamp') then
@@ -2914,19 +2940,21 @@ begin
   begin
     if Field.ISENUM then
       Continue;
-    var Name: string:= Field.GetCurrentFieldName;
-    if not Field.BindKnown and not HasColumn(Name + STORED_SUFFIX) and
-      TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
-    begin
-      var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
-      Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
-        [LEFT_ALONE, Name, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
-        Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
-    end;
+    var Names: TArray<string>:= NamesOverTime(Field);
+    var Name: string:= Names[0];
+    if not Field.BindKnown then
+      for var Used: string in Names do
+        if not HasColumn(Used + STORED_SUFFIX) and TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Used + STORED_SUFFIX) + '\b') then
+        begin
+          var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Used) + '\s*:\s*([\w.]+)');
+          Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
+            [LEFT_ALONE, Used, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
+            Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
+        end;
     Result:= LostSave(Field);
     if Result <> '' then
       Exit;
-    var Reset: string:= ResetRegionRoutine(pOld, Name);
+    var Reset: string:= RoutineUnder(Names, pOld, ResetRegionRoutine);
     if (Reset <> '') and not Field.BindKnown and (Field.DomainName <> '') and (ResetRegionRoutine(pNew, Name) = '') then
       Exit(Format('%sregion 3 resets column %s with %s and no binding of its domain is known; %s', [LEFT_ALONE, Name, Reset,
         Format(DOMAIN_WAY, [Field.DomainName, 'reset=<Unit>.' + Reset])]));
@@ -2944,7 +2972,7 @@ begin
     var IsTimeStamp: Boolean:= SameText(Field.VAR_TYPE, 'TSQLTimeStamp');
     if IsTimeStamp and (pTimeStampBind <> '') then
       Continue;
-    var Routine: string:= SaveRegionBindRoutine(pOld, Field.GetCurrentFieldName);
+    var Routine: string:= RoutineUnder(NamesOverTime(Field), pOld, SaveRegionBindRoutine);
     if Routine = '' then
       Continue;
     if IsTimeStamp then
