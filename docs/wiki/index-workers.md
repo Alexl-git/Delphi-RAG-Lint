@@ -16,9 +16,8 @@ drag-lint index --all --only <Section> --workers 6
   order. Ids and rows are therefore those of a one-thread run: the DLTester area `v210parwalk`
   compares every table and every column at 1, 4, 6 and 8 workers, with random delays that make the
   workers finish out of order.
-* N is capped to the logical processors minus 2. Without a number an `index` run takes 4 (since
-  2.10); `--workers 1` is the one-thread path. Each child of `index --all --jobs N` takes 1, because the
-  sections already share the processors.
+* N is capped to the logical processors minus 2. The default is 1 (the old path, unchanged) until
+  the library measurement decides otherwise.
 * The queue of extracted-but-not-stored files is capped by source size (32 MB of source), so memory
   stays bounded however far the workers run ahead.
 

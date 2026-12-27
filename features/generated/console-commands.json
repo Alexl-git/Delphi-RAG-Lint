@@ -16574,7 +16574,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
-      "summary": "(threads that extract files; without it 4, and 1 in each child of index --all --jobs)\nsee wiki page: index-workers",
+      "summary": "see wiki page: index-workers",
       "writes": true,
       "params": [
         {
