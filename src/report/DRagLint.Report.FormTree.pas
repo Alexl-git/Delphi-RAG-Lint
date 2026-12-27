@@ -28,6 +28,7 @@ type
     FParentFonts: TArray<TParentFont>;
     FTexts: TArray<string>;
     FVisual: TArray<Boolean>;
+    FSources: TArray<TFormFile>;
     procedure ReadParents;
     procedure ReadFacts;
   public
@@ -60,6 +61,10 @@ type
     property Visual: TArray<Boolean> read FVisual;
     /// <summary>ParentFont of each object.</summary>
     property ParentFonts: TArray<TParentFont> read FParentFonts;
+    /// <summary>For each object the form file its values start from before this file sets its own: for the form (index 0) the
+    /// ancestor form, for a frame put on it the file of the frame. nil when there is none or it is not among the files. Filled by
+    /// TFormTree. Not owned.</summary>
+    property Sources: TArray<TFormFile> read FSources;
     /// <summary>All property rows.</summary>
     property Rows: TArray<TDfmPropertyRow> read FRows;
   end;
@@ -297,6 +302,7 @@ end;
 { Notes each object of a form under every form class it descends from. }
 procedure TFormTree.AddInstances(const pForm: TFormFile);
 begin
+  SetLength(pForm.FSources, Length(pForm.FObjects));
   for var I:= 0 to High(pForm.FObjects) do
   begin
     var Name:= pForm.FObjects[I].ClassName;
@@ -308,6 +314,8 @@ begin
       if (Target <> nil) and (Length(Target.FObjects) > 0) and SameText(Name, Target.FObjects[0].ClassName) and
         ((Target <> pForm) or (I > 0)) then
       begin
+        if pForm.FSources[I] = nil then { the walk starts with the nearest class }
+          pForm.FSources[I]:= Target;
         var Instances: TList<TInstance>;
         if not FInstances.TryGetValue(Target, Instances) then
         begin
