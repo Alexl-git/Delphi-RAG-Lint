@@ -29,6 +29,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Save'
+      OnClick = SaveButtonClick
     end
   end
   object FooterPanel: TPanel
@@ -42,6 +43,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Send'
+      OnClick = SendButtonClick
     end
   end
 end
@@ -66,6 +68,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Save'
+      OnClick = SaveButtonClick
     end
   end
   object FooterPanel: TPanel
@@ -79,6 +82,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = 'Se&nd'
+      OnClick = SendButtonClick
     end
   end
 end
@@ -154,6 +158,7 @@ object OrderForm: TOrderForm
     Width = 121
     Height = 21
     Color = clWhite
+    OnChange = NameEditChange
   end
 end
 ```
@@ -172,6 +177,7 @@ object OrderForm: TOrderForm
     Width = 121
     Height = 21
     Color = clWindow
+    OnChange = NameEditChange
   end
 end
 ```
@@ -300,6 +306,7 @@ Default: OFF, hint.
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Color = clBtnFace
   Font.Height = -11
   Font.Name = 'Tahoma'
   object OverdueLabel: TLabel
@@ -322,6 +329,7 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Color = clBtnFace
   Font.Height = -11
   Font.Name = 'Tahoma'
   object OverdueLabel: TLabel

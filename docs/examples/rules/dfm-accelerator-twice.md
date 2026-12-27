@@ -27,6 +27,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Save'
+      OnClick = SaveButtonClick
     end
   end
   object FooterPanel: TPanel
@@ -40,6 +41,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Send'
+      OnClick = SendButtonClick
     end
   end
 end
@@ -64,6 +66,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = '&Save'
+      OnClick = SaveButtonClick
     end
   end
   object FooterPanel: TPanel
@@ -77,6 +80,7 @@ object OrderForm: TOrderForm
       Width = 75
       Height = 25
       Caption = 'Se&nd'
+      OnClick = SendButtonClick
     end
   end
 end

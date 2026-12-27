@@ -22,6 +22,7 @@ object OrderForm: TOrderForm
     Width = 121
     Height = 21
     Color = clWhite
+    OnChange = NameEditChange
   end
 end
 ```
@@ -40,6 +41,7 @@ object OrderForm: TOrderForm
     Width = 121
     Height = 21
     Color = clWindow
+    OnChange = NameEditChange
   end
 end
 ```

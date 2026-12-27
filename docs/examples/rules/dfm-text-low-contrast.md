@@ -14,6 +14,7 @@ Yellow on light grey is there, but nobody reads it.
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Color = clBtnFace
   Font.Height = -11
   Font.Name = 'Tahoma'
   object OverdueLabel: TLabel
@@ -36,6 +37,7 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Color = clBtnFace
   Font.Height = -11
   Font.Name = 'Tahoma'
   object OverdueLabel: TLabel

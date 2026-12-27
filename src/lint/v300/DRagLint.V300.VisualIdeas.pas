@@ -381,8 +381,10 @@ function ReportedElsewhere(const pForm: TVisualForm; const pFirst, pSecond: TLet
 begin
   if not SameText(pFirst.Path, pSecond.Path) or not SameText(InstanceOf(pFirst.Obj), InstanceOf(pSecond.Obj)) then
     Exit(False);
-  Result:= not SameText(pFirst.Path, pForm.Path) or ((pFirst.Obj.Parent = pSecond.Obj.Parent) and pFirst.OwnCaption and pSecond.OwnCaption and
-    IsAcceleratorClass(pFirst.Obj.ClsName) and IsAcceleratorClass(pSecond.Obj.ClsName));
+  if not SameText(pFirst.Path, pForm.Path) then
+    Exit(True);
+  var Siblings:= (pFirst.Obj.Parent = pSecond.Obj.Parent) and pFirst.OwnCaption and pSecond.OwnCaption;
+  Result:= Siblings and IsAcceleratorClass(pFirst.Obj.ClsName) and IsAcceleratorClass(pSecond.Obj.ClsName);
 end;
 
 { The line in the form file for a control that can come from an ancestor or a frame. }
@@ -505,10 +507,10 @@ begin
     if not MatchStr(Beside, Units) then
       Units:= Units + [Beside];
   end;
-  var Handed:= Format('\bwith\b[^;]*\b%0:s\b(?!\.)[^;]*\bdo\b|[(,\[]\s*%0:s\s*[),\]](?!\s*:)', [TRegEx.Escape(pObj.ObjName)]);
+  var Handed:= TRegEx.Create(Format('\bwith\b[^;]*\b%0:s\b(?!\.)[^;]*\bdo\b|[(,\[]\s*%0:s\s*[),\]](?!\s*:)', [TRegEx.Escape(pObj.ObjName)]), [roIgnoreCase]);
   for var CodeUnit in Units do
     if (FChanges.TryGetValue(CodeUnit + '|' + LowerCase(pObj.ObjName), Changes) and (pChange in Changes)) or
-      TRegEx.IsMatch(CodeOf(CodeUnit), Handed, [roIgnoreCase]) then
+      Handed.IsMatch(CodeOf(CodeUnit)) then
       Exit(True);
   Result:= False;
 end;
@@ -590,7 +592,7 @@ procedure TCheck.CheckContrast(const pForm: TVisualForm);
 begin
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Shown <> vsShown) or not (Obj.Facts.Role in [vrLabel, vrStaticText, vrDataText, vrEdit, vrPanel]) or not FRun.BelongsTo(pForm, Obj) then
+    if (Obj.Shown <> vsShown) or (Obj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrEdit, vrPanel]) or not FRun.BelongsTo(pForm, Obj) then
       Continue;
     if (Obj.Facts.Role in [vrLabel, vrStaticText, vrPanel]) and not HasLetter(Obj.Text('Caption')) then
       Continue;
@@ -642,7 +644,7 @@ begin
   var Own:= False;
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Shown <> vsShown) or not (Obj.Facts.Role in [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup]) then
+    if (Obj.Shown <> vsShown) or (Obj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrEdit, vrButton, vrCheck, vrGroup]) then
       Continue;
     var Font:= EffectiveFont(Obj, Pixels.Value, DefaultFormFont(0));
     if not Font.Known or (Font.Why <> '') or HasPurpose(Font.Font.Name) then
