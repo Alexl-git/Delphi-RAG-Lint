@@ -1834,12 +1834,20 @@ end;
 
 function TExcRun.StoreLifeAbove(const AStore: ISymbolStore; AId: Int64; AKind: TSymbolKind; const AHook: string): Integer;
 
+  { 2.9 W52: the only constructors of the class have other names: whoever makes the object must run one of them }
+  function NoneIsCreate(const AIn: ISymbolStore; AClassId: Int64): Boolean;
+  begin
+    for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
+      if (Mem.Kind = skConstructor) and StartsText('Create', Mem.Name) then Exit(False);
+    Result:= True;
+  end;
+
   function Declares(const AIn: ISymbolStore; AClassId: Int64): Boolean;
   begin
     Result:= False;
     for var Mem: TSymbol in AIn.FindAllChildSymbols(AClassId) do
       { a constructor under another name (Attach, Open) is another way to make the object, nobody calls it from Create }
-      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
+      if (if AHook = '' then (Mem.Kind = AKind) and ((AKind <> skConstructor) or StartsText('Create', Mem.Name) or NoneIsCreate(AIn, AClassId)) else SameText(Mem.Name, AHook)) and not ContainsText(Mem.Modifiers + ' ' + Mem.Directives, 'abstract')
          and not HasEmptyBody(UnitText(AIn, Mem.FileId), AIn.GetSymbolById(AClassId).Name, Mem.Name) then Exit(True);
   end;
 
@@ -1898,8 +1906,12 @@ begin
     var Par: string:= Cls.Parents[0];
     if not FClasses.TryGetValue(Par, Cls) then Exit(StoreLifeFrom(Par, AKind, AHook, {AInFile=}True));
     if (AHook <> '') and Cls.Methods.ContainsKey(LowerCase(AHook)) and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, AHook) then Exit(1);
+    { 2.9 W52: no constructor of the class is called Create.., so the one it has is the only way to make the object }
+    var AnyName: Boolean:= True;
     for var MI: TExcMethodInfo in Cls.Methods.Values do
-      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and MI.Name.StartsWith('create') else MI.IsDestructor)
+      if MI.IsConstructor and MI.Name.StartsWith('create') then AnyName:= False;
+    for var MI: TExcMethodInfo in Cls.Methods.Values do
+      if (AHook = '') and (if AKind = skConstructor then MI.IsConstructor and (AnyName or MI.Name.StartsWith('create')) else MI.IsDestructor)
          and not HasEmptyBody(TEncoding.UTF8.GetString(FSrc), Par, MI.Name) then Exit(1);
   end;
   Result:= -1;

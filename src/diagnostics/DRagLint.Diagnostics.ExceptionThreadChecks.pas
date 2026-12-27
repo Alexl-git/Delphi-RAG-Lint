@@ -174,6 +174,31 @@ var
       if ContainsTryExcept(ANode.NamedChild(I)) then Exit(True);
   end;
 
+  { 2.9 W52: the finally part of ATry does more than give things back (List.SaveToFile(..), Query.Post): what fails there leaves
+    the thread. Free, FreeAndNil and other calls without arguments on what the routine holds count as giving back. }
+  function WorksInFinally(const ATry: TTSNode): Boolean;
+
+    function Works(const N: TTSNode): Boolean;
+    begin
+      if N.NodeType = 'exprCall' then
+      begin
+        var Args: TTSNode:= N.ChildByField('args');
+        if not Args.IsNull and (Args.NamedChildCount > 0) and (N.ChildByField('entity').NodeType = 'exprDot') then Exit(True);
+      end;
+      Result:= False;
+      if (N.NodeType = 'lambda') or ((N.NodeType = 'try') and HasExcept(N)) then Exit;
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do
+        if Works(N.NamedChild(K)) then Exit(True);
+    end;
+
+  begin
+    Result:= False;
+    var Behind: Boolean:= False;
+    for var K: Integer:= 0 to ATry.ChildCount - 1 do
+      if ATry.Child(K).NodeType = 'kFinally' then Behind:= True
+      else if Behind and Works(ATry.Child(K)) then Exit(True);
+  end;
+
   { An Execute / thread body is guarded when a try..except is a direct statement
     of it (possibly inside a nested begin..end) or sits inside a top-level loop. }
   function Guarded(const ABody: TTSNode): Boolean;
@@ -188,7 +213,7 @@ var
       Kid:= ABody.NamedChild(I);
       if (Kid.NodeType = 'try') and HasExcept(Kid) then Exit(True);
       { 2.8: a try..except inside the try part of a try..finally guards the work just as well }
-      if (Kid.NodeType = 'try') and Guarded(Kid.ChildByField('try')) then Exit(True);
+      if (Kid.NodeType = 'try') and not WorksInFinally(Kid) and Guarded(Kid.ChildByField('try')) then Exit(True);
       if Kid.NodeType = 'block' then
       begin
         if Guarded(Kid) then Exit(True);

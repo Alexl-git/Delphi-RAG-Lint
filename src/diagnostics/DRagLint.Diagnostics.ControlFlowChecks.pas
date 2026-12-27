@@ -91,6 +91,7 @@ type
     FFindings : TList<TLintFinding>;
     FLocals   : TDictionary<string, Boolean>;
     FNested   : Boolean;
+    FForChecked: TTSNode; { the for statement CheckFor looks at }
     FLeavingIsFine: Boolean; { CheckFor: a change directly before Break / Exit is no change of the running loop }
     FProcCount: TDictionary<string, Integer>;
     FOverloads: TDictionary<string, Boolean>;  { last name part of every routine declared with overload }
@@ -407,12 +408,31 @@ begin
     if BodyModifies(N.NamedChild(I), ANames, AStrictCalls) then Exit(True);
 end;
 
-{ 2.8, for-bound-modified-in-body: the statement N stands in is followed by one that leaves the loop (Break, Exit, raise). }
+{ 2.8, for-bound-modified-in-body: the statement N stands in is followed by one that leaves the loop (Break, Exit, raise).
+  2.9 W52: a Break in an inner loop leaves only that one, and a raise that an except part inside the loop catches leaves none. }
 function TCfRun.LeavesNext(const N: TTSNode): Boolean;
 var
   Stmt, Up, Next: TTSNode;
   I             : Integer;
   Seen          : Boolean;
+
+  { a node of one of the kinds stands around N, inside the loop under check }
+  function InsideOf(const AKinds: array of string): Boolean;
+  begin
+    var Outer: TTSNode:= N.Parent;
+    while (not Outer.IsNull) and (Outer.StartByte > FForChecked.StartByte) do
+    begin
+      if MatchStr(Outer.NodeType, AKinds) then
+      begin
+        if Outer.NodeType <> 'try' then Exit(True);
+        for var K: Integer:= 0 to Outer.ChildCount - 1 do
+          if (Outer.Child(K).NodeType = 'kExcept') and (Outer.Child(K).StartByte > N.StartByte) then Exit(True);
+      end;
+      Outer:= Outer.Parent;
+    end;
+    Result:= False;
+  end;
+
 begin
   Result:= False;
   Stmt:= N;
@@ -424,7 +444,7 @@ begin
   begin
     Next:= Up.NamedChild(I);
     if Seen and not IsTrivia(Next) then
-      Exit((Next.NodeType = 'raise') or BareWord(Next, 'Break') or BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
+      Exit(((Next.NodeType = 'raise') and not InsideOf(['try'])) or (BareWord(Next, 'Break') and not InsideOf(['for', 'foreach', 'while', 'repeat'])) or BareWord(Next, 'Exit') or (CallNameOf(Next) = 'exit'));
     if Next = Stmt then Seen:= True;
   end;
 end;
@@ -706,6 +726,7 @@ begin
       for Nm in Bounds.Keys do Names.AddOrSetValue(Nm, True);
     { Same shape as the invariant rule: assignments, address-of, with. A call that merely
       receives the name is NOT a finding here (Inc / Dec are handled below). }
+    FForChecked:= N;
     FLeavingIsFine:= True;
     if (Names.Count > 0) and (BodyModifies(Body, Names, False) or BodyIncDec(Body, Names)) then
       EmitAt(N, 'for-bound-modified-in-body',

@@ -621,6 +621,12 @@ end;
 
 
 
+{ Pascal text without comments, directives and string literals. }
+function WithoutCommentsAndTexts(const AText: string): string;
+begin
+  Result := TRegEx.Replace(AText, '''(?:[^''\r\n]|'''')*''|\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\r\n]*', ' ');
+end;
+
 function NodeStr(const N: TTSNode; const ASrc: TBytes): string;
 var S, E, L: Integer;
 begin
@@ -1871,10 +1877,75 @@ begin
     if AssignedInRange(ANode.NamedChild(I), ASrc, AName, AFrom, ATo) then Exit(True);
 end;
 
+{ 2.9 W52: a call between AFrom and ATo changes the plain variable AName: Inc(N), Readln(N), or a routine known to take it as
+  a var or out parameter. A routine nobody knows is not counted. }
+function ChangedByCall(const ANode: TTSNode; const ASrc: TBytes; const AName: string; AFrom, ATo: Integer;
+  const AMode: TParamModeLookup): Boolean;
+begin
+  Result := False;
+  if ANode.NodeType = 'exprCall' then
+  begin
+    var Callee: TTSNode := ANode.ChildByField('entity');
+    var Args: TTSNode := ANode.ChildByField('args');
+    if (Integer(ANode.StartByte) > AFrom) and (Integer(ANode.EndByte) <= ATo) and (Callee.NodeType = 'identifier') and not Args.IsNull then
+      for var K: Integer := 0 to Args.NamedChildCount - 1 do
+        if (Args.NamedChild(K).NodeType = 'identifier') and SameText(NodeStr(Args.NamedChild(K), ASrc), AName)
+           and (MatchText(NodeStr(Callee, ASrc), ['Inc', 'Dec', 'Read', 'Readln'])
+             or (Assigned(AMode) and (AMode(NodeStr(Callee, ASrc), K) in [pmVar, pmOut]))) then Exit(True);
+  end;
+  for var I: Integer := 0 to ANode.NamedChildCount - 1 do
+    if ChangedByCall(ANode.NamedChild(I), ASrc, AName, AFrom, ATo, AMode) then Exit(True);
+end;
+
+{ 2.9 W52: the interface AVar is set at ADeref although not every way sets it, because a flag keeps the other ways out:
+    try M := Open; Bad := not Assigned(M); except Bad := True; end; if Bad then Continue; M.Save;
+  The store is a statement of the try part itself, the handler takes every exception and sets the flag, and nothing sets the
+  flag again before the test. }
+function SetUnlessFlagged(const ADeref, ARoutine: TTSNode; const ASrc: TBytes; const AVar: string): Boolean;
+
+  function CodeOf(const N: TTSNode): string;
+  begin
+    Result := TRegEx.Replace(WithoutCommentsAndTexts(NodeStr(N, ASrc)), '\s+', ' ').Trim;
+  end;
+
+  { try X := ..; except AFlag := True; end }
+  function FlagsFailure(const ATry: TTSNode; const AFlag: string): Boolean;
+  begin
+    if (ATry.NodeType <> 'try') or ATry.ChildByField('try').IsNull then Exit(False);
+    var IsSet: Boolean := False;
+    var Part: TTSNode := ATry.ChildByField('try');
+    for var K: Integer := 0 to Part.NamedChildCount - 1 do
+      if TRegEx.IsMatch(CodeOf(Part.NamedChild(K)), '^' + TRegEx.Escape(AVar) + ' ?:=', [roIgnoreCase]) then IsSet := True;
+    Result := IsSet and TRegEx.IsMatch(CodeOf(ATry), '\bexcept (?:on (?:\w+ ?: ?)?Exception do (?:begin )?)?' + TRegEx.Escape(AFlag) + ' ?:= ?True ?;[^;]*$|\bexcept ' + TRegEx.Escape(AFlag) + ' ?:= ?True ?;', [roIgnoreCase]);
+  end;
+
+begin
+  Result := False;
+  var Child: TTSNode := ADeref;
+  while not Child.IsNull and not (Child = ARoutine) do  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+  begin
+    var Flag: string := '';
+    var Before: TTSNode := Child.PrevNamedSibling;
+    while not Before.IsNull and MatchStr(Child.Parent.NodeType, ['block', 'statements', 'try']) do
+    begin
+      var Code: string := CodeOf(Before);
+      if Flag = '' then
+      begin
+        var Leaves: TMatch := TRegEx.Match(Code, '^if (\w+) then (?:begin )?(?:Continue|Exit|Break|raise\b[^;]*) ?;?(?: end)? ?;?$', [roIgnoreCase]);
+        if Leaves.Success then Flag := Leaves.Groups[1].Value;
+      end
+      else if FlagsFailure(Before, Flag) then Exit(True)
+      else if TRegEx.IsMatch(Code, '(?<![\w.])' + TRegEx.Escape(Flag) + ' ?:=', [roIgnoreCase]) then Flag := '';
+      Before := Before.PrevNamedSibling;
+    end;
+    Child := Child.Parent;
+  end;
+end;
+
 { True when AVar has an assignment EARLIER in the routine that is governed by
   exactly one of AGuards, and that guard variable is not rewritten in between. }
 function AssignedUnderSameGuard(const ANode, ARoutine: TTSNode; const ASrc: TBytes;
-  const AVar: string; AReadStart: Integer; AGuards: TList<string>): Boolean;
+  const AVar: string; AReadStart: Integer; AGuards: TList<string>; const AMode: TParamModeLookup): Boolean;
 var
   I    : Integer;
   Own  : string ;
@@ -1884,7 +1955,8 @@ var
   begin
     Result := False;
     for var Nm: string in GuardNames(AToken) do
-      if AssignedInRange(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart) then Exit(True);
+      if AssignedInRange(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart)
+         or ChangedByCall(ARoutine, ASrc, Nm, Integer(ANode.EndByte), AReadStart, AMode) then Exit(True);
   end;
 
   { AStmt runs only sometimes and does not fill AVar in every case: a test, a loop or a case arm between the filling
@@ -1945,7 +2017,7 @@ begin
     end;
   end;
   for I := 0 to ANode.NamedChildCount - 1 do
-    if AssignedUnderSameGuard(ANode.NamedChild(I), ARoutine, ASrc, AVar, AReadStart, AGuards) then Exit(True);
+    if AssignedUnderSameGuard(ANode.NamedChild(I), ARoutine, ASrc, AVar, AReadStart, AGuards, AMode) then Exit(True);
 end;
 
 { The name of a WITNESS FLAG that plausibly guards a read of AVar, or ''.
@@ -3134,9 +3206,18 @@ end;
 { 2.8 PREC28-B: a constructor of ATypeName, or of a project class above it, puts the new object into its owner:
   `AOwner.Add(Self)`, `FList.InsertItem(0, Self)`, itself or in a method of the class it calls. Read in the source of the
   constructors, so it is asked last; AStore is the project's index, with the file that names the type, or the library's. }
+{ 2.9 W52: AList, a variable of the unit AText, only notes the objects: it is made as a TList, or as a list with OwnsObjects False,
+  and no line frees one of its items. The object still has to be freed by whoever made it. }
+function OnlyNotes(const AText, AList: string): Boolean;
+begin
+  var Nm: string := '\b' + TRegEx.Escape(AList) + '\b';
+  Result := (AList <> '') and TRegEx.IsMatch(AText, Nm + '\s*:=\s*(?:[\w.]+\.)?(?:TList(?:<[^;>]*>)?\s*\.\s*Create\s*(?:\(\s*\))?|TObjectList(?:<[^;>]*>)?\s*\.\s*Create\s*\(\s*False\s*\))\s*;', [roIgnoreCase])
+    and not TRegEx.IsMatch(AText, Nm + '\s*(?:\[|\.\s*(?:Items|First|Last|List|Extract|Count)\b)[^;]*\b(?:Free|Destroy|DisposeOf|Release)\b|\b(?:FreeAndNil|Free\w*)\s*\([^;]*' + Nm + '\s*[\[.]|\bin\s+' + Nm + '|:=[^;]*' + Nm + '\s*(?:\[|\.\s*(?:Items|First|Last|List|Extract)\b)', [roIgnoreCase]);
+end;
+
 function ConstructorRegistersSelf(const ATypeName: string; const AStore: ISymbolStore; AFileId: Int64 = 0): Boolean;
 const
-  PUTS_SELF = '\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
+  PUTS_SELF = '(?:\b(\w+)\s*\.\s*)?\b(Add|Insert|Append|Register|Attach)\w*\s*\(([^()]*,)?\s*Self\s*[,)]';
   METHOD_OF = '^[ \t]*%s\s+%s(?:<[^>]*>)?\.%s\b[\s\S]*?^end;';
 
   function InSource(const AClass: TSymbol): Boolean;
@@ -3146,12 +3227,18 @@ const
     if not TFile.Exists(Path) then Exit;
     var Text: string := TSourceFile.ReadAllText(Path, TEncoding.ANSI);
     var Opts: TRegExOptions := [roIgnoreCase, roMultiLine];
+    var Keeps: TFunc<string, Boolean> := function(ABody: string): Boolean
+      begin
+        Result := False;
+        for var Put: TMatch in TRegEx.Matches(ABody, PUTS_SELF, [roIgnoreCase]) do
+          if not OnlyNotes(Text, Put.Groups[1].Value) then Exit(True);
+      end;
     for var M: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['constructor', TRegEx.Escape(AClass.Name), '\w+']), Opts) do
     begin
-      if TRegEx.IsMatch(M.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);
+      if Keeps(M.Value) then Exit(True);
       for var Call: TMatch in TRegEx.Matches(M.Value, '^\s*(?:Self\.)?(\w+)\s*(?:\([^;]*\))?;', Opts) do  // dl:ok regex-created-in-loop@95f4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
         for var Body: TMatch in TRegEx.Matches(Text, Format(METHOD_OF, ['procedure', TRegEx.Escape(AClass.Name), Call.Groups[1].Value]), Opts) do
-          if TRegEx.IsMatch(Body.Value, PUTS_SELF, [roIgnoreCase]) then Exit(True);  // dl:ok regex-created-in-loop@3bd1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+          if Keeps(Body.Value) then Exit(True);  // dl:ok regex-created-in-loop@3bd1 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     end;
   end;
 
@@ -3169,8 +3256,18 @@ end;
 
 { 2.8 PREC28-B: `for I := 1 to Level do Last[I].Next[I] := X`: every pass of a counting loop stores the object, so the loop
   keeps it. The loop stands below the creation and in a statement list that holds the creation too; a store under a test
-  inside the loop may be skipped and does not count. }
+  inside the loop may be skipped and does not count. 2.9 W52: an array of the routine that nobody reads keeps nothing. }
 function StoredByEveryPass(const AProc: TTSNode; const AName: string; const ASrc: TBytes; ACreateLine: Integer): Boolean;
+
+  { ALhs is Slot[I] of a static array the routine declares, and Slot is named nowhere else }
+  function IsForgottenArray(const ALhs: TTSNode): Boolean;
+  begin
+    var Slot: TTSNode := ALhs.ChildByField('entity');
+    if (ALhs.NodeType <> 'exprSubscript') or Slot.IsNull or (Slot.NodeType <> 'identifier') then Exit(False);
+    var Nm: string := '(?<![\w.])' + TRegEx.Escape(NodeStr(Slot, ASrc)) + '\b';
+    var Text: string := WithoutCommentsAndTexts(NodeStr(AProc, ASrc));
+    Result := TRegEx.IsMatch(Text, Nm + '\s*:\s*array\s*\[', [roIgnoreCase]) and (TRegEx.Matches(Text, Nm, [roIgnoreCase]).Count = 2);
+  end;
 
   function Stores(const N: TTSNode): Boolean;
   begin
@@ -3179,7 +3276,7 @@ function StoredByEveryPass(const AProc: TTSNode; const AName: string; const ASrc
       var Lhs: TTSNode := N.ChildByField('lhs');
       var Rhs: TTSNode := N.ChildByField('rhs');
       Exit(not Lhs.IsNull and not Rhs.IsNull and MatchStr(Lhs.NodeType, ['exprDot', 'exprSubscript'])
-        and (Rhs.NodeType = 'identifier') and SameText(NodeStr(Rhs, ASrc), AName));
+        and (Rhs.NodeType = 'identifier') and SameText(NodeStr(Rhs, ASrc), AName) and not IsForgottenArray(Lhs));
     end;
     Result := False;
     if MatchStr(N.NodeType, ['for', 'block', 'statement', 'statements']) then
@@ -6219,11 +6316,26 @@ begin
 end;
 
 { 2.8 PREC28-B: a part of the routine that this build leaves out (another branch of an IFDEF) uses the variable: the store is not
-  dead in the other builds. }
+  dead in the other builds. 2.9 W52: a comment or a text there is no use. }
 function UsedInInactiveCode(const ARoutine: TTSNode; const AName, AFile: string): Boolean;
 begin
-  Result := (not ARoutine.IsNull) and ContainsWholeIdent(LowerCase(TAstParseCache.InactiveText(AFile,
-    Integer(ARoutine.StartPoint.Row) + 1, Integer(ARoutine.EndPoint.Row) + 1)), LowerCase(Trim(AName)));
+  Result := (not ARoutine.IsNull) and ContainsWholeIdent(LowerCase(WithoutCommentsAndTexts(TAstParseCache.InactiveText(AFile,
+    Integer(ARoutine.StartPoint.Row) + 1, Integer(ARoutine.EndPoint.Row) + 1))), LowerCase(Trim(AName)));
+end;
+
+{ 2.9 W52: code that this build leaves out reads the value AStore keeps in AName: it stands below the store, or anywhere in the
+  routine when a loop or a label leads back up, and does more than store again. }
+function ReadInInactiveCode(const AStore, ARoutine: TTSNode; const AName, AFile: string; const ASrc: TBytes): Boolean;
+begin
+  if ARoutine.IsNull then Exit(False);
+  var From: Integer := Integer(AStore.EndPoint.Row) + 1;
+  var Up: TTSNode := AStore.Parent;
+  while not Up.IsNull and not (Up = ARoutine) and not MatchStr(Up.NodeType, ['for', 'foreach', 'while', 'repeat', 'lambda', 'defProc']) do  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+    Up := Up.Parent;
+  if Up.IsNull or not (Up = ARoutine) or TRegEx.IsMatch(NodeStr(ARoutine, ASrc), '\bgoto\b', [roIgnoreCase]) then From := Integer(ARoutine.StartPoint.Row) + 1;  // dl:ok nonminimal-bool -- TTSNode declares Equal only, no NotEqual
+  var Code: string := WithoutCommentsAndTexts(TAstParseCache.InactiveText(AFile, From, Integer(ARoutine.EndPoint.Row) + 1));
+  Code := TRegEx.Replace(Code, '(?<![\w.])' + TRegEx.Escape(Trim(AName)) + '\s*:=', ' ', [roIgnoreCase]);
+  Result := ContainsWholeIdent(LowerCase(Code), LowerCase(Trim(AName)));
 end;
 
 /// <summary>True when a store the liveness lattice calls DEAD carries a side
@@ -6356,7 +6468,8 @@ var Body: TTSNode; Bad: Boolean;
         for I := 0 to Args.NamedChildCount - 1 do
         begin
           Arg := Args.NamedChild(I);
-          if BaseIdentText(Arg, ASrc) = APName then begin Bad := True;
+          { 2.9 W52: Show(A.Name) hands a member on, not the object }
+          if (Arg.NodeType <> 'exprDot') and (BaseIdentText(Arg, ASrc) = APName) then begin Bad := True;
           Exit; end;
         end;
     end;
@@ -7910,7 +8023,7 @@ var
           try
             CollectGuardTokens(AIt.Node, Cfg.RoutineNode, PF.Src, Guards);
             if (Guards.Count > 0) and AssignedUnderSameGuard(Cfg.RoutineNode, Cfg.RoutineNode,
-                 PF.Src, Loc.Name, Integer(AIt.Node.StartByte), Guards) then Continue;
+                 PF.Src, Loc.Name, Integer(AIt.Node.StartByte), Guards, ParamMode) then Continue;
           finally
             Guards.Free;
           end;
@@ -8162,7 +8275,7 @@ var
                       CollectGuardTokens(It.Node, Cfg.RoutineNode, PF.Src, Guards);
                       if (Guards.Count > 0)
                          and AssignedUnderSameGuard(Cfg.RoutineNode, Cfg.RoutineNode,
-                               PF.Src, V.Name, Integer(It.Node.StartByte), Guards) then
+                               PF.Src, V.Name, Integer(It.Node.StartByte), Guards, ParamMode) then
                         Continue;
                       { 1.52.1 SLZ-RULE2: the witness path also sees conjunct,
                         disjunct and early-exit guards. Added AFTER the same-guard
@@ -8302,6 +8415,7 @@ var
                 if not CurMust[Dr.VarIdx] then
                 begin
                   if CurMay[Dr.VarIdx] and DerefProvenByWitnessFlag(It.Node, Cfg.RoutineNode, PF.Src, Vars, Dr.VarIdx, CurMust) then Continue;
+                  if CurMay[Dr.VarIdx] and SetUnlessFlagged(Dr.Node, Cfg.RoutineNode, PF.Src, V.Name) then Continue;
                   if CurMay[Dr.VarIdx] and DerefDependsOnNilTest(Dr.Node, Cfg.RoutineNode, PF.Src, V.Name, ParamMode) then Continue;
                   var Around: TList<string> := TList<string>.Create;
                   try
@@ -8570,7 +8684,7 @@ var
                   var Fate: TDeadStoreFate:= DeadStoreFate(Cfg, PF.Src, Vars, B, I, Tgt);
                   if (Fate <> dsfStoredOnSomeWays)
                      and ((Fate = dsfStoredOnAllWays) or not ForgetsWhatWasFreed(It.Node, Vars.Get(Tgt).Name, PF.Src))
-                     and not UsedInInactiveCode(Cfg.RoutineNode, Vars.Get(Tgt).Name, AFile) then
+                     and not ReadInInactiveCode(It.Node, Cfg.RoutineNode, Vars.Get(Tgt).Name, AFile, PF.Src) then
                     Emit('overwrite-before-read', 'warning',
                       Format('Assignment to %s"%s" is %s (dead store).',
                         [if Vars.Get(Tgt).Kind = vkParamValue then 'value parameter ' else '',

@@ -43,6 +43,15 @@ type
     [TestCase('unused parameters of plain methods', 'g28_f_f,2')]
     [TestCase('getters two calls deep, private members', 'g28_f_h,3')]
     [TestCase('fields and globals nobody sets, text files', 'g28_f_i,8')]
+    [TestCase('classes, loops, threads, floats', 'w52_a,8')]
+    [TestCase('leaks, reads, dead stores, parameters, private members', 'w52_f,13')]
+    [TestCase('constructors, evaluation order, interfaces of components', 'w52_v,3')]
+    [TestCase('a password constant named like its value', 'w52_cred,1')]
+    [TestCase('datasets that another object owns', 'w52_data,8')]
+    [TestCase('interfaces behind a failure flag', 'w52_nai,7')]
+    [TestCase('threads that only ask the application', 'w52_ui,2')]
+    [TestCase('number fields and directory searches', 'w52_sql,4')]
+    [TestCase('uses clauses of other builds', 'w52_uses,4')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;
 

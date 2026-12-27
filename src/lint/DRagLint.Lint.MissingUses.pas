@@ -267,7 +267,10 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   System.Math,
+  System.IOUtils,
+  DRagLint.Core.Encoding,
   DRagLint.Core.LiveDocs,
+  DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.TextEdit,
   DRagLint.Lint.Autofix;
 
@@ -277,7 +280,7 @@ const
   MAX_NESTING           = 32; { routine nesting walked out of before giving up }
   { every kind InfoOf reads: IsTopLevelKind + IsMemberKind + enum values }
   NAME_INFO_KINDS: TSymbolKindFilter = [skClass, skInterface, skRecord, skEnum, skEnumValue, skProcedure, skFunction,
-    skVarDecl, skConstDecl, skTypeAlias, skMethod, skConstructor, skDestructor, skProperty, skField];
+    skVarDecl, skConstDecl, skTypeAlias, skClassRef, skMethod, skConstructor, skDestructor, skProperty, skField];
 
 type
   TNameInfo = record
@@ -343,6 +346,81 @@ begin
   end;
 end;
 
+{ 2.9 W52: the units of every uses clause for every build. TUsesText.UsesEntries reads one clause as if no directive stood in it:
+  it stops at the first semicolon and wants a comma before a name, so it misses Forms and Graph in
+  uses Windows, (IFDEF X) Dialogs; (ELSE) Forms; (ENDIF) and in uses (IFDEF X) Crt (ELSE) Graph (ENDIF) ; }
+function UsesOfEveryBuild(const ALines: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  var Code: string:= TRegEx.Replace(string.Join(#10, ALines), '//[^\n]*|\{(?!\$)[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+  var Part: TRegEx:= TRegEx.Create('\{\$(\w+)[^}]*\}|[\w.&]+|[,;]');
+  for var Clause: TMatch in TRegEx.Matches(Code, '^[ \t]*(?:\{[^}]*\}[ \t]*)*uses\b', [roIgnoreCase, roMultiLine]) do
+  begin
+    var Depth : Integer:= 0;
+    var Ended : Boolean:= False;
+    var WantsName: Boolean:= True;
+    var P: TMatch:= Part.Match(Code, Clause.Index + Clause.Length);
+    while P.Success do
+    begin
+      var Directive: string:= if P.Groups.Count > 1 then P.Groups[1].Value else '';
+      if StartsText('IF', Directive) and not SameText(Directive, 'IFEND') then Inc(Depth)
+      else if SameText(Directive, 'ENDIF') or SameText(Directive, 'IFEND') then
+      begin
+        Dec(Depth);
+        if Ended and (Depth <= 0) then Break;
+      end
+      else if StartsText('ELSE', Directive) then
+      begin
+        Ended    := False;
+        WantsName:= True;
+      end
+      else if P.Value = ';' then
+      begin
+        Ended:= True;
+        if Depth <= 0 then Break;
+      end
+      else if P.Value = ',' then WantsName:= True
+      else if (Directive = '') and WantsName and not Ended then
+      begin
+        Result   := Result + [P.Value];
+        WantsName:= False;
+      end;
+      P:= P.NextMatch;
+    end;
+  end;
+end;
+
+{ 2.9 W52: names that are declared where the index looks for none: in a branch this build leaves out, and in the include files
+  AFile takes in below its interface line. False when such a file cannot be read: it could declare anything. }
+function AddHiddenNames(const AFile: string; const ALines: TArray<string>; ANames: TDictionary<string, Boolean>): Boolean;
+const
+  DECLARED = '^[ \t]*(?:(?:type|const|var|resourcestring)[ \t]+)?(\w+)[ \t]*(?:<[^>\n]*>)?[ \t]*(?:=|:(?!=))|\b(?:function|procedure)[ \t]+(\w+)[ \t]*[(:;]';
+
+  procedure Note(const AText: string);
+  begin
+    var Code: string:= TRegEx.Replace(AText, '//[^\n]*|\{[^}]*\}|\(\*[\s\S]*?\*\)|''[^''\n]*''', ' ');
+    for var M: TMatch in TRegEx.Matches(Code, DECLARED, [roIgnoreCase, roMultiLine]) do
+      ANames.AddOrSetValue(LowerCase(M.Groups[if M.Groups[1].Value <> '' then 1 else 2].Value), True);
+  end;
+
+begin
+  Result:= True;
+  Note(TAstParseCache.InactiveText(AFile, 1, Length(ALines)));
+  var Below: Boolean:= False;
+  for var L: string in ALines do
+  begin
+    if SameText(Trim(L), 'interface') then Below:= True;
+    if not Below then Continue;
+    var M: TMatch:= TRegEx.Match(L, '^\s*\{\$I(?:NCLUDE)?\s+''?([^''}]+?)''?\s*\}', [roIgnoreCase]);
+    if not M.Success then Continue;
+    var Path: string:= M.Groups[1].Value;
+    if ExtractFileExt(Path) = '' then Path:= Path + '.pas';
+    if not TPath.IsPathRooted(Path) then Path:= TPath.Combine(ExtractFilePath(AFile), Path);
+    if not TFile.Exists(Path) then Exit(False);
+    Note(TSourceFile.ReadAllText(Path, TEncoding.ANSI));
+  end;
+end;
+
 function IsRefKindOfInterest(const AKind: string): Boolean;
 begin
   Result:= MatchText(AKind, ['read', 'write', 'call', 'type_use']);
@@ -351,7 +429,7 @@ end;
 function IsTopLevelKind(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skClass, skInterface, skRecord, skEnum, skProcedure, skFunction, skVarDecl,
-    skConstDecl, skTypeAlias];
+    skConstDecl, skTypeAlias, skClassRef];
 end;
 
 function IsMemberKind(AKind: TSymbolKind): Boolean;
@@ -562,6 +640,7 @@ var
   Order    : TList<string>;
   WithCache: TDictionary<Int64, Boolean>;
   Used     : TArray<string>;
+  UsedInAny: TArray<string>;                  { the uses clauses of every build }
   ThisUnit : string;
   ImplLine : Integer;
   GuardState: Integer; { 0 not asked, 1 every used unit is indexed, 2 not }
@@ -579,7 +658,7 @@ var
   function IsUsed(const AUnit: string): Boolean;
   begin
     if SameText(AUnit, 'System') or SameText(AUnit, 'SysInit') or SameText(AUnit, ThisUnit) then Exit(True);
-    for var U: string in Used do
+    for var U: string in Used + UsedInAny do
       if TUsesText.SameUnit(U, AUnit) then Exit(True);
     Result:= False;
   end;
@@ -737,6 +816,28 @@ var
     Result:= False;
   end;
 
+  { 2.9 W52: a class above the one of AMethod is known to no index: what stands bare in the method may be a member of it. }
+  function HasUnknownAncestor(const AMethod: TSymbol): Boolean;
+  begin
+    Result:= False;
+    if AMethod.ParentId <= 0 then Exit;
+    for var Up: TTypeAncestor in AFileStore.GetTransitiveAncestors(AMethod.ParentId) do
+    begin
+      if Up.Resolved then Continue;
+      var Known: Boolean:= False;
+      for var St: ISymbolStore in Stores do
+        if Length(St.FindSymbolsByNameOfKinds(Copy(Up.Name, LastDelimiter('.', Up.Name) + 1, MaxInt), [skClass, skInterface, skRecord, skTypeAlias])) > 0 then Known:= True;
+      if not Known then Exit(True);
+    end;
+  end;
+
+  { 2.9 W52: function IFoo.GetName = GetFooName; names a method, own or inherited }
+  function InResolutionClause(ALine, ACol: Integer): Boolean;
+  begin
+    Result:= InRange(ALine, 1, Length(Lines))
+      and TRegEx.IsMatch(Copy(Lines[ALine - 1], 1, ACol - 1), '^\s*(?:function|procedure)\s+[\w.]+(?:<[^>]*>)?\.\w+\s*=\s*$', [roIgnoreCase]);
+  end;
+
   function RoutineHasWith(const ARoutine: TSymbol): Boolean;
   begin
     if ARoutine.Id <= 0 then Exit(False);
@@ -859,7 +960,8 @@ begin
   if ImplLine <= 0 then Exit;
   { 2.9: an include file inside a uses clause names units this text does not show }
   if TRegEx.IsMatch(string.Join(#10, Lines), '^\s*uses\b[^;]*\{\$i(?:nclude)?\s+[^}]+\}', [roIgnoreCase, roMultiLine]) then Exit;
-  Used:= TUsesText.UsesEntries(Lines);
+  Used     := TUsesText.UsesEntries(Lines);
+  UsedInAny:= UsesOfEveryBuild(Lines);
   Stores:= nil;
   for var St: ISymbolStore in ALookup do
     if St <> nil then
@@ -889,6 +991,7 @@ begin
     GuardState:= 0;
     CollectOwnNames;
     AddTextDeclaredNames(Lines, OwnNames);
+    if not AddHiddenNames(AFile, Lines, OwnNames) then Exit;
     if ThisUnit = '' then Exit;
     for var R: TReference in AFileStore.GetReferencesFromFile(AFileId) do
     begin
@@ -898,6 +1001,7 @@ begin
       if OwnNames.ContainsKey(LowerCase(N)) or IsUsed(N) then Continue;
       if (R.SymbolId > 0) and BindingExplains(R.SymbolId) then Continue;
       if not NameAt(Lines, R.StartLine, R.StartCol, N) then Continue; { stale index: say nothing }
+      if InResolutionClause(R.StartLine, R.StartCol) then Continue;
       if AfterDot(Lines, R.StartLine, R.StartCol) then Continue; { a member whose receiver the index did not record }
       var Info: TNameInfo:= InfoOf(N);
       if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
@@ -912,6 +1016,12 @@ begin
           if not KnownUnit(E) then GuardState:= 2;
       end;
       if GuardState = 2 then Exit;
+      if not MatchText(R.Kind, ['type_use']) then
+      begin
+        var InMethod: Boolean;
+        var Holder: TSymbol:= OuterRoutine(R.EnclosingSymbolId, InMethod);
+        if InMethod and HasUnknownAncestor(Holder) then Continue;
+      end;
       if Info.HasAnyMember or Info.HasClassMember or (Info.NestedIn <> nil) then
       begin
         var IsMethod: Boolean;
