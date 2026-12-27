@@ -1003,6 +1003,12 @@ begin
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
   Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
   Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+  Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]');
+  Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
+  Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
+  Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
+  Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.');
+  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -2780,6 +2786,16 @@ begin
     Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
     Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
     Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'form-check' then
+  begin
+    Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]');
+    Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
+    Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
+    Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
+    Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known.');
+    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'map-report' then

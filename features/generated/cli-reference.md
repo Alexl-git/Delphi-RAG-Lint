@@ -1288,6 +1288,16 @@ drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--pla
 
 Described in [font-report](../../docs/wiki/font-report.md).
 
+### form-check
+Checks how the forms of a project look without starting them, and shows every finding as a numbered frame in a picture of the form.
+drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--html <file>] [--json]
+| `--project` | `<x.dproj>` | check all forms of this project. |  |
+| `--db` | `<file.sqlite>` | the index of the project, named directly. |  |
+| `--form` | `<name>` | only the form with this name or unit name. |  |
+| `--library-db` | `<file.sqlite\|none>` | the index of the component libraries; none = work without one. |  |
+| `--html` | `<file>` | write one page with a picture of each form. |  |
+| `--json` |  | print the findings as JSON, with the rectangle of each control. |  |
+Described in [Form Check](../../docs/wiki/form-check.md).
 ### form-realign
 
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.

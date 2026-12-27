@@ -246,6 +246,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
+| [Form Check](form-check) | `form-check` | experimental |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
 | [Form rules in one category: visual](visual-rules) | `rules` |  |
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |

@@ -1543,6 +1543,8 @@ uses
   DLT.V290newrule29b.Rules in 'areas\v290newrule29b\DLT.V290newrule29b.Rules.pas',
   DLT.V290w33.NearScopes in 'areas\v290w33\DLT.V290w33.NearScopes.pas',
   DLT.V290w33.Facts in 'areas\v290w33\DLT.V290w33.Facts.pas',
+  DLT.V300formv12.Report in 'areas\v300formv12\DLT.V300formv12.Report.pas',
+  DLT.Area.V300formv12 in 'areas\v300formv12\DLT.Area.V300formv12.pas',
   DLT.V300formv14.Realign in 'areas\v300formv14\DLT.V300formv14.Realign.pas',
   DLT.Area.V300formv14 in 'areas\v300formv14\DLT.Area.V300formv14.pas',
   DLT.V300formv11.Category in 'areas\v300formv11\DLT.V300formv11.Category.pas',
