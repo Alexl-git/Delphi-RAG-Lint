@@ -1344,7 +1344,10 @@ begin
   Result:= '';
   var Last: Integer:= if E.Kind in [tekDeleteLines, tekReplaceLines] then E.EndLine else E.Line;
   if (E.Line < 1) or (Last > ALines.Count) then Exit;
-  for var L: Integer:= E.Line to Last do Result:= Result + ALines[L - 1] + #10;
+  var Rows: TArray<string>;
+  SetLength(Rows, Last - E.Line + 1);
+  for var I: Integer:= 0 to High(Rows) do Rows[I]:= ALines[E.Line - 1 + I] + #10;
+  Result:= string.Join('', Rows);
 end;
 
 procedure TTextEdit.MarkSeen(ALines: TStrings);

@@ -43,6 +43,7 @@ uses
   System.RegularExpressions,
   DRagLint.Core.Encoding,
   DRagLint.Refactor.TextEdit,
+  DRagLint.Lint.Autofix,
   DLT.Paths;
 
 type
@@ -72,8 +73,9 @@ const
     '  Writeln(''a'');'#10'  Writeln(''W'');'#10'  Lock.Leave;', 'AList.Count do', 'if Assigned(AList) then AList.Free;', 'If S = '''' Then');
   GOLDEN_NEW: array[0..5] of string = ('SameText(D1, ''CAFE''), not SameText(S, ''cafe'')', '{W} D1: string;',
     '  try'#10'    Writeln(''a'');'#10'    Writeln(''W'');'#10'  finally'#10'    Lock.Leave;'#10'  end;', 'AList.Count - 1 do', 'AList.Free;', 'if S = '''' then');
-  NETS: array[0..8] of string = ('Net_Seen', 'Net_SeenHolds', 'Net_ForeignRun', 'Net_ForeignMoved', 'Net_OwnWords', 'Net_StrayByte',
-    'Net_StrayByteLint', 'Count_PerFinding', 'Guard_ByteColumns');
+  NETS: array[0..13] of string = ('Net_Seen', 'Net_SeenHolds', 'Net_ForeignRun', 'Net_ForeignMoved', 'Net_OwnWords', 'Net_StrayByte',
+    'Net_StrayByteLint', 'Count_PerFinding', 'Guard_ByteColumns',
+    'Whole_MoveMember', 'Net_OtherName', 'Net_NameHolds', 'Mixed_LfFirst', 'Mixed_CrLfFirst');
 
 function WordOf(pStored: TStored): string;
 begin
@@ -99,16 +101,22 @@ end;
 { pText with WORD_HERE before the code of its rows; rows of comments, directives and the unit's head stay. }
 function WithWord(const pText: string; pMode: Integer): string;
 const
-  KEYWORDS = '(?i)(:=|\b(?:if|while|until|for|with|case|raise|and|or|then|do|begin)\b)';
+  KEYWORD = '(?i)(:=|\b(?:if|while|until|for|with|case|raise|and|or|then|do|begin)\b)';
 begin
   var Rows: TArray<string>:= pText.Replace(#13#10, #10).Split([#10]);
   var InComment: Boolean:= False;
   var Impl: Boolean:= False;
+  var Literal : TRegEx:= TRegEx.Create('''[^'']*''');
+  var Comment : TRegEx:= TRegEx.Create('\{[^}]*\}|\(\*.*?\*\)|//.*');
+  var Inner   : TRegEx:= TRegEx.Create('^\s{2,}\S');
+  var Indent  : TRegEx:= TRegEx.Create('^(\s*)');
+  var Quoted  : TRegEx:= TRegEx.Create('''([^''#][^'']*)''');
+  var Keywords: TRegEx:= TRegEx.Create(KEYWORD);
   for var I: Integer:= 0 to High(Rows) do
   begin
     var Row: string:= Rows[I];
-    var Bare: string:= TRegEx.Replace(Row, '''[^'']*''', '');
-    var Code: string:= TRegEx.Replace(Bare, '\{[^}]*\}|\(\*.*?\*\)|//.*', '');
+    var Bare: string:= Literal.Replace(Row, '');
+    var Code: string:= Comment.Replace(Bare, '');
     if InComment then
     begin
       InComment:= not (Bare.Contains('}') or Bare.Contains('*)'));
@@ -127,12 +135,12 @@ begin
     if (Trim(Code) = '') or Row.Contains('{$') then Continue;
     if pMode = 1 then
     begin
-      if Impl or TRegEx.IsMatch(Row, '^\s{2,}\S') then Rows[I]:= TRegEx.Replace(Row, '^(\s*)', '$1{' + WORD_HERE + '} ');
+      if Impl or Inner.IsMatch(Row) then Rows[I]:= Indent.Replace(Row, '$1{' + WORD_HERE + '} ');
     end
     else
     begin
-      Row:= TRegEx.Replace(Row, '''([^''#][^'']*)''', '''' + WORD_HERE + '$1''');
-      if Impl then Row:= TRegEx.Create(KEYWORDS).Replace(Row, '$1 {' + WORD_HERE + '}', 1);
+      Row:= Quoted.Replace(Row, '''' + WORD_HERE + '$1''');
+      if Impl then Row:= Keywords.Replace(Row, '$1 {' + WORD_HERE + '}', 1);
       Rows[I]:= Row;
     end;
   end;
@@ -189,7 +197,7 @@ begin
     for var F: string in TDirectory.GetFiles(Twin, TWIN_FILES, TSearchOption.soAllDirectories) do
       if TFile.ReadAllText(F) <> WithWord(TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(FIXTURES), F.Substring(Length(Twin) + 1))), pMode) then Inc(Changed);
     pRec.Add(Tag + 'control', Changed > FIXED_AT_LEAST, Format('%d files changed', [Changed]));
-    for var Stored: TStored:= Low(TStored) to High(TStored) do
+    for var Stored: TStored in [stUtf8, stAnsi] do { the mark changes how a file is read, not how it is fixed: Golden_* has it }
     begin
       var Dir: string:= Fx.P(STORED_NAMES[Stored] + '\t');
       WriteTwin(Dir, WordOf(Stored), pMode, Stored);
@@ -285,6 +293,22 @@ begin
     TTextEditApplier.Apply([EditOf(Path, Text, 'x', 2)], False, Skipped);
     pRec.Add('Net_SeenHolds', (Skipped = 0) and SameBytes(TFile.ReadAllBytes(Path), BytesOf('one'#13#10'x two'#13#10'three'#13#10, stUtf8)), 'the positive control');
 
+    { the fault of unused-local up to 2.8.0: the finding says D2, the edit takes D1 }
+    var Rows: TStringList:= TStringList.Create;
+    try
+      Rows.Text:= 'var'#13#10'  D1, D2: string; // D2'#13#10;
+      var Named: TTextEdit:= Default(TTextEdit);
+      Named.Kind  := tekReplaceInLine;
+      Named.Line  := 2;
+      Named.Col   := 3;
+      Named.EndCol:= 9;
+      Named.Text  := 'D2';
+      pRec.Add('Net_OtherName', not TakesOneOf(['D2'], Named, Rows), 'the edit removes D1');
+      pRec.Add('Net_NameHolds', TakesOneOf(['D1'], Named, Rows), 'the positive control');
+    finally
+      Rows.Free;
+    end;
+
     { a byte that is not valid UTF-8 behind a UTF-8 mark: read as U+FFFD, it would be written as that }
     var Stray: TBytes:= BytesOf('one'#13#10'two', stUtf8Bom) + TBytes.Create(BAD_BYTE) + TEncoding.ANSI.GetBytes(#13#10'three'#13#10);
     TFile.WriteAllBytes(Path, Stray);
@@ -309,6 +333,56 @@ begin
   end;
 end;
 
+{ pText with LF and CRLF in turn. }
+function MixedEnds(const pText: string; pCrLfFirst: Boolean): string;
+begin
+  Result:= '';
+  var Turn: Boolean:= pCrLfFirst;
+  for var C: Char in pText do
+    if C = #10 then
+    begin
+      Result:= Result + (if Turn then CRLF else #10);
+      Turn:= not Turn;
+    end
+    else Result:= Result + C;
+end;
+
+{ Refactorings over several files: one file that cannot be written keeps the others; lines are counted whatever ends them. }
+procedure RunRefactorings(const pRec: TC4Rec);
+const
+  SOURCE_UNIT = 'unit U1;'#10#10'interface'#10#10'type'#10'  TShape = class'#10'  public'#10'    function Label2: string;'#10'  end;'#10#10 +
+    'function Twice(N: Integer): Integer; // W'#10#10'implementation'#10#10'function TShape.Label2: string;'#10'begin'#10'  Result:= ''x'';'#10'end;'#10#10 +
+    'function Twice(N: Integer): Integer; // W'#10'begin'#10'  Result:= N * 2;'#10'end;'#10#10'end.'#10;
+  TARGET_UNIT = 'unit U2;'#10#10'interface'#10#10'implementation'#10#10'end.'#10;
+  PROG = 'program P;'#10#10'{$APPTYPE CONSOLE}'#10#10'uses'#10'  U1 in ''U1.pas'','#10'  U2 in ''U2.pas'';'#10#10'begin'#10'end.'#10;
+  WANT = 'uses'#10'  U1 in ''U1.pas'','#10'  Base1 in ''Base1.pas'','#10'  U2 in ''U2.pas'';';
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('v290w42r');
+  try
+    var Source: TBytes:= BytesOf(SOURCE_UNIT.Replace('// W', '// ' + WIDE_WORD).Replace(#10, CRLF), stUtf8);
+    TFile.WriteAllBytes(Fx.P(UNIT_FILE), Source);
+    TFile.WriteAllText(Fx.P('U2.pas'), TARGET_UNIT.Replace(#10, CRLF));
+    Fx.Run(['index', Fx.P(''), '--db', Fx.P('p.sqlite'), '--library-db', 'none']);
+    var Said: TC4Res:= Fx.Run(['move-member', '--name', 'U1.Twice', '--to-unit', 'U2', '--db', Fx.P('p.sqlite'), '--library-db', 'none', '--apply',
+      '--no-compile-gate']);
+    pRec.Add('Whole_MoveMember', (Said.Code <> 0) and Said.Out.Contains('REFUSED (not-written)') and SameBytes(TFile.ReadAllBytes(Fx.P(UNIT_FILE)), Source),
+      Said.Out);
+    for var CrLfFirst: Boolean in TArray<Boolean>.Create(False, True) do
+    begin
+      if TFile.Exists(Fx.P('Base1.pas')) then TFile.Delete(Fx.P('Base1.pas'));
+      TFile.WriteAllText(Fx.P(UNIT_FILE), MixedEnds(SOURCE_UNIT, CrLfFirst));
+      TFile.WriteAllText(Fx.P('P.dpr'), MixedEnds(PROG, CrLfFirst));
+      Fx.Run(['index', '--project', Fx.P('P.dpr'), '--db', Fx.P('q.sqlite'), '--library-db', 'none']);
+      Said:= Fx.Run(['extract-superclass', '--class', 'U1.TShape', '--name', 'TShapeBase', '--members', 'Label2', '--base-unit', 'Base1', '--project',
+        Fx.P('P.dpr'), '--db', Fx.P('q.sqlite'), '--library-db', 'none', '--apply', '--no-compile-gate', '--no-backup']);
+      var Got: string:= TFile.ReadAllText(Fx.P('P.dpr'));
+      pRec.Add(if CrLfFirst then 'Mixed_CrLfFirst' else 'Mixed_LfFirst', Got.Replace(CRLF, #10).Contains(WANT), Got + #10 + Said.Out);
+    end;
+  finally
+    Fx.Free;
+  end;
+end;
+
 { The parser's columns count bytes. A unit that builds edits turns each into a character column (TAstParseCache.CharCol) before
   it meets a finding or a line; the uses that may stay are counted here: byte column against byte column, or a row proved 7-bit. }
 procedure RunColumnGuard(const pRec: TC4Rec);
@@ -320,14 +394,16 @@ const
 begin
   var Wrong: string:= '';
   var Units: Integer:= 0;
+  var Builder: TRegEx:= TRegEx.Create('\b(TTextEdit|TRenameEdit)\b');
+  var Column: TRegEx:= TRegEx.Create(RAW_COLUMN);
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories) do
   begin
     var Text: string:= TFile.ReadAllText(F);
-    if not TRegEx.IsMatch(Text, '\b(TTextEdit|TRenameEdit)\b') then Continue;
+    if not Builder.IsMatch(Text) then Continue;
     Inc(Units);
     var Raw: Integer:= 0;
     for var Row: string in Text.Split([#10]) do
-      if not TrimLeft(Row).StartsWith('///') then Inc(Raw, TRegEx.Matches(Row, RAW_COLUMN).Count);
+      if not TrimLeft(Row).StartsWith('///') then Inc(Raw, Column.Matches(Row).Count);
     if (Raw > 0) and not MatchText(ExtractFileName(F) + '=' + IntToStr(Raw), MAY_STAY) then Wrong:= Wrong + Format('%s: %d'#10, [F, Raw]);
   end;
   pRec.Add('Guard_ByteColumns', (Wrong = '') and (Units > 40), Format('%d units'#10'%s', [Units, Wrong]));
@@ -348,6 +424,7 @@ begin
   FRec:= TC4Rec.Create;
   var Rec: TC4Rec:= FRec;
   Stage('nets', procedure begin RunNets(Rec); end);
+  Stage('refactorings', procedure begin RunRefactorings(Rec); end);
   Stage('columns', procedure begin RunColumnGuard(Rec); end);
   Stage('golden utf8', procedure begin RunGolden(Rec, stUtf8); end);
   Stage('golden utf8bom', procedure begin RunGolden(Rec, stUtf8Bom); end);
@@ -374,7 +451,8 @@ begin
   for var Stored: TStored:= Low(TStored) to High(TStored) do
   begin
     for var Rule: string in GOLDEN_RULES do All:= All + ['Golden_' + STORED_NAMES[Stored] + '_' + Rule];
-    for var Mode: string in TArray<string>.Create('1', '2') do All:= All + ['Twin_' + Mode + '_' + STORED_NAMES[Stored]];
+    if Stored <> stUtf8Bom then
+      for var Mode: string in TArray<string>.Create('1', '2') do All:= All + ['Twin_' + Mode + '_' + STORED_NAMES[Stored]];
   end;
   TC4Registry.Add('EncodingCheck', All);
 end;
