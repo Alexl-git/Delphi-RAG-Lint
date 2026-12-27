@@ -24,7 +24,7 @@ The engine takes the first candidate that exists:
 A missing or unreadable `settings.json`, a missing key or an unset variable is
 skipped. A path someone SET -- `DRAGLINT_DOT` or the `settings.json` key -- that does
 not exist is an error naming where it was set, so a typo never silently picks another
-file. When nothing exists the error names every place looked at, in order. `PATH` is
+file. When nothing exists, `ask` answers without a picture (see above); a command that only draws stops, and its error names every place looked at, in order. `PATH` is
 walked entry by entry; the current folder is never searched.
 
 ## Examples
