@@ -282,7 +282,7 @@ var
 begin
   pType:= '';
   LFacts:= FactsOfStore(pStore);
-  Result:= (Assigned(LFacts)) and FactOfFile(LFacts, pFile, pExpr, LFact);  // dl:ok side-effect-in-short-circuit@be5b -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
+  Result:= (Assigned(LFacts)) and FactOfFile(LFacts, pFile, pExpr, LFact);
   if Result then pType:= LFact.LspTypeText.Trim;
 end;
 
@@ -601,7 +601,7 @@ begin
   else if (LValue.NodeType = N_CALL) and LText.StartsWith(ORD_CALL, True) and (Assigned(pRun.Typed)) then
   begin
     var LArg: TTSNode:= LValue.ChildByField(F_ARGS);
-    if LArg.IsNull or (LArg.NamedChildCount <> 1) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LArg.NamedChild(0), LFact) then Exit;  // dl:ok side-effect-in-short-circuit@18e7 -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
+    if LArg.IsNull or (LArg.NamedChildCount <> 1) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LArg.NamedChild(0), LFact) then Exit;
     var LOther: string:= BareType(LFact.LspTypeText);
     if (LOther <> '') and (LOther <> BareType(LField.EnumType)) and EnumIn(pRun.Ctx.Store, pRun.Ctx.FileId, LOther) then
       Result:= [Finding(RULE_ENUM_ORD, Format('%s.%s holds %s, but Ord() of a %s is written to it (field repository, type from DelphiLSP)',
@@ -725,7 +725,7 @@ begin
   if not Assigned(pRun.Typed) then Exit;
   for var LSite: TTypedSite2 in CollectTypedSites2(pRun.Ctx.Path) do
   begin
-    if (LSite.Kind <> ts2ParamValue) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LSite.Expr, LFact) then Continue;  // dl:ok side-effect-in-short-circuit@2e39 -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
+    if (LSite.Kind <> ts2ParamValue) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LSite.Expr, LFact) then Continue;
     var LWhy: string:= ParamNarrowing(LSite.Accessor, LFact.LspTypeText);
     if LWhy <> '' then
       Result:= Result + [Finding(RULE_PARAM_TYPE, Format('%s (value type from DelphiLSP)', [LWhy]), pRun.Ctx.Path, LSite.Line, LSite.Col, LSite.EndCol)];

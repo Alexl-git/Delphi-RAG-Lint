@@ -635,7 +635,7 @@ class procedure TSourceFile.LoadLines(const pLines: TStrings; const pPath: strin
 begin
   var Stream: TBytesStream:= TBytesStream.Create; { a stream, so a missing file raises what LoadFromFile raises }
   try
-    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);  // dl:ok default-encoding-io@8fa3 -- REVIEWED 2026-12-26 W42: the stream takes the bytes, DecodeText finds the encoding
+    Attempt(pPath, procedure begin Stream.LoadFromFile(pPath); end);
     pLines.Text:= DecodeText(Copy(Stream.Bytes, 0, Stream.Size));
   finally
     Stream.Free;

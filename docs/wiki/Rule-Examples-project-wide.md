@@ -1296,11 +1296,17 @@ type
 
   TOrderForm = class(TForm)
     OrderList: TOrderList;
+    procedure FormCreate(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.FormCreate(Sender: TObject);
+begin
+  Caption:= OrderList.Title;
+end;
 
 end.
 ```
@@ -1309,6 +1315,7 @@ end.
 object OrderForm: TOrderForm
   ClientHeight = 300
   ClientWidth = 400
+  OnCreate = FormCreate
   object OrderList: TOrderList
     Title = 'Open orders'
   end
@@ -1335,11 +1342,17 @@ type
 
   TOrderForm = class(TForm)
     OrderList: TOrderList;
+    procedure FormCreate(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.FormCreate(Sender: TObject);
+begin
+  Caption:= OrderList.Title;
+end;
 
 end.
 ```
@@ -1348,6 +1361,7 @@ end.
 object OrderForm: TOrderForm
   ClientHeight = 300
   ClientWidth = 400
+  OnCreate = FormCreate
   object OrderList: TOrderList
     Title = 'Open orders'
   end

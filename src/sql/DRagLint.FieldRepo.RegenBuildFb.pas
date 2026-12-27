@@ -1057,9 +1057,9 @@ begin
       end;
     finally
       if VFbRef <> nil then
-        VFbRef.EndLoad;  // dl:ok not-assigned-interface@8f18 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only when the plan has a source, guarded by the nil check on the line above
+        VFbRef.EndLoad;
       if VSeedRef <> nil then
-        VSeedRef.EndLoad;  // dl:ok not-assigned-interface@5c15 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only with --seed-dir, guarded by the nil check on the line above
+        VSeedRef.EndLoad;
     end;
   finally
     { closed explicitly, not by the last reference: a WrapSink wrapper may still hold the sink here, and the module
@@ -1095,7 +1095,7 @@ begin
   if FOpt.SeedDir <> '' then
     VSeedSource := TCsvRowSource.Create(FOpt.SeedDir);
   if VFbSource <> nil then
-    VFbSource.BeginLoad;  // dl:ok not-assigned-interface@cd70 -- REVIEWED 2026-12-02 v165 RG-B: assigned above only when a source database is given; the nil checks around it are the contract
+    VFbSource.BeginLoad;
   try
     for var VLoad in FPlan.Loads do
     begin
@@ -1118,7 +1118,7 @@ begin
     end;
   finally
     if VFbSource <> nil then
-      VFbSource.EndLoad;  // dl:ok not-assigned-interface@7937 -- REVIEWED 2026-12-02 v165 RG-B: assigned above only when a source database is given; guarded by the nil check on this line
+      VFbSource.EndLoad;
   end;
 end;
 

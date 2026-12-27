@@ -96,7 +96,7 @@ type
   /// <para>Used in units: DRagLint.V151.THRA, DRagLint.V151.THRA.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TThrScan = class  // dl:ok high-response@6850 -- REVIEWED 2026-11-14 v151 INT: one scanner class holding the per-rule checks of one lane; a split is beyond 1.51
+  TThrScan = class
   private
     FToks     : TArray<TThrTok>;
     FRoutines : TList<TThrRoutine>;

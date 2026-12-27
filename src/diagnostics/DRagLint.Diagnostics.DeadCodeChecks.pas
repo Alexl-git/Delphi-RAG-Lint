@@ -1801,7 +1801,7 @@ var
     Result:= TRegEx.IsMatch(TEncoding.ANSI.GetString(PF.Src), '\b(read|write)\s+' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
   end;
 
-  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@3e4a, cognitive-complexity@cf7a -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@100f, cyclomatic-complexity@f69c, cognitive-complexity@2e2c -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 49, cognitive-complexity 83, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ25: one pass over the parameters of one routine; each branch is one documented exemption (contract method, handler, empty body, var / out); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     HdrNode   : TTSNode;
     ArgsNode  : TTSNode;
@@ -2352,7 +2352,7 @@ var
   var L: string;
   begin
     L:= LowerCase(AName);
-    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))  // dl:ok boolean-expression-complexity@74b9 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('password')) or (L.Contains('passphrase')) or (L.Contains('secret'))
           or (L.Contains('token')) or (L.Contains('apikey')) or (L.Contains('privatekey'))
           or (L.Contains('salt')) or (L.Contains('nonce')) or (L.Contains('sessionid'))
           or (L.Contains('cryptokey')) or (L.Contains('securitykey'));
@@ -2541,7 +2541,7 @@ var
   function IsStatementNodeType(const ANt: string): Boolean;
   begin
     Result:=
-      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or  // dl:ok boolean-expression-complexity@01ea -- REVIEWED 2026-11-21 SLZ-S04: 14 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      (ANt = 'statement') or (ANt = 'assignment') or (ANt = 'exprCall') or
       (ANt = 'if') or (ANt = 'ifElse') or (ANt = 'while') or (ANt = 'repeat') or
       (ANt = 'for') or (ANt = 'forIn') or (ANt = 'case') or (ANt = 'with') or
       (ANt = 'try') or (ANt = 'raise') or (ANt = 'inherited') or (ANt = 'goto');
@@ -2596,7 +2596,7 @@ var
   var L: string;
   begin
     L:= LowerCase(AText);
-    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))  // dl:ok boolean-expression-complexity@7b39 -- REVIEWED 2026-11-21 SLZ-S04: 8 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Result:= (L.Contains('savetofile')) or (L.Contains('loadfromfile'))
           or (L.Contains('writealltext')) or (L.Contains('writeallbytes'))
           or (L.Contains('readalltext')) or (L.Contains('readallbytes'))
           or (L.Contains('filecreate')) or (L.Contains('assignfile'))
@@ -3158,7 +3158,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1db, deep-nesting@e3c6, cyclomatic-complexity@5c66, cognitive-complexity@f4e6 -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: 1.67 FP-F1 exemptions added to existing rule branches; still one node dispatch, deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds; REVIEWED 2026-12-23 SELFLZ24: Visit grew again in 2.4 (631 lines); still one node-kind dispatch, deferral stands; REVIEWED 2026-12-25 INT27: 649 lines in 2.7, same dispatch; PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1eb, deep-nesting@e3c6, cyclomatic-complexity@90b5, cognitive-complexity@0fc5 -- REVIEWED 2026-12-27 INT29: now method-too-long 663, cyclomatic-complexity 270, cognitive-complexity 458, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -3304,7 +3304,7 @@ var
         var LitPT  : string := '';
         if not LitPrnt.IsNull then LitPT:= LitPrnt.NodeType;
         var IsExempt: Boolean :=
-          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')  // dl:ok boolean-expression-complexity@bc00 -- REVIEWED 2026-11-21 SLZ-S04: 10 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          (LitPT = 'defaultValue') or (LitPT = 'caseLabel') or (LitPT = 'range')
           or (LitPT = 'arrInitializer') or (LitPT = 'recInitializer') or (LitPT = 'recInitializerField')
           { An INLINE `const X = 3;` (10.3+) is its own node, constInline, with the
             value as a direct child -- no defaultValue wrapper and no declConst, so
@@ -3366,7 +3366,7 @@ var
           while (not Anc.IsNull) and (Hop < 6) do
           begin
             var AncT: string := Anc.NodeType;
-            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')  // dl:ok boolean-expression-complexity@8176 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if (AncT = 'defaultValue') or (AncT = 'declConst') or (AncT = 'declConsts')
                or (AncT = 'declEnumValue') or (AncT = 'constInline')
                or (AncT = 'procExternal') then  // external Lib index N: the ordinal is the import's identity
             begin
@@ -4798,7 +4798,7 @@ var
     WriteMaps : TArray<TDictionary<string, Integer>>   ;
     I, J      : Integer                                ;
     CI        : TClassInfo                             ;
-    FI        : TFieldInfo                             ;  // dl:ok local-field-prefix@f60a -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    FI        : TFieldInfo                             ;
     ReadCnt   : Integer                                ;
     WriteCnt  : Integer                                ;
   begin
@@ -4958,7 +4958,7 @@ begin
           begin
             var T: string:= Trim(SLine[J]);
             if T = '' then Continue;
-            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')  // dl:ok boolean-expression-complexity@8a7f -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+            if T.StartsWith('///') or T.StartsWith('//') or T.StartsWith('{')
                or T.StartsWith('(*') or T.StartsWith('*)') or T.StartsWith('}') then Continue;
             HasCode:= True;
             Break;

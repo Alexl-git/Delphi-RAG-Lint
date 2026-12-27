@@ -1264,7 +1264,7 @@ end;
 function ReindexCmd(const pExe, pProject: string; const pOpts: TCycleFixOptions): string;
 begin
   Result:= Format('"%s" index --project "%s" --db "%s"', [pExe, pProject, pOpts.Db]);
-  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;  // dl:ok side-effect-in-short-circuit@9752 -- REVIEWED 2026-12-23 INT25-C: the call only opens the DB read-only, and only when the file exists. 2.5 CYCLEFIXREINDEX25: a DB built without a library is re-indexed without one (same lookup as its rows, see UNWITHREBIND24)
+  if TFile.Exists(pOpts.Db) and not DbBoundWithLibrary(pOpts.Db) then Exit;
   for var Lib in pOpts.LibraryDbs do Result:= Result + Format(' --library-db "%s"', [Lib]);  // dl:ok concat-in-loop@49ad -- REVIEWED 2026-12-14 CYC-REINDEX: one entry per --library-db flag (1-3), not a data loop
 end;
 

@@ -981,7 +981,7 @@ begin
     var Grade:= HopGrade(H.Grade);
     { final-review M2: the ask that would retire THIS hop's grade, or none; rhs-type [by name] is matched to a class by NAME }
     var Ask:= if (Grade <> '') and SameText(H.Hop, 'rhs-type') then ASK_TYPE_USE else '';
-    pR.Items.Add(NewTraceStep(KIND_STEP, ChainVerb(H.Hop) + ' ' + TraceWord(H.Caption, HOP_WORD_MAX), TraceAnchorText(H.Path, H.Line),  // dl:ok missing-begin-update@9240 -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+    pR.Items.Add(NewTraceStep(KIND_STEP, ChainVerb(H.Hop) + ' ' + TraceWord(H.Caption, HOP_WORD_MAX), TraceAnchorText(H.Path, H.Line),
       Grade, '', TraceNoteText(H.Reason), Ask));
   end;
   var DsName:= LastSegment(TRegEx.Replace(A0.Rhs, RE_SELF, ''));
@@ -1136,7 +1136,7 @@ begin
       begin
         var Rc:= FWalker.RePointChain(Pk.Rows[0]);
         for var H in Rc.Hops do
-          pR.Items.Add(NewTraceStep(KIND_STEP, RePointVerb(H.Hop) + ' ' + TraceWord(H.Caption, HOP_WORD_MAX), TraceAnchorText(H.Path, H.Line),  // dl:ok missing-begin-update@f9eb -- REVIEWED SLZ-S11 2026-11-22: Items is an in-memory TTraceSection/TAnchorResult model list, not a visual control; no repaint to suppress (rule FP, SLZ\RULE-FP.tsv)
+          pR.Items.Add(NewTraceStep(KIND_STEP, RePointVerb(H.Hop) + ' ' + TraceWord(H.Caption, HOP_WORD_MAX), TraceAnchorText(H.Path, H.Line),
             HopGrade(H.Grade), H.Routine, TraceNoteText(H.Reason), H.Ask));
         var Last:= pR.Items[pR.Items.Count - 1].Anchor;
         if Rc.StaleFile <> '' then

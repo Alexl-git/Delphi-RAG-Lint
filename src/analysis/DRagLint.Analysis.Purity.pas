@@ -1434,7 +1434,7 @@ begin
   end;
   AFirstLine:= Tok[Guard.First].Line;
   ALastLine:= Tok[Guard.Last].Line;
-  Result:= BlockOwnsItsLines(Tok, Guard) and FieldUsesAreLazy(Tok, Key, Guard, Writes) and (Writes > 0);  // dl:ok side-effect-in-short-circuit@4d78 -- REVIEWED 2026-12-23 INT25: Writes is this scan's own out counter, reset by it and read only after it, in the next operand
+  Result:= BlockOwnsItsLines(Tok, Guard) and FieldUsesAreLazy(Tok, Key, Guard, Writes) and (Writes > 0);
 end;
 
 type
@@ -1639,7 +1639,7 @@ begin
   if Kind = mskNone then Kind:= FindSentinelGuard(ALines, Tok, Key, [mskProbe], Guard);
   if (Kind = mskNone) or ((Kind = mskProbe) and not IsAnswerCache(Tok, Key, Guard)) then Exit;
   var Writes: Integer;
-  if not (BlockOwnsItsLines(Tok, Guard) and VarUsesAreMemo(Tok, Key, Guard, Kind, Writes) and (Writes > 0)) then Exit;  // dl:ok side-effect-in-short-circuit@8151 -- REVIEWED 2026-12-23 INT25: Writes is this scan's own out counter, reset by it and read only after it, in the next operand
+  if not (BlockOwnsItsLines(Tok, Guard) and VarUsesAreMemo(Tok, Key, Guard, Kind, Writes) and (Writes > 0)) then Exit;
   AFirstLine:= Tok[Guard.First].Line;
   ALastLine:= Tok[Guard.Last].Line;
   ATriedFlag:= Kind = mskTried;

@@ -608,7 +608,7 @@ function RealFolder(const pFolder: string): string;
 const
   FILE_NAME_NORMALIZED = 0;
   PATH_BUF = 32768;
-  VERBATIM = '\\?\'; // dl:ok hardcoded-absolute-path@2680 -- REVIEWED 2026-11-29 v160 RACE.2: the Win32 verbatim-path prefix GetFinalPathNameByHandle returns, stripped, never opened
+  VERBATIM = '\\?\';
 var
   VHandle: THandle;
   VBuf: array of Char;

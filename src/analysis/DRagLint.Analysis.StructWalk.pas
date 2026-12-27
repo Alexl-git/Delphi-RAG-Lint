@@ -163,7 +163,7 @@ begin
   Assume(Cond, True, ThenState);
   Assume(Cond, False, ElseState);
   ThenFalls:= Exec(ThenN, ThenState);
-  ElseFalls:= ElseN.IsNull or Exec(ElseN, ElseState);  // dl:ok side-effect-in-short-circuit@1a92 -- REVIEWED 2026-12-24 RULEFIX27: without an else part there is nothing to walk
+  ElseFalls:= ElseN.IsNull or Exec(ElseN, ElseState);
   Result:= ThenFalls or ElseFalls;
   if not ElseFalls then AState:= ThenState
   else if not ThenFalls then AState:= ElseState
