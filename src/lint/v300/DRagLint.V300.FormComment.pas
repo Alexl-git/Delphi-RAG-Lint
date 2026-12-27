@@ -3,8 +3,8 @@ unit DRagLint.V300.FormComment;
 { comment-in-form-file: a text form file holds a comment. The form file format has none: the build stops with "RLINK32: Error opening file"
   and the name of the form file, without a line. Delphi itself never writes one; a person or a tool does.
 
-  Only `//`, a brace that does not begin binary data, and `(*` outside of a text count. The text of a `= { .. }` block is hexadecimal data. A template with {$IFDEF .. is
-  no form file yet and is left alone. }
+  Outside of a text count: two slashes, an opening brace, and a parenthesis with a star. The block of binary data behind an equals sign
+  is hexadecimal data and no comment. A file with a conditional directive in it is a template, no form file yet, and is left alone. }
 
 interface
 
@@ -32,19 +32,22 @@ uses
 
 const
   SEVERITY = 'error';
-  FIRST_WORDS: array[0..2] of string = ('object', 'inherited', 'inline');
+  RE_OBJECT = '^\s*(?:object|inherited|inline)\s+\w+';
   RE_TEXT = '''[^'']*''';
   RE_COMMENT = '//|\{|\(\*';
   TEMPLATE_MARK = '{$IF';
   RE_BINARY = '=\s*\{';
   BINARY_END = '}';
+  BLANKED = '_';
   MSG = 'A form file cannot hold a comment: the build stops with "RLINK32: Error opening file", and the form cannot be opened. %d line(s) of this file ' +
     'have one. Remove it, and write the note into the unit';
 
 { ALine without the content of its texts and without binary data; every character keeps its column. }
 function CodeOf(const ALine: string; var AIsBinary: Boolean): string;
 begin
-  Result:= TRegEx.Replace(ALine, RE_TEXT, function(const AMatch: TMatch): string begin Result:= StringOfChar('_', AMatch.Length); end);
+  Result:= ALine;
+  for var LText: TMatch in TRegEx.Matches(ALine, RE_TEXT) do
+    Result:= Result.Substring(0, LText.Index - 1) + StringOfChar(BLANKED, LText.Length) + Result.Substring(LText.Index - 1 + LText.Length);
   var LFrom: Integer:= 0;
   if not AIsBinary then
   begin
@@ -55,14 +58,14 @@ begin
   var LEnd: Integer:= Result.IndexOf(BINARY_END, LFrom);
   AIsBinary:= LEnd < 0;
   if AIsBinary then LEnd:= Result.Length - 1;
-  Result:= Result.Substring(0, LFrom) + StringOfChar('_', LEnd - LFrom + 1) + Result.Substring(LEnd + 1);
+  Result:= Result.Substring(0, LFrom) + StringOfChar(BLANKED, LEnd - LFrom + 1) + Result.Substring(LEnd + 1);
 end;
 
 function FormComments(const AFile: string; const ABytes: TBytes): TArray<TLintFinding>;
 begin
   Result:= nil;
   var LText: string:= TEncoding.ANSI.GetString(ABytes);
-  if not MatchText(TRegEx.Match(LText, '[A-Za-z]\w*').Value, FIRST_WORDS) or LText.Contains(#0) or ContainsText(LText, TEMPLATE_MARK) then Exit;
+  if not TRegEx.IsMatch(LText, RE_OBJECT, [roIgnoreCase, roMultiLine]) or LText.Contains(#0) or ContainsText(LText, TEMPLATE_MARK) then Exit;
   var LFinding: TLintFinding:= Default(TLintFinding);
   var LIsBinary: Boolean:= False;
   var LCount: Integer:= 0;
