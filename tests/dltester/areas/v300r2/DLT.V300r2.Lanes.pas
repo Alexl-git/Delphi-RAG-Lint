@@ -33,20 +33,20 @@ type
     FGate: TEvent;
     FGateName: string;
     FVersion: Integer;
-    function Text(pOmega: Boolean): string;
+    class function Text(pOmega: Boolean): string; static;
     function Start(const pEnv: array of string): TDLProxySession;
-    function Open(const pFile, pText: string): TBytes;
+    class function Open(const pFile, pText: string): TBytes; static;
     function Change(const pFile, pText: string): TBytes;
-    function At(const pMethod: string; pId: Integer; const pFile: string; pLine0, pCol0: Integer; const pMore: string = ''): TBytes;
+    class function At(const pMethod: string; pId: Integer; const pFile: string; pLine0, pCol0: Integer; const pMore: string = ''): TBytes; static;
     function Hover(pId: Integer): TBytes;
     function Completion(pId: Integer): TBytes;
     function References(pId: Integer; const pFile: string = ''): TBytes;
     function CallLine: Integer;
     function HoverValue(pRun: TDLProxySession; pId: Integer): string;
     function Raw(pRun: TDLProxySession; pId: Integer): string;
-    procedure Await(pRun: TDLProxySession; pId: Integer; const pWhat: string);
+    class procedure Await(pRun: TDLProxySession; pId: Integer; const pWhat: string); static;
     procedure CheckHover(pRun: TDLProxySession; pId: Integer; pOmega: Boolean; const pWhat: string);
-    procedure CheckOnlyFrames(pRun: TDLProxySession);
+    class procedure CheckOnlyFrames(pRun: TDLProxySession); static;
     function SearchHeld(out pRun: TDLProxySession): Boolean;
   public
     /// <summary>Writes and indexes the fixture unit, makes the gate events.</summary>
@@ -173,7 +173,7 @@ begin
   FreeAndNil(FRec);
 end;
 
-function TDLV300R2LanesTest.Text(pOmega: Boolean): string;
+class function TDLV300R2LanesTest.Text(pOmega: Boolean): string;
 begin
   Result:= Format(SRC, [if pOmega then LINE_OMEGA else LINE_ALPHA]).Replace(#13#10, #10).Replace(#10, #13#10);
 end;
@@ -197,7 +197,7 @@ begin
     '--merge-budget-ms', (if Length(pEnv) > 0 then BUDGET_MS else LONG_BUDGET_MS), '--delphi-lsp', FCtx.Stub], FCtx.P(''), Env);
 end;
 
-function TDLV300R2LanesTest.Open(const pFile, pText: string): TBytes;
+class function TDLV300R2LanesTest.Open(const pFile, pText: string): TBytes;
 begin
   Result:= TDLProxyWire.Frame('{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"' + TDLProxyWire.Uri(pFile) +
     '","languageId":"pascal","version":1,"text":' + TDLProxyWire.JStr(pText) + '}}}');
@@ -210,7 +210,7 @@ begin
     '","version":' + IntToStr(FVersion) + '},"contentChanges":[{"text":' + TDLProxyWire.JStr(pText) + '}]}}');
 end;
 
-function TDLV300R2LanesTest.At(const pMethod: string; pId: Integer; const pFile: string; pLine0, pCol0: Integer; const pMore: string): TBytes;
+class function TDLV300R2LanesTest.At(const pMethod: string; pId: Integer; const pFile: string; pLine0, pCol0: Integer; const pMore: string): TBytes;
 begin
   Result:= TDLProxyWire.Frame(Format('{"jsonrpc":"2.0","id":%d,"method":"%s","params":{"textDocument":{"uri":"%s"},"position":{"line":%d,"character":%d}%s}}',
     [pId, pMethod, TDLProxyWire.Uri(pFile), pLine0, pCol0, pMore]));
@@ -231,7 +231,7 @@ begin
   Result:= At('textDocument/references', pId, (if pFile = '' then FUnit else pFile), DECL_LINE0, DECL_COL0, ',"context":{"includeDeclaration":true}');
 end;
 
-procedure TDLV300R2LanesTest.Await(pRun: TDLProxySession; pId: Integer; const pWhat: string);
+class procedure TDLV300R2LanesTest.Await(pRun: TDLProxySession; pId: Integer; const pWhat: string);
 begin
   Assert.IsTrue(pRun.WaitReply(pId, WAIT_MS), pWhat + ': no reply; stderr: ' + TEncoding.UTF8.GetString(pRun.ErrBytes));
 end;
@@ -260,7 +260,7 @@ begin
 end;
 
 // Nothing but LSP frames on stdout: an engine line in between would desynchronise the client.
-procedure TDLV300R2LanesTest.CheckOnlyFrames(pRun: TDLProxySession);
+class procedure TDLV300R2LanesTest.CheckOnlyFrames(pRun: TDLProxySession);
 begin
   var Bytes: TBytes:= pRun.OutBytes;
   var Total: Integer:= 0;
@@ -472,22 +472,27 @@ begin
     var Freed: TEvent:= TEvent.Create(nil, True, False, '');
     try
       var Round: Integer:= I;
+      var Fault: string:= '';
       var Work: TThread:= TThread.CreateAnonymousThread(
         procedure
         var
           Unused: TBytes;
           Frame: TBytes;
         begin
-          var Engine: TProxyMergeEngine:= TProxyMergeEngine.Create(Options);
           try
-            Engine.ClientWriter:= function(const AFrame: TBytes): Boolean begin Result:= True; end;
-            for Frame in [Open(FUnit, Text(False)), Completion(1), At('textDocument/definition', 2, FUnit, CallLine, COL_NAME)] do
-              Engine.Intercept(mdClientToServer, Frame, Length(Frame), Unused);
-            Frame:= References(3);
-            Engine.Answer(Frame, Length(Frame));
-            Sleep(Round mod 5);
-          finally
-            Engine.Free;
+            var Engine: TProxyMergeEngine:= TProxyMergeEngine.Create(Options);
+            try
+              Engine.ClientWriter:= function(const AFrame: TBytes): Boolean begin Result:= True; end;
+              for Frame in [Open(FUnit, Text(False)), Completion(1), At('textDocument/definition', 2, FUnit, CallLine, COL_NAME)] do
+                Engine.Intercept(mdClientToServer, Frame, Length(Frame), Unused);
+              Frame:= References(3);
+              Engine.Answer(Frame, Length(Frame));
+              Sleep(Round mod 5);
+            finally
+              Engine.Free;
+            end;
+          except
+            on E: Exception do Fault:= E.ClassName + ': ' + E.Message;   { asserted below }
           end;
           Freed.SetEvent;
         end);
@@ -496,6 +501,7 @@ begin
       try
         Assert.IsTrue(Freed.WaitFor(WAIT_MS) = wrSignaled, Format('engine %d was freed', [I]));
         Work.WaitFor;
+        Assert.AreEqual('', Fault, Format('engine %d', [I]));
       finally
         if Work.Finished then Work.Free;
       end;

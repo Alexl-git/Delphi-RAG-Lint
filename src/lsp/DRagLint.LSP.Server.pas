@@ -3006,7 +3006,7 @@ begin
   Create(ADbPaths);
 end;
 
-class function TLSPServer.OpenReaderStore(const APath: string; ASayOnce: Boolean): ISymbolStore;  // dl:ok method-order@e067 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
+class function TLSPServer.OpenReaderStore(const APath: string; ASayOnce: Boolean): ISymbolStore;  // dl:ok method-order@93de -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 var
   S: ISymbolStore;
 
@@ -3019,7 +3019,7 @@ var
 begin
   Result:= nil;
   if APath = '' then Exit;
-  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local -- scope guard: holds GShared until the routine ends
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: holds GShared until the routine ends
   if not TFile.Exists(APath) then
   begin
     { Server protocol doesn't have a startup-message channel; write to
@@ -4282,7 +4282,7 @@ var
   SavedOut: TTextRec;
 begin
   Result:= False;
-  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local -- scope guard: the redirect of Output below is process-wide
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: the redirect of Output below is process-wide
   DropEphemeralStore;
   ClearDocFactsMemos;  { 151 CF: the new store may reuse the dropped one's address }
   Inc(GEphemSeq);
@@ -5182,15 +5182,15 @@ end;
 
 procedure TLSPServer.ShareReindexRun(const ARun: TReindexRun);
 var
-  Copy: TReindexRun;
+  Shared: TReindexRun;
 begin
   if not Assigned(FOnReindex) then Exit;
-  Copy:= ARun;
-  Copy.Process:= 0; { the handle stays with the server that waits for it }
+  Shared:= ARun;
+  Shared.Process:= 0; { the handle stays with the server that waits for it }
   FOnReindex(
     procedure(AServer: TLSPServer)
     begin
-      AServer.TakeReindexRun(Copy);
+      AServer.TakeReindexRun(Shared);
     end);
 end;
 
@@ -5227,7 +5227,7 @@ begin
     end;
     FReindex.AddOrSetValue(AKey, Run);
     Writeln(ErrOutput, 'drag-lint LSP: re-index of ', Run.Db, ' finished, exit ', Code);
-    var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local -- scope guard for GSaidStores
+    var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard for GSaidStores
     GSaidStores.Clear; { the reopened store states its new stamp }
     Hold:= nil;
     ReopenDb(Run.Db);
@@ -5850,7 +5850,7 @@ var
 begin
   Result:= False;
   AOut  := Default(THoverComputation);
-  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local -- scope guard: the doc-facts memos have no lock of their own
+  var Hold: IInterface:= TSharedHold.Create;  // dl:ok write-only-local@b05b -- REVIEWED 2026-12-27 R2: scope guard: the doc-facts memos have no lock of their own
   { OwnerFloorType / HaveOwnerFloor are assigned together from Selection below,
     which SelectSymbolAt zeroes with Default() first -- so an OwnerFloorType read
     on a path someone adds later can never carry a garbage Id into a store

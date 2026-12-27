@@ -2973,7 +2973,7 @@ begin
           end;
         end;
         if DRagLint.LSP.Proxy.LspProxyJobStillRuns and not IsInProcessHost then
-          TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library -- a merge job still runs on its thread; Halt would finalize the units beside it
+          TerminateProcess(GetCurrentProcess, Cardinal(Result));  // dl:ok halt-in-library@1a95 -- REVIEWED 2026-12-27 R2: a merge job still runs on its thread; Halt would finalize the units beside it
         Exit;
       end;
       var DbList: TArray<string>;

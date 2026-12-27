@@ -258,7 +258,6 @@ type
       Md    : string;    { '' = nothing to append }
       Ready : Boolean;
     end;
-  private type
     { One queue entry of a lane: a document event (IsDoc) or a job. }
     TLaneJob = record
       Work   : TProc;
@@ -269,16 +268,19 @@ type
     { A worker thread with its queue, its server (own stores) and its overlay of the open documents. Server, Tried and
       Docs are used by that thread only. }
     TLane = class
-      Quick  : Boolean;
-      Jobs   : TList<TLaneJob>;                { under FStateLock }
-      Bounded: Integer;                        { bounded entries in Jobs }
-      Ready  : TEvent;
-      Ended  : TEvent;                         { set when the thread has left its loop }
-      Thread : TThread;
-      Server : TLSPServer;
-      Tried  : Boolean;
-      Docs   : TDictionary<string, string>;    { TLiveDocuments.BindThread }
-      SettingsFile: string;                    { LSP-1 CORE: the .delphilsp.json the IDE named, not applied yet; under FServerLock }
+    private
+      FQuick  : Boolean;
+      FJobs   : TList<TLaneJob>;                { under FStateLock }
+      FBounded: Integer;                        { bounded entries in Jobs }
+      FReady  : TEvent;
+      FEnded  : TEvent;                         { set when the thread has left its loop }
+      FThread : TThread;
+      FServer : TLSPServer;
+      FTried  : Boolean;
+      FDocs   : TDictionary<string, string>;    { TLiveDocuments.BindThread }
+      FSettingsFile: string;                    { LSP-1 CORE: the .delphilsp.json the IDE named, not applied yet; under FServerLock }
+    public
+      /// <summary>A lane without its thread; AQuick: the one for hover, completion and definition.</summary>
       constructor Create(AQuick: Boolean);
       destructor Destroy; override;
     end;
@@ -842,7 +844,7 @@ type
     /// <param name="ABounded">False queues AWork whatever the queue holds (always
     /// True then); only for jobs bounded elsewhere -- one lint per URI.</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: (not ABounded) or
-    /// (ALane.Bounded &lt; QUEUE_MAX).</returns>
+    /// (ALane.FBounded &lt; QUEUE_MAX).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.StartLint (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WarmUp (DRagLint.LSP.Proxy.Merge.pas) (+1 more)</para>
@@ -1466,21 +1468,21 @@ type
 constructor TProxyMergeEngine.TLane.Create(AQuick: Boolean);
 begin
   inherited Create;
-  Quick:= AQuick;
-  Jobs := TList<TLaneJob>.Create;
-  Ready:= TEvent.Create(nil, False, False, '');
-  Ended:= TEvent.Create(nil, True, False, '');
-  Docs := TDictionary<string, string>.Create;
+  FQuick:= AQuick;
+  FJobs := TList<TLaneJob>.Create;
+  FReady:= TEvent.Create(nil, False, False, '');
+  FEnded:= TEvent.Create(nil, True, False, '');
+  FDocs := TDictionary<string, string>.Create;
 end;
 
 { After its thread was joined. }
 destructor TProxyMergeEngine.TLane.Destroy;
 begin
-  Server.Free;
-  Docs.Free;
-  Ended.Free;
-  Ready.Free;
-  Jobs.Free;
+  FServer.Free;
+  FDocs.Free;
+  FEnded.Free;
+  FReady.Free;
+  FJobs.Free;
   inherited Destroy;
 end;
 
@@ -1509,7 +1511,7 @@ begin
     Gate:= TEvent.Create(nil, True, False, GateName);
     try
       Arrived.SetEvent;
-      Gate.WaitFor(GATE_LIMIT_MS);
+      if Gate.WaitFor(GATE_LIMIT_MS) <> wrSignaled then Writeln(ErrOutput, AVariable + ': nobody opened the gate');
     finally
       Gate.Free;
     end;
@@ -1526,7 +1528,7 @@ begin
     { a TThread swallows what escapes Execute: say it, or merging just stops }
     on E: Exception do MergeErrLine('drag-lint proxy: a merge worker stopped: ' + E.ClassName + ': ' + E.Message);
   end;
-  FLane.Ended.SetEvent;
+  FLane.FEnded.SetEvent;
 end;
 
 
@@ -2267,23 +2269,23 @@ begin
   if FFullRules then FFullThread:= TFullRulesWorker.Create(Self);
   BeginRequestWatch(True);   { installs its process-wide hook before a second thread can }
   { last: a lane reads every field above }
-  for var Lane: TLane in Lanes do Lane.Thread:= TMergeWorker.Create(Self, Lane);
+  for var Lane: TLane in Lanes do Lane.FThread:= TMergeWorker.Create(Self, Lane);
 end;
 
 destructor TProxyMergeEngine.Destroy;
 begin
   { both are joined before either server goes: the slow one's re-index notice queues on the quick lane }
   for var Lane: TLane in Lanes do
-    if Lane.Thread <> nil then
+    if Lane.FThread <> nil then
     begin
-      Lane.Thread.Terminate;
-      Lane.Ready.SetEvent;
+      Lane.FThread.Terminate;
+      Lane.FReady.SetEvent;
     end;
   for var Lane: TLane in Lanes do
-    if Lane.Thread <> nil then
+    if Lane.FThread <> nil then
     begin
-      Lane.Thread.WaitFor;
-      Lane.Thread.Free;
+      Lane.FThread.WaitFor;
+      Lane.FThread.Free;
     end;
   { after the lanes: the slow one queues the full-rules jobs }
   if FFullThread <> nil then
@@ -2302,7 +2304,7 @@ begin
   FFullQueue.Free;
   FFullReady.Free;
   FFullLock.Free;
-  if FSlow <> nil then FreeAndNil(FSlow.Server);   { its re-index watcher still queues on the quick lane }
+  if FSlow <> nil then FreeAndNil(FSlow.FServer);   { its re-index watcher still queues on the quick lane }
   FQuick.Free;
   FSlow.Free;
   FLinter.Free;
@@ -2337,11 +2339,11 @@ function TProxyMergeEngine.NextJob(ALane: TLane; out AJob: TLaneJob): Boolean;
 begin
   FStateLock.Enter;
   try
-    Result:= ALane.Jobs.Count > 0;
+    Result:= ALane.FJobs.Count > 0;
     if not Result then Exit;
-    AJob:= ALane.Jobs[0];
-    ALane.Jobs.Delete(0);
-    if AJob.Bounded then Dec(ALane.Bounded);
+    AJob:= ALane.FJobs[0];
+    ALane.FJobs.Delete(0);
+    if AJob.Bounded then Dec(ALane.FBounded);
   finally
     FStateLock.Leave;
   end;
@@ -2351,10 +2353,10 @@ procedure TProxyMergeEngine.WorkerLoop(ALane: TLane);
 var
   Job: TLaneJob;
 begin
-  TLiveDocuments.BindThread(ALane.Docs);
+  TLiveDocuments.BindThread(ALane.FDocs);
   while not TThread.CheckTerminated do
   begin
-    ALane.Ready.WaitFor(INFINITE);
+    ALane.FReady.WaitFor(INFINITE);
     { Drain: one wake-up may stand for several queued jobs (auto-reset event). }
     while not TThread.CheckTerminated and NextJob(ALane, Job) do
     begin
@@ -2375,7 +2377,7 @@ begin
         end;
       end;
       SendUnreadFiles;
-      Job:= Default(TLaneJob);  // dl:ok overwrite-before-read@f29e -- releases the job closure (and what it captured) before blocking for the next job
+      Job:= Default(TLaneJob);  // releases the job closure (and what it captured) before blocking for the next job
     end;
   end;
 end;
@@ -2384,15 +2386,15 @@ function TProxyMergeEngine.Stop(ATimeoutMs: Cardinal): Boolean;
 begin
   for var Lane: TLane in Lanes do
   begin
-    Lane.Thread.Terminate;
-    Lane.Ready.SetEvent;
+    Lane.FThread.Terminate;
+    Lane.FReady.SetEvent;
   end;
   Result:= True;
   var Start: UInt64:= GetTickCount64;
   for var Lane: TLane in Lanes do
   begin
     var Spent: UInt64:= GetTickCount64 - Start;
-    if Lane.Ended.WaitFor(if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> wrSignaled then Result:= False;
+    if Lane.FEnded.WaitFor(if Spent < ATimeoutMs then ATimeoutMs - Cardinal(Spent) else 0) <> wrSignaled then Result:= False;
   end;
 end;
 
@@ -2428,16 +2430,16 @@ begin
   Job.Bounded:= ABounded;
   FStateLock.Enter;
   try
-    Result:= (not ABounded) or (ALane.Bounded < QUEUE_MAX);
+    Result:= (not ABounded) or (ALane.FBounded < QUEUE_MAX);
     if Result then
     begin
-      ALane.Jobs.Add(Job);
-      if ABounded then Inc(ALane.Bounded);
+      ALane.FJobs.Add(Job);
+      if ABounded then Inc(ALane.FBounded);
     end;
   finally
     FStateLock.Leave;
   end;
-  if Result then ALane.Ready.SetEvent;
+  if Result then ALane.FReady.SetEvent;
 end;
 
 procedure TProxyMergeEngine.PrepareLintOnce;
@@ -2488,14 +2490,14 @@ begin
                      string.Join(', ', Gone) + '); merging from the rest.');
     end;
     if Length(FIndexDbs) = 0 then Exit;
-    ALane.Server:= TLSPServer.CreateLane(FIndexDbs, ALane.Quick);
-    ALane.Server.ExplicitDbs:= Length(FOptions.DbPaths) > 0;   { as plain lsp: --db names the whole set }
-    if not ALane.Quick and (FQuick <> nil) then
-      ALane.Server.OnReindex:= procedure(const AStep: TLspServerStep) begin FollowReindex(AStep); end;
+    ALane.FServer:= TLSPServer.CreateLane(FIndexDbs, ALane.FQuick);
+    ALane.FServer.ExplicitDbs:= Length(FOptions.DbPaths) > 0;   { as plain lsp: --db names the whole set }
+    if not ALane.FQuick and (FQuick <> nil) then
+      ALane.FServer.OnReindex:= procedure(const AStep: TLspServerStep) begin FollowReindex(AStep); end;
   except
     on E: Exception do
     begin
-      ALane.Server:= nil;
+      ALane.FServer:= nil;
       MergeErrLine('drag-lint lsp --proxy: merge disabled, cannot open the index (' +
                    E.ClassName + ': ' + E.Message + '); relaying DelphiLSP unchanged.');
     end;
@@ -2508,15 +2510,15 @@ var
 begin
   FServerLock.Enter;
   try
-    if not ALane.Tried then
+    if not ALane.FTried then
     begin
-      ALane.Tried:= True;
+      ALane.FTried:= True;
       OpenServer(ALane);
     end;
     { LSP-1 CORE: the IDE's .delphilsp.json names the active project + platform. }
-    Settings:= ALane.SettingsFile;
-    ALane.SettingsFile:= '';
-    Result:= ALane.Server;
+    Settings:= ALane.FSettingsFile;
+    ALane.FSettingsFile:= '';
+    Result:= ALane.FServer;
   finally
     FServerLock.Leave;
   end;
@@ -2633,8 +2635,8 @@ procedure TProxyMergeEngine.WarmUp;
       procedure
       begin
         try
-          if FOptions.MergeDiagnostics and not ALane.Quick then EnsureLinter;
-          if ALane.Quick or FOptions.MergeNavigation then LaneServer(ALane);   { opens the index; a failure is reported there }
+          if FOptions.MergeDiagnostics and not ALane.FQuick then EnsureLinter;
+          if ALane.FQuick or FOptions.MergeNavigation then LaneServer(ALane);   { opens the index; a failure is reported there }
         finally
           TInterlocked.Decrement(FWarming);
         end;
@@ -2772,17 +2774,18 @@ begin
   Job.Doc.Path  := APath;
   Job.Doc.Text  := AText;
   Job.Doc.Remove:= ARemove;
+  var Key: string:= DocKey(APath);
   for var Lane: TLane in Lanes do
   begin
     FStateLock.Enter;
     try
-      var I: Integer:= Lane.Jobs.Count - 1;
-      while (I >= 0) and Lane.Jobs[I].IsDoc and (DocKey(Lane.Jobs[I].Doc.Path) <> DocKey(APath)) do Dec(I);
-      if (I >= 0) and Lane.Jobs[I].IsDoc then Lane.Jobs[I]:= Job else Lane.Jobs.Add(Job);
+      var I: Integer:= Lane.FJobs.Count - 1;
+      while (I >= 0) and Lane.FJobs[I].IsDoc and (DocKey(Lane.FJobs[I].Doc.Path) <> Key) do Dec(I);
+      if (I >= 0) and Lane.FJobs[I].IsDoc then Lane.FJobs[I]:= Job else Lane.FJobs.Add(Job);
     finally
       FStateLock.Leave;
     end;
-    Lane.Ready.SetEvent;
+    Lane.FReady.SetEvent;
   end;
 end;
 
@@ -4448,7 +4451,7 @@ begin
   if F.StartsWith('file:', True) then F:= TLSPServer.FileFromUri(F);
   FServerLock.Enter;
   try
-    for var Lane: TLane in Lanes do Lane.SettingsFile:= F;
+    for var Lane: TLane in Lanes do Lane.FSettingsFile:= F;
   finally
     FServerLock.Leave;
   end;

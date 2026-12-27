@@ -33,6 +33,7 @@ implementation
 uses
   DLT.T2c4.Common,
   System.SysUtils,
+  System.Math,
   System.Classes,
   System.JSON,
   System.SyncObjs,
@@ -137,7 +138,7 @@ begin
   for var I: Integer:= 1 to TRIES do
   begin
     var Took: UInt64:= ATry();
-    if Took < AFastest then AFastest:= Took;
+    AFastest:= Min(AFastest, Took);
     if AFastest < ALimitMs then Exit(True);
     if GetTickCount64 - Start >= FAULT_LIMIT_MS then Break;   { it waits: enough seen }
   end;
@@ -175,12 +176,13 @@ var
 
 begin
   Fast:= False;
+  Ms:= 0;
   for var I: Integer:= 1 to TRIES do
   begin
     Ms:= Fill;
     Fast:= Ok and (Ms < BLOCK_LIMIT_MS);
     if Fast or not Ok or (I = TRIES) then Break;
-    Q.Free;
+    FreeAndNil(Q);
     Drop;
   end;
   Check('W1 50 Enqueue calls into an unread pipe return (no block)', Fast, Format('ok=%s ms=%d', [BoolToStr(Ok, True), Ms]));
@@ -772,8 +774,10 @@ const
 var
   Ms: UInt64;
 begin
-  Check('T1 Free of a client whose engine is deaf returns inside the stop budget', OneTryUnder(TEARDOWN_LIMIT_MS, FreeDeaf, Ms), Format('ms=%d', [Ms]));
-  Check('T2 Free of a client whose engine is dead returns inside the stop budget', OneTryUnder(TEARDOWN_LIMIT_MS, FreeDead, Ms), Format('ms=%d', [Ms]));
+  var Fast: Boolean:= OneTryUnder(TEARDOWN_LIMIT_MS, FreeDeaf, Ms);
+  Check('T1 Free of a client whose engine is deaf returns inside the stop budget', Fast, Format('ms=%d', [Ms]));
+  Fast:= OneTryUnder(TEARDOWN_LIMIT_MS, FreeDead, Ms);
+  Check('T2 Free of a client whose engine is dead returns inside the stop budget', Fast, Format('ms=%d', [Ms]));
 end;
 
 { ---- G: gate geometry ---- }
@@ -845,7 +849,7 @@ begin
   begin
     var Gate: TEvent:= TEvent.Create(nil, True, False, GateName);
     try
-      Gate.WaitFor(FAULT_LIMIT_MS);
+      if Gate.WaitFor(FAULT_LIMIT_MS) <> wrSignaled then Writeln(ErrOutput, 'the gate was never opened');
     finally
       Gate.Free;
     end;
