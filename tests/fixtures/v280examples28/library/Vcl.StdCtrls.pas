@@ -9,6 +9,10 @@ uses
 
 type
   TCustomLabel = class(TControl)
+  private
+    FAutoSize: Boolean;
+  published
+    property AutoSize: Boolean read FAutoSize write FAutoSize default True;
   end;
 
   TLabel = class(TCustomLabel)

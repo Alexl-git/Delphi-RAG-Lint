@@ -83,7 +83,7 @@ type
 function CategoryWhy(const pCategory: string): string;
 const
   GENERIC_WHY = 'See the Meaning line; the rule reports code matching that description.';
-  CATEGORY_WHY: array[0..16] of array[0..1] of string = (
+  CATEGORY_WHY: array[0..17] of array[0..1] of string = (
     ('bug-patterns', 'The construct is a known source of wrong behaviour at run time.'),
     ('complexity', 'Code this tangled is hard to read, test and change safely.'),
     ('data-flow', 'A value is used, lost or overwritten in a way the code probably did not intend.'),
@@ -100,7 +100,8 @@ const
     ('resource-lifetime', 'An object, handle or lock is created without a guaranteed release, so it leaks or dangles.'),
     ('review-markers', 'A dl:ok review marker must stay truthful, or the suppression hides real findings.'),
     ('security', 'The pattern can expose data or let an attacker run or reach something unintended.'),
-    ('structure', 'Module layout and dependencies decide how far a change ripples.'));
+    ('structure', 'Module layout and dependencies decide how far a change ripples.'),
+    ('visual', 'The user sees the form other than it was meant: a text is cut or covered.'));
 var
   I: Integer;
 begin

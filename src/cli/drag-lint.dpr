@@ -665,6 +665,8 @@ uses
   DRagLint.Visual.TextPlace in '..\visual\DRagLint.Visual.TextPlace.pas',
   DRagLint.Visual.ClassFacts in '..\visual\DRagLint.Visual.ClassFacts.pas',
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
+  DRagLint.V300.VisualRun in '..\lint\v300\DRagLint.V300.VisualRun.pas',
+  DRagLint.V300.VisualCut in '..\lint\v300\DRagLint.V300.VisualCut.pas',
   DRagLint.Refactor.DfmValueEdit in '..\refactor\DRagLint.Refactor.DfmValueEdit.pas',
   DRagLint.Refactor.FontFacts in '..\refactor\DRagLint.Refactor.FontFacts.pas',
   DRagLint.Refactor.FontReplace in '..\refactor\DRagLint.Refactor.FontReplace.pas',

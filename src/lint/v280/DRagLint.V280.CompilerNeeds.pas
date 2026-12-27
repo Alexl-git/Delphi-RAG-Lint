@@ -22,6 +22,9 @@ type
     /// <summary>Reads the table of a rules folder; the same folder is read once.</summary>
     /// <param name="pRulesDir">The rules folder. A folder without the table gives an empty one.</param>
     class procedure Load(const pRulesDir: string); static;
+    /// <summary>The rules folder of the run, for a rule that reads another table there.</summary>
+    /// <returns>As given to Load; '' before the catalogue was built.</returns>
+    class function RulesFolder: string; static;
     /// <summary>Lowest compiler a rule speaks for.</summary>
     /// <param name="pRuleId">The rule.</param>
     /// <returns>A CompilerVersion; 0 = every compiler.</returns>
@@ -100,6 +103,11 @@ begin
     if Length(Cells) > COL_REPLACE then Need.Replace:= Cells[COL_REPLACE];
     GRows.AddOrSetValue(LowerCase(Cells[COL_RULE]), RowsOf(Cells[COL_RULE]) + [Need]);
   end;
+end;
+
+class function TCompilerNeeds.RulesFolder: string;
+begin
+  Result:= GDir;
 end;
 
 class function TCompilerNeeds.SilentBelow(const pRuleId: string): Integer;
