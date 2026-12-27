@@ -606,7 +606,7 @@ Delphi-to-SQL bindings across DBs. `id PK`, `delphi_symbol_id`, `delphi_db_index
 `confidence REAL`, `link_kind TEXT` (`class_to_table`, `iface_to_table`, `field_to_column`),
 `evidence TEXT`, `computed_at`. Indexes on both ends and `link_kind`.
 
-### 1.56 per-file facts (symbol_extras, ds_field_accesses, loop_facts, call_literal_args)
+### 1.56 per-file facts (symbol_extras, ds_field_accesses, ds_field_rejects, loop_facts, call_literal_args)
 Additive tables, created by `Migrate` on every writable open and probed by the readers
 (`ISymbolStore.HasV156Facts`); `SCHEMA_READ_MIN` does not move. Column semantics are the DocInsight
 comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam") and
