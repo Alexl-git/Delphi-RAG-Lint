@@ -7686,6 +7686,8 @@ var
   Src     : TBytes;
   PF      : TParsedFile;
   Findings: TList<TLintFinding>;
+  LooseWrites: TArray<TReference>;    { the write refs of this file without a receiver, read once: a unit of 1000 variables has 20000 refs }
+  LooseRead: Boolean;
   DfmRootName, DfmRootType: string;   { #0 = not read yet; '' = no .dfm; '?' = header unreadable }
 
   function NodeStr(const ANode: TTSNode): string;
@@ -7722,9 +7724,14 @@ var
           Bound.AddOrSetValue(R.Id, True);
           if R.Kind = REF_KIND_WRITE then Result:= Result + [R];
         end;
-        for R in AStore.GetReferencesFromFile(AFileId) do
-          if (not Bound.ContainsKey(R.Id)) and (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') and SameText(R.NameText, AName) then
-            Result:= Result + [R];
+        if not LooseRead then
+        begin
+          LooseRead:= True;
+          for R in AStore.GetReferencesFromFile(AFileId) do
+            if (R.Kind = REF_KIND_WRITE) and (R.ReceiverText = '') then LooseWrites:= LooseWrites + [R];
+        end;
+        for R in LooseWrites do
+          if SameText(R.NameText, AName) and not Bound.ContainsKey(R.Id) then Result:= Result + [R];
       finally
         Bound.Free;
       end;
@@ -7936,6 +7943,8 @@ begin
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
   DfmRootName:= #0;
+  LooseRead:= False;
+  LooseWrites:= nil;
   Findings:= TList<TLintFinding>.Create;
   try
     CheckGlobalVarDecls(PF.Tree.RootNode);
