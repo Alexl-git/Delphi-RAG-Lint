@@ -16179,6 +16179,42 @@
       ]
     },
     {
+      "verb": "format",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "format-whole-project-with-yadf",
+      "title": "Format Whole Project with YADF",
+      "about": "Runs YADF formatting across a project's files, with indexing involved as part of the same action",
+      "wikiPage": "Format-Whole-Project-with-YADF",
+      "usage": "format <file> [--yadf-path PATH] [--dry-run] [--diff]",
+      "summary": "(rewrites the file IN PLACE via YADF; --dry-run resolves + version-checks and writes nothing, --diff formats a copy and prints the diff. Pascal source only (.pas, .dpr, .dpk, .inc, .pp, .lpr): any other file, a form file too, is refused with exit 2. Refuses YADF older than 1.0.6.6 (exit 4) and restores the file if formatting changes what the unit declares (exit 5). Exit 0 also when YADF declines the file (its content guard leaves it unchanged; prints \"Declined: <file>\", not a failure))\nsee wiki page: Format-with-YADF",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--yadf-path",
+          "arg": "PATH",
+          "help": "path of the YADF formatter used for the formatting.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--dry-run",
+          "help": "only report what would be done; nothing is written, started or changed.",
+          "kind": "switch"
+        },
+        {
+          "name": "--diff",
+          "help": "print a diff of the changes instead of writing them.",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "gain",
       "group": "Search and navigation",
       "groupId": "search-navigation",
