@@ -24,6 +24,7 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.EnumHelperSpec,  // dl:ok uses-global-census@9a5b -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -57,7 +58,7 @@ begin
         on Exception do Output:= '';
       end;
       var Q: string:= ParseUniqueQName(Output);
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pNext(if Q <> '' then Q else Ident);

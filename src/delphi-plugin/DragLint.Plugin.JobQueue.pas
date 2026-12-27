@@ -463,6 +463,10 @@ var
   HOOK, so this unit keeps compiling into console tests with no ToolsAPI. }
 var
   GReindexDoneHook: TProc = nil;
+  /// <summary>Runs what follows a job: OnDone and GReindexDoneHook. nil = at once, inside the synchronising of the threads.</summary>
+  /// <remarks>The plugin sets RunInMessageLoop: an OnDone may open a box, and a box inside the synchronising can stop RAD
+  /// Studio.</remarks>
+  GJobQueueDoneRunner: TProc<TProc> = nil;  // dl:ok mutable-global-variable@0ab0 -- REVIEWED 2026-12-27 W5-5: the plugin sets it once at start, like the hooks beside it
 
 { Called on the MAIN thread when the count of live Busy jobs goes 0 -> 1 (True)
   and 1 -> 0 (False). The plugin sets the IDE's wait cursor here, so a user does
@@ -573,14 +577,24 @@ begin
   inherited Create(False { start now });
 end;
 
-function ReindexResultText(AExitCode: Integer; const AOutput: string): string;
 const
   EXIT_USAGE_OR_LOCK = 2;
+  { how long a reindex waits for another run: about 30 minutes }
+  INDEX_BUSY_RETRY_MS = 2000;
+  INDEX_BUSY_TRIES = 900;
+
+{ The engine refused because another run writes the same index. }
+function IsIndexBusy(AExitCode: Integer; const AOutput: string): Boolean;
+const
   LOCK_REFUSAL_PHRASE = 'another index run';
 begin
+  Result:= (AExitCode = EXIT_USAGE_OR_LOCK) and ContainsText(AOutput, LOCK_REFUSAL_PHRASE);
+end;
+
+function ReindexResultText(AExitCode: Integer; const AOutput: string): string;
+begin
   if AExitCode = 0 then Exit('reindex: done');
-  if (AExitCode = EXIT_USAGE_OR_LOCK) and ContainsText(AOutput, LOCK_REFUSAL_PHRASE) then
-    Exit('reindex: index busy (another run), the next save retries'); { nothing re-queues it: 'will retry' promised a retry that never came (148 XP3) }
+  if IsIndexBusy(AExitCode, AOutput) then Exit('reindex: index busy (another run), the next save retries'); { the tries of RunOne are used up }
   if AExitCode = EXIT_USAGE_OR_LOCK then Exit('reindex: failed');
   Result:= Format('reindex: failed (exit %d)', [AExitCode]);
 end;
@@ -852,6 +866,17 @@ begin
   end;
 end;
 
+{ What follows a job, on the main thread; see GJobQueueDoneRunner. }
+procedure QueueAfterJob(const pWork: TProc);
+begin
+  var Work: TProc:= pWork;
+  QueueOwned(
+    procedure
+    begin
+      if Assigned(GJobQueueDoneRunner) then GJobQueueDoneRunner(Work) else Work();
+    end);
+end;
+
 { One line through the queue's log hook, from the WORKER thread. Same contract
   as the deferral log in WaitWhileEngineHeld: a hook that raises is disabled
   rather than retried, because this IS the reporting channel. }
@@ -969,7 +994,20 @@ begin
       end;
       Cancelled:= FRunCancel.WaitFor(0) = wrSignaled;
     end
-    else ExitCode:= RunCaptureStdout(AJob.CmdLine, Output, AJob.TimeoutMs, FCancel.Handle);
+    else
+    begin
+      ExitCode:= RunCaptureStdout(AJob.CmdLine, Output, AJob.TimeoutMs, FCancel.Handle);
+      { Another run owns the index, for example the one of the project opening. What was saved meanwhile is not in it: this job
+        runs again until that run has ended. FCancel ends the wait when the queue closes. }
+      var Tries: Integer:= 0;
+      while (AJob.Kind = jkReindex) and IsIndexBusy(ExitCode, Output) and (Tries < INDEX_BUSY_TRIES) and
+        (FCancel.WaitFor(INDEX_BUSY_RETRY_MS) = wrTimeout) do
+      begin
+        Inc(Tries);
+        ExitCode:= RunCaptureStdout(AJob.CmdLine, Output, AJob.TimeoutMs, FCancel.Handle);
+      end;
+      if Tries > 0 then LogJobLine(Format('JobQueue: "%s" waited for another index run, %d more tries', [AJob.Title, Tries]));
+    end;
   end;
 
   SetPercent(100);
@@ -1013,7 +1051,7 @@ begin
     var DoneOut : string  := Output;
     var DoneBusy: Boolean := AJob.Busy;
     AJob.Busy:= False; { released here; the worker's exception path must not release it again }
-    QueueOwned(
+    QueueAfterJob(
       procedure
       begin
         { release FIRST: a preview's OnDone confirms and queues the apply,
@@ -1029,7 +1067,7 @@ begin
       end);
   end;
   if AJob.Kind = jkReindex then
-    QueueOwned(
+    QueueAfterJob(
       procedure
       begin
         { read at run time: the runner may have stopped since the job began }

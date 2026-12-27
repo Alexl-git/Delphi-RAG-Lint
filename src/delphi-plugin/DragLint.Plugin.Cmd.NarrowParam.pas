@@ -27,7 +27,8 @@ uses
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.SymbolRow,
   DragLint.Plugin.ThemeHook,
-  DRagLint.Core.ThreadJoin;
+  DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop;
 
 const
   COMMAND_ID = 'narrow-param';
@@ -35,8 +36,8 @@ const
   { One query or one routine's plan; a longer run is hung. }
   QUERY_TIMEOUT_MS = 30000;
 
-{ Runs pCmd off the main thread and hands its output to pDone on the main thread (Synchronize: nothing stays queued
-  if the package unloads). }
+{ Runs pCmd off the main thread and hands its output to pDone on the main thread (from the message loop: it may open a box;
+  dropped if the package unloads). }
 procedure RunThen(const pCmd: string; const pDone: TProc<string>);
 begin
   CreateOwnedAnonymousThread(
@@ -50,7 +51,7 @@ begin
       except
         on E: Exception do Output:= '';
       end;
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pDone(Output);

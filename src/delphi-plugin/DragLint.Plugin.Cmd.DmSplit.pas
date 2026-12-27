@@ -28,6 +28,7 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.DmSplitSpec,  // dl:unit DragLint.Plugin.DmSplitSpec accepted -- the verb, caption and fields of ONE command travel together
   DRagLint.Core.ThreadJoin,
+  DragLint.Plugin.MessageLoop,
   DragLint.Plugin.ThemeHook;
 
 const
@@ -56,8 +57,8 @@ begin
     end;
 end;
 
-{ Runs the plan off the main thread and hands the read plan to pDone on the main thread (Synchronize, not Queue:
-  nothing stays queued if the package unloads). }
+{ Runs the plan off the main thread and hands the read plan to pDone on the main thread (from the message loop:
+  it may open a box; dropped if the package unloads). }
 procedure PlanThen(const pExe, pDb, pModule: string; const pDone: TProc<TDmSplitPlanInfo>);
 begin
   CreateOwnedAnonymousThread(
@@ -74,7 +75,7 @@ begin
         on E: Exception do Output:= '';
       end;
       var Info: TDmSplitPlanInfo:= ReadSplitPlan(Output);
-      TThread.Synchronize(TThread.CurrentThread,
+      RunInMessageLoopFromThread(
         procedure
         begin
           pDone(Info);
