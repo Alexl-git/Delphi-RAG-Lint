@@ -1,0 +1,11 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV300FormPagesTest.Bridge_RealignForms
+TDLTV300FormPagesTest.CommandLines
+TDLTV300FormPagesTest.Gui_AllForms
+TDLTV300FormPagesTest.Gui_BinaryFormJumpsToTheControl
+TDLTV300FormPagesTest.Gui_RealignWritesAfterYes
+TDLTV300FormPagesTest.Gui_ThisFormJumpsToTheControl
+TDLTV300FormPagesTest.MenuEntries
+TDLTV300FormPagesTest.OpenHeirs
+TDLTV300FormPagesTest.PreviewJson

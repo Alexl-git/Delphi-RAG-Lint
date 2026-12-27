@@ -206,7 +206,7 @@ begin
   if ([rfJson, rfHtml] <= pArgs.Given) or (rfPreviewJson in pArgs.Given) and ([rfJson, rfHtml] * pArgs.Given <> []) then
     Exit('--json, --preview-json and --html exclude each other');
   if ([rfPreviewJson, rfHtml] * pArgs.Given <> []) and ([rfApply, rfUndo] * pArgs.Given <> []) then
-    Exit('--html and --preview-json show what would be written: they do not go with --apply or --undo');
+    Exit((if rfHtml in pArgs.Given then '--html' else '--preview-json') + ' shows what would be written: it does not go with --apply or --undo');
   if (rfUndo in pArgs.Given) and ([rfForm, rfMaxWidth, rfMaxHeight] * pArgs.Given <> []) then
     Exit('--undo takes back the whole last run: it does not go with --form or a size');
   Result:= ReadLimit(pArgs, rfMaxWidth, raAcross);
