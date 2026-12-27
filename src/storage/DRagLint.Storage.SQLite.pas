@@ -15271,7 +15271,8 @@ end;
 
 { 2.10: a type name that one unit declares is taken for a type from anywhere (a unit list may be short), one that two units
   declare is not. So a declaration that came or went decides what a name means in units that never saw it: the refs typed by
-  such a name go into temp.dl_scope_refs, and with them all refs of their routines, a member of such a value above all. }
+  such a name go into temp.dl_scope_refs, and with them all refs of their routines, a member of such a value above all.
+  A widening like the two others, so `permissive` switches it off. }
 procedure TSQLiteSymbolStore.AddRefsOfTypeNames;
 
   procedure Note(const AName: string);
@@ -15282,10 +15283,12 @@ procedure TSQLiteSymbolStore.AddRefsOfTypeNames;
 begin
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_types');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_types(n TEXT COLLATE NOCASE PRIMARY KEY)');
-  for var N: string in FScopeTypesBefore.Keys do
-    if not FScopeTypesAfter.ContainsKey(N) then Note(N);
-  for var N: string in FScopeTypesAfter.Keys do
-    if not FScopeTypesBefore.ContainsKey(N) then Note(N);
+  if RemovalsHatch <> 'permissive' then
+    for var N: string in FScopeTypesBefore.Keys do
+      if not FScopeTypesAfter.ContainsKey(N) then Note(N);
+  if AdditionsHatch <> 'permissive' then
+    for var N: string in FScopeTypesAfter.Keys do
+      if not FScopeTypesBefore.ContainsKey(N) then Note(N);
   if CountOf('SELECT count(*) FROM temp.dl_scope_types') = 0 then Exit;
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_typed');
   FConn.ExecSQL('CREATE TEMP TABLE dl_scope_typed AS SELECT ref_id AS r FROM ref_types WHERE type_symbol_id IN ' +
