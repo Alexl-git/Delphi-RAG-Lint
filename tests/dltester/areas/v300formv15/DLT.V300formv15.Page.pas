@@ -148,7 +148,7 @@ begin
     if (Control is TLabel) or (Control is TButton) then
     begin
       Inc(Texts);
-      var Needs:= WidestText(TOpenControl(Control).Font, [TOpenControl(Control).Caption.Replace('&', '')]) + (if Control is TButton then Control.ScaleValue(BUTTON_EXTRA) else 0);
+      var Needs:= WidestText(TOpenControl(Control).Font, [string(TOpenControl(Control).Caption).Replace('&', '')]) + (if Control is TButton then TOpenControl(Control).ScaleValue(BUTTON_EXTRA) else 0);
       Assert.IsTrue(Control.Width >= Needs, Format('%s is %d wide and needs %d', [Control.Name, Control.Width, Needs]));
     end;
     for var J:= I + 1 to pPanel.ControlCount - 1 do

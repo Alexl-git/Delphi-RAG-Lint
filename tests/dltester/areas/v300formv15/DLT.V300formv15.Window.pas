@@ -105,8 +105,9 @@ end;
 function OpenConsole(const pProject: string; const pMore: TArray<string>): TDLGuiApp;
 begin
   var Folder:= TPath.GetDirectoryName(pProject);
-  Result:= TDLGuiApp.Create(DlConsoleExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(Folder, 'state.json'), '--project', pProject,
-    '--open-log', TPath.Combine(Folder, 'open.log')] + pMore);
+  var Arguments: TArray<string>:= ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(Folder, 'state.json'), '--project', pProject,
+    '--open-log', TPath.Combine(Folder, 'open.log')];
+  Result:= TDLGuiApp.Create(DlConsoleExe, Arguments + pMore);
   try
     Assert.IsTrue(Result.WaitText('lblStatus', 'project opened'), Result.Text('lblStatus'));
     Result.SelectPage('pcMain', FORM_PAGE);
@@ -122,19 +123,20 @@ begin
   Result:= WaitFor(function: Boolean begin Result:= pApp.Text('lblStatus').Contains(pPart); end);
 end;
 
+function PrintWindow(pWindow: HWND; pTo: HDC; pFlags: UINT): BOOL; stdcall; external user32;
+
+function LookForMark(pWindow: HWND; pResult: LPARAM): BOOL; stdcall;
+begin
+  Result:= GetProp(pWindow, MAIN_MARK) = 0;
+  if not Result then
+    PNativeUInt(pResult)^:= pWindow;
+end;
+
 { The window with the mark, of all windows of the thread. }
 function MainWindow(const pApp: TDLGuiApp): HWND;
-
-  function Look(pWindow: HWND; pResult: LPARAM): BOOL; stdcall;
-  begin
-    Result:= GetProp(pWindow, MAIN_MARK) = 0;
-    if not Result then
-      PNativeUInt(pResult)^:= pWindow;
-  end;
-
 begin
   var Found: NativeUInt:= 0;
-  EnumThreadWindows(pApp.MainThreadId, @Look, LPARAM(@Found));
+  EnumThreadWindows(pApp.MainThreadId, @LookForMark, LPARAM(@Found));
   Result:= Found;
 end;
 
@@ -147,12 +149,12 @@ begin
   SetWindowPos(Window, 0, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, SWP_NOZORDER or SWP_NOACTIVATE);
   Assert.IsTrue(pApp.Responds, 'laid out');
   TThread.Sleep(1000);
-  var Shot:= TBitmap.Create;
+  var Shot:= Vcl.Graphics.TBitmap.Create;
   try
     Shot.PixelFormat:= pf32bit;
     Shot.SetSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     Assert.IsTrue(PrintWindow(Window, Shot.Canvas.Handle, RENDER_FULL), 'the window is drawn');
-    var Folder:= GetEnvironmentVariable('DL_SHOT_DIR');
+    var Folder:= System.SysUtils.GetEnvironmentVariable('DL_SHOT_DIR');
     if Folder <> '' then
     begin
       var Png:= TPngImage.Create;
@@ -261,7 +263,7 @@ begin
           end;
           Assert.IsTrue(WaitFor(function: Boolean begin Result:= TFile.Exists(TPath.Combine(FWork, 'open.log')); end), 'the link opens the form file');
           Assert.Contains(TFile.ReadAllText(TPath.Combine(FWork, 'open.log')), 'uOrder.dfm:');
-          BrightnessOf(App, 'form-check-picture').ToString;
+          Assert.IsTrue(BrightnessOf(App, 'form-check-picture') > 0, 'the window is drawn');
         finally
           App.Free;
         end;
