@@ -872,7 +872,7 @@
     "version": "2.4.0"
   },
   "features/lsp-full-rules.md": {
-    "hash": "d9108dd36d347a68a8417af63f7ba02f99a65e3013f796038e73fb03f4d9f3f4",
+    "hash": "f8c477204c9eafedd2a802fdcc29ec6f7590dc893784bbca1eca9ce7e0b047d8",
     "version": "2.9.0"
   },
   "features/lsp-protocol-extensions.md": {
@@ -892,7 +892,7 @@
     "version": "2.9.0"
   },
   "features/lsp.md": {
-    "hash": "f5c7491db6241661f77e872ec051a67d82c97af1b6e9f757a0bcf4d8247a3b6e",
+    "hash": "4571bc2bae035e8d8bfac5aa6692515b348d187afb44d3eedb137c59f9ed619e",
     "version": "2.9.0"
   },
   "features/maintenance.md": {

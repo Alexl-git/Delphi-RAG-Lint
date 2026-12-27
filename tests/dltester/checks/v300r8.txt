@@ -1,0 +1,16 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV300r8AutoJobsTest.V300r8AutoJobsCheck
+	.A --fix: this process scans and nothing is said about --jobs
+	.A DRAGLINT_LINT_JOBS=1: this process scans
+	.A a scan process that does not start: this process does the run, the report is the same and a note says it
+	.A few files, no --jobs: this process scans
+	.A many files, no --jobs: two scan processes
+	.A short of memory: this process scans and nothing is said about --jobs
+	.A the report is the one of --jobs 1
+@TDLTV300r8AutoWorkersTest.V300r8AutoWorkersCheck
+	.W DRAGLINT_INDEX_WORKERS=1: one worker on the memory manager of Delphi
+	.W index --all --jobs 2: each child extracts on one thread
+	.W index without a number: four workers on the process heap
+TDLTV300r8OwnFirstTest.FullRules_OwnFindingsFirst
+TDLTV300r8OwnFirstTest.Plain_PublishesOnce
