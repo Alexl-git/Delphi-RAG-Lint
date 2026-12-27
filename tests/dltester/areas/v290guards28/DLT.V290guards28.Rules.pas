@@ -56,7 +56,7 @@ type
     [TestCase('uses clauses of other builds', 'w52_uses,6')]
     [TestCase('threads that keep every exception in', 'r3_thr,13')]
     [TestCase('records emptied by hand, blocks that grow', 'r3_mem,10')]
-    [TestCase('forms and sheets that open, cursors of others', 'r3_data,4')]
+    [TestCase('forms and sheets that open, cursors of others', 'r3_data,5')]
     [TestCase('table names of the catalogue, whole statements', 'r3_sql,6')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
   end;

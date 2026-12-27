@@ -92,7 +92,7 @@ var
   Page: TForeignPage;
 begin
   Page:= TForeignPage.Create;
-  Page.Active:= True; // OK dataset-open-without-close
+  Page.Active:= True; // HIT dataset-open-without-close
 end;
 
 procedure THost.ShowUnknownQuery;

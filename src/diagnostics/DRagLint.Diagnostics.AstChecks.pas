@@ -12063,18 +12063,13 @@ var
   end;
 
   { 2.10 R3: the declared type of the local AVar is no dataset: a form, a sheet, an XML document with Open or Active. The
-    ancestry answers when the index knows it; else the name of the type does. }
+    ancestry has to prove it: a type the index does not know stays reported. }
   function DeclaredNoDataset(const AVar: string): Boolean;
   begin
     var Ty: string;
     if not LocalTypes.TryGetValue(AVar, Ty) or not TRegEx.IsMatch(Ty, '^[\w.]+$') then Exit(False);
     var Leaf: string:= Ty.Substring(Ty.LastIndexOf('.') + 1);
-    if Reader <> nil then
-      case Reader.Descends(Leaf, 'TDataSet') of
-        tdYes: Exit(False);
-        tdNo : Exit(True);
-      end;
-    Result:= not TRegEx.IsMatch(Leaf, 'query|qry|table|tbl|data_?set|proc|sql|cursor|cds|dts|rowset|recordset|^t\w{0,6}ds$');
+    Result:= (Reader <> nil) and (Reader.Descends(Leaf, 'TDataSet') = tdNo);
   end;
 
   { 2.10 R3: AName is a function of this file that makes no object: what it returns belongs to somebody else. }
