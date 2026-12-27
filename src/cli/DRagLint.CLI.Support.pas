@@ -575,6 +575,11 @@ function ReconcileSuggestedFix(const AOwn: TOwnRoots; const AItem: TReconcileIte
 /// A library resolver that cannot be opened is not a lint failure: nil (nothing excluded).</remarks>
 function UnitNotInDprLibraryRoots(const AProjectFile: string): TArray<string>;
 
+/// <summary>The file of the built-in house-style profiles this run reads.</summary>
+/// <param name="AArgs">The run; --rules-dir names another rules folder.</param>
+/// <returns>house-profiles.json in the rules folder; the file need not exist.</returns>
+function HouseProfilesPath(const AArgs: TArgs): string;
+
 implementation
 
 uses
@@ -953,6 +958,11 @@ begin
   ACfg.SetDisabled(Dis);
 end;
 
+function HouseProfilesPath(const AArgs: TArgs): string;
+begin
+  Result:= TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE);
+end;
+
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
 var
   Path: string;
@@ -1073,13 +1083,18 @@ begin
   if (Path = '') and TFile.Exists('drag-lint-lint.json') then Path:= 'drag-lint-lint.json';
   NoteNoLintConfig(Path, AArgs.ProjectPath, AnchorDb);
   Result:= TLintConfig.Load(Path, Profile);
+  { 2.10 LEGACY300: the config's own "profile" key, below --profile and the project setting lint.profile }
+  if (Profile = '') and (Result.ActiveProfile <> '') then
+  begin
+    Profile:= Result.ActiveProfile;
+    Result:= TLintConfig.Load(Path, Profile);
+  end;
   if IsComplianceProfile(Profile) and not Result.UserProfileFound then
     ApplyComplianceProfile(Result, Profile, AArgs.RulesDir)
   else if (Profile <> '') and not Result.UserProfileFound then
     { 2.3 HOUSEPROF23: a built-in house-style profile (dl-house, ...) from rules\house-profiles.json; a config
       profile of the same name wins, as for the compliance profiles }
-    Result.ApplyHouseProfile(TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir
-      else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
+    Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }

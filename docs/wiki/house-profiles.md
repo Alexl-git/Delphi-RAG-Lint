@@ -11,8 +11,15 @@ drag-lint lint-all --db <db> --profile dl-house
 drag-lint lint <file> --db <db> --profile dl-house
 ```
 
-Or name it once per project in `_D-RAG\drag-lint-project.json` (`lint.profile`), so every lint run
-and the IDE take it.
+Or name it once per project, so every lint run and the IDE take it, in one of two places:
+
+* `"profile": "legacy"` in the project's `drag-lint-lint.json` (2.10);
+* `lint.profile` in `_D-RAG\drag-lint-project.json` (`drag-lint settings set lint.profile legacy --project App.dproj`).
+
+`--profile` wins over both, and `lint.profile` wins over the `profile` key. In RAD Studio
+(Tools > Options > drag-lint > Lint rules) and in the DL Console (Settings > Lint rules) the Profile box offers the
+built-in profiles too: pick one to see which rules it switches off, tick **Use** to make it the profile of the
+project. Use writes the `profile` key at once; at `(base)` it removes the key.
 
 The IDE / language-server path reads the same `lint.profile` of `_D-RAG\drag-lint-project.json` (found by walking up from the edited file), so
 its squiggles match `lint --profile compact-house` (same-line bodies and `= nil` comparisons stay silent).
@@ -53,7 +60,99 @@ with it (all `missing-begin-end` on a next-line body).
 
 `grouped-declaration` stays on: one name per declaration is that style.
 
+## `legacy`: old programs that are kept running (2.10)
+
+```
+drag-lint lint-all --project OldProgram.dpr --profile legacy
+```
+
+A program from the time of Delphi 5 to 7 gets very many findings that are true and that nobody will act on, because
+the change would do nothing but cost a test of the whole program. The profile leaves those out. Each default-on rule
+of the categories naming, structure, refactoring and modernize, and `commented-out-code`, was asked one question:
+**can this finding be an error, or hide one?** No = off. All other rules stay as they are.
+
+Off under `legacy`:
+
+| Rule | State | Why |
+|---|---|---|
+| `commented-out-code` | off | Text the compiler does not see; the program is the same without it. |
+| `field-name-prefix` | off | A name; renaming it changes no behaviour. |
+| `identifier-case-mismatch` | off | Pascal does not tell upper case from lower case. |
+| `reserved-word-casing` | off | The compiler reads `Begin` as `begin`. |
+| `consecutive-declaration-section` | off | Two `var` sections declare the same as one. |
+| `dfm-default-component-name` | off | `Button1` is hard to read, not wrong. |
+| `dpr-declares-routine` | off | A question of where the routine stands; it runs the same. |
+| `empty-declaration-section` | off | An empty section declares nothing. |
+| `explicit-default-property-reference` | off | `X.Items[I]` and `X[I]` are the same access. |
+| `explicit-tobject-inheritance` | off | `class(TObject)` and `class` are the same type. |
+| `mixed-case-hex` | off | `$aB` and `$AB` are the same number. |
+| `trailing-whitespace` | off | Blanks at a line end reach no byte of the program. |
+| `boolean-assign-if` | off | The `if` assigns the same value as the condition. |
+| `collapsible-if` | off | Two nested conditions and one with `and` decide the same. |
+| `free-then-nil-to-freeandnil` | off | The object is freed and the variable is nil in both forms. |
+| `local-used-only-in-nested-routine` | off | A narrower declaration; the value is the same. |
+| `loop-control-flag` | off | A flag and a `Break` end the loop at the same turn. |
+| `message-chain` | off | A judgement about design; each call works. |
+| `missing-const-param` | off | `const` saves a copy; the routine does not change the value anyway. |
+| `negated-condition-with-else` | off | The two branches in the other order do the same. |
+| `pascal-style-result` | off | The old way to set the result, and correct: the rule is silent where the name means a recursive call. |
+| `pos-for-contains` | off | `Pos(A, B) > 0` is right, and `Contains` does not exist in old versions. |
+| `prefer-case` | off | An `if` chain and a `case` pick the same branch. |
+| `redundant-begin-end` | off | The brackets around one statement change nothing. |
+| `redundant-field-init` | off | The field gets the value it has already. |
+| `string-if-chain` | off | A lookup is shorter; the comparison is right. |
+| `trivial-accessor` | off | A getter that only reads a field works. |
+| `use-last-element` | off | `L[L.Count - 1]` is the last element. |
+| `var-param-could-be-out` | off | `var` works; `out` only says more to the reader. |
+| `ifthen-to-if-expression` | off | New syntax for the same assignment. |
+| `index-loop-to-for-in` | off | New syntax for the same loop. |
+| `is-not-operator` | off | New syntax for the same test. |
+| `legacy-initialization-section` | off | `begin .. end.` of a unit runs as `initialization` does. |
+| `manual-min-max` | off | The hand-written `if` gives the same number. |
+
+On, although they stand in the same categories:
+
+| Rule | State | Why |
+|---|---|---|
+| `confusable-identifier` | on | Two names that differ by an underscore: the code may use the wrong one. |
+| `ctor-dtor-name` | on | `Free` calls `Destroy` only; a destructor with another name may never run. |
+| `local-field-prefix` | on | A local variable that looks like a field: the value may never reach the field. |
+| `unit-name-matches-file` | on | The compiler does not find the unit, or finds another one. |
+| `duplicate-unit-on-search-path` | on | The compiler may take the wrong file. |
+| `foreign-form-control-access` | on | The other form may not exist yet, or no longer: access violation. |
+| `goto-statement` | on | A jump can pass an initialization or a clean-up. |
+| `implicit-package-import` | on | The same unit in two packages stops the program at load time. |
+| `interface-without-guid` | on | `Supports` and `as` cannot ask for the interface. |
+| `line-too-long` | on | The 64-bit compiler refuses some of these lines. |
+| `nested-with` | on | A name can mean a member of the wrong object. |
+| `with-statement` | on | A name can mean a member of the wrong object, also after a later change of the class. |
+| `with-multiple-items` | on | As `nested-with`: the last object that has the name wins. |
+| `superfluous-semicolon` | on | `else ;` ends the branch, and the statement after it always runs. |
+| `unit-missing-from-uses` | on | The unit does not compile. |
+| `write-only-property` | on | The read part may have been forgotten. |
+| `double-dictionary-lookup` | on | Between the two lookups another thread can remove the key. |
+| `mutable-global-variable` | on | Any unit can change the value; the cause of a wrong value is hard to find. |
+| `regex-created-in-loop` | on | No matter of style: the loop is slow. |
+| `var-param-never-written` | on | The assignment the caller waits for may be missing. |
+| `variant-in-loop` | on | No matter of style: the loop is slow, and a conversion can fail while it runs. |
+| `legacy-tlist` | on | The cast of a list item is not checked: a wrong type is read as the right one. |
+
+To keep one of the "off" rules, copy the profile into the `profiles` of your `drag-lint-lint.json` (Save on the settings
+page does it) and take the rule out of the copy: a profile of the project wins over the built-in one. `--enable` does not
+bring back a rule that a profile switches off.
+
+For the findings that are left, a baseline shows only what is new from today on:
+
+```
+drag-lint lint-all --project OldProgram.dpr --profile legacy --write-baseline lint-baseline.json
+drag-lint lint-all --project OldProgram.dpr --profile legacy --baseline lint-baseline.json
+```
+
+A text report with more than 1,000 findings ends with a line that names the biggest style rules, the same command with
+`--profile legacy`, and the baseline way. `--no-tips` or `--quiet` leaves the line out; `--json` and SARIF never have it.
+
 ## Rule parameters in a project config
+
 
 The same parameters work without a profile:
 

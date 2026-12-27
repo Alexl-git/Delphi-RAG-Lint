@@ -12,7 +12,7 @@ drag-lint lint-all --db <project.sqlite> --lint-third-party
 
 ## What counts as third-party
 
-The first line that matches a file decides. **When none matches, the file is yours.**
+The first line that matches a file decides. **When none matches, the file is yours** (a project with only a `.dpr` is the exception, line 9).
 
 | # | Test | Verdict |
 |---|---|---|
@@ -24,7 +24,8 @@ The first line that matches a file decides. **When none matches, the file is you
 | 6 | `ownRoots` is declared and the file is outside it | skipped |
 | 7 | under an `include` folder of the manifest's Library section | skipped |
 | 8 | under an IDE library path, and the project file does not list the unit (an `.inc` counts as listed when it lies in the folder of a listed file) | skipped |
-| 9 | nothing matched | yours |
+| 9 | the project has only a `.dpr` (or `.dpk`), no `.dproj` (2.10) | skipped |
+| 10 | nothing matched | yours |
 
 So a `COMMON` folder beside the project, shared by several projects, is reported without any declaration. It
 stays yours when it is on the IDE library path too, as long as the project lists its units (line 8).
@@ -38,6 +39,26 @@ built-in name, because in business code a vendor is a supplier: add it yourself.
 ```
 
 `vendored_folders` adds names; `-name` takes a built-in one out. Both keys go into `drag-lint-lint.json`.
+
+## A project that has only a .dpr (2.10)
+
+An old program has no `.dproj`, so nothing tells which search path is a library. There the folder of the `.dpr` and everything
+below it is yours, and every other file is left out, also a unit the `.dpr` names with a path such as `..\shared\uShared.pas`.
+The report says how many files that were and where they lie:
+
+```
+lint-all: Shop.dpr has no .dproj, so only the files in its folder and below are yours: 2 file(s) elsewhere left out. --own-root <folder> adds a folder of yours, --lint-third-party reports every file.
+```
+
+`--own-root <folder>` (as often as needed, relative to the current folder) makes one more folder yours for this run:
+
+```
+drag-lint lint-all --project Shop.dpr --own-root ..\shared
+```
+
+To keep it for every run, declare `{ "ownRoots": [".", "..\\shared"] }` in `_D-RAG\drag-lint-project.json`. `--own-root` works in a
+project with a `.dproj` too, for example to bring back a folder named `third_party` that is yours. A folder that does not exist
+ends the run with exit code 2. In `--json` the reason of such files is `outside-program-folder`.
 
 ## god-class and vendored code (2.5)
 

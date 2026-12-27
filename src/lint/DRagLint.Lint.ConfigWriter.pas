@@ -337,6 +337,12 @@ type
     /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
     class procedure SaveToProfile(const APath, AName: string;
       const ACfg: TLintConfig); static;
+    /// <summary>Makes AName the profile every lint run of the project uses (the top-level "profile" key).</summary>
+    /// <param name="APath">The drag-lint-lint.json; it is made when absent.</param>
+    /// <param name="AName">A profile of this file or a built-in one; '' removes the key.</param>
+    /// <remarks>Every other key stays. --profile and the project setting lint.profile still win over the key.</remarks>
+    /// <exception cref="ESettingsUnreadable">The file exists and cannot be read; it is left as it is.</exception>
+    class procedure SetActiveProfile(const APath, AName: string); static;
   end;
 
 implementation
@@ -831,4 +837,17 @@ begin
   end;
 end;
 
+class procedure TLintConfigWriter.SetActiveProfile(const APath, AName: string);
+begin
+  var Held: IInterface:= LockForUpdate(APath);  // dl:ok write-only-local -- scope guard, as in SaveToFile: releasing it at the end of the routine is its use
+  var Root: TJSONObject:= ExistingConfig(APath);
+  if Root = nil then Root:= TJSONObject.Create;
+  try
+    Root.RemovePair(KEY_PROFILE).Free;
+    if AName <> '' then Root.AddPair(KEY_PROFILE, AName);
+    WriteAnsiCrlf(APath, Root.Format(2));
+  finally
+    Root.Free;
+  end;
+end;
 end.

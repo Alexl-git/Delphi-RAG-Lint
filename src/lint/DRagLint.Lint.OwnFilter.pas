@@ -6,7 +6,8 @@ unit DRagLint.Lint.OwnFilter;
 /// decide first, and this unit adds the two INFERRED signals -- a vendored folder name, a library
 /// path -- plus the lint-config keys own_paths and vendored_folders. An explicit exclusion beats an
 /// explicit ownership, which beats an inferred signal; with no signal a file is OWN, so a shared
-/// folder beside the project is never hidden because nobody declared it. TOwnRoots.IsOurs is
+/// folder beside the project is never hidden because nobody declared it (a project that has only a .dpr is
+/// the exception, TOwnFilterSetup.LoneProgram). TOwnRoots.IsOurs is
 /// unchanged and stays the WRITE scope (document, --fix). Design:
 /// docs\superpowers\specs\2026-11-24-ownfilter-design.md; guard: DLT.T2i1.OwnFilter (tests\dltester\areas\t2i1).
 ///
@@ -37,7 +38,8 @@ type
   /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.OutsideFixScope (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Judge (DRagLint.Lint.OwnFilter.pas) (+4 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSkipReason = (srOwn, srExcludePaths, srExcludeRoots, srOutsideOwnRoots, srVendoredFolder, srLibraryPath, srOutsideFixScope);
+  TSkipReason = (srOwn, srExcludePaths, srExcludeRoots, srOutsideOwnRoots, srVendoredFolder, srLibraryPath, srOutsideFixScope,
+    srOutsideProgramFolder);
 
   /// <summary>The library folders the run knows, split by how sure they are.</summary>
   /// <remarks>
@@ -225,6 +227,10 @@ type
     /// copies (project_copies paths). Judged srLibraryPath whatever folder they lie in --
     /// a copy is vendor code indexed with the project's defines, never the project's own.</summary>
     Copies: TArray<string>;
+    /// <summary>2.10: the program file of a project that has no .dproj, '' for every other project. A file outside
+    /// the own roots is then third-party (srOutsideProgramFolder), whether a signal marks it or not: such a project
+    /// names no search path the run could tell a library by.</summary>
+    LoneProgram: string;
   end;
 
 /// <summary>Creates the filter of one lint run.</summary>
@@ -278,7 +284,8 @@ const
   VENDORED_DEFAULTS: array [0..6] of string =
     ('third_party', 'third-party', 'thirdparty', '3rdparty', '3rd_party', '3rd-party', 'vendored');
   REASON_CODES: array [TSkipReason] of string =
-    ('own', 'exclude-paths', 'exclude-roots', 'outside-own-roots', 'vendored-folder', 'library-path', 'outside-fix-scope');
+    ('own', 'exclude-paths', 'exclude-roots', 'outside-own-roots', 'vendored-folder', 'library-path', 'outside-fix-scope',
+     'outside-program-folder');
   MAX_RULES_NAMED = 10;
 
 type
@@ -525,6 +532,11 @@ begin
   begin
     AWhere:= 'library path ' + ExcludeTrailingPathDelimiter(Lib);
     Result:= srLibraryPath;
+  end
+  else if FSetup.LoneProgram <> '' then
+  begin
+    AWhere:= Format('outside the folder of %s, which has no .dproj', [ExtractFileName(FSetup.LoneProgram)]);
+    Result:= srOutsideProgramFolder;
   end
   else if FSetup.FixRun then Result:= OutsideFixScope(AWhere);
 end;

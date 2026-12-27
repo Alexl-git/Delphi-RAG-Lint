@@ -1080,6 +1080,7 @@ uses
   DRagLint.CLI.StartWatch in 'DRagLint.CLI.StartWatch.pas',
   DRagLint.Core.CmdArgs in '..\core\DRagLint.Core.CmdArgs.pas',
   DRagLint.CLI.UnitContext in 'DRagLint.CLI.UnitContext.pas',
+  DRagLint.CLI.OldPrograms in 'DRagLint.CLI.OldPrograms.pas', { 2.10 LEGACY300 }
   DRagLint.CLI.LibraryReady in 'DRagLint.CLI.LibraryReady.pas',
   DRagLint.CLI.LibraryFresh in 'DRagLint.CLI.LibraryFresh.pas',
   DRagLint.CLI.HelpText in 'DRagLint.CLI.HelpText.pas',

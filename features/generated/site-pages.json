@@ -700,8 +700,8 @@
     "version": "2.6.0"
   },
   "features/house-style-profiles.md": {
-    "hash": "8a3e483f576bbcd73c1a57105bd0789f82b267d86407d789d073f2679371b902",
-    "version": "2.8.0"
+    "hash": "7998a16cb4b9167757814561901ea76a344b97e81b7877c4d39ddd6b1c80f9a4",
+    "version": "2.9.0"
   },
   "features/hover-at-cursor.md": {
     "hash": "dd0a6508b6c59d155736ecef8c290d63463ee370a62befea0f6034c0a59df51a",
@@ -804,7 +804,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "cf582ef57b4de8b5ee4291b1d6fd666fbb849025580fb7ce07eb5ab4a4f3022b",
+    "hash": "a4b31959f71a503ea352e091b1a955b9aa637ddef6ec132943ee33c89fee338c",
     "version": "2.9.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -1464,8 +1464,8 @@
     "version": "2.9.0"
   },
   "features/type-name-prefix-origin.md": {
-    "hash": "0c0556f3cedf05c15fddd32ef0562dc8ccd216310dd727f83694dcf910654bbe",
-    "version": "2.8.0"
+    "hash": "2b20ac7f4007a067a0d56dcdcbc26b9ccdf67fa5f3257c7409c27bd9c28d1816",
+    "version": "2.9.0"
   },
   "features/typed-rules.md": {
     "hash": "9e4296cdd5d13ff66e415fd333f6283ee26caf4642bea485eea3b3265e3009c0",
@@ -1684,7 +1684,7 @@
     "version": "2.8.0"
   },
   "features/v154-own-filter.md": {
-    "hash": "6799bf83bd208c54f8ab3d893c89b8f8b1040720ec3e798efd822e3858221f97",
+    "hash": "2eeb654062ef4f3746dbcfe95df313d7bc2f4418fb5a7d32025eea4a67916238",
     "version": "2.9.0"
   },
   "features/v154-schema-rules.md": {
@@ -1936,7 +1936,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "126e0a66e2972e4c0f8deaf91756c24fbe8d17fc5ac8588c484dc6d0aad9004d",
+    "hash": "12f07ff241b023cbb2ae3b3146c4df46fd58ad97b2f100185602ba7a89e2226c",
     "version": "2.9.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "567975b9a5fcac177a1195f9280fa408cb25a1e93eae8d236e5fe1e030bea86a",
+    "hash": "7ebb94537437297b9d0d18fdf4e88bc69b23c7be5dbf20ff092db8bba31f9818",
     "version": "2.9.0"
   },
   "features/v300-visual-overlap.md": {

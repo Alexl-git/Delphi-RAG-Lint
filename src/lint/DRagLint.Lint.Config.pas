@@ -54,6 +54,8 @@ const
   DFM_POLICY_PREFIX = 'dfm:';
   /// <summary>The built-in house-style profiles file, in the rules folder (2.3 HOUSEPROF23).</summary>
   HOUSE_PROFILES_FILE = 'house-profiles.json';
+  /// <summary>The top-level key of drag-lint-lint.json that names the profile every run of the project uses.</summary>
+  KEY_PROFILE = 'profile';
   /// <summary>missing-begin-end parameter: true accepts a body on the same line as its then / else / do.</summary>
   PARAM_ALLOW_SAME_LINE = 'allow-same-line';
   /// <summary>nil-comparison parameter: 'assigned' (default, the rule fires) or 'equals' (X = nil is the house style).</summary>
@@ -459,6 +461,9 @@ type
     /// config file. A built-in compliance profile name applies only when this is False
     /// (a user-defined profile of the same name wins).</summary>
     UserProfileFound: Boolean;
+    /// <summary>The profile the config file asks for in its top-level "profile" key, trimmed; '' without the key.
+    /// It applies when neither --profile nor the project setting lint.profile names one.</summary>
+    ActiveProfile: string;
     /// <summary>The per-rule, per-file runtime budget (PLAN 1.52 D9).</summary>
     /// <returns>"rule_time_budget_ms" when given (0 = off), else DEFAULT_RULE_TIME_BUDGET_MS.</returns>
     /// <remarks>
@@ -795,12 +800,16 @@ type
     /// <remarks>2.3 HOUSEPROF23. The profile MERGES into the config (its lists append, its params replace), so a
     /// project's own enabled / disabled lists stay; a "disabled" entry beats --enable, as in a config.</remarks>
     function ApplyHouseProfile(const AFile, AProfile: string): Boolean;
+    /// <summary>The names of the built-in profiles of a profiles file, in its order.</summary>
+    /// <param name="AFile">The profiles file (rules\house-profiles.json).</param>
+    /// <returns>Nil when the file is missing or no profiles file.</returns>
+    class function HouseProfileNames(const AFile: string): TArray<string>; static;
     /// <summary>Loads the config the IDE / LSP path lints with: Load, then the profile the config names under its
     /// "lint.profile" setting of the file's project (_D-RAG\drag-lint-project.json, the setting the CLI reads), a config profile of that name else a built-in house-style profile.</summary>
     /// <param name="APath">The drag-lint-lint.json; empty or missing gives the default config.</param>
     /// <param name="ARulesDir">The folder holding house-profiles.json (the engine's rules folder).</param>
     /// <param name="AFile">The unit being linted; its project anchor (the nearest folder holding _D-RAG) names the settings.</param>
-    /// <returns>The effective config; without a lint.profile setting exactly Load(APath, '').</returns>
+    /// <returns>The effective config; without a lint.profile setting and without a "profile" key exactly Load(APath, '').</returns>
     /// <exception cref="ELintConfigError">Raised when the config or the named house profile is malformed.</exception>
     /// <remarks>2.4 HOUSEPROFB24. The CLI picks a profile with --profile; the LSP has no flag, so the project setting lint.profile names it.
     /// A name that is neither a config profile nor a house profile applies nothing (as --profile does).</remarks>
@@ -1680,6 +1689,11 @@ begin
   try
     Root:= RootVal as TJSONObject;
     Result.ApplyConfigObject(Root, False);
+    if Root.GetValue(KEY_PROFILE) <> nil then
+    begin
+      if Root.GetValue(KEY_PROFILE) is not TJSONString then raise ELintConfigError.Create('config: "' + KEY_PROFILE + '" must be the name of a profile');
+      Result.ActiveProfile:= Trim(Root.GetValue(KEY_PROFILE).Value);
+    end;
     if (AProfile <> '') and (Root.GetValue('profiles') is TJSONObject) then
     begin
       Profiles:= Root.GetValue('profiles') as TJSONObject;
@@ -1833,6 +1847,20 @@ begin
   end;
 end;
 
+class function TLintConfig.HouseProfileNames(const AFile: string): TArray<string>;
+begin
+  Result:= nil;
+  var Text: string;
+  if not ReadSettled(AFile, TSourceFile.ReadSettings, Text) then Exit;
+  var RootVal: TJSONValue:= TJSONObject.ParseJSONValue(Text);
+  try
+    if (RootVal is not TJSONObject) or ((RootVal as TJSONObject).GetValue('profiles') is not TJSONObject) then Exit;
+    for var Pair: TJSONPair in ((RootVal as TJSONObject).GetValue('profiles') as TJSONObject) do Result:= Result + [Pair.JsonString.Value];
+  finally
+    RootVal.Free;
+  end;
+end;
+
 class function TLintConfig.LoadForIde(const APath, ARulesDir, AFile: string): TLintConfig;
 begin
   Result:= Load(APath, '');
@@ -1849,6 +1877,7 @@ begin
   except
     on ESettingsError do LName:= ''; { a malformed settings file: lint with the plain config, as an unset profile }
   end;
+  if LName = '' then LName:= Result.ActiveProfile;
   if LName = '' then Exit;
   Result:= Load(APath, LName);
   if not Result.UserProfileFound then
