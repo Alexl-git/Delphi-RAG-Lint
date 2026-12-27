@@ -42,7 +42,7 @@ type
     epBefore,
     /// <summary>A comment after the code of every line.</summary>
     epAfter,
-    /// <summary>The end of the first string literal of every line.</summary>
+    /// <summary>The end of the first string literal of every line, and a comment on the first line.</summary>
     epLiteral,
     /// <summary>All of them.</summary>
     epAll);
@@ -114,7 +114,7 @@ type
       FRun: TEncRunner;
       FCase: TEncCase;
       FTwins: TObjectDictionary<TEncPlace, TTwin>;
-      FSerial: Integer;
+    class var FSerial: Integer; // dl:ok mutable-global-variable -- numbers the scratch folders of one process
     function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
     function TwinOf(pPlace: TEncPlace): TTwin;
   public
@@ -167,6 +167,7 @@ implementation
 
 uses
   System.Classes,
+  System.Hash,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions;
@@ -179,6 +180,9 @@ const
   STRAY = #$E000;
   MIXED_STEP = 3;
   DETAIL_LEN = 150;
+  KEY_LEN = 9;
+  { suffix of the folder that keeps the indexed state }
+  KEPT = '-kept';
   { the braces and the space of a comment before the code }
   BEFORE_EXTRA = 3;
   WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
@@ -292,7 +296,7 @@ begin
       or MatchText(Bare, ['interface', 'implementation']) then Continue;
     if SameText(Bare, 'uses') then InUses:= True;
     if (Quote > 0) and not InUses and (pPlace in [epLiteral, epAll]) then Insert(ENC_WORD, Line, Quote);
-    if (Lex = lxCode) and ((pPlace in [epAfter, epAll]) or ((I = 0) and (pPlace = epOther))) then
+    if (Lex = lxCode) and ((pPlace in [epAfter, epAll]) or ((I = 0) and (pPlace in [epOther, epLiteral]))) then
       Line:= Line + (if Slashes then ' ' else ' // ') + ENC_WORD;
     if pPlace in [epBefore, epAll] then Insert('{' + ENC_WORD + '} ', Line, Length(Line) - Length(Line.TrimLeft) + 1);
     if Bare.Contains(';') then InUses:= False;
@@ -373,17 +377,39 @@ function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string,
 begin
   var Moved: Integer:= if pPlace in [epBefore, epAll] then Length(ENC_WORD) + BEFORE_EXTRA else 0;
   var Found: string:= '0';
-  Inc(FSerial);
-  var Dir: string:= TPath.Combine(FRoot, Format('c%.4d', [FSerial]));
+  var Texts: TArray<TPair<string, TBytes>>:= nil;
+  var Key: string:= '';
   for var F: TPair<string, string> in FCase.Files do
   begin
-    var Path: string:= TPath.Combine(Dir, F.Key);
-    TDirectory.CreateDirectory(ExtractFileDir(Path));
-    TFile.WriteAllBytes(Path, pMake(F.Key, EncSeed(F.Key, F.Value, pPlace)));
+    var Bytes: TBytes:= pMake(F.Key, EncSeed(F.Key, F.Value, pPlace));
+    Texts:= Texts + [TPair<string, TBytes>.Create(F.Key, Bytes)];
+    Key:= Key + F.Key + '|' + Raw(Bytes) + '|'; // dl:ok concat-in-loop -- a handful of files
   end;
+  { an index run takes seconds and holds the paths: files that were indexed before come back into the same folder }
+  var Indexed: Boolean:= FCase.Steps[0].StartsWith('index|');
+  var Dir: string;
+  if Indexed then Dir:= TPath.Combine(FRoot, 'i' + THashSHA1.GetHashString(Key).Substring(0, KEY_LEN))
+  else
+  begin
+    Inc(FSerial);
+    Dir:= TPath.Combine(FRoot, Format('c%.9d', [FSerial]));
+  end;
+  var First: Integer:= 0;
+  if Indexed and TDirectory.Exists(Dir + KEPT) then
+  begin
+    TDirectory.Copy(Dir + KEPT, Dir);
+    First:= 1;
+  end
+  else
+    for var T: TPair<string, TBytes> in Texts do
+    begin
+      var Path: string:= TPath.Combine(Dir, T.Key);
+      TDirectory.CreateDirectory(ExtractFileDir(Path));
+      TFile.WriteAllBytes(Path, T.Value);
+    end;
   Result:= TTwin.Create;
   try
-    for var I: Integer:= 0 to High(FCase.Steps) do
+    for var I: Integer:= First to High(FCase.Steps) do
     begin
       if I = High(FCase.Steps) then Result.Before:= ReadAll(Dir);
       var Step: string:= FCase.Steps[I].Replace('{L}', Found);
@@ -396,6 +422,7 @@ begin
         Continue;
       end;
       Result.Run:= FRun(Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']), Dir);
+      if Indexed and (I = 0) then TDirectory.Copy(Dir, Dir + KEPT);
     end;
     Result.After:= ReadAll(Dir);
     TDirectory.Delete(Dir, True);
@@ -475,6 +502,12 @@ begin
   Result:= Format('%s line %d want [%s] got [%s]', [pName, I + 1, Shown(if I <= High(A) then A[I] else '(end)'), Shown(if I <= High(B) then B[I] else '(end)')]);
 end;
 
+{ the word in the twin's place; a fix that writes a literal in capitals or small letters does it for ASCII letters only, as UpperCase does }
+function WithWord(const pText, pWord: string): string;
+begin
+  Result:= pText.Replace(ENC_WORD, pWord).Replace(UpperCase(ENC_WORD), UpperCase(pWord)).Replace(LowerCase(ENC_WORD), LowerCase(pWord));
+end;
+
 function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;
 begin
   Result:= Default(TEncResult);
@@ -491,9 +524,9 @@ begin
   var Encode: TFunc<string, string, TBytes>:=
     function(pName, pText: string): TBytes
     begin
-      if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(pText.Replace(ENC_WORD, Word), ekUtf8Latin)
+      if SameText(ExtractFileExt(pName), '.dproj') and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
-      else Result:= EncBytes(pText.Replace(ENC_WORD, Word), pKind);
+      else Result:= EncBytes(WithWord(pText, Word), pKind);
     end;
   var Real: TTwin:= Execute(pPlace,
     function(pName, pText: string): TBytes
@@ -521,10 +554,15 @@ begin
       var Old: TBytes;
       if not Real.Before.TryGetValue(F.Key, Old) then Old:= nil;
       var WantBytes: TBytes:= if (Old <> nil) and SameText(F.Key, FCase.AsciiFile) and not WantText.Contains(ENC_WORD) then TEncoding.ASCII.GetBytes(WantText) else
-        if SameText(F.Key, FCase.AsciiFile) or (Old = nil) then EncBytes(WantText.Replace(ENC_WORD, Word), pKind) else Encode(F.Key, WantText);
+        if SameText(F.Key, FCase.AsciiFile) or (Old = nil) then EncBytes(WithWord(WantText, Word), pKind) else Encode(F.Key, WantText);
       { a new file may be UTF-8 with BOM whatever its source was; one that is pure ASCII needs no BOM }
-      if (Old = nil) and (Length(Now) > 0) and (Now[0] = $EF) then WantBytes:= EncBytes(WantText.Replace(ENC_WORD, Word), ekBomCyrillic);
+      if (Old = nil) and (Length(Now) > 0) and (Now[0] = $EF) then
+        { the engine and the compiler read ANSI bytes in the system's code page, whatever they were meant to be }
+        WantBytes:= EncBytes(WithWord(WantText, if pKind = ekAnsi1251 then TEncoding.ANSI.GetString(EncBytes(Word, pKind)) else Word), ekBomCyrillic);
       if (Old = nil) and not WantText.Contains(ENC_WORD) and (Length(Now) > 0) and (Now[0] < $80) then WantBytes:= TEncoding.ASCII.GetBytes(WantText);
+      { an ASCII file has no encoding yet: the system's code page is right too, when it holds the word }
+      if SameText(F.Key, FCase.AsciiFile) and (TEncoding.ANSI.GetString(TEncoding.ANSI.GetBytes(Word)) = Word) and (Length(Now) > 0) and (Now[0] < $80) then
+        WantBytes:= TEncoding.ANSI.GetBytes(WithWord(WantText, Word));
       var Want: string:= Neutral(Raw(WantBytes));
       var Got : string:= Neutral(Raw(Now));
       var Was : string:= Neutral(Raw(Old));

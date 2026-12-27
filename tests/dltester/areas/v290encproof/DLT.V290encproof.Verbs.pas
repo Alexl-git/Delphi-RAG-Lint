@@ -16,6 +16,8 @@ type
   [TestFixture]
   [Category('v290encproof')]
   TDLV290EncProofVerbsTest = class
+  strict private
+    FWork: string;
   public
     /// <summary>Lets the rename engine write without a compile gate, as the other rename tests do.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -36,6 +38,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Rtti,
+  System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
   DUnitX.Types,
@@ -50,6 +53,8 @@ uses
 const
   UNGATED = 'DRAGLINT_RENAME_TEST_UNGATED';
   FULL = 'DLTESTER_ENC_FULL';
+  FIX_FORMS = 3;
+  VERB_FORMS = 5;
 
 type
   TForm = record
@@ -63,6 +68,8 @@ type
   strict private
     class var FCases: TArray<TEncCase>;
   public
+    /// <summary>Nothing to set up: the cases are read when they are asked for.</summary>
+    constructor Create; override;
     /// <summary>All cases, read once.</summary>
     /// <returns>The cases.</returns>
     class function Cases: TArray<TEncCase>;
@@ -74,9 +81,16 @@ type
     function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
   end;
 
+constructor TProvider.Create;  // dl:ok missing-inherited-ctor -- TTestDataProvider.Create is abstract
+begin
+end;
+
 class function TProvider.Cases: TArray<TEncCase>;
 begin
-  if FCases = nil then FCases:= EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot);
+  if FCases = nil then
+    for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) do
+      if (GetEnvironmentVariable(FULL) = '1') or not (C.Name.StartsWith('fix1:') or C.Name.Contains('(1)') or
+        (C.Name.StartsWith('trap:') and not TRegEx.IsMatch(C.Name, 'unused-local|rename|change-signature'))) then FCases:= FCases + [C];
   Result:= FCases;
 end;
 
@@ -103,43 +117,58 @@ begin
   Result.Eol  := pEol;
 end;
 
-function FormsFor(const pCase: TEncCase): TArray<TForm>;
+{ pIndex = place of the case in the list: neighbours get different encodings }
+function FormsFor(const pCase: TEncCase; pIndex: Integer): TArray<TForm>;
 begin
   Result:= nil;
   if GetEnvironmentVariable(FULL) = '1' then
   begin
-    for var K: TEncKind in [Low(TEncKind)..High(TEncKind)] do
-      for var P: TEncPlace in [Low(TEncPlace)..High(TEncPlace)] do
-        for var E: TEncEol in [Low(TEncEol)..High(TEncEol)] do Result:= Result + [FormOf(K, P, E)];
+    for var K: TEncKind:= Low(TEncKind) to High(TEncKind) do
+      for var P: TEncPlace:= Low(TEncPlace) to High(TEncPlace) do
+        for var E: TEncEol:= Low(TEncEol) to High(TEncEol) do Result:= Result + [FormOf(K, P, E)];
     Exit;
   end;
-  if pCase.Name.StartsWith('trap:') then
-    Exit([FormOf(ekUtf8Cyrillic, epOther, elCrlf), FormOf(ekBomAstral, epOther, elCrlf), FormOf(ekAnsi1252, epOther, elCrlf), FormOf(ekUtf16, epOther, elCrlf)]);
+  { the traps are built for these two: the extra bytes are the distance of two names }
+  if pCase.Name.StartsWith('trap:') then Exit(TArray<TForm>.Create(FormOf(if pCase.Name.EndsWith('(2)') then ekUtf8Cyrillic else ekUtf8Latin, epOther, elCrlf)));
   if pCase.Name.StartsWith('fix') then
-    Exit([FormOf(ekUtf8Cyrillic, epLiteral, elCrlf), FormOf(ekBomAstral, epAfter, elLf), FormOf(ekAnsi1252, epBefore, elMixed)]);
-  { a verb that compiles takes seconds }
-  Result:= [FormOf(ekBomCyrillic, epOther, elCrlf), FormOf(ekUtf8Cyrillic, epLiteral, elMixed), FormOf(ekAnsi1252, epAfter, elLf)];
-  if not pCase.Steps[High(pCase.Steps)].Contains('--project') then
-    Result:= Result + [FormOf(ekBomAstral, epBefore, elMixed), FormOf(ekUtf8Latin, epAll, elCrlf), FormOf(ekUtf16, epOther, elCrlf), FormOf(ekBomStray, epOther, elCrlf), FormOf(ekAnsi1251, epLiteral, elCrlf)];
+    case pIndex mod FIX_FORMS of
+      0: Exit(TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epLiteral, elCrlf)));
+      1: Exit(TArray<TForm>.Create(FormOf(ekBomAstral, epLiteral, elLf)));
+    else
+      Exit(TArray<TForm>.Create(FormOf(ekUtf8Latin, epBefore, elMixed)));
+    end;
+  Result:= TArray<TForm>.Create(FormOf(ekUtf8Cyrillic, epLiteral, elMixed));
+  case pIndex mod VERB_FORMS of
+    0: Result:= Result + TArray<TForm>.Create(FormOf(ekBomCyrillic, epLiteral, elCrlf));
+    1: Result:= Result + TArray<TForm>.Create(FormOf(ekAnsi1252, epLiteral, elLf));
+    2: Result:= Result + TArray<TForm>.Create(FormOf(ekBomStray, epLiteral, elCrlf));
+    3: Result:= Result + TArray<TForm>.Create(FormOf(ekUtf16, epLiteral, elCrlf));
+  else
+    Result:= Result + TArray<TForm>.Create(FormOf(ekBomAstral, epLiteral, elLf));
+  end;
 end;
-
 procedure TDLV290EncProofVerbsTest.SetupFixture;
 begin
   Winapi.Windows.SetEnvironmentVariable(UNGATED, '1');
+  { one folder for all tests: they share the indexed fixtures }
+  FWork:= TDLWorkDir.New('enc');
 end;
 
 procedure TDLV290EncProofVerbsTest.TearDownFixture;
 begin
   Winapi.Windows.SetEnvironmentVariable(UNGATED, nil);
+  TDLWorkDir.Drop(FWork);
 end;
 
 procedure TDLV290EncProofVerbsTest.KeepsTheText(const pCase: string);
 begin
-  var Found: TEncCase:= Default(TEncCase);
-  for var C: TEncCase in TProvider.Cases do
-    if C.Name = pCase then Found:= C;
-  var Work: string:= TDLWorkDir.New('enc');
-  var Proof: TEncProof:= TEncProof.Create(Work, Found,
+  var Found: TEncCase;
+  var Index: Integer:= -1;
+  for var I: Integer:= 0 to High(TProvider.Cases) do
+    if TProvider.Cases[I].Name = pCase then Index:= I;
+  Assert.IsTrue(Index >= 0, pCase);
+  Found:= TProvider.Cases[Index];
+  var Proof: TEncProof:= TEncProof.Create(FWork, Found,
     function(const pArgs: TArray<string>; const pDir: string): TEncRun
     begin
       var R: TDLRunResult:= TDLEngine.Run(pArgs, pDir, True);
@@ -148,21 +177,20 @@ begin
     end);
   try
     var Bad: string:= '';
-    var Written: Integer:= 0;
+    var Proved: Integer:= 0;
     var Said: string:= '';
-    for var F: TForm in FormsFor(Found) do
+    for var F: TForm in FormsFor(Found, Index) do
     begin
       var R: TEncResult:= Proof.Check(F.Kind, F.Place, F.Eol);
       var Line: string:= string.Join(' ', [ENC_KIND_NAMES[F.Kind], ENC_PLACE_NAMES[F.Place], ENC_EOL_NAMES[F.Eol], ENC_VERDICT_NAMES[R.Verdict], R.Detail]);
       if R.Verdict in [evWrong, evSilent] then Bad:= Bad + #13#10 + Line; // dl:ok concat-in-loop -- a handful of lines
-      if R.Verdict in [evSame, evFewer, evWrong] then Inc(Written)
+      if R.Verdict <> evNothing then Inc(Proved)
       else Said:= Line;
     end;
     Assert.AreEqual('', Bad);
-    Assert.IsTrue(Written > 0, 'control: the command writes in at least one form: ' + Said);
+    Assert.IsTrue(Proved > 0, 'control: the command changes the twin in at least one form: ' + Said);
   finally
     Proof.Free;
-    TDLWorkDir.Drop(Work);
   end;
 end;
 

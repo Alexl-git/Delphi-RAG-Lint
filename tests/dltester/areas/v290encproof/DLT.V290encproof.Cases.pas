@@ -67,6 +67,8 @@ const
     '  {w} Result:= (UpperCase(Ab) = UpperCase(Cd)) or (UpperCase(Ab) = UpperCase(Ef));~  {w} if (Length(Ab) = 0) or (Length(Cd) = 0) or (Length(Ef) = 0) then Result:= Kept1234 = $aB + $aC + $aD;~' +
     '  {w} if (pX = nil) or (pX <> nil) or (Result = True) or (Result = True) then Result:= (((Kept1234 > 1)));~end;~~' +
     'procedure Go(Parm1234, Parm5678: Integer);~begin~  {w} if (Parm1234 = Parm5678) or (Parm5678 = Parm1234) then Writeln(''go '', Parm1234, Parm5678);~end;~~end.~';
+  WITH_PAS = 'unit WithU;~~interface~~type~  TPair2 = record~    X: Integer;~    S: string;~  end;~~procedure Go;~~implementation~~procedure Go;~var~  P: TPair2;~begin~  with P do~  begin~' +
+    '    S:= ''with text'';~    X:= Length(S);~    Writeln(''inner '', S, '' and '', X);~  end;~end;~~end.~';
   LIB_BASE = 'unit LibBase;~~interface~~uses~  Classes;~~type~  TPicBase = class(TComponent)~  end;~  TSrcPic = class(TPersistent)~  end;~~implementation~~end.~';
   LIB_OLD = 'unit LibOld;~~interface~~uses~  Classes, LibBase;~~type~  TPicOld = class(TPicBase)~  private~    FCaption: string;~  published~    property Caption: string read FCaption write FCaption;~  end;~~implementation~~end.~';
   LIB_NEW = 'unit LibNew;~~interface~~uses~  Classes, LibBase;~~type~  TPicNew = class(TPicBase)~  private~    FTitle: string;~  published~    property Title: string read FTitle write FTitle;~  end;~~implementation~~end.~';
@@ -150,7 +152,7 @@ begin
   Add('rename local', Demo, 'rename/--kind/param/--in/{D}\DemoU.pas/--line/42/--col/{C3}/--to/Number' + WRITE);
 
   Add('extract-method', Prev, 'extract-method/--in/{D}\RpUnit.pas/--from-line/37/--to-line/38/--name/RpAdd' + UNGATED + WRITE);
-  Add('extract-method, literals', Demo, 'extract-method/--in/{D}\DemoUse.pas/--from-line/19/--to-line/20/--name/Describe' + UNGATED + WRITE);
+  Add('extract-method, literals', Demo, 'extract-method/--in/{D}\DemoU.pas/--from-line/27/--to-line/27/--name/Describe' + UNGATED + WRITE);
   Add('create-enum-helper', Demo, 'create-enum-helper/--qname/DemoU.TColorKind' + UNGATED + WRITE);
   Add('safe-delete', Demo, 'safe-delete/--name/DemoU.TShape.Dead' + UNGATED + WRITE);
   Add('change-signature --add', Demo, 'change-signature/--name/DemoU.TShape.Sum/--add/pC: Integer=0/--library-db/none' + UNGATED + WRITE);
@@ -165,6 +167,8 @@ begin
   Add('move-member into an ASCII unit', FolderFiles(pRepo, 'refactor\mvverb'), 'move-member/--name/MvLib.Twice/--to-unit/MvTarget/--library-db/none' + UNGATED + WRITE, 'MvTarget.pas');
   Add('move-member --to-class', FolderFiles(pRepo, 'refactor\mvclass'), 'move-member/--name/CmLib.TCmFoo.AddUp/--to-class/TCmBase/--library-db/none' + UNGATED + WRITE);
   Add('unwith', Prev, 'unwith/--in/{D}\RpUnit.pas/--project/{D}\RpProj.dproj/--library-db/none' + WRITE);
+  Add('unwith, literals', FilesOf(['WithU.pas', WITH_PAS, 'OtherU.pas', OTHER_PAS, 'Demo.dpr', DEMO_DPR.Replace('DemoUse', 'WithU').Replace('DemoU', 'OtherU'),
+    'Demo.dproj', DEMO_DPROJ.Replace('DemoUse', 'WithU').Replace('DemoU', 'OtherU')]), 'unwith/--in/{D}\WithU.pas/--project/{D}\Demo.dproj/--library-db/none' + WRITE);
   Add('lazy-init', FolderFiles(pRepo, 'refactor\lazyinit'), 'lazy-init/--unit/LiHeavy/--project/{D}\LiProj.dproj/--library-db/none' + WRITE);
   Add('narrow-param', FolderFiles(pRepo, 'refactor\narrowparam'), 'narrow-param/--routine/NpUse.THost.ViaRoot/--project/{D}\NarrowParam.dproj/--library-db/none' + WRITE);
   Add('find-unit', FilesOf(['OtherU.pas', OTHER_PAS, 'FarU.pas', FAR_PAS]), 'find-unit/--name/TOther/--in/{D}\FarU.pas' + UNGATED + WRITE);
