@@ -65,6 +65,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `document --since` without a repository, or with a failing git or hg, says on stderr which folder gets no dates and why. The exit code is unchanged.
 - `routine-history` ends with exit 2 and the reason when a git or hg call fails. Before, it was exit 0 or 1 with the reason among the notes.
 - `repo regen-plan` and `repo ddl` name the statements with a character above 127 on stderr (regen-plan also in report.txt). The files are 7-bit ASCII, so the character is a `?` there; before, nothing said so.
+- `repo gen-memtable`, `gen-enum`, `gen-const` and `gen-fib-consumer` say on stderr when a character above 127 became a `?` in the written file, with the number of lines and the first one.
 
 ### Reports
 - **Guides of a project become pages of its site:** `site --guides <dir>` and `explorer --wiki <dir> --guides <dir>` take the Markdown files of a folder. `[[Unit.TClass.Member]]` links to the entry, the entry lists the guide under "mentioned in", the search finds the words, and a code block marked `region:Unit.RegionName` shows that region of the source.
@@ -156,6 +157,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `thread-use-after-free-on-terminate` leaves `X.WaitFor`, `X.Free` and `X.DisposeOf` as a statement to `freeonterminate-then-wait` while that rule is on: one line, one finding.
 - New rules, off: `form-unit-not-marked` (a program lists the unit of a form without the name of the form, in the .dpr or the .dproj) and `form-mark-without-form-file` (a mark, and no form file beside the unit).
 - `param-type-mismatch` (off) judges parameters of UPDATE, INSERT, DELETE and of a WHERE column that is not selected; before, only columns of a SELECT list were looked up. Text into a date column is reported there now.
+- **Rules that an exemption of 2.8.0 had made silent on true faults report them again.** Security: `hardcoded-credential` (a password with a mark, a blank or the form of a GUID), `hardcoded-ip-address` (an address with a port after a comma), `cleartext-protocol` (plain FTP beside FTPS in one unit), `empty-db-password` (a connection opened in another routine), `unsafe-shellexecute` (a parameter that gets one default value, a text changed before it runs), `registry-hklm-write`, `weak-cipher`, `createprocess-readonly-commandline`.
+- The same for threads and memory: `thread-use-after-free-on-terminate`, `thread-loop-without-terminated`, `criticalsection-not-released`, `handle-leak`, `raw-memory-leak`, `managed-type-raw-memory`, `address-of-local-returned`, `win64-pointer-cast`, `constant-index-out-of-range`, `wrong-size-memory-op`; and for `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.

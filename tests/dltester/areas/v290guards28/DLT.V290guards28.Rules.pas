@@ -1,0 +1,138 @@
+unit DLT.V290guards28.Rules;
+
+/// <summary>True faults that an exemption of 2.8 had silenced, each beside the harmless shape the exemption was made for.</summary>
+/// <remarks>Each fixture folder tests\lint-project\g28_.. is indexed without a library, then lint-all runs the rules its marks name.
+/// `// HIT rule` = the line must carry the rule, `// OK rule` = it must not. // HIT rule @uForm.dfm:5 marks a line of another file. Category v290guards28.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>One test per fixture folder: every mark is met.</summary>
+  [TestFixture]
+  [Category('v290guards28')]
+  TDLTV290Guards28Test = class
+  public
+    /// <summary>Every HIT and OK mark of the units in a fixture folder is met by lint-all.</summary>
+    /// <param name="pFolder">Folder below tests\lint-project.</param>
+    /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
+    [Test]
+    [TestCase('credentials, addresses, plain FTP', 'g28_sec,20')]
+    [TestCase('rules that are queries', 'g28_qry,15')]
+    [TestCase('threads', 'g28_v_thr,5')]
+    [TestCase('registry, ciphers, command line', 'g28_v_reg,7')]
+    [TestCase('console', 'g28_v_con,4')]
+    [TestCase('memory, handles', 'g28_v_mem,3')]
+    [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,11')]
+    procedure MarksAreMet(const pFolder: string; pHits: Integer);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.JSON,
+  System.RegularExpressions,
+  System.Generics.Collections,
+  DLT.Engine,
+  DLT.Paths,
+  DLT.WorkDir;
+
+type
+  TMark = record
+    FileName: string;
+    Rule    : string;
+    Line    : Integer;
+    IsHit   : Boolean;
+    function Key: string;
+  end;
+
+const
+  MARK_RX     = '// (HIT|OK) ([\w-]+)(?: @([\w.]+):(\d+))?';
+  MARK_PLACE  = 3;  { group: the file and line of a mark that stands elsewhere }
+  SHOWN_CHARS = 300;
+
+function KeyOf(const pFile, pRule: string; pLine: Integer): string;
+begin
+  Result:= LowerCase(TPath.GetFileName(pFile)) + ':' + pLine.ToString + ' ' + pRule;
+end;
+
+function TMark.Key: string;
+begin
+  Result:= KeyOf(FileName, Rule, Line);
+end;
+
+function MarksOf(const pDir: string): TArray<TMark>;
+begin
+  Result:= nil;
+  var Find: TRegEx:= TRegEx.Create(MARK_RX);
+  for var F: string in TDirectory.GetFiles(pDir, '*.pas', TSearchOption.soAllDirectories) do
+  begin
+    var Text: TArray<string>:= TFile.ReadAllLines(F);
+    for var I: Integer:= 0 to High(Text) do
+      for var M: TMatch in Find.Matches(Text[I]) do
+      begin
+        var Mark: TMark;
+        Mark.FileName:= F;
+        Mark.Rule:= M.Groups[2].Value;
+        Mark.Line:= I + 1;
+        Mark.IsHit:= M.Groups[1].Value = 'HIT';
+        if M.Groups.Count > MARK_PLACE then
+        begin
+          Mark.FileName:= M.Groups[MARK_PLACE].Value;
+          Mark.Line:= M.Groups[MARK_PLACE + 1].Value.ToInteger;
+        end;
+        Result:= Result + [Mark];
+      end;
+  end;
+end;
+
+procedure TDLTV290Guards28Test.MarksAreMet(const pFolder: string; pHits: Integer);
+begin
+  var Work: string:= TDLWorkDir.New('v290guards28');
+  var Rules: TList<string>:= TList<string>.Create;
+  var Found: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    var Src: string:= TPath.Combine(Work, 'src');
+    TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
+    var Marks: TArray<TMark>:= MarksOf(Src);
+    var Hits: Integer:= 0;
+    for var M: TMark in Marks do
+    begin
+      if not Rules.Contains(M.Rule) then Rules.Add(M.Rule);
+      if M.IsHit then Inc(Hits);
+    end;
+    Assert.AreEqual(pHits, Hits, 'HIT marks in the fixture');
+    var Cfg: string:= TPath.Combine(Work, 'empty.json');
+    TFile.WriteAllText(Cfg, '{}', TEncoding.ASCII);
+    var Db: string:= TPath.Combine(Work, 'm.sqlite');
+    TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], Work);
+    var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--quiet', '--config', Cfg,
+      '--rules-dir', TDLPaths.Repo('rules'), '--enable', string.Join(',', Rules.ToArray)], Work).StdOut;
+    var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Json);
+    try
+      Assert.IsTrue(Doc is TJSONArray, 'lint-all --json parsed: ' + Json.Substring(0, SHOWN_CHARS));
+      for var F: TJSONValue in TJSONArray(Doc) do
+        Found.AddOrSetValue(KeyOf(F.GetValue<string>('file_path', ''), F.GetValue<string>('rule', ''), F.GetValue<Integer>('start_line', 0)), True);
+    finally
+      Doc.Free;
+    end;
+    var Wrong: TArray<string>:= nil;
+    for var M: TMark in Marks do
+      if Found.ContainsKey(M.Key) <> M.IsHit then
+        Wrong:= Wrong + [(if M.IsHit then 'missing ' else 'false ') + M.Key];
+    Assert.AreEqual('', string.Join('; ', Wrong), 'marks that are not met');
+  finally
+    Found.Free;
+    Rules.Free;
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV290Guards28Test);
+
+end.

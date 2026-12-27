@@ -26,7 +26,7 @@
 ; 2.8: an address is the whole literal, with an optional port or mask: an object identifier has more parts. 0.x, 255.255.x and
 ; the multicast range name no host of this network either.
 ((literalString) @warn
-  (#match? @warn "^'((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])([:/][^']*)?'$")
+  (#match? @warn "^'((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])([:/,;\\\\ ][^']*)?'$")
   (#not-match? @warn "^'(0\\.|127\\.|255\\.255\\.|22[4-9]\\.|23[0-9]\\.)")
   (#not-in? @warn "declConst" "(?i)(version|(^|_)ver(_|$)|ver$)")
   (#not-in? @warn "assignment" "(?i)(version|(^|_)ver(_|$)|(?<!ser)(?<!dri)(?<!cei)(?<!sol)ver$)")

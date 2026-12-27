@@ -1715,7 +1715,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..43] of string = (
+  KNOWN_PREDICATES: array[0..44] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1723,7 +1723,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-test-program?',
-    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3947,6 +3947,10 @@ begin
     Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
+  { (#runtime-length? @x "regex") -- 2.9: the declared type matches the regex, or it is a dynamic array under a name of its own
+    (TRows = array of TRow). A fixed array and an unknown type fail. }
+  if Op = 'runtime-length?' then
+    Exit(EvalDeclaredType(AMatch, ASource, AArgs, ACache) or not EvalNotDynamicArray(AMatch, ASource, Copy(AArgs, 0, 2), ACache));
   { (#declared-var? @cap) -- 2.7, the opposite: passes only for a variable the source declares around the use. A name nobody
     declares here (a property, a global of another unit) fails, so a rule stays silent where a write can run code. }
   if Op = 'declared-var?' then

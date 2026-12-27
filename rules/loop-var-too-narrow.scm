@@ -16,7 +16,7 @@
    end: (exprCall entity: (identifier) @hf args: (exprArgs (identifier) @x))) @warn
  (#declared-type? @i "^(System\\.)?(Byte|ShortInt|SmallInt|Word|UInt8|Int8|Int16|UInt16|AnsiChar)$")
  (#match? @hf "(?i)^High$")
- (#declared-type? @x "(?i)^(array\\s*of|(System\\.)?((Unicode|Ansi|Wide|RawByte|UTF8)?String$|TArray\\s*<|TBytes$|(Types\\.)?T\\w*DynArray$))"))
+ (#runtime-length? @x "(?i)^(array\\s*of|(System\\.)?((Unicode|Ansi|Wide|RawByte|UTF8)?String$|TArray\\s*<|TBytes$|(Types\\.)?T\\w*DynArray$))"))
 
 ((for
    start: (assignment lhs: (identifier) @i rhs: (_) @e)
@@ -30,4 +30,4 @@
    (kDownto)) @warn
  (#declared-type? @i "^(System\\.)?(Byte|ShortInt|SmallInt|Word|UInt8|Int8|Int16|UInt16|AnsiChar)$")
  (#match? @hf "(?i)^High$")
- (#declared-type? @x "(?i)^(array\\s*of|(System\\.)?((Unicode|Ansi|Wide|RawByte|UTF8)?String$|TArray\\s*<|TBytes$|(Types\\.)?T\\w*DynArray$))"))
+ (#runtime-length? @x "(?i)^(array\\s*of|(System\\.)?((Unicode|Ansi|Wide|RawByte|UTF8)?String$|TArray\\s*<|TBytes$|(Types\\.)?T\\w*DynArray$))"))

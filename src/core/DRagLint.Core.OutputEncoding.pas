@@ -262,6 +262,14 @@ procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); over
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteSharedOutputFile(const pPath, pText: string);
+
+/// <summary>Writes a generated source file as 7-bit ASCII (no BOM). A character above 127 becomes a '?'; one line on stderr
+/// then names the file, how many lines are affected and the first of them.</summary>
+/// <param name="pPath">Target file; replaced when it exists. Its folder is created when missing.</param>
+/// <param name="pText">The text of the file.</param>
+/// <exception cref="EInOutError">The file cannot be written.</exception>
+procedure WriteAsciiFile(const pPath, pText: string);
+
 /// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
 /// (ascii mode only).</summary>
 /// <returns>The count; 0 when nothing was lost or the mode is not ascii.</returns>
@@ -700,6 +708,27 @@ begin
     System.SysUtils.DeleteFile(pPath); { never leave a truncated document behind }
     raise;
   end;
+end;
+
+procedure WriteAsciiFile(const pPath, pText: string);
+var
+  First, Count: Integer;
+begin
+  First:= 0;
+  Count:= 0;
+  var Lines: TArray<string>:= pText.Split([#10]);
+  for var I: Integer:= 0 to High(Lines) do
+    for var C: Char in Lines[I] do
+      if Ord(C) >= ASCII_LIMIT then
+      begin
+        Inc(Count);
+        if First = 0 then First:= I + 1;
+        Break;
+      end;
+  CreateFolderOf(pPath);
+  TFile.WriteAllBytes(pPath, TEncoding.ASCII.GetBytes(pText));
+  if Count > 0 then
+    Writeln(ErrOutput, Format('WARNING: %s: %d line(s) hold a character above 127, written as ?; the first is line %d', [pPath, Count, First]));
 end;
 
 procedure WriteSharedOutputFile(const pPath, pText: string);
