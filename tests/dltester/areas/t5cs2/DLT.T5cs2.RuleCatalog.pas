@@ -101,10 +101,10 @@ begin
   Check('sql-injection-concat present + scm + security',
     Find(Cat, 'sql-injection-concat', Info) and (Info.Source = 'scm') and (Info.Category = 'security'));
 
-  { taint wave T2 (2026-10-27): the three store-backed taint rules are built-ins, security; two are OFF since 2.8 }
-  Check('taint-sql-injection builtin + security + error + ON',
+  { taint wave T2 (2026-10-27): the three store-backed taint rules are built-ins, security; two are OFF since 2.8, one since 2.9 }
+  Check('taint-sql-injection builtin + security + error + OFF (2.9)',
     Find(Cat, 'taint-sql-injection', Info) and (Info.Source = 'builtin') and (Info.Category = 'security')
-    and (Info.DefaultSeverity = 'error') and Info.DefaultEnabled);
+    and (Info.DefaultSeverity = 'error') and (not Info.DefaultEnabled));
   Check('taint-command-injection builtin + security + error + OFF (2.8)',
     Find(Cat, 'taint-command-injection', Info) and (Info.Source = 'builtin') and (Info.Category = 'security')
     and (Info.DefaultSeverity = 'error') and (not Info.DefaultEnabled));
@@ -393,7 +393,7 @@ initialization
     'goto-statement source scm',
     'goto-statement category structure',
     'sql-injection-concat present + scm + security',
-    'taint-sql-injection builtin + security + error + ON',
+    'taint-sql-injection builtin + security + error + OFF (2.9)',
     'taint-command-injection builtin + security + error + OFF (2.8)',
     'taint-path-traversal builtin + security + warning + OFF (2.8)',
     'too-many-parameters still builtin after merge',

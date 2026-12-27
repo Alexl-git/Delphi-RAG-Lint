@@ -16,7 +16,7 @@ drag-lint lint-all --db <project.sqlite> --rule <id>
 | `new-object-read-and-dropped` | resource-lifetime | warning | ON | no | yes | CWE-401, MEM31-C |
 | `recursive-delete-of-root-folder` | bug-patterns | error | ON | no | no | CWE-73 |
 | `regex-created-in-loop` | refactoring | hint | ON | no | no | - |
-| `not-implemented-stub` | bug-patterns | hint | ON | no | no | - |
+| `not-implemented-stub` | bug-patterns | hint | OFF since 2.9 | no | no | - |
 
 ## getlasterror-after-other-call
 

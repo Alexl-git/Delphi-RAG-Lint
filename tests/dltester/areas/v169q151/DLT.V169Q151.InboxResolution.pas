@@ -70,7 +70,7 @@ begin
   Assert.IsNotNull(Row, 'sql-select-star is in rules --json');
   var Why: string:= '';
   Assert.IsTrue(Row.TryGetValue<string>('default_reason', Why), 'sql-select-star has a default_reason');
-  Assert.Contains(Why, 'since 1.68');
+  Assert.Contains(Why, 'OFF since 2.9: 34 read');
 end;
 
 procedure TDLV169Q151InboxResolutionTest.MeasuredRulesCarryInbox151Reason;

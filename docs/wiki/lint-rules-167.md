@@ -45,7 +45,7 @@ Covered by the regression tests.
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
-| `file-exists-toctou` | security | hint | ON | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
+| `file-exists-toctou` | security | hint | OFF since 2.9 | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
 | `dunitx-expected-exception-without-fail` | other | warning | OFF | - | a [Test] that catches a typed exception with no Assert.Fail, re-raise or flag read: it passes when nothing is raised |
 | `inline-declaration-captured-by-anonymous` | bug-patterns | warning | OFF | - | an inline var of a loop body captured by a later anonymous method of that body that outlives the iteration (assigned, passed to Add / Insert / Push / Enqueue / Append / AddOrSetValue / TryAdd / Create / Queue / ForceQueue / CreateAnonymousThread / Future / DelegateTo / Subscribe, TTask.Run, or a routine named *Async*); synchronous callbacks (TThread.Synchronize, TParallel.For) are not reported |
 | `monitor-wait-not-in-loop` | concurrency | warning | OFF | - | TMonitor.Wait / a condition-variable WaitFor with no while / repeat around it |

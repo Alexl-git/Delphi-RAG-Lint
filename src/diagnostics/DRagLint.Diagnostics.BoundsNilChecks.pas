@@ -1336,13 +1336,17 @@ begin
 end;
 
 { 2.9: a bare Exit behind AStore hands out what AStore put into Result. An Exit in front of which Result gets another
-  value does not. }
+  value does not, nor does one in the other branch of the same if or case, unless a loop comes round to it. }
 function TBnRun.LeavesWith(const AStore, N: TTSNode): Boolean;
 begin
   Result:= False;
   if N.IsNull or MatchStr(N.NodeType, ['defProc', 'lambda']) or (N.EndByte <= AStore.EndByte) then Exit;
   if (N.NodeType = 'identifier') and SameText(Txt(N), 'exit') and (N.Parent.NodeType <> 'exprCall') then
   begin
+    var Loop: TTSNode:= AStore.Parent;
+    while (not Loop.IsNull) and not (MatchStr(Loop.NodeType, ['for', 'foreach', 'while', 'repeat']) and (N.EndByte <= Loop.EndByte)) do
+      Loop:= Loop.Parent;
+    if Loop.IsNull and ExclusiveBranches(AStore, N) then Exit;
     var Cur: TTSNode:= N;
     while (not Cur.Parent.IsNull) and (Cur.StartByte > AStore.StartByte) do
     begin

@@ -170,8 +170,8 @@ class procedure TV151MEMRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule('pchar-of-temporary', 'bug-patterns', 'warning', 'PChar of a temporary string is stored or posted'));
   ADecls.Add(V151Rule('createprocess-readonly-commandline', 'bug-patterns', 'warning', 'CreateProcess with a read-only command line'));
-  ADecls.Add(V151Rule('managed-type-raw-memory', 'bug-patterns', 'warning', 'FillChar, Move or GetMem on a managed type'));
-  ADecls.Add(V151Rule('raw-memory-leak', 'resource-lifetime', 'warning', 'GetMem or New without release'));
+  ADecls.Add(V151Rule('managed-type-raw-memory', 'bug-patterns', 'warning', 'FillChar, Move or GetMem on a managed type', False));
+  ADecls.Add(V151Rule('raw-memory-leak', 'resource-lifetime', 'warning', 'GetMem or New without release', False));
   ADecls.Add(V151Rule('handle-leak', 'resource-lifetime', 'warning', 'Windows handle is not closed'));
   ADecls.Add(V151Rule('char-count-as-bytes', 'bug-patterns', 'warning', 'Character count used as a byte count'));
   ADecls.Add(V151Host('unsafe-string-api'));

@@ -65,7 +65,7 @@ uses
 
 const
   { Switched ON by DEFAULTS168 }
-  FLIPPED_ON: TArray<string> = ['sql-select-star', 'processmessages-in-handler'];
+  FLIPPED_ON: TArray<string> = ['processmessages-in-handler'];  { sql-select-star too, until 2.9 switched it off: v280prec28b }
   { Switched OFF by DEFAULTS168 }
   FLIPPED_OFF: TArray<string> = ['boolean-flag-parameter', 'data-clump', 'default-parameter', 'method-order'];
   { Threshold changes: the reason sits on the rule, its default stays ON }
@@ -88,8 +88,7 @@ type
   end;
 
 const
-  ON_FIXTURES: array[0..1] of TFixtureRow = (
-    (Rule: 'sql-select-star';            Fixture: 'sql-select-star.pas'),
+  ON_FIXTURES: array[0..0] of TFixtureRow = (
     (Rule: 'processmessages-in-handler'; Fixture: 'processmessages-in-handler.pas'));
   OFF_FIXTURES: array[0..2] of TFixtureRow = (
     (Rule: 'boolean-flag-parameter'; Fixture: 'boolean-flag-parameter.pas'),

@@ -534,6 +534,7 @@ begin
     TFile.WriteAllText(Dirty, 'unit Dirty;'#13#10#13#10'interface'#13#10#13#10'procedure Foo;'#13#10#13#10'implementation'#13#10#13#10'procedure Foo;'#13#10'begin'#13#10 +
       '  try'#13#10'    Foo;'#13#10'  except'#13#10'  end;'#13#10'end;'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
     TFile.WriteAllText(Clean, 'unit Clean;'#13#10#13#10'interface'#13#10#13#10'const'#13#10'  CLEAN_VALUE = 1;'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(C.P('drag-lint-lint.json'), '{ "enabled": ["empty-except"] }', TEncoding.ASCII); { OFF by default since 2.9 }
     var DirtyN: Integer:= LintFindings(C, Dirty);
     var CleanN: Integer:= LintFindings(C, Clean);
     C.Check(ID_POS, DirtyN >= 1, 'findings=' + IntToStr(DirtyN));

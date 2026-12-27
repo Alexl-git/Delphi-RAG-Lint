@@ -223,6 +223,7 @@ begin
     var Clean: string:= Fx.P('Clean.pas');
     Fx.Put('Dirty.pas', DIRTY_TEXT);
     Fx.Put('Clean.pas', CLEAN_TEXT);
+    Fx.Put('drag-lint-lint.json', '{ "enabled": ["empty-except"] }'); { OFF by default since 2.9 }
     var Dl: Integer:= LintFindings(Exe, Dirty);
     var Cl: Integer:= LintFindings(Exe, Clean);
     FRec.Add(ID_PC1, Dl >= 1, Format('findings=%d', [Dl]));

@@ -28,7 +28,7 @@ type
   /// <remarks>Stateless; class methods only.</remarks>
   TV290DprForms = class
   public
-    /// <summary>Declares the two rules, both OFF.</summary>
+    /// <summary>Declares the two rules, both ON.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Compares the form marks of a program or package file, and of the .dproj beside it, with the form files.</summary>
@@ -236,9 +236,9 @@ end;
 class procedure TV290DprForms.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_FORM_NOT_MARKED, CATEGORY, SEV_HINT, 'Program lists the unit of a form, frame or data module without ' +
-    'the name of the form ({OrderForm}) or, in the .dproj, without its Form element', False));
+    'the name of the form ({OrderForm}) or, in the .dproj, without its Form element', True));
   ADecls.Add(V151Rule(RULE_MARK_WITHOUT_FORM, CATEGORY, SEV_HINT, 'Program, package or .dproj marks a unit as the unit of a form, but there is ' +
-    'no form file beside it', False));
+    'no form file beside it', True));
 end;
 
 class function TV290DprForms.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

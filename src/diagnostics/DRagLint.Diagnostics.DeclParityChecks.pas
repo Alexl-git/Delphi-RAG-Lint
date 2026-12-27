@@ -103,7 +103,7 @@ type
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
     class function StripGeneric(const S: string): string; static;
     class function LastSegment(const S: string): string; static;
-    class function IsFreeingRoutine(const ALowerName: string): Boolean; static;
+    class function IsFreeingRoutine(const AName, AParam, AType: string): Boolean; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     class function IsDotRhs(const N: TTSNode): Boolean; static;
     class function InPrivateSection(const N: TTSNode): Boolean; static;
@@ -125,9 +125,9 @@ type
     function IsParamIdent(const N: TTSNode; AParams: TDictionary<string, Boolean>): Boolean;
     procedure ScanFree(const N: TTSNode; AParams: TDictionary<string, Boolean>);
     procedure CheckFreeOfParam(const ADef: TTSNode);
-    procedure ScanSelfRead(const N: TTSNode; const AProp: string);
+    procedure ScanSelfRead(const N: TTSNode; const AProp: string; AInWith: Boolean = False);
     function  RefusesOnce(const AStore: TTSNode): Boolean;
-    procedure ScanSelfWrite(const N: TTSNode; const AProp: string);
+    procedure ScanSelfWrite(const N: TTSNode; const AProp: string; AInWith: Boolean = False);
     procedure CheckAccessorBody(const ADef: TTSNode);
     function UsesName(const N: TTSNode; const AName: string): Boolean;
     function HasEarlyExit(const N: TTSNode): Boolean;
@@ -238,10 +238,20 @@ end;
 
 { FPFIX25-7: a routine named Free<X> / Destroy<X> / Dispose<X> / Release<X> / Cleanup<X> exists to free what it is handed, so
   freeing its parameter is its contract and the caller knows it (FreeParts(parts)). }
-class function TParityRun.IsFreeingRoutine(const ALowerName: string): Boolean;
+class function TParityRun.IsFreeingRoutine(const AName, AParam, AType: string): Boolean;
 begin
-  { 2.8: the word anywhere in the name (FactoryFree), and the notification that an item leaves an owning list }
-  Result:= TRegEx.IsMatch(ALowerName, 'free|destroy|dispos|releas|cleanup|discard|finaliz|^notify$|^(item)?(removed|deleted)$|^(remove|delete)');
+  { 2.8: the word at the end of the name too (FactoryFree), and the notification that an item leaves an owning list }
+  if TRegEx.IsMatch(AName, '^(free|destroy|dispos|releas|cleanup|discard|finaliz)|^notify$|^(item)?(removed|deleted)$', [roIgnoreCase])
+    or TRegEx.IsMatch(AName, '(?:Free|Destroy|Dispos|Releas|Clean[Uu]p|Discard|Finaliz)[a-z]*$') then Exit(True);
+  { 2.9: a verb with a word behind it frees what that word names: DoFreeNode(ANode), RemoveItem(ANode). CalcFreeSpace(AStream) says
+    nothing about its parameter, and RemoveComments(AList) takes several things out of it. }
+  var Verb: TMatch:= TRegEx.Match(AName, '(?:^(?i:remove|delete)|(?:Free|Destroy|Dispose|Release|Discard|Finalize))(\w*)$');
+  if not Verb.Success then Exit(False);
+  var Rest: string:= if Verb.Groups.Count > 1 then LowerCase(Verb.Groups[1].Value) else '';
+  if (Rest = '') or Rest.StartsWith('and') or Rest.StartsWith('with') then Exit(True);
+  if TRegEx.IsMatch(AName, '^(remove|delete)', [roIgnoreCase]) and not Rest.EndsWith('s') then Exit(True);
+  var Core: string:= LowerCase(TRegEx.Replace(AParam, '^[Ap](?=[A-Z])', ''));
+  Result:= Rest.Contains(Core) or Core.Contains(Rest) or LowerCase(AType).Contains(Rest);
 end;
 
 class function TParityRun.HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean;
@@ -720,8 +730,11 @@ var
   Msg      : string;
 begin
   if N.IsNull or (N.NodeType = 'defProc') then Exit;
-  { 2.8: `if OwnsObjects then AItem.Free`, `if AFreeItem then ..`: the contract says who owns the object. }
-  if (N.NodeType = 'if') and TRegEx.IsMatch(LowerText(N.ChildByField('condition')), '\w*(own|free|dispos)\w*') then Exit;
+  { 2.8: `if OwnsObjects then AItem.Free`, `if AFreeItem then ..`: the contract says who owns the object.
+    2.9: own is a word of the name (not Down), and that the class has an owner (FOwner <> nil) says nothing about the item. }
+  if (N.NodeType = 'if') and TRegEx.IsMatch(TRegEx.Replace(NodeStr(N.ChildByField('condition')),
+    '(?<![\w.])(?:Self\s*\.\s*)?F?Owner\s*<>\s*nil\b|\bAssigned\s*\(\s*(?:Self\s*\.\s*)?F?Owner\s*\)', '', [roIgnoreCase]),
+    'Own|Free|Dispos|(?<![A-Za-z])(?:own|free|dispos)|OWN|FREE') then Exit;
   Msg:= 'Parameter "%s" is freed by the routine that received it: the caller''s reference now dangles';
   if N.NodeType = 'exprDot' then
   begin
@@ -755,7 +768,7 @@ begin
   if Hdr.IsNull or Body.IsNull then Exit;
   Args:= Hdr.ChildByField('args');
   if Args.IsNull then Exit;
-  if IsFreeingRoutine(LastSegment(LowerText(Hdr.ChildByField('name')))) then Exit;
+  var Name: string:= LastSegment(StripGeneric(Trim(NodeStr(Hdr.ChildByField('name')))));
   Params:= TDictionary<string, Boolean>.Create;
   try
     for I:= 0 to Args.NamedChildCount - 1 do
@@ -771,7 +784,8 @@ begin
       for J:= 0 to Arg.NamedChildCount - 1 do
       begin
         C:= Arg.NamedChild(J);
-        if (C.NodeType = 'identifier') and (Integer(C.StartByte) < TyStart) then
+        if (C.NodeType = 'identifier') and (Integer(C.StartByte) < TyStart)
+          and not IsFreeingRoutine(Name, Trim(NodeStr(C)), Trim(NodeStr(Ty))) then
           Params.AddOrSetValue(LowerText(C), True);
       end;
     end;
@@ -783,7 +797,7 @@ end;
 
 { ------------------------------------------ property-references-itself (body) }
 
-procedure TParityRun.ScanSelfRead(const N: TTSNode; const AProp: string);
+procedure TParityRun.ScanSelfRead(const N: TTSNode; const AProp: string; AInWith: Boolean);
 var
   I        : Integer;
   Lhs, Rhs : TTSNode;
@@ -791,7 +805,8 @@ begin
   { 2.5 FPFIX26-A: `inherited Visible` reads the ANCESTOR's property (a static call), never this
     accessor -- ORM3 uCalc GetVisible. }
   if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'inherited') then Exit;
-  if N.NodeType = 'with' then Exit; { 2.8 PREC28-B: `with FResource^ do if Handle = 0` names the field of the record }
+  { 2.8 PREC28-B: `with FResource^ do if Handle = 0` names the field of the record. 2.9: Self.Handle does not }
+  var InWith: Boolean:= AInWith or (N.NodeType = 'with');
   if N.NodeType = 'exprDot' then
   begin
     Lhs:= N.ChildByField('lhs');
@@ -802,44 +817,100 @@ begin
         Format('Read accessor reads its own property "%s": infinite recursion; read the backing field',
           [Trim(NodeStr(Rhs))]), 'warning');
   end
-  else if (N.NodeType = 'identifier') and (LowerText(N) = AProp) and (not IsDotRhs(N))
+  else if (not InWith) and (N.NodeType = 'identifier') and (LowerText(N) = AProp) and (not IsDotRhs(N))
           and (not IsAssignLhs(N)) then
     EmitAt(N, 'property-references-itself',
       Format('Read accessor reads its own property "%s": infinite recursion; read the backing field',
         [Trim(NodeStr(N))]), 'warning');
-  for I:= 0 to N.NamedChildCount - 1 do ScanSelfRead(N.NamedChild(I), AProp);
+  for I:= 0 to N.NamedChildCount - 1 do ScanSelfRead(N.NamedChild(I), AProp, InWith);
 end;
 
-{ 2.8 PREC28-B: `if Value and Declined then Active := False`: the second call brings another value and takes the other way. }
+{ 2.8 PREC28-B: `if Value and Declined then Active := False`: the second call brings another value and takes the other way.
+  2.9: `if Value then Active := True` and `if FList <> nil then Busy := False` take the same way for ever. The finding needs
+  that proof: every condition above the store holds for the stored value as well, and nothing the routine did before can
+  have changed one. }
 function TParityRun.RefusesOnce(const AStore: TTSNode): Boolean;
-begin
-  if not MatchStr(LowerText(AStore.ChildByField('rhs')), ['true', 'false', 'nil', '0', '''''']) then Exit(False);
-  var Up: TTSNode:= AStore.Parent;
-  while not Up.IsNull and (Up.NodeType <> 'defProc') do
+var
+  Stored, Value, Earlier: string;
+
+  { True when ACond, which was AWas, may turn out otherwise once the parameter holds the stored value }
+  function MayTurn(const ACond: TTSNode; AWas: Boolean): Boolean;  // dl:ok too-many-exit-points@4763 -- one early exit per shape of the condition
   begin
-    if MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(True);
-    Up:= Up.Parent;
+    if ACond.NodeType = 'exprParens' then Exit(MayTurn(ACond.NamedChild(0), AWas));
+    if (ACond.NodeType = 'exprBinary') and MatchStr(ACond.ChildByField('operator').NodeType, ['kAnd', 'kOr']) then
+      Exit(MayTurn(ACond.ChildByField('lhs'), AWas) or MayTurn(ACond.ChildByField('rhs'), AWas));
+    if (ACond.NodeType = 'exprUnary') and (ACond.ChildByField('operator').NodeType = 'kNot') then
+      Exit(MayTurn(ACond.ChildByField('operand'), not AWas));
+    if LowerText(ACond) = Value then Exit(Stored <> (if AWas then 'true' else 'false'));
+    if UsesName(ACond, Value) then Exit(True);
+    { a call may answer otherwise the next time, and so may a name that got its value here }
+    if TRegEx.IsMatch(TRegEx.Replace(LowerText(ACond), '\bassigned\s*\(', ''), '\w\s*\(') then Exit(True);
+    Result:= False;
+    for var Word: TMatch in TRegEx.Matches(LowerText(ACond), '[a-z_]\w*') do
+      if TRegEx.IsMatch(Earlier, '\b' + Word.Value + '\s*:=') then Exit(True);
   end;
+
+begin
+  Stored:= LowerText(AStore.ChildByField('rhs'));
+  if not MatchStr(Stored, ['true', 'false', 'nil', '0', '''''']) then Exit(False);
+  var Proc: TTSNode:= AStore.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+  if Proc.IsNull then Exit(False);
+  Value:= '';
+  var Args: TTSNode:= Proc.ChildByField('header').ChildByField('args');
+  if (not Args.IsNull) and (Args.NamedChildCount > 0) then
+  begin
+    var Last: TTSNode:= Args.NamedChild(Args.NamedChildCount - 1);
+    for var I: Integer:= 0 to Last.NamedChildCount - 1 do
+      if (Value = '') and (Last.NamedChild(I).NodeType = 'identifier') then Value:= LowerText(Last.NamedChild(I));
+  end;
+  Earlier:= TEncoding.ANSI.GetString(FSrc, Integer(Proc.ChildByField('body').StartByte), Integer(AStore.StartByte) - Integer(Proc.ChildByField('body').StartByte));
+  Earlier:= LowerCase(TRegEx.Replace(Earlier, '//[^\r\n]*|\{[^}]*\}', ''));
   Result:= False;
+  var Turned, HasIf: Boolean;
+  Turned:= False;
+  HasIf := False;
+  var Below: TTSNode:= AStore;
+  while Below.StartByte <> Proc.StartByte do
+  begin
+    var Up: TTSNode:= Below.Parent;
+    if MatchStr(Up.NodeType, ['if', 'ifElse']) then
+    begin
+      HasIf:= True;
+      Turned:= Turned or MayTurn(Up.ChildByField('condition'), Up.ChildByField('then') = Below);
+    end
+    else if MatchStr(Up.NodeType, ['case', 'while', 'repeat', 'for', 'foreach', 'try']) then Turned:= True
+    else
+      for var I: Integer:= 0 to Up.NamedChildCount - 1 do
+      begin
+        { work before the store, or an early way out by the value }
+        var Before: TTSNode:= Up.NamedChild(I);
+        if (Before.StartByte >= Below.StartByte) or Before.NodeType.StartsWith('k') or MatchStr(Before.NodeType, ['comment', 'pp']) then Continue;
+        if not HasIf or (UsesName(Before, Value) and TRegEx.IsMatch(NodeStr(Before), '\b(exit|raise)\b', [roIgnoreCase])) then Turned:= True;  // dl:ok regex-created-in-loop@b1f2 -- one short pattern on the few statements before one store
+      end;
+    Below:= Up;
+  end;
+  Result:= HasIf and Turned;
 end;
 
-procedure TParityRun.ScanSelfWrite(const N: TTSNode; const AProp: string);
+procedure TParityRun.ScanSelfWrite(const N: TTSNode; const AProp: string; AInWith: Boolean);
 var
   I  : Integer;
   Lhs: TTSNode;
   Txt: string;
 begin
-  if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'with') then Exit;
+  if N.IsNull or (N.NodeType = 'defProc') then Exit;
+  var InWith: Boolean:= AInWith or (N.NodeType = 'with');
   if N.NodeType = 'assignment' then
   begin
     Lhs:= N.ChildByField('lhs');
     Txt:= LowerText(Lhs);
-    if (not Lhs.IsNull) and not RefusesOnce(N) and ((Txt = AProp) or (Txt = 'self.' + AProp)) then
+    if (not Lhs.IsNull) and not RefusesOnce(N) and (((Txt = AProp) and not InWith) or (Txt = 'self.' + AProp)) then
       EmitAt(Lhs, 'property-references-itself',
         Format('Write accessor assigns its own property "%s": infinite recursion; assign the backing field',
           [Trim(NodeStr(Lhs))]), 'warning');
   end;
-  for I:= 0 to N.NamedChildCount - 1 do ScanSelfWrite(N.NamedChild(I), AProp);
+  for I:= 0 to N.NamedChildCount - 1 do ScanSelfWrite(N.NamedChild(I), AProp, InWith);
 end;
 
 procedure TParityRun.CheckAccessorBody(const ADef: TTSNode);
