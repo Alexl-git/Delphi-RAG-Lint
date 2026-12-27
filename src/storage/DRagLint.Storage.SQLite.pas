@@ -284,8 +284,6 @@ type
     strict private
       FNameAnswers: array[Boolean] of TDictionary<string, TArray<TSymbol>>; { KeepNameAnswers: [any case?] name -> rows; nil = off }
       FNameAnswerRows: Integer; { rows in both }
-      { FindSymbolsByExactName / FindSymbolsByNameAnyCase without the kept answers }
-      function ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       FConn                  : TFDConnection;
       FRtyColumn             : Integer      ; { item 4: refs.receiver_type_text present? 0 unknown, 1 yes, 2 no }
       FQInsertFile           : TFDQuery     ;
@@ -2165,6 +2163,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
+      { FindByName without the kept answers }
+      function ReadByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsFuzzy (DRagLint.Storage.SQLite.pas)</para>
