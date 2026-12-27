@@ -61,6 +61,7 @@ uses
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.Lint.ThreadGuard
   ;
 
 const
@@ -88,6 +89,7 @@ var
   AllNodes : TList<TTSNode>;
   Node     : TTSNode;
   Reader   : TExprTypeReader;
+  Keeper   : TThreadGuard;
   LeakWay  : string; { how the first try..except of the routine being judged lets an exception out }
 
   function NodeStr(const N: TTSNode): string;
@@ -274,6 +276,13 @@ var
     end;
   end;
 
+  { 2.10 R3: nothing in the body can raise or lets an exception out, or somebody reads FatalException of the class ACls. }
+  function Harmless(const ABody: TTSNode; const ACls: string): Boolean;
+  begin
+    if Keeper = nil then Keeper:= TThreadGuard.Create(AFile, AStore, AFileId, ALibStore);
+    Result:= Keeper.Contained(ABody) or ((ACls <> '') and Keeper.Watched(ACls));
+  end;
+
   { The index fact (type_ancestors) on whether ACls descends from AAnc; tdUnknown without a store, without
     the 1.44 tables, or when the ancestry is not provable. Never raises. The reader is made on first use. }
   function DescentOf(const ACls, AAnc: string): TDescent;
@@ -371,7 +380,7 @@ var
     Meth:= Canon(NodeStr(NameN.ChildByField('rhs')));
     if (Meth <> 'execute') or (not ExecOvr.ContainsKey(Cls)) or (not IsThreadClass(Cls)) then Exit;
     LeakWay:= '';
-    if not Guarded(ADefProc.ChildByField('body')) then
+    if not Guarded(ADefProc.ChildByField('body')) and not Harmless(ADefProc.ChildByField('body'), Cls) then
       Emit(Hdr, RULE_THREAD, Format('%s.Execute ' + Missing + ' -- an exception escaping a TThread ' +
         'terminates the thread silently (or the process); catch it and report it', [NodeStr(NameN.ChildByField('lhs'))]));
   end;
@@ -467,7 +476,7 @@ var
     if not InList(Canon(NodeStr(Call.ChildByField('entity'))), GUARDED_CALLS) then Exit;
     if (Canon(NodeStr(Call.ChildByField('entity'))) = 'ttask.run') and TaskObserved(Call) then Exit;
     LeakWay:= '';
-    if not Guarded(ALambda.ChildByField('body')) then
+    if not Guarded(ALambda.ChildByField('body')) and not Harmless(ALambda.ChildByField('body'), '') then
       Emit(ALambda, RULE_THREAD, Format('anonymous method passed to %s ' + Missing + ' -- an exception ' +
         'escaping it is lost or kills the worker; catch it inside', [NodeStr(Call.ChildByField('entity'))]));
   end;
@@ -741,6 +750,7 @@ begin
   ParentOf:= TDictionary<string, string>.Create;
   ExecOvr := TDictionary<string, Boolean>.Create;
   Reader  := nil;
+  Keeper  := nil;
   try
     AllNodes:= Nodes(PF.Tree.RootNode);
     try
@@ -763,6 +773,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    Keeper.Free;
     Reader.Free;
     ExecOvr.Free;
     ParentOf.Free;

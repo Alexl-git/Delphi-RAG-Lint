@@ -86,7 +86,7 @@ const
   RE_CODE = '<code\b([^>]*)>(.*?)(?:</code>|\z)';
   RE_CHECKED = '\bchecked\s*=\s*(["''])(.*?)\1';
   RE_USES = '^\s*uses\b([^;]*);';
-  RE_FIRST_WORD = '^\s*(\w+)';
+  RE_FIRST_WORD = '^\s*(\w*)'; { finds the empty word too: a group of a failed match cannot be read }
   { a var section and then the body; an inline variable has its := before the first begin }
   RE_SECTION_BODY = '^(?:(?!:=).)*;\s*begin\b';
   RE_LAST_END = '\bend\s*\.\s*$';
