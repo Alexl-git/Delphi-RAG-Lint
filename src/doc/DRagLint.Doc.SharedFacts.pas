@@ -774,7 +774,7 @@ const
     an entry on its bare qualified name (EntryKey, WithoutConfidence) and by
     UnitVouchable's dotted-prefix walk, which already resolved `Test.Prod.X`. }
   { The confidence suffix a `Covered by:` entry carries when the coverage path
-    was not verified (DRagLint.Doc.SymbolFacts.ComputeCoveredBy). Part of the
+    was not verified (DRagLint.Doc.CoveredBy.ComputeCoveredBy). Part of the
     entry's TEXT, never of its identity or its unit. }
   UNVERIFIED_SUFFIX = ' (unverified)';
   { The engine's own caller label for a call from a program's main block

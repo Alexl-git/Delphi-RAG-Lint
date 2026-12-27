@@ -67,6 +67,13 @@ function WorkAreaAt(const pAt: TPoint): TRect;
 /// <returns>The rectangle; never outside pWorkArea.</returns>
 function PopupBounds(const pAt: TPoint; pWidth, pHeight: Integer; const pWorkArea: TRect): TRect;
 
+/// <summary>How wide a pop-up may get, however long its longest line is.</summary>
+/// <param name="pWorkArea">The work area of its monitor (WorkAreaAt).</param>
+/// <param name="pPPI">The resolution of that monitor.</param>
+/// <returns>Pixels: 1000 at 96 dpi, but not more than three fifths of the monitor; on a small monitor 480 at 96 dpi, or all of it.</returns>
+/// <remarks>HOVER300 (2.10): a hover card with one long line was 3248 pixels wide. Wider text is broken into lines.</remarks>
+function PopupMaxWidth(const pWorkArea: TRect; pPPI: Integer): Integer;
+
 /// <summary>A pop-up moved off another window.</summary>
 /// <param name="pBounds">The pop-up.</param>
 /// <param name="pOther">The window that must stay readable.</param>
@@ -199,6 +206,19 @@ begin
   var Left: Integer:= Max(pWorkArea.Left, Min(pAt.X, pWorkArea.Right - Width));
   var Top: Integer:= Max(pWorkArea.Top, Min(pAt.Y, pWorkArea.Bottom - Height));
   Result:= Bounds(Left, Top, Width, Height);
+end;
+
+function PopupMaxWidth(const pWorkArea: TRect; pPPI: Integer): Integer;
+const
+  { pixels at 96 dpi }
+  WIDEST = 1000;
+  NARROWEST = 480;
+  { of the work area }
+  SHARE_PERCENT = 60;
+  WHOLE_PERCENT = 100;
+begin
+  Result:= Min(MulDiv(WIDEST, pPPI, USER_DEFAULT_SCREEN_DPI), MulDiv(pWorkArea.Width, SHARE_PERCENT, WHOLE_PERCENT));
+  Result:= Min(Max(Result, MulDiv(NARROWEST, pPPI, USER_DEFAULT_SCREEN_DPI)), pWorkArea.Width);
 end;
 
 function MovedOff(const pBounds, pOther, pWorkArea: TRect; pGap: Integer): TRect;
