@@ -1943,6 +1943,10 @@
     "hash": "42b7605a28049cd37564f0e4769d67e0614e3cd9a1af675d1d8a6e609a3e4bbe",
     "version": "2.8.0"
   },
+  "features/v300-visual-overlap.md": {
+    "hash": "7734e65f4f0680a68eb9b814f7031641d7d72a758f47d532cddbc5a210083c4e",
+    "version": "2.8.0"
+  },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",
     "version": "2.8.0"

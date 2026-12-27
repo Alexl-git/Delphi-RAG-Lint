@@ -136,6 +136,56 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-control-overlap
+Two controls of one parent overlap by a narrow strip at their edges; lint-all only
+The edit field covers the lower edge of the button. It happens when a control is made higher and the ones below it stay where they were.
+Default: OFF, info.
+  ClientWidth = 420
+  object FindButton: TButton
+    Width = 120
+    Height = 25
+    Caption = 'Find order'
+    OnClick = FindButtonClick
+  object NumberEdit: TEdit
+    Top = 28
+    Width = 120
+    OnChange = NumberEditChange
+  ClientWidth = 420
+  object FindButton: TButton
+    Width = 120
+    Height = 25
+    Caption = 'Find order'
+    OnClick = FindButtonClick
+  object NumberEdit: TEdit
+    Top = 40
+    Width = 120
+    OnChange = NumberEditChange
+## dfm-controls-same-place
+Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+The second edit field lies over the first one, and no code shows them in turn. The user never sees the first one, but the Tab key still stops there.
+Default: OFF, info.
+  ClientWidth = 420
+    OnChange = StreetEditChange
+  object TownEdit: TEdit
+    OnChange = TownEditChange
+  ClientWidth = 420
+    OnChange = StreetEditChange
+  object TownEdit: TEdit
+    Top = 40
+    OnChange = TownEditChange
+## dfm-label-overlap
+The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
+The label has grown with its text and runs under the edit field. The user reads "Name of" and guesses the rest.
+  ClientWidth = 420
+    Top = 11
+    Width = 105
+    Caption = 'Name of the customer'
+    Left = 60
+  ClientWidth = 420
+    Top = 11
+    Width = 105
+    Caption = 'Name of the customer'
+    Left = 124
 ## dfm-colour-fixed
 A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
 The edit stays white when Windows uses a dark or a high-contrast theme, and the text in it, which follows the theme, turns white too.
