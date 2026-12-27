@@ -1160,6 +1160,7 @@ uses
   DRagLint.V270.TxDialog in '..\lint\v270\DRagLint.V270.TxDialog.pas',
   DRagLint.V270.UiStarts in '..\lint\v270\DRagLint.V270.UiStarts.pas',
   DRagLint.V270.LockPlaces in '..\lint\v270\DRagLint.V270.LockPlaces.pas',
+  DRagLint.V270.LightIndex in '..\lint\v270\DRagLint.V270.LightIndex.pas',
   DRagLint.V270.LockOrders in '..\lint\v270\DRagLint.V270.LockOrders.pas',
   DRagLint.V270.ThreadStarts in '..\lint\v270\DRagLint.V270.ThreadStarts.pas',
   DRagLint.V270.DeadlockItems in '..\lint\v270\DRagLint.V270.DeadlockItems.pas',

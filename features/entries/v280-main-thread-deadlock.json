@@ -8,7 +8,7 @@
   "summary": "An opt-in rule: the main thread waits for a lock or a thread, and the worker that keeps it calls Synchronize or SendMessage first",
   "intro": "Read this to see what counts as a proven deadlock, how two locks are told apart, what stays silent, how the rule differs from waitfor-synchronize-deadlock, and why it ships OFF.",
   "help": {
-    "what": "The lint rule `main-thread-deadlock` (OFF, warning) reports a wait of the main thread for a lock, or with `WaitForSingleObject` for the end of a thread, when the worker that keeps it calls `Synchronize`, or sends a message to a form, first. Both sides are followed up to 8 calls deep, and the message names both ways and the places.",
+    "what": "The lint rule `main-thread-deadlock` (OFF, warning) reports a wait of the main thread for a lock, or with `WaitForSingleObject` for the end of a thread, when the worker that keeps it calls `Synchronize`, or sends a message to a form, first. Both sides are followed up to 8 calls deep, and the message names both ways and the places. It is silent where a side stands in a file of which the index has no uses of variables (a platform library, or `--shallow`).",
     "when": "Use it when a program with threads freezes now and then and the call stack of the main thread stands in a lock or a wait.",
     "example": "drag-lint lint-all --db App.sqlite --rule main-thread-deadlock",
     "flags": "--db names the project index and is required. --rule `<id>` limits the run to one rule and turns an OFF rule on. --disable `<id>` mutes it. --json prints the findings as JSON."

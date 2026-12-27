@@ -610,7 +610,7 @@ begin
       Result.Free;
       { RG-DIALECT (v166 RG-C): refused before anything is created, with the plain reason }
       if FbDialectRefusal(E.Message, ConnDatabase(pConnection)) <> '' then
-        raise ERgBuildError.Create(FbDialectRefusal(E.Message, ConnDatabase(pConnection)));
+        Exception.RaiseOuterException(ERgBuildError.Create(FbDialectRefusal(E.Message, ConnDatabase(pConnection))));
       raise;
     end;
   end;

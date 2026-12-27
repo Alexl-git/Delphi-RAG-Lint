@@ -30,6 +30,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - VS Code: the note above a routine without a sure caller names what is open: `0 callers, 3 possible, 1 form event`.
 - Delays and timeouts of the plugin use the 64-bit tick count; they no longer go wrong on a machine that has been running for 49 days.
 - The check of unsaved forms no longer keeps one object of the form editor per form and run in memory.
+- RAD Studio plugin: when Windows gives no thread for the engine connection, the real error is reported instead of an access violation.
+- LSP proxy: changing the project while the index is built again can no longer disturb hover, completion and definition.
 
 ### Command line and MCP server
 - **Search by syntax:** `query --scm "<tree-sitter query>"` and `query --pattern <p> --name <n>` search one unit (`--in`) or all units of an index (`--db`, `--project`) and give path:line:col with the source line, or `--json`. Patterns: `call`, `call-inside-except`, `call-inside-finally`, `call-inside-loop`, `call-inside-with`, `assignment`. A wrong query names line and column and marks the place.
@@ -88,6 +90,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Effects: a function that asks `ContainsKey(K)` and answers `FMap[K]`, storing the answer on a miss, is "not proven" and no longer "writes its own fields"; so are its callers.
 - Effects: `BoolToStr(B, True)`, `StrToBool` and `TryStrToBool` are "not proven" and no longer "writes global state".
 - Effects: `TStringBuilder.Append` and `AppendLine` of texts, characters and numbers change the builder only. A routine that builds its text in a builder of its own can now be effect-free.
+- `flow --deadlocks` finds locks in the index of a platform library and in one made with `--shallow`; before, it answered 0 there. It says `not complete` with the number of files whose variable uses are not in the index (`light_files` in the JSON) and proves nothing for them.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -171,6 +174,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The same for threads and handles: `thread-use-after-free-on-terminate`, `thread-loop-without-terminated`, `criticalsection-not-released`, `handle-leak`, `raw-memory-leak`, `managed-type-raw-memory`, `address-of-local-returned`, `win64-pointer-cast`, `constant-index-out-of-range`, `wrong-size-memory-op`.
 - The same for the life of objects and values: `double-free` (a second Free after an except part that freed the object), `object-leak`, `maybe-object-leak`, `free-of-owned-item`, `free-of-parameter`, `field-created-not-freed`, `not-assigned-interface` (only a test that proves the reference silences the call), `event-call-without-assigned`, `maybe-used-before-assignment`, `read-never-assigned`, `referenced-never-set`, `function-result-not-set`, `out-param-not-set`, `overwrite-before-read`, `abstract-method-instantiation`, `virtual-method-in-constructor`, `property-references-itself`, `property-getter-with-effect`.
 - The same for `try-except-swallowed` (a handler that only sets a flag or shows a fixed text), `dataset-open-without-close`, `begin-end-pair-not-in-finally`, `dictionary-get-without-check`, `float-equality-comparison` (a calculated value compared with a default or -1), `money-as-float`, `with-hides-outer-symbol`, `unused-parameter`, `unused-private-member`, `default-encoding-io`, `duplicate-interface-guid`, `unconnected-control`, `dfm-required-field-without-control`, `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
+- `main-thread-deadlock` and `waitfor-synchronize-deadlock` report nothing where one side of the deadlock stands in a file whose variable uses are not in the index.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -236,6 +240,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
+- `ask`: a chart whose target is a long path no longer fails; its folder name is shortened.
+- `ambiguous-unit-reference`: a name that a used unit declares in its implementation section no longer counts.
+- `sql`: a statement without `--query` gets a message that names the missing flag.
 
 ### Repository
 - A test run that selects no test fails and says why.

@@ -129,7 +129,7 @@ begin
     end;
   except
     on E: Exception do
-      raise ERepoBackupFormatError.Create('the archive does not hold a valid repository: ' + E.Message);
+      Exception.RaiseOuterException(ERepoBackupFormatError.Create('the archive does not hold a valid repository: ' + E.Message));
   end;
 end;
 
@@ -163,7 +163,7 @@ begin
         on E: ERepoBackupFormatError do
           raise;
         on E: Exception do
-          raise ERepoBackupFormatError.Create('the archive is damaged or not a repository backup: ' + E.Message);
+          Exception.RaiseOuterException(ERepoBackupFormatError.Create('the archive is damaged or not a repository backup: ' + E.Message));
       end;
     finally
       VZip.Free;
