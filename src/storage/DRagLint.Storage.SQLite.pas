@@ -1712,6 +1712,10 @@ type
       /// <summary>2.10: puts the refs into the scope whose type is written as a name this run declared or withdrew.</summary>
       /// <remarks>Reads FScopeTypesBefore and FScopeTypesAfter; writes temp.dl_scope_refs. No type came or went: no query runs.</remarks>
       procedure AddRefsOfTypeNames;
+      /// <summary>2.10: puts the routine names given as arguments into the scope when the call around them is unbound and a routine
+      /// of its name came or went.</summary>
+      /// <remarks>Reads temp.dl_scope_names; writes temp.dl_scope_refs.</remarks>
+      procedure AddArgumentsByCallName;
       /// <summary><!-- drag-lint:auto sum -->Loads the routines AddDependentRefs works
       /// over.</summary>
       /// <param name="AIds"><!-- drag-lint:auto type -->const TEnumerable&lt;Int64&gt;</param>
@@ -15288,6 +15292,17 @@ begin
     'SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)');
 end;
 
+{ 2.10: whether a routine given as an argument is called or handed over depends on the parameter. A call that is bound to
+  nothing is judged by the routines of its name, so when such a routine came or went the arguments are read again. }
+procedure TSQLiteSymbolStore.AddArgumentsByCallName;
+begin
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT t.id FROM refs t WHERE t.kind = ''read'' AND t.enclosing_symbol_id IN ' +
+    '(SELECT o.enclosing_symbol_id FROM refs o WHERE o.name_text COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_names) ' +
+    'AND o.kind = ''call'' AND o.symbol_id IS NULL AND o.external_target IS NULL ' +
+    'AND NOT EXISTS (SELECT 1 FROM call_edges c WHERE c.ref_id = o.id)) ' +
+    'AND EXISTS (SELECT 1 FROM symbols s WHERE s.name = t.name_text COLLATE NOCASE AND s.kind IN (''function'', ''procedure'', ''method''))');
+end;
+
 { The one number a SELECT answers. }
 function TSQLiteSymbolStore.CountOf(const ASql: string): Int64;
 begin
@@ -16727,6 +16742,7 @@ begin
         FillDepRoutines(FScopeTypeUsers.Keys);
         AddDependentRefs;
         AddRefsOfTypeNames;
+        AddArgumentsByCallName;
         OfUsers:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfChain - OfNames - OfFiles;
       end;
       ScopeLine:= Format('calls      ... scope refs: %d in changed files, %d by name, %d by receiver text, %d by typed use in %d routine(s)',

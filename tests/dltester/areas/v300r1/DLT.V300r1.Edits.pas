@@ -235,21 +235,25 @@ begin
   FRec.Add('edits-' + AName + '-scoped', Scoped >= ROUNDS div 2, Format('%d of %d rounds resolved only a part', [Scoped, ROUNDS]) + Reasons);
 end;
 
-{ Two units declare TTwice, Use names it and uses neither. With one of the two gone the name has one meaning in the index. }
+{ Two units declare TTwice, Use names it and uses neither. With one of the two gone the name has one meaning in the index.
+  Unknown.Order is bound to nothing; whether it takes ByName itself is read from the routines called Order: one, in unit Two. }
 procedure TDLTV300r1EditsTest.CheckTwice(AFx: TC4Fx);
 const
   FILLERS = 5;
+  ORDER_TYPES = '  TLess = function(A: Integer): Integer;'#13#10'  TSorted = class'#13#10'    procedure Order(A: TLess);'#13#10'  end;'#13#10;
+  ORDER_BODY  = 'procedure TSorted.Order(A: TLess);'#13#10'begin'#13#10'end;'#13#10;
 begin
   var Folder: string:= AFx.P(TWICE);
   TDirectory.CreateDirectory(Folder);
   for var Name: string in ['One', 'Two'] do
     TFile.WriteAllText(TPath.Combine(Folder, Name + '.pas'), 'unit ' + Name + ';'#13#10'interface'#13#10'type'#13#10'  TTwice = class'#13#10 +
-      '    procedure Go' + Name + ';'#13#10'  end;'#13#10'implementation'#13#10'procedure TTwice.Go' + Name + ';'#13#10'begin'#13#10'end;'#13#10'end.'#13#10,
+      '    procedure Go' + Name + ';'#13#10'  end;'#13#10 + (if Name = 'Two' then ORDER_TYPES else '') + 'implementation'#13#10'procedure TTwice.Go' + Name +
+      ';'#13#10'begin'#13#10'end;'#13#10 + (if Name = 'Two' then ORDER_BODY else '') + 'end.'#13#10,
       TEncoding.ASCII);
   for var I: Integer:= 1 to FILLERS do
     TFile.WriteAllText(TPath.Combine(Folder, Format('Use%d.pas', [I])), Format('unit Use%d;', [I]) + #13#10'interface'#13#10'procedure Run;'#13#10 +
-      'implementation'#13#10'var'#13#10'  G: TTwice;'#13#10'procedure Run;'#13#10'var'#13#10'  T: TTwice;'#13#10'begin'#13#10'  T:= G;'#13#10 +
-      '  T.GoOne;'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
+      'implementation'#13#10'var'#13#10'  G: TTwice;'#13#10'function ByName(A: Integer): Integer;'#13#10'begin'#13#10'  Result:= A;'#13#10'end;'#13#10'procedure Run;'#13#10'var'#13#10'  T: TTwice;'#13#10'begin'#13#10'  T:= G;'#13#10 +
+      '  T.GoOne;'#13#10'  Unknown.Order(ByName);'#13#10'end;'#13#10'end.'#13#10, TEncoding.ASCII);
   var Second: string:= TPath.Combine(Folder, 'Two.pas');
   var Text: string:= TFile.ReadAllText(Second);
   for var Step: string in ['away', 'back'] do
