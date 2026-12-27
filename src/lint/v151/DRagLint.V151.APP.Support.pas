@@ -679,7 +679,8 @@ begin
   if TRegEx.IsMatch(ASrc.Masked, '\b(?:AllocConsole|AttachConsole)\b', [roIgnoreCase]) then Exit(True);
   Result:= DprojConsoleTarget(ADproj, APlatform, AConfig);
   for D in ASrc.Dirs do
-    if TRegEx.IsMatch(D.Text, '^\$APPTYPE\s+CONSOLE\b') then
+    if not D.Text.StartsWith('$APPTYPE') then Continue
+    else if TRegEx.IsMatch(D.Text, '^\$APPTYPE\s+CONSOLE\b') then
       Result:= True
     else if TRegEx.IsMatch(D.Text, '^\$APPTYPE\s+GUI\b') and (Length(ASrc.Enclosing(D.Pos)) = 0) then
       Result:= False;

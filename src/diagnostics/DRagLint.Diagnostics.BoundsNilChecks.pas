@@ -856,6 +856,8 @@ begin
     AHi:= Alias.Hi;
     Exit(Alias.Kind);
   end;
+  { most names are no array: the patterns are compiled only for a text that can match }
+  if not (StartsStr('array', T) or StartsStr('packed', T) or StartsStr('tarray', T) or (T = 'tbytes')) then Exit;
   M:= TRegEx.Match(T, ARRAY_TYPE_PATTERN);
   if M.Success and BoundValue(M.Groups[1].Value, ALo) and BoundValue(M.Groups[2].Value, AHi) then
     Result:= dkArray
@@ -2327,18 +2329,20 @@ begin
   begin
     Modes:= '';
     Have:= False;
+    var ReParams: TRegEx:= TRegEx.Create('^\s*\(([^()]*)\)');
+    var ReByRef: TRegEx:= TRegEx.Create('^(\[[^\]]*\]\s*)?(var|out)\b');
     for S in NamedInReach(FStore, FFileId, AFn) do
     begin
       if S.Kind not in [skFunction, skProcedure, skMethod, skConstructor] then Continue;
       One:= '';
-      M:= TRegEx.Match(S.Signature, '^\s*\(([^()]*)\)');
+      M:= ReParams.Match(S.Signature);
       if not M.Success then One:= '?'
       else
         for Part in M.Groups[1].Value.Split([';']) do
         begin
           Head:= LowerCase(Trim(Part));
           for I:= 0 to Length(Copy(Head, 1, Pos(':', Head + ':') - 1).Split([','])) - 1 do
-            One:= One + (if TRegEx.IsMatch(Head, '^(\[[^\]]*\]\s*)?(var|out)\b') then 'r' else 'v');  // dl:ok concat-in-loop@4e89 -- REVIEWED 2026-11-23 SLZ-IDXFP: one letter per parameter of one routine, cached per name
+            One:= One + (if ReByRef.IsMatch(Head) then 'r' else 'v');  // dl:ok concat-in-loop@4e89 -- REVIEWED 2026-11-23 SLZ-IDXFP: one letter per parameter of one routine, cached per name
         end;
       Modes:= if Have and (Modes <> One) then '?' else One;
       Have:= True;
