@@ -1,7 +1,7 @@
 unit DLT.V300formv15.Page;
 
 /// <summary>What the form check page asks and reads, and that its texts fit.</summary>
-/// <remarks>Runs inside the tester. Category v300formv15.</remarks>
+/// <remarks>Runs inside the tester, windows on a desktop of their own. Category v300formv15.</remarks>
 
 interface
 
@@ -47,21 +47,28 @@ type
     [TestCase('150', '144')]
     [TestCase('200', '192')]
     procedure TextsFit(pPPI: Integer);
+    /// <summary>The page takes the colours of the theme: bright in the light one, dark in the dark one.</summary>
+    /// <remarks>DL_SHOT_DIR = a folder that gets the pictures.</remarks>
+    [Test] procedure BothThemes;
   end;
 
 implementation
 
 uses
+  System.IOUtils,
   System.SysUtils,
   System.Types,
   Winapi.Windows,
   Vcl.Controls,
   Vcl.Forms,
+  Vcl.Graphics,
+  Vcl.Imaging.pngimage,
   Vcl.StdCtrls,
   DLT.GuiDriver,
   DragLint.Plugin.WindowFit,
   DRagLint.Console.FormCheck,
-  DRagLint.Console.FormCheckData;
+  DRagLint.Console.FormCheckData,
+  DRagLint.UI.Theme;
 
 const
   NARROW = 736; { the page in a window of the least width the console allows, at 96 dpi }
@@ -157,7 +164,8 @@ begin
   Assert.AreEqual(10, Texts, 'control: labels and buttons looked at');
 end;
 
-procedure TDLTV300FormPageTest.TextsFit(pPPI: Integer);
+{ A window of the least width with the page on it, for as long as pDo runs. }
+procedure WithPage(pPPI: Integer; const pDo: TProc<TForm, TDLFormCheckPage>);
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
@@ -176,12 +184,73 @@ begin
         Form.ClientHeight:= MulDiv(400, pPPI, USER_DEFAULT_SCREEN_DPI);
         Form.Show;
         Application.ProcessMessages;
-        CheckPanel(Page.pnlOptions);
+        pDo(Form, Page);
       finally
         Application.Handle:= Old;
         Form.Free;
       end;
     end);
+end;
+
+procedure TDLTV300FormPageTest.TextsFit(pPPI: Integer);
+begin
+  WithPage(pPPI,
+    procedure(pForm: TForm; pPage: TDLFormCheckPage)
+    begin
+      CheckPanel(pPage.pnlOptions);
+    end);
+end;
+
+{ How bright the window is, 0 to 255, on average. }
+function BrightnessOf(const pForm: TForm; const pShotName: string): Integer;
+begin
+  var Shot:= Vcl.Graphics.TBitmap.Create;
+  try
+    Shot.PixelFormat:= pf32bit;
+    Shot.SetSize(pForm.Width, pForm.Height);
+    pForm.PaintTo(Shot.Canvas, 0, 0);
+    var Folder:= System.SysUtils.GetEnvironmentVariable('DL_SHOT_DIR');
+    if Folder <> '' then
+    begin
+      var Png:= TPngImage.Create;
+      try
+        Png.Assign(Shot);
+        Png.SaveToFile(TPath.Combine(Folder, pShotName + '.png'));
+      finally
+        Png.Free;
+      end;
+    end;
+    var Sum: Int64:= 0;
+    for var Y:= 0 to Shot.Height - 1 do
+    begin
+      var Pixel: PRGBQuad:= Shot.ScanLine[Y];
+      for var X:= 0 to Shot.Width - 1 do
+      begin
+        Inc(Sum, (Pixel.rgbRed + Pixel.rgbGreen + Pixel.rgbBlue) div 3);
+        Inc(Pixel);
+      end;
+    end;
+    Result:= Sum div (Shot.Width * Shot.Height);
+  finally
+    Shot.Free;
+  end;
+end;
+
+procedure TDLTV300FormPageTest.BothThemes;
+begin
+  var Old:= TDLTheme.Mode;
+  var Light:= 0;
+  var Dark:= 0;
+  try
+    TDLTheme.ForceMode(dtmLight);
+    WithPage(USER_DEFAULT_SCREEN_DPI, procedure(pForm: TForm; pPage: TDLFormCheckPage) begin Light:= BrightnessOf(pForm, 'form-check-light'); end);
+    TDLTheme.ForceMode(dtmDark);
+    WithPage(USER_DEFAULT_SCREEN_DPI, procedure(pForm: TForm; pPage: TDLFormCheckPage) begin Dark:= BrightnessOf(pForm, 'form-check-dark'); end);
+  finally
+    TDLTheme.ForceMode(Old);
+  end;
+  Assert.IsTrue((Light > 180) and (Light < 255), Format('light: brightness %d', [Light]));
+  Assert.IsTrue((Dark > 0) and (Dark < 90), Format('dark: brightness %d', [Dark]));
 end;
 
 initialization
