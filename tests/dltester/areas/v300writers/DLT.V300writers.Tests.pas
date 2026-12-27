@@ -41,6 +41,10 @@ type
     [TestCase('2', '2')]
     [TestCase('3', '3')]
     procedure RandomUnits(pShard: Integer);
+    /// <summary>Random forms: controls with texts of every kind around the ones a command changes.</summary>
+    [Test] procedure RandomForms;
+    /// <summary>The AI lines of a described chart, written into a comment block.</summary>
+    [Test] procedure RemarksKeepTheText;
   end;
 
 implementation
@@ -50,11 +54,13 @@ uses
   System.Classes,
   System.StrUtils,
   System.Math,
+  System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
   DLT.Process,
   DLT.Paths,
+  DLT.WorkDir,
   DLT.V290encproof.Core,
   DLT.V290encproof.Cases,
   DLT.V300writers.Watch,
@@ -71,7 +77,9 @@ const
   SHARDS = 3;
   SHARD_SIZE = 24;
   { a second run writes again, by design; the reason stands beside each }
-  AGAIN_BY_DESIGN: array[0..1] of string = (
+  AGAIN_BY_DESIGN: array[0..2] of string = (
+    { it puts its block before the final end. each time, as the tool it was ported from; nobody has decided otherwise }
+    'repo gen-param-array',
     { it takes lines by number: a second run takes other lines }
     'extract-method',
     { one stage a run: first the uses clause of the interface, then the implementation cycle that is left }
@@ -92,9 +100,27 @@ begin
   Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, TDLPaths.RepoRoot).StdOut;
 end;
 
+{ the answer to tools/list; the server needs an index, an empty one will do }
+function McpTools: string;
+begin
+  var Work: string:= TDLWorkDir.New('writers-mcp');
+  try
+    var Asked: string:= TPath.Combine(Work, 'ask.jsonl');
+    TFile.WriteAllText(Asked, '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'#13#10, TEncoding.ASCII);
+    var Db: string:= TPath.Combine(Work, 'p.sqlite');
+    TFile.WriteAllText(TPath.Combine(Work, 'E.pas'), 'unit E;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
+    TDLProcess.Run(TDLPaths.EngineExe, ['index', Work, '--db', Db, '--library-db', 'none'], Work);
+    Result:= TDLProcess.RunStdIn(TDLPaths.EngineExe, ['serve', '--db', Db], Asked, Work).StdOut;
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
 function WritersOfProgram: TArray<string>;
 begin
-  Result:= WritersOfHelp(Ask(['--help'])) + WritersOfRules(Ask(['rules', '--json']));
+  var Mcp: TArray<string>:= WritersOfMcp(McpTools);
+  Assert.IsTrue(Length(Mcp) > 0, 'control: the MCP server names its writing tools');
+  Result:= WritersOfHelp(Ask(['--help'])) + WritersOfRules(Ask(['rules', '--json'])) + Mcp;
 end;
 
 { writers without a row, one a line }
@@ -127,7 +153,7 @@ begin
   var Names: TList<string>:= TList<string>.Create;
   var Rows: TDictionary<string, TProofRow>:= ReadProofs(TDLPaths.Repo(PROOFS));
   try
-    for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot) + MoreFixCases(TDLPaths.RepoRoot) do Names.Add(C.Name);
+    for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot) + MoreFixCases(TDLPaths.RepoRoot) + [RemarkCase] do Names.Add(C.Name);
     for var R: TProofRow in Rows.Values do
     begin
       if not MatchStr(R.Writer, Writers) then Wrong:= Wrong + #13#10 + R.Writer + ': the program has no such writer';
@@ -147,6 +173,7 @@ begin
   var Help: string:= '  drag-lint brand-new --in <f.pas> [--apply]'#13#10'  drag-lint repo brand-new'#13#10'       more words: --no-backup'#13#10'  drag-lint reader --db <db>'#13#10;
   Assert.AreEqual(#13#10'verb:brand-new'#13#10'verb:repo brand-new', WithoutRow(WritersOfHelp(Help)), 'verbs');
   Assert.AreEqual(#13#10'fix:brand-new', WithoutRow(WritersOfRules('{"rules":[{"id":"brand-new","fixable":true},{"id":"no-fix","fixable":false}]}')), 'fixes');
+  Assert.AreEqual(#13#10'mcp:brand_new', WithoutRow(WritersOfMcp('{"result":{"tools":[{"name":"brand_new","inputSchema":{"properties":{"dry_run":{}}}},{"name":"reader","inputSchema":{"properties":{"db":{}}}}]}}')), 'tools');
 end;
 
 procedure TDLV300WritersTest.Control_OutsideOfEditsIsSeen;
@@ -226,7 +253,9 @@ begin
     begin
       Jobs:= Jobs + [JobOf(C, FORMS[F], EOLS[F], [wpAgain])];
       { a word inside a generated region is a hand edit, which these commands refuse: only the text around the regions gets it }
-      if C.Steps[High(C.Steps) - 1].StartsWith('!seed') then Jobs[High(Jobs)].Place:= epOther;
+      if string.Join(#10, C.Steps).Contains('!seed') then Jobs[High(Jobs)].Place:= epOther;
+      { YADF writes CRLF whatever the file had; the text itself is proved }
+      if C.Name = 'format' then Jobs[High(Jobs)].Eol:= elCrlf;
     end;
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
@@ -239,14 +268,14 @@ const
   { neighbours in the list get different forms }
   FORMS: array[0..2] of TEncKind = (ekUtf8Cyrillic, ekBomAstral, ekAnsi1252);
   EOLS: array[0..2] of TEncEol = (elCrlf, elLf, elMixed);
-  { the edit is the whole comment block: in a file with mixed line ends its old lines get the usual one }
-  WHOLE_BLOCK: array[0..1] of string = ('fix:doc-drift', 'fix:missing-doc');
+  { the edit is a whole comment block: its old lines keep their line ends }
+  WHOLE_BLOCK: array[0..2] of string = ('fix:doc-drift', 'fix:missing-doc', 'fix:doc-engine-refresh');
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in MoreFixCases(TDLPaths.RepoRoot) do
   begin
     var Form: Integer:= Length(Jobs) mod Length(FORMS);
-    var Job: TWriterJob:= JobOf(C, FORMS[Form], if MatchStr(C.Name, WHOLE_BLOCK) then elLf else EOLS[Form], [wpPreview, wpAgain]);
+    var Job: TWriterJob:= JobOf(C, FORMS[Form], if MatchStr(C.Name, WHOLE_BLOCK) then elMixed else EOLS[Form], [wpPreview, wpAgain]);
     Job.Place:= epOther;
     Jobs:= Jobs + [Job];
   end;
@@ -291,6 +320,45 @@ begin
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
   Assert.IsTrue(Proved > 0, 'control: at least one of the runs wrote');
+end;
+
+procedure TDLV300WritersTest.RandomForms;
+const
+  { other numbers than the units have }
+  FORM_BASE = 100000;
+begin
+  var Long: Integer:= StrToIntDef(GetEnvironmentVariable(RANDOM_COUNT), 0);
+  var First: Integer:= FORM_BASE + StrToIntDef(GetEnvironmentVariable(RANDOM_FROM), 1);
+  var Named: TArray<TEncCase>:= EncVerbCases(TDLPaths.RepoRoot) + WriterCases(TDLPaths.RepoRoot);
+  var Jobs: TArray<TWriterJob>:= nil;
+  for var I: Integer:= First to First + Max(SHARD_SIZE, Long) - 1 do Jobs:= Jobs + [RandomFormJob(I, Named)];
+  var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
+  var Proved: Integer;
+  Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
+  Assert.IsTrue(Proved > 0, 'control: at least one of the runs wrote');
+end;
+
+procedure TDLV300WritersTest.RemarksKeepTheText;
+const
+  APPDATA = 'APPDATA';
+  FORMS: array[0..5] of TEncKind = (ekUtf8Cyrillic, ekUtf8Astral, ekBomAstral, ekAnsi1251, ekAnsi1252, ekUtf16);
+begin
+  var Old: string:= GetEnvironmentVariable(APPDATA);
+  var Own: string:= TDLWorkDir.New('writers-appdata');
+  WriteAiSettings(Own);
+  Winapi.Windows.SetEnvironmentVariable(APPDATA, PChar(Own));
+  try
+    var Jobs: TArray<TWriterJob>:= nil;
+    for var K: TEncKind in FORMS do
+      for var E: TEncEol:= Low(TEncEol) to High(TEncEol) do Jobs:= Jobs + [JobOf(RemarkCase, K, E, [wpAgain])];
+    var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
+    var Proved: Integer;
+    Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
+    Assert.IsTrue(Proved > 0, 'control: the lines were written');
+  finally
+    Winapi.Windows.SetEnvironmentVariable(APPDATA, PChar(Old));
+    TDLWorkDir.Drop(Own);
+  end;
 end;
 
 initialization

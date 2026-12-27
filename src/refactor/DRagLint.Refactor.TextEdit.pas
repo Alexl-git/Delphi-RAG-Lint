@@ -1511,7 +1511,8 @@ end;
 
 { tekReplaceLines (autofix wave A0): the whole range must exist, and the first
   line must still hold the text the producer saw (when it set ExpectText) --
-  else the edit is stale and only counted. }
+  else the edit is stale and only counted. A line that comes back keeps the line end it had in the file; so does every
+  line when the range has as many lines as before. }
 procedure ApplyReplaceLines(ALines: TStringList; const AEdit: TTextEdit; var AApplied, ASkippedEdits: Integer);
 begin
   if (AEdit.Line < 1) or (AEdit.EndLine < AEdit.Line) or (AEdit.EndLine > ALines.Count)
@@ -1520,10 +1521,27 @@ begin
     Inc(ASkippedEdits);
     Exit;
   end;
-  for var L: Integer:= AEdit.EndLine downto AEdit.Line do ALines.Delete(L - 1);
   var Parts: TArray<string>:= AEdit.Text.Replace(#13#10, #10).Split([#10]);
   if Length(Parts) = 0 then Parts:= [''];
-  for var PIdx: Integer:= High(Parts) downto 0 do ALines.Insert(AEdit.Line - 1, Parts[PIdx]);
+  var Old: TStringList:= TStringList.Create;
+  var Fresh: TStringList:= TStringList.Create;
+  try
+    for var L: Integer:= AEdit.Line - 1 to AEdit.EndLine - 1 do Old.AddObject(ALines[L], ALines.Objects[L]);
+    Fresh.AddStrings(Parts);
+    var From: Integer:= 0;
+    for var I: Integer:= 0 to Fresh.Count - 1 do
+    begin
+      var Src: Integer:= if Old.Count = Fresh.Count then I else SourceLineOf(Old, Fresh, From, I);
+      if Src < 0 then Continue;
+      Fresh.Objects[I]:= Old.Objects[Src];
+      From:= Src + 1;
+    end;
+    for var L: Integer:= AEdit.EndLine downto AEdit.Line do ALines.Delete(L - 1);
+    for var I: Integer:= Fresh.Count - 1 downto 0 do ALines.InsertObject(AEdit.Line - 1, Fresh[I], Fresh.Objects[I]);
+  finally
+    Fresh.Free;
+    Old.Free;
+  end;
   Inc(AApplied);
 end;
 

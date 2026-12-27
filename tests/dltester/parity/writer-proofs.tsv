@@ -12,7 +12,7 @@ verb:data export	no-source	writes data files into a new or empty folder
 verb:datamodule split	case	datamodule split
 verb:describe	no-source	writes into a chart bundle
 verb:doc-forget --scope	case	doc-forget --project; doc-forget --rename; doc-forget --untagged
-verb:document --describe-in-remarks	open	needs a bundle with a description from a model endpoint; the stub endpoint of DLT.V220aidesc3 is not used here yet
+verb:document --describe-in-remarks	case	document --describe-in-remarks
 verb:document --project	case	document --project
 verb:document --qname	case	document --qname
 verb:document --unit	case	document --unit; document --strip; document --only-stale
@@ -23,7 +23,7 @@ verb:extract-method	case	extract-method; extract-method, literals
 verb:extract-superclass	case	extract-superclass; extract-superclass --base-unit
 verb:find-unit	case	find-unit
 verb:font-replace	case	font-replace
-verb:format	open	the text is written by YADF, another program; drag-lint only puts the old bytes back when the unit changed its declarations
+verb:format	case	format
 verb:index	no-source	writes the index database
 verb:init	no-source	writes settings, the manifest and an index
 verb:lazy-init	case	lazy-init
@@ -32,7 +32,7 @@ verb:lint-all	case	lint-all --fix; lint-all --fix --project
 verb:manifest migrate	no-source	moves the manifest file
 verb:mcp-config	no-source	writes the settings of editors
 verb:migrate-dbs	no-source	moves index databases
-verb:migrate-reports	open	rewrites report units (Rave to another library); no small fixture here yet
+verb:migrate-reports	case	migrate-reports
 verb:move-member	case	move-member; move-member --to-class; move-member into an ASCII unit
 verb:narrow-param	case	narrow-param
 verb:protocol	no-source	writes the registry
@@ -56,7 +56,7 @@ verb:repo gen-lookup-layer	no-source	the unit is its own from the first byte
 verb:repo gen-maxlen	case	repo gen-maxlen
 verb:repo gen-orm	no-source	the units are its own from the first byte; an older one is copied first. update-orm is the one that keeps hand code
 verb:repo gen-orm-tests	no-source	the units are its own from the first byte
-verb:repo gen-param-array	open	--apply needs a project the compile gate can build with FireDAC; no such fixture here yet
+verb:repo gen-param-array	case	repo gen-param-array
 verb:repo gen-wiki	no-source	writes wiki pages into a folder of its own
 verb:repo import-fields	no-source	writes the repository
 verb:repo migrate	no-source	writes the repository
@@ -68,11 +68,11 @@ verb:repo reconcile	no-source	writes the repository
 verb:repo refresh-schema	no-source	writes the repository
 verb:repo regen-build	no-source	writes a new database
 verb:repo renumber-regions	case	repo renumber-regions
-verb:repo restore	open	puts back the bytes a run kept in its folder; the id of the run is only known after it, the proof has no step for that yet
+verb:repo restore	case	repo restore --run
 verb:repo seed-fb	no-source	writes the repository
 verb:repo sync-events	case	repo sync-events
 verb:repo update-orm	case	repo update-orm
-verb:repo upgrade-orm-headers	open	converts the unit form of 1.53 and older; no small fixture of that form here yet
+verb:repo upgrade-orm-headers	case	repo upgrade-orm-headers
 verb:repo write-dfm	case	repo write-dfm
 verb:repo write-grid	case	repo write-grid
 verb:rule-allow	no-source	writes a list of trusted rule folders
@@ -248,4 +248,6 @@ fix:with-statement	case	fix:with-statement
 fix:nested-with	case	fix:nested-with
 fix:raise-bare-exception	case	fix:raise-bare-exception
 fix:unit-missing-from-uses	case	fix:unit-missing-from-uses
-fix:doc-engine-refresh	open	needs a documented unit whose callee changed after the comment was written; a proof step cannot edit a file yet
+fix:doc-engine-refresh	case	fix:doc-engine-refresh
+mcp:rename_symbol	case	mcp rename_symbol
+mcp:reindex	no-source	writes the index

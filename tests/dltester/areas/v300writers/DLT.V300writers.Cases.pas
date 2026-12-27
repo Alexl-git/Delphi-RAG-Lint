@@ -20,11 +20,21 @@ function WriterCases(const pRepo: string): TArray<TEncCase>;
 /// <returns>The cases, named `fix:<rule>`.</returns>
 function MoreFixCases(const pRepo: string): TArray<TEncCase>;
 
+/// <summary>The AI lines of a described chart, written into a comment block.</summary>
+/// <returns>The case.</returns>
+/// <remarks>The engine must run with the APPDATA of WriteAiSettings, else it refuses.</remarks>
+function RemarkCase: TEncCase;
+
+/// <summary>Writes settings that allow AI descriptions; no endpoint is ever asked.</summary>
+/// <param name="pAppData">A scratch folder to be used as APPDATA.</param>
+procedure WriteAiSettings(const pAppData: string);
+
 implementation
 
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Hash,
   System.IOUtils,
   System.Generics.Collections,
   DLT.V290encproof.Cases;
@@ -37,6 +47,21 @@ const
   FILL_NEXT = 'repo|restore|--repo|{D}\r2.dlrepo|--in|{D}\' + EXPORT_NEXT;
   REPO = '|--repo|{D}\r.dlrepo|--apply';
   REPO_NEXT = '|--repo|{D}\r2.dlrepo|--apply|--no-backup|--no-manifest';
+  YADF_EXE = 'C:\Projects\YADF\Win64\Release\EXE\YADF.exe';  // dl:ok hardcoded-absolute-path@7b28 -- the fixed YADF build path of this machine, as in DLT.T4fs18.FormatVerbGuard
+  FORMAT_PAS = 'unit FmtU; // ' + ENC_WORD + #13#10#13#10'interface'#13#10#13#10'function Twice(const A:Integer):Integer;'#13#10#13#10'implementation'#13#10#13#10 +
+    'function Twice(const A:Integer):Integer;'#13#10'begin'#13#10'Writeln(''' + ENC_WORD + '''); { ' + ENC_WORD + ' } Result:=A*2; // ' + ENC_WORD + #13#10'end;'#13#10#13#10'end.'#13#10;
+  REPORT_CSV = 'Who writes this field (drag-lint report who-writes) for Unit1.TForm1.FCount, asked on 2026-10-10 14:32, engine 1.27.0.'#13#10 +
+    'COMMAND who-writes -Target "Unit1.TForm1.FCount" -Project "C:\P\App.dproj" -Depth 3'#13#10'CHART who-writes Unit1.TForm1.FCount -- 1 write sites / 1 routines'#13#10 +
+    '  TForm1.FormShow @Unit1.pas:40 -- ' + ENC_WORD + ' -Target "x"'#13#10;
+  BASE_PAS = 'unit BaseU; // ' + ENC_WORD + #13#10#13#10'interface'#13#10#13#10'/// <summary>Makes ' + ENC_WORD + '.</summary>'#13#10'procedure Target; // ' + ENC_WORD + #13#10#13#10'procedure Idle;'#13#10#13#10 +
+    'implementation'#13#10#13#10'procedure Target;'#13#10'begin'#13#10'end; // ' + ENC_WORD + #13#10#13#10'procedure Idle;'#13#10'begin'#13#10'end;'#13#10#13#10'end.'#13#10;
+  CALL_PAS = 'unit CallU;'#13#10#13#10'interface'#13#10#13#10'procedure One;'#13#10#13#10'procedure Two;'#13#10#13#10'implementation'#13#10#13#10'uses'#13#10'  BaseU;'#13#10#13#10 +
+    'procedure One;'#13#10'begin'#13#10'  Target;'#13#10'end;'#13#10#13#10'procedure Two;'#13#10'begin'#13#10'  Idle;'#13#10'end;'#13#10#13#10'end.'#13#10;
+  { a line starting with < as the last argument: the engine reads that file from its standard input }
+  MCP_ASK = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}'#13#10 +
+    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"rename_symbol","arguments":{"qname":"BaseU.Target","to":"Renamed","dry_run":false}}}'#13#10;
+  INDEX_DB = 'index|{D}|--db|{D}\p.sqlite|--library-db|none';
+  FACTS = '{"schema": "dl-chart-facts/2", "question": "what-calls", "target": {"id": "n0", "qname": "BaseU.Target"}}';
   GEN_ORM = 'repo|gen-orm|--code-dir|{D}|--no-manifest|--no-backup' + REPO;
 
 type
@@ -58,6 +83,13 @@ var
     Result:= Stored;
     for var F: string in TDirectory.GetFiles(TPath.Combine(pRepo, 'tests\fixtures\fieldrepo\' + pFolder)) do
       if MatchText(ExtractFileExt(F), ['.pas', '.dfm']) then Result:= Result + [TPair<string, string>.Create(ExtractFileName(F), Loaded(F))];
+  end;
+
+  { files of another test, below tests }
+  function FolderOf(const pFolder: string; const pNames: TArray<string>): TFiles;
+  begin
+    Result:= nil;
+    for var N: string in pNames do Result:= Result + [TPair<string, string>.Create(N, Loaded(TPath.Combine(pRepo, 'tests\' + pFolder + '\' + N)))];
   end;
 
   procedure Add(const pName: string; const pFiles: TFiles; const pSteps: TArray<string>);
@@ -83,7 +115,36 @@ begin
   Add('repo copy-grid', Form('gridcopy'), [FILL, 'repo|copy-grid|--dfm|{D}\uCopy.dfm|--from|tvMain|--to|bvMain' + REPO]);
   Add('repo update-orm', Stored, [FILL, FILL_NEXT, GEN_ORM, '!seed|?ORDERS.PAS', 'repo|update-orm|--code-dir|{D}' + REPO_NEXT]);
   Add('repo adopt-regions', Stored, [FILL, FILL_NEXT, GEN_ORM, '!seed|?ORDERS.PAS', 'repo|adopt-regions|--code-dir|{D}' + REPO.Replace('r.dlrepo', 'r.dlrepo|--no-backup|--no-manifest')]);
+  { no word in these units: the commands that record a run refuse text outside ASCII, so no recorded unit has any }
+  Add('repo restore --run', Stored, [FILL, FILL_NEXT, GEN_ORM, 'repo|update-orm|--code-dir|{D}|--repo|{D}\r2.dlrepo|--apply|--no-backup|--run-dir|{D}\runs', 'repo|restore|--run|{RUN}|--apply']);
+  Add('repo upgrade-orm-headers', FolderOf('dltester\areas\v240ormgen24\fixture', ['uORMGEN24.PAS', 'iORMGEN24.PAS', 'ormgen24.sql']), ['repo|init|--repo|{D}\r.dlrepo',
+    'repo|seed-fb|--ddl|{D}\ormgen24.sql' + REPO, 'repo|upgrade-orm-headers|--code-dir|{D}|--no-backup|--no-manifest' + REPO]);
+  Add('repo gen-param-array', FolderOf('fieldrepo\paramarray\proj', ['uFolders.pas', 'uFolders.dfm', 'uTestHelper.pas', 'uTestHelper.dfm', 'PaDemo.dpr', 'PaDemo.dproj']),
+    ['repo|gen-param-array|--project|{D}\PaDemo.dproj|--all|--platform|win64|--apply|--no-backup']);
+  Add('migrate-reports', [TPair<string, string>.Create('old.csv', REPORT_CSV)], ['migrate-reports|{D}\old.csv']);
+  Add('mcp rename_symbol', [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS), TPair<string, string>.Create('ask.jsonl', MCP_ASK)],
+    [INDEX_DB, 'serve|--db|{D}\p.sqlite|<{D}\ask.jsonl']);
+  Add('format', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], ['format|{D}\FmtU.pas|--yadf-path|' + YADF_EXE]);
   Result:= Cases;
+end;
+
+function RemarkCase: TEncCase;
+const
+  SHA_LEN = 12;
+begin
+  Result:= Default(TEncCase);
+  Result.Name := 'document --describe-in-remarks';
+  Result.Files:= [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS), TPair<string, string>.Create('b\facts.json', FACTS),
+    TPair<string, string>.Create('b\description.ai.md', 'AI-written description -- stub-model via local, 2026-12-21, facts ' + Copy(THashSHA2.GetHashString(FACTS).ToLower, 1, SHA_LEN) + ', prompt 1'#13#10#13#10 +
+      'BaseU.Target is called by CallU.One. It adds nothing else.'#13#10)];
+  Result.Steps:= [INDEX_DB, 'document|--qname|BaseU.Target|--db|{D}\p.sqlite|--describe-in-remarks|{D}\b|--apply|--no-backup'];
+end;
+
+procedure WriteAiSettings(const pAppData: string);
+begin
+  var Folder: string:= TPath.Combine(pAppData, 'drag-lint');
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'settings.json'), '{"aiDescribe": {"enabled": true, "model": "stub-model", "endpoint": "http://127.0.0.1:1/v1", "timeoutSec": 20}}', TEncoding.ASCII);
 end;
 
 { the files of a list row: a unit, or the units of a folder (mask) }
@@ -171,10 +232,16 @@ begin
   Needs.Name := 'fix:unit-missing-from-uses';
   Needs.Files:= [TPair<string, string>.Create('uImplUse.pas', NEEDS_PAS), TPair<string, string>.Create('uCsLog.pas', SITE_PAS), TPair<string, string>.Create('System.pas', STUB_PAS)];
   Needs.Steps:= [INDEX, Format(FIX, ['uImplUse.pas', 'unit-missing-from-uses']) + '|--rule|unit-missing-from-uses' + UNGATED + DB];
+  var Refresh: TEncCase:= Default(TEncCase);
+  Refresh.Name := 'fix:doc-engine-refresh';
+  Refresh.Files:= [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS)];
+  { documented with one caller, then a second one is written }
+  Refresh.Steps:= [INDEX_DB, 'document|--unit|{D}\BaseU.pas|--apply|--no-backup' + DB, '!edit|CallU.pas|  Idle;|  Target;', INDEX_DB,
+    Format(FIX, ['BaseU.pas', 'doc-engine-refresh']) + '|--library-db|none|--project-rules' + UNGATED + DB];
   var Raised: TEncCase:= Derived(All, 'exceptions-sync', 'raise-bare-exception', 0, [INDEX]);
   Raised.Steps:= Raised.Steps + [Format(FIX, ['Raiser.pas', 'raise-bare-exception']) + UNGATED + '|--library-db|none|--config|{D}\drag-lint-lint.json' + DB + LINE + LineOf(Raised.Files[0].Value, 'raise Exception')];
   var Plain: TEncCase:= Derived(All, 'unwith, literals', 'with-statement', 1, []);
-  Result:= [Limit, Order, Needs, Raised, InProject('with-statement', Plain.Files[0].Value, 'with P do'), InProject('nested-with', NEST_PAS, 'with I do'),
+  Result:= [Limit, Order, Needs, Refresh, Raised, InProject('with-statement', Plain.Files[0].Value, 'with P do'), InProject('nested-with', NEST_PAS, 'with I do'),
     InProject('with-hides-outer-symbol', HIDE_PAS, 'with P do'), InProject('redundant-cast', CAST_PAS, 'TThing(Thing)')];
 end;
 function MoreFixCases(const pRepo: string): TArray<TEncCase>;

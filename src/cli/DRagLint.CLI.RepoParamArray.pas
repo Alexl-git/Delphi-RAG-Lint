@@ -343,13 +343,14 @@ begin
     pasApplied:
       begin
         pU.Status:= ST_PLANNED;
-        pU.NewBytes:= Fmt.Encode(Candidate, pU.PasPath);
+        { the block is made with CRLF ends: it takes the usual one of the unit, and every old line keeps its own }
+        pU.NewBytes:= Fmt.Encode(KeepLineBreaks(OrigSource, Candidate), pU.PasPath);
         if pO.Prepare then
         begin
           // one diff per file against the bytes on disk (the block diff alone would number lines of the prepared text)
           pU.Plan:= PAUnifiedDiff(ExtractFileName(pU.DfmPath), OrigDfm, Dfm) +
             PAUnifiedDiff(ExtractFileName(pU.PasPath), OrigSource, Candidate);
-          if Dfm <> OrigDfm then pU.NewDfmBytes:= DfmFmt.Encode(Dfm, pU.DfmPath);
+          if Dfm <> OrigDfm then pU.NewDfmBytes:= DfmFmt.Encode(KeepLineBreaks(OrigDfm, Dfm), pU.DfmPath);
         end;
       end;
     pasRefusedByGate:

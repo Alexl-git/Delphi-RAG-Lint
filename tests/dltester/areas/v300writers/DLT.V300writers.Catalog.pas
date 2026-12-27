@@ -20,7 +20,7 @@ type
 
   /// <summary>One row.</summary>
   TProofRow = record
-    /// <summary>`verb:<name>` or `fix:<rule>`.</summary>
+    /// <summary>`verb:<name>`, `fix:<rule>` or `mcp:<tool>`.</summary>
     Writer: string;
     /// <summary>The state.</summary>
     State: TProofState;
@@ -38,6 +38,11 @@ function WritersOfHelp(const pHelp: string): TArray<string>;
 /// <param name="pJson">Output of rules --json.</param>
 /// <returns>`fix:<rule>`, sorted.</returns>
 function WritersOfRules(const pJson: string): TArray<string>;
+
+/// <summary>The tools of the MCP server that can write: those with a dry_run or apply argument.</summary>
+/// <param name="pAnswers">Output of a `serve` session that asked for tools/list, one JSON text a line.</param>
+/// <returns>`mcp:<tool>`, sorted.</returns>
+function WritersOfMcp(const pAnswers: string): TArray<string>;
 
 /// <summary>Reads the table.</summary>
 /// <param name="pPath">The file.</param>
@@ -109,6 +114,31 @@ begin
     Result:= Sorted(Found);
   finally
     Root.Free;
+    Found.Free;
+  end;
+end;
+
+function WritersOfMcp(const pAnswers: string): TArray<string>;
+begin
+  var Found: TList<string>:= TList<string>.Create;
+  try
+    for var Line: string in pAnswers.Split([#10]) do
+    begin
+      var Root: TJSONValue:= TJSONObject.ParseJSONValue(Line.Trim);
+      try
+        var Tools: TJSONArray;
+        if (Root = nil) or not Root.TryGetValue<TJSONArray>('result.tools', Tools) then Continue;
+        for var T: TJSONValue in Tools do
+        begin
+          var Args: TJSONObject;
+          if T.TryGetValue<TJSONObject>('inputSchema.properties', Args) and ((Args.Values['dry_run'] <> nil) or (Args.Values['apply'] <> nil)) then Found.Add('mcp:' + T.GetValue<string>('name'));
+        end;
+      finally
+        Root.Free;
+      end;
+    end;
+    Result:= Sorted(Found);
+  finally
     Found.Free;
   end;
 end;

@@ -82,7 +82,7 @@ type
     Name: string;
     /// <summary>Fixture files, `name` = `text`; the text has CRLF ends and no word.</summary>
     Files: TArray<TPair<string, string>>;
-    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. !seed|<mask> puts the word into files an earlier step wrote and gives them the encoding of the run. The last one is the command under test.</summary>
+    /// <summary>The calls; arguments separated by `|`. {D} = folder, {W} = the word, {C21} = column 21, moved when there is a comment before the code. A step that starts with ? is a query: {L} = the first start_line it reported. !seed|<mask> puts the word into files an earlier step wrote and gives them the encoding of the run. !edit|<file>|<old>|<new> changes ASCII text in a file as a user would. {RUN} = the manifest of the run an earlier step recorded below the folder. The last one is the command under test.</summary>
     Steps: TArray<string>;
     /// <summary>A file that stays pure ASCII (a target that receives the text), or ''.</summary>
     AsciiFile: string;
@@ -219,10 +219,15 @@ const
   { the braces and the space of a comment before the code }
   BEFORE_EXTRA = 3;
   SEED_STEP = '!seed|';
+  EDIT_STEP = '!edit|';
+  RUN_MARK = '{RUN}';
+  { given to the engine as they are in every form: scripts, chart texts }
+  PLAIN = '.sql.md.jsonl';
+  PLAIN_FACTS = 'facts.json';
   HEX_LEN = 4;
   REPO_TEXT = '.txt';
   MANIFEST = 'm.json';
-  WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj';
+  WRITTEN = '.pas.dpr.dpk.dfm.inc.dproj.csv';
 
 function EncWord(pKind: TEncKind): string;
 begin
@@ -435,6 +440,24 @@ function TEncProof.Execute(pPlace: TEncPlace; const pMake: TFunc<string, string,
     end;
   end;
 
+  { pEdit = file, old text, new text; a file in UTF-16 has a zero behind every ASCII character }
+  procedure EditFile(const pDir: string; const pEdit: TArray<string>);
+  begin
+    var Path: string:= TPath.Combine(pDir, pEdit[0]);
+    var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+    var Enc: TEncoding:= if Raw(Bytes).StartsWith(Raw(TEncoding.Unicode.GetPreamble)) then TEncoding.Unicode else TEncoding.ASCII;
+    var Old: string:= Raw(Enc.GetBytes(pEdit[1]));
+    if not Raw(Bytes).Contains(Old) then raise EArgumentException.Create(pEdit[0] + ' has no text ' + pEdit[1]);
+    TFile.WriteAllBytes(Path, CodePageBytes(Raw(Bytes).Replace(Old, Raw(Enc.GetBytes(pEdit[2]))), CP_BYTES));
+  end;
+
+  function RunIn(const pDir: string): string;
+  begin
+    var Runs: TArray<string>:= TDirectory.GetFiles(pDir, 'manifest.json', TSearchOption.soAllDirectories);
+    if Length(Runs) <> 1 then raise EArgumentException.CreateFmt('%d recorded runs below %s', [Length(Runs), pDir]);
+    Result:= Runs[0];
+  end;
+
   function ReadAll(const pDir: string): TState;
   begin
     Result:= TState.Create;
@@ -494,6 +517,12 @@ begin
         SeedFiles(Dir, Step.Substring(SEED_STEP.Length));
         Continue;
       end;
+      if Step.StartsWith(EDIT_STEP) then
+      begin
+        EditFile(Dir, Step.Substring(EDIT_STEP.Length).Split(['|']));
+        Continue;
+      end;
+      if Step.Contains(RUN_MARK) then Step:= Step.Replace(RUN_MARK, RunIn(Dir));
       var Args: TArray<string>:= Step.Replace('{D}', Dir).Replace('{W}', pWord).Split(['|']);
       var Watched: Boolean:= (pWatch <> nil) and (I = High(FCase.Steps));
       if Watched then pWatch.Before(Dir, Args);
@@ -657,6 +686,7 @@ begin
     begin
       { a text export of a field repository is ASCII with escapes in every form }
       if SameText(ExtractFileExt(pName), REPO_TEXT) then Result:= TEncoding.ASCII.GetBytes(WithWord(pText, Escaped(Word)).Replace(#13#10, #10))
+      else if (PLAIN.Contains(LowerCase(ExtractFileExt(pName))) and (ExtractFileExt(pName) <> '')) or SameText(ExtractFileName(pName), PLAIN_FACTS) then Result:= TEncoding.ASCII.GetBytes(pText)
       else if MatchText(ExtractFileExt(pName), ['.dproj', '.json']) and (pKind in [ekAnsi1251, ekAnsi1252, ekUtf16, ekBomStray]) then Result:= EncBytes(WithWord(pText, Word), ekUtf8Latin)
       else if SameText(pName, FCase.AsciiFile) then Result:= TEncoding.ASCII.GetBytes(pText.Replace(ENC_WORD, 'plain'))
       else Result:= EncBytes(WithWord(pText, Word), pKind);
