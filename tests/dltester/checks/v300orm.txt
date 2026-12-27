@@ -13,6 +13,12 @@ TDLV300OrmForm.OldClientBaseIsNamed
 TDLV300OrmForm.OldProjectGetsColumnsInBothForms
 TDLV300OrmForm.OldProjectIsLeftAlone
 TDLV300OrmForm.ServicesProjectStays
+TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.LF
+TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.mixed
+TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.mixed, first line LF
+TDLV300OrmLineEnds.UpdateKeepsLineEnds.LF
+TDLV300OrmLineEnds.UpdateKeepsLineEnds.mixed
+TDLV300OrmLineEnds.UpdateKeepsLineEnds.mixed, first line LF
 TDLV300OrmPaths.FailedBuildIsDiscarded.Cyrillic
 TDLV300OrmPaths.FailedBuildIsDiscarded.umlaut
 TDLV300OrmPaths.OldJournalIsExplained.Cyrillic

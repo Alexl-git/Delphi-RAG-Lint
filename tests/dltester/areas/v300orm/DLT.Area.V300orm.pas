@@ -11,6 +11,7 @@ uses
   DLT.V300orm.Carry,
   DLT.V300orm.Texts,
   DLT.V300orm.ParamArray,
-  DLT.V300orm.Paths;
+  DLT.V300orm.Paths,
+  DLT.V300orm.LineEnds;
 
 end.
