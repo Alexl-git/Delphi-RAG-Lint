@@ -114,6 +114,13 @@ type
     [TestCase('IfThenPathOnly', 'ifthen-both-branches|function F(const S: string): string;~begin~  Result := IfThen(S <> '''', ExtractFilePath(S), ''x'');~end;|-', '|')]
     [TestCase('CipherIdOfHeader', 'weak-cipher|const~  ALG_CLASS_DATA_ENCRYPT = 3;~  CALG_RC4 = ALG_CLASS_DATA_ENCRYPT or 1;|-', '|')]
     [TestCase('CipherFunctionPointer', 'weak-cipher|procedure P;~begin~  EVP_des_ede3_cbc := EVP_des_ede3_cbc_func;~end;|-', '|')]
+    [TestCase('ZeroInFront', 'unsigned-compare-always-true|function F(A: Cardinal): Boolean;~begin~  Result := 0 <= A;~end;|7', '|')]
+    [TestCase('ZeroInFrontSigned', 'unsigned-compare-always-true|function F(A: Integer; B: Cardinal): Boolean;~begin~  Result := (0 <= A) and (0 < B);~end;|-', '|')]
+    [TestCase('PaddingNumber', 'rsa-weak-padding|procedure P(N: Integer; A, B: PByte; K: Pointer);~begin~  RSA_public_encrypt(N, A, B, K, 1);~end;|7', '|')]
+    [TestCase('PaddingNumberOaep', 'rsa-weak-padding|procedure P(N: Integer; A, B: PByte; K: Pointer);~begin~  RSA_public_encrypt(N, A, B, K, 4);~  RSA_private_encrypt(N, A, B, K, 1);~end;|-', '|')]
+    [TestCase('LoopVariableInTask', 'task-captures-modified-local|procedure P;~var I: Integer;~begin~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(I); end);~end;|9', '|')]
+    [TestCase('LoopVariableWaitedFor', 'task-captures-modified-local|procedure P;~var I: Integer;~begin~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(I); end).Wait;~end;|-', '|')]
+    [TestCase('OtherLocalInTask', 'task-captures-modified-local|procedure P(N: Integer);~var I, K: Integer;~begin~  K := N;~  for I := 1 to 3 do~    TTask.Run(procedure begin Writeln(K); end);~end;|-', '|')]
     [TestCase('CipherIdUsed', 'weak-cipher|procedure P(H: Integer; out K: Integer);~begin~  CryptDeriveKey(H, CALG_RC4, H, 0, K);~end;|7', '|')]
     procedure Variant(const pRule, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form unit; the kind of its field is written as pKind in the .dfm.</summary>
@@ -130,6 +137,24 @@ type
     [TestCase('OldCalculatedReadFirst', 'calc-field-read-before-calculated|Calculated = True|QTotal.Value := QTotal.Value + 1;|18', '|')]
     [TestCase('DataFieldReadFirst', 'calc-field-read-before-calculated||QTotal.Value := QTotal.Value + 1;|-', '|')]
     procedure CalcHandler(const pRule, pKind, pText, pLines: string);
+    /// <summary>The rule reports exactly these lines of a form and its unit, with a library that holds the VCL and FireMonkey.</summary>
+    /// <param name="pRule">The rule.</param>
+    /// <param name="pUses">The uses clause of the unit.</param>
+    /// <param name="pField">A field of the form class; it stands on line 6.</param>
+    /// <param name="pResource">The resource line of the unit.</param>
+    /// <param name="pObjects">The lines of the form file behind the first.</param>
+    /// <param name="pLines">Expected lines, '-' for none.</param>
+    [Test]
+    [TestCase('HandlerMissing', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|2', '|')]
+    [TestCase('HandlerMissingShortUnit', 'dfm-event-handler-missing|Forms|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|2', '|')]
+    [TestCase('HandlerOfAncestor', 'dfm-event-handler-missing|Vcl.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|-', '|')]
+    [TestCase('HandlerOfOtherFramework', 'dfm-event-handler-missing|FMX.Forms|A: Integer;|{$R *.dfm}|  OnCreate = DoOpen|2', '|')]
+    [TestCase('HandlerFrameworkUnknown', 'dfm-event-handler-missing|Other|A: Integer;|{$R *.dfm}|  OnCreate = FormCreate|-', '|')]
+    [TestCase('FieldOfOtherClass', 'form-field-type-mismatch|Vcl.Forms|A: TEdit;|{$R *.dfm}|  object A: TMemo~  end|6', '|')]
+    [TestCase('FieldOfAncestorClass', 'form-field-type-mismatch|Vcl.Forms|A: TCustomEdit;|{$R *.dfm}|  object A: TMemo~  end|-', '|')]
+    [TestCase('ResourceInComment', 'form-resource-missing|Vcl.Forms|A: Integer;|{ $R *.dfm}|  Caption = ''x''|5', '|')]
+    [TestCase('ResourceThere', 'form-resource-missing|Vcl.Forms|A: Integer;|{$R *.dfm }|  Caption = ''x''|-', '|')]
+    procedure TwoFrameworks(const pRule, pUses, pField, pResource, pObjects, pLines: string);
   end;
 
 implementation
@@ -182,6 +207,12 @@ uses
 // positive-control: dunitx-expected-exception-without-fail
 // positive-control: oncalcfields-sets-datafield
 // positive-control: calc-field-read-before-calculated
+// positive-control: unsigned-compare-always-true
+// positive-control: rsa-weak-padding
+// positive-control: task-captures-modified-local
+// positive-control: dfm-event-handler-missing
+// positive-control: form-field-type-mismatch
+// positive-control: form-resource-missing
 const
   HEAD = 'unit U;~interface~uses System.SysUtils, System.Classes, System.Math, System.SyncObjs;~implementation~';
   NO_LINES = '-';
@@ -190,6 +221,12 @@ const
     '~~begin~  %s~end;~end.~';
   FORM_DFM = 'object F: TF~  object Q: TClientDataSet~    OnCalcFields = QCalcFields~    object QTotal: TFloatField~      FieldName = ''Total''~' +
     '      %s~    end~  end~end~';
+  FRAME_UNIT = 'unit U;~interface~uses %s;~type~  TF = class(TForm)~    %s~  end;~var~  F: TF;~implementation~%s~end.~';
+  FRAME_DFM = 'object F: TF~%s~end~';
+  LIB_SYSTEM = 'unit System;~interface~type~  TObject = class~  end;~implementation~end.~';
+  LIB_VCL = 'unit Vcl.Forms;~interface~type~  TForm = class;~  TCustomEdit = class(TObject)~  end;~  TEdit = class(TCustomEdit)~  end;~' +
+    '  TMemo = class(TCustomEdit)~  end;~  TForm = class(TObject)~    procedure DoOpen(Sender: TObject);~  end;~implementation~procedure TForm.DoOpen(Sender: TObject);~begin~end;~end.~';
+  LIB_FMX = 'unit FMX.Forms;~interface~type~  TEdit = class(TObject)~  end;~  TMemo = class(TObject)~  end;~  TForm = class(TObject)~  end;~implementation~end.~';
 
 procedure TDLTV300R7Test.Setup;
 begin
@@ -224,6 +261,32 @@ procedure TDLTV300R7Test.CalcHandler(const pRule, pKind, pText, pLines: string);
 begin
   TFile.WriteAllText(TPath.Combine(FWork, 'U.dfm'), Format(FORM_DFM, [pKind]).Replace('~', #13#10), TEncoding.ASCII);
   Check(pRule, Format(FORM_UNIT, [pText]), pLines);
+end;
+
+procedure TDLTV300R7Test.TwoFrameworks(const pRule, pUses, pField, pResource, pObjects, pLines: string);
+
+  procedure Put(const pName, pText: string);
+  begin
+    TFile.WriteAllText(TPath.Combine(FWork, pName), pText.Replace('~', #13#10), TEncoding.ASCII);
+  end;
+
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'lib'));
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'app'));
+  Put('lib\System.pas', LIB_SYSTEM);
+  Put('lib\Vcl.Forms.pas', LIB_VCL);
+  Put('lib\FMX.Forms.pas', LIB_FMX);
+  Put('app\U.pas', Format(FRAME_UNIT, [pUses, pField, pResource]));
+  Put('app\U.dfm', Format(FRAME_DFM, [pObjects]));
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'lib'), '--db', TPath.Combine(FWork, 'lib.sqlite'), '--library-db', 'none'], FWork);
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'app'), '--db', TPath.Combine(FWork, 'app.sqlite'), '--library-db', TPath.Combine(FWork, 'lib.sqlite')], FWork);
+  var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', TPath.Combine(FWork, 'app.sqlite'), '--library-db', TPath.Combine(FWork, 'lib.sqlite'),
+    '--json', '--rule', pRule, '--config', TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+  Assert.IsTrue(Found.Parsed, 'lint-all gave no JSON');
+  var Lines: TArray<string>:= nil;
+  for var Item: TDLFinding in Found.Items do
+    if Item.Rule = pRule then Lines:= Lines + [Item.StartLine.ToString];
+  Assert.AreEqual(pLines, if Lines = nil then NO_LINES else string.Join(' ', Lines));
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV300R7Test);

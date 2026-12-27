@@ -251,6 +251,7 @@ uses
   System.Math,
   System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
+  DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.SwitchGroups,
   TreeSitter,
@@ -2392,9 +2393,11 @@ end;
   TObject, so an unresolved ancestor is CONTINUED in the library index (the same bridge
   UnresolvedAncestorNames exists for); a library chain must resolve completely. 2.8: such an ancestor
   is looked for in the library FIRST: a project class of its name is one its unit cannot see. AFileId:
-  the unit beside the form file; of several classes AClassName, the one it declares. }
+  the unit beside the form file; of several classes AClassName, the one it declares. AFrom: the project
+  files whose classes name AClassName as an ancestor; of several library classes (TForm of the VCL and
+  of FireMonkey) the one such a file uses. }
 function ProjChainMembers(const AStore, ALibStore: ISymbolStore; const AClassName: string;
-  AMembers, ASeen: TStringList; ADepth: Integer; AFileId: Int64 = 0): Boolean;
+  AMembers, ASeen: TStringList; ADepth: Integer; AFileId: Int64; const AFrom: TArray<Int64>): Boolean;
 const
   MAX_BRIDGE_DEPTH = 8;
 var
@@ -2415,19 +2418,29 @@ begin
       if (S.FileId = AFileId) and (S.Kind = skClass) then Sym:= S;
   if (Sym.Id = 0) and not ProjUniqueClass(Used, if Used = AStore then AFileId else 0, AClassName, Sym) then
   begin
+    Sym:= Default(TSymbol);
+    for var FromFile: Int64 in AFrom do
+      if Sym.Id = 0 then Sym:= TClassChain.Make(AStore, ALibStore).InLibrary(AClassName, FromFile);
+  end;
+  if Sym.Id = 0 then
+  begin
     Used:= if ADepth = 0 then ALibStore else AStore;
     if not ProjUniqueClass(Used, if Used = AStore then AFileId else 0, AClassName, Sym) then Exit;
   end;
+  var Files: TArray<Int64>:= [Sym.FileId];
   for Ch in Used.FindAllChildSymbols(Sym.Id) do
     if Ch.Name <> '' then AMembers.Add(Ch.Name);
   for Anc in Used.GetTransitiveAncestors(Sym.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
+    begin
+      Files:= Files + [Used.GetSymbolById(Anc.SymbolId).FileId];
       for Ch in Used.FindAllChildSymbols(Anc.SymbolId) do
         if Ch.Name <> '' then AMembers.Add(Ch.Name);
+    end;
   for Name in Used.UnresolvedAncestorNames(AClassName, Sym.FileId) do
   begin
     if Used = ALibStore then Exit;   { a library chain with a hole is unknown }
-    if not ProjChainMembers(AStore, ALibStore, Name, AMembers, ASeen, ADepth + 1) then Exit;
+    if not ProjChainMembers(AStore, ALibStore, Name, AMembers, ASeen, ADepth + 1, 0, Files) then Exit;
   end;
   Result:= True;
 end;
@@ -2497,7 +2510,7 @@ var
       L.Duplicates   := dupIgnore;
       Seen.CaseSensitive:= False;
       Result:= nil;
-      if ProjChainMembers(AStore, ALibStore, AClassName, L, Seen, 0, AFileId) then
+      if ProjChainMembers(AStore, ALibStore, AClassName, L, Seen, 0, AFileId, nil) then
       begin
         Result:= L;
         Keep  := True;      { the memo owns it from here }

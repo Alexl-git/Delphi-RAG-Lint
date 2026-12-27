@@ -437,6 +437,15 @@ begin
       if RceDeclType(LPrefix, LWord) <> '' then Continue;
       if TRegEx.IsMatch(ARoutine.Header, '\b(?:var|out)\s+(?:\w+\s*,\s*)*' + TRegEx.Escape(LWord) + '\b', RX_OPTS) then Continue;
       var LTail: string := Copy(ARoutine.Masked, AClose + 1, MaxInt);
+      var LCounts: Boolean := False;  { the variable of a for loop: the loop itself gives it the next value }
+      for var L: TRceSpan in ALoops do
+        if (L.First <= ADispatch) and (L.Last >= ADispatch) and TRegEx.IsMatch(Copy(ARoutine.Masked, L.First, ADispatch - L.First), '^for\s+' + TRegEx.Escape(LWord) + '\b', RX_OPTS)
+          and not TRegEx.IsMatch(Copy(ARoutine.Masked, AClose + 1, L.Last - AClose), RX_WAIT, RX_OPTS) then
+        begin
+          LCounts := True;
+          Report(ARoutine, ADispatch, RULE_TASK_CAPTURES_LOCAL, Format(MSG_CAPTURE, [LWord, RceLine(ARoutine, L.First)]));
+        end;
+      if LCounts then Continue;
       var MR: TMatch := TRegEx.Match(LTail, '(?<![\w.])' + TRegEx.Escape(LWord) + '\s*:=|\b(?:Inc|Dec)\s*\(\s*' + TRegEx.Escape(LWord) + '\b', RX_OPTS);
       if not MR.Success then Continue;
       var LAt: Integer := AClose + MR.Index;
