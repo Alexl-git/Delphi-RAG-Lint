@@ -88,6 +88,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Effects: a function that asks `ContainsKey(K)` and answers `FMap[K]`, storing the answer on a miss, is "not proven" and no longer "writes its own fields"; so are its callers.
 - Effects: `BoolToStr(B, True)`, `StrToBool` and `TryStrToBool` are "not proven" and no longer "writes global state".
 - Effects: `TStringBuilder.Append` and `AppendLine` of texts, characters and numbers change the builder only. A routine that builds its text in a builder of its own can now be effect-free.
+- `flow --deadlocks` finds locks in the index of a platform library and in one made with `--shallow`; before, it answered 0 there. It says `not complete` with the number of files whose variable uses are not in the index (`light_files` in the JSON) and proves nothing for them.
 
 ### Documentation
 - The wiki page of `lint-project` explains the layers file of `layering-violation`; `docs\AI-CODING-CONVENTIONS.md` follows the rules of 2.8 and 2.9.
@@ -171,6 +172,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - The same for threads and handles: `thread-use-after-free-on-terminate`, `thread-loop-without-terminated`, `criticalsection-not-released`, `handle-leak`, `raw-memory-leak`, `managed-type-raw-memory`, `address-of-local-returned`, `win64-pointer-cast`, `constant-index-out-of-range`, `wrong-size-memory-op`.
 - The same for the life of objects and values: `double-free` (a second Free after an except part that freed the object), `object-leak`, `maybe-object-leak`, `free-of-owned-item`, `free-of-parameter`, `field-created-not-freed`, `not-assigned-interface` (only a test that proves the reference silences the call), `event-call-without-assigned`, `maybe-used-before-assignment`, `read-never-assigned`, `referenced-never-set`, `function-result-not-set`, `out-param-not-set`, `overwrite-before-read`, `abstract-method-instantiation`, `virtual-method-in-constructor`, `property-references-itself`, `property-getter-with-effect`.
 - The same for `try-except-swallowed` (a handler that only sets a flag or shows a fixed text), `dataset-open-without-close`, `begin-end-pair-not-in-finally`, `dictionary-get-without-check`, `float-equality-comparison` (a calculated value compared with a default or -1), `money-as-float`, `with-hides-outer-symbol`, `unused-parameter`, `unused-private-member`, `default-encoding-io`, `duplicate-interface-guid`, `unconnected-control`, `dfm-required-field-without-control`, `loop-var-too-narrow`, `first-char-address`, `ifthen-both-branches`, `filename-compare-case`, `empty-loop-body`, `writeln-in-gui-app`.
+- `main-thread-deadlock` and `waitfor-synchronize-deadlock` report nothing where one side of the deadlock stands in a file whose variable uses are not in the index.
 
 ### Fixed
 - `with`: a target written as a call with arguments, a dereference, a cast or a member of one of these has its type now, so the names inside are bound. A member that the place may not see (private of another unit, `strict private`) is passed over, as the compiler does.
@@ -236,7 +238,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - is-never-true: when several library units declare a class of the same name, every one of them is weighed; the rule reported a test that can be true.
 - The output of a program that is not UTF-8 (an ANSI message of a compiler or of git) is read as ANSI text; it was lost.
 - A command line longer than 2047 characters is started whole.
-- A settings file or `drag-lint.json` was missing for a moment while it was replaced on a busy machine, so another program could read it as absent. It is now replaced in one step.
 
 ### Repository
 - A test run that selects no test fails and says why.

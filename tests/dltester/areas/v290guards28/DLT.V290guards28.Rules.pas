@@ -29,7 +29,7 @@ type
     [TestCase('dictionary keys, money', 'g28_v_sql,3')]
     [TestCase('one GUID for two interfaces', 'g28_v_guid,1')]
     [TestCase('controls only switched off', 'g28_v_unc,1')]
-    [TestCase('required fields', 'g28_v_dfm,3')]
+    [TestCase('required fields', 'g28_v_dfm,4')]
     [TestCase('command lines, addresses, casts, locks', 'g28_a_sec,12')]
     [TestCase('swallowed, constructors, floats, cursors, abstract classes', 'g28_a_a,14')]
     [TestCase('owners, pairs, fields', 'g28_a_b,7')]
