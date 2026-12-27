@@ -98,6 +98,9 @@ const
   PREVIEWS: array[0..12] of string = ('rename', 'create-enum-helper', 'safe-delete', 'change-signature', 'extract-method', 'unwith', 'create-overload',
     'extract-interface', 'extract-superclass', 'lazy-init', 'move-member', 'narrow-param', 'font-replace');
   SHOWN_LEN = 90;
+  { a batch of fixes leaves out what overlaps or is nested, the next run takes it: it has to come to rest within so many more runs }
+  RESTS_WITHIN = 5;
+  LINT_VERB = 'lint'; // and lint-all
 
 { lossless: a UTF-16 file as its text, any other one with a character for each byte }
 function Units(const pBytes: TBytes): string;
@@ -118,7 +121,7 @@ begin
   Result:= TRegEx.Replace(pText.TrimRight([#13]), '[^\x20-\x7E]', '');
 end;
 
-function OutsideOfEdits(const pOld, pNow: TBytes; const pHunks: TStrings): string;  // dl:ok too-many-exit-points@aee0, cyclomatic-complexity@5fdc -- one guard for each kind of diff line, read from top to bottom
+function OutsideOfEdits(const pOld, pNow: TBytes; const pHunks: TStrings): string;  // dl:ok too-many-exit-points@aee0, cyclomatic-complexity@1b1c -- one guard for each kind of diff line, read from top to bottom
 begin
   Result:= '';
   var Old: TArray<string>:= Units(pOld).Split([#10]);
@@ -126,6 +129,8 @@ begin
   var O: Integer:= 0;
   var N: Integer:= 0;
   var Fault: string:= '';
+  { lines with a lone LF beside lines with CRLF }
+  var Mixed: Boolean:= Units(pOld).Contains(#13#10) and TRegEx.IsMatch(Units(pOld), '(^|[^\r])\n');
   var EndMoved: Boolean:= False; // the next line of the report is taken out: its line end stays behind this one
 
   var Same: TFunc<Boolean>:=
@@ -140,7 +145,8 @@ begin
   for var I: Integer:= 0 to pHunks.Count - 1 do
   begin
     var Line: string:= pHunks[I];
-    EndMoved:= (I < pHunks.Count - 1) and pHunks[I + 1].StartsWith('-');
+    { an empty line before new lines that begin with an empty line: a diff cannot say which of the two is the old one }
+    EndMoved:= (I < pHunks.Count - 1) and (pHunks[I + 1].StartsWith('-') or Mixed and (Line.Trim = '') and pHunks[I + 1].StartsWith('+'));
     if Line.StartsWith('@@') then
     begin
       var Head: TMatch:= TRegEx.Match(Line, '^@@ -(\d+)(?:,(\d+))? ');  // dl:ok regex-created-in-loop@a2a8 -- a few hunks
@@ -160,8 +166,8 @@ begin
     begin
       if (N > High(New)) or (AsciiOnly(New[N]) <> AsciiOnly(Line.Substring(1))) then
         Exit(Format('the report puts in [%s], the file has [%s]', [Shown(Line), Shown(if N <= High(New) then New[N] else '(end)')]));
-      { a new line has the line end of a neighbour; the last piece of a file has none }
-      if (N < High(New)) and (O > 0) and (O < High(Old)) and (Old[O - 1].EndsWith(#13) = Old[O].EndsWith(#13)) and (New[N].EndsWith(#13) <> Old[O].EndsWith(#13)) then
+      { a new line ends like the others; a file with mixed line ends has no such rule, and the last piece of a file has no end }
+      if (N < High(New)) and (O > 0) and (O < High(Old)) and not Mixed and (New[N].EndsWith(#13) <> Old[O].EndsWith(#13)) then
         Exit(Format('new line %d [%s] has another line end than the lines beside it', [N + 1, Shown(New[N])]));
       Inc(N);
     end
@@ -315,26 +321,36 @@ begin
   end;
 end;
 
-procedure TWriterWatch.CompareAgain(const pDir: string; const pArgs: TArray<string>; const pNow: TState);
+{ '' or a file that is not the same in both states }
+function Difference(const pWas, pNow: TDictionary<string, TBytes>): string;
 begin
-  if FIndexStep <> '' then FRun(FIndexStep.Replace('{D}', pDir).Split(['|']), pDir);
-  FRun(pArgs, pDir);
-  var Later: TState:= ReadSources(pDir);
-  try
-    FRepeats:= Later.Count <> pNow.Count;
-    if FRepeats then FRepeated:= 'the number of files';
-    for var F: TPair<string, TBytes> in Later do
-    begin
-      var Was: TBytes;
-      if pNow.TryGetValue(F.Key, Was) and SameFile(Was, F.Value) then Continue;
-      FRepeats := True;
-      FRepeated:= F.Key;
-    end;
-  finally
-    Later.Free;
+  Result:= if pWas.Count <> pNow.Count then 'the number of files' else '';
+  for var F: TPair<string, TBytes> in pNow do
+  begin
+    var Old: TBytes;
+    if not pWas.TryGetValue(F.Key, Old) or not SameFile(Old, F.Value) then Exit(F.Key);
   end;
 end;
 
+procedure TWriterWatch.CompareAgain(const pDir: string; const pArgs: TArray<string>; const pNow: TState);
+begin
+  var Runs: Integer:= if StartsText(LINT_VERB, pArgs[0]) then RESTS_WITHIN else 1;
+  var Was: TState:= TState.Create(pNow);
+  try
+    repeat
+      if FIndexStep <> '' then FRun(FIndexStep.Replace('{D}', pDir).Split(['|']), pDir);
+      FRun(pArgs, pDir);
+      var Later: TState:= ReadSources(pDir);
+      FRepeated:= Difference(Was, Later);
+      Was.Free;
+      Was:= Later;
+      Dec(Runs);
+    until (FRepeated = '') or (Runs = 0);
+    FRepeats:= FRepeated <> '';
+  finally
+    Was.Free;
+  end;
+end;
 procedure TWriterWatch.After(const pDir: string; const pArgs: TArray<string>);
 begin
   var Now: TState:= ReadSources(pDir);

@@ -127,39 +127,56 @@ const
     '  TInner = record' + LINES + '    X: Integer;' + LINES + '  end;' + LINES + '  TOuter = record' + LINES + '    S: string;' + LINES + '    I: TInner;' + LINES + '  end;' + LINES + LINES +
     'procedure Go;' + LINES + 'var' + LINES + '  P: TOuter;' + LINES + 'begin' + LINES + '  with P do' + LINES + '  begin' + LINES + '    S:= ''' + ENC_WORD + '''; // ' + ENC_WORD + LINES +
     '    with I do' + LINES + '      X:= 1; // ' + ENC_WORD + LINES + '  end;' + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
-  CAST_PAS = 'unit CastU; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'type' + LINES + '  TThing = class' + LINES + '    procedure Go(const pText: string);' + LINES + '  end;' + LINES + LINES +
+  CAST_PAS = 'unit WithU; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'type' + LINES + '  TThing = class' + LINES + '    procedure Go(const pText: string);' + LINES + '  end;' + LINES + LINES +
     'procedure Run(pThing: TThing);' + LINES + LINES + 'implementation' + LINES + LINES + 'procedure TThing.Go(const pText: string);' + LINES + 'begin' + LINES + 'end;' + LINES + LINES +
     'procedure Run(pThing: TThing);' + LINES + 'begin' + LINES + '  { ' + ENC_WORD + ' } TThing(pThing).Go(''' + ENC_WORD + '''); // ' + ENC_WORD + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
+  { a variable outside with the name of a field: the with hides it }
+  HIDE_PAS = 'unit WithU; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'procedure Go;' + LINES + LINES + 'implementation' + LINES + LINES + 'type' + LINES +
+    '  TPart = record' + LINES + '    S: string;' + LINES + '  end;' + LINES + LINES + 'var' + LINES + '  S: string; // ' + ENC_WORD + LINES + LINES + 'procedure Go;' + LINES + 'var' + LINES + '  P: TPart;' + LINES +
+    'begin' + LINES + '  S:= ''' + ENC_WORD + ''';' + LINES + '  with P do' + LINES + '    S:= ''' + ENC_WORD + '''; // ' + ENC_WORD + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
+  SITE_PAS = 'unit uCsLog; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'type' + LINES + '  TCsLogger = class' + LINES + '  public' + LINES + '    procedure Send(const S: string);' + LINES + '  end;' + LINES + LINES +
+    'var' + LINES + '  CsSite: TCsLogger;' + LINES + LINES + 'implementation' + LINES + LINES + 'procedure TCsLogger.Send(const S: string);' + LINES + 'begin' + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
+  NEEDS_PAS = 'unit uImplUse; // ' + ENC_WORD + LINES + LINES + 'interface' + LINES + LINES + 'procedure DoIt; // ' + ENC_WORD + LINES + LINES + 'implementation' + LINES + LINES + 'procedure DoIt;' + LINES + 'begin' + LINES +
+    '  CsSite.Send(''' + ENC_WORD + '''); // ' + ENC_WORD + LINES + 'end;' + LINES + LINES + 'end.' + LINES;
+  STUB_PAS = 'unit System;' + LINES + 'interface' + LINES + 'implementation' + LINES + 'end.' + LINES;
   FIX = 'lint|--in|{D}\%0:s|--fix|--fix-rule|%1:s|--enable|%1:s|--apply|--no-backup';
-  PROJECT = '|--project|{D}\Demo.dproj|--library-db|none';
   DB = '|--db|{D}\p.sqlite';
+  PROJECT = '|--project|{D}\Demo.dproj|--library-db|none' + DB;
   INDEX = 'index|{D}' + DB + '|--library-db|none';
+  UNGATED = '|--no-compile-gate';
+  LINE = '|--fix-line|';
 begin
   var All: TArray<TEncCase>:= EncVerbCases(pRepo);
+
+  { a unit in the place of WithU in the project of 'unwith, literals' }
+  var InProject: TFunc<string, string, string, TEncCase>:=
+    function(pRule, pText, pMark: string): TEncCase
+    begin
+      Result:= Derived(All, 'unwith, literals', pRule, 1, []);
+      Result.Files:= Copy(Result.Files);
+      Result.Files[0].Value:= pText;
+      Result.Steps:= [INDEX, Format(FIX, ['WithU.pas', pRule]) + PROJECT + LINE + LineOf(pText, pMark)];
+    end;
+
   var Limit: TEncCase:= Default(TEncCase);
   Limit.Name := 'fix:extract-constant';
   Limit.Files:= [TPair<string, string>.Create('LimitU.pas', LIMIT_PAS)];
-  Limit.Steps:= [Format(FIX, ['LimitU.pas', 'extract-constant']) + '|--no-compile-gate|--name|ORDER_LIMIT|--fix-line|' + LineOf(LIMIT_PAS, '4711')];
-  var Cast: TEncCase:= Default(TEncCase);
-  Cast.Name := 'fix:redundant-cast';
-  Cast.Files:= [TPair<string, string>.Create('CastU.pas', CAST_PAS)];
-  Cast.Steps:= [INDEX, Format(FIX, ['CastU.pas', 'redundant-cast']) + '|--no-compile-gate|--library-db|none' + DB];
+  Limit.Steps:= [Format(FIX, ['LimitU.pas', 'extract-constant']) + UNGATED + '|--name|ORDER_LIMIT' + LINE + LineOf(LIMIT_PAS, '4711')];
   var Order: TEncCase:= Default(TEncCase);
   Order.Name := 'fix:uses-not-alphabetical';
   Order.Files:= [TPair<string, string>.Create('before.pas', Loaded(TPath.Combine(pRepo, 'tests\fixtures\v167\autofix\uses-not-alphabetical\before.pas'))),
                  TPair<string, string>.Create('drag-lint-lint.json', Loaded(TPath.Combine(pRepo, 'tests\fixtures\v167\autofix\strict\drag-lint-lint.json')))];
-  Order.Steps:= [Format(FIX, ['before.pas', 'uses-not-alphabetical']) + '|--no-compile-gate|--config|{D}\drag-lint-lint.json'];
-  var Pair: TEncCase:= Derived(All, 'unwith, literals', 'with-statement', 1, []);
-  Pair.Steps:= [Format(FIX, ['WithU.pas', 'with-statement']) + PROJECT + '|--fix-line|' + LineOf(Pair.Files[0].Value, 'with P do')];
-  var Nest: TEncCase:= Derived(All, 'unwith, literals', 'nested-with', 1, []);
-  Nest.Files:= Copy(Nest.Files);
-  Nest.Files[0].Value:= NEST_PAS;
-  Nest.Steps:= [Format(FIX, ['WithU.pas', 'nested-with']) + PROJECT + '|--fix-line|' + LineOf(NEST_PAS, 'with I do')];
-  Result:= [Limit, Cast, Order, Pair, Nest,
-    Derived(All, 'exceptions-sync', 'raise-bare-exception', 0, [INDEX, Format(FIX, ['Raiser.pas', 'raise-bare-exception']) + '|--no-compile-gate|--library-db|none|--config|{D}\drag-lint-lint.json' + DB]),
-    Derived(All, 'uses-fix', 'unit-missing-from-uses', 1, [INDEX, Format(FIX, ['NeedU.pas', 'unit-missing-from-uses']) + '|--no-compile-gate|--library-db|none' + DB])];
+  Order.Steps:= [Format(FIX, ['before.pas', 'uses-not-alphabetical']) + UNGATED + '|--config|{D}\drag-lint-lint.json'];
+  var Needs: TEncCase:= Default(TEncCase);
+  Needs.Name := 'fix:unit-missing-from-uses';
+  Needs.Files:= [TPair<string, string>.Create('uImplUse.pas', NEEDS_PAS), TPair<string, string>.Create('uCsLog.pas', SITE_PAS), TPair<string, string>.Create('System.pas', STUB_PAS)];
+  Needs.Steps:= [INDEX, Format(FIX, ['uImplUse.pas', 'unit-missing-from-uses']) + '|--rule|unit-missing-from-uses' + UNGATED + DB];
+  var Raised: TEncCase:= Derived(All, 'exceptions-sync', 'raise-bare-exception', 0, [INDEX]);
+  Raised.Steps:= Raised.Steps + [Format(FIX, ['Raiser.pas', 'raise-bare-exception']) + UNGATED + '|--library-db|none|--config|{D}\drag-lint-lint.json' + DB + LINE + LineOf(Raised.Files[0].Value, 'raise Exception')];
+  var Plain: TEncCase:= Derived(All, 'unwith, literals', 'with-statement', 1, []);
+  Result:= [Limit, Order, Needs, Raised, InProject('with-statement', Plain.Files[0].Value, 'with P do'), InProject('nested-with', NEST_PAS, 'with I do'),
+    InProject('with-hides-outer-symbol', HIDE_PAS, 'with P do'), InProject('redundant-cast', CAST_PAS, 'TThing(pThing)')];
 end;
-
 function MoreFixCases(const pRepo: string): TArray<TEncCase>;
 const
   LIST = 'tests\fixtures\v300\writers\fixes.tsv';

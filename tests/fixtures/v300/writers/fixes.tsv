@@ -53,7 +53,6 @@ parameter-type-too-wide	tests/lint/parameter-type-too-wide.pas	index
 setfocus-in-formcreate	tests/fixtures/v165/rcd/FocusForm.pas	index
 unused-global	tests/autofix/v270-edge/unused-global.pas	index
 virtual-never-overridden	tests/lint-project/virtual-never-overridden/uV.pas	index
-with-hides-outer-symbol	tests/fixtures/v270/rulefix27/RfxWith.pas	index
 unused-unit-in-uses	tests/autofix/store-fixes/unused-unit-in-uses/*.pas	index
 unused-public-symbol	tests/autofix/store-fixes/unused-public-symbol/*.pas	index
 uses-movable-to-implementation	tests/lint-project/uses-movable-to-implementation/*.pas	index

@@ -87,8 +87,8 @@ begin
     function(const pArgs: TArray<string>; const pDir: string): TEncRun
     begin
       var R: TDLProcResult;
-      { with a project and no --no-compile-gate the engine builds before and after }
-      if MatchStr('--project', pArgs) and MatchStr('--apply', pArgs) and not MatchStr('--no-compile-gate', pArgs) then WithCompiler(procedure begin R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True); end)
+      { with a project the engine builds before and after; unwith and redundant-cast do so with --no-compile-gate too }
+      if MatchStr('--project', pArgs) and MatchStr('--apply', pArgs) then WithCompiler(procedure begin R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True); end)
       else R:= TDLProcess.Run(pExe, pArgs, pDir, RUN_LIMIT_MS, True);
       if R.TimedOut then raise ETimeout.Create('TIME LIMIT, no verdict: ' + string.Join(' ', pArgs));
       Result.Code:= R.ExitCode;

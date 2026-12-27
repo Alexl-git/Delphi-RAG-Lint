@@ -192,7 +192,7 @@ begin
   begin
     var F: TWriterFinding:= pFound[I];
     if F.Verdict in [evSame, evFewer] then Inc(pProved);
-    if (F.Fault = '') and F.Repeats and not MatchStr(pJobs[I].Item.Name, AGAIN_BY_DESIGN) then F.Fault:= 'a second run changes the file again: ' + F.Said;
+    if (F.Fault = '') and F.Repeats and not MatchStr(pJobs[I].Item.Name, AGAIN_BY_DESIGN) then F.Fault:= 'more runs of the same command change the file again: ' + F.Said;
     if F.Fault <> '' then Result:= Result + #13#10 + JobName(pJobs[I]) + ' -- ' + F.Fault;
   end;
 end;
@@ -260,7 +260,8 @@ procedure TDLV300WritersTest.RefactoringsKeepTheRest;
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) do
-    if not C.Name.StartsWith('trap:') then Jobs:= Jobs + [JobOf(C, if Odd(Length(Jobs)) then ekBomCyrillic else ekUtf8Astral, elCrlf, [wpPreview, wpCompile, wpAgain])];
+    { 'rich: rename' and so on are the same commands with other texts; the twin of v290encproof judges those }
+    if not C.Name.Contains(': ') then Jobs:= Jobs + [JobOf(C, if Odd(Length(Jobs)) then ekBomCyrillic else ekUtf8Astral, elCrlf, [wpPreview, wpCompile, wpAgain])];
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
