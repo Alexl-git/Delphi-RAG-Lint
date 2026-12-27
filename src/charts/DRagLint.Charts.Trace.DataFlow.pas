@@ -443,7 +443,7 @@ type
       pPaths: TDictionary<string, string>; pAlsoHigh: Boolean);
     destructor Destroy; override;
     property Height: Double read FHeight;
-    procedure Write(pLines: TStrings; pPaths: TDictionary<string, string>);
+    procedure Write(pLines: TStrings);
   end;
 
 constructor TFlowDrawing.Create(pFlow: TDataFlow; pTrace: TTrace; const pLanes: TArray<string>; pWayOf: TDictionary<Integer, TFlowWay>;
@@ -733,7 +733,7 @@ begin
   end;
 end;
 
-procedure TFlowDrawing.Write(pLines: TStrings; pPaths: TDictionary<string, string>);
+procedure TFlowDrawing.Write(pLines: TStrings);
 begin
   pLines.Add('  hdr [label=<' + FHeader.Html(HEADER_FILL, '#FFFFFF', FHeader.Width) + '>, tooltip="' + Attr('REGENERATE ' + FTrace.Regenerate) + '"];');
   pLines.Add(Fixed('hdr', EDGE_ROOM, EDGE_ROOM, FHeader.Width, FHeader.Height));
@@ -954,7 +954,7 @@ begin
       Other:= Higher;
     end;
     Other.Free;
-    Drawing.Write(Lines, pAnchorPaths);
+    Drawing.Write(Lines);
     Lines.Add('}');
     Result:= Lines.Text;
   finally

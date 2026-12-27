@@ -188,7 +188,7 @@ begin
     var UnitName: string:= Format('uCrowdWithAVeryLongUnitNameThatNoBoxCanHold%.2d', [K]);
     TD4.Put(Fx, UnitName + '.pas', ['unit ' + UnitName + ';', 'interface', 'uses uBase;', 'type', Format('  TCrowd%d = class(TBase)', [K]), '    procedure Go;', '  end;',
       'implementation', Format('procedure TCrowd%d.Go;', [K]), 'begin', '  if Self = nil then Exit;', 'end;', 'end.']);
-    Uses_:= Uses_ + Format(', %s in ''%0:s.pas''', [UnitName]); // dl:ok concat-in-loop -- a test, 24 passes
+    Uses_:= Uses_ + Format(', %s in ''%0:s.pas''', [UnitName]); // dl:ok concat-in-loop@3ad4 -- a test, 24 passes
   end;
   TD4.Put(Fx, 'P.dpr', ['program P;', 'uses uBase in ''uBase.pas'', uData in ''uData.pas'', uShow in ''uShow.pas'', uCount in ''uCount.pas'', uReg in ''uReg.pas'',',
     '  uRingA in ''uRingA.pas'', uRingB in ''uRingB.pas'', uRingC in ''uRingC.pas'', uPairA in ''uPairA.pas'', uPairB in ''uPairB.pas''' + Uses_ + ';', 'begin', 'end.']);
@@ -247,7 +247,7 @@ begin
   var Dot: TFormatSettings:= TFormatSettings.Invariant;
   for var Group: TMatch in TRegEx.Matches(FileOf(pQuestion, 'graph.svg'), NODE) do
   begin
-    var Shape: TMatch:= TRegEx.Match(Group.Groups[2].Value, '<(?:polygon|path) [^>]*?(?:points|d)="([^"]+)"'); // dl:ok regex-created-in-loop -- a test, few passes
+    var Shape: TMatch:= TRegEx.Match(Group.Groups[2].Value, '<(?:polygon|path) [^>]*?(?:points|d)="([^"]+)"'); // dl:ok regex-created-in-loop@9174 -- a test, few passes
     if not Shape.Success then Continue;
     var Box: TDrawnBox:= Default(TDrawnBox);
     Box.Name:= Group.Groups[1].Value;
@@ -255,7 +255,7 @@ begin
     Box.Top:= MaxDouble;
     Box.Right:= -MaxDouble;
     Box.Bottom:= -MaxDouble;
-    for var Corner: TMatch in TRegEx.Matches(Shape.Groups[1].Value, '(-?[\d.]+),(-?[\d.]+)') do // dl:ok regex-created-in-loop -- a test, few passes
+    for var Corner: TMatch in TRegEx.Matches(Shape.Groups[1].Value, '(-?[\d.]+),(-?[\d.]+)') do // dl:ok regex-created-in-loop@213b -- a test, few passes
     begin
       var X: Double:= StrToFloat(Corner.Groups[1].Value, Dot);
       var Y: Double:= StrToFloat(Corner.Groups[2].Value, Dot);
@@ -264,7 +264,7 @@ begin
       Box.Top:= Min(Box.Top, Y);
       Box.Bottom:= Max(Box.Bottom, Y);
     end;
-    for var Line: TMatch in TRegEx.Matches(Group.Groups[2].Value, '<text [^>]*font-size="([\d.]+)"[^>]*>([^<]*)</text>') do // dl:ok regex-created-in-loop -- a test, few passes
+    for var Line: TMatch in TRegEx.Matches(Group.Groups[2].Value, '<text [^>]*font-size="([\d.]+)"[^>]*>([^<]*)</text>') do // dl:ok regex-created-in-loop@b0da -- a test, few passes
       Box.TextWidth:= Max(Box.TextWidth, StrToFloat(Line.Groups[1].Value, Dot) * CONSOLAS * Length(TNetEncoding.HTML.Decode(Line.Groups[2].Value)));
     Result:= Result + [Box];
   end;
@@ -278,7 +278,7 @@ begin
   Result:= nil;
   var Dot: TFormatSettings:= TFormatSettings.Invariant;
   for var Group: TMatch in TRegEx.Matches(FileOf(pQuestion, 'graph.svg'), ARROW) do
-    for var Line: TMatch in TRegEx.Matches(Group.Groups[1].Value, TEXT) do // dl:ok regex-created-in-loop -- a test, few passes
+    for var Line: TMatch in TRegEx.Matches(Group.Groups[1].Value, TEXT) do // dl:ok regex-created-in-loop@68dd -- a test, few passes
     begin
       var Box: TDrawnBox:= Default(TDrawnBox);
       Box.Name:= TNetEncoding.HTML.Decode(Line.Groups[5].Value).Trim;

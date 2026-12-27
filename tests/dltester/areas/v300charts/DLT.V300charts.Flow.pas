@@ -115,7 +115,7 @@ begin
     W.ToBox:= M.Groups[2].Value;
     W.Name:= W.FromBox + ' to ' + W.ToBox;
     W.Points:= nil;
-    var Pos: TMatch:= TRegEx.Match(M.Groups[3].Value, '\bpos="e,([\d.-]+),([\d.-]+) ([^"]*)"'); // dl:ok regex-created-in-loop -- a test, few passes
+    var Pos: TMatch:= TRegEx.Match(M.Groups[3].Value, '\bpos="e,([\d.-]+),([\d.-]+) ([^"]*)"'); // dl:ok regex-created-in-loop@8d83 -- a test, few passes
     if not Pos.Success then
       Continue;
     { every third point lies on the line; the control points of a straight piece lie on it too }
@@ -123,8 +123,8 @@ begin
       W.Points:= W.Points + [PointF(FloatOf(P.Split([','])[0]), FloatOf(P.Split([','])[1]))];
     W.Points:= W.Points + [PointF(FloatOf(Pos.Groups[1].Value), FloatOf(Pos.Groups[2].Value))];
     Result.Ways:= Result.Ways + [W];
-    var Text: TMatch:= TRegEx.Match(M.Groups[3].Value, '\blabel="([^"]*)"'); // dl:ok regex-created-in-loop -- a test, few passes
-    var At: TMatch:= TRegEx.Match(M.Groups[3].Value, '\blp="([\d.-]+),([\d.-]+)"'); // dl:ok regex-created-in-loop -- a test, few passes
+    var Text: TMatch:= TRegEx.Match(M.Groups[3].Value, '\blabel="([^"]*)"'); // dl:ok regex-created-in-loop@a75f -- a test, few passes
+    var At: TMatch:= TRegEx.Match(M.Groups[3].Value, '\blp="([\d.-]+),([\d.-]+)"'); // dl:ok regex-created-in-loop@5b2d -- a test, few passes
     if Text.Success then
       Result.Labels:= Result.Labels + [Around(Text.Groups[1].Value, FloatOf(At.Groups[1].Value), FloatOf(At.Groups[2].Value),
         SegoeWidth(Text.Groups[1].Value, LABEL_SIZE, False), LABEL_HIGH)];

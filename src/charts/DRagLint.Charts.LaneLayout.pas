@@ -284,7 +284,7 @@ begin
       begin
         var Y:= EnsureRange(Wanted, R.Lo, R.Hi);
         while InRange(Y, R.Lo, R.Hi) and not IsFree(Y) do
-          Y:= Y + Step; // dl:ok concat-in-loop -- a number, no text
+          Y:= Y + Step; // dl:ok concat-in-loop@65d1 -- a number, no text
         if (Y < R.Lo) or (Y > R.Hi) then
           Continue;
         var Way:= Abs(Y - pFrom) + Abs(Y - pTo);
@@ -498,7 +498,7 @@ begin
   else
     Points:= [PointF(if ToRight then B.X + B.Width else B.X, pLink.FLegs[0].FromY)];
   for var Leg in pLink.FLegs do
-    if Leg.FromY <> Leg.ToY then // dl:ok float-equality-comparison -- a level arrow gets the same value copied
+    if Leg.FromY <> Leg.ToY then // dl:ok float-equality-comparison@0abe -- a level arrow gets the same value copied
       Points:= Points + [PointF(Leg.X, Leg.FromY), PointF(Leg.X, Leg.ToY)];
   var Goal:= pLink.ToBox;
   var Y:= pLink.FLegs[High(pLink.FLegs)].ToY;

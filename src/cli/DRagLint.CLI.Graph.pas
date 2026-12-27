@@ -130,21 +130,19 @@ begin
     end;
 end;
 
-{ The HTML page: the tables of units and links (ATables), the text layer, and the JSON document (AJson) in a data script. }
-function GraphHtmlSource(const ATables, ATextLayer: string; const AJson: TTextSource): TTextSource;
+{ The HTML page: the tables of units and links (APage), the text layer, and the JSON document (AJson) in a data script. }
+function GraphHtmlSource(APage: TGraphPage; const ATextLayer: string; const AJson: TTextSource): TTextSource;
 var
-  Tables: string;
   TextLayer: string;
   Json: TTextSource;
 begin
-  Tables:= ATables;
   TextLayer:= ATextLayer;
   Json:= AJson;
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit('<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>drag-lint graph</title></head><body>' + sLineBreak
         );
-      pEmit(Tables);
+      APage.WriteBody(pEmit);
       pEmit(TextLayer);
       pEmit('<script type="application/json" id="graph">');
       Json(procedure(const pPiece: string)
@@ -671,7 +669,7 @@ begin
       var NoteJson: string:= RationaleJson(Notes, Units);
       Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson),
         if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
-      if Format = 'html' then Source:= GraphHtmlSource(Page.Body, GraphTextNodesHtml(TextNodes, TextEdges) + DocHtml + RationaleHtml(Notes, Units), Source);
+      if Format = 'html' then Source:= GraphHtmlSource(Page, GraphTextNodesHtml(TextNodes, TextEdges) + DocHtml + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;

@@ -1041,7 +1041,7 @@ begin
     { the pictures of an earlier answer in this folder }
     for var Old in [GRAPH_SVG, GRAPH_PLAIN, GRAPH_PNG, GRAPH_PDF] do
       if TFile.Exists(TPath.Combine(Dir, Old)) then
-        TFile.Delete(TPath.Combine(Dir, Old)); // dl:ok stat-gated-destructive -- an old picture of our own; a wrong 'not there' only leaves it
+        TFile.Delete(TPath.Combine(Dir, Old)); // dl:ok stat-gated-destructive@86ce -- an old picture of our own; a wrong 'not there' only leaves it
   end;
   MoveOver(Chart.Layout.Svg, TPath.Combine(Dir, GRAPH_SVG));
   MoveOver(Chart.Layout.Plain, TPath.Combine(Dir, GRAPH_PLAIN));

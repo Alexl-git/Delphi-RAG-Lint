@@ -617,7 +617,7 @@ begin
     { no Graphviz: the text answer is read from the dot text; a picture of an earlier run would not belong to it }
     for var Old in [Result.Svg, Result.Plain, Result.Png, Result.Pdf] do
       if TFile.Exists(Old) then
-        TFile.Delete(Old); // dl:ok stat-gated-destructive -- an old picture of our own; a wrong 'not there' only leaves it
+        TFile.Delete(Old); // dl:ok stat-gated-destructive@0b01 -- an old picture of our own; a wrong 'not there' only leaves it
     var Written:= Result.Dot;
     Result:= Default(TDotLayout);
     Result.Dot:= Written;

@@ -10,7 +10,9 @@ interface
 
 uses
   System.SysUtils,
-  System.Generics.Collections;
+  System.Classes,
+  System.Generics.Collections,
+  DRagLint.Core.OutputEncoding;
 
 type
   /// <summary>Collects the links of the unit graph and writes the two tables.</summary>
@@ -22,11 +24,11 @@ type
       Names, NamedBy, References: Integer;
     end;
   strict private
-    FRows: TStringBuilder;
+    FRows: TStringList;
     FLinkCount: Integer;
     FUnits: TDictionary<string, TUnitCounts>;
     function CountsOf(const pUnit: string): TUnitCounts;
-    function UnitRows: string;
+    function SortedUnits: TArray<TUnitCounts>;
     class function LeftOutNote(pAll: Integer; const pWhich: string): string; static;
   public
     constructor Create;
@@ -39,8 +41,8 @@ type
     /// match by name alone.</param>
     procedure AddLink(const pFrom, pTo: string; pReferences: Integer; pCertain: Boolean);
     /// <summary>The style sheet, the summary, the search field and the tables; no html, head or body tag.</summary>
-    /// <returns>HTML that needs nothing from outside the page.</returns>
-    function Body: string;
+    /// <param name="pEmit">Receives the HTML row by row: it needs nothing from outside the page.</param>
+    procedure WriteBody(const pEmit: TTextEmit);
     /// <summary>The number of links added.</summary>
     property LinkCount: Integer read FLinkCount;
   end;
@@ -69,7 +71,7 @@ const
 constructor TGraphPage.Create;
 begin
   inherited Create;
-  FRows:= TStringBuilder.Create;
+  FRows:= TStringList.Create;
   FUnits:= TDictionary<string, TUnitCounts>.Create;
 end;
 
@@ -106,14 +108,14 @@ begin
   Inc(Target.References, pReferences);
   FUnits.AddOrSetValue(pTo, Target);
   if FLinkCount <= MAX_ROWS then
-    FRows.AppendFormat('<tr data-u="%s"><td>%s</td><td>%s</td><td class="n">%d</td><td>%s</td></tr>',
-      [Html((pFrom + ' ' + pTo).ToLowerInvariant), Html(pFrom), Html(pTo), pReferences, if pCertain then 'certain' else 'by name only']).AppendLine;
+    FRows.Add(Format('<tr data-u="%s"><td>%s</td><td>%s</td><td class="n">%d</td><td>%s</td></tr>',
+      [Html((pFrom + ' ' + pTo).ToLowerInvariant), Html(pFrom), Html(pTo), pReferences, if pCertain then 'certain' else 'by name only']));
 end;
 
-function TGraphPage.UnitRows: string;
+function TGraphPage.SortedUnits: TArray<TUnitCounts>;
 begin
-  var All:= FUnits.Values.ToArray;
-  TArray.Sort<TUnitCounts>(All, TComparer<TUnitCounts>.Construct(
+  Result:= FUnits.Values.ToArray;
+  TArray.Sort<TUnitCounts>(Result, TComparer<TUnitCounts>.Construct(
     function(const A, B: TUnitCounts): Integer
     begin
       Result:= CompareValue(B.References, A.References);
@@ -122,15 +124,6 @@ begin
       if Result = 0 then
         Result:= CompareStr(A.Name, B.Name);
     end));
-  var Text:= TStringBuilder.Create;
-  try
-    for var K:= 0 to Min(High(All), MAX_ROWS - 1) do
-      Text.AppendFormat('<tr data-u="%s"><td>%s</td><td class="n">%d</td><td class="n">%d</td><td class="n">%d</td></tr>',
-        [Html(All[K].Name.ToLowerInvariant), Html(All[K].Name), All[K].Names, All[K].NamedBy, All[K].References]).AppendLine;
-    Result:= Text.ToString;
-  finally
-    Text.Free;
-  end;
 end;
 
 class function TGraphPage.LeftOutNote(pAll: Integer; const pWhich: string): string;
@@ -140,19 +133,25 @@ begin
       [MAX_ROWS, pAll, pWhich]) else '';
 end;
 
-function TGraphPage.Body: string;
+procedure TGraphPage.WriteBody(const pEmit: TTextEmit);
 begin
-  Result:= STYLE + sLineBreak +
-    Format('<h1>drag-lint unit graph</h1><p>%d units, %d links. A link from A to B: the code of A names something that B declares. ' +
+  pEmit(STYLE + sLineBreak);
+  pEmit(Format('<h1>drag-lint unit graph</h1><p>%d units, %d links. A link from A to B: the code of A names something that B declares. ' +
       '<b>certain</b>: a uses clause, an ancestor, a call or an event handler backs it. <b>by name only</b>: the names match, nothing else.</p>',
-      [FUnits.Count, FLinkCount]) + sLineBreak +
-    '<p><input id="find" type="search" placeholder="part of a unit name" aria-label="Show only rows with this text"></p>' + sLineBreak +
+      [FUnits.Count, FLinkCount]) + sLineBreak);
+  pEmit('<p><input id="find" type="search" placeholder="part of a unit name" aria-label="Show only rows with this text"></p>' + sLineBreak +
     '<h2>Units</h2>' + LeftOutNote(FUnits.Count, 'units') +
-    '<table><thead><tr><th>Unit</th><th>names units</th><th>named by units</th><th>references</th></tr></thead><tbody>' + sLineBreak +
-    UnitRows + '</tbody></table>' + sLineBreak +
+    '<table><thead><tr><th>Unit</th><th>names units</th><th>named by units</th><th>references</th></tr></thead><tbody>' + sLineBreak);
+  var All:= SortedUnits;
+  for var K:= 0 to Min(High(All), MAX_ROWS - 1) do
+    pEmit(Format('<tr data-u="%s"><td>%s</td><td class="n">%d</td><td class="n">%d</td><td class="n">%d</td></tr>',
+      [Html(All[K].Name.ToLowerInvariant), Html(All[K].Name), All[K].Names, All[K].NamedBy, All[K].References]) + sLineBreak);
+  pEmit('</tbody></table>' + sLineBreak +
     '<h2>Links</h2>' + LeftOutNote(FLinkCount, 'links') +
-    '<table><thead><tr><th>From</th><th>To</th><th>references</th><th>how sure</th></tr></thead><tbody>' + sLineBreak +
-    FRows.ToString + '</tbody></table>' + sLineBreak + SCRIPT + sLineBreak;
+    '<table><thead><tr><th>From</th><th>To</th><th>references</th><th>how sure</th></tr></thead><tbody>' + sLineBreak);
+  for var Row in FRows do
+    pEmit(Row + sLineBreak);
+  pEmit('</tbody></table>' + sLineBreak + SCRIPT + sLineBreak);
 end;
 
 end.
