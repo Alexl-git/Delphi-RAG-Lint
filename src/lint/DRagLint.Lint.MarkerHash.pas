@@ -21,8 +21,9 @@ unit DRagLint.Lint.MarkerHash;
        not move the number stays silent -- T3, run_marker_metric_scope check 4);
     2b. a legacy hash that recorded a HIGHER value over the same header -> legacy:
        the review covers the smaller value (v160 FP-NOISE); suppressed;
-    3. the body part matches at an OLDER version -> re-measured: the routine is
-       unchanged since the stamp and only the counting moved; suppressed;
+    3. the body part matches at an OLDER version, and the metric part is the one of
+       some value from 0 to a little above the present one -> re-measured: the routine
+       is unchanged since the stamp and only the counting moved; suppressed;
     4. otherwise                               -> stale (growth under the same
        algorithm, or an edited body under a new one).
   Three hex digits keep a moved metric detected 4095 times in 4096; the body
@@ -510,6 +511,15 @@ begin
     if AHash = MetricHash(Window, Old) then Exit(True);
 end;
 
+{ 2.10: whether AMetricPart was made from any value the routine can have had under AVersion. The body part has one digit, so an
+  invented hash met it one time in sixteen; with this test it is about one time in 1400 at a value of 40. }
+function RecordsSomeValue(const AWindow, AMetricPart: string; AMetric, AVersion: Integer): Boolean;
+begin
+  Result:= False;
+  for var Old: Integer:= 0 to AMetric + Max(AMetric div LEGACY_LOWER_SPAN_DIV, LEGACY_LOWER_MIN_SPAN) do
+    if AMetricPart = MetricPart(AWindow, Old, AVersion) then Exit(True);
+end;
+
 function MarkerVerdict(const ALines: TArray<string>; const ARuleId, AMarkerHash: string;
   AStartLine, AMetric: Integer): TMarkerVerdict;
 begin
@@ -532,7 +542,7 @@ begin
   if Body = '' then Exit(mvStale);
   var BPart: string:= Copy(Hash, METRIC_DIGITS + 1, MaxInt);
   for var V: Integer:= Current - 1 downto 1 do
-    if BPart = BodyPart(Window, Body, V) then Exit(mvRemeasured);
+    if (BPart = BodyPart(Window, Body, V)) and RecordsSomeValue(Window, MPart, Metric, V) then Exit(mvRemeasured);
   Result:= mvStale;
 end;
 
