@@ -193,7 +193,7 @@ end;
 
 function TItem.IsBox: Boolean;
 begin
-  Result:= not (Obj.Facts.Role in NO_BOX) or (IsLabel and Windowed);
+  Result:= (Obj.Facts.Role not in NO_BOX) or (IsLabel and Windowed);
 end;
 
 function TItem.Target: TRect;
@@ -562,6 +562,12 @@ begin
     Result:= CAUSE_LENGTH;
 end;
 
+{ A label below is the matter of dfm-label-overlap. }
+function HasStripUnder(const pLower, pUpper: TItem): Boolean;
+begin
+  Result:= pLower.IsBox and not pLower.IsLabel and IsAbove(pUpper, pLower) and IsStrip(Shared(pUpper.Box, pLower.Seen));
+end;
+
 procedure TCheck.CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
 begin
   var Deep: TArray<Boolean>;
@@ -580,8 +586,7 @@ begin
     var First:= -1;
     var Count:= 0;
     for var J:= 0 to High(pItems) do
-      if (I <> J) and not Deep[J] and pItems[J].IsBox and not pItems[J].IsLabel and IsAbove(pItems[I], pItems[J]) and IsStrip(Shared(pItems[I].Box, pItems[J].Seen)) and
-        Judged(pForm, pItems[I], pItems[J]) then
+      if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I]) and Judged(pForm, pItems[I], pItems[J]) then
       begin
         if First < 0 then
           First:= J;
@@ -597,6 +602,19 @@ end;
 
 { ---------- dfm-controls-same-place ---------- }
 
+{ A control on a panel is meant to be there; a panel that is wholly covered is not. }
+function TakesPlace(const pLower, pUpper: TItem): Boolean;
+begin
+  var AreTexts: Boolean:= pUpper.HasText and pLower.HasText;
+  if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) then
+    Exit(False);
+  var Place:= if pLower.HasText then pLower.Ink else pLower.Box;
+  var Cover:= if AreTexts then pUpper.Ink else pUpper.Box;
+  if Place.IsEmpty or Cover.IsEmpty then
+    Exit(False);
+  Result:= if pLower.Obj.Facts.Role in BACKDROP then Cover.Contains(Place) else SamePlace(Place, Cover);
+end;
+
 procedure TCheck.CheckSamePlace(const pForm: TVisualForm; const pItems: TArray<TItem>);
 begin
   for var Lower in pItems do
@@ -605,12 +623,7 @@ begin
     var Count:= 0;
     for var Upper in pItems do
     begin
-      if (Upper.Obj = Lower.Obj) or not IsAbove(Upper, Lower) or not (Upper.IsBox or (Upper.HasText and Lower.HasText)) then
-        Continue;
-      var Place:= if Lower.HasText then Lower.Ink else Lower.Box;
-      var Cover:= if Upper.HasText and Lower.HasText then Upper.Ink else Upper.Box;
-      if Place.IsEmpty or Cover.IsEmpty or not SamePlace(Place, Cover) or ((Lower.Obj.Facts.Role in BACKDROP) and not Cover.Contains(Place)) or
-        not Judged(pForm, Lower, Upper) then
+      if (Upper.Obj = Lower.Obj) or not TakesPlace(Lower, Upper) or not Judged(pForm, Lower, Upper) then
         Continue;
       if Count = 0 then
         First:= Upper;
