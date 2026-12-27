@@ -15,6 +15,7 @@ type
   /// </remarks>
   ETreeSitterException = Exception;
 
+
   //some aliases, so TreeSitterLib is not needed in uses clause
   /// <remarks>
   /// <!-- drag-lint:auto -->some aliases, so TreeSitterLib is not needed in uses clause
@@ -1201,7 +1202,7 @@ type
 implementation
 
 uses
-  System.Generics.Collections;
+  Winapi.Windows, System.Generics.Collections;
 
 { 1.69 PERF-INDEX3: node-type names by address. ts_node_type returns a pointer into the grammar's static
   name table, so one address always means one name; converting it on every NodeType call cost two heap
@@ -1884,7 +1885,24 @@ begin
   ReallocMem(Result, SizeOf);
 end;
 
+{ 2.9: tree-sitter.dll is built with its C asserts. The C runtime does not know what a Delphi host is, so a failing assert
+  opened a modal "Assertion failed!" window and the process waited until somebody clicked, also under an editor, a test or a
+  script. In a console host the text goes to stderr and the process ends with 0xC0000409; no window of the system for a crash
+  either. A window program keeps both. }
+procedure SilenceCrashWindows;
+const
+  CRT_RUNTIME   = 'api-ms-win-crt-runtime-l1-1-0.dll'; { the module the parser DLLs import, so the same runtime state }
+  OUT_TO_STDERR = 1;
+type
+  TSetCrtErrorMode = function(AMode: Integer): Integer; cdecl;
+begin
+  if not IsConsole then Exit;
+  SetErrorMode(GetErrorMode or SEM_FAILCRITICALERRORS or SEM_NOGPFAULTERRORBOX);
+  var SetCrtMode: TSetCrtErrorMode:= GetProcAddress(LoadLibrary(CRT_RUNTIME), '_set_error_mode');
+  if Assigned(SetCrtMode) then SetCrtMode(OUT_TO_STDERR);
+end;
 initialization
+SilenceCrashWindows;
 //provide our own MM functions so we can free data allocated by TS with our FreeMem
 ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
 GTypeLock:= TObject.Create;
