@@ -104,6 +104,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLB.Engine,
+  DLB.Tester,
   DLT.Paths,
   DLT.T4e.BuiltExes,
   DLT.Temp;
@@ -235,7 +236,7 @@ begin
   Assert.IsTrue(Plan.Contains('PLAN shard=fa ') and Plan.Contains('PLAN shard=uncategorised'), 'the others stay; ' + Plan);
   Assert.IsTrue(Plan.Contains('--exclude:') and Plan.Substring(Plan.IndexOf('PLAN shard=uncategorised')).Contains('fb'), 'the catch-all does not pick it up; ' + Plan);
   Assert.IsTrue(Plan.Contains(' mode=exe'), 'still the full run; ' + Plan);
-  Assert.AreEqual(2, Integer(RunFake(Root, ['--plan-only', '--exclude-categories', 'nosuch']).ExitCode), 'an unknown category is fatal');
+  Assert.AreEqual(DLB_EXIT_NO_MATCH, Integer(RunFake(Root, ['--plan-only', '--exclude-categories', 'nosuch']).ExitCode), 'an unknown category is fatal');
 end;
 
 procedure THygShardDeathTests.DeadShardCountsAsFailedTest;

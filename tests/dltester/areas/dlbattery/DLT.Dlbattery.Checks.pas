@@ -33,6 +33,11 @@ type
     [Test] procedure PlantedLossMakesTheRunRed;
     /// <summary>A check that is in no list is named with the command that adds it, and the run stays green.</summary>
     [Test] procedure UnlistedCheckIsNamed;
+    /// <summary>`run` with a name that selects nothing ends with exit 5 and names it: alone, beside a good name in one --run or in two, as category and as
+    /// area. Control: the good name alone is green.</summary>
+    [Test] procedure WrongNameHasItsOwnExitCode;
+    /// <summary>--categories beside --run or --include would be ignored: refused, exit 2.</summary>
+    [Test] procedure CategoriesBesideRunIsRefused;
     /// <summary>The lists of the repo are those of this tester, category by category: a check taken out or renamed, one that was added and not listed, and a
     /// list without a category are each named. Runs no check, so it sees the areas that cannot run here too.</summary>
     [Test] procedure ListsMatchTheTester;
@@ -45,6 +50,7 @@ uses
   System.IOUtils,
   DLB.Checks,
   DLB.TestXml,
+  DLB.Tester,
   DLT.Paths,
   DLT.T4e.BuiltExes,
   DLT.Temp;
@@ -138,6 +144,34 @@ begin
   var R: TDLProcResult:= RunPlant(Dir, ['--categories', PLANT_CATEGORY]);
   Assert.AreEqual(0, R.ExitCode, R.Both);
   Assert.IsTrue(R.Both.Contains(' check(s) of ' + PLANT_CATEGORY + ' are in no list') and R.Both.Contains('--update-checks --categories ' + PLANT_CATEGORY), R.Both);
+end;
+
+procedure TDLTDlbatteryChecksTest.WrongNameHasItsOwnExitCode;
+const
+  GOOD = 'DLT.SelfTest.RunNameFilter.TDLRunNameFilterCases';
+  WRONG = 'DLT.No.Such';
+  WRONG_AREA = 'nosucharea';
+begin
+  var Dir: string:= TDLTemp.NewTestDir('DlbChecks', 'wrongname');
+  var R: TDLProcResult:= RunPlant(Dir, ['--run', GOOD]);
+  Assert.AreEqual(0, R.ExitCode, 'control; ' + R.Both);
+  var Cases: TArray<TArray<string>>:= [['--run', WRONG], ['--run', GOOD + ',' + WRONG], ['--run', WRONG, '--run', GOOD],
+    ['--categories', WRONG_AREA], ['--categories', PLANT_CATEGORY + ',' + WRONG_AREA], ['--include', PLANT_CATEGORY + ',' + WRONG_AREA]];
+  for var C: TArray<string> in Cases do
+  begin
+    R:= RunPlant(Dir, C);
+    Assert.AreEqual(DLB_EXIT_NO_MATCH, Integer(R.ExitCode), string.Join(' ', C) + '; ' + R.Both);
+    Assert.Contains(R.Both, if C[0] = '--run' then '--run:' + WRONG + ' selects no test' else WRONG_AREA);
+  end;
+end;
+
+procedure TDLTDlbatteryChecksTest.CategoriesBesideRunIsRefused;
+const
+  EXIT_REFUSED = 2;
+begin
+  var R: TDLProcResult:= RunPlant(TDLTemp.NewTestDir('DlbChecks', 'both'), ['--categories', PLANT_CATEGORY, '--include', PLANT_CATEGORY, '--plan-only']);
+  Assert.AreEqual(EXIT_REFUSED, Integer(R.ExitCode), R.Both);
+  Assert.Contains(R.Both, '--categories');
 end;
 
 procedure TDLTDlbatteryChecksTest.ListsMatchTheTester;

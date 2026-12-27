@@ -27,7 +27,7 @@ type
   public
     /// <summary>A cut-off fixture name given to --run selects 0 tests; the whole test name selects 1 (positive control).</summary>
     [Test] procedure CutOffNameSelectsNothing;
-    /// <summary>A name or category without a test ends with exit code 1 and is named, also beside one that has tests.</summary>
+    /// <summary>A name or category without a test ends with exit code 5 (not 1, a failed test) and is named, also beside one that has tests.</summary>
     /// <param name="pArg">The option given to the child.</param>
     /// <param name="pNamed">What the error line names.</param>
     [Test]
@@ -48,6 +48,7 @@ uses
 
 const
   CUT_OFF = 3;  { letters cut from the end of the fixture name }
+  EXIT_NO_MATCH = 5;
   FIXTURE_NAME = 'DLT.SelfTest.RunNameFilter.TDLRunNameFilterCases';
 
 procedure TDLRunNameFilterCases.SegmentCases;
@@ -68,7 +69,7 @@ begin
   var Found: TMatch:= TRegEx.Match(Cut.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.IsTrue(Found.Success, 'child printed a summary: ' + Cut.Both);
   Assert.AreEqual('0', Found.Groups[1].Value, 'cut-off name selects no test');
-  Assert.AreEqual(1, Cut.ExitCode, 'a run of no test is an error');
+  Assert.AreEqual(EXIT_NO_MATCH, Cut.ExitCode, 'a run of no test is an error');
   var Whole: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:' + FIXTURE_NAME, '--exitbehavior:Continue']);
   Found:= TRegEx.Match(Whole.Both, 'Tests Found\s*:\s*(\d+)');
   Assert.AreEqual('1', Found.Groups[1].Value, 'the whole fixture name selects exactly its one test (positive control)');
@@ -78,7 +79,7 @@ end;
 procedure TDLRunNameFilterE2E.NothingSelectedIsAnError(const pArg, pNamed: string);
 begin
   var Child: TDLProcResult:= TDLProcess.Run(ParamStr(0), [pArg, '--exitbehavior:Continue']);
-  Assert.AreEqual(1, Child.ExitCode, Child.Both);
+  Assert.AreEqual(EXIT_NO_MATCH, Child.ExitCode, Child.Both);
   Assert.Contains(Child.Both, 'DLTester1: ERROR ' + pNamed);
 end;
 
