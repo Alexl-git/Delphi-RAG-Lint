@@ -119,6 +119,9 @@ end;
 var
   GTempCounter: Integer;
 
+{ not in Winapi.Windows; the class is an enumeration of four bytes }
+function SetFileInformationByHandle(pFile: THandle; pClass: Integer; pInfo: Pointer; pSize: DWORD): BOOL; stdcall; external kernel32;
+
 /// Renames pFrom over pTo in one step: a reader finds the old file or the new one at every moment. MoveFileEx takes the old name
 /// away first and gives the new file that name after it: on a busy machine the file was missing for a moment (2 of 25 runs of the
 /// save race test). False with the last error set when it did not work; where the file system has no such rename, MoveFileEx does it.
@@ -133,7 +136,7 @@ type
   end;
   PRenameInfo = ^TRenameInfo;
 const
-  RENAME_INFO_EX    = TFileInfoByHandleClass(22);
+  RENAME_INFO_EX    = 22; { FileRenameInfoEx of FILE_INFO_BY_HANDLE_CLASS }
   REPLACE_IF_EXISTS = 1;
   POSIX_SEMANTICS   = 2;
 begin

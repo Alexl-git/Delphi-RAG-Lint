@@ -131,6 +131,7 @@ uses
   DRagLint.Analysis.Purity,
   DRagLint.Analysis.PointerReach,
   DRagLint.Analysis.MemoLookup,
+  DRagLint.Analysis.BuilderText,
   System.Diagnostics,
   System.Generics.Defaults,
   System.IOUtils,
@@ -148,6 +149,8 @@ const
   KIND_TEXT_PROPERTY  = 'property';
   /// <summary>PURITYRAISE25: the unit whose runtime / resource-cache helpers GlobalDropped knows by name.</summary>
   SYSTEM_UNIT         = 'System';
+  /// <summary>2.9 W56: the string builder whose members the stage knows by name.</summary>
+  BUILDER_CLASS       = 'System.SysUtils.TStringBuilder.';
   /// <summary>How many unbound callee names the summary line lists.</summary>
   TOP_UNBOUND_COUNT = 10;
   PERCENT_SCALE     = 100;
@@ -265,6 +268,9 @@ type
     { 2.9 RESOLVE29: the call stores an answer in the routine's own dictionary of answers (IsMemoLookup): its own-field
       write is "possibly a cache", not proven and no effect to name. }
     IsMemoFill: Boolean;
+    { 2.9 W56: the callee puts the default words into the empty lists TrueBoolStrs and FalseBoolStrs: its global write is
+      "possibly a cache", neither effect-free (the lists are public) nor an effect to name. }
+    IsWordFill: Boolean;
   end;
   { EFFFREE26: what a declared type holds. tyReference: a pointer, a dynamic array, a class or an interface; a
     copy of it reaches the same memory. }
@@ -351,6 +357,9 @@ type
     FLibOperators: TDictionary<string, TEffectSummary>;      // 2.9: lowercased library record type name -> the joined effects of its class operators
     FOperatorsOf : TDictionary<string, TArray<Int64>>;       // 2.8: lowercased record type name -> its class operators (OperatorsOf)
     FDefaultProps: TDictionary<string, TDefaultProp>;        // 2.8: lowercased type name -> its default array property (DefaultPropOf)
+    FOwnBuilders : TDictionary<string, Boolean>;   // 2.9 W56: the routine being scanned: local (lower) -> it holds a string builder made here
+    FRefsAt      : TDictionary<Int64, TArray<Integer>>;   // 2.9 W56: the routine being scanned: PlaceKey -> its refs there; empty = not read yet
+    FAppends     : (apUnknown, apLibrary, apOther);       // 2.9 W56: the routine being scanned: whose Append, AppendLine and AppendFormat it calls
     FMemoLookups : TDictionary<string, Boolean>;   // 2.9: the routine being scanned: own field (lower) -> it is the dictionary of its answers
     FLazyRegions : TDictionary<string, TPair<Integer, Integer>>;   // PURITYLAZY25: the routine being scanned: lazily created own field (lower) -> its creation block's first / last line
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
@@ -418,6 +427,10 @@ type
     procedure SeedOuterLocals(const ARoutine: TSymbol; const ALines: TArray<string>; ABody: TPointerBody);
     procedure SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
     function  CalleeSignatures(ARoutineId: Int64; const ARef: TReference): TArray<string>;
+    function  IsPlainAtom(AIndex: Integer; const AAtom: TArgAtom; const ALines: TArray<string>): Boolean;
+    function  IsAppendChain(AIndex: Integer; const AReceiver: string): Boolean;
+    function  IsOwnBuilderUse(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
+    function  AppendsPlainText(AIndex: Integer; const ATarget: string; const ARef: TReference; const ALines: TArray<string>): Boolean;
     procedure CollectReach(AIndex: Integer; const ALines: TArray<string>);
     procedure AddPointerWrites(AIndex: Integer; const ALines: TArray<string>; var ASum: TEffectSummary; var AChanged: Boolean);
     function  LibTargetOf(ARoutineId: Int64; const ARef: TReference): string;
@@ -542,6 +555,8 @@ begin
   FMemoIds    := TDictionary<Int64, Boolean>.Create;
   FLazyRegions:= TDictionary<string, TPair<Integer, Integer>>.Create;
   FMemoLookups:= TDictionary<string, Boolean>.Create;
+  FOwnBuilders:= TDictionary<string, Boolean>.Create;
+  FRefsAt     := TDictionary<Int64, TArray<Integer>>.Create;
   FBodies     := TObjectDictionary<Int64, TPointerBody>.Create([doOwnsValues]);
   FFileTypes  := TDictionary<string, string>.Create;
   FReach      := TDictionary<string, TReach>.Create;
@@ -571,6 +586,8 @@ begin
   FReach.Free;
   FFileTypes.Free;
   FBodies.Free;
+  FOwnBuilders.Free;
+  FRefsAt.Free;
   FMemoLookups.Free;
   FLazyRegions.Free;
   FMemoIds.Free;
@@ -2451,6 +2468,7 @@ begin
   U.Line:= ARef.StartLine;
   U.ColAfter:= ARef.StartCol + Length(ARef.NameText);
   U.IsMemoFill:= IsMemoFillCall(AIndex, ARef, ALines);
+  U.IsWordFill:= SameText(T.QualifiedName, 'System.SysUtils.VerifyBoolStrArray');
   var Owner: TSymbol:= SymbolById(T.ParentId);
   U.DropGlobal:= GlobalDropped(ARef, ALines, T.Kind = skConstructor,
     (Owner.Kind = skUnit) and SameText(Owner.Name, SYSTEM_UNIT), T.Name);
@@ -2889,6 +2907,7 @@ function TPurityRun.LibraryCall(AIndex: Integer; const ARef: TReference; const A
 var
   U: TCalleeUse;
 begin
+  if IsOwnBuilderUse(AIndex, ARef, ALines) then Exit(True);
   var Target: string:= LibTargetOf(FRoutines[AIndex].Id, ARef);
   if Target = '' then Exit(False);
   if IsPlainWordCall(Target, ARef, ALines) then Exit(True);
@@ -2899,7 +2918,14 @@ begin
   U.IsBuiltin:= True;
   U.Builtin:= C.Sum;
   U.Name:= ARef.NameText;
-  if Trim(ARef.ReceiverText) = '' then
+  var Receiver: string:= ARef.ReceiverText;
+  if AppendsPlainText(AIndex, Target, ARef, ALines) then
+  begin
+    U.Builtin:= Default(TEffectSummary);
+    U.Builtin.Flags:= [efSelfFields];
+    Receiver:= AppendChainRoot(Receiver);
+  end;
+  if Trim(Receiver) = '' then
   begin
     if C.IsMember then U.Receiver:= SelfReceiver
     else
@@ -2911,7 +2937,7 @@ begin
   end
   else
   begin
-    U.Receiver:= Classify(AIndex, ARef.ReceiverText);
+    U.Receiver:= Classify(AIndex, Receiver);
     if (U.Receiver.Cls = acUnknown) and C.IsCtor and
        (SameText(ARef.ReceiverText, C.OwnerName) or EndsText('.' + C.OwnerName, ARef.ReceiverText)) then
       U.Receiver.Cls:= acLocal;
@@ -3063,6 +3089,7 @@ begin
     Exit;
   end;
   if UnfollowedForInSite(ARef, ALines) then Exit;
+  if Assigned(TPurityStage.LibraryEffects) and IsOwnBuilderUse(AIndex, ARef, ALines) then Exit;
   ASum.AddFlag(efUnknown, 'accesses ' + ARef.ReceiverText + '.' + ARef.NameText + ' (unbound member)', AChanged);
 end;
 
@@ -3242,6 +3269,136 @@ begin
     if S.Kind in ROUTINE_KINDS then Result:= Result + [S.Signature];
 end;
 
+{ 2.9 W56: a place in a file as one number, the key of FRefsAt. }
+function PlaceKey(ALine, ACol: Integer): Int64;
+const
+  CColumns = 1 shl 20;   { more than a source line can have }
+begin
+  Result:= Int64(ALine) * CColumns + ACol;
+end;
+
+{ 2.9 W56: the name AAtom of an argument has a text, a character or a number for its value. The type comes from what the
+  ref at that place is bound to; a name nothing is known about is no such value. }
+function TPurityRun.IsPlainAtom(AIndex: Integer; const AAtom: TArgAtom; const ALines: TArray<string>): Boolean;
+const
+  CNumbers: array[0..6] of string = ('Length', 'Ord', 'Round', 'Trunc', 'SizeOf', 'Chr', 'StringOfChar');
+begin
+  Result:= False;
+  var Refs: TList<TReference>;
+  if not Assigned(FFileRefs) or not FFileRefs.TryGetValue(FRoutines[AIndex].Id, Refs) then Exit;
+  if not (AAtom.IsQualified or AAtom.IsCall) and SameText(AAtom.Name, NAME_RESULT) and
+     (FRoutines[AIndex].Kind in [skFunction, skMethod]) then
+  begin
+    var Own: string:= ReturnTypeOf(FRoutines[AIndex].Signature);
+    Exit(if AAtom.IsIndexed then IsPlainTextType(Own) else IsPlainValueType(Own));
+  end;
+  if FRefsAt.Count = 0 then
+    for var I: Integer:= 0 to Refs.Count - 1 do
+    begin
+      var There: TArray<Integer>;
+      FRefsAt.TryGetValue(PlaceKey(Refs[I].StartLine, Refs[I].StartCol), There);
+      FRefsAt.AddOrSetValue(PlaceKey(Refs[I].StartLine, Refs[I].StartCol), There + [I]);
+    end;
+  var Here: TArray<Integer>;
+  if not FRefsAt.TryGetValue(PlaceKey(AAtom.Line, AAtom.Col), Here) then Exit;
+  for var At: Integer in Here do
+  begin
+    var R: TReference:= Refs[At];
+    if not SameText(R.NameText, AAtom.Name) then Continue;
+    var Types: TArray<string>:= nil;
+    for var S: string in CalleeSignatures(FRoutines[AIndex].Id, R) do Types:= Types + [ReturnTypeOf(S)];
+    if (Types = nil) and not AAtom.IsCall then Types:= [DeclaredTypeOf(R)];
+    if (Length(Types) = 1) and (Types[0] = '') then Types:= nil;
+    { the cast string(X), the line break of System and the numbers the compiler answers itself }
+    var IsNumber: Boolean:= MatchText(AAtom.Name, CNumbers) and CallsIntrinsic(FCtx[AIndex].ClassId, R, ALines) and
+      not IsInheritedLibraryCall(AIndex, R);
+    var IsLineBreak: Boolean:= SameText(AAtom.Name, 'sLineBreak') and (R.SymbolId <= 0) and not AAtom.IsCall;
+    var IsCast: Boolean:= AAtom.IsCall and IsPlainValueType(AAtom.Name);
+    var IsBuiltin: Boolean:= (Types = nil) and not AAtom.IsQualified and (IsNumber or IsLineBreak or IsCast);
+    var IsPlain: Boolean:= Types <> nil;
+    for var T: string in Types do IsPlain:= IsPlain and (if AAtom.IsIndexed then IsPlainTextType(T) else IsPlainValueType(T));
+    if IsPlain or (IsBuiltin and not AAtom.IsIndexed) then Exit(True);
+  end;
+end;
+
+{ 2.9 W56: AReceiver is no chain of appends, or every append of the routine is the one of System.SysUtils.TStringBuilder
+  (a class helper may have its own, which can hand on another object). }
+function TPurityRun.IsAppendChain(AIndex: Integer; const AReceiver: string): Boolean;
+const
+  CAppends: array[0..2] of string = ('Append', 'AppendLine', 'AppendFormat');
+begin
+  Result:= SameText(AppendChainRoot(AReceiver), Trim(AReceiver));
+  var Refs: TList<TReference>;
+  if Result or not Assigned(FFileRefs) or not FFileRefs.TryGetValue(FRoutines[AIndex].Id, Refs) then Exit;
+  if FAppends = apUnknown then
+  begin
+    FAppends:= apLibrary;
+    for var R: TReference in Refs do
+      if (R.Kind = REF_KIND_CALL) and MatchText(R.NameText, CAppends) and
+         not SameText(LibTargetOf(FRoutines[AIndex].Id, R), BUILDER_CLASS + R.NameText) then FAppends:= apOther;
+  end;
+  Result:= FAppends = apLibrary;
+end;
+
+{ 2.9 W56: ARef makes a System.SysUtils.TStringBuilder, or uses one the routine made itself and shows to nobody
+  (IsOwnBuilder): appends plain values, reads its text or its length, empties it, frees it. The exact class is known there, so the virtual
+  ToString and the destructor are the ones of that class; nothing leaves the routine. }
+function TPurityRun.IsOwnBuilderUse(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>): Boolean;
+const
+  CUses: array[0..5] of string = ('ToString', 'Clear', 'Length', 'Capacity', 'Remove', 'EnsureCapacity');
+  CMade = 'Create';
+
+  { every TStringBuilder.Create of the routine is the constructor of System.SysUtils }
+  function IsRealClass: Boolean;
+  begin
+    var Refs: TList<TReference>;
+    Result:= Assigned(FFileRefs) and FFileRefs.TryGetValue(FRoutines[AIndex].Id, Refs);
+    if Result then
+      for var R: TReference in Refs do
+        if (R.Kind = REF_KIND_MEMBER) and SameText(R.NameText, CMade) and EndsText('TStringBuilder', R.ReceiverText) and
+           not SameText(R.ExternalTarget, BUILDER_CLASS + CMade) then Exit(False);
+  end;
+
+begin
+  var Target: string:= ARef.ExternalTarget;
+  if (Target = '') or IsBound(ARef) then Exit(False);
+  if SameText(Target, BUILDER_CLASS + CMade) and
+     MatchText(ARef.ReceiverText, ['TStringBuilder', 'SysUtils.TStringBuilder', 'System.SysUtils.TStringBuilder']) then
+  begin
+    var Atoms: TArray<TArgAtom>;
+    Result:= ReadPlainArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Atoms);
+    for var A: TArgAtom in Atoms do Result:= Result and IsPlainAtom(AIndex, A, ALines);
+    Exit;
+  end;
+  var Name: string:= '';
+  if SameText(Target, 'System.TObject.Free') or StartsText(BUILDER_CLASS, Target) and
+     (MatchText(ARef.NameText, CUses) or AppendsPlainText(AIndex, Target, ARef, ALines)) then
+    Name:= if IsAppendChain(AIndex, ARef.ReceiverText) then LowerKey(AppendChainRoot(ARef.ReceiverText)) else ''
+  else if SameText(Target, 'System.SysUtils.FreeAndNil') then
+  begin
+    var Args: TArray<string>;
+    if LexCallArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Args) and (Length(Args) = 1) then Name:= LowerKey(Args[0]);
+  end;
+  if (Name = '') or not FCtx[AIndex].OwnLocals.ContainsKey(Name) then Exit(False);
+  if FOwnBuilders.TryGetValue(Name, Result) then Exit;
+  Result:= IsRealClass and IsOwnBuilder(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine, Name);
+  FOwnBuilders.Add(Name, Result);
+end;
+
+{ 2.9 W56: the library call appends texts, characters and numbers to a string builder. These overloads of
+  System.SysUtils.TStringBuilder are not virtual, format the value and change FData and FLength of the builder, nothing
+  else. Append(TObject) calls a virtual ToString and Append(Boolean) fills the lists of the true / false words: the
+  arguments must be typed. In a chain every link must be such a call too, it hands its receiver on. }
+function TPurityRun.AppendsPlainText(AIndex: Integer; const ATarget: string; const ARef: TReference;
+  const ALines: TArray<string>): Boolean;
+begin
+  Result:= MatchText(ATarget, [BUILDER_CLASS + 'Append', BUILDER_CLASS + 'AppendLine']) and IsAppendChain(AIndex, ARef.ReceiverText);
+  if not Result then Exit;
+  var Atoms: TArray<TArgAtom>;
+  Result:= ReadPlainArguments(ALines, ARef.StartLine, ARef.StartCol + Length(ARef.NameText), Atoms);
+  for var A: TArgAtom in Atoms do Result:= Result and IsPlainAtom(AIndex, A, ALines);
+end;
+
 { A local reference passed alone to a var / out parameter comes back pointing anywhere. The calls of ARoutineId and of
   the routines nested in it count. }
 procedure TPurityRun.SeedVarArguments(const ARoutine: TSymbol; ARoutineId: Int64; ABody: TPointerBody);
@@ -3364,7 +3521,8 @@ begin
     for var K: Integer in W.Reach.Params do
       ASum.AddParam(K, 'writes ' + W.Text + ' (through parameter #' + IntToStr(K) + ')', AChanged);
     { a table the routine also answers from may be a private cache: not proven, and no effect to name either }
-    if W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
+    var IsMemo: Boolean:= W.Reach.OwnFields and not W.Reach.GlobalState and EndsStr(']', W.Text) and IsMemoField(AIndex, LazyRootKey(W.Text), ALines);  { 2.9 W56 }
+    if IsMemo or W.IsCacheFill and (W.Reach.OwnFields or W.Reach.GlobalState) then
       ASum.AddFlag(efUnknown, 'fills ' + W.Text + WITNESS_MAYBE_CACHE, AChanged)
     else
     begin
@@ -3394,6 +3552,9 @@ begin
     FRaisesHere:= BodyEndsInRaise(ALines, FRoutines[AIndex].ImplStartLine, FRoutines[AIndex].ImplEndLine);
     FLazyRegions.Clear;
     FMemoLookups.Clear;
+    FOwnBuilders.Clear;
+    FRefsAt.Clear;
+    FAppends:= apUnknown;
     if FFacts.TryGetValue(FRoutines[AIndex].Id, Facts) then
       ApplyFacts(AIndex, ALines, Facts, Sum, Changed);
     var Tk0: Int64:= TStopwatch.GetTimeStamp;
@@ -3538,6 +3699,11 @@ begin
   begin
     Exclude(CalleeSum.Flags, efSelfFields);
     ASum.AddFlag(efUnknown, 'fills ' + FUses[AIndex][AUse].Receiver.Text + WITNESS_MAYBE_CACHE, AChanged);
+  end;
+  if FUses[AIndex][AUse].IsWordFill and (efGlobal in CalleeSum.Flags) then
+  begin
+    Exclude(CalleeSum.Flags, efGlobal);
+    ASum.AddFlag(efUnknown, 'fills TrueBoolStrs and FalseBoolStrs' + WITNESS_MAYBE_CACHE, AChanged);
   end;
   { 2.8: every enclosing frame is this routine's own or that of a routine nested in it }
   if not FCtx[AIndex].Nested then Exclude(CalleeSum.Flags, efOuterFrame);
