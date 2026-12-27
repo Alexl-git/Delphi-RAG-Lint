@@ -43,7 +43,6 @@ type
     procedure AddWrite(const pPath, pReceiver: string);
     function HandedOn(const pUnit, pName: string): Boolean;
     function WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): Boolean;
-    function UnitsOf(const pObj: TVisualObject; const pForm: TVisualForm): TArray<string>;
   public
     /// <summary>Reads the project.</summary>
     /// <param name="pCtx">The project; Store must be a SQLite index.</param>
@@ -59,7 +58,7 @@ type
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
     /// <returns>True for an object the form file declares, and for an inherited one whose text, font or size it changes.</returns>
-    function BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    class function BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean; static;
     /// <summary>Can code change the text, font or size of the control before the user sees it?</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
@@ -82,8 +81,6 @@ implementation
 uses
   System.IOUtils,
   System.StrUtils,
-  System.Character,
-  FireDAC.Comp.Client,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Visual.ClassFacts;
@@ -205,7 +202,7 @@ begin
     var Form: TVisualForm;
     try
       Form:= FMerge.Read(Source.Path);
-    except
+    except  // dl:ok try-except-swallowed@7265 -- REVIEWED 2026-12-27 FORM-V6: documented on ForEach, a form that cannot be read is left out
       on EDfmReadError do  // a template or a damaged file: nothing is known about this form, the others are checked
         Continue;
     end;
@@ -226,7 +223,7 @@ begin
 end;
 
 { After the merge an inherited object looks like one of the form itself; its values still know the file they are written in. }
-function TVisualRun.BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+class function TVisualRun.BelongsTo(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
   if not SameText(pObj.Path, pForm.Path) then
     Exit(False);
@@ -238,8 +235,9 @@ begin
       Exit(True);
   Result:= not Inherits;
 end;
+
 { The units beside every form file that gives the object a value, and beside the form itself. }
-function TVisualRun.UnitsOf(const pObj: TVisualObject; const pForm: TVisualForm): TArray<string>;
+function UnitsOf(const pObj: TVisualObject; const pForm: TVisualForm): TArray<string>;
 begin
   Result:= [ChangeFileExt(pForm.Path, UNIT_EXTENSION)];
   for var Prop in pObj.Props do
@@ -264,6 +262,14 @@ begin
       Exit(True);
 end;
 
+{ Is the name behind pBefore one in a list in brackets? A declaration `Label1, Label2: TLabel;` has no bracket, a comparison hands nothing on. }
+function IsArgument(const pBefore: string): Boolean;
+begin
+  Result:= pBefore.Contains('(') or pBefore.Contains('[');
+  if pBefore.EndsWith('=') or pBefore.EndsWith('<>') then
+    Result:= False;
+end;
+
 { `with Label1 do`, `Translate(Label1)`, `[Label1, Label2]`: what happens to the control there is not followed. }
 function TVisualRun.HandedOn(const pUnit, pName: string): Boolean;
 begin
@@ -280,9 +286,7 @@ begin
       Continue;
     if EndsText('with', Before) or StartsText('do', After) or After.StartsWith(']') then
       Exit(True);
-    { a declaration `Label1, Label2: TLabel;` has no bracket in front of the name }
-    if (After.StartsWith(')') or After.StartsWith(',')) and (Before.Contains('(') or Before.Contains('[')) and not Before.EndsWith('=')
-      and not Before.EndsWith('<>') then
+    if (After.StartsWith(')') or After.StartsWith(',')) and IsArgument(Before) then
       Exit(True);
   end;
 end;
@@ -299,7 +303,7 @@ begin
         Exit(True);
 end;
 
-function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
+function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;  // dl:ok too-many-exit-points@9607 -- REVIEWED 2026-12-27 FORM-V6: one guard clause per unknown, each with its reason
 
   function Unknown(const pWhy: string): TVisualTextPlace;
   begin

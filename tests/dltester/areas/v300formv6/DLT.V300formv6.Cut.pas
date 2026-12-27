@@ -19,7 +19,7 @@ type
     FAll: string;
     FStyled: string;
     function LintAll(const pProject, pRules: string): string;
-    function Reported(const pJson, pRule: string): string;
+    class function Reported(const pJson, pRule: string): string; static;
     function MessageOf(const pRule, pControl: string): string;
   public
     /// <summary>Copies and indexes the projects once and runs lint-all with both rules.</summary>
@@ -107,7 +107,7 @@ begin
 end;
 
 { `uText.HitWidth uText.HitLines`, sorted; a control that is reported twice stands there twice. }
-function TDLTV300VisualCutTest.Reported(const pJson, pRule: string): string;
+class function TDLTV300VisualCutTest.Reported(const pJson, pRule: string): string;
 begin
   var Doc:= TJSONObject.ParseJSONValue(pJson);
   var Names:= TList<string>.Create;

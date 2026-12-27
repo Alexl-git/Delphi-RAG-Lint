@@ -199,8 +199,9 @@ begin
     for var Name in OTHER_DRAWING do
       if SameText(Prop.Name, Name) or StartsText(Name + '.', Prop.Name) then
         Exit(True);
-    if (SameText(Prop.Name, 'Style') and not SameText(Prop.Text, STYLE_PLAIN) and (pObj.Facts.Role = vrButton)) or
-      (SameText(Prop.Name, 'Alignment') and not SameText(Prop.Text, GROUP_PLAIN) and (pObj.Facts.Role = vrGroup)) then
+    if (pObj.Facts.Role = vrButton) and SameText(Prop.Name, 'Style') and not SameText(Prop.Text, STYLE_PLAIN) then
+      Exit(True);
+    if (pObj.Facts.Role = vrGroup) and SameText(Prop.Name, 'Alignment') and not SameText(Prop.Text, GROUP_PLAIN) then
       Exit(True);
   end;
 end;
