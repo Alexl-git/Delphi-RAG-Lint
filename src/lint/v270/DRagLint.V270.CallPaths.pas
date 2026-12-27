@@ -181,7 +181,8 @@ procedure PathQuery(const ACtx: TV151ProjectCtx; const ASql: string; const ARow:
 implementation
 
 uses
-  System.StrUtils
+  System.Math
+  , System.StrUtils
   , System.Generics.Defaults
   , Data.DB
   , FireDAC.Comp.Client
@@ -530,7 +531,7 @@ var
     var LLast: Integer:= Integer(ANode.EndPoint.Row) + 1;
     Result:= False;
     for var LCall: TPathCall in ARoutine.Calls do
-      if (LCall.Line >= LFirst) and (LCall.Line <= LLast) then Exit(True);
+      if InRange(LCall.Line, LFirst, LLast) then Exit(True);
   end;
 
   procedure Walk(const ANode: TTSNode; AInLambda: Boolean);
