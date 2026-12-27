@@ -1824,7 +1824,7 @@
     "version": "2.8.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "0fa2dc31430eb3c47c3989368011bd5312660affbccccf3ddf765c4b95d77bae",
+    "hash": "4734d9d877820c168fc329068e8041c9adf5529dfde6ac7b08fe02bb04336761",
     "version": "2.8.0"
   },
   "features/v240-stale-index-reindex.md": {
@@ -1900,7 +1900,7 @@
     "version": "2.8.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "c606fec913f357a4546365f2e50d5ff7ca681ffa07f0accd18166a315a49593f",
+    "hash": "0cc3d31b164cabb1bbc54471319083df3afb41d4cae7da615281b700699d5872",
     "version": "2.8.0"
   },
   "features/v290-lint-all-speed.md": {
