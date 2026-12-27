@@ -216,7 +216,7 @@ begin
     if not Quiet(AView, N.NamedChild(I)) then Exit(False);
 end;
 
-function TThreadGuard.Quiet(const AView: TView; const N: TTSNode): Boolean;
+function TThreadGuard.Quiet(const AView: TView; const N: TTSNode): Boolean;  // dl:ok too-many-exit-points@4967 -- REVIEWED 2026-12-27 R3: one exit per kind of node or per reason; joined they would be one condition nobody can read
 begin
   if N.IsNull then Exit(True);
   var Kind: string:= N.NodeType;
@@ -231,9 +231,7 @@ begin
     Exit(MatchText(AView.Text(N.ChildByField('lhs')), QUIET_UNITS) and QuietForeign(AView, N.ChildByField('rhs'), {ACalled=}False, {AWithUnit=}True)
       or Quiet(AView, N.ChildByField('lhs')) and QuietName(AView, N.ChildByField('rhs'), {ACalled=}False));
   if Kind = 'exprSubscript' then
-  begin
     Exit(IsPlainArray(AView, N.ChildByField('entity')) and QuietKids(AView, N.ChildByField('args')));
-  end;
   if MatchStr(Kind, ['exprBinary', 'exprUnary'])
     and MatchStr(N.ChildByField('operator').NodeType, ['kDiv', 'kMod', 'kFdiv', 'kAs', 'kHat', 'kIn']) then Exit(False);
   if MatchStr(Kind, ['varAssignDef', 'varDef', 'constInline']) then Exit(N.NamedChildCount <= 2);
@@ -248,6 +246,7 @@ begin
   var Handles: Boolean:= False;
   var Typed: Boolean:= False;
   var Every: Boolean:= False;
+  var CatchesAll: TRegEx:= TRegEx.Create(ALL_CLASSES, [roIgnoreCase]);
   for var I: Integer:= 0 to ATry.ChildCount - 1 do
   begin
     var Kid: TTSNode:= ATry.Child(I);
@@ -257,7 +256,7 @@ begin
     if Kid.NodeType = 'exceptionHandler' then
     begin
       Typed:= True;
-      Every:= Every or TRegEx.IsMatch(AView.Text(Kid), ALL_CLASSES, [roIgnoreCase]);
+      Every:= Every or CatchesAll.IsMatch(AView.Text(Kid));
     end
     else if Kid.NodeType = 'exceptionElse' then Every:= True;
   end;
@@ -265,7 +264,7 @@ begin
 end;
 
 { ACall is an exprCall, or the name of a call without parentheses. }
-function TThreadGuard.QuietCall(const AView: TView; const ACall: TTSNode): Boolean;
+function TThreadGuard.QuietCall(const AView: TView; const ACall: TTSNode): Boolean;  // dl:ok too-many-exit-points@c5d7 -- REVIEWED 2026-12-27 R3: one exit per kind of node or per reason; joined they would be one condition nobody can read
 begin
   var Callee: TTSNode:= ACall;
   var Args: TTSNode:= Default(TTSNode);
@@ -298,7 +297,7 @@ begin
     var Ref: TReference:= FStore.FindReferenceAt(AView.FileId, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(AView.Path, AName.StartPoint));
     if Ref.SymbolId = 0 then Exit(False);
     var Meant: TSymbol:= FStore.GetSymbolById(Ref.SymbolId);
-    if not (Meant.Kind in VARIABLES) then Exit(False);
+    if Meant.Kind not in VARIABLES then Exit(False);
     Declared:= Meant.Signature;
   end;
   Result:= TRegEx.IsMatch(TRegEx.Replace(Declared, '^[^:]*:|\s+', ''), PLAIN_ARRAYS, [roIgnoreCase]);
@@ -349,7 +348,7 @@ begin
     if Own.Kind in ROUTINES + [skProperty] then Exit(False);
 end;
 
-function TThreadGuard.QuietRoutine(const ARoutine: TSymbol): Boolean;
+function TThreadGuard.QuietRoutine(const ARoutine: TSymbol): Boolean;  // dl:ok too-many-exit-points@5c80 -- REVIEWED 2026-12-27 R3: one exit per kind of node or per reason; joined they would be one condition nobody can read
 begin
   if ARoutine.IsVirtual or ContainsText(ARoutine.Directives, 'abstract') then Exit(False);  { another class may run }
   { a library of the project may call back into it (a compressor with a stream): only Windows itself is known }
@@ -402,7 +401,7 @@ begin
 end;
 
 { Does code under N read FatalException of a thread of AClass? }
-function TThreadGuard.Reads(const AView: TView; const N: TTSNode; const AClass: string; const AViews: TArray<TView>): Boolean;
+function TThreadGuard.Reads(const AView: TView; const N: TTSNode; const AClass: string; const AViews: TArray<TView>): Boolean;  // dl:ok too-many-exit-points@8b26 -- REVIEWED 2026-12-27 R3: one exit per kind of node or per reason; joined they would be one condition nobody can read
 begin
   if (N.NodeType = 'identifier') and (LowerCase(AView.Text(N)) = FATAL) then
   begin

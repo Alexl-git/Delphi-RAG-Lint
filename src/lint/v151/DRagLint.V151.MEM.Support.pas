@@ -1534,6 +1534,7 @@ begin
   var Counted: string:= '';
   for var Path: string in Open do Counted:= Counted + (if Counted = '' then '' else '|') + TRegEx.Escape(Path.Split(['.'])[0]);
   var Name: string:= '(?<![\w.])' + TRegEx.Escape(AVar);
+  var Touches: TRegEx:= TRegEx.Create(Name + '(?:\^?\.(?:' + Counted + ')\b|(?!\^?\.)\b)|@' + Name + '\b');
   var S: TTSNode:= N;
   repeat
     { up to the statement in front; out of an if, not out of a loop or a try }
@@ -1555,7 +1556,7 @@ begin
     else if Callee <> '' then Gone:= EmptiedByRoutine(Callee, Open);
     if Gone = nil then
     begin
-      if TRegEx.IsMatch(Text, Name + '(?:\^?\.(?:' + Counted + ')\b|(?!\^?\.)\b)|@' + Name + '\b') then Exit;
+      if Touches.IsMatch(Text) then Exit;
       Continue;
     end;
     for var I: Integer:= High(Open) downto 0 do
@@ -1584,7 +1585,7 @@ begin
   Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(FSrc, Integer(X.EndByte), Integer(N.StartByte) - Integer(X.EndByte)), '^\s*do\s+(?:begin\s+)?$', [roIgnoreCase]);
 end;
 
-function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
+function TMemRun.IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;  // dl:ok too-many-exit-points@2bab -- REVIEWED 2026-12-27 R3: one exit per shape that is not a finding; joined they would be one condition nobody can read
 
   function Beside(ANext: Boolean): string;
   begin
