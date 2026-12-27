@@ -440,7 +440,10 @@ var
 begin
   if (pReq.FileName = '') or (pReq.Line <= 0) then
     Exit(Outcome(EXIT_USAGE, '', 'line scope needs --in <Unit.pas> and --line <N>.'));
-  if not TFile.Exists(pReq.FileName) then Exit(Outcome(EXIT_USAGE, '', 'File not found: ' + pReq.FileName));
+  { enable is let through: it takes a marker out of a form, and that repairs it }
+  Msg:= if not TFile.Exists(pReq.FileName) then 'File not found: ' + pReq.FileName
+        else if pReq.Disable then FormFileRefusal(pReq.FileName, pReq.RuleId) else '';
+  if Msg <> '' then Exit(Outcome(EXIT_USAGE, '', Msg));
   var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TSourceFile.ReadAllBytes(pReq.FileName), Raw);
   var Lines: TArray<string>:= Raw.Replace(#13#10, #10).Split([#10]);
   if pReq.Line > Length(Lines) then
