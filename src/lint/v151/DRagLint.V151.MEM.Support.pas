@@ -41,6 +41,12 @@ type
     FTypeDecls   : TDictionary<string, TTSNode>;   // lower type name -> its declType node
     FConsts      : TDictionary<string, Boolean>;   // lower names of every const of the file
     FManagedCache: TDictionary<string, Boolean>;   // lower type name -> managed (store answers)
+    FLeakRules   : TArray<string>;                 // the wanted rules that look at a routine, an assignment, a call
+    FStoreRules  : TArray<string>;
+    FCallRules   : TArray<string>;
+    FFailedRules : TArray<string>;                 // the rules a check failed for, the lines, the first error
+    FFailedLines : string;
+    FFailure     : string;
     /// <param name="N"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: '';
     /// TEncoding.UTF8.GetString(FSrc, S, L).</returns>
@@ -635,6 +641,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Visit(const N: TTSNode);
+    function WantedOf(const AIds: array of string): TArray<string>;
+    procedure CheckNode(const N: TTSNode);
+    procedure NameFailures;
   public
     /// <summary>Prepares a run over one file.</summary>
     /// <param name="AFile">Path reported on every finding.</param>
@@ -696,6 +705,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Lint.QueryRules { DeclaredTypeAt }
+  , DRagLint.Lint.RuleGuard
   ;
 
 const
@@ -1743,8 +1753,9 @@ begin
   if N.ChildByField('entity').NodeType <> 'identifier' then Exit;
   if CallsOwnRoutine(N, AName) then Exit;
   Args:= CallArgs(N);
-  { 2.10 R3: FillChar(V, 0, SizeOf(V)) has its arguments the wrong way round and writes nothing }
-  if (AName = 'fillchar') and (Length(Args) > 1) and (LowerText(Args[1]) = '0') then Exit;
+  { 2.10 R3: FillChar(V, 0, SizeOf(V)) has its arguments the wrong way round: no reference is lost, but nothing is cleared either }
+  var NoBytes: Boolean:= (AName = 'fillchar') and (Length(Args) > 1) and (LowerText(Args[1]) = '0');
+  if NoBytes and ((Length(Args) < 3) or (LowerText(Args[2]) = '0')) then Exit;
   R:= EnclosingRoutine(N);
   for I in Targets do
   begin
@@ -1776,6 +1787,12 @@ begin
     end
     else Continue;
     if (X = '') or not IsManagedType(X, 0) then Continue;
+    if NoBytes then
+    begin
+      EmitAt(N, RULE_MANAGED, Format('%s on ''%s'' has the count and the value the wrong way round: the count is 0, so nothing is cleared. ' +
+        'Its type %s holds strings, interfaces or dynamic arrays: use Default(T) instead.', [NodeStr(N.ChildByField('entity')), NodeStr(V), X]), SEV_WARNING);
+      Exit;
+    end;
     if RoutineHasCallOn(if R.IsNull then OutermostBlock(N) else R, ['initialize', 'finalize'], LowerCase(NodeStr(V))) then Continue;
     { 2.8 PREC28-B: an open array parameter stands for its elements, not for a reference to them }
     if IsIdent(A) and not R.IsNull and TRegEx.IsMatch(NodeStr(R.ChildByField('header')), '\b' + NodeStr(V) + '\b[\w\s,]*:\s*array\s+of\b', [roIgnoreCase])
@@ -2166,7 +2183,7 @@ var
     Named:= if ACall.ChildByField('entity').NodeType = 'identifier' then BareInReach(FStore, FileId, Named) else InReach(FStore, FileId, Named);
     for var S: TSymbol in Named do
       if (S.Kind in [skFunction, skMethod]) and (S.Signature <> '')
-        and CanHoldPointer(TRegEx.Match(S.Signature, ':\s*([\w.]+)[^:()]*$').Groups[1].Value, FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
+        and CanHoldPointer(Caught(S.Signature, ':\s*([\w.]+)[^:()]*$'), FStore, S.FileId, 0) then Exit(True);  // dl:ok regex-created-in-loop@93e5 -- REVIEWED 2026-12-26 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
   end;
 
   { 2.8: DeleteObject(SelectObject(DC, OldBitmap)) deletes the object that was selected. 2.9: AAlloc was, into that DC, and each object
@@ -2316,17 +2333,59 @@ begin
   end;
 end;
 
+{ The rules of AIds that this run asks for. }
+function TMemRun.WantedOf(const AIds: array of string): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in AIds do
+    if not Assigned(FWants) or FWants(Id) then Result:= Result + [Id];
+end;
+
+{ 2.10 R3: a check that fails costs the routine, the assignment or the call it looked at, not the rest of the unit. }
+procedure TMemRun.CheckNode(const N: TTSNode);
+begin
+  var Rules: TArray<string>:= nil;
+  if N.NodeType = 'defProc' then Rules:= FLeakRules
+  else if N.NodeType = 'assignment' then Rules:= FStoreRules
+  else if N.NodeType = 'exprCall' then Rules:= FCallRules;
+  if Rules = nil then Exit;
+  try
+    if N.NodeType = 'defProc' then
+    begin
+      TRuleGuard.TestFault([RULE_RAWLEAK + '@' + LowerText(N.ChildByField('header').ChildByField('name'))]);
+      CheckRoutineLeaks(N);
+    end
+    else if N.NodeType = 'assignment' then CheckAssignment(N)
+    else CheckCall(N);
+  except
+    on E: Exception do
+    begin
+      if TRuleGuard.MustPass(E, FFile) then raise;
+      if FFailedLines = '' then FFailure:= E.ClassName + ': ' + E.Message;
+      FFailedLines:= FFailedLines + (if FFailedLines = '' then '' else ', ') + IntToStr(Integer(N.StartPoint.Row) + 1);
+      for var Id: string in Rules do
+        if not MatchStr(Id, FFailedRules) then FFailedRules:= FFailedRules + [Id];
+    end;
+  end;
+end;
+
+{ One row for the unit: which rules failed, and for which lines only. }
+procedure TMemRun.NameFailures;
+begin
+  if FFailedRules = nil then Exit;
+  var Error: Exception:= Exception.Create(Format('only the code that starts in line %s: %s', [FFailedLines, FFailure]));
+  try
+    NoteRuleSkipped(FFailedRules, FFile, Error);
+  finally
+    Error.Free;
+  end;
+end;
 procedure TMemRun.Visit(const N: TTSNode);
 var
   I: Integer;
 begin
   if N.IsNull then Exit;
-  if N.NodeType = 'defProc' then
-    CheckRoutineLeaks(N)
-  else if N.NodeType = 'assignment' then
-    CheckAssignment(N)
-  else if N.NodeType = 'exprCall' then
-    CheckCall(N);
+  CheckNode(N);
   for I:= 0 to N.NamedChildCount - 1 do
     Visit(N.NamedChild(I));
 end;
@@ -2334,8 +2393,12 @@ end;
 function TMemRun.Run(const ARoot: TTSNode): TArray<TLintFinding>;
 begin
   FRoot:= ARoot;
+  FLeakRules := WantedOf([RULE_RAWLEAK, RULE_HLEAK]);
+  FStoreRules:= WantedOf([RULE_TEMP]);
+  FCallRules := WantedOf([RULE_TEMP, RULE_CPROC, RULE_MANAGED, RULE_CHARS, RULE_ANSI]);
   CollectDecls(ARoot);
   Visit(ARoot);
+  NameFailures;
   Result:= FFindings.ToArray;
 end;
 

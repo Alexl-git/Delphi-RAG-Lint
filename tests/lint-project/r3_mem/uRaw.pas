@@ -226,8 +226,23 @@ var
   P: TParam;
 begin
   P.Name:= AName;
-  FillChar(P, 0, SizeOf(P)); // OK managed-type-raw-memory
+  FillChar(P, 0, SizeOf(P)); // HIT managed-type-raw-memory
   Writeln(P.Name);
 end;
 
+procedure NoBytesYet;
+var
+  P: TParam;
+begin
+  FillChar(P, 0, SizeOf(P)); // HIT managed-type-raw-memory
+  P.Name:= 'x';
+end;
+
+procedure NoCount(const AName: string);
+var
+  P: TParam;
+begin
+  P.Name:= AName;
+  FillChar(P, 0, 0); // OK managed-type-raw-memory
+end;
 end.

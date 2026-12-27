@@ -228,6 +228,40 @@ var
     end;
   end;
 
+  { 2.10 R3: an exception handler under ANode raises, and no try..except around it or in the handler keeps that in. }
+  function RaisesAgain(const ANode: TTSNode): Boolean;
+
+    { a raise under N that no other try..except keeps in }
+    function LetsOut(const N: TTSNode): Boolean;
+    begin
+      if N.NodeType = 'raise' then Exit(True);
+      Result:= False;
+      if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit;
+      if (N.NodeType = 'try') and HasExcept(N) then Exit(RaisesAgain(N));
+      for var K: Integer:= 0 to N.NamedChildCount - 1 do
+        if LetsOut(N.NamedChild(K)) then Exit(True);
+    end;
+
+  begin
+    Result:= False;
+    if ANode.IsNull or (ANode.NodeType = 'lambda') or (ANode.NodeType = 'defProc') then Exit;
+    var IsGuard: Boolean:= (ANode.NodeType = 'try') and HasExcept(ANode);
+    var Behind : Boolean:= False;
+    for var K: Integer:= 0 to ANode.ChildCount - 1 do
+      if ANode.Child(K).NodeType = 'kExcept' then Behind:= True
+      else if IsGuard then
+      begin
+        if Behind and LetsOut(ANode.Child(K)) then Exit(True);
+      end
+      else if RaisesAgain(ANode.Child(K)) then Exit(True);
+  end;
+
+  { What the message says about the body. }
+  function Lack(const ABody: TTSNode): string;
+  begin
+    Result:= if Guarded(ABody) then 'a try..except that raises again' else 'no top-level try..except';
+  end;
+
   { 2.10 R3: nothing in the body can raise or lets an exception out, or somebody reads FatalException of the class ACls. }
   function Harmless(const ABody: TTSNode; const ACls: string): Boolean;
   begin
@@ -325,9 +359,9 @@ var
     Cls := Canon(NodeStr(NameN.ChildByField('lhs')));
     Meth:= Canon(NodeStr(NameN.ChildByField('rhs')));
     if (Meth <> 'execute') or (not ExecOvr.ContainsKey(Cls)) or (not IsThreadClass(Cls)) then Exit;
-    if not Guarded(ADefProc.ChildByField('body')) and not Harmless(ADefProc.ChildByField('body'), Cls) then
-      Emit(Hdr, RULE_THREAD, Format('%s.Execute has no top-level try..except -- an exception escaping a TThread ' +
-        'terminates the thread silently (or the process); catch it and report it', [NodeStr(NameN.ChildByField('lhs'))]));
+    if (not Guarded(ADefProc.ChildByField('body')) or RaisesAgain(ADefProc.ChildByField('body'))) and not Harmless(ADefProc.ChildByField('body'), Cls) then
+      Emit(Hdr, RULE_THREAD, Format('%s.Execute has %s -- an exception escaping a TThread ' +
+        'terminates the thread silently (or the process); catch it and report it', [NodeStr(NameN.ChildByField('lhs')), Lack(ADefProc.ChildByField('body'))]));
   end;
 
   { True when AText holds AWord as a whole identifier (case already folded by the caller). }
@@ -420,9 +454,9 @@ var
     if Call.IsNull or (Call.NodeType <> 'exprCall') then Exit;
     if not InList(Canon(NodeStr(Call.ChildByField('entity'))), GUARDED_CALLS) then Exit;
     if (Canon(NodeStr(Call.ChildByField('entity'))) = 'ttask.run') and TaskObserved(Call) then Exit;
-    if not Guarded(ALambda.ChildByField('body')) and not Harmless(ALambda.ChildByField('body'), '') then
-      Emit(ALambda, RULE_THREAD, Format('anonymous method passed to %s has no top-level try..except -- an exception ' +
-        'escaping it is lost or kills the worker; catch it inside', [NodeStr(Call.ChildByField('entity'))]));
+    if (not Guarded(ALambda.ChildByField('body')) or RaisesAgain(ALambda.ChildByField('body'))) and not Harmless(ALambda.ChildByField('body'), '') then
+      Emit(ALambda, RULE_THREAD, Format('anonymous method passed to %s has %s -- an exception ' +
+        'escaping it is lost or kills the worker; catch it inside', [NodeStr(Call.ChildByField('entity')), Lack(ALambda.ChildByField('body'))]));
   end;
 
   { Walks a destructor body; AProtected = inside the try part of a try..except. }
