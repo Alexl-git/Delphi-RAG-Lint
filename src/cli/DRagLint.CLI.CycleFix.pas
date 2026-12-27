@@ -428,6 +428,12 @@ begin
           if GetEnvironmentVariable('DRAGLINT_CYCLEFIX_REINDEXED') <> '' then
             'the file is still stale after a re-index: another process writes it' else
             'the file changed after it was indexed; reindex the project (drag-lint index --project ...) and retry', 0));
+    { 2.9 W42C: a unit outside the group that the plan edits (a user of it) may have a namesake too }
+    for var P in pView.TouchedPaths do
+    begin
+      var Twins:= AmbiguousStems(pStore, [ChangeFileExt(ExtractFileName(StringReplace(P, '/', '\', [rfReplaceAll])), '')]);
+      if Twins <> '' then L.Add(MakeRefusal('ambiguous-target', P, Twins, 0));
+    end;
     Result:= L.ToArray;
   finally
     L.Free;
@@ -2978,11 +2984,11 @@ begin
   var Opts: TCycleFixOptions:= pOpts;
   Opts.Platform:= CycleFixPlatform(pOpts); { ruling a3: every build, child run and JSON echo use ONE platform }
   { 2.9 W42C: the plan knows units by name; two indexed files of one name = the wrong one could be written }
-  var Namesakes:= CycleNamesakeRefusal(pStore, pSccs,
-    if pOpts.CycleGiven then pOpts.CycleIndex else if pOpts.UnitStem <> '' then GroupOfUnit(pSccs, pOpts.UnitStem) else 0);
+  var Namesakes:= CycleNamesakeText(pStore, pSccs,
+    if pOpts.CycleGiven then pOpts.CycleIndex else if pOpts.UnitStem <> '' then GroupOfUnit(pSccs, pOpts.UnitStem) else 0, {AEveryGroup=}False);
   if Namesakes <> '' then
   begin
-    ReportError(Opts, Namesakes);
+    ReportError(Opts, 'cycles --fix: ' + Namesakes + ' -- nothing written; index the project alone (index --project <x.dproj> --db <db> --rebuild)');
     Exit(CExitError);
   end;
   { 1.52 (owner ruling B9b): neither switch = R3 for a group it breaks, the planner for every other group; --part

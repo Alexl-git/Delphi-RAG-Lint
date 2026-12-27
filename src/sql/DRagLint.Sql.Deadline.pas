@@ -13,6 +13,11 @@ uses
   System.Classes,
   System.SyncObjs;
 
+var
+  /// <summary>True only in the one-shot command (set by drag-lint.dpr). In every other host the deadline does
+  /// nothing: a host that serves more than one request must never be ended.</summary>
+  GSqlDeadlineMayEndProcess: Boolean = False; // dl:ok mutable-global-variable@b303 -- set once by the program's main block before any thread starts, then only read
+
 type
   /// <summary>Armed while one statement runs; freeing it disarms it.</summary>
   /// <remarks>Create and free on the thread that runs the statement.</remarks>
@@ -37,6 +42,7 @@ uses
 constructor TSqlDeadline.Create(pAfterMs: Cardinal; const pMessage: string; pExitCode: Integer);
 begin
   inherited Create;
+  if not GSqlDeadlineMayEndProcess then Exit;
   FDone := TEvent.Create(nil, True, False, '');
   FWatch:= TThread.CreateAnonymousThread(
     procedure // dl:ok exception-escapes-thread@0487 -- the thread only waits, writes one line and ends the process; if the write raises, the statement runs on and SQLite's own cap still applies

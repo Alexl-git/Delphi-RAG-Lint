@@ -27,6 +27,12 @@ type
     procedure LongMatch_IsStopped(const pSql: string);
     /// <summary>A match that finishes within the cap answers as before.</summary>
     [Test] procedure ShortMatch_Answers;
+    /// <summary>The command opens the database read only: a run ended at the cap leaves its bytes, writes no --output
+    /// file, and the next statement answers.</summary>
+    [Test] procedure Ended_LeavesNothingHalfWritten;
+    /// <summary>Only the sql verb uses the unit that can end the process, only the CLI dispatch calls that verb, and only
+    /// the one-shot program allows the end. MCP, serve, LSP and the index rules of lint-all reach none of it.</summary>
+    [Test] procedure OnlyTheOneShotCommand_MayEndTheProcess;
   end;
 
 implementation
@@ -34,6 +40,10 @@ implementation
 uses
   System.SysUtils,
   System.Diagnostics,
+  System.IOUtils,
+  System.Hash,
+  System.RegularExpressions,
+  DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common;
 
@@ -71,6 +81,39 @@ begin
     '--db', FFx.Db, '--timeout-ms', CAP_MS.ToString, '--json'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Ran.ExitCode, Ran.StdErr);
   Assert.Contains(Ran.StdOut, '3');
+end;
+
+procedure TDLV290W42cSqlLikeTest.Ended_LeavesNothingHalfWritten;
+begin
+  var Before: string:= THashSHA2.GetHashStringFromFile(FFx.Db);
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['sql', '--query', 'SELECT printf(''%.*c'',4000000,''a'') LIKE ''%''||printf(''%.*c'',20000,''a'')||''b''',
+    '--db', FFx.Db, '--timeout-ms', CAP_MS.ToString, '--output', FFx.P('out.txt')], FFx.Work, RUN_MS);
+  Assert.AreEqual(EXIT_NO_ANSWER, Ran.ExitCode, Ran.StdOut + Ran.StdErr);
+  Assert.IsFalse(TFile.Exists(FFx.P('out.txt')), 'an output file was left');
+  Assert.AreEqual(Before, THashSHA2.GetHashStringFromFile(FFx.Db), 'the database changed');
+  Ran:= TDLProcess.Run(TT3.Exe, ['sql', '--query', 'SELECT COUNT(*) FROM files', '--db', FFx.Db], FFx.Work, RUN_MS);
+  Assert.AreEqual(0, Ran.ExitCode, Ran.StdErr);
+end;
+
+procedure TDLV290W42cSqlLikeTest.OnlyTheOneShotCommand_MayEndTheProcess;
+var
+  Deadline, Verb, Allows: string;
+begin
+  Deadline:= '';
+  Verb    := '';
+  Allows  := '';
+  for var F: string in TDirectory.GetFiles(TDLPaths.Repo('src'), '*', TSearchOption.soAllDirectories) do
+  begin
+    if not (F.EndsWith('.pas', True) or F.EndsWith('.dpr', True) or F.EndsWith('.dpk', True)) then Continue;
+    var Name: string:= ExtractFileName(F) + ' ';
+    var Text: string:= TFile.ReadAllText(F, TEncoding.ANSI);
+    if TRegEx.IsMatch(Text, ':=\s*TSqlDeadline\.Create\b') then Deadline:= Deadline + Name;
+    if TRegEx.IsMatch(Text, '\bDoSql\s*\(\s*Args\b') then Verb:= Verb + Name;
+    if TRegEx.IsMatch(Text, 'GSqlDeadlineMayEndProcess\s*:=\s*True') then Allows:= Allows + Name;
+  end;
+  Assert.AreEqual('DRagLint.CLI.Sql.pas ', Deadline);
+  Assert.AreEqual('DRagLint.CLI.pas ', Verb);
+  Assert.AreEqual('drag-lint.dpr ', Allows);
 end;
 
 initialization

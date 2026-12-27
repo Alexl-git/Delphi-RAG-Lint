@@ -1230,5 +1230,6 @@ begin
     Decimal '.', thousands ','. Dates keep the OS format; nothing parses them. }
   FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
   FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
+  GSqlDeadlineMayEndProcess := True; { this process runs one command: sql may end it at its time cap }
   ExitCode := DRagLint.CLI.Run;
 end.

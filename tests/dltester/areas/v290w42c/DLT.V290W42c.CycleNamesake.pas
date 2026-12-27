@@ -28,6 +28,14 @@ type
     [TestCase('apply', '--apply,')]
     [TestCase('apply one group', '--apply,1')]
     procedure Refused(const pMode, pCycle: string);
+    /// <summary>A second file of a unit that is in no cycle, and one of a unit of another cycle, refuse nothing.</summary>
+    [Test] procedure OtherNamesake_DoesNotRefuse;
+    /// <summary>--plan and --causes name the unit and both files, exit 2, instead of picking one.</summary>
+    /// <param name="pSwitch">--plan or --causes.</param>
+    [Test]
+    [TestCase('plan', '--plan')]
+    [TestCase('causes', '--causes')]
+    procedure Report_NamesBothFiles(const pSwitch: string);
   end;
 
 implementation
@@ -90,6 +98,44 @@ begin
   Assert.Contains(Ran.StdOut, 'proj\zz\DemoLogger.pas');
   Assert.Contains(Ran.StdOut, 'proj\DemoLogger.pas');
   Assert.Contains(Ran.StdOut, 'nothing written');
+end;
+
+procedure TDLV290W42cCycleNamesakeTest.OtherNamesake_DoesNotRefuse;
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('v290w42cother');
+  try
+    for var Src: string in TDirectory.GetFiles(TDLPaths.Repo('circular-demo')) do
+      if Src.EndsWith('.pas', True) or Src.EndsWith('.dpr', True) or Src.EndsWith('.dproj', True) then
+      begin
+        Fx.Put('proj\x.tmp', '');
+        TFile.Copy(Src, Fx.P('proj\' + ExtractFileName(Src)), True);
+      end;
+    Fx.Put('proj\a\Zed.pas', 'unit Zed;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    Fx.Put('proj\b\Zed.pas', 'unit Zed;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+    Assert.AreEqual(0, Fx.Index(Fx.P('proj')).Code, 'indexed');
+    var Args: TArray<string>:= ['cycles', '--fix', '--project', Fx.P('proj\CircularDemo.dproj'), '--db', Fx.Db, '--library-db', 'none',
+      '--build-timeout', '600', '--cycle', '1'];
+    var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, Args, Fx.Work, RUN_MS);
+    Assert.DoesNotContain(Ran.StdOut, 'indexed files');
+    Assert.AreEqual(0, Ran.ExitCode, Ran.StdOut + Ran.StdErr);
+    { a namesake of a unit of cycle 1 only: cycle 2 is still planned }
+    Fx.Put('proj\c\DemoLogger.pas', TFile.ReadAllText(Fx.P('proj\DemoLogger.pas'), TEncoding.ANSI));
+    Assert.AreEqual(0, Fx.Index(Fx.P('proj')).Code, 'indexed again');
+    Args[High(Args)]:= '2';
+    Ran:= TDLProcess.Run(TT3.Exe, Args, Fx.Work, RUN_MS);
+    Assert.DoesNotContain(Ran.StdOut, 'indexed files');
+    Assert.AreNotEqual(2, Ran.ExitCode, Ran.StdOut + Ran.StdErr);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLV290W42cCycleNamesakeTest.Report_NamesBothFiles(const pSwitch: string);
+begin
+  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['cycles', pSwitch, '--db', FFx.Db, '--library-db', 'none'], FFx.Work, RUN_MS);
+  Assert.AreEqual(EXIT_REFUSED, Ran.ExitCode, Ran.StdOut + Ran.StdErr);
+  Assert.Contains(Ran.StdErr, 'proj\zz\DemoLogger.pas');
+  Assert.Contains(Ran.StdErr, 'proj\DemoLogger.pas');
 end;
 
 initialization
