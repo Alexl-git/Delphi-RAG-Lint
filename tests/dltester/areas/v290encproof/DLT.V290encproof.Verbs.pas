@@ -91,9 +91,9 @@ type
   end;
 
 var
-  GJudged: TArray<TJudged>; // dl:ok mutable-global-variable -- filled once, by the first test that runs
+  GJudged: TArray<TJudged>; // filled once, by the first test that runs
 
-constructor TProvider.Create;  // dl:ok missing-inherited-ctor -- TTestDataProvider.Create is abstract
+constructor TProvider.Create;  // dl:ok missing-inherited-ctor@3340 -- the inherited constructor is abstract
 begin
 end;
 
@@ -102,7 +102,7 @@ begin
   if FCases = nil then
     for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) + EncFixCases(TDLPaths.RepoRoot) do
       if (GetEnvironmentVariable(FULL) = '1') or not (C.Name.StartsWith('fix1:') or C.Name.Contains('(1)') or
-        (C.Name.StartsWith('trap:') and not TRegEx.IsMatch(C.Name, 'unused-local|rename|change-signature'))) then FCases:= FCases + [C];
+        (C.Name.StartsWith('trap:') and not TRegEx.IsMatch(C.Name, 'unused-local|rename|change-signature'))) then FCases:= FCases + [C];  // dl:ok regex-created-in-loop@d275 -- a short list, read once
   Result:= FCases;
 end;
 
@@ -194,7 +194,7 @@ begin
         R:= Proof.Check(F.Kind, Place, F.Eol);
       end;
       var Line: string:= string.Join(' ', [ENC_KIND_NAMES[F.Kind], ENC_PLACE_NAMES[Place], ENC_EOL_NAMES[F.Eol], ENC_VERDICT_NAMES[R.Verdict], R.Detail]);
-      if R.Verdict in [evWrong, evSilent] then Result.Bad:= Result.Bad + #13#10 + Line; // dl:ok concat-in-loop -- a handful of lines
+      if R.Verdict in [evWrong, evSilent] then Result.Bad:= Result.Bad + #13#10 + Line; // a handful of lines
       if R.Verdict <> evNothing then Inc(Result.Proved)
       else Result.Said:= Line;
     end;
@@ -217,7 +217,7 @@ begin
     begin
       var Key: string:= Cases[I].Steps[0];
       if not Key.StartsWith('index|') then Key:= Cases[I].Name;
-      for var F: TPair<string, string> in Cases[I].Files do Key:= Key + #0 + F.Key + #0 + F.Value; // dl:ok concat-in-loop -- a handful of files
+      for var F: TPair<string, string> in Cases[I].Files do Key:= Key + #0 + F.Key + #0 + F.Value; // a handful of files
       var Members: TList<Integer>;
       { a long group would be the last to end: it goes on as another one, with an index run of its own }
       if not Groups.TryGetValue(Key, Members) or (Members.Count >= GROUP_MAX) then
@@ -282,8 +282,7 @@ const
         var Now: TBytes:= TFile.ReadAllBytes(Path);
         var IsTwin: Boolean:= TEncoding.ANSI.GetString(Now).Contains(ENC_WORD);
         Now:= Now + TEncoding.ASCII.GetBytes('{ added }' + (if pEol = elLf then #10 else #13#10));
-        if IsTwin then Now:= TEncoding.ASCII.GetBytes(TEncoding.ASCII.GetString(Now).Replace('{ added }'#10, '{ added }'#13#10))
-        else Now:= pDamage(Now);
+        Now:= if IsTwin then TEncoding.ASCII.GetBytes(TEncoding.ASCII.GetString(Now).Replace('{ added }'#10, '{ added }'#13#10)) else pDamage(Now);
         if Now <> nil then TFile.WriteAllBytes(Path, Now);
         Result:= Default(TEncRun);
       end);

@@ -160,7 +160,7 @@ end;
 
 var
   { the answers for the twin, then for each of KINDS }
-  GAnswers: TArray<TArray<string>>; // dl:ok mutable-global-variable -- filled once, by the first test that runs
+  GAnswers: TArray<TArray<string>>; // filled once, by the first test that runs
 
 procedure CompareTwin(const pRule: string);
 begin

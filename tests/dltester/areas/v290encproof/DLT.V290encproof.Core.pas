@@ -104,9 +104,9 @@ type
     type
       TState = TDictionary<string, TBytes>;
       TTwin = class
-        Before: TState;
-        After: TState;
-        Run: TEncRun;
+        Before: TState;  // dl:ok public-field@aad8 -- plain record of one run, used in this unit only
+        After: TState;  // dl:ok public-field@fb0a -- plain record of one run, used in this unit only
+        Run: TEncRun;  // dl:ok public-field@d8cd -- plain record of one run, used in this unit only
         destructor Destroy; override;
       end;
     var
@@ -114,7 +114,7 @@ type
       FRun: TEncRunner;
       FCase: TEncCase;
       FTwins: TObjectDictionary<TEncPlace, TTwin>;
-    class var FSerial: Integer; // dl:ok mutable-global-variable -- numbers the scratch folders of one process
+    class var FSerial: Integer; // numbers the scratch folders of one process
     function Execute(pPlace: TEncPlace; const pMake: TFunc<string, string, TBytes>; const pWord: string): TTwin;
     function TwinOf(pPlace: TEncPlace): TTwin;
   public
@@ -182,6 +182,7 @@ const
   MIXED_STEP = 3;
   DETAIL_LEN = 150;
   KEY_LEN = 9;
+  FIRST_NOT_ASCII = $80;
   { suffix of the folder that keeps the indexed state }
   KEPT = '-kept';
   { the braces and the space of a comment before the code }
@@ -293,7 +294,7 @@ begin
     ScanLine(Lines[I], Lex, Slashes, Quote);
     var Line: string:= Lines[I];
     var Bare: string:= Line.Trim;
-    if (Bare = '') or (Start <> lxCode) or Bare.StartsWith('{$') or Bare.Contains('''''''') or Bare.StartsWith('//')
+    if (Bare = '') or (Start <> lxCode) or Bare.StartsWith('{$') or Bare.Contains('''''''') or Bare.StartsWith('//')  // dl:ok boolean-expression-complexity@226b -- one test for each kind of difference
       or MatchText(Bare, ['interface', 'implementation']) then Continue;
     if SameText(Bare, 'uses') then InUses:= True;
     if (Quote > 0) and not InUses and (pPlace in [epLiteral, epAll]) then Insert(ENC_WORD, Line, Quote);
@@ -327,7 +328,7 @@ begin
   Result:= '';
   var Lines: TArray<string>:= pText.Split([#13#10]);
   for var I: Integer:= 0 to High(Lines) do
-    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if I mod MIXED_STEP = 1 then #10 else #13#10); // dl:ok concat-in-loop -- fixture text of a few hundred lines
+    Result:= Result + Lines[I] + (if I = High(Lines) then '' else if I mod MIXED_STEP = 1 then #10 else #13#10);  // dl:ok concat-in-loop@ec41 -- a handful of short texts
 end;
 
 { hashes of lines and new GUIDs depend on the text by design: same length, neutral value }
@@ -341,7 +342,7 @@ function Shown(const pRaw: string): string;
 begin
   Result:= '';
   for var C: Char in Copy(pRaw, 1, DETAIL_LEN) do
-    Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C)); // dl:ok concat-in-loop -- at most DETAIL_LEN characters
+    Result:= Result + (if (C < ' ') or (C > '~') then '<' + IntToHex(Ord(C), 2) + '>' else string(C));  // dl:ok concat-in-loop@aca0 -- a handful of short texts
 end;
 
 destructor TEncProof.TTwin.Destroy;
@@ -384,7 +385,7 @@ begin
   begin
     var Bytes: TBytes:= pMake(F.Key, EncSeed(F.Key, F.Value, pPlace));
     Texts:= Texts + [TPair<string, TBytes>.Create(F.Key, Bytes)];
-    Key:= Key + F.Key + '|' + Raw(Bytes) + '|'; // dl:ok concat-in-loop -- a handful of files
+    Key:= Key + F.Key + '|' + Raw(Bytes) + '|'; // a handful of files
   end;
   { an index run takes seconds and holds the paths: files that were indexed before come back into the same folder }
   var Indexed: Boolean:= FCase.Steps[0].StartsWith('index|');
@@ -414,11 +415,11 @@ begin
     begin
       if I = High(FCase.Steps) then Result.Before:= ReadAll(Dir);
       var Step: string:= FCase.Steps[I].Replace('{L}', Found);
-      var Column: TMatch:= TRegEx.Match(Step, '\{C(\d+)\}');
+      var Column: TMatch:= TRegEx.Match(Step, '\{C(\d+)\}');  // dl:ok regex-created-in-loop@bf93 -- at most four steps, each starts an engine
       if Column.Success then Step:= Step.Replace(Column.Value, IntToStr(StrToInt(Column.Groups[1].Value) + Moved));
       if Step.StartsWith('?') then
       begin
-        var Hit: TMatch:= TRegEx.Match(FRun(Step.Substring(1).Replace('{D}', Dir).Split(['|']), Dir).Text, '"start_line"\s*:\s*(\d+)');
+        var Hit: TMatch:= TRegEx.Match(FRun(Step.Substring(1).Replace('{D}', Dir).Split(['|']), Dir).Text, '"start_line"\s*:\s*(\d+)');  // dl:ok regex-created-in-loop@e539 -- at most four steps, each starts an engine
         if Hit.Success then Found:= Hit.Groups[1].Value;
         Continue;
       end;
@@ -531,7 +532,7 @@ begin
   Result:= pText.Replace(ENC_WORD, pWord).Replace(UpperCase(ENC_WORD), UpperCase(pWord)).Replace(LowerCase(ENC_WORD), LowerCase(pWord));
 end;
 
-function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;
+function TEncProof.Check(pKind: TEncKind; pPlace: TEncPlace; pEol: TEncEol): TEncResult;  // dl:ok cyclomatic-complexity@8c55 -- the oracle: one guard for each allowed form of a file, read from top to bottom
 begin
   Result:= Default(TEncResult);
   var Twin: TTwin:= TwinOf(pPlace);
@@ -582,9 +583,9 @@ begin
       if (Old = nil) and (Length(Now) > 0) and (Now[0] = $EF) then
         { the engine and the compiler read ANSI bytes in the system's code page, whatever they were meant to be }
         WantBytes:= EncBytes(WithWord(WantText, if pKind = ekAnsi1251 then TEncoding.ANSI.GetString(EncBytes(Word, pKind)) else Word), ekBomCyrillic);
-      if (Old = nil) and not WantText.Contains(ENC_WORD) and (Length(Now) > 0) and (Now[0] < $80) then WantBytes:= TEncoding.ASCII.GetBytes(WantText);
+      if (Old = nil) and not WantText.Contains(ENC_WORD) and (Length(Now) > 0) and (Now[0] < FIRST_NOT_ASCII) then WantBytes:= TEncoding.ASCII.GetBytes(WantText);
       { an ASCII file has no encoding yet: the system's code page is right too, when it holds the word }
-      if SameText(F.Key, FCase.AsciiFile) and (TEncoding.ANSI.GetString(TEncoding.ANSI.GetBytes(Word)) = Word) and (Length(Now) > 0) and (Now[0] < $80) then
+      if SameText(F.Key, FCase.AsciiFile) and (TEncoding.ANSI.GetString(TEncoding.ANSI.GetBytes(Word)) = Word) and (Length(Now) > 0) and (Now[0] < FIRST_NOT_ASCII) then
         WantBytes:= TEncoding.ANSI.GetBytes(WithWord(WantText, Word));
       var Want: string:= Neutral(Raw(WantBytes));
       var Got : string:= Neutral(Raw(Now));
