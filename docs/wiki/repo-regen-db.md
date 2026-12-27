@@ -188,9 +188,10 @@ drag-lint repo regen-plan (--repo F | --project P) [--source "Database=..."] [--
   `25-generators`, `30-load.json`, `35-none-records` (2.9, only with none records in the repository), `40-keys`, `45-computed`, `50-checks`, `55-fks`, `57-indices`, `60-generators`
   (formula only), `70-procedural`, `80-grants`, `90-comments`, `report.txt`, `schema.facts` (the target's canonical
   facts, what verify compares), `plan.json` (inputs, changes, steps and the PLAN HASH over every other file).
-  7-bit ASCII, CRLF, deterministic: the same inputs give the same bytes. A character above 127 in a default, a
-  check, a comment or a procedure is written as `?`; `regen-plan` and `repo ddl` name such statements on stderr and
-  `report.txt` lists them all. Correct the file before it runs.
+  CRLF, deterministic: the same inputs give the same bytes. A file is 7-bit ASCII; with a character above 127 in a
+  default, a check, a comment or a procedure it is UTF-8 without a byte order mark (2.10; such a character was written as
+  `?` before). Its first line then says to run it with `isql -ch UTF8`; `regen-build` needs nothing. `regen-plan` and
+  `repo ddl` name such statements on stderr, `report.txt` lists them all.
 * External tables are left out (reported); a foreign key onto a table or key the target lacks is left out (reported).
 * A plan directory that holds `journal.txt` (a build started from it) is never overwritten.
 

@@ -35,7 +35,7 @@ Per accepted candidate, in one unit:
 * `<Unit>Tests.pas`: per enum a DUnitX fixture: byte / integer round trip, text round trip, fillers invalid,
   out of range raises, and a `TComponent` stream round trip (`WriteComponent` / `ReadComponent` of a published
   property of the enum).
-* Output is 7-bit ASCII, CRLF, DocInsight-commented.
+* Output is 7-bit ASCII, CRLF, DocInsight-commented; with a name above 127 it is UTF-8 with a byte order mark (2.10, a `?` before).
 
 ## What is skipped (listed with the reason, exit 0)
 

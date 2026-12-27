@@ -29,7 +29,7 @@ TDLV290OrmNames.UpdateChangesNothing
 	.Win64
 TDLV290RegenNone.EmptyBuildHasRecords
 TDLV290RegenNone.IncompleteRecordIsRefused
-TDLV290RegenNone.LostCharacterIsNamed
+TDLV290RegenNone.WideCharacterIsKept
 TDLV290RegenNone.PlanWithoutRecordsIsUnchanged
 TDLV290RegenNone.RepeatedDdlReadsEveryFile
 TDLV290RegenNone.SourceBuildAddsMissingRecords

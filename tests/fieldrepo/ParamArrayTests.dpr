@@ -261,7 +261,7 @@ begin
   { plan }
   LPlan := PABuildPlan('uFolders', FIXTURE_PAS, LBlock);
   Check('plan: header', StartsStr('--- a/uFolders.pas'#13#10'+++ b/uFolders.pas'#13#10, LPlan), LPlan);
-  Check('plan: hunk at line 7', ContainsStr(LPlan, Format('@@ -7,0 +7,%d @@', [Length(GOLDEN) + 4])), LPlan);
+  Check('plan: hunk at line 7', ContainsStr(LPlan, Format('@@ -7,0 +7,%d @@', [Length(GOLDEN) + 6])), LPlan);
   Check('plan: lines are additions', ContainsStr(LPlan, '+{'#13#10));
   Check('plan: no insertion point -> empty', PABuildPlan('x', 'unit x; interface implementation', LBlock) = '');
 
@@ -277,8 +277,12 @@ begin
   LStatus := PAApplyPlan(FIXTURE_PAS, LBlock, LGate, LNew);
   Check('apply: gate accepts -> applied', LStatus = pasApplied);
   Check('apply: block inserted before end.',
-    (ContainsStr(LNew, '{'#13#10'const')) and (ContainsStr(LNew, #13#10'}'#13#10'end.')) and (LNew <> FIXTURE_PAS));
-  Check('apply: unit head preserved', ContainsStr(LNew, 'implementation'#13#10#13#10#13#10'{'), LNew);
+    (ContainsStr(LNew, '{'#13#10'const')) and (ContainsStr(LNew, #13#10'}'#13#10'// endregion DL-PARAM-ARRAY'#13#10'end.')) and (LNew <> FIXTURE_PAS));
+  Check('apply: unit head preserved', ContainsStr(LNew, 'implementation'#13#10#13#10#13#10'// region DL-PARAM-ARRAY '), LNew);
+  LText := '';
+  Check('apply: the same block again -> up to date, the gate is not asked',
+    (PAApplyPlan(LNew, LBlock, LGate, LText) = pasUpToDate) and (LText = LNew) and (GGateCalls = 2));
+  Check('plan: the same block again -> empty', PABuildPlan('uFolders', LNew, LBlock) = '');
   Check('apply: no end. -> no insertion point',
     PAApplyPlan('unit x;', LBlock, LGate, LText) = pasNoInsertPoint);
 

@@ -144,9 +144,9 @@ begin
   Check(TT3.Go(FFx, ['repo', 'restore', '--repo', FFx.P(REPO), '--in', FFx.P('r.txt')]), 'repo restore');
   for var Dir: string in ['orm', 'srv', 'cli'] do
     TDirectory.CreateDirectory(FFx.P(Dir));
-  Check(TT3.Go(FFx, ['repo', 'gen-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P('orm'), '--apply', '--no-backup',
+  Check(TT3.Go(FFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', FFx.P(REPO), '--code-dir', FFx.P('orm'), '--apply', '--no-backup',
     '--no-manifest']), 'gen-orm');
-  Check(TT3.Go(FFx, ['repo', 'gen-dataservice', '--repo', FFx.P(REPO), '--server-dir', FFx.P('srv'), '--client-dir',
+  Check(TT3.Go(FFx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', FFx.P(REPO), '--server-dir', FFx.P('srv'), '--client-dir',
     FFx.P('cli'), '--code-dir', FFx.P('orm'), '--apply', '--no-backup', '--no-manifest']), 'gen-dataservice');
   FServer:= FFx.Text(SRV);
   FKeyServer:= FFx.Text(KEY_SRV);

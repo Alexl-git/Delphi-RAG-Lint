@@ -1,0 +1,46 @@
+unit iLATER;
+
+interface
+
+uses
+  IuMicObject;
+
+type
+
+  /// <summary>One row of table LATER.</summary>
+  ImcLATER = interface(IMicObject)
+    ['{4E8311B6-BF38-4AFE-BC9C-9D7B7BD36D49}']
+    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>
+    /// <param name="pValue">The row to copy from; must not be nil.</param>
+    procedure Assign(const pValue: ImcLATER);
+{$REGION 'DB-RAD 2 hash=fe985d5fe45e4e93'}
+    function GetID                       : integer;
+    procedure SetID(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.ID, part of the primary key.
+/// </summary>
+{$ENDREGION}
+    property ID                       : integer                   read GetID                        write SetID                       ;
+    function GetMODIFIED                 : double;
+    procedure SetMODIFIED(const Value: double);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.MODIFIED.
+/// </summary>
+{$ENDREGION}
+    property MODIFIED                 : double                    read GetMODIFIED                  write SetMODIFIED                 ;
+    function GetNOTE                     : string;
+    procedure SetNOTE(const Value: string);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column LATER.NOTE.
+/// </summary>
+{$ENDREGION}
+    property NOTE                     : string                    read GetNOTE                      write SetNOTE                     ;
+{$ENDREGION 'DB-RAD 2'}
+end;
+
+implementation
+
+end.

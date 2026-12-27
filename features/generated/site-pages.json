@@ -476,8 +476,8 @@
     "version": "2.4.0"
   },
   "features/enum-gen.md": {
-    "hash": "c8b19fac819138fd114ab2ebc21b7a516699290b3d1fd8f35e26858bb7319dd4",
-    "version": "2.4.0"
+    "hash": "0830b4180b18665d6567d72f42acb9c4edae91ec0a657851e5c31aee8f81760e",
+    "version": "2.9.0"
   },
   "features/exception-facts.md": {
     "hash": "d3fa776211d0cd641d2b5d4fe04f5c8085071b0f4693a367ab5d99a8d4d1da71",
@@ -540,8 +540,8 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "fa7dd645f77956b17f902a417f84ef499dd12fd95f4dda56f2cdee955f49b670",
-    "version": "2.8.0"
+    "hash": "208bb99414bddd6de767c606d1bd75441980f85ca5f1d04ad4bbf0039811959d",
+    "version": "2.9.0"
   },
   "features/fieldrepo-describe.md": {
     "hash": "d339098a09859822ae537876833540836f2ce82f3a031043ff9833de1d996539",
@@ -1152,8 +1152,8 @@
     "version": "2.4.0"
   },
   "features/repo-alter-table-bytetag.md": {
-    "hash": "5ef231b1116f8c18415fbe98f0cf4bd001a4be9216cfd5632ea07db503c5ab32",
-    "version": "2.4.0"
+    "hash": "57ce66cf73ced7083274d6c92455baaca03d5c12fa27c81f1a1887bc75044970",
+    "version": "2.9.0"
   },
   "features/repo-alter-table.md": {
     "hash": "26c883f4ce0af2f498550c25ff07785560d70c5307fc54385a0da1a3ffb02f82",
@@ -1192,8 +1192,8 @@
     "version": "2.7.0"
   },
   "features/repo-gen-fib-consumer.md": {
-    "hash": "15f5e1a877f3d78bed2774cd53fbd22830d543a136346ac9dc00338f9068003d",
-    "version": "2.7.0"
+    "hash": "641abc3b371945b7e54528a5c6fea95596c68113bc5d5896e422ef821218fe3c",
+    "version": "2.9.0"
   },
   "features/repo-gen-lookup-layer.md": {
     "hash": "523fe6a73b4cd18114573cc0a2e8a71263a2ff8a06e337bcfdd54e9f16af6c8a",
@@ -1232,8 +1232,8 @@
     "version": "2.7.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "7325706bdc33bfedf3982de608ad612378f4a2b4c436606131ad172a6794d189",
-    "version": "2.8.0"
+    "hash": "a1a4b838b7116116fa9a6d5b70d02ec241f9a222d9d5abb385cc7b4c2e2f0b0e",
+    "version": "2.9.0"
   },
   "features/repo-sync-events.md": {
     "hash": "e09fe1293005bc0890259317fb1095a3c53eccc74494f0f31a55358c418dc407",

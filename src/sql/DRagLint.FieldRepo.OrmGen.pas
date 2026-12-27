@@ -369,6 +369,9 @@ type
     function BoundRefs: TArray<string>;
     { 2.6 ORMBIND26: UnitResolver, but a name of BoundRefs is always in the unit the binding names; nil without a resolver }
     function BoundResolver: TOrmUnitResolver;
+    { 2.10: the names the property of a column has had: the present one, then the plain one of 2.8 when no other column has it now
+      (MODIFIED is MODIFIED_2 since 2.9) }
+    function NamesOverTime(pField: TOrmField): TArray<string>;
     { 2.6 ORMBIND26: what a rewrite from pOld to pNew would drop of a domain binding or timestamp routine nobody declares
       any more, as the text of a REFUSED line; '' = nothing }
     function LostBinding(const pOld, pNew, pTimeStampBind: string): string;  // dl:ok feature-envy@2057 -- REVIEWED 2026-12-24 SELFLZ26: a check of the generator over one field; it needs the run options that live here
@@ -1366,7 +1369,8 @@ type
     procedure GenerateBaseUnit(pServer: Boolean; pOut: TStringList);
     /// <summary>Supplies the GUID of a new interface; nil = CreateGUID. Tests pin it.</summary>
     property GuidProvider: TFunc<TGUID> read FGuidProvider write FGuidProvider;
-    /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] (the default) writes both forms.</summary>
+    /// <summary>2.7 ORMBIN27: the stream form of the run (--stream-form, --base-units). [] writes both forms; the command line
+    /// sets the binary form when nothing is named (2.10).</summary>
     property Form: TOrmFormOptions read FForm write FForm;
     /// <summary>2.7: what the last UpdateRegions removed or rewrote for Form, one line each.</summary>
     property FormChanges: TArray<string> read FFormChanges;
@@ -1522,6 +1526,8 @@ type
     CallerFixes: TArray<string>;
     /// <summary>update-orm --stream-form (2.7): one line per thing removed or rewritten for the binary form.</summary>
     FormChanges: TArray<string>;
+    /// <summary>update-orm (2.10): the unit holds the older stream form and keeps it, because nothing names a form.</summary>
+    FormKept: Boolean;
   end;
 
 /// <summary>True when a line opens a numbered region: a '{$REGION' named DB-RAD or DLFR and an ORM id, nothing else
@@ -1908,6 +1914,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.Core.OutputEncoding,
   DRagLint.FieldRepo.FbTypes,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
@@ -2350,9 +2357,27 @@ begin
   Result:= TRegEx.IsMatch(pText, '^\s*((summary|remarks)\s+here\b|$)', [roIgnoreCase]);
 end;
 
+{ 2.10: the units are 7-bit ASCII; each character above 127 of pText as pForm writes its code }
+function AsciiText(const pText, pForm: string): string;
+begin
+  if not HasWideCharacter(pText) then
+    Exit(pText);
+  var Text: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var C: Char in pText do
+      if HasWideCharacter(C) then
+        Text.AppendFormat(pForm, [Ord(C)])
+      else
+        Text.Append(C);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
+end;
+
 function XmlText(const pText: string): string;
 begin
-  Result:= pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
+  Result:= AsciiText(pText.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;'), '&#x%.4x;');
   Result:= TRegEx.Replace(Result, '[\r\n]+', ' ').Trim;
 end;
 
@@ -2873,6 +2898,29 @@ begin
     end;
 end;
 
+function TOrmGenerator.NamesOverTime(pField: TOrmField): TArray<string>;
+begin
+  Result:= [pField.GetCurrentFieldName];
+  var Plain: string:= OrmIdentifier(pField.FFieldName);
+  for var Other: TOrmField in FFieldList do
+    if SameText(Other.GetCurrentFieldName, Plain) then
+      Exit;
+  Result:= Result + [Plain];
+end;
+
+type
+  { SaveRegionBindRoutine or ResetRegionRoutine }
+  TRoutineFinder = function(const pText, pColumn: string): string;
+
+{ the first routine pFind finds in pText under one of the names, '' = none }
+function RoutineUnder(const pNames: TArray<string>; const pText: string; pFind: TRoutineFinder): string;
+begin
+  Result:= '';
+  for var Name: string in pNames do
+    if Result = '' then
+      Result:= pFind(pText, Name);
+end;
+
 function TOrmGenerator.LostBinding(const pOld, pNew, pTimeStampBind: string): string;
 const
   LEFT_ALONE = 'REFUSED, the unit is left unchanged: ';
@@ -2887,7 +2935,7 @@ const
   function LostSave(pField: TOrmField): string;
   begin
     Result:= '';
-    var Dropped: string:= SaveRegionBindRoutine(pOld, pField.GetCurrentFieldName);
+    var Dropped: string:= RoutineUnder(NamesOverTime(pField), pOld, SaveRegionBindRoutine);
     if (Dropped = '') or (SaveRegionBindRoutine(pNew, pField.GetCurrentFieldName) <> '') then
       Exit;
     if not SameText(pField.VAR_TYPE, 'TSQLTimeStamp') then
@@ -2914,19 +2962,21 @@ begin
   begin
     if Field.ISENUM then
       Continue;
-    var Name: string:= Field.GetCurrentFieldName;
-    if not Field.BindKnown and not HasColumn(Name + STORED_SUFFIX) and
-      TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Name + STORED_SUFFIX) + '\b') then
-    begin
-      var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Name) + '\s*:\s*([\w.]+)');
-      Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
-        [LEFT_ALONE, Name, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
-        Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
-    end;
+    var Names: TArray<string>:= NamesOverTime(Field);
+    var Name: string:= Names[0];
+    if not Field.BindKnown then
+      for var Used: string in Names do
+        if not HasColumn(Used + STORED_SUFFIX) and TRegEx.IsMatch(Code, '(?i)\b' + TRegEx.Escape(Used + STORED_SUFFIX) + '\b') then
+        begin
+          var M: TMatch:= TRegEx.Match(Code, '(?i)\bproperty\s+' + TRegEx.Escape(Used) + '\s*:\s*([\w.]+)');
+          Exit(Format('%scolumn %s is %s through a binding of its domain that is not known, so the rewrite would make it %s again; %s',
+            [LEFT_ALONE, Used, if M.Success then M.Groups[1].Value else 'converted', Field.VAR_TYPE,
+            Format(DOMAIN_WAY, [DomainOf(Field), 'type=...;read=...;write=...;same=...'])]));
+        end;
     Result:= LostSave(Field);
     if Result <> '' then
       Exit;
-    var Reset: string:= ResetRegionRoutine(pOld, Name);
+    var Reset: string:= RoutineUnder(Names, pOld, ResetRegionRoutine);
     if (Reset <> '') and not Field.BindKnown and (Field.DomainName <> '') and (ResetRegionRoutine(pNew, Name) = '') then
       Exit(Format('%sregion 3 resets column %s with %s and no binding of its domain is known; %s', [LEFT_ALONE, Name, Reset,
         Format(DOMAIN_WAY, [Field.DomainName, 'reset=<Unit>.' + Reset])]));
@@ -2944,7 +2994,7 @@ begin
     var IsTimeStamp: Boolean:= SameText(Field.VAR_TYPE, 'TSQLTimeStamp');
     if IsTimeStamp and (pTimeStampBind <> '') then
       Continue;
-    var Routine: string:= SaveRegionBindRoutine(pOld, Field.GetCurrentFieldName);
+    var Routine: string:= RoutineUnder(NamesOverTime(Field), pOld, SaveRegionBindRoutine);
     if Routine = '' then
       Continue;
     if IsTimeStamp then
@@ -5661,6 +5711,9 @@ begin
   end;
   if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
     Result:= '';
+  { a text default: 'Stra'#$00DF'e' }
+  if Result.StartsWith('''') then
+    Result:= AsciiText(Result, '''#$%.4x''');
 end;
 
 { 2.6 ORMRESID26: the lines region 3 held up to 2.5 for the date / time defaults of pFields (the column's own default text
@@ -7078,8 +7131,18 @@ begin
             Result:= '';
           end;
         AddOnly:= ORM_REGION_UNITS;
+        { 2.10: the units of the column types; a unit whose first bytes column is new did not compile }
+        var TypeUnits: TStringList:= TStringList.Create;
+        try
+          AddTypeUnits(TypeUnits, FFieldList);
+          AddOnly:= AddOnly + TypeUnits.ToStringArray;
+        finally
+          TypeUnits.Free;
+        end;
         if FForm <> [] then
-          AddOnly:= AddOnly + [ORM_FIELD_HELPER_UNIT, STREAM_TYPES_UNIT, 'System.Classes'];
+          AddOnly:= AddOnly + [ORM_FIELD_HELPER_UNIT, STREAM_TYPES_UNIT, 'System.Classes']
+        else
+          AddOnly:= AddOnly + ['MStreams']; { SetBytes / GetBytes of a first bytes column }
         if BindRefUnit(FTimeStampBind) <> '' then
           AddOnly:= AddOnly + [BindRefUnit(FTimeStampBind)];
         for var Ref: string in BoundRefs do
@@ -7089,8 +7152,7 @@ begin
           AddOnly:= AddOnly + [BIN_STREAM_UNIT];
         if UsesGeneratedEnumHelper then
           AddOnly:= AddOnly + [ORM_ENUM_HELPER_UNIT];
-        if HasVarType(FFieldList, 'TBcd') then { VarFMTBcdCreate of regions 8 / 9 }
-          AddOnly:= AddOnly + ['Data.FmtBcd'];
+
         { 2.5 ORMDEFTS25: region 3 calls EncodeDate / EncodeTime for a date default }
         if DefaultsNeedSysUtils(FFieldList) then
           AddOnly:= AddOnly + ['System.SysUtils'];
@@ -7251,6 +7313,8 @@ var
   HandScan: TOrmHandCodeScan;
   { 2.7 ORMBIN27: every table and unit of the run }
   AllTables, AllFiles: TArray<string>;
+  { 2.10: the row class unit of table T, which says in which stream form its units are }
+  ClassText: string;
 
   function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
   var
@@ -7304,6 +7368,7 @@ var
     OldL:= ReadUnitText(pFile);
     SetFiles:= SetFiles + [pFile];
     AllFiles:= AllFiles + [pFile];
+    Gen.Form:= OrmKeptForm(ClassText, OldL, pForm);
     Refusal:= EarlyRefusal(OldL);
     if Refusal <> '' then
       pSkipped.Add(pFile + ': ' + Refusal);
@@ -7344,6 +7409,7 @@ var
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
       Change.FormChanges:= Gen.FormChanges;
+      Change.FormKept:= (ofoKeepOld in pForm) and OrmHoldsOldForm(NewL);
       SetPlan:= SetPlan + [Change];
     except
       on E: EOrmRegionError do
@@ -7427,12 +7493,18 @@ begin
   Gen.UnitResolver:= pResolver;
   Gen.EnumSource:= OrmEnumSourceFile([pCodeDir]);
   try
-    CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm);
+    { with ofoKeepOld no unit changes its form, so the base units need not fit the other one }
+    if ofoKeepOld not in pForm then
+      CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
       Gen.LoadTable(T);
       Ident:= OrmIdentifier(T);
+      ClassText:= '';
+      var ClassFile: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
+      if (ofoKeepOld in pForm) and TFile.Exists(ClassFile) then
+        ClassText:= ReadUnitText(ClassFile);
       { TableTools would empty every region of such a table; update-orm leaves it alone }
       if Gen.FieldCount = 0 then
       begin
@@ -7457,12 +7529,12 @@ begin
       HandScan.AddFolder(Dir);
     HandScan.Run(pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
-    if ofoBinaryServices in pForm then
+    if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then
     begin
       SharedBase(ORM_CLIENT_BASE_UNIT, pClientDir);
       SharedBase(ORM_SERVER_BASE_UNIT, pServerDir);
     end;
-    if ofoBinaryObjects in pForm then
+    if [ofoBinaryObjects, ofoKeepOld] * pForm = [ofoBinaryObjects] then
       for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
         pSkipped.AddStrings(OrmStreamCallers(Dir, AllTables, AllFiles));
     { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }

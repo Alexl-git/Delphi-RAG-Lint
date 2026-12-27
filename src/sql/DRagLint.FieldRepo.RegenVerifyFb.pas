@@ -120,6 +120,7 @@ uses
   System.Generics.Defaults,
   Data.DB,
   FireDAC.Stan.Option,
+  DRagLint.Core.OutputEncoding,
   DRagLint.Sql.FbConnString,
   DRagLint.FieldRepo.FbImport,
   DRagLint.FieldRepo.RegenProcFb,
@@ -461,7 +462,7 @@ end;
 
 function ReadPlanText(const pDir, pName: string): string;
 begin
-  Result := TEncoding.ASCII.GetString(TFile.ReadAllBytes(TPath.Combine(pDir, pName)));
+  Result := TextOfScript(TFile.ReadAllBytes(TPath.Combine(pDir, pName)));
 end;
 
 function RunRegenVerify(const pPlanDir, pSourceConnection, pTargetConnection: string): TRgVerifyResult;

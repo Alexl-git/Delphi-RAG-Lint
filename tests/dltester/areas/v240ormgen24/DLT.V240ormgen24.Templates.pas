@@ -359,7 +359,7 @@ begin
   TDirectory.CreateDirectory(FGen.P(ORM_DIR));
   Check(TT3.Go(FGen, ['repo', 'init', '--repo', FGen.P(REPO)]), 'repo init (gen)');
   Check(TT3.Go(FGen, ['repo', 'seed-fb', '--ddl', FGen.P('gen.sql'), '--repo', FGen.P(REPO), '--apply']), 'repo seed-fb (gen)');
-  Check(TT3.Go(FGen, ['repo', 'gen-orm', '--repo', FGen.P(REPO), '--code-dir', FGen.P(ORM_DIR), '--apply', '--no-backup',
+  Check(TT3.Go(FGen, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', FGen.P(REPO), '--code-dir', FGen.P(ORM_DIR), '--apply', '--no-backup',
     '--no-manifest']), 'gen-orm');
   FGenUnit:= FGen.Text(TPath.Combine(ORM_DIR, GEN_UNIT));
   FGenDpk:= FGen.Text(TPath.Combine(ORM_DIR, GEN_DPK));

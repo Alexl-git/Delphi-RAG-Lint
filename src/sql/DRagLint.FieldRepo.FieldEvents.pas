@@ -414,6 +414,9 @@ begin
       pSkipped.Add(VFile + REFUSED_REGION + VId + ', hand-edited: kept as it is; --overwrite-edited ' + VId.ToUpper + ' of repo update-orm replaces it');
     VMust := pUnits;
     VMust := VMust + [if pRole = urInterface then EVENT_ROW_UNIT else SYSUTILS];
+    { 2.10: the units of update-orm keep the stream form they have }
+    if not pOptions.WholeUnits then
+      pGen.Form := OrmKeptForm(if pRole = urClass then pChange.NewText else '', pChange.NewText, pOptions.Form);
     if VUnit.Ids <> nil then
       VUnit.Text := pGen.WithNeededUnits(VUnit.Text, VUnit.Contents({pInterface=}True), VUnit.Contents({pInterface=}False), KnownNames, VMust);
     SetText(pChange, VUnit.Text);

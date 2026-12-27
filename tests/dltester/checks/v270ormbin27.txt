@@ -12,7 +12,7 @@ TDLV270OrmBinSample.SecondRunChangesNothing
 TDLV270OrmBinUpdate.BaseThatDoesNotFit
 TDLV270OrmBinUpdate.CallersAreNamed
 TDLV270OrmBinUpdate.DataServicesCompile
-TDLV270OrmBinUpdate.DefaultHasBothForms
+TDLV270OrmBinUpdate.DefaultIsBinary
 TDLV270OrmBinUpdate.HandCodeBesideRegion
 TDLV270OrmBinUpdate.HandCodeInClient
 TDLV270OrmBinUpdate.HandLineInRegion

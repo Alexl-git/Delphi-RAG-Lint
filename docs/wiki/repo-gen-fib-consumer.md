@@ -23,7 +23,7 @@ the primary-key columns of the table, in key order. Keys compare case-sensitivel
 
 The data part is exactly what [`repo gen-const`](field-repository) (and `gen-const --datamodule`) writes for that one
 table; the finder is added to it. So `repo check-const --unit-file <file.pas>` tells you when a consumer is stale, and
-the same rules hold: identical bytes for identical repository content, 7-bit ASCII, CRLF, rows in primary-key order, a
+the same rules hold: identical bytes for identical repository content, 7-bit ASCII (UTF-8 with a mark for a name above 127, 2.10), CRLF, rows in primary-key order, a
 nullable column gets a `<Col>IsNull` companion field in the record.
 
 ## Where it fits

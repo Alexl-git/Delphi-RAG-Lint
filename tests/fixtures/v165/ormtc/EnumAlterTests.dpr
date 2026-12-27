@@ -180,7 +180,8 @@ begin
       Rep.Contains('values not read'), Rep);
 
     Plan:= TEnumAlter.Plan(Json.Replace('ORDERS', 'ORDER' + Chr($D6)), 'ORDER' + Chr($D6) + '.STATUS', '');
-    Check('R-11 a non-ASCII identifier is refused, not written as ?', RefusalHas(Plan, 'non-ASCII') and (Plan.Columns = nil) and (Plan.ResultCode = 2));
+    Check('R-11 a non-ASCII identifier is planned and keeps its letter in the script (2.10)', (Length(Plan.Columns) = 1) and
+      TEnumAlter.AlterScript(Plan).Contains('ORDER' + Chr($D6)));
     Writeln('E3 OUTPUT');
     Plan:= TEnumAlter.Plan(Json, 'ORDERS.STATUS;TESTS.LEVEL;ITEMS.FLAG:Z=78', 'all,drop-old-column:ORDERS.STATUS');
     Sql:= TEnumAlter.AlterScript(Plan);

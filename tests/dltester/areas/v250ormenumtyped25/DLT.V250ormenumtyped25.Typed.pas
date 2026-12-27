@@ -147,9 +147,9 @@ begin
     TDirectory.CreateDirectory(FFx.P(Dir));
   TFile.Copy(FFx.P('MSCTYPES.pas.txt'), FFx.P(MSC));
   FMscBefore:= FFx.Text(MSC);
-  Check(TT3.Go(FFx, ['repo', 'gen-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P(CODE_DIR), '--apply', '--no-backup',
+  Check(TT3.Go(FFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', FFx.P(REPO), '--code-dir', FFx.P(CODE_DIR), '--apply', '--no-backup',
     '--no-manifest']), 'gen-orm');
-  Check(TT3.Go(FFx, ['repo', 'gen-dataservice', '--repo', FFx.P(REPO), '--server-dir', FFx.P('srv'), '--client-dir',
+  Check(TT3.Go(FFx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', FFx.P(REPO), '--server-dir', FFx.P('srv'), '--client-dir',
     FFx.P('cli'), '--code-dir', FFx.P(CODE_DIR), '--apply', '--no-backup', '--no-manifest']), 'gen-dataservice');
   var R: TDLProcResult:= TT3.Go(FFx, ['repo', 'update-orm', '--repo', FFx.P(REPO), '--code-dir', FFx.P(CODE_DIR), '--server-dir',
     FFx.P('srv'), '--table', TABLE, '--no-backup', '--no-manifest']);

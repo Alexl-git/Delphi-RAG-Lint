@@ -155,7 +155,7 @@ end;
 procedure GenOrm(pFx: TC4Fx; const pRepo, pDir: string);
 begin
   TDirectory.CreateDirectory(pFx.P(pDir));
-  Check(TT3.Go(pFx, ['repo', 'gen-orm', '--repo', pFx.P(pRepo), '--code-dir', pFx.P(pDir), '--apply', '--no-backup', '--no-manifest']),
+  Check(TT3.Go(pFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', pFx.P(pRepo), '--code-dir', pFx.P(pDir), '--apply', '--no-backup', '--no-manifest']),
     'gen-orm ' + pDir);
 end;
 

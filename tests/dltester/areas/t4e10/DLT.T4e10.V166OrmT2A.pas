@@ -148,7 +148,7 @@ end;
 
 procedure GenerateChecks(pRec: TC4Rec; pFx: TC4Fx; const pRp, pO, pStubs: string; out pU, pUe, pR18, pR19: string);  // dl:ok data-clump@306b, too-many-parameters@483a -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the same argument group is the runner command line, repeated per scenario; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: helper signature mirrors the runner fixture arguments
 begin
-  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm', '--repo', pRp, '--code-dir', pO, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup']);
+  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', pRp, '--code-dir', pO, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup']);
   pRec.Add(C_WROTE, (R.Code = 0) and TFile.Exists(TPath.Combine(pO, 'uBINALL.PAS')) and TFile.Exists(TPath.Combine(pO, 'uEN.PAS')), R.Out);
   pU:= TT10.ReadText(TPath.Combine(pO, 'uBINALL.PAS'));
   pUe:= TT10.ReadText(TPath.Combine(pO, 'uEN.PAS'));
