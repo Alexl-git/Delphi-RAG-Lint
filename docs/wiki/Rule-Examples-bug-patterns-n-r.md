@@ -866,7 +866,7 @@ end;
 
 Syntax error: parser failed to recognize this construct
 
-A file the parser cannot read is not analysed completely. Findings and symbols from the broken part are missing.
+A file the parser cannot read is not analysed completely. Findings and symbols from the broken part are missing. The rule syntax-error names such a place too and then stands alone; it leaves out code between conditional directives, and there parser-error reports it.
 
 Default: ON, error.
 
@@ -875,8 +875,10 @@ Default: ON, error.
 ```pascal
 procedure Show(ACount: Integer);
 begin
+  {$IFNDEF DEMO}
   if ACount > then
     Writeln(ACount);
+  {$ENDIF}
 end;
 ```
 
@@ -885,8 +887,10 @@ end;
 ```pascal
 procedure Show(ACount: Integer);
 begin
+  {$IFNDEF DEMO}
   if ACount > 0 then
     Writeln(ACount);
+  {$ENDIF}
 end;
 ```
 

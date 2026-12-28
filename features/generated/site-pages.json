@@ -1744,8 +1744,8 @@
     "version": "2.8.0"
   },
   "features/v167-rc-g4.md": {
-    "hash": "1f989fae3698d73d53b62059cb4a996313eaf70b336a0fd15cd661346f30157b",
-    "version": "2.9.0"
+    "hash": "b4d2cee6870587d21981a3945e2e64e209916b0b4f623d7960d61ce1944d82b3",
+    "version": "2.11.0"
   },
   "features/v167-rc-g5.md": {
     "hash": "b137ce4745d04ba105d8c78e7b7cb987a53aeb884c9047c81e1816c3be86fbcf",
@@ -1788,8 +1788,8 @@
     "version": "2.9.0"
   },
   "features/v169-sonar-4.md": {
-    "hash": "8483279ee23f029709799fae76d33cd2fa80f04317430b29806a438b46be7e92",
-    "version": "2.8.0"
+    "hash": "5fa8e3652a14e7a3050253e9565fc63631533572e8e7bf423ee415382212d278",
+    "version": "2.11.0"
   },
   "features/v170-sonar-crypto.md": {
     "hash": "ab6e08f86698791a788461e915e17ec901620be1a108c651c103201c76e92cbb",
