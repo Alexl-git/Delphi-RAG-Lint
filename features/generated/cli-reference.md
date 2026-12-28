@@ -3202,7 +3202,7 @@ Described in [routine-history](../../docs/wiki/routine-history.md).
 Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity.
 
 ```text
-drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)
+drag-lint rule-allow <project folder>\_D-RAG\rules | <folder>\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json] (lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)
 ```
 
 | Flag | Argument | Meaning | Default |

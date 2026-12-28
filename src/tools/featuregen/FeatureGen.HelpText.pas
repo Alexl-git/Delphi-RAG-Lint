@@ -12,6 +12,8 @@ unit FeatureGen.HelpText;
   verb's --help block) unchanged. A public surface with no block (a verb added
   after the freeze) is appended as its usage line, its pitfalls and a pointer
   to its feature page, unless a block already shows that usage line.
+  The last block of a verb ends with the options of its surfaces (flags) that
+  no line of the verb names (2.12).
   The hand-written COMMON QUESTIONS table stays in DRagLint.CLI.pas. }
 
 interface
@@ -37,6 +39,8 @@ type
   /// <summary>One line of the verb reference with the entry it comes from.</summary>
   THelpLine = record
     Text: string;
+    /// <summary>The verb whose block holds the line.</summary>
+    Verb: string;
     /// <summary>Index into TRegistry.Entries.</summary>
     EntryIndex: Integer;
   end;
@@ -172,54 +176,116 @@ begin
   end;
 end;
 
+{ The options of pVerb that its help does not name yet, one line each: name, argument, meaning. The registry is the one table of
+  options, so an option that is added there cannot be missing in --help. }
+function FurtherOptionLines(const pReg: TRegistry; const pVerb, pShown: string): TArray<string>;
+begin
+  Result := nil;
+  var lKnown := TDictionary<string, Boolean>.Create;
+  try
+    for var lM: TMatch in TRegEx.Matches(pShown, '--?[A-Za-z][A-Za-z0-9-]*') do
+      lKnown.AddOrSetValue(lM.Value, True);
+    for var lAlias in pReg.FlagAliases do
+      for var lName in lAlias.Aliases do
+        lKnown.AddOrSetValue(lName, True); { the section "Flag aliases" names them }
+    for var lE in pReg.Entries do
+      if IsPublic(lE) then
+        for var lS in lE.Surfaces do
+          if SameText(lS.Kind, 'cli') and (lS.Verb = pVerb) then
+            for var lF in lS.Flags do
+            begin
+              var lPlain := lF.Name.Split(['[', '='])[0]; { --reparent-interfaced[=norefcount] }
+              if lKnown.ContainsKey(lPlain) then
+                Continue;
+              lKnown.Add(lPlain, True);
+              var lLine := NOTE_INDENT + lF.Name + (if lF.Arg <> '' then ' ' + lF.Arg else '');
+              Result := Result + [if lF.Summary <> '' then lLine + '   ' + lF.Summary else lLine];
+            end;
+  finally
+    lKnown.Free;
+  end;
+  if Result <> nil then
+    Result := [NOTE_INDENT + 'further options:'] + Result;
+end;
+
 function VerbReferenceRows(const pReg: TRegistry): TArray<THelpLine>;
 var
-  lOut: TList<THelpLine>;
+  lRows: TList<TRow>;                       { the surfaces that are shown, and in lTexts their lines }
+  lTexts: TList<TArray<string>>;
   lShown: TDictionary<string, Boolean>;
+  lOut: TList<THelpLine>;
   lRow: TRow;
-  lE: TFeatureEntry;
-  lSurf: TSurface;
-  lLine, lPit: string;
 
-  procedure Add(const pText: string);
-  var
-    lNew: THelpLine;
+  procedure Show(const pLines: TArray<string>);
   begin
-    lNew.Text := pText;
-    lNew.EntryIndex := lRow.EntryIndex;
-    lOut.Add(lNew);
+    lRows.Add(lRow);
+    lTexts.Add(pLines);
+  end;
+
+  procedure Add(const pRow: TRow; const pLines: TArray<string>);
+  begin
+    for var lText in pLines do
+    begin
+      var lNew: THelpLine;
+      lNew.Text := lText;
+      lNew.Verb := pRow.Verb;
+      lNew.EntryIndex := pRow.EntryIndex;
+      lOut.Add(lNew);
+    end;
   end;
 
 begin
-  lOut := TList<THelpLine>.Create;
+  lRows := TList<TRow>.Create;
+  lTexts := TList<TArray<string>>.Create;
   lShown := TDictionary<string, Boolean>.Create;
+  lOut := TList<THelpLine>.Create;
+  var lOfVerb := TDictionary<string, string>.Create; { verb -> all it shows }
+  var lLast := TDictionary<string, Integer>.Create;  { verb -> its last block }
   try
     for lRow in PublicRows(pReg) do
       if lRow.Order > 0 then
-        for lLine in pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help do
-        begin
-          Add(lLine);
+      begin
+        Show(pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help);
+        for var lLine in lTexts.Last do
           lShown.AddOrSetValue(Squeezed(lLine), True);
-        end;
+      end;
     for lRow in PublicRows(pReg) do
     begin
       if lRow.Order > 0 then
         Continue;
-      lE := pReg.Entries[lRow.EntryIndex];
-      lSurf := lE.Surfaces[lRow.SurfaceIndex];
-      if lShown.ContainsKey(Squeezed(USAGE_INDENT + lSurf.Usage)) then
+      var lE := pReg.Entries[lRow.EntryIndex];
+      var lUsage := USAGE_INDENT + lE.Surfaces[lRow.SurfaceIndex].Usage;
+      if not lShown.TryAdd(Squeezed(lUsage), True) then
         Continue;
-      lShown.AddOrSetValue(Squeezed(USAGE_INDENT + lSurf.Usage), True);
-      Add(USAGE_INDENT + lSurf.Usage);
-      for lPit in lE.Pitfalls do
-        Add(NOTE_INDENT + '^ ' + lPit);
+      var lLines: TArray<string> := [lUsage];
+      for var lPit in lE.Pitfalls do
+        lLines := lLines + [NOTE_INDENT + '^ ' + lPit];
       if lE.WikiPage <> '' then
-        Add(NOTE_INDENT + 'see wiki page: ' + lE.WikiPage);
+        lLines := lLines + [NOTE_INDENT + 'see wiki page: ' + lE.WikiPage];
+      Show(lLines);
+    end;
+    for var lI := 0 to lRows.Count - 1 do
+    begin
+      var lText: string;
+      if not lOfVerb.TryGetValue(lRows[lI].Verb, lText) then
+        lText := '';
+      lOfVerb.AddOrSetValue(lRows[lI].Verb, lText + string.Join(#10, lTexts[lI]) + #10);
+      lLast.AddOrSetValue(lRows[lI].Verb, lI);
+    end;
+    for var lI := 0 to lRows.Count - 1 do
+    begin
+      Add(lRows[lI], lTexts[lI]);
+      if lLast[lRows[lI].Verb] = lI then
+        Add(lRows[lI], FurtherOptionLines(pReg, lRows[lI].Verb, lOfVerb[lRows[lI].Verb]));
     end;
     Result := lOut.ToArray;
   finally
-    lShown.Free;
+    lLast.Free;
+    lOfVerb.Free;
     lOut.Free;
+    lShown.Free;
+    lTexts.Free;
+    lRows.Free;
   end;
 end;
 
@@ -266,31 +332,26 @@ begin
   end;
   Result := Result + ');'#10;
 end;
-{ WriteVerbHelp: one branch per verb that has help blocks (public surfaces, helpOrder > 0), in helpOrder. }
+{ WriteVerbHelp: one branch per public verb, with the lines the verb reference has for it. }
 function RenderVerbHelpFunction(const pReg: TRegistry): string;
-var
-  lSb: TStringBuilder;
-  lVerbs: TList<string>;
-  lRow: TRow;
-  lVerb, lLine: string;
 begin
-  lSb := TStringBuilder.Create;
-  lVerbs := TList<string>.Create;
+  var lSb := TStringBuilder.Create;
+  var lVerbs := TList<string>.Create;
   try
-    for lRow in PublicRows(pReg) do
-      if (lRow.Order > 0) and not lVerbs.Contains(lRow.Verb) then
-        lVerbs.Add(lRow.Verb);
+    var lLines := VerbReferenceRows(pReg);
+    for var lLine in lLines do
+      if not lVerbs.Contains(lLine.Verb) then
+        lVerbs.Add(lLine.Verb);
     lSb.Append('function WriteVerbHelp(const pVerb: string): Boolean;'#10);
     lSb.Append('begin'#10);
     lSb.Append('  Result := True;'#10);
-    for lVerb in lVerbs do
+    for var lVerb in lVerbs do
     begin
       lSb.Append('  if pVerb = ''' + lVerb.Replace('''', '''''') + ''' then'#10);
       lSb.Append('  begin'#10);
-      for lRow in PublicRows(pReg) do
-        if (lRow.Order > 0) and (lRow.Verb = lVerb) then
-          for lLine in pReg.Entries[lRow.EntryIndex].Surfaces[lRow.SurfaceIndex].Help do
-            lSb.Append('  ' + WritelnStatement(lLine));
+      for var lLine in lLines do
+        if lLine.Verb = lVerb then
+          lSb.Append('  ' + WritelnStatement(lLine.Text));
       lSb.Append('    Exit;'#10);
       lSb.Append('  end;'#10);
     end;
@@ -412,7 +473,7 @@ begin
     lSb.Append('procedure WriteVerbReference;'#10#10);
     lSb.Append('/// <summary>Writes the "Flag aliases:" section of --help (features\flag-aliases.json; policy docs\CLI-FLAG-ALIASES.md).</summary>'#10);
     lSb.Append('procedure WriteFlagAliases;'#10#10);
-    lSb.Append('/// <summary>Writes the own help of one verb: the help lines of its registry surfaces, in helpOrder.</summary>'#10);
+    lSb.Append('/// <summary>Writes the own help of one verb: its lines of the verb reference.</summary>'#10);
     lSb.Append('/// <param name="pVerb">Verb name, e.g. menu-tree.</param>'#10);
     lSb.Append('/// <returns>True when the registry carries help lines for pVerb (and they were written); False writes nothing.</returns>'#10);
     lSb.Append('function WriteVerbHelp(const pVerb: string): Boolean;'#10#10);

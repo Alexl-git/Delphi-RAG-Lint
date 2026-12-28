@@ -4116,13 +4116,20 @@
       "title": "Rules of your own",
       "about": "Turns one read-only SELECT on the index into a lint rule of your own, with id, title and severity",
       "wikiPage": "own-rules",
-      "usage": "rule-allow <project folder>\\_D-RAG\\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]",
-      "summary": "(lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
+      "usage": "rule-allow <project folder>\\_D-RAG\\rules | <folder>\\<id>.dlrule.json | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]",
+      "summary": "(lets the rules of your own that lie in this folder, or the one that is named, run on this machine: rules that came with a project do not run before that, and one that is added or changed later needs a new yes; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)",
       "writes": true,
       "params": [
         {
           "name": "",
           "arg": "<project folder>\\_D-RAG\\rules",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "",
+          "arg": "<folder>\\<id>.dlrule.json",
           "kind": "path-dir",
           "required": true,
           "alternative": true
@@ -4177,6 +4184,7 @@
           "required": true,
           "alternatives": [
             ["<project folder>\\_D-RAG\\rules"],
+            ["<folder>\\<id>.dlrule.json"],
             ["--project"],
             ["--db"]
           ]
@@ -5099,12 +5107,12 @@
       "title": "Document unit",
       "about": "Generates or repairs managed DocInsight comments for every public declaration in the unit open in the active editor (facts-only)",
       "wikiPage": "Document-unit",
-      "usage": "document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
+      "usage": "document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
       "summary": "- document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)",
       "params": [
         {
           "name": "--unit",
-          "arg": "<file.pas>",
+          "arg": "<file.pas|unit name>",
           "help": "unit the command is limited to, by name (without .pas) or by file name.",
           "kind": "path-file",
           "required": true
@@ -17059,7 +17067,7 @@
       "about": "Builds or updates a drag-lint index from a project, a folder, the manifest or the library paths",
       "wikiPage": "index",
       "usage": "index --project <X.dproj> --db <file.sqlite>",
-      "summary": "(prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)\nsee wiki page: rule-time-budget",
+      "summary": "(prints a WARN line for a unit within 10% below settings.maxParseFileKB, default 2048 KB)\nsee wiki page: rule-time-budget\nfurther options:\n--resolve-only   run only the resolve pass over the files already parsed; no parsing.",
       "writes": true,
       "params": [
         {
@@ -19363,7 +19371,7 @@
       "about": "Keeps only text hits in routines within N call-graph hops of a symbol",
       "wikiPage": "query-text-near",
       "usage": "query --text \"<phrase>\" --near <QName> [--hops 1..3] [--hops-uses] [--near-boost] [--db ...] [--json]",
-      "summary": "^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.\n^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).\nsee wiki page: query-text-near",
+      "summary": "^ The default RESTRICTS: a hit outside N hops is dropped, not demoted; --near-boost keeps it.\n^ A hop is one resolved call edge, callers and callees; --hops 4 is refused (use impact --depth).\nsee wiki page: query-text-near\nfurther options:\n--target <IFoo|TFoo>   the symbol, type or unit the command asks about.",
       "params": [
         {
           "name": "--text",

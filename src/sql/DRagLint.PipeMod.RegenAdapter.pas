@@ -17,7 +17,7 @@ unit DRagLint.PipeMod.RegenAdapter;
   IPipeModLink is the frame channel to ONE module process: PmProcessLink spawns a module exe (stdio pipes, a job object
   with KILL_ON_JOB_CLOSE, a stderr reader); PmThreadLink runs a driver in-process on a thread over two pipes (tests).
   Reading frames happens on a reader thread with a BOUNDED queue, so the pipe's back-pressure holds and the host never
-  buffers more than a few batches. Timeouts (3.6): hello 5 s, open 60 s, frames and acks 300 s, close 10 s; a timeout
+  buffers more than a few batches. Timeouts (3.6): hello 60 s, open 60 s, frames and acks 300 s, close 10 s; a timeout
   is E_MODULE_TIMEOUT and a kill. Every module error becomes one EPipeModError whose message reads
   'REFUSED <code> <kind> <table>: <msg>'. Not thread-safe: one build thread uses one source and one sink. }
 
@@ -121,7 +121,7 @@ type
     constructor Create(const pLink: IPipeModLink; const pKind: string; const pLog: TPipeModLogProc);
     /// <summary>Closes the module (close, 10 s join, kill) unless that happened.</summary>
     destructor Destroy; override;
-    /// <summary>hello (5 s), checks protocol and kind; open (60 s) in a mode.</summary>
+    /// <summary>hello (60 s), checks protocol and kind; open (60 s) in a mode.</summary>
     /// <param name="pWrite">True for write-new.</param>
     /// <param name="pConn">The conn object (copied into the open frame; not owned).</param>
     /// <param name="pJob">The job.</param>
@@ -353,7 +353,7 @@ const
   MODULES_DIR = 'modules';
   MODULES_X86 = 'x86';
   MODULE_PREFIX = 'dl-data-';
-  HELLO_MS = 5000;
+  HELLO_MS = 60000; { as PM_TIMEOUT_HELLO_MS: it covers the start of the program }
   OPEN_MS = 60000;
   FRAME_MS = 300000;
   CLOSE_MS = 10000;

@@ -151,13 +151,13 @@ begin
   if pRan.Reason <> '' then Writeln(ErrOutput, Format('rule %s (%s): %s', [pRule.Id, ExtractFileName(pRule.FileName), pRan.Reason]));
 end;
 
-procedure PrintAllowJson(const pFolder: string; pIsAllowed: Boolean; const pRules: TArray<TIndexRule>);
+procedure PrintAllowJson(const pFolder: string; const pAnswer: TIndexRuleAnswer; const pRules: TArray<TIndexRule>);
 begin
   var Doc: TJSONObject:= TJSONObject.Create;
   try
     Doc.AddPair('schema', 'rule-allow/1');
     Doc.AddPair('folder', pFolder);
-    Doc.AddPair('allowed', TJSONBool.Create(pIsAllowed));
+    Doc.AddPair('allowed', TJSONBool.Create(pAnswer.CoversAll(pRules)));
     var Rows: TJSONArray:= TJSONArray.Create;
     Doc.AddPair('rules', Rows);
     for var Rule: TIndexRule in pRules do
@@ -169,6 +169,7 @@ begin
       Row.AddPair('file', Rule.FileName);
       Row.AddPair('enabled', TJSONBool.Create(Rule.Enabled));
       Row.AddPair('problem', Rule.Problem);
+      Row.AddPair('allowed', TJSONBool.Create(pAnswer.Covers(Rule)));
     end;
     Writeln(JsonDocText(Doc));
   finally
@@ -214,16 +215,25 @@ begin
   Result:= EXIT_NOT_CHECKED;
   if not ExplicitDbsExist(pArgs, 'rule-allow') then Exit;
   var Db: string:= if Length(pArgs.DbPaths) > 0 then pArgs.DbPaths[0] else '';
-  var Folder: string:= if pArgs.Path <> '' then ExcludeTrailingPathDelimiter(ExpandFileName(pArgs.Path)) else TIndexRuleSet.ProjectFolder(Db, pArgs.ProjectPath, '');
+  var Path: string:= if pArgs.Path = '' then '' else ExcludeTrailingPathDelimiter(ExpandFileName(pArgs.Path));
+  var OneFile: string:= if Path.EndsWith(INDEX_RULE_EXT, {IgnoreCase=}True) and TFile.Exists(Path) then Path else '';
+  if OneFile <> '' then Path:= ExtractFileDir(OneFile);
+  var Folder: string:= if Path <> '' then Path else TIndexRuleSet.ProjectFolder(Db, pArgs.ProjectPath, '');
   { only the folder the runs look into: a yes to any other one would do nothing }
-  if (Folder = '') or not TDirectory.Exists(Folder) or not SameText(TIndexRuleSet.ProjectFolder('', TPath.Combine(ExtractFileDir(ExtractFileDir(Folder)), 'x'), ''), Folder) then
+  if (Folder = '') or not TDirectory.Exists(Folder) or not SameText(TIndexRuleSet.ProjectFolder('', TPath.Combine(ExtractFileDir(ExtractFileDir(Folder)), 'x'), ''), Folder)
+    or (pArgs.Revoke and (OneFile <> '')) then
   begin
-    Writeln(ErrOutput, 'ERROR: rule-allow: no folder _D-RAG\rules there. Usage: drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json]');
+    Writeln(ErrOutput, if pArgs.Revoke and (OneFile <> '') then 'ERROR: rule-allow: --revoke takes the permission of the whole folder back; name the folder.' else
+      'ERROR: rule-allow: no folder _D-RAG\rules there. Usage: drag-lint rule-allow <project folder>\_D-RAG\rules[\<name>.dlrule.json] | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json]');
     Exit;
   end;
+  { read once: what is allowed is what is printed, even when a file changes meanwhile }
+  var Rules: TArray<TIndexRule>:= TIndexRuleFile.ReadFolder(Folder);
+  var Chosen: TArray<TIndexRule>:= Rules;
+  if OneFile <> '' then Chosen:= [TIndexRuleFile.Read(OneFile)];
   if not pArgs.DryRun then
   try
-    TIndexRuleTrust.SetAllowed(Folder, not pArgs.Revoke);
+    if pArgs.Revoke then TIndexRuleTrust.Revoke(Folder) else TIndexRuleTrust.Allow(Folder, Chosen);
   except
     on E: Exception do
     begin
@@ -231,14 +241,20 @@ begin
       Exit;
     end;
   end;
-  var IsAllowed: Boolean:= TIndexRuleTrust.IsAllowed(Folder);
-  var Rules: TArray<TIndexRule>:= TIndexRuleFile.ReadFolder(Folder);
-  if pArgs.AsJson or SameText(pArgs.Format, 'json') then PrintAllowJson(Folder, IsAllowed, Rules)
+  var Answer: TIndexRuleAnswer:= TIndexRuleTrust.AnswerFor(Folder);
+  var IsAllowed: Boolean:= Answer.CoversAll(Chosen);
+  if pArgs.AsJson or SameText(pArgs.Format, 'json') then PrintAllowJson(Folder, Answer, Rules)
   else
   begin
-    for var Rule: TIndexRule in Rules do
-      Writeln(Format('%s  %s  %s  (%s)', [Rule.Id, if Rule.Enabled then 'on' else 'off', if Rule.Problem = '' then Rule.Title else 'broken: ' + Rule.Problem, ExtractFileName(Rule.FileName)]));
-    Writeln(Format('%d rule(s) in %s: %s on this machine', [Length(Rules), Folder, if IsAllowed then 'allowed' else 'not allowed']));
+    var Waiting: Integer:= 0;
+    for var Rule: TIndexRule in Chosen do
+    begin
+      if not Answer.Covers(Rule) then Inc(Waiting);
+      Writeln(Format('%s  %s  %s  (%s)%s', [Rule.Id, if Rule.Enabled then 'on' else 'off', if Rule.Problem = '' then Rule.Title else 'broken: ' + Rule.Problem,
+        ExtractFileName(Rule.FileName), if Answer.Covers(Rule) then '' else '  -- not allowed']));
+    end;
+    Writeln(Format('%d rule(s) in %s: %s on this machine', [Length(Chosen), Folder,
+      if Waiting = 0 then 'allowed' else if Waiting = Length(Chosen) then 'not allowed' else Format('%d not allowed', [Waiting])]));
   end;
   Result:= if pArgs.DryRun and not IsAllowed then EXIT_WRONG else EXIT_WORKS;
 end;

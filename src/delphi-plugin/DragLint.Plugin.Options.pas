@@ -35,6 +35,7 @@ uses
   , System.Classes
   , Vcl.Forms
   , ToolsAPI
+  , DragLint.Plugin.OptionsCall
   , DragLint.Plugin.OptionsFrames
   , DragLint.Plugin.AiOptionsFrame
   , DragLint.Plugin.RulesOptionsPage
@@ -138,7 +139,7 @@ var
 
 begin
   if not Supports(BorlandIDEServices, INTAEnvironmentOptionsServices, Svc) then Exit;
-  Add('drag-lint.General', TDLGeneralOptionsFrame);
+  Add(OPTIONS_PAGE_GENERAL, TDLGeneralOptionsFrame);
   Add('drag-lint.Indexer', TDLIndexerOptionsFrame);
   Add('drag-lint.Linter' , TDLLinterOptionsFrame );
   Add('drag-lint.Lint rules', TDLRulesOptionsPage);

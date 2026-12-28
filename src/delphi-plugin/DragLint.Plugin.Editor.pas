@@ -750,6 +750,7 @@ uses
   , DragLint.Plugin.CodeLensCache  { SetCallerCountsHook -- the LSP fast path }
   , DragLint.Plugin.HoverTracker
   , DragLint.Plugin.DockForm
+  , DragLint.Plugin.OptionsCall    { OpenOptionsPage -- drag-lint Options... }
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
   , DragLint.Plugin.CallViewWindow
@@ -4391,17 +4392,8 @@ end; // procedure
 /// <summary>Opens the IDE Tools->Options dialog (drag-lint pages live under
 /// Third Party > drag-lint). Replaces the retired hand-coded settings modal.</summary>
 procedure InvokeOptionsDialog(Sender: TObject);
-var
-  EnvOptions: IOTAEnvironmentOptions140;
 begin
-  { IOTAEnvironmentOptions140.EditOptions is the OTA-native focused-open call:
-    Area='' resolves to the "Third Party" tree node; PageCaption matches the
-    dotted caption registered in DragLint.Plugin.Options (RegisterDragLintOptions),
-    e.g. 'drag-lint.General', which also nests the Indexer/Linter/Editor siblings
-    under the same 'drag-lint' node. }
-  if Supports(BorlandIDEServices, IOTAEnvironmentOptions140, EnvOptions) then
-    EnvOptions.EditOptions('', 'drag-lint.General')
-  else
+  if not OpenOptionsPage(BorlandIDEServices, OPTIONS_PAGE_GENERAL) then
     IdeShowMessage('drag-lint settings are under Tools > Options > Third Party > drag-lint.');
 end;
 

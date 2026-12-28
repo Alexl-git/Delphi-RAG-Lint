@@ -440,6 +440,15 @@ function IsIdentAt(const ALine, AName: string; ACol: Integer): Boolean;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NameAfterDeclKeywords(const ALine, AName: string; ACol: Integer): Integer;
+/// <summary>Moves the place of a declaration onto the name it declares.</summary>
+/// <param name="ALines">The decoded lines of the file.</param>
+/// <param name="AName">The identifier.</param>
+/// <param name="ALine">1-based line; in: where the index says the declaration starts, out: the line of the name.</param>
+/// <param name="ACol">1-based character column, likewise.</param>
+/// <returns>False when the name is not there; the place is unchanged then.</returns>
+/// <remarks>A declaration can start before its name: at its attributes, which may stand on lines of their own, and at its
+/// keywords (`class function`, `property`). Nothing else is passed over, so a place that is out of date stays refused.</remarks>
+function PlaceOnDeclName(ALines: TStringList; const AName: string; var ALine, ACol: Integer): Boolean;
 /// <summary>Index just past the comment, string literal or numeric run that starts at APos.</summary>
 /// <param name="AText">The source text.</param>
 /// <param name="APos">1-based position.</param>
@@ -554,11 +563,12 @@ end;
 
 // Moves each edit's Col onto the identifier it replaces. Index rows can carry a
 // column that is NOT the name token: a routine/property declaration's symbol
-// starts at its `procedure`/`function`/`property` keyword. Apply used to
+// starts at its attributes or its `procedure`/`function`/`property` keyword. Apply used to
 // recover from that by scanning forward, but the edit set itself (rename --json,
 // MCP rename_symbol, LSP) reported the keyword column. Only that shape moves:
 // the stored column must start a declaration keyword run (`class procedure`,
-// `function`, `property`, ...) that is followed, on the SAME line, by the name.
+// `function`, `property`, ...) that is followed, on the SAME line, by the name,
+// or the attributes above one (2.12).
 // Anything else keeps its column -- a reference that moved on disk must stay
 // where the index says so StaleEditReason / the LSP refuse it, never be
 // silently retargeted to a later same-named token (11477a8c regression).
@@ -624,25 +634,60 @@ begin
     and ((ABytes[0] = ResHeaderByte) or TEncoding.ANSI.GetString(ABytes).StartsWith('TPF0'));
 end;
 
+{ Moves a place on the '[' of an attribute to the token behind the last attribute; any other place stays. }
+procedure SkipAttributes(ALines: TStringList; var ALine, ACol: Integer);
+const
+  MAX_LINES = 60; { of attributes and comments above one name }
+begin
+  if not InRange(ACol, 1, Length(ALines[ALine - 1])) or (ALines[ALine - 1][ACol] <> '[') then Exit;
+  var Text: string:= '';
+  for var I: Integer:= ALine - 1 to Min(ALine - 1 + MAX_LINES, ALines.Count) - 1 do Text:= Text + ALines[I] + #10; // dl:ok concat-in-loop -- at most 60 lines, once per declaration with an attribute
+  var Depth: Integer:= 0;
+  var At: Integer:= ACol;
+  while At <= Length(Text) do
+  begin
+    var Next: Integer:= SkipNonIdent(Text, At);
+    if Next > At then
+    begin
+      At:= Next;
+      Continue;
+    end;
+    if Text[At] = '[' then Inc(Depth)
+    else if Text[At] = ']' then Dec(Depth)
+    else if (Depth = 0) and not CharInSet(Text[At], [' ', #9, #10]) then
+    begin
+      var Before: TArray<string>:= Copy(Text, 1, At - 1).Split([#10]);
+      ALine:= ALine + High(Before);
+      ACol := Length(Before[High(Before)]) + 1;
+      Exit;
+    end;
+    Inc(At);
+  end;
+end;
+
+function PlaceOnDeclName(ALines: TStringList; const AName: string; var ALine, ACol: Integer): Boolean;
+begin
+  if not InRange(ALine, 1, ALines.Count) then Exit(False);
+  if IsIdentAt(ALines[ALine - 1], AName, ACol) then Exit(True);
+  var Line: Integer:= ALine;
+  var Col: Integer:= ACol;
+  SkipAttributes(ALines, Line, Col);
+  if not IsIdentAt(ALines[Line - 1], AName, Col) then Col:= NameAfterDeclKeywords(ALines[Line - 1], AName, Col);
+  Result:= Col > 0;
+  if not Result then Exit;
+  ALine:= Line;
+  ACol := Col;
+end;
+
 procedure SnapEditsToToken(AList: TList<TRenameEdit>; ACache: TObjectDictionary<string, TStringList>);
 var
-  Lines: TStringList;
-  Edit : TRenameEdit;
-  I    : Integer;
-  Col  : Integer;
+  Edit: TRenameEdit;
+  I   : Integer;
 begin
   for I:= 0 to AList.Count - 1 do
   begin
     Edit:= AList[I];
-    Lines:= DecodedLines(ACache, Edit.FilePath);
-    if (Edit.Line < 1) or (Edit.Line > Lines.Count) then Continue;
-    if IsIdentAt(Lines[Edit.Line - 1], Edit.OldName, Edit.Col) then Continue;
-    Col:= NameAfterDeclKeywords(Lines[Edit.Line - 1], Edit.OldName, Edit.Col);
-    if Col > 0 then
-    begin
-      Edit.Col:= Col;
-      AList[I]:= Edit;
-    end;
+    if PlaceOnDeclName(DecodedLines(ACache, Edit.FilePath), Edit.OldName, Edit.Line, Edit.Col) then AList[I]:= Edit;
   end;
 end;
 

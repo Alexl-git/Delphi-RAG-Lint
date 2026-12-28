@@ -37,6 +37,7 @@ unit PipeMod.FakeDriver;
   open): fail_at_batch, die_at_batch, stall_at_batch, garbage_at_batch (read side: before that R frame; write side:
   before that commit -- garbage is read side only), ack_lost_at_batch (after the commit, no ack, the module dies),
   slow_ms (per row), protocol ("old" = protocol 0, "future" = protocol 2), module_version (a hello override),
+  hello_ms (waits that long before the hello reply, as a program that starts slowly),
   stdout_noise (bytes that are not a frame before the hello reply), leak_password (writes the password to the
   process stderr, bypassing the skeleton's scrubber -- the C-CRED positive control), reject_row_at (the Nth row of a
   write session, 0-based, raises E_ROW).
@@ -364,6 +365,7 @@ var
   VProtocol: string;
   VVersion: string;
 begin
+  Sleep(Switch('hello_ms', 0));
   VProtocol := SwitchText('protocol');
   if (VProtocol = 'old') or (VProtocol = 'future') then
   begin

@@ -42,6 +42,8 @@ type
     NeedsSchema: Integer;
     /// <summary>Why the file is no usable rule; '' = it is one.</summary>
     Problem: string;
+    /// <summary>Hash of the text that was read, the query of a sql_file included; '' = the file could not be read.</summary>
+    Digest: string;
   end;
 
   /// <summary>Reads and checks rule files.</summary>
@@ -81,6 +83,7 @@ uses
   System.IOUtils,
   System.Math,
   System.JSON,
+  System.Hash,
   System.Generics.Collections,
   DRagLint.Core.Encoding;
 
@@ -303,11 +306,13 @@ begin
   Result.MaxRows:= DEFAULT_ROWS;
   try
     var Text: string:= ReadLimited(Result.FileName, 'the file');
+    Result.Digest:= THashSHA2.GetHashString(Text);
     if NestingOf(Text) > MAX_NESTING then raise EIndexRuleFile.CreateFmt('the brackets nest deeper than %d levels', [MAX_NESTING]);
     var Root: TJSONValue:= TJSONObject.ParseJSONValue(Text);
     try
       if Root is not TJSONObject then raise EIndexRuleFile.Create('the file is no JSON object');
       ReadRoot(TJSONObject(Root), Result);
+      Result.Digest:= THashSHA2.GetHashString(Text + #0 + Result.Sql); { the query of a sql_file can change alone }
     finally
       Root.Free;
     end;

@@ -37,7 +37,7 @@ type
     [Test] procedure Gui_SaveKeepsForeignFiles;
     /// <summary>Rules that came with the project are named and run only after the button.</summary>
     [Test] procedure Gui_AllowButton;
-    /// <summary>Saving beside rules that are not allowed does not allow them.</summary>
+    /// <summary>Saving beside rules that are not allowed allows the saved rule and none of them.</summary>
     [Test] procedure Gui_SaveAllowsNoForeignRules;
     /// <summary>From the command form of the console rule-allow asks before it runs.</summary>
     [Test] procedure Allow_AsksInTheConsole;
@@ -248,11 +248,14 @@ begin
         Assert.IsTrue(App.WaitText('lblRuleState', 'saved: '), App.Text('lblRuleState'));
         Assert.IsTrue(App.WaitNoChildren, 'idle');
         Assert.IsTrue(App.Shown('pnlRuleAllow'), 'the question stays');
+        Assert.Contains(App.Text('lblRuleAllow'), 'own-foreign');
+        Assert.DoesNotContain(App.Text('lblRuleAllow'), 'own-mine', 'the saved rule needs no question');
       finally
         App.Free;
       end;
     end);
   Assert.AreEqual(1, Engine(['rule-allow', '--db', Scratch(DB_FILE), '--dry-run']), 'not allowed');
+  Assert.AreEqual(0, Engine(['rule-allow', RuleFile('own-mine'), '--dry-run']), 'the saved rule is allowed');
 end;
 
 procedure TDLV290RulePageTest.Allow_AsksInTheConsole;

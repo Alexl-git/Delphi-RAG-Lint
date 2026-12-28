@@ -408,8 +408,8 @@
     "version": "2.8.0"
   },
   "features/document-unit.md": {
-    "hash": "82f1bc6a0b32b8e5bd0c4f09838b19dba91c5503ba3e7b61a7f9c11f707b5840",
-    "version": "2.8.0"
+    "hash": "3bbd408383a50f7aff81a58a2a9c48c23a0feace2529c027066ed78432218015",
+    "version": "2.11.0"
   },
   "features/document.md": {
     "hash": "6b55c369603839bb6a79157fa107f6805c1c9ee9f3539ccdbf822481740f126a",
@@ -1000,8 +1000,8 @@
     "version": "2.11.0"
   },
   "features/own-rules.md": {
-    "hash": "9137de7865ba6e4c30f677d7a81ea8571ae1cd716e1fea616f2ee3b85c21ce39",
-    "version": "2.9.0"
+    "hash": "3587dd2f6193dd6af8621b11c33b4a49618b463ddaaf60c5360ac004236ef0fd",
+    "version": "2.11.0"
   },
   "features/parameter-type-too-wide.md": {
     "hash": "40e97d53526ca3dfa11a6f55f540885f393b3ca974c5af4e576191c4a10cc516",
@@ -1840,8 +1840,8 @@
     "version": "2.8.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "3496de0b749079fcc831f92730e84583968c38ad9a3373b1ad32aa1f2cde9f9f",
-    "version": "2.9.0"
+    "hash": "8135d3d5305c1e2e8893b0f23f1c67c273b0023177063f1e4098ac3bfaf26461",
+    "version": "2.11.0"
   },
   "features/v240-stale-index-reindex.md": {
     "hash": "a247a6e886d5c7adb224dc56f592c4a7093de9227a6d8e7dae836e36712e0dac",

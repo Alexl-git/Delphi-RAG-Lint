@@ -54,7 +54,7 @@ type
     procedure ShowAnswer(const pAnswer: TDLRuleAnswer);
     procedure ShowSchema(const pTables: TArray<TDLSchemaTable>);
     procedure ShowRules(const pRules: TDLProjectRules);
-    procedure AskRules(const pMore: string);
+    procedure AskRules(const pMore, pOnlyFile: string);
     procedure SetButtons(pBusy: Boolean);
     procedure TryClick(pSender: TObject);
     procedure SaveClick(pSender: TObject);
@@ -320,7 +320,7 @@ begin
       if SameText(FDb, Db) then
         ShowSchema(SchemaTablesOf(pText));
     end);
-  AskRules(' --dry-run');
+  AskRules(' --dry-run', '');
 end;
 
 procedure TDLRuleTab.ShowSchema(const pTables: TArray<TDLSchemaTable>);
@@ -339,13 +339,13 @@ begin
   end;
 end;
 
-{ Asks for the rules that came with the project; without --dry-run that also allows them. }
-procedure TDLRuleTab.AskRules(const pMore: string);
+{ Asks for the rules of the project; without --dry-run that also allows them, or with pOnlyFile the rule in that file. }
+procedure TDLRuleTab.AskRules(const pMore, pOnlyFile: string);
 begin
   var Folder: string := RulesFolderOf(FDb);
   if (Folder = '') or not TDirectory.Exists(Folder) then
     Exit;
-  FAsk('rule-allow ' + QuoteArg(Folder) + pMore + ' --json',
+  FAsk('rule-allow ' + QuoteArg(if pOnlyFile <> '' then pOnlyFile else Folder) + pMore + ' --json',
     procedure(pExit: Integer; pText: string)
     begin
       if SameText(Folder, RulesFolderOf(FDb)) then
@@ -355,7 +355,7 @@ end;
 
 procedure TDLRuleTab.ShowRules(const pRules: TDLProjectRules);
 begin
-  FAllowText.Caption := Format('%d rule(s) came with this project and do not run on this machine until you allow them: %s',
+  FAllowText.Caption := Format('%d rule(s) of this project are new or changed and do not run on this machine until you allow them: %s',
     [Length(pRules.Names), string.Join(', ', pRules.Names)]);
   FAllowText.Hint := pRules.Folder;
   FAllowText.ShowHint := True;
@@ -364,7 +364,7 @@ end;
 
 procedure TDLRuleTab.AllowClick(pSender: TObject);
 begin
-  AskRules('');
+  AskRules('', '');
 end;
 
 function TDLRuleTab.Draft: TDLRuleDraft;
@@ -440,8 +440,7 @@ begin
   Check(Save);
 end;
 
-{ The first rule of a project is the user's own, so it is allowed at once. Beside rules that came with the project it is not:
-  the yes would count for those too. }
+{ The saved rule is the user's own, so it is allowed at once, and it alone: rules that came with the project still wait. }
 procedure TDLRuleTab.Save(pDraft: TDLRuleDraft);
 begin
   var Folder: string := RulesFolderOf(FDb);
@@ -451,7 +450,6 @@ begin
     FState.Caption := 'Not saved: the project has a rule with this id already. Choose another id.';
     Exit;
   end;
-  var IsFirst: Boolean := not TDirectory.Exists(Folder) or (TDirectory.GetFiles(Folder, '*' + RULE_FILE_EXT) = nil);  // dl:ok taint-path-traversal@257a -- REVIEWED 2026-12-25 QRULE29-B: the folder beside the index the user has opened
   try
     CreateFolderIfMissing(Folder);  // the folder beside the index the user has opened
     WriteFileAtomic(FileName, TEncoding.UTF8.GetBytes(pDraft.ToJson));
@@ -464,7 +462,7 @@ begin
   end;
   FSaved := FileName;
   FState.Caption := FState.Caption + '; saved: ' + FileName;
-  AskRules(if IsFirst then '' else ' --dry-run');
+  AskRules('', FileName);
 end;
 
 procedure TDLRuleTab.SchemaDblClick(pSender: TObject);

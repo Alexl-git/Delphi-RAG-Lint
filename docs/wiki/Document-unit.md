@@ -18,7 +18,7 @@ The feature map lists the underlying verb as `document`. From the usage
 banner, the whole-unit form:
 
 ```
-drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors] [--db PATH]
+drag-lint document --unit <file.pas|unit name> [--apply|--json|--no-backup|--include-accessors] [--db PATH]
 ```
 
 Documents every public declaration in the unit (facts-only). Trivial

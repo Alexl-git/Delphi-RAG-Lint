@@ -1955,10 +1955,9 @@ begin
     if S.FileId <> pFileId then Continue;
     if InRange(S.Line, 1, pLines.Count) then
     begin
-      var L:= pLines[S.Line - 1];
-      var C:= S.Col;
-      if not IsIdentAt(L, S.Name, C) then C:= NameAfterDeclKeywords(L, S.Name, C);
-      if C > 0 then pMap.AddOrSetValue(Format('%d:%d', [S.Line, C]), S);
+      var Line: Integer:= S.Line;
+      var C: Integer:= S.Col;
+      if PlaceOnDeclName(pLines, S.Name, Line, C) then pMap.AddOrSetValue(Format('%d:%d', [Line, C]), S);
     end;
     if (S.ImplLine > 0) and (S.ImplLine <> S.Line) and (S.ImplLine <= pLines.Count) then
     begin

@@ -30,8 +30,9 @@ uses
   DRagLint.PipeMod.Driver;
 
 const
-  /// <summary>Default timeout of the hello exchange (3.6).</summary>
-  PM_TIMEOUT_HELLO_MS = 5_000;
+  /// <summary>Default timeout of the hello exchange (3.6). It covers the start of the program: on a full PC with a virus scanner
+  /// that alone can take longer than the 5 s allowed before 2.12. A module that ends is noticed at once, so only one that hangs waits.</summary>
+  PM_TIMEOUT_HELLO_MS = 60_000;
   /// <summary>Default timeout of open (3.6).</summary>
   PM_TIMEOUT_OPEN_MS = 60_000;
   /// <summary>Default timeout of the first frame of a read and of any other request (3.6).</summary>
