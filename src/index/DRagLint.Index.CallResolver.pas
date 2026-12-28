@@ -14406,9 +14406,18 @@ begin
     if SameText(Chain[I].QName, Wanted) or (AParam.Kind = vkRootInterface) and (Chain[I].Kind = skInterface) then Exit(I + 1);
 end;
 
-function TCallResolver.TypeDistance(const AArg, AParam: TValueFact): Integer; // dl:ok too-many-exit-points@dd65 -- one per pair of type families
+function TCallResolver.TypeDistance(const AArg, AParam: TValueFact): Integer; // dl:ok too-many-exit-points@6e04 -- one per pair of type families
 const
   FAMILIES = [vkClass, vkInterface, vkRoot, vkRootInterface, vkClassRef];
+
+  { The steps from an ancestor in a library to the parameter; 0 when it is that type. }
+  function FromLibrary(const AAncestor: TTypeAncestor; AFile: Int64): Integer;
+  begin
+    var Lib: TValueFact:= LibraryTypeFact(AAncestor.Name + (if AAncestor.TypeArgs <> '' then '<' + AAncestor.TypeArgs + '>' else ''), AFile, Default(TValueFact), 0);
+    if Lib.Kind = vkUnknown then Exit(UNKNOWN_DISTANCE);
+    Result:= if Lib.Key = AParam.Key then 0 else LibraryDistance(Lib.Key, AParam);
+  end;
+
 begin
   if not ((AArg.Kind in FAMILIES) and (AParam.Kind in FAMILIES)) then Exit(UNRELATED_TYPES);
   var IsRootParam: Boolean:= (AParam.TypeId = 0) and MatchStr(AParam.Key, ['tobject', 'tclass']);
@@ -14441,15 +14450,9 @@ begin
     end
     else if not IsRootAncestorName(A.Name) then
     begin
-      var Lib: TValueFact:= LibraryTypeFact(A.Name + (if A.TypeArgs <> '' then '<' + A.TypeArgs + '>' else ''), AFile, Default(TValueFact), 0);
-      if Lib.Kind = vkUnknown then Known:= False
-      else if Lib.Key = AParam.Key then Exit(Steps)
-      else
-      begin
-        var Beyond: Integer:= LibraryDistance(Lib.Key, AParam);
-        if Beyond >= 0 then Exit(Steps + Beyond);
-        Known:= Known and (Beyond <> UNKNOWN_DISTANCE);
-      end;
+      var Beyond: Integer:= FromLibrary(A, AFile);
+      if Beyond >= 0 then Exit(Steps + Beyond);
+      Known:= Known and (Beyond <> UNKNOWN_DISTANCE);
     end;
   end;
   if not (Known and IsFound) then Result:= UNKNOWN_DISTANCE;
