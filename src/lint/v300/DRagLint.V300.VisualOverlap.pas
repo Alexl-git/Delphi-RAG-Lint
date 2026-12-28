@@ -115,6 +115,11 @@ const
   { the same for a control whose text counts }
   TEXT_MOVES = MOVES + [ccText, ccFont, ccHanded];
   CHECK_PIXELS = 13;
+  BEVEL = 'TBevel';
+  BEVEL_LINE = 2;
+  { so far inside the drawn pixels of a text a line goes through it; nearer to the edge it looks like an underline }
+  LINE_INSIDE = 2;
+  LINE_FROM = 3;
   SAME_PERCENT = 80;
   WHOLE_PERCENT = 100;
   MOST_SHOWN = 40;
@@ -122,6 +127,9 @@ const
   { a text of two letters, as short as a label can be }
   SHORT_TEXT = 'Ab';
   RUN_TIME_TEXT = '\d:\d\d|\{.+\}';
+  MAY_CHANGE = '%s: its text is a number, a time or a placeholder that the program replaces';
+  MAY_SHOW = '%s: a %s has no window of its own, what of the text shows through it is not known';
+  MAY_COVER = '%s: what kind of control a %s is, is not known';
   CAUSE_FONT = 'font-size';
   CAUSE_LENGTH = 'text-length';
   CAUSE_PLACE = 'placement';
@@ -149,6 +157,10 @@ type
     Place: TVisualTextPlace;
     { what of the control another one can hide: a check box is empty where it has neither box nor text }
     Seen: TRect;
+    { only while the possible places are looked for: why it is not certain that it looks like this; '' = it is }
+    Maybe: string;
+    { the drawn lines of a bevel }
+    Lines: TArray<TRect>;
     function IsLabel: Boolean;
     { covers what lies below it }
     function IsBox: Boolean;
@@ -164,11 +176,14 @@ type
     Obj, Other: TVisualObject;
     Pair: string;
     Ancestors: TArray<string>;
+    { of a possible place }
+    Why: string;
   end;
 
   { two items, the upper one above the text of the lower one }
   TTextPair = record
     Text, Other: TItem;
+    Why: string;
   end;
 
   TCheck = class(TInterfacedObject, IVisualCheck, IVisualLabelOverlaps)
@@ -177,12 +192,16 @@ type
     FRun: TVisualRun; { not owned }
     FFound: TList<TFound>;
     FLook: TVisualLook; { while Look runs, else nil }
+    { looks for the places about which code or an unknown text or class decides, and for no others }
+    FPossible: Boolean;
+    FWhy: string; { the reason the last call of Judged found }
     procedure CheckForm(const pForm: TVisualForm);
     function Wants(const pRule: string): Boolean;
     function PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
     procedure CheckLabels(const pForm: TVisualForm; const pItems: TArray<TItem>);
     procedure CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
     procedure NameDeep(const pForm: TVisualForm; const pA, pB: TItem; pFrom: Integer);
+    procedure ReadPossible(const pForm: TVisualForm);
     procedure ReadData(const pForm: TVisualForm; var pItem: TItem);
     procedure CheckSamePlace(const pForm: TVisualForm; const pItems: TArray<TItem>);
     function ItemsOf(const pForm: TVisualForm; const pParent: TVisualObject): TArray<TItem>;
@@ -191,7 +210,7 @@ type
     function LabelCause(const pForm: TVisualForm; const pLabel, pOther: TItem): string;
     function StripCause(const pForm: TVisualForm; const pA, pB: TItem): string;
     function LineHeightGain(const pForm: TVisualForm; const pItem: TItem): Integer;
-    procedure Add(const pRule, pSeverity: string; const pForm: TVisualForm; const pFirst, pSecond: TItem; const pMessage: string);
+    procedure Add(const pRule, pSeverity: string; const pForm: TVisualForm; const pFirst, pSecond: TItem; const pMessage, pWhy: string);
   public
     constructor Create(const pRun: TVisualRun; const pRules: TArray<string>);
     destructor Destroy; override;
@@ -247,6 +266,12 @@ end;
 
 { ---------- one control ---------- }
 
+{ A class nothing is known of, with a size: not a component without a picture. }
+function MayCover(const pObj: TVisualObject): Boolean;
+begin
+  Result:= (pObj.Facts.Role = vrUnknown) and pObj.Has('Width') and pObj.Has('Height');
+end;
+
 function TItem.IsLabel: Boolean;
 begin
   Result:= Obj.Facts.Role in [vrLabel, vrStaticText];
@@ -254,7 +279,7 @@ end;
 
 function TItem.Windowed: Boolean;
 begin
-  Result:= Obj.Facts.Windowed = vaYes;
+  Result:= (Obj.Facts.Windowed = vaYes) or MayCover(Obj) and (Maybe <> '');
 end;
 
 { A bar takes the place its parent gives it, some without saying so in the form file (a ribbon). A navigator without Align lies where the file says. }
@@ -272,6 +297,47 @@ end;
 function IsAbove(const pA, pB: TItem): Boolean;
 begin
   Result:= if pA.Windowed <> pB.Windowed then pA.Windowed else pA.Obj.Index > pB.Obj.Index;
+end;
+
+{ Measured: a box has lines at all edges (a box of one pixel is counted as one of two), another shape two rows or columns of pixels at one edge. }
+function LinesOf(const pObj: TVisualObject): TArray<TRect>;
+begin
+  Result:= nil;
+  if not SameText(pObj.ClsName, BEVEL) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit;
+  var Box:= pObj.Bounds.Rect;
+  var Shape:= pObj.Text('Shape');
+  var IsAll: Boolean:= MatchText(Shape, ['', 'bsBox', 'bsFrame']);
+  if IsAll or SameText(Shape, 'bsTopLine') then
+    Result:= Result + [TRect.Create(Box.Left, Box.Top, Box.Right, Box.Top + BEVEL_LINE)];
+  if IsAll or SameText(Shape, 'bsBottomLine') then
+    Result:= Result + [TRect.Create(Box.Left, Box.Bottom - BEVEL_LINE, Box.Right, Box.Bottom)];
+  if IsAll or SameText(Shape, 'bsLeftLine') then
+    Result:= Result + [TRect.Create(Box.Left, Box.Top, Box.Left + BEVEL_LINE, Box.Bottom)];
+  if IsAll or SameText(Shape, 'bsRightLine') then
+    Result:= Result + [TRect.Create(Box.Right - BEVEL_LINE, Box.Top, Box.Right, Box.Bottom)];
+end;
+
+{ The part of a line of the bevel that goes through the text; empty = none does. A label that lies over the bevel hides it, unless it is transparent. }
+function LineThrough(const pBevel, pText: TItem): TRect;
+begin
+  Result:= TRect.Empty;
+  if pText.IsData or not (IsAbove(pBevel, pText) or (pText.Obj.Flag('Transparent') = vaYes)) then
+    Exit;
+  var Inside:= pText.Ink;
+  for var Line in pBevel.Lines do
+  begin
+    var Common:= Shared(Line, Inside);
+    if Common.IsEmpty then
+      Continue;
+    if Line.Width > Line.Height then
+    begin
+      if (Common.Width >= LINE_FROM) and (Line.Top >= Inside.Top + LINE_INSIDE) and (Line.Bottom <= Inside.Bottom - LINE_INSIDE) then
+        Exit(Common);
+    end
+    else if (Common.Height >= LINE_FROM) and (Line.Left >= Inside.Left + LINE_INSIDE) and (Line.Right <= Inside.Right - LINE_INSIDE) then
+      Exit(Common);
+  end;
 end;
 
 { Written at run time: no letter, a time of day, a binding in braces. }
@@ -343,6 +409,8 @@ end;
 
 function OverlapText(const pPair: TTextPair): string;
 begin
+  if pPair.Other.Lines <> nil then
+    Exit(Format('a line of %s goes through the text ''%s''', [Named(pPair.Other), ShownText(pPair.Text.Place.Text)]));
   var Common:= Shared(pPair.Text.Ink, pPair.Other.Target);
   Result:= Format('%d x %d px of %s lie %s %s', [Common.Width, Common.Height, if pPair.Text.IsData then 'the place for its data' else 'the text ''' + ShownText(pPair.Text.Place.Text) + '''',
     if pPair.Other.IsLabel then 'across the text of' else 'under', Named(pPair.Other)]);
@@ -376,6 +444,7 @@ begin
     CheckForm(pForm);
     for var Found in FFound do
       pLook.Add(TVisualFinding.Make(Found.Finding.RuleId, pForm, Found.Obj, Found.Finding.Message, Found.Other));
+    ReadPossible(pForm);
   finally
     FLook:= nil;
     FFound.Clear;
@@ -390,6 +459,21 @@ begin
       end;
 end;
 
+{ A second pass with the same geometry. A control the rule reports anyway is not named again. }
+procedure TCheck.ReadPossible(const pForm: TVisualForm);
+begin
+  FFound.Clear;
+  FPossible:= True;
+  try
+    CheckForm(pForm);
+    for var Found in FFound do
+      if not FLook.HasFinding(Found.Finding.RuleId, Found.Obj.Index) then
+        FLook.AddPossible(TVisualFinding.Make(Found.Finding.RuleId, pForm, Found.Obj, Found.Finding.Message, Found.Other), Found.Why);
+  finally
+    FPossible:= False;
+  end;
+end;
+
 function TCheck.Find(const pForm: TVisualForm): TArray<TVisualLabelOverlap>;
 begin
   Result:= nil;
@@ -397,6 +481,8 @@ begin
     if Parent.Children.Count > 1 then
       for var Pair in PairsOf(pForm, ItemsOf(pForm, Parent)) do
       begin
+        if Pair.Other.Lines <> nil then { no place that a control needs }
+          Continue;
         var Overlap: TVisualLabelOverlap;
         Overlap.Obj:= Pair.Text.Obj;
         Overlap.Other:= Pair.Other.Obj;
@@ -430,28 +516,47 @@ begin
 end;
 
 
+{ A speed button or a control of that kind: drawn by its parent, over what comes before it. }
+function IsDrawnOnly(const pItem: TItem): Boolean;
+begin
+  Result:= pItem.IsBox and not pItem.IsLabel and not pItem.Windowed;
+end;
+
 { Two aligned controls: the parent gives each its own place, or lays them over each other to show them in turn. }
 function AreDocked(const pA, pB: TItem): Boolean;
 begin
   Result:= not MatchText(pA.Obj.Align, ['', 'alNone', 'alCustom']) and not MatchText(pB.Obj.Align, ['', 'alNone', 'alCustom']);
 end;
 
-{ Asked about two controls that overlap. When code decides whether they do, that is said, and there is no finding. }
+{ Asked about two controls that overlap. When code decides whether they do, that is said, and there is no finding. While the possible places are looked for
+  the answer is the other way round. }
 function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean;
 begin
+  FWhy:= '';
   Result:= not AreDocked(pA, pB) and (PlacedHere(pForm, pA.Obj) or PlacedHere(pForm, pB.Obj));
   if not Result then
     Exit;
   for var Item in [pA, pB] do
   begin
+    FWhy:= Item.Maybe;
+    if FWhy <> '' then
+      Exit(True);
     var ByText: Boolean:= Item.IsLabel or (Item.Obj.Facts.Role = vrCheck) or (pRule = RULE_SAME_PLACE);
     var Why:= TVisualRun.InWords(FRun.ChangesInCode(pForm, Item.Obj, if ByText then TEXT_MOVES else MOVES));
     if Why = '' then
       Continue;
-    if FLook <> nil then
+    if FPossible then
+      FWhy:= Item.Obj.Key + ': ' + Why
+    else if FLook <> nil then
       FLook.AddNotJudged(pRule, Item.Obj, 'it overlaps another control in the form file, but ' + Why);
-    Exit(False);
+    Exit(FPossible);
   end;
+  if FPossible and (pRule = RULE_LABEL_OVERLAP) and IsDrawnOnly(pB) then
+  begin
+    FWhy:= Format(MAY_SHOW, [pB.Obj.Key, pB.Obj.ClsName]);
+    Exit(True);
+  end;
+  Result:= not FPossible;
 end;
 
 { The box in the middle of the height and the drawn text beside it; the box is on the side where the text is not. }
@@ -488,6 +593,7 @@ begin
   Result.Obj:= pObj;
   if pObj.Bounds.Known then
     Result.Box:= pObj.Bounds.Rect;
+  Result.Lines:= LinesOf(pObj);
   Result.Seen:= Result.Box;
   if pObj.Facts.Role = vrCheck then
   begin
@@ -497,9 +603,25 @@ begin
   end;
   if pObj.Facts.Role = vrDataText then
     ReadData(pForm, Result);
-  if not Result.IsLabel or IsTurned(pObj) or not IsFixedText(pObj.Text('Caption')) then
+  if FPossible and MayCover(pObj) then
+    Result.Maybe:= Format(MAY_COVER, [pObj.Key, pObj.ClsName]);
+  if not Result.IsLabel or IsTurned(pObj) then
     Exit;
+  if pObj.Text('Caption') = '' then
+    Exit;
+  if not IsFixedText(pObj.Text('Caption')) then
+  begin
+    if not FPossible then
+      Exit;
+    Result.Maybe:= Format(MAY_CHANGE, [pObj.Key]);
+  end;
   Result.Place:= FRun.PlaceOf(pForm, pObj);
+  if not Result.Place.Known and FPossible then
+  begin
+    if Result.Maybe = '' then
+      Result.Maybe:= pObj.Key + ': ' + Result.Place.Why;
+    Result.Place:= FRun.PlaceOf(pForm, pObj, True);
+  end;
   if not Result.Place.Known or BreaksWords(Result.Place, pObj) then
     Exit;
   Result.HasText:= True;
@@ -519,7 +641,7 @@ begin
     if (Child.Shown <> vsShown) or Child.Incomplete then
       Continue;
     var Item:= ItemOf(pForm, Child);
-    if not Item.Box.IsEmpty and (Item.HasText or Item.IsBox) then
+    if not Item.Box.IsEmpty and (Item.HasText or Item.IsBox or (Item.Lines <> nil) or (Item.Maybe <> '') and not Item.IsLabel) then
       Result:= Result + [Item];
   end;
 end;
@@ -541,7 +663,7 @@ begin
 end;
 
 { The finding stands on the first of the two that the form file places. }
-procedure TCheck.Add(const pRule, pSeverity: string; const pForm: TVisualForm; const pFirst, pSecond: TItem; const pMessage: string);
+procedure TCheck.Add(const pRule, pSeverity: string; const pForm: TVisualForm; const pFirst, pSecond: TItem; const pMessage, pWhy: string);
 begin
   var Finding:= Default(TLintFinding);
   Finding.RuleId:= pRule;
@@ -554,6 +676,7 @@ begin
   Finding.Message:= pMessage;
   var Found:= Default(TFound);
   Found.Finding:= Finding;
+  Found.Why:= pWhy;
   Found.Obj:= if PlacedHere(pForm, pFirst.Obj) then pFirst.Obj else pSecond.Obj;
   Found.Other:= if Found.Obj = pFirst.Obj then pSecond.Obj else pFirst.Obj;
   Found.Pair:= ('|' + pRule + '|' + pFirst.Obj.Key + '|' + pSecond.Obj.Key).ToLower;
@@ -572,7 +695,7 @@ function TCheck.LabelCause(const pForm: TVisualForm; const pLabel, pOther: TItem
   function StillThere: Boolean;
   begin
     var Item:= ItemOf(pForm, pLabel.Obj);
-    Result:= not Item.HasText or SharesText(Item.Ink, pOther.Target);
+    Result:= not Item.HasText or if pOther.Lines <> nil then not LineThrough(pOther, Item).IsEmpty else SharesText(Item.Ink, pOther.Target);
   end;
 
 begin
@@ -611,11 +734,18 @@ begin
 end;
 
 { Can pOther cover pText? Of two texts the one below is the one that is covered; what two data fields show together is not known. }
-function CanCover(const pOther, pText: TItem): Boolean;
+function CanCover(const pOther, pText: TItem; pPossible: Boolean): Boolean;
 begin
   if (pOther.Obj = pText.Obj) or not IsAbove(pOther, pText) then
     Exit(False);
-  Result:= pOther.Windowed or (pOther.HasText and not pText.IsData and not (pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes)));
+  Result:= pOther.Windowed or pPossible and IsDrawnOnly(pOther) or (pOther.HasText and not pText.IsData and not (pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes)));
+end;
+
+{ Does pOther hide a part of the text? }
+function Covers(const pOther, pText: TItem; pPossible: Boolean): Boolean;
+begin
+  Result:= CanCover(pOther, pText, pPossible) and not (pText.IsData and not IsWorthData(Shared(pText.Ink, pOther.Target))) and not (pOther.IsLabel and not pOther.HasText) and
+    SharesText(pText.Ink, pOther.Target) and not SamePlace(pText.Ink, pOther.Target);
 end;
 
 { Every text with every control above it, in the order of the texts. }
@@ -628,16 +758,13 @@ begin
       Continue;
     for var Other in pItems do
     begin
-      if not CanCover(Other, Text) then
-        Continue;
-      if Text.IsData and not IsWorthData(Shared(Text.Ink, Other.Target)) then
-        Continue;
-      if (Other.IsLabel and not Other.HasText) or not SharesText(Text.Ink, Other.Target) or SamePlace(Text.Ink, Other.Target) or
-        not Judged(pForm, Text, Other, RULE_LABEL_OVERLAP) then
+      var IsMet: Boolean:= if Other.Lines <> nil then not LineThrough(Other, Text).IsEmpty else Covers(Other, Text, FPossible);
+      if not IsMet or not Judged(pForm, Text, Other, RULE_LABEL_OVERLAP) then
         Continue;
       var Pair: TTextPair;
       Pair.Text:= Text;
       Pair.Other:= Other;
+      Pair.Why:= FWhy;
       Result:= Result + [Pair];
     end;
   end;
@@ -658,7 +785,7 @@ begin
     var Cause:= LabelCause(pForm, First.Text, First.Other);
     if (Cause = CAUSE_PLACE) and First.Other.HasText then
       Cause:= LabelCause(pForm, First.Other, First.Text);
-    Add(RULE_LABEL_OVERLAP, HINT, pForm, First.Text, First.Other, Format('%s: %s%s. Cause: %s.', [Named(First.Text), OverlapText(First), MoreText(Count), Cause]));
+    Add(RULE_LABEL_OVERLAP, HINT, pForm, First.Text, First.Other, Format('%s: %s%s. Cause: %s.', [Named(First.Text), OverlapText(First), MoreText(Count), Cause]), First.Why);
   end;
 end;
 { ---------- dfm-control-overlap ---------- }
@@ -706,7 +833,7 @@ end;
 { Neither is reported by dfm-control-overlap, so the report says why. One that has the place of the other is the matter of dfm-controls-same-place. }
 procedure TCheck.NameDeep(const pForm: TVisualForm; const pA, pB: TItem; pFrom: Integer);
 begin
-  if (FLook = nil) or SamePlace(pA.Box, pB.Box) then
+  if (FLook = nil) or FPossible or SamePlace(pA.Box, pB.Box) then
     Exit;
   var IsUpper:= IsAbove(pA, pB);
   var Upper:= if IsUpper then pA else pB;
@@ -733,19 +860,23 @@ begin
     if Deep[I] or not pItems[I].IsBox then
       Continue;
     var First:= -1;
+    var Why:= '';
     var Count:= 0;
     for var J:= 0 to High(pItems) do
       if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I], From) and Judged(pForm, pItems[I], pItems[J], RULE_CONTROL_OVERLAP) then
       begin
         if First < 0 then
+        begin
           First:= J;
+          Why:= FWhy;
+        end;
         Inc(Count);
       end;
     if Count = 0 then
       Continue;
     var Common:= Shared(pItems[I].Box, pItems[First].Seen);
     Add(RULE_CONTROL_OVERLAP, INFO, pForm, pItems[I], pItems[First], Format('%s covers a strip of %d x %d px of %s%s. Cause: %s.', [Named(pItems[I]),
-      Common.Width, Common.Height, Named(pItems[First]), MoreText(Count), StripCause(pForm, pItems[I], pItems[First])]));
+      Common.Width, Common.Height, Named(pItems[First]), MoreText(Count), StripCause(pForm, pItems[I], pItems[First])]), Why);
   end;
 end;
 
@@ -755,7 +886,7 @@ end;
 function TakesPlace(const pLower, pUpper: TItem): Boolean;
 begin
   var AreTexts: Boolean:= pUpper.HasText and pLower.HasText and not pUpper.IsData and not pLower.IsData;
-  if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) then
+  if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) or MayCover(pLower.Obj) then
     Exit(False);
   var Place:= if pLower.HasText then pLower.Ink else pLower.Box;
   var Cover:= if AreTexts then pUpper.Ink else pUpper.Box;
@@ -769,20 +900,24 @@ begin
   for var Lower in pItems do
   begin
     var First:= Default(TItem);
+    var Why:= '';
     var Count:= 0;
     for var Upper in pItems do
     begin
       if (Upper.Obj = Lower.Obj) or not TakesPlace(Lower, Upper) or not Judged(pForm, Lower, Upper, RULE_SAME_PLACE) then
         Continue;
       if Count = 0 then
+      begin
         First:= Upper;
+        Why:= FWhy;
+      end;
       Inc(Count);
     end;
     if Count = 0 then
       Continue;
     var Hidden:= if Lower.HasText then First.Box.Contains(Lower.Ink) else First.Box.Contains(Lower.Box);
-    Add(RULE_SAME_PLACE, INFO, pForm, Lower, First, Format('%s %s %s%s, and no code shows or hides one of them. Cause: %s.', [Named(Lower),
-      if Hidden then 'lies wholly under' else 'has in its place', Named(First), MoreText(Count), CAUSE_PLACE]));
+    Add(RULE_SAME_PLACE, INFO, pForm, Lower, First, Format('%s %s %s%s%s. Cause: %s.', [Named(Lower), if Hidden then 'lies wholly under' else 'has in its place',
+      Named(First), MoreText(Count), if FPossible then '' else ', and no code shows or hides one of them', CAUSE_PLACE]), Why);
   end;
 end;
 

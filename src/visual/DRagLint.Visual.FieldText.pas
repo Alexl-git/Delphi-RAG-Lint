@@ -37,12 +37,13 @@ type
   /// <remarks>Stateless. The meter is not owned.</remarks>
   TVisualFieldText = class
   public
-    /// <summary>Is an edit or a data field lower than a line of its font?</summary>
+    /// <summary>Is an edit, a memo or a data field lower than a line of its font?</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object with its layout calculated.</param>
     /// <param name="pPixelsPerInch">Of the form.</param>
     /// <param name="pLimit">The smallest number of pixel rows that counts.</param>
-    /// <returns>Nothing for a class other than TEdit, TMaskEdit, TDBEdit and TDBText, and for one that takes the height it needs.</returns>
+    /// <returns>Nothing for a class other than TEdit, TMaskEdit, TDBEdit, TMemo, TDBMemo and TDBText, and for one that takes the height it needs.</returns>
+    /// <remarks>A memo with a horizontal scroll bar has the room above it.</remarks>
     class function OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
     /// <summary>Is a label of a fixed size lower than a line of its font? For a label whose text is not known.</summary>
     /// <param name="pMeter">Measures texts.</param>
@@ -59,13 +60,26 @@ type
     /// <param name="pLimit">The smallest number of pixels that counts.</param>
     /// <returns>Nothing for a control without a picture in its Glyph and for a class other than TBitBtn and TSpeedButton.</returns>
     class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
-    /// <summary>The titles of a grid that are wider than their columns.</summary>
+    /// <summary>The titles of a grid, of a list view or of a header that are wider than their columns.</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object.</param>
     /// <param name="pPixelsPerInch">Of the form.</param>
     /// <param name="pLimit">The smallest number of pixels that counts.</param>
     /// <returns>One entry for each such column; one with NotJudged when the font is not known or the class was not measured.</returns>
     class function OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>; static;
+    /// <summary>The TcxGrid of a column, an object of its own in the form file.</summary>
+    /// <param name="pObj">Any object.</param>
+    /// <returns>nil for an object that is no such column.</returns>
+    class function GridOf(const pObj: TVisualObject): TVisualObject; static;
+    /// <summary>Is the title of a column of a TcxGrid wider than the column?</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object; see GridOf.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixels that counts.</param>
+    /// <returns>Nothing for another class, for a column without Caption or Width, and for a view that fits the columns into its width, makes the titles as high as
+    /// they need or shows none. NotJudged for a title with a picture or a style.</returns>
+    /// <remarks>Measured without a skin; a skin can take some pixels more.</remarks>
+    class function OfGridColumn(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
   end;
 
 implementation
@@ -84,6 +98,8 @@ const
   DIGIT = '0';
   ONLY_BELOW = ', only of letters that reach below the line (g, j, p); a number loses nothing';
   EDITS: array[0..2] of string = ('TEdit', 'TMaskEdit', 'TDBEdit');
+  MEMOS: array[0..1] of string = ('TMemo', 'TDBMemo');
+  SCROLL_BAR = 17;
   DATA_TEXT = 'TDBText';
   WITH_PICTURE: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
   GRID = 'TDBGrid';
@@ -92,6 +108,13 @@ const
   BLOCK_GAP = 4; { TBitBtn.Spacing }
   TITLE_GAP = 3;
   TITLE_GAP_PLAIN = 1;
+  { what the header of Windows needs beside a title, with and without a theme; one pixel less, and it writes dots for the end }
+  LIST_VIEW = 'TListView';
+  HEADER = 'THeaderControl';
+  LIST_GAP = 12;
+  LIST_WIDTH = 50; { of a column that says none }
+  GRID_COLUMNS: array[0..2] of string = ('TcxGridDBColumn', 'TcxGridColumn', 'TcxGridDBBandedColumn');
+  GRID_GAP = 6;
   MOST_PICTURES = 4; { TButtonGlyph.SetGlyph: more pictures side by side are one }
 
 function FontMissing(const pFont: TVisualFont): string;
@@ -177,18 +200,20 @@ end;
 class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
 begin
   Result:= Default(TVisualTextLoss);
-  var IsEdit:= MatchText(pObj.ClsName, EDITS);
+  var IsMemo:= MatchText(pObj.ClsName, MEMOS);
+  var IsEdit:= IsMemo or MatchText(pObj.ClsName, EDITS);
   if not IsEdit and not SameText(pObj.ClsName, DATA_TEXT) then
     Exit;
   var Border:= if IsEdit then BorderOf(pObj) else 0;
-  { a known default is AutoSize = True for an edit and False for a data field }
-  var ByItself: Boolean:= if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
+  var Bar:= if IsMemo and MatchText(pObj.Text('ScrollBars'), ['ssHorizontal', 'ssBoth']) then SCROLL_BAR else 0;
+  { a known default is AutoSize = True for an edit and False for a data field; a memo has none }
+  var ByItself: Boolean:= not IsMemo and if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
   if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
     Exit;
   if ByItself and (not IsEdit or (Border > 0)) then
     Result.Looked:= True { it takes the height it needs }
   else
-    Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, Max(0, pObj.Bounds.Rect.Height - 2 * Border), True);
+    Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, Max(0, pObj.Bounds.Rect.Height - 2 * Border - Bar), True);
 end;
 
 type
@@ -269,10 +294,85 @@ begin
     Result.Height:= pColumn.FontHeight;
 end;
 
+{ The columns of a list view or header. Windows gives a title that has no room dots for its end, so a title one pixel too wide loses some letters. }
+function ListTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pColumns: TArray<TVisualColumn>): TArray<TVisualTextLoss>;
+begin
+  Result:= nil;
+  if SameText(pObj.ClsName, LIST_VIEW) and (not SameText(pObj.Text('ViewStyle'), 'vsReport') or SameText(pObj.Text('ShowColumnHeaders'), 'False')) then
+    Exit;
+  var Loss:= Default(TVisualTextLoss);
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Loss, Font) then
+    Exit(TArray<TVisualTextLoss>.Create(Loss));
+  for var I:= 0 to High(pColumns) do
+  begin
+    var Column:= pColumns[I];
+    var Width:= if Column.Width = 0 then LIST_WIDTH else Column.Width;
+    { a negative width means that Windows finds it }
+    if (Column.Caption.Trim = '') or Column.IsSpecial or (Width < 0) then
+      Continue;
+    Loss:= Default(TVisualTextLoss);
+    Loss.Font:= Font.Font;
+    Loss.Line:= Column.Line;
+    Loss.Looked:= True;
+    var Style:= TVisualTextStyle.Plain;
+    Style.ShowAccelChar:= False;
+    var Size:= pMeter.Measure(Font.Font, Column.Caption, Style);
+    var Room:= Max(0, Width - LIST_GAP);
+    if not Size.Measured then
+      Loss.NotJudged:= FontMissing(Font.Font)
+    else if Size.Width > Room then
+      Loss.Text:= Format(', column %d: the title ''%s'' is %d px wide and has room for %d px, so it ends with dots', [I + 1, Column.Caption, Size.Width, Room]);
+    Result:= Result + [Loss];
+  end;
+end;
+
+class function TVisualFieldText.GridOf(const pObj: TVisualObject): TVisualObject;
+begin
+  Result:= if MatchText(pObj.ClsName, GRID_COLUMNS) and (pObj.Parent <> nil) then pObj.Parent.Parent else nil; { between them is the view }
+end;
+
+class function TVisualFieldText.OfGridColumn(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var Width:= StrToIntDef(pObj.Text('Width'), 0);
+  var Grid:= GridOf(pObj);
+  if (Grid = nil) or (Width <= 0) or (pObj.Text('Caption').Trim = '') or SameText(pObj.Text('Visible'), 'False') then
+    Exit;
+  var View:= pObj.Parent;
+  if SameText(View.Text('OptionsView.ColumnAutoWidth'), 'True') or SameText(View.Text('OptionsView.HeaderAutoHeight'), 'True') or SameText(View.Text('OptionsView.Header'), 'False') then
+    Exit;
+  for var Owner in [pObj, View] do
+    for var Prop in Owner.Props do
+      if MatchText(Prop.Name, ['Styles.Header', 'Styles.StyleSheet']) or StartsText('HeaderGlyph', Prop.Name) or StartsText('HeaderImage', Prop.Name) then
+      begin
+        Result.NotJudged:= 'how a title with ' + Prop.Name + ' looks was not measured';
+        Exit;
+      end;
+  var Font: TVisualFontAnswer;
+  if not FontOf(Grid, pPixelsPerInch, Result, Font) then
+    Exit;
+  var Style:= TVisualTextStyle.Plain;
+  Style.ShowAccelChar:= False;
+  var Size:= pMeter.Measure(Font.Font, pObj.Text('Caption'), Style);
+  if not Size.Measured then
+  begin
+    Result.NotJudged:= FontMissing(Font.Font);
+    Exit;
+  end;
+  Result.Looked:= True;
+  Result.Font:= Font.Font;
+  var Room:= Max(0, Width - GRID_GAP);
+  if Size.Ink.Width - Room >= pLimit then
+    Result.Text:= Format(': the title ''%s'' is %d px wide and has room for %d px: %d px of it are cut', [pObj.Text('Caption'), Size.Width, Room, Size.Ink.Width - Room]);
+end;
+
 class function TVisualFieldText.OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>;
 begin
   Result:= nil;
   var Prop: TVisualProp;
+  if SameText(pObj.ClsName, HEADER) and pObj.Find('Sections', Prop) or SameText(pObj.ClsName, LIST_VIEW) and pObj.Find('Columns', Prop) then
+    Exit(ListTitles(pMeter, pObj, pPixelsPerInch, Prop.Columns));
   if not pObj.Find('Columns', Prop) or (Prop.Columns = nil) then
     Exit;
   var Loss:= Default(TVisualTextLoss);

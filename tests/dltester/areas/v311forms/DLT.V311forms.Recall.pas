@@ -52,7 +52,7 @@ type
     [TestCase('Size', 'SizeByCode|code sets its size', '|')]
     [TestCase('Handed', 'Handed|code hands it to a routine or puts it into a list', '|')]
     [TestCase('Deep', 'DeepUpper|it covers more of another control than a strip at its edge: two that are shown in turn, or one that lies there on purpose', '|')]
-    [TestCase('Hidden', 'Hidden|it overlaps another control in the form file, but code shows or hides it', '|')]
+    [TestCase('Hidden', 'Hidden|Hidden: code shows or hides it', '|')]
     procedure Why(const pControl, pWhy: string);
     /// <summary>The JSON names every control of a reason, the text only the first five.</summary>
     [Test] procedure JsonNamesThemAll;
@@ -112,8 +112,8 @@ begin
   var Code:= SOURCE;
   for var I:= 0 to BIGS - 1 do
   begin
-    Form:= Form + Control('Big' + I.ToString, 'TLabel', FIXED + 'Caption = ''Angabe''', 520, 8 + 20 * I, 60, 9);
-    Code:= Code.Replace('  SizeByCode.Height', Format('  Big%d.Height:= 20;', [I]) + EOL + '  SizeByCode.Height').Replace('SizeByCode, Handed: TLabel', Format('Big%d, SizeByCode, Handed: TLabel', [I]));
+    Form:= Form + Control('Big' + I.ToString, 'TLabel', FIXED + 'Caption = ''Angabe'';Font.Name = ''Font of nobody'';ParentFont = False', 520, 8 + 20 * I, 60, 9);
+    Code:= Code.Replace('SizeByCode, Handed: TLabel', Format('Big%d, SizeByCode, Handed: TLabel', [I]));
   end;
   TFile.WriteAllText(TPath.Combine(FWork, 'uOld.dfm'), Form.Replace('Alle Angaben des Kunden', 'Alle Angaben des neuen Kunden') + 'end' + EOL);
   TFile.WriteAllText(TPath.Combine(FWork, 'uOld.pas'), Code);
@@ -162,19 +162,19 @@ procedure TDLTV311RecallTest.Why(const pControl, pWhy: string);
 begin
   var Named:= False;
   for var Line in FText.Split([EOL]) do
-    Named:= Named or Line.Contains('not judged: ') and Line.Contains(pControl) and Line.EndsWith(': ' + pWhy);
+    Named:= Named or Line.Contains(pControl) and (Line.Contains('not judged: ') and Line.EndsWith(': ' + pWhy) or Line.Contains('possible, look yourself: ') and Line.EndsWith('Not certain: ' + pWhy + '.'));
   Assert.IsTrue(Named, FText);
 end;
 
 procedure TDLTV311RecallTest.JsonNamesThemAll;
 begin
-  Assert.Contains(FText, 'SizeByCode, Big0, Big1, Big2, Big3 and 3 more: code sets its size');
-  Assert.Contains(FJson, 'SizeByCode, Big0, Big1, Big2, Big3, Big4, Big5, Big6: code sets its size');
+  Assert.Contains(FText, 'Big0, Big1, Big2, Big3, Big4 and 2 more: font Font of nobody is not installed on this machine');
+  Assert.Contains(FJson, 'Big0, Big1, Big2, Big3, Big4, Big5, Big6: font Font of nobody is not installed on this machine');
 end;
 
 procedure TDLTV311RecallTest.TextsAreCounted;
 begin
-  { By height: TextByCode, TextFits, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven of the same kind, Handed, and the captions '...' of
+  { By height: TextByCode, TextFits, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven with a font that is not there, Handed, and the captions '...' of
     the ten buttons. The rest wholly: Fixed, four labels beside or under something, ten check boxes. }
   var Doc:= TJSONObject.ParseJSONValue(FJson);
   try
@@ -185,7 +185,7 @@ begin
     Doc.Free;
   end;
   Assert.Contains(FText, 'texts: 15 measured, 15 compared in height only (data, or a text the program sets), 19 not measured (');
-  Assert.Contains(FText, '8: code sets its size');
+  Assert.Contains(FText, '7: font Font of nobody is not installed on this machine');
 end;
 
 initialization
