@@ -51,15 +51,15 @@ type
 
 const
   UI_RULES: array[0..15] of TUiRule = (
-    (Id: RULE_NO_ESCAPE; Title: 'Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only'; IsOn: False),
-    (Id: RULE_NO_DEFAULT; Title: 'Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only'; IsOn: False),
+    (Id: RULE_NO_ESCAPE; Title: 'Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only'; IsOn: True),
+    (Id: RULE_NO_DEFAULT; Title: 'Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only'; IsOn: True),
     (Id: RULE_DEFAULT_TWICE; Title: 'Two buttons of a form have Default = True: Enter presses only one of them; lint-all only'; IsOn: False),
     (Id: RULE_DESTRUCTIVE_DEFAULT; Title: 'A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only'; IsOn: False),
     (Id: RULE_BUTTON_ORDER; Title: 'The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only'; IsOn: False),
     (Id: RULE_BUTTON_HEIGHTS; Title: 'Buttons beside each other in the button row of a dialog have different heights; lint-all only'; IsOn: False),
-    (Id: RULE_ICON_NO_HINT; Title: 'A button shows a picture without a caption and has no hint; lint-all only'; IsOn: False),
+    (Id: RULE_ICON_NO_HINT; Title: 'A button shows a picture without a caption and has no hint; lint-all only'; IsOn: True),
     (Id: RULE_INPUT_NO_LABEL; Title: 'An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only'; IsOn: False),
-    (Id: RULE_ACCESS_KEY_MISSING; Title: 'Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only'; IsOn: False),
+    (Id: RULE_ACCESS_KEY_MISSING; Title: 'Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only'; IsOn: True),
     (Id: RULE_CTRL_ALT; Title: 'A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only'; IsOn: False),
     (Id: RULE_SUBMENU_DOTS; Title: 'A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only'; IsOn: False),
     (Id: RULE_NO_CHOICE; Title: 'A radio group opens without a selected option, and no code selects one; lint-all only'; IsOn: False),

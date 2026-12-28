@@ -2,43 +2,111 @@
 
 All groups: [Rule examples](Rule-Examples).
 
-## colour-fixed-in-code
+## devexpress-with-vcl-style
 
-Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 
-In a dark style the background stays yellow and the text turns white. Where one colour is set, the other belongs beside it.
+The buttons are drawn by the skin engine of DevExpress, everything else by the VCL style. Colours and borders do not match, and DevExpress says that the two are not compatible (docs.devexpress.com/VCL/405027).  Off by default: 4 findings in 24 sets of real source are too few to judge the rule (4 read, 4 right and worth a change).
 
-Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+Default: OFF, hint.
 
 **Wrong**
 
 ```pascal
+program Orders;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  OrderMain in 'OrderMain.pas' {OrderMain};
+
+begin
+  TStyleManager.TrySetStyle('Carbon');
+  Application.Run;
+end.
+```
+
+```pascal
+unit OrderMain;
+
+interface
+
+uses
+  Vcl.Forms, cxButtons;
+
 type
-  TOrderForm = class(TForm)
-    NameEdit: TEdit;
-    procedure ShowRequired;
+  TOrderMain = class(TForm)
+    PrintButton: TcxButton;
   end;
 
-procedure TOrderForm.ShowRequired;
-begin
-  NameEdit.Color:= clYellow;
-end;
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderMain: TOrderMain
+  ClientHeight = 120
+  ClientWidth = 320
+  object PrintButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+  end
+end
 ```
 
 **Right**
 
 ```pascal
+program Orders;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  OrderMain in 'OrderMain.pas' {OrderMain};
+
+begin
+  Application.Run;
+end.
+```
+
+```pascal
+unit OrderMain;
+
+interface
+
+uses
+  Vcl.Forms, cxButtons;
+
 type
-  TOrderForm = class(TForm)
-    NameEdit: TEdit;
-    procedure ShowRequired;
+  TOrderMain = class(TForm)
+    PrintButton: TcxButton;
   end;
 
-procedure TOrderForm.ShowRequired;
-begin
-  NameEdit.Color:= clYellow;
-  NameEdit.Font.Color:= clBlack;
-end;
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderMain: TOrderMain
+  ClientHeight = 120
+  ClientWidth = 320
+  object PrintButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+  end
+end
 ```
 
 ## dfm-accelerator-twice
@@ -123,6 +191,230 @@ object OrderForm: TOrderForm
       Caption = 'Se&nd'
       OnClick = SendButtonClick
     end
+  end
+end
+```
+
+## dfm-access-key-missing
+
+Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
+
+Four buttons answer to Alt and a letter. The fifth was added later, and who works without the mouse cannot reach it as fast.  On by default. In 25 sets of real source 41 findings; 28 were read, 26 of them were right and worth a change.
+
+Default: ON, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object AddButton: TButton
+    Left = 8
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Add'
+  end
+  object EditButton: TButton
+    Left = 84
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Edit'
+  end
+  object FindButton: TButton
+    Left = 160
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Find'
+  end
+  object NextButton: TButton
+    Left = 236
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Next'
+  end
+  object PrintButton: TButton
+    Left = 8
+    Top = 40
+    Width = 70
+    Height = 25
+    Caption = 'Print'
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object AddButton: TButton
+    Left = 8
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Add'
+  end
+  object EditButton: TButton
+    Left = 84
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Edit'
+  end
+  object FindButton: TButton
+    Left = 160
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Find'
+  end
+  object NextButton: TButton
+    Left = 236
+    Top = 8
+    Width = 70
+    Height = 25
+    Caption = '&Next'
+  end
+  object PrintButton: TButton
+    Left = 8
+    Top = 40
+    Width = 70
+    Height = 25
+    Caption = '&Print'
+  end
+end
+```
+
+## dfm-button-heights
+
+Buttons beside each other in the button row of a dialog have different heights; lint-all only
+
+Two buttons of one row have different heights. It looks like a mistake, and it is one: a button was copied from another form.  Off by default: 2 findings in 24 sets of real source are too few to judge the rule (2 read, 2 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 33
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+**Right**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+## dfm-button-order
+
+The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
+
+In the dialogs of Windows OK stands left of Cancel. Who works with the mouse does not read the captions every time, and presses the wrong button here.  Off by default: of 24 findings read in real source 4 were right and worth a change. All 24 put Cancel left of OK, but 20 of them come from programs that do so everywhere.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object CancelButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+  object OkButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+end
+```
+
+**Right**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
   end
 end
 ```
@@ -670,133 +962,255 @@ object OrderForm: TOrderForm
 end
 ```
 
-## dfm-dialog-position
+## dfm-default-twice
 
-A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
+Two buttons of a form have Default = True: Enter presses only one of them; lint-all only
 
-The program runs on the right screen, and its question appears on the left one, where the form stood in the designer. The user sees a program that does not answer.
+Enter presses only one of the two buttons, whichever the form asks first. Which one that is changes when somebody changes the order of the controls.  Off by default: 8 findings in 24 sets of real source are too few to judge the rule (8 read, 8 right and worth a change).
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
-```pascal
-unit NameForms;
-
-interface
-
-uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
-
-type
-  TNameForm = class(TForm)
-    NameEdit: TEdit;
-    OkButton: TButton;
-  public
-    class function Ask: Boolean; static;
-  end;
-
-implementation
-
-{$R *.dfm}
-
-class function TNameForm.Ask: Boolean;
-begin
-  var Dialog := TNameForm.Create(nil);
-  try
-    Result := Dialog.ShowModal = mrOk;
-  finally
-    Dialog.Free;
-  end;
-end;
-
-end.
-```
-
 ```dfm
-object NameForm: TNameForm
-  Left = 240
-  Top = 160
+object SearchForm: TSearchForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object NameEdit: TEdit
+  object SearchButton: TButton
     Left = 8
     Top = 8
-    Width = 200
-    Height = 21
-  end
-  object OkButton: TButton
-    Left = 8
-    Top = 48
     Width = 75
     Height = 25
-    Caption = 'OK'
+    Caption = 'Search'
     Default = True
-    ModalResult = 1
+  end
+  object PrintButton: TButton
+    Left = 89
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    Default = True
   end
 end
 ```
 
 **Right**
 
-```pascal
-unit NameForms;
-
-interface
-
-uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
-
-type
-  TNameForm = class(TForm)
-    NameEdit: TEdit;
-    OkButton: TButton;
-  public
-    class function Ask: Boolean; static;
-  end;
-
-implementation
-
-{$R *.dfm}
-
-class function TNameForm.Ask: Boolean;
-begin
-  var Dialog := TNameForm.Create(nil);
-  try
-    Result := Dialog.ShowModal = mrOk;
-  finally
-    Dialog.Free;
-  end;
-end;
-
-end.
-```
-
 ```dfm
-object NameForm: TNameForm
-  Left = 240
-  Top = 160
+object SearchForm: TSearchForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  Position = poOwnerFormCenter
+  object SearchButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Search'
+    Default = True
+  end
+  object PrintButton: TButton
+    Left = 89
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+  end
+end
+```
+
+## dfm-destructive-default
+
+A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only
+
+People press Enter before they read. Here that deletes the customer.  Off by default: no form in 24 sets of real source has this mistake, so its precision is not measured.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object CustomerForm: TCustomerForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object DeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    Default = True
+  end
+  object KeepButton: TButton
+    Left = 89
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Keep'
+  end
+end
+```
+
+**Right**
+
+```dfm
+object CustomerForm: TCustomerForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object DeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+  end
+  object KeepButton: TButton
+    Left = 89
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Keep'
+    Default = True
+  end
+end
+```
+
+## dfm-dialog-no-default
+
+Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
+
+The user types a name and presses Enter. The dialog stays open, and he has to take the mouse or the Tab key to reach OK.  On by default. In 25 sets of real source 30 findings; 29 were read, 26 of them were right and worth a change.
+
+Default: ON, hint.
+
+**Wrong**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
   object NameEdit: TEdit
     Left = 8
     Top = 8
-    Width = 200
+    Width = 300
     Height = 21
+    TextHint = 'New name'
   end
   object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+**Right**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object NameEdit: TEdit
     Left = 8
-    Top = 48
+    Top = 8
+    Width = 300
+    Height = 21
+    TextHint = 'New name'
+  end
+  object OkButton: TButton
+    Left = 152
+    Top = 80
     Width = 75
     Height = 25
     Caption = 'OK'
     Default = True
     ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+## dfm-dialog-no-escape
+
+Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
+
+Everybody presses Esc to leave a dialog without a change. Here nothing happens: `ModalResult = 2` says what a click means, only `Cancel = True` makes the button hear the key.  On by default. In 25 sets of real source 118 findings; 30 were read, 29 of them were right and worth a change.
+
+Default: ON, hint.
+
+**Wrong**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+end
+```
+
+**Right**
+
+```dfm
+object RenameDialog: TRenameDialog
+  BorderStyle = bsDialog
+  ClientHeight = 120
+  ClientWidth = 320
+  object OkButton: TButton
+    Left = 152
+    Top = 80
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 233
+    Top = 80
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
   end
 end
 ```
@@ -853,28 +1267,29 @@ object AddressForm: TAddressForm
 end
 ```
 
-## dfm-ellipsis-dots
+## dfm-font-too-small
 
-A caption ends in two or four dots instead of an ellipsis; lint-all only
+The text of a control is smaller than 8 points; lint-all only
 
-Two dots look like a full stop too many. Next to Open... and Print... the user sees that somebody did not look at the menu again.
+Six points can be read on the screen of the programmer, but not by everybody who has to read the terms.  Off by default: 16 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
 
 Default: OFF, hint.
 
 **Wrong**
 
 ```dfm
-object EditorForm: TEditorForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object FontButton: TButton
+  object TermsLabel: TLabel
     Left = 8
     Top = 8
-    Width = 75
-    Height = 25
-    Caption = 'Font..'
+    Width = 200
+    Height = 11
+    Caption = 'Prices without tax'
+    Font.Height = -8
+    Font.Name = 'Tahoma'
+    ParentFont = False
   end
 end
 ```
@@ -882,48 +1297,43 @@ end
 **Right**
 
 ```dfm
-object EditorForm: TEditorForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object FontButton: TButton
+  object TermsLabel: TLabel
     Left = 8
     Top = 8
-    Width = 75
-    Height = 25
-    Caption = 'Font...'
+    Width = 200
+    Height = 13
+    Caption = 'Prices without tax'
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
   end
 end
 ```
 
-## dfm-hint-too-long
+## dfm-icon-button-no-hint
 
-A hint has more than 25 words; lint-all only
+A button shows a picture without a caption and has no hint; lint-all only
 
-The VCL hides a hint after 2.5 seconds. The user is in the middle of the second line when the text goes away, and has to move the mouse out and in again.
+The button shows a picture and says nothing. A new user has to press it to learn what it does, and a screen reader has nothing to read out.  On by default. In 25 sets of real source 202 findings; 45 were read, 40 of them were right and worth a change.
 
-Default: OFF, hint.
+Default: ON, hint.
 
 **Wrong**
 
 ```dfm
-object ExportForm: TExportForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object KeepBox: TCheckBox
+  object PrintButton: TSpeedButton
     Left = 8
     Top = 8
-    Width = 200
-    Height = 17
-    Hint = 
-      'If you switch this on, the program does not write over a file tha' +
-      't exists, but gives the old one another name with the date and th' +
-      'e time at its end before it saves'
-    Caption = 'Keep the old file'
-    ShowHint = True
+    Width = 23
+    Height = 22
+    Glyph.Data = {
+      0A0B0C0D}
   end
 end
 ```
@@ -931,19 +1341,88 @@ end
 **Right**
 
 ```dfm
-object ExportForm: TExportForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object KeepBox: TCheckBox
+  object PrintButton: TSpeedButton
     Left = 8
     Top = 8
-    Width = 200
-    Height = 17
-    Hint = 'Renames an existing file before it saves the new one'
-    Caption = 'Keep the old file'
-    ShowHint = True
+    Width = 23
+    Height = 22
+    Hint = 'Print the order'
+    Glyph.Data = {
+      0A0B0C0D}
+  end
+end
+```
+
+## dfm-input-no-label
+
+An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
+
+The second field stands alone. Only the programmer knows that it is for the city.  Off by default: of 30 findings read in real source 16 were right and worth a change. The others are search and filter fields, or fields that the text of a neighbour explains.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object NameLabel: TLabel
+    Left = 8
+    Top = 11
+    Width = 40
+    Height = 13
+    Caption = 'Name'
+  end
+  object NameEdit: TEdit
+    Left = 60
+    Top = 8
+    Width = 150
+    Height = 21
+  end
+  object CityEdit: TEdit
+    Left = 60
+    Top = 60
+    Width = 150
+    Height = 21
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object NameLabel: TLabel
+    Left = 8
+    Top = 11
+    Width = 40
+    Height = 13
+    Caption = 'Name'
+  end
+  object NameEdit: TEdit
+    Left = 60
+    Top = 8
+    Width = 150
+    Height = 21
+  end
+  object CityLabel: TLabel
+    Left = 8
+    Top = 63
+    Width = 40
+    Height = 13
+    Caption = 'City'
+  end
+  object CityEdit: TEdit
+    Left = 60
+    Top = 60
+    Width = 150
+    Height = 21
   end
 end
 ```
@@ -1072,11 +1551,58 @@ object OrderForm: TOrderForm
 end
 ```
 
-## dfm-skin-differs
+## dfm-radio-none-selected
 
-A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
+A radio group opens without a selected option, and no code selects one; lint-all only
 
-The user chooses another skin, and this one button keeps the old one.
+The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+  end
+end
+```
+
+**Right**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    ItemIndex = 0
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+  end
+end
+```
+
+## dfm-shortcut-ctrl-alt
+
+A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+
+Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (11 read, 11 right and worth a change).
 
 Default: OFF, hint.
 
@@ -1086,20 +1612,11 @@ Default: OFF, hint.
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object SkinController: TdxSkinController
-    NativeStyle = False
-    SkinName = 'WXI'
-  end
-  object SaveButton: TcxButton
-    Left = 8
-    Top = 8
-    Width = 121
-    Height = 21
-    Caption = 'Save'
-    LookAndFeel.SkinName = 'Office2019Black'
-    OnClick = SaveButtonClick
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 49221
+    end
   end
 end
 ```
@@ -1110,19 +1627,53 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object SkinController: TdxSkinController
-    NativeStyle = False
-    SkinName = 'WXI'
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 24645
+    end
   end
-  object SaveButton: TcxButton
-    Left = 8
-    Top = 8
-    Width = 121
-    Height = 21
-    Caption = 'Save'
-    OnClick = SaveButtonClick
+end
+```
+
+## dfm-submenu-ellipsis
+
+A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
+
+Dots behind a menu text promise a window that asks for more. This item opens a submenu, and the arrow says that already.  Off by default: 2 findings in 24 sets of real source are too few to judge the rule (2 read, 2 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      object PdfItem: TMenuItem
+        Caption = 'PDF'
+      end
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export'
+      object PdfItem: TMenuItem
+        Caption = 'PDF'
+      end
+    end
   end
 end
 ```
@@ -1255,30 +1806,27 @@ object AddressForm: TAddressForm
 end
 ```
 
-## dfm-tabs-single
+## dfm-tabstop-off
 
-A page control has a single tab, and no code adds another; lint-all only
+Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 
-A single tab promises other pages. The user clicks on it, nothing happens, and the row costs height. Take a panel until there is a second page.
+The Tab key passes the button by, and it has no Alt key either. Who cannot use a mouse cannot print.  Off by default: 19 findings in 24 sets of real source are too few to judge the rule (18 read, 9 right and worth a change). The others are fields that the program calculates, left out of the Tab order on purpose.
 
 Default: OFF, hint.
 
 **Wrong**
 
 ```dfm
-object OptionsForm: TOptionsForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object Pages: TPageControl
+  object PrintButton: TButton
     Left = 8
     Top = 8
-    Width = 300
-    Height = 100
-    object GeneralSheet: TTabSheet
-      Caption = 'General'
-    end
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    TabStop = False
   end
 end
 ```
@@ -1286,16 +1834,55 @@ end
 **Right**
 
 ```dfm
-object OptionsForm: TOptionsForm
+object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
-  Font.Height = -11
-  Font.Name = 'Tahoma'
-  object GeneralPanel: TPanel
+  object PrintButton: TButton
     Left = 8
     Top = 8
-    Width = 300
-    Height = 100
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+  end
+end
+```
+
+## dfm-target-too-small
+
+A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
+
+A target of 12 pixels is hard to hit with a mouse and impossible with a finger.  Off by default: 5 findings in 24 sets of real source are too few to judge the rule (1 read, 1 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object NextButton: TSpeedButton
+    Left = 8
+    Top = 8
+    Width = 12
+    Height = 12
+    Hint = 'Next order'
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object NextButton: TSpeedButton
+    Left = 8
+    Top = 8
+    Width = 23
+    Height = 22
+    Hint = 'Next order'
   end
 end
 ```
@@ -1531,167 +2118,88 @@ object Search: TSearch
 end
 ```
 
-## paint-colour-half-pair
+## msg-destructive-default
 
-An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
 
-With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
+Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 34 were read, 32 of them were right and worth a change.
 
-Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 
 **Wrong**
 
 ```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
 begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Delete(AIndex);
 end;
 ```
 
 **Right**
 
 ```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
 begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.Font.Color:= clBlack;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes then
+    AOrders.Delete(AIndex);
 end;
 ```
 
-## paint-colour-not-styled
+## msg-ok-cancel-question
 
-A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
 
-clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
+A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 48 findings; 32 were read, 32 of them were right and worth a change.
 
-Default: OFF, hint.
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 
 **Wrong**
 
 ```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
+procedure SortOrders(AOrders: TStringList);
 begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
-```
-
-```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
-begin
-  Canvas.Brush.Color:= clWindow;
-  Canvas.FillRect(ClientRect);
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbOK, mbCancel], 0) = mrOk then
+    AOrders.Sort;
 end;
-
-end.
-```
-
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
 ```
 
 **Right**
 
 ```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
+procedure SortOrders(AOrders: TStringList);
 begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Sort;
+end;
 ```
+
+## msg-question-buttons
+
+The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+
+The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (10 read, 10 right and worth a change).
+
+Default: OFF, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
 
 ```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
 begin
-  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
-  Canvas.FillRect(ClientRect);
+  if MessageDlg('The list was changed.', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
 end;
-
-end.
 ```
 
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
+**Right**
+
+```pascal
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
+begin
+  if MessageDlg('The list was changed. Save it?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
+end;
 ```
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

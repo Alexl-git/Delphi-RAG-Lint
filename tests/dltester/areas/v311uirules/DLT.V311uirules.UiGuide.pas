@@ -91,11 +91,11 @@ const
   // positive-control: dfm-icon-button-no-hint dfm-input-no-label dfm-access-key-missing dfm-shortcut-ctrl-alt dfm-submenu-ellipsis
   // positive-control: dfm-radio-none-selected dfm-target-too-small dfm-font-too-small dfm-tabstop-off devexpress-with-vcl-style
   // positive-control: msg-question-buttons msg-ok-cancel-question msg-destructive-default
-  RULES_ON: array[0..0] of string = ('dfm-dialog-no-escape');
-  RULES_OFF: array[0..17] of string = ('dfm-dialog-no-default', 'dfm-default-twice', 'dfm-destructive-default', 'dfm-button-order', 'dfm-button-heights',
-    'dfm-icon-button-no-hint', 'dfm-input-no-label', 'dfm-access-key-missing', 'dfm-shortcut-ctrl-alt', 'dfm-submenu-ellipsis',
-    'dfm-radio-none-selected', 'dfm-target-too-small', 'dfm-font-too-small', 'dfm-tabstop-off', 'devexpress-with-vcl-style',
-    'msg-question-buttons', 'msg-ok-cancel-question', 'msg-destructive-default');
+  RULES_ON: array[0..5] of string = ('dfm-dialog-no-escape', 'dfm-dialog-no-default', 'dfm-icon-button-no-hint', 'dfm-access-key-missing',
+    'msg-ok-cancel-question', 'msg-destructive-default');
+  RULES_OFF: array[0..12] of string = ('dfm-default-twice', 'dfm-destructive-default', 'dfm-button-order', 'dfm-button-heights', 'dfm-input-no-label',
+    'dfm-shortcut-ctrl-alt', 'dfm-submenu-ellipsis', 'dfm-radio-none-selected', 'dfm-target-too-small', 'dfm-font-too-small', 'dfm-tabstop-off',
+    'devexpress-with-vcl-style', 'msg-question-buttons');
   APP = 'app';
   LIBRARY_NAME = 'lib';
   SHOWN = 200;

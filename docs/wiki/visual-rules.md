@@ -30,6 +30,12 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-hint-too-long` | hint | OFF | a hint is hidden before it is read ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-radio-count` | hint | OFF | one radio button, or more than seven ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `msg-wording`, `msg-icon` | hint | OFF | a message shouts or frightens, or its icon contradicts it ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-default-twice`, `dfm-destructive-default` | hint | ON, ON, OFF, OFF | Enter and Esc in a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-button-order`, `dfm-button-heights` | hint | OFF | the row of buttons of a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt` | hint | ON, ON, OFF, OFF, OFF | hints, labels and keys ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small` | hint | OFF | menus, choices and sizes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `msg-destructive-default`, `msg-ok-cancel-question`, `msg-question-buttons` | hint | ON, ON, OFF | the buttons of message boxes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `devexpress-with-vcl-style` | hint | OFF | a VCL style in a program with DevExpress controls ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
 | `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
 | `label-accelerator-without-focuscontrol` | info | ON | a label shows an Alt+letter and has no `FocusControl` |

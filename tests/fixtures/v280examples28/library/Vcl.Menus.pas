@@ -9,12 +9,15 @@ uses
 
 type
   TMenuItem = class(TComponent)
+  private
+    FCaption: string;
+    FShortCut: Word;
+  published
+    property Caption: string read FCaption write FCaption;
+    property ShortCut: Word read FShortCut write FShortCut;
   end;
 
-  TMenu = class(TComponent)
-  end;
-
-  TMainMenu = class(TMenu)
+  TMainMenu = class(TComponent)
   end;
 
 implementation

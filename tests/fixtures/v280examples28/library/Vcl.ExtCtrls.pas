@@ -14,7 +14,11 @@ type
   TPanel = class(TCustomPanel)
   end;
 
-  TCustomRadioGroup = class(TCustomGroupBox)
+  TCustomRadioGroup = class(TWinControl)
+  private
+    FItemIndex: Integer;
+  published
+    property ItemIndex: Integer read FItemIndex write FItemIndex default -1;
   end;
 
   TRadioGroup = class(TCustomRadioGroup)

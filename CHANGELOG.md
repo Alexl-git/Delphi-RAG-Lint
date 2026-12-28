@@ -8,6 +8,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms (Form Check)
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
 
+### Rules
+- Nineteen new rules from the UI guidelines for Windows, lint-all only. On: `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `msg-ok-cancel-question` (a question with OK and Cancel), `msg-destructive-default` (Enter confirms a deletion). Off: `dfm-default-twice`, `dfm-destructive-default`, `dfm-button-order`, `dfm-button-heights`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt`, `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small`, `msg-question-buttons`, `devexpress-with-vcl-style`. The measured share of right findings of each rule stands in `drag-lint explain <id>`.
+
 ## v2.10.0 -- unreleased
 
 ### Rules
