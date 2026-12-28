@@ -893,7 +893,10 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-property-not-declared](rules#dfm-property-not-declared) -- project-wide, warning
 * [dfm-radio-none-selected](rules#dfm-radio-none-selected) -- visual, hint
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
+* [dfm-resize-leaves-empty](rules#dfm-resize-leaves-empty) -- visual, hint
+* [dfm-shortcut-ctrl-alt](rules#dfm-shortcut-ctrl-alt) -- visual, hint
 * [dfm-skin-differs](rules#dfm-skin-differs) -- visual, hint
+* [dfm-submenu-ellipsis](rules#dfm-submenu-ellipsis) -- visual, hint
 * [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- visual, hint
 * [dfm-tabstop-off](rules#dfm-tabstop-off) -- visual, hint
 * [dfm-target-too-small](rules#dfm-target-too-small) -- visual, hint

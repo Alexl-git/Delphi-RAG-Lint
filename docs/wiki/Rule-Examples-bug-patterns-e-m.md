@@ -4203,6 +4203,119 @@ end
 
 `strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
 
+## item-index-not-checked
+
+Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
+
+The user presses Open before he has chosen a line and gets "List index out of bounds (-1)".  Off by default: 14 findings in 25 sets of real source are too few to judge the rule (14 read, 11 right and worth a change).
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    OpenButton: TButton;
+    procedure OpenButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OpenButtonClick(Sender: TObject);
+begin
+  Caption := OrderList.Items[OrderList.ItemIndex];
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderList: TListBox
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 97
+    TabOrder = 0
+  end
+  object OpenButton: TButton
+    Left = 8
+    Top = 112
+    Width = 75
+    Height = 25
+    Caption = 'Open'
+    TabOrder = 1
+    OnClick = OpenButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    OpenButton: TButton;
+    procedure OpenButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OpenButtonClick(Sender: TObject);
+begin
+  if OrderList.ItemIndex >= 0 then
+    Caption := OrderList.Items[OrderList.ItemIndex];
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderList: TListBox
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 97
+    TabOrder = 0
+  end
+  object OpenButton: TButton
+    Left = 8
+    Top = 112
+    Width = 75
+    Height = 25
+    Caption = 'Open'
+    TabOrder = 1
+    OnClick = OpenButtonClick
+  end
+end
+```
+
 ## key-state-tested-wrongly
 
 GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
