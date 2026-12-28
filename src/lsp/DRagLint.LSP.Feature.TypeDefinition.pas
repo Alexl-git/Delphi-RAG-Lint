@@ -90,6 +90,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -104,7 +105,7 @@ const
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 // 1-based column where the identifier under the 0-based cursor starts; 0 when the cursor is on no identifier.

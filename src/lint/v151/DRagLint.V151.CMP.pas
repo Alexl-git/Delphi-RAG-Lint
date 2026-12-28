@@ -213,7 +213,7 @@ uses
   System.StrUtils
   , System.Classes
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules

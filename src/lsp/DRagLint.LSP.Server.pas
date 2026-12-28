@@ -2725,6 +2725,7 @@ function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.JobObject, { CreateProcessOwnHandles }
   DRagLint.Report.RoutineHistory, { 2.9 HISTORY29: the 'Last changed:' line of the hover }
@@ -2736,7 +2737,7 @@ uses
   DRagLint.Lint.FixTier, { POSSIBLE_FIX_NOTE: a possible fix is in no "fix all" }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
-  System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
+  System.RegularExpressions, DRagLint.Core.NameRegEx, { 1.44 lspctx: a project file's units and declared platform }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
   DRagLint.Doc.FromBase, { HoverDoc: a method without a comment shows the text of its base }
@@ -3660,7 +3661,7 @@ begin
     end; // if
     Result:= Trim(NodeTextLocal(Node, Source));
     { on a blank, an operator or a bracket the smallest node is the statement or the declaration around it: its text is no name }
-    if not IsValidIdent(Result.TrimLeft(['&']), Node.NodeType = 'moduleName') then
+    if not HasNameForm(Result.TrimLeft(['&']), Node.NodeType = 'moduleName') then
       Result:= '';
   end;
 end; // function

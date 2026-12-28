@@ -8,7 +8,7 @@ uses
   , System.IOUtils
   , System.JSON
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , TreeSitterLib
   , TreeSitter.Query

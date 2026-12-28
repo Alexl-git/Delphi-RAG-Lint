@@ -169,6 +169,12 @@ function IsNameStart(AChar: Char): Boolean;
 /// <remarks>Thread-safe.</remarks>
 function IsNameChar(AChar: Char): Boolean;
 
+/// <summary>Whether a byte of a source in UTF-8 belongs to a name.</summary>
+/// <param name="AByte">The byte.</param>
+/// <returns>True for a letter, a digit and an underscore of ASCII and for every byte of a character outside ASCII.</returns>
+/// <remarks>Thread-safe.</remarks>
+function IsNameByte(AByte: Byte): Boolean;
+
 /// <summary>A regular expression whose word classes know every name of the source. The \w and \b of TRegEx know ASCII only.</summary>
 /// <param name="APattern">The pattern. Its \w, \b, A-Za-z_ and A-Za-z0-9_ are replaced; a name inside it must be escaped or plain.</param>
 /// <returns>The pattern with RE_NAME_START and RE_NAME_CHAR in their places.</returns>
@@ -556,6 +562,13 @@ end;
 function IsNameChar(AChar: Char): Boolean;
 begin
   Result:= CharInSet(AChar, ['0'..'9']) or IsNameStart(AChar);
+end;
+
+function IsNameByte(AByte: Byte): Boolean;
+const
+  FIRST_OUTSIDE_ASCII = $80;
+begin
+  Result:= (AByte >= FIRST_OUTSIDE_ASCII) or IsNameChar(Chr(AByte));
 end;
 
 function IsSameName(const AName, AOther: string): Boolean;

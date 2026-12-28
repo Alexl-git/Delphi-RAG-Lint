@@ -279,7 +279,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Generics.Collections
   , DRagLint.Doc.CoveredBy

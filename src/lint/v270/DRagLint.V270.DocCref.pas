@@ -71,7 +71,7 @@ uses
   , System.Classes
   , System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Doc.Cref
   , DRagLint.Lint.ProjectChecks.Parse

@@ -273,7 +273,7 @@ implementation
 uses
   DRagLint.Lint.InReach,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules
   , DRagLint.Lint.Autofix

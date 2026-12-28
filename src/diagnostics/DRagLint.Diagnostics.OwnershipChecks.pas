@@ -58,7 +58,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Analysis.Flow.Lattices

@@ -72,7 +72,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   Vcl.Graphics,
   TreeSitter,
   DRagLint.Diagnostics.ParseCache,

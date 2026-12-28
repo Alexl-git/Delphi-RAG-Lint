@@ -649,6 +649,7 @@ function ParseClause(ALex: TUsesLexer; const AUsesTok: TTok; var AClause: TUsesC
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Math,
   System.Generics.Defaults;
@@ -674,12 +675,12 @@ type
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function IsBlank(const S: string): Boolean;

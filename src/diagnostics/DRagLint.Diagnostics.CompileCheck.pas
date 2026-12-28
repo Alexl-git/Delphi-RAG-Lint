@@ -6,7 +6,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.DateUtils
   , System.Win.Registry

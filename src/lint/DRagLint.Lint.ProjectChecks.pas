@@ -168,7 +168,7 @@ uses
   FireDAC.Comp.Client
   , DRagLint.Project.TargetStudio { ResolveTargetStudio: the project's Delphi, for the .dcu search (GH #13) }
   , DRagLint.Storage.FileMembership { ConnectReadOnly: the shared reader open }
-  , System.RegularExpressions { v151 EXCL: CheckNonUsesLinks text scan }
+  , System.RegularExpressions, DRagLint.Core.NameRegEx { v151 EXCL: CheckNonUsesLinks text scan }
   , DRagLint.Lint.ProjectChecks.Parse
   , DRagLint.Project.Resolver
   , DRagLint.Project.RequiredPackages { FPFIX26-3: units a required package contains }

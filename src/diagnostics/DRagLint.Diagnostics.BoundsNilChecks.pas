@@ -101,13 +101,14 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.Math
   , System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Refactor.TextEdit
@@ -1789,7 +1790,7 @@ var
 begin
   Result:= False;
   TypeName:= DeclTypeOf(ANode, ABase);
-  if not IsValidIdent(TypeName) then Exit;
+  if not HasNameForm(TypeName) then Exit;
   Cls:= FindClass(FRoot, TypeName);
   if Cls.IsNull then Exit;
   for I:= 0 to Cls.NamedChildCount - 1 do

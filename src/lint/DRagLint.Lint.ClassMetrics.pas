@@ -79,6 +79,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   TreeSitter,
   System.StrUtils, { MatchText -- feature-envy's own-use ref kinds (FP-F2) }
   DRagLint.Diagnostics.ParseCache,
@@ -1144,7 +1145,7 @@ var
   begin
     Result:= AText <> '';
     for var Ch in AText do
-      if not CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(False);
+      if not IsNameChar(Ch) then Exit(False);
   end;
 
   function SpotKey(const ARef: TReference): string;

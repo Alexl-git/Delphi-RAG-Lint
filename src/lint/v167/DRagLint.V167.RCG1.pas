@@ -205,6 +205,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   ;

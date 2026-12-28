@@ -132,6 +132,7 @@ uses
   , DRagLint.Charts.Q.ChangeCoupling in '..\..\src\charts\DRagLint.Charts.Q.ChangeCoupling.pas'
   , DRagLint.Charts.Q.KnowledgeMap in '..\..\src\charts\DRagLint.Charts.Q.KnowledgeMap.pas'
   , DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas'
+  , DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas'
   , DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas'
   , DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas'
   , DRagLint.Charts.Q.ContainerMap in '..\..\src\charts\DRagLint.Charts.Q.ContainerMap.pas'

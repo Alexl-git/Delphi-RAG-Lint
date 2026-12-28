@@ -59,6 +59,7 @@ function CollectOpaqueToAnalysis(const AStore, ALibStore: ISymbolStore;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -168,7 +169,7 @@ begin
   P:= Pos('<', Result);
   if P > 0 then Result:= Copy(Result, 1, P - 1);
   for var C in Result do
-    if not (CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then Exit('');
+    if not ((IsNameChar(C) or (C = '.'))) then Exit('');
 end;
 
 constructor TOpaqueScan.Create(const AStore, ALib: ISymbolStore);

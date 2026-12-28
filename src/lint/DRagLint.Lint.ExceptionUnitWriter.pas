@@ -259,6 +259,7 @@ function RenderNewExceptionUnit(const AUnitName, ARootUnit, ABody: string): stri
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.ExceptionNaming;
 
 { A declaration line inside the block. Deliberately permissive about spacing and
@@ -280,8 +281,8 @@ begin
   { the name must be a lone identifier -- guards against matching, say, a
     const line or an inline comment that happens to contain '=' }
   for Q:= 1 to Length(AName) do
-    if not CharInSet(AName[Q], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit;
-  if not CharInSet(AName[1], ['A'..'Z', 'a'..'z', '_']) then Exit;
+    if not IsNameChar(AName[Q]) then Exit;
+  if not IsNameStart(AName[1]) then Exit;
   S:= Trim(Copy(S, P + 1, MaxInt));
   if not StartsText('class', S) then Exit;
   { the same-line comment IS the key; a declaration without one is not ours }
@@ -519,8 +520,8 @@ begin
   while P > 0 do
   begin
     E:= P + Length(AName);
-    if ((P = 1) or (not CharInSet(ALine[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))) and
-       ((E > Length(ALine)) or (not CharInSet(ALine[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))) then
+    if ((P = 1) or (not (IsNameChar(ALine[P - 1]) or (ALine[P - 1] = '.')))) and
+       ((E > Length(ALine)) or (not (IsNameChar(ALine[E]) or (ALine[E] = '.')))) then
       Exit(True);
     P:= Pos(LowerCase(AName), Low, P + 1);
   end;

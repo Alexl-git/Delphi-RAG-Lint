@@ -56,6 +56,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.Generics.Collections
   , DRagLint.Core.Model
@@ -67,8 +68,6 @@ const
   FLOAT_MARK = 'f:';
   TEXT_MARK  = 's:';
   SET_MARK   = 'set:';
-  IDENT_START = ['A'..'Z', 'a'..'z', '_'];
-  IDENT_PART  = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
   DIGITS      = ['0'..'9'];
   HEX_DIGITS  = ['0'..'9', 'A'..'F', 'a'..'f'];
   BLANKS      = [' ', #9, #10, #13];
@@ -123,7 +122,7 @@ function TConstReader.TakeWord(const AWord: string): Boolean;
 begin
   Take('');
   var After: Integer:= FPos + Length(AWord);
-  Result:= SameText(Copy(FText, FPos, Length(AWord)), AWord) and ((After > Length(FText)) or not CharInSet(FText[After], IDENT_PART));
+  Result:= SameText(Copy(FText, FPos, Length(AWord)), AWord) and ((After > Length(FText)) or not IsNameChar(FText[After]));
   if Result then FPos:= After;
 end;
 
@@ -227,9 +226,8 @@ begin
     '0'..'9', '$', '%': Result:= NumberValue;
     '''', '#'         : Result:= StringValue;
     '['               : Result:= SetValue;
-    'A'..'Z', 'a'..'z', '_': Result:= NamedValue;
   else
-    Result:= Fail;
+    Result:= if IsNameStart(FText[FPos]) then NamedValue else Fail;
   end;
 end;
 
@@ -321,8 +319,8 @@ begin
   repeat
     Take('');
     var From: Integer:= FPos;
-    while (FPos <= Length(FText)) and CharInSet(FText[FPos], IDENT_PART) do Inc(FPos);
-    if (From > Length(FText)) or not CharInSet(FText[From], IDENT_START) then Exit(Fail);
+    while (FPos <= Length(FText)) and IsNameChar(FText[FPos]) do Inc(FPos);
+    if (From > Length(FText)) or not IsNameStart(FText[From]) then Exit(Fail);
     Name:= Copy(FText, From, FPos - From);   { a unit or enum type in front of the last name does not change the value }
   until not Take('.');
   if SameText(Name, 'False') or SameText(Name, 'nil') then Exit(INT_MARK + '0');

@@ -348,10 +348,10 @@ var
       if (I > InString) and (Text[I] = '''') then InString:= StringEnd(Text, I);
       var Skip: Integer:= if I > InString then CommentEnd(Text, I) else 0;
       if Skip > 0 then I:= Skip + 1
-      else if CharInSet(Text[I], ['A'..'Z', 'a'..'z', '_']) then
+      else if IsNameStart(Text[I]) then
       begin
         var J: Integer:= I;
-        while (J <= Length(Text)) and CharInSet(Text[J], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(J);
+        while (J <= Length(Text)) and IsNameChar(Text[J]) do Inc(J);
         var Counts: TDictionary<Int64, Integer>;
         if AHits.TryGetValue(LowerCase(Copy(Text, I, J - I)), Counts) then
         begin

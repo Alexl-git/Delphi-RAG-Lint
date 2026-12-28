@@ -68,7 +68,7 @@ uses
   , System.Math
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite

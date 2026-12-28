@@ -210,7 +210,7 @@ implementation
 uses
   System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Model
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.DataFlow

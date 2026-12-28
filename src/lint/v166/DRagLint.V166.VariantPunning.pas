@@ -170,7 +170,7 @@ implementation
 uses
   System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param

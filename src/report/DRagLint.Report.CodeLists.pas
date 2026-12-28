@@ -100,7 +100,7 @@ uses
   , System.StrUtils
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Analysis.OutParams
   , DRagLint.Charts.Index
   , DRagLint.Core.Model

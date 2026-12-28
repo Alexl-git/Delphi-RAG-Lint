@@ -100,7 +100,7 @@ uses
   System.StrUtils,
   System.Character,
   System.Math,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts,

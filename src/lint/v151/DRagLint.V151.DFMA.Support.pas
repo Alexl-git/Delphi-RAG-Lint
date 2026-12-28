@@ -657,7 +657,7 @@ uses
   System.Classes
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Parser.DfmNav
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Core.Encoding
@@ -751,9 +751,9 @@ function IsPascalIdent(const S: string): Boolean;
 begin
   Result:= S <> '';
   if not Result then Exit;
-  if not CharInSet(S[1], ['A'..'Z', 'a'..'z', '_']) then Exit(False);
+  if not IsNameStart(S[1]) then Exit(False);
   for var I:= 2 to Length(S) do
-    if not CharInSet(S[I], ['A'..'Z', 'a'..'z', '_', '0'..'9']) then Exit(False);
+    if not IsNameChar(S[I]) then Exit(False);
 end;
 
 function TDfmDoc.HandlerNames: TArray<string>;

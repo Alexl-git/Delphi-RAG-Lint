@@ -34,7 +34,7 @@ function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; c
 implementation
 
 uses
-  System.IOUtils, System.RegularExpressions, DRagLint.Charts.Process, DRagLint.Storage.FileMembership { DlOnlyActive: the child inherits --dl-only };
+  System.IOUtils, System.RegularExpressions, DRagLint.Core.NameRegEx, DRagLint.Charts.Process, DRagLint.Storage.FileMembership { DlOnlyActive: the child inherits --dl-only };
 
 const
   LINT_TIMEOUT_MS = 30 * 60 * 1000;

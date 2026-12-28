@@ -45,7 +45,7 @@ uses
   System.Classes,
   System.Math,
   System.IOUtils,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   { the body follows its head keyword on the same line: only blanks between them }

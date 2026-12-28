@@ -57,6 +57,15 @@ type
     [Test] procedure DisableLine_TakesTheLineOfTheFinding;
     /// <summary>A marker that is there is renewed, whatever lint says about the line now.</summary>
     [Test] procedure DisableLine_RenewsAMarker;
+    /// <summary>The rules see a name with a letter outside ASCII as they see any other name: the findings are the same.</summary>
+    /// <param name="pRule">The rule.</param>
+    [Test]
+    [TestCase('a field without F', 'field-name-prefix')]
+    [TestCase('an index loop', 'index-loop-to-for-in')]
+    [TestCase('a chain of ifs', 'string-if-chain')]
+    [TestCase('code in a comment', 'commented-out-code')]
+    [TestCase('a raise without the inner one', 'raise-in-except-without-inner')]
+    procedure WideName_GivesTheSameFindings(const pRule: string);
   end;
 
 implementation
@@ -65,6 +74,7 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
+  System.JSON,
   DLT.Engine,
   DLT.WorkDir;
 
@@ -199,7 +209,34 @@ begin
   Assert.DoesNotContain(TFile.ReadAllText(Path), '@0000');
 end;
 
-initialization
-  TDUnitX.RegisterTestFixture(TDLV311ReworkTest);
+{ The lines of the findings of the rule; every z of the source is written as pLetter. }
+function FindingLines(const pPath, pRule: string; pLetter: Char): string;
+const
+  WIDE = 'unit Wide;~interface~uses System.SysUtils, System.Classes;~type~  TBozx = class~  private~    bozxes: Integer;~  public~    function Fizrst(Lizst: TStrings; const Kizy: string): Integer;~  end;~' +
+    'implementation~function TBozx.Fizrst(Lizst: TStrings; const Kizy: string): Integer;~var~  Izx: Integer;~begin~  Result:= 0;~  for Izx:= 0 to Lizst.Count - 1 do~    if Lizst[Izx] <> '''' then Inc(bozxes);~' +
+    '  if Kizy = ''a'' then~    Result:= 1~  else if Kizy = ''b'' then~    Result:= 2~  else if Kizy = ''c'' then~    Result:= 3~  else if Kizy = ''d'' then~    Result:= 4;~  //bozxes:= Lizst.Count;~' +
+    '  try~    Inc(bozxes);~  except~    on Ezx: EConvertError do~      raise EAbort.Create(Ezx.Message);~  end;~end;~end.~';
+begin
+  TFile.WriteAllText(pPath, WIDE.Replace('z', pLetter).Replace('~', LINE_END), TEncoding.UTF8);
+  var Run: TDLRunResult:= TDLEngine.Run(['lint', pPath, '--rule', pRule, '--json'], TPath.GetDirectoryName(pPath));
+  Result:= '';
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Run.StdOut);
+  try
+    Assert.IsTrue(Doc is TJSONArray, Run.Both);
+    for var Item: TJSONValue in TJSONArray(Doc) do Result:= Result + ' ' + Item.GetValue<string>('start_line');
+  finally
+    Doc.Free;
+  end;
+end;
+
+procedure TDLV311ReworkTest.WideName_GivesTheSameFindings(const pRule: string);
+begin
+  var Path: string:= TPath.Combine(FWork, 'Wide.pas');
+  var Plain: string:= FindingLines(Path, pRule, 'z');
+  Assert.AreNotEqual('', Plain, 'positive control: the plain names have the finding');
+  Assert.AreEqual(Plain, FindingLines(Path, pRule, #$00E4));
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLV311ReworkTest);
 
 end.

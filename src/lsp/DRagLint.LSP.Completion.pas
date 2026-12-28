@@ -847,7 +847,7 @@ begin
     for `Foo.` and 'FI' for `Foo.FI`, and in both the character before it is the
     dot that makes this member completion. }
   I:= Length(SubLine);
-  while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I >= 1) and IsNameChar(SubLine[I]) do Dec(I);
   PrefixStr:= Copy(SubLine, I + 1, Length(SubLine) - I);
 
   // Skip whitespace to the left of the typed prefix.
@@ -863,7 +863,7 @@ begin
     // LhsEnd is now at the last char of the LHS expression.
     // Walk left while identifier chars or dot (Foo.Bar etc.).
     I:= LhsEnd;
-    while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+    while (I >= 1) and (IsNameChar(SubLine[I]) or (SubLine[I] = '.')) do Dec(I);
     LhsStr:= Copy(SubLine, I + 1, LhsEnd - I);
 
     if LhsStr = '' then Exit;
@@ -1019,7 +1019,7 @@ begin
   CalleeEnd:= OpenParenCol - 1;
   while (CalleeEnd >= 1) and CharInSet(LineText[CalleeEnd], [' ', #9]) do Dec(CalleeEnd);
   I:= CalleeEnd;
-  while (I >= 1) and CharInSet(LineText[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+  while (I >= 1) and (IsNameChar(LineText[I]) or (LineText[I] = '.')) do Dec(I);
 
   if CalleeEnd < 1 then
   begin

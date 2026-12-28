@@ -166,7 +166,7 @@ function ExtendedSyntaxSwitchedOff(const AText: string): Boolean;
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA

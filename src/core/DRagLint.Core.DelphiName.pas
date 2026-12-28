@@ -17,6 +17,13 @@ uses
 /// <remarks>Thread-safe. IsValidIdent of the RTL refuses names the compiler takes (a currency sign, a combining mark) and takes reserved words.</remarks>
 function IsDelphiName(const AName: string; AAllowDots: Boolean = False): Boolean;
 
+/// <summary>Whether a text has the form of a name: as IsDelphiName, but a reserved word is one too.</summary>
+/// <param name="AName">The text, without blanks around it and without "&amp;".</param>
+/// <param name="AAllowDots">See IsDelphiName.</param>
+/// <returns>True for `Type`, which a form file and a table can have as a name.</returns>
+/// <remarks>Thread-safe. Use it for names that do not stand in Delphi code, or that come without their "&amp;".</remarks>
+function HasNameForm(const AName: string; AAllowDots: Boolean = False): Boolean;
+
 /// <summary>Why a text is no name.</summary>
 /// <param name="AName">The text.</param>
 /// <param name="AAllowDots">See IsDelphiName.</param>
@@ -56,13 +63,13 @@ function SameLibraryUnit(const AOne, AOther: string): Boolean;
 type
   /// <summary>TRegEx for text of the source: \w, \b, A-Za-z_ and A-Za-z0-9_ know the letters of every alphabet.</summary>
   /// <remarks>A text in plain ASCII is searched with the pattern as it is written, so nothing changes there, the speed included; any other
-  /// text with NamePattern of it. Thread-safe like TRegEx: use one instance in one thread.</remarks>
+  /// text with a pattern that knows the letters of every alphabet. Thread-safe like TRegEx: use one instance in one thread.</remarks>
   TNameRegEx = record
   strict private
     FPattern: string;
     FOptions: TRegExOptions;
-    FPlain, FWide: TRegEx;
-    FHasPlain, FHasWide: Boolean;
+    FByKind: array[0..2] of TRegEx; { by the kind of the text, made at the first one }
+    FMade: array[0..2] of Boolean;
     function ForText(const AText: string): TRegEx;
     class function PatternFor(const AText, APattern: string): string; static;
   public
@@ -87,11 +94,22 @@ type
     /// <param name="AText">The text.</param>
     /// <returns>All matches.</returns>
     function Matches(const AText: string): TMatchCollection; overload;
+    /// <summary>TRegEx.Matches from a position, with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="AStart">Position to start at, as TRegEx takes it.</param>
+    /// <returns>All matches from there.</returns>
+    function Matches(const AText: string; AStart: Integer): TMatchCollection; overload;
     /// <summary>TRegEx.Replace with the pattern of this instance.</summary>
     /// <param name="AText">The text.</param>
     /// <param name="AReplacement">The new text of a match.</param>
     /// <returns>The changed text.</returns>
     function Replace(const AText, AReplacement: string): string; overload;
+    /// <summary>TRegEx.Replace of the first matches, with the pattern of this instance.</summary>
+    /// <param name="AText">The text.</param>
+    /// <param name="AReplacement">The new text of a match.</param>
+    /// <param name="ACount">How many matches are replaced.</param>
+    /// <returns>The changed text.</returns>
+    function Replace(const AText, AReplacement: string; ACount: Integer): string; overload;
     /// <summary>TRegEx.Split with the pattern of this instance.</summary>
     /// <param name="AText">The text.</param>
     /// <returns>The parts between the matches.</returns>
@@ -249,11 +267,53 @@ begin
   Result:= DelphiNameFault(AName, AAllowDots) = '';
 end;
 
-function IsPlainText(const AText: string): Boolean;
+function HasNameForm(const AName: string; AAllowDots: Boolean): Boolean;
 begin
-  for var C: Char in AText do
-    if C > MAX_ASCII then Exit(False);
+  Result:= False;
+  var Parts: TArray<string>:= [AName];
+  if AAllowDots and (AName <> '') then Parts:= AName.Split(['.']);
+  for var Part: string in Parts do
+    if PartFault(NAME_ESCAPE + Part) <> '' then Exit;
   Result:= True;
+end;
+
+type
+  { What a text needs: the pattern as it is written; PCRE's own knowledge of letters, which is fast; the exact pattern. }
+  TNameText = (ntPlain, ntLetters, ntExact);
+
+{ PCRE counts letters and digits of every alphabet to a word, but no sign (a currency sign, a combining mark), which the compiler takes in a
+  name. A sign that touches no name (a bullet or a copyright sign in a comment) makes no difference. }
+function KindOfText(const AText: string): TNameText;
+
+  function InWord(AIndex: Integer): Boolean;
+  begin
+    Result:= (AIndex >= 1) and (AIndex <= Length(AText)) and IsNameChar(AText[AIndex]);
+  end;
+
+begin
+  Result:= ntPlain;
+  for var I: Integer:= 1 to Length(AText) do
+    if AText[I] > MAX_ASCII then
+    begin
+      if not AText[I].IsLetterOrDigit and (InWord(I - 1) or InWord(I + 1)) then Exit(ntExact);
+      Result:= ntLetters;
+    end;
+end;
+
+{ The pattern for a text with letters outside ASCII and no sign in a name. }
+function LetterPattern(const APattern: string): string;
+begin
+  Result:= '(*UCP)' + APattern.Replace('A-Za-z0-9_', '\w').Replace('A-Za-z_', '\p{L}_').Replace('a-zA-Z_', '\p{L}_');
+end;
+
+function PatternOf(AKind: TNameText; const APattern: string): string;
+begin
+  case AKind of
+    ntPlain  : Result:= APattern;
+    ntLetters: Result:= LetterPattern(APattern);
+  else
+    Result:= NamePattern(APattern);
+  end;
 end;
 
 { TNameRegEx }
@@ -267,15 +327,10 @@ end;
 
 function TNameRegEx.ForText(const AText: string): TRegEx;
 begin
-  if IsPlainText(AText) then
-  begin
-    if not FHasPlain then FPlain:= TRegEx.Create(FPattern, FOptions);
-    FHasPlain:= True;
-    Exit(FPlain);
-  end;
-  if not FHasWide then FWide:= TRegEx.Create(NamePattern(FPattern), FOptions);
-  FHasWide:= True;
-  Result:= FWide;
+  var Kind: TNameText:= KindOfText(AText);
+  if not FMade[Ord(Kind)] then FByKind[Ord(Kind)]:= TRegEx.Create(PatternOf(Kind, FPattern), FOptions);
+  FMade[Ord(Kind)]:= True;
+  Result:= FByKind[Ord(Kind)];
 end;
 
 function TNameRegEx.IsMatch(const AText: string): Boolean;
@@ -298,9 +353,19 @@ begin
   Result:= ForText(AText).Matches(AText);
 end;
 
+function TNameRegEx.Matches(const AText: string; AStart: Integer): TMatchCollection;
+begin
+  Result:= ForText(AText).Matches(AText, AStart);
+end;
+
 function TNameRegEx.Replace(const AText, AReplacement: string): string;
 begin
   Result:= ForText(AText).Replace(AText, AReplacement);
+end;
+
+function TNameRegEx.Replace(const AText, AReplacement: string; ACount: Integer): string;
+begin
+  Result:= ForText(AText).Replace(AText, AReplacement, ACount);
 end;
 
 function TNameRegEx.Split(const AText: string): TArray<string>;
@@ -310,7 +375,7 @@ end;
 
 class function TNameRegEx.PatternFor(const AText, APattern: string): string;
 begin
-  Result:= if IsPlainText(AText) then APattern else NamePattern(APattern);
+  Result:= PatternOf(KindOfText(AText), APattern);
 end;
 
 class function TNameRegEx.IsMatch(const AText, APattern: string; AOptions: TRegExOptions): Boolean;

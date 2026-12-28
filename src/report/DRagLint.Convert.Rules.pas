@@ -626,6 +626,7 @@ function MissingGlyphCountReaders(const ARules: TConversionRuleSet;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.Math,
   System.StrUtils,
   System.Generics.Collections,
@@ -1365,7 +1366,7 @@ begin
     J:= Pos('}', AText, I + 1);
     if J = 0 then Break;
     Name:= Copy(AText, I + 1, J - I - 1);
-    if IsValidIdent(Name, True) then Result:= Result + [Name];
+    if HasNameForm(Name, True) then Result:= Result + [Name];
     I:= Pos('{', AText, J + 1);
   end;
 end;

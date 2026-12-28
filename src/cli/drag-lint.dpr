@@ -976,6 +976,7 @@ uses
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',
   DRagLint.Core.DelphiName in '..\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.Encoding in '..\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Doc.Batch in '..\doc\DRagLint.Doc.Batch.pas',
