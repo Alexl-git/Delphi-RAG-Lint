@@ -987,7 +987,8 @@ begin
   end;
 end;
 
-{ 2.9: the object works without being named, see DRagLint.V290.ActingComponents. }
+{ 2.9: the object works without being named, see DRagLint.V290.ActingComponents. 2.11: so does one that names a control of
+  its form (TreeView = ContactsTreeView): it works on that control. }
 function TUnusedRun.ActsAlone(const AObj: TFormObject): Boolean;
 var
   Q: TFDQuery;
@@ -1007,6 +1008,9 @@ begin
   finally
     Q.Free;
   end;
+  for var V: string in Values do
+    for var O: TFormObject in FObjs do
+      if (O.Depth > 0) and V.EndsWith('=' + O.Name, True) and IsControl(O.ClsName) then Exit(True);
   Result:= ActsByItself(AObj.ClsName, Values,
     function(const ABase: string): Boolean
     begin

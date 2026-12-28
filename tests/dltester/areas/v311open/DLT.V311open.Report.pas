@@ -20,7 +20,7 @@ type
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
     [TestCase('reads of one variable', 'o31_reads,7')]
-    [TestCase('units, forms, packages, tables', 'o31_whole,21')]
+    [TestCase('units, forms, packages, tables', 'o31_whole,24')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>Five equal findings of one file are one printed line; four are four; JSON and the count keep all.</summary>
     [Test]
