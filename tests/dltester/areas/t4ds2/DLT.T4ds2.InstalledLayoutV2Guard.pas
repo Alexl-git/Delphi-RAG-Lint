@@ -100,7 +100,8 @@ begin
   try
     Lay.ScratchChecks(FRec, Fx.Work, IDS[0], IDS[1]);
     var SrcDir: string:= ExtractFileDir(TT3.Exe);
-    var BadFlag: string:= FATAL_MARK + '-' + GetCurrentProcessId.ToString;
+    var FolderName: string:= FATAL_MARK + '-' + GetCurrentProcessId.ToString;
+    var BadFlag: string:= FolderName + '"'; // in quotes only on the first line of an entry, the run-time library repeats the path below
     var RealBefore: string:= Lay.Fingerprint(SrcDir, BadFlag);
     var EngineDir: string:= Fx.P('engine');
     var FakeRoam: string:= Fx.P('fake-appdata');
@@ -117,7 +118,7 @@ begin
     var FatalInLogs: string:= TPath.Combine(Lay.Local, 'drag-lint\logs\drag-lint-fatal.log');
 
     var IndexFile: string:= Fx.P('only.sqlite');
-    var Target: string:= Fx.P(BadFlag);
+    var Target: string:= Fx.P(FolderName);
     TDirectory.CreateDirectory(Target);
     Lay.Run(Copy, FakeRoam, ['index', TPath.Combine(Other, 'src\Only.pas'), '--db', IndexFile, '--library-db', 'none'], [V1]);
     var FatalRun: TArray<string>:= ['export', 'enums', '--db', IndexFile, '--out', Target];
