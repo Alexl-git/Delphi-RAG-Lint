@@ -1230,6 +1230,8 @@ uses
   DRagLint.CLI.IndexRun in 'DRagLint.CLI.IndexRun.pas',
   DRagLint.CLI.LintJobs in 'DRagLint.CLI.LintJobs.pas',
   DRagLint.CLI.FixWrite in 'DRagLint.CLI.FixWrite.pas',
+  DRagLint.CLI.LooseFix in 'DRagLint.CLI.LooseFix.pas',
+  DRagLint.Core.CodeTokens in '..\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.CLI.WriteFlags in 'DRagLint.CLI.WriteFlags.pas',
   DRagLint.CLI.LintRun in 'DRagLint.CLI.LintRun.pas',
   DRagLint.CLI.UsesVerbs in 'DRagLint.CLI.UsesVerbs.pas',

@@ -189,6 +189,7 @@ uses
   DRagLint.Core.OutputEncoding in '..\..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.StudioEnv in '..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Project.Coherence in '..\..\src\core\DRagLint.Project.Coherence.pas',
   DRagLint.Project.Members in '..\..\src\core\DRagLint.Project.Members.pas',

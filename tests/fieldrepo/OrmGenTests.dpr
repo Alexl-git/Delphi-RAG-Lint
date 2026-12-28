@@ -119,6 +119,7 @@ uses
   DRagLint.Core.PascalText in '..\..\src\core\DRagLint.Core.PascalText.pas',
   DRagLint.Core.StudioEnv in '..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Diagnostics.AstChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.AstChecks.pas',
   DRagLint.Diagnostics.FlowChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.FlowChecks.pas',

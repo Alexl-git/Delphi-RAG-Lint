@@ -113,7 +113,7 @@ uses
   System.Character, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   TreeSitter, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Convert.Rules,
   DRagLint.Convert.CastLib, DRagLint.Convert.Apply, DRagLint.Convert.Backup, DRagLint.Convert.UnitRules,
-  DRagLint.CLI.Convert, DRagLint.CLI.ConvertApplyJson;
+  DRagLint.CLI.Convert, DRagLint.CLI.ConvertApplyJson, DRagLint.CLI.LooseFix { NotCompiledLine };
 
 { 1.20.6 (Task 2, T2b): the From/To classes of EVERY #convert block,
   index-aligned for ValidateConversionRulesPerBlock ([0] = the region before
@@ -266,6 +266,17 @@ begin
     if (At > 0) and SameText(Copy(M, 1, At - 1), APath) then Exit(Copy(M, At + Length(MAP_ARROW), MaxInt));
   end;
   Result:= '';
+end;
+
+{ MSG312: the backups made for pFiles, nil under --no-backup. }
+function BackupsOf(const pMappings, pFiles: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Name: string in pFiles do
+  begin
+    var Kept: string:= BackupOf(pMappings, Name);
+    if Kept <> '' then Result:= Result + [Kept];
+  end;
 end;
 
 { 1.25.1 (all-or-nothing, write half): puts every file of a unit back the way
@@ -718,6 +729,7 @@ var
              else 'restore it from the .BCK backups recorded in recovery.txt']));
         end;
       end;
+      Writeln(ErrOutput, NotCompiledLine(BUILD_IT_NOW, BackupsOf(Mappings, TouchedFiles.ToArray)));
     finally
       TouchedFiles.Free;
       TouchedSet.Free;

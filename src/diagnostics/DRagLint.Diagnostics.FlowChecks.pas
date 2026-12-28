@@ -287,6 +287,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.CodeTokens, { NameAsWritten }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
   DRagLint.Analysis.DataFlow,
@@ -298,6 +299,24 @@ uses
   DRagLint.Diagnostics.UnassignedProof,
   DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
+
+{ Line pLine (from 1) of a file of the parse cache, as it is stored. }
+function LineOfFile(const pFile: string; pLine: Integer): string;
+const
+  LF_BYTE = 10;
+begin
+  var Src: TBytes:= TAstParseCache.Get(pFile).RawSrc;
+  var Line: Integer:= 1;
+  var Start: Integer:= 0;
+  while (Start < Length(Src)) and (Line < pLine) do
+  begin
+    if Src[Start] = LF_BYTE then Inc(Line);
+    Inc(Start);
+  end;
+  var Stop: Integer:= Start;
+  while (Stop < Length(Src)) and (Src[Stop] <> LF_BYTE) do Inc(Stop);
+  Result:= TEncoding.UTF8.GetString(Src, Start, Stop - Start);
+end;
 
 { FLOWCHECKER SUB-BREAKDOWN. INBOX-flowchecker-is-half-of-lint-all.
 
@@ -7870,7 +7889,7 @@ var
     F := Default(TLintFinding);
     F.RuleId := ARule;
     F.Severity := ASev;
-    F.Message := AMsg;
+    F.Message := NameAsWritten(AMsg, LineOfFile(AFile, ALine)); { MSG312: the flow graph keeps names in lower case }
     F.FilePath := AFile;
     { 1.52 BK-COLS2: every caller passes a tree-sitter BYTE column (node StartPoint / Lattices DeclCol);
       the finding reports the CHARACTER column. }

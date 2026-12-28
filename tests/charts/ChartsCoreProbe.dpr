@@ -134,6 +134,7 @@ uses
   DRagLint.Core.OutputEncoding in '..\..\src\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.StudioEnv in '..\..\src\core\DRagLint.Core.StudioEnv.pas',
   DRagLint.Core.TextBlocks in '..\..\src\core\DRagLint.Core.TextBlocks.pas',
+  DRagLint.Core.CodeTokens in '..\..\src\core\DRagLint.Core.CodeTokens.pas',
   DRagLint.Core.Versions in '..\..\src\core\DRagLint.Core.Versions.pas',
   DRagLint.Diagnostics.AstChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.AstChecks.pas',
   DRagLint.Diagnostics.CloneChecks in '..\..\src\diagnostics\DRagLint.Diagnostics.CloneChecks.pas',

@@ -1259,6 +1259,8 @@
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
         <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.LooseFix.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.CodeTokens.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>

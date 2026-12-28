@@ -1890,6 +1890,8 @@ begin
       Spring4D from source (Source at -U position 8, its DCUs at 110). }
     Folders:= if ProjFull <> '' then Resolver.ResolveCompilePaths(ProjFull, PlatDir)
       else Resolver.ResolveLibraryPaths;
+    { without a project the units beside the original are its neighbours; dcc finds those of the copy only }
+    if (ProjFull = '') and (ShadowFull <> '') and (UnitFull <> '') then Folders:= [ExcludeTrailingPathDelimiter(ExtractFilePath(UnitFull))] + Folders;
   finally
     Resolver.Free;
   end;

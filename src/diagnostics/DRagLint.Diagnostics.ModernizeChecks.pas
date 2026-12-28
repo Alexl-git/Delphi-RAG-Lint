@@ -55,6 +55,7 @@ uses
   , System.StrUtils
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Core.CodeTokens { SpellingIn }
   ;
 
 const
@@ -282,9 +283,10 @@ var
     end;
     LF:= Default(TLintFinding);
     LF.RuleId   := 'index-loop-to-for-in';
+    var Written: string:= SpellingIn(NodeText(PF.Src, F.ChildByField('end')), Ctx.Container); { MSG312: Container is in lower case }
     LF.Severity := 'hint';
     LF.Message  := Format('Index loop only reads %s[%s] -- use "for ... in %s do" (it copies each element: keep the index where the elements are large records)',
-      [Ctx.Container, Ctx.LoopVar, Ctx.Container]);
+      [Written, Ctx.LoopVar, Written]);
     LF.FilePath := AFile;
     LF.StartLine:= Integer(F.StartPoint.Row) + 1;
     LF.StartCol := TAstParseCache.CharCol(LF.FilePath, F.StartPoint); { 1.52 BK-COLS2: character column }

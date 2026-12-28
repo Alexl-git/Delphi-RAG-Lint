@@ -113,6 +113,8 @@ drag-lint uses-fix <Unit.pas> --project <App.dproj> --db <App.sqlite> --platform
 ## What it needs
 
 A plain fixable rule needs no index -- `lint --in` works on a single file.
+Without an index the unit is compiled by itself before and after the repair; see
+[fixer compile gate](fixer-compile-gate).
 A NAMING fix (it renames every use) and `unused-unit-in-uses` (the
 compiler-verified `uses-fix`) DO need the project index, as described above.
 (An index is also needed for the Structure form itself to populate.)

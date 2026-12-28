@@ -86,6 +86,7 @@ uses
   , DRagLint.Report.CycleHubSurface // cycles --plan --hub-surface (spec 2026-11-08-hub-scc-phased P2)
   , DRagLint.Report.CyclePlan // dl:unit DRagLint.Report.CyclePlan accepted -- the report's line formats travel with the playbook that predicts them, so the predicted output cannot drift from what cycles prints
   , DRagLint.CLI.CycleFix
+  , DRagLint.CLI.LooseFix { NotCompiledLine }
   , DRagLint.Report.DotGraph // cycles --format dot (1.69 SHOW-GRAPH)
   , DRagLint.CLI.GraphRender // cycles --render (1.69 SHOW-GRAPH)
   , DRagLint.CLI.ConsumerDbs { ResolveConsumerDbs + platform detection + project index auto-create (v1511 SPLIT) }
@@ -2698,6 +2699,7 @@ begin
       else
       begin
         Writeln(Format('-- APPLIED %d move(s), %d remove(s) to %s (backup: %s)', [nMove, nRemove, ExtractFileName(SrcPath), ExtractFileName(Backup)]));
+        Writeln(NotCompiledLine('only the unit was compiled, not the project', [Backup]));
         Writeln('** WARNING: the per-unit verify is BEST-EFFORT, not a faithful'    );
         Writeln('   full-build check (dcc can reuse a stale .dcu or abort on an RTL');
         Writeln('   dependency, masking a real error). You MUST do a full project'  );

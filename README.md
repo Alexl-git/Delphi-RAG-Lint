@@ -1366,7 +1366,10 @@ another unit of the project is `certain`: removing one entry drops none of its i
 stay gated): build 1 before the write keeps every message and any error stops the run, nothing written; build 2
 after the write rolls every edited file back on an error, so the run is all or nothing. stderr gives the error,
 warning and hint counts of both builds, every error line, and the warnings / hints build 2 added
-(`compile gate: new: ...`).
+(`compile gate: new: ...`). Since 2.12 a single file without a project and without an index is compiled by itself,
+before and after: a repair that breaks the unit is not written (exit 1), and where the unit cannot be compiled only
+repairs that change no code are written. `convert-apply`, `font-replace`, `form-realign` and `uses-fix` build no project
+and say so: build it after them.
 
 #### Docs
 

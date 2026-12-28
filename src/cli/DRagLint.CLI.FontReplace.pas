@@ -43,6 +43,7 @@ uses
 , DRagLint.CLI.Common
 , DRagLint.CLI.FontReport
 , DRagLint.CLI.HelpText
+, DRagLint.CLI.LooseFix { NotCompiledLine }
 , DRagLint.CLI.Support { LintLibraryDb }
 , DRagLint.Refactor.FontReplace // dl:unit DRagLint.Refactor.FontReplace accepted -- the plan and the limit that belongs to it
 , DRagLint.Refactor.FontReplaceHtml
@@ -503,7 +504,10 @@ begin
     var Backups: TArray<string>:= nil;
     var Applied:= pArgs.Apply and (Obstacle = '');
     if Applied then
+    begin
       Backups:= ApplyFontPlan(Plan);
+      Writeln(ErrOutput, NotCompiledLine(BUILD_IT_NOW, Backups));
+    end;
     var Text:= if pArgs.AsHtml then FontPlanToHtml(Plan, Obstacle, SizeText(Plan.Request)) else if pArgs.AsPreview then PreviewText(Plan, Obstacle) else if pArgs.AsJson then PlanJson(Plan, Obstacle, Backups, Applied)
       else PlanText(Plan, Obstacle, Backups, Applied);
     if pArgs.OutFile = '' then
