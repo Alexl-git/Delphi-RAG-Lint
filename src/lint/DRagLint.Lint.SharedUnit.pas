@@ -203,13 +203,11 @@ implementation
 uses
   System.Classes, { 2.1 N27: TThread -- the thread an IsShared run memo belongs to }
   DRagLint.Core.Encoding, System.SysUtils
-  , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Lint.ReviewMarker  // SHARED_MARK
   ;
 
 const
-  IDENT_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   EOL_CHARS   = [#13, #10];
   BLANK_CHARS = [' ', #9, #13, #10];
 
@@ -255,9 +253,9 @@ var
   begin
     Result:= False;
     if not AtText(AWord) then Exit;
-    if (I > 1) and CharInSet(AText[I - 1], IDENT_CHARS) then Exit;
+    if (I > 1) and IsNameChar(AText[I - 1]) then Exit;
     E:= I + Length(AWord);
-    if (E <= N) and CharInSet(AText[E], IDENT_CHARS) then Exit;
+    if (E <= N) and IsNameChar(AText[E]) then Exit;
     Result:= True;
   end;
 
@@ -478,7 +476,7 @@ class function TSharedUnit.AddProjectToText(const AText, AProject: string;
   out ANewText: string): Boolean;
 var
   Proj, Rest, Body, Tail, NewLine, Note: string;
-  MarkPos, UnitPos, CmtPos, LineStart, LineStop, I: Integer;
+  MarkPos, UnitPos, CmtPos, LineStart, LineStop: Integer;
   Existing: TArray<string>;
 begin
   ANewText:= AText;
@@ -491,8 +489,8 @@ begin
   if MarkPos > 0 then
   begin
     Existing:= ProjectsOfText(AText);
-    for I:= 0 to High(Existing) do
-      if SameText(Existing[I], Proj) then Exit;  { already listed -- idempotent no-op }
+    for var Item in Existing do
+      if SameText(Item, Proj) then Exit;  { already listed -- idempotent no-op }
 
     LineRangeAt(AText, MarkPos, LineStart, LineStop);
     Rest:= Copy(AText, MarkPos + Length(SHARED_MARK),

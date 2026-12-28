@@ -44,13 +44,13 @@ const
 procedure TDLTV260SaveFlagTest.Refused(const pVerb: string);
 begin
   var Args: TArray<string>:= pVerb.Split([' ']);
-  Assert.Contains(EngineExits(EXIT_UNKNOWN_FLAG, TDLWorkDir.New('v260ksave'), Args + ['--save']).StdErr, 'Unknown argument: --save (' + TAKERS);
+  Assert.Contains(EngineExits(EXIT_UNKNOWN_FLAG, TDLWorkDir.New('v260ksave'), Args + ['--save']).StdErr, 'unknown option --save for ' + Args[0] + ' (' + TAKERS);
 end;
 
 procedure TDLTV260SaveFlagTest.Taken(const pVerb: string);
 begin
   var Args: TArray<string>:= pVerb.Split([' ']);
-  Assert.DoesNotContain(RunEngine(TDLWorkDir.New('v260ksave'), Args + ['--save']).Both, 'Unknown argument');
+  Assert.DoesNotContain(RunEngine(TDLWorkDir.New('v260ksave'), Args + ['--save']).Both, 'unknown option');
 end;
 
 initialization

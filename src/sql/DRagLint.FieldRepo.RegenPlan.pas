@@ -1208,12 +1208,14 @@ begin
     VLoad.ExpectedRows := UNKNOWN_ROWS;
     VAdded := not (pInput.HasSource and FindTable(pInput.Source, VTable.Name, VSrcTable));
     VLoad.From := RG_FROM_EMPTY;
-    if not VAdded then
-      VLoad.From := RG_FROM_SOURCE
-    else
+    if VAdded then
+    begin
       for VSeed in pInput.SeedTables do
         if SameText(VSeed, VTable.Name) then
           VLoad.From := RG_FROM_SEED;
+    end
+    else
+      VLoad.From := RG_FROM_SOURCE;
     VLoad.OrderBy := PkColumns(pPlan.Target, VTable.Name);
     for VCol in TableColumns(pPlan.Target, VTable.Name, False) do
     begin

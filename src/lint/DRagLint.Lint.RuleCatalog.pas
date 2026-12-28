@@ -9,8 +9,8 @@ unit DRagLint.Lint.RuleCatalog;
 interface
 
 uses
-  System.SysUtils, System.StrUtils, System.Generics.Collections, System.Generics.Defaults,
-  System.JSON, System.IOUtils, System.Hash,
+  System.Generics.Collections, System.Generics.Defaults,
+  System.IOUtils, System.Hash,
   DRagLint.Lint.Compliance;
 
 const
@@ -156,7 +156,7 @@ const
     { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
     'win64-pointer-cast', 'unsafe-shellexecute',
     'type-name-prefix', 'too-many-locals',
-    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
+    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit',
     'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
     'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
     'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
@@ -506,15 +506,6 @@ function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalca
 /// </remarks>
 function DefaultReasonFor(const AId: string): string;
 
-/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
-/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
-/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
-/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
-/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
-/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
-/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
-function SupersedingRuleOf(const ARuleId: string): string;
-
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
 /// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
 /// input-text-not-checked, 2.11).</summary>
@@ -560,6 +551,9 @@ function IsShippedRule(const AId, ARulesDir: string): Boolean;
 implementation
 
 uses
+  System.JSON,
+  System.StrUtils,
+  System.SysUtils,
   System.Math,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
@@ -648,7 +642,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..140] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..139] of TDefaultReason = (
     (Id: 'ambiguous-unit-reference';
      Why: 'OFF since 2.12: 381 findings in 49 sets of source; 20 were read, all true, 7 worth a change: often both names are one type under two names, or the later unit is meant'),
     (Id: 'confusable-identifier';
@@ -776,8 +770,6 @@ const
      Why: 'OFF since 2.9: 28 read in the source, 9 right; of the others 3 wrong, 5 true but not worth a change'),
     (Id: 'public-field';
      Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 25 true but not worth a change'),
-    (Id: 'property-references-itself';
-     Why: 'OFF since 2.9: 25 read in the source, 3 right; of the others 20 wrong'),
     (Id: 'overwrite-before-read';
      Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 2 wrong, 9 true but not worth a change'),
     (Id: 'null-compare';
@@ -983,6 +975,13 @@ const
   RULE_SUPERSEDED_BY: array[0..0] of TRuleSupersession = (
     (OldId: 'public-writable-field'; NewId: 'public-field'));
 
+/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
+/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
+/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
+/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
+/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
+/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 begin
   Result:= '';
@@ -1149,7 +1148,7 @@ begin
     B('exception-constructed-but-not-raised', 'bug-patterns', 'warning', 'Exception E...Create(...) constructed as a statement but never raised');
     B('duplicate-exception-handler',   'bug-patterns', 'warning', 'Two ''on <Class>'' handlers for the same class in one try -- the second is unreachable');
     B('repeated-else-if-condition',    'bug-patterns', 'warning', 'The same condition repeats in an if/else-if chain -- the later branch is unreachable');
-    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', False);
+    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', True);
     B('exhaustive-enum-case',          'bug-patterns', 'warning', 'case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)', False); { OFF by default -- a case handling a subset with no else is common; opt in via "enabled" }
     B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)', False);
 

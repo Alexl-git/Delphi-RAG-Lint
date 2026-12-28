@@ -81,7 +81,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils,
+  Winapi.Windows, System.SysUtils, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt,
   TreeSitter, DRagLint.Core.EngineHold, DRagLint.Core.ControlChannel;
 
@@ -294,7 +294,7 @@ begin
     if SameText(ExeFolderOfPid(PidFromControlPipeLeaf(Pipe.Substring(Pipe.LastIndexOf('\') + 1))), AFolder) then Result:= Result + [Pipe];
 end;
 
-function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@1019 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 41, the reason stands; REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
+function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@858a -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 41, the reason stands; REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
 const
   CONNECT_TIMEOUT_MS = 2000; { WaitNamedPipe: the engine serves one connection at a time }
   KILL_WAIT_MS       = 5000; { after TerminateProcess, how long to wait for the handle to signal }
@@ -415,10 +415,10 @@ begin
     if Length(Wanted) > 0 then
     begin
       Holds:= False;
-      for I:= 0 to High(Row.Dbs) do
+      for var Item in Row.Dbs do
         if not Holds then
           for var W in Wanted do
-            if SameText(ExpandFileName(Row.Dbs[I]), W) then
+            if SameText(ExpandFileName(Item), W) then
             begin
               Holds:= True;
               Break;

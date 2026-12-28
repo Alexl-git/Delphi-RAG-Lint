@@ -10,8 +10,7 @@ unit DRagLint.V151.APP.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , System.RegularExpressions
   , DRagLint.Core.Model
@@ -611,6 +610,8 @@ function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, ACon
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.IOUtils
@@ -690,12 +691,12 @@ end;
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function MakeFinding(const ASrc: TAppSrc; const APath, ARule, ASeverity, AMessage: string; AStart, AEnd: Integer): TLintFinding;
@@ -1044,7 +1045,6 @@ var
   P, Lvl, NameStart: Integer;
   Low: string;
   Depth: Integer;
-  Done: Boolean;
 begin
   KwTok:= FToks[AIdx];
   P:= NextNonWs(KwTok.EndPos);
@@ -1080,8 +1080,7 @@ begin
     Inc(AIdx);
     Exit;
   end;
-  Done:= False;
-  while (AIdx < FToks.Count) and not Done do
+  while AIdx < FToks.Count do
   begin
     Low:= FToks[AIdx].Low;
     if (Low = 'begin') or (Low = 'asm') then
@@ -1097,9 +1096,9 @@ begin
       end;
       R.BodyEnd:= FToks[AIdx - 1].EndPos;
       FRoutines.Add(R);
-      Done:= True;
-    end
-    else if IsRoutineStart(AIdx) then
+      Break;
+    end;
+    if IsRoutineStart(AIdx) then
       ParseRoutine(AIdx)
     else if IsTypeBodyStart(AIdx) then
       SkipTypeBody(AIdx)

@@ -920,7 +920,7 @@ begin
   VMonth := DigitsAt(pText, DATE_SEP_1 + 1, PAIR_DIGITS);
   VDay := DigitsAt(pText, DATE_SEP_2 + 1, PAIR_DIGITS);
   VOk := VOk and (VYear > 0) and (VMonth > 0) and (VDay > 0);
-  if not VOk or not TryEncodeDate(VYear, VMonth, VDay, VDate) then
+  if not VOk or not TryEncodeDate(Word(VYear), Word(VMonth), Word(VDay), VDate) then
     raise RowError(pColumn, Format('column %s: "%s" is not a date yyyy-mm-dd', [PmAscii(pColumn), PmAscii(pText)]));
   Result := PmDaysOf(VDate);
 end;

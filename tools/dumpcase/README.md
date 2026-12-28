@@ -28,7 +28,7 @@ Both read plausibly. Neither survives thirty seconds of looking at the tree:
 Needs the DCUs from a Win64 build of the CLI (`build\build_draglint_win64.bat`
 produces them), and the tree-sitter DLLs on PATH at run time:
 
-    call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+    call <repo>\build\rsvars64.bat
     cd /d <repo>\tools\dumpcase
     dcc64 -B -NU"<repo>\src\cli\Win64\Debug" -U"<repo>\src\cli\Win64\Debug" ^
           -E"<repo>\src\cli\Win64\Debug" dumpcase.dpr

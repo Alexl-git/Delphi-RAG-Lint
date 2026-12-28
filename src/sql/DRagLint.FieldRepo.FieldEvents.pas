@@ -553,7 +553,7 @@ begin
         begin
           VAny := False;
           for VTable in VTables do
-            AddTo(pRepo, VGen, VTable, pOptions, pPlan, pSkipped, VAny);  // dl:ok query-in-loop@72f6 -- FEV29-B: one read per table of the run, a few tables; LoadTable is the shared reader
+            AddTo(pRepo, VGen, VTable, pOptions, pPlan, pSkipped, VAny);  // FEV29-B: one read per table of the run, a few tables; LoadTable is the shared reader
           NameFormEvents(pRepo, pSkipped);
           if VAny then
             PlanRowUnit(pOptions, pPlan);

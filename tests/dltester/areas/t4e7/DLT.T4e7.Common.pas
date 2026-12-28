@@ -156,6 +156,7 @@ type
 implementation
 
 uses
+  DLT.Compiler,
   DLT.Temp,
   System.IOUtils,
   System.Classes,
@@ -248,7 +249,7 @@ class function TT4e7.GatedBat(const pDir, pName: string; const pLines: array of 
 begin
   TDirectory.CreateDirectory(pDir);
   var Bat: string:= TPath.Combine(pDir, pName);
-  var Body: string:= '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10;
+  var Body: string:= '@echo off'#13#10 + StudioCall + #13#10;
   for var L: string in pLines do
     Body:= Body + L + #13#10;
   TFile.WriteAllText(Bat, Body + 'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);

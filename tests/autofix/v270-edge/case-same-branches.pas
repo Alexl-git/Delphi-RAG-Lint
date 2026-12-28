@@ -15,10 +15,10 @@ var
 begin
   for I:= 1 to 5 do
     case I of
-      1: Writeln('a  b');
-      2: Writeln('a b');
-      3: Writeln('c');
-      4: Writeln('c');
+      1: begin Write('-'); Writeln('a  b'); end;
+      2: begin Write('-'); Writeln('a b'); end;
+      3: begin Write('-'); Writeln('c'); end;
+      4: begin Write('-'); Writeln('c'); end;
     end;
 end;
 

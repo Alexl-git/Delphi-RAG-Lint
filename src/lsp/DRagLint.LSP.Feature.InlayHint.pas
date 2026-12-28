@@ -86,27 +86,6 @@ type
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;
   end;
 
-/// <summary>The parameter names of a routine signature as the indexer stores
-/// it, e.g. '(const pA, pB: Integer; var pC): Boolean' -> [pA, pB, pC].</summary>
-/// <param name="ASignature">TSymbol.Signature of a routine.</param>
-/// <param name="AHasList">Receives True when the signature carries a
-/// parenthesised parameter list (an implementation that omits it is False).</param>
-/// <returns>The names in declaration order; empty for '()' or no list.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Feature.InlayHint.THintWalker.Lookup (DRagLint.LSP.Feature.InlayHint.pas)</para>
-/// <para>Calls: Copy, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 53 lines (full implementation)</para>
-/// <para>Mutates: AHasList (out)</para>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
-/// <seealso cref="System.Generics.Collections.TList.Add"/>
-/// <seealso cref="System.Generics.Collections.TList.Create"/>
-/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ParamNamesOfSignature(const ASignature: string; out AHasList: Boolean): TArray<string>;
-
 implementation
 
 uses
@@ -138,6 +117,25 @@ const
 
   PARAM_MODIFIERS: array[0..3] of string = ('const', 'var', 'out', 'constref');
 
+/// <summary>The parameter names of a routine signature as the indexer stores
+/// it, e.g. '(const pA, pB: Integer; var pC): Boolean' -> [pA, pB, pC].</summary>
+/// <param name="ASignature">TSymbol.Signature of a routine.</param>
+/// <param name="AHasList">Receives True when the signature carries a
+/// parenthesised parameter list (an implementation that omits it is False).</param>
+/// <returns>The names in declaration order; empty for '()' or no list.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Feature.InlayHint.THintWalker.Lookup (DRagLint.LSP.Feature.InlayHint.pas)</para>
+/// <para>Calls: Copy, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.CharInSet/2, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 53 lines (full implementation)</para>
+/// <para>Mutates: AHasList (out)</para>
+/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParamNamesOfSignature(const ASignature: string; out AHasList: Boolean): TArray<string>;
 begin
   Result:= nil;
@@ -361,12 +359,8 @@ begin
         if N.NodeType = NT_CALL then VisitCall(N);
         if Cur.GotoFirstChild then Continue;
       end;
-      var Moved: Boolean:= False;
-      while not Moved do
-      begin
-        if Cur.GotoNextSibling then Moved:= True
-        else if not Cur.GotoParent then Exit;
-      end;
+      while not Cur.GotoNextSibling do
+        if not Cur.GotoParent then Exit;
     end;
   finally
     Cur.Free;

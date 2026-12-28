@@ -118,6 +118,7 @@
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
@@ -227,6 +228,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.PackagedUnits.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DataModuleFormGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ParamTooWide.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InReach.pas"/>
@@ -245,6 +247,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.SwitchGroups.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.AncestorNotInProject.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UsesAudit.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.DirectiveNames.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>
@@ -328,8 +331,10 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Rename.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.BackupFile.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CompileGate.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>
@@ -374,6 +379,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.EnumOrdinalCast.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.DisallowedChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ModernizeChecks.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OncePerCause.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OwnershipChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.BoundsNilChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ExceptionThreadChecks.pas"/>

@@ -15,7 +15,6 @@ unit DRagLint.FieldRepo.SchemaSeed;
 interface
 
 uses
-  System.SysUtils,
   Data.DB,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.ChangeSet,
@@ -288,6 +287,7 @@ function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; 
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.Classes,
   System.Variants,
@@ -785,13 +785,7 @@ begin
     ColIn.DefaultSource := DefaultField.AsString;
     NewVals := ComputeValues(ColIn, OldVals, EnumVar, EnumType);
 
-    if not Exists then
-    begin
-      WriteField(True, Table, Field, NewVals);
-      Inc(pRes.Added);
-      FDiff.Add(Format('+ FIELD %s.%s', [Table, Field]));
-    end
-    else
+    if Exists then
     begin
       Differs := False;
       for i := 0 to High(SCHEMA_COLS) do  // dl:ok index-possibly-out-of-range@584d -- REVIEWED 2026-11-22 FR-SCHEMA: index comes from the statement span the tokenizer produced (or a fixed column list sized with it), inside the array
@@ -806,6 +800,12 @@ begin
         WriteField(False, Table, Field, NewVals);
         Inc(pRes.Changed);
       end;
+    end
+    else
+    begin
+      WriteField(True, Table, Field, NewVals);
+      Inc(pRes.Added);
+      FDiff.Add(Format('+ FIELD %s.%s', [Table, Field]));
     end;
     Src.Next;
   end;
@@ -1000,7 +1000,6 @@ const
   FIELD_KEY_COLS: TArray<string> = ['TABLE_NAME', 'FIELD_NAME'];
   FIELD_EXTRA_COLS: TArray<string> = ['DOMAIN_NAME', 'CHAR_LENGTH'];
   EXTRA_DOMAIN = 0;
-  EXTRA_CHARLEN = 1;
   DOMAIN_COLS: TArray<string> = ['FIELD_TYPE', 'FIELD_SUBTYPE', 'FIELD_LENGTH', 'CHAR_LENGTH', 'FIELD_SCALE',
     'FIELD_PRECISION', 'NULL_FLAG', 'DEFAULT_SOURCE', 'CHECK_SOURCE', 'CHARSET'];
   CONSTRAINT_COLS: TArray<string> = ['TABLE_NAME', 'KIND', 'REF_TABLE', 'REF_CONSTRAINT', 'UPDATE_RULE',
@@ -1457,14 +1456,16 @@ begin
     begin
       Key := KeyText(Row.KeyVals);
       Wanted.Add(Key);
-      if not Existing.TryGetValue(Key, OldV) then
-        AddPlanned(fcoInsert, pTable, pKeyCols, Row.KeyVals, '', '', SummaryOf(pValCols, Row.Vals), True, pValCols,
-          Row.Vals)
-      else
+      if Existing.TryGetValue(Key, OldV) then
+      begin
         for i := 0 to High(pValCols) do
           if not SameVal(OldV[i], Row.Vals[i]) then
             AddPlanned(fcoUpdate, pTable, pKeyCols, Row.KeyVals, pValCols[i], ValText(OldV[i]), ValText(Row.Vals[i]),
               True, [pValCols[i]], [Row.Vals[i]]);
+      end
+      else
+        AddPlanned(fcoInsert, pTable, pKeyCols, Row.KeyVals, '', '', SummaryOf(pValCols, Row.Vals), True, pValCols,
+          Row.Vals);
     end;
     for Key in Order do
       if (Wanted.IndexOf(Key) < 0) and ((not Assigned(pAllowDelete)) or pAllowDelete(ExistKeys[Key])) then

@@ -35,6 +35,7 @@ function CheckUsedOnlyHere(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Generics.Collections
   , FireDAC.Comp.Client
@@ -122,15 +123,13 @@ end;
 
 { The suspect names among the words of AText. }
 function TOwnUnitScan.WordsIn(const AText: string): TDictionary<string, Boolean>;
-const
-  WORD_CHARS = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
 begin
   Result:= TDictionary<string, Boolean>.Create;
   var I: Integer:= 1;
   while I <= Length(AText) do
   begin
     var LFrom: Integer:= I;
-    while (I <= Length(AText)) and CharInSet(AText[I], WORD_CHARS) do Inc(I);
+    while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
     if I = LFrom then Inc(I)
     else
     begin

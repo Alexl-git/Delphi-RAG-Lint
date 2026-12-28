@@ -259,6 +259,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.StudioEnv;
 
   { TCompileChecker }
@@ -283,7 +284,7 @@ uses
       N  : DWORD;
     begin
       N:= GetShortPathName(PWideChar(P), PWideChar(@Buf[0]), Length(Buf));
-      if (N > 0) and (N < Length(Buf)) then SetString(Result, PWideChar(@Buf[0]), N)
+      if (N > 0) and (N < DWORD(Length(Buf))) then SetString(Result, PWideChar(@Buf[0]), N)
       else Result:= P;
     end;
 

@@ -14,7 +14,7 @@ unit DRagLint.Refactor.NarrowParam;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
+  DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type
   /// <summary>The flags of one `narrow-param` run.</summary>
@@ -241,6 +241,7 @@ function BuildNarrowEdits(const pStore: ISymbolStore; const pLibraries: TArray<I
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,

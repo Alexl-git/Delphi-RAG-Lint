@@ -45,8 +45,8 @@ const
   CDir = 'tests\lint-project\unused-enum-value';
   CWant = 3;
   CTriggers: array[0..2] of string = ('TRIGGER-UNUSED', 'TRIGGER-ALSO', 'TRIGGER-SPARE');
-  CControls: array[0..10] of string = ('CONTROL-READ', 'CONTROL-LOWHIGH', 'CONTROL-CAST', 'CONTROL-ORD', 'CONTROL-SUCC', 'CONTROL-PROP', 'CONTROL-NONE',
-    'CONTROL-TYPEMARK-A', 'CONTROL-TYPEMARK-B', 'CONTROL-FILLER-0', 'CONTROL-FILLER-1');
+  CControls: array[0..11] of string = ('CONTROL-READ', 'CONTROL-LOWHIGH', 'CONTROL-CAST', 'CONTROL-ORD', 'CONTROL-SUCC', 'CONTROL-PROP', 'CONTROL-NONE',
+    'CONTROL-TYPEMARK-A', 'CONTROL-TYPEMARK-B', 'CONTROL-FILLER-0', 'CONTROL-FILLER-1', 'CONTROL-ZERO');
   CLoop = 'for I:= Low(TIterated) to High(TIterated) do N:= N + 1;';
   CMarkText = '// dl:ok unused-enum-value -- REVIEWED 2026-10-28 values mirror stored ordinals';
 

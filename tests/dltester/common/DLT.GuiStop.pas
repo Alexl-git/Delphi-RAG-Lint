@@ -17,12 +17,17 @@ const
   GUI_CLOSE_MS = 5_000;
   /// <summary>Below this number of free atoms no GUI test starts.</summary>
   GUI_MIN_FREE_ATOMS = 1_000;
+  /// <summary>Start of the line about window tests that could not run for want of atoms.</summary>
+  ATOMS_NOT_RUN = 'window tests were NOT RUN: the global atom table is full';
+  /// <summary>Set to 1: the table counts as full, so that this end of a run can be tested.</summary>
+  PLANT_ATOMS_ENV = 'DLTESTER_PLANT_ATOMS';
 
 type
   /// <summary>Static helpers; the counters are per tester process.</summary>
   TDLGuiStop = class  // dl:ok high-response@d72a -- REVIEWED 2026-12-24 SELFLZ26: one class for everything that ends a GUI test process; most calls are Winapi
   strict private
     class var FKills: Integer;
+    class var FNotRun: Integer;
     class function PostCloseToAll(pPid: DWORD): Integer; static;
     class function CloseOnThisDesktop(pProcess: THandle; pPid, pWaitMs: DWORD; out pHadWindow: Boolean): Boolean; static;
   public
@@ -36,6 +41,17 @@ type
     /// <returns>True when the process has ended. False = the caller must kill it; when it had a window, that kill is counted and named on stderr.</returns>
     /// <remarks>A program without a visible window (every console child) returns False at once: nothing is lost for it.</remarks>
     class function CloseWindows(pProcess: THandle; pPid: DWORD; const pDesktop: string = ''; pWaitMs: DWORD = GUI_CLOSE_MS): Boolean; static; // dl:ok default-parameter@26cb -- REVIEWED 2026-12-24 INTPS26: test helper, every caller is rebuilt with it
+    /// <summary>Removes the names that ended VCL programs left in the atom table of a station of the tests. A killed one cannot remove them, and the
+    /// station is shared by all testers of the logon session, so it does not empty by itself.</summary>
+    /// <returns>The count; 0 on the interactive station, whose table is not touched.</returns>
+    /// <remarks>A name goes only when Windows knows no process (of any program) or thread with its number at that moment; a number in use again keeps it. One
+    /// cleaner at a time in the logon session. The count goes to the error output.</remarks>
+    class function ReclaimAtoms: Integer; static;
+    /// <summary>Notes that a window test could not run for want of atoms, also one in a second process.</summary>
+    class procedure NoteNotRun; static;
+    /// <summary>Why this run is not a complete one: the tester then ends with the exit code of a run without a test, which no battery takes for green.</summary>
+    /// <returns>Nothing when every window test could run.</returns>
+    class function NotRun: TArray<string>; static;
     /// <summary>Whether this process works on the interactive station (WinSta0), where the owner sees the windows.</summary>
     /// <returns>True for the interactive station.</returns>
     class function Interactive: Boolean; static;
@@ -264,14 +280,96 @@ begin
       Result := Result + [Name];
 end;
 
+function OpenThread(pAccess: DWORD; pInherit: BOOL; pThread: DWORD): THandle; stdcall; external kernel32;
+
+{ Alive unless Windows says that the number names nothing, or an ended object. }
+function Alive(pId: DWORD; pIsThread: Boolean): Boolean;
+const
+  QUERY_LIMITED: array[Boolean] of DWORD = ($1000, $800); // PROCESS_ / THREAD_QUERY_LIMITED_INFORMATION
+var
+  Code: DWORD;
+begin
+  var Item: THandle := if pIsThread then OpenThread(QUERY_LIMITED[True], False, pId) else OpenProcess(QUERY_LIMITED[False], False, pId);
+  if Item = 0 then
+    Exit(GetLastError <> ERROR_INVALID_PARAMETER);
+  var Known: Boolean := if pIsThread then GetExitCodeThread(Item, Code) else GetExitCodeProcess(Item, Code);
+  Result := not Known or (Code = STILL_ACTIVE);
+  CloseHandle(Item);
+end;
+
+{ Whether a name of the VCL belongs to a process or thread that has ended. }
+function LeftBehind(const pName: string): Boolean;
+const
+  BY_PROCESS = 'Delphi';
+  BY_THREAD: array[0..1] of string = ('ControlOfs', 'WndProcPtr');
+var
+  Id: Integer;
+begin
+  var ByThread: Boolean := (pName.StartsWith(BY_THREAD[0]) or pName.StartsWith(BY_THREAD[1])) and (pName.Length >= BY_THREAD[0].Length + 2 * HEX_DIGITS);
+  Result := (ByThread or pName.StartsWith(BY_PROCESS) and (pName.Length = Length(BY_PROCESS) + HEX_DIGITS)) and TryStrToInt('$' + pName.Substring(pName.Length - HEX_DIGITS), Id) and
+    not Alive(DWORD(Id), ByThread);
+end;
+
+class function TDLGuiStop.ReclaimAtoms: Integer;
+const
+  CLEANER = 'Local\DLTester.AtomCleaner'; // one at a time in the logon session
+  CLEANER_MS = 60_000;
+  MAX_COUNT = 8; // an atom goes when its use count is 0
+begin
+  Result := 0;
+  if Interactive then
+    Exit;
+  var Turn: THandle := CreateMutex(nil, False, CLEANER);
+  if Turn = 0 then
+    RaiseLastOSError;
+  try
+    if WaitForSingleObject(Turn, CLEANER_MS) = WAIT_TIMEOUT then
+      Exit;
+    try
+      for var Item: Integer := FIRST_ATOM to LAST_ATOM do
+      begin
+        var Name: string := AtomName(Item);
+        if (Name = '') or not LeftBehind(Name) then
+          Continue;
+        for var I: Integer := 1 to MAX_COUNT do
+          { read again before each delete: the number of the atom may have gone to another name }
+          if AtomName(Item) = Name then
+            GlobalDeleteAtom(Item);
+        if AtomName(Item) <> Name then
+          Inc(Result);
+      end;
+    finally
+      ReleaseMutex(Turn);
+    end;
+  finally
+    CloseHandle(Turn);
+  end;
+  System.Writeln(ErrOutput, Format('DLTester: ATOMS %d names of ended programs removed from the test station, %d of %d free', [Result, FreeAtoms, TABLE_SIZE]));
+end;
+
 class function TDLGuiStop.ShortOfAtoms(out pWhy: string): Boolean;
 begin
-  var Free: Integer := FreeAtoms;
+  var Planted: Boolean := GetEnvironmentVariable(PLANT_ATOMS_ENV) = '1';
+  if not Planted and (FreeAtoms < TABLE_SIZE div 2) then
+    ReclaimAtoms;
+  var Free: Integer := if Planted then 0 else FreeAtoms;
   Result := Free < MinFreeAtoms;
+  { not for a test that raised the limit itself }
+  if Free < GUI_MIN_FREE_ATOMS then
+    NoteNotRun;
   pWhy := if Result then Format('SKIP: only %d of %d global atoms of this logon session are free (at least %d wanted), VCL programs may fail to start; remedy: sign out and in again',
     [Free, TABLE_SIZE, MinFreeAtoms]) else '';
 end;
 
+class procedure TDLGuiStop.NoteNotRun;
+begin
+  TInterlocked.Increment(FNotRun);
+end;
+
+class function TDLGuiStop.NotRun: TArray<string>;
+begin
+  Result := if FNotRun = 0 then nil else [Format('%s (%d)', [ATOMS_NOT_RUN, FNotRun])];
+end;
 class function TDLGuiStop.ThreadDesktop: string;
 
   function NameOf(pObject: THandle): string;

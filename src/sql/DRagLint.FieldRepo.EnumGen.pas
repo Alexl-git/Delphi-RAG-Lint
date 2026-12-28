@@ -305,7 +305,6 @@ const
   CODE_INT_MIN = -128;
   CODE_INT_MAX = 255;
   BYTE_SPAN = 256;
-  SIGN_BIT_LIMIT = 127;
   PER_LINE = 4;
   MAX_BYTE = 255;
 
@@ -693,11 +692,6 @@ end;
 procedure Line(pBuf: TStringBuilder; const pText: string = '');
 begin
   pBuf.Append(pText).Append(CRLF);
-end;
-
-function LegacyOf(const pSpec: TEnumGenSpec; pOrdinal: Integer): string;
-begin
-  Result:= pSpec.Members[pOrdinal].Code;
 end;
 
 function SetOfValid(const pSpec: TEnumGenSpec): string;

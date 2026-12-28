@@ -22,7 +22,6 @@ unit DRagLint.Convert.DfmReemit;  // dl:ok unit-too-large@5756 -- REVIEWED 2026-
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Convert.Rules,
   DRagLint.Convert.CastLib,
@@ -496,6 +495,9 @@ function LeafDefaultOf(const ATree: TPropTree; const AName: string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
+  DRagLint.Core.DelphiName,
+  System.SysUtils,
   System.Classes,
   TreeSitter,
   TreeSitterLib,
@@ -861,10 +863,10 @@ begin
   // Final segment -> the leaf.
   Found:= False;
   Child:= nil;
-  for j:= 0 to Cur.Children.Count - 1 do
-    if SameText(Cur.Children[j].Name, Segs[High(Segs)]) then
+  for var Item in Cur.Children do
+    if SameText(Item.Name, Segs[High(Segs)]) then
     begin
-      Child:= Cur.Children[j];
+      Child:= Item;
       Found:= True;
       Break;
     end;
@@ -909,9 +911,9 @@ begin
       end;
     if not Found then Exit; // an absent intermediate means the leaf is absent too
   end;
-  for j:= 0 to Cur.Children.Count - 1 do
-    if SameText(Cur.Children[j].Name, Segs[High(Segs)]) then
-      Exit(Cur.Children[j]);
+  for var Item in Cur.Children do
+    if SameText(Item.Name, Segs[High(Segs)]) then
+      Exit(Item);
 end;
 
 // The number of items in a collection value's verbatim text (1.25.1).
@@ -1072,7 +1074,7 @@ const
 begin
   Result:= Trim(ARaw);
   if (Length(Result) >= 2) and (Result[1] = QUOTE) and (Result[Length(Result)] = QUOTE) and
-     (not Result.Contains(QUOTE + '#')) and (not Result.Contains(QUOTE + ' +')) then
+     not Result.Contains(QUOTE + '#') and not Result.Contains(QUOTE + ' +') then
     Result:= StringReplace(Copy(Result, 2, Length(Result) - 2), QUOTE + QUOTE, QUOTE, [rfReplaceAll]);
 end;
 
@@ -1102,7 +1104,7 @@ var
     AClose:= Pos('}', ATemplate, AAt + 1);
     if AClose = 0 then Exit(False);
     AName:= Copy(ATemplate, AAt + 1, AClose - AAt - 1);
-    Result:= IsValidIdent(AName, True);
+    Result:= HasNameForm(AName, True);
   end;
 
   function ValueOf(const AProp: string): string;
@@ -1184,7 +1186,7 @@ function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;
   const AFrom, ATo: TClassRef; const ACastLib: TCastLib;
   const AAllRules: TConversionRuleSet; const AUnreachable: TArray<TUnreachablePath>): TReemitResult;
 var
-  FRoot, TRoot: TReemitDfmNode;
+  Root, TRoot: TReemitDfmNode;
   R           : TConversionRule;
   HaveConvert : Boolean;
   ToType      : string;
@@ -1567,9 +1569,9 @@ var
   begin
     Result:= False;
     AValue:= '';
-    if (ADottedPath = '') or (not Assigned(FRoot)) then Exit;
+    if (ADottedPath = '') or not Assigned(Root) then Exit;
     Segs:= ADottedPath.Split(['.']);
-    Node:= FRoot;
+    Node:= Root;
     for i:= 0 to High(Segs) do
     begin
       { A class-typed sub-property streams as a DOTTED leaf name (Font.Size = 9)
@@ -1585,10 +1587,10 @@ var
           AValue:= Node.Children[j].ValueText;
           Exit(True);
         end;
-      for j:= 0 to Node.Children.Count - 1 do
-        if SameText(Node.Children[j].Name, Segs[i]) then
+      for var Item in Node.Children do
+        if SameText(Item.Name, Segs[i]) then
         begin
-          Node := Node.Children[j];
+          Node := Item;
           Found:= True;
           Break;
         end;
@@ -1828,8 +1830,8 @@ var
     for Q in ARules.Rules do
     begin
       case Q.Kind of
-        rkLink  : if (Length(Q.FromPath) > Length(DotPfx)) and SameText(Copy(Q.FromPath, 1, Length(DotPfx)), DotPfx) then Exit(True);
-        rkIgnore: if (Length(Q.FromPath) > Length(DotPfx)) and SameText(Copy(Q.FromPath, 1, Length(DotPfx)), DotPfx) then Exit(True);
+        rkLink, rkIgnore:
+          if (Length(Q.FromPath) > Length(DotPfx)) and SameText(Copy(Q.FromPath, 1, Length(DotPfx)), DotPfx) then Exit(True);
         rkRemove: if (Length(Q.PropName) > Length(DotPfx)) and SameText(Copy(Q.PropName, 1, Length(DotPfx)), DotPfx) then Exit(True);
       end;
     end;
@@ -1892,7 +1894,7 @@ var
         BestFrom:= Q.FromType;
       end;
     if BestLine < 0 then Exit(True); { file-scope }
-    Result:= SameText(BareTypeTail(BestFrom), FRoot.ClassName_);
+    Result:= SameText(BareTypeTail(BestFrom), Root.ClassName_);
   end;
 
   // Write one branch's assignments into the T tree. '???' is the scaffolder's
@@ -1927,7 +1929,7 @@ var
       stops at the first match, so an author can order specific before general. }
     for Q in ARules.Rules do
     begin
-      if (Q.Kind <> rkMapping) or (not SameText(Q.MapName, AApply.MapName)) then Continue;
+      if (Q.Kind <> rkMapping) or not SameText(Q.MapName, AApply.MapName) then Continue;
       if Q.IsElse then
       begin
         ElseRule:= Q;
@@ -2116,7 +2118,7 @@ var
       Result:= '';
       St:= TrimLeft(S);
       K:= 1;
-      while (K <= Length(St)) and CharInSet(St[K], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(K);
+      while (K <= Length(St)) and IsNameChar(St[K]) do Inc(K);
       if (K > 1) and (Trim(Copy(St, K, MaxInt)).StartsWith('=')) then Result:= Copy(St, 1, K - 1);
     end;
 
@@ -2148,7 +2150,7 @@ var
           var LinkLine: Integer;
           if LinkCastFor(ITEMS_PFX + P.Name, LinkLine) <> '' then
             Why:= Format('#link at line %d has a cast, which is not applied inside a collection', [LinkLine])
-          else if ToPath.StartsWith(ITEMS_PFX, True) and (Pos('.', Copy(ToPath, Length(ITEMS_PFX) + 1, MaxInt)) = 0) then
+          else if ToPath.StartsWith(ITEMS_PFX, True) and (not Copy(ToPath, Length(ITEMS_PFX) + 1, MaxInt).Contains('.')) then
           begin
             ToName:= Copy(ToPath, Length(ITEMS_PFX) + 1, MaxInt);
             if not LinkLines.Contains(IntToStr(LinkLine)) then
@@ -2293,7 +2295,7 @@ var
         var FType: string; var TType: string;
         FType:= LeafTypeOf(AFrom, AFromPath);
         TType:= LeafTypeOf(ATo, ToPath);
-        if (FType <> '') and (TType <> '') and (not SameText(FType, TType)) then
+        if (FType <> '') and (TType <> '') and not SameText(FType, TType) then
         begin
           Result.Report.Mismatched:= Result.Report.Mismatched +
             [Format('%s: F type %s != T type %s (binary not copied)', [AFromPath, FType, TType])];
@@ -2449,7 +2451,7 @@ var
         SetLength(PhVals, Length(PhNames));
         for var K: Integer:= 0 to High(PhNames) do
           PhVals[K]:= if FindLeafValue(PhNames[K], PhVal) then DfmValueText(PhVal) else '';
-        BW.Text:= ExpandWarnText(Q.Text, BW.Value, FRoot.Name, PhNames, PhVals);
+        BW.Text:= ExpandWarnText(Q.Text, BW.Value, Root.Name, PhNames, PhVals);
         Result.Report.BookWarnings:= Result.Report.BookWarnings + [BW];
       end
       else if Q.Kind = rkCheckRef then
@@ -2536,7 +2538,7 @@ var
   Redeclared  : TArray<string>;
 begin
   Result:= Default(TReemitResult);
-  FRoot := nil;
+  Root := nil;
   TRoot:= nil;
   Redeclared  := nil;
   Created     := nil;
@@ -2551,7 +2553,7 @@ begin
   // needs FRoot.ClassName_ to pick the RIGHT #convert when the rule set holds more
   // than one (an owned-part recursion -- see HandleNested -- passes the FULL
   // parent rule set back into this same function for the part's own block).
-  if not ParseDfmBlock(AFromBlock, FRoot) then
+  if not ParseDfmBlock(AFromBlock, Root) then
   begin
     Result.Ok:= False;
     Result.Error:= 'could not parse the F DFM object block';
@@ -2573,7 +2575,7 @@ begin
     HaveConvert:= False;
     ToType:= '';
     for R in ARules.Rules do
-      if (R.Kind = rkConvert) and SameText(BareTypeTail(R.FromType), FRoot.ClassName_) then
+      if (R.Kind = rkConvert) and SameText(BareTypeTail(R.FromType), Root.ClassName_) then
       begin
         HaveConvert:= True;
         ToType:= R.ToType;
@@ -2601,11 +2603,11 @@ begin
     // (Bug 1).
     TRoot:= TReemitDfmNode.Create;
     TRoot.Kind      := dnkSubObject;
-    TRoot.Name      := FRoot.Name;
+    TRoot.Name      := Root.Name;
     TRoot.ClassName_:= BareTypeTail(ToType);
-    TRoot.Keyword   := FRoot.Keyword;
-    TRoot.ChildPos  := FRoot.ChildPos;
-    InheritedRoot   := SameText(FRoot.Keyword, KW_INHERITED) or SameText(FRoot.Keyword, KW_INLINE);
+    TRoot.Keyword   := Root.Keyword;
+    TRoot.ChildPos  := Root.ChildPos;
+    InheritedRoot   := SameText(Root.Keyword, KW_INHERITED) or SameText(Root.Keyword, KW_INLINE);
 
     { Do the supplied trees describe THIS block? The caller builds them for the
       top-level instance, and HandleNested then re-enters here for each owned
@@ -2615,7 +2617,7 @@ begin
       class never resolved, and answering from an empty tree is no better than
       answering from the wrong one. }
     TreesDescribeThisBlock:= (AFrom.RootType <> '') and
-      SameText(BareTypeTail(AFrom.RootType), BareTypeTail(FRoot.ClassName_));
+      SameText(BareTypeTail(AFrom.RootType), BareTypeTail(Root.ClassName_));
 
     // 3b. Apply #mapping/#apply BEFORE the leaf loop. Order is load-bearing:
     // RemapLeaf below would already have recorded a mapped source leaf as
@@ -2628,9 +2630,8 @@ begin
 
     // 4. Per top-level F leaf, remap. Nested sub-objects are classified as an
     // owned part (recurse via #convert) or a contained child (copied verbatim).
-    for var LItem in FRoot.Children do
+    for Leaf in Root.Children do
     begin
-      Leaf:= LItem;
       if Leaf.Kind = dnkSubObject then HandleNested(Leaf)
       else RemapLeaf(Leaf, Leaf.Name);
     end;
@@ -2848,7 +2849,7 @@ begin
     Result.DfmText:= EmitBlock(TRoot, 0);
     Result.Ok:= True;
   finally
-    FRoot.Free;
+    Root.Free;
     TRoot.Free;
   end;
 end;

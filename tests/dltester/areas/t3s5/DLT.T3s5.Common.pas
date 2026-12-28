@@ -252,6 +252,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.T4e.Dcc,
   DLT.Paths,
   DLT.T170ag.Follow,
@@ -571,7 +572,7 @@ end;
 
 class function TAf.Fix(pFx: TC4Fx; const pC: TAfCopy; const pRule, pProj: string; const pExtra: array of string; pNamesRule: Boolean): TDLProcResult;
 const
-  Rsvars = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-05 DTEST3: the runners' -Rsvars default; since 1.70 TESTCONVCE the twins run the compile gate like the runners (C, D second fix, F, G, J arms)
+  Rsvars = STUDIO_RSVARS;
 begin
   var A: TArray<string>:= ['lint', '--in', pC.UnitPath, '--db', pC.Db, '--enable', pRule, '--fix'];
   if pNamesRule then

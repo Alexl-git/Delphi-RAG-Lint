@@ -31,7 +31,7 @@ type
     EditMoved: TEdit;
     OkPlaceHolderText: TLabel;
     EditPlaceHolder: TEdit;
-    OkOnBevel: TLabel;
+    HitOnBevel: TLabel;
     Bevel: TBevel;
     OkWhollyUnder: TLabel;
     EditWholly: TEdit;

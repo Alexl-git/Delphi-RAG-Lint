@@ -46,6 +46,11 @@ type
   TAllUsed = (  // dl:ok unused-enum-value -- REVIEWED 2026-10-28 nothing to suppress
     auA,
     auB);
+  { 2.11: the value 0 is what a field holds before anything is set }
+  TPhase = (
+    phNone,      // CONTROL-ZERO
+    phRun,
+    phDone);
   THolder = class
   private
     FS: TStreamed;
@@ -68,6 +73,7 @@ var
   K: TTypeMarked;
   L: TFiller;
   A: TAllUsed;
+  P: TPhase;
   N: Integer;
 begin
   N:= pN;
@@ -86,6 +92,8 @@ begin
   L:= flReal;
   A:= auA;
   if (K = tmRead) and (L = flReal) and (A <> auB) then N:= N + 1;
+  P:= if N > 1 then phRun else phDone;
+  if P = phRun then N:= N + 1;
   T:= stA;
   if (T = stA) and (N > 0) then Exit;
 end;

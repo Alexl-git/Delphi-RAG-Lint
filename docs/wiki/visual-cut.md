@@ -11,8 +11,8 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 
 | Rule | Severity | Reports | Runs in |
 |---|---|---|---|
-| `dfm-text-cut` | hint | a label or static text is too small for its text; an edit field or a data field is lower than a line of its font | `lint-all` |
-| `dfm-caption-cut` | hint | a button, check box, radio button or group box is too small for its caption, a column of a TDBGrid is too narrow for its title | `lint-all` |
+| `dfm-text-cut` | hint | a label or static text is too small for its text; an edit field, a memo or a data field is lower than a line of its font | `lint-all` |
+| `dfm-caption-cut` | hint | a button, check box, radio button or group box is too small for its caption, a column of a grid or a list is too narrow for its title | `lint-all` |
 
 A finding says whether the size is fixed or comes from AutoSize, the size of the text and of the room, how many pixels or lines are lost, the font, and the cause:
 
@@ -32,6 +32,9 @@ The cause is the font size when the text fits with the font of the parent, a con
 * The room is the control without the margin of its class. The margins were measured on drawn controls.
 * Since 2.11 a TEdit, TMaskEdit, TDBEdit and TDBText are judged in height only: what the user or the data will put in is not known. An edit field that takes its height from its font
   (`AutoSize` with a border) is never too low.
+* Since 2.11 a TMemo and TDBMemo need the height of one line, and 17 pixels more with a horizontal scroll bar.
+* Since 2.11 the titles of a TListView (`ViewStyle = vsReport`), of a THeaderControl and of the columns of a TcxGrid are judged. A list title needs 12 pixels beside its text, else it ends in dots.
+  A TcxGrid title needs 6; it is not judged when the columns fit themselves to the grid (`ColumnAutoWidth`) or the title may have several lines. Skins were not measured.
 * Since 2.11 a TBitBtn or TSpeedButton with a picture is judged: picture, distance (`Spacing`) and text stand in the button as one block.
 * Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit. A stored number is measured with digits; for other texts the message says when only letters below the line (g, j, p) are cut.
 * The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
@@ -51,10 +54,12 @@ What the form file does not tell stays unknown:
 * the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
   TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid.
-  The grids of DevExpress and of other libraries were not measured;
+  Rich edits, trees and the grids of other libraries were not measured; a TStringGrid has no titles in the form file;
 * a TcxButton with a picture, another button whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.
+
+What looks cut in the form file but can be changed by code is named by [Form Check](form-check#possible-places) under *possible, look yourself*.
 
 Without a library index the usual controls of the VCL are judged as with one; before 2.11 most labels were not. Classes of other libraries need the index.
 

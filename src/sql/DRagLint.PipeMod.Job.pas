@@ -392,7 +392,6 @@ const
   JOB_FILE_NEW = 'job.json.new';
   STATUS_RUNNING = 'running';
   STATUS_DONE = 'done';
-  STATUS_FAILED = 'failed';
   ROLE_SOURCE = 'source';
   ROLE_SINK = 'sink';
   KEY_CONN_DIRECTORY = 'directory';

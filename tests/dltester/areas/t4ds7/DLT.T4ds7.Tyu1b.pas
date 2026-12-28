@@ -1,7 +1,7 @@
 unit DLT.T4ds7.Tyu1b;
 
 /// <summary>Twin of run_v167_TYU1B.ps1: which declarations of the PROJECT index keep the library type-use stream from offering a type_use its LIBRARY target: a scoped enum value never counts, a declaration in a project COPY of a library unit counts only for a site in that unit, and the oracle no longer offers a type declared in the IMPLEMENTATION section of a used unit; three phases (plain project unit, hand-written project_copies rows, rows removed again).</summary>
-/// <remarks>All 32 checks (1:1). Fixture tests\fixtures\v167\tyu1b copied to a scratch folder, a private library DB, settings.conditionalCopies pinned off by a local .drag-lint.json; the project_copies rows are written by hand through the engine's sqlite3.dll (TT47.SqliteExec), as the runner does with a C# shim. Spawned engine. Category t4ds7.</remarks>
+/// <remarks>All 32 checks (1:1); since 2.11 a project declaration that the site cannot see does not hide the library type (P2, P4, P5, P9, P10 expected no target before). P9 and P10 therefore no longer prove that the pass clears its own target when the copy row goes: the answer is the same with and without the row. Fixture tests\fixtures\v167\tyu1b copied to a scratch folder, a private library DB, settings.conditionalCopies pinned off by a local .drag-lint.json; the project_copies rows are written by hand through the engine's sqlite3.dll (TT47.SqliteExec), as the runner does with a C# shim. Spawned engine. Category t4ds7.</remarks>
 
 interface
 
@@ -123,7 +123,7 @@ end;
 procedure TTyuRun.Controls(const pAll: TTwinRows; const pTag: string);
 begin
   Bound(pAll, 'P1' + pTag + ' a visible project class wins by symbol_id (U5 TShadowed)', 'TyuUse', 'TShadowed', 'U5', 'TyuOwn.TShadowed');
-  Want(pAll, 'P2' + pTag + ' a project class the site cannot see still declines the library one (V1 TShadowed)', 'TyuUse2', 'TShadowed', 'V1', '');
+  Want(pAll, 'P2' + pTag + ' a project class the site cannot see leaves the library one (V1 TShadowed)', 'TyuUse2', 'TShadowed', 'V1', 'LibCore.TShadowed');
   Want(pAll, 'P3' + pTag + ' an UNSCOPED project enum value still declines (U4 TLoose)', 'TyuUse', 'TLoose', 'U4', '');
 end;
 
@@ -163,8 +163,8 @@ begin
   var U1: TTwinRows:= UseRows;
   FRec.Add('I4 type_use refs read back (>= 11)', U1.Count >= 11, 'got ' + IntToStr(U1.Count));  // dl:ok magic-literal@833f -- REVIEWED 2026-12-06 DTEST4D: expected fixture value, line number or limit copied 1:1 from the runner check
   Controls(U1, '');
-  Want(U1, 'P4 a PROJECT unit''s implementation-section record still declines (U3 TComparer, LibCopy not a copy)', 'TyuUse', 'TComparer', 'U3', '');
-  Want(U1, 'P5 a PROJECT unit''s class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)', 'TyuUse2', 'TCopyThing', 'V2', '');
+  Want(U1, 'P4 a PROJECT unit''s implementation-section record leaves the library one (U3 TComparer, LibCopy not a copy)', 'TyuUse', 'TComparer', 'U3', 'LibCore.TComparer');
+  Want(U1, 'P5 a PROJECT unit''s class the site cannot see leaves the library one (V2 TCopyThing, LibCopy not a copy)', 'TyuUse2', 'TCopyThing', 'V2', 'LibCore.TCopyThing');
   Bound(U1, 'P11 two project units declaring TDup: the one used last wins by symbol_id (U8)', 'TyuUse', 'TDup', 'U8', 'LibCopy2.TDup');
   Want(U1, 'X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)', 'TyuUse', 'TPlain', 'U2', 'LibCore.TPlain');
   Want(U1, 'X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)', 'TyuUse', 'TBase', 'U1', 'LibCore.TBase');
@@ -195,8 +195,8 @@ begin
   var Rz: TDLProcResult:= TT3.Go(pFx, ['index', '--project', Dproj, '--db', FProjDb, '--library-db', LibDb, '--resolve-only']);
   var U3: TTwinRows:= UseRows;
   FRec.Add('I7 resolve pass without the copy row', (Rc = 0) and (Rz.ExitCode = 0), Rz.Both);
-  Want(U3, 'P9 without the row U3 TComparer declines again (the stream cleared its own target)', 'TyuUse', 'TComparer', 'U3', '');
-  Want(U3, 'P10 without the row V2 TCopyThing declines again', 'TyuUse2', 'TCopyThing', 'V2', '');
+  Want(U3, 'P9 without the row U3 TComparer is the library one still', 'TyuUse', 'TComparer', 'U3', 'LibCore.TComparer');
+  Want(U3, 'P10 without the row V2 TCopyThing is the library one still', 'TyuUse2', 'TCopyThing', 'V2', 'LibCore.TCopyThing');
   pFx.Cwd:= '';
 end;
 
@@ -235,8 +235,8 @@ initialization
     'I6 resolve pass with the copy row',
     'P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined',
     'I7 resolve pass without the copy row',
-    'P4 a PROJECT unit''s implementation-section record still declines (U3 TComparer, LibCopy not a copy)',
-    'P5 a PROJECT unit''s class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)',
+    'P4 a PROJECT unit''s implementation-section record leaves the library one (U3 TComparer, LibCopy not a copy)',
+    'P5 a PROJECT unit''s class the site cannot see leaves the library one (V2 TCopyThing, LibCopy not a copy)',
     'P11 two project units declaring TDup: the one used last wins by symbol_id (U8)',
     'X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)',
     'X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)',
@@ -250,13 +250,13 @@ initialization
     'X6 the copy''s scoped value still hides nothing -> LibCore.TBase (U1)',
     'X7 a site inside the copy (System.JSON''s shape in Loader) -> LibCore.TBase (InCopy)',
     'X8 the scoped project value with the copy row -> LibCore.TPlain (U2)',
-    'P9 without the row U3 TComparer declines again (the stream cleared its own target)',
-    'P10 without the row V2 TCopyThing declines again',
+    'P9 without the row U3 TComparer is the library one still',
+    'P10 without the row V2 TCopyThing is the library one still',
     'P1 a visible project class wins by symbol_id (U5 TShadowed)',
-    'P2 a project class the site cannot see still declines the library one (V1 TShadowed)',
+    'P2 a project class the site cannot see leaves the library one (V1 TShadowed)',
     'P3 an UNSCOPED project enum value still declines (U4 TLoose)',
     'P1 (copy) a visible project class wins by symbol_id (U5 TShadowed)',
-    'P2 (copy) a project class the site cannot see still declines the library one (V1 TShadowed)',
+    'P2 (copy) a project class the site cannot see leaves the library one (V1 TShadowed)',
     'P3 (copy) an UNSCOPED project enum value still declines (U4 TLoose)']);
   TDUnitX.RegisterTestFixture(TDLT4ds7Tyu1bTest);
 

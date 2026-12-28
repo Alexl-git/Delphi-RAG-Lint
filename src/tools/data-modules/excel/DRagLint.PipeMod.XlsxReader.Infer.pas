@@ -80,37 +80,11 @@ type
 /// blocks and AM/PM markers are ignored. "m" is a minute next to h or s, a month otherwise.</remarks>
 function XlsxClassifyNumFmt(pId: Integer; const pCode: string): TXlsxDateClass;
 
-/// <summary>Exact analysis of a stored number (no Double): -?digits(.digits)?([eE][+-]?digits)?</summary>
-/// <param name="pText">The stored text.</param>
-/// <param name="pIntegral">True when the value is a whole number.</param>
-/// <param name="pFitsInt64">True when it is whole and within Int64.</param>
-/// <param name="pInt">The value when pFitsInt64.</param>
-/// <returns>False when pText is not a number.</returns>
-function XlsxAnalyzeNumber(const pText: string; out pIntegral, pFitsInt64: Boolean; out pInt: Int64): Boolean;
-
-/// <summary>An Excel serial date-time as wire days + time units.</summary>
-/// <param name="pText">The stored serial (a non-negative number).</param>
-/// <param name="p1904">True for the 1904 date system.</param>
-/// <param name="pDays">Days since 0001-01-01.</param>
-/// <param name="pUnits">100 microsecond units since midnight.</param>
-/// <returns>False for a negative / unparsable serial and for the 1900 system's phantom 1900-02-29 (serial 60).
-/// </returns>
-function XlsxSerialToStamp(const pText: string; p1904: Boolean; out pDays: Int32; out pUnits: Cardinal): Boolean;
-
 /// <summary>True for a date-formatted number cell on the 1900 system's phantom day 1900-02-29 (serial 60).</summary>
 /// <param name="pCell">The cell.</param>
 /// <param name="p1904">The workbook's date system (always False for 1904).</param>
 /// <returns>True when the cell must be delivered as NULL + W_INVALID_DATE.</returns>
 function XlsxIsPhantom1900(const pCell: TXlsxCell; p1904: Boolean): Boolean;
-
-/// <summary>An ISO 8601 cell value (t="d") as wire days + time units.</summary>
-/// <param name="pText">yyyy-mm-dd, yyyy-mm-ddThh:nn[:ss[.f]] or hh:nn[:ss[.f]].</param>
-/// <param name="pDays">Days since 0001-01-01 (0 for a time only).</param>
-/// <param name="pUnits">100 microsecond units since midnight.</param>
-/// <param name="pClass">xdcDate, xdcTime or xdcDateTime.</param>
-/// <returns>False when pText is not one of the forms.</returns>
-function XlsxIsoToStamp(const pText: string; out pDays: Int32; out pUnits: Cardinal;
-  out pClass: TXlsxDateClass): Boolean;
 
 /// <summary>The text a cell delivers in a text column (lossless).</summary>
 /// <param name="pCell">The cell.</param>
@@ -262,6 +236,12 @@ end;
 
 { ---- exact numbers ---- }
 
+/// <summary>Exact analysis of a stored number (no Double): -?digits(.digits)?([eE][+-]?digits)?</summary>
+/// <param name="pText">The stored text.</param>
+/// <param name="pIntegral">True when the value is a whole number.</param>
+/// <param name="pFitsInt64">True when it is whole and within Int64.</param>
+/// <param name="pInt">The value when pFitsInt64.</param>
+/// <returns>False when pText is not a number.</returns>
 function XlsxAnalyzeNumber(const pText: string; out pIntegral, pFitsInt64: Boolean; out pInt: Int64): Boolean;  // dl:ok cyclomatic-complexity@91ab,too-many-exit-points@2e3e -- REVIEWED 2026-12-21 v220 D02: a hand-written scanner of the number grammar -?d(.d)?(e[+-]d)? with an exact (no Double) Int64 fit; each exit is one grammar rejection
 var
   I: Integer;
@@ -361,6 +341,13 @@ end;
 
 { ---- dates ---- }
 
+/// <summary>An Excel serial date-time as wire days + time units.</summary>
+/// <param name="pText">The stored serial (a non-negative number).</param>
+/// <param name="p1904">True for the 1904 date system.</param>
+/// <param name="pDays">Days since 0001-01-01.</param>
+/// <param name="pUnits">100 microsecond units since midnight.</param>
+/// <returns>False for a negative / unparsable serial and for the 1900 system's phantom 1900-02-29 (serial 60).
+/// </returns>
 function XlsxSerialToStamp(const pText: string; p1904: Boolean; out pDays: Int32; out pUnits: Cardinal): Boolean;
 var
   VSerial: Double;
@@ -428,6 +415,12 @@ begin
   Result := True;
 end;
 
+/// <summary>An ISO 8601 cell value (t="d") as wire days + time units.</summary>
+/// <param name="pText">yyyy-mm-dd, yyyy-mm-ddThh:nn[:ss[.f]] or hh:nn[:ss[.f]].</param>
+/// <param name="pDays">Days since 0001-01-01 (0 for a time only).</param>
+/// <param name="pUnits">100 microsecond units since midnight.</param>
+/// <param name="pClass">xdcDate, xdcTime or xdcDateTime.</param>
+/// <returns>False when pText is not one of the forms.</returns>
 function XlsxIsoToStamp(const pText: string; out pDays: Int32; out pUnits: Cardinal;
   out pClass: TXlsxDateClass): Boolean;
 var

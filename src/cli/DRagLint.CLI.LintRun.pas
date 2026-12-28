@@ -23,6 +23,8 @@ uses
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>Exit code of an option the verb does not take (owner ruling A14).</summary>
+  EXIT_UNKNOWN_OPTION = 3;
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
   PREVIEW_JSON_VERBS: array[0..13] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
     'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass', 'lint-all');
@@ -302,6 +304,7 @@ uses
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }  // dl:unit DRagLint.CLI.FixWrite accepted -- the names of these constants belong to that unit
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.Diagnostics.OncePerCause { ForReading }
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.NamingChecks
   , DRagLint.Diagnostics.DeadCodeChecks
@@ -391,6 +394,7 @@ function OwnFilterLibraryScope(const AProjectFile: string): TLibraryScope; forwa
   beside IfdefProjectFile, far below. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string; forward;
 function StoreHasProgramFile(const AStore: ISymbolStore): Boolean; forward; { 2.5 DPRLESSRULES25 }
+function ProjectRulesNotAsked(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
   const AOwned: TObjectList<TObject>): DRagLint.Lint.SharedScope.TSiblingStoreResolver; forward;
@@ -3124,12 +3128,12 @@ var
   { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
     unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
     (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). The taint rules find nothing in an engine
-    copy without rules\taint-*.json. nil elsewhere. }
+    copy without rules\taint-*.json. A project rule that runs only when it is asked for did not run (2.11). nil elsewhere. }
   function RulesNotEvaluableHere: TArray<string>;
   begin
     Result:= nil;
     if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
-    Result:= TTaintRules.RulesWithoutCatalogue;
+    Result:= TTaintRules.RulesWithoutCatalogue + ProjectRulesNotAsked(AArgs, Cfg);
     if not StoreHasProgramFile(AStore) then Result:= Result + [PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]];
   end;
 
@@ -8252,6 +8256,15 @@ begin
   if AArgs.RuleList <> '' then Result:= Result + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
 end;
 
+{ The project rules ProjectRulesOptIn leaves out: they are not computed, so the run cannot say that a marker for one is unused. }
+function ProjectRulesNotAsked(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>;
+begin
+  Result:= nil;
+  var Asked: TArray<string>:= ProjectRulesOptIn(AArgs, ACfg);
+  for var Id: string in PROJECT_RULES_OPTIN_GATED do
+    if not MatchText(Id, Asked) then Result:= Result + [LowerCase(Id)];
+end;
+
 { What TProjectLintRules.Run is to be called with. ARules = its narrowing list ('' = all), AOptIn as ProjectRulesOptIn.
   False = the run keeps none of its rules. Asked before the scan (--jobs) and at the phase itself. }
 function ProjectRulesWanted(const AArgs: TArgs; const ACfg: TLintConfig; const ANarrow: string; const AKept: TFunc<string, Boolean>;
@@ -8343,10 +8356,13 @@ var
     what is running, which "100%" never did. 100% is emitted once, at the end,
     and means done. }
   procedure LintPhase(const AName: string);
+  const
+    KEPT_BETWEEN_PHASES_MB = 64; { of source: a small project is not parsed again in the next phase; the trees of a large library are 2 GB }
   var
     Pct: Integer;
   begin
     Prof.Phase(AName);
+    TAstParseCache.ClearAbove(KEPT_BETWEEN_PHASES_MB);
     if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
@@ -9756,6 +9772,12 @@ begin
         else if SameText(FF.Severity, 'hint') then Inc(HC)
         else Inc(IC);
       RepairSurv:= ASurv;
+      { 2.11: a rule that says the same words many times in one file gets one line; the counts, JSON and SARIF keep every finding }
+      var Printed: TArray<TLintFinding>:= ForReading(ASurv);
+      var FoldNote: string:= '';
+      if Length(Printed) < Length(ASurv) then
+        FoldNote:= Format('lint-all: note: %d of the findings stand in the line of another one ("the same at lines ..."); --json lists each.',
+          [Length(ASurv) - Length(Printed)]);
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
@@ -9833,8 +9855,9 @@ begin
         end;
         OL.AppendLine('');
 
-        for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+        for FF in Printed do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
+        if FoldNote <> '' then OL.AppendLine(FoldNote);
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
         if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
@@ -9866,8 +9889,9 @@ begin
       finally
         OL.Free;
       end;
-      for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+      for FF in Printed do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
       Writeln(Summary + Format(' -- report: %s', [OutPath]));
+      if FoldNote <> '' then Writeln(FoldNote);
       for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do Writeln(Tip);
     end,
     Store, { ADF Task 8: enables the store-backed doc-drift --fix path }

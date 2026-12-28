@@ -5,6 +5,8 @@ Replaces one font by another in the forms and the code of a Delphi project.
 [font-report](font-report) shows which fonts a project uses. When one of them has to go, `font-replace` finds every place
 that sets it, shows them, and changes them when you say so. It reads text and binary `.dfm` files and needs no index. With an index of the project it also tells you which texts the new font would cut.
 
+The whole way, from the first look to the repair: [Check all forms before you change the font](check-forms-before-font-change).
+
 ## Preview first
 
 ```

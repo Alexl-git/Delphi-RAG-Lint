@@ -26,6 +26,7 @@ type
     [TestCase('constants count only when nothing else is taken', 'p312_cen,3')]
     [TestCase('with targets, results, counts of points, names, type info', 'p312_a,18')]
     [TestCase('a cast is a target', 'p312_cast,1')]
+    [TestCase('names in IF directives and include files', 'p312_if,15')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>A generic record of the library is started by its own method: Value.Reset is no read of Value.</summary>
     [Test]

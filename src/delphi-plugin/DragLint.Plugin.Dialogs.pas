@@ -77,10 +77,6 @@ function BuildListActionDialog(pOwner: TComponent; const pCaption, pAction: stri
 /// window (v0.49), so it is kept out of VCL styles.</remarks>
 function BuildSymbolSearchWindow(pPPI: Integer = 0): TSymbolSearchWindow;
 
-/// <summary>Gives the Symbol Search result list its four columns.</summary>
-/// <param name="pList">The list, already on its parent: the widths follow its resolution.</param>
-procedure AddSymbolColumns(pList: TListView);
-
 /// <summary>Puts a selector on the right end of an edit's line: the edit gets narrower, the box takes the room.</summary>
 /// <param name="pEdit">The edit, at its full width.</param>
 /// <param name="pBox">The selector, already on the same parent.</param>
@@ -195,7 +191,7 @@ begin
     Prompt.Caption:= pPrompt;
     Prompt.SetBounds(Margin, Margin, Dlg.ClientWidth - (2 * Margin), Prompt.Height);
     Prompt.WordWrap:= True;
-    List:= pListClass.Create(Dlg);  // dl:ok maybe-object-leak@2b35 -- REVIEWED 2026-12-25 IDEFIX27: owned by the dialog, which the caller frees
+    List:= pListClass.Create(Dlg);  // owned by the dialog, which the caller frees
     List.Parent:= Dlg;
     FillAboveButtons(Dlg, List, Prompt.Top + Prompt.Height + Margin);
     for var Item: string in pItems do List.Items.Add(Item);
@@ -291,6 +287,8 @@ begin
   Result:= Dlg;
 end;
 
+/// <summary>Gives the Symbol Search result list its four columns.</summary>
+/// <param name="pList">The list, already on its parent: the widths follow its resolution.</param>
 procedure AddSymbolColumns(pList: TListView);
 type
   TColumnSpec = record

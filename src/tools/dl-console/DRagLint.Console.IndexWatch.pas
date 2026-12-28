@@ -71,12 +71,12 @@ begin
   FDb := pDb;
   FOnChange := pOnChange;
   Seen;
-  Change := FindFirstChangeNotification(PChar(TPath.GetDirectoryName(pDb)), False, FILE_NOTIFY_CHANGE_LAST_WRITE or FILE_NOTIFY_CHANGE_SIZE);  // dl:ok handle-leak@699e -- REVIEWED 2026-12-25 CONSOLE27: Wait closes it in its finally, on the thread that uses it
+  Change := FindFirstChangeNotification(PChar(TPath.GetDirectoryName(pDb)), False, FILE_NOTIFY_CHANGE_LAST_WRITE or FILE_NOTIFY_CHANGE_SIZE);  // Wait closes it in its finally, on the thread that uses it
   if Change = INVALID_HANDLE_VALUE then
     Exit; { no such folder, or a drive that cannot report: the Refresh buttons still work }
   FStop := CreateEvent(nil, True, False, nil);
   FThread := TThread.CreateAnonymousThread(
-    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-25 CONSOLE27: Wait calls Windows functions only and queues Look to the main thread
+    procedure  // Wait calls Windows functions only and queues Look to the main thread
     begin
       Wait(Change);
     end);

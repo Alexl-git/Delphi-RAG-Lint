@@ -885,16 +885,16 @@ var
 
   procedure MergeByPosition(const pLists: array of TList<THit>);
   var
-    Ix, L: Integer;
+    Ix: Integer;
     More: Boolean;
   begin
     Ix:= 0;
     repeat
       More:= False;
-      for L:= 0 to High(pLists) do
-        if Ix < pLists[L].Count then
+      for var Item in pLists do
+        if Ix < Item.Count then
         begin
-          FHits.Add(pLists[L][Ix]);
+          FHits.Add(Item[Ix]);
           More:= True;
         end;
       Inc(Ix);

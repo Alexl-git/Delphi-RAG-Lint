@@ -10,11 +10,13 @@ unit DLT.Fix.Declines;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.Parts;
 
 type
   /// <summary>run_fix_declines.ps1 twin: one test case per decline case.</summary>
   [TestFixture]
+  [DealTests]
   [Category('fix')]
   TDLFixDeclinesTest = class
   public

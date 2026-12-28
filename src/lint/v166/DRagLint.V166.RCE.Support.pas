@@ -9,7 +9,7 @@ interface
 uses
   System.SysUtils
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Core.Model
   ;
@@ -328,7 +328,6 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
-  , System.IOUtils
   , System.Math
   , System.StrUtils
   , DRagLint.V151.CMP.Support

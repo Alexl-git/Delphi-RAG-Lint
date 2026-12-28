@@ -32,9 +32,7 @@ unit DRagLint.Convert.CastLib;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.Generics.Collections
+  System.Generics.Collections
   ;
 
 type
@@ -162,26 +160,6 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadCastLibText(const AText: string): TArray<TCastDef>;
-
-/// <summary>PURE: parse .castlib text into BOTH block kinds.</summary>
-/// <param name="AText"><!-- drag-lint:auto type -->const string</param>
-/// <returns><!-- drag-lint:auto -->TCastLib -- Observed: Default(TCastLib).</returns>
-/// <remarks>
-/// Same tolerance as LoadCastLibText, which is now a thin wrapper over
-/// this so the two can never disagree about the block grammar.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Convert.CastLib.LoadCastLibText (DRagLint.Convert.CastLib.pas), DRagLint.Convert.CastLib.ParseCastLib (DRagLint.Convert.CastLib.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Convert.CastLib.SplitArrow, DRagLint.Convert.CastLib.SplitList, DRagLint.Convert.CastLib.Unquote, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr (+8 more)</para>
-/// <para>Complexity: 29 (cyclomatic, outer body), 129 lines (full implementation)</para>
-/// <para>Pure</para>
-/// <seealso cref="DRagLint.Convert.CastLib.SplitArrow"/>
-/// <seealso cref="DRagLint.Convert.CastLib.SplitList"/>
-/// <seealso cref="DRagLint.Convert.CastLib.Unquote"/>
-/// <seealso cref="System.Classes.TStringList.Create"/>
-/// <seealso cref="System.Classes.TStrings.Get"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ParseCastLibText(const AText: string): TCastLib;
 
 /// <summary>Read + parse a .castlib file. Returns [] when APath is empty or missing
 /// (class casts simply unavailable -- never raises).</summary>
@@ -324,6 +302,8 @@ function ApplyValueCast(const ADef: TCastDef; const ALiteral: string; out ANewLi
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.StrUtils
@@ -380,6 +360,24 @@ begin
   Result:= (ALeft <> '') and (ARight <> '');
 end;
 
+/// <summary>PURE: parse .castlib text into BOTH block kinds.</summary>
+/// <param name="AText"><!-- drag-lint:auto type -->const string</param>
+/// <returns><!-- drag-lint:auto -->TCastLib -- Observed: Default(TCastLib).</returns>
+/// <remarks>
+/// Same tolerance as LoadCastLibText, which is now a thin wrapper over
+/// this so the two can never disagree about the block grammar.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Convert.CastLib.LoadCastLibText (DRagLint.Convert.CastLib.pas), DRagLint.Convert.CastLib.ParseCastLib (DRagLint.Convert.CastLib.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Convert.CastLib.SplitArrow, DRagLint.Convert.CastLib.SplitList, DRagLint.Convert.CastLib.Unquote, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr (+8 more)</para>
+/// <para>Complexity: 29 (cyclomatic, outer body), 129 lines (full implementation)</para>
+/// <para>Pure</para>
+/// <seealso cref="DRagLint.Convert.CastLib.SplitArrow"/>
+/// <seealso cref="DRagLint.Convert.CastLib.SplitList"/>
+/// <seealso cref="DRagLint.Convert.CastLib.Unquote"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ParseCastLibText(const AText: string): TCastLib;
 var
   SL    : TStringList    ;

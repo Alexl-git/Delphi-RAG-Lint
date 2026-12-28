@@ -74,6 +74,7 @@ uses
   Winapi.TlHelp32,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.T4e.BuiltExes,
@@ -409,7 +410,7 @@ begin
 end;
 
 const
-  DCC64 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@2bb0 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as the runner's rsvars call; the build check fails (not skips) without it
+  DCC64 = STUDIO_DCC64;
   DUNITX_LIB = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release';  // dl:ok hardcoded-absolute-path@6be2 -- REVIEWED 2026-12-23 PS25-10: the runner's -U path for the DUnitX units
   BUILD_TIMEOUT_MS = 300000;
   RUN_TIMEOUT_MS = 300000;

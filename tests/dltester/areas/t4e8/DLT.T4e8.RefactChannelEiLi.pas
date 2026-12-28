@@ -42,6 +42,7 @@ uses
   System.Hash,
   System.Generics.Collections,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -127,7 +128,7 @@ begin
       Random(RANDOM_SPAN) + RANDOM_BASE]);
     var Flag: string:= pFx.P(pTag + '-parked.flag');
     var Bat: string:= pFx.P(pTag + '-rsvars.bat');
-    TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'if not exist "' + P.Dir + '\*.BCK*" goto :eof'#13#10 +
+    TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'if not exist "' + P.Dir + '\*.BCK*" goto :eof'#13#10 +
       'echo.> "' + Flag + '"'#13#10'ping -n 300 ' + Host + ' > nul'#13#10, TEncoding.ASCII);
     var Parked1: Boolean;
     var Code: Integer:= -1;

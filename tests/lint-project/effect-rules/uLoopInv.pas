@@ -316,6 +316,17 @@ begin
     if I = 2 then Continue;
     R:= R + Length('a') + B.Score(N);          { LI-TRIGGER-11: flow control and an intrinsic keep the loop frozen }
   end;
+  for I:= 0 to 3 do
+  begin
+    if I = 9 then R:= R + Sq(N);               { LI-CONTROL-22: only some iterations call it }
+    case I of
+      8: R:= R + Sq(N);                        { LI-CONTROL-23: a case branch }
+    end;
+    if Sq(N) = I then Inc(R);                  { LI-TRIGGER-13: the condition runs every iteration }
+    case Sq(N) of                              { LI-TRIGGER-14: so does the selector }
+      7: Inc(R);
+    end;
+  end;
   B.Free;
   C.Free;
   O.Free;

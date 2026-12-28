@@ -14,8 +14,7 @@ unit DRagLint.Query.Flow.Events;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , TreeSitter
   , DRagLint.V270.CallPaths
   , DRagLint.V270.ConstValue
@@ -212,7 +211,8 @@ type
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , DRagLint.V210.Ast
   , DRagLint.V270.LiveCode
   , DRagLint.Query.Flow.Messages

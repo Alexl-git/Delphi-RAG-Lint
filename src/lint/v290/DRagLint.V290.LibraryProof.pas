@@ -28,7 +28,7 @@ uses
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Core.Interfaces
   , DRagLint.V270.ClassChain

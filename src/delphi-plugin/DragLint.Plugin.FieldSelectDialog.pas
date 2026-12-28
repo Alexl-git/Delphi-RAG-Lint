@@ -32,7 +32,6 @@ type
     FList: TListView;
     FStatus: TLabel;
     FButtons: TPanel;
-    FHint: TLabel;
   strict protected
     /// <summary>True while the form itself changes the list.</summary>
     FUpdating: Boolean;
@@ -84,7 +83,6 @@ type
   TFsFieldsForm = class(TFsListForm)
   strict private
     FSelection: TFieldSelection;
-    FUsageIcons: TImageList;
     procedure BuildUsageIcons;
     procedure ItemChecked(pSender: TObject; pItem: TListItem);
     procedure SelectAllClick(pSender: TObject);
@@ -179,6 +177,8 @@ const
 { ---- base ---- }
 
 constructor TFsListForm.CreateFor(const pTitle, pHint: string; pPpi: Integer);
+var
+  Hint: TLabel;
 begin
   inherited CreateScaledNew(nil, pPpi);
   Caption := pTitle;
@@ -191,12 +191,12 @@ begin
   Constraints.MinHeight := ScaleValue(FORM_MIN_HEIGHT);
   Padding.SetBounds(ScaleValue(SPACING), ScaleValue(SPACING), ScaleValue(SPACING), ScaleValue(SPACING));
 
-  FHint := TLabel.Create(Self);
-  FHint.Parent := Self;
-  FHint.Align := alTop;
-  FHint.WordWrap := True;
-  FHint.ShowAccelChar := False;
-  FHint.Caption := pHint;
+  Hint := TLabel.Create(Self);
+  Hint.Parent := Self;
+  Hint.Align := alTop;
+  Hint.WordWrap := True;
+  Hint.ShowAccelChar := False;
+  Hint.Caption := pHint;
 
   FButtons := TPanel.Create(Self);
   FButtons.Parent := Self;
@@ -346,15 +346,16 @@ const
   KIND_COLORS: array[TFsUseKind] of TColor = ($C07020, $40A040, $2080E0, $808080);
   MASK_COLOR = clFuchsia;
 var
+  UsageIcons: TImageList;
   VSize, VHalf, VIcon: Integer;
   VKind: TFsUseKind;
   VBitmap: TBitmap;
 begin
   VSize := ScaleValue(ICON_SIZE);
   VHalf := VSize div 2;
-  FUsageIcons := TImageList.Create(Self);
-  FUsageIcons.Width := VSize;
-  FUsageIcons.Height := VSize;
+  UsageIcons := TImageList.Create(Self);
+  UsageIcons.Width := VSize;
+  UsageIcons.Height := VSize;
   for VIcon := 0 to USAGE_ICON_COUNT - 1 do
   begin
     VBitmap := TBitmap.Create;
@@ -369,12 +370,12 @@ begin
           VBitmap.Canvas.FillRect(Rect((Ord(VKind) mod 2) * VHalf + 1, (Ord(VKind) div 2) * VHalf + 1,
             (Ord(VKind) mod 2 + 1) * VHalf - 1, (Ord(VKind) div 2 + 1) * VHalf - 1));
         end;
-      FUsageIcons.AddMasked(VBitmap, MASK_COLOR);
+      UsageIcons.AddMasked(VBitmap, MASK_COLOR);
     finally
       VBitmap.Free;
     end;
   end;
-  List.SmallImages := FUsageIcons;
+  List.SmallImages := UsageIcons;
 end;
 
 { The check marks and the status line of the selection. }

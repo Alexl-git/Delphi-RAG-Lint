@@ -441,13 +441,13 @@ type
       /// <param name="pMetric">SM_CXVSCROLL or SM_CYHSCROLL.</param>
       /// <returns>Pixels.</returns>
       function BarSize(pMetric: Integer): Integer;
-      /// <summary>True when the pointer is on the popup or near it.</summary>
-      /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
-      /// <returns>The answer now.</returns>
       { The IDE's Help Insight window; empty while none shows. }
       function HelpInsightBounds: TRect;
       { Moves the pop-up off Help Insight. Where no side has room, Help Insight lies on top. False = the pop-up may take the top. }
       function MakeRoomForHelpInsight: Boolean;
+      /// <summary>True when the pointer is on the popup or near it.</summary>
+      /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
+      /// <returns>The answer now.</returns>
       function IsPointerNear(pMargin: Integer): Boolean;
       /// <summary>Widest of ALines rendered in the body font, in pixels.</summary>
       /// <param name="ALines">Logical (unwrapped) lines the body will show.</param>
@@ -579,6 +579,7 @@ type
     public
       /// <summary><!-- drag-lint:auto sum -->---- TDragLintHoverForm ----</summary>
       /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
+      /// <param name="pPPI">Screen resolution the form is laid out for; 0 = that of the screen.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
@@ -792,6 +793,11 @@ uses
 
 var
   GCurrentHover: TDragLintHoverForm = nil;
+
+const
+  CONTRAST_TEXT = 4.5; { WCAG AA: text }
+  CONTRAST_BOLD = 3.0; { WCAG AA: large or bold text }
+  BULLET        = '- '; { a list row of the hover text }
 
 const
   { the narrowest columns of the callers grid, in pixels at 96 dpi }
@@ -1079,15 +1085,6 @@ begin
   Action:= caFree;
 end;
 
-function GetIdeMainHwnd: HWND;
-var
-  Svcs: IOTAServices;
-begin
-  Result:= 0;
-  if Supports(BorlandIDEServices, IOTAServices, Svcs) then Result:= Svcs.GetParentHandle;
-  if (Result = 0) and (Application <> nil) and (Application.MainForm <> nil) then Result:= Application.MainForm.Handle;
-end;
-
 procedure TDragLintHoverForm.HandleWatchTick(Sender: TObject);
 const
   MARGIN   = 20;
@@ -1216,7 +1213,6 @@ var
   T          : string        ;
   BlankRun   : Boolean       ;
   SeenContent: Boolean       ;
-  I          : Integer       ;
 begin
   if Trim(AMarkdown) = '' then Exit('');
   Lines:= AMarkdown.Split([#10]);
@@ -1224,9 +1220,9 @@ begin
   try
     BlankRun   := False;
     SeenContent:= False;
-    for I:= 0 to High(Lines) do
+    for var Item in Lines do
     begin
-      L:= StringReplace(Lines[I], #13, '', [rfReplaceAll]);
+      L:= StringReplace(Item, #13, '', [rfReplaceAll]);
       L:= StringReplace(L, '`' , '', [rfReplaceAll]);
       L:= StringReplace(L, '**', '', [rfReplaceAll]);
       { unwrap whole-line italics only (don't disturb in-identifier underscores) }
@@ -1272,10 +1268,18 @@ begin
   begin
     P:= 0;
     for I:= Length(Result) downto 1 do
-      if Result[I] = '.' then begin P:= I; Break; end;
+      if Result[I] = '.' then
+      begin
+        P:= I;
+        Break;
+      end;
     P2:= 0;
     for I:= P - 1 downto 1 do
-      if Result[I] = '.' then begin P2:= I; Break; end;
+      if Result[I] = '.' then
+      begin
+        P2:= I;
+        Break;
+      end;
     if (P2 > 0) and (P2 + 1 <= Length(Result)) and CharInSet(Result[P2 + 1], ['T','I','E']) then Result:= Copy(Result, 1, P2 - 1)
     else Result:= Copy(Result, 1, P - 1);
   end
@@ -1422,8 +1426,8 @@ begin
     " - line " separator, and a positive trailing integer so doc/blank lines
     (and ordinary "- bullet" prose) are left alone. }
   Body:= LineText.TrimLeft;
-  if not Body.StartsWith('- ') then Exit;
-  Body:= StripWikiIndicatorPrefix(Copy(Body, 3, MaxInt)); { bullet, then any Wiki: prefix }
+  if not Body.StartsWith(BULLET) then Exit;
+  Body:= StripWikiIndicatorPrefix(Copy(Body, Length(BULLET) + 1, MaxInt)); { bullet, then any Wiki: prefix }
 
   DashAt:= Pos(' - line ', Body);
   if DashAt <= 0 then Exit;
@@ -1459,13 +1463,13 @@ var
   DashAt: Integer;
 begin
   Result:= False;
-  if Pos('add unit ', LowerCase(ALineText)) > 0 then Exit(True);
+  if LowerCase(ALineText).Contains('add unit ') then Exit(True);
   { FB3: a structured popup's "Result := <expr>" return line is clickable (jumps
     to that value's source line) -> show the hand cursor over it. }
   if FStructured and (ReturnLineForBodyLine(ALineText) > 0) then Exit(True);
   Body:= ALineText.TrimLeft;
-  if not Body.StartsWith('- ') then Exit;
-  Body:= StripWikiIndicatorPrefix(Copy(Body, 3, MaxInt));
+  if not Body.StartsWith(BULLET) then Exit;
+  Body:= StripWikiIndicatorPrefix(Copy(Body, Length(BULLET) + 1, MaxInt));
   DashAt:= Pos(' - line ', Body);
   if DashAt <= 0 then Exit;
   Result:= StrToIntDef(Trim(Copy(Body, DashAt + Length(' - line '), MaxInt)), 0) > 0;
@@ -1489,7 +1493,11 @@ begin
   Pt.X:= X;
   Pt.Y:= Y;
   CharIdx:= SendMessage(FBody.Handle, EM_CHARFROMPOS, 0, LPARAM(@Pt));
-  if CharIdx < 0 then begin FBody.Cursor:= crDefault; Exit; end;
+  if CharIdx < 0 then
+  begin
+    FBody.Cursor:= crDefault;
+    Exit;
+  end;
   { EM_EXLINEFROMCHAR: char index -> zero-based line index (rich edit). }
   LineIdx:= SendMessage(FBody.Handle, EM_EXLINEFROMCHAR, 0, CharIdx);
   if FStructured then
@@ -1513,8 +1521,8 @@ begin
   if AText = '' then Exit;
   { 3.0 (large/bold) floor for the bold header name so hue is preserved more
     aggressively; 4.5 (body text) for everything else. }
-  if ABold then Safe:= EnsureReadable(AColor, Self.Color, 3.0)
-  else          Safe:= EnsureReadable(AColor, Self.Color, 4.5);
+  if ABold then Safe:= EnsureReadable(AColor, Self.Color, CONTRAST_BOLD)
+  else          Safe:= EnsureReadable(AColor, Self.Color, CONTRAST_TEXT);
   { v(hover-title): runs go to whichever rich edit is currently being filled --
     FTitle while EmitSignatureHeader writes the title band, FBody afterwards.
     Both share Self.Color, so the contrast guard above is correct for either. }
@@ -1577,7 +1585,10 @@ begin
       { identifier / keyword run }
       Tok:= '';
       while (I <= N) and CharInSet(ASignature[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
-      begin Tok:= Tok + ASignature[I]; Inc(I); end;
+      begin
+        Tok:= Tok + ASignature[I];
+        Inc(I);
+      end;
       if MatchText(Tok, KEYWORDS) then Emit(Tok, GetSyntaxColor(srKeyword), True)
       else Emit(Tok, GetSyntaxColor(srName), True);
     end
@@ -1585,7 +1596,10 @@ begin
     begin
       Tok:= '';
       while (I <= N) and CharInSet(ASignature[I], ['0'..'9', '.', 'x', 'X', 'a'..'f', 'A'..'F', '$']) do
-      begin Tok:= Tok + ASignature[I]; Inc(I); end;
+      begin
+        Tok:= Tok + ASignature[I];
+        Inc(I);
+      end;
       Emit(Tok, GetSyntaxColor(srLiteralNum), True);
     end
     else if Ch = '''' then
@@ -1596,7 +1610,11 @@ begin
       while (I <= N) do
       begin
         Tok:= Tok + ASignature[I];
-        if ASignature[I] = '''' then begin Inc(I); Break; end;
+        if ASignature[I] = '''' then
+        begin
+          Inc(I);
+          Break;
+        end;
         Inc(I);
       end;
       Emit(Tok, GetSyntaxColor(srLiteralStr), True);
@@ -1709,11 +1727,11 @@ begin
       SectionBreak;
       Emit('PARAMETERS', GetSyntaxColor(srSection), True);
       MaxNameLen:= 0;
-      for I:= 0 to High(AModel.Params) do
-        MaxNameLen:= Max(MaxNameLen, Length(AModel.Params[I].Name));
-      for I:= 0 to High(AModel.Params) do
+      for var Entry in AModel.Params do
+        MaxNameLen:= Max(MaxNameLen, Length(Entry.Name));
+      for var Elem in AModel.Params do
       begin
-        P:= AModel.Params[I];
+        P:= Elem;
         Emit(sLineBreak + '  ', GetSyntaxColor(srMuted), False);
         if P.Modifier <> '' then Emit(P.Modifier + ' ', GetSyntaxColor(srKeyword), False);
         NamePad:= P.Name;
@@ -1752,10 +1770,10 @@ begin
       end
       else if Length(AModel.Returns) > 1 then
       begin
-        for I:= 0 to High(AModel.Returns) do
+        for var Item in AModel.Returns do
         begin
           Emit(sLineBreak + '  ', GetSyntaxColor(srMuted), False);
-          Emit('Result := ' + AModel.Returns[I], GetSyntaxColor(srName), False);
+          Emit('Result := ' + Item, GetSyntaxColor(srName), False);
         end;
         if AModel.ReturnsMore > 0 then
         begin
@@ -1879,7 +1897,7 @@ procedure TDragLintHoverForm.LayoutAt(  // dl:ok too-many-parameters@1803 -- REV
   X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
 const
   { pixels at 96 dpi }
-  HEADER_H = 22;
+  TITLE_ROW_H = 22;
   MIN_PART = 60;
   MAX_PART = 200;
   GRID_PAD = 28;
@@ -1921,7 +1939,7 @@ begin
     FBody.Clear;
     FBody.SelStart := 0;
     FBody.SelLength:= 0;
-    FBody.SelAttributes.Color:= EnsureReadable(FBody.Font.Color, Self.Color, 4.5);
+    FBody.SelAttributes.Color:= EnsureReadable(FBody.Font.Color, Self.Color, CONTRAST_TEXT);
     FBody.SelAttributes.Style:= [];
     FBody.SelText:= CleanSummary;
     IndentBrokenLines(FBody);
@@ -1984,7 +2002,7 @@ begin
     v0.46: size to the CLEANED text (fewer blank lines after the trim).
     v0.94 Task 7: size to the DISPLAYED row count (capped) + trailer, not the
     full untruncated count, so a huge caller list doesn't oversize the popup. }
-  HeaderH:= ScaleValue(HEADER_H);
+  HeaderH:= ScaleValue(TITLE_ROW_H);
   if Length(ACallers) = 0 then
   begin
     FCallers.Visible:= False;
@@ -2259,7 +2277,7 @@ begin
   if Length(AModel.Returns) = 1 then BodyCands:= BodyCands + ['RETURNS: ' + AModel.ReturnType + '   =   Result := ' + AModel.Returns[0]]
   else
     for I:= 0 to High(AModel.Returns) do BodyCands:= BodyCands + ['    Result := ' + AModel.Returns[I]];
-  for I:= 0 to High(AModel.Facts)   do BodyCands:= BodyCands + ['    ' + AModel.Facts[I]];
+  for var Elem in AModel.Facts do BodyCands:= BodyCands + ['    ' + Elem];
   { THE LINE THAT WAS NEVER MEASURED (owner, 2026-08-19). The DIAGNOSTICS
     section is drawn by the body -- see the Emit block above -- but its lines
     were left out of BodyCands, so the widest text in the popup did not
@@ -2269,7 +2287,7 @@ begin
     came up too narrow, raised a horizontal scrollbar, and lost height to it.
     Same two-space indent the renderer uses, so the measurement matches what is
     actually drawn. }
-  for I:= 0 to High(AModel.Diagnostics) do BodyCands:= BodyCands + ['  ' + AModel.Diagnostics[I]];
+  for var Item in AModel.Diagnostics do BodyCands:= BodyCands + ['  ' + Item];
   var Cands: TArray<string>:= [TitleCand] + BodyCands;
   { Bold: the signature header is drawn bold and is almost always the widest. }
   { Owner's rule, 2026-08-19: measure every output line for its REAL length,

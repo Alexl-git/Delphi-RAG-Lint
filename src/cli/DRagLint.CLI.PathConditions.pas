@@ -16,7 +16,7 @@ type
     Caller, Callee: string;
     /// <summary>The place of the first call, Unit.pas:12.</summary>
     At: string;
-    /// <summary>The condition, only when ...</summary>
+    /// <summary>The condition, only when ..., or why it was not read.</summary>
     Only: string;
     /// <summary>The line of the text answer.</summary>
     /// <returns>`  CONDITIONAL A -> B @Unit.pas:12 -- only when ...`</returns>
@@ -38,7 +38,7 @@ function ConditionsOnPath(const ADbPath: string; const AStore: ISymbolStore; con
 
 /// <summary>The conditions as JSON.</summary>
 /// <param name="AConditions">The conditions of a path.</param>
-/// <returns>One object per entry: from, to, at, only_when. The caller owns it.</returns>
+/// <returns>One object per entry: from, to, at, only_when or condition_not_read. The caller owns it.</returns>
 function PathConditionsJson(const AConditions: TArray<TPathCondition>): TJSONArray;
 
 implementation
@@ -52,7 +52,8 @@ uses
 
 function TPathCondition.Line: string;
 begin
-  Result:= Format('  CONDITIONAL %s -> %s @%s -- %s', [Caller, Callee, At, Only]);
+  Result:= if Only.StartsWith(CONDITION_NOT_READ) then Format('  CONDITION NOT READ %s -> %s @%s -- %s', [Caller, Callee, At, Only.Substring(Length(CONDITION_NOT_READ))])
+    else Format('  CONDITIONAL %s -> %s @%s -- %s', [Caller, Callee, At, Only]);
 end;
 
 function BareName(const AQName: string): string;
@@ -93,7 +94,7 @@ begin
     Step.AddPair('from'     , C.Caller);
     Step.AddPair('to'       , C.Callee);
     Step.AddPair('at'       , C.At    );
-    Step.AddPair('only_when', C.Only  );
+    AddCondition(Step, C.Only);
     Result.AddElement(Step);
   end;
 end;

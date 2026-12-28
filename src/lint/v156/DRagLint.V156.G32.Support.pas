@@ -19,8 +19,7 @@ unit DRagLint.V156.G32.Support;
 interface
 
 uses
-  System.SysUtils
-  , DRagLint.Core.Model
+  DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
 
@@ -63,12 +62,13 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
   , System.StrUtils
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.RefTypeRules
   ;
 

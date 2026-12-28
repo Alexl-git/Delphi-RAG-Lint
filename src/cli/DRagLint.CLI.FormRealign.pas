@@ -31,7 +31,6 @@ uses
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
-  DRagLint.CLI.Common,
   DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
   DRagLint.Refactor.FormRealign,  // dl:unit DRagLint.Refactor.FormRealign accepted -- the names of these constants belong to that unit
@@ -395,7 +394,7 @@ begin
   begin
     if BadFlag = '' then
       Exit(Fail(Error, EXIT_USAGE));
-    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+    WriteUnknownOption(BadFlag);
     Exit(EXIT_UNKNOWN_FLAG);
   end;
   if rfHelp in Args.Given then

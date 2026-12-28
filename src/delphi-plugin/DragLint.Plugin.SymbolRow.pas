@@ -316,14 +316,14 @@ begin
     Result:= True;
     for I:= 0 to LRows.Count - 1 do  // dl:ok index-loop-to-for-in@3db8 -- REVIEWED 2026-12-17 NITS: the index is used to fill pRows[High]
     begin
-      if LRows.Items[I] is not TJSONArray then Continue;
-      LRow:= TJSONArray(LRows.Items[I]);
+      if LRows[I] is not TJSONArray then Continue;
+      LRow:= TJSONArray(LRows[I]);
       if LRow.Count < SQL_ROW_COLUMNS then Continue;
       SetLength(pRows, Length(pRows) + 1);  // dl:ok setlength-in-loop@9178 -- REVIEWED 2026-12-17 NITS: one row per result, at most SYMBOL_RESULT_CAP + 1 rows
-      pRows[High(pRows)].Kind    := LRow.Items[0].Value;
-      pRows[High(pRows)].QName   := LRow.Items[2].Value;
-      pRows[High(pRows)].FilePath:= LRow.Items[3].Value;
-      pRows[High(pRows)].Line    := StrToIntDef(LRow.Items[4].Value, 0);
+      pRows[High(pRows)].Kind    := LRow[0].Value;
+      pRows[High(pRows)].QName   := LRow[2].Value;
+      pRows[High(pRows)].FilePath:= LRow[3].Value;
+      pRows[High(pRows)].Line    := StrToIntDef(LRow[4].Value, 0);
     end;
   finally
     LDoc.Free;
@@ -348,8 +348,8 @@ begin
     LArr:= TJSONArray(LDoc);
     for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is compared with the previous element
     begin
-      if LArr.Items[I] is not TJSONObject then Exit('');
-      LName:= TJSONObject(LArr.Items[I]).GetValue<string>('qualified_name', '');
+      if LArr[I] is not TJSONObject then Exit('');
+      LName:= TJSONObject(LArr[I]).GetValue<string>('qualified_name', '');
       if LName = '' then Exit('');
       if Result = '' then Result:= LName
       else if not SameText(Result, LName) then Exit('');
@@ -377,8 +377,8 @@ begin
     LArr:= TJSONArray(LDoc);
     for I:= 0 to LArr.Count - 1 do  // dl:ok index-loop-to-for-in@ebac -- REVIEWED 2026-12-17 NITS: the index is the loop bound of a multi-position scan
     begin
-      if LArr.Items[I] is not TJSONObject then Continue;
-      LObj:= TJSONObject(LArr.Items[I]);
+      if LArr[I] is not TJSONObject then Continue;
+      LObj:= TJSONObject(LArr[I]);
       if LObj.GetValue<Integer>('start_line', 0) = pLine then Exit(LObj.GetValue<string>('rule', ''));
     end;
   finally

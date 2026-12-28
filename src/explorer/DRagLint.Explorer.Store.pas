@@ -43,7 +43,7 @@ implementation
 uses
   DRagLint.Core.Encoding,
   System.SysUtils, System.StrUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
-  System.Classes, System.IOUtils, System.Hash,
+  System.Classes, System.Hash,
   DRagLint.Charts.Index, DRagLint.Report.HealthStore, DRagLint.Site.Html;
 
 const
@@ -123,8 +123,8 @@ type
     procedure ReadUnits(var pModel: TExplorerModel);
     procedure ReadClasses(var pModel: TExplorerModel);
     procedure ReadLinks(var pModel: TExplorerModel);
-    procedure ReadDocs(var pModel: TExplorerModel);
-    procedure ReadHeaders(var pModel: TExplorerModel);
+    procedure ReadDocs(const pModel: TExplorerModel);
+    procedure ReadHeaders(const pModel: TExplorerModel);
     procedure ReadReadme(var pModel: TExplorerModel);
     function IsDataModule(const pClass: string): Boolean;
     function ShownForm(const pRow: TIndexRow; const pModel: TExplorerModel; out pForm: TExplorerForm): Boolean;
@@ -133,7 +133,7 @@ type
     procedure ReadRoutines(var pModel: TExplorerModel);
     function CodePlace(const pUnit: TExplorerUnit; pUnitIndex: Integer; const pQName: string): TExplorerCode;
     procedure ReadCode(var pModel: TExplorerModel);
-    procedure ReadCodeCalls(var pModel: TExplorerModel; const pPlaces: TFileMap);
+    procedure ReadCodeCalls(const pModel: TExplorerModel; const pPlaces: TFileMap);
   public
     constructor Create(const pDbPath: string);
     destructor Destroy; override;
@@ -605,7 +605,7 @@ begin
     for var Entry in Own do
       if not FFiles.ContainsKey(Entry.FileId) then
       begin
-        var U:= FFiles.Count;
+        var U:= Integer(FFiles.Count);
         pModel.Units[U]:= Entry.Item;
         pModel.Units[U].RelPath:= RelativePath(Entry.Item.Path, pModel.Root);
         FFiles.Add(Entry.FileId, U);
@@ -733,9 +733,9 @@ begin
       Inc(pModel.Units[Link.ToUnit].Users);
 end;
 
-procedure TModelReader.ReadDocs(var pModel: TExplorerModel);
+procedure TModelReader.ReadDocs(const pModel: TExplorerModel);
 begin
-  var Units:= pModel.Units; { the same array: a closure cannot hold a var parameter }
+  var Units:= pModel.Units; { the same array: what is written here is in the model }
   Each(SQL_DOCS,
     procedure(pRow: TIndexRow)
     begin
@@ -756,7 +756,7 @@ begin
     end);
 end;
 
-procedure TModelReader.ReadHeaders(var pModel: TExplorerModel);
+procedure TModelReader.ReadHeaders(const pModel: TExplorerModel);
 begin
   var Units:= pModel.Units;
   var Reader:= Default(THeaderReader);
@@ -1102,7 +1102,7 @@ type
     Item: TExplorerCode;
   end;
 begin
-  var Units:= pModel.Units; { the same array: a closure cannot hold a var parameter }
+  var Units:= pModel.Units; { the same array: what is written here is in the model }
   var Found:= TList<TFound>.Create;
   var Places:= TFileMap.Create; { symbol id -> position in Code }
   try
@@ -1149,7 +1149,7 @@ begin
   end;
 end;
 
-procedure TModelReader.ReadCodeCalls(var pModel: TExplorerModel; const pPlaces: TFileMap);
+procedure TModelReader.ReadCodeCalls(const pModel: TExplorerModel; const pPlaces: TFileMap);
 begin
   var Code:= pModel.Code;
   Each(SQL_CODE_CALLS,

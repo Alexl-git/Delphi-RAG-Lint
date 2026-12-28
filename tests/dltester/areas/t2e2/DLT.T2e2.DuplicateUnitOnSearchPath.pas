@@ -1,6 +1,6 @@
 unit DLT.T2e2.DuplicateUnitOnSearchPath;
 
-/// <summary>duplicate-unit-on-search-path flags both files that share a unit stem (a dir uDup.pas and b dir uDup.pas, a warning naming the other file) and stays silent on a unique stem.</summary>
+/// <summary>duplicate-unit-on-search-path reports two files that share a unit stem once (a dir uDup.pas, a warning naming b dir uDup.pas) and stays silent on a unique stem.</summary>
 /// <remarks>Twin of testsautotest${s.runner}.ps1 (7 Checks -> 7 tests).  A stateful scenario runs once in SetupFixture; each test asserts one named outcome. Category t2e2.</remarks>
 
 interface
@@ -26,16 +26,16 @@ type
     [Test] procedure IndexExitsZero;
     /// <summary>Positive: a-dir uDup.pas flagged.</summary>
     [Test] procedure FirstDuplicateFlagged;
-    /// <summary>Positive: b-dir uDup.pas flagged.</summary>
-    [Test] procedure SecondDuplicateFlagged;
+    /// <summary>b-dir uDup.pas has no finding of its own: the one of a-dir names it (2.11).</summary>
+    [Test] procedure SecondDuplicateNotRepeated;
     /// <summary>The message names the other file.</summary>
     [Test] procedure MessageNamesOtherFile;
     /// <summary>Severity is warning.</summary>
     [Test] procedure SeverityIsWarning;
     /// <summary>Negative: unique stem uUnique.pas not flagged.</summary>
     [Test] procedure UniqueStemNotFlagged;
-    /// <summary>Only the two duplicate files are reported.</summary>
-    [Test] procedure OnlyTwoDuplicatesReported;
+    /// <summary>The two files are one fault, so one finding is reported.</summary>
+    [Test] procedure OneFindingForThePair;
   end;
 
 implementation
@@ -74,11 +74,11 @@ begin
         Inc(U);
     end;
   FO.Rec('FirstDuplicateFlagged', A >= 0, F.Summary);
-  FO.Rec('SecondDuplicateFlagged', B >= 0, F.Summary);
+  FO.Rec('SecondDuplicateNotRepeated', (A >= 0) and (B < 0), F.Summary);
   FO.Rec('MessageNamesOtherFile', (A >= 0) and TRegEx.IsMatch(F.Items[A].Message, 'b\\uDup\.pas'), F.Summary);
   FO.Rec('SeverityIsWarning', (A >= 0) and (F.Items[A].Severity = 'warning'), F.Summary);
   FO.Rec('UniqueStemNotFlagged', U = 0, 'uUnique.pas findings=' + IntToStr(U));
-  FO.Rec('OnlyTwoDuplicatesReported', Length(F.Items) = 2, 'findings=' + IntToStr(Length(F.Items)) + ' ' + F.Summary);
+  FO.Rec('OneFindingForThePair', Length(F.Items) = 1, 'findings=' + IntToStr(Length(F.Items)) + ' ' + F.Summary);
 end;
 
 procedure TDLT2fDuplicateUnitOnSearchPathTest.TearDownFixture;
@@ -97,9 +97,9 @@ begin
   FO.Expect('FirstDuplicateFlagged');
 end;
 
-procedure TDLT2fDuplicateUnitOnSearchPathTest.SecondDuplicateFlagged;
+procedure TDLT2fDuplicateUnitOnSearchPathTest.SecondDuplicateNotRepeated;
 begin
-  FO.Expect('SecondDuplicateFlagged');
+  FO.Expect('SecondDuplicateNotRepeated');
 end;
 
 procedure TDLT2fDuplicateUnitOnSearchPathTest.MessageNamesOtherFile;
@@ -117,9 +117,9 @@ begin
   FO.Expect('UniqueStemNotFlagged');
 end;
 
-procedure TDLT2fDuplicateUnitOnSearchPathTest.OnlyTwoDuplicatesReported;
+procedure TDLT2fDuplicateUnitOnSearchPathTest.OneFindingForThePair;
 begin
-  FO.Expect('OnlyTwoDuplicatesReported');
+  FO.Expect('OneFindingForThePair');
 end;
 
 initialization

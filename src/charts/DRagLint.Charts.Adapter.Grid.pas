@@ -46,6 +46,7 @@ type
 /// <param name="pCorner">Plain text of the top-left corner cell.</param>
 /// <param name="pColumns">Plain column header texts, left to right.</param>
 /// <param name="pRows">The rows, top to bottom.</param>
+/// <param name="pNote">Plain text of a line below the table; '' for none.</param>
 /// <returns>A complete digraph holding one plaintext node whose label is the table.</returns>
 /// <remarks>
 /// Pure; every text is XML-escaped. Rows shorter than pColumns are padded, never truncated.

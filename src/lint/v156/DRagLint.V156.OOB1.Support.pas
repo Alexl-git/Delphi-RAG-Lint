@@ -17,8 +17,7 @@ unit DRagLint.V156.OOB1.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -89,9 +88,10 @@ function IsGeneratedUnitHeader(const ALines: TArray<string>): Boolean;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.TestUnits

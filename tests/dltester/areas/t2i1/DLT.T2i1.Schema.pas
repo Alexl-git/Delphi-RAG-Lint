@@ -51,6 +51,7 @@ implementation
 uses
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.T2i1.Common;
@@ -210,7 +211,7 @@ begin
       Dirs:= Dirs + [TPath.GetFullPath(TPath.Combine(Cli, D))];
   var Units: string:= string.Join(';', Dirs);
   var Bat: string:= FFx.P('build.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"'#13#10'cd /d "' + TDLPaths.Repo('tests') + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + TDLPaths.Repo('tests') + '"'#13#10 +
     'dcc64 -B "-NSSystem;System.Win;Winapi;Data;FireDAC" -U"' + Units + '" -E"' + FFx.Work + '" -N0"' + Dcu +
     '" V154SchemaFactsRetryTests.dpr'#13#10'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var B: string:= TDLProcess.Run('cmd.exe', ['/c', Bat], FFx.Work).Both;

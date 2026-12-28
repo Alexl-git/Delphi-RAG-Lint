@@ -690,7 +690,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.StrUtils,
-  System.Variants,
   System.Generics.Collections,
   System.Generics.Defaults,
   Data.DB,
@@ -1086,9 +1085,8 @@ end;
 procedure TFactColumn.Add(const pValue, pBlocked, pSource: string);
 var
   VValue: TFactValue;
-  VI: Integer;
 begin
-  for VI := 0 to High(Values) do
+  for var VI:= 0 to High(Values) do
     if SameCell(Name, Values[VI].Value, pValue) and (Values[VI].Blocked = pBlocked) then
     begin
       Inc(Values[VI].Count);
@@ -1118,13 +1116,12 @@ end;
 
 procedure AddFact(var pList: TArray<TFactColumn>; const pColumn, pValue, pBlocked, pSource: string);
 var
-  VI: Integer;
   VColumn: TFactColumn;
 begin
-  for VI := 0 to High(pList) do
-    if SameText(pList[VI].Name, pColumn) then
+  for var i := 0 to High(pList) do
+    if SameText(pList[i].Name, pColumn) then
     begin
-      pList[VI].Add(pValue, pBlocked, pSource);
+      pList[i].Add(pValue, pBlocked, pSource);
       Exit;
     end;
   VColumn := Default(TFactColumn);
@@ -2167,10 +2164,10 @@ var
   VPk: TArray<string>;
 begin
   VSource := Default(TDatasetSource);
-  if not LookupTarget(pForm, pField.LookupDataSet, VDataset) then
-    VSource.Reason := 'not found in the DFMs of this folder'
+  if LookupTarget(pForm, pField.LookupDataSet, VDataset) then
+    VSource := SourceOf(VDataset, FColumns)
   else
-    VSource := SourceOf(VDataset, FColumns);
+    VSource.Reason := 'not found in the DFMs of this folder';
   VTable := VSource.TableName;
   VMulti := if pField.KeyFields.Contains(MULTI_FIELD) or pField.LookupKeyFields.Contains(MULTI_FIELD)
     then 'multi-field lookup key' else '';
@@ -3718,7 +3715,7 @@ var
   VEvent: TFrViewEventChange;
 begin
   VSeen := nil;
-  for VForm := 0 to High(FGridForms) do  // dl:ok index-loop-to-for-in@31a2 -- REVIEWED 2026-12-16 TTDFM-INHERIT: PlanGridViewEvents takes the element as var
+  for VForm := 0 to High(FGridForms) do  { PlanGridViewEvents takes the element as var }
     for VView := 0 to High(FGridForms[VForm].Views) do
     begin
       VKey := FGridForms[VForm].FormName + '|' + FGridForms[VForm].Views[VView].ViewName;

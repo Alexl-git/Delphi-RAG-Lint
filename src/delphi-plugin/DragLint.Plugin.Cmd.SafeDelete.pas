@@ -15,7 +15,6 @@ interface
 implementation
 
 uses
-  Vcl.Dialogs,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.Editor,
   DragLint.Plugin.PrefillQName,

@@ -38,6 +38,7 @@ uses
   DRagLint.Core.DeclText in '..\src\core\DRagLint.Core.DeclText.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
@@ -195,9 +196,11 @@ uses
   DRagLint.Refactor.GateBaselineCache in '..\src\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.MultiProjectRename in '..\src\refactor\DRagLint.Refactor.MultiProjectRename.pas',
   DRagLint.Refactor.NamingFix in '..\src\refactor\DRagLint.Refactor.NamingFix.pas',
+  DRagLint.Refactor.DocParamName in '..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\src\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Refactor.RenameProof in '..\src\refactor\DRagLint.Refactor.RenameProof.pas',
   DRagLint.Refactor.ScratchGate in '..\src\refactor\DRagLint.Refactor.ScratchGate.pas',
+  DRagLint.Core.BackupFile in '..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Convert.Backup in '..\src\report\DRagLint.Convert.Backup.pas',
   DRagLint.Convert.PropTree in '..\src\report\DRagLint.Convert.PropTree.pas',
@@ -277,7 +280,9 @@ uses
   DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
   DRagLint.CLI.LibraryReady in '..\src\cli\DRagLint.CLI.LibraryReady.pas',
-  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
+  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\src\lint\DRagLint.Lint.DeclBody.pas';
 
 var
   Failed: Integer = 0;

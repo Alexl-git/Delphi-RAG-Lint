@@ -1035,7 +1035,7 @@ type
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.AddClass"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function PlainInherited(const ANode, ARoutine: TTSNode; var AOutside: Boolean): Boolean;
+    function PlainInherited(const ANode, ARoutine: TTSNode; out AOutside: Boolean): Boolean;
     /// <summary><!-- drag-lint:auto sum -->Reads the first statements of the constructor,
     /// as long as each is an inherited call or a plain assignment.</summary>
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
@@ -1274,7 +1274,7 @@ uses
   DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , TreeSitterLib
@@ -2545,7 +2545,9 @@ var
 begin
   Call:= AArgs.Parent;
   if Call.NodeType <> 'exprCall' then Exit(Call.NodeType = 'exprSubscript');
-  if MatchStr(Lower(Call.ChildByField('entity')), READ_CALLS) then Exit(True);
+  var Callee:= Lower(Call.ChildByField('entity'));
+  if MatchStr(Callee, READ_CALLS) then Exit(True);
+  if MatchStr(LastName(Callee), ['freeandnil']) then Exit(False); { declared const [ref], and it sets the variable to nil }
   Params:= CalleeParams(Call);
   Result:= False;
   if not Params.Known then Exit;
@@ -2873,7 +2875,7 @@ begin
 end;
 
 { inherited, inherited Create(plain values) }
-function TFlowRun.PlainInherited(const ANode, ARoutine: TTSNode; var AOutside: Boolean): Boolean;
+function TFlowRun.PlainInherited(const ANode, ARoutine: TTSNode; out AOutside: Boolean): Boolean;
 var
   Arg, Call: TTSNode;
 begin

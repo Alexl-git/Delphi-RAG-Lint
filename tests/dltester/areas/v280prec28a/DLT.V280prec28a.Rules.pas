@@ -98,6 +98,7 @@ type
     [TestCase('dataset-open-without-close: named harmless shapes', 'dataset-open-without-close,p28c_rules,uCursor.pas,1')]
     [TestCase('handle-leak: named harmless shapes', 'handle-leak,p28c_rules,uBitmaps.pas,1')]
     [TestCase('evaluation-order-dependence: named harmless shapes', 'evaluation-order-dependence,p28c_rules,uOrder.pas,1')]
+    [TestCase('evaluation-order-dependence: a counter in a table, keyed by an inline variable', 'evaluation-order-dependence,p28c_rules,uTally.pas,1')]
     [TestCase('discarded-effect-free-result: named harmless shapes', 'discarded-effect-free-result,p28c_rules,uDropped.pas,1')]
     [TestCase('empty-conditional: else before else, IOResult', 'empty-conditional,p28c_rules,uEmptyElse.pas,1')]
     [TestCase('loop-var-after-loop: counter of an anonymous method', 'loop-var-after-loop,p28c_rules,uCounter.pas,1')]

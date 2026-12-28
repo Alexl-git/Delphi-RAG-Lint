@@ -21,8 +21,7 @@ unit DRagLint.Lint.RuleCache;
 interface
 
 uses
-  System.SysUtils
-  , DRagLint.Core.Model
+  DRagLint.Core.Model
   ;
 
 const
@@ -249,6 +248,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.DirWalk,
   Winapi.Windows
   , System.IOUtils
@@ -260,7 +260,7 @@ uses
   , System.Diagnostics
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

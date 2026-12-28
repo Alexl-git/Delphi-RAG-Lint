@@ -3,7 +3,7 @@ unit DRagLint.Lint.Baseline;
 interface
 
 uses
-  System.SysUtils, System.JSON, System.IOUtils, System.Hash,
+  System.IOUtils, System.Hash,
   System.Generics.Collections, DRagLint.Core.Model;
 
 const
@@ -290,6 +290,8 @@ type
 implementation
 
 uses
+  System.JSON,
+  System.SysUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile, FingerprintLines }
   DRagLint.Core.JsonFile;

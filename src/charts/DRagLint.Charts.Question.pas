@@ -380,6 +380,8 @@ type
     /// <summary>One line per drawn call that runs only under a condition: place, name, "only when ..."; the text answer lists them below
     /// the chart.</summary>
     Conditions  : TArray<string>;
+    /// <summary>A doubt about the answer as a whole, printed before it; '' = none.</summary>
+    Warning     : string;
     /// <summary>The emitter's AnchorPaths: leaf -> the ONE full path the indexes hold; a text question only.
     /// An anchor whose leaf is absent stays plain text on the shell page.</summary>
     AnchorPaths : TArray<TAnchorPath>;

@@ -17,7 +17,6 @@ unit DRagLint.PipeMod.Registry;
 interface
 
 uses
-  System.SysUtils,
   System.JSON,
   DRagLint.PipeMod.Client;
 
@@ -117,6 +116,7 @@ function PmModuleInfoToJson(const pInfo: TPmModuleInfo): TJSONObject;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
   System.IOUtils,
   System.StrUtils,

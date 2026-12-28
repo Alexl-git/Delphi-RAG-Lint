@@ -802,7 +802,7 @@ begin
     for var VTable in CheckedTables(VGen, pTables) do
     begin
       var VIdent: string := OrmIdentifier(VTable);
-      VGen.LoadTable(VTable);  // dl:ok query-in-loop@9da8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+      VGen.LoadTable(VTable);
       if VGen.FieldCount = 0 then
       begin
         pSkipped.Add(VTable + ': no field row with FIELD_KIND = 1; units left unchanged');
@@ -814,7 +814,7 @@ begin
       begin
         VIntf.Clear;
         VImpl.Clear;
-        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);  // dl:ok query-in-loop@17a8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);
         One(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VIntf)]);
         One(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VImpl)]);
       end;
@@ -829,9 +829,9 @@ begin
           VGen.FatServices := VFat;
           VImpl.Clear;
           if VServer then
-            VGen.GenerateNewServerObject(VTable, VImpl)  // dl:ok query-in-loop@1439 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+            VGen.GenerateNewServerObject(VTable, VImpl)
           else
-            VGen.GenerateNewClientObject(VTable, VImpl);  // dl:ok query-in-loop@9066 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+            VGen.GenerateNewClientObject(VTable, VImpl);
           VForms := VForms + [OrmJoinLines(VImpl)];
         end;
         VGen.FatServices := False;

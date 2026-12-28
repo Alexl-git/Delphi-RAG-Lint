@@ -141,12 +141,10 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.Generics.Defaults
-  , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.Config
   , DRagLint.V151.Dfm.Common  { TDfmProp }
   , DRagLint.V151.DFMB.Support

@@ -4,8 +4,9 @@ unit DRagLint.Lint.UsesCertainty;
 /// uses-movable-to-implementation finding. certain = the fixer may act; possible = a warning (unused) or hint
 /// (movable) that names its reason codes, never auto-fixed.</summary>
 /// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
-/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order, shared-unit
-/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). An unused import whose unit stays linked
+/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, include-not-found,
+/// init-order, shared-unit (unused); interposer, shadowing, inactive-branch, include-not-found, dfm-streamed (movable). shadowing is about names a unit gives: a
+/// name bound to a member of a type counts only when the moved unit has a helper with that member. An unused import whose unit stays linked
 /// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
 /// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
 /// the index (a shared root, 2.4 UNUSEDSHARED24) makes the row possible (shared-unit) whenever the removed unit has an
@@ -21,6 +22,7 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Lint.SharedScope;
 
 const
@@ -44,6 +46,7 @@ type
         IncludeSuffix: string;
         Inactive     : string;   { inactive-branch evidence ('' = none) }
         Dfm          : string;   { dfm-streamed classes ('' = none) }
+        Unread       : string;   { an include file of the host that was not found ('' = none) }
         HostHasInit  : Boolean;
         DeadByFacts  : Boolean;
         SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
@@ -110,6 +113,8 @@ type
       FHostLines  : TObjectDictionary<Int64, TList<string>>;
       FHostInit   : TDictionary<Int64, Boolean>;
       FProjDirs   : TList<string>;
+      FHidden     : THiddenNames;    { of the host asked last: findings come host by host }
+      FHiddenOf   : Int64;
     function IsOutsideProject(const APath: string): Boolean;
     function FindUnit(const AName: string): TUnitAt;
     function Canon(const AName: string): string;
@@ -124,6 +129,8 @@ type
     function InactiveEvidence(AHostFid: Int64; AMaxLine: Integer; const AUnitName: string;
       const AExports: TDictionary<string, Boolean>): string;
     function HostHasInit(AHostFid: Int64): Boolean;
+    function UnreadInclude(AHostFid: Int64; AMaxLine: Integer): string;
+    function BoundToMember(const ARef: TReference): Boolean;
     class function KeyOf(const AFinding: TLintFinding): string; static;
   public
     /// <summary>Borrows the project store, the library store (may be nil) and the run's shared-unit scope.</summary>
@@ -169,12 +176,14 @@ uses
   System.StrUtils,
   System.Math,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Core.Versions,
   DRagLint.Refactor.TextEdit;
 
 const
   RULE_UNUSED   = 'unused-unit-in-uses';
+  UNREAD_CODE   = 'include-not-found';
+  UNREAD_TEXT   = ' was not found, and it can name something of the unit';
   MIN_RESOLVER  = '1.20.0-alpha';   { section refs carry enclosing_symbol_id from this resolver on }
   RESOLVER_KEY  = 'resolver_fingerprint';
   RESOLVER_LIMB = 'r=';
@@ -626,6 +635,17 @@ begin
   FHostInit.Add(AHostFid, Result);
 end;
 
+{ The include file of the host, above AMaxLine, that was not found; '' = none. }
+function TUsesCertainty.UnreadInclude(AHostFid: Int64; AMaxLine: Integer): string;
+begin
+  if FHiddenOf <> AHostFid then
+  begin
+    FHiddenOf:= AHostFid;
+    FHidden  := THiddenNames.OfIndexed(FStore, AHostFid);
+  end;
+  Result:= FHidden.UnreadIn(1, AMaxLine);
+end;
+
 procedure TUsesCertainty.AddUnused(const AFinding: TLintFinding; AHostFid: Int64; const AUnitName,
   AIncludeSuffix: string; const AExports: TDictionary<string, Boolean>; ADeadByFacts: Boolean);
 var
@@ -640,6 +660,7 @@ begin
   C.Inactive     := InactiveEvidence(AHostFid, MaxInt, AUnitName, AExports);
   C.Dfm          := DfmClassesOf(AExports);
   C.SharedHost   := IsOutsideProject(AFinding.FilePath);
+  C.Unread       := UnreadInclude(AHostFid, MaxInt);
   FCands.AddOrSetValue(KeyOf(AFinding), C);
   var Host: string:= LowerCase(ChangeFileExt(ExtractFileName(AFinding.FilePath), ''));
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
@@ -658,6 +679,7 @@ begin
     var Reasons: string:= '';
     var Why: string:= '';
     if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
+    if C.Unread <> '' then AddReason(Reasons, UNREAD_CODE, C.Unread + UNREAD_TEXT);
     var KeptBy: string:= '';
     if C.SharedHost then
     begin
@@ -726,6 +748,19 @@ begin
   end;
 end;
 
+{ 2.11: True when the reference is bound to a member of a type (through with, or of the own class and its ancestors). A
+  member is found before any unit, so the order of the uses clause never rebinds it. An enum value is no member here:
+  its bare name comes from the unit. A library target is stored as text, so its kind is read from the library index. }
+function TUsesCertainty.BoundToMember(const ARef: TReference): Boolean;
+const
+  MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skProperty, skField];
+begin
+  if ARef.SymbolId > 0 then Exit(FStore.GetSymbolById(ARef.SymbolId).Kind in MEMBER_KINDS);
+  if (FLibrary = nil) or (ARef.ExternalTarget = '') then Exit(False);
+  var Hits: TArray<TSymbol>:= FLibrary.FindSymbolsByQualifiedName(ARef.ExternalTarget);
+  Result:= (Length(Hits) > 0) and (Hits[0].Kind in MEMBER_KINDS);
+end;
+
 function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
@@ -738,6 +773,8 @@ begin
   { check 4: an interposer the unit declares (TX = class(Other.TX)) whose name the host's interface references }
   var Interp: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
+    { a helper of the unit is the one way it can take a member over (check 5) }
+    var HelperNames: TArray<string>:= if At.Found then At.Store.FindHelperMemberNamesInUnit(At.Sym.Id) else nil;
     if At.Found then
       for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
       begin
@@ -770,7 +807,7 @@ begin
         end
         else if R.ExternalTarget <> '' then
           Elsewhere:= not StartsText(UnitName + '.', R.ExternalTarget);
-        if Elsewhere then AddName(Shadow, R.NameText);
+        if Elsewhere and (MatchText(R.NameText, HelperNames) or not BoundToMember(R)) then AddName(Shadow, R.NameText);
       end;
     if IntNames <> '' then AddReason(Reasons, 'interposer', IntNames + ' is an interposer class the interface names');
     if Shadow <> '' then AddReason(Reasons, 'shadowing', Shadow + ' is exported by ' + UnitName +
@@ -783,6 +820,8 @@ begin
   begin
     var Inactive: string:= InactiveEvidence(HostFid, ImplAt, UnitName, AExports);
     if Inactive <> '' then AddReason(Reasons, 'inactive-branch', Inactive);
+    var Unread: string:= UnreadInclude(HostFid, ImplAt);
+    if Unread <> '' then AddReason(Reasons, UNREAD_CODE, Unread + UNREAD_TEXT);
   end;
   { check 3: the host's sibling .dfm streams a class of the unit }
   var DfmPath: string:= ChangeFileExt(AFinding.FilePath, '.dfm');

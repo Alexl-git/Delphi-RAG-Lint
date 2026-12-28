@@ -406,21 +406,6 @@ function HbCachedInitOrders(const pStore: ISymbolStore; const pStop: TFunc<Boole
 /// </remarks>
 function IsEscaped(const pStore: ISymbolStore; pRoutineId: Int64): Boolean;  // dl:ok unused-public-symbol@4d67 -- REVIEWED 2026-11-17 v152 HBROOTS: check-init roots API for lanes HBSOLVER / HBEVORD (merge after HBROOTS); today only tests\fixtures\happens-before\roots-harness\RootsHarness.dpr calls it
 
-/// <summary>The escape class of one routine (see THbEscapeClassifier.ClassOf).</summary>
-/// <param name="pStore">The project index; must not be nil.</param>
-/// <param name="pRoutineId">symbols.id of the routine.</param>
-/// <returns>The first escape class that holds, or hecNone.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Query.HappensBefore.Roots.IsEscaped (DRagLint.Query.HappensBefore.Roots.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create</para>
-/// <para>Returns: C.ClassOf(pRoutineId)</para>
-/// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
-/// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function EscapeClassOf(const pStore: ISymbolStore; pRoutineId: Int64): THbEscapeClass;
-
 /// <summary>The literal of an escape class: none, finalization, class-ctor-dtor, dfm-event,
 /// message-handler, thread-execute, exported, interface-method, published, address-taken, zero-callers.</summary>
 /// <param name="pClass">The escape class.</param>
@@ -775,6 +760,19 @@ begin
   else if not Called and (Length(FStore.FindDispatchLinks(S.Id, {AToBases=}True)) = 0) then Result:= hecZeroCallers;
 end;
 
+/// <summary>The escape class of one routine (see THbEscapeClassifier.ClassOf).</summary>
+/// <param name="pStore">The project index; must not be nil.</param>
+/// <param name="pRoutineId">symbols.id of the routine.</param>
+/// <returns>The first escape class that holds, or hecNone.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Query.HappensBefore.Roots.IsEscaped (DRagLint.Query.HappensBefore.Roots.pas)</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf, DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create</para>
+/// <para>Returns: C.ClassOf(pRoutineId)</para>
+/// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.ClassOf"/>
+/// <seealso cref="DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EscapeClassOf(const pStore: ISymbolStore; pRoutineId: Int64): THbEscapeClass;
 begin
   var C:= THbEscapeClassifier.Create(pStore);

@@ -12,9 +12,7 @@ unit DRagLint.Lint.EnumOrdinalPersisted;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.IOUtils
+  System.IOUtils
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -119,6 +117,8 @@ function CollectEnumOrdinalPersisted(const AStore: ISymbolStore;
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   DRagLint.Core.Encoding, DRagLint.Core.RuleFiles, DRagLint.Lint.InReach, DRagLint.Lint.UnusedEnumValue; { DeclaredTypeName -- shared with unused-enum-value (DUPCODE-LEGACY) }
 
 const

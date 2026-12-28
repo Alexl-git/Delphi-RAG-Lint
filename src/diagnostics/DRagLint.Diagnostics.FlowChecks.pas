@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
@@ -295,6 +296,7 @@ uses
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Diagnostics.LeakProof,
+  DRagLint.Diagnostics.OncePerCause,
   DRagLint.Diagnostics.UnassignedProof,
   DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -790,7 +792,7 @@ begin
   { 2.8 PREC28-B: an alias of a string (TFileName) starts empty as well; the bare spelling never comes here }
   if (ADepth > 0) and MatchStr(T, ['string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string']) then Exit(True);
   if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
-  if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
+  if (T = '') or not IsNameStart(T[1]) then Exit;  { ^T, (a, b), 1 .. 2 }
   var Head: string:= T.Split(['<'])[0];
   var Leaf: string:= Trim(Copy(Head, LastDelimiter('.', Head) + 1, MaxInt));
   if Leaf.IndexOfAny([' ', '[']) >= 0 then Exit;  { a static array, a set, a procedural type }
@@ -3163,7 +3165,7 @@ begin
   begin
     if P = 1 then Exit(True);
     Ch := S[P - 1];
-    if not (CharInSet(Ch, ['a'..'z', '0'..'9', '_'])) then Exit(True);
+    if not (IsNameChar(Ch)) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;
@@ -5821,8 +5823,8 @@ begin
   P := Pos(AWhat, S);
   while P > 0 do
   begin
-    if ((P = 1) or (not CharInSet(S[P - 1], ['a'..'z', '0'..'9', '_'])))
-       and ((P + L > N) or (not CharInSet(S[P + L], ['a'..'z', '0'..'9', '_']))) then Exit(True);
+    if ((P = 1) or (not IsNameChar(S[P - 1])))
+       and ((P + L > N) or (not IsNameChar(S[P + L]))) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;
@@ -7652,29 +7654,13 @@ begin
     end;
 end;
 
-{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
-  needs no answer then. }
-function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
-begin
-  Result := False;
-  for var St: ISymbolStore in AStores do
-    if St <> nil then
-      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
-      begin
-        if not CanBeCallTarget(Sym.Kind) then Continue;
-        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
-        if AIndex > High(Parts) then Continue;
-        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
-        Result := True;
-      end;
-end;
-
 type
-  { 2.11: whether anybody declares a routine, for one file. The solver asks for the same names at every step, and each answer searched
-    the whole source: a tenth of the time of a save of a large unit. }
+  { 2.11: what is known of the routines called in one file. The solver asks for the same names at every step, and each answer searched
+    the whole source or both indexes: a tenth of the time of a save of a large unit. }
   IUndeclaredHere = interface
     ['{0B4B7E0C-93D7-4F0B-8E0D-3C6A2A5B9E41}']
-    function Has(const ACallee: string): Boolean;
+    function Has(const ACallee: string): Boolean;             { nobody declares it }
+    function SetsAlways(const AMethod: string; AIndex: Integer): Boolean; { EveryMethodSets }
   end;
 
   TUndeclaredHere = class(TInterfacedObject, IUndeclaredHere)
@@ -7684,11 +7670,13 @@ type
     FSrc   : TBytes;
     FSource: string; { FSrc as text, made for the first question }
     FKnown : TDictionary<string, Boolean>;
+    FSets  : TDictionary<string, Boolean>; { lower-case method#parameter }
     function Ask(const ACallee: string): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
     destructor Destroy; override;
     function Has(const ACallee: string): Boolean;
+    function SetsAlways(const AMethod: string; AIndex: Integer): Boolean;
   end;
 
 constructor TUndeclaredHere.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
@@ -7699,10 +7687,12 @@ begin
   FFileId := AFileId;
   FSrc := ASrc;
   FKnown := TDictionary<string, Boolean>.Create;
+  FSets := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TUndeclaredHere.Destroy;
 begin
+  FSets.Free;
   FKnown.Free;
   inherited Destroy;
 end;
@@ -7723,6 +7713,31 @@ begin
   Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
 end;
 
+{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
+  needs no answer then. }
+function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
+begin
+  Result := False;
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+      begin
+        if not CanBeCallTarget(Sym.Kind) then Continue;
+        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
+        if AIndex > High(Parts) then Continue;
+        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
+        Result := True;
+      end;
+end;
+
+function TUndeclaredHere.SetsAlways(const AMethod: string; AIndex: Integer): Boolean;
+begin
+  var Key: string := LowerCase(AMethod) + '#' + AIndex.ToString;
+  if FSets.TryGetValue(Key, Result) then Exit;
+  Result := EveryMethodSets([FStore, FLibStore], AMethod, AIndex);
+  FSets.Add(Key, Result);
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
@@ -7737,7 +7752,7 @@ begin
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
-      if StartsStr('.', ACalleeName) then Exit(if EveryMethodSets([AStore, ALibStore], Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
+      if StartsStr('.', ACalleeName) then Exit(if Undeclared.SetsAlways(Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
       Result := AInner(ACalleeName, AIndex);
       if (Result = pmUnknown) and (AIndex >= 1) and (ACalleeName <> '') and Undeclared.Has(ACalleeName) then Result := pmVar;
     end;
@@ -7842,6 +7857,8 @@ var
   NeedLive    : Boolean; { the liveness solve }
   NeedMembers : Boolean; { the straight-line member checks }
   Findings: TList<TLintFinding>;
+  Causes  : TList<string>;       { one per finding: '' or rule, routine and variable; see OncePerCause }
+  InProc  : Cardinal;            { start of the routine being checked }
   Procs: TArray<TTSNode>;
   PI: Integer;
   OwnsOracle: TCallArgOwns;
@@ -7865,7 +7882,9 @@ var
     Result := (not Assigned(AKeep)) or AKeep(ARule);
   end;
 
-  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer);
+  { AVarIx: 2.11, the variable a read is about. One missing assignment makes every read of it wrong, so the reads of one variable
+    in one routine become one finding. -1 = the finding stands for itself. }
+  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer; AVarIx: Integer = -1);
   var F: TLintFinding;
   begin
     F := Default(TLintFinding);
@@ -7890,10 +7909,15 @@ var
         if ((Findings[K].RuleId = RULE_UBA) or (Findings[K].RuleId = RULE_MAYBE_UBA)) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol)
            and (Copy(Findings[K].Message, 1, Pos('" ', Findings[K].Message)) = Copy(F.Message, 1, Pos('" ', F.Message))) then
         begin
-          if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
+          if Findings[K].Message.Contains(' is used before ') then
+          begin
+            Findings[K] := F;
+            Causes[K] := Format('%s|%d|%d', [ARule, InProc, AVarIx]);
+          end;
           Exit;
         end;
     Findings.Add(F);
+    Causes.Add(if AVarIx < 0 then '' else Format('%s|%d|%d', [ARule, InProc, AVarIx]));
   end;
 
   { v151 WID-FLOW: SL_FIELD / SL_UNSAFE / SL_UNKNOWN for a member name, from
@@ -8330,10 +8354,10 @@ var
         var Col: Integer:= Integer(AIt.Node.StartPoint.Column) + 1;
         if ReadProved(Cfg, Vars, B, I, C) then
           Emit(RULE_UBA, 'error',
-            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col)
+            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C)
         else
           Emit(RULE_MAYBE_UBA, 'warning',
-            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col);
+            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C);
       end;
     end;
 
@@ -8422,6 +8446,7 @@ var
     end;
 
   begin
+    InProc := AProc.StartByte;
     TickAt := TStopwatch.GetTimeStamp;
     TickEx := 0;
     Scans := nil;
@@ -8629,7 +8654,7 @@ var
                       in principle (a cast, a later enum member) but is not what the analysis sees. }
                     Emit(RULE_MAYBE_UBA, 'hint',
                       Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
-                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
+                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL, RIx)
                   else if Perhaps then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
@@ -8667,21 +8692,21 @@ var
                                'which looks like a witness flag set where "%s" is assigned. Verify that pairing: ' +
                                'the flag must itself be initialised, never set except beside an assignment to "%s", ' +
                                'and never set from a nested routine.',
-                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL)
+                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL, RIx)
                     else
                       Emit(RULE_MAYBE_UBA, 'warning',
-                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL);
+                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx);
                   end
                   else if FirstPass then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else if ReadProved(Cfg, Vars, B, I, RIx) then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else
                     Emit(RULE_MAYBE_UBA, 'warning',
                       Format('%s "%s" may be used before it is assigned: no path assigns it in plain sight, but something before may set it.',
-                        [UbaNoun(V), V.Name]), ROW, COL);
+                        [UbaNoun(V), V.Name]), ROW, COL, RIx);
                 end;
               end;
             if WantByValue then CheckByValueArgs(It);
@@ -8727,11 +8752,11 @@ var
                   if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col)
+                      Dr.Row, Dr.Col, Dr.VarIdx)
                   else
                     Emit('not-assigned-interface', 'warning',
                       Format('Interface variable "%s" is used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col);
+                      Dr.Row, Dr.Col, Dr.VarIdx);
                 end;
               end;
             end;
@@ -9423,6 +9448,7 @@ begin
   PF := TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Findings := TList<TLintFinding>.Create;
+  Causes := TList<string>.Create;
   { C1b: this now clears ONLY the store-free managed-type fallback. With a store
     every oracle memo belongs to the store and deliberately OUTLIVES this Check
     -- that is the whole change. What made C1a's per-file clear necessary (a
@@ -9679,7 +9705,7 @@ begin
   try
     Procs := CfgFindProcs(PF.Tree.RootNode);
     for PI := 0 to High(Procs) do CheckRoutine(Procs[PI]);
-    Result := Findings.ToArray;
+    Result := OncePerCause(Findings.ToArray, Causes.ToArray);
   finally
     Care.Free;
     CalleeProcs.Free;
@@ -9689,6 +9715,7 @@ begin
     SameUnitRecMethods.Free;
     SlFacts.Free;
     SlKinds.Free;
+    Causes.Free;
     Findings.Free;
     { 1.66 INPROC: every closure above lives in ONE frame, and ParamMode (via StoreModes) and
       ArgMode (via ParamMode) hold closures of that same frame -- a reference cycle that kept the

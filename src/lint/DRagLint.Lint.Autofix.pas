@@ -545,13 +545,14 @@ uses
   , System.IOUtils
   , System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.ParseCache
   , TreeSitter                   { TTSNode -- RoutineRows }
   , DRagLint.Lint.QueryRules     { DeclaredTypeAt -- DeclTypeOf }
+  , DRagLint.Lint.DirectiveNames
   , DRagLint.Lint.FixProof       { SelfAssignmentIsPlain }
   , DRagLint.Lint.RuleCatalog    { IsSidecarFixRule -- a sidecar "fix" key makes a rule fixable }
   , DRagLint.Lint.TargetCompiler { RegisterFixer's ANeedsCompiler gate }
@@ -580,7 +581,7 @@ const
 
 { The name a finding speaks of, without its qualifiers: its symbol, else the first quoted name of its message, else the name at
   its place when the message has that word; '' = none. }
-function NameOfFinding(const AFinding: TLintFinding; ALines: TStringList): string;
+function NameOfFinding(const AFinding: TLintFinding; ALines: TStrings): string;
 const
   NAME_AT_PLACE = '^[A-Za-z_][\w.]*';
 begin
@@ -1090,18 +1091,30 @@ end;
 
 { 2.7 CLAIMS27-B: the lint sees one build. Does another build of the routine need what the fix of AFinding deletes?
   A name must not stand in a branch this build leaves out; an Exit / Continue must have no such branch behind it, and an
-  overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). }
+  overwritten value no conditional directive at all behind it (the overwrite itself may be conditional). 2.11: nor may a
+  declaration go that an IF directive or an include file names. }
 function OtherBuildNeeds(const AFinding: TLintFinding; ALines: TStrings; out AReason: string): Boolean;
 const
   NAME_RULES: array[0..2] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in');
   TAIL_RULES: array[0..3] of string = ('needless-exit', 'redundant-continue-exit', 'overwrite-before-read',
     'dead-store-before-out-arg');
+  DECLARATION_RULES: array[0..5] of string = ('unused-local', 'write-only-local', 'index-loop-to-for-in', 'unused-private-member',
+    'unused-global', 'unused-public-symbol');
 var
   First, Last: Integer;
   M          : TMatch ;
 begin
   AReason:= '';
   Result := False;
+  if MatchText(AFinding.RuleId, DECLARATION_RULES) then
+  begin
+    var Name: string:= NameOfFinding(AFinding, ALines);
+    if (Name <> '') and THiddenNames.OfFile(AFinding.FilePath).Has(Name, 1, MaxInt) then
+    begin
+      AReason:= Format('an IF directive or an include file names %s, and the compiler is silent when a name in a directive is gone', [Name]);
+      Exit(True);
+    end;
+  end;
   if not (MatchText(AFinding.RuleId, NAME_RULES) or MatchText(AFinding.RuleId, TAIL_RULES)) then Exit;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   if not RoutineRows(AFinding.FilePath, AFinding.StartLine, First, Last) then Exit;
@@ -1218,9 +1231,9 @@ var
   Depth: Integer                          ;
   C    : Char                             ;
   function IsIdentStart(Ch: Char): Boolean;  // dl:ok param-name-prefix@736a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  begin Result:= CharInSet(Ch, ['A'..'Z','a'..'z','_']); end;
+  begin Result:= IsNameStart(Ch); end;
   function IsIdentChar(Ch: Char): Boolean;  // dl:ok param-name-prefix@3a72 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  begin Result:= CharInSet(Ch, ['A'..'Z','a'..'z','_','0'..'9']); end;
+  begin Result:= IsNameChar(Ch); end;
 begin
   T:= Trim(S);
   if T = '' then Exit(False);
@@ -1908,7 +1921,6 @@ type
   TInside = (inCode, inBrace, inParen, inText);
 const
   BLANKS = [#0..' '];
-  WORD_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   TEXT_QUOTE = '''''''';   { opens and closes a multi-line string }
 var
   Inside : TInside;
@@ -1978,10 +1990,10 @@ begin
           if Q = 0 then Break;   { a doubled quote reads as two strings in a row: the same token }
           P:= Q + 1;
         end
-        else if CharInSet(S[P], WORD_CHARS) then
+        else if IsNameChar(S[P]) then
         begin
           Q:= P;
-          while (Q <= Length(S)) and CharInSet(S[Q], WORD_CHARS) do Inc(Q);
+          while (Q <= Length(S)) and IsNameChar(S[Q]) do Inc(Q);
           { &begin is a name, not the word }
           Token((if Tok = '&' then '&' else '') + LowerCase(Copy(S, P, Q - P)));
           P:= Q;

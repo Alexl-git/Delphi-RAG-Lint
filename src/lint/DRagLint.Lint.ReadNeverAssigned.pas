@@ -103,7 +103,7 @@ uses
   , System.Math
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.Generics.Defaults
   , FireDAC.Comp.Client
@@ -130,8 +130,6 @@ const
   CALLEE_OTHER      = 2;     { a type (a cast) or another non-routine }
   DECL_LOOKAHEAD    = 3;     { lines a declaration may span to its ';' }
   WS                = [' ', #9, #10, #13];
-  IDENT_START       = ['A'..'Z', 'a'..'z', '_'];
-  IDENT_PART        = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
 
   { The compiler intrinsics / RTL routines that take an argument by var / out,
     as 'name:index' (index ANY_ARG: every argument). They have no declaration
@@ -312,7 +310,7 @@ end;
 function SkipIdentBack(const S: string; P: Integer): Integer;
 begin
   Result:= P;
-  while (Result >= 1) and CharInSet(S[Result], IDENT_PART) do Dec(Result);
+  while (Result >= 1) and IsNameChar(S[Result]) do Dec(Result);
 end;
 
 { The per-index var/out flags of a routine signature `(var A, B: T; const C: U)`. }
@@ -388,7 +386,7 @@ var
   function TakeWord(const AWord: string): Boolean;
   begin
     Result:= StartsText(AWord, S)
-      and ((Length(S) = Length(AWord)) or not CharInSet(S[Length(AWord) + 1], IDENT_PART));
+      and ((Length(S) = Length(AWord)) or not IsNameChar(S[Length(AWord) + 1]));
     if Result then S:= TrimLeft(Copy(S, Length(AWord) + 1, MaxInt));
   end;
 
@@ -476,7 +474,7 @@ var
     var TypeName: string:= Trim(ASig);
     var Dot: Integer:= LastDelimiter('.', TypeName);
     if Dot > 0 then TypeName:= Copy(TypeName, Dot + 1, MaxInt);
-    if (TypeName = '') or not CharInSet(TypeName[1], IDENT_START) then Exit;
+    if (TypeName = '') or not IsNameStart(TypeName[1]) then Exit;
     for var T in NamedInReach(FStore, AHolderFile, TypeName) do
       if not (IsRoutineKind(T.Kind) or IsCallableHolderKind(T.Kind)) then
       begin
@@ -549,10 +547,10 @@ begin
     if Q > Length(S) then Exit;
     if S[Q] = '[' then Result:= SkipBalancedFwd(S, Q)
     else if S[Q] = '^' then Result:= Q + 1
-    else if (S[Q] = '.') and (SkipWsFwd(S, Q + 1) <= Length(S)) and CharInSet(S[SkipWsFwd(S, Q + 1)], IDENT_START) then
+    else if (S[Q] = '.') and (SkipWsFwd(S, Q + 1) <= Length(S)) and IsNameStart(S[SkipWsFwd(S, Q + 1)]) then
     begin
       Result:= SkipWsFwd(S, Q + 1);
-      while (Result <= Length(S)) and CharInSet(S[Result], IDENT_PART) do Inc(Result);
+      while (Result <= Length(S)) and IsNameChar(S[Result]) do Inc(Result);
     end
     else Exit;
   end;
@@ -808,7 +806,7 @@ begin
     if (S[P] <> '.') or not RecordOf(TypeText, From, Rec, Hit) then Exit;
     var First: Integer:= SkipWsFwd(S, P + 1);
     P:= First;
-    while (P <= Length(S)) and CharInSet(S[P], IDENT_PART) do Inc(P);
+    while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
     var M: TSymbol:= Hit.FindChildSymbolByName(Rec.Id, Copy(S, First, P - First));
     if (M.Id <= 0) or (M.Kind <> skField) then Exit((M.Id > 0) and IsRoutineKind(M.Kind) and not M.IsClassMethod);
     TypeText:= Trim(M.Signature);  { a record inside the record: go on }
@@ -1022,7 +1020,7 @@ begin
   if I = 0 then Exit;
   I:= SkipWsFwd(T, I + Length(' write '));
   var J: Integer:= I;
-  while (J <= Length(T)) and CharInSet(T[J], IDENT_PART) do Inc(J);
+  while (J <= Length(T)) and IsNameChar(T[J]) do Inc(J);
   Result:= Copy(T, I, J - I);
 end;
 
@@ -1035,8 +1033,8 @@ begin
   I:= Pos(AWord, AText);
   while I > 0 do
   begin
-    var Before: Boolean:= (I = 1) or not CharInSet(AText[I - 1], IDENT_PART);
-    var After: Boolean:= (I + Length(AWord) > Length(AText)) or not CharInSet(AText[I + Length(AWord)], IDENT_PART);
+    var Before: Boolean:= (I = 1) or not IsNameChar(AText[I - 1]);
+    var After: Boolean:= (I + Length(AWord) > Length(AText)) or not IsNameChar(AText[I + Length(AWord)]);
     if Before and After then Exit(True);
     I:= PosEx(AWord, AText, I + 1);
   end;
@@ -1228,7 +1226,7 @@ var
     if P = 0 then Exit(False);
     W:= Trim(Copy(ADecl, P + Length('absolute'), MaxInt));
     P:= 1;
-    while (P <= Length(W)) and CharInSet(W[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(P);
+    while (P <= Length(W)) and (IsNameChar(W[P]) or (W[P] = '.')) do Inc(P);
     W:= Copy(W, 1, P - 1);
     if W.Contains('.') then W:= Copy(W, W.LastIndexOf('.') + 2, MaxInt);
     Result:= SameText(W, AName);

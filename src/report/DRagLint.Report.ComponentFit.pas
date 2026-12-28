@@ -110,7 +110,7 @@ uses
 , System.Classes
 , System.Generics.Collections
 , System.Generics.Defaults
-, System.RegularExpressions
+, System.RegularExpressions, DRagLint.Core.NameRegEx
 , DRagLint.Core.Model
 , DRagLint.Convert.PropCache
 , DRagLint.Convert.PropTree

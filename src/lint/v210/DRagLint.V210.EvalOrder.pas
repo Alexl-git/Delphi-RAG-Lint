@@ -48,10 +48,11 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.Analysis.Purity
@@ -133,7 +134,7 @@ function FieldsOf(const ACsv: string): TArray<string>;
 begin
   Result:= nil;
   for var LName: string in ACsv.Split([',']) do
-    if IsValidIdent(Trim(LName)) then Result:= Result + [Trim(LName)];
+    if HasNameForm(Trim(LName)) then Result:= Result + [Trim(LName)];
 end;
 
 { True when a branch of AIf assigns a name its condition reads: the branch runs once. }
@@ -344,6 +345,14 @@ begin
   Result.Add(LOwn);
 end;
 
+{ True when ASymbol, the target of the bare word AWord, takes an index: such an accessor belongs to the brackets around the word. }
+function IsIndexedAccessor(const ASymbol: TSymbol; const AWord: string): Boolean;
+begin
+  if (ASymbol.Id = 0) or SameText(ASymbol.Name, AWord) then Exit(False);
+  var LValueParams: Integer:= if V210ReturnType(ASymbol.Signature) = '' then 1 else 0; { a setter also takes the value }
+  Result:= V210ParamMode(ASymbol.Signature, LValueParams) <> pmUnknown;
+end;
+
 function TOrderScan.OfIdent(const AIdent: TTSNode): TPart;
 begin
   Result:= Default(TPart);
@@ -352,7 +361,9 @@ begin
   begin
     var LSymbol: TSymbol;
     Result:= CallEffect(AIdent, AIdent, LSymbol);
-    if LSymbol.Id <> 0 then Exit;
+    { 2.11: D[E.Key]:= D[E.Key] + 1 with E of an inline var: the edge on E is that of the accessor of the default property }
+    if IsIndexedAccessor(LSymbol, U.Text(AIdent)) then Result:= Default(TPart)
+    else if LSymbol.Id <> 0 then Exit;
   end;
   var LTouch: TTouch;
   LTouch.Name:= U.Low(AIdent);

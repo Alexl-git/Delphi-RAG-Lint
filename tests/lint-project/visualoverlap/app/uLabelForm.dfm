@@ -176,7 +176,7 @@ object LabelForm: TLabelForm
     Width = 120
     Height = 21
   end
-  object OkOnBevel: TLabel
+  object HitOnBevel: TLabel
     Left = 8
     Top = 490
     Width = 105

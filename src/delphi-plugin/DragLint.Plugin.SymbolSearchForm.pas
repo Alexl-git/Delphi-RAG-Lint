@@ -32,27 +32,10 @@ function ShowSymbolSearch(const AExePath, ADbPath: string): string;
 { v0.42: build the symbol-search UI embedded in a dock-panel tab (non-modal).
   Double-click / Enter opens the symbol's source instead of returning a result.
   ADbArgs is a pre-built ' --db "x" --db "y"' string (multi-DB). }
-/// <summary><!-- drag-lint:auto sum -->v0.42: build the symbol-search UI embedded in a
-/// dock-panel tab (non-modal). Double-click / Enter opens the symbol's source instead of
-/// returning a result. ADbArgs is a pre-built ' --db "x" --db "y"' string (multi-DB).</summary>
-/// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
-/// <param name="AParent"><!-- drag-lint:auto type -->TWinControl</param>
-/// <param name="AExePath"><!-- drag-lint:auto type -->const string</param>
-/// <param name="ADbArgs"><!-- drag-lint:auto type -->const string</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create</para>
-/// <para>UI thread only -- touches AParent</para>
-/// <seealso cref="DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure CreateEmbeddedSymbolSearch(AOwner: TComponent; AParent: TWinControl; const AExePath, ADbArgs: string);
-
 implementation
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Math
   , DragLint.Plugin.SymbolRow
   , Vcl.Forms
@@ -60,7 +43,6 @@ uses
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
   , Winapi.Windows
-  , ToolsAPI
   , DragLint.Plugin.HoverForm
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.Settings
@@ -71,7 +53,6 @@ uses
 
 const
   SYMBOL_SEARCH_STALL_MS = 15000;
-  EMBEDDED_STATUS_H = 18;  { pixels at 96 dpi }
 
 type
   TSymbolItem = record
@@ -235,7 +216,7 @@ begin
   LDbs:= SplitSearchDbs(FDbArgs);
   if Length(LDbs) = 0 then
   begin
-    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;  // dl:ok empty-except@e961,try-except-swallowed@e961 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;  // dl:ok empty-except@e961 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
     Exit;
   end;
   { 1.70: every database the old `query --name` call searched, one `sql` run each, project first and the slow
@@ -273,7 +254,7 @@ begin
       if (AGen <> FGen) or (FList = nil) then Exit;
       if AExitCode < 0 then
       begin
-        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede,try-except-swallowed@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
         Exit;
       end;
       if (not AFallback) and SymbolSqlNeedsFallback(AOutput) then
@@ -284,13 +265,13 @@ begin
       if ParseSymbolSqlRows(AOutput, LRows) then AddRows(SearchDbLabel(LDb), LRows);
       if AIndex < High(LDbs) then
       begin
-        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a,try-except-swallowed@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
         RunDbAt(AGen, LDbs, AIndex + 1, LSql, LFallback, False);
       end
       else if FCut then
-        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263,try-except-swallowed@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
       else
-        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;  // dl:ok empty-except@8993,try-except-swallowed@8993 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;  // dl:ok empty-except@8993 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
     end);
 end;
 
@@ -351,12 +332,12 @@ end;
 
 procedure TSymbolSearchHandler.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if Key = 13 then
+  if Key = VK_RETURN then
   begin
     Key:= 0;
     Accept;
   end
-  else if Key = 27 then
+  else if Key = VK_ESCAPE then
   begin
     Key    := 0;
     FResult:= '';
@@ -381,43 +362,5 @@ begin
   end; // try
 end; // function
 
-{ ---- CreateEmbeddedSymbolSearch (dock tab) ---- }
-
-procedure CreateEmbeddedSymbolSearch(AOwner: TComponent; AParent: TWinControl; const AExePath, ADbArgs: string);
-var
-  Edit     : TEdit               ;
-  List     : TListView           ;
-  LblStatus: TLabel              ;
-  Handler  : TSymbolSearchHandler;
-begin
-  Edit:= TEdit.Create(AOwner);
-  Edit.Parent  := AParent;
-  Edit.Align   := alTop;
-  Edit.TextHint:= 'Type symbol name...';
-
-  LblStatus:= TLabel.Create(AOwner);
-  LblStatus.Parent  := AParent;
-  LblStatus.Align   := alBottom;
-  LblStatus.Layout  := tlCenter;
-  LblStatus.Caption := 'Type to search...';
-  LblStatus.AutoSize:= False;
-  LblStatus.Height  := LblStatus.ScaleValue(EMBEDDED_STATUS_H);
-
-  List:= TListView.Create(AOwner);
-  List.Parent       := AParent;
-  List.Align        := alClient;
-  List.ViewStyle    := vsReport;
-  List.ReadOnly     := True;
-  List.HideSelection:= False;
-  List.RowSelect    := True;
-
-  AddSymbolColumns(List);
-
-  { Owner = AOwner so the handler lives as long as the dock frame. FForm = nil
-    (no modal host); double-click opens the source via OpenSourceAt. }
-  Handler:= TSymbolSearchHandler.Create(AOwner, nil, Edit, List, LblStatus, AExePath, '');
-  Handler.FDbArgs  := ADbArgs;
-  Handler.FEmbedded:= True;
-end; // procedure
 
 end.

@@ -225,6 +225,7 @@
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.Manifest.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.BackupFile.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.ContextDefaults.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.LintBudget.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.StudioEnv.pas"/>
@@ -308,6 +309,8 @@
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Compliance.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

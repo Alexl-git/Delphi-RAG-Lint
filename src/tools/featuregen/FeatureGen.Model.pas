@@ -72,7 +72,7 @@ type
   end;
 
   /// <summary>The verbose help of an entry (help{}, FEATHELP24).</summary>
-  /// <remarks>What / When / Example are required on every shipped, experimental or internal hand entry; Flags when a cli surface lists flags. Any text may hold {{shot:n}} markers.</remarks>
+  /// <remarks>What / When / Example are required on every shipped, experimental or internal hand entry; Flags when a cli surface lists flags. Any text may hold {{shot:n}} markers, and {{questions}} for the ids of all report questions.</remarks>
   THelp = record
     /// <summary>What the feature does, naming its command (cli verb, menu path, MCP tool ...).</summary>
     What: string;
@@ -463,6 +463,49 @@ begin
   end;
 end;
 
+const
+  { in a help text: the ids of all report questions, from the family file, so no text lists them by hand }
+  QUESTIONS_MARK = '{{questions}}';
+  QUESTIONS_FILE = 'features\families\chart-questions.json';
+
+{ `butterfly`, `who-calls` and `path` }
+function QuestionList(const pRepo: string): string;
+begin
+  Result := '';
+  var lFile := TPath.Combine(pRepo, QUESTIONS_FILE);
+  if not TFile.Exists(lFile) then
+    Exit;
+  var lRoot := ReadJsonFile(lFile);
+  try
+    var lChildren := lRoot.FindValue('children');
+    if lChildren is not TJSONObject then
+      Exit;
+    var lAll := TJSONObject(lChildren);
+    for var i := 0 to lAll.Count - 1 do
+    begin
+      if i > 0 then
+        Result := Result + (if i = lAll.Count - 1 then ' and ' else ', ');
+      Result := Result + '`' + lAll.Pairs[i].JsonString.Value + '`';
+    end;
+  finally
+    lRoot.Free;
+  end;
+end;
+
+{ puts the list of the questions in the place of its mark }
+procedure FillQuestions(const pRepo: string; var pHelp: THelp);
+begin
+  if not string.Join('', HelpTexts(pHelp)).Contains(QUESTIONS_MARK) then
+    Exit;
+  var lList := QuestionList(pRepo);
+  pHelp.What := pHelp.What.Replace(QUESTIONS_MARK, lList);
+  pHelp.When := pHelp.When.Replace(QUESTIONS_MARK, lList);
+  pHelp.Example := pHelp.Example.Replace(QUESTIONS_MARK, lList);
+  pHelp.Flags := pHelp.Flags.Replace(QUESTIONS_MARK, lList);
+  for var i := 0 to High(pHelp.More) do
+    pHelp.More[i] := pHelp.More[i].Replace(QUESTIONS_MARK, lList);
+end;
+
 procedure TRegistry.Load(const pRepo: string);
 var
   lFiles: TArray<string>;
@@ -490,6 +533,7 @@ begin
       finally
         lRoot.Free;
       end;
+      FillQuestions(pRepo, lE.Help);
       for lRow in FGroups do
         if lRow.Id = lE.Group then
           lE.GroupTitle := lRow.Title;
