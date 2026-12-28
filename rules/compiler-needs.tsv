@@ -15,9 +15,11 @@ approx-constant	23	text	System.Math/System	the unit Math or System
 argument-equals-default	0	any
 argument-exception-unknown-parameter	0	any
 argument-narrows	0	any
+arguments-in-swapped-order	0	any
 asm-without-win64-variant	23	silent
 assert-call	0	any
 assert-with-side-effect	0	any
+assign-misses-property	0	any
 assign-override-unsafe-cast	0	any
 assignment-narrows	0	any
 bad-bit-mask	0	any
@@ -117,6 +119,7 @@ datamodule-ui-unit-in-uses	0	any
 dataset-active-in-form	0	any
 dataset-edit-without-post	0	any
 dataset-event-reenters	0	any
+dataset-field-unknown	0	any
 dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
@@ -252,6 +255,7 @@ equals-without-gethashcode	20	silent
 equals-without-nil-check	0	any
 evaluation-order-dependence	0	any
 event-call-without-assigned	0	any
+event-never-fired	0	any
 except-handler-order	0	any
 except-only-reraises	0	any
 exception-as-loop-control	14	text	/Use TryStrTo\w+, which returns False instead	Use StrToIntDef with a value that cannot occur, or Val, which returns an error position
@@ -568,6 +572,7 @@ property-accessor-name	0	any
 property-getter-with-effect	0	any
 property-reads-other-field	0	any
 property-references-itself	0	any
+property-replaces-owned-object	0	any
 public-field	0	any
 public-writable-field	0	any
 query-in-loop	0	any

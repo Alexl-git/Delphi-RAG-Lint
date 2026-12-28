@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
+- Five new rules about what a class promises, lint-all only. On: `event-never-fired` (no code calls the event) and `assign-misses-property` (`Assign`, `AssignTo`, `CopyFrom` or `Clone` leaves out a published property). Off: `property-replaces-owned-object`, `arguments-in-swapped-order` and `dataset-field-unknown`. See docs/wiki/class-contract-rules.md.
 
 ## v2.10.0 -- 2026-12-28
 

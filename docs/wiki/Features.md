@@ -170,7 +170,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
 | field-repo | 11 | - |
-| firedac | 7 | 3 |
+| firedac | 8 | 3 |
 | metrics | 8 | - |
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
@@ -248,6 +248,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
+| [Forgotten events, incomplete Assign, replaced objects: five rules](class-contract-rules) | `lint-all` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form Check](form-check) | drag-lint > Form Check > This form; drag-lint > Form Check > All forms of the project; `form-check` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |

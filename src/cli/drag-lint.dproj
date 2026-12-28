@@ -603,6 +603,13 @@
         <DCCReference Include="..\lint\v300\DRagLint.V300.CodePageText.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.DatasetReenter.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.FormComment.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.AssignGaps.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.ClassMembers.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.DatasetFields.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.OwnedProperty.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.ScanRules.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.SilentEvent.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.SwappedArguments.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CallFacts.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.FileAndRegistry.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ProcessHandles.pas"/>
