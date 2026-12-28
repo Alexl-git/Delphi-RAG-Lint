@@ -3,22 +3,13 @@ unit DRagLint.LSP.Completion;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.JSON
+  System.JSON
   , System.IOUtils
   , System.Generics.Collections
-  , System.StrUtils
   , System.Types
   , DRagLint.Core       .Model
   , DRagLint.Core       .Interfaces
   , DRagLint.Lint       .Linter
-  , DRagLint.Resolver   .TypeAt
-  , DRagLint.Diagnostics.AstChecks
-  , DRagLint.Diagnostics.CloneChecks
-  , DRagLint.Lint       .Config
-  , DRagLint.Symbol     .Describe  { one shared type describer -- hover uses it too }
-  , DRagLint.Lint       .ReviewMarker
   , DRagLint.Lint       .TargetCompiler  { TTargetRuleGate: the target-compiler gate of BuildDiagnostics (1.38) }
   ;
 
@@ -479,6 +470,15 @@ function PathToFileUri(const APath: string): string;
 implementation
 
 uses
+  DRagLint.Lint.ReviewMarker,
+  DRagLint.Symbol.Describe, { one shared type describer -- hover uses it too }
+  DRagLint.Lint.Config,
+  DRagLint.Diagnostics.CloneChecks,
+  DRagLint.Diagnostics.AstChecks,
+  DRagLint.Resolver.TypeAt,
+  System.StrUtils,
+  System.Classes,
+  System.SysUtils,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Doc.Regions
   , DRagLint.Core.DirWalk { ParentDirOrEmpty: the config walk stops at the drive / UNC root }
@@ -562,14 +562,12 @@ end;
 class function TLspCompletion.StripParamModifier(const AName: string): string;
 const
   Modifiers: array[0..3] of string = ('const ', 'var ', 'out ', 'constref ');
-var
-  I: Integer;
 begin
   Result:= AName;
-  for I:= 0 to High(Modifiers) do
-    if StartsText(Modifiers[I], Result) then
+  for var Item in Modifiers do
+    if StartsText(Item, Result) then
     begin
-      Result:= Trim(Copy(Result, Length(Modifiers[I]) + 1, MaxInt));
+      Result:= Trim(Copy(Result, Length(Item) + 1, MaxInt));
       Break;
     end;
 end;
@@ -735,7 +733,6 @@ function EnclosingTypeDescendsFrom(const AStores: TArray<ISymbolStore>; const AF
 const
   MAX_OWNER_WALK = 16; // nesting depth of enclosing symbols climbed before giving up
 var
-  I, J  : Integer            ;
   St    : ISymbolStore       ;
   FileId: Int64              ;
   Sym   : TSymbol            ;
@@ -745,9 +742,8 @@ var
 begin
   Result:= False;
   if ATypeName = '' then Exit;
-  for I:= 0 to High(AStores) do
+  for St in AStores do
   begin
-    St:= AStores[I];
     if St = nil then Continue;
     FileId:= St.FindFileIdByPath(AFile);
     if FileId <= 0 then Continue;          // not the store that owns this file
@@ -771,8 +767,8 @@ begin
 
     if SameText(Owner.Name, ATypeName) then Exit(True);
     Anc:= St.GetTransitiveAncestors(Owner.Id);
-    for J:= 0 to High(Anc) do
-      if Anc[J].MatchesName(ATypeName) then Exit(True); { alias AND its target }
+    for var Item in Anc do
+      if Item.MatchesName(ATypeName) then Exit(True); { alias AND its target }
     Exit;   // the owning store answered; no other store can improve on it
   end;
 end;
@@ -800,7 +796,6 @@ var
   Sym       : TSymbol        ;
   ScopeSym  : TSymbol        ;
   ScopeStore: ISymbolStore   ;
-  SIdx      : Integer        ;
   Emitted   : Integer        ;
   SameUnit  : Boolean        ;
   AllowProt : Boolean        ;
@@ -847,7 +842,7 @@ begin
     for `Foo.` and 'FI' for `Foo.FI`, and in both the character before it is the
     dot that makes this member completion. }
   I:= Length(SubLine);
-  while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I >= 1) and IsNameChar(SubLine[I]) do Dec(I);
   PrefixStr:= Copy(SubLine, I + 1, Length(SubLine) - I);
 
   // Skip whitespace to the left of the typed prefix.
@@ -863,7 +858,7 @@ begin
     // LhsEnd is now at the last char of the LHS expression.
     // Walk left while identifier chars or dot (Foo.Bar etc.).
     I:= LhsEnd;
-    while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+    while (I >= 1) and (IsNameChar(SubLine[I]) or (SubLine[I] = '.')) do Dec(I);
     LhsStr:= Copy(SubLine, I + 1, LhsEnd - I);
 
     if LhsStr = '' then Exit;
@@ -930,14 +925,14 @@ begin
       ones the user is most likely to want. }
     Emitted:= 0;
     var Shadow: ICopyShadow:= LoadShadow(AStores); { 1.67 COND-READ: a copied unit's names come once, from the project copy }
-    for SIdx:= 0 to High(AStores) do
+    for var Item in AStores do
     begin
-      if AStores[SIdx] = nil then Continue;
-      Matches:= AStores[SIdx].FindSymbolsByPrefix(PrefixStr, 50);
-      Matches:= KeepSymbols(Shadow, AStores[SIdx].DbPath, AStores[SIdx], Matches);
+      if Item = nil then Continue;
+      Matches:= Item.FindSymbolsByPrefix(PrefixStr, 50);
+      Matches:= KeepSymbols(Shadow, Item.DbPath, Item, Matches);
       for Sym in Matches do
       begin
-        Result.AddElement(MakeCompletionItem(Sym, AStores[SIdx]));
+        Result.AddElement(MakeCompletionItem(Sym, Item));
         Inc(Emitted);
         if Emitted >= 200 then Exit;   // hard ceiling: this is on the typing path
       end;
@@ -966,12 +961,10 @@ var
   InSigParenStr: string         ;
   SigParenStart: Integer        ;
   Groups       : TStringDynArray;
-  GrpIdx       : Integer        ;
   Grp          : string         ;
   ColonPos     : Integer        ;
   NamesStr     : string         ;
   Names        : TStringDynArray;
-  NIdx         : Integer        ;
   NName        : string         ;
 begin
   Result:= nil;
@@ -1019,7 +1012,7 @@ begin
   CalleeEnd:= OpenParenCol - 1;
   while (CalleeEnd >= 1) and CharInSet(LineText[CalleeEnd], [' ', #9]) do Dec(CalleeEnd);
   I:= CalleeEnd;
-  while (I >= 1) and CharInSet(LineText[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+  while (I >= 1) and (IsNameChar(LineText[I]) or (LineText[I] = '.')) do Dec(I);
 
   if CalleeEnd < 1 then
   begin
@@ -1086,18 +1079,18 @@ begin
 
       // Split on ';' (Delphi param groups: a, b: Integer; c: string).
       Groups:= SplitString(InSigParenStr, ';');
-      for GrpIdx:= 0 to High(Groups) do
+      for var Elem in Groups do
       begin
-        Grp:= Trim(Groups[GrpIdx]);
+        Grp:= Trim(Elem);
         if Grp = '' then Continue;
         // Get names before the colon.
         ColonPos:= Pos(':', Grp);
         NamesStr:= if ColonPos > 0 then Copy(Grp, 1, ColonPos - 1) else Grp;
         // Split on ',' to get individual names.
         Names:= SplitString(NamesStr, ',');
-        for NIdx:= 0 to High(Names) do
+        for var Item in Names do
         begin
-          NName:= Trim(Names[NIdx]);
+          NName:= Trim(Item);
           NName:= StripParamModifier(NName);
           if NName <> '' then Params.Add(NName);
         end;
@@ -1720,9 +1713,9 @@ begin
     Lines.Text:= TSourceFile.ReadAllText(AFile, TEncoding.ANSI);
 
     { Process each diagnostic in the range to create code actions. }
-    for var I := 0 to ADiagnostics.Count - 1 do
+    for var Item in ADiagnostics do
     begin
-      Diag:= ADiagnostics.Items[I] as TJSONObject;
+      Diag:= Item as TJSONObject;
       if Diag = nil then Continue;
 
       { Extract diagnostic properties. }
@@ -1787,7 +1780,11 @@ begin
       var ExistingMarkers := TReviewMarkers.Parse(LineText);
       var AlreadyMarked := False;
       for var M in ExistingMarkers do
-        if SameText(M.RuleId, DiagCode) then begin AlreadyMarked:= True; Break; end;
+        if SameText(M.RuleId, DiagCode) then
+        begin
+          AlreadyMarked:= True;
+          Break;
+        end;
       if AlreadyMarked then Continue;
 
       { Generate the new line with the marker inserted. The message is used as the
@@ -2012,8 +2009,8 @@ begin
   var FileUri: string:= PathToFileUri(AFile);
   for var I: Integer:= 0 to ADiagnostics.Count - 1 do
   begin
-    if ADiagnostics.Items[I] is not TJSONObject then Continue;
-    var Diag: TJSONObject:= ADiagnostics.Items[I] as TJSONObject;
+    if ADiagnostics[I] is not TJSONObject then Continue;
+    var Diag: TJSONObject:= ADiagnostics[I] as TJSONObject;
     if not SameText(Diag.GetValue<string>('code', ''), MISSING_USES_RULE) then Continue;
     var DLine: Integer:= Diag.GetValue<Integer>('range.start.line', -1) + 1;
     if (DLine < AStartLine) or (DLine > AEndLine) then Continue;
@@ -2022,8 +2019,8 @@ begin
     var Fixes: TJSONArray:= Data.GetValue('fixes') as TJSONArray;
     for var J: Integer:= 0 to Fixes.Count - 1 do
     begin
-      if Fixes.Items[J] is not TJSONObject then Continue;
-      var Fx: TJSONObject:= Fixes.Items[J] as TJSONObject;
+      if Fixes[J] is not TJSONObject then Continue;
+      var Fx: TJSONObject:= Fixes[J] as TJSONObject;
       var At: TJSONObject:= TJSONObject.Create;
       At.AddPair('line'     , TJSONNumber.Create(Fx.GetValue<Integer>('line', 0)));
       At.AddPair('character', TJSONNumber.Create(Fx.GetValue<Integer>('character', 0)));

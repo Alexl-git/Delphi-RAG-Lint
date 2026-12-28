@@ -15,8 +15,7 @@ unit DRagLint.FormsMap.Dfm;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Storage.SQLite
@@ -667,7 +666,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  System.SysUtils,
   System.StrUtils
   , System.IOUtils
   , System.Generics.Defaults
@@ -811,7 +810,7 @@ function TFormDfmTree.LoadFromIndexOrFile(const APath: string; const AStores: ar
 var
   St   : TSQLiteSymbolStore;
   Fid  : Int64;
-  Nodes: TArray<TDfmNavNodeRow>;
+  Rows : TArray<TDfmNavNodeRow>;
   Props: TArray<TDfmNavPropRow>;
 begin
   Result:= False;
@@ -823,8 +822,8 @@ begin
       if Fid <= 0 then Continue;
       { a stale index is not evidence: the indexer's own currency rule }
       if not St.FileStampIsCurrent(APath, FileMTimeUnix(APath), TFile.GetSize(APath)) then Break;
-      if not St.GetDfmNav(Fid, Nodes, Props) then Break;
-      LoadFromRows(Nodes, Props);
+      if not St.GetDfmNav(Fid, Rows, Props) then Break;
+      LoadFromRows(Rows, Props);
       Result:= True;
       Break;
     end;
@@ -852,19 +851,19 @@ begin
     N.CollProp := ANodes[I].CollProp;
     Made[I]:= N;
   end;
-  for I:= 0 to High(AProps) do
-    if InRange(AProps[I].Node, 0, High(Made)) then
-      Made[AProps[I].Node].Props.AddPair(AProps[I].Name, AProps[I].Value);
+  for var Item in AProps do
+    if InRange(Item.Node, 0, High(Made)) then
+      Made[Item.Node].Props.AddPair(Item.Name, Item.Value);
   BuildIndexes;
 end;
 
 procedure TFormDfmTree.LoadFromLines(const ALines: TArray<string>);
 var
-  Nodes: TArray<TDfmNavNodeRow>;
+  Rows : TArray<TDfmNavNodeRow>;
   Props: TArray<TDfmNavPropRow>;
 begin
-  ScanDfmNav(ALines, Nodes, Props);
-  LoadFromRows(Nodes, Props);
+  ScanDfmNav(ALines, Rows, Props);
+  LoadFromRows(Rows, Props);
 end;
 
 class procedure TFormDfmTree.AddMulti(ADict: TObjectDictionary<string, TList<TFormDfmNode>>; const AKey: string; ANode: TFormDfmNode);

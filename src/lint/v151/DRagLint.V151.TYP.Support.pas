@@ -20,8 +20,7 @@ unit DRagLint.V151.TYP.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -60,8 +59,9 @@ function TypCheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
-  System.Classes
-  , System.RegularExpressions
+  System.SysUtils
+  , System.Classes
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , TreeSitter
   , DRagLint.Core.Interfaces

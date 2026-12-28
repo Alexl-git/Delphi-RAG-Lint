@@ -7,7 +7,6 @@ unit DRagLint.Lint.SharedScope;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
@@ -620,10 +619,11 @@ function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Lint.SharedUnit,  { TSharedUnit.ProjectsOf -- the header-declared projects }
   DRagLint.Lint.ProjectChecks.Parse,  { ReadDCCReferences / FindSiblingProgramFile -- what an unindexed peer lists }
   DRagLint.Index.Closure,  { TClosureResolver.ProjectSearchPaths -- the folders an unindexed peer searches }

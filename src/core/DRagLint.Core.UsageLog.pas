@@ -19,8 +19,6 @@ unit DRagLint.Core.UsageLog;
 
 interface
 
-uses
-  System.SysUtils;
 
 const
   /// <summary>Environment switch: the value '0' disables the usage log.</summary>
@@ -122,6 +120,7 @@ function BuildGainReport(const ALogPath, ASince: string; AAsJson: Boolean): stri
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.FileTime,

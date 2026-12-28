@@ -15,8 +15,7 @@ unit DRagLint.Charts.Exceptions;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index
   , DRagLint.Charts.Source
   ;
@@ -733,7 +732,8 @@ function IntsText(const pValues: TArray<Integer>): string;
 implementation
 
 uses
-  System.RegularExpressions
+  System.SysUtils
+  , System.RegularExpressions
   , System.Math
   , System.Generics.Defaults
   , DRagLint.Core.Model  // dl:ok uses-global-census@64a5 -- REVIEWED 2026-10-26 (XT-RAISE): uses Core.Model only for the REF_KIND_* constants, the one declaration the extractor writes and this chart reads
@@ -791,10 +791,10 @@ begin
   if not pUnique then
     Exit;
   var N:= 0;
-  for var K:= 0 to Length(Result) - 1 do
-    if (N = 0) or (Result[N - 1] <> Result[K]) then
+  for var Item in Result do
+    if (N = 0) or (Result[N - 1] <> Item) then
     begin
-      Result[N]:= Result[K];
+      Result[N]:= Item;
       Inc(N);
     end;
   SetLength(Result, N);

@@ -128,7 +128,6 @@ function EnumMembersPreview(const ASym: TSymbol; const AStore: ISymbolStore): st
 var
   Kids : TArray<TSymbol>;
   Parts: TStringList    ;
-  i    : Integer        ;
   Shown: Integer        ;
 begin
   Result:= '';
@@ -138,15 +137,15 @@ begin
   Parts:= TStringList.Create;
   try
     Shown:= 0;
-    for i:= 0 to High(Kids) do
+    for var Item in Kids do
     begin
-      if Kids[i].Kind <> skEnumValue then Continue;
+      if Item.Kind <> skEnumValue then Continue;
       if Shown >= MAX_ENUM_MEMBERS then
       begin
         Parts.Add('...');
         Break;
       end;
-      Parts.Add(Kids[i].Name);
+      Parts.Add(Item.Name);
       Inc(Shown);
     end;
     if Shown > 0 then Result:= String.Join(', ', Parts.ToStringArray);

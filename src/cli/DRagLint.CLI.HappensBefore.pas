@@ -245,7 +245,7 @@ begin
   if not ParseArgs(Args, Error, BadFlag) then
   begin
     if BadFlag = '' then Exit(Usage(Error));
-    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+    WriteUnknownOption(BadFlag);
     Exit(EXIT_UNKNOWN_FLAG);
   end;
   if Args.ShowHelp then

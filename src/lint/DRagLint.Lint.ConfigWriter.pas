@@ -372,6 +372,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.StrUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile;
@@ -691,7 +692,7 @@ end;
 class function TLintConfigWriter.ParamTextError(const AName, AText: string): string;
 begin
   Result:= '';
-  if SameText(AName, PARAM_EXCEPTION_CLASS) and (Trim(AText) <> '') and not IsValidIdent(Trim(AText), True) then
+  if SameText(AName, PARAM_EXCEPTION_CLASS) and (Trim(AText) <> '') and not HasNameForm(Trim(AText), True) then
     Result:= 'exception_class "' + Trim(AText) + '" is not a Pascal class name (index-possibly-out-of-range); nothing was saved.';
 end;
 
@@ -896,7 +897,7 @@ begin
     if (Root.GetValue('profiles') is not TJSONObject) then
     begin
       RemovedPair:= Root.RemovePair('profiles');
-      if RemovedPair <> nil then RemovedPair.Free;
+      RemovedPair.Free;
       Profs:= TJSONObject.Create;
       Root.AddPair('profiles', Profs);
     end

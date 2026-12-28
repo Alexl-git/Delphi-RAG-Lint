@@ -106,7 +106,6 @@ uses
   System.JSON,
   System.RegularExpressions,
   System.StrUtils,
-  System.Threading,
   FeatureGen.Output,
   DLT.Engine,
   DLT.Json,
@@ -114,7 +113,8 @@ uses
   DLT.Process,
   DLT.RuleCounts,
   DLT.V280examples28.Repository,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  DLT.Workers;
 
 const
   { reports on a small project without a library index: about the frame, not about the example }
@@ -124,7 +124,7 @@ const
   PROJECT_TEXT = '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>%s</MainSource></PropertyGroup><ItemGroup>'
     + '<DelphiCompile Include="%s"><MainSource>MainSource</MainSource></DelphiCompile>%s</ItemGroup></Project>';
   ENGINE_TIMEOUT_MS = 600000;
-  WORKERS = 2;  { compilers or engines at a time; more would starve the other test shards }
+  WORKERS = 8;  { compilers or engines at a time, as many as it had in the pool of the RTL; the limit of the run (DLT.Workers) guards the other shards }
   DB_NAME = 'example.sqlite';
   EXPLAINED = 'double-free';
   GOOD_FILE = '---~rule: a-rule~---~~# a-rule~~It matters.~~## Wrong~~```pascal~One;~```~~## Right~~```pascal~Two;~```~';
@@ -230,27 +230,21 @@ begin
     Result:= Result and MatchStr(TPath.GetExtension(Source.FileName), ['.pas', '.dfm', '.inc']);
 end;
 
-{ An exception of one item fails the test with its class, its text and the number of the item: TParallel says only "One or more errors occurred". }
+{ An exception of one item fails the test with its class, its text and the number of the item. }
 procedure InPool(pCount: Integer; const pWork: TProc<Integer>);
 begin
-  var Pool: TThreadPool:= TThreadPool.Create;
-  try
-    var Raised: TArray<string>;
-    SetLength(Raised, pCount);
-    Pool.SetMaxWorkerThreads(WORKERS);
-    TParallel.For(0, pCount - 1,
-      procedure(pIndex: Integer)
-      begin
-        try
-          pWork(pIndex);
-        except
-          on E: Exception do Raised[pIndex]:= Format('item %d: %s: %s'#13#10, [pIndex, E.ClassName, E.Message]);
-        end;
-      end, Pool);
-    Assert.AreEqual('', string.Join('', Raised));
-  finally
-    Pool.Free;
-  end;
+  var Raised: TArray<string>;
+  SetLength(Raised, pCount);
+  TDLWorkers.Run(pCount, WORKERS,
+    procedure(pIndex: Integer)
+    begin
+      try
+        pWork(pIndex);
+      except
+        on E: Exception do Raised[pIndex]:= Format('item %d: %s: %s'#13#10, [pIndex, E.ClassName, E.Message]);
+      end;
+    end);
+  Assert.AreEqual('', string.Join('', Raised));
 end;
 
 { The name of the form of a unit, from the form file beside it; '' = no form file. The IDE writes it behind the unit in the program

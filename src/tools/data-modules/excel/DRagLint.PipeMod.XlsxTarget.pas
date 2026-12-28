@@ -23,7 +23,6 @@ uses
   System.Generics.Collections,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire,
-  DRagLint.PipeMod.XlsxNames,
   DRagLint.PipeMod.XlsxWriter;
 
 type
@@ -159,6 +158,7 @@ const
 implementation
 
 uses
+  DRagLint.PipeMod.XlsxNames,
   DRagLint.Core.DirWalk,
   Winapi.Windows,
   System.IOUtils,

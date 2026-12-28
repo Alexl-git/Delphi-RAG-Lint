@@ -61,6 +61,12 @@ type
     /// processor time), and the rule still names the declaration that only one unit's implementation holds.</summary>
     [Test]
     procedure ManyUnitsWithTheSameNames;
+    /// <summary>A review marker for a rule that is off is not called unused: the rule did not run. A run that switches the rule on does call it unused.</summary>
+    [Test]
+    procedure MarkerOfARuleThatIsOff;
+    /// <summary>The references found by name carry the library routine they were bound to; a name nobody declares carries none.</summary>
+    [Test]
+    procedure NamedReferencesKnowTheirLibraryRoutine;
   end;
 
 implementation
@@ -69,6 +75,9 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Diagnostics,
+  DRagLint.Core.Interfaces,
+  DRagLint.Core.Model,
+  DRagLint.Storage.SQLite,
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
@@ -171,7 +180,7 @@ end;
 procedure TDLTV311SpeedTest.PutElevenKinds;
 begin
   Put('src\UA.pas', 'unit UA;~interface~uses UB;~var~  Total: Integer;~implementation~end.~');
-  Put('src\UB.pas', 'unit UB;~interface~uses UA;~implementation~end.~');
+  Put('src\UB.pas', 'unit UB;~interface~uses UA;~const~  SIZE_B = 1;~implementation~end.~');
   Put('src\UF.dfm', 'object Form1: TForm1~  Caption = ''F''~  object Button1: TButton~    Left = 8~    Top = 8~    Width = 75~    Height = 25~' +
     '    Caption = ''Button1''~  end~end~');
   Put('src\UF.pas', 'unit UF;~interface~uses Classes, Forms, StdCtrls, UA;~type~  TForm1 = class(TForm)~    Button1: TButton;~  private~' +
@@ -224,9 +233,10 @@ begin
   var Part: string:= LinesAbout(LintAll(['--rule', RULE_UNUSED]), '');
   Assert.AreEqual(LinesAbout(LintAll([]), RULE_UNUSED), Part);
   Assert.Contains(Part, '"goto-statement"');
-  Assert.Contains(Part, '"side-effect-in-short-circuit"', 'the marker of a rule that is off');
+  Assert.IsFalse(Part.Contains('side-effect-in-short-circuit'), 'the marker of a rule that is off cannot be judged: ' + Part);
   Assert.IsFalse(Part.Contains('writeln-in-gui-app'), 'a marker that suppresses a finding is called unused: ' + Part);
 end;
+
 procedure TDLTV311SpeedTest.ManyUnitsWithTheSameNames;
 const
   UNITS    = 100;
@@ -255,6 +265,44 @@ begin
   Assert.Contains(Text, 'ACOUNT');
 end;
 
-initialization  TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);
+procedure TDLTV311SpeedTest.MarkerOfARuleThatIsOff;
+const
+  OFF_RULES: array[0..7] of string = ('assert-with-side-effect', 'dfm-class-not-component', 'dfm-invalid-property-value', 'lookup-source-filtered',
+    'override-changes-default-param', 'query-name-with-effect', 'reset-misses-field', 'side-effect-in-short-circuit');
+begin
+  // positive-control: goto-statement
+  var Text: string:= 'unit UM;~interface~var~  GFirst: Integer;  // dl:ok goto-statement -- nothing here~';
+  for var Rule: string in OFF_RULES do Text:= Text + Format('  G%s: Integer;  // dl:ok %s -- nothing here~', [Rule.Replace('-', ''), Rule]);
+  Put('src\UM.pas', Text + 'implementation~end.~');
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'u.sqlite')], FWork);
+  var Usual: string:= LinesAbout(LintAll([]), RULE_UNUSED);
+  var AllOn: string:= LinesAbout(LintAll(['--enable', string.Join(',', OFF_RULES)]), RULE_UNUSED);
+  Assert.Contains(Usual, '"goto-statement"');
+  for var Rule: string in OFF_RULES do
+  begin
+    Assert.IsFalse(Usual.Contains('"' + Rule + '"'), Rule + ' did not run: ' + Usual);
+    Assert.Contains(AllOn, '"' + Rule + '"');
+  end;
+end;
+
+procedure TDLTV311SpeedTest.NamedReferencesKnowTheirLibraryRoutine;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'lib'));
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'src'));
+  Put('lib\LibU.pas', 'unit LibU;~interface~type~  TThing = class~  public~    procedure Go;~  end;~implementation~procedure TThing.Go;~begin~end;~end.~');
+  Put('src\UP.pas', 'unit UP;~interface~uses LibU;~procedure P(T: TThing);~implementation~procedure P(T: TThing);~begin~  T.Go;~  Nobody;~end;~end.~');
+  var Lib: string:= TPath.Combine(FWork, 'lib.sqlite');
+  var Db: string:= TPath.Combine(FWork, 'u.sqlite');
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'lib'), '--db', Lib, '--library-db', 'none'], FWork);
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', Db, '--library-db', Lib], FWork);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.Create(Db, True);
+  var Said: string:= '';
+  for var Ref: TReference in Store.FindRefsNamingInFiles(Store.GetAllFileIds, ['go', 'nobody']) do
+    if Ref.Kind = REF_KIND_CALL then Said:= Said + Ref.NameText + '=' + Ref.ExternalTarget + ';';
+  Assert.AreEqual('Go=LibU.TThing.Go;Nobody=;', Said);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);
 
 end.

@@ -9,8 +9,7 @@ unit DragLint.Plugin.RulesOptionsPage;
 interface
 
 uses
-  System.Classes
-  , Winapi.Messages
+  Winapi.Messages
   , Vcl.Controls
   , DragLint.Plugin.Settings
   , DragLint.Plugin.OptionsFrames

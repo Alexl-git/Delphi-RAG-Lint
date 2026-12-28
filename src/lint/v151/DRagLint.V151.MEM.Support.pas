@@ -558,6 +558,7 @@ type
     /// <param name="N">The call: the allocation or the clearing call.</param>
     /// <param name="AName">Lower-case name of the called routine.</param>
     /// <param name="AVar">Lower-case name of the pointer.</param>
+    /// <param name="AType">Type name of the pointer.</param>
     /// <returns>True only for direct neighbours; anything between them may have filled the record already.</returns>
     function IsFreshBlockPair(const N: TTSNode; const AName, AVar, AType: string): Boolean;
     function HasPrivateCopy(const ARoutine, AIdent, ACall: TTSNode): Boolean;
@@ -703,7 +704,7 @@ uses
   DRagLint.Lint.InReach,
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.QueryRules { DeclaredTypeAt }
   , DRagLint.Lint.RuleGuard
   ;

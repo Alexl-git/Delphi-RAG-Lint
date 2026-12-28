@@ -14,17 +14,106 @@ TDLV311chartBranchesTest.ThePictureShowsTheSideBranch
 TDLV311chartBranchesTest.TheSameConditionIsSaidOnce
 TDLV311chartBranchesTest.WhatIsNotCertainIsOnlyMarked
 TDLV311chartBranchesTest.WhatTheRequestCannotReachIsLeftOut
+@TDLV311chartCallersTest.ALongChainNamesThreePlaces
+	.Four
+	.Three
 TDLV311chartCallersTest.AnAmbiguousEdgeProvesNothing
+@TDLV311chartCallersTest.CallPathNamesTheCondition
+	.Calls
+	.RunTime
+@TDLV311chartCallersTest.ShortestPathNamesTheCondition
+	.Calls
+	.RunTime
+@TDLV311chartCallersTest.TheButterflyNamesTheCondition
+	.DotCallees
+	.DotCallers
+	.JsonCallees
+	.JsonCallers
+	.MermaidCallees
+	.MermaidCallers
+	.TextCallees
+	.TextCallers
+@TDLV311chartCallersTest.TheCallGraphNamesTheCondition
+	.Callees
+	.CalleesJson
+	.Callers
+	.CallersJson
+@TDLV311chartCallersTest.TheCallTreeNamesTheCondition
+	.Callees
+	.Callers
+@TDLV311chartCallersTest.TheCallTreePicturesNameTheCondition
+	.Dot
+	.Json
+	.Mermaid
 TDLV311chartCallersTest.ThePathNamesTheCondition
 @TDLV311chartCallersTest.ThePostIsACallerOfItsHandler
 	.Code
 	.FormFile
 TDLV311chartCallersTest.WhatItCallsNamesTheCondition
 TDLV311chartCallersTest.WhoCallsNamesTheCondition
+@TDLV311chartChangedTest.TheCallSaysItsConditionWasNotRead
+	.AskWhoCalls
+	.Butterfly
+	.CallGraph
+	.CallPath
+	.CallPathJson
+	.CallersJson
+	.CallersTree
+	.TreePicture
+	.Unchanged
+TDLV311chartClosedPipeTest.AnotherFailedWriteStaysFatal
+@TDLV311chartClosedPipeTest.TheRunEndsWithOneSentence
+	.Ask
+	.Butterfly
+	.CallGraph
+	.CallTree
+	.Cycles
+	.DocCoverage
+	.Graph
+	.Help
+	.Info
+	.Lint
+	.LintAll
+	.LongSql
+	.LongSqlJson
+	.Metrics
+	.Outline
+	.Query
+	.QueryJson
+	.Report
+	.Rules
+	.RulesJson
+	.Schema
+	.SchemaJson
+TDLV311chartFoldedTest.ACallWithADataStepStays
+@TDLV311chartFoldedTest.AComputingCallIsNoStep
+	.Format
+	.SameText
+	.Trim
+	.UpperCase
+TDLV311chartFoldedTest.OnlyTheConditionsOfTheProgramStay
+TDLV311chartFoldedTest.TheStepCountsItsOwnCalls
 TDLV311chartMessagesTest.AMissingPairNamesAPlaceOfTheUser
 TDLV311chartMessagesTest.NoTextNamesAFileOfTheSourceTree
 TDLV311chartMessagesTest.TheIndexBesideTheProjectIsTaken
 TDLV311chartMessagesTest.WithoutAnIndexTheCommandIsNamed
+TDLV311chartOneIndexTest.AClientIsToldThatItsServerIsMissing
+TDLV311chartOneIndexTest.AClientWithATransportUnitKeepsItsAnswer
+@TDLV311chartOneIndexTest.ARoutineStaysInTheProgram
+	.Handler
+	.Open
+	.ThroughACall
+TDLV311chartOneIndexTest.ARoutineWithoutADatabaseCall
+TDLV311chartOneIndexTest.AStatementWithoutTheColumnIsOnlyCounted
+@TDLV311chartOneIndexTest.OtherDataSetsReachTheirTable
+	.PrivateField
+	.TableComponent
+@TDLV311chartOneIndexTest.ScriptsWithoutTheTableDoNotStopTheAnswer
+	.FeedsFrom
+	.LandsWhere
+	.RoundTrip
+TDLV311chartOneIndexTest.TheColumnIsCheckedOnlyWithScripts
+TDLV311chartOneIndexTest.TheStatementsOfTheProgramAreFound
 TDLV311chartOneProgramTest.ACallWithoutParenthesesInAConditionIsAStep
 @TDLV311chartOneProgramTest.AClientReachesTheServer
 	.OnTheForm
@@ -38,3 +127,14 @@ TDLV311chartOneProgramTest.ATableWithoutAHandlerWritesByPost
 TDLV311chartOneProgramTest.TheAttachedHandlerIsFired
 TDLV311chartOneProgramTest.TheColumnIsCheckedOnlyWithScripts
 TDLV311chartOneProgramTest.ThePictureHasOneLaneForTheProgram
+TDLV311chartServersTest.ADataSetInAFieldReachesItsDataService
+@TDLV311chartServersTest.AServerWithoutDataServicesIsReadByItsTexts
+	.DataSetOnTheForm
+	.Reads
+TDLV311chartServersTest.ATableTheServerNeverNames
+TDLV311chartServersTest.AnIndexThatIsNoServerIsNamed
+TDLV311chartServersTest.SwappedIndexesAreRefused
+TDLV311chartServersTest.WhatIsMissingIsSaid
+TDLV311chartUnknownOptionTest.AnOptionOfAnotherVerb
+TDLV311chartUnknownOptionTest.AsJson
+TDLV311chartUnknownOptionTest.EveryVerbNamesTheOptionAndListsItsOwn

@@ -275,13 +275,13 @@ begin
   Result:= Default(TOrmFileChange);
   Result.FileName:= pFileName;
   Result.NewText:= pText;
-  if not Exists then
-    Result.Kind:= ockNew
-  else
+  if Exists then
   begin
     Result.OldText:= ReadSourceFileText(pFileName);
     Result.Kind:= if Result.OldText = pText then ockUnchanged else ockChanged;
-  end;
+  end
+  else
+    Result.Kind:= ockNew;
 end;
 
 { True when pDir is the COMMON\OBJECTS folder or inside it: made absolute, '/' read as '\', compared whole-folder (so

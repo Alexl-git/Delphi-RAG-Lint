@@ -3,15 +3,11 @@ unit DRagLint.Project.Resolver;
 interface
 
 uses
-  System.SysUtils
-  , System.StrUtils
-  , System.RegularExpressions
-  , System.Classes
+  System.RegularExpressions
   , System.IOUtils
   , System.Generics.Collections
   , System.Win     .Registry
   , Winapi.Windows
-  , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   ;
 
 const
@@ -41,24 +37,6 @@ function IsBdsStudioInstalled(const AStudio: string): Boolean;
 /// <param name="AStudio">A BDS key, e.g. '37.0'.</param>
 /// <returns>False only for a key with no RootDir at all.</returns>
 function IsBdsStudioRegistered(const AStudio: string): Boolean;
-
-/// <summary>Whether text found where a path is expected can be handed to TPath at
-/// all: TPath.Combine and IsPathRooted RAISE on anything else, and the exception
-/// would abort the whole index section.</summary>
-/// <param name="pText">A library path entry, or a literal a main-source scan took
-/// for an in-clause path.</param>
-/// <returns>False when empty or holding a character no path can
-/// hold (control characters, double quote, less-than, greater-than, pipe, wildcards).
-/// True says nothing about whether the folder exists.</returns>
-/// <remarks>
-/// Pure and thread-safe; never raises.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths (DRagLint.Project.Resolver.pas)</para>
-/// <para>Returns: (pText &lt;&gt; '') and TPath.HasValidPathChars(pText, False)</para>
-/// <para>Touches: file system</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function IsUsablePathText(const pText: string): Boolean;
 
 type
   // Resolves the set of folders that should be scanned for a Delphi project.
@@ -539,6 +517,10 @@ type
 implementation
 
 uses
+  System.Classes,
+  System.StrUtils,
+  System.SysUtils,
+  DRagLint.Core.StudioEnv,
   DRagLint.Core.Encoding, { TSourceFile }
   System.JSON;
 
@@ -808,6 +790,22 @@ begin
   Result:= Trim(ActiveBdsRegistry.RootDir(AStudio)) <> '';
 end;
 
+/// <summary>Whether text found where a path is expected can be handed to TPath at
+/// all: TPath.Combine and IsPathRooted RAISE on anything else, and the exception
+/// would abort the whole index section.</summary>
+/// <param name="pText">A library path entry, or a literal a main-source scan took
+/// for an in-clause path.</param>
+/// <returns>False when empty or holding a character no path can
+/// hold (control characters, double quote, less-than, greater-than, pipe, wildcards).
+/// True says nothing about whether the folder exists.</returns>
+/// <remarks>
+/// Pure and thread-safe; never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths (DRagLint.Project.Resolver.pas)</para>
+/// <para>Returns: (pText &lt;&gt; '') and TPath.HasValidPathChars(pText, False)</para>
+/// <para>Touches: file system</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsUsablePathText(const pText: string): Boolean;
 begin
   Result:= (pText <> '') and TPath.HasValidPathChars(pText, False);
@@ -1153,6 +1151,8 @@ begin
 end; // procedure
 
 procedure TProjectResolver.ReadDprUsesPaths(const ADprPath: string; AList: TList<string>);
+const
+  IN_QUOTE = ' in ''';
 var
   Content: string;
   BaseDir: string;
@@ -1170,9 +1170,9 @@ begin
   P:= 1;
   while True do
   begin
-    P:= Pos(' in ''', Content, P);
+    P:= Pos(IN_QUOTE, Content, P);
     if P = 0 then Break;
-    StartQ:= P + 4; // points to opening quote
+    StartQ:= P + Length(IN_QUOTE) - 1; // points to opening quote
     EndQ:= PosEx('''', Content, StartQ + 1);
     if EndQ = 0 then Break;
     Quoted:= Copy(Content, StartQ + 1, EndQ - StartQ - 1);

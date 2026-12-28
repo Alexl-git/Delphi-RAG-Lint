@@ -170,6 +170,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.Core.BackupFile
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
@@ -2019,7 +2020,7 @@ begin
   Result:= string.Join(',', Names);
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@232a, cyclomatic-complexity@1cda, method-too-long@a851, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 656, the reason stands; REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@b844, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 656, the reason stands; REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -6172,8 +6173,7 @@ begin
   end;
   if Length(AAdded) = 0 then Exit;
 
-  TFile.Copy(CfgPath, CfgPath + '.bak', True);
-  ARes.Backups:= [CfgPath + '.bak'];
+  ARes.Backups:= [KeepBackupOf(CfgPath)];
   TManifestIO.SaveEdits(OrigText, M, CfgPath);
   ARes.Edited:= [CfgPath];
   var Sibling: string:= PairedManifestPath(CfgPath);

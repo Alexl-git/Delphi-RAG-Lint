@@ -179,16 +179,16 @@ begin
   begin
     for VLine in RenderCalcGenText(pPlan) do
       Writeln(VLine);
-    if not pOptions.Write then
-      Writeln(DRY_RUN_LINE)
-    else
+    if pOptions.Write then
     begin
       Writeln('applied ', pRun.Applied, ', written ', if pRun.Written then 1 else 0);
       if pRun.Written then
         Writeln('written ', pPlan.Plan.FileName);
       for VBackup in pRun.Backups do
         Writeln('backup ', VBackup);
-    end;
+    end
+    else
+      Writeln(DRY_RUN_LINE);
     Exit;
   end;
   VRoot := TJSONObject.ParseJSONValue(RenderCalcGenJson(pPlan)) as TJSONObject;

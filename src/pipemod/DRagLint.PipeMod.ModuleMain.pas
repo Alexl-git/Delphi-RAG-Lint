@@ -19,7 +19,6 @@ unit DRagLint.PipeMod.ModuleMain;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   System.JSON,
   DRagLint.PipeMod.Driver;
@@ -118,6 +117,7 @@ function PmConnSecrets(const pConn: TJSONObject): TArray<string>;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.DirWalk,
   Winapi.Windows,

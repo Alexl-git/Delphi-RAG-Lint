@@ -93,7 +93,10 @@ uses
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
   DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
-  DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas';
+  DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
+  DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas';
 
 const
   ORM3_SERVER_FILE = 'C:\Projects\DB\ORM3\SERVER\uDLLookupCache_SERVER.PAS';

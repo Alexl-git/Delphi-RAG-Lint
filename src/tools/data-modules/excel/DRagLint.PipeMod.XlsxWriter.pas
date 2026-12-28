@@ -23,8 +23,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire,
-  DRagLint.PipeMod.XlsxNames;
+  DRagLint.PipeMod.Wire;
 
 const
   /// <summary>Characters in one cell.</summary>
@@ -96,22 +95,11 @@ type
     procedure Close;
   end;
 
-/// <summary>The column letters of a 1-based column index (1 -> A, 16384 -> XFD).</summary>
-/// <param name="pCol">The column, at least 1.</param>
-/// <returns>The letters.</returns>
-function XlsxColumnRef(pCol: Integer): string;
-
 /// <summary>Escapes a text for a t element (6.4): &amp; &lt; &gt; as entities; characters XML 1.0 forbids and CR as
 /// _xHHHH_; a literal _xHHHH_ as _x005F_xHHHH_ (the reader's XlsxUnescapeXString inverts both).</summary>
 /// <param name="pText">The text; must be well-formed UTF-16 (the caller checks).</param>
 /// <returns>The escaped text.</returns>
 function XlsxEscapeText(const pText: string): string;
-
-/// <summary>The column width of 6.5: clamp(size, 8, 60) for text with a size, 30 for text without, 12 for dates and
-/// numbers, 20 for timestamps, 8 for booleans.</summary>
-/// <param name="pColumn">The column.</param>
-/// <returns>Width in characters.</returns>
-function XlsxColumnWidth(const pColumn: TPipeModColumn): Integer;
 
 /// <summary>Refuses a column the writer cannot hold (6.1 / 6.4): a bytes / blob / unsupported column is
 /// E_TYPE_UNSUPPORTED.</summary>
@@ -119,19 +107,6 @@ function XlsxColumnWidth(const pColumn: TPipeModColumn): Integer;
 /// <param name="pColumns">The columns.</param>
 /// <exception cref="EPipeModError">E_TYPE_UNSUPPORTED, or E_LIMIT for more than 16 384 columns or none.</exception>
 procedure XlsxCheckColumns(const pTable: string; const pColumns: TArray<TPipeModColumn>);
-
-/// <summary>The XML of one cell (6.4), or '' for a NULL / an empty text (no c element).</summary>
-/// <param name="pTable">Table (for messages).</param>
-/// <param name="pColumn">The column.</param>
-/// <param name="pCol">1-based column index.</param>
-/// <param name="pRowNum">1-based sheet row number.</param>
-/// <param name="pValue">The value.</param>
-/// <param name="pNote">What the cell gave up (xcnNone when it is exact).</param>
-/// <returns>The c element.</returns>
-/// <exception cref="EPipeModError">E_ROW for NaN / Inf and for a text longer than 32 767 characters;
-/// E_TEXT_ENCODING for a lone surrogate.</exception>
-function XlsxCellXml(const pTable: string; const pColumn: TPipeModColumn; pCol, pRowNum: Integer;
-  const pValue: TPipeModValue; out pNote: TXlsxCellNote): string;
 
 /// <summary>The XML of one data row: &lt;row r="n"&gt; with its cells, or &lt;row r="n"/&gt; when every cell is
 /// NULL.</summary>
@@ -151,11 +126,6 @@ function XlsxRowXml(const pTable: string; const pColumns: TArray<TPipeModColumn>
 /// <returns>The head; the part continues with data rows and ends with XLSX_SHEET_TAIL in the package.</returns>
 function XlsxSheetHead(const pColumns: TArray<TPipeModColumn>): string;
 
-/// <summary>xl/styles.xml: five cell formats -- 0 General, 1 header (bold), 2 date yyyy-mm-dd (164), 3 timestamp
-/// yyyy-mm-dd hh:mm:ss (165), 4 time hh:mm:ss (166).</summary>
-/// <returns>The part text.</returns>
-function XlsxStylesXml: string;
-
 /// <summary>Writes a complete .xlsx package (6.2): [Content_Types].xml, _rels/.rels, xl/workbook.xml,
 /// xl/_rels/workbook.xml.rels, xl/styles.xml, xl/worksheets/sheet1.xml .. sheetN.xml, in this order, deflated, time
 /// stamps fixed. No docProps, no sharedStrings, no calcChain, no theme.</summary>
@@ -167,6 +137,7 @@ procedure XlsxWritePackage(pOut: TStream; const pSheets: TArray<TXlsxPackageShee
 implementation
 
 uses
+  DRagLint.PipeMod.XlsxNames,
   System.Math,
   System.ZLib,
   DRagLint.PipeMod.CsvText;
@@ -401,6 +372,9 @@ end;
 
 { ---- names, references, escaping ---- }
 
+/// <summary>The column letters of a 1-based column index (1 -> A, 16384 -> XFD).</summary>
+/// <param name="pCol">The column, at least 1.</param>
+/// <returns>The letters.</returns>
 function XlsxColumnRef(pCol: Integer): string;
 var
   VCol: Integer;
@@ -424,11 +398,13 @@ begin
 end;
 
 function XlsxEscapeText(const pText: string): string;
+const
+  ROOM_FOR_ESCAPES = 16; { characters more than the text at the start; the builder grows by itself }
 var
   VOut: TStringBuilder;
   C: Char;
 begin
-  VOut := TStringBuilder.Create(Length(pText) + 16);
+  VOut := TStringBuilder.Create(Length(pText) + ROOM_FOR_ESCAPES);
   try
     for var i := 1 to Length(pText) do
     begin
@@ -468,6 +444,10 @@ begin
   Result := StringReplace(XlsxEscapeText(pText), '"', '&quot;', [rfReplaceAll]);
 end;
 
+/// <summary>The column width of 6.5: clamp(size, 8, 60) for text with a size, 30 for text without, 12 for dates and
+/// numbers, 20 for timestamps, 8 for booleans.</summary>
+/// <param name="pColumn">The column.</param>
+/// <returns>Width in characters.</returns>
 function XlsxColumnWidth(const pColumn: TPipeModColumn): Integer;
 begin
   case pColumn.Wire of
@@ -622,6 +602,16 @@ begin
   Result := PmCsvFieldOf(pColumn, pValue).Text;
 end;
 
+/// <summary>The XML of one cell (6.4), or '' for a NULL / an empty text (no c element).</summary>
+/// <param name="pTable">Table (for messages).</param>
+/// <param name="pColumn">The column.</param>
+/// <param name="pCol">1-based column index.</param>
+/// <param name="pRowNum">1-based sheet row number.</param>
+/// <param name="pValue">The value.</param>
+/// <param name="pNote">What the cell gave up (xcnNone when it is exact).</param>
+/// <returns>The c element.</returns>
+/// <exception cref="EPipeModError">E_ROW for NaN / Inf and for a text longer than 32 767 characters;
+/// E_TEXT_ENCODING for a lone surrogate.</exception>
 function XlsxCellXml(const pTable: string; const pColumn: TPipeModColumn; pCol, pRowNum: Integer;
   const pValue: TPipeModValue; out pNote: TXlsxCellNote): string;
 var
@@ -771,6 +761,9 @@ end;
 
 { ---- package parts ---- }
 
+/// <summary>xl/styles.xml: five cell formats -- 0 General, 1 header (bold), 2 date yyyy-mm-dd (164), 3 timestamp
+/// yyyy-mm-dd hh:mm:ss (165), 4 time hh:mm:ss (166).</summary>
+/// <returns>The part text.</returns>
 function XlsxStylesXml: string;
 begin
   Result := XML_HEAD + '<styleSheet xmlns="' + NS_MAIN + '">' +

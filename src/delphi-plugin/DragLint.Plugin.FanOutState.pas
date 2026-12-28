@@ -648,7 +648,6 @@ var
   Arr    : TJSONArray ;
   Obj    : TJSONObject;
   Fp, Cl : TJSONObject;
-  i      : Integer    ;
   F      : TFanOutFinding;
   List   : TList<TFanOutFinding>;
 begin
@@ -671,7 +670,7 @@ begin
                               [E.ClassName, E.Message]);
     end;
   end;
-  if not (Val is TJSONObject) then
+  if (Val is not TJSONObject) then
   begin
     Val.Free;
     if AResult.Reason = '' then
@@ -690,7 +689,7 @@ begin
     var NRArr: TJSONArray:= Root.GetValue('not_reportable') as TJSONArray;
     if NRArr <> nil then
       for var NRi: Integer:= 0 to NRArr.Count - 1 do
-        AResult.NotReportable:= AResult.NotReportable + [NRArr.Items[NRi].Value];
+        AResult.NotReportable:= AResult.NotReportable + [NRArr[NRi].Value];
     AResult.Compiled  := Root.GetValue<Boolean>('compiled', False);
 
     Fp:= Root.GetValue('fingerprint') as TJSONObject;
@@ -713,10 +712,10 @@ begin
     begin
       List:= TList<TFanOutFinding>.Create;
       try
-        for i:= 0 to Arr.Count - 1 do
+        for var Item in Arr do
         begin
-          if not (Arr.Items[i] is TJSONObject) then Continue;
-          Obj:= TJSONObject(Arr.Items[i]);
+          if (Item is not TJSONObject) then Continue;
+          Obj:= TJSONObject(Item);
           F.FilePath := Obj.GetValue<string>('file', '');
           F.Line     := Obj.GetValue<Integer>('line', 0);
           F.Col      := Obj.GetValue<Integer>('col', 0);

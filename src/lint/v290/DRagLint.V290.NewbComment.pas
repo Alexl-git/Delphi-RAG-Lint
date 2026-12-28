@@ -32,7 +32,7 @@ implementation
 uses
   System.SysUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , FireDAC.Comp.Client
   , DRagLint.Core.Interfaces

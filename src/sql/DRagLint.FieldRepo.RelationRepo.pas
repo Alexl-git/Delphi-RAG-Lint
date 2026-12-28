@@ -89,7 +89,6 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Schema;
 

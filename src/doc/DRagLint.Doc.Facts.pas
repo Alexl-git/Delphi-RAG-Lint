@@ -1210,6 +1210,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
 implementation
 
 uses
+  DRagLint.Core.FileTime, // SourceStampOf
   DRagLint.Doc.GitSince, // uses-movable: only the implementation reads it (SLZ-S07 owed, INT-W2b)
   DRagLint.Hover.Returns,
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol -- handler spans meet refs' CHARACTER columns
@@ -3407,7 +3408,7 @@ const
 type
   TSrcCacheEntry = record
     Path : string         ;
-    Stamp: TDateTime      ;
+    Stamp: TSourceStamp   ;
     Lines: TArray<string> ;
   end;
 
@@ -3433,29 +3434,19 @@ end;
 
 function SourceLines(const AFilePath: string): TArray<string>;
 var
-  Stamp: TDateTime;
+  Stamp: TSourceStamp;
   Slot : Integer  ;
 begin
   Result:= nil;
   if AFilePath = '' then Exit;
   GSrcFilesRead.Add(AFilePath); { asked for = depended on, whether or not the read succeeds }
-  try
-    Stamp:= System.IOUtils.TFile.GetLastWriteTime(AFilePath);
-  except  // dl:ok try-except-swallowed@8f3b, bare-except@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
-    Exit; { missing/unreadable -- same tolerant contract as the reads it replaces }
-  end;
-  { Bit-exact, not arithmetic: the question is "is this the SAME stamp I stored",
-    and both sides are copies of one GetLastWriteTime result, so identical value
-    means identical bits. A tolerance compare would be wrong here in the unsafe
-    direction -- it would call a file that was just rewritten "unchanged" and
-    serve stale lines. (drag-lint's own float-equality rule flags the plain `=`
-    on a TDateTime, correctly: comparing two COMPUTED times that way is a bug.
-    This is not that, and the cast says so.) }
+  Stamp:= SourceStampOf(AFilePath); { 2.11: one question to the system for each call; the date alone took three }
+  if not Stamp.Valid then Exit; { missing/unreadable -- same tolerant contract as the reads it replaces }
   Slot:= -1;
   for var I: Integer:= 0 to High(GSrcCache) do
     if GSrcCache[I].Path = AFilePath then
     begin
-      if PInt64(@GSrcCache[I].Stamp)^ = PInt64(@Stamp)^ then Exit(GSrcCache[I].Lines);
+      if (GSrcCache[I].Stamp.Written = Stamp.Written) and (GSrcCache[I].Stamp.Size = Stamp.Size) then Exit(GSrcCache[I].Lines);
       Slot:= I; { the file was rewritten: its entry is replaced }
       Break;
     end;
@@ -3573,22 +3564,16 @@ end;
   the file's structure sitting next to the audited one. }
 var
   GShrCachePath : string    ;
-  GShrCacheStamp: TDateTime ;
+  GShrCacheStamp: TSourceStamp;
   GShrCacheValue: Boolean   ;
 
 function UnitIsShared(const AFilePath: string): Boolean;
-var
-  Stamp: TDateTime;
 begin
   Result:= False;
   if AFilePath = '' then Exit;
-  try
-    Stamp:= System.IOUtils.TFile.GetLastWriteTime(AFilePath);
-  except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-    Exit; { missing/unreadable -- unmarked, which is the no-change answer }
-  end;
-  { Bit-exact for the same reason SourceLines is -- see its comment. }
-  if (GShrCachePath = AFilePath) and (PInt64(@GShrCacheStamp)^ = PInt64(@Stamp)^) then Exit(GShrCacheValue);
+  var Stamp: TSourceStamp:= SourceStampOf(AFilePath);
+  if not Stamp.Valid then Exit; { missing/unreadable -- unmarked, which is the no-change answer }
+  if (GShrCachePath = AFilePath) and (GShrCacheStamp.Written = Stamp.Written) and (GShrCacheStamp.Size = Stamp.Size) then Exit(GShrCacheValue);
   GShrCacheValue:= TSharedUnit.IsShared(AFilePath);
   GShrCachePath := AFilePath;
   GShrCacheStamp:= Stamp;

@@ -22,8 +22,7 @@ unit DRagLint.Charts.Chain;  // dl:ok unit-too-large@f45b -- REVIEWED SLZ-S11 20
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index
   , DRagLint.Charts.Source
   , DRagLint.Charts.Sql
@@ -741,7 +740,8 @@ function OrmLinksState(pIndex: TChartsIndex): TOrmLinksState;
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , System.RegularExpressions
   , System.Generics.Defaults
   , DRagLint.Charts.Text
@@ -802,10 +802,10 @@ begin
   Result:= Copy(pValues);
   TArray.Sort<Integer>(Result);
   var N:= 0;
-  for var K:= 0 to Length(Result) - 1 do
-    if (N = 0) or (Result[N - 1] <> Result[K]) then
+  for var Item in Result do
+    if (N = 0) or (Result[N - 1] <> Item) then
     begin
-      Result[N]:= Result[K];
+      Result[N]:= Item;
       Inc(N);
     end;
   SetLength(Result, N);
@@ -1149,7 +1149,7 @@ begin
 end;
 
 { The datasource component's row: by module NAME for a prefixed text, else in this DFM. }
-function DataSourceRows(pW: TChainWalker; var B: TChainBuild): TObjectList<TIndexRow>;
+function DataSourceRows(pW: TChainWalker; const B: TChainBuild): TObjectList<TIndexRow>;
 begin
   var Cols:= 'SELECT c.id AS id, c.name AS name, c.qualified_name AS q, c.signature AS sig, c.start_line AS line, ' +
     'f.path AS path, c.file_id AS fid FROM symbols c JOIN files f ON f.id = c.file_id WHERE c.kind = ''component'' ';

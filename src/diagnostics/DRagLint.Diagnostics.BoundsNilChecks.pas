@@ -101,13 +101,14 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.Math
   , System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Refactor.TextEdit
@@ -948,14 +949,12 @@ end;
 
 { A file-level const by name; a routine-local declaration of the same name shadows it. }
 function TBnRun.ConstValue(const AName: string; out AValue: Integer): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
   AValue:= 0;
   if RoutineConst(AName, AValue) then Exit(True);  { 1.52 BK-RULEFP: the routine's own const section }
-  for I:= 0 to FScopes.Count - 1 do
-    if FScopes[I].ContainsKey(AName) then Exit;
+  for var Item in FScopes do
+    if Item.ContainsKey(AName) then Exit;
   Result:= FConsts.TryGetValue(AName, AValue) and (not FConstBad.ContainsKey(AName));
 end;
 
@@ -1789,7 +1788,7 @@ var
 begin
   Result:= False;
   TypeName:= DeclTypeOf(ANode, ABase);
-  if not IsValidIdent(TypeName) then Exit;
+  if not HasNameForm(TypeName) then Exit;
   Cls:= FindClass(FRoot, TypeName);
   if Cls.IsNull then Exit;
   for I:= 0 to Cls.NamedChildCount - 1 do
@@ -2341,14 +2340,14 @@ begin
       if S.Kind not in [skFunction, skProcedure, skMethod, skConstructor] then Continue;
       One:= '';
       M:= ReParams.Match(S.Signature);
-      if not M.Success then One:= '?'
-      else
+      if M.Success then
         for Part in M.Groups[1].Value.Split([';']) do
         begin
           Head:= LowerCase(Trim(Part));
           for I:= 0 to Length(Copy(Head, 1, Pos(':', Head + ':') - 1).Split([','])) - 1 do
             One:= One + (if ReByRef.IsMatch(Head) then 'r' else 'v');  // dl:ok concat-in-loop@46ea -- REVIEWED 2026-11-23 SLZ-IDXFP: one letter per parameter of one routine, cached per name
-        end;
+        end
+      else One:= '?';
       Modes:= if Have and (Modes <> One) then '?' else One;
       Have:= True;
     end;
@@ -4509,12 +4508,10 @@ begin
 end;
 
 function TBnRun.InScopes(const AName: string): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
-  for I:= 0 to FScopes.Count - 1 do
-    if FScopes[I].ContainsKey(AName) then Exit(True);
+  for var Item in FScopes do
+    if Item.ContainsKey(AName) then Exit(True);
 end;
 
 { How many writes of AName the current routine's body holds (cached per routine). }
@@ -5113,14 +5110,15 @@ begin
   { 1.52 IDXRANGE3 (YADF.Layout:8066): `x := i` inside `for i := s to e`: at most e }
   begin
     F:= ForOfCounter(BareIdent(W.ChildByField('rhs')), W);
-    if not F.IsNull then
+    if F.IsNull then
+      AU:= SymOf(W.ChildByField('rhs'))
+    else
     begin
       IsDown:= False;
       for I:= 0 to F.ChildCount - 1 do
         if F.Child(I).NodeType = 'kDownto' then IsDown:= True;
       AU:= SymOf(if IsDown then F.ChildByField('start').ChildByField('rhs') else F.ChildByField('end'));
-    end
-    else AU:= SymOf(W.ChildByField('rhs'));
+    end;
   end;
   Result:= AU.Ok;
 end;
@@ -5948,7 +5946,7 @@ var
   begin
     Result:= False;
     Q:= N.Parent;
-    while (not Q.IsNull) and not (Q = F) do
+    while (not Q.IsNull) and not (Q = F) do  // dl:ok nonminimal-bool@42e1 -- TTSNode declares Equal but no NotEqual; <> does not compile
     begin
       if (Q.NodeType = 'while') or (Q.NodeType = 'repeat') or (Q.NodeType = 'for') or (Q.NodeType = 'foreach') then Exit(True);
       Q:= Q.Parent;
@@ -7845,7 +7843,7 @@ var
       for I:= 0 to N.NamedChildCount - 1 do
       begin
         C:= N.NamedChild(I);
-        if (C.NodeType = 'identifier') and not (C = Ty) and not (C = Dv) then Acc.Add(LowerCase(Txt(C)));
+        if (C.NodeType = 'identifier') and not (C = Ty) and not (C = Dv) then Acc.Add(LowerCase(Txt(C)));  // dl:ok nonminimal-bool@4f26 -- TTSNode declares Equal but no NotEqual; <> does not compile
       end;
       Exit;
     end;

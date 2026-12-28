@@ -197,6 +197,7 @@ uses
   DRagLint.Query.IdentWords in '..\..\src\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
+  DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.FieldRepo.AddColumn in '..\..\src\sql\DRagLint.FieldRepo.AddColumn.pas',
   DRagLint.FieldRepo.CacheOrigin in '..\..\src\sql\DRagLint.FieldRepo.CacheOrigin.pas',
@@ -233,7 +234,10 @@ uses
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
-  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas';
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas';
 
 var
   GPass: Integer = 0;

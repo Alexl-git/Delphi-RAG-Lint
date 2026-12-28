@@ -245,31 +245,6 @@ function HasViewEvents(pConn: TFDConnection): Boolean;
 /// </remarks>
 function LoadViewEvents(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrViewEvent>;
 
-/// <summary>Writes one row: inserts it or replaces the one of the same form, view and event.</summary>
-/// <param name="pConn">An open, writable repository connection.</param>
-/// <param name="pEvent">The row.</param>
-/// <exception cref="EGridViewEventError">The repository is below schema 11.</exception>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
-/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent"/>
-/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure SaveViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
-
-/// <summary>Deletes the row of one form, view and event; nothing happens when there is none.</summary>
-/// <param name="pConn">An open, writable repository connection.</param>
-/// <param name="pEvent">FormName, ViewName and Event name the row.</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas), DRagLint.FieldRepo.GridViewEvents.SaveViewEvent (DRagLint.FieldRepo.GridViewEvents.pas)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
-
 /// <summary>The changes that bring the stored events of one view in line with the read ones.</summary>
 /// <param name="pRead">The events of the view whose code was read.</param>
 /// <param name="pAssigned">The names of all events the DFM assigns in the view: a stored one among them whose code could not be
@@ -409,11 +384,32 @@ begin
   end;
 end;
 
+/// <summary>Deletes the row of one form, view and event; nothing happens when there is none.</summary>
+/// <param name="pConn">An open, writable repository connection.</param>
+/// <param name="pEvent">FormName, ViewName and Event name the row.</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas), DRagLint.FieldRepo.GridViewEvents.SaveViewEvent (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 begin
   ExecWide(pConn, SQL_DELETE, [pEvent.FormName, pEvent.ViewName, pEvent.Event]);
 end;
 
+/// <summary>Writes one row: inserts it or replaces the one of the same form, view and event.</summary>
+/// <param name="pConn">An open, writable repository connection.</param>
+/// <param name="pEvent">The row.</param>
+/// <exception cref="EGridViewEventError">The repository is below schema 11.</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SaveViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 begin
   if not HasViewEvents(pConn) then

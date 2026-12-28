@@ -153,14 +153,14 @@ function XcLiteralAt(const ATokens: TArray<TXcToken>; ALine, ACol: Integer): Int
 /// Pure; reads nothing but ALines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.XCONST.FixExtractConst (DRagLint.Fix.V152.XCONST.pas)</para>
-/// <para>Calls: DeclTypeOfName, Default, DRagLint.V152.XCONST.Support.BuildTypeMap, DRagLint.V152.XCONST.Support.Classify, DRagLint.V152.XCONST.Support.ContextIdent, DRagLint.V152.XCONST.Support.InsertLineAfter, DRagLint.V152.XCONST.Support.IsValidIdent, DRagLint.V152.XCONST.Support.NameInUse, DRagLint.V152.XCONST.Support.ProposeName, DRagLint.V152.XCONST.Support.SameLiteral (+8 more)</para>
+/// <para>Calls: DeclTypeOfName, Default, DRagLint.V152.XCONST.Support.BuildTypeMap, DRagLint.V152.XCONST.Support.Classify, DRagLint.V152.XCONST.Support.ContextIdent, DRagLint.V152.XCONST.Support.InsertLineAfter, DRagLint.Core.DelphiName.IsDelphiName, DRagLint.V152.XCONST.Support.NameInUse, DRagLint.V152.XCONST.Support.ProposeName, DRagLint.V152.XCONST.Support.SameLiteral (+8 more)</para>
 /// <para>Returns: Default(TXcPlan)</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V152.XCONST.Support.BuildTypeMap"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.Classify"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.ContextIdent"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.InsertLineAfter"/>
-/// <seealso cref="DRagLint.V152.XCONST.Support.IsValidIdent"/>
+/// <seealso cref="DRagLint.Core.DelphiName.IsDelphiName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcPlan(ALines: TStrings; ALine, ACol: Integer; const AName: string): TXcPlan;
@@ -219,6 +219,8 @@ uses
   , System.StrUtils
   , System.Math
   , System.Character
+  , DRagLint.Core.Encoding
+  , DRagLint.Core.DelphiName
   , System.Generics.Collections
   ;
 
@@ -273,12 +275,12 @@ end;
 
 function IsIdentStart(const C: Char): Boolean;
 begin
-  Result:= C.IsLetter or (C = '_');
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(const C: Char): Boolean;
 begin
-  Result:= C.IsLetterOrDigit or (C = '_');
+  Result:= IsNameChar(C);
 end;
 
 function IsDigitCh(const C: Char): Boolean;
@@ -732,13 +734,6 @@ begin
   end;
 end;
 
-function IsValidIdent(const S: string): Boolean;
-begin
-  Result:= (S <> '') and IsIdentStart(S[1]) and not IsReservedWord(S);
-  for var C: Char in S do
-    if not IsIdentChar(C) then Exit(False);
-end;
-
 function NameInUse(const T: TArray<TXcToken>; const AName: string; out ALine: Integer): Boolean;
 begin
   ALine:= 0;
@@ -826,7 +821,7 @@ begin
     end;
     if AName <> '' then
     begin
-      if not IsValidIdent(AName) then
+      if not IsDelphiName(AName) then
       begin
         Result.Refusal:= Format('''%s'' is not a valid constant name', [AName]);
         Exit;

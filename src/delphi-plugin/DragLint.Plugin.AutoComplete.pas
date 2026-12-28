@@ -44,7 +44,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.Classes
   , Winapi.Windows
   , Vcl.ExtCtrls
   , ToolsAPI
@@ -53,6 +52,9 @@ uses
   , { TEMP debug telemetry }
     DragLint.Plugin.Editor
   ;
+
+const
+  PAUSE_MS = 220; { debounce: complete after a pause in typing }
 
 type
   TAutoCompleter = class
@@ -111,7 +113,9 @@ begin
     if Reader = nil then Exit;
 
     { Walk to the caret line's start (buffer is character-addressed). }
-    LineStartPos:= 0; CurRow:= 1; Pos:= 0;
+    LineStartPos:= 0;
+    CurRow:= 1;
+    Pos:= 0;
     while CurRow < CaretRow do
     begin
       Read:= Reader.GetText(Pos, Buf, SizeOf(Buf));
@@ -133,7 +137,7 @@ begin
     Read:= Reader.GetText(LineStartPos, Buf, SizeOf(Buf));
     if Read <= 0 then Exit;
     EolIdx:= 0;
-    while (EolIdx < Read) and not (Buf[EolIdx] in [#10, #13]) do Inc(EolIdx);
+    while (EolIdx < Read) and (Buf[EolIdx] not in [#10, #13]) do Inc(EolIdx);
     SetString(LineText, PAnsiChar(@Buf[0]), EolIdx);
 
     { char immediately before the caret = LineText[CaretCol - 1] (1-based) }
@@ -168,7 +172,7 @@ procedure TAutoCompleter.OnTick(Sender: TObject);
 begin
   try
     if not FDirty then Exit;
-    if GetTickCount64 - FTick < 220 then Exit; { debounce: fire after a pause }
+    if GetTickCount64 - FTick < PAUSE_MS then Exit;
     FDirty:= False;
     if not LoadSettings.EnableCompletion then
     begin

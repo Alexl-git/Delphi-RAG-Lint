@@ -39,7 +39,6 @@ uses
   System.Rtti,
   System.RegularExpressions,
   System.Generics.Collections,
-  System.Threading,
   Winapi.Windows,
   DUnitX.Types,
   DUnitX.InternalDataProvider,
@@ -47,6 +46,7 @@ uses
   DLT.Process,
   DLT.Paths,
   DLT.WorkDir,
+  DLT.Workers,
   DLT.V290encproof.Core,
   DLT.V290encproof.Cases;
 
@@ -217,7 +217,6 @@ begin
   var Cases: TArray<TEncCase>:= TProvider.Cases;
   var Groups: TDictionary<string, TList<Integer>>:= TDictionary<string, TList<Integer>>.Create; // the open group of each set of files
   var Lists: TObjectList<TList<Integer>>:= TObjectList<TList<Integer>>.Create(True);
-  var Pool: TThreadPool:= TThreadPool.Create;
   var Work: string:= TDLWorkDir.New('enc');
   try
     for var I: Integer:= 0 to High(Cases) do
@@ -238,9 +237,7 @@ begin
     var Judged: TArray<TJudged>;
     SetLength(Judged, Length(Cases));
     var Exe: string:= TDLPaths.EngineExe;
-    Pool.SetMaxWorkerThreads(WORKERS);
-    Pool.SetMinWorkerThreads(WORKERS);
-    TParallel.For(1, 0, Lists.Count - 1,
+    TDLWorkers.Run(Lists.Count, WORKERS,
       procedure(pGroup: Integer)
       begin
         for var Index: Integer in Lists[pGroup] do
@@ -249,11 +246,10 @@ begin
         except
           on E: Exception do Judged[Index].Bad:= E.ClassName + ': ' + E.Message; // the test of the case shows it
         end;
-      end, Pool);
+      end);
     Result:= Judged;
   finally
     TDLWorkDir.Drop(Work);
-    Pool.Free;
     Groups.Free;
     Lists.Free;
   end;

@@ -360,14 +360,14 @@ begin
   end;
   FLaunchedBundle:= ActiveBundle;
   Log('launch ' + Exe + ' for ' + FLaunchedBundle);
-  if not FHost.Launch(Exe, FLaunchedBundle, GetCurrentProcessId) then
+  if FHost.Launch(Exe, FLaunchedBundle, GetCurrentProcessId) then
+    ExpectPage
+  else
   begin
     SetStatus(Format('%s could not be started (error %d); the chart opened in your browser.',
       [VIEW_HOST_EXE, FHost.LastLaunchError]));
     FallBackToBrowser;
-  end
-  else
-    ExpectPage;
+  end;
 end;
 
 procedure TChartView.HandleEmbedded(Sender: TObject);

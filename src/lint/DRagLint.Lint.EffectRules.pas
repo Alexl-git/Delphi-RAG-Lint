@@ -251,10 +251,11 @@ function WritesOnlyOwnMemo(const AStore: ISymbolStore; AFacts: TDictionary<Int64
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, System.Classes
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -855,7 +856,6 @@ end;
 function AndOrNear(const ALines: TArray<string>; ALine: Integer): Boolean;
 const
   CWrapLines = 3;
-  CWordChars: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 begin
   if (ALines = nil) or (ALine > Length(ALines)) then Exit(False);
   for var Ln:= (if ALine > CWrapLines then ALine - CWrapLines else 1) to ALine do
@@ -864,13 +864,13 @@ begin
     var I: Integer:= 1;
     while I <= Length(S) do
     begin
-      if not CharInSet(S[I], CWordChars) then
+      if not IsNameChar(S[I]) then
       begin
         Inc(I);
         Continue;
       end;
       var W: Integer:= I;
-      while (I <= Length(S)) and CharInSet(S[I], CWordChars) do Inc(I);
+      while (I <= Length(S)) and IsNameChar(S[I]) do Inc(I);
       var Word: string:= Copy(S, W, I - W);
       if SameText(Word, 'and') or SameText(Word, 'or') then Exit(True);
     end;
@@ -939,7 +939,7 @@ end;
 function FreesOwnLocal(ABody: TCacheFillBody; const ASym: TSymbol; const ARef: TReference): Boolean;
 begin
   var Name: string:= Trim(ARef.ReceiverText);
-  Result:= SameText(ARef.NameText, 'Free') and IsValidIdent(Name) and not TRegEx.IsMatch(ASym.Signature, '(?i)\b' + Name + '\b')
+  Result:= SameText(ARef.NameText, 'Free') and HasNameForm(Name) and not TRegEx.IsMatch(ASym.Signature, '(?i)\b' + Name + '\b')
     and ABody.OwnsLocal(Name);
 end;
 { 2.4 PURITYG24B: True when ASym calls a routine the index bound to a library (an unresolved call with an
@@ -1253,7 +1253,7 @@ begin
   Result:= LowerCase(Trim(ALhs));
   if StartsStr('self.', Result) then Result:= Copy(Result, Length('self.') + 1, MaxInt);
   for var I:= 1 to Length(Result) do
-    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+    if not IsNameChar(Result[I]) then Exit(Copy(Result, 1, I - 1));
 end;
 
 { True when N names ARoot among its identifiers. }
@@ -2633,6 +2633,21 @@ begin
   for var I:= 0 to N.NamedChildCount - 1 do
     if Result then Result:= Invariant(N.NamedChild(I), ACallee, ACall, AOwnDot, ASrc, ALocals, AChanges);
 end;
+
+{ 2.11: a call that only some iterations run: C is a branch of the `if` / `case` / except part P, not its condition. Called
+  once before the loop it would often run for nothing. }
+function InSomeIterations(const P, C: TTSNode): Boolean;
+begin
+  var T: string:= P.NodeType;
+  if MatchStr(T, ['if', 'ifElse', 'exprIf']) then Exit(not SameNode(P.ChildByField('condition'), C));
+  if T = 'case' then
+  begin
+    var Before: TTSNode:= C.PrevNamedSibling; { nothing or the word case stands before the selector }
+    Exit(not (Before.IsNull or (Before.NodeType = 'kCase')));
+  end;
+  Result:= MatchStr(T, ['caseCase', 'exceptionHandler', 'exceptionElse']);
+end;
+
 { The nearest loop whose every iteration runs N; null when there is none or a
   `with` sits anywhere around it (it may rebind any name). }
 function EnclosingIteratedLoop(const N: TTSNode; out AProc: TTSNode): TTSNode;
@@ -2653,6 +2668,7 @@ begin
     end;
     if Result.IsNull then
     begin
+      if InSomeIterations(P, C) then Exit(Default(TTSNode));
       if (T = 'while') or (T = 'repeat') then Result:= P
       else if ((T = 'for') or (T = 'foreach')) and SameNode(P.ChildByField('body'), C) then Result:= P;
     end;

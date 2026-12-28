@@ -106,6 +106,15 @@ type
     /// <returns>Findings in the data modules' units; nil when the run reports none of the four rules, the store is
     /// not an SQLite project index, or the index holds no data module.</returns>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+    /// <summary>Adds the components datamodule-component-unused reports in this run, so that another rule does not report them again.</summary>
+    /// <param name="ACtx">The project; nothing is added when the run does not report the rule.</param>
+    /// <param name="AKeys">Gets one UnusedKey per component. The caller owns it.</param>
+    class procedure AddUnused(const ACtx: TV151ProjectCtx; AKeys: TDictionary<string, Boolean>); static;
+    /// <summary>The key of one component in the list of AddUnused.</summary>
+    /// <param name="ADfmFileId">The files row of its form file.</param>
+    /// <param name="AName">The component's name; upper and lower case are the same.</param>
+    /// <returns>File id and name in one text.</returns>
+    class function UnusedKey(ADfmFileId: Int64; const AName: string): string; static;
   end;
 
 implementation
@@ -293,6 +302,7 @@ end;
 
 procedure CheckUnused(pReport: TDataModuleReport; pOut: TList<TLintFinding>);
 begin
+  if pReport.UnitFileId <= 0 then Exit; { 2.11: the unit is not indexed (a C++ form): what its code names is not known }
   for var C: TDmComponent in pReport.UnusedComponents do
   begin
     var F: TLintFinding:= NewFinding(RULE_DM_COMPONENT_UNUSED, SEVERITY_HINT, pReport, C.DeclLine, Format('Component %s ' +
@@ -441,6 +451,39 @@ begin
 end;
 
 { TV167DataModuleRules }
+
+class function TV167DataModuleRules.UnusedKey(ADfmFileId: Int64; const AName: string): string;
+begin
+  Result:= ADfmFileId.ToString + '|' + LowerCase(AName);
+end;
+
+class procedure TV167DataModuleRules.AddUnused(const ACtx: TV151ProjectCtx; AKeys: TDictionary<string, Boolean>);
+begin
+  if (ACtx.Store = nil) or ((ACtx.Store as TObject) is not TSQLiteSymbolStore) then Exit;
+  if not ACtx.Wants(RULE_DM_COMPONENT_UNUSED) then Exit;
+  if not SameText(ACtx.NarrowRule, RULE_DM_COMPONENT_UNUSED) and not ACtx.Cfg.ShouldKeep(RULE_DM_COMPONENT_UNUSED, False) then Exit;
+  var Idx: TChartsIndex:= TChartsIndex.CreateOn(ACtx.Store as TSQLiteSymbolStore);
+  var Model: TDataModuleModel:= TDataModuleModel.Create(Idx);
+  try
+    var Ids: TArray<Integer>:= Model.DfmFileIds(True);
+    if Length(Ids) = 0 then Exit;
+    Model.Prime(Ids);
+    for var Id: Integer in Ids do
+    begin
+      var R: TDataModuleReport:= Model.Build(Id);
+      if R = nil then Continue;
+      try
+        if R.UnitFileId > 0 then
+          for var C: TDmComponent in R.UnusedComponents do AKeys.AddOrSetValue(UnusedKey(Id, C.Obj.Name), True);
+      finally
+        R.Free;
+      end;
+    end;
+  finally
+    Model.Free;
+    Idx.Free;
+  end;
+end;
 
 class procedure TV167DataModuleRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin

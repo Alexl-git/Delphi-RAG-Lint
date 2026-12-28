@@ -32,7 +32,7 @@ unit DRagLint.Charts.Ask;
 interface
 
 uses
-  System.SysUtils, DRagLint.Charts.ReportHeader, DRagLint.Charts.Question;
+  DRagLint.Charts.ReportHeader, DRagLint.Charts.Question;
 
 type
   /// <summary>The answer to one chart question.</summary>
@@ -207,6 +207,8 @@ function UnescapeDataString(const pText: string): string;
 implementation
 
 uses
+  System.SysUtils,
+  DRagLint.Charts.CallCond, // dl:unit DRagLint.Charts.CallCond accepted -- CONDITION_NOT_READ is the start of the text OnlyWhen returns, so the row can tell it from a condition
   DRagLint.Core.DirWalk,
   DRagLint.Charts.Dot, // dl:unit DRagLint.Charts.Dot accepted -- DOT_MAX_PATH is the limit of dot.exe itself and stands beside the code that starts it
   DRagLint.Charts.Overload, { 2.8 ASK28 }
@@ -1093,11 +1095,13 @@ begin
     Result.BundleDir:= Dir;
     Exit;
   end;
+  if Chart.Warning <> '' then
+    Lines:= Lines + ['NOTE ' + Chart.Warning];
   Lines:= Lines + [Format('CHART %s %s -- %d %s / %d %s', [pArgs.Question, SentTarget, Chart.LeftCount, LeftLabel, Chart.RightCount, RightLabel])];
   if Chart.ChartError <> '' then
     Rows:= Rows + [NOTE_CHART_FAIL + Chart.ChartError];
   for var C in Chart.Conditions do
-    Rows:= Rows + ['  CONDITIONAL ' + C];
+    Rows:= Rows + [if C.Contains(CONDITION_NOT_READ) then '  ' + C else '  CONDITIONAL ' + C];
   Result.Lines:= Lines + Rows;
   Result.BundleDir:= Dir;
 end;

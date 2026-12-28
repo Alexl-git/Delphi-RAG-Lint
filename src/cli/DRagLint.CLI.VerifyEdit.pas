@@ -20,8 +20,7 @@ unit DRagLint.CLI.VerifyEdit;
 interface
 
 uses
-    System.JSON
-  , DRagLint.CLI.Common
+    DRagLint.CLI.Common
   , DRagLint.Refactor.CompileGate
   ;
 
@@ -98,6 +97,7 @@ function RunVerifyEditVerb(const pArgs: TArgs): Integer;
 implementation
 
 uses
+  System.JSON,
   DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
     Winapi.Windows
   , System.SysUtils

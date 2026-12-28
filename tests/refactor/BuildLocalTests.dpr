@@ -5,6 +5,7 @@ uses
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Diagnostics.ParseCache in '..\..\src\diagnostics\DRagLint.Diagnostics.ParseCache.pas',
+  DRagLint.Refactor.DocParamName in '..\..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\..\src\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Analysis.Cfg in '..\..\src\analysis\DRagLint.Analysis.Cfg.pas',
   DRagLint.Analysis.DataFlow in '..\..\src\analysis\DRagLint.Analysis.DataFlow.pas',
@@ -17,6 +18,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\..\src\core\DRagLint.Core.FileTime.pas',
@@ -94,6 +96,7 @@ uses
   DRagLint.Query.Callers in '..\..\src\query\DRagLint.Query.Callers.pas',
   DRagLint.Query.IdentWords in '..\..\src\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
+  DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.FieldRepo.CacheOrigin in '..\..\src\sql\DRagLint.FieldRepo.CacheOrigin.pas',
   DRagLint.FieldRepo.DfmReadSql in '..\..\src\sql\DRagLint.FieldRepo.DfmReadSql.pas',
@@ -129,7 +132,9 @@ uses
   DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
-  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas';
+  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas';
 var GPass, GFail: Integer;
 procedure Check(const AName: string; ACond: Boolean);
 begin

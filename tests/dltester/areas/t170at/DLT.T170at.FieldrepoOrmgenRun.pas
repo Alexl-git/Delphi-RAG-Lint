@@ -125,7 +125,7 @@ const
     'lint control: too-many-exit-points fires on LintBad.pas', 'lint control: dataset-open-without-close fires on LintBad.pas',
     'lint control: locale-sensitive-conversion fires on LintBad.pas', 'lint control: magic-literal fires on LintBad.pas',
     'lint control: duplicate-interface-guid fires on LintBad.pas', 'lint control: unit-used-by-no-unit fires on LintBad.pas',
-    'lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), ' +
+    'lint control: markers stripped, uMicOrmRegister fires component-palette-icon (one finding for the 3 classes), ' +
       'uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding');
   CONTROL_RULES: array[0..17] of string = (
     'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local',
@@ -149,7 +149,7 @@ const
   IMPLICIT_RX = 'W1033 Unit ''([^'']+)''';
   OWN_UNIT_RX = '^(uMic\w+|MSCTYPES|IuMicObject|MStreams)$';
   DCC_NAMESPACES = ' -NSSystem;Winapi;System.Win;Data;Vcl';
-  PALETTE_CLASSES = 3;  // the classes uMicOrmRegister registers, all in one call
+  PALETTE_CLASSES = '3';  // the classes uMicOrmRegister registers, all in one call
   LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-18 TESTCONVAT: the platform library DB lives at this fixed machine path (resolve-dbs names the same file); read only
   MS_PER_MIN = 60000;
   LINT_TIMEOUT_MS = 10 * MS_PER_MIN;
@@ -469,10 +469,8 @@ begin
   for var R: TOrmFinding in OfRule(C.Gen, 'rtti-unavailable', UORMFIX_RX) do
     Inc(Rtti);
   var Registered: TArray<TOrmFinding>:= OfRule(C.Gen, 'component-palette-icon', UREGISTER_RX);
-  var OneLine: Boolean:= Length(Registered) = PALETTE_CLASSES;
-  for var R: TOrmFinding in Registered do
-    OneLine:= OneLine and (R.Line = Registered[0].Line);
-  FSeq.Add((C.Error = '') and OneLine and (Palette = 0) and (Rtti = 0), Format('register=%s palette on uORMFIX=%d rtti=%d', [Describe(Registered), Palette, Rtti]));
+  var OneForAll: Boolean:= (Length(Registered) = 1) and Registered[0].Message.StartsWith(PALETTE_CLASSES + ' components'); { 2.11: one missing file, one finding }
+  FSeq.Add((C.Error = '') and OneForAll and (Palette = 0) and (Rtti = 0), Format('register=%s palette on uORMFIX=%d rtti=%d', [Describe(Registered), Palette, Rtti]));
 end;
 
 { the runner, in its order }

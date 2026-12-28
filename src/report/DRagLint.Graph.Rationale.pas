@@ -12,7 +12,6 @@ unit DRagLint.Graph.Rationale;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   FireDAC.Comp.Client;
 
@@ -94,10 +93,11 @@ function RationaleMermaid(const pNotes: TRationaleNotes; pUnits: TDictionary<str
 implementation
 
 uses
+  System.SysUtils,
   System.Classes,
   System.Character,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.NetEncoding,
   FireDAC.Stan.Param,
   FireDAC.DApt,
@@ -253,7 +253,7 @@ type
   end;
 
 { Text of a finished note: unmask token, then masking. }
-function FinishedNote(var pOpen: TOpenNote; pMask: Boolean): TRationaleNote;
+function FinishedNote(const pOpen: TOpenNote; pMask: Boolean): TRationaleNote;
 begin
   Result:= pOpen.Note;
   if ContainsText(Result.Text, UNMASK_TOKEN) then Result.Text:= Collapsed(ReplaceText(Result.Text, UNMASK_TOKEN, ''))

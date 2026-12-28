@@ -13,7 +13,6 @@ unit DRagLint.PipeMod.Driver;
 interface
 
 uses
-  System.SysUtils,
   System.JSON,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire;
@@ -394,6 +393,7 @@ function PmFinishedFromJson(const pMsg: TJSONObject): TPipeModFinishInfo;
 implementation
 
 uses
+  System.SysUtils,
   System.Math;
 
 const

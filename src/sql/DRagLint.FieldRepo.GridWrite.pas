@@ -561,7 +561,6 @@ uses
   System.RegularExpressions,
   System.Hash,
   System.JSON,
-  System.Variants,
   System.Math,
   Data.DB,
   FireDAC.Stan.Param,
@@ -1688,10 +1687,10 @@ begin
     if not FPlan.IsNew[VI] and BandNumber(FPlan.Columns[VI].ContainerName, VCol) then
       VBand := VCol;
   VCol := -1;
-  for VI := 0 to High(FPlan.Columns) do
-    if SameText(FPlan.Columns[VI].ContainerName, FrBandContainerName(VBand)) and (FPlan.Columns[VI].RowIndex = 0)
-      and (FPlan.Columns[VI].ColIndex > VCol) then
-      VCol := FPlan.Columns[VI].ColIndex;
+  for var Item in FPlan.Columns do
+    if SameText(Item.ContainerName, FrBandContainerName(VBand)) and (Item.RowIndex = 0)
+      and (Item.ColIndex > VCol) then
+      VCol := Item.ColIndex;
   pRow.ContainerName := FrBandContainerName(VBand);
   pRow.ColIndex := VCol + 1;
   pRow.RowIndex := 0;

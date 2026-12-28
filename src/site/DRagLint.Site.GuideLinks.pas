@@ -10,7 +10,7 @@ unit DRagLint.Site.GuideLinks;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, FireDAC.Comp.Client, DRagLint.Core.Interfaces, DRagLint.Site.Model;
+  System.Generics.Collections, FireDAC.Comp.Client, DRagLint.Core.Interfaces, DRagLint.Site.Model;
 
 type
   /// <summary>Where a name of a guide leads.</summary>
@@ -88,6 +88,7 @@ function NearestOf(const pWanted: string; const pNames: TArray<string>; pShare: 
 implementation
 
 uses
+  System.SysUtils,
   System.Math, System.StrUtils, FireDAC.Stan.Param, DRagLint.Core.Encoding, DRagLint.Doc.Cref, DRagLint.Query.Regions,
   DRagLint.Storage.SQLite;
 

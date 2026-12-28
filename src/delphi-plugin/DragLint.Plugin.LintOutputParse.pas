@@ -187,9 +187,9 @@ var
   L: string;
 begin
   L:= LowerCase(ATag);
-  if Pos('error', L) > 0 then Result:= 1
-  else if Pos('warn', L) > 0 then Result:= 2
-  else if Pos('hint', L) > 0 then Result:= 4
+  if L.Contains('error') then Result:= 1
+  else if L.Contains('warn') then Result:= 2
+  else if L.Contains('hint') then Result:= 4
   else Result:= 3; { info }
 end;
 
@@ -225,7 +225,7 @@ var
   Rows, Chosen: TList<TPaneRow>;
   RuleSeen    : TDictionary<string, Boolean>;
   Taken       : TDictionary<Integer, Boolean>;
-  Ln, Loc, Loc2, Rest, FName: string;
+  Ln, Loc, Loc2, Rest, Name: string;
   P, C1, C2, LineNo, Col: Integer;
 begin
   Result     := nil;
@@ -251,14 +251,14 @@ begin
       C1:= LastDelimiter(':', Loc2);
       if C1 < 2 then Continue;
       LineNo:= StrToIntDef(Copy(Loc2, C1 + 1, MaxInt), 0);
-      FName := Copy(Loc2, 1, C1 - 1);
+      Name := Copy(Loc2, 1, C1 - 1);
       { Reject rather than default -- see this unit's header. A row we cannot
         place is dropped, never posted against line 1. }
-      if (FName = '') or (LineNo <= 0) then Continue;
+      if (Name = '') or (LineNo <= 0) then Continue;
       Inc(ATotal);
 
       var Row: TPaneRow;
-      Row.FileName:= FName;
+      Row.FileName:= Name;
       Row.Text    := Rest;
       Row.Line    := LineNo;
       Row.Col     := Col;

@@ -9,8 +9,8 @@ unit DRagLint.Lint.RuleCatalog;
 interface
 
 uses
-  System.SysUtils, System.StrUtils, System.Generics.Collections, System.Generics.Defaults,
-  System.JSON, System.IOUtils, System.Hash,
+  System.Generics.Collections, System.Generics.Defaults,
+  System.IOUtils, System.Hash,
   DRagLint.Lint.Compliance;
 
 const
@@ -32,7 +32,8 @@ const
 const
   { THE PER-FILE RULES THAT SHIP OFF BY DEFAULT, IN ONE PLACE.
 
-    A catalog entry's default_enabled=False does NOT suppress output on its own:
+    Since 2.11 a row of BuiltinRegistry that says False is enough: BUILTIN_RULES_OFF_BY_DEFAULT adds it by itself,
+    and this list keeps the ids whose reason is told here. Before, default_enabled=False did not suppress output:
     every surface that reports findings has to hand these ids to
     TLintConfig.ShouldKeep as the "default-disabled" set, or the rule is
     published anyway. The CLI's `lint` and `lint-all` verbs each wrote that list
@@ -155,7 +156,7 @@ const
     { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
     'win64-pointer-cast', 'unsafe-shellexecute',
     'type-name-prefix', 'too-many-locals',
-    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
+    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit',
     'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
     'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
     'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
@@ -505,15 +506,6 @@ function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;  // dl:ok method-pascalca
 /// </remarks>
 function DefaultReasonFor(const AId: string): string;
 
-/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
-/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
-/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
-/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
-/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
-/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
-/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
-function SupersedingRuleOf(const ARuleId: string): string;
-
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
 /// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
 /// input-text-not-checked, 2.11).</summary>
@@ -559,6 +551,9 @@ function IsShippedRule(const AId, ARulesDir: string): Boolean;
 implementation
 
 uses
+  System.JSON,
+  System.StrUtils,
+  System.SysUtils,
   System.Math,
   DRagLint.V280.CompilerNeeds,
   DRagLint.Core.Encoding, { TSourceFile }
@@ -571,6 +566,8 @@ var
     only during unit initialization. }
   GProviderRows: TArray<TRuleInfo>;
   GProviderOff : TArray<string>;
+  { the ids that the rows of BuiltinRegistry declare OFF and no other list names; made at the first call, constant from then on }
+  GOwnOff: TArray<string>;
   { the rules on the index of the present run and the OFF ids among them; guarded by TMonitor on GSidecarFixes }
   GIndexRows: TArray<TRuleInfo>;
   GIndexOff : TArray<string>;
@@ -607,11 +604,28 @@ begin
     for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
       if SameText(R.Id, AId) then Exit(True);
 end;
+
+{ 2.11: a row of the catalogue that says OFF is enough. Before, its id had to be in BUILTIN_RULES_OFF_BY_DEFAULT_CORE as well, and a rule
+  that was not (epsilon-too-small, format-specifier-invalid, regex-class-suspicious-range) reported in every run. }
+function OwnRowsOff: TArray<string>;
+begin
+  TMonitor.Enter(GSidecarFixes);
+  try
+    if GOwnOff = nil then
+      for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+        if not R.DefaultEnabled and not MatchStr(R.Id, BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff) then GOwnOff:= GOwnOff + [R.Id];
+    Result:= GOwnOff;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;
 begin
   var IndexOff: TArray<string>;
   IndexRows(IndexOff);
   Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff + IndexOff;
+  Result:= Result + OwnRowsOff;
 end;
 
 type
@@ -628,7 +642,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..115] of TDefaultReason = (
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -703,8 +717,6 @@ const
      Why: 'OFF since 2.9: 28 read in the source, 9 right; of the others 3 wrong, 5 true but not worth a change'),
     (Id: 'public-field';
      Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 25 true but not worth a change'),
-    (Id: 'property-references-itself';
-     Why: 'OFF since 2.9: 25 read in the source, 3 right; of the others 20 wrong'),
     (Id: 'overwrite-before-read';
      Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 2 wrong, 9 true but not worth a change'),
     (Id: 'null-compare';
@@ -909,6 +921,13 @@ const
   RULE_SUPERSEDED_BY: array[0..0] of TRuleSupersession = (
     (OldId: 'public-writable-field'; NewId: 'public-field'));
 
+/// <summary>The rule that supersedes ARuleId: a superseded rule reports a subset of the same sites with the same
+/// remedy, so a site both rules report is ONE finding (the superseding one's).</summary>
+/// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <returns>The superseding rule id, or '' when ARuleId is superseded by nothing.</returns>
+/// <remarks>The one table behind TRuleInfo.SupersededBy (`rules --json` superseded_by) and
+/// DRagLint.Lint.Supersede.DropSupersededTwins. Today one row: public-writable-field -> public-field
+/// (1.67 DECIDE, owner 2026-12-07). Pure; thread-safe.</remarks>
 function SupersedingRuleOf(const ARuleId: string): string;
 begin
   Result:= '';
@@ -1075,7 +1094,7 @@ begin
     B('exception-constructed-but-not-raised', 'bug-patterns', 'warning', 'Exception E...Create(...) constructed as a statement but never raised');
     B('duplicate-exception-handler',   'bug-patterns', 'warning', 'Two ''on <Class>'' handlers for the same class in one try -- the second is unreachable');
     B('repeated-else-if-condition',    'bug-patterns', 'warning', 'The same condition repeats in an if/else-if chain -- the later branch is unreachable');
-    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', False);
+    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', True);
     B('exhaustive-enum-case',          'bug-patterns', 'warning', 'case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)', False); { OFF by default -- a case handling a subset with no else is common; opt in via "enabled" }
     B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)', False);
 

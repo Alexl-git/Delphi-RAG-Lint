@@ -313,11 +313,12 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.Hash,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections,
   System.Math,
   DRagLint.Index.Freshness,
@@ -339,8 +340,8 @@ begin
   Result:= nil;
   if (ADiag = nil) or (AFixes = nil) or (AQuickfixEdit = nil) or (AFixes.Count <> 1) then Exit;
   var Title: string:= 'Add unit to uses';
-  if AFixes.Items[0] is TJSONObject then
-    Title:= TJSONObject(AFixes.Items[0]).GetValue<string>('title', Title);
+  if AFixes[0] is TJSONObject then
+    Title:= TJSONObject(AFixes[0]).GetValue<string>('title', Title);
   var DiagList: TJSONArray:= TJSONArray.Create;
   DiagList.AddElement(ADiag.Clone as TJSONObject);
   Result:= TJSONObject.Create;
@@ -414,8 +415,6 @@ begin
 end;
 
 class function TUsesOnSave.UsesClauseHasDirectiveAt(const AText: string; ALine: Integer): Boolean;
-const
-  IDENT_CHARS: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 begin
   Result:= False;
   if ALine < 1 then Exit;
@@ -429,10 +428,10 @@ begin
     var IsDirective: Boolean;
     if SkipTrivia(AText, I, Line, IsDirective) then
       ClauseDirective:= ClauseDirective or (InClause and IsDirective)
-    else if CharInSet(AText[I], IDENT_CHARS) then
+    else if IsNameChar(AText[I]) then
     begin
       var S: Integer:= I;
-      while (I <= Length(AText)) and CharInSet(AText[I], IDENT_CHARS) do Inc(I);
+      while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
       if (not InClause) and SameText(Copy(AText, S, I - S), 'uses') then
       begin
         InClause:= True;
@@ -624,8 +623,8 @@ begin
   if ADiagnostics = nil then Exit;
   for var I: Integer:= 0 to ADiagnostics.Count - 1 do
   begin
-    if ADiagnostics.Items[I] is not TJSONObject then Continue;
-    var Diag: TJSONObject:= TJSONObject(ADiagnostics.Items[I]);
+    if ADiagnostics[I] is not TJSONObject then Continue;
+    var Diag: TJSONObject:= TJSONObject(ADiagnostics[I]);
     var F: TLintFinding:= FindingOfDiagnostic(Diag, APath);
     if not SameText(F.RuleId, UNUSED_UNIT_RULE) then Continue;
     if (F.StartLine < AStartLine) or (F.StartLine > AEndLine) then Continue;

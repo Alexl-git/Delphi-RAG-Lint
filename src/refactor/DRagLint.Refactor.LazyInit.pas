@@ -9,7 +9,7 @@ unit DRagLint.Refactor.LazyInit;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces;
+  DRagLint.Core.Interfaces;
 
 type
   /// <summary>The flags of one `lazy-init` run.</summary>
@@ -91,6 +91,7 @@ function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions):
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,

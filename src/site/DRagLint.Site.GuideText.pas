@@ -10,7 +10,7 @@ unit DRagLint.Site.GuideText;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections;
+  System.Generics.Collections;
 
 const
   /// <summary>What the id of a heading starts with, so that no heading takes the id of another part of the page.</summary>
@@ -78,6 +78,7 @@ function GuideAnchor(const pHeading: string): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Character, System.Math, System.RegularExpressions, DRagLint.Site.Html;
 
 const

@@ -82,7 +82,7 @@ type
     /// unit holds a `with` statement.</summary>
     [Test] procedure AssignToCopiesThroughTypedLocal;
     /// <summary>v170 ORMGENLINT control: with the generator markers stripped, rtti-unavailable stays silent on uORMFIX (v240:
-    /// DefineProperties streams BCD and STAMP, no info note) and (v170 REGSPLIT) component-palette-icon on uMicOrmRegister only -- once per class, all on its one
+    /// DefineProperties streams BCD and STAMP, no info note) and (v170 REGSPLIT) component-palette-icon on uMicOrmRegister only -- once for all classes, on its one
     /// RegisterComponents line -- so the zero in NoFindingOfAnyRule is the markers' doing.</summary>
     [Test] procedure GeneratorMarkersAreNotVacuous;
     /// <summary>The DI project indexed the unit (positive control of the DI lint: a unit outside the closure has no
@@ -144,7 +144,6 @@ const
   MSG_LEN = 300;
   FIELD_COUNT = 5;
   IX_SEVERITY = 3;
-  IX_LINE = 2;
   ASSIGN_DPR = 'OrmGenAssignRun.dpr';
   DI_DPR = 'DiRun.dpr';
   DI_FILE_RX = '\\(uDIContainerConfig(_Client)?|uMic(Server|Client)DataService|uMicStreamFields)\.pas$';
@@ -323,12 +322,11 @@ begin
   for var Row: string in Matching(FBad, UORMFIX_RX, RULE_RTTI) do
     if Row.Split(['|'], FIELD_COUNT)[IX_SEVERITY] = 'info' then
       Inc(Rtti);
-  { v170 REGSPLIT: the palette finding is the registration unit's -- one per class, all on the one reviewed line -- and none is uORMFIX's }
+  { v170 REGSPLIT: the palette finding is the registration unit's -- one for all classes since 2.11, on the one reviewed line -- and none is uORMFIX's }
   Assert.AreEqual(0, Integer(Length(Matching(FBad, UORMFIX_RX, RULE_PALETTE_ICON))), 'component-palette-icon on the stripped uORMFIX');
   var Palette: TArray<string>:= Matching(FBad, UREGISTER_RX, RULE_PALETTE_ICON);
-  Assert.AreEqual(FIXTURE_CLASSES, Integer(Length(Palette)), 'component-palette-icon on the stripped uMicOrmRegister');
-  for var Row: string in Palette do
-    Assert.AreEqual(Palette[0].Split(['|'], FIELD_COUNT)[IX_LINE], Row.Split(['|'], FIELD_COUNT)[IX_LINE], 'the classes share the one reviewed line');
+  Assert.AreEqual(1, Integer(Length(Palette)), 'component-palette-icon on the stripped uMicOrmRegister');
+  Assert.Contains(Palette[0], IntToStr(FIXTURE_CLASSES) + ' components', 'the one finding counts the classes');
   Assert.AreEqual(RTTI_NOTES, Rtti, 'info-level rtti-unavailable on the stripped uORMFIX');
 end;
 

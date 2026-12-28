@@ -65,7 +65,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 function CleanSummary(const ASummary: string): string;
@@ -121,7 +121,7 @@ begin
   Result:= SameText(Copy(AText, AAt, Length(AWord)), AWord);
   if not Result then Exit;
   After:= AAt + Length(AWord);
-  Result:= (After > Length(AText)) or not (CharInSet(AText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+  Result:= (After > Length(AText)) or not (IsNameChar(AText[After]));
 end;
 
 { True when the routine whose header starts at AHeaderEnd (just after its name) has real code. }

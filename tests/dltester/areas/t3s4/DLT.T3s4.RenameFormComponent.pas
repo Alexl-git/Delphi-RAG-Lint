@@ -35,6 +35,7 @@ uses
   System.Math,
   System.IOUtils,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T4e.Dcc,
   DLT.T3s4.Common;
@@ -119,7 +120,7 @@ begin
 end;
 
 const
-  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@c738 -- REVIEWED 2026-12-23 PS25-11: the installed Delphi rsvars.bat as in the runner (the load proof needs RAD Studio; it SKIPs without)
+  RSVARS_BAT = STUDIO_RSVARS;
   BUILD_MS = 600000;
   RUN_MS = 60000;
   TAIL_CHARS = 600;
@@ -149,7 +150,7 @@ begin
     '  Writeln(F.Lbl.FocusControl.Name, '' '', K.Lbl.FocusControl.Name, '' '', O.Lbl2.FocusControl.Name);', '  Writeln(F.PopupMenu.Name, '' '', M.ComponentCount, '' '', F.Weight);',
     '  var Field:= F.FieldAddress(''BtnRun'');', '  Writeln(if Field = nil then ''no-field'' else if PPointer(Field)^ = nil then ''field-nil'' else ''field-bound'');', 'end.']));
   var Bat: string:= Dir + '.bat';
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS_BAT + '"'#13#10'cd /D "' + Dir + '"'#13#10'dcc64 -B -Q "-NSSystem;Winapi;Vcl;Vcl.Imaging;Data" FcLoad.dpr'#13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /D "' + Dir + '"'#13#10'dcc64 -B -Q "-NSSystem;Winapi;Vcl;Vcl.Imaging;Data" FcLoad.dpr'#13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var Slot: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@071e -- REVIEWED 2026-12-23 PS25-11: the reference IS the dcc gate slot; holding it and then setting it to nil releases the gate before the run
   var B: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, BUILD_MS);
   pBuilt:= B.ExitCode = 0;

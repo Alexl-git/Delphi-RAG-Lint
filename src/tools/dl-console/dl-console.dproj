@@ -152,6 +152,9 @@
         <DCCReference Include="..\..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheckData.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheck.pas">
+            <Form>DLFormCheckPage</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="DRagLint.Console.Handover.pas"/>
         <DCCReference Include="DRagLint.Console.IndexWatch.pas"/>
@@ -191,6 +194,8 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\..\lint\DRagLint.Lint.Compliance.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.NameRegEx.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

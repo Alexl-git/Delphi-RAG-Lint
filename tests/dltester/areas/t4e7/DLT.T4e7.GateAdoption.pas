@@ -45,6 +45,7 @@ uses
   System.RegularExpressions,
   System.Diagnostics,
   System.Generics.Collections,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -165,7 +166,7 @@ function CancelRun(pFx: TT4e7Fx; const pTag, pHost: string; const pP: TGaProj; c
 begin
   var Flag: string:= pFx.P(pTag + '-parked.flag');
   var Bat: string:= pFx.P(pTag + '-rsvars.bat');
-  TFile.WriteAllText(Bat, '@echo off' + CRLF + 'call "' + T4E_RSVARS + '"' + CRLF + 'if not exist "' + pP.Dir +
+  TFile.WriteAllText(Bat, '@echo off' + CRLF + StudioCall + CRLF + 'if not exist "' + pP.Dir +
     '\*.BCK*" goto :eof' + CRLF + 'echo.> "' + Flag + '"' + CRLF + 'ping -n 300 ' + pHost + ' > nul' + CRLF, TEncoding.ASCII);
   Result.Parked:= False;
   Result.Ended:= False;

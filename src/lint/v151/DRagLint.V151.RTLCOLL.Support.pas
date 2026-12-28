@@ -13,9 +13,7 @@ unit DRagLint.V151.RTLCOLL.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.Generics.Collections
+  System.Generics.Collections
   ;
 
 const
@@ -235,10 +233,12 @@ function FindNowForElapsedTime(const AMasked: string): TArray<TRtlCollHit>;
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.IOUtils
+  System.Classes
+  , System.SysUtils
+  , DRagLint.Core.Encoding
   , System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Character
   ;
 
@@ -480,7 +480,7 @@ type
 
 function IsWordChar(C: Char): Boolean; inline;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function IsBlank(C: Char): Boolean; inline;
@@ -1022,7 +1022,7 @@ begin
   if I = 0 then Exit(True);
   if AMasked[I] = ';' then Exit(True);
   var Last: Integer:= I;
-  while (I > 0) and CharInSet(AMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I > 0) and IsNameChar(AMasked[I]) do Dec(I);
   Result:= MatchText(Copy(AMasked, I + 1, Last - I), ['const', 'resourcestring', 'type']);
 end;
 

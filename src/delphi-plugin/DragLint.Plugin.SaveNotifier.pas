@@ -31,7 +31,6 @@ uses
   , System.Classes
   , System.Generics.Collections
   , ToolsAPI
-  , DragLint.Plugin.Settings
   ;
 
 type
@@ -213,7 +212,8 @@ var
 implementation
 
 uses
-  Winapi.Windows
+  DragLint.Plugin.Settings
+  , Winapi.Windows
   , DragLint.Plugin.ExeResolver
   , { PLAN-lint-tree P4: tier 1 goes through the QUEUE, not a direct process spawn, so
       it is coalesced across a Save All and deferred while ide-release holds
@@ -428,7 +428,7 @@ begin
     { Tier 1 has just refreshed the index; tell the fan-out, which uses a save
       as its forcing trigger for tier 3 and as the reset for its back-off. }
     if Assigned(GAfterSaveFanOutHook) then
-    try GAfterSaveFanOutHook(SavedFile); except on E: Exception do begin end; end;
+    try GAfterSaveFanOutHook(SavedFile); except on E: Exception do DLT('save', 'fan-out: ' + E.ClassName + ': ' + E.Message); end;
   except
     { Silent -- never propagate into the IDE save path. }
   end; // try
@@ -487,7 +487,6 @@ end; // constructor
 
 procedure RegisterSaveNotifierForModule(const AModule: IOTAModule);
 var
-  I       : Integer           ;
   Existing: TSavedRegistration;
 begin
   if AModule = nil then Exit;
@@ -498,9 +497,8 @@ begin
   begin
     TMonitor.Enter(GRegLock);
     try
-      for I:= 0 to GRegistrations.Count - 1 do
+      for Existing in GRegistrations do
       begin
-        Existing:= GRegistrations[I];
         if Existing.Module = AModule then Exit;
       end;
     finally
@@ -592,7 +590,7 @@ GRegLock:= TObject.Create;
 finalization
 UnregisterAllSaveNotifiers;
 if GRegistrations   <> nil then FreeAndNil(GRegistrations  );
-if GRegLock         <> nil then FreeAndNil(GRegLock        );
+FreeAndNil(GRegLock        );
 if GLastReindexTick <> nil then FreeAndNil(GLastReindexTick);
 
 end.

@@ -12,7 +12,6 @@ unit DRagLint.FieldRepo.TextBackup;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema;
@@ -187,6 +186,7 @@ function BackupFileVersion(const pFileName: string): Integer;
 implementation
 
 uses
+  System.SysUtils,
   Winapi.Windows,
   System.Generics.Collections,
   System.IOUtils,
@@ -562,7 +562,7 @@ type
     class function ColIndex(const pTable: TRepoTable; const pName: string): Integer; static;
     function ParseCell(pLineNo: Integer; const pCol: TRepoColumn; const pRaw: string): TCell;
     function ParseText(pLineNo: Integer; var pNo: Integer): string;
-    procedure ParseRecord(pTableIdx: Integer; var pNo: Integer; var pKeys: TDictionary<string, Integer>);
+    procedure ParseRecord(pTableIdx: Integer; var pNo: Integer; const pKeys: TDictionary<string, Integer>);
     procedure ParseTrailer(pTableIdx, pNo, pCount: Integer);
   public
     constructor Create(pLines: TStrings);
@@ -577,8 +577,6 @@ constructor TBackupParser.Create(pLines: TStrings);
 begin
   inherited Create;
   FLines := pLines;
-  FTables := nil;
-  FVersion := 0;
   FRows := TList<TParsedRow>.Create;
 end;
 
@@ -696,7 +694,7 @@ begin
 end;
 
 procedure TBackupParser.ParseRecord(pTableIdx: Integer; var pNo: Integer;
-  var pKeys: TDictionary<string, Integer>);
+  const pKeys: TDictionary<string, Integer>);
 var
   VTable, VOther: TRepoTable;
   VHeaderNo, VSp, VSep, VIdx, VI: Integer;
@@ -986,15 +984,15 @@ var
   VBytes: TBytes;
   VLines: TStringList;
   VText, VLine: string;
-  VI, VLineNo, VStart, VPos: Integer;
+  VLineNo, VStart, VPos: Integer;
 begin
   VBytes := TFile.ReadAllBytes(pFileName);
   VLineNo := 1;
-  for VI := 0 to High(VBytes) do
+  for var Item in VBytes do
   begin
-    if VBytes[VI] >= ASCII_LIMIT then
-      raise ERepoBackupFormatError.CreateAt(VLineNo, 'non-ASCII byte 0x' + IntToHex(VBytes[VI], BYTE_HEX_DIGITS));
-    if VBytes[VI] = LF_BYTE then
+    if Item >= ASCII_LIMIT then
+      raise ERepoBackupFormatError.CreateAt(VLineNo, 'non-ASCII byte 0x' + IntToHex(Item, BYTE_HEX_DIGITS));
+    if Item = LF_BYTE then
       Inc(VLineNo);
   end;
   VText := TEncoding.ASCII.GetString(VBytes);

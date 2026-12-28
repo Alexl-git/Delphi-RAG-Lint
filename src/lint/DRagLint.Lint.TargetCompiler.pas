@@ -19,8 +19,6 @@ unit DRagLint.Lint.TargetCompiler;
 
 interface
 
-uses
-  System.SysUtils;
 
 const
   /// <summary>The CompilerVersion a run targets when nothing names one: 37,
@@ -310,8 +308,9 @@ procedure SetActiveTargetCompiler(pVersion: Integer);
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-24 LOCK27: the ids / hook variables of that unit are its interface
-  System.Math, System.StrUtils, System.IOUtils, System.RegularExpressions;
+  System.Math, System.StrUtils, System.IOUtils, System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 type
   TCompilerRow = record

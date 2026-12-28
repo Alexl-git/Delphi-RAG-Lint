@@ -182,10 +182,9 @@ implementation
 uses
   DRagLint.Core.TextBlocks
   , System.Classes
-  , System.Types
   , System.Character
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
   ;
@@ -852,7 +851,7 @@ var
   Ident: TIdent;
   NonAscii: Boolean;
 
-  procedure Skip(AUntil: string; AFrom: Integer);
+  procedure Skip(const AUntil: string; AFrom: Integer);
   var
     K: Integer;
   begin

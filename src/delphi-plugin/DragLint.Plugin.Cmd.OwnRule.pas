@@ -6,12 +6,6 @@ unit DragLint.Plugin.Cmd.OwnRule;
 
 interface
 
-/// <summary>The command line of the console for this command.</summary>
-/// <param name="pEngine">Full path of drag-lint.exe.</param>
-/// <param name="pProject">The active project; '' = the console opens its last one.</param>
-/// <returns>The parameters, without the switches for the theme.</returns>
-function OwnRuleArgs(const pEngine, pProject: string): string;
-
 implementation
 
 uses
@@ -26,6 +20,10 @@ uses
 const
   CONSOLE_EXE = 'dl-console.exe';
 
+/// <summary>The command line of the console for this command.</summary>
+/// <param name="pEngine">Full path of drag-lint.exe.</param>
+/// <param name="pProject">The active project; '' = the console opens its last one.</param>
+/// <returns>The parameters, without the switches for the theme.</returns>
 function OwnRuleArgs(const pEngine, pProject: string): string;
 begin
   Result:= Format('--engine "%s"', [pEngine]);

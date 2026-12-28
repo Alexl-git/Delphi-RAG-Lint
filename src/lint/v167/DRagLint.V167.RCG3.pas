@@ -230,7 +230,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -278,7 +278,6 @@ const
   F_LHS = 'lhs';
   F_RHS = 'rhs';
   F_TYPE = 'type';
-  F_ATTRIBUTE = 'attribute';
   NAME_EXCEPTION = 'exception';
   NAME_TOBJECT = 'tobject';
   RE_TEST_FIXTURE = '^\[\s*TestFixture\b';

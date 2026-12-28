@@ -7,7 +7,6 @@ unit DRagLint.FieldRepo.RelationGraph;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections;
 
 const
@@ -357,6 +356,7 @@ function PathRuleName(pRule: TFrPathRule): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Generics.Defaults,
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- repo_path_separator is the one path-text separator the schema facts use; the unit has no other need of the schema unit
 

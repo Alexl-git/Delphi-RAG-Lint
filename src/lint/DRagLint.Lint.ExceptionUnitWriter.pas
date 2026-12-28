@@ -38,7 +38,7 @@ unit DRagLint.Lint.ExceptionUnitWriter;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils, System.Generics.Collections,
+  System.SysUtils, System.Generics.Collections,
   DRagLint.Lint.Linter;
 
 const
@@ -259,6 +259,10 @@ function RenderNewExceptionUnit(const AUnitName, ARootUnit, ABody: string): stri
 implementation
 
 uses
+  DRagLint.Core.Encoding,
+  System.Math,
+  System.StrUtils,
+  System.Classes,
   DRagLint.Lint.ExceptionNaming;
 
 { A declaration line inside the block. Deliberately permissive about spacing and
@@ -280,8 +284,8 @@ begin
   { the name must be a lone identifier -- guards against matching, say, a
     const line or an inline comment that happens to contain '=' }
   for Q:= 1 to Length(AName) do
-    if not CharInSet(AName[Q], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit;
-  if not CharInSet(AName[1], ['A'..'Z', 'a'..'z', '_']) then Exit;
+    if not IsNameChar(AName[Q]) then Exit;
+  if not IsNameStart(AName[1]) then Exit;
   S:= Trim(Copy(S, P + 1, MaxInt));
   if not StartsText('class', S) then Exit;
   { the same-line comment IS the key; a declaration without one is not ours }
@@ -301,7 +305,6 @@ end;
 function ParseExceptionBlock(const AUnitText: string): TArray<TExcEntry>;
 var
   Lines : TArray<string>;
-  I     : Integer       ;
   Inside: Boolean       ;
   E     : TExcEntry     ;
   N, M  : string        ;
@@ -309,14 +312,14 @@ begin
   Result:= nil;
   Lines := SplitLines(AUnitText);
   Inside:= False;
-  for I:= 0 to High(Lines) do
+  for var Item in Lines do
   begin
-    if ContainsText(Lines[I], 'drag-lint:auto BEGIN exceptions') then begin Inside:= True ;
+    if ContainsText(Item, 'drag-lint:auto BEGIN exceptions') then begin Inside:= True ;
     Continue; end;
-    if ContainsText(Lines[I], 'drag-lint:auto END exceptions'  ) then begin Inside:= False;
+    if ContainsText(Item, 'drag-lint:auto END exceptions'  ) then begin Inside:= False;
     Continue; end;
     if not Inside then Continue;
-    if ParseDeclLine(Lines[I], N, M) then
+    if ParseDeclLine(Item, N, M) then
     begin
       E.Name  := N;
       E.RawMsg:= M;
@@ -329,7 +332,6 @@ end;
 function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: string): string;
 var
   SB  : TStringBuilder;
-  I   : Integer       ;
   Root: string        ;
 begin
   if Length(AEntries) = 0 then Exit(#13#10);
@@ -344,9 +346,9 @@ begin
       because AEntries also carries entries PARSED back out of an existing
       block -- including one a human hand-edited. Rendering those verbatim
       would reintroduce exactly the churn the plan-side trim removes. }
-    for I:= 0 to High(AEntries) do
+    for var Item in AEntries do
       SB.Append(Format('  %s = class(%s); // %s'#13#10,
-                       [AEntries[I].Name, Root, Trim(AEntries[I].RawMsg)]));
+                       [Item.Name, Root, Trim(Item.RawMsg)]));
     Result:= SB.ToString;
   finally
     SB.Free;
@@ -391,21 +393,21 @@ begin
       if ACandidates[I].ClsName <> '' then Taken:= Taken + [ACandidates[I].ClsName];
     { a message a hand-written class already carries needs no generated one --
       raise-bare-exception's enrichment already points the site at that class }
-    for I:= 0 to High(ACandidates) do
-      if ACandidates[I].Msg <> '' then Keys.Add(ACandidates[I].Msg);
+    for var Known in ACandidates do
+      if Known.Msg <> '' then Keys.Add(Known.Msg);
 
-    for I:= 0 to High(ASites) do
+    for var Item in ASites do
     begin
-      if ASites[I].Msg = '' then begin Inc(APlan.Skipped);
+      if Item.Msg = '' then begin Inc(APlan.Skipped);
       Continue; end;
-      if Keys.IndexOf(ASites[I].Msg) >= 0 then
+      if Keys.IndexOf(Item.Msg) >= 0 then
       begin
         { bound already -- but by WHOM decides which number the user sees }
-        if Fresh.IndexOf(ASites[I].Msg) >= 0 then Inc(APlan.Duplicate)
+        if Fresh.IndexOf(Item.Msg) >= 0 then Inc(APlan.Duplicate)
         else Inc(APlan.Covered);
         Continue;
       end;
-      Base:= DeriveExceptionClassName(ASites[I].Raw);
+      Base:= DeriveExceptionClassName(Item.Raw);
       if Base = '' then begin Inc(APlan.Skipped);
       Continue; end;
       { Ask the index one name at a time. UniqueExceptionClassName only
@@ -432,8 +434,8 @@ begin
         the reader will produce. The KEY is unaffected either way --
         NormalizeExcMessage maps non-alphanumerics to spaces and splits -- so
         this cannot orphan an existing binding. }
-      E.RawMsg:= Trim(ASites[I].Raw);
-      E.Key   := ASites[I].Msg;
+      E.RawMsg:= Trim(Item.Raw);
+      E.Key   := Item.Msg;
       APlan.Added:= APlan.Added + [E];
       Taken:= Taken + [N];
       Keys.Add(E.Key);
@@ -512,6 +514,12 @@ function MentionsUnit(const ALine, AName: string): Boolean;
 var
   P, E: Integer;
   Low : string ;
+
+  function GoesOnAt(AIndex: Integer): Boolean;
+  begin
+    Result:= InRange(AIndex, 1, Length(ALine)) and (IsNameChar(ALine[AIndex]) or (ALine[AIndex] = '.'));
+  end;
+
 begin
   Result:= False;
   Low:= LowerCase(ALine);
@@ -519,8 +527,7 @@ begin
   while P > 0 do
   begin
     E:= P + Length(AName);
-    if ((P = 1) or (not CharInSet(ALine[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))) and
-       ((E > Length(ALine)) or (not CharInSet(ALine[E], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))) then
+    if not GoesOnAt(P - 1) and not GoesOnAt(E) then
       Exit(True);
     P:= Pos(LowerCase(AName), Low, P + 1);
   end;

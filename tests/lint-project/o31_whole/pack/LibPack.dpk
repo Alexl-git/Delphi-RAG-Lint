@@ -1,0 +1,9 @@
+package LibPack;
+
+requires
+  rtl;
+
+contains
+  uPublic in 'uPublic.pas';
+
+end.

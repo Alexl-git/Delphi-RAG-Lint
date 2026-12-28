@@ -17,7 +17,6 @@ uses
   System.Generics.Collections,
   Winapi.Windows,
   Winapi.Messages,
-  Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
@@ -28,9 +27,7 @@ uses
   Vcl.Graphics,
   DRagLint.Index.Manifest,
   DRagLint.Index.Plan,
-  DRagLint.Index.Coverage,
-  DRagLint.Project.Resolver,
-  Config.EngineRunner;
+  DRagLint.Index.Coverage;
 
 type
   /// <summary>Typed pointer to TIndexManifest, used by BindManifest so the frame
@@ -835,6 +832,8 @@ type
 implementation
 
 uses
+  Config.EngineRunner,
+  DRagLint.Project.Resolver,
   DRagLint.UI.Theme;
 
 {$R *.dfm}
@@ -844,15 +843,15 @@ uses
 function TIndexesFrame.SplitSemicolon(const S: string): TArray<string>;
 var
   Parts: TArray<string>;
-  I, N: Integer;
+  N: Integer;
   T: string;
 begin
   Parts := S.Split([';']);
   SetLength(Result, Length(Parts));
   N := 0;
-  for I := 0 to High(Parts) do
+  for var Item in Parts do
   begin
-    T := Trim(Parts[I]);
+    T := Trim(Item);
     if T <> '' then
     begin
       Result[N] := T;
@@ -863,15 +862,13 @@ begin
 end;
 
 function TIndexesFrame.JoinSemicolon(const A: TArray<string>): string;
-var
-  I: Integer;
 begin
   Result := '';
-  for I := 0 to High(A) do
+  for var Item in A do
   begin
     if Result <> '' then
       Result := Result + '; ';
-    Result := Result + A[I];
+    Result := Result + Item;
   end;
 end;
 
@@ -927,25 +924,24 @@ begin
   if (FManifest = nil) or (AIdx < 0) or (AIdx > High(FManifest^.Sections)) then
     Exit;
 
-  with FManifest^.Sections[AIdx] do
-  begin
-    Name := edName.Text;
-    Db   := edDb.Text;
+  var Section := FManifest^.Sections[AIdx];
+  Section.Name := edName.Text;
+  Section.Db   := edDb.Text;
 
-    Source := if rgSource.ItemIndex = 1 then 'registry-libraries' else '';
+  Section.Source := if rgSource.ItemIndex = 1 then 'registry-libraries' else '';
 
-    Platforms    := SplitSemicolon(edPlatforms.Text);
-    Exclude      := SplitSemicolon(edExclude.Text);
-    IncludeOnly  := SplitSemicolon(edIncludeOnly.Text);
-    DedupAgainst := SplitSemicolon(edDedup.Text);
+  Section.Platforms    := SplitSemicolon(edPlatforms.Text);
+  Section.Exclude      := SplitSemicolon(edExclude.Text);
+  Section.IncludeOnly  := SplitSemicolon(edIncludeOnly.Text);
+  Section.DedupAgainst := SplitSemicolon(edDedup.Text);
 
-    SetLength(Include, lbInclude.Items.Count);
-    for I := 0 to lbInclude.Items.Count - 1 do
-      Include[I] := lbInclude.Items[I];
+  SetLength(Section.Include, lbInclude.Items.Count);
+  for I := 0 to lbInclude.Items.Count - 1 do
+    Section.Include[I] := lbInclude.Items[I];
 
-    UseIgnoreFiles := cbUseIgnore.Checked;
-    SqlOnlyMS      := cbSqlOnlyMS.Checked;
-  end;
+  Section.UseIgnoreFiles := cbUseIgnore.Checked;
+  Section.SqlOnlyMS      := cbSqlOnlyMS.Checked;
+  FManifest^.Sections[AIdx] := Section;
 
   { Refresh the section name in the listbox in case Name changed }
   lbSections.Items[AIdx] := FManifest^.Sections[AIdx].Name;
@@ -1047,7 +1043,6 @@ var
   Plan:     TIndexPlan;
   Sec:      TPlanSection;
   Item:     TListItem;
-  I:        Integer;
 begin
   lvPlan.Items.BeginUpdate;
   try
@@ -1064,9 +1059,8 @@ begin
       Resolver.Free;
     end;
 
-    for I := 0 to High(Plan.Items) do
+    for Sec in Plan.Items do
     begin
-      Sec  := Plan.Items[I];
       Item := lvPlan.Items.Add;
       Item.Caption    := Sec.Name;
       Item.SubItems.Add(PlanModeDisplayStr(Sec.Mode));
@@ -1511,7 +1505,7 @@ procedure TIndexesFrame.CovAssignToSectionClick(Sender: TObject);
 var
   Node:    TTreeNode;
   MIdx:    Integer;
-  SecIdx:  Integer;
+  SecIdx:  NativeInt;
   F:       string;
   J:       Integer;
   Already: Boolean;

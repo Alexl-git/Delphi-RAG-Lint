@@ -26,7 +26,8 @@ unit DRagLint.Lint.UnusedEnumValue;
       never reported;
     * every finding carries the type's declaration as its SCOPE (ScopeFile /
       ScopeLine), so ONE `// dl:ok unused-enum-value -- <reason>` on the type
-      line reviews every value of it (DRagLint.CLI.ApplyLineMarkers). }
+      line reviews every value of it (DRagLint.CLI.ApplyLineMarkers).
+  2.11 SELF311: the value with ordinal 0 is never reported -- a new object, a Default(T) and a global hold it unnamed. }
 
 interface
 
@@ -116,6 +117,7 @@ const
   KIND_TYPE     = 'type';
   NAME_GET_ENUMERATOR = 'getenumerator';
   NO_ORDINAL    = -1;
+  ZERO_ORDINAL  = '0';
   { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
   COLLAPSE_MIN_VALUES = 5;
   { FPFIX25-10B: the routine kinds an `external` import is declared as, and the directive word }
@@ -144,9 +146,9 @@ begin
   var P: Integer:= Pos(AWord, AText);
   while P > 0 do
   begin
-    var Before: Boolean:= (P = 1) or not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_']);
+    var Before: Boolean:= (P = 1) or not IsNameChar(AText[P - 1]);
     var AfterIx: Integer:= P + Length(AWord);
-    var After: Boolean:= (AfterIx > Length(AText)) or not CharInSet(AText[AfterIx], ['a'..'z', '0'..'9', '_']);
+    var After: Boolean:= (AfterIx > Length(AText)) or not IsNameChar(AText[AfterIx]);
     if Before and After then Exit(True);
     P:= Pos(AWord, AText, P + 1);
   end;
@@ -211,7 +213,7 @@ begin
   Between:= Trim(Between);
   if not Between.StartsWith(RANGE_DOTS) then Exit(False);
   for var C: Char in Between do
-    if not CharInSet(C, ['.', ' ', #9, '_', '0'..'9', 'A'..'Z', 'a'..'z']) then Exit(False);
+    if not (IsNameChar(C) or CharInSet(C, [' ', '.', #9])) then Exit(False);
   Result:= True;
 end;
 
@@ -225,7 +227,7 @@ begin
   if I > 0 then S:= Copy(S, I + 1, MaxInt);
   S:= TrimLeft(S);
   I:= 1;
-  while (I <= Length(S)) and CharInSet(S[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(S)) and (IsNameChar(S[I]) or (S[I] = '.')) do Inc(I);
   Result:= Copy(S, 1, I - 1);
   I:= LastDelimiter('.', Result);
   if I > 0 then Result:= Copy(Result, I + 1, MaxInt);
@@ -525,7 +527,8 @@ begin
         var Unused: TList<TSymbol>:= TList<TSymbol>.Create;
         try
           for var V in Pair.Value do
-            if not (Named.ContainsKey(V.Id) or InRange.ContainsKey(V.Id) or Spelled.ContainsKey(LowerCase(V.Name)) or IsOrdinalFiller(V)) then
+            if not (Named.ContainsKey(V.Id) or InRange.ContainsKey(V.Id) or Spelled.ContainsKey(LowerCase(V.Name)) or IsOrdinalFiller(V)
+              or (Trim(V.Signature) = ZERO_ORDINAL)) then { 2.11: what every variable and field of the type holds before it is set }
               Unused.Add(V);
           if Unused.Count >= COLLAPSE_MIN_VALUES then
           begin

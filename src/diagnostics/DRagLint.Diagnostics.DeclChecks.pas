@@ -67,6 +67,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -287,7 +288,7 @@ begin
   Result:= (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']);
   if not Result then Exit;
   for I:= 2 to Length(T) do
-    if not CharInSet(T[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(T[I]) then Exit(False);
 end;
 
 class function TDeclRun.IsManagedType(const AType: string): Boolean;
@@ -960,7 +961,7 @@ var
   Members, Fields: TDictionary<string, Boolean>;
   Body           : TTSNode;
   Bad            : Boolean;
-  Ids, I         : Integer;
+  Ids         : Integer;
 begin
   if (AInfo = nil) or (not AInfo.Members.ContainsKey(AMethod)) or AInfo.NoStatic.ContainsKey(AMethod) then Exit;
   if FAddrTaken.ContainsKey(AMethod) or AInfo.HasIntf or (not ChainKnown(AInfo, 0)) then Exit;
@@ -972,7 +973,7 @@ begin
   Fields:= TDictionary<string, Boolean>.Create;
   try
     ChainCollect(AInfo, 0, Members, Fields);
-    for I:= 0 to High(ROOT_MEMBERS) do Members.AddOrSetValue(ROOT_MEMBERS[I], True);
+    for var Item in ROOT_MEMBERS do Members.AddOrSetValue(Item, True);
     Bad:= False;
     Ids:= 0;
     ScanStatic(Body, Members, Bad, Ids);

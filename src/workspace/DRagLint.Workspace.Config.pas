@@ -3,10 +3,8 @@ unit DRagLint.Workspace.Config;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.IOUtils
-  , System.JSON
   , System.Generics.Collections
   ; { v0.42: lets TJSONArray.GetValue inline (was H2443) }
 
@@ -102,6 +100,8 @@ const
 implementation
 
 uses
+  System.JSON,
+  System.SysUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile;
 
@@ -140,9 +140,9 @@ begin
       for I:= 0 to ProjArr.Count - 1 do
       begin
         P:= Default(TWorkspaceProject);
-        if ProjArr.Items[I] is TJSONObject then
+        if ProjArr[I] is TJSONObject then
         begin
-          ProjObj:= TJSONObject(ProjArr.Items[I]);
+          ProjObj:= TJSONObject(ProjArr[I]);
           var PathV:= ProjObj.GetValue('path');
           if PathV <> nil then P.Path:= PathV.Value;
           B:= ProjObj.GetValue('scan_dir') as TJSONBool;

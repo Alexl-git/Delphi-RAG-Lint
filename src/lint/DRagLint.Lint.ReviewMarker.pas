@@ -20,7 +20,7 @@ unit DRagLint.Lint.ReviewMarker;
 interface
 
 uses
-  System.SysUtils, System.Hash;
+  System.Hash;
 
 type
   /// <summary>One `dl:ok &lt;rule-id&gt;[@&lt;hash&gt;]` entry parsed off a source
@@ -641,7 +641,9 @@ const
 implementation
 
 uses
-  System.RegularExpressions, System.StrUtils;
+  DRagLint.Core.Encoding,
+  System.SysUtils,
+  System.RegularExpressions, DRagLint.Core.NameRegEx, System.StrUtils;
 
 { ---------------------------------------------------------------------------
   Normalisation
@@ -1323,9 +1325,9 @@ begin
            and not ((AFrom + DATE_LEN <= Length(AText)) and CharInSet(AText[AFrom + DATE_LEN], ['0'..'9']));
   for var K: Integer:= 1 to DATE_LEN do
     if Result and (K <> DASH1) and (K <> DASH2) then Result:= CharInSet(Txt[K], ['0'..'9']);
-  Result:= Result and TryEncodeDate(StrToInt(Copy(Txt, 1, DASH1 - 1)),
-                                    StrToInt(Copy(Txt, DASH1 + 1, DASH2 - DASH1 - 1)),
-                                    StrToInt(Copy(Txt, DASH2 + 1, DATE_LEN - DASH2)), Dt);
+  Result:= Result and TryEncodeDate(Word(StrToInt(Copy(Txt, 1, DASH1 - 1))),
+                                    Word(StrToInt(Copy(Txt, DASH1 + 1, DASH2 - DASH1 - 1))),
+                                    Word(StrToInt(Copy(Txt, DASH2 + 1, DATE_LEN - DASH2))), Dt);
   if Result then ADate:= Trunc(Dt);
 end;
 
@@ -1333,16 +1335,15 @@ class function TReviewMarkers.ReviewStamp(const AReason: string; AToday: TDate;
   AMaxAgeDays: Integer; out AStampDate: TDate): TReviewStampState;
 const
   STAMP_WORD = 'REVIEWED';
-  WORD_CHARS: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 var
   P, Q: Integer;
 begin
   AStampDate:= 0;
   { Whole-word, case-sensitive: `REVIEWEDX` and `xREVIEWED` are not stamps. }
   P:= Pos(STAMP_WORD, AReason);
-  while (P > 0) and (((P > 1) and CharInSet(AReason[P - 1], WORD_CHARS)) or
+  while (P > 0) and (((P > 1) and IsNameChar(AReason[P - 1])) or
         ((P + Length(STAMP_WORD) <= Length(AReason)) and
-         CharInSet(AReason[P + Length(STAMP_WORD)], WORD_CHARS))) do
+         IsNameChar(AReason[P + Length(STAMP_WORD)]))) do
     P:= Pos(STAMP_WORD, AReason, P + 1);
   if P = 0 then Exit(rssMissing);
 
@@ -1353,7 +1354,7 @@ begin
     { FPFIX25-8: a lane tag may stand between the word and the date -- `REVIEWED SLZ-S11 2026-11-22`.
       One tag token (a letter, then letters / digits / `_` `-` `.`) and blanks; anything else stays malformed. }
     if (Q > Length(AReason)) or not CharInSet(AReason[Q], ['A'..'Z', 'a'..'z']) then Exit(rssMalformed);
-    while (Q <= Length(AReason)) and CharInSet(AReason[Q], WORD_CHARS + ['-', '.']) do Inc(Q);
+    while (Q <= Length(AReason)) and (IsNameChar(AReason[Q]) or CharInSet(AReason[Q], ['-', '.'])) do Inc(Q);
     if (Q > Length(AReason)) or not CharInSet(AReason[Q], [' ', #9]) then Exit(rssMalformed);
     while (Q <= Length(AReason)) and CharInSet(AReason[Q], [' ', #9]) do Inc(Q);
     if not TryParseIsoDateAt(AReason, Q, AStampDate) then Exit(rssMalformed);

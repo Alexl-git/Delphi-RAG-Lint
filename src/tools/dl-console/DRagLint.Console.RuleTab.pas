@@ -453,7 +453,7 @@ begin
   end;
   var IsFirst: Boolean := not TDirectory.Exists(Folder) or (TDirectory.GetFiles(Folder, '*' + RULE_FILE_EXT) = nil);  // dl:ok taint-path-traversal@257a -- REVIEWED 2026-12-25 QRULE29-B: the folder beside the index the user has opened
   try
-    CreateFolderIfMissing(Folder);  // dl:ok taint-path-traversal@ce70 -- REVIEWED 2026-12-25 QRULE29-B: the folder beside the index the user has opened
+    CreateFolderIfMissing(Folder);  // the folder beside the index the user has opened
     WriteFileAtomic(FileName, TEncoding.UTF8.GetBytes(pDraft.ToJson));
   except
     on E: Exception do

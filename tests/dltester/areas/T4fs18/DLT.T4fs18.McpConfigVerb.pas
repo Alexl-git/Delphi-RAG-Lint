@@ -483,7 +483,7 @@ begin
   var R: TMcpRun:= Invoke([]);
   FRec.Add('MC-USAGE-NOTARGET', (R.Code = 2) and Hit(R.Err, 'name a target') and Hit(R.Err, 'usage:'), 'exit=' + IntToStr(R.Code));
   R:= Invoke(['--bogus']);
-  FRec.Add('MC-USAGE-FLAG', (R.Code = 2) and Hit(R.Err, 'unknown flag: --bogus'), 'exit=' + IntToStr(R.Code));
+  FRec.Add('MC-USAGE-FLAG', (R.Code = 2) and Hit(R.Err, 'unknown option --bogus for mcp-config'), 'exit=' + IntToStr(R.Code));
   var U: string:= SetPair('usage.json', False, '');
   R:= Invoke(['--vscode', '--config-path', U, '--name']);
   FRec.Add('MC-USAGE-NOVALUE', (R.Code = 2) and Hit(R.Err, '--name needs a value'), 'exit=' + IntToStr(R.Code));

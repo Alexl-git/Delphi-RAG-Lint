@@ -151,8 +151,8 @@ begin
   end;
   ObjectPick.Items.BeginUpdate;
   try
-    for VI := 0 to High(pModel.Texts) do
-      ObjectPick.Items.Add(pModel.Texts[VI].ObjectName + ' (' + pModel.Texts[VI].ObjClass + ')');
+    for var Item in pModel.Texts do
+      ObjectPick.Items.Add(Item.ObjectName + ' (' + Item.ObjClass + ')');
   finally
     ObjectPick.Items.EndUpdate;
   end;
@@ -260,22 +260,20 @@ end;
 procedure TGridPropDiffForm.TickAllButtonClick(Sender: TObject);
 var
   VList: TListView;
-  VI: Integer;
 begin
   VList := PageList;
-  for VI := 0 to VList.Items.Count - 1 do
-    FModel.SetTicked(Integer(NativeInt(VList.Items[VI].Data)), True);
+  for var Item in VList.Items do
+    FModel.SetTicked(Integer(NativeInt(Item.Data)), True);
   ShowTicks;
 end;
 
 procedure TGridPropDiffForm.UntickAllButtonClick(Sender: TObject);
 var
   VList: TListView;
-  VI: Integer;
 begin
   VList := PageList;
-  for VI := 0 to VList.Items.Count - 1 do
-    FModel.SetTicked(Integer(NativeInt(VList.Items[VI].Data)), False);
+  for var Item in VList.Items do
+    FModel.SetTicked(Integer(NativeInt(Item.Data)), False);
   ShowTicks;
 end;
 

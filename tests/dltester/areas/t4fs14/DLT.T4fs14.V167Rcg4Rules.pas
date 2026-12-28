@@ -56,6 +56,7 @@ const
   RuleCats: array[0..3] of string = ('structure', 'structure', 'resource-lifetime', 'dead-code');
   RuleSevs: array[0..3] of string = ('hint', 'hint', 'warning', 'hint');
   FireObjects = 5;
+  DataModuleRule = 'datamodule-component-unused';
   OnNow: array[0..1] of string = ('explicit-default-property-reference', 'dfm-component-unused'); { the second one since 2.9 }
   FireRx = '//\s*FIRE\b';
 
@@ -288,11 +289,14 @@ begin
         if M.Success then Want:= Want + [ObjectLine(Fx.P('DfmUnused\' + U + '.dfm'), M.Groups[1].Value)];
       end;
     FRec.Add('G4.4 fixture names five FIRE objects', Length(Want) = FireObjects, 'want=' + Spaced(Want));
-    Got:= LintAll('DfmUnused', ['--enable', Id]);
+    Got:= LintAll('DfmUnused', ['--enable', Id, '--disable', DataModuleRule]);
     FRec.Add('G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)',
       Same(SortedKeys(Got, Id), Want), 'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
     Got:= LintAll('DfmUnused', []);
-    FRec.Add('G4.4 ON by default (2.9): a plain lint-all without --enable reports exactly the FIRE objects', (Length(Want) > 0) and Same(SortedKeys(Got, Id), Want),
+    { 2.11: the query of the data module is reported by datamodule-component-unused, not by both rules }
+    Want:= Copy(Want, 0, Length(Want) - 1);
+    FRec.Add('G4.4 ON by default (2.9): a plain lint-all without --enable reports exactly the FIRE objects', (Length(Want) > 0) and Same(SortedKeys(Got, Id), Want)
+      and (Length(SortedKeys(Got, DataModuleRule)) = 1),
       'got=' + Spaced(SortedKeys(Got, Id)) + ' want=' + Spaced(Want));
     Got:= LintAll('DfmUnused', ['--disable', Id]);
     FRec.Add('G4.4 positive control: rule OFF -> 0', Length(SortedKeys(Got, Id)) = 0, 'got=' + Spaced(SortedKeys(Got, Id)));

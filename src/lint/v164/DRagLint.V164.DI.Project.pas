@@ -181,7 +181,7 @@ uses
   System.IOUtils
   , System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , Data.DB
   , FireDAC.Comp.Client
   , DRagLint.Storage.FileMembership
@@ -329,7 +329,7 @@ type
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result := CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result := IsNameChar(C);
 end;
 
 { Canonical text of a type as written: no whitespace, lower case, every unit qualifier dropped

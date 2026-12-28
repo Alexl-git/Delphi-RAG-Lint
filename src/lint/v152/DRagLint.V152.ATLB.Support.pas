@@ -29,8 +29,7 @@ unit DRagLint.V152.ATLB.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -76,6 +75,7 @@ type
     /// <param name="AStore">Project index (not nil).</param>
     /// <param name="ALibStore">Library index used to resolve interface ancestors; may be nil.</param>
     /// <param name="ARuleId">Rule id to stamp on each finding.</param>
+    /// <param name="ASuggestStrict">Name the strict forms too; False leaves them out.</param>
     /// <returns>One hint per member; nil when none or when the index has no attributes table.</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
@@ -146,10 +146,10 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.Classes
-  , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils                  { MatchText }
   , DRagLint.Core.Encoding          { EnsureUtf8Bytes }
   , DRagLint.Diagnostics.ParseCache  { TAstParseCache.ApplyPreprocess -- the transform the rules read }
@@ -279,7 +279,7 @@ end;
 function IsPlainWord(const AName: string): Boolean;
 begin
   for var C: Char in AName do
-    if not CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(C) then Exit(False);
   Result:= AName <> '';
 end;
 
@@ -293,7 +293,7 @@ begin
   while I <= Length(ALower) do
   begin
     var First: Integer:= I;
-    while (I <= Length(ALower)) and CharInSet(ALower[I], ['a'..'z', '0'..'9', '_']) do Inc(I);
+    while (I <= Length(ALower)) and IsNameChar(ALower[I]) do Inc(I);
     if I = First then Inc(I)
     else
     begin
@@ -578,9 +578,9 @@ begin
     if Close = 0 then Exit;
     var Body: string:= Trim(Copy(ATemplate, I + 1, Close - I - 1));
     var J: Integer:= 1;
-    while (J <= Length(Body)) and CharInSet(Body[J], ['A'..'Z', 'a'..'z', '_', '0'..'9']) do Inc(J);
+    while (J <= Length(Body)) and IsNameChar(Body[J]) do Inc(J);
     var Ident: string:= Copy(Body, 1, J - 1);
-    if (Ident <> '') and CharInSet(Ident[1], ['A'..'Z', 'a'..'z', '_']) then Result:= Result + [Ident];
+    if (Ident <> '') and IsNameStart(Ident[1]) then Result:= Result + [Ident];
     I:= Close + 1;
   end;
 end;
@@ -881,7 +881,7 @@ begin
       var L: TList<TTightRef>;
       if not RefsOf.TryGetValue(C.Key, L) then Continue;
       var Target: string:= TightTarget(AStore, C.Sym, C.Cls, L, EncCache);
-      if (Target = '') or (not ASuggestStrict and (Pos('strict', Target) = 1)) then Continue;  { MEMBERPRIV23: strict forms only on request }
+      if (Target = '') or not ASuggestStrict and (Target.StartsWith('strict')) then Continue;  { MEMBERPRIV23: strict forms only on request }
       var IsPublic: Boolean:= Trim(LowerCase(C.Sym.Modifiers)) = 'public';
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := ARuleId;
