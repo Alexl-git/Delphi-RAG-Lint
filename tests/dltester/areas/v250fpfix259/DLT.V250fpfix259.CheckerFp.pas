@@ -42,7 +42,7 @@ implementation
 
 uses
   System.SysUtils,
-  System.RegularExpressions;
+  System.JSON;
 
 function Join(const pLines: array of string): string;
 begin
@@ -280,9 +280,20 @@ begin
       Exit(I + 1);
 end;
 
+{ --json: 2.11 prints equal findings of a file in one line of the text }
 function Fires(const pOut, pFile, pRule: string; pLine: Integer): Boolean;
 begin
-  Result:= TRegEx.IsMatch(pOut, TRegEx.Escape(pFile) + ':' + IntToStr(pLine) + ':\d+\s+\[\w+\]\s+' + TRegEx.Escape(pRule) + ':');
+  Result:= False;
+  var From: Integer:= pOut.IndexOf('[');
+  var Json: TJSONValue:= TJSONObject.ParseJSONValue(pOut.Substring(From, pOut.LastIndexOf(']') - From + 1));
+  try
+    if Json is TJSONArray then
+      for var E: TJSONValue in TJSONArray(Json) do
+        if (E.GetValue<string>('rule', '') = pRule) and (E.GetValue<Integer>('start_line', 0) = pLine)
+          and E.GetValue<string>('file', '').EndsWith(pFile, True) then Exit(True);
+  finally
+    Json.Free;
+  end;
 end;
 
 procedure TDLTV250fpfix259CheckerFpTest.SetupFixture;
@@ -303,7 +314,7 @@ begin
     var Db: string:= Fx.P('checker.sqlite');
     var R: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db, '--deep']);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
-    var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--rule', CRules]);
+    var Lint: TC4Res:= Fx.Run(['lint-all', '--db', Db, '--library-db', 'none', '--json', '--rule', CRules]);
     var Units: TArray<string>:= Fx.Text('src\Fp9.pas').Replace(#13, '').Split([#10]);
     var Progs: TArray<string>:= Fx.Text('src\Fp9Prog.dpr').Replace(#13, '').Split([#10]);
     { id, rule, file (U unit / P program), marker, fires (1) or silent (0), what }
