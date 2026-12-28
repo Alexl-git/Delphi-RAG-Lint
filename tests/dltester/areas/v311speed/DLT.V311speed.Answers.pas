@@ -57,6 +57,10 @@ type
     /// <summary>--rule review-marker-unused runs the rules the markers name: a marker that still suppresses a finding is not called unused.</summary>
     [Test]
     procedure MarkerRuleRunsTheMarkedRules;
+    /// <summary>A name that a hundred units declare is read once: the rule cache of such a project is filled within a minute (2.10: over 110 s of
+    /// processor time), and the rule still names the declaration that only one unit's implementation holds.</summary>
+    [Test]
+    procedure ManyUnitsWithTheSameNames;
   end;
 
 implementation
@@ -64,6 +68,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Diagnostics,
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
@@ -222,7 +227,33 @@ begin
   Assert.Contains(Part, '"side-effect-in-short-circuit"', 'the marker of a rule that is off');
   Assert.IsFalse(Part.Contains('writeln-in-gui-app'), 'a marker that suppresses a finding is called unused: ' + Part);
 end;
-initialization
-  TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);
+procedure TDLTV311SpeedTest.ManyUnitsWithTheSameNames;
+const
+  UNITS    = 100;
+  ROUTINES = 40;
+  LIMIT_MS = 60000;
+begin
+  // positive-control: duplicate-global-decl
+  for var U: Integer:= 1 to UNITS do
+  begin
+    var Heads: string:= '';
+    var Bodies: string:= '';
+    for var R: Integer:= 1 to ROUTINES do
+    begin
+      Heads := Heads  + Format('procedure Show%d(AItem: TObject; ACount: Integer);~', [R]);
+      Bodies:= Bodies + Format('procedure Show%d(AItem: TObject; ACount: Integer);~begin~  if ACount > %d then Writeln(AItem.ClassName);~end;~', [R, R]);
+    end;
+    Put(Format('src\U%d.pas', [U]), Format('unit U%d;~interface~%simplementation~%s%send.~', [U, Heads, if U = 1 then 'var ACOUNT: Integer;~' else '', Bodies]));
+  end;
+  var Db: string:= TPath.Combine(FWork, 'u.sqlite');
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', Db, '--rule-cache-warm', 'off'], FWork);
+  var Watch: TStopwatch:= TStopwatch.StartNew;
+  var Text: string:= LinesAbout(LintAll(['--rule', 'duplicate-global-decl']), '');
+  Assert.IsTrue(Watch.ElapsedMilliseconds < LIMIT_MS, Format('%d ms', [Watch.ElapsedMilliseconds]));
+  Assert.AreEqual<Integer>(ROUTINES, Length(Text.TrimRight([#10]).Split([#10])), Copy(Text, 1, 1000));
+  Assert.Contains(Text, 'ACOUNT');
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);
 
 end.

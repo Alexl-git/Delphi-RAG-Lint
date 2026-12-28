@@ -13,5 +13,6 @@ TDLTV311SpeedTest.HiddenNameOfTheNearestUnit
 	.ScopedUnit
 	.UnitNotUsed
 	.UnknownClass
+TDLTV311SpeedTest.ManyUnitsWithTheSameNames
 TDLTV311SpeedTest.MarkerRuleRunsTheMarkedRules
 TDLTV311SpeedTest.OneRuleIsItsPartOfTheWholeRun
