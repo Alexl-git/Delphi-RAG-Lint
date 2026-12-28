@@ -4,5 +4,6 @@ TDLTV311PrecTest.GenericRecordOfTheLibraryIsStartedByItsMethod
 @TDLTV311PrecTest.MarksAreMet
 	.events that every caller tests
 	.locks, floats, properties, left out code, blocks, deletes
+	.names in IF directives and include files
 	.two copies of a unit
 	.writes through an address, flags, objects from a method
