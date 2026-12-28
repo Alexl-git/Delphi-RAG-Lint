@@ -13,6 +13,7 @@
 	.PasDoc
 	.Xml
 TDLV290SelfLz29Test.GhostForm_IsReleased
+TDLV290SelfLz29Test.ListUnits_NameWhatRegistersItself
 TDLV290SelfLz29Test.NeverTrue_WeighsEveryLibraryAncestor
 TDLV290SelfLz29Test.Plugin_MeasuresTimeWith64Bits
 TDLV290SelfLz29Test.Stderr_SurvivesAnAnsiByte
