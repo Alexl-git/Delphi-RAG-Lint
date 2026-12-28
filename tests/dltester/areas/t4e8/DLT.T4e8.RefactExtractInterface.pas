@@ -38,6 +38,7 @@ type
 implementation
 
 uses
+  DLT.Paths,
   DLT.Temp,
   System.SysUtils,
   System.IOUtils,
