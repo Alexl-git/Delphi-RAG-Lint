@@ -14,10 +14,8 @@ uses
   System.Classes,
   System.IOUtils,
   Winapi.Windows,
-  Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
-  Vcl.ExtCtrls,
   Vcl.Dialogs,
   DRagLint.Index.Manifest,
   Config.IndexesFrame;

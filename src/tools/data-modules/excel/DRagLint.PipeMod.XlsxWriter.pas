@@ -23,8 +23,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire,
-  DRagLint.PipeMod.XlsxNames;
+  DRagLint.PipeMod.Wire;
 
 const
   /// <summary>Characters in one cell.</summary>
@@ -167,6 +166,7 @@ procedure XlsxWritePackage(pOut: TStream; const pSheets: TArray<TXlsxPackageShee
 implementation
 
 uses
+  DRagLint.PipeMod.XlsxNames,
   System.Math,
   System.ZLib,
   DRagLint.PipeMod.CsvText;

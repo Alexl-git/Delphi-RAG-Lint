@@ -399,7 +399,6 @@ function DeleteEntry: Boolean;
 var
   R: TRegistry;
 begin
-  Result:= False;
   R:= TRegistry.Create(KEY_ALL_ACCESS);
   try
     R.RootKey:= HKEY_CURRENT_USER;

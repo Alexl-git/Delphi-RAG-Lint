@@ -384,8 +384,8 @@ begin
     begin
       FreeAndNil(FSession);
       DropOwnTmpDir;
-      raise EPipeModError.CreateCode(E_OPEN, 'paradox: the BDE session did not open (see native)')
-        .WithNative(E.Message);
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, 'paradox: the BDE session did not open (see native)')
+        .WithNative(E.Message));
     end;
   end;
   if VPassword <> '' then
@@ -454,8 +454,8 @@ begin
       on E: EPipeModError do
         raise;
       on E: Exception do
-        raise EPipeModError.CreateCode(E_OPEN, Format('paradox: cannot open table %s (see native)', [PmAscii(pTable)]))
-          .At(pTable, '', -1, -1).WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, Format('paradox: cannot open table %s (see native)', [PmAscii(pTable)]))
+          .At(pTable, '', -1, -1).WithNative(E.Message));
     end;
   except
     Result.Free;
@@ -898,9 +898,9 @@ begin
       on E: EPipeModError do
         raise;
       on E: Exception do
-        raise EPipeModError.CreateCode(E_INTERNAL, Format('paradox: %s.%s row %d: BDE refused the value (see native)',
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_INTERNAL, Format('paradox: %s.%s row %d: BDE refused the value (see native)',
           [PmAscii(FTableName), PmAscii(FColumns[i].Info.Name), FRow])).At(FTableName, FColumns[i].Info.Name, -1, FRow)
-          .WithNative(E.Message);
+          .WithNative(E.Message));
     end;
   Result := True;
 end;

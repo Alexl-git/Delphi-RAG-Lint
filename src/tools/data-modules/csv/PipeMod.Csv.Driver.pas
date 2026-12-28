@@ -328,7 +328,7 @@ begin
     FDir := TPath.GetFullPath(FDir);
   except
     on E: Exception do
-      raise CsvError(E_OPEN, Format('directory %s: %s', [PmAscii(FDir), PmAscii(E.Message)]));
+      Exception.RaiseOuterException(CsvError(E_OPEN, Format('directory %s: %s', [PmAscii(FDir), PmAscii(E.Message)])));
   end;
   VEncoding := PmStr(pConn, KEY_ENCODING, ENCODING_UTF8);
   if not SameText(VEncoding, ENCODING_UTF8) and not SameText(VEncoding, ENCODING_UTF8_SHORT) then
@@ -428,7 +428,7 @@ begin
       VTable.Key := PmStrArray(VEntry, KEY_KEY);
     except
       on E: EPipeModError do
-        raise CsvError(E_OPEN, Format('%s: table %s: %s', [PM_EXPORT_JSON, PmAscii(VTable.Name), E.Message]));
+        Exception.RaiseOuterException(CsvError(E_OPEN, Format('%s: table %s: %s', [PM_EXPORT_JSON, PmAscii(VTable.Name), E.Message])));
     end;
     if VTable.Columns = nil then
       raise CsvError(E_OPEN, Format('%s: table %s has no columns', [PM_EXPORT_JSON, PmAscii(VTable.Name)]));
@@ -558,8 +558,8 @@ begin
     VStream := TFileStream.Create(FilePath(pTable), fmOpenRead or fmShareDenyNone); // dl:ok maybe-object-leak@5349 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the reader owns the stream from its first statement; a raising constructor runs its destructor, which frees it
   except
     on E: EFOpenError do
-      raise CsvError(E_OPEN, Format('%s: %s', [PmAscii(pTable.FileName), PmAscii(E.Message)])).At(pTable.Name, '',
-        -1, -1);
+      Exception.RaiseOuterException(CsvError(E_OPEN, Format('%s: %s', [PmAscii(pTable.FileName), PmAscii(E.Message)]))
+        .At(pTable.Name, '', -1, -1));
   end;
   try
     Result := TPipeModCsvReader.Create(VStream, True, pTable.Typed or FHeader, FSeparator);
@@ -1027,8 +1027,7 @@ begin
   finally
     FWriteTable := nil;
     FWriteColumns := nil;
-    FWriter.Free;
-    FWriter := nil;
+    FreeAndNil(FWriter);
     FreeAndNil(FWriteStream);
   end;
   if VFinish then

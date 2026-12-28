@@ -17,7 +17,6 @@ uses
   System.Generics.Collections,
   Winapi.Windows,
   Winapi.Messages,
-  Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
@@ -927,25 +926,24 @@ begin
   if (FManifest = nil) or (AIdx < 0) or (AIdx > High(FManifest^.Sections)) then
     Exit;
 
-  with FManifest^.Sections[AIdx] do
-  begin
-    Name := edName.Text;
-    Db   := edDb.Text;
+  var Section := FManifest^.Sections[AIdx];
+  Section.Name := edName.Text;
+  Section.Db   := edDb.Text;
 
-    Source := if rgSource.ItemIndex = 1 then 'registry-libraries' else '';
+  Section.Source := if rgSource.ItemIndex = 1 then 'registry-libraries' else '';
 
-    Platforms    := SplitSemicolon(edPlatforms.Text);
-    Exclude      := SplitSemicolon(edExclude.Text);
-    IncludeOnly  := SplitSemicolon(edIncludeOnly.Text);
-    DedupAgainst := SplitSemicolon(edDedup.Text);
+  Section.Platforms    := SplitSemicolon(edPlatforms.Text);
+  Section.Exclude      := SplitSemicolon(edExclude.Text);
+  Section.IncludeOnly  := SplitSemicolon(edIncludeOnly.Text);
+  Section.DedupAgainst := SplitSemicolon(edDedup.Text);
 
-    SetLength(Include, lbInclude.Items.Count);
-    for I := 0 to lbInclude.Items.Count - 1 do
-      Include[I] := lbInclude.Items[I];
+  SetLength(Section.Include, lbInclude.Items.Count);
+  for I := 0 to lbInclude.Items.Count - 1 do
+    Section.Include[I] := lbInclude.Items[I];
 
-    UseIgnoreFiles := cbUseIgnore.Checked;
-    SqlOnlyMS      := cbSqlOnlyMS.Checked;
-  end;
+  Section.UseIgnoreFiles := cbUseIgnore.Checked;
+  Section.SqlOnlyMS      := cbSqlOnlyMS.Checked;
+  FManifest^.Sections[AIdx] := Section;
 
   { Refresh the section name in the listbox in case Name changed }
   lbSections.Items[AIdx] := FManifest^.Sections[AIdx].Name;
@@ -1511,7 +1509,7 @@ procedure TIndexesFrame.CovAssignToSectionClick(Sender: TObject);
 var
   Node:    TTreeNode;
   MIdx:    Integer;
-  SecIdx:  Integer;
+  SecIdx:  NativeInt;
   F:       string;
   J:       Integer;
   Already: Boolean;
