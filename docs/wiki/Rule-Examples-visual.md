@@ -2134,6 +2134,8 @@ end.
 ```dfm
 object CustomersForm: TCustomersForm
   Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2166,6 +2168,42 @@ end.
 ```dfm
 object ItemsForm: TItemsForm
   Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2198,6 +2236,8 @@ end.
 ```dfm
 object InvoicesForm: TInvoicesForm
   Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2230,6 +2270,8 @@ end.
 ```dfm
 object NotesForm: TNotesForm
   Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
   Scaled = False
 end
@@ -2265,6 +2307,8 @@ end.
 ```dfm
 object CustomersForm: TCustomersForm
   Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2297,6 +2341,42 @@ end.
 ```dfm
 object ItemsForm: TItemsForm
   Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2329,6 +2409,8 @@ end.
 ```dfm
 object InvoicesForm: TInvoicesForm
   Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2361,6 +2443,8 @@ end.
 ```dfm
 object NotesForm: TNotesForm
   Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
   Position = poScreenCenter
 end
 ```
@@ -2833,11 +2917,18 @@ uses
 type
   TOrderForm = class(TForm)
     OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
 
 end.
 ```
@@ -2870,11 +2961,18 @@ uses
 type
   TOrderForm = class(TForm)
     OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
 
 end.
 ```
