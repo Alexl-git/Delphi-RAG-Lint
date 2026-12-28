@@ -274,7 +274,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  DRagLint.CLI.ConsumerDbs, DRagLint.CLI.ScaffoldUsed, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
   System.IOUtils, System.NetEncoding, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.Diagnostics, System.SyncObjs, System.Math, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param,
   FireDAC.DApt, TreeSitter, DRagLint.Core.Interfaces, DRagLint.Convert.PropTree, DRagLint.Convert.PropCache,
@@ -547,7 +547,7 @@ begin
   end;
   if not Found then
   begin
-    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), Format('class not found: %s', [AArgs.QName]));
+    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), NotFoundText(Dbs, AArgs.QName, '--qname'));
     Exit(1);
   end;
 
@@ -1322,7 +1322,7 @@ begin
   if not ExplicitDbsExist(AArgs, 'convert-scaffold') then Exit(2);
   if (AArgs.CallFrom = '') or (AArgs.RenameTo = '') then
   begin
-    Writeln('Usage: drag-lint convert-scaffold --from FromType --to ToType [--output FILE] [--surface dfm|pas] [--depth N] [--rules FILE] [--progress-interval S] --db PATH [--db ...]');
+    Writeln('Usage: drag-lint convert-scaffold --from FromType --to ToType [--output FILE] [--only-used [--project X.dproj]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules FILE] [--progress-interval S] --db PATH [--db ...]');
     Exit(2);
   end;
 
@@ -1344,9 +1344,11 @@ begin
 
   if not ResolveTreeDepth(AArgs, Depth) then Exit(2); // --depth > #depth > 5
   if not ResolveProgressInterval(AArgs, ProgMs) then Exit(2);
+  if AArgs.OnlyUsed then Exit(RunUsedScaffold(AArgs, Depth));
   Opts:= Default(TPropTreeOptions);
   Opts.Depth       := Depth;
   Opts.ToPersistent:= AArgs.ToPersistent;
+  Opts.SkipRuntimeHops:= (Surface = 'dfm') and not AArgs.AllPaths;
   Opts.ProgressIntervalMs:= ProgMs;
   if ProgMs > 0 then Opts.OnProgress:= MakeProgressWriter('convert-scaffold');
 
@@ -1401,12 +1403,12 @@ begin
   end;
   if FromTree.RootType = '' then
   begin
-    Writeln(Format('class not found: %s', [AArgs.CallFrom]));
+    Writeln(NotFoundText(Dbs, AArgs.CallFrom, '--from'));
     Exit(1);
   end;
   if ToTree.RootType   = '' then
   begin
-    Writeln(Format('class not found: %s', [AArgs.RenameTo]));
+    Writeln(NotFoundText(Dbs, AArgs.RenameTo, '--to'));
     Exit(1);
   end;
 

@@ -619,6 +619,8 @@ type
     // dfm|pas picks the TARGET (To-side) visibility bar for auto-'#link'
     // matching. '' (default/unset) -> DoConvertScaffold applies 'dfm'.
     Surface       : string ; // convert-scaffold: --surface dfm|pas ('' = default 'dfm')
+    OnlyUsed      : Boolean; // convert-scaffold: --only-used (rules only for what the project uses)
+    AllPaths      : Boolean; // convert-scaffold: --all-paths (walk into Parent, HostDockSite, Canvas, ActionLink too)
     // shared-unit (dl:shared marker). The unit is --in and the write switch is
     // --apply -- both already parsed into InFile/Apply, so this command adds one
     // field, not three. A second field for a flag that already exists is how two

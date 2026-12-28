@@ -916,6 +916,8 @@
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>
         <DCCReference Include="DRagLint.CLI.FontReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.ComponentReport.pas"/>
+        <DCCReference Include="DRagLint.CLI.ScaffoldUsed.pas"/>
         <DCCReference Include="DRagLint.CLI.CodeMap.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Model.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Store.pas"/>
@@ -943,6 +945,11 @@
         <DCCReference Include="DRagLint.CLI.RoutineHistory.pas"/>
         <DCCReference Include="DRagLint.CLI.RepairOrder.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Fonts.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.Components.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentCode.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontsInstalled.pas"/>
