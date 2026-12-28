@@ -588,7 +588,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "daddf4d98fbfc72cd0df2b4ab7a1fb8e5ef1c6ed0dc26278f1e4ff8eac47337c",
+    "hash": "53692bc0b88a67fdee412efa8907487addcbb8f6ead8b51d193eba312984a0b0",
     "version": "2.11.0"
   },
   "features/fix-all-reliability.md": {
@@ -596,7 +596,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "fbb8657beafe872e564f6380f22ae727d65cae97eebe407a04f1763421cb46c8",
+    "hash": "55f1ea626106de77027ead10cafbb514768fe58f2dc21038d73c66efb480001d",
     "version": "2.11.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -1644,7 +1644,7 @@
     "version": "2.10.0"
   },
   "features/v152-fixer-compile-gate.md": {
-    "hash": "f5bbeaec9807bd5cf6bca1282cde8d212bcfcd0bbf223c3a394733f99daffd64",
+    "hash": "ff42d41a35ab5d5d7ca3a39eafa3d3502b437932502fef5e2f0aebca5ca962a7",
     "version": "2.11.0"
   },
   "features/v152-index-possibly-out-of-range.md": {
