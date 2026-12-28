@@ -2028,6 +2028,7 @@ function MigrateRuleRefusal(const ARule: TConversionRule): string;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
@@ -2038,7 +2039,7 @@ uses
   System.Classes,
   System.Hash,
   System.DateUtils,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 var
   { 1.26.5: '#check-ref not checked' is said ONCE PER RUN (a batch of units is
@@ -2155,7 +2156,7 @@ begin
   { the class token may be followed by nothing else on a well-formed DFM line;
     take the leading identifier run so a stray trailing comment doesn't break it }
   var i: Integer:= 1;
-  while (i <= Length(ClassPart)) and (CharInSet(ClassPart[i], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) do Inc(i);
+  while (i <= Length(ClassPart)) and (IsNameChar(ClassPart[i])) do Inc(i);
   ClassPart:= Copy(ClassPart, 1, i - 1);
   if (NamePart = '') or (ClassPart = '') then Exit(False);
   AName:= NamePart;
@@ -2235,9 +2236,9 @@ begin
       NamePos:= PosEx(AInstanceName, S, NamePos);
       if NamePos = 0 then Break;
       var AfterOk: Boolean:= (NamePos + Length(AInstanceName) > Length(S)) or
-        not CharInSet(S[NamePos + Length(AInstanceName)], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+        not IsNameChar(S[NamePos + Length(AInstanceName)]);
       var BeforeOk: Boolean:= (NamePos = 1) or
-        not CharInSet(S[NamePos - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+        not IsNameChar(S[NamePos - 1]);
       if AfterOk and BeforeOk then Break;
       Inc(NamePos);
     until False;
@@ -2252,7 +2253,7 @@ begin
        (not SameText(Copy(S, TypePos, Length(AFromType)), AFromType)) then Continue;
     { require a non-identifier boundary after the type token (';', ' ', end-of-line) }
     var TypeEndPos: Integer:= TypePos + Length(AFromType);
-    if (TypeEndPos <= Length(S)) and CharInSet(S[TypeEndPos], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Continue;
+    if (TypeEndPos <= Length(S)) and IsNameChar(S[TypeEndPos]) then Continue;
 
     ALine  := LineNo;
     ACol   := TypePos;
@@ -3150,7 +3151,7 @@ begin
         if not (SameText(Row.ObjKind, 'object') or SameText(Row.ObjKind, 'inline')) then Continue;
         Cls:= Row.ClassName;
         I:= 1;
-        while (I <= Length(Cls)) and CharInSet(Cls[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+        while (I <= Length(Cls)) and IsNameChar(Cls[I]) do Inc(I);
         Cls:= Copy(Cls, 1, I - 1);
         if (Trim(Row.Name) = '') or (Cls = '') or not SameText(Trim(Row.Name), AName) then Continue;
         AClassName:= Cls;
@@ -4305,7 +4306,7 @@ begin
   Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   NameStart:= P;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
   if P = NameStart then Exit(False); { '.' not followed by an identifier }
   Name:= Copy(S, NameStart, P - NameStart);
 
@@ -5082,7 +5083,7 @@ type
 // the boundary checks LocateFieldTypeToken already uses for the same purpose).
 function IsIdentChar(C: Char): Boolean; inline;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 // True when ALine opens a `with` statement whose targets (the text between
@@ -5730,9 +5731,9 @@ end;
 function MigrateRuleRefusal(const ARule: TConversionRule): string;
 begin
   if ARule.Scope <> '' then Exit('a scoped #migrate (Class: / obj.) is not applied yet');
-  if not IsValidIdent(ARule.Old) then Exit('only a plain member name is migrated; call and assignment forms are not applied yet');
+  if not HasNameForm(ARule.Old) then Exit('only a plain member name is migrated; call and assignment forms are not applied yet');
   if ARule.New = '' then Exit('it names no replacement');
-  if not IsValidIdent(ARule.New) then Exit('only a member rename or DL_NONE is applied; replacement templates are not applied yet');
+  if not HasNameForm(ARule.New) then Exit('only a member rename or DL_NONE is applied; replacement templates are not applied yet');
   if Length(ARule.UnitsAdd) > 0 then Exit('uses units after a member #migrate are not added by convert-apply');
   Result:= '';
 end;
@@ -5792,7 +5793,7 @@ function MigrateIsIdentifier(const ATrees: TConvertTreeCache; const ARule: TConv
 begin
   if ARule.Kind <> rkMigrate then Exit(False);
   if ABlock = 0 then Exit(True);
-  if (ARule.Scope <> '') or not IsValidIdent(ARule.Old) or not IsValidIdent(ARule.New) or
+  if (ARule.Scope <> '') or not HasNameForm(ARule.Old) or not HasNameForm(ARule.New) or
      SameText(ARule.New, DL_NONE_MARK) then Exit(False);
   if Length(ARule.UnitsAdd) > 0 then Exit(True);
   { a member name is PascalCase; only an enum-literal spelling is looked up }
@@ -6321,7 +6322,7 @@ begin
           Inc(I, 2);
         end
         else if S[I] = '''' then I:= PasQuotedEnd(S, I)
-        else if CharInSet(S[I], ['#', '$', '&', '0'..'9', 'A'..'Z', 'a'..'z', '_']) then
+        else if (IsNameChar(S[I]) or CharInSet(S[I], ['&', '#', '$'])) then
         begin
           var Tok: TPasIdentToken;
           Tok.Line:= LineNo;
@@ -6329,7 +6330,7 @@ begin
           Inc(I);
           while (I <= Length(S)) and IsIdentChar(S[I]) do Inc(I);
           Tok.EndCol:= I;
-          if CharInSet(S[Tok.Col], ['A'..'Z', 'a'..'z', '_']) then Found.Add(Tok);
+          if IsNameStart(S[Tok.Col]) then Found.Add(Tok);
         end
         else Inc(I);
       end;
@@ -6419,10 +6420,10 @@ var
     M.ToType  := R.New;
     M.Rule    := R;
     if R.Scope <> '' then M.Refusal:= 'a scoped #migrate (Class: / obj.) is not applied yet'
-    else if not IsValidIdent(R.Old) then M.Refusal:= 'only a plain identifier is migrated; call and assignment forms are not applied yet'
+    else if not HasNameForm(R.Old) then M.Refusal:= 'only a plain identifier is migrated; call and assignment forms are not applied yet'
     else if R.New = '' then M.Refusal:= 'it names no replacement'
     else if SameText(R.New, DL_NONE_MARK) then M.Refusal:= 'DL_NONE marks member sites; an identifier #migrate needs a replacement'
-    else if not IsValidIdent(R.New, True) then M.Refusal:= 'replacement templates are not applied yet'
+    else if not HasNameForm(R.New, True) then M.Refusal:= 'replacement templates are not applied yet'
     else if Own.ContainsKey(UpperCase(R.Old)) then M.Refusal:= Format('%s is declared in this unit', [R.Old])
     else if not ResolveMigrateTarget(AIn.Trees, R.New, Sym, St) then
     begin
@@ -6432,7 +6433,7 @@ var
     for var C: TConversionRule in AIn.Book.Rules.Rules do
       if (M.Refusal = '') and (C.Kind = rkConvert) and SameText(BareTypeTail(C.FromType), R.Old) then
         M.Refusal:= Format('book line %d converts %s', [C.LineNo, R.Old]);
-    if not IsValidIdent(R.Old) then
+    if not HasNameForm(R.Old) then
     begin
       { no token to find: the rule itself is the warning }
       Items.Add(Item(aikMigrateCheck, afWarnings, M, 0, Format('line %d: #migrate %s -> %s NOT applied -- %s; convert its sites by hand',

@@ -463,7 +463,7 @@ uses
   DRagLint.Lint.RuleGuard,
   DRagLint.Diagnostics.ParseCache,
   System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.StrUtils; { MatchText -- DisabledRuleIds }
 
 { FPBATCH2 class 1 (v154): sql-injection-concat is a syntactic candidate generator

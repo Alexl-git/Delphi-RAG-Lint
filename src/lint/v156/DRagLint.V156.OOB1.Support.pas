@@ -91,7 +91,7 @@ uses
   System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.TestUnits

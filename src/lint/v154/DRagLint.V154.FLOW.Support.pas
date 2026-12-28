@@ -1275,7 +1275,7 @@ uses
   DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , TreeSitterLib

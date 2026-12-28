@@ -54,9 +54,10 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
@@ -396,8 +397,8 @@ var
     while P > 0 do
     begin
       Q:= P + Length(AWord);
-      if ((P = 1) or (not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_'])))
-        and ((Q > Length(AText)) or (not CharInSet(AText[Q], ['a'..'z', '0'..'9', '_']))) then Exit(True);
+      if ((P = 1) or (not IsNameChar(AText[P - 1])))
+        and ((Q > Length(AText)) or (not IsNameChar(AText[Q]))) then Exit(True);
       P:= PosEx(AWord, AText, P + 1);
     end;
   end;

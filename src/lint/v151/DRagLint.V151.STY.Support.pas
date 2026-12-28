@@ -82,7 +82,7 @@ implementation
 uses
   System.SysUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.TextBlocks
   ;
 

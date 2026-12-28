@@ -143,7 +143,7 @@ uses
   System.Classes
   , System.Generics.Defaults
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.Config
   , DRagLint.V151.Dfm.Common  { TDfmProp }
   , DRagLint.V151.DFMB.Support

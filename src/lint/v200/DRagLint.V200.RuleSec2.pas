@@ -184,7 +184,7 @@ uses
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.Masks
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   ;

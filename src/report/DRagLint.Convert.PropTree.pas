@@ -966,6 +966,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,  { TFile -- still used elsewhere in this unit }
   System.StrUtils; { PosEx, MatchStr }
 
@@ -1277,9 +1278,9 @@ end;
 // inside 'nodefault' or 'DefaultDrawing' does not match).
 function IsWholeWordAt(const ALow: string; APos, ALen: Integer): Boolean;
 begin
-  Result:= ((APos = 1) or (not CharInSet(ALow[APos - 1], ['a'..'z', '0'..'9', '_']))) and
+  Result:= ((APos = 1) or (not IsNameChar(ALow[APos - 1]))) and
            ((APos + ALen > Length(ALow)) or
-            (not CharInSet(ALow[APos + ALen], ['a'..'z', '0'..'9', '_'])));
+            (not IsNameChar(ALow[APos + ALen])));
 end;
 
 function HasWholeWord(const ALow, AWord: string): Boolean;

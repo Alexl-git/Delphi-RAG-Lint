@@ -1181,6 +1181,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
@@ -1729,10 +1730,10 @@ begin
       Continue;
     end;
 
-    if CharInSet(C, ['A'..'Z', 'a'..'z', '_']) then
+    if IsNameStart(C) then
     begin
       WordStart:= I;
-      while (I <= Len) and CharInSet(Source[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+      while (I <= Len) and IsNameChar(Source[I]) do Inc(I);
       Word:= Copy(Source, WordStart, I - WordStart);
 
       if (I <= Len) and not CharInSet(Source[I], [#0..#32, '(', ')', ',', ';', '.', '[', ']', ':', '=', '+', '-', '*', '/', '@', '^', '{', '}', #39]) then
@@ -1747,7 +1748,7 @@ begin
       var IsName: Boolean:= (WordStart > 1) and CharInSet(Source[WordStart - 1], ['&', '.', '@']);
       if (not IsName) and SameText(Word, 'end') then
       begin
-        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not CharInSet(Source[I + 1], ['A'..'Z', 'a'..'z', '_', '&', '.'])) then
+        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not (IsNameStart(Source[I + 1]) or CharInSet(Source[I + 1], ['.', '&']))) then
         begin
           { the end of the file: it closes the main block of a program, and in a unit only the old "begin" initialization }
           if (Opened <> nil) and ((not IsUnit) or (InitBlock and (Length(Opened) = 1))) then Delete(Opened, High(Opened), 1);
@@ -3776,7 +3777,7 @@ var
       if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
       var Txt: string:= LowerCase(Trim(NodeStr(L)));
       for var W: string in EXIT_WORDS do
-        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not CharInSet(Txt[Length(W) + 1], ['a'..'z', '0'..'9', '_'])) then
+        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not IsNameChar(Txt[Length(W) + 1])) then
           Exit(True);
     end;
 
@@ -4342,8 +4343,8 @@ var
     while P > 0 do
     begin
       var After: Integer:= P + Length(Nm);
-      if ((P = 1) or not CharInSet(Body[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))
-         and ((After > Length(Body)) or not CharInSet(Body[After], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+      if ((P = 1) or not (IsNameChar(Body[P - 1]) or (Body[P - 1] = '.')))
+         and ((After > Length(Body)) or not IsNameChar(Body[After])) then
       begin
         var Asg: Integer:= PosEx(':=', Body, After);
         var Semi: Integer:= PosEx(';', Body, After);
@@ -5909,7 +5910,7 @@ var
   begin
     T:= Trim(S);
     I:= 1;
-    while (I <= Length(T)) and CharInSet(T[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+    while (I <= Length(T)) and IsNameChar(T[I]) do Inc(I);
     Result:= Copy(T, 1, I - 1);
   end;
 
@@ -7330,7 +7331,7 @@ var
     Result:= Trim(AText);
     if Result = '' then Exit;
     for I:= 1 to Length(Result) do
-      if not CharInSet(Result[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) then Exit('');
+      if not (IsNameChar(Result[I]) or (Result[I] = '.')) then Exit('');
   end;
 
   procedure CheckProc(const ADefProc: TTSNode);
@@ -8095,7 +8096,7 @@ begin
   Result:= LowerCase(Trim(ALhs));
   if StartsStr('self.', Result) then Result:= Copy(Result, Length('self.') + 1, MaxInt);
   for var I:= 1 to Length(Result) do
-    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+    if not IsNameChar(Result[I]) then Exit(Copy(Result, 1, I - 1));
 end;
 
 { True when an identifier under N is ARoot (lowercase). }

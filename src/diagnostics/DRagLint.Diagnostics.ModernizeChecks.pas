@@ -51,6 +51,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -119,7 +120,7 @@ var
 begin
   Result:= AText <> '';
   for C in AText do
-    if not CharInSet(C, ['a'..'z', '0'..'9', '_', '.']) then Exit(False);
+    if not (IsNameChar(C) or (C = '.')) then Exit(False);
 end;
 
 { Splits a squashed upper bound High(X) / Length(X)-1 / X.Count-1 into X. }

@@ -203,7 +203,7 @@ uses
   , System.StrUtils
   , System.Generics.Defaults
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.FormsMap
   , DRagLint.Lint.ProjectChecks.Parse
@@ -331,12 +331,12 @@ end;
 
 function IsIdentStart(const C: Char): Boolean; inline;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(const C: Char): Boolean; inline;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_', '0'..'9']);
+  Result:= IsNameChar(C);
 end;
 
 /// <summary>The identifier that ends right before position AEnd (whitespace skipped); '' when none.</summary>

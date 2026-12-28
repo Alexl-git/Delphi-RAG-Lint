@@ -578,6 +578,7 @@ function DsCheckFile(const AFile: string; const AWanted: TFunc<string, Boolean>)
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -648,7 +649,7 @@ var
 begin
   Result:= AText <> '';
   for C in AText do
-    if not CharInSet(C, ['a'..'z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(C) then Exit(False);
 end;
 
 { 1.71 ON5EDIT: ALhs writes a persistent field of the dataset ARecv. The designer names such a

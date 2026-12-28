@@ -172,7 +172,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  Winapi.Windows, System.Classes, System.JSON, System.IOUtils, System.Zip, System.Hash, System.StrUtils, System.RegularExpressions,
+  Winapi.Windows, System.Classes, System.JSON, System.IOUtils, System.Zip, System.Hash, System.StrUtils, System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections, System.Generics.Defaults;
 
 const

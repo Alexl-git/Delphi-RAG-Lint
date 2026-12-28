@@ -278,12 +278,12 @@ end;
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_', '0'..'9']);
+  Result:= IsNameChar(C);
 end;
 
 { The lexer state: one pass over the text, comments dropped, directives kept as tokens, strings

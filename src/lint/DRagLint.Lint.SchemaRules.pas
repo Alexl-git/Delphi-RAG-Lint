@@ -238,13 +238,14 @@ procedure NoteSchemaReportSaid;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
   System.Math,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections,
   Data.DB,
   FireDAC.Stan.Param,
@@ -394,7 +395,7 @@ var
   VStart: Integer;
 begin
   VStart := pPos;
-  while (pPos <= Length(pText)) and CharInSet(pText[pPos], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
+  while (pPos <= Length(pText)) and IsNameChar(pText[pPos]) do
     Inc(pPos);
   Result := Copy(pText, VStart, pPos - VStart);
 end;
@@ -523,7 +524,7 @@ begin
     Exit;
   pColumn := Copy(pText, VPos + 1, VClose - VPos - 1);
   VPos := SkipSpaces(pText, VClose + 1);
-  Result := IsValidIdent(pColumn) and (VPos <= Length(pText)) and (pText[VPos] = ')');
+  Result := HasNameForm(pColumn) and (VPos <= Length(pText)) and (pText[VPos] = ')');
   pAfter := VPos + 1;
 end;
 
@@ -533,7 +534,7 @@ var
 begin
   Result := pText <> '';
   for VPart in pText.Split(['.']) do
-    Result := Result and IsValidIdent(VPart);
+    Result := Result and HasNameForm(VPart);
 end;
 
 { ---- TSchemaScan ---- }

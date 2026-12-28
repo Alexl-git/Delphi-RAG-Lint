@@ -203,8 +203,9 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -411,7 +412,7 @@ begin
   var LStart: Integer:= 0;
   var LText: string:= LowerCase(AText) + ' ';
   for var I: Integer:= 1 to Length(LText) do
-    if CharInSet(LText[I], ['a'..'z', '0'..'9', '_']) then
+    if IsNameChar(LText[I]) then
     begin
       if LStart = 0 then LStart:= I;
     end

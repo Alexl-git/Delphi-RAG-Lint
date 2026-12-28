@@ -330,7 +330,7 @@ uses
   System.IOUtils
   , System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Core.DeclText
@@ -579,10 +579,10 @@ begin
       Inc(I);
       Prev:= 'literal';
     end
-    else if CharInSet(C, ['A'..'Z', 'a'..'z', '_']) then
+    else if IsNameStart(C) then
     begin
       var From: Integer:= I;
-      while (I <= Length(AText)) and CharInSet(AText[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+      while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
       var Word: string:= LowerCase(Copy(AText, From, I - From));
       if InClosure then
       begin
@@ -1480,7 +1480,7 @@ end;
 function IsAssignedMember(const ALine: string; const AReference: TReference): Boolean;
 begin
   var I: Integer:= AReference.StartCol;
-  while (I <= Length(ALine)) and CharInSet(ALine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+  while (I <= Length(ALine)) and IsNameChar(ALine[I]) do Inc(I);
   while (I <= Length(ALine)) and CharInSet(ALine[I], [' ', #9]) do Inc(I);
   Result:= Copy(ALine, I, Length(ASSIGN_TOKEN)) = ASSIGN_TOKEN;
 end;
@@ -1959,7 +1959,7 @@ begin
       if C = '[' then Exit;
       while (I > 0) and (Before[I] <= ' ') do Dec(I);
       var Last: Integer:= I;
-      while (I > 0) and CharInSet(Before[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+      while (I > 0) and IsNameChar(Before[I]) do Dec(I);
       ASite.Callee:= Copy(Before, I + 1, Last - I);
       ASite.CalleeCol:= I + 1;
       { TObject(G): a cast, the argument goes to the call around it }

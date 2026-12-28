@@ -380,7 +380,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.Masks, System.RegularExpressions,
+  System.SysUtils, System.Masks, System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Defaults;
 
 const

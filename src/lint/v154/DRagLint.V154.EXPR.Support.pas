@@ -184,7 +184,7 @@ uses
   , System.Classes
   , System.Character
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V210.BugShape.Support
   ;

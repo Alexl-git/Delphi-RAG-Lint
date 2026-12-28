@@ -267,6 +267,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.StudioEnv;
 
   { TCompileChecker }

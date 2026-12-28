@@ -42,9 +42,10 @@ function CollectResetMissesField(const AStore, ALibStore: ISymbolStore): TArray<
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , FireDAC.Comp.Client
   , DRagLint.V270.Support
@@ -153,7 +154,7 @@ begin
   begin
     Again:= False;
     for var W: string in LEAD_WORDS do
-      if StartsText(W, Result) and ((Length(Result) = Length(W)) or not CharInSet(Result[Length(W) + 1], ['a'..'z', '0'..'9', '_'])) then
+      if StartsText(W, Result) and ((Length(Result) = Length(W)) or not IsNameChar(Result[Length(W) + 1])) then
       begin
         Result:= Trim(Copy(Result, Length(W) + 1, MaxInt));
         Again := True;

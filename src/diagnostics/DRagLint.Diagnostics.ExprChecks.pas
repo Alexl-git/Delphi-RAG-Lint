@@ -80,7 +80,7 @@ uses
   , System.StrUtils
   , System.Classes
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryRules { ITypeOracle -- the index's static types (1.45 lj) }

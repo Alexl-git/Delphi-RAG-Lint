@@ -204,7 +204,7 @@ implementation
 
 uses
   DRagLint.Core.TextBlocks
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Math
   , DRagLint.Diagnostics.ParseCache

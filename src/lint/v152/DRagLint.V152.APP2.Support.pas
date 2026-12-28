@@ -90,7 +90,7 @@ uses
   DRagLint.Lint.InReach,
   System.Math
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding  // ReadSourceFileLines
   , DRagLint.V151.APP.Support
   ;

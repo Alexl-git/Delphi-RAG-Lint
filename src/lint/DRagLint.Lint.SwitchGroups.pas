@@ -46,7 +46,7 @@ implementation
 uses
   DRagLint.Lint.InReach,
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

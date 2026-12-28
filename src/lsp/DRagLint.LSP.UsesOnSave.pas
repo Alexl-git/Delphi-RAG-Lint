@@ -313,11 +313,12 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.Hash,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections,
   System.Math,
   DRagLint.Index.Freshness,
@@ -414,8 +415,6 @@ begin
 end;
 
 class function TUsesOnSave.UsesClauseHasDirectiveAt(const AText: string; ALine: Integer): Boolean;
-const
-  IDENT_CHARS: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 begin
   Result:= False;
   if ALine < 1 then Exit;
@@ -429,10 +428,10 @@ begin
     var IsDirective: Boolean;
     if SkipTrivia(AText, I, Line, IsDirective) then
       ClauseDirective:= ClauseDirective or (InClause and IsDirective)
-    else if CharInSet(AText[I], IDENT_CHARS) then
+    else if IsNameChar(AText[I]) then
     begin
       var S: Integer:= I;
-      while (I <= Length(AText)) and CharInSet(AText[I], IDENT_CHARS) do Inc(I);
+      while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
       if (not InClause) and SameText(Copy(AText, S, I - S), 'uses') then
       begin
         InClause:= True;

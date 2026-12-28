@@ -68,7 +68,7 @@ uses
   , System.IOUtils
   , System.StrUtils
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.RefTypeRules
   ;
 

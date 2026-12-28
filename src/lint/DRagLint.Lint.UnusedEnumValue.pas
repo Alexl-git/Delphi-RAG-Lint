@@ -147,9 +147,9 @@ begin
   var P: Integer:= Pos(AWord, AText);
   while P > 0 do
   begin
-    var Before: Boolean:= (P = 1) or not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_']);
+    var Before: Boolean:= (P = 1) or not IsNameChar(AText[P - 1]);
     var AfterIx: Integer:= P + Length(AWord);
-    var After: Boolean:= (AfterIx > Length(AText)) or not CharInSet(AText[AfterIx], ['a'..'z', '0'..'9', '_']);
+    var After: Boolean:= (AfterIx > Length(AText)) or not IsNameChar(AText[AfterIx]);
     if Before and After then Exit(True);
     P:= Pos(AWord, AText, P + 1);
   end;
@@ -214,7 +214,7 @@ begin
   Between:= Trim(Between);
   if not Between.StartsWith(RANGE_DOTS) then Exit(False);
   for var C: Char in Between do
-    if not CharInSet(C, ['.', ' ', #9, '_', '0'..'9', 'A'..'Z', 'a'..'z']) then Exit(False);
+    if not (IsNameChar(C) or CharInSet(C, [' ', '.', #9])) then Exit(False);
   Result:= True;
 end;
 
@@ -228,7 +228,7 @@ begin
   if I > 0 then S:= Copy(S, I + 1, MaxInt);
   S:= TrimLeft(S);
   I:= 1;
-  while (I <= Length(S)) and CharInSet(S[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(S)) and (IsNameChar(S[I]) or (S[I] = '.')) do Inc(I);
   Result:= Copy(S, 1, I - 1);
   I:= LastDelimiter('.', Result);
   if I > 0 then Result:= Copy(Result, I + 1, MaxInt);

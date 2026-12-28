@@ -207,7 +207,6 @@ uses
   ;
 
 const
-  IDENT_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   EOL_CHARS   = [#13, #10];
   BLANK_CHARS = [' ', #9, #13, #10];
 
@@ -253,9 +252,9 @@ var
   begin
     Result:= False;
     if not AtText(AWord) then Exit;
-    if (I > 1) and CharInSet(AText[I - 1], IDENT_CHARS) then Exit;
+    if (I > 1) and IsNameChar(AText[I - 1]) then Exit;
     E:= I + Length(AWord);
-    if (E <= N) and CharInSet(AText[E], IDENT_CHARS) then Exit;
+    if (E <= N) and IsNameChar(AText[E]) then Exit;
     Result:= True;
   end;
 

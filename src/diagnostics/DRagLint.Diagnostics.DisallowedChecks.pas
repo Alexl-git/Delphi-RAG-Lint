@@ -95,7 +95,7 @@ const
 
 function IsIdentStart(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(AChar);
 end;
 
 function IsIdentPart(AChar: Char): Boolean;

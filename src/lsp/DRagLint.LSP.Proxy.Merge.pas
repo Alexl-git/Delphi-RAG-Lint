@@ -1417,7 +1417,7 @@ uses
     Winapi.Windows
   , System.IOUtils
   , System.NetEncoding
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Interfaces
   , DRagLint.Core.JobObject
   , DRagLint.Core.LintBudget

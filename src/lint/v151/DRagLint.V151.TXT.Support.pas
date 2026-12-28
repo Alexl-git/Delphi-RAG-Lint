@@ -135,7 +135,7 @@ uses
   System.Character
   , System.IOUtils
   , DRagLint.Core.DirWalk
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }
   ;

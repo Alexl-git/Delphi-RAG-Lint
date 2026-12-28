@@ -249,7 +249,7 @@ implementation
 
 uses
   System.Math,
-  System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
+  System.RegularExpressions, DRagLint.Core.NameRegEx, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
   DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
@@ -2459,9 +2459,9 @@ var
 begin
   Result:= AText <> '';
   if not Result then Exit;
-  if not CharInSet(AText[1], ['A'..'Z', 'a'..'z', '_']) then Exit(False);
+  if not IsNameStart(AText[1]) then Exit(False);
   for i:= 2 to Length(AText) do
-    if not CharInSet(AText[i], ['A'..'Z', 'a'..'z', '_', '0'..'9']) then Exit(False);
+    if not IsNameChar(AText[i]) then Exit(False);
 end;
 
 { dfm-event-handler-missing (G8). Every `OnX = Handler` row of a .dfm names a method of the
@@ -3203,11 +3203,11 @@ var
           if Q = 0 then Break;
           P:= Q + Length(Lo);
           { 'FdmFix.x' is not a reference to dmFix. }
-          if (Q > 1) and CharInSet(Line[Q - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+          if (Q > 1) and IsNameChar(Line[Q - 1]) then
             Continue;
           E:= P;
           while (E <= Length(Line)) and
-                CharInSet(Line[E], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(E);
+                IsNameChar(Line[E]) do Inc(E);
           if E > P then Names.Add(Copy(Line, P, E - P));
         end;
       end;
@@ -3864,8 +3864,6 @@ function CollectDiscardedEffectFreeResult(const AStore: ISymbolStore; AOnlyFileI
 const
   CInheritedKw = 'inherited ';
   { A receiver may only be a dotted chain of identifiers. }
-  CReceiverChars: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'];
-  CWordChars    : TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   { A preceding CODE line ending in one of these opens a NEW statement on the
     line after it. Anything else -- an operator, a comma, an open parenthesis,
     a bare identifier -- is a CONTINUATION. }
@@ -3994,7 +3992,7 @@ var
         actually ends in an identifier. A `then` / `else` of an if-EXPRESSION
         continues the expression (EndsInIfExpression). }
       W:= Length(S);
-      while (W > 0) and CharInSet(S[W], CWordChars) do Dec(W);
+      while (W > 0) and IsNameChar(S[W]) do Dec(W);
       if W < Length(S) then
         for var B in CBoundaryWords do
           if SameText(Copy(S, W + 1, MaxInt), B) then
@@ -4056,7 +4054,7 @@ var
       identifier character, so the loop below would wave it through. }
     if (P > 1) and (S[P - 1] <> '.') then Exit(False);
     for I:= 1 to P - 1 do
-      if not CharInSet(S[I], CReceiverChars) then Exit(False);
+      if not (IsNameChar(S[I]) or (S[I] = '.')) then Exit(False);
     Result:= CallTailEndsStatement(S, P + Length(AName));
   end;
 
@@ -4466,8 +4464,6 @@ const
   CSystemName          = 'System';
   { How far above the call line an Assert( may open (a wrapped argument list). }
   CWindowLines         = 20;
-  CWordStart: TSysCharSet = ['A'..'Z', 'a'..'z', '_'];
-  CWordChars: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 var
   Findings : TList<TLintFinding>;
   Facts    : TDictionary<Int64, TSymbolFacts>;
@@ -4542,7 +4538,7 @@ var
     procedure TakeWord(const S: string; var I: Integer; AOnCallLine: Boolean);
     begin
       var W: Integer:= I;
-      while (I <= Length(S)) and CharInSet(S[I], CWordChars) do Inc(I);
+      while (I <= Length(S)) and IsNameChar(S[I]) do Inc(I);
       var Word: string:= Copy(S, W, I - W);
       NextIsAssert:= SameText(Word, CAssertName) and
         ((LastSig <> '.') or SameText(LastWord, CSystemName));
@@ -4587,7 +4583,7 @@ var
         begin
           if SkipComment(S, I) then Continue;
           var Ch: Char:= S[I];
-          if CharInSet(Ch, CWordStart) then
+          if IsNameStart(Ch) then
           begin
             TakeWord(S, I, Ln = ALineNo);
             Continue;

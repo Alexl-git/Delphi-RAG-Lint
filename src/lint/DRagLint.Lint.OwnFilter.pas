@@ -286,7 +286,7 @@ uses
   System.Classes,
   System.Generics.Defaults,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.StrUtils,
   Winapi.Windows,
   DRagLint.Core.Encoding,

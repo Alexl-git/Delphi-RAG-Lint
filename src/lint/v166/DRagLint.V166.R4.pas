@@ -288,8 +288,9 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -684,7 +685,7 @@ end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result := CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result := IsNameChar(C);
 end;
 
 { The condition text of an `if` statement: from after `if` up to the first top-level `then`; '' when none. }

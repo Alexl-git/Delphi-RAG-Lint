@@ -10,12 +10,14 @@ drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>
 ```
 
 `--name` is the qualified symbol name to delete. `--db` is required (not
-bracketed in the usage line). The usage line lists `--apply` as a flag;
-whether omitting it produces a dry run is not documented in the help text
-for this verb.
+bracketed in the usage line). Without `--apply` the lines that would be deleted
+are shown and nothing is written.
 
 A qualified name that two indexed files declare (two units of one name in two
 folders) is refused with both paths, exit code 2, and nothing is written.
+
+A routine of a unit that links an object file (`{$L name.obj}`, `{$LINK name.obj}`) is refused too (2.11): the object
+file may call it by its name, and the index does not see that.
 
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Refactor > Safe Delete Symbol... with the caret on the symbol to delete.
