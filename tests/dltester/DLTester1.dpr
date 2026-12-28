@@ -1334,6 +1334,7 @@ uses
   DLT.V290Assert.Window in 'areas\v290assert\DLT.V290Assert.Window.pas',
   DLT.V290Assert.Nesting in 'areas\v290assert\DLT.V290Assert.Nesting.pas',
   DLT.V290Assert.Growth in 'areas\v290assert\DLT.V290Assert.Growth.pas',
+  DLT.V290Assert.Parents in 'areas\v290assert\DLT.V290Assert.Parents.pas',
   DLT.Area.V290w59 in 'areas\v290w59\DLT.Area.V290w59.pas',
   DLT.V290w59.UsesReach in 'areas\v290w59\DLT.V290w59.UsesReach.pas',
   DLT.Area.V290History29 in 'areas\v290history29\DLT.Area.V290History29.pas',
