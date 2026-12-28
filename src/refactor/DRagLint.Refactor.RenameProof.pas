@@ -14,7 +14,6 @@ unit DRagLint.Refactor.RenameProof; // dl:ok unit-too-large@ed8a -- one proof, i
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Interfaces,
   DRagLint.Refactor.Rename,
   DRagLint.Refactor.CompileGate; // dl:ok uses-global-census@4ebc -- GBuildTimeoutMs and GScratchCited are how the gate is configured; its request record has no field for them
@@ -342,6 +341,7 @@ function RenameUngatedSeam(const pEdits: TArray<TRenameEdit>): Boolean;
 implementation
 
 uses
+  System.SysUtils,
   System.Classes,
   System.IOUtils,
   System.StrUtils,

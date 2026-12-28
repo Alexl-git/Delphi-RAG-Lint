@@ -1320,7 +1320,6 @@ var
     Launchers: TDictionary<string, Boolean>;
     Paths    : TStringList                 ;
     QF       : TFDQuery                     ;
-    PIdx     : Integer                      ;
     Lines    : TArray<string>              ;
     LIdx     : Integer                      ;
     T        : string                      ;
@@ -1403,9 +1402,9 @@ var
 
       // Pass A: derive the launcher-routine set (a routine whose body constructs
       // one of the project's form classes).
-      for PIdx:= 0 to Paths.Count - 1 do
+      for var Elem in Paths do
       begin
-        Lines:= FileLines(Paths[PIdx]);
+        Lines:= FileLines(Elem);
         for LIdx:= 0 to Length(Lines) - 1 do
         begin
           Launches:= False;
@@ -3329,7 +3328,7 @@ end;
 /// APrimary and AExtras (this function never constructs/frees a store).
 /// FORMS-REACH-1: every row ends with the launch-proof cells (REACH_CSV_COLUMNS);
 /// AReach returns the proved / unproved counts and the --unproved list.</summary>
-function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@0b34, cognitive-complexity@96a4, too-many-locals@2c11 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
+function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@0bc0, cognitive-complexity@8cf0, too-many-locals@8da0 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
 var
   Nodes      : TList<TFormNode>              ;
   Sb         : TStringBuilder                ;
@@ -3475,10 +3474,10 @@ begin
                   Break;
                 end;
               if not HasEdge then
-                for I:= 0 to Builder.Edges.Count - 1 do
-                  if SameText(Builder.Edges[I].ToClass, N.FormClass) then
+                for var Elem in Builder.Edges do
+                  if SameText(Elem.ToClass, N.FormClass) then
                   begin
-                    E      := Builder.Edges[I];
+                    E      := Elem;
                     HasEdge:= True;
                     Break;
                   end;

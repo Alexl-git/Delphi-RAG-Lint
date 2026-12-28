@@ -1235,9 +1235,9 @@ begin
         SB.AppendLine(Format('## Callers (%d of %d)', [Length(ABundle.Callers), ABundle.TotalCallers]))
       else
         SB.AppendLine(Format('## Callers (%d)', [Length(ABundle.Callers)]));
-      for I:= 0 to High(ABundle.Callers) do
+      for var Item in ABundle.Callers do
       begin
-        BC:= ABundle.Callers[I];
+        BC:= Item;
         { XERJ item 3: only a caller that is NOT an exact bind says so. }
         SB.AppendLine(Format('- %s:%d:%d%s%s', [BC.FilePath, BC.Line, BC.Col,
           (if (BC.Resolution = '') or (BC.Resolution = RESOLUTION_EXACT) then '' else ' [' + BC.Resolution + ']'),
@@ -1288,7 +1288,6 @@ end; // function
 class function TContextBundler.RenderRaw(const ABundle: TContextBundle): string;
 var
   SB: TStringBuilder;
-  I : Integer       ;
   L : TSurfaceLine  ;
 begin
   SB:= TStringBuilder.Create;
@@ -1298,9 +1297,9 @@ begin
       SB.AppendLine(ABundle.Doc.RawBlock);
       SB.AppendLine;
     end;
-    for I:= 0 to High(ABundle.ClassSurface) do
+    for var Elem in ABundle.ClassSurface do
     begin
-      L:= ABundle.ClassSurface[I];
+      L:= Elem;
       SB.AppendLine(L.Text);
     end;
     SB.AppendLine;

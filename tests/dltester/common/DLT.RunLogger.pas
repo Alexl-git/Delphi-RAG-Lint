@@ -111,6 +111,7 @@ const
 implementation
 
 uses
+  DLT.Beeps,
   System.IOUtils,
   System.Generics.Collections,
   DLT.Temp,
@@ -189,6 +190,7 @@ end;
 
 procedure TDLRunLogger.OnTestingStarts(const pThreadId: TThreadID; pTestCount, pTestActiveCount: Cardinal);
 begin
+  TDLBeeps.Start;
   FProgress.SetTotal(pTestActiveCount);
   FResults.RunStart(pTestActiveCount, TDLEngine.ModeText);
   WriteProgress;
@@ -206,6 +208,7 @@ end;
 
 procedure TDLRunLogger.OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo);
 begin
+  if FFirstInFixture then TDLBeeps.Report(pTest.Fixture.FullName + ' (set-up)');
   TDLTemp.Run.EnterTest;
   TDLTemp.Run.TakeUndeleted; { a fixture setup / teardown's notes: already on ErrOutput, not this test's }
   FProgress.BeginTest(pTest.FullName);
@@ -230,6 +233,7 @@ end;
 
 procedure TDLRunLogger.OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult);
 begin
+  TDLBeeps.Report(pTest.Test.FullName);
   var Ms: Int64:= FTestWatch.ElapsedMilliseconds;
   var Outcome: TDLOutcome;
   case pTest.ResultType of

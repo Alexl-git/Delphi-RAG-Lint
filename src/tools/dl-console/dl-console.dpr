@@ -141,7 +141,9 @@ uses
   DragLint.Plugin.TreeSelection in '..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas',
   DragLint.Plugin.MessageLoop in '..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas',
   DRagLint.Core.RuleFiles in '..\..\core\DRagLint.Core.RuleFiles.pas',
-  DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas';
+  DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas',
+  DRagLint.Core.DelphiName in '..\..\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\core\DRagLint.Core.NameRegEx.pas';
 
 {$R 'dl-console-app.res'}
 

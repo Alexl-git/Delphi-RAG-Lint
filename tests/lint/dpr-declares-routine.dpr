@@ -1,6 +1,6 @@
 program DprDeclaresRoutine;
 
-{$APPTYPE CONSOLE}
+{ a program with a window: no APPTYPE directive }
 
 var
   X: Integer;

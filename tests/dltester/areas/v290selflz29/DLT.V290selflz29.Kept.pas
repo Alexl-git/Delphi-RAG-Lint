@@ -55,6 +55,9 @@ type
     /// <summary>C is TToggle, where TToggle descends from a TPanel that two library units declare: silent when one of them leads to the
     /// class of C, reported when none does.</summary>
     [Test] procedure NeverTrue_WeighsEveryLibraryAncestor;
+    /// <summary>The two units that only link others keep their lists: every language server feature that registers itself, and the
+    /// chart questions of the Delphi producer. A clean-up of "unused" units took both lists away once.</summary>
+    [Test] procedure ListUnits_NameWhatRegistersItself;
   end;
 
 implementation
@@ -325,6 +328,35 @@ begin
   Assert.AreEqual(LINE_OF_CRATE, Lines);
 end;
 
+{ the names in the uses clauses of a unit, comments left out, as |a|b| in lower case }
+function UsedUnits(const pText: string): string;
+begin
+  Result:= '|';
+  for var M: TMatch in TRegEx.Matches(TRegEx.Replace(pText, '\{[^}]*\}|//[^\r\n]*', ''), '\buses\b([^;]*);', [roIgnoreCase]) do
+    for var Name: string in M.Groups[1].Value.Split([',']) do
+      Result:= Result + Name.Trim.ToLower + '|';
+end;
+
+procedure TDLV290SelfLz29Test.ListUnits_NameWhatRegistersItself;
+const
+  MIN_FEATURES = 15;
+  MIN_QUESTIONS = 25;
+begin
+  { positive control: a unit behind a comment mark is not named }
+  Assert.AreEqual('|a|c|', UsedUnits('uses A {, B}, C; // uses D;'), 'the reader of the uses clause');
+  var Named:= UsedUnits(TFile.ReadAllText(TDLPaths.Repo('src\lsp\DRagLint.LSP.Features.pas')));
+  var Features:= 0;
+  for var FileName: string in TDirectory.GetFiles(TDLPaths.Repo('src\lsp'), 'DRagLint.LSP.Feature.*.pas') do
+    if TRegEx.IsMatch(TFile.ReadAllText(FileName), '\binitialization\s[^;]*RegisterLspFeature\(', [roIgnoreCase]) then
+    begin
+      Inc(Features);
+      Assert.Contains(Named, '|' + TPath.GetFileNameWithoutExtension(FileName).ToLower + '|', 'DRagLint.LSP.Features does not link it');
+    end;
+  Assert.IsTrue(Features >= MIN_FEATURES, 'only ' + Features.ToString + ' features found: the check looks at the wrong text');
+  Named:= UsedUnits(TFile.ReadAllText(TDLPaths.Repo('src\charts\DRagLint.Charts.Producer.Delphi.pas')));
+  var Questions:= TRegEx.Matches(Named, '\|(?=draglint\.charts\.q\.)').Count;
+  Assert.IsTrue(Questions >= MIN_QUESTIONS, 'DRagLint.Charts.Producer.Delphi links only ' + Questions.ToString + ' chart questions');
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV290SelfLz29Test);
 

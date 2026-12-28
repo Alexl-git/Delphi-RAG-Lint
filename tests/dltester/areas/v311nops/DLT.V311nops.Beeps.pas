@@ -1,0 +1,127 @@
+unit DLT.V311nops.Beeps;
+
+/// <summary>Window tests make no sound, and the runner knows which test wanted to.</summary>
+/// <remarks>Only a kind of beep that has no sound in the scheme of the user is used here, so that a fault of the guard is not heard either.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>DLT.Beeps.</summary>
+  [TestFixture]
+  [Category('v311nops')]
+  TV311BeepsTest = class
+  strict private
+    FKind: Cardinal;
+    procedure RunChild(const pWhat: string);
+  public
+    /// <summary>Empties the counters.</summary>
+    [Setup]
+    procedure Clear;
+    /// <summary>A beep of the tester is counted and not passed to Windows.</summary>
+    [Test]
+    procedure ABeepOfTheTesterIsSwallowed;
+    /// <summary>The control of the watch: a sound that is announced for a window of the tester is counted. No sound is made.</summary>
+    [Test]
+    procedure AnAnnouncedSoundIsCounted;
+    /// <summary>A message box of a started program goes through the same entry: its beep is swallowed and counted.</summary>
+    [Test]
+    procedure AMessageBoxOfAStartedProgramIsSwallowed;
+    /// <summary>No test sends the click over a switched-off window: the kernel rings for it, and nothing here can swallow that.</summary>
+    [Test]
+    procedure NoTestSendsAClickTheKernelRingsFor;
+    /// <summary>A program started on a private desktop is silenced when its window comes; its beeps are counted.</summary>
+    [Test]
+    procedure ABeepOfAStartedProgramIsSwallowed;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.IOUtils,
+  System.SysUtils,
+  DLT.Beeps,
+  DLT.GuiDriver,
+  DLT.Paths,
+  DLT.Process,
+  DLT.T2c4.Common;
+
+const
+  EVENT_SYSTEM_SOUND = 1;
+  WAIT_MS = 300;
+  CHILD_BEEPS = 5;
+
+procedure NotifyWinEvent(pEvent: DWORD; pWnd: HWND; pObject, pChild: Longint); stdcall; external user32;
+
+procedure TV311BeepsTest.Clear;
+begin
+  if not TDLBeeps.QuietKind(FKind) then Assert.Pass('SKIP: every kind of beep has a sound in the scheme of this user');
+  TDLBeeps.TakeSwallowed;
+  TDLBeeps.TakeHeard;
+end;
+
+procedure TV311BeepsTest.ABeepOfTheTesterIsSwallowed;
+begin
+  MessageBeep(FKind);
+  MessageBeep(FKind);
+  Winapi.Windows.Sleep(WAIT_MS);
+  Assert.AreEqual(2, TDLBeeps.TakeSwallowed, 'swallowed');
+  Assert.AreEqual(0, TDLBeeps.TakeHeard, 'to be heard');
+end;
+
+procedure TV311BeepsTest.AnAnnouncedSoundIsCounted;
+begin
+  var Window: HWND:= CreateWindowEx(0, 'STATIC', '', 0, 0, 0, 0, 0, 0, 0, HInstance, nil);
+  try
+    NotifyWinEvent(EVENT_SYSTEM_SOUND, Window, 0, 0);
+    Winapi.Windows.Sleep(WAIT_MS);
+  finally
+    DestroyWindow(Window);
+  end;
+  Assert.AreEqual(1, TDLBeeps.TakeHeard, 'to be heard');
+end;
+
+procedure TV311BeepsTest.RunChild(const pWhat: string);
+begin
+  var Child: string:= TC4Fx.CheckerExe('BeepChild', 'Winapi;System;System.Win');
+  TDLGuiApp.OnPrivateDesktop(
+    procedure
+    begin
+      var R: TDLProcResult:= TDLProcess.Run(Child, [UIntToStr(FKind), pWhat]);
+      Assert.AreEqual(0, R.ExitCode, R.Both);
+    end);
+end;
+
+procedure TV311BeepsTest.ABeepOfAStartedProgramIsSwallowed;
+begin
+  RunChild(CHILD_BEEPS.ToString);
+  Assert.AreEqual(CHILD_BEEPS, TDLBeeps.TakeSwallowed, 'swallowed');
+end;
+
+procedure TV311BeepsTest.AMessageBoxOfAStartedProgramIsSwallowed;
+begin
+  RunChild('box');
+  Assert.AreEqual(1, TDLBeeps.TakeSwallowed, 'swallowed');
+end;
+
+procedure TV311BeepsTest.NoTestSendsAClickTheKernelRingsFor;
+const
+  REFUSED = 'HT' + 'ERROR';
+begin
+  var Found: string:= '';
+  var Read: Integer:= 0;
+  for var Path: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester'), '*.pas', TSearchOption.soAllDirectories) do
+  begin
+    Inc(Read);
+    if TFile.ReadAllText(Path, TEncoding.ANSI).Contains(REFUSED) then Found:= Found + ' ' + ExtractFileName(Path);
+  end;
+  Assert.IsTrue(Read > 0, 'no source was read');
+  Assert.AreEqual('', Found, 'sources that name ' + REFUSED);
+end;
+initialization
+  TDUnitX.RegisterTestFixture(TV311BeepsTest);
+
+end.

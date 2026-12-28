@@ -280,7 +280,9 @@ uses
   DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
   DRagLint.CLI.LibraryReady in '..\src\cli\DRagLint.CLI.LibraryReady.pas',
-  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
+  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\src\lint\DRagLint.Lint.DeclBody.pas';
 
 var
   Failed: Integer = 0;

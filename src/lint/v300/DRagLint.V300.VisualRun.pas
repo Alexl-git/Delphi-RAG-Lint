@@ -106,11 +106,12 @@ type
     /// <summary>The place of the text of a control, when everything it depends on is known.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
+    /// <param name="pGuess">See PlaceText.</param>
     /// <returns>Known = False with the reason also for: a font that is only assumed, a font or value of an ancestor that was not
     /// found, a DevExpress control that takes its font from a TcxDefaultEditStyleController when the program does not create that at its start,
     /// has several with different fonts or was not saved at 96 pixels per inch, AutoSize whose default is not known,
     /// a class that was not drawn and measured: a descendant of a measured class can draw in its own way.</returns>
-    function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;
+    function PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject; pGuess: Boolean = False): TVisualTextPlace;
     /// <summary>The project the run was made for.</summary>
     property Project: TV151ProjectCtx read FProject;
     /// <summary>Measures texts.</summary>
@@ -513,7 +514,7 @@ begin
   Result:= pObj.Has(STYLE_FONT + 'Name') and pObj.Has(STYLE_FONT + 'Height');
 end;
 
-function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVisualTextPlace;  // dl:ok too-many-exit-points@9607 -- REVIEWED 2026-12-27 FORM-V6: one guard clause per unknown, each with its reason
+function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject; pGuess: Boolean): TVisualTextPlace;  // dl:ok too-many-exit-points@ee2a -- REVIEWED 2026-12-28 FORMS311: one guard clause per unknown, each with its reason
 
   function Unknown(const pWhy: string): TVisualTextPlace;
   begin
@@ -526,7 +527,7 @@ begin
     Exit(Unknown(pObj.WhyNotShown));
   if pObj.Incomplete then
     Exit(Unknown('the form or frame the control comes from was not found'));
-  if not MatchText(pObj.ClsName, MEASURED) then
+  if not MatchText(pObj.ClsName, MEASURED) and not (pGuess and (pObj.Facts.Role = vrLabel)) then
     Exit(Unknown(if pObj.Facts.Role = vrDataText then 'its text is data of the program' else 'how ' + pObj.ClsName + ' draws its text was not measured'));
   var Pixels:= pForm.PixelsPerInch;
   if not Pixels.Known then
@@ -535,10 +536,10 @@ begin
     Exit(Unknown('whether ' + pObj.ClsName + ' takes the size of its text by itself is not known'));
   var OwnFont: Boolean:= HasWholeFont(pObj) or ((pObj.StyleController <> nil) and HasWholeFont(pObj.StyleController));
   var Doubtful: Boolean:= (FDefaultStyle <> dsNoFont) and (pObj.DefaultController = nil);
-  if Doubtful and not OwnFont and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) then
+  if Doubtful and not pGuess and not OwnFont and (pObj.Facts.Publishes(STYLE_CONTROLLER) = vaYes) then
     Exit(Unknown('the project has a ' + DEFAULT_STYLE_CLASS + ', which can give the font'));
-  Result:= PlaceText(FMeter, pObj, Pixels.Value, DefaultFormFont(0));
-  if not Result.Known then
+  Result:= PlaceText(FMeter, pObj, Pixels.Value, DefaultFormFont(0), pGuess);
+  if not Result.Known or pGuess then
     Exit;
   if Result.Why <> '' then
     Exit(Unknown(Result.Why));

@@ -42,7 +42,7 @@ const
   LIST_SEP  = '|';
   VALUE_SEP = '=';
   NO_VALUES: array[0..2] of string = ('', 'nil', '0');
-  ACTING: array[0..22] of TActing = (
+  ACTING: array[0..23] of TActing = (
     { LiveBindings: every link and expression of a TBindingsList; what it writes to is one of these properties }
     (Base: 'TContainedBindComponent'; Needs: 'Control|ControlComponent|Component|GridControl|ListControl|EditControl|MemoControl|ImageControl|TextControl|CheckControl'),
     { FireDAC: storage formats, monitor clients, the error and wait dialogs all queries share }
@@ -68,8 +68,9 @@ const
     (Base: 'TdxCustomLayoutItem'; Needs: 'Parent'),
     (Base: 'TdxDockingManager'),
     (Base: 'TcxCustomPropertiesStore'; Off: 'Active=False'),
-    { exception log }
+    { exception log; FIBPlus asks the error handler of the program for every database error }
     (Base: 'TEurekaLogEvents'),
+    (Base: 'TFIBErrorHandler'),
     { a standard action answers its short cut without a menu or a button; a TAction without OnExecute does nothing }
     (Base: 'TCustomAction'; Needs: 'ShortCut'; Plain: 'TAction')
   );

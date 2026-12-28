@@ -1294,7 +1294,7 @@ type
     function AddDependencies(const pItem: TMoveItem; out pWhy: string): Boolean;
     function AddCompanions(const pItem: TMoveItem; out pWhy: string): Boolean;
     procedure NotePulledBy(const pSym, pBy: TSymbol);
-    procedure Rollback(pSnap: Integer);
+    procedure Rollback(pSnap: NativeInt);
     function IsMovedFor(const pOwner: TSymbol; pFid: Int64): Boolean;
     // materialise
     procedure Materialize;
@@ -4409,7 +4409,7 @@ begin
   FPulledBy.AddOrSetValue(pSym.Id, Format('%s `%s`', [(if pBy.Kind = skVarDecl then 'var' else 'declaration'), pBy.Name]));
 end;
 
-procedure TCyclePlanner.Rollback(pSnap: Integer);
+procedure TCyclePlanner.Rollback(pSnap: NativeInt);
 begin
   while FOrder.Count > pSnap do
   begin
@@ -8894,7 +8894,7 @@ begin
       Fix.AddPair('apply', FixCommandText(pIn.FixProject, pIn.DbPath, I, True, pIn.FixNoHubSurface));
       Fix.AddPair('edges', TJSONArray.Create);
       Fix.AddPair('reason', pIn.Unavailable);
-      (pGroups.Items[I - 1] as TJSONObject).AddPair('fix', Fix);
+      (pGroups[I - 1] as TJSONObject).AddPair('fix', Fix);
     end;
     Exit;
   end;
@@ -8917,7 +8917,7 @@ begin
           HookFix.AddPair('dry_run', FixCommandText(pIn.FixProject, pIn.DbPath, I, False, False).Replace('cycles --fix ', 'cycles --fix --hub-surface '));
           HookFix.AddPair('apply', FixCommandText(pIn.FixProject, pIn.DbPath, I, True, False).Replace('cycles --fix ', 'cycles --fix --hub-surface '));
         end;
-        (pGroups.Items[I - 1] as TJSONObject).AddPair('fix', HookFix);  { hub-SCC P6 prep: no planner for this group }
+        (pGroups[I - 1] as TJSONObject).AddPair('fix', HookFix);  { hub-SCC P6 prep: no planner for this group }
         Continue;
       end;
       var Plan:= Planner.BuildPlan(I);
@@ -8933,7 +8933,7 @@ begin
         Fix.AddPair('edges', Edges);
         if H.HasFollowup then Fix.AddPair('followup', EdgeJson(H.Followup, False));
         Fix.AddPair('reason', H.Reason);
-        (pGroups.Items[I - 1] as TJSONObject).AddPair('fix', Fix);
+        (pGroups[I - 1] as TJSONObject).AddPair('fix', Fix);
       finally
         Plan.Release;
       end;
@@ -8954,7 +8954,7 @@ begin
     begin
       if (pOnly > 0) and (I <> pOnly) then Continue;
       var Edges:= TJSONArray.Create;
-      (pGroups.Items[I - 1] as TJSONObject).AddPair('edges', Edges);
+      (pGroups[I - 1] as TJSONObject).AddPair('edges', Edges);
       for var S in Planner.EdgeSurfacesOf(I) do Edges.AddElement(EdgeSurfaceToJson(S));
     end;
   finally
