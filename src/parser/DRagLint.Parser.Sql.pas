@@ -341,19 +341,26 @@ function FoldBlanks(const APlain: string): string;
 begin
   var InLiteral: Boolean:= False;
   var Pending: Boolean:= False;
-  Result:= '';
+  var Used: Integer:= 0;
+  SetLength(Result, Length(APlain)); { a blank is only written for one that was read }
   for var Ch: Char in APlain do
   begin
     if (Ch <= ' ') and not InLiteral then
     begin
-      Pending:= Result <> '';
+      Pending:= Used > 0;
       Continue;
     end;
-    if Pending then Result:= Result + ' ';
+    if Pending then
+    begin
+      Inc(Used);
+      Result[Used]:= ' ';
+    end;
     Pending:= False;
     if Ch = '''' then InLiteral:= not InLiteral;
-    Result:= Result + Ch;
+    Inc(Used);
+    Result[Used]:= Ch;
   end;
+  SetLength(Result, Used);
 end;
 
 const
@@ -362,7 +369,7 @@ const
 
 { 2.11: adds the CHECK constraint whose word CHECK starts at ACheckPos: sql_constraint, text in the signature. AShape has
   neither comments nor literals (brackets are searched there), APlain has the literals. An unnamed one is called CHECK. }
-procedure AddCheck(const AShape, APlain, ATable, AName: string; ACheckPos, AStartPos, ATableIdx: Integer; AState: TSqlState);
+procedure AddCheck(const AShape, APlain, ATable, AName: string; ACheckPos, AStartPos, ATableIdx: Integer; AState: TSqlState);  // dl:ok too-many-parameters -- REVIEWED 2026-12-28 2.11: one statement in two forms, its table and two places in it; a record would have these two callers only
 var
   Line, Col, EndLine, EndCol: Integer;
 begin

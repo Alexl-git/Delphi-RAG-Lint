@@ -17360,7 +17360,7 @@ begin
   Result:= IsPlainTypeRef(AHead) and ((Open < 0) or Text.EndsWith('>'));
 end;
 
-function TCallResolver.OwnEnumeratedText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;  // dl:ok too-many-exit-points -- one decline per unprovable step, as OwnTypeIndexedElement
+function TCallResolver.OwnEnumeratedText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;
 var
   List, Walk         : TOwnInstance;
   Head               : string;
