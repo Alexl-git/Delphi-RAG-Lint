@@ -2,9 +2,8 @@ unit DLT.V260guidesk26.PoliteStop;
 
 /// <summary>The GUI driver ends a program by closing it and kills it only when that fails; a full global atom table skips the GUI tests (INTPS26, 2.6).</summary>
 /// <remarks>The programs are compiled here: one small VCL program, and one plain Windows program that ignores WM_CLOSE. Every test about atoms runs
-/// in the window station of DLT.OwnStation, whose atom table is nearly empty and goes away with the last process in it. Other testers of the
-/// same logon session may work in that station at the same time, so the checks count the names one program registers; the totals go to
-/// stderr as a note.</remarks>
+/// in the window station of DLT.OwnStation; the runner gives each shard an atom table of its own (DLT.JobAtoms), which starts nearly empty. The tests that
+/// count names start the program without the driver; the totals go to stderr as a note.</remarks>
 
 interface
 
@@ -28,11 +27,13 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Five start / end cycles of a VCL program: its atoms are there while it runs (control) and gone afterwards, nothing was killed.</summary>
     [Test] procedure VclProgram_ClosesAndLeavesNoAtom;
+    /// <summary>Below a job with an atom table of its own a second one is refused; the program must still be in its job, or its end would not end it.</summary>
+    [Test] procedure JobBelowALimitedJob_StillEndsTheProgram;
     /// <summary>A program that ignores WM_CLOSE is killed, and the kill is counted.</summary>
     [Test] procedure DeafProgram_IsKilledAndCounted;
     /// <summary>The driver is freed on another desktop than the program's: it still closes it politely.</summary>
     [Test] procedure EndFromAnotherDesktop_StillCloses;
-    /// <summary>The station of its own: not WinSta0, a nearly empty atom table, and the driver starts its program there and not on WinSta0.</summary>
+    /// <summary>The station of its own: not WinSta0, a nearly empty atom table (the one of the shard), and the driver starts its program there and not on WinSta0.</summary>
     [Test] procedure OwnStation_HoldsTheProgramsOfTheDriver;
     /// <summary>Control: a killed VCL program leaves its atoms in the table.</summary>
     [Test] procedure KilledVclProgram_LeavesAtoms;
@@ -50,6 +51,7 @@ uses
   DUnitX.Exceptions,
   DLT.GuiDriver,
   DLT.GuiStop,
+  DLT.JobAtoms,
   DLT.OwnStation,
   DLT.Process,
   DLT.T4e.Dcc,
@@ -58,7 +60,8 @@ uses
 const
   CYCLES = 5;
   VCL_ATOMS = 3; // Delphi<process>, ControlOfs<module><thread>, WndProcPtr<module><thread>
-  NEARLY_EMPTY = 2_000; // of 16,384: the station also holds what the other testers in it use
+  NEARLY_EMPTY = 200; // of 16,384: a table of its own holds some 25 names of Windows
+  GUI_START_MS = 60_000;
   VCL_SOURCE = '''
     program GuiStopVcl;
     uses
@@ -152,42 +155,68 @@ begin
   Result := not TDLOwnStation.Delegated('DLT.V260guidesk26.PoliteStop.TDLTV260PoliteStopTest.' + pMethod);
 end;
 
-/// <summary>Starts a program with the driver and frees the driver.</summary>
+type
+  { a program started without the driver, so without a job of its own: it registers its names in the table of this tester, where they can be counted }
+  TPlainStart = record
+    Process: THandle;
+    Pid: DWORD;
+    Thread: DWORD;
+    function Atoms: TArray<string>;
+    class function Start(const pExe: string): TPlainStart; static;
+  end;
+
+function TPlainStart.Atoms: TArray<string>;
+begin
+  Result := [];
+  var ByThread: string := IntToHex(Thread, SizeOf(DWORD) * 2);
+  for var Name: string in TDLGuiStop.AtomNames do
+    if (Name = 'Delphi' + IntToHex(Pid, SizeOf(DWORD) * 2)) or (Name.StartsWith('ControlOfs') or Name.StartsWith('WndProcPtr')) and Name.EndsWith(ByThread) then
+      Result := Result + [Name];
+end;
+
+class function TPlainStart.Start(const pExe: string): TPlainStart;
+var
+  Startup: TStartupInfo;
+  Started: TProcessInformation;
+begin
+  Startup := Default(TStartupInfo);
+  Startup.cb := SizeOf(Startup);
+  var Desk: string := TDLGuiStop.ThreadDesktop;
+  Startup.lpDesktop := PChar(Desk);
+  Win32Check(CreateProcess(PChar(pExe), nil, nil, nil, False, 0, nil, nil, Startup, Started));
+  CloseHandle(Started.hThread);
+  Result.Process := Started.hProcess;
+  Result.Pid := Started.dwProcessId;
+  Result.Thread := Started.dwThreadId;
+  WaitForInputIdle(Result.Process, GUI_START_MS);
+end;
+
+/// <summary>Starts a program without the driver and ends it.</summary>
 /// <param name="pExe">The program.</param>
 /// <param name="pLeft">How many of its VCL atoms are in the table after its end.</param>
-/// <param name="pKill">Kill it first, as the driver did before.</param>
+/// <param name="pKill">Kill it, as the driver did before; otherwise close its windows as the driver does.</param>
 /// <returns>How many of its VCL atoms were in the table while it ran.</returns>
-function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;  // dl:ok boolean-flag-parameter@b693, method-could-be-static@b693, method-order@b693 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (kill instead of close, group captures, group is quantified), not a mode of the code; REVIEWED 2026-12-24 SELFLZ26: helper of a DUnitX fixture, kept beside the tests that call it; REVIEWED 2026-12-24 SELFLZ26: helper bodies stand before the first caller
+function TDLTV260PoliteStopTest.StartAndEnd(const pExe: string; out pLeft: Integer; pKill: Boolean): Integer;  // dl:ok boolean-flag-parameter@0000, method-could-be-static@0000, method-order@0000 -- REVIEWED 2026-12-24 SELFLZ26: a fact of the one caller (kill instead of close), helper of a DUnitX fixture, kept beside the tests that call it
 var
   Held: Integer;
-  Pid: DWORD;
-  Thread: DWORD;
-  Module: HINST;
+  Left: Integer;
 begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := TDLGuiApp.Create(pExe, []);
+      var App: TPlainStart := TPlainStart.Start(pExe);
       try
-        Pid := App.ProcessId;
-        Thread := App.MainThreadId;
-        Module := App.ModuleInstance;
-        Held := Length(TDLGuiStop.VclAtoms(Pid, Thread, Module));
-        if not pKill then
-          Exit;
-        var Process: THandle := OpenProcess(SYNCHRONIZE or PROCESS_TERMINATE, False, Pid);
-        try
-          TerminateProcess(Process, 1);
-          WaitForSingleObject(Process, GUI_CLOSE_MS);
-        finally
-          CloseHandle(Process);
-        end;
+        Held := Length(App.Atoms);
+        if pKill or not TDLGuiStop.CloseWindows(App.Process, App.Pid) then
+          TerminateProcess(App.Process, 1);
+        WaitForSingleObject(App.Process, GUI_CLOSE_MS);
+        Left := Length(App.Atoms);
       finally
-        App.Free;
+        CloseHandle(App.Process);
       end;
     end);
   Result := Held;
-  pLeft := Length(TDLGuiStop.VclAtoms(Pid, Thread, Module));
+  pLeft := Left;
 end;
 
 procedure TDLTV260PoliteStopTest.VclProgram_ClosesAndLeavesNoAtom;
@@ -231,22 +260,54 @@ begin
   Assert.IsFalse(Desk.Contains('WinSta0'), 'never on WinSta0, got ' + Desk);
 end;
 
-procedure TDLTV260PoliteStopTest.DeafProgram_IsKilledAndCounted;
+procedure TDLTV260PoliteStopTest.JobBelowALimitedJob_StillEndsTheProgram;
 var
-  Left: Integer;  // dl:ok local-only-out-arg@2584 -- REVIEWED 2026-12-24 SELFLZ26: the callee fills it for its other callers; this test asserts on the text or the result
+  Startup: TStartupInfo;
+  Started: TProcessInformation;
+begin
+  for var Depth: Integer := 1 to 2 do // the second program starts below a job of the same kind, whatever job this tester is in
+  begin
+    var Job: THandle := CreateJobObject(nil, nil);
+    try
+      Startup := Default(TStartupInfo);
+      Startup.cb := SizeOf(Startup);
+      Win32Check(CreateProcess(PChar(FDeafExe), nil, nil, nil, False, CREATE_SUSPENDED, nil, nil, Startup, Started));
+      try
+        for var Level: Integer := 2 to Depth do
+        begin
+          var Outer: THandle := CreateJobObject(nil, nil); // its handle goes with the tester
+          Assert.IsTrue(TDLJobAtoms.Assign(Outer, Started.hProcess), 'the outer job');
+        end;
+        Assert.IsTrue(TDLJobAtoms.Assign(Job, Started.hProcess), Format('depth %d: %s', [Depth, SysErrorMessage(GetLastError)]));
+        Win32Check(TerminateJobObject(Job, 1));
+        Assert.AreEqual(Integer(WAIT_OBJECT_0), Integer(WaitForSingleObject(Started.hProcess, GUI_CLOSE_MS)), Format('depth %d: the end of the job ends the program', [Depth]));
+      finally
+        TerminateProcess(Started.hProcess, 1);
+        CloseHandle(Started.hThread);
+        CloseHandle(Started.hProcess);
+      end;
+    finally
+      CloseHandle(Job);
+    end;
+  end;
+end;
+
+procedure TDLTV260PoliteStopTest.DeafProgram_IsKilledAndCounted;
 begin
   if not InOwnStation('DeafProgram_IsKilledAndCounted') then
     Exit;
   var Kills: Integer := TDLGuiStop.Kills;
-  StartAndEnd(FDeafExe, Left);
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      TDLGuiApp.Create(FDeafExe, []).Free; // the driver tries to close it, then kills it
+    end);
   Assert.AreEqual(Kills + 1, TDLGuiStop.Kills, 'the kill is counted');
 end;
 
 procedure TDLTV260PoliteStopTest.EndFromAnotherDesktop_StillCloses;
 var
-  Pid: DWORD;
-  Thread: DWORD;
-  Module: HINST;
+  Left: string;
   Ended: Boolean;
 begin
   if not InOwnStation('EndFromAnotherDesktop_StillCloses') then
@@ -255,36 +316,33 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App: TDLGuiApp := TDLGuiApp.Create(FVclExe, []);
+      var App: TPlainStart := TPlainStart.Start(FVclExe);
       try
-        Pid := App.ProcessId;
-        Thread := App.MainThreadId;
-        Module := App.ModuleInstance;
+        Assert.AreEqual(VCL_ATOMS, Integer(Length(App.Atoms)), 'control: atoms of the running program');
         var Desk: string := TDLGuiStop.ThreadDesktop;
-        var Process: THandle := OpenProcess(SYNCHRONIZE, False, Pid);
+        var Other: TThread := TThread.CreateAnonymousThread( // a new thread works on the desktop of the process, not on this one
+          procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
+          begin
+            Ended := TDLGuiStop.CloseWindows(App.Process, App.Pid, Desk);
+          end);
         try
-          var Other: TThread := TThread.CreateAnonymousThread( // a new thread works on the desktop of the process, not on this one
-            procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-24 SELFLZ26: TThread keeps it in FatalException; the flag the test asserts stays False
-            begin
-              Ended := TDLGuiStop.CloseWindows(Process, Pid, Desk);
-            end);
-          try
-            Other.FreeOnTerminate := False;
-            Other.Start;
-            Other.WaitFor;
-          finally
-            Other.Free;
-          end;
+          Other.FreeOnTerminate := False;
+          Other.Start;
+          Other.WaitFor;
         finally
-          CloseHandle(Process);
+          Other.Free;
         end;
+        if not Ended then
+          TerminateProcess(App.Process, 1);
+        WaitForSingleObject(App.Process, GUI_CLOSE_MS);
+        Left := string.Join(' ', App.Atoms);
       finally
-        App.Free;
+        CloseHandle(App.Process);
       end;
     end);
   Assert.IsTrue(Ended, 'closed from a thread on another desktop');
   Assert.AreEqual(Kills, TDLGuiStop.Kills, 'programs killed');
-  Assert.AreEqual('', string.Join(' ', TDLGuiStop.VclAtoms(Pid, Thread, Module)), 'atoms left');
+  Assert.AreEqual('', Left, 'atoms left');
 end;
 
 procedure TDLTV260PoliteStopTest.KilledVclProgram_LeavesAtoms;

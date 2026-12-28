@@ -283,6 +283,14 @@ function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJ
 function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
 function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
 
+{ a program outside its job would outlive its test: end it, still suspended, and say why }
+procedure RaiseUnassigned(pProcess: THandle);
+begin
+  var Error: DWORD:= GetLastError;
+  TerminateProcess(pProcess, Cardinal(-1));
+  RaiseLastOSError(Error);
+end;
+
 function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
 var
   Sa: TSecurityAttributes;
@@ -431,7 +439,7 @@ begin
         if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
       TInterlocked.Increment(GSpawnCount);
       try
-        AssignProcessToJobObject(Job, Pi.hProcess);
+        if not AssignProcessToJobObject(Job, Pi.hProcess) then RaiseUnassigned(Pi.hProcess);
         ResumeThread(Pi.hThread);
         if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
         begin
@@ -549,7 +557,7 @@ begin
     TInterlocked.Increment(GSpawnCount);
     FProc:= Pi.hProcess;
     FPid:= Pi.dwProcessId;
-    AssignProcessToJobObject(FJob, FProc);
+    if not AssignProcessToJobObject(FJob, FProc) then RaiseUnassigned(FProc);
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);
   finally

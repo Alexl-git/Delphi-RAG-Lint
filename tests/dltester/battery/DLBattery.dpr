@@ -33,6 +33,7 @@ uses
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
   DLB.Parity in 'DLB.Parity.pas',
   DLT.UnitLists in '..\common\DLT.UnitLists.pas',
+  DLT.JobAtoms in '..\common\DLT.JobAtoms.pas',
   DLT.Paths in '..\common\DLT.Paths.pas';
 
 const

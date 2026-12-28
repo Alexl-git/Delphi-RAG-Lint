@@ -194,7 +194,15 @@ type
     /// <param name="pArgs">Its arguments.</param>
     /// <param name="pWorkDir">Child cwd ('' = ours).</param>
     /// <exception cref="EOSError">Pipe, job or process creation failed.</exception>
-    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string);
+    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string); overload;
+    /// <summary>The same with pipes that hold more than the default of Windows (4 KB), for a test that sends very many requests: each hand-over between
+    /// two processes waits for a processor, and on a full machine the hand-overs took longer than the work.</summary>
+    /// <param name="pExe">The engine (spawned).</param>
+    /// <param name="pArgs">Its arguments.</param>
+    /// <param name="pWorkDir">Child cwd ('' = ours).</param>
+    /// <param name="pBufferBytes">The size of each pipe's buffer; 0 = the default of Windows.</param>
+    /// <exception cref="EOSError">Pipe, job or process creation failed.</exception>
+    constructor Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pBufferBytes: Cardinal); overload;
     /// <summary>Kills the job (if still running), closes every handle, deletes the stderr file.</summary>
     destructor Destroy; override;
     /// <summary>Writes pText (UTF-8) to the child's stdin.</summary>
@@ -557,14 +565,14 @@ end;
 
 { TT4fPipe }
 
-function MakePipe(out pRead, pWrite: THandle; pChildReads: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6bad -- REVIEWED 2026-12-07 TWINLINT: a private two-way switch between the two stdio wire formats; both callers name the format
+function MakePipe(out pRead, pWrite: THandle; pBufferBytes: Cardinal; pChildReads: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6bad -- REVIEWED 2026-12-07 TWINLINT: a private two-way switch between the two stdio wire formats; both callers name the format
 var
   Sa: TSecurityAttributes;
 begin
   Sa.nLength:= SizeOf(Sa);
   Sa.lpSecurityDescriptor:= nil;
   Sa.bInheritHandle:= True;
-  Result:= CreatePipe(pRead, pWrite, @Sa, 0);
+  Result:= CreatePipe(pRead, pWrite, @Sa, pBufferBytes);
   if Result then
     { our end must not leak into the child }
     if pChildReads then SetHandleInformation(pWrite, HANDLE_FLAG_INHERIT, 0)
@@ -605,6 +613,11 @@ begin
 end;
 
 constructor TT4fPipe.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string);
+begin
+  Create(pExe, pArgs, pWorkDir, 0);
+end;
+
+constructor TT4fPipe.Create(const pExe: string; const pArgs: array of string; const pWorkDir: string; pBufferBytes: Cardinal);
 var
   Si: TStartupInfo;
   Pi: TProcessInformation;
@@ -619,8 +632,8 @@ begin
   Limit:= Default(TJobExt);
   Limit.Basic.LimitFlags:= JOB_KILL_ON_CLOSE;
   if not SetInformationJobObject(FJob, JOB_EXT_LIMIT_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
-  if not MakePipe(InR, FInW, True) then RaiseLastOSError;
-  if not MakePipe(FOutR, OutW, False) then RaiseLastOSError;
+  if not MakePipe(InR, FInW, pBufferBytes, True) then RaiseLastOSError;
+  if not MakePipe(FOutR, OutW, pBufferBytes, False) then RaiseLastOSError;
   FErrPath:= TPath.Combine(TDLWorkDir.Root, Format('t4f-pipe-%d-%s.err', [GetCurrentProcessId, TDLWorkDir.UniqueTag]));
   Sa.nLength:= SizeOf(Sa);
   Sa.lpSecurityDescriptor:= nil;

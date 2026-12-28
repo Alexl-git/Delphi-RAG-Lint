@@ -78,7 +78,8 @@ implementation
 
 uses
   System.Classes,
-  System.IOUtils;
+  System.IOUtils,
+  DLT.JobAtoms;
 
 const
   JOB_LIMIT_KILL_ON_CLOSE = $2000;
@@ -129,7 +130,6 @@ function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJ
   cbJobObjectInfoLength: DWORD): BOOL; stdcall; external kernel32;
 function QueryInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJobObjectInfo: Pointer;
   cbJobObjectInfoLength: DWORD; lpReturnLength: PDWORD): BOOL; stdcall; external kernel32;
-function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
 function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
 
 function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
@@ -242,7 +242,7 @@ begin
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
     FProcessHandle:= Pi.hProcess;
     FPid:= Pi.dwProcessId;
-    if not AssignProcessToJobObject(FJob, Pi.hProcess) then
+    if not TDLJobAtoms.Assign(FJob, Pi.hProcess) then
     begin
       TerminateProcess(Pi.hProcess, Cardinal(-1));
       CloseHandle(Pi.hThread);

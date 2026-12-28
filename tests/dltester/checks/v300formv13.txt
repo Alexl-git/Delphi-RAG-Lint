@@ -2,6 +2,7 @@
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLTV300VisualIdeasTest.AcceleratorTwice
 TDLTV300VisualIdeasTest.ColourFixed
+TDLTV300VisualIdeasTest.DefaultAndVisual
 TDLTV300VisualIdeasTest.LowContrast
 @TDLTV300VisualIdeasTest.Messages
 	.Colour
@@ -10,5 +11,4 @@ TDLTV300VisualIdeasTest.LowContrast
 	.Heir
 	.Letter
 TDLTV300VisualIdeasTest.MixedFonts
-TDLTV300VisualIdeasTest.DefaultAndVisual
 TDLTV300VisualIdeasTest.SiblingsBelongToTheOlderRule

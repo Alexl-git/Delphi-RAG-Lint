@@ -201,6 +201,7 @@ uses
   DLB.Inputs,
   DLB.Plan,
   DLB.Report,
+  DLT.JobAtoms,
   DLT.Paths;
 
 const
@@ -940,6 +941,7 @@ begin
     { every index a test builds leaves one entry in the rule cache: not in the user's own folder (2.8) }
     if GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR') = '' then SetEnv('DRAGLINT_RULE_CACHE_DIR', TPath.Combine(FWork, 'rule-cache'));
     SetEnv('DLTESTER_ENGINE_EXE', TDLBEngine.Hermetic(FOpt.Exe, FWork));
+    Say(Format('NOTE: global atoms of this window station: %d of 16384 used; each shard gets a table of its own', [TDLJobAtoms.Used]));
     Say(Format('NOTE: process-route engine: %s; mode=%s%s', [GetEnvironmentVariable('DLTESTER_ENGINE_EXE'), FMode,
       if FMode = MODE_INPROC then ' (TDLEngine.Run tests the engine code linked into the tester)' else '']));
     PrepareEvidence;
