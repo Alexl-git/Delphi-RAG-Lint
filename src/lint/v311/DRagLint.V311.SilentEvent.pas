@@ -32,7 +32,6 @@ uses
   , System.Generics.Collections
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   , DRagLint.V270.CallPaths
-  , DRagLint.Query.Flow.Scope
   ;
 
 const

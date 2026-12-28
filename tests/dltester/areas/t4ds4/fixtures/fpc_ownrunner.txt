@@ -382,3 +382,8 @@ modal-window-in-synchronize	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaul
 non-ascii-literal-in-ansi-file	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 regex-compiled-per-call	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 result-record-field-not-set	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
+arguments-in-swapped-order	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
+assign-misses-property	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
+dataset-field-unknown	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
+event-never-fired	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas
+property-replaces-owned-object	tests\dltester\areas\v311scan\DLT.V311scan.Rules.pas

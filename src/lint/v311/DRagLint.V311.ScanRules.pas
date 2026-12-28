@@ -31,12 +31,12 @@ uses
   DRagLint.Storage.SQLite
   , DRagLint.Query.Flow.Scope
   , DRagLint.V270.CallPaths
-  , DRagLint.V311.AssignGaps
+  , DRagLint.V311.AssignGaps  // dl:unit DRagLint.V311.AssignGaps accepted -- the provider lists the rule by the id its unit declares
   , DRagLint.V311.ClassMembers
-  , DRagLint.V311.DatasetFields
-  , DRagLint.V311.OwnedProperty
-  , DRagLint.V311.SilentEvent
-  , DRagLint.V311.SwappedArguments
+  , DRagLint.V311.DatasetFields  // dl:unit DRagLint.V311.DatasetFields accepted -- the provider lists the rule by the id its unit declares
+  , DRagLint.V311.OwnedProperty  // dl:unit DRagLint.V311.OwnedProperty accepted -- the provider lists the rule by the id its unit declares
+  , DRagLint.V311.SilentEvent  // dl:unit DRagLint.V311.SilentEvent accepted -- the provider lists the rule by the id its unit declares
+  , DRagLint.V311.SwappedArguments  // dl:unit DRagLint.V311.SwappedArguments accepted -- the provider lists the rule by the id its unit declares
   ;
 
 const
