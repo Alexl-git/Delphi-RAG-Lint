@@ -158,7 +158,8 @@ begin
   try
     for var Store in pStores do
       for var Symbol in Store.FindSymbolsByNameOfKinds(LastPart(pName), [skClass]) do
-        Names.Add(Symbol.QualifiedName);
+        if IsUnitLevel(Store, Symbol) then
+          Names.Add(Symbol.QualifiedName);
     Result:= Names.ToStringArray;
   finally
     Names.Free;
@@ -299,6 +300,13 @@ begin
     poNotFound: pRow.Status:= fsMissing;
     poUnreachable:
     begin
+      if Source.Outcome = poUnreachable then
+      begin
+        { set in a form file although the source class does not publish it: that class writes it itself, as TControl does with
+          IsControl. Two classes with that ancestor both read it. }
+        pRow.Status:= if SameText(Source.DeclaringClass, Target.DeclaringClass) then fsFits else fsOwnStream;
+        Exit;
+      end;
       pRow.Status:= fsNotPublished;
       pRow.Detail:= Format('%s in %s', [Target.Visibility, Target.DeclaringClass]);
     end;

@@ -73,6 +73,7 @@ type
     [TestCase('the class writes the data', 'Glyph,fits')]
     [TestCase('sub-object', 'Font.Color,fits')]
     [TestCase('written by the class itself', 'Left,own-stream')]
+    [TestCase('written by the common ancestor', 'IsControl,fits')]
     procedure FitStatus(const pName, pStatus: string);
     /// <summary>A class that fits gives exit code 0; the target may be given without its unit when only one unit has it.</summary>
     [Test] procedure FitWithoutLoss;
@@ -181,6 +182,7 @@ procedure TDLTV311CensusReportTest.UnitsAndLibraries;
 begin
   Assert.AreEqual('OldCtl', ClassItem(FFull, OLD_BUTTON).GetValue<string>('unit'));
   Assert.AreEqual('ctl', ClassItem(FFull, OLD_BUTTON).GetValue<string>('library'));
+  Assert.AreEqual('OldCtl', ClassItem(FFull, 'TOldLabel').GetValue<string>('unit'), 'a nested class of the same name does not count');
   Assert.Contains(Report(['--by-library']).Out, '== ctl: 7 component(s) of 3 class(es) in 3 form(s)');
   Assert.Contains(Report(['--by-unit']).Out, '== OldCtl: 6 component(s) of 2 class(es) in 3 form(s)');
 end;

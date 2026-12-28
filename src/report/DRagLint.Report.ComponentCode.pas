@@ -10,6 +10,7 @@ interface
 
 uses
   DRagLint.Core.Interfaces,
+  DRagLint.Core.Model,
   DRagLint.Report.Components;
 
 type
@@ -119,6 +120,12 @@ function ReadComponentCode(const pStores: TArray<ISymbolStore>; pHasProject: Boo
 /// <returns>A known library, else the nearest folder above the file with a name of its own (not Source, Lib, D5 ...).</returns>
 function LibraryOfSource(const pUnit, pPath: string): string;
 
+/// <summary>Is a type declared by a unit itself, not inside another class?</summary>
+/// <param name="pStore">The index the symbol is from.</param>
+/// <param name="pType">The type.</param>
+/// <returns>False for a nested type; a form file cannot name one.</returns>
+function IsUnitLevel(const pStore: ISymbolStore; const pType: TSymbol): Boolean;
+
 implementation
 
 uses
@@ -129,7 +136,6 @@ uses
 , System.Generics.Defaults
 , System.RegularExpressions
 , DRagLint.Core.Encoding
-, DRagLint.Core.Model
 , DRagLint.Report.Deps
   ;
 
@@ -236,6 +242,11 @@ begin
   Result:= ExcludeTrailingPathDelimiter(ExtractFilePath(pPath));
 end;
 
+function IsUnitLevel(const pStore: ISymbolStore; const pType: TSymbol): Boolean;
+begin
+  Result:= (pType.ParentId = 0) or not (pStore.GetSymbolById(pType.ParentId).Kind in [skClass, skRecord, skInterface]);
+end;
+
 constructor TCodeReader.Create(const pStores: TArray<ISymbolStore>; pHasProject: Boolean);
 begin
   inherited Create;
@@ -316,7 +327,7 @@ begin
     var Open:= False; { two units, and the project uses both or none }
     for var Symbol in (if Target.Contains('.') then Store.FindSymbolsByQualifiedName(Target) else Store.FindSymbolsByNameOfKinds(pName, [skClass])) do
     begin
-      if (Symbol.Kind <> skClass) or (not Target.Contains('.') and StartsText('FMX.', Symbol.QualifiedName)) then
+      if (Symbol.Kind <> skClass) or (not Target.Contains('.') and (StartsText('FMX.', Symbol.QualifiedName) or not IsUnitLevel(Store, Symbol))) then
         Continue;
       if (Result.Id <> 0) and not SameText(Result.QualifiedName, Symbol.QualifiedName) then
       begin

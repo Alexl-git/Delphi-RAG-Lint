@@ -74,7 +74,7 @@ begin
   if Length(Fits) = 0 then
     Exit;
   var Fit:= Fits[0];
-  Result:= [Format('#note scaffold: only what the project uses -- %d component(s) in form files, %d propertie(s)', [Fit.Components, Length(Fit.Rows)])];
+  Result:= [Format('#note scaffold: only what the project uses -- %d component(s) in form files, %d used properties and events', [Fit.Components, Length(Fit.Rows)])];
   var Nodes: TArray<TPropNode>:= nil;
   var Searched:= False;
   for var Row in Fit.Rows do
@@ -95,7 +95,7 @@ begin
       else if Length(Others) > 1 then
         Result:= Result + [Format('#note CHECK %s (%s), candidates: %s', [Row.Path, Used, string.Join(', ', Others)])]
       else
-        Result:= Result + [Format('#note DROPPED %s (no T target; %s)', [Row.Path, Used])];
+        Result:= Result + [Format('#note DROPPED %s (%s; %s)', [Row.Path, if Row.Status = fsNotPublished then 'not published in T' else 'no T target', Used])];
     end;
   end;
 end;

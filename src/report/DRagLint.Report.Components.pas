@@ -368,7 +368,7 @@ begin
         on E: Exception do
         begin
           Components.Count:= Before; { no half form }
-          Problems.Add(Path + ': ' + E.Message);
+          Problems.Add(if E.Message.Contains(Path) then E.Message else Path + ': ' + E.Message);
         end;
       end;
     end;

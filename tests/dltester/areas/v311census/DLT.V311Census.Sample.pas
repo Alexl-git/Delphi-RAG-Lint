@@ -43,7 +43,7 @@ const
     '  TCanvas = class(TPersistent)'#10'  private'#10'    FFont: TFont;'#10'  published'#10'    property CanvasFont: TFont read FFont write FFont;'#10'  end;'#10 +
     '  TMiniCtl = class(TComponent)'#10'  private'#10'    FParent: TMiniCtl;'#10'    FCanvas: TCanvas;'#10'    FFont: TFont;'#10'    FTag: Integer;'#10'  public'#10 +
     '    constructor Create(AOwner: TComponent);'#10 +
-    '    property Parent: TMiniCtl read FParent write FParent;'#10'    property Canvas: TCanvas read FCanvas write FCanvas;'#10'  published'#10 +
+    '    property Parent: TMiniCtl read FParent write FParent;'#10'    property IsControl: Integer read FTag write FTag;'#10'    property Canvas: TCanvas read FCanvas write FCanvas;'#10'  published'#10 +
     '    property Font: TFont read FFont write FFont;'#10'    property Tag: Integer read FTag write FTag;'#10'  end;'#10 +
     'const'#10'  MiniVersion = 3;'#10'implementation'#10'constructor TMiniCtl.Create(AOwner: TComponent);'#10'begin'#10'end;'#10'end.'#10;
   OLD_UNIT = 'unit OldCtl;'#10'interface'#10'uses MiniBase;'#10'type'#10'  TOldKind = (okA, okB);'#10 +
@@ -59,7 +59,7 @@ const
   NEW_UNIT = 'unit NewCtl;'#10'interface'#10'uses MiniBase;'#10'type'#10'  TNewKind = (nkA, nkB);'#10 +
     '  TDropEvent = procedure(Sender: TObject; const X, Y: Integer) of object;'#10 +
     '  TNewOptions = class(TPersistent)'#10'  private'#10'    FGroup: Integer;'#10'  published'#10'    property GroupIndex: Integer read FGroup write FGroup;'#10'  end;'#10 +
-    '  TNewButton = class(TMiniCtl)'#10'  private'#10'    FCaption: string;'#10'    FGlyph: TGlyph;'#10'    FKind: TNewKind;'#10'    FClick: TNotifyEvent;'#10 +
+    '  TNewButton = class(TMiniCtl)'#10'  public'#10'  type'#10'    TOldLabel = class'#10'    end;'#10'  private'#10'    FCaption: string;'#10'    FGlyph: TGlyph;'#10'    FKind: TNewKind;'#10'    FClick: TNotifyEvent;'#10 +
     '    FDrop: TDropEvent;'#10'    FOptions: TNewOptions;'#10'    FHint: string;'#10'  public'#10'    property Hint: string read FHint write FHint;'#10'  published'#10 +
     '    property Caption: string read FCaption write FCaption;'#10'    property Glyph: TGlyph read FGlyph write FGlyph;'#10 +
     '    property Kind: TNewKind read FKind write FKind;'#10'    property Options: TNewOptions read FOptions write FOptions;'#10 +
@@ -79,7 +79,7 @@ const
     '  { Button2.Kind := okB; }'#10'  B := TOldButton.Create(Self);'#10'  B.Hint := '''';'#10'  M := TMiniCtl.Create(Self);'#10'  H := THolder.Create;'#10'end;'#10 +
     'procedure TFormMain.Drop(Sender: TObject; X: Integer);'#10'begin'#10'end;'#10'end.'#10;
   MAIN_DFM = 'object FormMain: TFormMain'#10'  Caption = ''object Trap: TOldButton'''#10'  object Button1: TOldButton'#10'    Left = 8'#10'    Caption = ''One'''#10 +
-    '    GroupIndex = 1'#10'    Flat = True'#10'    Glyph.Data = {'#10'      0102}'#10'    Font.Color = 3'#10'    OnClick = Button1Click'#10'    OnDrop = Drop'#10'  end'#10 +
+    '    GroupIndex = 1'#10'    IsControl = True'#10'    Flat = True'#10'    Glyph.Data = {'#10'      0102}'#10'    Font.Color = 3'#10'    OnClick = Button1Click'#10'    OnDrop = Drop'#10'  end'#10 +
     '  object Panel1: TMiniCtl'#10'    object Button2: TOldButton'#10'      Caption = ''Two'''#10'      GroupIndex = 1'#10'      Kind = okB'#10'    end'#10 +
     '    object TOldLabel'#10'      Caption = ''no name'''#10'    end'#10'  end'#10'  object Label1: TOldLabel'#10'    Caption = ''L'''#10'  end'#10'end'#10;
   CHILD_DFM = 'inherited FormChild: TFormChild'#10'  inherited Button1: TOldButton'#10'    Caption = ''Child'''#10'  end'#10'  object Button3: TOldButton'#10 +
