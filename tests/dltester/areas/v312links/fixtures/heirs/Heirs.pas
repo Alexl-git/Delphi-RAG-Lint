@@ -18,6 +18,7 @@ type
   TThingClass = class of TThing;
 
 procedure Work(ADeep: TDeepFlow; APlain: TFlow; AKind: TThingClass);
+procedure Look(ABook: TBook<string, TFlow>);
 
 implementation
 
@@ -27,6 +28,13 @@ begin
   ADeep.PutInt(2);
   ADeep.Lock;
   if AKind.ClassName = '' then Exit;
+end;
+
+procedure Look(ABook: TBook<string, TFlow>);
+begin
+  var Flow := ABook['x'];
+  Flow.PutInt(1);
+  for var Link in ABook do Link.Reset;
 end;
 
 end.

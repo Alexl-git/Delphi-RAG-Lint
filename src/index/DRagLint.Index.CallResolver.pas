@@ -18397,23 +18397,19 @@ begin
   Result:= ValueDeclaredText(ASite, AName, AIterating, Decl);
   if Result = '' then Exit;
   var Declared: string:= Result;
+  { the subscript first: `X[K]` on a TDictionary / TObjectDictionary / Spring IDictionary (1.52 BK-TAILS-ENG) or on an
+    own class with a default indexer (1.52 TAILS-ENG2) is its VALUE type. 2.12: before what the type enumerates, which
+    is a pair for a dictionary. }
+  if not AIterating then
+  begin
+    var ElemFile : Int64 := Decl.FileId;
+    var ElemScope: Int64 := Decl.ParentId;
+    var Element  : string:= LibraryIndexedElementText(Declared, Decl.FileId);
+    if Element = '' then Element:= OwnIndexedElementText(Declared, Decl.FileId, Decl.ParentId, ElemFile, ElemScope);
+    if Element <> '' then
+      Exit(if TypeTextSameAt(Element, ElemFile, ElemScope, ASite.FileId, ASite.EnclosingSymbolId) then Element else '');
+  end;
   Result:= CollectionElementOfText(Declared, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId);
-  { 1.52 BK-TAILS-ENG (HBFIX gap): `X[K]` on a TDictionary / TObjectDictionary / Spring IDictionary
-    subscripts to its VALUE type -- iterating one yields pairs, so only the subscript path asks. }
-  if (Result = '') and not AIterating then
-  begin
-    var Element: string:= LibraryIndexedElementText(Declared, Decl.FileId);
-    if (Element <> '') and TypeTextSameAt(Element, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId) then
-      Result:= Element;
-  end;
-  { 1.52 TAILS-ENG2: the project's OWN class with a default indexer (generic or not). }
-  if (Result = '') and not AIterating then
-  begin
-    var ElemFile, ElemScope: Int64;
-    var Element: string:= OwnIndexedElementText(Declared, Decl.FileId, Decl.ParentId, ElemFile, ElemScope);
-    if (Element <> '') and TypeTextSameAt(Element, ElemFile, ElemScope, ASite.FileId, ASite.EnclosingSymbolId) then
-      Result:= Element;
-  end;
 end;
 
 { 1.52.3 EXT-RES-TAILS: AText's type arguments split at depth-0 commas (nil for ''). }

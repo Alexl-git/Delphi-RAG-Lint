@@ -115,10 +115,12 @@ const
 
   { a helper in the project for an ancestor of a library class; a class reference of the project }
   CT_HEIRS: TArray<string> = [
-    'heir-helped-type=Heirs 26 PutInt Heirs.TFlowHelper.PutInt 10',
-    'heir-descendant=Heirs 27 PutInt Heirs.TFlowHelper.PutInt 10',
-    'heir-nearer-member=Heirs 28 Lock Flows.TFileFlow.Lock 0',
-    'heir-class-reference=Heirs 29 ClassName System.TObject.ClassName 0'];
+    'heir-helped-type=Heirs 27 PutInt Heirs.TFlowHelper.PutInt 10',
+    'heir-descendant=Heirs 28 PutInt Heirs.TFlowHelper.PutInt 10',
+    'heir-nearer-member=Heirs 29 Lock Flows.TFileFlow.Lock 0',
+    'heir-class-reference=Heirs 30 ClassName System.TObject.ClassName 0',
+    'heir-dictionary-value=Heirs 36 PutInt Heirs.TFlowHelper.PutInt 10',
+    'heir-dictionary-pair=Heirs 37 Reset Flows.TLink.Reset 0'];
 
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin

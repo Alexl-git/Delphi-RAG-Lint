@@ -365,7 +365,6 @@ TDLCrForinAnonArrayFieldTest.PlainStaysUnbound
 	.NF16 for var I := 0 to n is no for-in
 	.NF16C a selector is not a bare identifier
 	.NF17 an untyped collection local
-	.NF19 a string is no array
 	.NF2 TArray<K> of the method's generic K (uUse.K exists)
 	.NF3 FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled
 	.NF4 a generic class, not an array
@@ -374,7 +373,6 @@ TDLCrForinAnonArrayFieldTest.PlainStaysUnbound
 	.NF8 a with target declares the collection's name
 	.NF9 a self reference, which must also terminate
 	.NI10 a self reference
-	.NI2 a string subscript
 	.NI3 a default property of a generic class
 	.NI6 the element is itself array of T
 	.NI7 a dereference after the subscript
@@ -404,8 +402,10 @@ TDLCrForinElementBindTest.IndexBuilt
 	.I8 an element type outside the project
 	.I9 an element type outside the project
 	.NF14 a method of the class shadows the unit var: its own element type, which has no Bar
+	.NF19 a string enumerates its characters
 	.NF7 array of const: the element is a TVarRec, which has no such member
 	.NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)
+	.NI2 a string subscript is a character
 	.NI4 a member after the subscript: TInner, which has no Bar (1.70)
 	.R12 an element type outside the project
 TDLCrForinEnumeratorRefsTest.ControlIndexExitsZero
@@ -691,6 +691,7 @@ TDLCrNestedOuterLocalBindTest.IndexBuilt
 	.DriveLogMultiline the array-of-const Log for a [..] on its own line
 	.DriveLogSet the array-of-const Log for [GetLevel]
 	.DriveNamedInt Tag(TMyInt) for 5
+	.DriveNamedStr Tag(string): TMyInt is an Integer
 	.DriveNegFloat Put(Double) for -2.5e3
 	.DriveSet Put(array of Integer) for [1, 2]
 	.DriveStr Put(string) for a string literal
@@ -699,7 +700,6 @@ TDLCrOverloadArgshapeTest.DriveIntTargetsNumericOverload
 TDLCrOverloadArgshapeTest.NoCallSiteLostItsEdge
 @TDLCrOverloadArgshapeTest.StaysAmbiguous
 	.DriveLogUnknown GetLevel + 1 is an expression of unknown shape
-	.DriveNamedStr a string literal may suit TMyInt as far as the resolver knows
 	.DriveUnknown Ord(N) is an expression of unknown shape
 TDLCrOverloadArityTest.DefaultParameterAcceptsShorter
 TDLCrOverloadArityTest.DriveBindsOneArg
@@ -717,11 +717,11 @@ TDLCrOverloadExactVarTypeTest.BooleanField
 TDLCrOverloadExactVarTypeTest.ByteField
 TDLCrOverloadExactVarTypeTest.DateTimeField
 TDLCrOverloadExactVarTypeTest.DoubleField
-TDLCrOverloadExactVarTypeTest.IntegerSumBindsInteger
 TDLCrOverloadExactVarTypeTest.FixtureProducedCallRows
 TDLCrOverloadExactVarTypeTest.Int64Field
 TDLCrOverloadExactVarTypeTest.IntegerField
 TDLCrOverloadExactVarTypeTest.IntegerParam
+TDLCrOverloadExactVarTypeTest.IntegerSumBindsInteger
 TDLCrOverloadExactVarTypeTest.ReadInt64
 TDLCrOverloadExactVarTypeTest.ReadString
 TDLCrOverloadExactVarTypeTest.ShortStringStaysAmbiguous

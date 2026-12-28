@@ -15,6 +15,21 @@ type
     procedure Mark;
   end;
 
+  TLink<K, V> = record
+    procedure Reset;
+  end;
+
+  TWalker<T> = class
+    function GetCurrent: T;
+    property Current: T read GetCurrent;
+  end;
+
+  TBook<K, V> = class
+    function GetItem(const AKey: K): V;
+    function GetEnumerator: TWalker<TLink<K, V>>;
+    property Items[const AKey: K]: V read GetItem; default;
+  end;
+
 implementation
 
 end.
