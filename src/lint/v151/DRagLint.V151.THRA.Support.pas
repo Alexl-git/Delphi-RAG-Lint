@@ -637,7 +637,7 @@ uses
   DRagLint.Core.TextBlocks
   , System.Character
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   ;
 

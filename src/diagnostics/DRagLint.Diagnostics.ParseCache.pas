@@ -348,7 +348,7 @@ function OpenDirectives(const ARaw: TBytes; AFrom, ATo: Integer): Integer;
 implementation
 
 uses
-  System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.Encoding,
+  System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.NameRegEx, DRagLint.Core.Encoding,
   DRagLint.Index.IncludeUses; { 150 EX3: MarkUsesListIncludes in ApplyPreprocess }
 
 threadvar

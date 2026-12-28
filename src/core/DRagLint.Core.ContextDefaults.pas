@@ -99,7 +99,7 @@ function SuccessorLibraryDb(const ALibraryDb: string): string;
 /// one line naming a write failure; empty when nothing was due.</param>
 /// <returns>True when the file was rewritten.</returns>
 /// <remarks>
-/// Before the rewrite the original bytes are copied to AFile + '.bak' (overwritten).
+/// Before the rewrite the original bytes are kept beside it (DRagLint.Core.BackupFile); an older backup stays.
 /// The rewritten file names the successor, so a second call finds nothing to do: the
 /// migration runs once. An absent, unreadable or non-object file is left alone (False, no
 /// notice). A %NAME% prefix of the stored path is kept. Never raises.
@@ -124,6 +124,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
+  DRagLint.Core.BackupFile,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.StrUtils,
@@ -288,13 +289,13 @@ begin
         Moved := Moved + [Old + '|' + New];
       end;
       if Moved = nil then Exit;
-      TFile.Copy(AFile, AFile + '.bak', True);
+      var Backup: string := KeepBackupOf(AFile);
       WriteJsonFileAtomic(AFile, Root);
       Result := True;
       for var M: string in Moved do
         ANotices := ANotices + [Format('drag-lint: libraryDb %s not found; using %s (platform library renamed). '
-          + 'Updated %s once; the old file is kept as %s.bak',
-          [M.Split(['|'])[0], M.Split(['|'])[1], AFile, AFile])];
+          + 'Updated %s once; the old file is kept as %s',
+          [M.Split(['|'])[0], M.Split(['|'])[1], AFile, Backup])];
     finally
       Root.Free;
     end;

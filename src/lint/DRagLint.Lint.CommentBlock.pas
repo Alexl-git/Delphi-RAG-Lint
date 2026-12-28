@@ -29,7 +29,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   DOC_OPENERS: array[0..3] of string = ('{*', '{!', '(**', '(*!');

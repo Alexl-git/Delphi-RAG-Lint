@@ -241,7 +241,7 @@ uses
   , System.Character
   , System.Math
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   ;
 

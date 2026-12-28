@@ -48,6 +48,7 @@ implementation
 
 uses
   DRagLint.CLI.CycleNamesakes, // 2.9 W42C
+  DRagLint.Core.BackupFile,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Core.JsonFile { JsonDocText }
@@ -2393,7 +2394,7 @@ var
         the one putting a button in front of a human. }
       if DidWrite then
       begin
-        JRoot.AddPair('backup', SrcPath + '.bak');
+        JRoot.AddPair('backup', NewestBackup(SrcPath));
         JRoot.AddPair('warning',
           'The per-unit verify is BEST-EFFORT, not a faithful full-build check: ' +
           'dcc can reuse a stale .dcu or abort on an RTL dependency, masking a ' +
@@ -2690,16 +2691,16 @@ begin
 
     if AArgs.Apply then
     begin
-      TFile.Copy(SrcPath, SrcPath + '.bak', True);
+      var Backup: string:= KeepBackupOf(SrcPath);
       TFile.WriteAllBytes(SrcPath, EncodedLines(Work));
       if WantJson then Writeln(ItemsToJson)
       else
       begin
-        Writeln(Format('-- APPLIED %d move(s), %d remove(s) to %s (backup: %s.bak)', [nMove, nRemove, ExtractFileName(SrcPath), ExtractFileName(SrcPath)]));
+        Writeln(Format('-- APPLIED %d move(s), %d remove(s) to %s (backup: %s)', [nMove, nRemove, ExtractFileName(SrcPath), ExtractFileName(Backup)]));
         Writeln('** WARNING: the per-unit verify is BEST-EFFORT, not a faithful'    );
         Writeln('   full-build check (dcc can reuse a stale .dcu or abort on an RTL');
         Writeln('   dependency, masking a real error). You MUST do a full project'  );
-        Writeln('   build to confirm; revert from .bak if it fails.'                );
+        Writeln('   build to confirm; revert from the backup if it fails.'          );
       end;
     end // if
     else if WantJson then Writeln(ItemsToJson)

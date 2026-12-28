@@ -216,7 +216,7 @@ uses
   DRagLint.Symbol.Describe,
   DRagLint.Doc.FromBase,
   System.SysUtils              ,
-  System.RegularExpressions    ,
+  System.RegularExpressions, DRagLint.Core.NameRegEx    ,
   System.Math                  ,
   System.StrUtils              ,
   System.JSON                  ,

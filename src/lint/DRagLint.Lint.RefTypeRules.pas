@@ -356,7 +356,7 @@ uses
   , System.StrUtils
   , System.Classes { TThread -- the thread an open run belongs to }
   , DRagLint.Core.Encoding { 1.52 EXTGAPS2: Utf8ByteColToCharCol }
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.Diagnostics.LeakProof { TKnownClasses }
@@ -1603,7 +1603,7 @@ function GuardLeaf(const AText: string): string;
 begin
   Result:= AText.Trim;
   if Result.ToLower.StartsWith(NEGATION_WORD) and (Length(Result) > Length(NEGATION_WORD))
-    and not CharInSet(Result.Chars[Length(NEGATION_WORD)], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+    and not IsNameChar(Result.Chars[Length(NEGATION_WORD)]) then
     Result:= Result.Substring(Length(NEGATION_WORD)).Trim;
   while Result.StartsWith('(') and Result.EndsWith(')') do Result:= Result.Substring(1, Length(Result) - 2).Trim;
   var Lt: Integer:= Result.IndexOf('<');

@@ -84,7 +84,7 @@ uses
 , System.StrUtils
 , System.Character
 , System.Math
-, System.RegularExpressions
+, System.RegularExpressions, DRagLint.Core.NameRegEx
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model
 , DRagLint.FieldRepo.DfmRead

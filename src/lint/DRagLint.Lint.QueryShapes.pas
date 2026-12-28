@@ -129,7 +129,7 @@ implementation
 uses
   System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   ;
 

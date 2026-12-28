@@ -336,6 +336,7 @@ implementation
 uses
   DRagLint.Project.RequiredPackages,
   DRagLint.Refactor.TextEdit, { TTextFileFormat: a project file is written back in its own encoding }
+  DRagLint.Core.BackupFile,
   DRagLint.Core.Encoding; { TSourceFile }
 
 const
@@ -1061,20 +1062,14 @@ begin
     if SameText(TPath.GetExtension(DprPath), '.dpk') then Exit;
   end;
 
-  // -- Backups (overwrite any existing .bak) ---------------------------------
+  // -- Backups (an older .bak stays) -----------------------------------------
   // Taken BEFORE the edits are attempted, and both editors are idempotent, so
   // a .bak can exist for a file that then did not change. Recorded as taken,
   // not as proof of a write -- Edited is what says a write happened.
   if TFile.Exists(DprPath  ) then
-  begin
-    TFile.Copy(DprPath  , DprPath   + '.bak', True);
-    Result.Backups:= Result.Backups + [DprPath + '.bak'];
-  end;
+    Result.Backups:= Result.Backups + [KeepBackupOf(DprPath)];
   if TFile.Exists(DprojPath) then
-  begin
-    TFile.Copy(DprojPath, DprojPath + '.bak', True);
-    Result.Backups:= Result.Backups + [DprojPath + '.bak'];
-  end;
+    Result.Backups:= Result.Backups + [KeepBackupOf(DprojPath)];
 
   // -- Rebuild Missing list with RelPath relative to project dir (backslash) -
   { AND REFUSE ANYTHING THAT IS NOT A UNIT. The closure holds .pas AND .inc --

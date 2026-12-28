@@ -1091,7 +1091,7 @@ uses
   , System.Math
   , System.Generics.Defaults
   , System.Character
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.Core.Model

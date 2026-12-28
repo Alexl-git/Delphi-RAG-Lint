@@ -118,6 +118,7 @@
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.NameRegEx.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
@@ -328,8 +329,10 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Rename.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.BackupFile.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CompileGate.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>

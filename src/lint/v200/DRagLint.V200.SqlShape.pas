@@ -123,7 +123,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Character
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 type

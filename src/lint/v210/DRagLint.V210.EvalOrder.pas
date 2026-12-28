@@ -48,10 +48,11 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.Analysis.Purity
@@ -133,7 +134,7 @@ function FieldsOf(const ACsv: string): TArray<string>;
 begin
   Result:= nil;
   for var LName: string in ACsv.Split([',']) do
-    if IsValidIdent(Trim(LName)) then Result:= Result + [Trim(LName)];
+    if HasNameForm(Trim(LName)) then Result:= Result + [Trim(LName)];
 end;
 
 { True when a branch of AIf assigns a name its condition reads: the branch runs once. }

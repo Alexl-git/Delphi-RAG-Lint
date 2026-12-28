@@ -64,9 +64,10 @@ function IsSameInterface(const AGuid, AName, AOther: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.Classes
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   ;
@@ -517,14 +518,12 @@ end;
 
 { True when AWord stands in AText as a whole word. }
 function HasWord(const AText, AWord: string): Boolean;
-const
-  WORD_CHARS = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
 begin
   var LPos: Integer:= Pos(AWord, AText);
   while LPos > 0 do
   begin
     var LEnd: Integer:= LPos + Length(AWord);
-    if ((LPos = 1) or not CharInSet(AText[LPos - 1], WORD_CHARS)) and ((LEnd > Length(AText)) or not CharInSet(AText[LEnd], WORD_CHARS)) then Exit(True);
+    if ((LPos = 1) or not IsNameChar(AText[LPos - 1])) and ((LEnd > Length(AText)) or not IsNameChar(AText[LEnd])) then Exit(True);
     LPos:= Pos(AWord, AText, LPos + 1);
   end;
   Result:= False;

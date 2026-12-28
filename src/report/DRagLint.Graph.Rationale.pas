@@ -97,7 +97,7 @@ uses
   System.Classes,
   System.Character,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.NetEncoding,
   FireDAC.Stan.Param,
   FireDAC.DApt,

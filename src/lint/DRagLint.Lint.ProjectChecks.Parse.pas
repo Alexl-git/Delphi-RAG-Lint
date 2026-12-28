@@ -232,6 +232,7 @@ function ResolveUsedUnit(const AUnitName: string;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks;
 

@@ -72,7 +72,7 @@ uses
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache

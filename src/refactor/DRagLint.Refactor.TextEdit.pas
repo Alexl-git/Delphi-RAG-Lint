@@ -816,7 +816,7 @@ implementation
 
 uses
   System.Character, System.StrUtils, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Encoding;
+  DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
   MAX_ASCII = 127;
@@ -1944,7 +1944,7 @@ begin
       no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
     { The .bak waits until something changed; OldBytes holds the original. }
-    if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
+    if AWriteBackups then KeepBackup(R.Path, R.OldBytes);
     FailWriteForTests(Touched + 1, R.Path);
     TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
     Inc(Touched);
@@ -2252,6 +2252,12 @@ begin
   Result:= if P > 0 then Copy(S, P + 1, MaxInt) else S;
 end;
 
+// Whether the text of a unit has a directive that links an object file.
+function LinksAnObject(const AText: string): Boolean;
+begin
+  Result:= ContainsText(AText, '{$L ') or ContainsText(AText, '{$LINK ');
+end;
+
 class function TSafeDeleteRefactoring.Build(const AStore: ISymbolStore;
   const AQName: string; out ARefuseReason: string): TArray<TTextEdit>;
 var
@@ -2290,6 +2296,13 @@ begin
   Path:= AStore.GetFilePath(Sym.FileId);
   if Path = '' then begin ARefuseReason:= 'declaration file path unknown';
   Exit; end;
+
+  { 2.11: an object file calls routines of its unit by name (external ones and those with a body), and the index does not see it }
+  if (Sym.Kind in [skProcedure, skFunction]) and LinksAnObject(ReadSourceFileText(Path)) then
+  begin
+    ARefuseReason:= Format('%s links an object file, which may call "%s" -- refusing to delete', [ExtractFileName(Path), AQName]);
+    Exit;
+  end;
 
   Edits:= TList<TTextEdit>.Create;
   try

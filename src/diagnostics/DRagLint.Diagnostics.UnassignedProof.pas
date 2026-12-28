@@ -64,13 +64,14 @@ function IntrinsicUse(const ACallee: string; AIndex: Integer): TIntrinsicUse;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Lint.InReach,
   DRagLint.Core.Model,
   DRagLint.Diagnostics.LeakProof,
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   PLAIN_TYPE = '^\s*(?:System\s*\.\s*)?(?:(?:short|small|long|native|fixed)?int(?:eger|8|16|32|64)?|byte|word|(?:long|native|fixed)word|cardinal|(?:native|fixed)?uint(?:8|16|32|64)?|u?int64|dword|qword|(?:byte|word|long)?bool(?:ean)?|(?:ansi|wide)?char|p\w*char|pointer|real(?:48)?|single|double|extended|comp|currency|tdatetime|tdate|ttime|thandle|tobject)\s*;?\s*$'
@@ -139,7 +140,7 @@ var
     Result := nil;
     if ARead.Store = nil then Exit;
     var Bare: string := TRegEx.Replace(AText, '<.*$', '', [roSingleLine]).Trim;
-    if not IsValidIdent(Bare, True) then Exit;
+    if not HasNameForm(Bare, True) then Exit;
     var Home: string := if Bare.Contains('.') then Bare.Substring(0, Bare.LastIndexOf('.')) else '';
     Bare := Bare.Substring(Bare.LastIndexOf('.') + 1);
     for var From: ISymbolStore in [ARead.Store, ARead.LibStore] do

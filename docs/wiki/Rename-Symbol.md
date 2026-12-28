@@ -30,12 +30,15 @@ one the other menu commands use. Without it Apply refuses every symbol that is n
 to a routine (`no-library`).
 
 **The preview (2.1).** Rename uses the same dialog as every drag-lint refactoring. Fields at the top: `Symbol qname`,
-`New name` and the `Write .bak backup before applying` box. **Preview** runs `rename ... --preview-json` and lists every file the
+`New name` and the `Write .bak backup before applying` box (an older backup stays: [Backup copies](Refactoring.md#backup-copies)). **Preview** runs `rename ... --preview-json` and lists every file the
 rename would rewrite, one row per file, with its change hunks (`@@ -old +new @@`) beside it: what you see is the bytes
 Apply writes. A rename the engine could not prove is shown as a refusal and Apply stays disabled. Editing a field after
 Preview disables Apply until you Preview again, and Apply refuses while a file it would rewrite has unsaved changes in the
 editor (save it first; the dialog never saves for you). Apply runs the preview's own command line, so a rename of a unit that
 several projects compile covers every owner, as the CLI does.
+
+**A unit is not renamed.** The verb takes the symbols inside a unit; the name of a unit is the name of its file, and `rename` refuses it. Use File > Save As
+in the IDE.
 
 **One rename after the other (2.9).** Apply writes the source files, not the index, so the plugin queues an index run for
 the project right after it. A Rename Symbol asked for while that run is open waits for it: the status bar shows
@@ -52,6 +55,8 @@ Two related forms also exist: `--kind param --in <F> --line <L> --col <C> --to <
 `--qname <Foo.TBar.Baz> --to <NewName> [--db PATH] [--dry-run] [--no-backup]`.
 A parameter can be named at its place in the heading (class, record, interface, interface section) as well as in the
 implementation; both headings and the body change together, and an overload with other parameters stays as it is (2.11).
+`<param name="...">` and `<paramref name="..."/>` in the `///` comment directly above each of these headings change with it. The words of the text
+stay, and so do the headings of other classes (the ancestor, an override, an interface): rename the parameter there too, with one call for each.
 Without `--apply` (or with `--dry-run`), the run is a preview only. `--plan [--json]` adds what was decided and every refusal, exit 0.
 
 **Include files.** The index records no references inside `{$I}` included

@@ -206,6 +206,7 @@ uses
   DRagLint.Query.Implementors in '..\..\src\query\DRagLint.Query.Implementors.pas',
   DRagLint.Query.Metrics in '..\..\src\query\DRagLint.Query.Metrics.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
+  DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Report.Deps in '..\..\src\report\DRagLint.Report.Deps.pas',
   DRagLint.Report.DotGraph in '..\..\src\report\DRagLint.Report.DotGraph.pas',

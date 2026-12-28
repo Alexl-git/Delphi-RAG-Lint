@@ -57,7 +57,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V154.DFM.Support,
   DRagLint.V311.FormButtons,
   DRagLint.Visual.TextPlace;

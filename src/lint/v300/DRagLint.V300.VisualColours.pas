@@ -145,7 +145,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   UNIT_EXTENSION = '.pas';

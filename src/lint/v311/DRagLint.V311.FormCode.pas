@@ -7,7 +7,7 @@ interface
 
 uses
   System.Generics.Collections,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Lint.DfmLoad,
   DRagLint.V270.Support,
   DRagLint.V300.VisualRun,

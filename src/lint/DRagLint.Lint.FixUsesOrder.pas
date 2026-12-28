@@ -29,7 +29,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.IOUtils
   , DRagLint.Core.Encoding

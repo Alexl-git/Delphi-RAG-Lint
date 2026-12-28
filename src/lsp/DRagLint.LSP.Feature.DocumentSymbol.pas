@@ -82,6 +82,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -171,8 +172,8 @@ begin
     var P: Integer:= Pos(LowerCase(ASym.Name), LowerCase(Line), From);
     if P = 0 then Exit;
     var After: Integer:= P + Length(ASym.Name);
-    var BeforeOk: Boolean:= (P = 1) or not CharInSet(Line[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-    var AfterOk : Boolean:= (After > Length(Line)) or not CharInSet(Line[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    var BeforeOk: Boolean:= (P = 1) or not IsNameChar(Line[P - 1]);
+    var AfterOk : Boolean:= (After > Length(Line)) or not IsNameChar(Line[After]);
     if BeforeOk and AfterOk then
     begin
       Result:= P - 1;

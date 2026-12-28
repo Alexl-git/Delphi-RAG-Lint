@@ -703,7 +703,7 @@ uses
   DRagLint.Lint.InReach,
   DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.QueryRules { DeclaredTypeAt }
   , DRagLint.Lint.RuleGuard
   ;

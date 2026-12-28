@@ -41,6 +41,7 @@ function CheckInlineTooLate(AUnit: TBugShapeUnit): TArray<TLintFinding>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections

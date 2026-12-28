@@ -611,6 +611,7 @@ function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, ACon
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.IOUtils
@@ -690,12 +691,12 @@ end;
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function MakeFinding(const ASrc: TAppSrc; const APath, ARule, ASeverity, AMessage: string; AStart, AEnd: Integer): TLintFinding;

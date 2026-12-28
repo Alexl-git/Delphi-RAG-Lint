@@ -73,6 +73,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , TreeSitter
@@ -588,7 +589,7 @@ end;
 function TResScan.IsUnindexedType(const AType: string): Boolean;
 begin
   var LText: string:= LowerCase(AType.Replace(' ', '').Replace(';', '').Replace(':', ''));
-  if IsObjectType(LText) or not IsValidIdent(LText) then Exit(False);
+  if IsObjectType(LText) or not HasNameForm(LText) then Exit(False);
   var LKnown: Boolean;
   OnlyClassesNamed(LText, LKnown);
   Result:= (not LKnown) and (FReader.Descends(LText, ROOT_CLASS) = tdUnknown) and (Length(LText) > 1) and (LText[1] = 't');
@@ -1126,7 +1127,7 @@ var
     else
       for var LCall: string in FREE_CALLS do
         if LText.EndsWith(LCall) then Result:= Copy(LText, 1, Length(LText) - Length(LCall));
-    if not IsValidIdent(Result) then Result:= '';
+    if not HasNameForm(Result) then Result:= '';
   end;
 
   procedure Add(const AName: string);

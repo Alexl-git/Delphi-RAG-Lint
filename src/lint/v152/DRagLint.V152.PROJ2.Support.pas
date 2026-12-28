@@ -89,7 +89,7 @@ uses
   , System.IOUtils
   , DRagLint.Core.Encoding
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.DeclBody
   , DRagLint.Lint.ProjectChecks
   ;
