@@ -161,7 +161,7 @@ begin
       if C4Rx(L, 'rule-skipped-budget') and C4Rx(L, 'BudgetFixture') then
         Inc(PerFile);
     end;
-    FRec.Add('B8 lint-all summary names the skipped rule once', (Length(Sum) = 1) and C4Rx(Sum[0], '1 skip\(s\) on 1 file\(s\): writeln-in-gui-app \(1 file\)'), 'summary: ' + TTwinKit.Join(Sum));
+    FRec.Add('B8 lint-all summary names the skipped rule once', (Length(Sum) = 1) and C4Rx(Sum[0], '1 skip\(s\) on 1 file\(s\): writeln-in-gui-app \(1 file: BudgetFixture\.pas\)'), 'summary: ' + TTwinKit.Join(Sum));
     FRec.Add('B8 lint-all also reports the per-file note', PerFile >= 1);
 
     // B6
