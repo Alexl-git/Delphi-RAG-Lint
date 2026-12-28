@@ -58,7 +58,7 @@ uses
 const
   RULE_NAME = 'dfm-default-component-name';
   RULE_NOTE = 'rule-skipped-budget';
-  SEAM_VAR = 'DRAGLINT_TEST_RULE_SLEEP_MS';
+  SEAM_VAR = 'DRAGLINT_TEST_RULE_WORK_MS';
   NAME_FORM = 'NameForm';
   NAME_FIXTURE = 'tests\fixtures\v154\DFM\';
   NAME_FINDINGS = 3;        // NameForm.dfm:3, :12, :18 (tests\dltester\areas\t2i1\DLT.T2i1.Dfm.pas)

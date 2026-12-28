@@ -2014,6 +2014,8 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
+| `--no-tips` |  | no line with advice at the end of a text report with more than 1,000 findings (2.10) |  |
+| `--own-root` | `<folder>` | repeatable (2.10): one more folder that holds the project's own code; for a project with only a .dpr: a folder that only a search path names |  |
 | `--shared-db` | `<db>` |  |  |
 | `--companion-db` | `<db>` | repeatable (2.10): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. |  |
 | `--taint-profile` | `strict\|desktop` | the taint source profile (2.4); desktop trusts the command line, environment, own registry / INI and dialog file names; strict is the default. |  |
@@ -2135,6 +2137,7 @@ Described in:
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
+* [Colours for light and dark (rules)](../../docs/wiki/visual-colours.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)

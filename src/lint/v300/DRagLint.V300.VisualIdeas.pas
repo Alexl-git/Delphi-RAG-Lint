@@ -26,6 +26,14 @@ const
   RULE_LOW_CONTRAST = 'dfm-text-low-contrast';
   /// <summary>Rule id: a form with colours that do not follow Windows.</summary>
   RULE_COLOUR_FIXED = 'dfm-colour-fixed';
+  /// <summary>Rule id: one colour of a control is fixed, the other follows Windows, the style or the skin.</summary>
+  RULE_HALF_PAIR = 'dfm-colour-half-pair';
+  /// <summary>Rule id: a system background with the text colour of another one.</summary>
+  RULE_PAIR_MIXED = 'dfm-colour-pair-mixed';
+  /// <summary>Rule id: a colour that the VCL style of the program never shows.</summary>
+  RULE_COLOUR_IGNORED = 'dfm-colour-ignored-by-style';
+  /// <summary>Rule id: a DevExpress control with a skin setting that differs from the controller.</summary>
+  RULE_SKIN_DIFFERS = 'dfm-skin-differs';
   /// <summary>Rule id: a form with several font faces or many sizes.</summary>
   RULE_MIXED_FONTS = 'dfm-mixed-fonts';
 
@@ -34,7 +42,7 @@ type
   /// <remarks>Stateless. The rules need the ancestor forms, so they run in lint-all only.</remarks>
   TV300VisualIdeasRules = class
   public
-    /// <summary>Declares the four rules.</summary>
+    /// <summary>Declares the rules.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Checks the forms of a project.</summary>
@@ -52,49 +60,35 @@ uses
   System.StrUtils,
   System.Character,
   System.Math,
-  System.RegularExpressions,
   Vcl.Graphics,
   DRagLint.Hover.Contrast,
   DRagLint.Storage.SQLite,
   DRagLint.V154.DFM.Support,
   DRagLint.V270.Support,
+  DRagLint.V300.ColourPairs,
+  DRagLint.V300.VisualColours,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.Colours, // dl:unit DRagLint.Visual.Colours accepted -- the contrast limits travel with the colour functions this unit calls
   DRagLint.Visual.Model,
   DRagLint.Visual.TextPlace;
 
 const
   CATEGORY_VISUAL = 'visual';
   HINT = 'hint';
-  UNIT_EXTENSION = '.pas';
-  { WCAG 2.1, 1.4.3: the ratio for large text; below it a text of any size is hard to read }
-  LEAST_CONTRAST = 3.0;
   { a title, the texts and a small remark are three sizes }
   MOST_SIZES = 3;
   NAMED_CONTROLS = 3;
   POINTS_PER_INCH = 72;
-  ONLY_RGB = $FFFFFF;
   VARIABLE_FACE = 'Segoe UI Variable';
-  CX_CONTROLLER = 'Style.StyleController';
   TAB_SHEETS: array[0..1] of string = ('TTabSheet', 'TcxTabSheet');
-  { containers whose background was looked up in the VCL source; others can draw a picture or a gradient }
-  PLAIN_CONTAINERS: array[0..4] of string = ('TPanel', 'TGroupBox', 'TRadioGroup', 'TScrollBox', 'TTabSheet');
   BACKGROUNDS: array[0..1] of string = ('Color', 'Style.Color');
   TEXT_COLOURS: array[0..3] of string = ('Font.Color', 'Style.TextColor', 'Style.Font.Color', 'TitleFont.Color');
   { a sign is no text, and code is written in a fixed-pitch font on purpose }
   FONTS_WITH_A_PURPOSE: array[0..15] of string = ('Wingdings', 'Webdings', 'Marlett', 'Symbol', 'Segoe MDL2', 'Segoe Fluent', 'Segoe UI Symbol',
     'Segoe UI Emoji', 'Courier', 'Consolas', 'Lucida Console', 'Cascadia', 'Fixedsys', 'Terminal', 'Bookshelf Symbol', 'MT Extra');
-  SQL_CHANGES = 'SELECT f.path, r.receiver_text, LOWER(r.name_text) FROM refs r JOIN files f ON f.id = r.file_id ' +
-    'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
-    '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''visible'', ''parent'', ''caption'', ''action'', ''focuscontrol'', ' +
-    '''color'', ''textcolor'', ''parentcolor'', ''parentfont'', ''font'', ''style'', ''transparent'', ''parentbackground'')) ' +
-    'OR LOWER(r.name_text) IN (''show'', ''hide'', ''bringtofront'', ''sendtoback'', ''assign''))';
 
 type
-  { What code can change about a control. }
-  TChange = (chShown, chLetter, chColour);
-  TChanges = set of TChange;
-
   { A control that answers to Alt and a letter. }
   TLetter = record
     Obj: TVisualObject;
@@ -105,33 +99,26 @@ type
     OwnCaption: Boolean;
   end;
 
-  { Colours as the form file writes them. }
-  TColours = TArray<string>;
-
-  TSystemColour = record
-    Name: string;
-    Value: TColor;
-  end;
-
   TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
     FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- REVIEWED 2026-12-27 INT30: the interface reference keeps the shared run alive as long as the check uses it
     FRun: TVisualRun; { of FHold }
-    FIndex: TIndexReader;
     FFindings: TList<TLintFinding>;
-    FChanges: TDictionary<string, TChanges>;
-    FCode: TDictionary<string, string>;
-    procedure LoadChanges;
-    procedure AddChange(const pPath, pReceiver: string; pChange: TChange);
-    function CodeOf(const pUnit: string): string;
-    function ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pChange: TChange): Boolean;
-    function ChangedUpTo(const pForm: TVisualForm; const pObj, pOuter: TVisualObject; pChange: TChange): Boolean;
+    FChanges: TVisualChanges;
+    FPairs: TColourPairs;
+    FReported: TDictionary<TVisualObject, Boolean>; { controls of the form a more exact colour rule has named }
+    FMeanings: TArray<string>;
     procedure Add(const pRule: string; const pForm: TVisualForm; pLine: Integer; const pMessage: string);
     procedure CheckForm(const pForm: TVisualForm);
     procedure CheckLetters(const pForm: TVisualForm);
     function BothAtOnce(const pForm: TVisualForm; const pFirst, pSecond: TLetter): Boolean;
     procedure CheckContrast(const pForm: TVisualForm);
+    procedure CheckStyleContrast(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure AddHits(const pRule: string; const pForm: TVisualForm; const pHits: TArray<TColourHit>; const pStart, pEnd: string);
+    procedure CheckPairs(const pForm: TVisualForm);
+    function HasMeaning(const pObj: TVisualObject): Boolean;
+    function BetterColour(const pForm: TVisualForm; const pObj: TVisualObject; const pProp: TVisualProp): string;
     procedure CheckColours(const pForm: TVisualForm);
     procedure CheckFonts(const pForm: TVisualForm);
   public
@@ -140,125 +127,9 @@ type
     function Run: TArray<TLintFinding>;
   end;
 
-const
-  { Windows 10 and 11 with the standard light theme, $BBGGRR }
-  SYSTEM_COLOURS: array[0..19] of TSystemColour = (
-    (Name: 'clWindow'; Value: $FFFFFF), (Name: 'clWindowText'; Value: 0), (Name: 'clBtnFace'; Value: $F0F0F0), (Name: 'clBtnText'; Value: 0),
-    (Name: 'clGrayText'; Value: $6D6D6D), (Name: 'clHighlight'; Value: $D77800), (Name: 'clHighlightText'; Value: $FFFFFF),
-    (Name: 'clInfoBk'; Value: $E1FFFF), (Name: 'clInfoText'; Value: 0), (Name: 'clBtnShadow'; Value: $A0A0A0), (Name: 'clBtnHighlight'; Value: $FFFFFF),
-    (Name: 'clMenu'; Value: $F0F0F0), (Name: 'clMenuText'; Value: 0), (Name: 'clAppWorkSpace'; Value: $ABABAB), (Name: 'cl3DLight'; Value: $E3E3E3),
-    (Name: 'cl3DDkShadow'; Value: $696969), (Name: 'clCaptionText'; Value: 0), (Name: 'clActiveCaption'; Value: $D1B499),
-    (Name: 'clInactiveCaption'; Value: $DBCDBF), (Name: 'clScrollBar'; Value: $C8C8C8));
-
-{ ---------- colours ---------- }
-
-{ A colour of its own: clRed, $00C08000. clNone and clDefault are large positive numbers and no colour. }
-function FixedColour(const pText: string; out pColour: TColor): Boolean;
-begin
-  var Value: Integer;
-  Result:= (IdentToColor(pText, Value) or TryStrToInt(pText, Value)) and (Value >= 0) and (Value < clNone);
-  pColour:= Value and ONLY_RGB;
-end;
-
-{ A colour as a form file writes it. False for clNone, clDefault and a name nobody knows. }
-function ColourOf(const pText: string; out pColour: TColor): Boolean;
-begin
-  for var Known in SYSTEM_COLOURS do
-    if SameText(Known.Name, pText) then
-    begin
-      pColour:= Known.Value;
-      Exit(True);
-    end;
-  Result:= FixedColour(pText, pColour);
-end;
-
-{ A colour that stays the same when the user or a style changes the colours of Windows. }
-function IsFixedColour(const pText: string): Boolean;
-begin
-  var Colour: TColor;
-  Result:= FixedColour(pText, Colour);
-end;
-function IsCx(const pObj: TVisualObject): Boolean;
-begin
-  Result:= (pObj.Facts.Publishes(CX_CONTROLLER) = vaYes) or pObj.Has('Style.Color') or pObj.Has('Style.TextColor') or pObj.Has('Style.Font.Color');
-end;
-
-{ The colour of a text as written; '' when a style controller, a skin or a missing form decides it. }
-function TextColourOf(const pObj: TVisualObject): string;
-begin
-  if IsCx(pObj) then
-    Exit(pObj.Text(if pObj.Has('Style.TextColor') then 'Style.TextColor' else 'Style.Font.Color'));
-  Result:= 'clWindowText';
-  var Up:= pObj;
-  while Up <> nil do
-  begin
-    if Up.Incomplete then
-      Exit('');
-    if Up.Has('Font.Color') then
-      Exit(Up.Text('Font.Color'));
-    Up:= Up.Parent;
-  end;
-end;
-
-{ Both sets; nil when one of them is not known. }
-function Either(const pFirst, pSecond: TColours): TColours;
-begin
-  Result:= if (pFirst = nil) or (pSecond = nil) then nil else pFirst + pSecond;
-end;
-
-{ The colours the area inside a container can have; nil when that is not known. With a theme a panel shows the background of its parent
-  unless ParentBackground is False, without one its own colour. }
-function SurfaceOf(const pObj: TVisualObject): TColours;
-begin
-  if (pObj = nil) or pObj.Incomplete or pObj.Has('OnPaint') then
-    Exit(nil);
-  if pObj.Parent = nil then
-  begin
-    Result:= nil;
-    if pObj.Has('Color') then
-      Result:= [pObj.Text('Color')]
-    else if pObj.Facts.Role = vrForm then
-      Result:= ['clBtnFace'];
-    Exit;
-  end;
-  if (pObj.Facts.Role <> vrForm) and not MatchText(pObj.ClsName, PLAIN_CONTAINERS) then
-    Exit(nil);
-  if pObj.Has('Color') and SameText(pObj.Text('ParentBackground'), 'False') then
-    Exit(TColours.Create(pObj.Text('Color')));
-  Result:= SurfaceOf(pObj.Parent);
-  if pObj.Has('Color') then
-    Result:= Either(Result, TColours.Create(pObj.Text('Color')))
-  else if SameText(pObj.ClsName, 'TTabSheet') then
-    Result:= Either(TColours.Create('clBtnFace'), TColours.Create('clWindow'))
-  else if SameText(pObj.ClsName, 'TPanel') and not SameText(pObj.Text('ParentColor'), 'True') then
-    Result:= Either(Result, TColours.Create('clBtnFace'));
-end;
-
-{ The colours that can lie behind the text of a control; nil when that is not known. }
-function BehindText(const pObj: TVisualObject): TColours;
-begin
-  var Name:= if IsCx(pObj) then 'Style.Color' else 'Color';
-  if pObj.Facts.Role = vrPanel then
-    Exit(SurfaceOf(pObj));
-  if pObj.Facts.Role = vrEdit then
-  begin
-    if pObj.Has(Name) then
-      Result:= [pObj.Text(Name)]
-    else if SameText(pObj.Text('ParentColor'), 'True') then
-      Result:= SurfaceOf(pObj.Parent)
-    else
-      Result:= ['clWindow'];
-    Exit;
-  end;
-  if not pObj.Has(Name) or SameText(pObj.Text('Transparent'), 'True') then
-    Exit(SurfaceOf(pObj.Parent));
-  Result:= TColours.Create(pObj.Text(Name));
-  if not SameText(pObj.Text('Transparent'), 'False') then
-    Result:= Either(Result, SurfaceOf(pObj.Parent));
-end;
 
 { The contrast on the background where the text reads best, and that background; 0 when a colour is not known. }
-function BestContrast(const pText: string; const pBehind: TColours; out pBest: string): Double;
+function BestContrast(const pText: string; const pBehind: TColourNames; out pBest: string): Double;
 begin
   Result:= 0;
   pBest:= '';
@@ -275,18 +146,6 @@ begin
       pBest:= Name;
     end;
   end;
-end;
-
-{ Does a picture, a shape or a control nobody knows lie where the control is? }
-function LiesOnPicture(const pObj: TVisualObject): Boolean;
-begin
-  Result:= False;
-  if (pObj.Parent = nil) or (pObj.Facts.Role = vrEdit) then
-    Exit;
-  for var Other in pObj.Parent.Children do
-    if (Other <> pObj) and (Other.Facts.Role in [vrDecoration, vrGraphic, vrUnknown]) and Other.Bounds.Known and pObj.Bounds.Known and
-      Other.Bounds.Rect.IntersectsWith(pObj.Bounds.Rect) then
-      Exit(True);
 end;
 
 function HasLetter(const pText: string): Boolean;
@@ -420,18 +279,18 @@ begin
   inherited Create;
   FCtx:= pCtx;
   FFindings:= TList<TLintFinding>.Create;
-  FChanges:= TDictionary<string, TChanges>.Create;
-  FCode:= TDictionary<string, string>.Create;
-  FIndex:= TIndexReader.Create(pCtx.Store);
+  FChanges:= TVisualChanges.Create(pCtx);
   FHold:= TVisualSharing.Take(pCtx);
   FRun:= FHold.Run;
-  LoadChanges;
+  FPairs:= TColourPairs.Create(pCtx, FRun, FChanges);
+  FReported:= TDictionary<TVisualObject, Boolean>.Create;
+  FMeanings:= MeaningNames(pCtx.Cfg, RULE_COLOUR_FIXED);
 end;
 
 destructor TCheck.Destroy;
 begin
-  FIndex.Free;
-  FCode.Free;
+  FReported.Free;
+  FPairs.Free;
   FChanges.Free;
   FFindings.Free;
   inherited;
@@ -441,92 +300,6 @@ function TCheck.Run: TArray<TLintFinding>;
 begin
   FRun.ForEach(CheckForm);
   Result:= FFindings.ToArray;
-end;
-
-procedure TCheck.LoadChanges;
-begin
-  if not FIndex.Ready then
-    Exit;
-  var Query:= FIndex.Open(SQL_CHANGES, []);
-  try
-    while not Query.Eof do
-    begin
-      var Name:= Query.Fields[2].AsString;
-      AddChange(LowerCase(Query.Fields[0].AsString), LowerCase(Query.Fields[1].AsString),
-        if MatchStr(Name, ['visible', 'parent', 'show', 'hide', 'bringtofront', 'sendtoback']) then chShown
-        else if MatchStr(Name, ['caption', 'action', 'focuscontrol']) then chLetter else chColour);
-      Query.Next;
-    end;
-  finally
-    Query.Free;
-  end;
-end;
-
-{ Kept as `unit|control`, and for a control behind the name of a form or variable (`Form2.Label1`) also as `|control`: any unit. }
-procedure TCheck.AddChange(const pPath, pReceiver: string; pChange: TChange);
-begin
-  var Before:= '';
-  for var Part in pReceiver.Split(['.']) do
-  begin
-    var Name:= Part.Trim;
-    if Name = 'self' then
-      Continue;
-    var Places: TArray<string>:= [pPath];
-    if Before <> '' then
-      Places:= Places + [''];
-    for var Place in Places do
-    begin
-      var Changes: TChanges;
-      if not FChanges.TryGetValue(Place + '|' + Name, Changes) then
-        Changes:= [];
-      FChanges.AddOrSetValue(Place + '|' + Name, Changes + [pChange]);
-    end;
-    Before:= Name;
-  end;
-end;
-
-function TCheck.CodeOf(const pUnit: string): string;
-begin
-  if FCode.TryGetValue(LowerCase(pUnit), Result) then
-    Exit;
-  Result:= FIndex.TextOf(pUnit).CodeOf(1, MaxInt);
-  FCode.Add(LowerCase(pUnit), Result);
-end;
-
-{ Also True when the unit of the form, of an ancestor or of a frame names the control in a with statement or hands it to a routine. }
-function TCheck.ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject; pChange: TChange): Boolean;
-begin
-  if (pObj.ObjName = '') or (pObj.Parent = nil) then
-    Exit(False);
-  var Changes: TChanges;
-  if FChanges.TryGetValue('|' + LowerCase(pObj.ObjName), Changes) and (pChange in Changes) then
-    Exit(True);
-  var Units: TArray<string>:= [LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION))];
-  for var Prop in pObj.Props do
-  begin
-    var Beside:= LowerCase(ChangeFileExt(Prop.Path, UNIT_EXTENSION));
-    if not MatchStr(Beside, Units) then
-      Units:= Units + [Beside];
-  end;
-  var Handed:= TRegEx.Create(Format('\bwith\b[^;]*\b%0:s\b(?!\.)[^;]*\bdo\b|[(,\[]\s*%0:s\s*[),\]](?!\s*:)', [TRegEx.Escape(pObj.ObjName)]), [roIgnoreCase]);
-  for var CodeUnit in Units do
-    if (FChanges.TryGetValue(CodeUnit + '|' + LowerCase(pObj.ObjName), Changes) and (pChange in Changes)) or
-      Handed.IsMatch(CodeOf(CodeUnit)) then
-      Exit(True);
-  Result:= False;
-end;
-
-{ The control and every one around it, without pOuter. }
-function TCheck.ChangedUpTo(const pForm: TVisualForm; const pObj, pOuter: TVisualObject; pChange: TChange): Boolean;
-begin
-  Result:= False;
-  var Up:= pObj;
-  while (Up <> nil) and (Up <> pOuter) do
-  begin
-    if ChangedInCode(pForm, Up, pChange) then
-      Exit(True);
-    Up:= Up.Parent;
-  end;
 end;
 
 procedure TCheck.Add(const pRule: string; const pForm: TVisualForm; pLine: Integer; const pMessage: string);
@@ -545,12 +318,14 @@ end;
 
 procedure TCheck.CheckForm(const pForm: TVisualForm);
 begin
+  FReported.Clear;
+  if FCtx.Wants(RULE_LOW_CONTRAST) then
+    CheckContrast(pForm);
+  CheckPairs(pForm);
   if pForm.RootKind = rkDataModule then
     Exit;
   if FCtx.Wants(RULE_ACCELERATOR_TWICE) then
     CheckLetters(pForm);
-  if FCtx.Wants(RULE_LOW_CONTRAST) then
-    CheckContrast(pForm);
   if FCtx.Wants(RULE_COLOUR_FIXED) then
     CheckColours(pForm);
   if FCtx.Wants(RULE_MIXED_FONTS) then
@@ -566,7 +341,7 @@ begin
   if (First <> pFirst.Obj) and (Second <> pSecond.Obj) and (First.Facts.Role = vrPage) and (Second.Facts.Role = vrPage) then
     Exit(False);
   Result:= not InsideUnknown(pFirst.Obj, Outer) and not InsideUnknown(pSecond.Obj, Outer) and not InOnePlace(First, Second) and
-    not ChangedUpTo(pForm, pFirst.Obj, Outer, chShown) and not ChangedUpTo(pForm, pSecond.Obj, Outer, chShown);
+    not FChanges.ChangedUpTo(pForm, pFirst.Obj, Outer, chShown) and not FChanges.ChangedUpTo(pForm, pSecond.Obj, Outer, chShown);
 end;
 
 procedure TCheck.CheckLetters(const pForm: TVisualForm);
@@ -579,7 +354,7 @@ begin
       Continue;
     for var First in Letters do
       if (First.Key = Letter.Key) and not ReportedElsewhere(pForm, First, Letter) and BothAtOnce(pForm, First, Letter) and
-        not ChangedInCode(pForm, First.Obj, chLetter) and not ChangedInCode(pForm, Obj, chLetter) then
+        not FChanges.ChangedInCode(pForm, First.Obj, chLetter) and not FChanges.ChangedInCode(pForm, Obj, chLetter) then
       begin
         Add(RULE_ACCELERATOR_TWICE, pForm, LineOf(pForm, Obj), Format('%s (%s) answers to Alt+%s, and so does %s (%s) in another part of the form: the key reaches only one of them.',
           [Obj.Key, Obj.ClsName, Letter.Key, First.Obj.Key, First.Obj.ClsName]));
@@ -589,45 +364,185 @@ begin
   end;
 end;
 
+{ Text of 18 points, or bold text of 14, may have less contrast (WCAG 2.1, 1.4.3). A font that is not known counts as large: silence is cheaper
+  than a wrong finding. }
+function IsLargeText(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+const
+  LARGE_POINTS = 18;
+  LARGE_BOLD_POINTS = 14;
+begin
+  var Pixels:= pForm.PixelsPerInch;
+  if not Pixels.Known then
+    Exit(True);
+  var Font:= EffectiveFont(pObj, Pixels.Value, DefaultFormFont(0));
+  if not Font.Known then
+    Exit(True);
+  var Points:= Abs(Font.Font.Height) * POINTS_PER_INCH / Pixels.Value;
+  Result:= Points >= (if Font.Font.Bold then LARGE_BOLD_POINTS else LARGE_POINTS);
+end;
+
+{ 4.5 : 1 for text of normal size when the form fixes both colours, so that no theme can repair or explain it; 3 : 1 otherwise. }
+function LeastContrast(const pForm: TVisualForm; const pObj: TVisualObject; const pText: string; const pBehind: TColourNames): Double;
+begin
+  Result:= LEAST_CONTRAST;
+  var AllFixed:= FixedColour(pText);
+  for var Name in pBehind do
+    AllFixed:= AllFixed and FixedColour(Name);
+  if AllFixed and not IsLargeText(pForm, pObj) then
+    Result:= NORMAL_CONTRAST;
+end;
+
+{ A TcxStyle with two fixed colours: cells of a grid, tree or scheduler. }
+procedure TCheck.CheckStyleContrast(const pForm: TVisualForm; const pObj: TVisualObject);
+begin
+  var Text, Back: TColor;
+  if not SameText(pObj.Path, pForm.Path) or not FixedColour(pObj.Text('TextColor'), Text) or not FixedColour(pObj.Text('Color'), Back) or
+    FChanges.ChangedInCode(pForm, pObj, chColour) or StyleWithoutText(pForm, pObj) then
+    Exit;
+  var Contrast:= ContrastRatio(Text, Back);
+  { the same colour twice hides the text on purpose: dfm-colour-fixed is silent about it too }
+  if Text = Back then
+    FReported.AddOrSetValue(pObj, True);
+  if (Text = Back) or (Contrast >= NORMAL_CONTRAST) or ((Contrast >= LEAST_CONTRAST) and pObj.Has('Font.Height')) then
+    Exit;
+  FReported.AddOrSetValue(pObj, True);
+  Add(RULE_LOW_CONTRAST, pForm, pObj.Line, Format('%s (%s): the text is %s on %s, a contrast of %.1f : 1; below 4.5 : 1 a text of normal size is hard to read.',
+    [pObj.Key, pObj.ClsName, pObj.Text('TextColor'), pObj.Text('Color'), Contrast], TFormatSettings.Invariant));
+end;
+
 procedure TCheck.CheckContrast(const pForm: TVisualForm);
 begin
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Shown <> vsShown) or (Obj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrEdit, vrPanel]) or not FRun.BelongsTo(pForm, Obj) then
+    if SameText(Obj.ClsName, 'TcxStyle') then
+    begin
+      CheckStyleContrast(pForm, Obj);
+      Continue;
+    end;
+    if (Obj.Shown <> vsShown) or (Obj.Facts.Role not in [vrLabel, vrStaticText, vrDataText, vrEdit, vrPanel]) or not FRun.BelongsTo(pForm, Obj) or
+      SameText(Obj.Text('Enabled'), 'False') then
       Continue;
     if (Obj.Facts.Role in [vrLabel, vrStaticText, vrPanel]) and not HasLetter(Obj.Text('Caption')) then
       Continue;
+    { a caption that is still the name was not written to be read, and mostly other controls cover it }
+    if (Obj.Facts.Role = vrPanel) and not ShowsCaption(Obj) then
+      Continue;
     var Text:= TextColourOf(Obj);
     var Behind: string;
-    var Best:= BestContrast(Text, BehindText(Obj), Behind);
-    if (Best = 0) or (Best >= LEAST_CONTRAST) or LiesOnPicture(Obj) or ChangedUpTo(pForm, Obj, nil, chColour) then
+    var Backs:= BehindText(Obj);
+    var Best:= BestContrast(Text, Backs, Behind);
+    if (Best = 0) or (Best >= NORMAL_CONTRAST) then
       Continue;
-    Add(RULE_LOW_CONTRAST, pForm, Obj.Line, Format('%s (%s): the text is %s on %s, a contrast of %.1f : 1; below 3 : 1 it is hard to read.',
-      [Obj.Key, Obj.ClsName, Text, Behind, Best], TFormatSettings.Invariant));
+    var Least:= LeastContrast(pForm, Obj, Text, Backs);
+    if (Best >= Least) or LiesOnPicture(Obj) or FChanges.ChangedUpTo(pForm, Obj, nil, chColour) then
+      Continue;
+    FReported.AddOrSetValue(Obj, True);
+    Add(RULE_LOW_CONTRAST, pForm, Obj.Line, Format('%s (%s): the text is %s on %s, a contrast of %.1f : 1; below %.1f : 1 %sis hard to read.',
+      [Obj.Key, Obj.ClsName, Text, Behind, Best, Least, if SameValue(Least, LEAST_CONTRAST) then 'it ' else 'a text of normal size '], TFormatSettings.Invariant));
   end;
 end;
+
+{ One finding per form with the count and the first places. pEnd says what goes wrong. }
+procedure TCheck.AddHits(const pRule: string; const pForm: TVisualForm; const pHits: TArray<TColourHit>; const pStart, pEnd: string);
+begin
+  if pHits = nil then
+    Exit;
+  var Names: TArray<string>:= nil;
+  for var Hit in pHits do
+  begin
+    if Hit.Obj <> nil then
+      FReported.AddOrSetValue(Hit.Obj, True);
+    if Length(Names) < NAMED_CONTROLS then
+      Names:= Names + [Format('%s (line %d)', [Hit.Text, Hit.Line])];
+  end;
+  Add(pRule, pForm, pHits[0].Line, Format('%s: %s. %s%s. %s', [pForm.Root.ObjName, Format(pStart, [Length(pHits)]), string.Join('; ', Names),
+    if Length(pHits) > NAMED_CONTROLS then '; ...' else '', pEnd]));
+end;
+
+procedure TCheck.CheckPairs(const pForm: TVisualForm);
+begin
+  if FCtx.Wants(RULE_HALF_PAIR) then
+    AddHits(RULE_HALF_PAIR, pForm, FPairs.HalfPairs(pForm), '%d colour(s) without the other half', 'In a dark style, skin or high-contrast theme the text and its background can ' +
+      'become equally light or dark. Set both, or neither.');
+  if FCtx.Wants(RULE_PAIR_MIXED) then
+    AddHits(RULE_PAIR_MIXED, pForm, FPairs.MixedPairs(pForm), '%d system colour(s) of two different pairs', 'Windows promises contrast only inside a pair.');
+  if FCtx.Wants(RULE_COLOUR_IGNORED) then
+    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws the control in its own colours. Take the element ' +
+      'out of StyleElements and set both colours, or remove the colour.');
+  if FCtx.Wants(RULE_SKIN_DIFFERS) then
+    AddHits(RULE_SKIN_DIFFERS, pForm, FPairs.OwnSkins(pForm), '%d control(s) with a skin setting of their own', 'They keep it when the user chooses another skin.');
+end;
+
+{ Does the name say that the colour is meant: ErrorLabel, pnlWarning? }
+function TCheck.HasMeaning(const pObj: TVisualObject): Boolean;
+begin
+  Result:= False;
+  for var Word in FMeanings do
+    if ContainsText(pObj.ObjName, Word) then
+      Exit(True);
+end;
+
+{ The system colour for a fixed one, '' when the colour is allowed or not used: a text that reads on light and dark, a real colour, a pair the
+  form sets completely, a colour the VCL style replaces. }
+function TCheck.BetterColour(const pForm: TVisualForm; const pObj: TVisualObject; const pProp: TVisualProp): string;
+begin
+  Result:= '';
+  var Value: TColor;
+  var IsText:= MatchText(pProp.Name, TEXT_COLOURS);
+  if not (IsText or MatchText(pProp.Name, BACKGROUNDS)) or not FixedColour(pProp.Text, Value) then
+    Exit;
+  if IsText and ReadsOnBoth(Value) then
+    Exit;
+  var Element:= if IsText then 'seFont' else 'seClient';
+  if (FPairs.SourceOf(pForm.Path) = csVclStyle) and not (pObj.Has('StyleElements') and not ContainsText(pObj.Text('StyleElements'), Element)) then
+    Exit;
+  if IsText then
+  begin
+    { black on a yellow note: both halves are fixed, and the background carries the meaning }
+    var Behind: TColourNames:= [pObj.Text('Style.Color')];
+    if not pObj.Has('Style.Color') then
+      Behind:= BehindText(pObj);
+    var Back: TColor;
+    if (Length(Behind) = 1) and FixedColour(Behind[0], Back) and not IsGrey(Back) then
+      Exit;
+    if SameText(pProp.Name, 'Style.Font.Color') then
+      Exit; { DevExpress reads TextColor }
+  end;
+  Result:= SystemColourFor(Value, IsText, pObj.Facts.Role = vrEdit);
+end;
+
+{ A panel of one or two pixels is a line and has to differ from the form; a control for pictures shows them on a colour of its own; a report is paper. }
+function IsLineOrPicture(const pObj: TVisualObject): Boolean;
+const
+  LINE = 4;
+begin
+  Result:= (StrToIntDef(pObj.Text('Height'), LINE) < LINE) or (StrToIntDef(pObj.Text('Width'), LINE) < LINE);
+  for var Word in ['Image', 'ImgView', 'PaintBox', 'Picture', 'Chart', 'Tfrx', 'TQR'] do
+    Result:= Result or ContainsText(pObj.ClsName, Word);
+end;
+
 procedure TCheck.CheckColours(const pForm: TVisualForm);
 begin
-  var Backs:= 0;
-  var Texts:= 0;
-  var Names: TArray<string>:= nil;
+  var Hits: TArray<TColourHit>:= nil;
   for var Obj in pForm.Objects do
   begin
-    if Obj.Facts.Role in [vrNonVisual, vrReport] then
+    if (Obj.Facts.Role in [vrNonVisual, vrReport, vrDecoration]) or (Obj.Shown = vsReport) or FReported.ContainsKey(Obj) or HasMeaning(Obj) or IsLineOrPicture(Obj) then
       Continue;
-    var Before:= Backs + Texts;
     for var Prop in Obj.Props do
-      if SameText(Prop.Path, pForm.Path) and IsFixedColour(Prop.Text) then
-        if MatchText(Prop.Name, BACKGROUNDS) then
-          Inc(Backs)
-        else if MatchText(Prop.Name, TEXT_COLOURS) then
-          Inc(Texts);
-    if (Backs + Texts > Before) and (Length(Names) < NAMED_CONTROLS) then
-      Names:= Names + [if Obj.Key <> '' then Obj.Key else Obj.ObjName];
+    begin
+      if not SameText(Prop.Path, pForm.Path) then
+        Continue;
+      var Better:= BetterColour(pForm, Obj, Prop);
+      if (Better = '') or FChanges.ChangedInCode(pForm, Obj, chColour) then
+        Continue;
+      var Hit: TColourHit;
+      Hit.Obj:= Obj;
+      Hit.Line:= Prop.Line;
+      Hit.Text:= Format('%s.%s = %s, better %s', [if Obj.Key <> '' then Obj.Key else Obj.ObjName, Prop.Name, Prop.Text, Better]);
+      Hits:= Hits + [Hit];
+    end;
   end;
-  if Names <> nil then
-    Add(RULE_COLOUR_FIXED, pForm, pForm.Root.Line, Format('%s has %d background and %d text colours that do not follow the colours of Windows (%s%s): with a dark or a high-contrast ' +
-      'theme they can be unreadable beside the others.', [pForm.Root.ObjName, Backs, Texts, string.Join(', ', Names), if Backs + Texts > Length(Names) then ' ...' else '']));
+  AddHits(RULE_COLOUR_FIXED, pForm, Hits, '%d colour(s) that do not follow Windows', 'In a dark style or a high-contrast theme they stay as they are.');
 end;
 
 procedure TCheck.CheckFonts(const pForm: TVisualForm);
@@ -682,18 +597,26 @@ class procedure TV300VisualIdeasRules.Catalog(const ADecls: TList<TV151RuleDecl>
 begin
   ADecls.Add(V151Rule(RULE_ACCELERATOR_TWICE, CATEGORY_VISUAL, HINT, 'Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same ' +
     'Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only', True));
-  ADecls.Add(V151Rule(RULE_LOW_CONTRAST, CATEGORY_VISUAL, HINT, 'The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); ' +
-    'lint-all only', False));
-  ADecls.Add(V151Rule(RULE_COLOUR_FIXED, CATEGORY_VISUAL, HINT, 'A form stores colours that do not follow the colours of Windows: one finding per form with the counts; ' +
-    'lint-all only', False));
+  ADecls.Add(V151Rule(RULE_LOW_CONTRAST, CATEGORY_VISUAL, HINT, 'The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, ' +
+    'below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only', True));
+  ADecls.Add(V151Rule(RULE_COLOUR_FIXED, CATEGORY_VISUAL, HINT, 'A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per ' +
+    'form with the first places; lint-all only', False, MeaningParams));
   ADecls.Add(V151Rule(RULE_MIXED_FONTS, CATEGORY_VISUAL, HINT, 'The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only', False));
+  ADecls.Add(V151Rule(RULE_HALF_PAIR, CATEGORY_VISUAL, HINT, 'A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: ' +
+    'in a dark style the text cannot be read; one finding per form; lint-all only', True));
+  ADecls.Add(V151Rule(RULE_PAIR_MIXED, CATEGORY_VISUAL, HINT, 'A control has the background of one pair of system colours and the text colour of another, for example ' +
+    'clHighlight without clHighlightText; one finding per form; lint-all only', False));
+  ADecls.Add(V151Rule(RULE_COLOUR_IGNORED, CATEGORY_VISUAL, HINT, 'The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds ' +
+    'seClient or seFont; one finding per form; lint-all only', False));
+  ADecls.Add(V151Rule(RULE_SKIN_DIFFERS, CATEGORY_VISUAL, HINT, 'A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the ' +
+    'program; one finding per form; lint-all only', False));
 end;
 
 class function TV300VisualIdeasRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
   var Rule:= '';
-  for var Id in [RULE_MIXED_FONTS, RULE_COLOUR_FIXED, RULE_LOW_CONTRAST, RULE_ACCELERATOR_TWICE] do
+  for var Id in [RULE_SKIN_DIFFERS, RULE_COLOUR_IGNORED, RULE_PAIR_MIXED, RULE_HALF_PAIR, RULE_MIXED_FONTS, RULE_COLOUR_FIXED, RULE_LOW_CONTRAST, RULE_ACCELERATOR_TWICE] do
     if ACtx.Wants(Id) then
       Rule:= Id;
   if (Rule = '') or (ACtx.Store = nil) or (ACtx.Store is not TSQLiteSymbolStore) then

@@ -50,7 +50,7 @@ const
   'D4');
   CHECKS: array[0..5] of string = (
   'D1 package .dproj reconciles (exit 0, no ''not found'')',
-  'D1 PkgB (in contains, not in the .dproj) is missing',
+  'D1 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not',
   'D2 --apply on the package .dproj exits 0',
   'D2 --apply wrote nothing (all files byte-identical)',
   'D3 <MainSource> App.dpr wins over sibling Q.dpr',
@@ -78,12 +78,13 @@ begin
     Fx.Put('pkg\P.dpk', TT4.L(['package P;', 'requires', '  rtl;', 'contains', '  PkgA in ''PkgA.pas'',', '  PkgB in ''PkgB.pas'';', 'end.']));
     Fx.Put('pkg\P.dproj', TT4.Dproj('P.dpk', '', DC_REF + '<DCCReference Include="PkgA.pas"/>'));
     TT4.Stub(Fx, 'PkgA', 'pkg');
-    TT4.Stub(Fx, 'PkgB', 'pkg');
+    Fx.Put('pkg\PkgB.pas', TT4.L(['unit PkgB;', 'interface', 'uses PkgC;', 'implementation', 'end.']));
+    TT4.Stub(Fx, 'PkgC', 'pkg');
     var R: TDLProcResult:= TT3.Go(Fx, ['reconcile-project', Fx.P('pkg\P.dproj'), '--json']);
     var J: TJSONValue:= TT4.Json(R.Both);
     try
       Chk('D1a', (R.ExitCode = 0) and not ContainsText(R.Both, 'not found') and (J <> nil), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.Both);
-      Chk('D1b', TT4.CountWith(J, 'missing', 'unit', 'PkgB') = 1, 'missing: ' + Missing(J));
+      Chk('D1b', (TT4.CountWith(J, 'missing', 'unit', 'PkgC') = 1) and (TT4.CountWith(J, 'missing', 'unit', 'PkgB') = 0), 'missing: ' + Missing(J));
     finally
       J.Free;
     end;

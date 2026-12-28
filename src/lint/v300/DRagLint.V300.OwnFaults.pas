@@ -39,12 +39,12 @@ uses
   DRagLint.Storage.SQLite
   , DRagLint.Query.Flow.Scope
   , DRagLint.V270.CallPaths
-  , DRagLint.V300.CodePageText
-  , DRagLint.V300.DatasetReenter
-  , DRagLint.V300.FormComment
-  , DRagLint.V300.QueuedWindow
-  , DRagLint.V300.RecordResult
-  , DRagLint.V300.RegexPerCall
+  , DRagLint.V300.CodePageText  // dl:unit DRagLint.V300.CodePageText accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.DatasetReenter  // dl:unit DRagLint.V300.DatasetReenter accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.FormComment  // dl:unit DRagLint.V300.FormComment accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.QueuedWindow  // dl:unit DRagLint.V300.QueuedWindow accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.RecordResult  // dl:unit DRagLint.V300.RecordResult accepted -- the names of these constants belong to that unit
+  , DRagLint.V300.RegexPerCall  // dl:unit DRagLint.V300.RegexPerCall accepted -- the names of these constants belong to that unit
   ;
 
 const
@@ -61,7 +61,7 @@ begin
   ADecls.Add(V151Rule(RULE_RECORD_RESULT, CATEGORY_FLOW, SEV_WARNING, 'A function returns a record with a number, Boolean, enumeration, pointer or object field it did not set, ' +
     'and code of the project reads that field; lint-all only'));
   ADecls.Add(V151Rule(RULE_QUEUED_WINDOW, CATEGORY_BUGS, SEV_WARNING, 'Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: ' +
-    'other waiting calls and their threads stand still; lint-all only', False));
+    'other waiting calls and their threads stand still; lint-all only'));
   ADecls.Add(V151Rule(RULE_DATASET_REENTER, CATEGORY_BUGS, SEV_WARNING, 'An event of a dataset makes the dataset fire the same event again (Post in BeforePost, a move in AfterScroll), or moves or edits it ' +
     'in OnCalcFields; lint-all only', False));
   ADecls.Add(V151Rule(RULE_CODE_PAGE_TEXT, CATEGORY_BUGS, SEV_WARNING, 'A string literal with a character outside ASCII in a file without a byte order mark: its value depends on the code page ' +

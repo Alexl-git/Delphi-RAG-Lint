@@ -75,7 +75,8 @@ uses
   DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Core.CmdArgs in '..\..\..\..\src\core\DRagLint.Core.CmdArgs.pas',
   DRagLint.Core.Encoding in '..\..\..\..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.OutputEncoding in '..\..\..\..\src\core\DRagLint.Core.OutputEncoding.pas';
 
 const
   FACTS_A = 'COLUMN T.A'#9'pos=0 type=INTEGER'#13#10'INDEX I1'#9'table=T'#13#10;

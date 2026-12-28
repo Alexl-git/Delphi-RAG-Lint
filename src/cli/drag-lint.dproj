@@ -118,6 +118,7 @@
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
@@ -842,6 +843,9 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Lineage.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadDerived.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Adapter.Grid.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.BoxText.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.LaneLayout.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.GraphPage.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ClassDiagram.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Sequence.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ControlFlow.pas"/>
@@ -970,6 +974,10 @@
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOutside.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualOverlap.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualIdeas.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.VisualColours.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.ColourPairs.pas"/>
+        <DCCReference Include="..\lint\v300\DRagLint.V300.StyleCode.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.Colours.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualChecks.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DfmValueEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FontFacts.pas"/>
@@ -1146,6 +1154,7 @@
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
+        <DCCReference Include="DRagLint.CLI.OldPrograms.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryReady.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
@@ -1156,6 +1165,7 @@
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.ReindexProgress.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
+        <DCCReference Include="DRagLint.CLI.RuleWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
         <DCCReference Include="DRagLint.CLI.DbArg.pas"/>
@@ -1190,6 +1200,8 @@
         <DCCReference Include="DRagLint.CLI.ScmFind.pas"/>
         <DCCReference Include="DRagLint.CLI.IndexRun.pas"/>
         <DCCReference Include="DRagLint.CLI.LintJobs.pas"/>
+        <DCCReference Include="DRagLint.CLI.FixWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.WriteFlags.pas"/>
         <DCCReference Include="DRagLint.CLI.LintRun.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesVerbs.pas"/>
         <DCCReference Include="DRagLint.CLI.WriteTarget.pas"/>

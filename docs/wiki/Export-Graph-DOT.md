@@ -19,6 +19,14 @@ Since 2.1 `json` and `dot` say what backs each edge. `"provenance":"EXTRACTED","
 `uses`, ancestor, certain call or bound handler from the one file to the other. `"provenance":"INFERRED","confidence":0.25`
 (dashed in `dot`) = the name alone. On drag-lint's own index about 3 of 100 edges are EXTRACTED.
 
+`dot` and `--render` draw at most 60 units and 180 arrows (2.10): the ones with the most references, links the index can vouch
+for first. The yellow field at the bottom of the drawing says how many were left out. `--node-limit N` sets another number, 0 draws
+all; `--name <part>` draws one part of the program. The other formats always hold every link.
+
+`html` is a page to read: the units with the number of units they name and are named by, and the links with their references and
+whether the index can vouch for them. The search field keeps the rows with a given text. For a picture to click through take
+`--interactive`.
+
 ## One graph file for AI clients: `--format graphify`
 Writes one `graph.json` in the node-link form that graphify reads (schema version 1). Any client that can read a JSON file
 can use it; no MCP server is needed. Only resolved facts become links; calls without a known target are counted on stderr and

@@ -15,7 +15,7 @@ I: usages --in --no-create -- nothing built, says how	static+runtime	1
 J: usages --in on a private engine copy -- nothing built	static+runtime	1	
 M0: precondition -- the timed-out child left a DB file	static+runtime	1	
 M1: a timed-out build says the index is INCOMPLETE and how to finish it	static+runtime	1	
-M2: the timeout line names the elapsed wait (~6 s), not the 600 s constant	static+runtime	1	
+M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant	static+runtime	1	
 O: the timed-out auto-create names its own verb, not rename:	static+runtime	1	
 N0: control -- a completed index draws no INCOMPLETE note	static+runtime	1	
 N1: a later reader of the half-built index is told it is INCOMPLETE	static+runtime	1	

@@ -113,6 +113,7 @@ Units and ancestors that this index does not hold (the RTL, a component library)
 | `calls` | a resolved call |
 | `hands over` | the routine is given away, not called: an event set in a form, a callback, an address |
 | `reads`, `writes` | a routine and a field, property, constant or variable |
+| `triggers` | the first routine starts the second one without a call to it: `Post` runs the `AfterPost` handler, `PostMessage` a message handler, `Enabled:= True` the handler of a timer. The links are those of [flow](flow.md) that name one target |
 
 A node also stands for what it holds. When a method is not on the map, its calls belong to its class, and when the class is
 not there, to its unit. When you add the method, it takes its links back. Links from a node to itself are not shown.

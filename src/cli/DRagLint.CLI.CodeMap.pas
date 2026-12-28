@@ -355,7 +355,7 @@ begin
   Writeln(Format('%s of %s: %d', [pKind, pSubject.Name, Length(pFound)]));
   for var One: TCodeMapCandidate in pFound do
     Writeln(Format('  %s %-11s %s  %s:%d%s%s', [if pMap.Has(One.Target.Name) then '*' else ' ', One.Target.Kind, One.Target.Name, One.Target.FilePath,
-      One.Target.Line, if One.Relation = cmrHands then '  (' + CODE_MAP_RELATIONS[cmrHands] + ')' else '', if One.Certain then '' else '  (not certain)']));
+      One.Target.Line, if One.Relation in [cmrHands, cmrStarts] then '  (' + CODE_MAP_RELATIONS[One.Relation] + ')' else '', if One.Certain then '' else '  (not certain)']));
   if pFound <> nil then Writeln('  (* = on the map)');
   if pOutside <> nil then Writeln('  not in this index: ', string.Join(', ', pOutside));
 end;

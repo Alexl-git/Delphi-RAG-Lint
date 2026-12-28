@@ -18,7 +18,7 @@ Nothing: project-wide (the target is accepted and ignored; use `project`). Ask t
 
 ## The chart shows
 
-* Left: one box per unit that registers, one row per `RegisterType<TImpl>.Implements<IIntf>` chain, the lifetime (singleton, transient, ...) dimmed beside it. The tooltip names the routine that holds the registration.
+* Left: one box per unit that registers, one row per `RegisterType<TImpl>.Implements<IIntf>` or `RegisterType<IIntf, TImpl>` chain, the lifetime (singleton, transient, ...) dimmed beside it. The tooltip names the routine that holds the registration.
 * Middle: one box per interface with its number of registrations and resolves, coloured by its state (the first that applies):
   * red -- **resolved, registered nowhere** (a `Resolve<I>` that fails at run time unless something outside this index registers I);
   * yellow -- **registered only by a call the index could not bind** (`RegisterInstance<I>`, `RegisterType<T>` without `Implements`);

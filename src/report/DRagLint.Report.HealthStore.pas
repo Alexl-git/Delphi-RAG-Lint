@@ -301,7 +301,7 @@ begin
     Report.DbPath:= pDbPath;
     Report.CycleGroups:= pCycleGroups;
     if Fmt = 'json' then pText:= HealthToJson(Report, pTop)
-    else if Fmt = 'dot' then pText:= HealthToDot(Report)
+    else if Fmt = 'dot' then pText:= HealthToDot(Report, pTop)
     else pText:= HealthToText(Report, pTop);
   finally
     Report.Free;

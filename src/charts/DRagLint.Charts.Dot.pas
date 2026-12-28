@@ -357,6 +357,7 @@ const
   PANGO_WARNING = 'Pango-WARNING';
   ANCHOR_PATTERN = '<a[\s>]';
   PNG_DPI_SWITCH = '-Gdpi=110';
+  PLACED_BY_CALLER = 'layout=nop';  // every node has its place: another rank direction changes nothing
   WAIT_FOREVER = 0;
   ASPECT_MAX = 2.0;
   ASPECT_RATIO_ATTR = '  ratio=0.5;';
@@ -600,7 +601,8 @@ end;
 
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
-  UseDotFontCache(pDotExe, '');
+  if pDotExe <> '' then
+    UseDotFontCache(pDotExe, '');
   TryCreateFolder(pOutDir);
   var Base:= FittingBaseName(pOutDir, pBase);
   Result.Dot:= TPath.Combine(pOutDir, Base + '.dot');
@@ -610,9 +612,21 @@ begin
   Result.Pdf:= TPath.Combine(pOutDir, Base + '.pdf');
   var Crlf:= pDotText.Replace(#13#10, #10).Replace(#10, #13#10);
   TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Crlf));
+  if pDotExe = '' then
+  begin
+    { no Graphviz: the text answer is read from the dot text; a picture of an earlier run would not belong to it }
+    for var Old in [Result.Svg, Result.Plain, Result.Png, Result.Pdf] do
+      if TFile.Exists(Old) then
+        TFile.Delete(Old); // dl:ok stat-gated-destructive@0b01 -- an old picture of our own; a wrong 'not there' only leaves it
+    var Written:= Result.Dot;
+    Result:= Default(TDotLayout);
+    Result.Dot:= Written;
+    pMessages:= [];
+    Exit;
+  end;
   pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
   var W, H: Double;
-  if SvgSize(Result.Svg, W, H) and (W > WIDTH_BUDGET) then
+  if not Crlf.Contains(PLACED_BY_CALLER) and SvgSize(Result.Svg, W, H) and (W > WIDTH_BUDGET) then
   begin
     var Drawn:= Crlf;
     var DW:= W;

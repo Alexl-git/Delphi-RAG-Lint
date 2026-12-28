@@ -1,5 +1,5 @@
 autotest__run_reconcile_dpk	K1 .dpk accepted, JSON with 'missing' (exit 0)	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
-autotest__run_reconcile_dpk	K2 PkgB (in contains, not in the .dproj) is missing	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
+autotest__run_reconcile_dpk	K2 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
 autotest__run_reconcile_dpk	K3 --apply on a .dpk writes nothing	TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck	exe	check-for-check
 autotest__run_reconcile_backup_name	both units reach the report as MISSING (scenario fires)	TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck	exe	check-for-check
 autotest__run_reconcile_backup_name	a backup-shaped name stays STALE (positive control)	TDLT4e4ReconcileBackupNameTest.T1ReconcileBackupNameCheck	exe	check-for-check
@@ -17,7 +17,7 @@ autotest__run_pp_platform_builtins_guard	<*> lacks <*>	TDLT4e4PpPlatformBuiltins
 autotest__run_pp_platform_builtins_guard	<*> EXACT = compiler output	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
 autotest__run_pp_platform_builtins_guard	unknown platform = Win64 default set	TDLT4e4PpPlatformBuiltinsGuardTest.T1PpPlatformBuiltinsGuardCheck	exe	check-for-check
 autotest__run_v166_TAILS_reconcile_dproj_dpk	D1 package .dproj reconciles (exit <*>, no 'not found')	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
-autotest__run_v166_TAILS_reconcile_dproj_dpk	D1 PkgB (in contains, not in the .dproj) is missing	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
+autotest__run_v166_TAILS_reconcile_dproj_dpk	D1 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
 autotest__run_v166_TAILS_reconcile_dproj_dpk	D2 --apply on the package .dproj exits 0 (exit <*>)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
 autotest__run_v166_TAILS_reconcile_dproj_dpk	D2 --apply wrote nothing (all files byte-identical)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
 autotest__run_v166_TAILS_reconcile_dproj_dpk	D3 <MainSource> App.dpr wins over sibling Q.dpr (missing: <*>)	TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck	exe	check-for-check
