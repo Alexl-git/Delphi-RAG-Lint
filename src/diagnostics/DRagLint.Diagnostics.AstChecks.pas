@@ -4212,14 +4212,14 @@ var
       if AOwnField then Result:= TRegEx.Replace(Result, '^F_?(?=[A-Z])', '');
     end;
     { 2.11: one property of two objects (Target.LineSpacing = Source.LineSpacing, FScaleX = AInfo.ScaleX): "is it the same setting?"
-      asks about two stored copies. Places in a drawing (P1.X = P2.X, A.Radius = B.Radius) are worked out, unless one is the new
+      asks about two stored copies. Places in a drawing (P1.X = P2.X, A.Radius = B.Radius) and totals are worked out, unless one is the new
       value of a setter. A number that the routine also computes with (A.Net * A.Vat) is no setting either }
     function IsOnePropertyOfTwo(const AProc: TTSNode): Boolean;
     begin
       var OneOfThem: string:= '(?<![\w.])(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|' + TRegEx.Escape(Trim(NodeStr(R))) + ')(?![\w.])';
       if TRegEx.IsMatch(NodeStr(AProc.ChildByField('body')), OneOfThem + '\s*[-+*/]|[-+*/]\s*' + OneOfThem, [roIgnoreCase]) then Exit(False);
       var OfL: string:= MemberName(L, L.NodeType = 'identifier');
-      if MatchText(OfL, ['X', 'Y', 'Z', 'Center', 'Radius', 'Left', 'Top', 'Right', 'Bottom', 'Width', 'Height'])
+      if TRegEx.IsMatch(OfL, '^(?:[XYZ]|Center|Radius|Left|Top|Right|Bottom|Width|Height)$|Total|Sum|Average|Mean|Area|Length|Distance|Angle', [roIgnoreCase])
         and not (StartsText('Value.', Trim(NodeStr(L))) or StartsText('Value.', Trim(NodeStr(R)))) then Exit(False);
       Result:= (OfL <> '') and SameText(OfL, MemberName(R, R.NodeType = 'identifier')) and ((L.NodeType = 'exprDot') or (R.NodeType = 'exprDot'));
     end;
