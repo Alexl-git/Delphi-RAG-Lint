@@ -38,6 +38,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index --rebuild` removes all rows of files that no longer exist. `index --library-db none` with nothing changed does nothing; before, it resolved every call again.
 
 ### Forms (Form Check)
+- **Possible places:** places that code, a place holder or a missing font can change are listed as possible places and counted apart, in the text, on the page and in JSON (`possible`).
+- Form Check also looks at the height of memos, the titles of list views, header controls and DevExpress grid columns, and bevel lines through a text.
+- The preview dialog and the DL Console say what was written also when another form could not be read. New wiki page: check all forms before you change the font.
 - **Form Check finds more texts that do not fit:** labels of fixed size and `TDBText` that are too low, labels under a neighbour, edits, data fields, picture buttons and grid titles. Of 63 labels that lose lines it names 56 (2.10: 36), of 27 data texts all (2.10: none). It counts the texts it could not measure and says why.
 - **Buttons cut off by the border of the window** are found on a form that stores its outer size, and `form-realign` gives the window the lost pixels.
 - New options `smallest_cut`, `smallest_overlap`, `border_distance`. Page controls, frames and heirs of another size are placed as the VCL does.

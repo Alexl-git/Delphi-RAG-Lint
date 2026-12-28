@@ -143,7 +143,7 @@ end;
 procedure TDLTV300VisualOverlapTest.LabelOverlap;
 begin
   // positive-control: dfm-label-overlap
-  Assert.AreEqual('uLabelForm.HitFixed uLabelForm.HitFont uLabelForm.HitLength uLabelForm.HitOnText uLabelForm.HitPlace', Reported(FAll, RULE_LABEL));
+  Assert.AreEqual('uLabelForm.HitFixed uLabelForm.HitFont uLabelForm.HitLength uLabelForm.HitOnBevel uLabelForm.HitOnText uLabelForm.HitPlace', Reported(FAll, RULE_LABEL));
 end;
 
 procedure TDLTV300VisualOverlapTest.ControlOverlap;
