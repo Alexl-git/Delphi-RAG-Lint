@@ -9,6 +9,9 @@ implementation
 
 uses
   DLT.V312forms.Decided,
-  DLT.V312forms.Realign;
+  DLT.V312forms.Fields,
+  DLT.V312forms.Pictures,
+  DLT.V312forms.Realign,
+  DLT.V312forms.Rows;
 
 end.

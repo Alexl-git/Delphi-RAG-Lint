@@ -709,6 +709,8 @@ begin
   var Root:= FForm.Root;
   if FForm.RootKind <> rkForm then
     Exit(Refuse(rrFrameFile, 'the frame would have to become %d px %s, and the forms it lies on give it its size', [pPixels, LARGER[pAxis]]));
+  if pPixels <= 0 then
+    Exit(True);
   var Room:= AreaOf(Root, True);
   if not Room.Known then
     Exit(Refuse(rrSizeNotKnown, 'the room inside the form is not known: %s', [Room.Why]));

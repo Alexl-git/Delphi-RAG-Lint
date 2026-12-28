@@ -15,7 +15,9 @@ uses
   System.SysUtils,
   System.Generics.Collections,
   DRagLint.Visual.Model,
-  DRagLint.Visual.Text;
+  DRagLint.Visual.Text,
+  DRagLint.Visual.TextPlace,
+  DRagLint.Report.FormImages;
 
 type
   /// <summary>A frame to draw.</summary>
@@ -49,13 +51,16 @@ type
     FMeter: TVisualTextMeter;
     FIdPrefix: string;
     FOpen: TVisualObject;
+    FImages: TFormImages;
     FText: TStringBuilder;
     class function HomePage(const pPages: TVisualObject): TVisualObject; static;
     class function OriginOf(const pParent: TVisualObject): TVisualRect; static;
     function IsOpen(const pPage: TVisualObject): Boolean;
     function LinesOf(const pText: string; const pFont: TVisualFont; const pStyle: TVisualTextStyle): TArray<string>;
     procedure AddRect(const pArea: TRect; const pLook: string);
-    procedure AddText(const pObj: TVisualObject);
+    procedure AddImage(const pImage: TFormImage; pLeft, pTop: Integer);
+    function AddPicture(const pObj: TVisualObject; const pArea: TRect; const pPlace: TVisualTextPlace): TPoint;
+    procedure AddText(const pObj: TVisualObject; const pArea: TVisualRect);
     procedure AddTabs(const pObj: TVisualObject; const pArea: TRect);
     procedure AddShape(const pObj: TVisualObject; const pArea: TRect);
     procedure AddChildren(const pObj: TVisualObject);
@@ -94,8 +99,7 @@ uses
   System.Classes,
   System.Math,
   System.StrUtils,
-  DRagLint.Site.Html,
-  DRagLint.Visual.TextPlace;
+  DRagLint.Site.Html;
 
 const
   LF = #10;
@@ -185,12 +189,14 @@ begin
   FForm:= pForm;
   FMeter:= pMeter;
   FIdPrefix:= pIdPrefix;
+  FImages:= TFormImages.Create(pForm);
   FText:= TStringBuilder.Create;
 end;
 
 destructor TFormPainter.Destroy;
 begin
   FText.Free;
+  FImages.Free;
   inherited;
 end;
 
@@ -233,17 +239,51 @@ begin
   end;
 end;
 
+{ A picture that could not be read is a frame of its size. }
+procedure TFormPainter.AddImage(const pImage: TFormImage; pLeft, pTop: Integer);
+begin
+  if pImage.Address = '' then
+    AddRect(TRect.Create(Point(pLeft, pTop), pImage.Width, pImage.Height), LOOK_LABEL)
+  else
+    FText.AppendFormat('<image ' + RECT_XML + ' href="%s"/>' + LF, [pLeft, pTop, pImage.Width, pImage.Height, pImage.Address]);
+end;
+
+{ The picture of a button: with its text it stands in the middle, before it, behind, over or under it. The answer is how far the text moves for it. }
+function TFormPainter.AddPicture(const pObj: TVisualObject; const pArea: TRect; const pPlace: TVisualTextPlace): TPoint;
+const
+  GAP = 4;
+begin
+  Result:= Point(0, 0);
+  var Image:= FImages.OfObject(pObj);
+  if not Image.Exists then
+    Exit;
+  var Middle:= pArea.CenterPoint;
+  Middle.Offset(-(Image.Width div 2), -(Image.Height div 2));
+  if pPlace.Known and (pPlace.Text.Trim <> '') then
+  begin
+    var Layout:= pObj.Text(if pObj.Has('ImageAlignment') then 'ImageAlignment' else 'Layout');
+    var Moved:= if MatchText(Layout, ['blGlyphTop', 'iaTop']) then Point(0, 1) else if MatchText(Layout, ['blGlyphBottom', 'iaBottom']) then Point(0, -1)
+      else if MatchText(Layout, ['blGlyphRight', 'iaRight']) then Point(-1, 0) else Point(1, 0);
+    Result:= Point(Moved.X * (Image.Width + GAP) div 2, Moved.Y * (Image.Height + GAP) div 2);
+    Middle.Offset(-Moved.X * (pPlace.Size.Width + GAP) div 2, -Moved.Y * (pPlace.Size.Height + GAP) div 2);
+  end;
+  AddImage(Image, Middle.X, Middle.Y);
+end;
+
 { The text at its place, cut at the edge of the control as on the screen. One line gets exactly the measured width. }
-procedure TFormPainter.AddText(const pObj: TVisualObject);
+procedure TFormPainter.AddText(const pObj: TVisualObject; const pArea: TVisualRect);
 const
   ANCHORS: array[TAlignment] of string = ('start', 'end', 'middle');
 begin
   var Place:= PlaceText(FMeter, pObj, FForm.PixelsPerInch.Value, DefaultFormFont(0));
+  var Beside:= Point(0, 0);
+  if pArea.Known and (pObj.Facts.Role = vrButton) then
+    Beside:= AddPicture(pObj, pArea.Rect, Place);
   var Origin:= OriginOf(pObj.Parent);
   if not Place.Known or not Origin.Known or (Place.Text.Trim = '') then
     Exit;
   Place.Bounds.Offset(Origin.Rect.TopLeft);
-  Place.Box.Offset(Origin.Rect.TopLeft);
+  Place.Box.Offset(Origin.Rect.TopLeft + Beside);
   if Place.Bounds.IsEmpty then
     Exit;
   var Font:= Place.Font.Font;
@@ -269,6 +309,12 @@ begin
     if (Page.Facts.Role <> vrPage) or (Page.Shown <> vsShown) then
       Continue;
     var Name:= if Page.Text('Caption') <> '' then Page.Text('Caption') else Page.ObjName;
+    var Image:= FImages.OfObject(Page);
+    if Image.Exists then
+    begin
+      AddImage(Image, X, pArea.Top + TAB_WIDTH div 2);
+      Inc(X, Image.Width + TAB_WIDTH div 2);
+    end;
     FText.AppendFormat('<text x="%d" y="%d" font-family="sans-serif" font-size="%d" fill="%s"%s>%s</text>' + LF, [X, pArea.Top + TEXT_SIZE + TAB_WIDTH, TEXT_SIZE, INK,
       if IsOpen(Page) then ' font-weight="bold"' else ' fill-opacity=".6"', HtmlEscape(Name)]);
     Inc(X, Name.Length * TAB_WIDTH + TAB_GAP);
@@ -322,7 +368,7 @@ begin
   if Area.Known and (pObj.Facts.Role = vrPages) then
     AddTabs(pObj, Area.Rect);
   if pObj.Parent <> nil then
-    AddText(pObj);
+    AddText(pObj, Area);
   AddChildren(pObj);
   FText.Append('</g>' + LF);
 end;

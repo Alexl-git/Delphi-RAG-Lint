@@ -83,14 +83,37 @@ const
   OLD_MENU_LINE = 19;
   { more than any frame with a menu of two lines: the value is not the room of the window }
   LARGEST_FRAME = 80;
-  { a scroll bar at 96 pixels per inch }
-  BAR = 17;
   { both sides, as an index of a pair }
   AXES: array[TWindowSide] of string = ('Horz', 'Vert');
   FULL_WIDTH: array[0..3] of string = ('alTop', 'alBottom', 'alClient', 'alRight');
   FULL_HEIGHT: array[0..3] of string = ('alLeft', 'alRight', 'alClient', 'alBottom');
   { the parent gets wider or higher with the control around it }
   FOLLOWS: array[TWindowSide, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
+
+type
+  { what Windows 11 takes of a window that can be sized, and for a scroll bar, at one scale; measured with AdjustWindowRectExForDpi and GetSystemMetricsForDpi }
+  TWindowScale = record
+    PixelsPerInch: Integer;
+    Frame: TPoint;
+    MenuLine, Bar: Integer;
+  end;
+
+const
+  SCALES: array[0..4] of TWindowScale = (
+    (PixelsPerInch: 96; Frame: (X: 16; Y: 39); MenuLine: MENU_LINE; Bar: 17),
+    (PixelsPerInch: 120; Frame: (X: 18; Y: 47); MenuLine: 25; Bar: 21),
+    (PixelsPerInch: 144; Frame: (X: 22; Y: 56); MenuLine: 30; Bar: 26),
+    (PixelsPerInch: 168; Frame: (X: 24; Y: 64); MenuLine: 34; Bar: 30),
+    (PixelsPerInch: 192; Frame: (X: 26; Y: 71); MenuLine: 39; Bar: 34));
+
+{ The first scale that is not lower than that of the form; the highest one for a form above all of them. }
+function ScaleOf(const pForm: TVisualForm): TWindowScale;
+begin
+  Result:= SCALES[High(SCALES)];
+  for var Scale in SCALES do
+    if Scale.PixelsPerInch >= pForm.PixelsPerInch.Value then
+      Exit(Scale);
+end;
 
 { The right or bottom edge of the aligned controls directly on the form; 0 = there is none. }
 function AlignedEdge(const pRoot: TVisualObject; pSide: TWindowSide): Integer;
@@ -133,9 +156,10 @@ begin
   Result:= Point(Root.Bounds.Rect.Width, Root.Bounds.Rect.Height);
   if SameText(Root.Text('BorderStyle'), 'bsNone') then
     Exit;
-  Result.Offset(-SIZING_FRAME.X, -SIZING_FRAME.Y);
+  var Scale:= ScaleOf(pForm);
+  Result.Offset(-Scale.Frame.X, -Scale.Frame.Y);
   if HasMenuLine(pForm) then
-    Result.Offset(0, -MENU_LINE);
+    Result.Offset(0, -Scale.MenuLine);
 end;
 
 class function TWindowSize.OfForm(const pForm: TVisualForm): TWindowSize;
@@ -284,20 +308,20 @@ begin
   var HasBar: array[TWindowSide] of Boolean;
   for var Side:= Low(TWindowSide) to High(TWindowSide) do
   begin
-    var Bar_:= AXES[Side] + 'ScrollBar.';
+    var ScrollBar:= AXES[Side] + 'ScrollBar.';
     var Size: Integer:= if Side = wsRight then Room.X else Room.Y;
-    var Position:= StrToIntDef(Root.Text(Bar_ + 'Position'), 0);
+    var Position:= StrToIntDef(Root.Text(ScrollBar + 'Position'), 0);
     { without AutoScroll the file stores how far the form can be scrolled }
-    var ScrolledTo:= StrToIntDef(Root.Text(Bar_ + 'Range'), 0) - Position;
+    var ScrolledTo:= StrToIntDef(Root.Text(ScrollBar + 'Range'), 0) - Position;
     if Root.Flag('AutoScroll') = vaYes then
       ScrolledTo:= Max(ScrolledTo, ScrollEnd(Root, Side));
-    HasBar[Side]:= (ScrolledTo + Position > Size) and (Root.Flag(Bar_ + 'Visible') <> vaNo);
+    HasBar[Side]:= (ScrolledTo + Position > Size) and (Root.Flag(ScrollBar + 'Visible') <> vaNo);
     Ends[Side]:= if HasBar[Side] then ScrolledTo else Size - Position;
   end;
   if HasBar[wsBottom] and not HasBar[wsRight] then
-    Dec(Ends[wsRight], BAR);
+    Dec(Ends[wsRight], ScaleOf(pForm).Bar);
   if HasBar[wsRight] and not HasBar[wsBottom] then
-    Dec(Ends[wsBottom], BAR);
+    Dec(Ends[wsBottom], ScaleOf(pForm).Bar);
   Result:= TVisualRect.Make(Rect(0, 0, Max(0, Ends[wsRight]), Max(0, Ends[wsBottom])));
 end;
 

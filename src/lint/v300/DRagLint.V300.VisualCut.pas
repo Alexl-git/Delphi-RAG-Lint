@@ -107,6 +107,7 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.V312.ShownByCode,
+  DRagLint.Report.FormImages,
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.FieldText,
   DRagLint.Visual.Text;
@@ -130,7 +131,10 @@ const
   RUN_TIME_TEXT = 'its text is a number, a time or a placeholder that the program replaces';
 
   LABELS: array[0..1] of string = ('TLabel', 'TStaticText');
-  PICTURE_BUTTONS: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
+  { the borders and bevels of a parent on both sides }
+  LARGEST_BORDER = 24;
+  SPEED_BUTTON = 'TSpeedButton';
+  PICTURE_BUTTONS: array[0..1] of string = ('TBitBtn', SPEED_BUTTON);
   NOUNS: array[TVisualRole] of string = ('', '', '', 'label', 'static text', '', '', 'button', 'check box', 'group box', '', '', '', '', '', '', '', '',
     '', '', '');
 
@@ -256,6 +260,14 @@ begin
   pPlace.Room.Right:= Stored.Right + pPlace.Room.Right - pPlace.Bounds.Right;
   pPlace.Room.Bottom:= Stored.Bottom + pPlace.Room.Bottom - pPlace.Bounds.Bottom;
   pPlace.Bounds:= Stored;
+  { the size that the parent decides can be older than the parent: a page that was never opened in the designer keeps the size of the text }
+  if pObj.Parent = nil then
+    Exit;
+  var Whole:= pObj.Parent.Bounds;
+  if MatchText(pObj.Align, ['alTop', 'alBottom']) then
+    pPlace.Room.Right:= Max(pPlace.Room.Right, pPlace.Room.Left + (if Whole.Known then Whole.Rect.Width - LARGEST_BORDER else MaxInt div 2))
+  else if MatchText(pObj.Align, ['alLeft', 'alRight']) then
+    pPlace.Room.Bottom:= Max(pPlace.Room.Bottom, pPlace.Room.Top + (if Whole.Known then Whole.Rect.Height - LARGEST_BORDER else MaxInt div 2));
 end;
 
 { ---------- filters ---------- }
@@ -276,6 +288,12 @@ begin
     if (pObj.Facts.Role = vrGroup) and SameText(Prop.Name, 'Alignment') and not SameText(Prop.Text, GROUP_PLAIN) then
       Exit(Prop.Name);
   end;
+end;
+
+{ The size of the picture that a TSpeedButton takes from an image list of the form; it is drawn like one of its own. }
+function ListPicture(const pForm: TVisualForm; const pObj: TVisualObject): string;
+begin
+  Result:= if SameText(pObj.ClsName, SPEED_BUTTON) and (pObj.Text('Glyph.Data') = '') then TFormImages.SizeInList(pForm, pObj) else '';
 end;
 
 { A caption without a letter is a line or a number; one with the time of day or with a binding in braces is written at run time. }
@@ -385,13 +403,18 @@ begin
     { that code sets the text says nothing new: it is not known anyway }
     AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), Line, pLook, if Line.Text = '' then '' else
       TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES - [ccText])));
+    Line:= TVisualFieldText.OfCells(FRun.Meter, pObj, Pixels.Value, LimitOf(FRun, RULE_TEXT_CUT));
+    AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), Line, pLook, if Line.Text = '' then '' else TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES)));
+    Line:= TVisualFieldText.OfHiddenLines(FRun.Meter, pObj, Pixels.Value);
+    if Line.Text <> '' then
+      AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), Line, pLook, if FRun.LinesStay(pForm, pObj) then TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES)) else 'code sets its text');
   end;
   if not MatchStr(RULE_CAPTION_CUT, FRules) then
     Exit;
   var Why:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES));
   var Limit:= LimitOf(FRun, RULE_CAPTION_CUT);
   if IsFixedText(pObj.Text('Caption')) then
-    AddLoss(RULE_CAPTION_CUT, pForm, pObj, Format('%s (%s, fixed size,', [Name, pObj.ClsName]), TVisualFieldText.OfPicture(FRun.Meter, pObj, Pixels.Value, Limit), pLook, Why);
+    AddLoss(RULE_CAPTION_CUT, pForm, pObj, Format('%s (%s, fixed size,', [Name, pObj.ClsName]), TVisualFieldText.OfPicture(FRun.Meter, pObj, Pixels.Value, Limit, ListPicture(pForm, pObj)), pLook, Why);
   var Columns: TVisualProp;
 
   if (pObj.Find('Columns', Columns) or pObj.Find('Sections', Columns)) and SameText(Columns.Path, pForm.Path) then
@@ -512,7 +535,7 @@ begin
   if Otherwise <> '' then
   begin
     { a picture button is the matter of CheckOther }
-    pNotJudged:= if MatchText(pObj.ClsName, PICTURE_BUTTONS) and SameText(Otherwise, 'Glyph.Data') then '' else Format('how %s draws its text with %s was not measured', [pObj.ClsName, Otherwise]);
+    pNotJudged:= if MatchText(pObj.ClsName, PICTURE_BUTTONS) and SameText(Otherwise, 'Glyph.Data') or MatchText(Otherwise, ['Images', 'ImageIndex']) and (ListPicture(pForm, pObj) <> '') then '' else Format('how %s draws its text with %s was not measured', [pObj.ClsName, Otherwise]);
     Exit;
   end;
   if not pGiven and not IsFixedText(pObj.Text('Caption')) then
@@ -580,7 +603,8 @@ begin
   if not IsWhole then
     Exit;
   var OwnText:= pObj.Text('Caption');
-  if IsFixedText(OwnText) and not IsPlaceholderCaption(OwnText, pObj.ObjName, pObj.ClsName) then
+  { a label copied from another one still has the name of that one as its text }
+  if IsFixedText(OwnText) and not IsPlaceholderCaption(OwnText, pObj.ObjName, pObj.ClsName) and (pForm.Find(OwnText) = nil) then
     Texts:= Texts + [Default(TShownText)];
   for var Text in Texts do
   begin

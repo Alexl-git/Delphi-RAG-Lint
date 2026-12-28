@@ -80,6 +80,8 @@ type
     Height: Integer;
     /// <summary>Height of one line.</summary>
     LineHeight: Integer;
+    /// <summary>The average width of a character, as the font gives it.</summary>
+    AverageWidth: Integer;
     /// <summary>Number of lines.</summary>
     Lines: Integer;
     /// <summary>The pixels that are really drawn, relative to the left top corner of the text box. Empty for blanks. A slanted or
@@ -316,6 +318,7 @@ begin
   pSize.Width:= Box.Width;
   pSize.Height:= Box.Height;
   pSize.LineHeight:= Metric.tmHeight;
+  pSize.AverageWidth:= Metric.tmAveCharWidth;
   pSize.Lines:= Box.Height div Metric.tmHeight;
   Result:= DrawInk(pSize, pSize.Ink);
 end;

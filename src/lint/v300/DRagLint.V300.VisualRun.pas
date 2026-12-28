@@ -114,6 +114,11 @@ type
     /// <param name="pTexts">What could be read, in the order of the source.</param>
     /// <returns>True when that is every place that sets the text.</returns>
     function TextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; out pTexts: TArray<TShownText>): Boolean;
+    /// <summary>Is the text of a memo the one of the form file for as long as the form is open?</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">The memo.</param>
+    /// <returns>False when a unit names its lines or its text, hands it on, or reaches controls by number or name.</returns>
+    function LinesStay(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     /// <summary>Does something while a control has another caption, one the user sees.</summary>
     /// <param name="pObj">The control; it has its own caption again afterwards.</param>
     /// <param name="pText">The caption.</param>
@@ -187,6 +192,7 @@ const
   PIXELS_PER_INCH = 'PixelsPerInch';
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
+  GAP = '   ';
   { the classes whose text was compared with the drawn control; TDBCheckBox and TDBRadioGroup leave the drawing to the same ancestor as TCheckBox and TRadioGroup }
   MEASURED: array[0..14] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
     'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
@@ -198,11 +204,11 @@ const
     'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
     '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''caption'', ''text'', ''width'', ''height'', ''boundsrect'', ' +
     '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'', ' +
-    '''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
+    '''defaultrowheight'', ''rowheights'', ''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
     'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign'', ''show'', ''hide'', ''bringtofront'', ''sendtoback'')) ORDER BY f.path, r.start_line';
   { what a write of a property or a call of a method changes; every other name of SQL_WRITES is about the font }
   TEXT_NAMES: array[0..3] of string = ('caption', 'text', 'action', 'settextbuf');
-  SIZE_NAMES: array[0..6] of string = ('width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds');
+  SIZE_NAMES: array[0..8] of string = ('defaultrowheight', 'rowheights', 'width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds');
   PLACE_NAMES: array[0..5] of string = ('left', 'top', 'parent', 'anchors', 'bringtofront', 'sendtoback');
   SHOWN_NAMES: array[0..2] of string = ('visible', 'show', 'hide');
   FONT_PART = 'font';
@@ -520,6 +526,13 @@ begin
   end;
 end;
 
+function TVisualRun.LinesStay(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  Result:= pObj.ObjName <> '';
+  for var CodeUnit in UnitsOf(pObj, pForm) do
+    Result:= Result and not FShown.Reaches(CodeUnit, pObj.ObjName, pObj.ClsName) and not FShown.IsUsed(CodeUnit, pObj.ObjName) and not FShown.ChangesLines(CodeUnit, pObj.ObjName);
+end;
+
 class procedure TVisualRun.WithCaption(const pObj: TVisualObject; const pText: string; const pDo: TProc);
 const
   CAPTION = 'Caption';
@@ -553,11 +566,12 @@ procedure TVisualRun.FindCaptionsThatStay(const pForm: TVisualForm);
 begin
   for var Obj in pForm.Objects do
   begin
-    if (Obj.Facts.Role not in [vrLabel, vrStaticText]) or (Obj.ObjName = '') or not IsPlaceholderCaption(Obj.Text('Caption'), Obj.ObjName, Obj.ClsName) then
+    if (Obj.Facts.Role not in [vrLabel, vrStaticText]) or (Obj.ObjName = '') or not IsPlaceholderCaption(Obj.Text('Caption'), Obj.ObjName, Obj.ClsName) or
+      Obj.Text('Caption').Trim.Contains(GAP) then { a hole between words is made for another control }
       Continue;
     var IsTouched: Boolean:= WritesOf(pForm, Obj, [ccText]) <> nil;
     for var CodeUnit in UnitsOf(Obj, pForm) do
-      IsTouched:= IsTouched or FShown.ReachesAll(CodeUnit) or FShown.IsUsed(CodeUnit, Obj.ObjName);
+      IsTouched:= IsTouched or FShown.Reaches(CodeUnit, Obj.ObjName, Obj.ClsName) or FShown.IsUsed(CodeUnit, Obj.ObjName);
     Obj.CaptionStays:= not IsTouched;
   end;
 end;

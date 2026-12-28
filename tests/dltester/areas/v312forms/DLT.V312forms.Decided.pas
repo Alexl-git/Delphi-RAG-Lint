@@ -37,6 +37,8 @@ type
     [TestCase('TextOfAnOtherControl', 'lblShort|none|', '|')]
     [TestCase('NobodyKnowsIt', 'Label24|found|''Label24''', '|')]
     [TestCase('FoundByName', 'Label25|possible|', '|')]
+    [TestCase('NotFoundByName', 'StaticText7|found|''StaticText7''', '|')]
+    [TestCase('CopiedLabel', 'lblCopy|none|', '|')]
     [TestCase('Binding', 'lblBound|possible|', '|')]
     [TestCase('NeverTogether', 'lblTurnA|none|', '|')]
     [TestCase('NotAndAnd', 'lblTurnB|none|', '|')]
@@ -52,6 +54,12 @@ type
     [TestCase('WithItsPlace', 'lblMoved|possible|', '|')]
     [TestCase('TextOfCodeMeets', 'lblReach|found|''Customer number''', '|')]
     [TestCase('TextOfCodeFits', 'lblHold|none|', '|')]
+    [TestCase('MemoHidesLines', 'memHint|found|so 4 lines are not seen', '|')]
+    [TestCase('MemoGetsText', 'memLog|possible|', '|')]
+    [TestCase('RowsTooLow', 'grdLow|found|rows of 10 px', '|')]
+    [TestCase('RowsSetInCode', 'grdCode|possible|', '|')]
+    [TestCase('AlignedLabelOfAnOldSize', 'lblTop|none|', '|')]
+    [TestCase('AlignedLabelTooLong', 'lblTopLong|found|are cut', '|')]
     procedure Said(const pControl, pKind, pText: string);
   end;
 
@@ -82,6 +90,8 @@ type
     procedure Fixed(const pName, pCaption: string; pWidth: Integer);
     { a label of about 90 pixels and a button that starts at 60 }
     procedure Pair(const pEnd: string; const pCaption: string = 'Customer number');
+    { a control with other lines instead of a caption }
+    procedure Other(const pName, pClass: string; const pLines: TArray<string>);
   end;
 
 procedure TForms.Add(const pName, pClass, pCaption: string; pLeft, pWidth, pHeight: Integer; pFixed: Boolean);
@@ -104,11 +114,18 @@ begin
   Inc(Top, ROW);
 end;
 
+procedure TForms.Other(const pName, pClass: string; const pLines: TArray<string>);
+begin
+  Body:= Body + Format('  object %s: %s'#13#10'    Left = 200'#13#10'    Top = %d'#13#10'    Width = 180'#13#10'    Height = 30', [pName, pClass, Top]) + EOL + '    ' + string.Join(EOL + '    ', pLines) + EOL + '  end' + EOL;
+  Fields:= Fields + Format('    %s: %s;', [pName, pClass]) + EOL;
+  Inc(Top, ROW + ROW);
+end;
+
 procedure WriteForm(const pFolder, pName: string; const pForm: TForms; const pCode: string);
 begin
   TFile.WriteAllText(TPath.Combine(pFolder, 'u' + pName + '.dfm'), Format('object %s: T%0:s', [pName]) + EOL + '  Left = 0' + EOL + '  Top = 0' + EOL + '  ClientHeight = 1200' + EOL + '  ClientWidth = 600' + EOL +
     '  Font.Charset = DEFAULT_CHARSET' + EOL + '  Font.Height = -11' + EOL + '  Font.Name = ''Tahoma''' + EOL + '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL + pForm.Body + 'end' + EOL);
-  TFile.WriteAllText(TPath.Combine(pFolder, 'u' + pName + '.pas'), Format('unit u%s;', [pName]) + EOL + 'interface' + EOL + 'uses Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, System.SysUtils, System.Classes;' + EOL + 'type' + EOL +
+  TFile.WriteAllText(TPath.Combine(pFolder, 'u' + pName + '.pas'), Format('unit u%s;', [pName]) + EOL + 'interface' + EOL + 'uses Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.Grids, System.SysUtils, System.Classes;' + EOL + 'type' + EOL +
     Format('  T%s = class(TForm)', [pName]) + EOL + pForm.Fields + '    procedure Arrange(Kind: Integer; Ready: Boolean);' + EOL + '  end;' + EOL + 'implementation' + EOL + 'const' + EOL +
     '  NAME_OF_CUSTOMER = ''The name of the customer'';' + EOL + Format('procedure T%s.Arrange(Kind: Integer; Ready: Boolean);', [pName]) + EOL + 'begin' + EOL + pCode + 'end;' + EOL + 'end.' + EOL);
 end;
@@ -125,6 +142,7 @@ const
     '  lblPlan.Caption:= Format(''Plan %s of the year %d'', [Name, Kind]);' + EOL +
     '  lblOpen.Caption:= Name;' + EOL +
     '  lblFloat.Caption:= FormatFloat(''0.00'', Kind) + '' kg'';' + EOL +
+    '  lblCopy.Caption:= ''Go'';' + EOL +
     '  lblShort.Caption:= ''''; { lblShort.Caption:= ''a long text in a comment'' }' + EOL +
     '  lblTurnA.Visible:= Kind = 1;' + EOL +
     '  btnTurnA.Visible:= Kind <> 1;' + EOL +
@@ -157,6 +175,11 @@ const
     '  btnMoved.Tag:= 1;' + EOL +
     '  with btnMoved do Left:= 300;' + EOL +
     '  lblReach.Caption:= ''Customer number'';' + EOL +
+    '  memHint.Tag:= 2;' + EOL +
+    '  memLog.Lines.Add(''One line more'');' + EOL +
+    '  grdCode.DefaultRowHeight:= Kind;' + EOL +
+    '  lblTop.Caption:= ''0.00'';' + EOL +
+    '  lblTopLong.Caption:= ''A long text of the program that no panel of this width can show'';' + EOL +
     '  lblHold.Caption:= ''Name'';' + EOL;
 
 procedure TDLTV312DecidedTest.SetupFixture;
@@ -176,16 +199,28 @@ begin
   Main.Fixed('lblOpen', 'lblOpen', 20);
   Main.Fixed('lblFloat', 'lblFloat', 65);
   Main.Fixed('lblShort', 'lblShort', 20);
+  Main.Fixed('lblCopy', 'lblShort', 20);
   Main.Fixed('Label24', 'Label24', 20);
   Main.Fixed('lblBound', '{Binding of the customer}', 20);
   for var Name in ['TurnA', 'TurnB', 'TurnC', 'TurnD', 'Same', 'Often', 'Other', 'Blocks', 'Or', 'Gone', 'With', 'Moved'] do
     Main.Pair(Name);
   Main.Pair('Reach', 'lblReach and more');
   Main.Pair('Hold', 'lblHold and more');
+  for var Name in ['memHint', 'memLog'] do
+    Main.Other(Name, 'TMemo', ['Lines.Strings = (', '  ''One''', '  ''Two''', '  ''Three''', '  ''Four''', '  ''Five''', '  ''Six'')', 'ReadOnly = True']);
+  for var Name in ['grdLow', 'grdCode'] do
+    Main.Other(Name, 'TStringGrid', ['DefaultRowHeight = 10']);
+  { labels on a page that was never opened: the width in the file is that of a text and not that of the panel }
+  for var Name in ['lblTop', 'lblTopLong'] do
+  begin
+    Main.Other('pnl' + Name, 'TPanel', ['object ' + Name + ': TLabel', '  Left = 0', '  Top = 0', '  Width = 4', '  Height = 13', '  Align = alTop', 'end']);
+    Main.Fields:= Main.Fields + Format('    %s: TLabel;', [Name]) + EOL;
+  end;
   WriteForm(App, 'Main', Main, CODE);
   var Names:= Default(TForms);
   Names.Fixed('Label25', 'Label25', 20);
-  WriteForm(App, 'Names', Names, '  (FindComponent(''Label'' + IntToStr(Kind)) as TLabel).Caption:= Name;' + EOL);
+  Names.Add('StaticText7', 'TStaticText', 'StaticText7', 8, 20, 17, True);
+  WriteForm(App, 'Names', Names, '  (FindComponent(''Label'' + IntToStr(Kind)) as TLabel).Caption:= Name;' + EOL + '  if Components[Kind] is TDataModule then Tag:= 1;' + EOL);
   TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}');
   for var Project in TArray<string>.Create('lib', 'app') do
     TDLProcess.Run(TDLPaths.EngineExe, ['index', TPath.Combine(FWork, Project), '--db', TPath.Combine(FWork, Project + '.sqlite')], FWork);

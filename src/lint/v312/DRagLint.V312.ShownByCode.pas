@@ -72,15 +72,22 @@ type
     /// <param name="pWritesB">Every place that shows or hides the second one.</param>
     /// <returns>stTogether also when code shows one of them now and then and never hides the other.</returns>
     function Compare(const pA, pB: string; const pWritesA, pWritesB: TArray<TShownWrite>): TSeenTogether;
-    /// <summary>Does code reach controls by their number or by a name put together at run time?</summary>
+    /// <summary>Can code reach a control by its number or by a name put together at run time?</summary>
     /// <param name="pPath">The unit.</param>
-    /// <returns>True for FindComponent, Components[ and Controls[.</returns>
-    function ReachesAll(const pPath: string): Boolean;
+    /// <param name="pName">The control.</param>
+    /// <param name="pClass">Its class.</param>
+    /// <returns>True for FindComponent, Components[ and Controls[, unless the name in the code begins otherwise or the code asks for a class that is another one.</returns>
+    function Reaches(const pPath, pName, pClass: string): Boolean;
     /// <summary>Is the control handed on or named in another way than by one of its properties?</summary>
     /// <param name="pPath">The unit.</param>
     /// <param name="pName">The control.</param>
     /// <returns>False when the unit only declares it and names its properties.</returns>
     function IsUsed(const pPath, pName: string): Boolean;
+    /// <summary>Does code give a memo another text?</summary>
+    /// <param name="pPath">The unit.</param>
+    /// <param name="pName">The memo.</param>
+    /// <returns>True for its Lines, Text, Clear and every other member that can do so.</returns>
+    function ChangesLines(const pPath, pName: string): Boolean;
     /// <summary>Does the statement of a `with` change how the control looks?</summary>
     /// <param name="pPath">The unit.</param>
     /// <param name="pLine">1-based line of the name behind `with`.</param>
@@ -145,20 +152,49 @@ begin
   Result:= pValue <> '';
 end;
 
-function TShownByCode.ReachesAll(const pPath: string): Boolean;
+{ Can an object of pClass be one of pAsked, the class that the code asks for or casts to? No ancestors are looked up: a class that is no base class of the
+  VCL and another one than that of the object is taken as another one. }
+function MayBeA(const pClass, pAsked: string): Boolean;
 const
-  LISTS: array[0..2] of string = ('FindComponent', 'Components', 'Controls');
+  BASES: array[0..4] of string = ('TObject', 'TPersistent', 'TComponent', 'TControl', 'TWinControl');
+begin
+  Result:= SameText(pClass, pAsked) or MatchText(pAsked, BASES) or SameText(pAsked, 'TGraphicControl') or StartsText('TCustom', pAsked) or
+    ContainsText(pAsked, pClass.Substring(1)) or ContainsText(pClass, pAsked.Substring(1));
+end;
+
+function TShownByCode.Reaches(const pPath, pName, pClass: string): Boolean;
+const
+  LISTS: array[0..1] of string = ('Components', 'Controls');
+  BY_NAME = 'FindComponent';
 begin
   var Source:= FIndex.TextOf(pPath);
   Result:= not Source.Readable;
   if Result then
     Exit;
+  for var Place in Source.Places(BY_NAME) do
+  begin
+    var Asked:= TRegEx.Match(Source.RawOf(Place.Line, Place.Line).Substring(Place.Col - 1 + BY_NAME.Length), '^\s*\(\s*(?:''(\w+)''\s*([+)])?)?');
+    if Place.InText or not Asked.Success then
+      Continue;
+    { FindComponent('Edit' + ..) finds no Label1 }
+    if (Asked.Groups.Count < 2) or (Asked.Groups[1].Value = '') or (if Asked.Groups[2].Value = ')' then SameText(pName, Asked.Groups[1].Value) else StartsText(Asked.Groups[1].Value, pName)) then
+      Exit(True);
+  end;
   for var Name in LISTS do
     for var Place in Source.Places(Name) do
-      if not Place.InText and MatchStr(Source.CodeOf(Place.Line, Place.Line).Substring(Place.Col - 1 + Name.Length).TrimLeft.Substring(0, 1), ['(', '[']) then
+    begin
+      if Place.InText then
+        Continue;
+      var Code:= Source.CodeOf(Place.Line, Place.Line);
+      if not TRegEx.IsMatch(Code.Substring(Place.Col - 1 + Name.Length), '^\s*\[') then
+        Continue;
+      var Asked:= TRegEx.Match(Code.Substring(Place.Col - 1 + Name.Length), '^\s*\[[^\]]*\]\s*(?:is|as)\s+(\w+)', [roIgnoreCase]);
+      if not Asked.Success then
+        Asked:= TRegEx.Match(Code.Substring(0, Place.Col - 1), '\b(T\w+)\s*\(\s*(?:\w+\s*\.\s*)?$', [roIgnoreCase]);
+      if not Asked.Success or MayBeA(pClass, Asked.Groups[1].Value) then
         Exit(True);
+    end;
 end;
-
 function TShownByCode.IsUsed(const pPath, pName: string): Boolean;
 begin
   var Source:= FIndex.TextOf(pPath);
@@ -174,6 +210,15 @@ begin
     if not TRegEx.IsMatch(Code, '^\w+(\s*,\s*\w+)*\s*:\s*[\w.]+\s*;|^\w+\s*\.') then
       Exit(True);
   end;
+end;
+
+function TShownByCode.ChangesLines(const pPath, pName: string): Boolean;
+begin
+  Result:= False;
+  var Source:= FIndex.TextOf(pPath);
+  for var Place in Source.Places(pName) do
+    Result:= Result or not Place.InText and
+      TRegEx.IsMatch(Source.CodeOf(Place.Line, Place.Line + 1).Substring(Place.Col - 1), '^\w+\s*\.\s*(Lines|Text|Clear|SetTextBuf|Perform|Handle|SelText|PasteFromClipboard|ScrollBars|ReadOnly)\b', [roIgnoreCase]);
 end;
 
 { The statement behind `do`; '' = its end was not found. }

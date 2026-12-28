@@ -162,8 +162,8 @@ type
   TVisualProp = record
     /// <summary>The property as written, dotted for sub-properties: Font.Name.</summary>
     Name: string;
-    /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between; any other list,
-    /// a collection is ''; the bitmap of a button is its size, 16x16, any other picture ''; everything else is as in the file.</summary>
+    /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between, Lines.Strings has one
+    /// text in each line; any other list, a collection is ''; the bitmap of a button is its size, 16x16, any other picture ''; everything else is as in the file.</summary>
     Text: string;
     /// <summary>The items of the property Columns or Sections.</summary>
     Columns: TArray<TVisualColumn>;
@@ -517,6 +517,19 @@ begin
   Result:= string.Join(' ', Numbers);
 end;
 
+{ The texts of the list at pAt, one in each line. }
+function TextsOf(const pRows: TArray<TDfmPropertyRow>; pAt: Integer): string;
+begin
+  var Texts: TArray<string>:= nil;
+  for var I:= pAt + 1 to High(pRows) do
+  begin
+    if pRows[I].Depth <= pRows[pAt].Depth then
+      Break;
+    Texts:= Texts + [pRows[I].ValueText];
+  end;
+  Result:= string.Join(sLineBreak, Texts);
+end;
+
 { The items of the collection at pAt. }
 function ColumnsOf(const pRows: TArray<TDfmPropertyRow>; pAt: Integer): TArray<TVisualColumn>;
 begin
@@ -557,7 +570,7 @@ begin
   Result.Columns:= if MatchText(pRows[pAt].Name, ['Columns', 'Sections']) and SameText(pRows[pAt].ValueKind, 'collection') then ColumnsOf(pRows, pAt) else nil;
   Result.Name:= pRows[pAt].Name;
   Result.Kind:= pRows[pAt].ValueKind;
-  Result.Text:= if SameText(Result.Kind, 'list') then NumbersOf(pRows, pAt) else pRows[pAt].ValueText;
+  Result.Text:= if not SameText(Result.Kind, 'list') then pRows[pAt].ValueText else if SameText(Result.Name, 'Lines.Strings') then TextsOf(pRows, pAt) else NumbersOf(pRows, pAt);
   Result.Path:= pPath;
   Result.Line:= pRows[pAt].StartLine;
 end;
@@ -853,7 +866,7 @@ type
     class function StoredArea(const pObj: TVisualObject; out pSize: TPoint): Boolean; static;
     class function PageWithArea(const pPage: TVisualObject; out pSize: TPoint): TVisualObject; static;
     class function StoredPage(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect; static;
-    class function TabCount(const pPages: TVisualObject): Integer; static;
+    class function TabsOf(const pPages: TVisualObject): TArray<TVisualObject>; static;
     function TabHeight(const pPages: TVisualObject; pAtSide: Boolean; out pWhy: string): Integer;
     function PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin; out pWhy: string): TVisualRect;
     function ClientOf(const pObj: TVisualObject): TVisualRect;
@@ -1021,13 +1034,13 @@ begin
   Result:= TVisualRect.Make(TRect.Create(Point(Side, Top), Size.X, Size.Y));
 end;
 
-{ How many tabs are drawn. }
-class function TVisualCalculator.TabCount(const pPages: TVisualObject): Integer;
+{ The pages whose tab is drawn. }
+class function TVisualCalculator.TabsOf(const pPages: TVisualObject): TArray<TVisualObject>;
 begin
-  Result:= 0;
+  Result:= nil;
   for var Page in pPages.Children do
     if (Page.Facts.Role = vrPage) and not SameText(Page.Text('TabVisible'), 'False') then
-      Inc(Result);
+      Result:= Result + [Page];
 end;
 
 { The height of one tab of a TPageControl, measured on Windows 11 with and without a theme in four fonts from 8 to 24 points: the line and 5 pixels, 7 when
@@ -1039,9 +1052,10 @@ const
   AS_BUTTON = 8;
   AT_PICTURE = 3;
   PICTURE = 16; { TCustomImageList omits it }
+  MOST_SEEN = 144; { form files of 120 and 144 pixels per inch store pages that fit these numbers }
 begin
   pWhy:= '';
-  if TabCount(pPages) = 0 then
+  if TabsOf(pPages) = nil then
     Exit(0);
   var Given:= NumberOrZero(pPages, 'TabHeight');
   if Given.Known and (Given.Value > 0) then
@@ -1049,8 +1063,8 @@ begin
   var Line:= LineHeightOf(pPages, FForm.PixelsPerInch.Value, pWhy);
   if Line = 0 then
     Exit(-1);
-  if (pWhy = '') and (FForm.PixelsPerInch.Value <> DEFAULT_PPI) then
-    pWhy:= Format('the height of the tabs was measured at %d pixels per inch only', [DEFAULT_PPI]);
+  if (pWhy = '') and (FForm.PixelsPerInch.Value > MOST_SEEN) then
+    pWhy:= Format('the height of the tabs was compared up to %d pixels per inch only', [MOST_SEEN]);
   if pAtSide and (pWhy = '') then
     pWhy:= 'the letters of tabs at a side are turned: their line can be 4 pixels higher or lower';
   var IsTab: Boolean:= not pPages.Has('Style') or SameText(pPages.Text('Style'), 'tsTabs');
@@ -1073,6 +1087,7 @@ const
   AROUND = 4;     { the edge at the sides without tabs }
   BESIDE = 4;     { between the tabs and the page }
   BELOW_TOP = 6;  { the same for tabs at the top }
+  BETWEEN_BUTTONS = 3; { between two rows of them }
 begin
   pWhy:= '';
   var Pages:= pPage.Parent;
@@ -1096,8 +1111,6 @@ begin
     Exit(TVisualRect.NotKnown('the height of the tabs of ' + Pages.ClsName + ' is not known'));
   var Side:= if Pages.Has('TabPosition') then IndexText(Pages.Text('TabPosition'), ['tpTop', 'tpBottom', 'tpLeft', 'tpRight']) else 0;
   var AtSide: Boolean:= Side > 1;
-  if (AtSide or (Pages.Flag('MultiLine') = vaYes)) and (TabCount(Pages) > 1) then
-    Exit(TVisualRect.NotKnown(Format('the tabs of %s can stand in more than one row', [Pages.ObjName])));
   var Ppi:= FForm.PixelsPerInch;
   if not Ppi.Known then
     Exit(TVisualRect.NotKnown(Ppi.Why));
@@ -1111,6 +1124,19 @@ begin
     Exit(TVisualRect.NotKnown(if pWhy <> '' then pWhy else 'TabPosition = ' + Pages.Text('TabPosition') + ' is not known'));
   pOrigin:= if pWhy = '' then voCalculated else voAssumed;
   var Area:= Pages.Client.Rect;
+  if (Tab > 0) and (AtSide or (Pages.Flag('MultiLine') = vaYes)) then
+  begin
+    var Why: string;
+    var Rows:= TabRowsOf(Pages, TabsOf(Pages), Ppi.Value, if AtSide then Area.Height else Area.Width, AtSide, Why);
+    if Rows = 0 then
+      Exit(TVisualRect.NotKnown(Why));
+    if pWhy = '' then
+      pWhy:= Why;
+    if Why <> '' then
+      pOrigin:= voAssumed;
+    var Apart: Integer:= if not Pages.Has('Style') or SameText(Pages.Text('Style'), 'tsTabs') then 0 else BETWEEN_BUTTONS;
+    Tab:= Rows * Tab + (Rows - 1) * Apart;
+  end;
   Area.Inflate(-AROUND, -AROUND);
   case Side of
     0: Area.Top:= Tab + BELOW_TOP;

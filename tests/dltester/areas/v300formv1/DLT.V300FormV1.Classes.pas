@@ -35,11 +35,12 @@ type
 
 const
   TAB_INSET: TRect = (Left: 4; Top: 24; Right: 4; Bottom: 4);
-  TABLE: array[0..20] of TClassRow = (
+  TABLE: array[0..21] of TClassRow = (
     (Name: 'TLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TcxLabel'; Role: vrLabel; Props: 'AutoSize,Caption'; Defaults: 'AutoSize=True'),
     (Name: 'TEdit'; Role: vrEdit; Props: 'BorderStyle'; Defaults: 'BorderStyle=bsSingle'),
     (Name: 'TButton'; Role: vrButton; Props: 'Caption'; Defaults: ''),
+    (Name: 'TSpeedButton'; Role: vrButton; Props: 'Caption,Glyph'; Defaults: ''),
     (Name: 'TCheckBox'; Role: vrCheck; Props: 'Caption'; Defaults: ''),
     (Name: 'TGroupBox'; Role: vrGroup; Props: 'Caption'; Defaults: ''),
     (Name: 'TPanel'; Role: vrPanel; Props: 'BorderStyle,BevelInner,BevelOuter,BevelWidth,BorderWidth';

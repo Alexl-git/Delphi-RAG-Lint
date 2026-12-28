@@ -680,6 +680,7 @@ uses
   DRagLint.Report.FormCheckName in '..\report\DRagLint.Report.FormCheckName.pas',
   DRagLint.Report.FormCheck in '..\report\DRagLint.Report.FormCheck.pas',
   DRagLint.Report.FormCheckHtml in '..\report\DRagLint.Report.FormCheckHtml.pas',
+  DRagLint.Report.FormImages in '..\report\DRagLint.Report.FormImages.pas',
   DRagLint.Report.FormPicture in '..\report\DRagLint.Report.FormPicture.pas',
   DRagLint.Refactor.FormRealign in '..\refactor\DRagLint.Refactor.FormRealign.pas',
   DRagLint.Refactor.FormRealignProject in '..\refactor\DRagLint.Refactor.FormRealignProject.pas',
