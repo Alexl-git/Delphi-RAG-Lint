@@ -63,13 +63,16 @@ const
 /// <summary>Plans the repair of the fixed colours of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pScope">What to look at. The other forms still count: one that inherits must stay readable too.</param>
+/// <param name="pUnknown">The control classes on forms with a fixed colour of which nothing is known, sorted. Without a library index the
+/// controls that come with Delphi are known all the same.</param>
 /// <returns>Every fixed colour a user can see, sorted by file and line. Nothing is written.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pUnknown: TArray<string>): TArray<TColourItem>;
 
 implementation
 
 uses
+  System.Classes,
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
@@ -158,6 +161,7 @@ type
     FNewer: TDictionary<string, Boolean>; { units that are newer than the index }
     FIds: TDictionary<string, Int64>;
     FSides: TDictionary<string, TArray<TSide>>; { CodeSides of the form at hand }
+    FUnknown: TStringList;
     function IsAsked(const pPath: string): Boolean;
     function ColoursOf(const pUnit: string): TUnitColours;
     function HasMeaning(const pName: string): Boolean;
@@ -182,6 +186,7 @@ type
     constructor Create(const pCtx: TV151ProjectCtx; const pScope: TColourScope);
     destructor Destroy; override;
     function Plan: TArray<TColourItem>;
+    function Unknown: TArray<string>;
   end;
 
 { ---------- values ---------- }
@@ -272,7 +277,8 @@ begin
   inherited Create;
   FCtx:= pCtx;
   FScope:= pScope;
-  FRun:= TVisualRun.Create(pCtx);
+  FRun:= TVisualRun.Create(pCtx, True);
+  FUnknown:= TStringList.Create(dupIgnore, True, False);
   FChanges:= TVisualChanges.Create(pCtx);
   FPrograms:= TColourPairs.Create(pCtx, FRun, FChanges);
   FMeanings:= MeaningNames(pCtx.Cfg, OPTION_RULE);
@@ -290,6 +296,7 @@ end;
 
 destructor TPlanner.Destroy;
 begin
+  FUnknown.Free;
   FSides.Free;
   FIds.Free;
   FNewer.Free;
@@ -300,6 +307,11 @@ begin
   FChanges.Free;
   FRun.Free;
   inherited;
+end;
+
+function TPlanner.Unknown: TArray<string>;
+begin
+  Result:= FUnknown.ToStringArray;
 end;
 
 { A unit is asked for with its form. }
@@ -727,6 +739,8 @@ begin
   begin
     if (Obj.Facts.Role in [vrNonVisual, vrReport]) or (Obj.Shown = vsReport) then
       Continue;
+    if (Obj.Facts.Role = vrUnknown) and IsAsked(pForm.Path) then
+      FUnknown.Add(Obj.ClsName);
     var Shown:= OwnColoursShown(Obj, FPrograms.SourceOf(pForm.Path) = csVclStyle);
     for var Prop in Obj.Props do
     begin
@@ -858,11 +872,12 @@ begin
     end));
 end;
 
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pUnknown: TArray<string>): TArray<TColourItem>;
 begin
   var Planner:= TPlanner.Create(pCtx, pScope);
   try
     Result:= Planner.Plan;
+    pUnknown:= Planner.Unknown;
   finally
     Planner.Free;
   end;

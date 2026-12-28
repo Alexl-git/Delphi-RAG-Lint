@@ -337,6 +337,7 @@ type
     function TypeDeclaredInGroup(const pType: string): Boolean;
     function NamesClash(var pPlan: THubGroupPlan): Boolean;
     procedure PlanFormType(var pPlan: THubGroupPlan);
+    function HasFittingBase(var pPlan: THubGroupPlan): Boolean;
     function SurfaceUsesList(const pHubText: string): string;
     class function BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string; static;
     function BuildHubText(var pPlan: THubGroupPlan; const pHubText: string): Boolean;
@@ -837,6 +838,34 @@ begin
   end;
 end;
 
+{ 2.11: can the hub class implement the interface, and stay alive while the global holds it? A class of TObject has no QueryInterface, and
+  one of TInterfacedObject counts its references: taking itself out of the global in BeforeDestruction would free it a second time. A base
+  class the index does not know is left to the compile gate. }
+function THubSurfacePlanner.HasFittingBase(var pPlan: THubGroupPlan): Boolean;
+begin
+  var Root:= 'TObject';
+  for var Name in FStore.UnresolvedAncestorNames(FClass.Name, FClass.FileId) do
+    if Name.StartsWith('T', True) and not SameText(Name, Root) then Root:= Name.Substring(Name.LastIndexOf('.') + 1);
+  Result:= not MatchText(Root, ['TObject', 'TPersistent', 'TInterfacedObject']);
+  if Result then Exit;
+  pPlan.Refusal:= 'hub-class-base';
+  pPlan.Why    := Format('`%s` descends from %s: %s. Let it descend from TComponent first', [FClass.Name, Root,
+    if SameText(Root, 'TInterfacedObject') then 'it counts its references, so the global interface would free it' else 'it cannot implement an interface']);
+end;
+
+{ The place behind the word `uses` of the interface section; 0 when the section has none. The clause of the implementation is another one. }
+function InterfaceUsesAt(const pText: string; const pMask: TCodeMask): Integer;
+begin
+  Result:= 0;
+  var InSection:= False;
+  for var M in TRegEx.Matches(pText, '(?i)\b(?:interface|uses|type|const|var|implementation)\b') do
+  begin
+    if not pMask[M.Index] then Continue;
+    if InSection then Exit(if SameText(M.Value, 'uses') then M.Index + M.Length else 0);
+    InSection:= SameText(M.Value, 'interface');
+  end;
+end;
+
 { the hub's interface uses entries that are not units of the cycle: the surface unit's uses (a leaf:
   a unit the hub's interface uses and that is not in the group cannot reach the hub) }
 function THubSurfacePlanner.SurfaceUsesList(const pHubText: string): string;
@@ -846,9 +875,8 @@ var
 begin
   Result:= '';
   Mask:= CodeMaskOf(pHubText);
-  var M:= TRegEx.Match(pHubText, '(?is)\binterface\b.*?\buses\b');
-  if not M.Success then Exit;
-  var P:= M.Index + M.Length;
+  var P:= InterfaceUsesAt(pHubText, Mask);
+  if P = 0 then Exit;
   var Q:= P;
   while (Q <= Length(pHubText)) and not ((pHubText[Q] = ';') and Mask[Q]) do Inc(Q);
   var Code: string;
@@ -1029,13 +1057,12 @@ begin
     Lines[HeadIdx]:= Lines[HeadIdx].Insert(G.Index - 1 + G.Length, ', ' + pPlan.IntfName);
     var Text:= KeepLineBreaks(pHubText, JoinCrLf(Lines.ToArray)); { 2.9 WRITEPATH29: an untouched line keeps its line end }
     var Mask:= CodeMaskOf(Text);
-    var UsesHit:= TRegEx.Match(Text, '(?is)\binterface\b.*?\buses\b');
-    if not UsesHit.Success then
+    var Q:= InterfaceUsesAt(Text, Mask);
+    if Q = 0 then
     begin
       Refuse(Format('`%s` has no interface uses clause to add `%s` to', [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit]));
       Exit;
     end;
-    var Q:= UsesHit.Index + UsesHit.Length;
     while (Q <= Length(Text)) and not ((Text[Q] = ';') and Mask[Q]) do Inc(Q);
     pPlan.HubNewText:= Text.Insert(Q - 1, ', ' + pPlan.SurfaceUnit);
     Result:= True;
@@ -1544,7 +1571,7 @@ begin
     Result.SurfaceUnit:= Result.HubUnit + '.Hub';
     Result.SurfacePath:= TPath.Combine(ExtractFilePath(Result.HubPath), Result.SurfaceUnit + '.pas');
     PlanMembers(Result, Names);
-    if NamesClash(Result) then Exit;
+    if NamesClash(Result) or not HasFittingBase(Result) then Exit;
     PlanFormType(Result);
     Spokes:= TList<THubSpoke>.Create;
     try

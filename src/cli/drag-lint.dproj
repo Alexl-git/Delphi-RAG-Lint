@@ -993,6 +993,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.StandardClasses.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>

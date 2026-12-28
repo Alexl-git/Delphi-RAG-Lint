@@ -57,8 +57,9 @@ type
   public
     /// <summary>Reads the project.</summary>
     /// <param name="pCtx">The project; Store must be a SQLite index.</param>
+    /// <param name="pKnowsStandard">Without a library index the controls that come with Delphi are known all the same, by their names.</param>
     /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-    constructor Create(const pCtx: TV151ProjectCtx);
+    constructor Create(const pCtx: TV151ProjectCtx; pKnowsStandard: Boolean = False);
     /// <summary>Frees the forms.</summary>
     destructor Destroy; override;
     /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files. A form file that
@@ -150,7 +151,7 @@ const
     '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'')) ' +
     'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign''))';
 
-constructor TVisualRun.Create(const pCtx: TV151ProjectCtx);
+constructor TVisualRun.Create(const pCtx: TV151ProjectCtx; pKnowsStandard: Boolean);
 begin
   inherited Create;
   FProject:= pCtx;
@@ -161,7 +162,7 @@ begin
     Table.Free;
     raise;
   end;
-  FClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table);
+  FClasses:= TVisualClassFactsReader.Create(pCtx.Store, pCtx.LibStore, Table, pKnowsStandard and (pCtx.LibStore = nil));
   FMeter:= TVisualTextMeter.Create;
   FIndex:= TIndexReader.Create(pCtx.Store);
   FWrites:= TObjectDictionary<string, TList<TCodeWrite>>.Create([doOwnsValues]);

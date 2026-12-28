@@ -300,7 +300,7 @@ begin
   end;
 
   UseJson:= AArgs.AsJson or SameText(AArgs.Format, 'json');
-  RowCap := AArgs.Limit;
+  RowCap := if (AArgs.MaxRows > 0) and not AArgs.LimitGiven then AArgs.MaxRows else AArgs.Limit; // 2.11: --max-rows, as the other commands call it
   { O8: an EXPLICIT `--limit 0` lifts the cap; a missing or negative --limit
     keeps the default. RowCap = 0 is reported as "no cap". }
   if (RowCap < 0) or ((RowCap = 0) and not AArgs.LimitGiven) then RowCap:= DEFAULT_ROW_CAP;
