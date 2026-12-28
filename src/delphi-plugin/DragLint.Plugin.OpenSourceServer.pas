@@ -58,6 +58,11 @@ uses
   ;
 
 const
+  PIPE_RETRY_MS  = 200; { pause after a pipe that could not be created }
+  WAKE_TRIES     = 10;  { unload: attempts to wake the listener }
+  WAKE_PIPE_MS   = 100;
+  WAKE_THREAD_MS = 150;
+
   OPEN_SOURCE_PIPE_NAME = '\\.\pipe\drag-lint-open-source';
   { v1.62 SHUTDOWN-AV: the final bounded join of the listener in StopOpenSourceServer. }
   OPEN_SOURCE_STOP_JOIN_MS = 2000;
@@ -217,11 +222,11 @@ begin
     NameThreadForDebugging('drag-lint open-source pipe');
     while not Terminated do
     begin
-      Pipe:= CreateNamedPipe( OPEN_SOURCE_PIPE_NAME, PIPE_ACCESS_INBOUND, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or PIPE_REJECT_REMOTE_CLIENTS, PIPE_UNLIMITED_INSTANCES, 0, MAX_MSG, 0, nil);
+      Pipe:= CreateNamedPipe( OPEN_SOURCE_PIPE_NAME, PIPE_ACCESS_INBOUND, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or PIPE_REJECT_REMOTE_CLIENTS, PIPE_UNLIMITED_INSTANCES, 0, MAX_MSG, 0, nil);  // dl:ok named-pipe-default-security@cba5 -- other users must not write to this pipe: the default descriptor is wanted, remote clients are refused
       if Pipe = INVALID_HANDLE_VALUE then
       begin
         { transient failure -- back off briefly, re-check Terminated }
-        Sleep(200);
+        Sleep(PIPE_RETRY_MS);
         Continue;
       end;
 
@@ -245,7 +250,11 @@ begin
           Move(Buf[0], Acc[I], Read);
           { stop as soon as we have the LF terminator }
           for I:= 0 to Integer(Read) - 1 do
-            if Buf[I] = TERM then begin GotTerm:= True; Break; end;
+            if Buf[I] = TERM then
+            begin
+              GotTerm:= True;
+              Break;
+            end;
         end;
 
         if Length(Acc) > 0 then
@@ -291,15 +300,15 @@ begin
     listener stayed blocked in ConnectNamedPipe, and the unbounded WaitFor below
     hung the IDE thread forever.  Open GENERIC_WRITE, and retry a few times to
     cover the race where the listener is between pipe instances. }
-    for I:= 1 to 10 do
+    for I:= 1 to WAKE_TRIES do
     begin
       if WaitForSingleObject(GServer.Handle, 0) = WAIT_OBJECT_0 then Break;
-      if WaitNamedPipe(OPEN_SOURCE_PIPE_NAME, 100) then
+      if WaitNamedPipe(OPEN_SOURCE_PIPE_NAME, WAKE_PIPE_MS) then
       begin
         H:= CreateFile(OPEN_SOURCE_PIPE_NAME, GENERIC_WRITE, 0, nil, OPEN_EXISTING, 0, 0);
         if H <> INVALID_HANDLE_VALUE then CloseHandle(H);
       end;
-      if WaitForSingleObject(GServer.Handle, 150) = WAIT_OBJECT_0 then Break;
+      if WaitForSingleObject(GServer.Handle, WAKE_THREAD_MS) = WAIT_OBJECT_0 then Break;
     end;
 
     { Bounded final wait so a stuck listener can NEVER freeze the IDE (the old

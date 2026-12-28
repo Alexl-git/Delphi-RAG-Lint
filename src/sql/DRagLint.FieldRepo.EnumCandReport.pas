@@ -22,8 +22,7 @@ unit DRagLint.FieldRepo.EnumCandReport;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.FieldRepo.EnumCand
   ;
 
@@ -333,6 +332,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.Classes
   , System.StrUtils
@@ -486,8 +486,8 @@ begin
         #12: LBuilder.Append('\f');
         #13: LBuilder.Append('\r');
       else
-        if not InRange(Ord(LCh), JSON_PRINTABLE_MIN, JSON_PRINTABLE_MAX) then LBuilder.Append('\u' + IntToHex(Ord(LCh), JSON_HEX_DIGITS))
-        else LBuilder.Append(LCh);
+        if InRange(Ord(LCh), JSON_PRINTABLE_MIN, JSON_PRINTABLE_MAX) then LBuilder.Append(LCh)
+        else LBuilder.Append('\u' + IntToHex(Ord(LCh), JSON_HEX_DIGITS));
       end;
     LBuilder.Append('"');
     Result:= LBuilder.ToString;
@@ -742,8 +742,7 @@ begin
       if not FSeen.ContainsKey(LKey) then
       begin
         FSeen.Add(LKey, True);
-        if not FileExists(LPath) then Inc(FStats.Missing)
-        else
+        if FileExists(LPath) then
         begin
           LParsed:= TAstParseCache.Get(LPath);
           if (LParsed.Tree <> nil) and (LParsed.Src <> nil) then
@@ -757,7 +756,9 @@ begin
             end;
             if FStats.Units mod PARSE_CACHE_BATCH = 0 then TAstParseCache.Clear;
           end;
-        end;
+        end
+        else
+          Inc(FStats.Missing);
       end;
       LQuery.Next;
     end;

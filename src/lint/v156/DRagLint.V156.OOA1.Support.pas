@@ -8,8 +8,7 @@ unit DRagLint.V156.OOA1.Support;
 interface
 
 uses
-  System.SysUtils
-  , DRagLint.Core.Model
+  DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
 
@@ -65,6 +64,7 @@ function CheckAssignmentNarrows(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Lint.InReach,
   System.Generics.Collections
   , System.StrUtils

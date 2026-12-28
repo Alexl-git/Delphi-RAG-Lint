@@ -416,7 +416,7 @@ begin
       Inc(L11);
   FRec.Add('S5', (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'false') and (R.J.FindValue('blocks_not_validated') = nil) and (L11 = 2), R.Out);
   R:= Apply('scope.rules', ['--validate-all-blocks']);
-  FRec.Add('S6', (R.Code = 3) and C4Rx(R.Out, 'Unknown argument: --validate-all-blocks'), R.Out);  // dl:ok magic-literal@6ef3 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
+  FRec.Add('S6', (R.Code = 3) and C4Rx(R.Out, 'unknown option --validate-all-blocks'), R.Out);  // dl:ok magic-literal@6ef3 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   // ---- T: no block passes silently on an unresolved type
   R:= Apply('bare.rules', []);
   E:= ErrLines(R.Out);

@@ -13,7 +13,6 @@ unit DRagLint.Lint.MarkerUnion;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections;
 
 const
@@ -285,6 +284,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils;

@@ -10,8 +10,7 @@ unit DRagLint.V151.APP.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections
   , System.RegularExpressions
   , DRagLint.Core.Model
@@ -612,6 +611,7 @@ implementation
 
 uses
   DRagLint.Core.NameRegEx,
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.IOUtils
@@ -1045,7 +1045,6 @@ var
   P, Lvl, NameStart: Integer;
   Low: string;
   Depth: Integer;
-  Done: Boolean;
 begin
   KwTok:= FToks[AIdx];
   P:= NextNonWs(KwTok.EndPos);
@@ -1081,8 +1080,7 @@ begin
     Inc(AIdx);
     Exit;
   end;
-  Done:= False;
-  while (AIdx < FToks.Count) and not Done do
+  while AIdx < FToks.Count do
   begin
     Low:= FToks[AIdx].Low;
     if (Low = 'begin') or (Low = 'asm') then
@@ -1098,9 +1096,9 @@ begin
       end;
       R.BodyEnd:= FToks[AIdx - 1].EndPos;
       FRoutines.Add(R);
-      Done:= True;
-    end
-    else if IsRoutineStart(AIdx) then
+      Break;
+    end;
+    if IsRoutineStart(AIdx) then
       ParseRoutine(AIdx)
     else if IsTypeBodyStart(AIdx) then
       SkipTypeBody(AIdx)

@@ -3,7 +3,6 @@ unit DRagLint.Doc.Document;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Model, DRagLint.Core.Interfaces,
   DRagLint.Refactor.TextEdit;
 
@@ -300,6 +299,7 @@ procedure ReportSkippedCallers;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   System.IOUtils, System.Generics.Collections,
@@ -697,7 +697,7 @@ begin
       Inc(J);
       Continue;
     end;
-    if Pos(AUTO_BEGIN, Lines[J]) > 0 then
+    if Lines[J].Contains(AUTO_BEGIN) then
     begin
       if InFence then SawOther:= True; // nested/duplicate BEGIN -- ambiguous, do not exempt
       InFence := True;
@@ -705,7 +705,7 @@ begin
       Inc(J);
       Continue;
     end;
-    if Pos(AUTO_END, Lines[J]) > 0 then
+    if Lines[J].Contains(AUTO_END) then
     begin
       InFence:= False;
       Inc(J);
@@ -791,7 +791,7 @@ begin
     if L.Contains(AUTO_BEGIN) then
     begin
       J:= I;
-      while (J <= High(Lines)) and (Pos(AUTO_END, Lines[J]) = 0) do Inc(J);
+      while (J <= High(Lines)) and not Lines[J].Contains(AUTO_END) do Inc(J);
       if J > High(Lines) then Exit(False); // unterminated fence -- fail closed, see header comment
       I:= J + 1; // whole fence, inclusive
       Continue;
@@ -810,8 +810,8 @@ begin
       above gives for AUTO_EXC: it is deliberately not a superstring of
       AUTO_MARK either, so a comment whose only content is a harvested
       <summary> would otherwise score Pos(AUTO_MARK) = 0 and fail closed. }
-    if (not L.Contains(AUTO_MARK)) and (not L.Contains(AUTO_EXC))
-       and (not L.Contains(AUTO_SUM)) then Exit(False);
+    if not L.Contains(AUTO_MARK) and not L.Contains(AUTO_EXC)
+       and not L.Contains(AUTO_SUM) then Exit(False);
     Inc(I);
   end;
   Result:= True;
@@ -979,32 +979,31 @@ function FindDocRegionAbove(ADocRegions: System.Generics.Collections.TList<TDocC
   ASymStartLine: Integer; AAllowGap: Integer; ACaptureLoose: Boolean;
   const ASymStartLines: TArray<Integer>; const ALines: TArray<string>): TDocCommentRegion;
 var
-  I      : Integer          ;
   Best   : TDocCommentRegion;
   HasBest: Boolean          ;
 begin
   HasBest:= False;
   // ADocRegions is sorted by StartLine ascending.
-  for I:= 0 to ADocRegions.Count - 1 do
+  for var Item in ADocRegions do
   begin
-    if (not ACaptureLoose) and (ADocRegions[I].Kind in [dckLooseLine, dckLooseBlock]) then Continue;
+    if (not ACaptureLoose) and (Item.Kind in [dckLooseLine, dckLooseBlock]) then Continue;
     // v(ADP3 T3j review round 1): the window is now the SHARED
     // DocRegionInGapWindow (DRagLint.Core.Model) -- same arithmetic, one
     // declaration. Control flow deliberately unchanged: pick the last region
     // satisfying the window, THEN apply the declaration guard to it below.
-    if DocRegionInGapWindow(EndPastBanners(ALines, ADocRegions[I].EndLine), ASymStartLine, AAllowGap) then
+    if DocRegionInGapWindow(EndPastBanners(ALines, Item.EndLine), ASymStartLine, AAllowGap) then
     begin
-      Best:= ADocRegions[I];
+      Best:= Item;
       HasBest:= True;
     end;
-    if ADocRegions[I].StartLine > ASymStartLine then Break;
+    if Item.StartLine > ASymStartLine then Break;
   end;
   // Intervening-declaration check: reject Best when some OTHER symbol starts
   // strictly between Best.EndLine and ASymStartLine. v(ADP3 T3j review round 1):
   // now the SHARED NoDeclarationInGap, which `document --strip` reads too, so
   // the apply and strip paths can no longer drift apart -- the T3j defect was
   // Doc.Strip copying the window above WITHOUT this guard.
-  if HasBest and (not NoDeclarationInGap(Best.EndLine, ASymStartLine, ASymStartLines)) then
+  if HasBest and not NoDeclarationInGap(Best.EndLine, ASymStartLine, ASymStartLines) then
     HasBest:= False;
   // v(session 73): a merged run of /// lines can hold MORE THAN ONE doc block.
   // Only the trailing one is this declaration's; see NarrowToTrailingDocBlock.
@@ -1160,7 +1159,7 @@ begin
   AHasDoc:= False;
 
   Path:= AStore.GetFilePath(ASym.FileId);
-  if (Path = '') or (not TFile.Exists(Path)) then Exit;
+  if (Path = '') or not TFile.Exists(Path) then Exit;
   AFound:= True;
 
   TMonitor.Enter(GExistingDocLock);
@@ -1181,7 +1180,7 @@ begin
     // apply/strip asymmetry this task exists to prevent.
     Region:= FindDocRegionAbove(GExistingDocRegions, ASym.StartLine, DOC_ALLOW_GAP, False,
       GExistingDocStarts, GExistingDocLines);
-    if (Region.Kind <> TDocCommentKind(-1)) and (not RegionGluedToCode(GExistingDocSrc, Region)) then
+    if (Region.Kind <> TDocCommentKind(-1)) and not RegionGluedToCode(GExistingDocSrc, Region) then
     begin
       Result := TDocCommentParser.Dispatch(Region);
       AHasDoc:= True;
@@ -1288,7 +1287,7 @@ begin
   Path:= AStore.GetFilePath(ASym.FileId);
   Result.FilePath:= Path;
   Result.Line    := ASym.StartLine;
-  if (Path = '') or (not TFile.Exists(Path)) then Exit;
+  if (Path = '') or not TFile.Exists(Path) then Exit;
 
   Src:= TSourceFile.ReadAllText(Path);
 
@@ -1632,7 +1631,7 @@ begin
     runs before it, without that gate -- daUnchanged touches nothing, so a
     human's text is at no risk either way, and the writer that cannot see
     those facts keeps them. }
-  if Existing.HasContent and (not Merged.Contains(AUTO_BEGIN))
+  if Existing.HasContent and not Merged.Contains(AUTO_BEGIN)
      and (TSharedFacts.HoldsForeignInboundEntries(TSharedFacts.StoredBlockBody(Existing.Remarks), AStore)
           or TSharedFacts.IsLegacyPureOnlyBody(TSharedFacts.StoredBlockBody(Existing.Remarks))) then
   begin

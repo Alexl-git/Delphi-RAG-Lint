@@ -117,12 +117,6 @@ type
     property Texts: TArray<TGpdText> read FTexts;
   end;
 
-/// <summary>Applies hunks to the lines of an object.</summary>
-/// <param name="pBefore">The lines as the DFM has them.</param>
-/// <param name="pHunks">The hunks to apply; they never overlap.</param>
-/// <returns>The lines after: in From order, an insertion before a replacement at the same line, else id order.</returns>
-function ComposeGpdHunks(const pBefore: TArray<string>; const pHunks: TArray<TGpdHunk>): TArray<string>;
-
 implementation
 
 uses
@@ -154,15 +148,17 @@ begin
 end;
 
 function LinesOf(pArray: TJSONArray): TArray<string>;
-var
-  VI: Integer;
 begin
   Result := nil;
   if pArray <> nil then
-    for VI := 0 to pArray.Count - 1 do
-      Result := Result + [pArray.Items[VI].Value];
+    for var Item in pArray do
+      Result := Result + [Item.Value];
 end;
 
+/// <summary>Applies hunks to the lines of an object.</summary>
+/// <param name="pBefore">The lines as the DFM has them.</param>
+/// <param name="pHunks">The hunks to apply; they never overlap.</param>
+/// <returns>The lines after: in From order, an insertion before a replacement at the same line, else id order.</returns>
 function ComposeGpdHunks(const pBefore: TArray<string>; const pHunks: TArray<TGpdHunk>): TArray<string>;
 var
   VSorted: TArray<TGpdHunk>;
@@ -214,7 +210,7 @@ var
   VValue: TJSONValue;
   VRoot, VItem, VHunkItem: TJSONObject;
   VChanges, VNotes, VProps, VTexts, VHunks, VIds: TJSONArray;
-  VI, VJ, VAt: Integer;
+  VI, VAt: Integer;
   VRow: TGpdRow;
   VText: TGpdText;
   VHunk: TGpdHunk;
@@ -240,7 +236,7 @@ begin
     if VChanges <> nil then
       for VI := 0 to VChanges.Count - 1 do
       begin
-        VItem := VChanges.Items[VI] as TJSONObject;
+        VItem := VChanges[VI] as TJSONObject;
         VRow := Default(TGpdRow);
         VRow.Id := IntOf(VItem, 'id');
         VRow.Op := StrOf(VItem, 'op');
@@ -251,15 +247,15 @@ begin
         VRow.Repository := StrOf(VItem, 'new');
         VRow.Blocked := StrOf(VItem, 'blocked');
         if (VNotes <> nil) and (VI < VNotes.Count) then
-          VRow.Note := VNotes.Items[VI].Value;
+          VRow.Note := VNotes[VI].Value;
         FRows := FRows + [VRow];
         FTicked := FTicked + [(VRow.Blocked = '') and (VItem.GetValue('checked') is TJSONBool)
           and TJSONBool(VItem.GetValue('checked')).AsBoolean];
       end;
     if VProps <> nil then
-      for VI := 0 to VProps.Count - 1 do
+      for var OneItem in VProps do
       begin
-        VItem := VProps.Items[VI] as TJSONObject;
+        VItem := OneItem as TJSONObject;
         VAt := IndexOf(IntOf(VItem, 'id'));
         if VAt < 0 then
           Continue;
@@ -278,25 +274,25 @@ begin
         VIds := ArrOf(VItem, 'requires');
         VRow.Requires := nil;
         if VIds <> nil then
-          for VJ := 0 to VIds.Count - 1 do
-            VRow.Requires := VRow.Requires + [VIds.Items[VJ].AsType<Integer>];
+          for var Entry in VIds do
+            VRow.Requires := VRow.Requires + [Entry.AsType<Integer>];
         FRows[VAt] := VRow;
         FTicked[VAt] := False;
       end;
     VTexts := ArrOf(VRoot, 'dfmText');
     if VTexts <> nil then
-      for VI := 0 to VTexts.Count - 1 do
+      for var Elem in VTexts do
       begin
-        VItem := VTexts.Items[VI] as TJSONObject;
+        VItem := Elem as TJSONObject;
         VText := Default(TGpdText);
         VText.ObjectName := StrOf(VItem, 'object');
         VText.ObjClass := StrOf(VItem, 'class');
         VText.Before := LinesOf(ArrOf(VItem, 'before'));
         VHunks := ArrOf(VItem, 'hunks');
         if VHunks <> nil then
-          for VJ := 0 to VHunks.Count - 1 do
+          for var Item in VHunks do
           begin
-            VHunkItem := VHunks.Items[VJ] as TJSONObject;
+            VHunkItem := Item as TJSONObject;
             VHunk.Id := IntOf(VHunkItem, 'id');
             VHunk.From := IntOf(VHunkItem, 'from');
             VHunk.LineTo := IntOf(VHunkItem, 'to');

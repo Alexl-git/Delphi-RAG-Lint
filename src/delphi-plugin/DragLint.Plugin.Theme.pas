@@ -64,19 +64,6 @@ procedure ApplyIdeTheme(AForm: TCustomForm; AFormClass: TCustomFormClass);
 /// </remarks>
 function ThemedColor(ASystemColor: TColor): TColor;
 
-/// <summary>True when the IDE is currently running a dark theme.</summary>
-/// <returns>True if the themed window background is dark.</returns>
-/// <remarks>
-/// Decided from the themed clWindow's luminance rather than a theme
-/// NAME: names are not a stable contract and a user can install their own.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: ColorToRGB, DragLint.Plugin.Theme.ThemedColor, GetBValue, GetGValue, GetRValue</para>
-/// <para>Returns: ((GetRValue(Rgb) * 299) + (GetGValue(Rgb) * 587) + (GetBValue(Rgb) * 114)) div 1000 &lt; 128</para>
-/// <seealso cref="DragLint.Plugin.Theme.ThemedColor"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function IsDarkTheme: Boolean;
-
 /// <summary>A status colour guaranteed readable against the themed background.</summary>
 /// <param name="ABase">The intended colour, e.g. clRed for a failure.</param>
 /// <returns>ABase, or a lightened/darkened variant meeting WCAG 4.5:1.</returns>
@@ -282,6 +269,17 @@ begin
   end;
 end;
 
+/// <summary>True when the IDE is currently running a dark theme.</summary>
+/// <returns>True if the themed window background is dark.</returns>
+/// <remarks>
+/// Decided from the themed clWindow's luminance rather than a theme
+/// NAME: names are not a stable contract and a user can install their own.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: ColorToRGB, DragLint.Plugin.Theme.ThemedColor, GetBValue, GetGValue, GetRValue</para>
+/// <para>Returns: ((GetRValue(Rgb) * 299) + (GetGValue(Rgb) * 587) + (GetBValue(Rgb) * 114)) div 1000 &lt; 128</para>
+/// <seealso cref="DragLint.Plugin.Theme.ThemedColor"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsDarkTheme: Boolean;
 var
   Bg : TColor;

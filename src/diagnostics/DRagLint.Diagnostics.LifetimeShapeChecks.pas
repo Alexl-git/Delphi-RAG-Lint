@@ -21,8 +21,7 @@ unit DRagLint.Diagnostics.LifetimeShapeChecks;
 interface
 
 uses
-  System.SysUtils
-  , DRagLint.Core.Model
+  DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
 
@@ -75,7 +74,8 @@ type
 implementation
 
 uses
-  System.RegularExpressions, DRagLint.Core.NameRegEx
+  System.SysUtils
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache

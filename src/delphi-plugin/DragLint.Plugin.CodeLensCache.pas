@@ -451,7 +451,6 @@ function ParseSurfaceForMethods(const AOutput: string): TArray<TMethodEntry>;
 var
   Lines  : TStringList        ;
   List   : TList<TMethodEntry>;
-  i      : Integer            ;
   L      : string             ;
   Parts  : TArray<string>     ;
   KindStr: string             ;
@@ -466,9 +465,9 @@ begin
     Lines:= TStringList.Create;
     try
       Lines.Text:= AOutput;
-      for i:= 0 to Lines.Count - 1 do
+      for var LItem in Lines do
       begin
-        L:= Trim(Lines[i]);
+        L:= Trim(LItem);
         if L = '' then Continue;
         if (L[1] = '-') or (L[1] = '[') then Continue;
 
@@ -584,12 +583,12 @@ begin
   SetLength(ALines , Arr.Count);
   SetLength(ACounts, Arr.Count);
   for var I:= 0 to Arr.Count - 1 do
-    if Arr.Items[I] is TJSONObject then
+    if Arr[I] is TJSONObject then
     begin
-      ALines [I]:= TJSONObject(Arr.Items[I]).GetValue<Integer>('line' , -1);
-      ACounts[I]:= TJSONObject(Arr.Items[I]).GetValue<Integer>('count', 0 );
+      ALines [I]:= TJSONObject(Arr[I]).GetValue<Integer>('line' , -1);
+      ACounts[I]:= TJSONObject(Arr[I]).GetValue<Integer>('count', 0 );
       if ACounts[I] = 0 then
-        ACounts[I]:= PackUncalled(TJSONObject(Arr.Items[I]).GetValue<Integer>('possible', 0), TJSONObject(Arr.Items[I]).GetValue<Integer>('events', 0));
+        ACounts[I]:= PackUncalled(TJSONObject(Arr[I]).GetValue<Integer>('possible', 0), TJSONObject(Arr[I]).GetValue<Integer>('events', 0));
     end
     else ALines[I]:= -1;
   SetLength(AImpls, Length(ALines));
@@ -599,19 +598,19 @@ begin
     (line, title) objects, merged the same way. An older engine sends neither. }
   Arr:= ReplyArray(TJSONObject(AReply), 'implementors');
   if Arr <> nil then
-    for var J:= 0 to Arr.Count - 1 do
-      if Arr.Items[J] is TJSONObject then
+    for var Elem in Arr do
+      if Elem is TJSONObject then
       begin
-        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Arr.Items[J]).GetValue<Integer>('line', -1));
-        AImpls[Hit]:= TJSONObject(Arr.Items[J]).GetValue<Integer>('count', 0);
+        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Elem).GetValue<Integer>('line', -1));
+        AImpls[Hit]:= TJSONObject(Elem).GetValue<Integer>('count', 0);
       end;
   Arr:= ReplyArray(TJSONObject(AReply), 'exceptions');
   if Arr <> nil then
-    for var J:= 0 to Arr.Count - 1 do
-      if Arr.Items[J] is TJSONObject then
+    for var Item in Arr do
+      if Item is TJSONObject then
       begin
-        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Arr.Items[J]).GetValue<Integer>('line', -1));
-        AExcs[Hit]:= TJSONObject(Arr.Items[J]).GetValue<string>('title', '');
+        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Item).GetValue<Integer>('line', -1));
+        AExcs[Hit]:= TJSONObject(Item).GetValue<string>('title', '');
       end;
 end; // function
 
@@ -684,13 +683,10 @@ var
 begin
   while FOrder.Count > FMaxFiles do
   begin
-    Victim:= FOrder[FOrder.Count - 1];
+    Victim:= FOrder.Last;
     FOrder.Delete(FOrder.Count - 1);
-    if FByFile.TryGetValue(Victim, Inner) then
-    begin
-      Inner.Free;
-      FByFile.Remove(Victim);
-    end;
+    Inner:= FByFile.ExtractPair(Victim).Value;
+    Inner.Free;
   end;
 end;
 

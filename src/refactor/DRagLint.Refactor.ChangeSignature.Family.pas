@@ -140,7 +140,7 @@ function GatherCsFamily(const pStore, pLibrary: ISymbolStore; pTargetId: Int64):
 implementation
 
 uses
-  System.SysUtils, System.Variants, System.StrUtils, System.Generics.Defaults,
+  System.SysUtils, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors;
 
 const

@@ -67,6 +67,9 @@ type
     /// <summary>resolve-dbs --project of a project no manifest section includes: one document that says so.</summary>
     [Test]
     procedure ResolveDbsAnswersForAnUnknownProject;
+    /// <summary>export enums --output: the summary line counts the enums, not only their values.</summary>
+    [Test]
+    procedure ExportEnumsCountsTheEnums;
   end;
 
 implementation
@@ -319,6 +322,20 @@ end;
 procedure TDLV280json28Test.TearDownFixture;
 begin
   TDLWorkDir.Drop(FW.Work);
+end;
+
+procedure TDLV280json28Test.ExportEnumsCountsTheEnums;
+begin
+  var Fx: TD4Fx:= TD4.NewFx('js28enums');
+  try
+    TD4.Put(Fx, 'E.dpr', ['program E;', 'uses', '  uE in ''uE.pas'';', 'begin', 'end.']);
+    TD4.Put(Fx, 'uE.pas', ['unit uE;', 'interface', 'type', '  TColour = (coRed, coBlue, coGreen);', '  TSide = (sdLeft, sdRight);', 'implementation', 'end.']);
+    Assert.AreEqual(0, TD4.IndexProject(Fx, 'E.dpr'), 'the enum fixture did not index');
+    var Run: TDLRunResult:= TDLEngine.Run(['export', 'enums', '--db', Fx.Db, '--output', TPath.Combine(Fx.Work, 'enums.sql')], Fx.Dir);
+    Assert.Contains(Run.StdOut, 'Wrote 5 enum value row(s) (2 enums)');
+  finally
+    TDLWorkDir.Drop(Fx.Work);
+  end;
 end;
 
 procedure TDLV280json28Test.UnknownFlagKeepsStdoutEmpty;

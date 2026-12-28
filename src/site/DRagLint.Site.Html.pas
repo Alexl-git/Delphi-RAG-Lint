@@ -8,8 +8,6 @@ unit DRagLint.Site.Html;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>Maps a cref (a qualified or short symbol name, as the doc comment wrote it) to the site-root-relative
@@ -158,6 +156,7 @@ function RenderDocBlock(const pDoc: TSiteDoc; const pResolve: TSiteLinkResolver;
 implementation
 
 uses
+  System.SysUtils,
   System.Character, System.RegularExpressions, System.Generics.Collections, System.StrUtils;
 
 const

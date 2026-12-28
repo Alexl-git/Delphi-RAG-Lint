@@ -149,7 +149,6 @@ uses
   FireDAC.Stan.Param,
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
-  FireDAC.Phys,
   FireDAC.Phys.FB,
   FireDAC.DApt,
   FireDAC.Comp.Client,

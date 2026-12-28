@@ -328,7 +328,6 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
-  , System.IOUtils
   , System.Math
   , System.StrUtils
   , DRagLint.V151.CMP.Support

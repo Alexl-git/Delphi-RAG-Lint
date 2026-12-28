@@ -26,7 +26,6 @@ interface
 
 uses
   System.SysUtils,
-  System.Classes,
   TreeSitter;
 
 type
@@ -311,8 +310,8 @@ type
 implementation
 
 uses
+  System.Classes,
   System.StrUtils,
-  System.IOUtils,
   System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,

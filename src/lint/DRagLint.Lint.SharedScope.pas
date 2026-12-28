@@ -7,7 +7,6 @@ unit DRagLint.Lint.SharedScope;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
@@ -620,6 +619,7 @@ function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.StrUtils,

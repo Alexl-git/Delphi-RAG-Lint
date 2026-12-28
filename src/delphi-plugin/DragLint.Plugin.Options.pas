@@ -34,7 +34,6 @@ uses
   System.SysUtils
   , System.Classes
   , Vcl.Forms
-  , Vcl.Controls
   , ToolsAPI
   , DragLint.Plugin.OptionsFrames
   , DragLint.Plugin.AiOptionsFrame

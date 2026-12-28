@@ -3,7 +3,7 @@ unit DRagLint.Output.ExitCode;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Model;
+  DRagLint.Core.Model;
 
 /// <summary>Computes a process exit code from the surviving findings and the
 /// --fail-on policy.</summary>
@@ -27,6 +27,9 @@ uses
 function ExitCodeFor(const AFindings: TArray<TLintFinding>; const AFailOn: string; ADefaultCode: Integer): Integer;
 
 implementation
+
+uses
+  System.SysUtils;
 
 /// <summary>Numeric rank of a drag-lint severity for ordering/comparison.
 /// error=3, warning=2, info=1, hint/unknown=0.</summary>

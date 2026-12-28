@@ -79,30 +79,6 @@ procedure StartFanOut;
 /// </remarks>
 procedure ShutdownFanOut;
 
-/// <summary>Launches a fan-out for AUnitPath at AGeneration.</summary>
-/// <param name="AUnitPath">The unit whose interface changed.</param>
-/// <param name="ABufferText">Its unsaved text, snapshotted by the caller on
-/// the main thread.</param>
-/// <param name="AGeneration">The launch token from the gate; travels with the
-/// run and decides whether its result is still wanted.</param>
-/// <returns>True if a run started (or was deliberately skipped); False only if
-/// the caller should retry on a later tick.</returns>
-/// <remarks>
-/// Main thread. Supersedes a run already in flight -- at the measured
-/// ~26 s/MB that is the NORMAL path for the largest ~1% of units, not an edge
-/// case.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.FanOut.StartFanOut (DragLint.Plugin.FanOut.pas)</para>
-/// <para>Calls: DragLint.Plugin.FanOut.LaunchRun, DragLint.Plugin.FanOut.Log, DragLint.Plugin.FanOutState.TTreeCompileTrigger.NoteEdit, DragLint.Plugin.Settings.LoadSettings</para>
-/// <para>Returns: True; LaunchRun(AUnitPath, ABufferText, AGeneration, False)</para>
-/// <seealso cref="DragLint.Plugin.FanOut.LaunchRun"/>
-/// <seealso cref="DragLint.Plugin.FanOut.Log"/>
-/// <seealso cref="DragLint.Plugin.FanOutState.TTreeCompileTrigger.NoteEdit"/>
-/// <seealso cref="DragLint.Plugin.Settings.LoadSettings"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function StartFanOutRun(const AUnitPath, ABufferText: string; AGeneration: Integer): Boolean;
-
 /// <summary>A save happened: reset the discard back-off and let the pending
 /// tier-3 compile go ahead.</summary>
 /// <param name="AFile">The saved file.</param>
@@ -553,6 +529,28 @@ begin
     end).Start;
 end;
 
+/// <summary>Launches a fan-out for AUnitPath at AGeneration.</summary>
+/// <param name="AUnitPath">The unit whose interface changed.</param>
+/// <param name="ABufferText">Its unsaved text, snapshotted by the caller on
+/// the main thread.</param>
+/// <param name="AGeneration">The launch token from the gate; travels with the
+/// run and decides whether its result is still wanted.</param>
+/// <returns>True if a run started (or was deliberately skipped); False only if
+/// the caller should retry on a later tick.</returns>
+/// <remarks>
+/// Main thread. Supersedes a run already in flight -- at the measured
+/// ~26 s/MB that is the NORMAL path for the largest ~1% of units, not an edge
+/// case.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.FanOut.StartFanOut (DragLint.Plugin.FanOut.pas)</para>
+/// <para>Calls: DragLint.Plugin.FanOut.LaunchRun, DragLint.Plugin.FanOut.Log, DragLint.Plugin.FanOutState.TTreeCompileTrigger.NoteEdit, DragLint.Plugin.Settings.LoadSettings</para>
+/// <para>Returns: True; LaunchRun(AUnitPath, ABufferText, AGeneration, False)</para>
+/// <seealso cref="DragLint.Plugin.FanOut.LaunchRun"/>
+/// <seealso cref="DragLint.Plugin.FanOut.Log"/>
+/// <seealso cref="DragLint.Plugin.FanOutState.TTreeCompileTrigger.NoteEdit"/>
+/// <seealso cref="DragLint.Plugin.Settings.LoadSettings"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function StartFanOutRun(const AUnitPath, ABufferText: string; AGeneration: Integer): Boolean;
 begin
   { The kill switch. This is the one drag-lint feature that starts a process

@@ -239,11 +239,12 @@ const
 begin
   TFile.WriteAllText(pPath, WIDE.Replace('z', pLetter).Replace('~', LINE_END), TEncoding.UTF8);
   var Run: TDLRunResult:= TDLEngine.Run(['lint', pPath, '--rule', pRule, '--json'], TPath.GetDirectoryName(pPath));
-  Result:= '';
+  var Lines: TArray<string>:= nil;
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Run.StdOut);
   try
     Assert.IsTrue(Doc is TJSONArray, Run.Both);
-    for var Item: TJSONValue in TJSONArray(Doc) do Result:= Result + ' ' + Item.GetValue<string>('start_line');
+    for var Item: TJSONValue in TJSONArray(Doc) do Lines:= Lines + [Item.GetValue<string>('start_line')];
+    Result:= string.Join(' ', Lines);
   finally
     Doc.Free;
   end;

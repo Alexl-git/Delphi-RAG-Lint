@@ -183,6 +183,9 @@ uses
   ;
 
 const
+  LOG_EVERY_TICKS = 20; { about every 5 s of the 250 ms timer }
+
+const
   DEBOUNCE_MS          = 700; { keystroke->lint (instant feedback) }
   SEMANTIC_DEBOUNCE_MS = 5000; { keystroke->semantic check (compiler; slower) }
   GHOST_IDLE_MS        = 3500; { keystroke->auto ghost-check (full-project compile of the unsaved buffer; heavy, so a longer pause) }
@@ -425,7 +428,6 @@ var
   Lines  : TStringList             ;
   Acc    : TList<TDragLintDiagItem>;
   D      : TDragLintDiagItem       ;
-  i      : Integer                 ;
   p       : Integer                ;
   LineNo  : Integer                ;
   ColNo   : Integer                ;
@@ -510,9 +512,8 @@ begin
   Lines:= TStringList.Create;
   try
     Lines.Text:= Output;
-    for i:= 0 to Lines.Count - 1 do
+    for Line in Lines do
     begin
-      Line:= Lines[i];
       { A line that does not yield a real location is NOT a finding. It used to
         become one, on line 1 of the user's file. }
       if not TryParseFindingLine(Line, LineNo, ColNo, Tag, Rest) then
@@ -529,7 +530,8 @@ begin
       end
       else
       begin
-        Rule:= ''; Msg:= Rest;
+        Rule:= '';
+        Msg:= Rest;
       end;
 
       D:= Default(TDragLintDiagItem);
@@ -578,7 +580,6 @@ var
   DObj     : TJSONValue              ;
   D        : TDragLintDiagItem       ;
   Acc      : TList<TDragLintDiagItem>;
-  i        : Integer                 ;
 begin
   SetLength(Result, 0);
   if (ACtx.BufferPath = '') or (ACtx.ExePath = '') then Exit;
@@ -618,10 +619,9 @@ begin
         if JArr = nil then Exit;
         Acc:= TList<TDragLintDiagItem>.Create;
         try
-          for i:= 0 to JArr.Count - 1 do
+          for JObj in JArr do
           begin
-            JObj:= JArr.Items[i];
-            if not (JObj is TJSONObject) then Continue;
+            if (JObj is not TJSONObject) then Continue;
             DObj:= TJSONObject(JObj);
             { 1.69: an error of ANOTHER file (the compile stopped there) is not an error of this unit: one note on line 1 names that file. }
             if IsOtherFileRow(TJSONObject(JObj), ACtx.FilePath) then Continue;
@@ -722,7 +722,8 @@ var
   Chunk : array[0..8191] of AnsiChar;
   SB    : TStringBuilder            ;
 begin
-  Result:= ''; AFilePath:= '';
+  Result:= '';
+  AFilePath:= '';
   if not Supports(BorlandIDEServices, IOTAEditorServices, ES) then Exit;
   Buf:= ES.TopBuffer;
   if Buf = nil then Exit;
@@ -862,13 +863,13 @@ begin
     { v0.47 diagnosis: prove the timer fires. Log the first 3 ticks, then every
       ~5s, with the gating state -- so a silent runner is visible in the log. }
     Inc(GHeartbeat);
-    if (GHeartbeat <= 3) or (GHeartbeat mod 20 = 0) then
+    if (GHeartbeat <= 3) or (GHeartbeat mod LOG_EVERY_TICKS = 0) then
       LiveLog(Format('runner: tick #%d busy=%s dirty=%s active=%s', [GHeartbeat, BoolToStr(FBusy, True), BoolToStr(FDirty, True), ExtractFileName(FLastActiveFile)]));
 
     Settings:= LoadSettings;
     if not Settings.AutoDiagnosticsOnSave then
     begin
-      if (GHeartbeat <= 3) or (GHeartbeat mod 20 = 0) then LiveLog('runner: SKIP -- AutoDiagnosticsOnSave is OFF');
+      if (GHeartbeat <= 3) or (GHeartbeat mod LOG_EVERY_TICKS = 0) then LiveLog('runner: SKIP -- AutoDiagnosticsOnSave is OFF');
       FDirty:= False;
       Exit;
     end;
@@ -915,12 +916,7 @@ begin
         conditions were silent, so "the fan-out never fired" was
         indistinguishable from "the poll never looked" -- and that is exactly
         the question a failed T1 asks. }
-      if not IsAnalysableFile(PollFile) then
-      begin
-        if GHeartbeat mod 20 = 0 then
-          LiveLog(Format('poll: SKIP -- [%s] is not ours to analyse (need a .pas outside the RAD Studio install)', [PollFile]));
-      end
-      else
+      if IsAnalysableFile(PollFile) then
       begin
         var HashNow: Cardinal:= CheapHash(Snap);
         if not SameText(PollFile, FLastHashFile) then
@@ -959,9 +955,7 @@ begin
         end;
         if FanFired then
         begin
-          if not Assigned(GFanOutHook) then
-            LiveLog('fanout: interface change settled but no hook is assigned -- skipped')
-          else
+          if Assigned(GFanOutHook) then
           begin
             LiveLog(Format('fanout: interface change settled -> launch gen %d for %s',
                            [FanGen, ExtractFileName(PollFile)]));
@@ -984,8 +978,15 @@ begin
               FFanOut.UndoLaunch;
               LiveLog('fanout: the hook declined to start -- launch taken back, will retry');
             end;
-          end;
+          end
+          else
+            LiveLog('fanout: interface change settled but no hook is assigned -- skipped');
         end;
+      end
+      else
+      begin
+        if GHeartbeat mod LOG_EVERY_TICKS = 0 then
+          LiveLog(Format('poll: SKIP -- [%s] is not ours to analyse (need a .pas outside the RAD Studio install)', [PollFile]));
       end; // if
     end; // if
 
@@ -1122,7 +1123,7 @@ begin
         QueueOwned(
           procedure
           var
-            ErrCount, WarnCount, j: Integer;
+            ErrCount, WarnCount: Integer;
           begin
             try
               { SUPERSEDED: an edit (or RequestRelint) arrived while this ran.
@@ -1145,9 +1146,9 @@ begin
                 RepaintEditViews;
                 ErrCount := 0;
                 WarnCount:= 0;
-                for j:= 0 to High(Diags) do
-                  if Diags[j].Severity = 1 then Inc(ErrCount)
-                  else if Diags[j].Severity = 2 then Inc(WarnCount);
+                for var Item in Diags do
+                  if Item.Severity = 1 then Inc(ErrCount)
+                  else if Item.Severity = 2 then Inc(WarnCount);
                 GLiveStatus:= Format('%d error(s), %d warning(s)', [ErrCount, WarnCount]);
               end;
             except
@@ -1272,8 +1273,8 @@ begin
 end;
 
 initialization
-  GLintProcLock:= TObject.Create;
-  GLiveCandidatesLock:= TObject.Create;
+  GLintProcLock:= TObject.Create;  // dl:ok global-set-in-initialization-never-freed@d622 -- not freed on purpose: a lint thread may still take the lock after this finalization, see the note there
+  GLiveCandidatesLock:= TObject.Create;  // dl:ok global-set-in-initialization-never-freed@5c2c -- not freed on purpose: a lint thread may still take the lock after this finalization, see the note there
   GLiveCandidates:= TDictionary<string, TArray<string>>.Create;
 
 finalization

@@ -31,7 +31,6 @@ unit DRagLint.Convert.Rules;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Convert.PropCache;
 
 const
@@ -627,6 +626,7 @@ implementation
 
 uses
   DRagLint.Core.DelphiName,
+  System.SysUtils,
   System.Math,
   System.StrUtils,
   System.Generics.Collections,

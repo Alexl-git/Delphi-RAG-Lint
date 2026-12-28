@@ -1,7 +1,7 @@
 unit DLT.T4ds7.Tyu1b;
 
 /// <summary>Twin of run_v167_TYU1B.ps1: which declarations of the PROJECT index keep the library type-use stream from offering a type_use its LIBRARY target: a scoped enum value never counts, a declaration in a project COPY of a library unit counts only for a site in that unit, and the oracle no longer offers a type declared in the IMPLEMENTATION section of a used unit; three phases (plain project unit, hand-written project_copies rows, rows removed again).</summary>
-/// <remarks>All 32 checks (1:1); since 2.11 a project declaration that the site cannot see does not hide the library type (P2, P4, P5, P9, P10 expected no target before). Fixture tests\fixtures\v167\tyu1b copied to a scratch folder, a private library DB, settings.conditionalCopies pinned off by a local .drag-lint.json; the project_copies rows are written by hand through the engine's sqlite3.dll (TT47.SqliteExec), as the runner does with a C# shim. Spawned engine. Category t4ds7.</remarks>
+/// <remarks>All 32 checks (1:1); since 2.11 a project declaration that the site cannot see does not hide the library type (P2, P4, P5, P9, P10 expected no target before). P9 and P10 therefore no longer prove that the pass clears its own target when the copy row goes: the answer is the same with and without the row. Fixture tests\fixtures\v167\tyu1b copied to a scratch folder, a private library DB, settings.conditionalCopies pinned off by a local .drag-lint.json; the project_copies rows are written by hand through the engine's sqlite3.dll (TT47.SqliteExec), as the runner does with a C# shim. Spawned engine. Category t4ds7.</remarks>
 
 interface
 

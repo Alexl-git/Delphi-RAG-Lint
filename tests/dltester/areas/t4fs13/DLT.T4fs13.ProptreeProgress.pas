@@ -250,9 +250,9 @@ begin
   end;
 
   var R: TRun:= RunArgs(['convert-apply', '--unit', pFx.P('fx\ProgForm.pas'), '--rules', Book, '--db', Db, '--progress-interval', '1']);
-  FRec.Add(IdD1, (R.Code = ExitUnknown) and R.Out.Contains('Unknown argument: --progress-interval') and not R.Out.Contains('"progress"'), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
+  FRec.Add(IdD1, (R.Code = ExitUnknown) and R.Out.Contains('unknown option --progress-interval') and not R.Out.Contains('"progress"'), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
   R:= RunArgs(['convert-validate', '--rules', Book, '--db', Db, '--progress-interval', '1']);
-  FRec.Add(IdD2, (R.Code = ExitUnknown) and R.Out.Contains('Unknown argument: --progress-interval') and not R.Out.Contains('"progress"'), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
+  FRec.Add(IdD2, (R.Code = ExitUnknown) and R.Out.Contains('unknown option --progress-interval') and not R.Out.Contains('"progress"'), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
   R:= RunArgs(['convert-validate', '--rules', Book, '--db', Db]);
   FRec.Add(IdD3, R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
 

@@ -8,7 +8,6 @@ interface
 
 uses
   System.Classes,
-  Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.Forms,
   Vcl.StdCtrls;

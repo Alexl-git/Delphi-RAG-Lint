@@ -19,9 +19,7 @@ implementation
 
 uses
   System.SysUtils,
-  System.Classes,
   System.UITypes,
-  Vcl.Dialogs,
   ToolsAPI,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.DiagnosticCache,
@@ -117,13 +115,14 @@ begin
   Problem:= '';
   Rule:= '';
   Exe:= EngineExeOrEmpty;
-  if not CaretPosition(FileName, Line0) then Problem:= 'put the caret on the finding''s line in an editor first.'
-  else
+  if CaretPosition(FileName, Line0) then
   begin
     Rule:= RuleAtLine(FileName, Line0);
     if Rule = '' then Problem:= Format('no drag-lint finding on line %d.', [Line0 + 1])
     else if Exe = '' then Problem:= 'no engine found.';
-  end;
+  end
+  else
+    Problem:= 'put the caret on the finding''s line in an editor first.';
   if Problem <> '' then
   begin
     IdeShowMessage('drag-lint: ' + Problem);

@@ -226,7 +226,6 @@ begin
       begin
         S:= Rest;
         Changed:= True;
-        Continue;
       end;
     end;
   end;
@@ -399,12 +398,10 @@ var
   N: Integer;
 
   function IsTaken(const AName: string): Boolean;
-  var
-    I: Integer;
   begin
     Result:= False;
-    for I:= 0 to High(ATaken) do
-      if SameText(ATaken[I], AName) then Exit(True);
+    for var Item in ATaken do
+      if SameText(Item, AName) then Exit(True);
   end;
 
 begin

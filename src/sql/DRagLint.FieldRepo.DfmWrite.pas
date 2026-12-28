@@ -183,7 +183,7 @@ type
     /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure Fail(const pMessage: string);
+    procedure Fail(const pMessage: string); noreturn;
     /// <param name="pPos"><!-- drag-lint:auto type -->Integer</param>
     /// <param name="pLen"><!-- drag-lint:auto type -->Integer</param>
     /// <param name="pText"><!-- drag-lint:auto type -->const string</param>
@@ -426,7 +426,7 @@ type
     /// <param name="pCode">Refusal code.</param>
     /// <param name="pMessage">Text for the user.</param>
     /// <exception cref="EDfmWriteRefusal">Always.</exception>
-    procedure Refuse(const pCode, pMessage: string);
+    procedure Refuse(const pCode, pMessage: string); noreturn;
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -3260,11 +3260,11 @@ begin
   VIndent := if Length(VDecls) = 0 then IndentAt(VStart) + STEP else IndentAt(VDecls[0].Start);
   { the last named declaration wins over the last of all }
   for VPass := 0 to 1 do
-    for VI := 0 to High(VDecls) do
-      if ((VPass = 0) or MatchText(VDecls[VI].Name, pAfter)) and IsSafePlace(FTokens[VHeader].Pos, VStop, LineEnd(VDecls[VI].Finish)) then
+    for var Item in VDecls do
+      if ((VPass = 0) or MatchText(Item.Name, pAfter)) and IsSafePlace(FTokens[VHeader].Pos, VStop, LineEnd(Item.Finish)) then
       begin
-        VStart := VDecls[VI].Start;
-        VFinish := VDecls[VI].Finish;
+        VStart := Item.Start;
+        VFinish := Item.Finish;
         VIndent := IndentAt(VStart);
       end;
   if not IsSafePlace(FTokens[VHeader].Pos, VStop, LineEnd(VFinish)) then

@@ -110,22 +110,6 @@ type
 /// </remarks>
 function ApplyMcpConfig(const pRequest: TMcpConfigRequest): TMcpConfigResult;
 
-/// <summary>The entry this verb writes, as compact JSON text (the paste hint).</summary>
-/// <param name="pClient">Claude Code entries carry "env":{}; VS Code entries do not.</param>
-/// <param name="pEngine">The command, written as given.</param>
-/// <param name="pDbPath">'' gives args ["serve"], else ["serve","--db",pDbPath].</param>
-/// <returns>{"type":"stdio","command":...,"args":[...]} (+ "env":{} for Claude Code).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.MCP.ClientConfig.ApplyCore (DRagLint.MCP.ClientConfig.pas)</para>
-/// <para>Calls: DRagLint.MCP.ClientConfig.BuildEntry, System.JSON.TJSONAncestor.ToJSON/0</para>
-/// <para>Returns: Entry.ToJSON</para>
-/// <seealso cref="DRagLint.MCP.ClientConfig.BuildEntry"/>
-/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function McpEntryText(pClient: TMcpClient; const pEngine, pDbPath: string): string;
-
 /// <summary>Entry point of `drag-lint mcp-config`; parses ParamStr(2..) itself.</summary>
 /// <returns>The worst exit code over the targets; 2 with usage on stderr when no target is named, for an unknown
 /// flag, a flag missing its value, --config-path with other than exactly one target, or an invalid --name. A --db
@@ -173,6 +157,7 @@ function RunInitVerbFromCommandLine: Integer;
 
 implementation
 uses
+  DRagLint.Core.CliError,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
@@ -255,7 +240,7 @@ begin
   FCode:= pCode;
 end;
 
-procedure Stop(pCode: Integer; const pMsg: string);
+procedure Stop(pCode: Integer; const pMsg: string); noreturn;
 begin
   raise EMcpConfigStop.CreateCode(pCode, pMsg);
 end;
@@ -287,6 +272,20 @@ begin
   if pClient = mcClaudeCode then Result.AddPair('env', TJSONObject.Create);
 end;
 
+/// <summary>The entry this verb writes, as compact JSON text (the paste hint).</summary>
+/// <param name="pClient">Claude Code entries carry "env":{}; VS Code entries do not.</param>
+/// <param name="pEngine">The command, written as given.</param>
+/// <param name="pDbPath">'' gives args ["serve"], else ["serve","--db",pDbPath].</param>
+/// <returns>{"type":"stdio","command":...,"args":[...]} (+ "env":{} for Claude Code).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.MCP.ClientConfig.ApplyCore (DRagLint.MCP.ClientConfig.pas)</para>
+/// <para>Calls: DRagLint.MCP.ClientConfig.BuildEntry, System.JSON.TJSONAncestor.ToJSON/0</para>
+/// <para>Returns: Entry.ToJSON</para>
+/// <seealso cref="DRagLint.MCP.ClientConfig.BuildEntry"/>
+/// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function McpEntryText(pClient: TMcpClient; const pEngine, pDbPath: string): string;
 begin
   var Entry:= BuildEntry(pClient, pEngine, pDbPath);
@@ -469,11 +468,11 @@ end;
 function SameArgs(pHave: TJSONValue; pArgs: TJSONArray): Boolean;
 begin
   if pHave = nil then Exit(pArgs.Count = 0);
-  if pHave is not TJSONArray then Exit((pArgs.Count = 1) and (pHave.Value = pArgs.Items[0].Value));
+  if pHave is not TJSONArray then Exit((pArgs.Count = 1) and (pHave.Value = pArgs[0].Value));
   var HaveArr:= TJSONArray(pHave);
   Result:= HaveArr.Count = pArgs.Count;
   for var I:= 0 to HaveArr.Count - 1 do
-    if Result and (HaveArr.Items[I].Value <> pArgs.Items[I].Value) then Result:= False;
+    if Result and (HaveArr[I].Value <> pArgs[I].Value) then Result:= False;
 end;
 
 { The part of an entry that decides "same server": type (absent = stdio), command (case-insensitive), args (exact). }
@@ -828,7 +827,7 @@ begin
     var Flag:= ParamStr(I);
     var Which: TMcpConfigFlag;
     var Value:= '';
-    if not FindFlag(Flag, Which) then Result:= 'unknown flag: ' + Flag
+    if not FindFlag(Flag, Which) then Result:= UnknownOptionText(Flag, ParamStr(1))
     else if Which in VALUE_FLAGS then
     begin
       if I = ParamCount then Result:= Flag + ' needs a value'
@@ -941,7 +940,7 @@ begin
         else pReq.AppDataDir:= ParamStr(I);
       end;
     end
-    else Result:= 'unknown flag: ' + Flag;
+    else Result:= UnknownOptionText(Flag, ParamStr(1));
     Inc(I);
   end;
   if (Result = '') and (pReq.Project = '') then Result:= 'name the project: --project <file.dproj>';

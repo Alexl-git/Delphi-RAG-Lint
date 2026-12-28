@@ -14,7 +14,6 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , System.Generics.Collections
-  , System.StrUtils
   ;
 
 type
@@ -233,6 +232,7 @@ implementation
 
 uses
   DRagLint.Core.NameRegEx,
+  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks;
 

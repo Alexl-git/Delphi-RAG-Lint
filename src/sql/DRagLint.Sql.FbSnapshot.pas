@@ -28,10 +28,7 @@ unit DRagLint.Sql.FbSnapshot;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System  .Generics.Collections
-  , FireDAC .Comp    .Client
+  FireDAC .Comp    .Client
   , FireDAC .Stan    .Intf
   , FireDAC .Stan    .Def
   , FireDAC .Stan    .Async
@@ -96,7 +93,10 @@ type
 implementation
 
 uses
-  Data.DB
+  System.Generics.Collections
+  , System.Classes
+  , System.SysUtils
+  , Data.DB
   , FireDAC.Stan.Param
   , DRagLint.Core.FileTime { NowUnixUtc }
   , DRagLint.Sql.FbConnString
@@ -469,7 +469,7 @@ begin
     end; // try
   finally
     RelMap.Free;
-    if FbConn <> nil then FbConn.Free;
+    FbConn.Free;
   end; // try
 end; // begin
 

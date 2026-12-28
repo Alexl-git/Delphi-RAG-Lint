@@ -3,7 +3,7 @@ unit DRagLint.Report.Deps;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, System.Generics.Defaults,
+  System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.Interfaces;
 
 type
@@ -225,6 +225,7 @@ function BuildDepsReport(const AStores: TArray<ISymbolStore>;
 implementation
 
 uses
+  System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.Storage.SQLite;
 
@@ -529,7 +530,7 @@ begin
 
   { Skip project-to-project edges entirely (not external deps). A resolved
     target is "project" when it is NOT a library path. }
-  if Resolved and (not IsLibraryPath(ResolvedPath)) then Exit;
+  if Resolved and not IsLibraryPath(ResolvedPath) then Exit;
 
   if not AExternals.TryGetValue(AEdge.UnitNameNorm, Acc) then
   begin
@@ -616,7 +617,7 @@ begin
       { Only continue BFS through project files (external/library targets
         are dead ends for further transitive discovery here). }
       IsProjSrc:= (Item.FileId >= 0) and (Item.FileId < AAllFiles.Count) and
-        (not IsLibraryPath(AAllFiles[Item.FileId].Path));
+        not IsLibraryPath(AAllFiles[Item.FileId].Path);
       if not IsProjSrc then Continue;
       if not AEdges.TryGetValue(Integer(Item.FileId), EdgeList) then Continue;
 
@@ -710,7 +711,7 @@ begin
         library path, matching NamePattern if set. }
       if (not AOpts.AllSources) and (SourceMeta.StoreIndex <> 0) then Continue;
       if IsLibraryPath(SourceMeta.Path) then Continue;
-      if (NamePatLower <> '') and (Pos(NamePatLower, SourceMeta.Stem) = 0) then Continue;
+      if (NamePatLower <> '') and not SourceMeta.Stem.Contains(NamePatLower) then Continue;
       WalkBfs(AllFiles, Edges, GlobalIdx, MaxDepth, Externals, EdgeList, ShortestPath);
     end;
 
@@ -812,22 +813,24 @@ begin
     Result.Summary.ExternalUnitCount:= Length(ExtOut);
     Result.Summary.ExternalEdgeCount:= Length(EdgeArr);
 
-    SetLength(Result.Summary.GroupCounts, 0);
+    var Used: Integer:= 0;
+    SetLength(Result.Summary.GroupCounts, Length(GroupTally));
     for G:= Low(TDepsGroup) to High(TDepsGroup) do
       if GroupTally[G].UnitCount > 0 then
       begin
-        SetLength(Result.Summary.GroupCounts, Length(Result.Summary.GroupCounts) + 1);
-        Result.Summary.GroupCounts[High(Result.Summary.GroupCounts)]:= GroupTally[G];
+        Result.Summary.GroupCounts[Used]:= GroupTally[G];
+        Inc(Used);
       end;
+    SetLength(Result.Summary.GroupCounts, Used);
   finally
     for G:= Low(TDepsGroup) to High(TDepsGroup) do
-      if ProjUnitsPerGroup[G] <> nil then ProjUnitsPerGroup[G].Free;
-    if ShortestPath <> nil then ShortestPath.Free;
-    if EdgeList     <> nil then EdgeList    .Free;
-    if Externals    <> nil then Externals   .Free;
-    if Edges        <> nil then Edges       .Free;
-    if StemToGlobal <> nil then StemToGlobal.Free;
-    if AllFiles     <> nil then AllFiles    .Free;
+      ProjUnitsPerGroup[G].Free;
+    ShortestPath.Free;
+    EdgeList.Free;
+    Externals.Free;
+    Edges.Free;
+    StemToGlobal.Free;
+    AllFiles.Free;
   end;
 end;
 

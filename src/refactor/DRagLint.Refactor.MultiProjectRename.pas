@@ -1294,7 +1294,6 @@ end; // function
   built ONCE, from the first opened owner that resolved it. }
 function PlanLocal(const AStates: TArray<TOwnerState>; const ALibraries: TArray<ISymbolStore>; const ABase: TNamingTarget): TTargetPlan;
 var
-  I          : Integer       ;
   T          : TNamingTarget ;
   FreeNames  : TArray<string>;
   Skipped    : Integer       ;
@@ -1307,40 +1306,40 @@ begin
   if Length(ABase.Candidates) > 0 then Result.NewName:= ABase.Candidates[0];
   Result.Owners:= OwnerReports(AStates, nil, '');
   Result.Reason:= 'no owning index could be opened';
-  for I:= 0 to High(AStates) do
-    if (AStates[I].Store <> nil) and FindTarget(AStates[I].Targets, ABase.Key, T) then
+  for var Item in AStates do
+    if (Item.Store <> nil) and FindTarget(Item.Targets, ABase.Key, T) then
     begin
       { A preview's stale owner (ofStale): its stale results do not drop the
         target -- the plan is provisional and the apply re-plans (Ruling 12). }
-      Provisional:= AStates[I].Report.Freshness = ofStale;
-      FreeNames  := FreeCandidates(AStates[I].Store, T);
-      if StaleTolerated(AStates[I], T.Status) then
+      Provisional:= Item.Report.Freshness = ofStale;
+      FreeNames  := FreeCandidates(Item.Store, T);
+      if StaleTolerated(Item, T.Status) then
       begin
         Result.Decision:= rdApply;
         Result.Reason  := '';
-        Result.Owners  := [AStates[I].Report];
+        Result.Owners  := [Item.Report];
       end
-      else if T.Status <> tsReady then Result.Reason:= ProjectReason(AStates[I].Report.Owner, StatusText(T.Status))
-      else if Length(FreeNames) = 0 then Result.Reason:= ProjectReason(AStates[I].Report.Owner, StatusText(tsAllCandidatesTaken))
+      else if T.Status <> tsReady then Result.Reason:= ProjectReason(Item.Report.Owner, StatusText(T.Status))
+      else if Length(FreeNames) = 0 then Result.Reason:= ProjectReason(Item.Report.Owner, StatusText(tsAllCandidatesTaken))
       else
       begin
         Result.NewName:= FreeNames[0];
-        Result.Edits  := BuildTargetEdits(AStates[I].Store, ALibraries, T, FreeNames[0], Skipped, Refused);
+        Result.Edits  := BuildTargetEdits(Item.Store, ALibraries, T, FreeNames[0], Skipped, Refused);
         if (Refused <> '') and not Provisional then
         begin
           Result.Edits := nil;
-          Result.Reason:= ProjectReason(AStates[I].Report.Owner, Refused);
+          Result.Reason:= ProjectReason(Item.Report.Owner, Refused);
         end
         else if ((Skipped > 0) or (Length(Result.Edits) = 0)) and not Provisional then
         begin
           Result.Edits := nil;
-          Result.Reason:= ProjectReason(AStates[I].Report.Owner, 'no edit could be placed (stale index)');
+          Result.Reason:= ProjectReason(Item.Report.Owner, 'no edit could be placed (stale index)');
         end
         else
         begin
           Result.Decision:= rdApply;
           Result.Reason  := '';
-          Result.Owners  := [AStates[I].Report];
+          Result.Owners  := [Item.Report];
         end;
       end;
       Break;

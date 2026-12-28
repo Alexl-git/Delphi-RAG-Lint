@@ -160,7 +160,7 @@ begin
     var R: TInitRun:= InitRun(Eng, E64, []);
     FRec.Add(ID_U1, (R.Code = EXIT_USAGE) and R.Err.Contains('usage:') and R.Err.Contains('--project'), 'exit=' + IntToStr(R.Code));
     R:= InitRun(Eng, E64, ['--project', ProjFile, '--bogus']);
-    FRec.Add(ID_U2, (R.Code = EXIT_USAGE) and R.Err.Contains('unknown flag'), 'exit=' + IntToStr(R.Code));
+    FRec.Add(ID_U2, (R.Code = EXIT_USAGE) and R.Err.Contains('unknown option'), 'exit=' + IntToStr(R.Code));
     R:= InitRun(Eng, E64, ['--project']);
     FRec.Add(ID_U3, (R.Code = EXIT_USAGE) and R.Err.Contains('needs a value'), 'exit=' + IntToStr(R.Code));
     R:= InitRun(Eng, E64, ['--project', Fx.P('proj\Nope.dpr')]);

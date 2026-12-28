@@ -12,7 +12,7 @@ unit DRagLint.Lint.Compliance;
 interface
 
 uses
-  System.SysUtils, System.StrUtils, System.Generics.Collections;
+  System.SysUtils, System.Generics.Collections;
 
 type
   /// <summary>Raised by <see cref="TComplianceTable.Load"/> when compliance.json is not valid
@@ -198,12 +198,9 @@ type
   end;
 
 const
-  /// <summary>Where CWE_TOP25_2025 was read: the MITRE page of the 2025 CWE Top 25 Most Dangerous
-  /// Software Weaknesses (page dated 2025-12-15).</summary>
-  CWE_TOP25_2025_URL = 'https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html';
-  /// <summary>The day CWE_TOP25_2025 was fetched from CWE_TOP25_2025_URL.</summary>
-  CWE_TOP25_2025_FETCHED = '2026-10-27';
   /// <summary>The 2025 CWE Top 25, rank order (rank 1 = CWE-79 .. rank 25 = CWE-770).</summary>
+  /// <remarks>Read on 2026-10-27 from https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html, the MITRE page
+  /// of the 2025 CWE Top 25 Most Dangerous Software Weaknesses (page dated 2025-12-15).</remarks>
   CWE_TOP25_2025: array[0..24] of string = (
     'CWE-79', 'CWE-89', 'CWE-352', 'CWE-862', 'CWE-787', 'CWE-22', 'CWE-416', 'CWE-125', 'CWE-78',
     'CWE-94', 'CWE-120', 'CWE-434', 'CWE-476', 'CWE-121', 'CWE-502', 'CWE-122', 'CWE-863', 'CWE-20',
@@ -268,6 +265,7 @@ function IsMisraId(const AId: string): Boolean;  // dl:ok unused-public-symbol@1
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
   System.IOUtils, System.JSON, System.RegularExpressions, DRagLint.Core.NameRegEx;

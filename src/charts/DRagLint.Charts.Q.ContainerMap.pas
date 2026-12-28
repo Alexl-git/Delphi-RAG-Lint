@@ -138,7 +138,7 @@ begin
     for var C in pText do
       if C = '.' then
       begin
-        while (Sb.Length > 0) and IsIdentChar(Sb.Chars[Sb.Length - 1]) do
+        while (Sb.Length > 0) and IsIdentChar(Sb[Sb.Length - 1]) do
           Sb.Length:= Sb.Length - 1;
       end
       else if not CharInSet(C, [#9, #10, #13, ' ']) then
