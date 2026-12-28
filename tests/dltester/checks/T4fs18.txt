@@ -12,6 +12,7 @@
 	.C (cp1252) unused-local line 18 at 9-16
 	.C (cp1252) unused-local line 19 at 3-10
 	.C (cp1252) used-before-assignment line 30 at 14
+	.C (cp1252) used-before-assignment line 31 at 8
 	.C (cp1252) with-statement line 30 at 9-25
 	.C (cp1252) with-statement line 31 at 3-19
 	.C (utf8) deprecated-rtl-function line 40 at 38-54
@@ -25,6 +26,7 @@
 	.C (utf8) unused-local line 18 at 9-16
 	.C (utf8) unused-local line 19 at 3-10
 	.C (utf8) used-before-assignment line 30 at 14
+	.C (utf8) used-before-assignment line 31 at 8
 	.C (utf8) with-statement line 30 at 9-25
 	.C (utf8) with-statement line 31 at 3-19
 	.C0 (cp1252): lint --json answered

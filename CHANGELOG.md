@@ -20,7 +20,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - DL Console: the settings pages ask the engine given with `--engine`; before, the one from the settings of the plugin.
 
 ### Index
-- More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- More references are linked to what they name, about 133,000 more in eight large code bases and 169,000 more in the library index of Delphi 13, where 24 wrong links are gone: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
 - `with Canvas do` in a class derived from a VCL class: names inside it are linked, to the member of the target or to the local variable, parameter or
   method around it. Before, all of them stayed open.
 - Inline variables, handler variables (`on E: Exception do`) and the parameters of anonymous methods in `initialization`, `finalization` and the main
@@ -51,6 +51,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- A rule that is off in the catalogue no longer reports in a plain run. Three did: `epsilon-too-small`, `format-specifier-invalid`, `regex-class-suspicious-range`. A new test runs over all rules.
+- The rules, the editor help and the convert reports know names with letters outside ASCII in every place where they looked for A to Z only.
 - Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
 - `lint-all` no longer calls the review marker of a switched-off project rule unused.
 - `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
@@ -73,6 +75,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
 
 ### Refactoring
+- `move-member --to-class` writes a unit name with a dot (`Generics.Collections`) whole and takes a `var` or `const` parameter on a line of its own into the heading. It refuses a member whose type is declared below the target class, or that is one name of a list.
+- `safe-delete` refuses a routine of a unit that links an object file (`{$L}`, `{$LINK}`).
 - Backups never replace an older one: `Unit.pas.bak`, then `Unit.pas.2.bak`, `.3.bak`. This holds for every command that writes: rename and the other refactorings, `lint --fix`, `doc-forget`, the uses commands and `reconcile-project`.
 - A renamed parameter is renamed in `<param name>` and `<paramref name>` of its headings too.
 - `rules disable --scope line` refuses a line without the finding (exit code 1), as `allow` does.
