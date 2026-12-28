@@ -95,6 +95,7 @@ cookie-not-secure	0	any
 cookie-without-secure	0	any
 copy-paste-assignment	0	any
 cors-allow-any-origin	0	any
+count-never-negative	0	any
 create-inside-try	0	any
 createprocess-readonly-commandline	0	any
 createprocess-unquoted-path	0	any
@@ -273,6 +274,7 @@ field-written-never-read	0	any
 field-written-under-read-lock	0	any
 file-exists-toctou	0	any
 file-header	0	any
+file-read-locks-others	0	any
 filename-compare-case	0	any
 fillchar-args-swapped	0	any
 finalization-after-dependency	0	any
@@ -336,6 +338,7 @@ halt-in-library	0	any
 hand-kept-loop-counter	0	any
 hand-written-rtl-loop	0	any
 handle-leak	0	any
+handle-tested-wrongly	0	any
 handler-type-never-raised	0	any
 hanging-handler	0	any
 hardcoded-absolute-path	21	text	(TPath.GetHomePath / GetDocumentsPath, GetEnvironmentVariable)	(SHGetSpecialFolderPath, GetEnvironmentVariable)
@@ -367,6 +370,7 @@ index-loop-to-for-in	17	silent
 index-possibly-out-of-range	20	fix
 index-possibly-out-of-range	20	text	/; fix raises EArgumentOutOfRangeException at line \d+	
 indexof-result-unchecked	0	any
+indexof-skips-first	0	any
 infinite-loop-no-exit	0	any
 inherited-bare	0	any
 inherited-called-twice	0	any
@@ -398,6 +402,7 @@ is-never-true	0	any
 is-not-operator	37	silent
 is-prefix-not-boolean	0	any
 kdf-low-iterations	0	any
+key-state-tested-wrongly	0	any
 label-accelerator-without-focuscontrol	0	any
 large-magic-number	0	any
 large-stack-local	0	any
@@ -549,6 +554,7 @@ prefer-case	0	any
 primitive-obsession	0	any
 privileged-action-without-check	0	any
 process-bare-exe-name	0	any
+process-handles-not-closed	0	any
 processmessages-in-handler	0	any
 processmessages-in-loop	0	any
 property-accessor-name	0	any
@@ -588,6 +594,7 @@ regex-compiled-per-call	22	silent
 regex-created-in-loop	22	silent
 regex-redos-literal	22	silent
 registry-hklm-write	0	any
+registry-read-needs-admin	0	any
 repeated-else-if-condition	0	any
 repeated-string-literal	0	any
 repeated-type-switch	0	any
