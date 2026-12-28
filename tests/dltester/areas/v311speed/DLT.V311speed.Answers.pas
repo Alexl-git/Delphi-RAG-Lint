@@ -6,6 +6,7 @@ unit DLT.V311speed.Answers;
 interface
 
 uses
+  DLT.Json,
   DUnitX.TestFramework;
 
 type
@@ -19,6 +20,9 @@ type
     function LinesOf(const pArgs: TArray<string>; const pRule: string): string;
     function LintAllLines(const pRule: string): string;
     function LeakLines(const pUses, pText: string): string;
+    procedure PutElevenKinds;
+    function LintAll(const pMore: TArray<string>): TDLFindings;
+    function LinesAbout(const pFound: TDLFindings; const pRule: string): string;
   public
     /// <summary>Makes the work folder and an empty lint configuration.</summary>
     [Setup] procedure Setup;
@@ -46,6 +50,10 @@ type
     /// <summary>local-hides-unit-level-name names the own unit before a used one, and of two used units the one indexed first.</summary>
     [Test]
     procedure HiddenNameOfTheNearestUnit;
+    /// <summary>lint-all --rule X gives exactly the findings of X in a run with all rules, with the review-marker hints about X,
+    /// for eleven rules that take their answer from different places: the tree, the index, the uses graph, the form, the texts.</summary>
+    [Test]
+    procedure OneRuleIsItsPartOfTheWholeRun;
   end;
 
 implementation
@@ -54,7 +62,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Engine,
-  DLT.Json,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -65,6 +72,8 @@ const
   RULE_HIDES    = 'local-hides-unit-level-name';
   CONFIG_NAME   = 'lint.json';
   NO_LINES      = '-';
+  ELEVEN_KINDS: array[0..10] of string = ('goto-statement', 'with-statement', 'empty-except', 'unused-local', 'unused-private-member', 'circular-uses',
+    'local-hides-unit-level-name', 'dfm-default-component-name', 'sql-select-star', 'missing-doc', 'unused-unit-in-uses');
   LEAK_UNIT     = 'unit U;~interface~uses %s;~implementation~%s~end.~';
   { A-B share FOne, C calls D, E names an overload of F, G stands alone: 4 parts }
   COHESION_UNIT = 'unit U;~interface~type~  TParts = class~  private~    FOne, FTwo: Integer;~  public~    procedure A;~    procedure B;~    procedure C;~' +
@@ -149,6 +158,52 @@ begin
   Assert.IsFalse(Text.Contains('Below'), Text);
 end;
 
+{ One finding or more for each of ELEVEN_KINDS; the two dl:ok markers match nothing. }
+procedure TDLTV311SpeedTest.PutElevenKinds;
+begin
+  Put('src\UA.pas', 'unit UA;~interface~uses UB;~var~  Total: Integer;~implementation~end.~');
+  Put('src\UB.pas', 'unit UB;~interface~uses UA;~implementation~end.~');
+  Put('src\UF.dfm', 'object Form1: TForm1~  Caption = ''F''~  object Button1: TButton~    Left = 8~    Top = 8~    Width = 75~    Height = 25~' +
+    '    Caption = ''Button1''~  end~end~');
+  Put('src\UF.pas', 'unit UF;~interface~uses Classes, Forms, StdCtrls, UA;~type~  TForm1 = class(TForm)~    Button1: TButton;~  private~' +
+    '    FOne, FTwo: Integer;~    procedure Lost;~  public~    procedure A;~    procedure B;~  end;~implementation~{$R *.dfm}~' +
+    'procedure TForm1.Lost;~begin~end;~procedure TForm1.A;~label~  Out1;~var~  L: TStringList;~  Total, Never: Integer;~begin~  FOne := 1;~' +
+    '  Total := FOne; Writeln(Total);~  L := TStringList.Create;~  L.Add(''select * from ORDERS'');~  goto Out1;~  Out1:~' +
+    '  Writeln(''x'');  // dl:ok goto-statement -- no longer here~  Writeln(''y'');  // dl:ok with-statement -- no longer here~end;~' +
+    'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);~  except~  end;~  with Button1 do Caption := ''a'';~end;~end.~');
+end;
+
+function TDLTV311SpeedTest.LintAll(const pMore: TArray<string>): TDLFindings;
+begin
+  var Args: TArray<string>:= ['lint-all', '--db', TPath.Combine(FWork, 'u.sqlite'), '--library-db', 'none', '--quiet', '--json',
+    '--config', TPath.Combine(FWork, CONFIG_NAME), '--rules-dir', TDLPaths.Repo('rules')];
+  Result:= TDLJson.Findings(TDLEngine.Run(Args + pMore, FWork).StdOut);
+  Assert.IsTrue(Result.Parsed, 'lint-all gave no JSON');
+end;
+
+{ The findings of pRule and the marker hints that name it ('' = all), one a line with place and message, in the order of the report. }
+function TDLTV311SpeedTest.LinesAbout(const pFound: TDLFindings; const pRule: string): string;
+begin
+  Result:= '';
+  for var Item: TDLFinding in pFound.Items do
+    if (pRule = '') or (Item.Rule = pRule) or (Item.Rule.StartsWith('review-marker-') and Item.Message.Contains('"' + pRule + '"')) then
+      Result:= Result + Format('%s %s %d %s', [Item.Rule, TPath.GetFileName(Item.FilePath), Item.StartLine, Item.Message]) + #10;
+end;
+
+procedure TDLTV311SpeedTest.OneRuleIsItsPartOfTheWholeRun;
+begin
+  // positive-control: goto-statement
+  PutElevenKinds;
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'u.sqlite')], FWork);
+  var Whole: TDLFindings:= LintAll(['--enable', string.Join(',', ELEVEN_KINDS)]);
+  for var Rule: string in ELEVEN_KINDS do
+  begin
+    var Part: string:= LinesAbout(Whole, Rule);
+    Assert.Contains(Part, Rule + ' ', Rule + ' has no finding in the whole run');
+    Assert.AreEqual(Part, LinesAbout(LintAll(['--rule', Rule]), ''), Rule);
+  end;
+  Assert.Contains(LinesAbout(Whole, ELEVEN_KINDS[0]), 'review-marker-unused', 'no hint about the asked rule');
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);
 

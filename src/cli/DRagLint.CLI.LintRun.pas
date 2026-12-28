@@ -844,13 +844,17 @@ end; // function
   AOwnProject (FPFIX26-5) is the project file the run's index was built from; '' = unknown. An unaccounted
   unit-used-by-no-unit marker in a unit that another program lists too is not reported unused: the finding it
   answers is that program's (ORM3: 128 "reserve bench" markers the SERVER run called dead and the package test
-  needed). }
+  needed).
+
+  AUnusedAsked (2.11) answers whether the caller keeps a review-marker-unused hint about this rule; nil = every one.
+  Without it a --rule run preprocessed each file with a marker again, for hints it then dropped. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
   const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
-  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = ''): TArray<TLintFinding>;
+  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = '';
+  const AUnusedAsked: TFunc<string, Boolean> = nil): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -1510,7 +1514,7 @@ begin
               matches" would be a claim the run has no evidence for (YADF FP #6:
               a try..except behind a DECLARED gate with no library to answer it). }
             if not Accounted.ContainsKey(MarkerKey(SF, LN, M.RuleId))
-               and not LineIsPreprocessorInactive(SF, LN) then
+               and (not Assigned(AUnusedAsked) or AUnusedAsked(M.RuleId)) and not LineIsPreprocessorInactive(SF, LN) then
               EmitHint(SF, LN, 'review-marker-unused',
                 Format('dl:ok marker for "%s" no longer matches any finding on this line -- remove it.', [M.RuleId]));
           end;
@@ -3208,7 +3212,14 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore));
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore),
+      function(pRuleId: string): Boolean
+      begin
+        var Hint: TLintFinding:= Default(TLintFinding);
+        Hint.RuleId := 'review-marker-unused';
+        Hint.Message:= '"' + pRuleId + '"';
+        Result:= AskedFor(Hint, if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule);
+      end);
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
