@@ -836,9 +836,12 @@ begin
   var Counts: TPanel:= NewRow(Self);
   Counts.Height:= LineHeight(Font) + 2 * ScaleValue(EDGE);
   FLblCounts:= TLabel.Create(Self);
-  FLblCounts.Parent:= Counts;
-  FLblCounts.Left  := 2 * ScaleValue(EDGE);
-  FLblCounts.Top   := ScaleValue(EDGE);
+  FLblCounts.Parent  := Counts;
+  FLblCounts.AutoSize:= False;  { as wide as the row: never cut after a change of the resolution }
+  FLblCounts.Layout  := tlCenter;
+  FLblCounts.AlignWithMargins:= True;
+  FLblCounts.Margins.SetBounds(2 * ScaleValue(EDGE), 0, 0, 0);
+  FLblCounts.Align   := alClient;
 end;
 
 procedure TLintOptionsFrame.BuildBody;
