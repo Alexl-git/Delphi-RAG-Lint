@@ -129,7 +129,8 @@ end;
 
 procedure TDLTV300LegacyScopeTest.FilesElsewhereAreLeftOut;
 begin
-  var Run: TC4Res:= LintAll(['--project', FWork.P('old\Shop.dpr')]);
+  CheckReported(LintAll(['--project', FWork.P('old\Shop.dpr')]).Out, NAMED_UNITS); { --project: uVendor is no file of the program, so nobody counts it }
+  var Run: TC4Res:= LintAll([]);
   CheckReported(Run.Out, NAMED_UNITS);
   Assert.Contains(Run.Out, LONE_LINE);
   Assert.Contains(Run.Out, 'the units it names with a path: ..\FastMM4 (2), ..\shared (2)');

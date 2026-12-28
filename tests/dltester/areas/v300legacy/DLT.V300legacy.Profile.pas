@@ -188,9 +188,9 @@ procedure TDLTV300LegacyProfileTest.UnknownNameIsRefused;
 const
   MINE = '"profiles":{"mine":{"disabled":["empty-except"]}}';
 begin
-  FWork.Run(['index', FWork.Work, '--db', FWork.Db]);
+  FWork.Run(['index', FWork.Work, '--db', FWork.P('_D-RAG\old.sqlite')]); { in _D-RAG: lint-all finds the project settings beside its index }
   var OneFile: TArray<string>:= ['lint', FWork.P('uOld.pas')];
-  var Whole: TArray<string>:= ['lint-all', '--db', FWork.Db, '--library-db', 'none', '--output', FWork.P('r.txt')];
+  var Whole: TArray<string>:= ['lint-all', '--db', FWork.P('_D-RAG\old.sqlite'), '--library-db', 'none', '--output', FWork.P('r.txt')];
   for var Args: TArray<string> in TArray<TArray<string>>.Create(OneFile, Whole) do
   begin
     FWork.Put(CONFIG, '{' + MINE + '}');
