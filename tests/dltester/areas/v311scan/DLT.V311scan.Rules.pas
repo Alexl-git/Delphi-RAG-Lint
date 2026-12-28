@@ -28,7 +28,8 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>property-replaces-owned-object reports a direct write and a setter that stores; silent for a setter that copies or frees, an
-    /// object from outside, a flag that tells who frees, and an object the class does not create.</summary>
+    /// object from outside, a flag that tells who frees, and an object the class does not create. Silent for a setter that field-object-overwritten
+    /// reports, as long as that rule is on.</summary>
     [Test]
     procedure OwnedProperty;
     /// <summary>event-never-fired reports an event with a direct write and one with a comparing setter; silent for an event that is called,
@@ -72,6 +73,7 @@ const
   AREA          = 'v311scan';
   FIXTURE       = 'tests\lint-project\scanrules';
   RULE_OWNED    = 'property-replaces-owned-object';
+  RULE_OLDER    = 'field-object-overwritten';
   RULE_EVENT    = 'event-never-fired';
   RULE_ASSIGN   = 'assign-misses-property';
   RULE_SWAP     = 'arguments-in-swapped-order';
@@ -149,6 +151,10 @@ begin
   // positive-control: property-replaces-owned-object
   var Messages: string:= CheckUnit(RULE_OWNED, 'uOwned', MARK_HIT);
   Assert.Contains(Messages, 'TBase.Names puts the given object into FNames');
+  // positive-control: the older rule reports the setter that this one leaves out
+  CheckUnit(RULE_OLDER, 'uOwned', '// OLDER');
+  var Alone: string:= TDLEngine.Run(Arguments(['lint-all', '--quiet', '--enable', RULE_OWNED, '--disable', RULE_OLDER]), FWork).StdOut;
+  Assert.AreEqual(MarkedLines('uOwned', MARK_HIT) + ' ' + MarkedLines('uOwned', '// OLDER'), FindingLines(Alone, RULE_OWNED, Messages), 'without the older rule');
 end;
 
 procedure TDLTV311ScanRulesTest.SilentEvent;
@@ -175,7 +181,7 @@ procedure TDLTV311ScanRulesTest.SelfAssignment;
 begin
   // positive-control: self-assignment
   var Messages: string:= CheckUnit(RULE_SELF, 'uSelf', '// SELF');
-  Assert.Contains(Messages, 'FText := Text copies nothing (and 2 more like it in this statement): inside `with Source as TNote`');
+  Assert.Contains(Messages, 'FText := Text copies nothing (and 3 more like it in this statement): inside `with Source as TNote`');
   Assert.Contains(Messages, 'Text := FText changes nothing: FText is the field behind the property Text');
 end;
 

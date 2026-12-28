@@ -29,6 +29,8 @@ The usual answer is a setter with `FLines.Assign(Value)`. When nobody should ass
 
 Silent when the setter frees something or calls `Assign`, and when a condition decides about the creation or the release (`if FOwnsLines then`). A test
 of the field itself, as in `if Assigned(FLines) then FLines.Free`, does not count as a condition.
+Silent also for a setter that `field-object-overwritten` reports: that rule is on by default and names the same assignment. Where it is off, or cannot judge the
+setter, for example because the setter compares the old object first, this rule reports it.
 
 The rule is off. The property is an open door, but in the code we read almost nobody goes through it, and some classes take the object over on purpose.
 
@@ -110,6 +112,9 @@ one library count once.
 | `arguments-in-swapped-order` | 15 | 15 | 15 | 1 | OFF |
 | `self-assignment`, a property and its field | 325 | 23, and one generated family | 23, and 8 of the family | all | ON |
 | `dataset-field-unknown` | 6 | 3 | 3 | 3, all in one program | OFF |
+
+Of the 889 findings of `property-replaces-owned-object`, 79 stand on a setter that `field-object-overwritten` reports as well; since then this rule leaves
+them to the other one, and 810 remain.
 
 Of the 325 findings of `self-assignment`, 290 come from classes that one code generator wrote: there `Assign` and `AssignTo` copy nothing at all. The other
 23 places are in component libraries and tools, among them a constructor that loses its parameter and a "read from the server" branch that reads nothing.

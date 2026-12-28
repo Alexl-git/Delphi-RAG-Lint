@@ -49,7 +49,7 @@ const
   { the whole getter, heading to end: no locals, no comment, one statement }
   GETTER = '^function\s[^;]*;\s*begin\s+result\s*:=\s*(\w+)\s*;?\s*end;$';
   GETTER_LINES = 8;
-  END_OF_ROUTINE = 'end;';
+  END_OF_ROUTINE = '\bend;\s*$';
   WORD_SELF = 'self';
   WORD_RESULT = 'result';
   WORD_WITH = 'with';
@@ -243,9 +243,10 @@ begin
   FBehind.Add(AProperty.Id, Result);
   if FOpen.ContainsKey(AProperty.ReadId) or not FScope.Paths.Find(AProperty.ReadId, LRoutine) then Exit;
   var LLines: TArray<string>:= FMembers.Lines(LRoutine.Path);
+  var LEnd: TRegEx:= TRegEx.Create(END_OF_ROUTINE, [roIgnoreCase]);
   var LCount: Integer:= 1;
   while (LCount < GETTER_LINES) and (LRoutine.Line + LCount <= Length(LLines)) and
-    not EndsText(END_OF_ROUTINE, LLines[LRoutine.Line + LCount - 2].TrimRight) do Inc(LCount);
+    not LEnd.IsMatch(LLines[LRoutine.Line + LCount - 2]) do Inc(LCount);
   var LMatch: TMatch:= TRegEx.Match(string.Join(' ', Copy(LLines, LRoutine.Line - 1, LCount)).Trim, GETTER, [roIgnoreCase]);
   if not LMatch.Success or not FScope.FindMember(AProperty.ClassId, LMatch.Groups[1].Value, Result) or (Result.Kind <> KIND_FIELD) then
     Result:= Default(TFlowMember);

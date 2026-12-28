@@ -11,6 +11,8 @@ type
     FText: string;
     FSize: Integer;
     FMark: Integer;
+    FWeekend: Integer;
+    function GetWeekend: Integer;
     function GetMark: Integer;
     procedure SetMark(AValue: Integer);
   public
@@ -24,6 +26,7 @@ type
     property Text: string read FText write FText;
     property Size: Integer read FSize write FSize;
     property Mark: Integer read GetMark write SetMark;
+    property Weekend: Integer read GetWeekend write FWeekend;
   end;
 
   { its FSize is its own secret }
@@ -84,6 +87,12 @@ begin
   Result := FMark;
 end;
 
+{ the line of the field ends like the routine }
+function TNote.GetWeekend: Integer;
+begin
+  Result := FWeekend;
+end;
+
 procedure TNote.SetMark(AValue: Integer);
 begin
   FMark := AValue;
@@ -98,6 +107,7 @@ begin
       FText := Text; // SELF
       FSize := Size;
       FMark := Mark;
+      FWeekend := Weekend;
     end;
 end;
 
