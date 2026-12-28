@@ -300,7 +300,7 @@ begin
     and FailedWith(Rr, 'TServerLoadENTests.NullSurvivesLoadSave', 'NULL column STATUS'), Ctx(Rr));
   // S3: a Load that reads the (empty) row on a miss as well
   var Base: string:= TT10.ReadText(TPath.Combine(pSrv, 'uMicServerDataService.PAS'));
-  var Mb: string:= Base.Replace('      Result:= not FQryLoad.IsEmpty;'#13#10'      if Result then'#13#10'      begin'#13#10'        ReadRow(pObj);'#13#10'      end;',
+  var Mb: string:= Base.Replace('      Result:= not FQryLoad.IsEmpty;'#13#10'      if Result then'#13#10'        ReadRow(pObj);',
     '      Result:= not FQryLoad.IsEmpty;'#13#10'      ReadRow(pObj);');
   var Built: Boolean;
   var Out3: string:= ServerMutant(pFx, pStubs, pO, pSrv, pTd, 'srvmutant', 'uMicServerDataService.PAS', Mb, Embed, Fdb, Ddl, Built);

@@ -213,7 +213,7 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.Contains(FFx.Text(ServerUnit('BTX25')), 'FQrySave.Params[0].Value:= pObj.C.Text;', 'text BLOB');
   Assert.Contains(FFx.Text(ServerUnit('SML25')), 'FQrySave.Params[0].Value:= pObj.C ;', 'SMALLINT');
-  Assert.Contains(FFx.Text(ServerUnit('SML25')), 'if SmallInt(pObj.C) <> pObj.C then'#13#10'      begin'#13#10'        System.Error(reRangeError);', 'SMALLINT, range');
+  Assert.Contains(FFx.Text(ServerUnit('SML25')), 'if SmallInt(pObj.C) <> pObj.C then System.Error(reRangeError);', 'SMALLINT, range');
   Assert.Contains(FFx.Text(ServerUnit('SKY25')), 'FQryLoad.ParamByName(''C'').Value:= pObj.C;', 'SMALLINT key, region 8K');
   Assert.Contains(FNew, LINE_NOTES, 'text BLOB, older unit shape');
   Assert.Contains(FNew, LINE_RANK, 'SMALLINT, older unit shape');

@@ -43,8 +43,8 @@ type
     /// <summary>A program (.dpr) that declares the name is never added to a uses clause; with the name declared in two units the listed
     /// one stays and the unused unit goes.</summary>
     [Test] procedure ProgramIsNoUnit;
-    /// <summary>Region 8 of a one-column table has begin..end around its single statement like that of any other table (2.11; until 2.10 it had none).</summary>
-    [Test] procedure OneColumnLoadHasBlock;
+    /// <summary>Region 8 of a one-column table has no begin..end around its single statement; a table with more columns keeps it.</summary>
+    [Test] procedure OneColumnLoadHasNoBlock;
     /// <summary>A unit without region hashes whose region 3 converts the column's own default text (StrToDateTime / StrToSQLTimeStamp, as
     /// written up to 2.5) is regenerated; control: another literal in that line is hand code and the region is REFUSED.</summary>
     [Test] procedure OldDefaultLineIsNoHandCode;
@@ -205,7 +205,7 @@ begin
   end;
 end;
 
-procedure TDLV260OrmResidIndex.OneColumnLoadHasBlock;
+procedure TDLV260OrmResidIndex.OneColumnLoadHasNoBlock;
 
   { a server unit that is not thin, with an empty region 8 }
   procedure PutServer(pFx: TC4Fx; const pTable: string);
@@ -225,7 +225,7 @@ begin
     Check(TT3.Go(Fx, ['repo', 'update-orm', '--repo', Fx.P('r.dlrepo'), '--code-dir', Fx.P('orm'), '--server-dir', Fx.P('srv'), '--apply', '--no-backup',
       '--no-manifest']), 'update-orm');
     var One: string:= Fx.Text('srv\uONECOL_SERVER.PAS');
-    Assert.IsTrue(TRegEx.IsMatch(One, '(?i)if result then\r\n\s*begin\r\n\s*Obj\.CODE:= QRYLoad\.Fields\[0\]\.AsString\s*;\r\n\s*end;\r\n\s*finally'), 'one column: ' + Copy(One, 1, MSG_LEN));
+    Assert.IsTrue(TRegEx.IsMatch(One, '(?i)if result then\r\n\s*Obj\.CODE:= QRYLoad\.Fields\[0\]\.AsString\s*;\r\n\s*finally'), 'one column: ' + Copy(One, 1, MSG_LEN));
     var More: string:= Fx.Text('srv\uMORECOL_SERVER.PAS');
     Assert.IsTrue(TRegEx.IsMatch(More, '(?i)if result then\r\n\s*begin\r\n\s*Obj\.CODE[^\r\n]*\r\n\s*Obj\.N[^\r\n]*\r\n\s*end;\r\n\s*finally'), 'two columns: ' + Copy(More, 1, MSG_LEN));
   finally

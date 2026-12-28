@@ -366,9 +366,7 @@ begin
   Good(Update);
   var IidLine: TRegEx:= TRegEx.Create('(?m)^\s*\[''\{.*$');
   for var Prefix: string in ['i', 'u'] do
-    { 2.11 brackets these two lines too, but they stand beside the regions: update-orm leaves them }
-    Assert.AreEqual(IidLine.Replace(FFx.Text('fresh\' + Prefix + 'LATER.PAS'), '').Replace('  begin'#13#10'    inherited;'#13#10'  end'#13#10,
-      '    inherited'#13#10), IidLine.Replace(FFx.Text('later\' + Prefix + 'LATER.PAS'), ''), False);
+    Assert.AreEqual(IidLine.Replace(FFx.Text('fresh\' + Prefix + 'LATER.PAS'), ''), IidLine.Replace(FFx.Text('later\' + Prefix + 'LATER.PAS'), ''), False);
   Assert.Contains(TextOutput(Update), ' 0 changed');
   var Read: string:= TextOutput(['read-orm', '--repo', FFx.P('later.dlrepo'), '--code-dir', FFx.P('later')]);
   Assert.Contains(Read, ' 0 changes');

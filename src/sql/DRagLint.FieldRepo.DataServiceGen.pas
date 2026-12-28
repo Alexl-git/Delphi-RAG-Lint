@@ -109,6 +109,9 @@ type
     /// <summary>2.7 ORMBIN27: on writes the public base units that are absent (--base-units on|off); the same verbs. '' = the
     /// repository setting base_units, else off. SaveSetting saves it.</summary>
     BaseUnits: string;
+    /// <summary>2.11: on puts one statement behind then, else and do between begin and end (--begin-end on|off); the same verbs.
+    /// '' = the repository setting begin_end, else off. SaveSetting saves it.</summary>
+    BeginEnd: string;
     /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
     /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
     FieldEvents: TFieldEventMode;
@@ -664,6 +667,12 @@ begin
   if pOptions.StreamForm = '' then
     pOptions.StreamForm:= GetRepoMeta(pConn, ORM_STREAM_FORM_META_KEY);
   pOptions.Form:= OrmFormOptions(pOptions.StreamForm, pOptions.BaseUnits);
+  if pOptions.BeginEnd = '' then
+    pOptions.BeginEnd:= GetRepoMeta(pConn, ORM_BEGIN_END_META_KEY);
+  if (pOptions.BeginEnd <> '') and not MatchText(pOptions.BeginEnd, [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF]) then
+    raise EOrmFormError.CreateFmt('--begin-end takes %s or %s, not %s', [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF, pOptions.BeginEnd]);
+  if SameText(pOptions.BeginEnd, ORM_BASE_UNITS_ON) then
+    Include(pOptions.Form, ofoBeginEnd);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
     as NULL, where the legacy one ends in an error }
   if ofoPublicBase in pOptions.Form then
@@ -691,6 +700,7 @@ begin
     StreamForm:= ORM_STREAM_FORM_BINARY;
   Store(ORM_STREAM_FORM_META_KEY, StreamForm, '');
   Store(ORM_BASE_UNITS_META_KEY, pOptions.BaseUnits, ORM_BASE_UNITS_OFF);
+  Store(ORM_BEGIN_END_META_KEY, pOptions.BeginEnd, ORM_BASE_UNITS_OFF);
 end;
 
 { 2.6 ORMBIND26: --save stores what the run was given -- the timestamp routine (update-orm, gen-dataservice) and the domain
@@ -825,6 +835,8 @@ begin
           if not PlanVerb(Conn, Opts, Tables, Binds, Skipped, Plan, pOut) then
             Exit;
           PlanEvents(Conn, Opts, Binds, Plan, Skipped);
+          if ofoBeginEnd in Opts.Form then
+            Plan:= OrmBeginEndPlan(Plan, SameText(Opts.Sub, 'update-orm'));
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           NameOlderForm(Opts, Plan, pOut);
           ReportPlan(Opts, Plan, Skipped, pOut);

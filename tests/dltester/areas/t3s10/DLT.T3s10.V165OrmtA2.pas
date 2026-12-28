@@ -109,7 +109,7 @@ begin
       C4Rx(TT10.Region(U, '6'), 'LDest\.PIC\.Assign\(Self\.fPIC\)'));
     FRec.Add(ID_A10, not C4Rx(R11, 'StreamIn\(Result, AStream, fNOTES\)') and C4Rx(R11, 'StreamIn\(Result, AStream, LNOTES\)') and
       C4Rx(R11, 'fNOTES\.Assign\(LNOTES\)') and C4Rx(R11, 'LNOTES\.Free;'), R11);
-    FRec.Add(ID_A11, C4Rx(R11, '(?m)^  if Result then\r\n  begin\r\n    fSTATUS:= TOrderStatus\.FromByte\(EnumByte\);') and not C4Rx(R11, '(?m)^  STATUS:='), R11);
+    FRec.Add(ID_A11, C4Rx(R11, '(?m)^  if Result then\r\n    fSTATUS:= TOrderStatus\.FromByte\(EnumByte\);') and not C4Rx(R11, '(?m)^  STATUS:='), R11);
     var R3: string:= TT10.Region(U, '3');
     var Miss3: string:= '';
     for var P: string in WANT3 do
@@ -120,7 +120,7 @@ begin
 
     R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', Rp, '--server-dir', S, '--client-dir', C, '--code-dir', O, '--table', 'SHAPES,EK', '--apply', '--no-backup']);
     var Base: string:= TT10.ReadText(TPath.Combine(S, 'uMicServerDataService.PAS'));
-    FRec.Add(ID_A15, (R.Code = 0) and C4Rx(Base, 'Result:= not FQryLoad\.IsEmpty;\r\n\s+if Result then\r\n\s+begin\r\n\s+ReadRow\(pObj\);') and not C4Rx(Base, 'RecordCount > 0'), R.Out);
+    FRec.Add(ID_A15, (R.Code = 0) and C4Rx(Base, 'Result:= not FQryLoad\.IsEmpty;\r\n\s+if Result then\r\n\s+ReadRow\(pObj\);') and not C4Rx(Base, 'RecordCount > 0'), R.Out);
     var Ek: string:= TT10.ReadText(TPath.Combine(S, 'uEK_SERVER.PAS'));
     var R8K: string:= TT10.Region(Ek, '8K');
     FRec.Add(ID_A16, (R8K <> '') and not C4Rx(R8K, 'Ord\(') and C4Rx(R8K, 'Set1Byte\(\w+\.ParamByName\(''KIND''\), pObj\.KIND\.ToByte\);') { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }, R8K);

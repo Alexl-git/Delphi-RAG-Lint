@@ -2131,7 +2131,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--domain-bind') and (i < ParamCount) then Inc(i) { 2.6 ORMBIND26: repeatable, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--stream-form') and (i < ParamCount) then Inc(i) { 2.7 ORMBIN27: read by CLI.Repo, as the next one }
     else if (Result.Command = 'repo') and (A = '--field-events') and (i < ParamCount) then Inc(i) { 2.9 FEV29-B: read by CLI.Repo }
-    else if (Result.Command = 'repo') and (A = '--base-units') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and MatchText(A, ['--base-units', '--begin-end']) and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise EArgumentException.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);

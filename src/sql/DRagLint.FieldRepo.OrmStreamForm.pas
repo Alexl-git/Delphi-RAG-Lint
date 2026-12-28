@@ -8,7 +8,7 @@ interface
 
 uses
   System.Classes,
-  DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmUses,  // dl:unit DRagLint.FieldRepo.OrmUses accepted: the resolver type and the mark of a file question belong together
   DRagLint.FieldRepo.Schema;
 
 const
@@ -17,6 +17,8 @@ const
   ORM_STREAM_FORM_META_KEY = 'stream_form';
   /// <summary>The DL_META key of the stored --base-units value; '' = off.</summary>
   ORM_BASE_UNITS_META_KEY = 'base_units';
+  /// <summary>The DL_META key of the stored --begin-end value; '' = off.</summary>
+  ORM_BEGIN_END_META_KEY = 'begin_end';
   /// <summary>The --stream-form value that writes both stream forms (the default until 2.9).</summary>
   ORM_STREAM_FORM_BOTH = 'both';
   /// <summary>The --stream-form value that writes the binary form only; the form of new units when a run names none (2.10).</summary>
@@ -35,8 +37,9 @@ type
   /// <summary>What a generator run leaves out or adds. ofoBinaryObjects: the row classes have no Writer / Reader.
   /// ofoBinaryServices: the data services send the binary form and take their helpers from uMicFieldHelpers. ofoPublicBase: the
   /// public base units are written when absent, and the services need no Spring4D. ofoKeepOld: neither the run nor the repository
-  /// names a form, so update-orm leaves each existing unit in the form it has.</summary>
-  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld);
+  /// names a form, so update-orm leaves each existing unit in the form it has. ofoBeginEnd: one statement behind then, else and do
+  /// stands between begin and end (2.11).</summary>
+  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 
@@ -87,9 +90,10 @@ function OrmBinaryObjectText(const pText, pClass: string; const pKeptRegions: TA
 
 /// <summary>A data service unit that sends the object with WriteTo / ReadFrom in the binary form.</summary>
 /// <param name="pText">A _CLIENT unit, uMicClientDataService, or any other unit (which comes back unchanged).</param>
+/// <param name="pForm">The options of the run; ofoBeginEnd brackets the new lines.</param>
 /// <param name="pNotes">Receives what was rewritten, or why nothing was.</param>
 /// <returns>The unit; pText itself when it streams nothing or its stream code is not the generated one.</returns>
-function OrmBinaryServiceText(const pText: string; out pNotes: TOrmFormNotes): string;
+function OrmBinaryServiceText(const pText: string; pForm: TOrmFormOptions; out pNotes: TOrmFormNotes): string;
 
 /// <summary>A generated unit without Spring4D and without the names of the project the generator was written for.</summary>
 /// <param name="pText">A unit the generator has just written.</param>
@@ -138,7 +142,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.Core.Encoding,
-  DRagLint.FieldRepo.OrmUnitSet;
+  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- REVIEWED 2026-12-28 v311 ORM311: the hand-code line prefix belongs to the unit that writes those lines
 
 const
   OLD_STREAM = 'TABZMemoryStream';
@@ -231,7 +235,7 @@ begin
   end;
   OldService:= not TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') and
     (OldObject or OrmHoldsOldForm(pUnitText));
-  Result:= [];
+  Result:= pForm * [ofoBeginEnd];
   if not OldObject then
     Include(Result, ofoBinaryObjects);
   if not OldService then
@@ -410,7 +414,7 @@ begin
   pNotes.Done:= ['Writer / Reader (regions 10 / 11) removed'];
 end;
 
-function OrmBinaryServiceText(const pText: string; out pNotes: TOrmFormNotes): string;
+function OrmBinaryServiceText(const pText: string; pForm: TOrmFormOptions; out pNotes: TOrmFormNotes): string;
 const
   { the parts of a _CLIENT unit (Obj) and of uMicClientDataService (pObj) that name the old form, and how often }
   PARTS: array [0 .. 3] of string = (
@@ -472,7 +476,8 @@ begin
     else
       NewText:= Format('Outcome:= %s.WriteTo(%s, msfBinary);', [Best.Groups[2].Value, Best.Groups[3].Value]) + Indent +
         (if Best.Groups[1].Value <> '' then 'if not Outcome.Ok then' else 'Result:= Outcome.Ok;' + Indent + 'if not Result then' + Indent +
-        'begin' + Indent + '  Log(mtError, FTableId + '': '' + Outcome.Msg);' + Indent + 'end;');
+        (if ofoBeginEnd in pForm then 'begin' + Indent else '') + '  Log(mtError, FTableId + '': '' + Outcome.Msg);' +
+        (if ofoBeginEnd in pForm then Indent + 'end;' else ''));
     end;
     Result:= Copy(Result, 1, BestAt - 1) + NewText + Copy(Result, BestAt + Best.Length, MaxInt);
     Code:= Copy(Code, 1, BestAt - 1);

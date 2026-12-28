@@ -258,7 +258,7 @@ procedure TDLV230Ormn15Templates.Region5RaisesOnNil;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Body: string:= RegionBody(FOrmFix, '5').Trim;
-  Assert.IsTrue(TRegEx.IsMatch(Body, '^if\s+not\s+Assigned\(Value\)\s+then\s+begin\s+raise\s+EConvertError\.Create\('), 'region 5: ' + Copy(Body, 1, MSG_LEN));
+  Assert.IsTrue(TRegEx.IsMatch(Body, '^if\s+not\s+Assigned\(Value\)\s+then\s+raise\s+EConvertError\.Create\('), 'region 5: ' + Copy(Body, 1, MSG_LEN));
 end;
 
 procedure TDLV230Ormn15Templates.AssignCopiesTBytes;

@@ -52,6 +52,8 @@ type
     [Test] procedure OverwriteIsSeen;
     /// <summary>A second run on updated units changes no file.</summary>
     [Test] procedure SecondRunChangesNothing;
+    /// <summary>--begin-end on, off and on again: hand lines stay, and the regions are those of new units of the same setting.</summary>
+    [Test] procedure BeginEndAndBack;
     /// <summary>Units 2.10 wrote become the units a new project gets; a hand line in them stays.</summary>
     [Test] procedure UnitsOf210;
   end;
@@ -254,6 +256,28 @@ begin
   Update('second', []);
   for var FileName: string in TableUnits(FRig.Fx.P(FRESH_DIR)) do
     Assert.AreEqual(TFile.ReadAllText(FileName), TFile.ReadAllText(FileName.Replace('\' + FRESH_DIR + '\', '\second\')), False, FileName);
+end;
+
+procedure TDLV311OrmHand.BeginEndAndBack;
+const
+  BRACKETED = 'bracketed';
+  SWITCHED = 'switched';
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  FRig.Generate(NEW_REPO, BRACKETED, 'on');
+  RandSeed:= 1;
+  TDirectory.Copy(FRig.Fx.P(FRESH_DIR), FRig.Fx.P(SWITCHED));
+  Edit(SWITCHED, False);
+  for var Setting: string in ['on', 'off', 'on'] do
+  begin
+    TDirectory.Copy(FRig.Fx.P(SWITCHED), FRig.Fx.P('last' + Setting));
+    Update(SWITCHED, ['--begin-end', Setting]);
+    var Expected: string:= if Setting = 'on' then BRACKETED else FRESH_DIR;
+    for var FileName: string in TableUnits(FRig.Fx.P(SWITCHED)) do
+      Assert.AreEqual('', Damage(TFile.ReadAllText(FileName.Replace('\' + SWITCHED + '\', '\last' + Setting + '\')), TFile.ReadAllText(FileName),
+        TFile.ReadAllText(FileName.Replace('\' + SWITCHED + '\', '\' + Expected + '\'))), Setting + ' ' + TPath.GetFileName(FileName));
+    Assert.AreEqual(Setting = 'on', TRegEx.IsMatch(FRig.Fx.Text(SWITCHED + '\uKEYS_OF_ALL_KINDS_SERVER.PAS'), 'then\r\n\s*begin\r\n\s*\w[^\r\n]*;\r\n\s*end;'), 'control ' + Setting);
+  end;
 end;
 
 procedure TDLV311OrmHand.UnitsOf210;

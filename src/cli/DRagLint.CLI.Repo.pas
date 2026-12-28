@@ -661,7 +661,7 @@ begin
   for I:= 1 to ParamCount do
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
-    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units']) then Exit(ParamStr(I));
+    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
@@ -726,6 +726,7 @@ begin
     adopt-regions and upgrade-orm-headers have refused both options before this point }
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
+  Opt.BeginEnd:= string.Join(',', CommandLineValues('--begin-end'));
   { 2.9 FEV29-B: stored field events in the generated units }
   if (CommandLineValues('--field-events') <> nil) and (not ParseFieldEvents(string.Join(',', CommandLineValues('--field-events')), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
   begin
@@ -734,7 +735,7 @@ begin
   end;
   if Opt.FieldEvents = feOn then
     Opt.Globals:= EventGlobalFinder(CommandLineValue('--db', ''));
-  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits <> '');
+  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits + Opt.BeginEnd <> '');
   Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then
   begin
@@ -743,7 +744,7 @@ begin
   end;
   if Opt.SaveSetting and (Opt.TimeStampBind = '') and not Savable then
   begin
-    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form or --base-units');
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form, --base-units or --begin-end');
     Exit(EXIT_FAIL);
   end;
   Lines:= TStringList.Create;

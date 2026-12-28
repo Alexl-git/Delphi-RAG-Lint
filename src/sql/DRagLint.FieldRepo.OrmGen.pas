@@ -1714,6 +1714,12 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 
+/// <summary>--begin-end on: one statement behind then, else and do stands between begin and end (2.11).</summary>
+/// <param name="pPlan">The planned units.</param>
+/// <param name="pOnlyNew">True for update-orm: a unit that exists has hand code, there the regions are bracketed alone.</param>
+/// <returns>The plan with the new text and the hashes of its regions.</returns>
+function OrmBeginEndPlan(const pPlan: TArray<TOrmFileChange>; pOnlyNew: Boolean): TArray<TOrmFileChange>;
+
 /// <summary>2.5 ORMENUMTYPED25: the enumeration source of the ORM units -- MSCTYPES.PAS in the first of pDirs that holds
 /// it, else in the parent folder of that dir (ORM3: --code-dir COMMON\OBJECTS finds COMMON\MSCTYPES.PAS).</summary>
 /// <param name="pDirs">The folders to look in, in order; '' entries are skipped.</param>
@@ -4857,7 +4863,7 @@ begin
   begin
     if ofoBinaryServices in FForm then
     begin
-      pText:= OrmBinaryServiceText(pText, Notes);
+      pText:= OrmBinaryServiceText(pText, FForm, Notes);
       FFormChanges:= Notes.Done;
       FStreamNotes:= FStreamNotes + Notes.Refused;
     end;
@@ -7107,10 +7113,10 @@ var
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
     var Generated: TArray<string>:= nil;
-    { 2.11: up to 2.10 without begin .. end around one statement, and no number was checked for its column.
+    { 2.11: with and without begin .. end around one statement; up to 2.10 no number was checked for its column.
       2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region).
       2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
-    for var Older: string in [pNew, pShort, OrmTextOf210(pShort)] do
+    for var Older: string in [pShort, OrmTextOf210(pShort), OrmWithBlocks(pShort)] do
       Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
@@ -7178,7 +7184,8 @@ begin
       if ofoBinaryObjects in FForm then
         Body:= OwnStreamText(Body);
       var Short: string:= Body;
-      Body:= OrmWithBlocks(Short);
+      if ofoBeginEnd in FForm then
+        Body:= OrmWithBlocks(Short);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
       if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
@@ -7902,7 +7909,19 @@ begin
   TrimLineEnds(pLines);
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
-  Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmWithBlocks(OrmJoinLines(pLines))), Exists);
+  Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);
+end;
+
+function OrmBeginEndPlan(const pPlan: TArray<TOrmFileChange>; pOnlyNew: Boolean): TArray<TOrmFileChange>;
+begin
+  Result:= pPlan;
+  for var I: Integer:= 0 to High(Result) do
+    if (Result[I].Kind = ockNew) or not pOnlyNew then
+    begin
+      var Kept: Boolean:= Result[I].FormKept;
+      Result[I]:= ChangeOf(Result[I].FileName, Result[I].OldText, StampOrmRegions(OrmWithBlocks(Result[I].NewText)), Result[I].Kind <> ockNew);
+      Result[I].FormKept:= Kept;
+    end;
 end;
 
 { v161 ORMGEN4.2: the names pOld declares ('<name> =' at the start of a line) in its interface section outside the

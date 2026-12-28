@@ -267,7 +267,7 @@ procedure TDLV260OrmResid26.CurrentSaveFormBindsTheOffset;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   var Code: string:= FGen.Text('srv\uOFFTAB_SERVER.PAS');
-  Assert.IsTrue(TRegEx.IsMatch(Code, '(?i)if p?Obj\.C\.Year = 0 then\s+begin\s+F?QrySave\.Params\[\d\]\.Clear;\s+end\s+else\s+begin\s+F?QrySave\.Params\[\d\]\.AsSQLTimeStampOffset:= p?Obj\.C;'), 'current form: ' + SaveLines(Code));
+  Assert.IsTrue(TRegEx.IsMatch(Code, '(?i)if p?Obj\.C\.Year = 0 then F?QrySave\.Params\[\d\]\.Clear\s+else F?QrySave\.Params\[\d\]\.AsSQLTimeStampOffset:= p?Obj\.C;'), 'current form: ' + SaveLines(Code));
   Assert.IsFalse(TRegEx.IsMatch(Code, '(?i)\.Value:= p?Obj\.C\b'), '.Value of a record');
 end;
 

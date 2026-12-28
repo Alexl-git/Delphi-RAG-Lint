@@ -39,7 +39,8 @@ type
     /// </summary>
     /// <param name="pRepo">Repository file in the scratch folder.</param>
     /// <param name="pDir">Folder in the scratch folder; it is created.</param>
-    procedure Generate(const pRepo, pDir: string);
+    /// <param name="pBeginEnd">The value of --begin-end.</param>
+    procedure Generate(const pRepo, pDir: string; const pBeginEnd: string = 'off');
     /// <summary>The scratch folder.</summary>
     property Fx: TC4Fx read FFx;
   end;
@@ -78,10 +79,10 @@ begin
   Assert.AreEqual(0, TT4.Exec(FFx.P(pRepo), 'UPDATE DL_FIELDS_INFO SET VAR_TYPE = ''TABZMemoryStream'' WHERE FIELD_NAME = ''FILE_DATA'''));
 end;
 
-procedure TOrmRig.Generate(const pRepo, pDir: string);
+procedure TOrmRig.Generate(const pRepo, pDir, pBeginEnd: string);
 begin
   TDirectory.CreateDirectory(FFx.P(pDir));
-  var Common: TArray<string>:= ['--code-dir', FFx.P(pDir), '--base-units', 'on', '--no-manifest', '--no-backup', '--apply'];
+  var Common: TArray<string>:= ['--code-dir', FFx.P(pDir), '--base-units', 'on', '--no-manifest', '--no-backup', '--begin-end', pBeginEnd, '--apply'];
   Verb(pRepo, ['gen-orm'] + Common);
   Verb(pRepo, ['gen-dataservice', '--server-dir', FFx.P(pDir)] + Common);
 end;

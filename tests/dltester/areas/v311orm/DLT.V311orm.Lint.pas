@@ -116,7 +116,8 @@ begin
   try
     FRig.Fx.Put('all.sql', FRig.Fx.Text('borders.sql') + FRig.Fx.Text('names.sql'));
     FRig.NewRepository(REPO, 'all.sql');
-    FRig.Generate(REPO, UNITS);
+    { missing-begin-end is one of the rules }
+    FRig.Generate(REPO, UNITS, 'on');
     WriteProgram('Clean', UNITS);
     var Left: TArray<string>:= nil;
     for var Finding: string in Findings('Clean', AllRules, LibraryFile) do

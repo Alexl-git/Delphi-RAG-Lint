@@ -359,12 +359,21 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
 - **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
 - **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
-- **Every body stands between `begin` and `end`**, and the units have no finding of the lint rules that are on or off by default,
-  except those the schema itself causes: a class with as many members as its table has columns, the same SQL text for two tables.
+A region edited by hand is kept and named; the next `update-orm` rewrites the others where their text changed.
 
-The text of nearly every region changed with this. The next `update-orm` rewrites the regions nobody edited; hand code stays.
-Lines beside the regions stay as they are, and a region edited by hand is kept and named.
+### `begin` and `end` around one statement: `--begin-end on` (2.11)
 
+Two lint rules ask for opposite things: `redundant-begin-end` (on by default) for `if A then B;`, `missing-begin-end` (off by
+default) for `begin` and `end` around `B`. `gen-orm`, `update-orm`, `gen-dataservice` and `gen-orm-tests` write the first form;
+with `--begin-end on` they write the second. Take the one your lint profile asks for: then the generated units have no finding,
+except those the schema itself causes (a class with as many members as its table has columns, the same SQL text for two tables).
+
+```
+drag-lint repo update-orm --repo sample.dlrepo --code-dir orm --server-dir orm --begin-end on --save --apply
+```
+
+`--save --apply` stores it as the repository setting `begin_end`; `off` clears it. `update-orm` changes the regions nobody edited.
+Lines beside the regions are yours and stay as they are.
 ### Stored field events in the units: `--field-events on` (2.9)
 
 The repository stores event code: `OnValidate`, `OnChange`, calculations, dataset events. Without a form nothing runs it, so a
