@@ -148,7 +148,7 @@ function MarkerVerdict(const ALines: TArray<string>; const ARuleId, AMarkerHash:
   AStartLine, AMetric: Integer): TMarkerVerdict;
 
 /// <summary>The `dl:ok` mark of a line that decides about a finding: the one that names the rule, else one that names the rule the
-/// finding belonged to before that rule was divided (unconnected-control for command-does-nothing).</summary>
+/// finding belonged to before (unconnected-control for command-does-nothing, unchecked-conversion for input-text-not-checked).</summary>
 /// <param name="ALineText">One source line.</param>
 /// <param name="ARuleId">The rule of the finding; upper and lower case are equal.</param>
 /// <param name="AMarker">The mark, with the name as it is written.</param>
@@ -236,15 +236,16 @@ const
   LEGACY_LOWER_SPAN_DIV = 8;
 
 type
-  { A rule that was divided: findings of OldId went to NewId. Marks written before keep their effect. }
+  { Places that OldId reported and NewId reports now. Marks written before keep their effect. }
   TDividedRule = record
     OldId: string;
     NewId: string;
   end;
 
 const
-  DIVIDED_RULES: array[0..0] of TDividedRule = (
-    (OldId: 'unconnected-control'; NewId: 'command-does-nothing')); { 2.11: buttons and menu items }
+  DIVIDED_RULES: array[0..1] of TDividedRule = (
+    (OldId: 'unconnected-control'; NewId: 'command-does-nothing'), { 2.11: buttons and menu items }
+    (OldId: 'unchecked-conversion'; NewId: 'input-text-not-checked')); { 2.11: the text of an edit }
 
 { The rule ARuleId was divided from; '' for every other rule. }
 function FormerRuleOf(const ARuleId: string): string;

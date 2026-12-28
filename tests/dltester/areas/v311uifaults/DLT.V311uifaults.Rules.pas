@@ -116,6 +116,19 @@ type
     /// rule does not report, and every form when the other rule does not run.</summary>
     [Test]
     procedure OnePlaceOneFinding;
+    /// <summary>input-text-not-checked and unchecked-conversion on one conversion: with both on only the first reports it, also when a second
+    /// conversion stands on the line; with the first one off the older rule reports everything. A mark with the older name holds in both
+    /// settings.</summary>
+    /// <param name="pConfig">The settings.</param>
+    /// <param name="pMarked">Is the first conversion marked with the older name?</param>
+    /// <param name="pExpected">Findings of the new rule, of the older one, stale marks, unused marks.</param>
+    [Test]
+    [TestCase('BothOn', '{"enabled": ["unchecked-conversion"]}|False|2 2 0 0', '|')]
+    [TestCase('NewOff', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|False|0 4 0 0', '|')]
+    [TestCase('Default', '{}|False|2 0 0 0', '|')]
+    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion"]}|True|1 2 0 0', '|')]
+    [TestCase('NewOffMarked', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|True|0 3 0 0', '|')]
+    procedure ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
   end;
 
 implementation
@@ -399,6 +412,28 @@ procedure TDLTV311OldMarkTest.OnePlaceOneFinding;
 begin
   Assert.AreEqual(Format('%s:1 %s:2 %s:2', [DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(True), 'both rules run');
   Assert.AreEqual(Format('%s:1 %s:1 %s:2 %s:2', [PLACE_RULE, DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(False), 'only the place rule is kept');
+end;
+
+procedure TDLTV311OldMarkTest.ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
+const
+  ASK_RULE = 'input-text-not-checked';
+  ANY_RULE = 'unchecked-conversion';
+  FIRST = '  FCount := StrToInt(CountEdit.Text);';
+  ASK_UNIT = 'unit Ua;~interface~uses~  System.SysUtils, Vcl.Forms, Vcl.StdCtrls;~type~  TFa = class(TForm)~    CountEdit: TEdit;~    GoButton: TButton;~' +
+    '    procedure GoClick(Sender: TObject);~  private~    FCount: Integer;~  end;~implementation~{$R *.dfm}~procedure TFa.GoClick(Sender: TObject);~begin~%s~' +
+    '  FCount := StrToInt(CountEdit.Text) + StrToInt(ParamStr(1));~  FCount := StrToInt(ParamStr(1));~end;~end.~';
+  ASK_FORM = 'object Fa: TFa~  object CountEdit: TEdit~    Text = ''~  end~  object GoButton: TButton~    OnClick = GoClick~  end~end~';
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'ask'));
+  var Shown:= FIRST;
+  if pMarked then
+    Shown:= FIRST + MarkOf(FIRST, ANY_RULE);
+  TFile.WriteAllText(TPath.Combine(FWork, 'ask\Ua.pas'), Format(ASK_UNIT, [Shown]).Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'ask\Ua.dfm'), ASK_FORM.Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'lint.json'), pConfig, TEncoding.ASCII);
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'ask'), '--db', TPath.Combine(FWork, 'a.sqlite')], FWork);
+  var Found:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', TPath.Combine(FWork, 'a.sqlite'), '--config', TPath.Combine(FWork, 'lint.json'), '--json'], FWork).StdOut);
+  Assert.AreEqual(pExpected, Format('%d %d %d %d', [Found.CountOf(ASK_RULE), Found.CountOf(ANY_RULE), Found.CountOf(STALE_RULE), Found.CountOf(UNUSED_RULE)]), Found.Summary);
 end;
 
 initialization

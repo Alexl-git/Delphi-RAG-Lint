@@ -93,6 +93,8 @@ reported: the VCL scales each of them for itself.
 
 `StrToInt(Edit1.Text)`, also for floating-point numbers, dates and currency, with no `try..except` around it and no test of the text before it. Silent
 for an edit that takes digits only, for a key filter, and for a control the user cannot type into.
+The older, wider rule [`unchecked-conversion`](v151-rtlstr-rules) (off by default) leaves these places to this rule when both are on, and reports them itself when this one is
+off. A review mark that names `unchecked-conversion` is valid for both.
 
 ### item-index-not-checked
 

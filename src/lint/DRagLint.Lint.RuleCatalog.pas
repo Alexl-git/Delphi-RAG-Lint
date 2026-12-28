@@ -512,11 +512,13 @@ function DefaultReasonFor(const AId: string): string;
 function SupersedingRuleOf(const ARuleId: string): string;
 
 /// <summary>The rule whose finding stays when it and ARuleId report the same line: the superseding rule, or the rule that names the same
-/// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, 2.11).</summary>
+/// fault for a part of the places (a dialog saved outside the screen belongs to dfm-dialog-position, a conversion of the text of an edit to
+/// input-text-not-checked, 2.11).</summary>
 /// <param name="ARuleId">A rule id; compared case-insensitively.</param>
+/// <param name="ASameColumn">True when the two findings must also start in the same column: one line can hold several places.</param>
 /// <returns>'' when ARuleId gives way to no rule.</returns>
 /// <remarks>Wider than <see cref="SupersedingRuleOf"/>, which says that a rule as a whole is replaced. Pure; thread-safe.</remarks>
-function PreferredRuleOf(const ARuleId: string): string;
+function PreferredRuleOf(const ARuleId: string; out ASameColumn: Boolean): string;
 
 /// <summary>The rules only `lint-all` evaluates: their provider answers for the whole project, never for one file.</summary>
 /// <returns>Rule ids, lower case. A `lint FILE` run cannot tell whether a dl:ok marker for one of them is still needed, so it
@@ -889,8 +891,10 @@ begin
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
 end;
 
-function PreferredRuleOf(const ARuleId: string): string;
+function PreferredRuleOf(const ARuleId: string; out ASameColumn: Boolean): string;
 begin
+  ASameColumn:= SameText(ARuleId, 'unchecked-conversion');
+  if ASameColumn then Exit('input-text-not-checked');
   Result:= if SameText(ARuleId, 'dfm-form-off-screen') then 'dfm-dialog-position' else SupersedingRuleOf(ARuleId);
 end;
 
