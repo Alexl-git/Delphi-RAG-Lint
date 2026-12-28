@@ -1552,8 +1552,8 @@
     "version": "2.9.0"
   },
   "features/v151-rtl-str-rules.md": {
-    "hash": "b38d7a93470281b487114898325f127c72bf7c2d660ba85de0521415b153b50b",
-    "version": "2.8.0"
+    "hash": "5078303ba10ba4726111d6474de1e040e21e521ac31e2da9493442c8fe5c68a5",
+    "version": "2.10.0"
   },
   "features/v151-sty-rules.md": {
     "hash": "6d01ffd6ce995133d685168da66ca1cc808f75cf25fc934f1d5d624d38a1123c",
@@ -1660,8 +1660,8 @@
     "version": "2.9.0"
   },
   "features/v152-unconn-rules.md": {
-    "hash": "1321fedd34961c2f9246aa1e75fcd33764bbf51b6b57b2f49d2943dea9daba46",
-    "version": "2.9.0"
+    "hash": "d0df237b03042a2f196509a40e9521e03d7f01989419f2e061d4af6e119525b4",
+    "version": "2.10.0"
   },
   "features/v152-vsfix.md": {
     "hash": "c7d6473f678d27afefa449285bb453f46ab971b0450a0b454c6d48493021d513",

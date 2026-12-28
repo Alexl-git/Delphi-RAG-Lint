@@ -76,6 +76,61 @@ type
     procedure Defaults;
   end;
 
+  /// <summary>A review mark that names unconnected-control on a button or a menu item is valid for command-does-nothing, the rule that reports
+  /// these since 2.11. One place has one finding of the two form place rules.</summary>
+  [TestFixture]
+  [Category('v311uifaults')]
+  TDLTV311OldMarkTest = class
+  strict private
+    FWork: string;
+    function Counts(const pButton, pEdit, pClick, pConfig: string; const pWholeProject: Boolean): string;
+    class function MarkOf(const pField, pRule: string): string; static;
+  public
+    /// <summary>Work folder.</summary>
+    [Setup]
+    procedure Setup;
+    /// <summary>Removes the work folder.</summary>
+    [TearDown]
+    procedure TearDown;
+    /// <summary>Findings of command-does-nothing, unconnected-control, review-marker-stale and review-marker-unused, with a mark on the
+    /// field of the button; `lint` of the unit and `lint-all` agree.</summary>
+    /// <param name="pMark">The rule the mark names; empty = no mark.</param>
+    /// <param name="pExpected">The four numbers.</param>
+    [Test]
+    [TestCase('None', '|1 1 0 0', '|')]
+    [TestCase('OldName', 'unconnected-control|0 1 0 0', '|')]
+    [TestCase('NewName', 'command-does-nothing|0 1 0 0', '|')]
+    [TestCase('OtherRule', 'hanging-handler|1 1 0 1', '|')]
+    procedure ButtonMark(const pMark, pExpected: string);
+    /// <summary>The old name is no free pass: a wrong hash is stale, a mark on a working button is unused, the mark with the new name decides
+    /// when both are there, and the new name does not cover an input control.</summary>
+    [Test]
+    procedure OldNameIsStillChecked;
+    /// <summary>With command-does-nothing off in the settings the old mark is not called unused.</summary>
+    [Test]
+    procedure RuleOff_MarkIsKept;
+    /// <summary>The editor asks MarkSuppresses: the same answer, for `dl:ok` and for `drag-lint:ignore`.</summary>
+    [Test]
+    procedure EditorAgrees;
+    /// <summary>A dialog saved outside the screen has one finding, the one of dfm-dialog-position; dfm-form-off-screen keeps a form the other
+    /// rule does not report, and every form when the other rule does not run.</summary>
+    [Test]
+    procedure OnePlaceOneFinding;
+    /// <summary>input-text-not-checked and unchecked-conversion on one conversion: with both on only the first reports it, also when a second
+    /// conversion stands on the line; with the first one off the older rule reports everything. A mark with the older name holds in both
+    /// settings.</summary>
+    /// <param name="pConfig">The settings.</param>
+    /// <param name="pMarked">Is the first conversion marked with the older name?</param>
+    /// <param name="pExpected">Findings of the new rule, of the older one, stale marks, unused marks.</param>
+    [Test]
+    [TestCase('BothOn', '{"enabled": ["unchecked-conversion"]}|False|2 2 0 0', '|')]
+    [TestCase('NewOff', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|False|0 4 0 0', '|')]
+    [TestCase('Default', '{}|False|2 0 0 0', '|')]
+    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion"]}|True|1 2 0 0', '|')]
+    [TestCase('NewOffMarked', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|True|0 3 0 0', '|')]
+    procedure ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
+  end;
+
 implementation
 
 uses
@@ -84,7 +139,12 @@ uses
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
+  DRagLint.Core.Model,
+  DRagLint.Lint.MarkerHash,
+  DRagLint.Lint.ReviewMarker,
+  DRagLint.Lint.Supersede,
   DLT.Engine,
+  DLT.Json,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -239,7 +299,145 @@ begin
     Assert.Contains(Known, '"' + Rule + '"');
 end;
 
+const
+  OLD_RULE = 'unconnected-control';
+  NEW_RULE = 'command-does-nothing';
+  STALE_RULE = 'review-marker-stale';
+  UNUSED_RULE = 'review-marker-unused';
+  PLACE_RULE = 'dfm-form-off-screen';
+  DIALOG_RULE = 'dfm-dialog-position';
+  WIRED = '    OnClick = GoClick~';
+  IDLE_FIELD = '    IdleButton: TButton;';
+  NOTE_FIELD = '    NoteEdit: TEdit;';
+  MARK_UNIT = 'unit Um;~interface~uses~  Vcl.Forms, Vcl.StdCtrls;~type~  TFm = class(TForm)~    GoButton: TButton;~%s~%s~' +
+    '    procedure GoClick(Sender: TObject);~  end;~implementation~{$R *.dfm}~procedure TFm.GoClick(Sender: TObject);~begin~  Close;~end;~end.~';
+  MARK_FORM = 'object Fm: TFm~  object GoButton: TButton~    OnClick = GoClick~  end~  object IdleButton: TButton~    Caption = ''Idle''~%s  end~' +
+    '  object NoteEdit: TEdit~    Text = ''~  end~end~';
+
+procedure TDLTV311OldMarkTest.Setup;
+begin
+  FWork:= TDLWorkDir.New(AREA);
+end;
+
+procedure TDLTV311OldMarkTest.TearDown;
+begin
+  TDLWorkDir.Drop(FWork);
+end;
+
+{ The hash looks at the code of the line, so the line without a comment gives it. }
+class function TDLTV311OldMarkTest.MarkOf(const pField, pRule: string): string;
+begin
+  if pRule = '' then
+    Exit('');
+  var Hash:= TReviewMarkers.HashWindow([pField], 0);
+  Result:= Format(' // dl:ok %s@%s -- a drawing', [pRule, Hash]);
+end;
+
+function TDLTV311OldMarkTest.Counts(const pButton, pEdit, pClick, pConfig: string; const pWholeProject: Boolean): string;
+begin
+  var Folder:= TPath.Combine(FWork, 'app');
+  var Settings:= TPath.Combine(FWork, 'lint.json');
+  var Index:= TPath.Combine(FWork, 'm.sqlite');
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'Um.pas'), Format(MARK_UNIT, [pButton, pEdit]).Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Folder, 'Um.dfm'), Format(MARK_FORM, [pClick]).Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(Settings, pConfig, TEncoding.ASCII);
+  TDLEngine.Run(['index', Folder, '--db', Index], FWork);
+  var Arguments: TArray<string>:= ['lint', TPath.Combine(Folder, 'Um.pas')];
+  if pWholeProject then
+    Arguments:= ['lint-all'];
+  var Found:= TDLJson.Findings(TDLEngine.Run(Arguments + ['--db', Index, '--config', Settings, '--json'], FWork).StdOut);
+  Result:= Format('%d %d %d %d', [Found.CountOf(NEW_RULE), Found.CountOf(OLD_RULE), Found.CountOf(STALE_RULE), Found.CountOf(UNUSED_RULE)]);
+end;
+
+procedure TDLTV311OldMarkTest.ButtonMark(const pMark, pExpected: string);
+begin
+  for var Whole:= False to True do
+    Assert.AreEqual(pExpected, Counts(IDLE_FIELD + MarkOf(IDLE_FIELD, pMark), NOTE_FIELD, '', '{}', Whole), BoolToStr(Whole, True));
+end;
+
+procedure TDLTV311OldMarkTest.OldNameIsStillChecked;
+const
+  WRONG = '@1234';
+begin
+  var Good:= TReviewMarkers.HashWindow([IDLE_FIELD], 0);
+  var Old:= IDLE_FIELD + MarkOf(IDLE_FIELD, OLD_RULE);
+  Assert.AreEqual('1 1 1 0', Counts(Old.Replace('@' + Good, WRONG), NOTE_FIELD, '', '{}', True), 'another line was reviewed');
+  Assert.AreEqual('0 1 0 1', Counts(Old, NOTE_FIELD, WIRED, '{}', True), 'the button works now');
+  Assert.AreEqual('1 1 1 1', Counts(Old.Replace(' --', ', ' + NEW_RULE + WRONG + ' --'), NOTE_FIELD, '', '{}', True), 'the new name decides');
+  Assert.AreEqual('1 1 0 1', Counts(IDLE_FIELD, NOTE_FIELD + MarkOf(NOTE_FIELD, NEW_RULE), '', '{}', True), 'the new name on an input control');
+  Assert.AreEqual('1 0 0 0', Counts(IDLE_FIELD, NOTE_FIELD + MarkOf(NOTE_FIELD, OLD_RULE), '', '{}', True), 'the old name on an input control');
+end;
+
+procedure TDLTV311OldMarkTest.RuleOff_MarkIsKept;
+const
+  OFF = '{"disabled": ["command-does-nothing"]}';
+begin
+  Assert.AreEqual('0 1 0 0', Counts(IDLE_FIELD, NOTE_FIELD, '', OFF, True), 'the setting works');
+  Assert.AreEqual('0 1 0 0', Counts(IDLE_FIELD + MarkOf(IDLE_FIELD, OLD_RULE), NOTE_FIELD, '', OFF, True));
+end;
+
+procedure TDLTV311OldMarkTest.EditorAgrees;
+begin
+  var Good:= TReviewMarkers.HashWindow([IDLE_FIELD], 0);
+  var Marked: TArray<string>:= [IDLE_FIELD + MarkOf(IDLE_FIELD, OLD_RULE)];
+  Assert.IsTrue(MarkSuppresses(Marked, NEW_RULE, 1, 1, Good), 'dl:ok');
+  Assert.IsFalse(MarkSuppresses(Marked, 'hanging-handler', 1, 1, Good), 'another rule');
+  Assert.IsTrue(MarkSuppresses([IDLE_FIELD + ' // drag-lint:ignore ' + OLD_RULE], NEW_RULE, 1, 1, Good), 'ignore');
+  Assert.IsFalse(MarkSuppresses([NOTE_FIELD + ' // drag-lint:ignore ' + NEW_RULE], OLD_RULE, 1, 1, Good), 'not the other way');
+end;
+
+procedure TDLTV311OldMarkTest.OnePlaceOneFinding;
+
+  function At(const pRule: string; const pLine: Integer): TLintFinding;
+  begin
+    Result:= Default(TLintFinding);
+    Result.RuleId:= pRule;
+    Result.FilePath:= 'Um.dfm';
+    Result.StartLine:= pLine;
+  end;
+
+  function Left(const pLive: Boolean): string;
+  begin
+    var Places: TArray<string>:= nil;
+    for var Finding in DropSupersededTwins([At(PLACE_RULE, 1), At(DIALOG_RULE, 1), At(PLACE_RULE, 2), At(NEW_RULE, 2)],
+      function(pRule: string): Boolean
+      begin
+        Result:= pLive or (pRule <> DIALOG_RULE);
+      end) do
+      Places:= Places + [Format('%s:%d', [Finding.RuleId, Finding.StartLine])];
+    Result:= string.Join(' ', Places);
+  end;
+
+begin
+  Assert.AreEqual(Format('%s:1 %s:2 %s:2', [DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(True), 'both rules run');
+  Assert.AreEqual(Format('%s:1 %s:1 %s:2 %s:2', [PLACE_RULE, DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(False), 'only the place rule is kept');
+end;
+
+procedure TDLTV311OldMarkTest.ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
+const
+  ASK_RULE = 'input-text-not-checked';
+  ANY_RULE = 'unchecked-conversion';
+  FIRST = '  FCount := StrToInt(CountEdit.Text);';
+  ASK_UNIT = 'unit Ua;~interface~uses~  System.SysUtils, Vcl.Forms, Vcl.StdCtrls;~type~  TFa = class(TForm)~    CountEdit: TEdit;~    GoButton: TButton;~' +
+    '    procedure GoClick(Sender: TObject);~  private~    FCount: Integer;~  end;~implementation~{$R *.dfm}~procedure TFa.GoClick(Sender: TObject);~begin~%s~' +
+    '  FCount := StrToInt(CountEdit.Text) + StrToInt(ParamStr(1));~  FCount := StrToInt(ParamStr(1));~end;~end.~';
+  ASK_FORM = 'object Fa: TFa~  object CountEdit: TEdit~    Text = ''~  end~  object GoButton: TButton~    OnClick = GoClick~  end~end~';
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'ask'));
+  var Shown:= FIRST;
+  if pMarked then
+    Shown:= FIRST + MarkOf(FIRST, ANY_RULE);
+  TFile.WriteAllText(TPath.Combine(FWork, 'ask\Ua.pas'), Format(ASK_UNIT, [Shown]).Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'ask\Ua.dfm'), ASK_FORM.Replace('~', #13#10), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(FWork, 'lint.json'), pConfig, TEncoding.ASCII);
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'ask'), '--db', TPath.Combine(FWork, 'a.sqlite')], FWork);
+  var Found:= TDLJson.Findings(TDLEngine.Run(['lint-all', '--db', TPath.Combine(FWork, 'a.sqlite'), '--config', TPath.Combine(FWork, 'lint.json'), '--json'], FWork).StdOut);
+  Assert.AreEqual(pExpected, Format('%d %d %d %d', [Found.CountOf(ASK_RULE), Found.CountOf(ANY_RULE), Found.CountOf(STALE_RULE), Found.CountOf(UNUSED_RULE)]), Found.Summary);
+end;
+
 initialization
+  TDUnitX.RegisterTestFixture(TDLTV311OldMarkTest);
   TDUnitX.RegisterTestFixture(TDLTV311UiFaultsTest);
 
 end.
