@@ -313,8 +313,8 @@ begin
   Result:= if NamesLibrary(pArgs.LibraryDbs) then pArgs.LibraryDbs else nil;
   try
     Result:= Result + LibrarySectionDbs(LoadManifestForProject(ExtractFilePath(ParamStr(0)), pArgs.ProjectPath));
-  except
-    on E: Exception do Exit; { a manifest that does not load has been reported by the lookup of the indexes }
+  except  // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-28 TAILS311: only the word behind place= needs it; a drag-lint.json that does not load must not end a query whose indexes are named with --db
+    on E: Exception do Exit; { without --db the lookup of the indexes has reported it }
   end;
 end;
 

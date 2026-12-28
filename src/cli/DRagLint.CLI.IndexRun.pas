@@ -5602,8 +5602,8 @@ begin
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
       AArgs.ProjectPath, AArgs.TargetCompiler);
     { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
-    var RanCalls: Boolean:= CorpusMoved or NamesLibrary(AArgs.LibraryDbs) or Store.CallEdgesNeedRebuild or
-       ResolverStale or AArgs.ResolveOnly or LibRun.Decision.RunPass;
+    var LibraryAsks: Boolean:= NamesLibrary(AArgs.LibraryDbs) or LibRun.Decision.RunPass;
+    var RanCalls: Boolean:= CorpusMoved or LibraryAsks or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin

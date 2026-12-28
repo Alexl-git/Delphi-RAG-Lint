@@ -310,17 +310,18 @@ begin
   var Used:= '';
   if not FUses.TryGetValue(pPath, Used) then
   begin
-    Used:= '|';
+    var Names: TArray<string>:= nil;
     var Query:= FIndex.Open(SQL_USED_UNITS, [pPath]);
     try
       while not Query.Eof do
       begin
-        Used:= Used + LowerCase(Query.Fields[0].AsString) + '|';
+        Names:= Names + [LowerCase(Query.Fields[0].AsString)];
         Query.Next;
       end;
     finally
       Query.Free;
     end;
+    Used:= '|' + string.Join('|', Names) + '|';
     FUses.Add(pPath, Used);
   end;
   var Name:= ChangeFileExt(ExtractFileName(pUnit), '');
