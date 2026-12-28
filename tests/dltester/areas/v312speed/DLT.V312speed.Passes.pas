@@ -139,7 +139,7 @@ begin
   try
     var M: TMatch:= TRegEx.Match(Lint(['--jobs', JOBS, '--timings']).StdErr, 'limit for the scan processes together, MB\D+(\d+)');
     Assert.IsTrue(M.Success, 'no line about the limit');
-    Assert.AreEqual('10000', M.Groups[1].Value, '3 processes and 7 passes of 1000 MB');
+    Assert.AreEqual('6000', M.Groups[1].Value, '3 processes, each of which can be in one pass at a time, 1000 MB a share');
   finally
     SetEnvironmentVariable(LIMIT, nil);
   end;

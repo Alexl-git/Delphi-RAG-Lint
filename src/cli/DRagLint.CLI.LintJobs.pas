@@ -763,7 +763,7 @@ begin
   Setup.Arguments       := WorkerArguments;
   Setup.Plan            := APlan;
   Setup.Plan.Order      := LongestFirst(APlan.FilePaths);
-  Setup.MemoryLimit     := (AJobs + Length(APlan.Phases)) * LimitPerProcessMB * BYTES_PER_MB; { a pass over the whole project may need as much as a process for files }
+  Setup.MemoryLimit     := (AJobs + Min(AJobs, Length(APlan.Phases))) * LimitPerProcessMB * BYTES_PER_MB; { a second share for each process that can be in a project-wide pass; it does one at a time }
   Setup.OnProgress      := AOnProgress;
   Setup.StopAsked       := function: Boolean begin Result:= BatchStandDownTaken; end;
   Setup.Folder          := TPath.Combine(TPath.GetTempPath, Format('%s%d_%s', [SCAN_DIR_PREFIX, GetCurrentProcessId, TGUID.NewGuid.ToString]));

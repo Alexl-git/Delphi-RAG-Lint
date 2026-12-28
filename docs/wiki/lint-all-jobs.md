@@ -32,7 +32,7 @@ without `--jobs`; with it the first row holds them all); see [lint-all-speed](li
   sets that number.
 - Each process counts as 1024 MB, and 2048 MB stay free for the rest of the PC. When the free memory does not hold
   n processes, fewer start, and a line that begins with `WARNING: lint-all: --jobs` says how many.
-- All of them together may use 2048 MB for each process and 2048 MB more for each project-wide pass, and not more. Since 2.12 a
+- All of them together may use 4096 MB for each process (2048 MB before 2.12) and not more. Since 2.12 a
   process gives the memory of the syntax trees back after each pass. `--timings` says how much memory they and the first
   process had at most, how many ran and what the limit was. In the `timings` object of `--notices-file` these are
   `scan_peak_mb`, `scan_processes` and `scan_limit_mb`; `scan_doc_drift_cpu_seconds` is the share of `doc-drift` and
