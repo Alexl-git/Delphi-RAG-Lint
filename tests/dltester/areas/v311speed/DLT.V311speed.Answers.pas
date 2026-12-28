@@ -54,6 +54,9 @@ type
     /// for eleven rules that take their answer from different places: the tree, the index, the uses graph, the form, the texts.</summary>
     [Test]
     procedure OneRuleIsItsPartOfTheWholeRun;
+    /// <summary>--rule review-marker-unused runs the rules the markers name: a marker that still suppresses a finding is not called unused.</summary>
+    [Test]
+    procedure MarkerRuleRunsTheMarkedRules;
   end;
 
 implementation
@@ -70,6 +73,7 @@ const
   RULE_LEAK     = 'object-leak';
   RULE_COHESION = 'low-cohesion';
   RULE_HIDES    = 'local-hides-unit-level-name';
+  RULE_UNUSED   = 'review-marker-unused';
   CONFIG_NAME   = 'lint.json';
   NO_LINES      = '-';
   ELEVEN_KINDS: array[0..10] of string = ('goto-statement', 'with-statement', 'empty-except', 'unused-local', 'unused-private-member', 'circular-uses',
@@ -158,7 +162,7 @@ begin
   Assert.IsFalse(Text.Contains('Below'), Text);
 end;
 
-{ One finding or more for each of ELEVEN_KINDS; the two dl:ok markers match nothing. }
+{ One finding or more for each of ELEVEN_KINDS; the dl:ok markers of goto-statement and with-statement match nothing, that of writeln-in-gui-app does. }
 procedure TDLTV311SpeedTest.PutElevenKinds;
 begin
   Put('src\UA.pas', 'unit UA;~interface~uses UB;~var~  Total: Integer;~implementation~end.~');
@@ -170,7 +174,7 @@ begin
     'procedure TForm1.Lost;~begin~end;~procedure TForm1.A;~label~  Out1;~var~  L: TStringList;~  Total, Never: Integer;~begin~  FOne := 1;~' +
     '  Total := FOne; Writeln(Total);~  L := TStringList.Create;~  L.Add(''select * from ORDERS'');~  goto Out1;~  Out1:~' +
     '  Writeln(''x'');  // dl:ok goto-statement -- no longer here~  Writeln(''y'');  // dl:ok with-statement -- no longer here~end;~' +
-    'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);~  except~  end;~  with Button1 do Caption := ''a'';~end;~end.~');
+    'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);  // dl:ok writeln-in-gui-app -- still here~  except~  end;~  with Button1 do Caption := ''a'';~end;~end.~');
 end;
 
 function TDLTV311SpeedTest.LintAll(const pMore: TArray<string>): TDLFindings;
@@ -202,7 +206,18 @@ begin
     Assert.Contains(Part, Rule + ' ', Rule + ' has no finding in the whole run');
     Assert.AreEqual(Part, LinesAbout(LintAll(['--rule', Rule]), ''), Rule);
   end;
-  Assert.Contains(LinesAbout(Whole, ELEVEN_KINDS[0]), 'review-marker-unused', 'no hint about the asked rule');
+  Assert.Contains(LinesAbout(Whole, ELEVEN_KINDS[0]), RULE_UNUSED, 'no hint about the asked rule');
+end;
+
+procedure TDLTV311SpeedTest.MarkerRuleRunsTheMarkedRules;
+begin
+  // positive-control: review-marker-unused
+  PutElevenKinds;
+  TDLEngine.Run(['index', TPath.Combine(FWork, 'src'), '--db', TPath.Combine(FWork, 'u.sqlite')], FWork);
+  var Part: string:= LinesAbout(LintAll(['--rule', RULE_UNUSED]), '');
+  Assert.AreEqual(LinesAbout(LintAll([]), RULE_UNUSED), Part);
+  Assert.Contains(Part, '"goto-statement"');
+  Assert.IsFalse(Part.Contains('writeln-in-gui-app'), 'a marker that suppresses a finding is called unused: ' + Part);
 end;
 initialization
   TDUnitX.RegisterTestFixture(TDLTV311SpeedTest);

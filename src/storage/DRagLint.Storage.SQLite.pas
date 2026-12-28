@@ -4118,7 +4118,7 @@ type
       /// <seealso cref="System.SysUtils.IntToStr"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>): TArray<TReference>;
+      function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>; AEnclosingId: Int64 = 0): TArray<TReference>;
       /// <returns><!-- drag-lint:auto -->Int64 -- Observed:
       /// FQCountSymbols.FieldByName('n').AsLargeInt.</returns>
       /// <remarks>
@@ -21061,7 +21061,7 @@ begin
 end; // function
 
 function TSQLiteSymbolStore.FindRefsNamingInFiles(const AFileIds: TArray<Int64>;
-  const ALowerNames: TArray<string>): TArray<TReference>;
+  const ALowerNames: TArray<string>; AEnclosingId: Int64): TArray<TReference>;
 var
   Q     : TFDQuery         ;
   List  : TList<TReference>;
@@ -21089,7 +21089,8 @@ begin
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, end_line, end_col, ' +
       '       enclosing_symbol_id, receiver_text FROM refs ' +
-      'WHERE file_id IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
+      'WHERE ' + (if AEnclosingId = 0 then 'file_id' else Format('enclosing_symbol_id = %d AND +file_id', [AEnclosingId])) +
+      ' IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
       '     THEN substr(receiver_text, 1, instr(receiver_text, ''<'') - 1) ELSE receiver_text END, ' +
       '     '' '' || char(9) || char(10) || char(13))) IN (' + Names + '))) ' +

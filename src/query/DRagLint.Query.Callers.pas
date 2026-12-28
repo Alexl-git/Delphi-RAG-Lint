@@ -697,6 +697,7 @@ procedure EndUseDirectionsRun;
 /// <param name="ASetter">A routine; a routine of no class, or of a class with no writable
 /// property, answers [] without reading a source file.</param>
 /// <param name="ADirs">The direction classifier of the query (NewUseDirections over AStore).</param>
+/// <param name="ALinesOf">Reads the lines of a source file, none when it cannot (2.11: the caller keeps what it read).</param>
 /// <returns>One TAccessorEchoUse per such site: MemberName = the property's name and
 /// Caller.Mode = 'write', the direction `usages --rw` gives the setter for it.</returns>
 /// <remarks>
@@ -714,7 +715,7 @@ procedure EndUseDirectionsRun;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SetterArgWriteEchoes(const AStore: ISymbolStore; const ASetter: TSymbol;
-  const ADirs: IUseDirections): TArray<TAccessorEchoUse>;
+  const ADirs: IUseDirections; const ALinesOf: TFunc<string, TArray<string>>): TArray<TAccessorEchoUse>;
 
 /// <summary>Is the identifier that starts at (ALine, ACol) a WHOLE argument of a call?
 /// The text half of the var / out / Inc-Dec argument classifier, shared with the calls
@@ -2304,7 +2305,7 @@ begin
 end;
 
 function SetterArgWriteEchoes(const AStore: ISymbolStore; const ASetter: TSymbol;
-  const ADirs: IUseDirections): TArray<TAccessorEchoUse>;
+  const ADirs: IUseDirections; const ALinesOf: TFunc<string, TArray<string>>): TArray<TAccessorEchoUse>;
 var
   RName, WName: string;
   Props: TArray<TSymbol>;
@@ -2315,7 +2316,7 @@ begin
   for var C: TSymbol in AStore.FindAllChildSymbols(ASetter.ParentId) do
     if (C.Kind = skProperty) and not SameText(C.PropAccess, 'ro') then Props:= Props + [C]; { a read-only property has no setter }
   if Props = nil then Exit;
-  var Lines: TArray<string>:= ReadLinesOrNothing(AStore.GetFilePath(ASetter.FileId));
+  var Lines: TArray<string>:= ALinesOf(AStore.GetFilePath(ASetter.FileId));
   for var P: TSymbol in Props do
   begin
     DeclaredAccessors(Lines, P, RName, WName);

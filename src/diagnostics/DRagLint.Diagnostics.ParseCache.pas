@@ -329,7 +329,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Clear;
-    /// <summary>2.11: Clear when the kept files hold more than 64 MB of source, else nothing. For a rule that walks a whole index: it calls
+    /// <summary>2.11: Clear when the kept files hold more than 128 MB of source, else nothing. For a rule that walks a whole index: it calls
     /// this where it holds no tree and no node. The trees of all files of a large library take 2 GB.</summary>
     class procedure ClearAbove;
     /// <summary>1.71 PARWALK: Clear, then frees the calling thread's map. A worker thread calls it as it ends.</summary>
@@ -681,7 +681,7 @@ end;
 
 class procedure TAstParseCache.ClearAbove;
 const
-  MOST_SOURCE_BYTES = 64 * 1024 * 1024; { 32 MB read the files of the RTL (116 MB) again and again }
+  MOST_SOURCE_BYTES = 128 * 1024 * 1024; { 64 MB read the files of the RTL (116 MB) again and again }
 begin
   if GSourceBytes > MOST_SOURCE_BYTES then Clear;
 end;

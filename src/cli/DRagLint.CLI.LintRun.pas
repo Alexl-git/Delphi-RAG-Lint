@@ -8618,13 +8618,21 @@ begin
     runs only when it can emit X (LintRuleWants over the same LINT_GATE_* lists
     `lint` uses), and the .scm pass runs only X's query (TLinter.OnlyRuleId).
     Before, every checker ran for every file and only the REPORT was filtered,
-    so a one-rule question cost a whole lint-all. Nr is '' for a review-marker
-    rule, which is computed from every other rule's findings (LintNarrowRule);
+    so a one-rule question cost a whole lint-all. LintNarrowRule is '' for a review-marker
+    rule, which is computed from other rules' findings: then the marked rules run too;
     the report is still filtered to AArgs.Rule in FinalizeAndOutput. }
   { v1511 B16: a --rule a,b list (RuleList; main dispatch clears Rule) narrows execution
     too -- before, Nr was '' for a list and every checker ran (520 s vs 3 s on YADF).
     Passes that take ONE id get LintSubRule(Nr, <their ids>). }
-  var Nr: string:= LintNarrowRule(if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule);
+  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
+  var Nr: string:= LintNarrowRule(Asked);
+  var Marked: TArray<string>:= if Worker <> nil then Worker.MarkedRules else nil;
+  { 2.11: a marker rule judges the findings of the rules the markers of this run name, so those rules run and no other. }
+  if (Nr = '') and (Asked <> '') then
+  begin
+    if Worker = nil then Marked:= MarkedRuleIds(FilePaths);
+    Nr:= Asked + ',' + string.Join(',', Marked);
+  end;
   var V151Ids: TArray<string>:= TV151Dispatch.RuleIds;
   var V151Wanted: Boolean:= (Length(V151Ids) > 0) and LintRuleWants(Nr, V151Ids);
   var HasConsole: TProgramConsoleProbe:= ProgramConsoleProbe(Store, ProjectDb, AArgs.ProjectPath);
@@ -8639,7 +8647,7 @@ begin
     FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan.
     2.9 LINTSPEED29: a marker can only keep a rule the filter drops, so a narrowed run whose rules are all kept
     does not look for them. And the answer covers the --rule list: what is not listed is not computed. }
-  var RunMarked: TArray<string>:= if Worker <> nil then Worker.MarkedRules else if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
+  var RunMarked: TArray<string>:= if (Worker <> nil) or (Marked <> nil) then Marked else if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
   var FlowKeep: TFunc<string, Boolean>:= NarrowedKeep(Nr, RuleKeptByRun(AArgs, Cfg, RunMarked));
   DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
   DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;
