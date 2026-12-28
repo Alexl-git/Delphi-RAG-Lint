@@ -225,7 +225,8 @@ property setters still share an object. Order for existing
 units: `update-orm`, build, then `upgrade-orm-headers`; commit both. `update-orm` on a unit that has not been upgraded yet
 still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. Since 2.11 a unit whose
 old Assign or AssignTo stays (hand code in the region, a refused table) is named in the output: `TmcX.Assign copies the object onto itself, ...`;
-and a column with a dollar sign in its name no longer makes `update-orm` take the old form for hand code. A table with a column named `SOURCE` / `DEST`
+and a column with a dollar sign in its name no longer makes `update-orm` take the old form for hand code. An old unit in the folders that `update-orm` does not change (a
+file like `uORDERS - Copy.PAS`, a class without a table in the repository) is named too, one line with the reason. A table with a column named `SOURCE` / `DEST`
 needs `upgrade-orm-headers` first (`update-orm` skips such a unit and says so).
 
 **AssignI is now an overload of Assign (1.54).** `i<T>.PAS` declares `procedure Assign(const IValue: Imc<T>);` and
@@ -361,13 +362,16 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
 - **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
 - **An identity column `GENERATED ALWAYS`** is saved with `OVERRIDING SYSTEM VALUE`, so the number the object has is stored. Until 2.10
-  Firebird refused every save of such a table. A number you assign yourself does not move the sequence of the column on.
+  Firebird refused every save of such a table. **Known limit:** a number you assign yourself does not move the
+  sequence of the column on, so Firebird can hand out the same number later; move it with `ALTER TABLE ... ALTER ... RESTART WITH`.
+- **A table without a key** (known limit): `Load` has nothing to look for and reads some row of the table.
+- **Known limit:** the key text of an existing `_CLIENT` unit stands outside the regions, so run `gen-dataservice` again for it; `update-orm` leaves it as it was.
 - **A key only the repository knows** (the table has no primary key, or one of other columns) is named with `MATCHING`. Until 2.10
   Firebird refused the save of a table without a primary key, and with another primary key it looked for the row by that one. The
   repository must hold the constraints of the database (`seed-fb`, `refresh-schema`).
 - **`TIME WITH TIME ZONE` is refused** by `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests`: FireDAC reads and stores
   such a value without its zone. Make the column a `TIMESTAMP WITH TIME ZONE` or a `TIME`, or leave it out of the units: set
-  `FIELD_KIND` of its row in `DL_FIELDS_INFO` to NULL (`refresh-schema` and an import set it to 1 again). The other tables of the run are written; units that exist are left unchanged.
+  `FIELD_KIND` of its row in `DL_FIELDS_INFO` to NULL. `refresh-schema` and `import-fields` keep that NULL and name the column. The other tables of the run are written; units that exist are left unchanged.
 - **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
   A time stamp has its milliseconds and its offset, a floating-point number all its digits. A text key with `|`, the separator of the key
   text, is refused with a message, because the server would read a shorter key and find another row. `KeyPayload` of a `_CLIENT`

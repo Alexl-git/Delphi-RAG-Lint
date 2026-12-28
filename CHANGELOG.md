@@ -72,8 +72,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `gen-orm --db` checks the base units in any folder the index knows. The client registration unit has a name that compiles.
 - **Save works for more tables:** with an identity column `GENERATED ALWAYS`, and when only the repository knows the key. Until 2.10 Firebird refused the first, and a table without a primary key could not be saved.
 - `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests` refuse a table with a `TIME WITH TIME ZONE` column and name the ways out. Until 2.10 the zone was lost without a word.
-- The key text of a `_CLIENT` unit keeps the milliseconds of a time stamp and all digits of a floating-point key; a text key with `|` is refused. Until 2.10 such a key named no row or another row. Run `gen-dataservice` again for these units.
-- `update-orm` repairs the old `Assign` of a table with a dollar sign in a column name, and names a class whose kept `Assign` or `AssignTo` copies the object onto itself.
+- The key text of a `_CLIENT` unit keeps the milliseconds of a time stamp and all digits of a floating-point key; a text key with `|` is refused. Until 2.10 such a key named no row or another row. Run `gen-dataservice` again for these units; `update-orm` leaves the old key text.
+- `update-orm` repairs the old `Assign` of a table with a dollar sign in a column name, and names a class whose kept `Assign` or `AssignTo` copies the object onto itself. It names such units it does not change, too, with the reason.
+- A column left out of the units (`FIELD_KIND` NULL) stays out: `refresh-schema` and `import-fields` no longer set it to 1. A repository with such rows gets a warning per column; set 1 for a column you want.
 - `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
