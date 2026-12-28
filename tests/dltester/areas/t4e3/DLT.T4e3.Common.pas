@@ -163,6 +163,7 @@ uses
   System.Hash,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.FbScratch,
   DLT.Paths;
 
@@ -255,7 +256,7 @@ end;
 class function TT4e3.Dcc(pBits: Integer; const pDir, pDpr, pSwitches: string): TDLProcResult;
 begin
   var Bat: string:= TPath.Combine(pDir, 't4e3_dcc.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /D "' + pDir + '"'#13#10'if not exist dcu mkdir dcu'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /D "' + pDir + '"'#13#10'if not exist dcu mkdir dcu'#13#10 +
     'dcc' + IntToStr(pBits) + ' -B -NUdcu -E. ' + pSwitches + ' ' + pDpr + #13#10'echo BUILD_EXITCODE=%errorlevel%'#13#10, TEncoding.ASCII);
   Result:= TT4eDcc.GatedRun('cmd.exe', ['/c', Bat], pDir);
 end;

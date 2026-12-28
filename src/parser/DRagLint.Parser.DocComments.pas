@@ -444,57 +444,72 @@ begin
             begin
               if Peek(4) = '1' then StartLineComment(dckTripleSlashOne)
               else StartLineComment(dckTripleSlash);
-              Inc(I, 3); Inc(Col, 3);
-              if Kind = dckTripleSlashOne then begin Inc(I); Inc(Col); end;
+              Inc(I, 3);
+              Inc(Col, 3);
+              if Kind = dckTripleSlashOne then
+              begin
+                Inc(I);
+                Inc(Col);
+              end;
               Continue;
             end
             else if Peek(3) = '1' then
             begin
               StartLineComment(dckDoubleSlashOne);
-              Inc(I, 3); Inc(Col, 3);
+              Inc(I, 3);
+              Inc(Col, 3);
               Continue;
             end
             else
             begin
               StartLineComment(dckLooseLine);
-              Inc(I, 2); Inc(Col, 2);
+              Inc(I, 2);
+              Inc(Col, 2);
               Continue;
             end;
           end // if
           else if (ASource[I] = '{') and (Peek(2) = '*') and (Peek(3) = '*') then
           begin
             State:= ssInBraceComment;
-            StartLine:= Line; StartCol:= Col;
+            StartLine:= Line;
+            StartCol:= Col;
             Kind:= dckPasDocCurly;
             Buf.Clear;
-            Inc(I, 3); Inc(Col, 3);
+            Inc(I, 3);
+            Inc(Col, 3);
             Continue;
           end
           else if (ASource[I] = '{') then
           begin
             State:= ssInBraceComment;
-            StartLine:= Line; StartCol:= Col;
+            StartLine:= Line;
+            StartCol:= Col;
             Kind:= dckLooseBlock;
             Buf.Clear;
-            Inc(I); Inc(Col);
+            Inc(I);
+            Inc(Col);
             Continue;
           end
           else if (ASource[I] = '(') and (Peek(2) = '*') and (Peek(3) = '*') then
           begin
             State:= ssInParenComment;
-            StartLine:= Line; StartCol:= Col;
+            StartLine:= Line;
+            StartCol:= Col;
             Kind:= dckPasDocParen;
             Buf.Clear;
-            Inc(I, 3); Inc(Col, 3);
+            Inc(I, 3);
+            Inc(Col, 3);
             Continue;
           end
           else if (ASource[I] = '(') and (Peek(2) = '*') then
           begin
             State:= ssInParenComment;
-            StartLine:= Line; StartCol:= Col;
+            StartLine:= Line;
+            StartCol:= Col;
             Kind:= dckLooseBlock;
             Buf.Clear;
-            Inc(I, 2); Inc(Col, 2);
+            Inc(I, 2);
+            Inc(Col, 2);
             Continue;
           end;
           if not CharInSet(ASource[I], [' ', #9, #13, #10]) then LineHasCode:= True;
@@ -516,7 +531,8 @@ begin
         begin
           Emit;
           State:= ssCode;
-          Inc(I, 2); Inc(Col, 2);
+          Inc(I, 2);
+          Inc(Col, 2);
           Continue;
         end
         else Buf.Append(ASource[I]);
@@ -902,9 +918,9 @@ begin
     BodyLines:= Cleaned.Split([#10]);
     AccTag:= '';
     AccVal:= '';
-    for I:= 0 to High(BodyLines) do
+    for var Item in BodyLines do
     begin
-      Match:= RxTag.Match(BodyLines[I]);
+      Match:= RxTag.Match(Item);
       if Match.Success then
       begin
         FlushTag;
@@ -913,8 +929,8 @@ begin
       end
       else if AccTag <> '' then
       begin
-        if Trim(BodyLines[I]) = '' then FlushTag
-        else AccVal:= AccVal + ' ' + Trim(BodyLines[I]);
+        if Trim(Item) = '' then FlushTag
+        else AccVal:= AccVal + ' ' + Trim(Item);
       end;
     end;
     FlushTag;
@@ -967,7 +983,6 @@ class function TDocCommentParser.ParseOneline(const ARaw: string): TParsedDoc;
 var
   Lines: TArray<string>;
   Acc  : TStringBuilder;
-  I    : Integer       ;
 begin
   Result:= Default(TParsedDoc);
   Result.Format  := dfOneline;
@@ -975,10 +990,10 @@ begin
   Lines:= ARaw.Split([sLineBreak, #10, #13]);
   Acc:= TStringBuilder.Create;
   try
-    for I:= 0 to High(Lines) do
+    for var Item in Lines do
     begin
       if Acc.Length > 0 then Acc.Append(' ');
-      Acc.Append(StripXmlDocPrefix(Lines[I]));
+      Acc.Append(StripXmlDocPrefix(Item));
     end;
     Result.Summary:= CollapseWhitespace(Acc.ToString);
   finally
@@ -1005,7 +1020,6 @@ const
   NOISE_PREFIXES: array[0..9] of string = ( 'TODO', 'FIXME', 'HACK', 'XXX', 'REVIEW', '=====', '-----', '#####', 'Copyright', '(c)' );
 var
   Lines     : TArray<string>;
-  I         : Integer       ;
   NoiseCount: Integer       ;
   TotalCount: Integer       ;
   Stripped  : string        ;
@@ -1018,9 +1032,9 @@ begin
   Lines:= ARaw.Split([sLineBreak, #10, #13]);
   NoiseCount:= 0;
   TotalCount:= 0;
-  for I:= 0 to High(Lines) do
+  for var Item in Lines do
   begin
-    Stripped:= TrimLeft(StripXmlDocPrefix(Lines[I]));
+    Stripped:= TrimLeft(StripXmlDocPrefix(Item));
     if Stripped = '' then Continue;
     Inc(TotalCount);
     for Noise in NOISE_PREFIXES do

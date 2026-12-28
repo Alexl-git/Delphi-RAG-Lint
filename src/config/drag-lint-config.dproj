@@ -106,6 +106,7 @@
         <DCCReference Include="..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.JsonFile.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.Glob.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

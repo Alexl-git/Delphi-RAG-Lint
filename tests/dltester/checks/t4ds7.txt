@@ -260,19 +260,19 @@
 	.I7 resolve pass without the copy row
 	.P1 (copy) a visible project class wins by symbol_id (U5 TShadowed)
 	.P1 a visible project class wins by symbol_id (U5 TShadowed)
-	.P10 without the row V2 TCopyThing declines again
+	.P10 without the row V2 TCopyThing is the library one still
 	.P11 two project units declaring TDup: the one used last wins by symbol_id (U8)
 	.P12 two COPIES declaring TDup stay the project type stream's: the one used last by symbol_id, no target (U8)
-	.P2 (copy) a project class the site cannot see still declines the library one (V1 TShadowed)
-	.P2 a project class the site cannot see still declines the library one (V1 TShadowed)
+	.P2 (copy) a project class the site cannot see leaves the library one (V1 TShadowed)
+	.P2 a project class the site cannot see leaves the library one (V1 TShadowed)
 	.P3 (copy) an UNSCOPED project enum value still declines (U4 TLoose)
 	.P3 an UNSCOPED project enum value still declines (U4 TLoose)
-	.P4 a PROJECT unit's implementation-section record still declines (U3 TComparer, LibCopy not a copy)
-	.P5 a PROJECT unit's class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)
+	.P4 a PROJECT unit's implementation-section record leaves the library one (U3 TComparer, LibCopy not a copy)
+	.P5 a PROJECT unit's class the site cannot see leaves the library one (V2 TCopyThing, LibCopy not a copy)
 	.P6 the copy's visible class stays the project type stream's (U6 TCopyThing -> LibCopy.TCopyThing)
 	.P7 a site in the copy binds the copy's own implementation record (InImpl TComparer)
 	.P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined
-	.P9 without the row U3 TComparer declines again (the stream cleared its own target)
+	.P9 without the row U3 TComparer is the library one still
 	.X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)
 	.X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)
 	.X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)

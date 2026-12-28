@@ -69,8 +69,8 @@
 	.B index exits 0
 	.B legacy --apply exits 0
 	.C index exits 0
-	.C says that IncA is a unit
 	.C rename of unit IncA exits 2
+	.C says that IncA is a unit
 	.C sources unchanged
 @TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck
 	.b1 LsE8.pas plan by character column: 4 edits, 0 undecided

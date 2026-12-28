@@ -38,6 +38,7 @@ uses
   System.Hash,
   System.RegularExpressions,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T4f.Common,
@@ -608,7 +609,7 @@ begin
   var COut: string:= pM.W('C\out');
   TDirectory.CreateDirectory(COut);
   var Bat: string:= pM.W('C\build_c.bat');
-  WriteAscii(Bat, ['@echo off', 'call "' + T4E_RSVARS + '"', 'cd /d "' + pM.W('C') + '"',
+  WriteAscii(Bat, ['@echo off', StudioCall, 'cd /d "' + pM.W('C') + '"',
     'dcc64 -U"..\shared" -E"' + COut + '" -N0"' + COut + '" C.dpr', 'echo BUILD_EXITCODE=%ERRORLEVEL%']);
   var Build: TDLProcResult:= TT4eDcc.GatedRun('cmd.exe', ['/c', Bat], pM.W('C'));
   pRec.Add(TM7, TH12.Match(Build.StdOut, 'BUILD_EXITCODE=0') and TFile.Exists(TPath.Combine(COut, 'C.exe')), Lines(Build.StdOut, 'Error|Fatal|BUILD_EXITCODE'));

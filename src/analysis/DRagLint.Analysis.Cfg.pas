@@ -974,9 +974,7 @@ begin
   inherited Create;
   Cfg := ACfg;
   Loops := TStack<TLoopCtx>.Create;
-  WithDepth := 0;
   Finallys := TList<TTSNode>.Create;
-  CopyDepth := 0;
   DivertBlocks := TDictionary<Integer, Boolean>.Create;
 end;
 
@@ -1134,15 +1132,15 @@ begin
     if ThenAfter >= 0 then Cfg.Blocks[ThenAfter].AddSucc(JoinIdx);
     { Branch on the PRESENCE of an else, not on the node's type name: `ifElse`
       always has one, `if` never does, and `exprIf` may go either way. }
-    if not ElseN.IsNull then
+    if ElseN.IsNull then
+      Cfg.Blocks[ACur].AddSucc(JoinIdx)
+    else
     begin
       BodyIdx := Cfg.NewBlock.Index;
       Cfg.Blocks[ACur].AddSucc(BodyIdx);
       ElseAfter := EmitStmt(BodyIdx, ElseN);
       if ElseAfter >= 0 then Cfg.Blocks[ElseAfter].AddSucc(JoinIdx);
-    end
-    else
-      Cfg.Blocks[ACur].AddSucc(JoinIdx); { no else -> false path skips to join }
+    end; { no else -> false path skips to join }
     Exit(JoinIdx);
   end;
 
@@ -1444,22 +1442,7 @@ begin
       if Swallows then Dec(SwallowDepth);
     end;
     var BodyLast: Integer := Cfg.Blocks.Count - 1;
-    if not FinNode.IsNull then
-    begin
-      HdrIdx := Cfg.NewBlock.Index; { finally entry }
-      { Normal completion flows try-body -> finally -> follow. We deliberately do
-        NOT add an exceptional tryEntry->finally edge: it would route the
-        "try-body assignments skipped" state into the normal post-finally exit and
-        falsely flag function-result-not-set on routines that set Result in the
-        try. FP policy: prefer missing a used-before INSIDE a finally over that FP. }
-      if TryAfter >= 0 then Cfg.Blocks[TryAfter].AddSucc(HdrIdx)  { normal completion }
-      else Cfg.Blocks[BodyIdx].AddSucc(HdrIdx);                   { try always diverts: keep finally reachable }
-      FinAfter := EmitStmt(HdrIdx, FinNode);
-      if FinAfter >= 0 then Cfg.Blocks[FinAfter].AddSucc(FollowIdx)
-      else Cfg.Blocks[HdrIdx].AddSucc(FollowIdx);
-      Exit(FollowIdx);
-    end
-    else
+    if FinNode.IsNull then
     begin
       if TryAfter >= 0 then Cfg.Blocks[TryAfter].AddSucc(FollowIdx); { normal completion }
       { THE HANDLERS BEGIN AFTER kExcept, and nothing before it is one.
@@ -1566,6 +1549,21 @@ begin
           if ExcAfter >= 0 then Cfg.Blocks[ExcAfter].AddSucc(FollowIdx);
         end; { if -- this child is a handler }
       end; { for }
+      Exit(FollowIdx);
+    end
+    else
+    begin
+      HdrIdx := Cfg.NewBlock.Index; { finally entry }
+      { Normal completion flows try-body -> finally -> follow. We deliberately do
+        NOT add an exceptional tryEntry->finally edge: it would route the
+        "try-body assignments skipped" state into the normal post-finally exit and
+        falsely flag function-result-not-set on routines that set Result in the
+        try. FP policy: prefer missing a used-before INSIDE a finally over that FP. }
+      if TryAfter >= 0 then Cfg.Blocks[TryAfter].AddSucc(HdrIdx)  { normal completion }
+      else Cfg.Blocks[BodyIdx].AddSucc(HdrIdx);                   { try always diverts: keep finally reachable }
+      FinAfter := EmitStmt(HdrIdx, FinNode);
+      if FinAfter >= 0 then Cfg.Blocks[FinAfter].AddSucc(FollowIdx)
+      else Cfg.Blocks[HdrIdx].AddSucc(FollowIdx);
       Exit(FollowIdx);
     end;
   end;

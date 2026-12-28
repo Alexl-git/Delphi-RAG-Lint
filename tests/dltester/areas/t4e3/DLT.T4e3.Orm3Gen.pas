@@ -45,6 +45,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.T4e.Dcc;  // dl:unit DLT.T4e.Dcc accepted
 
@@ -56,7 +57,7 @@ end;
 class function TT4e3Orm3.MsBuildWin64(const pDir, pDproj: string): TDLProcResult;
 begin
   var Bat: string:= TPath.Combine(pDir, 't4e3_msb_' + TPath.GetFileNameWithoutExtension(pDproj) + '.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /D "' + pDir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /D "' + pDir + '"'#13#10 +
     'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + pDproj + #13#10'echo BUILD_EXITCODE=%errorlevel%'#13#10, TEncoding.ASCII);
   Result:= TT4eDcc.GatedRun('cmd.exe', ['/c', Bat], pDir, T4E_BUILD_TIMEOUT_MS);
 end;

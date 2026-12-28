@@ -78,6 +78,26 @@ Every page above lists its full set. The common ones:
 
 The MCP tools in the table show what a refactoring would change as one `refactor-preview/1` document and never write; they are listed in [MCP tools of the command line](MCP-CLI-Tools.md). The assistant hands the user `apply_cmd`, or the user presses Apply in the IDE; the IDE and the command line write the same bytes.
 
+## Backup copies
+
+Every verb that rewrites a file with `--apply` keeps the old file beside it, unless you give `--no-backup`. It never writes over a backup that is
+there (2.11): that one can be the only copy you have of an earlier state.
+
+| Backup | Holds |
+|---|---|
+| `Unit1.pas.bak` | the file before the first change |
+| `Unit1.pas.2.bak` | the file before the second change |
+| `Unit1.pas.3.bak` | and so on |
+
+* The highest number is the newest copy. To take the last change back, copy that file over `Unit1.pas`.
+* When the copy is not the plain `.bak`, a line on stderr names it: `drag-lint: note: the backup of Unit1.pas is Unit1.pas.2.bak; the older backups are kept`.
+* If the newest backup already holds the same bytes as the file, no second copy is made.
+* A backup you deleted is not replaced by a newer one: the next number is always one higher than the highest one there.
+* All names end in `.bak`, so one filter in your version control system, or one search, finds all of them. drag-lint does not delete them.
+
+This holds for every refactoring, `lint --fix`, `document`, `doc-forget`, `uses-fix`, `reconcile-project` and the change of an old settings file.
+Verbs with copies of their own: `lint --fix --apply` and the converter keep `.BCK<n>` while they build, `form-realign` has its own journal
+and `--undo`, and `mcp-config` writes `.bak-<date-time>`.
 ## Limits
 
 * Move Member moves one unit-level routine, constant or type; a class member or a type with method bodies is refused for now.

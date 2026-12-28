@@ -13,7 +13,7 @@ diagnostics, YADF formatting, the dockable panel, and the graph viewer.
 
 ```
 cd src/delphi-plugin
-cmd.exe /c "call ""C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"" && msbuild dclDragLintWizard.dproj /p:Platform=Win64 /p:Config=Debug /v:minimal"
+cmd.exe /c "call ..\..\build\rsvars64.bat && msbuild dclDragLintWizard.dproj /p:Platform=Win64 /p:Config=Debug /v:minimal"
 ```
 
 Output: the design-time BPL (`dclDragLintWizard.bpl`) under `<repo>\build\`.

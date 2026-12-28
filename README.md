@@ -748,7 +748,7 @@ drag-lint uses-fix MyUnit.pas --project MyApp.dproj --db myapp.sqlite --apply   
 > `.dcu` (masking a real error) or abort on an RTL dependency. Treat
 > `cycles`/`uses-audit` as **advisory** (they pinpoint candidates, and the index
 > can miss refs like `set` types), and **always do a full project build** after
-> `--apply` (revert from `.bak` if it fails). Reliable bulk cleanup needs
+> `--apply` (revert from the newest `.bak` if it fails; an older one is never overwritten). Reliable bulk cleanup needs
 > full-project-build verification, not per-unit compiles.
 
 ### A cycle report, generated not written
@@ -1914,7 +1914,7 @@ Build the CLI (Win64 Debug -- the configuration that is deployed): run
 `src\cli\drag-lint.dproj`, stages the tree-sitter companions beside the linked
 exe, syncs `rules\` and deploys to `third_party\dll-win64\`. By hand:
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call build\rsvars64.bat
 cd src\cli
 msbuild drag-lint.dproj /p:Config=Debug /p:Platform=Win64
 ```

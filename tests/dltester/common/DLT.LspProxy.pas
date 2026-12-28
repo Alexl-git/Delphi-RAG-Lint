@@ -218,6 +218,7 @@ uses
   Winapi.Windows,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -231,7 +232,7 @@ const
   KILLED_CODE = -999;
   FRAME_RX = '(?is)Content-Length:\s*(\d+)[^\r]*\r\n(?:[^\r]*\r\n)*?\r\n';
   NOTICE_RX = '"method"\s*:\s*"(draglint/context|window/showMessage)"';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 PROXYTWINS:
+  RSVARS = STUDIO_RSVARS;
   CLEARED: array[0..6] of string = ('DRAGLINT_STUB_PUBLISH_FILE', 'DRAGLINT_STUB_SCRIPT', 'DRAGLINT_STUB_LOG', 'DRAGLINT_STUB_LINGER',
     'DRAGLINT_MERGE_TEST_EMPTY_REPLACEMENT', 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY', 'DRAGLINT_MERGE_TEST_ANSWER_INLINE');
 
@@ -752,7 +753,7 @@ begin
   var OutDir: string:= TDLWorkDir.New('lspstub');
   var Fixture: string:= TDLPaths.Repo('tests\autotest\fixtures\lspproxy');
   var Bat: string:= TPath.Combine(OutDir, 'build_stub.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + Fixture + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + Fixture + '"'#13#10 +
     'dcc64 -CC -E"' + OutDir + '" -N0"' + OutDir + '" LspStubServer.dpr'#13#10'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   TDLProcess.Run('cmd.exe', ['/c', Bat], OutDir);
   GStub:= TPath.Combine(OutDir, 'LspStubServer.exe');

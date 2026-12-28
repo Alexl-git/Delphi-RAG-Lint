@@ -65,6 +65,14 @@ type
     property Side: string read FSide write FSide;
   end;
 
+  TLooseHolder = class
+  private
+    FLoose: string;
+  public
+    procedure Show;
+    property Loose: string read FLoose write FLoose;
+  end;
+
   TReadOnly = class
   private
     FRo: Integer;
@@ -142,6 +150,11 @@ end;
 procedure TSideHolder.Show;
 begin
   Writeln(FSide);    // USE-SIDE
+end;
+
+procedure TLooseHolder.Show;
+begin
+  Writeln(FLoose);    // USE-LOOSE
 end;
 
 procedure TReadOnly.Show;

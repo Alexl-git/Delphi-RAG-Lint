@@ -22,6 +22,8 @@
 	.H1 Self property write in ctor SET: fpProps.TSelfProp.FNumber
 	.H1 outside property write is a writer: exit 1
 	.H1 outside property write is a writer: fpProps.TItem.FNumber
+	.H1 property write on a dictionary value: exit 1
+	.H1 property write on a dictionary value: fpProps.TSideHolder.FSide
 	.H1 twin property never written: exit 1
 	.H1 twin property never written: fpProps.TUnwritten.FNever
 	.H1 twin read-only property: exit 1
@@ -33,7 +35,7 @@
 	.H1 twin setter outside MAY: exit 1
 	.H1 twin setter outside MAY: fpProps.TNamed.FName
 	.H1 unresolved receiver property write: exit 1
-	.H1 unresolved receiver property write: fpProps.TSideHolder.FSide
+	.H1 unresolved receiver property write: fpProps.TLooseHolder.FLoose
 	.H2 streamed component SET: exit 0
 	.H2 streamed component SET: fdForm.TDfmForm.edtName
 	.H2 streamed, never read: exit 0
