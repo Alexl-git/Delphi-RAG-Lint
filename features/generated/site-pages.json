@@ -632,7 +632,7 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "c094f2cb79e44976256e3c39dd9737ca0def5f93815d0482c55d2379fb82abfa",
+    "hash": "285f09426b08256eec265b7410c7951cf8761601a4ddff15a011dc1666fc03cb",
     "version": "2.11.0"
   },
   "features/format-whole-project-with-yadf.md": {
@@ -968,7 +968,7 @@
     "version": "2.9.0"
   },
   "features/move-member.md": {
-    "hash": "d546de0082a78a0a21eeb220a1ecfc2e419651f6306d7519de3c1dbf8438d6e0",
+    "hash": "d5475d62eddbb52775345e1b1727cff2e16156868d74e513c6075b1de641c399",
     "version": "2.11.0"
   },
   "features/multi-project-rename.md": {
@@ -1300,8 +1300,8 @@
     "version": "2.11.0"
   },
   "features/safe-delete.md": {
-    "hash": "0207db5ff4228df3a7a6e11339faf685d5ae1215f1346045d8a4a7a7e1163abe",
-    "version": "2.10.0"
+    "hash": "12a037687e81c2deae22501478c465c193e645045eb7a97a832c4e40028d4ca1",
+    "version": "2.11.0"
   },
   "features/sbom.md": {
     "hash": "28340f54fd195fb6cd6c64fa27fb2c50399f8a187bf1cdb014082801276b9163",
