@@ -124,7 +124,9 @@ type
     Count: Integer;
     Controls: string;
     Capitals: Boolean; { only capitals and digits so far }
-    Bold: Boolean; { all of them; bold strokes are thick enough at every size }
+    Bold: Boolean; { of a single control }
+    Regular: Integer; { how many are not bold: bold strokes are thick enough at every size }
+    RegularControls: string;
     function Points: Integer; { as Font.Size shows them }
   end;
 
@@ -170,6 +172,18 @@ type
     destructor Destroy; override;
     function Run: TArray<TLintFinding>;
   end;
+
+{ The first names, then dots. }
+procedure AddControl(var pCount: Integer; var pNames: string; const pControl: string);
+begin
+  Inc(pCount);
+  if pCount = 1 then
+    pNames:= pControl
+  else if pCount <= NAMED_CONTROLS then
+    pNames:= pNames + ', ' + pControl
+  else if pCount = NAMED_CONTROLS + 1 then
+    pNames:= pNames + ' ...';
+end;
 
 function TUse.Points: Integer;
 begin
@@ -353,8 +367,6 @@ begin
   pUse.Pixels:= StandardPixels(-Font.Font.Height, pPixelsPerInch);
   pUse.Capitals:= OnlyCapitals(pObj.Text('Caption'));
   pUse.Bold:= Font.Font.Bold;
-  pUse.Count:= 1;
-  pUse.Controls:= pObj.Key;
   Result:= True;
 end;
 
@@ -378,18 +390,12 @@ begin
       while (At < Found.Count) and not (SameText(Found[At].Font, Use.Font) and (Found[At].Pixels = Use.Pixels)) do
         Inc(At);
       if At = Found.Count then
-      begin
         Found.Add(Use);
-        Continue;
-      end;
       var Known:= Found[At];
-      Inc(Known.Count);
+      AddControl(Known.Count, Known.Controls, Obj.Key);
+      if not Use.Bold then
+        AddControl(Known.Regular, Known.RegularControls, Obj.Key);
       Known.Capitals:= Known.Capitals and Use.Capitals;
-      Known.Bold:= Known.Bold and Use.Bold;
-      if Known.Count <= NAMED_CONTROLS then
-        Known.Controls:= Known.Controls + ', ' + Use.Controls
-      else if Known.Count = NAMED_CONTROLS + 1 then
-        Known.Controls:= Known.Controls + ' ...';
       Found[At]:= Known;
     end;
     for var Use in Found do
@@ -481,14 +487,14 @@ begin
   var Least:= if Traits.MostPoints > 0 then Traits.LeastPoints else if Heading <> '' then HEADING_POINTS else 0;
   var Most:= if Traits.MostPoints > 0 then Traits.MostPoints else if Caption <> '' then CAPTION_POINTS else 0;
   var Family:= if (Heading <> '') or (Caption <> '') then pUse.Font.Replace(Heading + Caption, 'Text') else 'another font';
-  if (Points < Least) and not pUse.Bold then
-    Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_HEADING, [pUse.Font, Text, pUse.Count, pUse.Controls, Family,
+  if (Points < Least) and (pUse.Regular > 0) then
+    Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_HEADING, [pUse.Font, Text, pUse.Regular, pUse.RegularControls, Family,
       FormatFloat('0.#', Least, TFormatSettings.Invariant)]))
   else if (Most > 0) and (Points >= Most) then
     Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_CAPTION, [pUse.Font, Text, pUse.Count, pUse.Controls, Family,
       FormatFloat('0.#', Most, TFormatSettings.Invariant)]))
-  else if ContainsText(pUse.Font, 'Light') and not pUse.Bold and (Traits.Stem > 0) and (Traits.Stem * pUse.Pixels < THIN_STROKE) then
-    Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_THIN, [pUse.Font, Text, pUse.Count, pUse.Controls,
+  else if ContainsText(pUse.Font, 'Light') and (pUse.Regular > 0) and (Traits.Stem > 0) and (Traits.Stem * pUse.Pixels < THIN_STROKE) then
+    Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_THIN, [pUse.Font, Text, pUse.Regular, pUse.RegularControls,
       FormatFloat('0.0', Traits.Stem * pUse.Pixels / THOUSAND, TFormatSettings.Invariant)]));
 end;
 
