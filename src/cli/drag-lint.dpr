@@ -665,6 +665,7 @@ uses
   DRagLint.Report.Components in '..\report\DRagLint.Report.Components.pas',
   DRagLint.Report.ComponentCode in '..\report\DRagLint.Report.ComponentCode.pas',
   DRagLint.Report.ComponentFit in '..\report\DRagLint.Report.ComponentFit.pas',
+  DRagLint.Report.ComponentsHtml in '..\report\DRagLint.Report.ComponentsHtml.pas',
   DRagLint.Report.ComponentTable in '..\report\DRagLint.Report.ComponentTable.pas',
   DRagLint.Report.ScaffoldUsed in '..\report\DRagLint.Report.ScaffoldUsed.pas',
   DRagLint.Report.FontCode in '..\report\DRagLint.Report.FontCode.pas',

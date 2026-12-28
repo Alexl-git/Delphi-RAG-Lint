@@ -85,10 +85,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Forms and conversion
 - New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only
   in code, by library or unit; `--fit <class>` says before a conversion which used properties and events another class does not have (exit 1).
+  `--html` writes one page with links to the lines; it is also `drag-lint > Reports > Components of the project` and a question in the DL Console.
 - New: `convert-scaffold --only-used` writes rules only for what the forms and the code of the project use.
-- Changed: `convert-scaffold` no longer lists the properties below Parent, HostDockSite, Canvas and ActionLink for form files, because no form file
-  can set them; `--all-paths` lists them as before. `--surface pas` is unchanged.
+- Changed: `convert-scaffold` lists for form files only what a form file can set: nothing below properties that are not published (Parent, Canvas)
+  or that refer to another component (PopupMenu, Images). Notes in the file say what is missing; `--all-paths` lists it as before. Two visual
+  controls now take seconds, not more than 20 minutes. `--surface pas` is unchanged.
 - Changed: `class not found` in convert-scaffold and proptree names the full names of the classes with that name.
+- Fixed: `uses-movable-to-implementation` gives no verdict on a unit that was edited after it was indexed; before, it could call an entry movable
+  that the interface needs.
 
 ## v2.10.0 -- 2026-12-28
 ### Read this first

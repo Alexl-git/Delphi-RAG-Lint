@@ -966,6 +966,7 @@
         <DCCReference Include="..\report\DRagLint.Report.Components.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
