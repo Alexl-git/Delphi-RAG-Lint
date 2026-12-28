@@ -21,6 +21,8 @@ type
     Project: string;
     /// <summary>The value of --library-db; '' = the one of the settings, none = no library.</summary>
     LibraryDb: string;
+    /// <summary>Does the command know the controls that come with Delphi without a library? It changes what is said when none is there.</summary>
+    KnowsStandard: Boolean;
     /// <summary>The index, filled by Locate.</summary>
     DbPath: string;
     /// <summary>The project for the planners, filled by Open.</summary>
@@ -91,12 +93,18 @@ function TFormProject.OpenLibrary: Boolean;
 begin
   if SameText(LibraryDb, NO_LIBRARY) then
     Exit(True);
-  var Path:= if LibraryDb <> '' then ExpandFileName(LibraryDb) else ResolveLibraryDb(Default(TArgs));
+  { the project and its index tell which Delphi it is for, and so which library fits }
+  var Args:= Default(TArgs);
+  Args.ProjectPath:= Project;
+  Args.DbPaths:= [DbPath];
+  var Path:= if LibraryDb <> '' then ExpandFileName(LibraryDb) else ResolveLibraryDb(Args);
   var Why:= '';
   if Path <> '' then
     Ctx.LibStore:= OpenLibraryStoreIfCurrent(Path, Why);
   Result:= Ctx.LibStore <> nil;
-  if not Result then
+  if not Result and KnowsStandard then
+    Writeln(ErrOutput, 'drag-lint: note: no library index for this run: the controls that come with Delphi are known, those of other libraries are not. ', Why)
+  else if not Result then
     Writeln(ErrOutput, 'drag-lint: warning: no library index for this run, so many control classes are not known and their forms are not changed. ' +
       'Name one with --library-db. ', Why);
 end;

@@ -58,7 +58,7 @@ const
   NARROW_MEMBER = '\s*\.\s*(?:AsString|AsAnsiString|AsMemo|AsFixedChar|AsVariant|Value|Text)\s*:=';
   NARROW_TYPE = '\bDataType\s*:=\s*ft(?:String|FixedChar|Memo)\b';
   { Open of a class that is no FireDAC class: the lint readers (they bind wide themselves), a rule guard, a zip file }
-  OTHER_OPEN = '(?i)(?:\b(?:FDb|FIndex|Index|LReader|\w*Guard|\w*Zip)|\.Db)\s*$';
+  OTHER_OPEN = '(?i)(?:\b(?:FDb|FIndex|Index|[LA]Reader|\w*Guard|\w*Zip)|\.Db)\s*$';
   MIN_FILES = 50;
   { Places that bind no text this way, each with its reason; a line that is gone from the source fails the test. }
   ALLOWED: array[0..5] of record

@@ -41,7 +41,7 @@ uses
   , System.Classes
   , System.Math
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -123,10 +123,10 @@ function CountWord(ALines: TStringList; const AWord: string): Integer;
 var
   Rx: string;
 begin
-  Rx:= '\b' + TRegEx.Escape(AWord) + '\b';
+  Rx:= '\b' + TNameRegEx.Escape(AWord) + '\b';
   Result:= 0;
   for var I: Integer:= 0 to ALines.Count - 1 do
-    Inc(Result, TRegEx.Matches(ALines[I], Rx, [roIgnoreCase]).Count);
+    Inc(Result, TNameRegEx.Matches(ALines[I], Rx, [roIgnoreCase]).Count);
 end;
 
 { ---- parse-tree helpers for the two loop fixers (the same walk Fix.Stmt's TFx.NodeAt does; that one is private) ---- }
@@ -197,11 +197,11 @@ begin
   Result:= nil;
   LAt:= AFinding.StartLine;
   if not InRange(LAt, 1, ALines.Count) then Exit;
-  if not TRegEx.IsMatch(ALines[LAt - 1], RX_FORWARD, [roIgnoreCase]) then Exit;
+  if not TNameRegEx.IsMatch(ALines[LAt - 1], RX_FORWARD, [roIgnoreCase]) then Exit;
   LLast:= LAt;
   { a bare `type` line (or a blank line) above leaves no gap behind: take one blank line below along }
   if (LAt < ALines.Count) and IsBlank(ALines[LAt])
-     and ((LAt = 1) or IsBlank(ALines[LAt - 2]) or TRegEx.IsMatch(ALines[LAt - 2], RX_TYPE_LINE, [roIgnoreCase])) then
+     and ((LAt = 1) or IsBlank(ALines[LAt - 2]) or TNameRegEx.IsMatch(ALines[LAt - 2], RX_TYPE_LINE, [roIgnoreCase])) then
     LLast:= LAt + 1;
   Result:= [DeleteEdit(AFinding, LAt, LLast)];
 end;
@@ -217,7 +217,7 @@ begin
   Result:= nil;
   LHead:= AFinding.StartLine - 1;
   if not InRange(LHead, 0, ALines.Count - 1) then Exit;
-  if TRegEx.IsMatch(ALines[LHead], RX_FUNCTION, [roIgnoreCase]) then Exit;
+  if TNameRegEx.IsMatch(ALines[LHead], RX_FUNCTION, [roIgnoreCase]) then Exit;
   LBegin:= -1;
   for var J: Integer:= LHead + 1 to Min(ALines.Count - 1, LHead + SCAN_LIMIT) do
   begin
@@ -227,7 +227,7 @@ begin
       LBegin:= J;
       Break;
     end;
-    if StartsText('begin', LText) or StartsText('asm', LText) or TRegEx.IsMatch(LText, RX_NESTED) then Exit;
+    if StartsText('begin', LText) or StartsText('asm', LText) or TNameRegEx.IsMatch(LText, RX_NESTED) then Exit;
   end;
   if LBegin < 0 then Exit;
   LIndent:= LeadingBlanks(ALines[LBegin]) + STEP;
@@ -252,7 +252,7 @@ begin
   Result:= True;
   LFirst:= True;
   for var Row: Integer:= AFirstRow to ALastRow do
-    for var M: TMatch in TRegEx.Matches(ALines[Row], RX_ADD_CALL, [roIgnoreCase]) do
+    for var M: TMatch in TNameRegEx.Matches(ALines[Row], RX_ADD_CALL, [roIgnoreCase]) do
     begin
       if not SameText(M.Groups[1].Value, AReceiver) then Exit(False);
       if LFirst and ((Row <> AFindRow) or (M.Index <> AFindCol)) then Exit(False);
@@ -271,7 +271,7 @@ var
 begin
   Result:= nil;
   if not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
-  M:= TRegEx.Match(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt), '^' + RX_ADD_CALL, [roIgnoreCase]);
+  M:= TNameRegEx.Match(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt), '^' + RX_ADD_CALL, [roIgnoreCase]);
   if not M.Success then Exit;
   LRecv:= M.Groups[1].Value;
   LLoop:= LoopAround(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol);
@@ -325,7 +325,7 @@ begin
   Result:= False;
   AAcc:= Default(TAccessor);
   if not InRange(AHead, 0, ALines.Count - ACC_LINES) then Exit;
-  M:= TRegEx.Match(ALines[AHead], RX_ACC_HEAD, [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALines[AHead], RX_ACC_HEAD, [roIgnoreCase]);
   if not M.Success then Exit;
   AAcc.Head    := AHead;
   AAcc.Method  := M.Groups[3].Value;
@@ -336,16 +336,16 @@ begin
   if AAcc.IsGetter then
   begin
     if M.Groups[4].Value.Contains('(') then Exit;
-    B:= TRegEx.Match(LStmt, '^Result\s*:=\s*(\w+)\s*;$', [roIgnoreCase]);
+    B:= TNameRegEx.Match(LStmt, '^Result\s*:=\s*(\w+)\s*;$', [roIgnoreCase]);
     if not B.Success then Exit;
     AAcc.Field:= B.Groups[1].Value;
   end
   else
   begin
-    B:= TRegEx.Match(M.Groups[4].Value, '^\s*\(\s*(?:const\s+)?(\w+)\s*:[^;)]+\)\s*;\s*$', [roIgnoreCase]);
+    B:= TNameRegEx.Match(M.Groups[4].Value, '^\s*\(\s*(?:const\s+)?(\w+)\s*:[^;)]+\)\s*;\s*$', [roIgnoreCase]);
     if not B.Success then Exit;
     LParam:= B.Groups[1].Value;
-    B:= TRegEx.Match(LStmt, '^(\w+)\s*:=\s*(\w+)\s*;$', [roIgnoreCase]);
+    B:= TNameRegEx.Match(LStmt, '^(\w+)\s*:=\s*(\w+)\s*;$', [roIgnoreCase]);
     if (not B.Success) or not SameText(B.Groups[2].Value, LParam) then Exit;
     AAcc.Field:= B.Groups[1].Value;
   end;
@@ -357,7 +357,7 @@ function ClassLineAfter(ALines: TStringList; AFrom: Integer; const ACls: string)
 begin
   Result:= -1;
   for var I: Integer:= AFrom to ALines.Count - 1 do
-    if TRegEx.IsMatch(ALines[I], '^\s*' + TRegEx.Escape(ACls) + '(?:<[^>]*>)?\s*=\s*class\b', [roIgnoreCase]) then Exit(I);
+    if TNameRegEx.IsMatch(ALines[I], '^\s*' + TNameRegEx.Escape(ACls) + '(?:<[^>]*>)?\s*=\s*class\b', [roIgnoreCase]) then Exit(I);
 end;
 
 function FixTrivialAccessor(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@28ba -- REVIEWED 2026-12-03 AUTOFIX-B: every Exit is one named decline condition of the spec; merging them into one predicate hides which case declined
@@ -370,7 +370,7 @@ var
 begin
   Result:= nil;
   if not ParseAccessor(ALines, AFinding.StartLine - 1, A) then Exit;
-  LCls:= TRegEx.Match(ALines[A.Head], RX_ACC_HEAD, [roIgnoreCase]).Groups[2].Value;
+  LCls:= TNameRegEx.Match(ALines[A.Head], RX_ACC_HEAD, [roIgnoreCase]).Groups[2].Value;
   { the unit's interface section must never mention the accessor: it is the declaration, the property and this header }
   LImpl:= -1;
   for var I: Integer:= 0 to ALines.Count - 1 do
@@ -384,7 +384,7 @@ begin
   if (A.ClassLine < 0) or (A.ClassLine > A.Head) then Exit;
   LEnd:= -1;
   for var I: Integer:= A.ClassLine + 1 to A.Head - 1 do
-    if TRegEx.IsMatch(ALines[I], '^\s*end\s*;', [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], '^\s*end\s*;', [roIgnoreCase]) then
     begin
       LEnd:= I;
       Break;
@@ -396,10 +396,10 @@ begin
   LPropCount:= 0;
   for var I: Integer:= A.ClassLine + 1 to LEnd - 1 do
   begin
-    if TRegEx.IsMatch(ALines[I], '\b' + TRegEx.Escape(A.Method) + '\b', [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], '\b' + TNameRegEx.Escape(A.Method) + '\b', [roIgnoreCase]) then
     begin
-      if TRegEx.IsMatch(ALines[I], '^\s*(?:function|procedure)\s+' + TRegEx.Escape(A.Method) + '\b[^;]*;\s*$', [roIgnoreCase])
-         and not TRegEx.IsMatch(ALines[I], RX_DECL_NOT, [roIgnoreCase]) then
+      if TNameRegEx.IsMatch(ALines[I], '^\s*(?:function|procedure)\s+' + TNameRegEx.Escape(A.Method) + '\b[^;]*;\s*$', [roIgnoreCase])
+         and not TNameRegEx.IsMatch(ALines[I], RX_DECL_NOT, [roIgnoreCase]) then
       begin
         LDecl:= I;
         Inc(LDeclCount);
@@ -412,12 +412,12 @@ begin
     end;
   end;
   if (LDeclCount <> 1) or (LPropCount <> 1) then Exit;
-  LPropMatch:= TRegEx.Match(ALines[LProp], '\b(' + IfThen(A.IsGetter, 'read', 'write') + ')\s+(' + TRegEx.Escape(A.Method) + ')\b', [roIgnoreCase]);
+  LPropMatch:= TNameRegEx.Match(ALines[LProp], '\b(' + IfThen(A.IsGetter, 'read', 'write') + ')\s+(' + TNameRegEx.Escape(A.Method) + ')\b', [roIgnoreCase]);
   if not LPropMatch.Success then Exit;
   { the field must be declared in this very class }
   var LField: Boolean:= False;
   for var I: Integer:= A.ClassLine + 1 to LEnd - 1 do
-    if TRegEx.IsMatch(ALines[I], '^\s*' + TRegEx.Escape(A.Field) + '\s*[,:]', [roIgnoreCase]) then LField:= True;
+    if TNameRegEx.IsMatch(ALines[I], '^\s*' + TNameRegEx.Escape(A.Field) + '\s*[,:]', [roIgnoreCase]) then LField:= True;
   if not LField then Exit;
   LLastDel:= A.Head + ACC_LINES;
   if (LLastDel < ALines.Count) and IsBlank(ALines[LLastDel]) and (A.Head > 0) and IsBlank(ALines[A.Head - 1]) then Inc(LLastDel);
@@ -440,9 +440,9 @@ begin
   LName:= AExpr.Substring(AExpr.LastIndexOf('.') + 1);
   LFound:= False;
   for var I: Integer:= 0 to ALines.Count - 1 do
-    for var M: TMatch in TRegEx.Matches(ALines[I], '\b' + TRegEx.Escape(LName) + RX_DECL_TAIL, [roIgnoreCase]) do
+    for var M: TMatch in TNameRegEx.Matches(ALines[I], '\b' + TNameRegEx.Escape(LName) + RX_DECL_TAIL, [roIgnoreCase]) do
     begin
-      if not TRegEx.IsMatch(Trim(M.Groups[1].Value), RX_DYN_ARRAY, [roIgnoreCase]) then Exit(False);
+      if not TNameRegEx.IsMatch(Trim(M.Groups[1].Value), RX_DYN_ARRAY, [roIgnoreCase]) then Exit(False);
       LFound:= True;
     end;
   Result:= LFound;
@@ -460,18 +460,18 @@ begin
   LLoop:= LoopAround(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol);
   if LLoop.IsNull or (Integer(LLoop.StartPoint.Row) > AFinding.StartLine - 1) then Exit;
   LHead:= ALines[Integer(LLoop.StartPoint.Row)];
-  B:= TRegEx.Match(LHead, RX_FOR_VAR, [roIgnoreCase]);
+  B:= TNameRegEx.Match(LHead, RX_FOR_VAR, [roIgnoreCase]);
   if not B.Success then Exit;
   LVar:= B.Groups[1].Value;
   { the body must index with the loop variable: the other loops are plain counters, a different (unknown) fix }
   LText:= '';
   for var I: Integer:= Integer(LLoop.StartPoint.Row) to Integer(LLoop.EndPoint.Row) do LText:= LText + ALines[I] + CRLF;
-  if not TRegEx.IsMatch(Copy(LText, Pos(' do', LowerCase(LText)), MaxInt), '\[\s*' + TRegEx.Escape(LVar) + '\s*\]', [roIgnoreCase]) then Exit;
+  if not TNameRegEx.IsMatch(Copy(LText, Pos(' do', LowerCase(LText)), MaxInt), '\[\s*' + TNameRegEx.Escape(LVar) + '\s*\]', [roIgnoreCase]) then Exit;
   { shape 1/2: the finding is the bound expression, on one line }
   if (AFinding.StartLine = AFinding.EndLine) and (AFinding.EndCol > AFinding.StartCol) then
   begin
     LSpan:= Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-    M:= TRegEx.Match(LSpan, RX_BOUND_PLUS, [roIgnoreCase]);
+    M:= TNameRegEx.Match(LSpan, RX_BOUND_PLUS, [roIgnoreCase]);
     if M.Success then
     begin
       { REVFIX-166: Length(X) + 1 -> Length(X) - 1 only for a 0-based dynamic array (LNew '' = declined) }
@@ -482,19 +482,19 @@ begin
         Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, AFinding.StartCol, AFinding.EndCol, LSpan, LNew)];
       Exit;
     end;
-    M:= TRegEx.Match(LSpan, RX_BOUND_LEN, [roIgnoreCase]);
-    if M.Success and TRegEx.IsMatch(Copy(ALines[AFinding.StartLine - 1], 1, AFinding.StartCol - 1), ':=\s*Low\s*\([^)]*\)\s+to\s+$', [roIgnoreCase]) then
+    M:= TNameRegEx.Match(LSpan, RX_BOUND_LEN, [roIgnoreCase]);
+    if M.Success and TNameRegEx.IsMatch(Copy(ALines[AFinding.StartLine - 1], 1, AFinding.StartCol - 1), ':=\s*Low\s*\([^)]*\)\s+to\s+$', [roIgnoreCase]) then
       begin
         Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, AFinding.StartCol, AFinding.EndCol, LSpan, 'High(' + M.Groups[1].Value + ')')];
         Exit;
       end;
   end;
   { shape 3/4: counting down FROM the count, the finding is the whole for statement }
-  M:= TRegEx.Match(ALines[AFinding.StartLine - 1], RX_DOWNTO, [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALines[AFinding.StartLine - 1], RX_DOWNTO, [roIgnoreCase]);
   if M.Success then
   begin
     { REVFIX-166: X.Count is 0-based; Length(X) only for a 0-based dynamic array (a string would still read S[0]) }
-    B:= TRegEx.Match(M.Groups[2].Value, RX_BOUND_LEN, [roIgnoreCase]);
+    B:= TNameRegEx.Match(M.Groups[2].Value, RX_BOUND_LEN, [roIgnoreCase]);
     if (not B.Success) or DeclaredDynArray(ALines, B.Groups[1].Value) then
       Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, M.Groups[2].Index, M.Groups[2].Index + M.Groups[2].Length,
         M.Groups[2].Value, M.Groups[2].Value + ' - 1')];
@@ -536,7 +536,7 @@ begin
   Result:= nil;
   if (AFinding.StartLine <> AFinding.EndLine) or not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
   LSpan:= Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  M:= TRegEx.Match(LSpan, '^(\w+)\s*\((.*)\)$');
+  M:= TNameRegEx.Match(LSpan, '^(\w+)\s*\((.*)\)$');
   if not M.Success then Exit;
   LArgs:= SplitArgs(M.Groups[2].Value);
   { exactly two: PosEx(S, ';', 2) would lose its offset and still compile }
@@ -555,10 +555,10 @@ var
 begin
   Result:= nil;
   if not InRange(AFinding.StartLine, 2, ALines.Count) then Exit;
-  M:= TRegEx.Match(AFinding.Message, RX_STREAM_MSG);
+  M:= TNameRegEx.Match(AFinding.Message, RX_STREAM_MSG);
   if not M.Success then Exit;
   LLine:= Trim(ALines[AFinding.StartLine - 1]);
-  if (not TRegEx.IsMatch(LLine, RX_STMT_START)) or TRegEx.IsMatch(LLine, RX_KEYWORD, [roIgnoreCase]) then Exit;
+  if (not TNameRegEx.IsMatch(LLine, RX_STMT_START)) or TNameRegEx.IsMatch(LLine, RX_KEYWORD, [roIgnoreCase]) then Exit;
   LPrev:= LowerCase(Trim(ALines[AFinding.StartLine - 2]));
   { the read is the single-statement body of the line above: a new line would unguard it }
   if LPrev.EndsWith('then') or LPrev.EndsWith('else') or LPrev.EndsWith(' do') or LPrev.EndsWith(':') then Exit;

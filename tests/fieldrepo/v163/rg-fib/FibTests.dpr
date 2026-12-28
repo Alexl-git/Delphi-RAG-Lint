@@ -47,7 +47,8 @@ uses
   DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
   DRagLint.Core.Encoding in '..\..\..\..\src\core\DRagLint.Core.Encoding.pas',
-  DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\..\..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Sql.WideBind in '..\..\..\..\src\sql\DRagLint.Sql.WideBind.pas';
 
 const
   FIB_VER_A = 42;

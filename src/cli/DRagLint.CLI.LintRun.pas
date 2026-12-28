@@ -60,6 +60,23 @@ var
     accept team-export's flags. }
   GLintRunSink: TFunc<TTeamExportRun, Integer>;
 
+type
+  /// <summary>2.11: what a `lint FILE --rule RULE` finds, for a verb that needs the answer and not the report.</summary>
+  TRuleFindings = record
+    /// <summary>True when that run can say that a line has no finding: it ran, and the rule is not one only lint-all judges.</summary>
+    Judged: Boolean;
+    /// <summary>The findings of the rule, those a dl:ok marker accepts included.</summary>
+    Findings: TArray<TLintFinding>;
+  end;
+
+/// <summary>Lints one file for one rule and gives the findings instead of printing them.</summary>
+/// <param name="AArgs">The arguments of the verb that asks: its index, configuration, profile and rules folder are used.</param>
+/// <param name="AFile">The file.</param>
+/// <param name="ARule">The rule; it runs also when it is off.</param>
+/// <returns>See TRuleFindings.</returns>
+/// <remarks>Not thread-safe: one run at a time, like DoLint.</remarks>
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+
 /// <summary>PP-Task-9: resolve the define profile the indexer preprocesses
 /// against. When a .dproj is given, derive the per-config profile from it
 /// (ProfileFromDproj: Base + selected-config DCC_Define, unioned with the
@@ -3058,6 +3075,36 @@ begin
     if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
 end;
 
+var
+  GCaptureRule: string; { FindingsOfRule: the rule whose findings FinalizeAndOutput hands over; '' = no such run }
+  GCaptured   : TRuleFindings;
+
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+begin
+  var Run: TArgs:= AArgs;
+  Run.Command:= 'lint';
+  Run.Path:= AFile;
+  Run.Rule:= ARule;
+  Run.Target:= '';
+  Run.InFile:= '';
+  Run.FixRule:= '';
+  Run.FixLine:= 0;
+  Run.Fix:= False;
+  Run.Apply:= False;
+  Run.AsJson:= True;
+  Run.Quiet:= True;
+  GCaptured:= Default(TRuleFindings);
+  GCaptureRule:= ARule;
+  try
+    DoLint(Run);
+  finally
+    GCaptureRule:= '';
+  end;
+  Result:= GCaptured;
+  { the rules of a form file run in lint-all only }
+  if (Length(Result.Findings) = 0) and MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Result.Judged:= False;
+end;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -3140,6 +3187,14 @@ var
 
 begin
   RemeasuredSeen:= 0;
+  if GCaptureRule <> '' then { FindingsOfRule: the findings are the answer, nothing is printed }
+  begin
+    GCaptured.Findings:= nil;
+    for F in AFindings do
+      if SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
+    GCaptured.Judged:= not MatchText(GCaptureRule, AUnjudgedRules);
+    Exit(0);
+  end;
   { 2.2 LSPLINT guard 2: the DL-only collecting pass of RunWithLspAttribution ends here, before any output. }
   if CollectingDlFindings then
   begin
@@ -5316,7 +5371,7 @@ begin
         ' (pass --library-db <file> to choose another, or --library-db none for none).')
     else
       Writeln(ErrOutput, 'drag-lint: NOTE: no --library-db given and the manifest names no platform library: ' +
-        'casts and ancestors that need a library stay refused (pass --library-db <file>).');
+        'casts and ancestors that need a library stay refused (pass --library-db <file>). ' + MissingLibraryHint(AArgs));
   end;
   for var P in Paths do
   begin
@@ -6971,7 +7026,9 @@ begin
     var LibDbs:= LibrarySectionDbs(Manifest);
     var LibRes:= DRagLint.Project.Resolver.TProjectResolver.Create;
     try
-      for var D in TDbSelect.Resolve(Manifest, (if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64'), LibRes, True) do
+      var LibPlatform: string:= if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64';
+      ChooseLibrarySections(Manifest, AArgs, LibPlatform);
+      for var D in TDbSelect.Resolve(Manifest, LibPlatform, LibRes, True) do
         if (LibPath = '') and IsLibrarySectionDb(LibDbs, D) and TFile.Exists(D) then LibPath:= D;
     finally
       LibRes.Free;
@@ -8456,10 +8513,10 @@ begin
   { v169 TAILS-CODE: "findings that need library types are dropped" was half the truth -- a rule that stands down only
     on a KNOWN non-matching type (dataset-open-without-close) keeps firing on an unknown one (FP-DESCENT). }
   if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) then
-    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
+    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (drag-lint.json names none for it, no --library-db): ' +
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
-      'Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
+      'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
 
   { Open project store }

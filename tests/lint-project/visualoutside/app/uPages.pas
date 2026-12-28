@@ -20,11 +20,16 @@ type
     OkLargerHere: TLabel;
     RolledUp: TPanel;
     OkRolledUp: TButton;
+    TopTabs: TPageControl;
+    TopPage: TTabSheet;
+    HitCalculated: TButton;
+    OkCalculated: TButton;
     Tabs: TPageControl;
     Plain: TTabSheet;
     OkInDoubt: TButton;
     HitPageLow: TButton;
     HitNotWholly: TButton;
+    FilledTabs: TPageControl;
     Filled: TTabSheet;
     Back: TPanel;
     OkFilled: TButton;

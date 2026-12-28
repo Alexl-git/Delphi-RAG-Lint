@@ -21,11 +21,31 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Index
 - More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- `with Canvas do` in a class derived from a VCL class: names inside it are linked, to the member of the target or to the local variable, parameter or
+  method around it. Before, all of them stayed open.
+- Inline variables, handler variables (`on E: Exception do`) and the parameters of anonymous methods in `initialization`, `finalization` and the main
+  block of a program are symbols, so what is called on them is linked.
+- SQL scripts: CHECK constraints and the text of domains are in the index; "CHECK and domain texts" in docs/INDEX-SCHEMA.md has a query. A comma in a
+  comment or a literal no longer makes a false column.
 - A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
 - `index --deep` does not read a unit again that was read with its bodies.
+- Paths, names and texts outside the code page of the machine (for example Cyrillic letters on a Western Windows) are stored and found correctly. A project with such paths needs a new index file: delete the old one once.
+- A refresh before a lint, and one by uses-fix, rename, convert-apply, the language server or the MCP tool, reads the changed files only, also when the index was built with `--platform`, `--build-config`, `--target-compiler` or `--no-preprocess`, or from a `.dproj` of another Delphi version. Before, every file was read, twice.
+- Such a refresh uses the library the index was built with. When that library is gone, the index is not renewed and one line says so.
+- `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
+- The rule cache after an index of a project with the same routine names in many units is filled in seconds instead of minutes.
+- `index --workers N`: the resolve pass takes about as long as with one worker; small memory blocks come from a stock per thread.
+- `index --rebuild` removes all rows of files that no longer exist. `index --library-db none` with nothing changed does nothing; before, it resolved every call again.
 
 ### Forms (Form Check)
+- **Form Check finds more texts that do not fit:** labels of fixed size and `TDBText` that are too low, labels under a neighbour, edits, data fields, picture buttons and grid titles. Of 63 labels that lose lines it names 56 (2.10: 36), of 27 data texts all (2.10: none). It counts the texts it could not measure and says why.
+- **Buttons cut off by the border of the window** are found on a form that stores its outer size, and `form-realign` gives the window the lost pixels.
+- New options `smallest_cut`, `smallest_overlap`, `border_distance`. Page controls, frames and heirs of another size are placed as the VCL does.
+- `form-check`, `form-realign`, `form-colours`, `font-report`, `font-replace` and `lint-all` name each form file they could not read, or read in part only, with the reason; the form commands end with exit code 2 then. Before, the answer was "0 findings in 0 forms". Forms in UTF-16 and UTF-8 are read.
+- A class in the implementation section of another unit no longer hides the right one. `font-replace` no longer takes a damaged form for one that another program holds.
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
+- With several forms of one class name (`TForm1`) the rules of 2.11 that compare a form with its code read the unit of that form.
+- Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
@@ -36,31 +56,65 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
 - One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
+- `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
+- All rules on very large projects need much less time and memory; the JSON report is written row by row.
+- `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
+- `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
+
+### Refactoring
+- Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
+- `extract-method` works in nested and generic types, records and helpers, and adds a private section when the type has none. A class or static method stays one. It refuses what the new routine could not see: own constants and types, nested routines, `inherited`, a bare `raise`, a selection inside an `{$IFDEF}`.
+- `rename --kind param` works from the heading in the class or the interface section, too, and changes the branches of `{$IFDEF}` that are not active. `--kind property` renames the lines `property X;` of derived classes with it. A unit and a routine of a linked `.obj` are refused clearly.
+- `allow` refuses a line where the rule reports nothing: exit code 1, nothing written, the lines that have the finding are named. For a statement over several lines it records the right hash. On a form file it cannot judge the line; it writes and says so.
+- `create-overload` puts `overload;` where the compiler accepts it and refuses a routine that hides one of a used unit. `create-enum-helper` works for scoped enums and for enums of the implementation section.
+- `move-member` knows `Controls` and `Vcl.Controls` as one unit. Moving out of a class with thousands of members took up to 29 minutes, now seconds.
+- Refactorings accept and find every name the compiler accepts, also with letters outside ASCII.
 
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
 - The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.
+- `form-colours` works without a library index: it knows the controls that come with Delphi by name, and names the classes it does not know. `--apply` with nothing to change says so.
 
 ### Charts
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
+- `ask lands-where` and `ask crosses-boundary` answer for a program without a server from its one index. `ask feeds-from` and `ask lands-where` no longer stop when a table is in no SQL script.
+- Traces no longer list the calls of the run-time library; the calling step counts them. `call-path`, `reverse-calltree`, `butterfly`, `callgraph` and the MCP tools `call_tree` and `shortest_path` say under which condition a call runs.
+- `ask lands-where` follows the same datasets as `round-trip`, also with a client and a server index, and reads a server without TDataService classes by its SQL texts.
+- The place of the chart window is kept with the settings of the plugin.
 
 ### Field repository and ORM generator
 - **Generated ORM units keep every value.** Borders of all numeric types, DECFLOAT, dates from year 1 to 9999, long texts and BLOBs survive save, stream and load; a value the column cannot hold is refused with the name of the column. Computed columns are not saved, tables without a key are inserted, keys can have any type.
 - **They have no lint finding** of any rule, on or off by default, except what the schema causes. With `--begin-end on` they are clean under all rules, without it under the default set. Hand code stays.
 - `gen-orm --db` checks the base units in any folder the index knows. The client registration unit has a name that compiles.
+- **Save works for more tables:** with an identity column `GENERATED ALWAYS`, and when only the repository knows the key. Until 2.10 Firebird refused the first, and a table without a primary key could not be saved.
+- `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests` refuse a table with a `TIME WITH TIME ZONE` column and name the ways out. Until 2.10 the zone was lost without a word.
+- The key text of a `_CLIENT` unit keeps the milliseconds of a time stamp and all digits of a floating-point key; a text key with `|` is refused. Until 2.10 such a key named no row or another row. Run `gen-dataservice` again for these units; `update-orm` leaves the old key text.
+- `update-orm` repairs the old `Assign` of a table with a dollar sign in a column name, and names a class whose kept `Assign` or `AssignTo` copies the object onto itself. It names such units it does not change, too, with the reason.
+- A column left out of the units (`FIELD_KIND` NULL) stays out: `refresh-schema` and `import-fields` no longer set it to 1. A repository with such rows gets a warning per column; set 1 for a column you want.
+- `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
+- A reader that closes the output early (`| select -First 5`) gets one plain sentence instead of `FATAL: EInOutError: I/O error 232`; the exit code stays 3.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
+- DL Console, started from the Tools menu of an old Delphi, says when the IDE sent no word, file, line or column. Line and Column always show the place it works with. The parameters for Delphi 5 to 7 are now `--file $EDNAME --line $ROW --column $COL` (tried in Delphi 5).
+- The library of an old Delphi is found for a project with only a `.dpr`, `.dpk` or `.bdsproj`. A library section takes `targetCompiler`, so that a Delphi 5 library serves the Delphi 5 projects only. When no library is found, the message names the line to add. `index --project App.bdsproj` reads the main source of the project.
+- A project older than Delphi XE2 no longer gets the library index of a new Delphi when no other one is configured. One line says so and how to make an own one. Before, findings named units and routines the old Delphi does not have.
+- `query --text` finds a text that is one emoji or sign. `find-unit` says `place=library` for a library hit. `sql --max-rows N` works as `--limit N`; before, it was ignored.
+- `cycles --fix --hub-surface` refuses in the plan a main class of TObject, TPersistent or TInterfacedObject (`hub-class-base`).
 
 ### Forms and conversion
 - New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only
   in code, by library or unit; `--fit <class>` says before a conversion which used properties and events another class does not have (exit 1).
+  `--html` writes one page with links to the lines; it is also `drag-lint > Reports > Components of the project` and a question in the DL Console.
 - New: `convert-scaffold --only-used` writes rules only for what the forms and the code of the project use.
-- Changed: `convert-scaffold` no longer lists the properties below Parent, HostDockSite, Canvas and ActionLink for form files, because no form file
-  can set them; `--all-paths` lists them as before. `--surface pas` is unchanged.
+- Changed: `convert-scaffold` lists for form files only what a form file can set: nothing below properties that are not published (Parent, Canvas)
+  or that refer to another component (PopupMenu, Images). Notes in the file say what is missing; `--all-paths` lists it as before. Two visual
+  controls now take seconds, not more than 20 minutes. `--surface pas` is unchanged.
 - Changed: `class not found` in convert-scaffold and proptree names the full names of the classes with that name.
+- Fixed: `uses-movable-to-implementation` gives no verdict on a unit that was edited after it was indexed; before, it could call an entry movable
+  that the interface needs.
 
 ## v2.10.0 -- 2026-12-28
 ### Read this first

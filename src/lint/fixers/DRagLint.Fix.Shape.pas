@@ -16,7 +16,7 @@ uses
   , System.Classes
   , System.Hash
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
@@ -84,8 +84,8 @@ begin
   Line:= ALines[AFinding.StartLine - 1];
   if (AFinding.StartCol < 1) or (AFinding.StartCol > Length(Line)) then Exit;
   Tail:= Copy(Line, AFinding.StartCol, MaxInt);
-  if not TRegEx.IsMatch(Tail, HEADER_TAIL, [roIgnoreCase]) then Exit;
-  Match:= TRegEx.Match(Copy(Line, 1, AFinding.StartCol - 1), DECL_NAME, [roIgnoreCase]);
+  if not TNameRegEx.IsMatch(Tail, HEADER_TAIL, [roIgnoreCase]) then Exit;
+  Match:= TNameRegEx.Match(Copy(Line, 1, AFinding.StartCol - 1), DECL_NAME, [roIgnoreCase]);
   if not Match.Success then Exit;
   Indent:= Copy(Line, 1, Length(Line) - Length(TrimLeft(Line))) + INTF_INDENT;
   E:= Default(TTextEdit);
@@ -111,7 +111,7 @@ var
 begin
   Result:= False;
   for I:= Min(ALine, ALines.Count) - 1 downto 0 do
-    if TRegEx.IsMatch(ALines[I], ROUTINE_START, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], ROUTINE_START, [roIgnoreCase]) then
     begin
       Header:= '';
       J:= I;
@@ -121,7 +121,7 @@ begin
         if ALines[J].Contains(';') then Break;
         Inc(J);
       end;
-      Exit(TRegEx.IsMatch(Header, '[(;]\s*(var\s+|const\s+|out\s+)?([A-Za-z_]\w*\s*,\s*)*' + TRegEx.Escape(AName) +
+      Exit(TNameRegEx.IsMatch(Header, '[(;]\s*(var\s+|const\s+|out\s+)?([A-Za-z_]\w*\s*,\s*)*' + TNameRegEx.Escape(AName) +
         '\s*[,:]', [roIgnoreCase]));
     end;
 end;
@@ -143,7 +143,7 @@ begin
   Line:= ALines[AFinding.StartLine - 1];
   if (AFinding.StartCol < 1) or (AFinding.EndCol <= AFinding.StartCol) or (AFinding.EndCol > Length(Line) + 1) then Exit;
   Span := Copy(Line, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol);
-  Match:= TRegEx.Match(Span, '^([A-Za-z_]\w*)\.Create\b(.*)$', [roIgnoreCase, roSingleLine]);
+  Match:= TNameRegEx.Match(Span, '^([A-Za-z_]\w*)\.Create\b(.*)$', [roIgnoreCase, roSingleLine]);
   if not Match.Success then Exit;
   if IsParameterOfEnclosingRoutine(ALines, AFinding.StartLine, Match.Groups[1].Value) then Exit;
   TypeName:= DeclTypeOf(AFinding.FilePath, AFinding.StartLine, Match.Groups[1].Value);

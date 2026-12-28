@@ -12,20 +12,33 @@
    entity: (identifier) @fn
    args: (exprArgs . (exprCall args: (exprArgs . (literalString) .)))) @warn
   (#match? @fn "(?i)^(RAND_seed|RAND_add|RandomSeed)$"))
-; (b) a generator object given a literal seed: lRng.Seed := 12345 (LockBox TRandomStream) or
-;     lGen.SetSeed(42) / lGen.Seed(42). The Seed PROPERTY of an options holder (Opts, pOptions, FSettings,
-;     Self.FConfig, Args, Params) is a reproducible sampling seed, not a CSPRNG: Opts.Seed := VERIFY_DEFAULT_SEED.
+; (b) a generator object given a literal seed: lRng.Seed := 12345 (LockBox TRandomStream) or lGen.SetSeed(42) / lGen.Seed(42).
+;     2.11: only when the name or the declared type of the object says that it is a random generator. Many other things have a seed:
+;     an options holder (a sampling seed), a hash (part of its definition), a replica set (a host), a state record.
 ((assignment
    lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: [(literalNumber) (literalString)]) @warn
   (#match? @prop "(?i)^seed$")
-  ; 2.10: the seed of a hash is part of its definition (HashMetro, xxHash, Murmur), not a random source
-  (#not-match? @recv "(?i)hash|murmur|crc|checksum")
-  (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$"))
+  (#match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#not-match? @recv "(?i)hash|murmur|crc|checksum"))
+((assignment
+   lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
+   rhs: [(literalNumber) (literalString)]) @warn
+  (#match? @prop "(?i)^seed$")
+  (#not-match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#declared-type? @recv "(?i)(random|rng|fortuna|yarrow|isaac)")
+  (#not-match? @recv "(?i)hash|murmur|crc|checksum"))
 ((exprCall
-   entity: (exprDot rhs: (identifier) @m)
+   entity: (exprDot lhs: (_) @recv rhs: (identifier) @m)
    args: (exprArgs . [(literalNumber) (literalString)] .)) @warn
-  (#match? @m "(?i)^(setseed|seed|addseed|reseed)$"))
+  (#match? @m "(?i)^(setseed|seed|addseed|reseed)$")
+  (#match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)"))
+((exprCall
+   entity: (exprDot lhs: (_) @recv rhs: (identifier) @m)
+   args: (exprArgs . [(literalNumber) (literalString)] .)) @warn
+  (#match? @m "(?i)^(setseed|seed|addseed|reseed)$")
+  (#not-match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#declared-type? @recv "(?i)(random|rng|fortuna|yarrow|isaac)"))
 ; (c) the seed held in a const of this unit: const FIXED_SEED = 12345; ... lRng.Seed := FIXED_SEED / lGen.SetSeed(FIXED_SEED) /
 ;     RandomSeed(SEED_TEXT, n) / RAND_seed(PAnsiChar(SEED_TEXT), n). The const must be a single number or string literal.
 ((exprCall
@@ -42,12 +55,27 @@
    lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
    rhs: (identifier) @seed) @warn
   (#match? @prop "(?i)^seed$")
-  ; 2.10: the seed of a hash is part of its definition (HashMetro, xxHash, Murmur), not a random source
+  (#match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
   (#not-match? @recv "(?i)hash|murmur|crc|checksum")
-  (#not-match? @recv "(?i)(^|\\.)[pfl]?(opts?|options?|settings|config|cfg|conf|args|params?|prefs)$")
+  (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
+((assignment
+   lhs: (exprDot lhs: (_) @recv rhs: (identifier) @prop)
+   rhs: (identifier) @seed) @warn
+  (#match? @prop "(?i)^seed$")
+  (#not-match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#declared-type? @recv "(?i)(random|rng|fortuna|yarrow|isaac)")
+  (#not-match? @recv "(?i)hash|murmur|crc|checksum")
   (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
 ((exprCall
-   entity: (exprDot rhs: (identifier) @m)
+   entity: (exprDot lhs: (_) @recv rhs: (identifier) @m)
    args: (exprArgs . (identifier) @seed .)) @warn
   (#match? @m "(?i)^(setseed|seed|addseed|reseed)$")
+  (#match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))
+((exprCall
+   entity: (exprDot lhs: (_) @recv rhs: (identifier) @m)
+   args: (exprArgs . (identifier) @seed .)) @warn
+  (#match? @m "(?i)^(setseed|seed|addseed|reseed)$")
+  (#not-match? @recv "(?i)(random|rng|(^|\\.)[pfl]?rand[0-9]*$)")
+  (#declared-type? @recv "(?i)(random|rng|fortuna|yarrow|isaac)")
   (#value-match? @seed "^('.*'|\\$?[0-9]+)$"))

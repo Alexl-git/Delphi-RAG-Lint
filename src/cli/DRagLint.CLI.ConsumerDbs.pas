@@ -145,15 +145,280 @@ procedure ResetConsumerNotes;
 /// selection in reading order. Never builds an index; a manifest that does not load gives empty.</returns>
 function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
 
+/// <summary>The project source a project file of Delphi 2005 to 2007 stands for.</summary>
+/// <param name="pPath">The value of --project.</param>
+/// <returns>For an existing .bdsproj its main source, else the .dpr or .dpk of the same name beside it; otherwise pPath unchanged.</returns>
+function ProjectFileOf(const pPath: string): string;
+
+/// <summary>Leaves the library sections of the manifest that are for the project of this run, and corrects a platform that is only
+/// the default of the configuration.</summary>
+/// <param name="pManifest">Changed: with a section whose "targetCompiler" is the Delphi of the run only that one stays, else the ones
+/// without the key. A project older than Delphi XE2 gets no library of Delphi XE2 or later. Sections of projects stay.</param>
+/// <param name="pArgs">The run: --platform, --target-compiler, --project, --db.</param>
+/// <param name="pPlatform">In: the platform of ReadPlatformFor. Out: the only platform the library sections offer, when --platform was not
+/// given and the project is older than Delphi XE2 or has no .dproj that names a platform.</param>
+/// <remarks>Opens the project index read-only, for the options it was built with, when the configuration names a library. A library that is
+/// too new for the project is named on stderr, once per run.</remarks>
+procedure ChooseLibrarySections(var pManifest: TIndexManifest; const pArgs: TArgs; var pPlatform: string);
+
+/// <summary>Why no library section served this run, and what to write into which file.</summary>
+/// <param name="pArgs">The run that found no library.</param>
+/// <returns>One sentence with the path of drag-lint.json; '' when the configuration cannot be read.</returns>
+function MissingLibraryHint(const pArgs: TArgs): string;
+
+/// <summary>The libraries this run can read, whatever the names of their files are.</summary>
+/// <param name="pArgs">The run: --library-db, --project.</param>
+/// <returns>The ones of --library-db and of the library sections of drag-lint.json, for every platform; for PlaceOfDb.</returns>
+function LibrariesOfRun(const pArgs: TArgs): TArray<string>;
+
 implementation
 
 uses
+  DRagLint.CLI.LibraryReady,
   DRagLint.CLI.RenewHint,
+  DRagLint.Core.Interfaces,
+  DRagLint.Lint.TargetCompiler,  // dl:unit DRagLint.Lint.TargetCompiler accepted -- default_target_compiler belongs to the interface of that unit; this unit only compares with it: "nothing was named"
+  System.StrUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
   System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
   FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.Project.Resolver, DRagLint.Index.DbSelect;
+
+const
+  FIRST_WIN64_COMPILER = 23; { XE2: every Delphi before it makes Win32 programs only }
+  OLD_PLATFORM = 'Win32';
+  PROJECT_INDEX_FOLDER = '_D-RAG';
+  EXT_BDSPROJ = '.bdsproj';
+  LIBRARY_SOURCE = 'registry-libraries'; { = LIBRARY_SECTION_SOURCE of CLI.Support, which uses this unit }
+  PROJECT_SOURCES: array[0..1] of string = ('.dpr', '.dpk');
+  UNIT_OF_NEW_DELPHI = 'System.SysUtils';
+  ANY_OLD_DELPHI = '7'; { an example: which of the old ones it is, is not known }
+  NEW_LIBRARY_NOTE = 'drag-lint: note: the library %s is of Delphi XE2 or later and this project is of %s: it is not used, and nothing is ' +
+    'said about names that are not in the project. For a library of your own Delphi: drag-lint index <its Source folder> --db <file> --target-compiler <5, 7, 2007 ..>';
+
+function NoteOnce(const AKey: string): Boolean; forward;
+
+function ProjectFileOf(const pPath: string): string;
+const
+  MAIN_SOURCE = '<Source Name="MainSource">';
+begin
+  Result:= pPath;
+  if not SameText(ExtractFileExt(pPath), EXT_BDSPROJ) or not TFile.Exists(pPath) then Exit;
+  var Found: string:= '';
+  var Xml: string:= TSourceFile.ReadAllText(pPath);
+  var At: Integer:= Pos(MAIN_SOURCE, Xml);
+  if At > 0 then
+  begin
+    Inc(At, Length(MAIN_SOURCE));
+    Found:= TPath.Combine(ExtractFilePath(pPath), Trim(Copy(Xml, At, Pos('<', Xml, At) - At)));
+  end;
+  for var Ext: string in PROJECT_SOURCES do
+    if not TFile.Exists(Found) then Found:= ChangeFileExt(pPath, Ext);
+  if TFile.Exists(Found) then Result:= Found;
+end;
+
+function IsLibrarySection(const pSection: TIndexSection): Boolean;
+begin
+  Result:= SameText(pSection.Source, LIBRARY_SOURCE);
+end;
+
+{ The index of the project of this run: the one named, else the project's own. }
+function IndexOfRun(const pManifest: TIndexManifest; const pArgs: TArgs): string;
+begin
+  Result:= '';
+  if Length(pArgs.DbPaths) > 0 then Exit(pArgs.DbPaths[0]);
+  if pArgs.ProjectPath = '' then Exit;
+  var Claimants: TArray<string>;
+  if ResolveOwnProjectDb(pManifest, pArgs.ProjectPath, Result, Claimants) = pdmAmbiguous then Result:= '';
+end;
+
+{ CompilerVersion of the run: --target-compiler, else what the index was built with, else the lint configuration; 0 = not known. }
+function CompilerOfRun(const pArgs: TArgs; const pMark: TIndexBuildOptions): Integer;
+begin
+  var Why: string;
+  if ParseCompilerToken(pArgs.TargetCompiler, Result, Why) or ParseCompilerToken(pMark.TargetCompiler, Result, Why) then Exit;
+  Result:= ActiveTargetCompiler;
+  if Result = DEFAULT_TARGET_COMPILER then Result:= 0;
+end;
+
+{ The project file of the run; '' when it is not known. An index in <project folder>\_D-RAG tells its project by its place. }
+function ProjectFileOfRun(const pArgs: TArgs; const pDb: string): string;
+begin
+  Result:= pArgs.ProjectPath;
+  if (Result <> '') or (pDb = '') then Exit;
+  var Folder: string:= ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(pDb)));
+  if not SameText(ExtractFileName(Folder), PROJECT_INDEX_FOLDER) then Exit;
+  for var Ext: string in PROJECT_SOURCES do
+  begin
+    Result:= TPath.Combine(ExtractFilePath(Folder), ChangeFileExt(ExtractFileName(pDb), Ext));
+    if TFile.Exists(Result) then Exit;
+  end;
+  Result:= '';
+end;
+
+{ Older than Delphi XE2: so it was said, or the project has the files only Delphi 1 to 2007 write and no .dproj. }
+function IsOldProject(const pProject: string; pCompiler: Integer): Boolean;
+begin
+  Result:= (pCompiler > 0) and (pCompiler < FIRST_WIN64_COMPILER);
+  if (pCompiler > 0) or (pProject = '') or TFile.Exists(ChangeFileExt(pProject, '.dproj')) then Exit;
+  for var Ext: string in ['.dof', EXT_BDSPROJ] do
+    if TFile.Exists(ChangeFileExt(pProject, Ext)) then Result:= True;
+end;
+
+{ The index of a library section for one platform. }
+function LibraryFileOf(const pManifest: TIndexManifest; const pSection: TIndexSection; const pPlatform: string): string;
+begin
+  var Lib: TIndexSection:= pSection;
+  if Lib.Db = '' then Lib.Db:= pSection.Name + '-{platform}.sqlite';
+  Result:= StringReplace(ExpandSectionDb(pManifest, Lib), '{platform}', pPlatform, [rfReplaceAll, rfIgnoreCase]);
+end;
+
+{ The first index of the section that is of Delphi XE2 or later: so it was built (--target-compiler), or it holds the unit System.SysUtils,
+  a name no Delphi before XE2 has. '' for an older library and for one that cannot be read. }
+function NewLibraryOf(const pManifest: TIndexManifest; const pSection: TIndexSection): string;
+begin
+  for var Platform: string in pSection.Platforms do
+  begin
+    Result:= LibraryFileOf(pManifest, pSection, Platform);
+    var Store: ISymbolStore:= ReadableIndex(Result);
+    if Store = nil then Continue;
+    var Version: Integer;
+    var Why: string;
+    if ParseCompilerToken(TIndexBuildOptions.OfMark(Store.GetMetaValue(INDEX_BUILD_META_KEY)).TargetCompiler, Version, Why) then
+    begin
+      if Version >= FIRST_WIN64_COMPILER then Exit;
+    end
+    else if Length(Store.FindSymbolsByQualifiedName(UNIT_OF_NEW_DELPHI)) > 0 then Exit;
+  end;
+  Result:= '';
+end;
+
+{ Takes the libraries out that are too new for an old project, and says so. }
+procedure DropNewLibraries(var pManifest: TIndexManifest; pCompiler: Integer);
+begin
+  var Kept: TArray<TIndexSection>:= nil;
+  for var Section: TIndexSection in pManifest.Sections do
+  begin
+    var Lib: string:= if IsLibrarySection(Section) then NewLibraryOf(pManifest, Section) else '';
+    if Lib = '' then Kept:= Kept + [Section]
+    else if NoteOnce('newlibrary|' + Lib) then
+      Writeln(ErrOutput, Format(NEW_LIBRARY_NOTE, [Lib, (if pCompiler > 0 then CompilerDisplayName(pCompiler) else 'a Delphi before XE2')]));
+  end;
+  pManifest.Sections:= Kept;
+end;
+
+function LibrariesOfRun(const pArgs: TArgs): TArray<string>;
+begin
+  Result:= if NamesLibrary(pArgs.LibraryDbs) then pArgs.LibraryDbs else nil;
+  try
+    Result:= Result + LibrarySectionDbs(LoadManifestForProject(ExtractFilePath(ParamStr(0)), pArgs.ProjectPath));
+  except  // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-28 TAILS311: only the word behind place= needs it; a drag-lint.json that does not load must not end a query whose indexes are named with --db
+    on E: Exception do Exit; { without --db the lookup of the indexes has reported it }
+  end;
+end;
+
+{ The project has no .dproj that names its platform, so the platform of the run is only the default of the configuration.
+  Of an index that is not in <project folder>\_D-RAG only the stored options tell. }
+function PlatformIsDefault(const pArgs: TArgs; const pDb: string; const pMark: TIndexBuildOptions): Boolean;
+begin
+  var Project: string:= pArgs.ProjectPath;
+  if Project = '' then
+  begin
+    var Folder: string:= ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(pDb)));
+    if SameText(ExtractFileName(Folder), PROJECT_INDEX_FOLDER) then
+      Project:= TPath.Combine(ExtractFilePath(Folder), ChangeFileExt(ExtractFileName(pDb), PROJECT_SOURCES[0]));
+    if not TFile.Exists(Project) then Project:= ChangeFileExt(Project, PROJECT_SOURCES[1]);
+    if (Project = '') or not TFile.Exists(Project) then
+      Exit(MatchText(pMark.ProjectExt, PROJECT_SOURCES));
+  end;
+  Result:= PlatformOfDproj(ChangeFileExt(Project, '.dproj')) = '';
+end;
+
+{ The platforms the library sections offer, each once; '*' stays as it is. }
+function OfferedPlatforms(const pManifest: TIndexManifest): TArray<string>;
+begin
+  Result:= nil;
+  for var Section: TIndexSection in pManifest.Sections do
+    if IsLibrarySection(Section) then
+      for var Name: string in Section.Platforms do
+        if not MatchText(Name, Result) then Result:= Result + [Name];
+end;
+
+procedure ChooseLibrarySections(var pManifest: TIndexManifest; const pArgs: TArgs; var pPlatform: string);
+begin
+  var Targeted: Boolean:= False;
+  for var Section: TIndexSection in pManifest.Sections do
+    Targeted:= Targeted or (IsLibrarySection(Section) and (Section.TargetCompiler <> ''));
+  var Offered: TArray<string>:= OfferedPlatforms(pManifest);
+  if Offered = nil then Exit; { no library that can be used }
+
+  var Db: string:= IndexOfRun(pManifest, pArgs);
+  var Mark: TIndexBuildOptions:= BuildOptionsOfDb(Db);
+  var Compiler: Integer:= CompilerOfRun(pArgs, Mark);
+  var IsOld: Boolean:= IsOldProject(ProjectFileOfRun(pArgs, Db), Compiler);
+  if not Targeted and not IsOld and (MatchText(pPlatform, Offered) or MatchText('*', Offered)) then Exit;
+  if Targeted then
+  begin
+    var Own, Others: TArray<TIndexSection>;
+    var HasOwn: Boolean:= False;
+    for var Section: TIndexSection in pManifest.Sections do
+    begin
+      var Version: Integer;
+      var Why: string;
+      var OfThis: Boolean:= IsLibrarySection(Section) and (Section.TargetCompiler <> '')
+        and ParseCompilerToken(Section.TargetCompiler, Version, Why) and (Version = Compiler);
+      HasOwn:= HasOwn or OfThis;
+      if OfThis or not IsLibrarySection(Section) then Own:= Own + [Section];
+      if not IsLibrarySection(Section) or (Section.TargetCompiler = '') then Others:= Others + [Section];
+    end;
+    pManifest.Sections:= if HasOwn then Own else Others;
+    Targeted:= HasOwn;
+  end;
+  if IsOld and not Targeted then DropNewLibraries(pManifest, Compiler);
+  Offered:= OfferedPlatforms(pManifest);
+  if (pArgs.CheckPlatform <> '') or (Length(Offered) <> 1) or (Offered[0] = '*') or SameText(Offered[0], pPlatform) then Exit;
+  if IsOld or PlatformIsDefault(pArgs, Db, Mark) then pPlatform:= Offered[0];
+end;
+
+function MissingLibraryHint(const pArgs: TArgs): string;
+begin
+  Result:= '';
+  try
+    var EngineDir: string:= ExtractFilePath(ParamStr(0));
+    var Manifest: TIndexManifest:= LoadManifestForProject(EngineDir, pArgs.ProjectPath);
+    var ConfigFile: string:= TInstalledLayout.ManifestLocation(EngineDir).Path;
+    var Platform: string:= ReadPlatformFor(Manifest, pArgs.CheckPlatform, pArgs.ProjectPath);
+    var Db: string:= IndexOfRun(Manifest, pArgs);
+    var Mark: TIndexBuildOptions:= BuildOptionsOfDb(Db);
+    var Compiler: Integer:= CompilerOfRun(pArgs, Mark);
+    var IsOld: Boolean:= IsOldProject(ProjectFileOfRun(pArgs, Db), Compiler);
+    ChooseLibrarySections(Manifest, pArgs, Platform);
+    var Wanted: string:= if IsOld and (pArgs.CheckPlatform = '') then OLD_PLATFORM else Platform;
+    for var Section: TIndexSection in Manifest.Sections do
+    begin
+      if not IsLibrarySection(Section) then Continue;
+      if Section.Platforms = nil then
+        Exit(Format('%s: section "%s" names no platform: add "platforms": ["%s"]', [ConfigFile, Section.Name, Wanted]));
+      if not MatchText(Platform, Section.Platforms) and not MatchText('*', Section.Platforms) then
+      begin
+        Result:= Format('%s: section "%s" is for %s, this run is for %s', [ConfigFile, Section.Name, string.Join(', ', Section.Platforms), Platform]);
+        Continue;
+      end;
+      Exit(Format('%s: section "%s" names %s, which does not exist', [ConfigFile, Section.Name, LibraryFileOf(Manifest, Section, Platform)]));
+    end;
+    if Result <> '' then Exit;
+    { the token as it was typed; from the lint configuration only the number is known here }
+    var Token: string:= if pArgs.TargetCompiler <> '' then pArgs.TargetCompiler else if Mark.TargetCompiler <> '' then Mark.TargetCompiler
+      else if Compiler > 0 then IntToStr(Compiler) else if IsOld then ANY_OLD_DELPHI else '';
+    var Target: string:= if IsOld then Format(' "targetCompiler": "%s",', [Token]) else '';
+    Result:= Format('To name one for every run, add to "indexes": {"sections": [...]} of %s: ' +
+      '{"name": "library%s", "source": "registry-libraries",%s "platforms": ["%s"], "db": "C:\\path\\lib.sqlite"}',
+      [ConfigFile, (if IsOld then '-D' + Token else ''), Target, Wanted]);
+  except
+    on E: Exception do Result:= ''; { a manifest that does not load has been reported by the lookup itself; the hint is an addition }
+  end;
+end;
 
 function DetectPlatformFromDproj(const AManifest: TIndexManifest; const ACwd: string): string;
 var
@@ -176,7 +441,7 @@ begin
   Sections:= AManifest.Sections;
   for Sec in Sections do
   begin
-    if SameText(Sec.Source, 'registry-libraries') then Continue;
+    if IsLibrarySection(Sec) then Continue;
     for IncPath in Sec.Include do
     begin
       IncNorm:= IncludeTrailingPathDelimiter( TPath.GetFullPath(IncPath)).ToLower;
@@ -360,7 +625,9 @@ begin
     var Manifest: TIndexManifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), AArgs.ProjectPath);
     var Resolver: DRagLint.Project.Resolver.TProjectResolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
     try
-      Result:= TDbSelect.Resolve(Manifest, ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath), Resolver, True);
+      var Platform: string:= ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath);
+      ChooseLibrarySections(Manifest, AArgs, Platform);
+      Result:= TDbSelect.Resolve(Manifest, Platform, Resolver, True);
     finally
       Resolver.Free;
     end;
@@ -410,7 +677,7 @@ begin
       stronger signal about which project is meant than where the shell
       happens to be standing. }
     Platform:= ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath);
-
+    ChooseLibrarySections(Manifest, AArgs, Platform);
 
     Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
     try

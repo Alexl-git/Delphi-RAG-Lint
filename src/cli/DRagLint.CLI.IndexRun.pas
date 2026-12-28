@@ -1641,9 +1641,11 @@ type
 /// <param name="AWanted">The section opted in with libraryResolve AND no explicit --library-db named a store.</param>
 /// <param name="APlatform">The section's platform token ('' = manifest default).</param>
 /// <param name="AOwnDb">The DB being built; a library that IS this DB is never a library for it.</param>
+/// <param name="AProject">The project file; with ATargetCompiler it tells which library fits (ChooseLibrarySections).</param>
+/// <param name="ATargetCompiler">--target-compiler, or ''.</param>
 /// <returns>The plan; Decision.RunPass is True when the DB is pending (or never bound) and the library is now ready.</returns>
 /// <remarks>Writers only: it prints nothing and writes nothing; FinishLibraryResolve does both.</remarks>
-function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb: string): TLibraryRun;
+function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb, AProject, ATargetCompiler: string): TLibraryRun;
 begin
   Result:= Default(TLibraryRun);
   Result.Old:= LibraryMarkerFromJson(AStore.GetMetaValue(LIBRARY_RESOLVE_STATE_META_KEY));
@@ -1652,6 +1654,8 @@ begin
   begin
     var LibArgs: TArgs:= Default(TArgs);
     LibArgs.CheckPlatform:= APlatform;
+    LibArgs.ProjectPath:= AProject;
+    LibArgs.TargetCompiler:= ATargetCompiler;
     Result.LibDb:= ResolveLibraryDb(LibArgs);
     AWanted:= (Result.LibDb = '') or not SameText(ExpandFileName(Result.LibDb), ExpandFileName(AOwnDb));
   end;
@@ -2054,8 +2058,7 @@ var
   CondRun        : TCondSelectRun                            ; { 1.67 COND-SEL: the project-copy stage }
 begin
   // Ensure output directory exists before creating the SQLite file.
-  var DbDir:= ExtractFilePath(AItem.DbPath);
-  CreateFolderIfMissing(DbDir);  { parallel sections share the folder }
+  CreateFolderOf(AItem.DbPath);  { parallel sections share the folder }
 
   T0:= TStopwatch.StartNew;
   try
@@ -2324,6 +2327,7 @@ begin
             begin
               var PPLibArgs: TArgs:= Default(TArgs);
               PPLibArgs.CheckPlatform:= SectionBuild.Platform;
+              if Length(AItem.Roots) > 0 then PPLibArgs.ProjectPath:= AItem.Roots[0];
               PPSrc:= InstallPPUnitSource(SectionProfile, nil, [ResolveLibraryDb(PPLibArgs)]);
             end;
             for F in AItem.Roots do
@@ -2513,7 +2517,7 @@ begin
     if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
-    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
+    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath, ItemDproj, '');
     { 1.67 COND-SEL: an evicted or a changed copy set moved the corpus as a sweep does. }
     var SectionMoved: Boolean:= (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) or CondRun.SetChanged;
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
@@ -2589,6 +2593,14 @@ begin
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_PROJECT)
     else
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_LIBRARY);
+    if (AItem.Mode = smClosure) and not AResolveOnly then
+    begin
+      var Typed: TIndexBuildOptions:= Default(TIndexBuildOptions); { what a renewal has to repeat }
+      if Length(AItem.Roots) = 1 then Typed.ProjectExt:= ExtractFileExt(AItem.Roots[0]);
+      Typed.Config      := ABuildConfig;
+      Typed.NoPreprocess:= not APreprocess;
+      Store.SetMetaValue(INDEX_BUILD_META_KEY, Typed.AsMark);
+    end;
     { D27: the project tag, from the ONE project file a closure section roots at.
       A multi-root or folder section names no single project, so it records none
       and its readers fall back to the DB base name, as before.
@@ -4608,13 +4620,13 @@ begin
     does NOT exist yet, and SQLite answers 'unable to open database file' --
     measured 2026-08-26, and it reads like a permissions problem rather than a
     missing directory. }
-  var DbHome: string:= ExtractFilePath(ResolvedDb);
+
   { --dry-run MUST NOT TOUCH THE DISK (W5-C): no _D-RAG home, no DB file, no Migrate or
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
   StartWatchStep('index', 'checking the folder and the state of ' + ResolvedDb);
-  if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
+  if not AArgs.DryRun then CreateFolderOf(ResolvedDb);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
     refusal further down ran after Migrate, the fingerprint stamp and --rebuild's
@@ -5587,9 +5599,11 @@ begin
     var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0) or CondRun.SetChanged;
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
-      (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb);
-    var RanCalls: Boolean:= CorpusMoved or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
-       ResolverStale or AArgs.ResolveOnly or LibRun.Decision.RunPass;
+      (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
+      AArgs.ProjectPath, AArgs.TargetCompiler);
+    { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
+    var LibraryAsks: Boolean:= NamesLibrary(AArgs.LibraryDbs) or LibRun.Decision.RunPass;
+    var RanCalls: Boolean:= CorpusMoved or LibraryAsks or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin
@@ -5674,6 +5688,16 @@ begin
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_LIBRARY);
     { D27: a project scan also records WHICH project, the tag its doc facts
       carry -- same guard as the scope stamp above (a scope-establishing run). }
+    if (not AArgs.ResolveOnly) and IsProjectScopedTarget then
+    begin
+      var Typed: TIndexBuildOptions:= Default(TIndexBuildOptions); { what a renewal has to repeat }
+      Typed.ProjectExt    := ExtractFileExt(if AArgs.ProjectPath <> '' then AArgs.ProjectPath else AArgs.Path);
+      Typed.Platform      := AArgs.CheckPlatform;
+      Typed.Config        := AArgs.BuildConfig;
+      Typed.TargetCompiler:= Trim(AArgs.TargetCompiler);
+      Typed.NoPreprocess  := AArgs.NoPreprocess;
+      Store.SetMetaValue(INDEX_BUILD_META_KEY, Typed.AsMark);
+    end;
     if (not AArgs.ResolveOnly) and IsProjectScopedTarget then
       Store.SetMetaValue(PROJECT_TAG_KEY, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(
         if AArgs.ProjectPath <> '' then AArgs.ProjectPath else AArgs.Path)))

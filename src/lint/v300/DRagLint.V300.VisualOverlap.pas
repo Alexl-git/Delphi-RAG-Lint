@@ -5,8 +5,8 @@ unit DRagLint.V300.VisualOverlap;
 
   dfm-label-overlap: drawn pixels of a label or static text lie under another control or on the pixels of another text, 3 or more both
   ways. The empty line above and below the letters does not count, nor does a part of the text the label itself cuts.
-  dfm-control-overlap: two controls share a strip of 3 to 12 pixels at their edges; with 2 only the borders meet. A deeper overlap is nearly always wanted (controls
-  shown in turn), so a control that has one is left out.
+  dfm-control-overlap: two controls share a strip at their edges, 3 to 12 pixels or up to a quarter of the smaller one; with 2 only the borders meet. A deeper
+  overlap is nearly always wanted (controls shown in turn), so a control that has one is left out.
   dfm-controls-same-place: one control lies inside the other, or the two share more than 80 % of their place.
 
   SILENT: controls on different pages, hidden ones, decoration, parents that place their children themselves, a control that code moves,
@@ -27,6 +27,8 @@ uses
 const
   /// <summary>Rule id: the text of a label lies under another control or on another text.</summary>
   RULE_LABEL_OVERLAP = 'dfm-label-overlap';
+  /// <summary>Option of dfm-control-overlap: the narrowest strip in pixels that is reported; 3 when it is not set.</summary>
+  OPTION_SMALLEST_OVERLAP = 'smallest_overlap';
   /// <summary>Rule id: two controls share a strip at their edges.</summary>
   RULE_CONTROL_OVERLAP = 'dfm-control-overlap';
   /// <summary>Rule id: one control lies in the place of another.</summary>
@@ -91,6 +93,7 @@ uses
   System.Character,
   System.Math,
   System.RegularExpressions,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts;
@@ -99,14 +102,23 @@ const
   CATEGORY_VISUAL = 'visual';
   HINT = 'hint';
   INFO = 'info';
-  UNIT_EXTENSION = '.pas';
-  TEXT_PIXELS = 3;
+
+  { drawn pixels: two rows of a text that are gone make it look broken }
+  TEXT_PIXELS = 2;
+  NAVIGATOR = 'TDBNavigator';
   STRIP_FROM = 3;
   STRIP_TO = 12;
+  { of the width or height of the smaller control: 16 pixels of a check box of 120 are its edge, 16 of an edit of 21 are not }
+  STRIP_PART = 4;
+  { what makes the numbers of the form file say nothing about where a control lies; what code writes into an edit moves nothing }
+  MOVES = [ccSize, ccPlace, ccShown, ccWith];
+  { the same for a control whose text counts }
+  TEXT_MOVES = MOVES + [ccText, ccFont, ccHanded];
   CHECK_PIXELS = 13;
   SAME_PERCENT = 80;
   WHOLE_PERCENT = 100;
   MOST_SHOWN = 40;
+  TOO_DEEP = 'it covers more of another control than a strip at its edge: two that are shown in turn, or one that lies there on purpose';
   { a text of two letters, as short as a label can be }
   SHORT_TEXT = 'Ab';
   RUN_TIME_TEXT = '\d:\d\d|\{.+\}';
@@ -120,9 +132,7 @@ const
   { a control on one of these is meant to be there }
   BACKDROP = [vrForm, vrGroup, vrPanel, vrPages, vrScroll, vrLayout, vrRepeater];
   TURNED: array[0..5] of string = ('Angle', 'Properties.Angle', 'Properties.LabelEffect', 'Properties.LabelStyle', 'Properties.Orientation', 'EllipsisPosition');
-  SQL_MOVES = 'SELECT f.path, r.receiver_text FROM refs r JOIN files f ON f.id = r.file_id WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
-    '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
-    'OR LOWER(r.name_text) IN (''show'', ''hide'', ''bringtofront'', ''sendtoback''))';
+
 
 type
   { One control of a parent, as the user sees it. }
@@ -132,6 +142,8 @@ type
     Box: TRect;
     { is Ink known? }
     HasText: Boolean;
+    { a data text: Ink is the place of its first line, whatever the data are }
+    IsData: Boolean;
     { the drawn pixels of the text that the control itself does not cut }
     Ink: TRect;
     Place: TVisualTextPlace;
@@ -164,19 +176,18 @@ type
     FRules: TArray<string>;
     FRun: TVisualRun; { not owned }
     FFound: TList<TFound>;
-    { unit path | control name, and | control name for a write from anywhere behind the name of a form }
-    FMoves: TDictionary<string, Boolean>;
-    procedure LoadMoves;
+    FLook: TVisualLook; { while Look runs, else nil }
     procedure CheckForm(const pForm: TVisualForm);
     function Wants(const pRule: string): Boolean;
     function PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
     procedure CheckLabels(const pForm: TVisualForm; const pItems: TArray<TItem>);
     procedure CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
+    procedure NameDeep(const pForm: TVisualForm; const pA, pB: TItem; pFrom: Integer);
+    procedure ReadData(const pForm: TVisualForm; var pItem: TItem);
     procedure CheckSamePlace(const pForm: TVisualForm; const pItems: TArray<TItem>);
     function ItemsOf(const pForm: TVisualForm; const pParent: TVisualObject): TArray<TItem>;
     function ItemOf(const pForm: TVisualForm; const pObj: TVisualObject): TItem;
-    function Changes(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
-    function Judged(const pForm: TVisualForm; const pA, pB: TItem): Boolean;
+    function Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean;
     function LabelCause(const pForm: TVisualForm; const pLabel, pOther: TItem): string;
     function StripCause(const pForm: TVisualForm; const pA, pB: TItem): string;
     function LineHeightGain(const pForm: TVisualForm; const pItem: TItem): Integer;
@@ -202,6 +213,12 @@ begin
   Result:= (Common.Width >= TEXT_PIXELS) and (Common.Height >= TEXT_PIXELS);
 end;
 
+{ Where the data end is not known, so the edge of their place counts as the edge of a control does. }
+function IsWorthData(const pCommon: TRect): Boolean;
+begin
+  Result:= (pCommon.Width >= STRIP_FROM) and (pCommon.Height >= STRIP_FROM);
+end;
+
 function Area(const pRect: TRect): Int64;
 begin
   Result:= if pRect.IsEmpty then 0 else Int64(pRect.Width) * pRect.Height;
@@ -216,15 +233,16 @@ begin
   Result:= (Common > 0) and (Common * WHOLE_PERCENT > (Area(pA) + Area(pB) - Common) * SAME_PERCENT);
 end;
 
-function IsStrip(const pCommon: TRect): Boolean;
+{ The width of a strip at the edge of two controls; a deeper overlap is none. }
+function StripLimit(pSizeA, pSizeB: Integer): Integer;
 begin
-  Result:= not pCommon.IsEmpty and InRange(Min(pCommon.Width, pCommon.Height), STRIP_FROM, STRIP_TO);
+  Result:= Max(STRIP_TO, Min(pSizeA, pSizeB) div STRIP_PART);
 end;
 
 function IsDeep(const pA, pB: TRect): Boolean;
 begin
   var Common:= Shared(pA, pB);
-  Result:= SamePlace(pA, pB) or (not Common.IsEmpty and (Min(Common.Width, Common.Height) > STRIP_TO));
+  Result:= SamePlace(pA, pB) or (not Common.IsEmpty and (Common.Width > StripLimit(pA.Width, pB.Width)) and (Common.Height > StripLimit(pA.Height, pB.Height)));
 end;
 
 { ---------- one control ---------- }
@@ -239,9 +257,10 @@ begin
   Result:= Obj.Facts.Windowed = vaYes;
 end;
 
+{ A bar takes the place its parent gives it, some without saying so in the form file (a ribbon). A navigator without Align lies where the file says. }
 function TItem.IsBox: Boolean;
 begin
-  Result:= (Obj.Facts.Role not in NO_BOX) or (IsLabel and Windowed);
+  Result:= (Obj.Facts.Role not in NO_BOX) or (Windowed and (IsLabel or SameText(Obj.ClsName, NAVIGATOR) and MatchText(Obj.Align, ['', 'alNone'])));
 end;
 
 function TItem.Target: TRect;
@@ -325,7 +344,7 @@ end;
 function OverlapText(const pPair: TTextPair): string;
 begin
   var Common:= Shared(pPair.Text.Ink, pPair.Other.Target);
-  Result:= Format('%d x %d px of the text ''%s'' lie %s %s', [Common.Width, Common.Height, ShownText(pPair.Text.Place.Text),
+  Result:= Format('%d x %d px of %s lie %s %s', [Common.Width, Common.Height, if pPair.Text.IsData then 'the place for its data' else 'the text ''' + ShownText(pPair.Text.Place.Text) + '''',
     if pPair.Other.IsLabel then 'across the text of' else 'under', Named(pPair.Other)]);
 end;
 constructor TCheck.Create(const pRun: TVisualRun; const pRules: TArray<string>);
@@ -336,13 +355,10 @@ begin
   if FRules = nil then
     FRules:= [RULE_LABEL_OVERLAP, RULE_CONTROL_OVERLAP, RULE_SAME_PLACE];
   FFound:= TList<TFound>.Create;
-  FMoves:= TDictionary<string, Boolean>.Create;
-  LoadMoves;
 end;
 
 destructor TCheck.Destroy;
 begin
-  FMoves.Free;
   FFound.Free;
   inherited;
 end;
@@ -355,11 +371,13 @@ end;
 procedure TCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
 begin
   FFound.Clear;
+  FLook:= pLook;
   try
     CheckForm(pForm);
     for var Found in FFound do
       pLook.Add(TVisualFinding.Make(Found.Finding.RuleId, pForm, Found.Obj, Found.Finding.Message, Found.Other));
   finally
+    FLook:= nil;
     FFound.Clear;
   end;
   if Wants(RULE_LABEL_OVERLAP) then
@@ -411,44 +429,6 @@ begin
   end;
 end;
 
-procedure TCheck.LoadMoves;
-begin
-  var Index:= TIndexReader.Create(FRun.Project.Store);
-  try
-    if not Index.Ready then
-      Exit;
-    var Query:= Index.Open(SQL_MOVES, []);
-    try
-      while not Query.Eof do
-      begin
-        var Parts:= Query.Fields[1].AsString.ToLower.Split(['.']);
-        for var I:= 0 to High(Parts) do
-        begin
-          FMoves.AddOrSetValue(Query.Fields[0].AsString.ToLower + '|' + Parts[I].Trim, True);
-          if (I > 0) and (Parts[I - 1].Trim <> 'self') then
-            FMoves.AddOrSetValue('|' + Parts[I].Trim, True);
-        end;
-        Query.Next;
-      end;
-    finally
-      Query.Free;
-    end;
-  finally
-    Index.Free;
-  end;
-end;
-
-{ Can code give the control another place, size or text, or hide it? }
-function TCheck.Changes(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
-begin
-  var Name:= '|' + pObj.ObjName.ToLower;
-  Result:= FMoves.ContainsKey(Name) or FMoves.ContainsKey(ChangeFileExt(pForm.Path, UNIT_EXTENSION).ToLower + Name);
-  if not Result then
-    for var Prop in pObj.Props do
-      if FMoves.ContainsKey(ChangeFileExt(Prop.Path, UNIT_EXTENSION).ToLower + Name) then
-        Exit(True);
-  Result:= Result or FRun.ChangedInCode(pForm, pObj);
-end;
 
 { Two aligned controls: the parent gives each its own place, or lays them over each other to show them in turn. }
 function AreDocked(const pA, pB: TItem): Boolean;
@@ -456,9 +436,22 @@ begin
   Result:= not MatchText(pA.Obj.Align, ['', 'alNone', 'alCustom']) and not MatchText(pB.Obj.Align, ['', 'alNone', 'alCustom']);
 end;
 
-function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem): Boolean;
+{ Asked about two controls that overlap. When code decides whether they do, that is said, and there is no finding. }
+function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean;
 begin
-  Result:= not AreDocked(pA, pB) and (PlacedHere(pForm, pA.Obj) or PlacedHere(pForm, pB.Obj)) and not Changes(pForm, pA.Obj) and not Changes(pForm, pB.Obj);
+  Result:= not AreDocked(pA, pB) and (PlacedHere(pForm, pA.Obj) or PlacedHere(pForm, pB.Obj));
+  if not Result then
+    Exit;
+  for var Item in [pA, pB] do
+  begin
+    var ByText: Boolean:= Item.IsLabel or (Item.Obj.Facts.Role = vrCheck) or (pRule = RULE_SAME_PLACE);
+    var Why:= TVisualRun.InWords(FRun.ChangesInCode(pForm, Item.Obj, if ByText then TEXT_MOVES else MOVES));
+    if Why = '' then
+      Continue;
+    if FLook <> nil then
+      FLook.AddNotJudged(pRule, Item.Obj, 'it overlaps another control in the form file, but ' + Why);
+    Exit(False);
+  end;
 end;
 
 { The box in the middle of the height and the drawn text beside it; the box is on the side where the text is not. }
@@ -468,6 +461,25 @@ begin
   if pPlace.Room.Right < pBox.Right then
     Glyph.SetLocation(pBox.Right - CHECK_PIXELS, Glyph.Top);
   Result:= TRect.Union(Glyph, pPlace.Ink);
+end;
+
+{ What a data field will show is not known, but where it shows it is: a line of its font in its width. }
+procedure TCheck.ReadData(const pForm: TVisualForm; var pItem: TItem);
+begin
+  if (pItem.Obj.Flag('AutoSize') = vaYes) or not pForm.PixelsPerInch.Known or pItem.Box.IsEmpty then
+    Exit;
+  var Font:= EffectiveFont(pItem.Obj, pForm.PixelsPerInch.Value, DefaultFormFont(0));
+  if not Font.Known or (Font.Why <> '') then
+    Exit;
+  var Size:= FRun.Meter.Measure(Font.Font, SHORT_TEXT, pItem.Place.Style);
+  if not Size.Measured then
+    Exit;
+  pItem.HasText:= True;
+  pItem.IsData:= True;
+  pItem.Place.Font:= Font;
+  pItem.Ink:= pItem.Box;
+  if (pItem.Obj.Flag('WordWrap') <> vaYes) and MatchText(pItem.Obj.Text('Layout'), ['', 'tlTop']) then
+    pItem.Ink.Height:= Min(pItem.Ink.Height, Size.LineHeight);
 end;
 
 function TCheck.ItemOf(const pForm: TVisualForm; const pObj: TVisualObject): TItem;
@@ -483,6 +495,8 @@ begin
     if Check.Known and not Check.Ink.IsEmpty then
       Result.Seen:= Shared(Result.Box, SeenOfCheck(Result.Box, Check));
   end;
+  if pObj.Facts.Role = vrDataText then
+    ReadData(pForm, Result);
   if not Result.IsLabel or IsTurned(pObj) or not IsFixedText(pObj.Text('Caption')) then
     Exit;
   Result.Place:= FRun.PlaceOf(pForm, pObj);
@@ -596,6 +610,14 @@ begin
   end;
 end;
 
+{ Can pOther cover pText? Of two texts the one below is the one that is covered; what two data fields show together is not known. }
+function CanCover(const pOther, pText: TItem): Boolean;
+begin
+  if (pOther.Obj = pText.Obj) or not IsAbove(pOther, pText) then
+    Exit(False);
+  Result:= pOther.Windowed or (pOther.HasText and not pText.IsData and not (pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes)));
+end;
+
 { Every text with every control above it, in the order of the texts. }
 function TCheck.PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
 begin
@@ -606,11 +628,12 @@ begin
       Continue;
     for var Other in pItems do
     begin
-      { of two texts the one below is the one that is covered }
-      if (Other.Obj = Text.Obj) or not IsAbove(Other, Text) or not (Other.Windowed or Other.HasText) then
+      if not CanCover(Other, Text) then
+        Continue;
+      if Text.IsData and not IsWorthData(Shared(Text.Ink, Other.Target)) then
         Continue;
       if (Other.IsLabel and not Other.HasText) or not SharesText(Text.Ink, Other.Target) or SamePlace(Text.Ink, Other.Target) or
-        not Judged(pForm, Text, Other) then
+        not Judged(pForm, Text, Other, RULE_LABEL_OVERLAP) then
         Continue;
       var Pair: TTextPair;
       Pair.Text:= Text;
@@ -674,13 +697,27 @@ begin
 end;
 
 { A label below is the matter of dfm-label-overlap. }
-function HasStripUnder(const pLower, pUpper: TItem): Boolean;
+function HasStripUnder(const pLower, pUpper: TItem; pFrom: Integer): Boolean;
 begin
-  Result:= pLower.IsBox and not pLower.IsLabel and IsAbove(pUpper, pLower) and IsStrip(Shared(pUpper.Box, pLower.Seen));
+  var Common:= Shared(pUpper.Box, pLower.Seen);
+  Result:= pLower.IsBox and not pLower.IsLabel and IsAbove(pUpper, pLower) and not Common.IsEmpty and (Min(Common.Width, Common.Height) >= pFrom);
+end;
+
+{ Neither is reported by dfm-control-overlap, so the report says why. One that has the place of the other is the matter of dfm-controls-same-place. }
+procedure TCheck.NameDeep(const pForm: TVisualForm; const pA, pB: TItem; pFrom: Integer);
+begin
+  if (FLook = nil) or SamePlace(pA.Box, pB.Box) then
+    Exit;
+  var IsUpper:= IsAbove(pA, pB);
+  var Upper:= if IsUpper then pA else pB;
+  var Lower:= if IsUpper then pB else pA;
+  if HasStripUnder(Lower, Upper, pFrom) and Judged(pForm, Upper, Lower, RULE_CONTROL_OVERLAP) then
+    FLook.AddNotJudged(RULE_CONTROL_OVERLAP, Upper.Obj, TOO_DEEP);
 end;
 
 procedure TCheck.CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
 begin
+  var From:= Max(1, StrToIntDef(FRun.Project.Cfg.RuleParam(RULE_CONTROL_OVERLAP, OPTION_SMALLEST_OVERLAP, ''), STRIP_FROM));
   var Deep: TArray<Boolean>;
   SetLength(Deep, Length(pItems));
   for var I:= 0 to High(pItems) do
@@ -689,6 +726,7 @@ begin
       begin
         Deep[I]:= True;
         Deep[J]:= True;
+        NameDeep(pForm, pItems[I], pItems[J], From);
       end;
   for var I:= 0 to High(pItems) do
   begin
@@ -697,7 +735,7 @@ begin
     var First:= -1;
     var Count:= 0;
     for var J:= 0 to High(pItems) do
-      if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I]) and Judged(pForm, pItems[I], pItems[J]) then
+      if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I], From) and Judged(pForm, pItems[I], pItems[J], RULE_CONTROL_OVERLAP) then
       begin
         if First < 0 then
           First:= J;
@@ -716,7 +754,7 @@ end;
 { A control on a panel is meant to be there; a panel that is wholly covered is not. }
 function TakesPlace(const pLower, pUpper: TItem): Boolean;
 begin
-  var AreTexts: Boolean:= pUpper.HasText and pLower.HasText;
+  var AreTexts: Boolean:= pUpper.HasText and pLower.HasText and not pUpper.IsData and not pLower.IsData;
   if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) then
     Exit(False);
   var Place:= if pLower.HasText then pLower.Ink else pLower.Box;
@@ -734,7 +772,7 @@ begin
     var Count:= 0;
     for var Upper in pItems do
     begin
-      if (Upper.Obj = Lower.Obj) or not TakesPlace(Lower, Upper) or not Judged(pForm, Lower, Upper) then
+      if (Upper.Obj = Lower.Obj) or not TakesPlace(Lower, Upper) or not Judged(pForm, Lower, Upper, RULE_SAME_PLACE) then
         Continue;
       if Count = 0 then
         First:= Upper;
@@ -754,7 +792,10 @@ class procedure TV300VisualOverlapRules.Catalog(const ADecls: TList<TV151RuleDec
 begin
   ADecls.Add(V151Rule(RULE_LABEL_OVERLAP, CATEGORY_VISUAL, HINT, 'The text of a label lies under another control or on another text, so the user cannot read ' +
     'all of it; lint-all only', False));
-  ADecls.Add(V151Rule(RULE_CONTROL_OVERLAP, CATEGORY_VISUAL, INFO, 'Two controls of one parent overlap by a narrow strip at their edges; lint-all only', False));
+  var Option:= Default(TRuleParam);
+  Option.Name:= OPTION_SMALLEST_OVERLAP;
+  Option.ParamType:= 'int';
+  ADecls.Add(V151Rule(RULE_CONTROL_OVERLAP, CATEGORY_VISUAL, INFO, 'Two controls of one parent overlap by a narrow strip at their edges; lint-all only', False, [Option]));
   ADecls.Add(V151Rule(RULE_SAME_PLACE, CATEGORY_VISUAL, INFO, 'Two controls of one parent have the same place, or one lies inside the other, and no code shows ' +
     'or hides one of them; lint-all only', False));
 end;

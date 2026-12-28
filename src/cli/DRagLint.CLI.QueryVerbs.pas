@@ -1686,9 +1686,10 @@ begin
   SetLength(AllHops, 0);
   SeedFound:= False;
   var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
+  var Libraries: TArray<string>:= LibrariesOfRun(AArgs);
   for DbPath in PathsToScan do
   begin
-    if PlaceOfDb(DbPath) not in TextPlaces then Continue; { v156 TS-N }
+    if PlaceOfDb(DbPath, Libraries) not in TextPlaces then Continue; { v156 TS-N }
     var RoOk: Boolean;
     Store:= OpenReadOnlyStore(DbPath, RoOk);
     if not RoOk then
@@ -1721,7 +1722,7 @@ begin
         SetLength(AllMatches, Length(AllMatches) + 1);
         AllMatches[High(AllMatches)]:= M;
         PlaceKeys:= PlaceKeys + [Format('%s|%d|%d|%s', [M.FilePath, M.StartLine, M.StartCol, M.Text])]; { v156 TS-N }
-        PlaceVals:= PlaceVals + [PlaceName(PlaceOfDb(DbPath))];
+        PlaceVals:= PlaceVals + [PlaceName(PlaceOfDb(DbPath, Libraries))];
         if NearOn then
         begin
           OwnerKey:= if M.OwnerName <> '' then M.OwnerName else M.EnclosingQName;
@@ -2284,6 +2285,7 @@ var
   S             : TSymbol                         ;
   EffSizeGuardMB: Integer                         ;
   Places        : TSearchPlaces                   ; { v156 TS-N: --place }
+  Libraries     : TArray<string>                  ; { 2.11: the libraries of the run, whatever their file names are }
   RepoRows      : TArray<TRepoNameRow>            ; { v156 TS-N: the repository place's rows }
   PlaceKeys     : TArray<string>                  ; { v156 TS-N: Id|path of every symbol row ... }
   PlaceVals     : TArray<string>                  ; { v156 TS-N: ... and the place of the database it came from }
@@ -2292,7 +2294,7 @@ var
   procedure NotePlace(const pSym: TSymbol; const pPath, pDb: string);
   begin
     PlaceKeys:= PlaceKeys + [IntToStr(pSym.Id) + '|' + pPath];
-    PlaceVals:= PlaceVals + [PlaceName(PlaceOfDb(pDb))];
+    PlaceVals:= PlaceVals + [PlaceName(PlaceOfDb(pDb, Libraries))];
   end; // procedure
 
   { v156 TS-N: orders the rows project, repository, library (stable) and says where the repository rows go. }
@@ -2389,8 +2391,14 @@ begin
     a real empty answer. Refuse it with 2 instead. }
   if (Length(AArgs.DbPaths) = 0) and (Length(PathsToScan) > 0) and not AnyDbSchemaCurrent(PathsToScan) then
   begin
-    Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
-    Writeln(ErrOutput, '       Migrate them: drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
+    var Empty: Integer:= 0;
+    for DbPath in PathsToScan do
+      if DbHoldsNoSchema(DbPath) then Inc(Empty);
+    if Empty = Length(PathsToScan) then
+      Writeln(ErrOutput, 'ERROR: query: no database the manifest resolved holds an index yet (an index run was stopped before it wrote anything) -- nothing was answered.')
+    else
+      Writeln(ErrOutput, 'ERROR: query: every database the manifest resolved is at an OLD SCHEMA -- nothing was answered.');
+    Writeln(ErrOutput, (if Empty = Length(PathsToScan) then '       Build them: ' else '       Migrate them: ') + 'drag-lint index --all (manifest indexes) or index --project <file.dproj|.dpr|.dpk> --db <db>');
     Writeln(ErrOutput, '                 or: drag-lint index <dir> --db <db>              (library index)');
     Exit(2);
   end;
@@ -2944,12 +2952,13 @@ begin
     Writeln(ErrOutput, PlaceUsageError);
     Exit(2);
   end;
+  Libraries:= LibrariesOfRun(AArgs);
   RepoRows:= nil;
   if (spRepository in Places) and (AArgs.QName = '') then RepoRows:= RepoNameRows(PathsToScan, AArgs.Name, '');
 
   for DbPath in PathsToScan do
   begin
-    if PlaceOfDb(DbPath) not in Places then Continue; { v156 TS-N }
+    if PlaceOfDb(DbPath, Libraries) not in Places then Continue; { v156 TS-N }
     var RoOk: Boolean;
     Store:= OpenReadOnlyStore(DbPath, RoOk);
     if not RoOk then
@@ -2992,7 +3001,7 @@ begin
     // Fuzzy fallback: hit each DB, accumulate, top-K overall.
     for DbPath in PathsToScan do
     begin
-      if PlaceOfDb(DbPath) not in Places then Continue; { v156 TS-N }
+      if PlaceOfDb(DbPath, Libraries) not in Places then Continue; { v156 TS-N }
       var RoOk: Boolean;
       Store:= OpenReadOnlyStore(DbPath, RoOk);
       if not RoOk then

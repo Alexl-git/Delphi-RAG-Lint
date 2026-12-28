@@ -234,7 +234,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Refactor.TextEdit, { KeepLineBreaks }
-  System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Generics.Defaults,
+  System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Generics.Defaults,
   DRagLint.Core.Model, DRagLint.Report.CycleHub;
 
 const
@@ -337,6 +337,7 @@ type
     function TypeDeclaredInGroup(const pType: string): Boolean;
     function NamesClash(var pPlan: THubGroupPlan): Boolean;
     procedure PlanFormType(var pPlan: THubGroupPlan);
+    function HasFittingBase(var pPlan: THubGroupPlan): Boolean;
     function SurfaceUsesList(const pHubText: string): string;
     class function BuildSurfaceText(const pPlan: THubGroupPlan; const pUses: string): string; static;
     function BuildHubText(var pPlan: THubGroupPlan; const pHubText: string): Boolean;
@@ -361,12 +362,12 @@ type
 
 function IsIdentStart(pC: Char): Boolean;
 begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(pC);
 end;
 
 function IsIdentChar(pC: Char): Boolean;
 begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '_', '0'..'9']);
+  Result:= IsNameChar(pC);
 end;
 
 { the code mask of a Delphi source text: comments (braces, paren-star, double slash), directives and string literals are not code }
@@ -491,7 +492,7 @@ begin
   Seg:= TStringBuilder.Create;
   try
     for var K:= Start + 1 to pPos - 1 do Seg.Append(if pMask[K] then pText[K] else ' ');
-    var Words:= TRegEx.Matches(Seg.ToString, '(?i)\b(with|do)\b');
+    var Words:= TNameRegEx.Matches(Seg.ToString, '(?i)\b(with|do)\b');
     Result:= (Words.Count > 0) and SameText(Words[Words.Count - 1].Value, 'with');
   finally
     Seg.Free;
@@ -507,14 +508,14 @@ begin
   pEntryPos:= 0;
   pEntryLen:= 0;
   var Pattern:= '';
-  for var Seg in pUnit.Split(['.']) do Pattern:= Pattern + (if Pattern = '' then '' else '\s*\.\s*') + TRegEx.Escape(Seg);
-  for M in TRegEx.Matches(pText, '(?i)\buses\b') do
+  for var Seg in pUnit.Split(['.']) do Pattern:= Pattern + (if Pattern = '' then '' else '\s*\.\s*') + TNameRegEx.Escape(Seg);
+  for M in TNameRegEx.Matches(pText, '(?i)\buses\b') do
   begin
     if not pMask[M.Index] then Continue;
     var EndPos:= M.Index + M.Length;
     while (EndPos <= Length(pText)) and not ((pText[EndPos] = ';') and pMask[EndPos]) do Inc(EndPos);
     var Clause:= Copy(pText, M.Index, EndPos - M.Index);
-    for var E in TRegEx.Matches(Clause, '(?i)(?<![\w.])' + Pattern + '(?![\w.]|\s+\.)') do
+    for var E in TNameRegEx.Matches(Clause, '(?i)(?<![\w.])' + Pattern + '(?![\w.]|\s+\.)') do
       if pMask[M.Index + E.Index - 1] then
       begin
         pEntryPos:= M.Index + E.Index - 1;
@@ -655,7 +656,7 @@ begin
             Result.Refusal:= 'member-unsupported';
             Result.Why    := Format('`%s` is a write-only property', [S.Name]);
           end
-          else if not TRegEx.IsMatch(Result.TypeText, '^[A-Za-z_][\w.]*(<[\w., ]+>)?$') then
+          else if not TNameRegEx.IsMatch(Result.TypeText, '^[A-Za-z_][\w.]*(<[\w., ]+>)?$') then
           begin
             Result.Refusal:= 'member-type';
             Result.Why    := Format('`%s: %s` is not a named type (an array property?)', [S.Name, Result.TypeText]);
@@ -670,7 +671,7 @@ begin
         begin
           Result.TypeText:= Trim(S.Signature);
           Result.Shape   := if S.VisExplicit then msReadWrite else msReadOnly;
-          if not TRegEx.IsMatch(Result.TypeText, '^[A-Za-z_][\w.]*(<[\w., ]+>)?$') then
+          if not TNameRegEx.IsMatch(Result.TypeText, '^[A-Za-z_][\w.]*(<[\w., ]+>)?$') then
           begin
             Result.Refusal:= 'member-type';
             Result.Why    := Format('`%s: %s` is not a named type (a property needs one)', [S.Name, Result.TypeText]);
@@ -837,6 +838,35 @@ begin
   end;
 end;
 
+{ 2.11: can the hub class implement the interface, and stay alive while the global holds it? A class of TObject has no QueryInterface, and
+  one of TInterfacedObject counts its references: taking itself out of the global in BeforeDestruction would free it a second time. A base
+  class the index does not know is left to the compile gate. }
+function THubSurfacePlanner.HasFittingBase(var pPlan: THubGroupPlan): Boolean;
+begin
+  if FStore.IsDescendantOf(FClass.Name, 'TComponent', FClass.FileId) then Exit(True); // the whole chain is in the index
+  var Root:= 'TObject';
+  for var Name in FStore.UnresolvedAncestorNames(FClass.Name, FClass.FileId) do
+    if Name.StartsWith('T', True) and not SameText(Name, Root) then Root:= Name.Substring(Name.LastIndexOf('.') + 1);
+  Result:= not MatchText(Root, ['TObject', 'TPersistent', 'TInterfacedObject']);
+  if Result then Exit;
+  pPlan.Refusal:= 'hub-class-base';
+  pPlan.Why    := Format('`%s` descends from %s: %s. Let it descend from TComponent first', [FClass.Name, Root,
+    if SameText(Root, 'TInterfacedObject') then 'it counts its references, so the global interface would free it' else 'it cannot implement an interface']);
+end;
+
+{ The place behind the word `uses` of the interface section; 0 when the section has none. The clause of the implementation is another one. }
+function InterfaceUsesAt(const pText: string; const pMask: TCodeMask): Integer;
+begin
+  Result:= 0;
+  var InSection:= False;
+  for var M in TNameRegEx.Matches(pText, '(?i)\b(?:interface|uses|type|const|var|implementation)\b') do
+  begin
+    if not pMask[M.Index] then Continue;
+    if InSection then Exit(if SameText(M.Value, 'uses') then M.Index + M.Length else 0);
+    InSection:= SameText(M.Value, 'interface');
+  end;
+end;
+
 { the hub's interface uses entries that are not units of the cycle: the surface unit's uses (a leaf:
   a unit the hub's interface uses and that is not in the group cannot reach the hub) }
 function THubSurfacePlanner.SurfaceUsesList(const pHubText: string): string;
@@ -846,9 +876,8 @@ var
 begin
   Result:= '';
   Mask:= CodeMaskOf(pHubText);
-  var M:= TRegEx.Match(pHubText, '(?is)\binterface\b.*?\buses\b');
-  if not M.Success then Exit;
-  var P:= M.Index + M.Length;
+  var P:= InterfaceUsesAt(pHubText, Mask);
+  if P = 0 then Exit;
   var Q:= P;
   while (Q <= Length(pHubText)) and not ((pHubText[Q] = ';') and Mask[Q]) do Inc(Q);
   var Code: string;
@@ -864,7 +893,7 @@ begin
     for var Entry in Code.Split([',']) do
     begin
       { `Name in 'x.pas'` (its string masked out) and `FireDAC.Comp .Client` (blanks before a dot) }
-      var Name:= TRegEx.Replace(TRegEx.Replace(Trim(Entry), '\s+in\s*$', ''), '\s', '');
+      var Name:= TNameRegEx.Replace(TNameRegEx.Replace(Trim(Entry), '\s+in\s*$', ''), '\s', '');
       if (Name <> '') and not InGroup(LowerCase(Name)) then Keep.Add(Name);
     end;
     Result:= string.Join(', ', Keep.ToArray);
@@ -977,20 +1006,20 @@ begin
     Lines.AddRange(StringReplace(pHubText, #13#10, #10, [rfReplaceAll]).Split([#10]));
     { the class's last line and the unit's end, located before anything moves }
     var EndIdx:= FClass.EndLine - 1;
-    if (EndIdx < 0) or (EndIdx >= Lines.Count) or not TRegEx.IsMatch(Lines[EndIdx], '(?i)^\s*end\s*;') then
+    if (EndIdx < 0) or (EndIdx >= Lines.Count) or not TNameRegEx.IsMatch(Lines[EndIdx], '(?i)^\s*end\s*;') then
     begin
       Refuse(Format('line %d of `%s` is not the `end;` of `%s`', [FClass.EndLine, ExtractFileName(pPlan.HubPath), FClass.Name]));
       Exit;
     end;
     var BodyIdx:= -1;
     { lane 150 CY3: both patterns compiled once, not once per line }
-    var SectRx:= TRegEx.Create('(?i)^\s*(initialization|finalization)\b');
-    var EndRx := TRegEx.Create('(?i)^\s*end\s*\.');
+    var SectRx:= TNameRegEx.Create('(?i)^\s*(initialization|finalization)\b');
+    var EndRx := TNameRegEx.Create('(?i)^\s*end\s*\.');
     for var K:= Lines.Count - 1 downto EndIdx + 1 do
       if SectRx.IsMatch(Lines[K]) then BodyIdx:= K
       else if (BodyIdx < 0) and EndRx.IsMatch(Lines[K]) then BodyIdx:= K;
     var HeadIdx:= FClass.StartLine - 1;
-    var Head:= TRegEx.Match(Lines[HeadIdx], '(?i)=\s*class\s*\(([^)]*)\)');
+    var Head:= TNameRegEx.Match(Lines[HeadIdx], '(?i)=\s*class\s*\(([^)]*)\)');
     if (BodyIdx < 0) or not Head.Success then
     begin
       Refuse(Format('`%s`: no one-line `class(...)` heritage on line %d, or no unit end', [ExtractFileName(pPlan.HubPath), FClass.StartLine]));
@@ -1029,13 +1058,12 @@ begin
     Lines[HeadIdx]:= Lines[HeadIdx].Insert(G.Index - 1 + G.Length, ', ' + pPlan.IntfName);
     var Text:= KeepLineBreaks(pHubText, JoinCrLf(Lines.ToArray)); { 2.9 WRITEPATH29: an untouched line keeps its line end }
     var Mask:= CodeMaskOf(Text);
-    var UsesHit:= TRegEx.Match(Text, '(?is)\binterface\b.*?\buses\b');
-    if not UsesHit.Success then
+    var Q:= InterfaceUsesAt(Text, Mask);
+    if Q = 0 then
     begin
       Refuse(Format('`%s` has no interface uses clause to add `%s` to', [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit]));
       Exit;
     end;
-    var Q:= UsesHit.Index + UsesHit.Length;
     while (Q <= Length(Text)) and not ((Text[Q] = ';') and Mask[Q]) do Inc(Q);
     pPlan.HubNewText:= Text.Insert(Q - 1, ', ' + pPlan.SurfaceUnit);
     Result:= True;
@@ -1300,7 +1328,7 @@ begin
       Result.Why    := Format('`%s` takes varargs', [S.Name]);
     end
     else
-      for var M in TRegEx.Matches(S.Signature, ':\s*(?:array\s+of\s+)?([A-Za-z_][\w.]*)', [roIgnoreCase]) do
+      for var M in TNameRegEx.Matches(S.Signature, ':\s*(?:array\s+of\s+)?([A-Za-z_][\w.]*)', [roIgnoreCase]) do
         if (Result.Refusal = '') and TypeDeclaredInGroup(M.Groups[1].Value) then
         begin
           Result.Refusal:= 'signature-in-cycle';
@@ -1353,7 +1381,7 @@ var
 begin
   if pSpoke.Refusal <> '' then Exit;
   var Qual:= '';
-  for var Seg in pPlan.HubUnit.Split(['.']) do Qual:= Qual + TRegEx.Escape(Seg) + '\s*\.\s*';
+  for var Seg in pPlan.HubUnit.Split(['.']) do Qual:= Qual + TNameRegEx.Escape(Seg) + '\s*\.\s*';
   var Own:= CycleSymbolsByFile(FGraph, FStore, pSpoke.Path);
   Left:= TList<string>.Create;
   try
@@ -1371,9 +1399,9 @@ begin
       var Text:= pSpoke.NewText;
       var Mask:= CodeMaskOf(Text);
       var InitAt:= MaxInt;
-      for var M in TRegEx.Matches(Text, '(?im)^\s*(initialization|finalization)\b') do
+      for var M in TNameRegEx.Matches(Text, '(?im)^\s*(initialization|finalization)\b') do
         if Mask[M.Index + M.Length - 1] and (M.Index < InitAt) then InitAt:= M.Index;
-      var Hits:= TRegEx.Matches(Text, '(?i)(?<![\w.])(?:' + Qual + ')?' + TRegEx.Escape(R.Name) + '\b');
+      var Hits:= TNameRegEx.Matches(Text, '(?i)(?<![\w.])(?:' + Qual + ')?' + TNameRegEx.Escape(R.Name) + '\b');
       for var M in Hits do
       begin
         if (Why <> '') or not Mask[M.Index] then Continue;
@@ -1420,9 +1448,9 @@ begin
     var FinIdx := -1;
     var EndIdx := -1;
     { lane 150 CY3: the three patterns compiled once, not once per line (the class IsMatch builds its regex on every call) }
-    var InitRx:= TRegEx.Create('(?i)^initialization\b');
-    var FinRx := TRegEx.Create('(?i)^finalization\b');
-    var EndRx := TRegEx.Create('(?i)^end\s*\.');
+    var InitRx:= TNameRegEx.Create('(?i)^initialization\b');
+    var FinRx := TNameRegEx.Create('(?i)^finalization\b');
+    var EndRx := TNameRegEx.Create('(?i)^end\s*\.');
     for var K:= Lines.Count - 1 downto 0 do
       if InitRx.IsMatch(Lines[K]) then InitIdx:= K
       else if FinRx.IsMatch(Lines[K]) then FinIdx:= K
@@ -1536,7 +1564,7 @@ begin
       Exit;
     end;
     var HubText:= ReadText(Result.HubPath);
-    var UnitHead:= TRegEx.Match(HubText, '(?im)^\s*unit\s+([\w.]+)\s*;');
+    var UnitHead:= TNameRegEx.Match(HubText, '(?im)^\s*unit\s+([\w.]+)\s*;');
     Result.HubUnit:= if UnitHead.Success then UnitHead.Groups[1].Value else ChangeFileExt(ExtractFileName(Result.HubPath), '');
     var Seg:= Result.HubUnit.Substring(Result.HubUnit.LastIndexOf('.') + 1);
     Result.IntfName   := 'I' + Seg + 'Hub';
@@ -1544,7 +1572,7 @@ begin
     Result.SurfaceUnit:= Result.HubUnit + '.Hub';
     Result.SurfacePath:= TPath.Combine(ExtractFilePath(Result.HubPath), Result.SurfaceUnit + '.pas');
     PlanMembers(Result, Names);
-    if NamesClash(Result) then Exit;
+    if NamesClash(Result) or not HasFittingBase(Result) then Exit;
     PlanFormType(Result);
     Spokes:= TList<THubSpoke>.Create;
     try

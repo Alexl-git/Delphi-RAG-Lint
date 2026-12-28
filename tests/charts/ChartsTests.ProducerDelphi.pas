@@ -649,10 +649,10 @@ begin
   O.DbOverride:= 'any.sqlite';
   O.PairsFile:= PairsFile(TPath.Combine(FOutRoot, 'client.sqlite'), TPath.Combine(FOutRoot, 'server.sqlite'), TPath.Combine(FOutRoot, 'sql.sqlite'));
   O.ScriptPath:= TPath.Combine(RepoRoot, CHARTS_MARK);
-  var R:= FProducer.Produce(Cmd('lands-where', LW_TARGET), O);
+  var R:= FProducer.Produce(Cmd('feeds-from', LW_TARGET), O);
   Assert.AreEqual(EXIT_SETUP, R.ExitCode, R.Reason);
-  Assert.AreEqual('lands-where also reads the SERVER index and the SQL-script index, and no pair names them for any.sqlite -- pass -ServerDbPath ' +
-    'and -SqlDbPath, or write the pair into ' + O.PairsFile + PAIR_EXAMPLE, R.Reason);
+  Assert.AreEqual('feeds-from also reads the SQL-script index, and no pair names them for any.sqlite -- pass ' +
+    '-SqlDbPath, or write the pair into ' + O.PairsFile + PAIR_EXAMPLE, R.Reason);
 end;
 
 procedure TProducerDelphiTests.ServerIndexIsPairedOnlyFromTheClient;

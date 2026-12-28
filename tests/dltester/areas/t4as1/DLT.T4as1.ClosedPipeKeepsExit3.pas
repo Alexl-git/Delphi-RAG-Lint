@@ -28,6 +28,24 @@ type
     procedure T1ClosedPipeCheck(const pId: string);
   end;
 
+  /// <summary>What a run left whose stdout was read in part.</summary>
+  TReader = record
+    /// <summary>The exit code; -1 when the program did not start or did not end.</summary>
+    Code: Integer;
+    /// <summary>Its stderr.</summary>
+    Err: string;
+    /// <summary>The bytes of stdout that were read.</summary>
+    Outp: string;
+  end;
+
+/// <summary>Starts the exe with piped stdout/stderr, reads pTake bytes of stdout (all when negative), closes stdout, waits and returns the exit code.</summary>
+/// <param name="pExe">The program.</param>
+/// <param name="pArgs">Its arguments.</param>
+/// <param name="pTake">The bytes to read.</param>
+/// <param name="pStdOut">A handle that takes the place of the pipe; 0 = the pipe.</param>
+/// <returns>Exit code and texts.</returns>
+function RunReader(const pExe: string; const pArgs: array of string; pTake: Integer; pStdOut: THandle = 0): TReader;
+
 implementation
 
 uses
@@ -42,15 +60,7 @@ const
   MinLongList = 8192;
   PipeBuf = 65536;
 
-type
-  TReader = record
-    Code: Integer;
-    Err: string;
-    Outp: string;
-  end;
-
-/// <summary>Starts the exe with piped stdout/stderr, reads pTake bytes of stdout (all when negative), closes stdout, waits and returns the exit code.</summary>
-function RunReader(const pExe: string; const pArgs: array of string; pTake: Integer): TReader;
+function RunReader(const pExe: string; const pArgs: array of string; pTake: Integer; pStdOut: THandle): TReader;
 begin
   Result.Code:= -1;
   var Sa: TSecurityAttributes;
@@ -69,7 +79,7 @@ begin
   ZeroMemory(@Si, SizeOf(Si));
   Si.cb:= SizeOf(Si);
   Si.dwFlags:= STARTF_USESTDHANDLES;
-  Si.hStdOutput:= OutW;
+  Si.hStdOutput:= if pStdOut <> 0 then pStdOut else OutW;
   Si.hStdError:= ErrW;
   Si.hStdInput:= GetStdHandle(STD_INPUT_HANDLE);
   var Pi: TProcessInformation;

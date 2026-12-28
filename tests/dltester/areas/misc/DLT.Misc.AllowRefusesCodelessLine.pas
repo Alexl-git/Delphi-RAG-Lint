@@ -74,7 +74,7 @@ uses
 
 const
   DOC_TEXT = '/// <summary>Does the thing and returns whether it worked.</summary>';
-  CODE_TEXT = 'S := ''C:\Temp\x.txt'';';  // dl-hyg:ok fixture source text, never written to
+  CODE_TEXT = 'S := IntToStr(4711);';
   BLANK_LINE = 2;
 
 function TDLMiscAllowCodelessTest.LineOf(const pLines: TArray<string>; const pNeedle: string): Integer;

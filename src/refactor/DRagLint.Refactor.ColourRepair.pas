@@ -12,13 +12,14 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.Report.FormSource,
   DRagLint.V151.Api;
 
 type
   /// <summary>Why a colour stays as it is.</summary>
   /// <remarks>coNone: it is changed.</remarks>
   TColourObstacle = (coNone, coMeaning, coRealColour, coLooksDifferent, coDevExpress, coVclStyle, coPicture, coClassNotKnown, coDrawsItself, coColumns,
-    coTransparentColour, coCode, coCodeReads, coIndexOld, coNoText, coBackground, coPair);
+    coTransparentColour, coCode, coCodeReads, coIndexOld, coNoText, coBackground, coPair, coFormFile);
 
   /// <summary>One fixed colour.</summary>
   TColourItem = record
@@ -58,23 +59,28 @@ type
 const
   /// <summary>The obstacles as scripts read them.</summary>
   COLOUR_OBSTACLES: array[TColourObstacle] of string = ('', 'meaning', 'real-colour', 'looks-different', 'devexpress', 'vcl-style', 'picture', 'class-not-known', 'draws-itself',
-    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'no-text', 'background-not-known', 'pair');
+    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'no-text', 'background-not-known', 'pair', 'form-file');
 
 /// <summary>Plans the repair of the fixed colours of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pScope">What to look at. The other forms still count: one that inherits must stay readable too.</param>
+/// <param name="pGaps">Receives those of the forms asked for that were not read or only partly. They are named by NameFormGaps too.</param>
+/// <param name="pUnknown">The control classes on forms with a fixed colour of which nothing is known, sorted. Without a library index the
+/// controls that come with Delphi are known all the same.</param>
 /// <returns>Every fixed colour a user can see, sorted by file and line. Nothing is written.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pGaps: TArray<TFormGap>; out pUnknown: TArray<string>): TArray<TColourItem>;
 
 implementation
 
 uses
+  System.Classes,
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
   System.StrUtils,
   Vcl.Graphics,
+  DRagLint.Core.DelphiName,
   DRagLint.Index.Freshness,
   DRagLint.V300.ColourPairs,
   DRagLint.V300.StyleCode,
@@ -158,6 +164,7 @@ type
     FNewer: TDictionary<string, Boolean>; { units that are newer than the index }
     FIds: TDictionary<string, Int64>;
     FSides: TDictionary<string, TArray<TSide>>; { CodeSides of the form at hand }
+    FUnknown: TStringList;
     function IsAsked(const pPath: string): Boolean;
     function ColoursOf(const pUnit: string): TUnitColours;
     function HasMeaning(const pName: string): Boolean;
@@ -182,6 +189,8 @@ type
     constructor Create(const pCtx: TV151ProjectCtx; const pScope: TColourScope);
     destructor Destroy; override;
     function Plan: TArray<TColourItem>;
+    function Gaps: TArray<TFormGap>;
+    function Unknown: TArray<string>;
   end;
 
 { ---------- values ---------- }
@@ -272,7 +281,8 @@ begin
   inherited Create;
   FCtx:= pCtx;
   FScope:= pScope;
-  FRun:= TVisualRun.Create(pCtx);
+  FRun:= TVisualRun.Create(pCtx, True);
+  FUnknown:= TStringList.Create(dupIgnore, True, False);
   FChanges:= TVisualChanges.Create(pCtx);
   FPrograms:= TColourPairs.Create(pCtx, FRun, FChanges);
   FMeanings:= MeaningNames(pCtx.Cfg, OPTION_RULE);
@@ -290,6 +300,7 @@ end;
 
 destructor TPlanner.Destroy;
 begin
+  FUnknown.Free;
   FSides.Free;
   FIds.Free;
   FNewer.Free;
@@ -300,6 +311,11 @@ begin
   FChanges.Free;
   FRun.Free;
   inherited;
+end;
+
+function TPlanner.Unknown: TArray<string>;
+begin
+  Result:= FUnknown.ToStringArray;
 end;
 
 { A unit is asked for with its form. }
@@ -343,7 +359,7 @@ begin
   var Code:= FChanges.CodeOf(pUnit);
   if not ContainsText(Code, COLOUR) then
     Exit;
-  if TRegEx.IsMatch(Code, '\bColor\s*:=', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\bColor\s*:=', [roIgnoreCase]) then
   begin
     var Id: Int64;
     if not FIds.TryGetValue(pUnit, Id) then
@@ -351,7 +367,7 @@ begin
     Result.Statements:= TV300StyleCodeRules.StatementsOf(TV151FileCtx.Make(pUnit, FCtx.Cfg, FCtx.Store, Id, FCtx.LibStore, ''));
   end;
   for var Pattern in COMPARED do
-    for var Match in TRegEx.Matches(Code, Pattern, [roIgnoreCase]) do
+    for var Match in TNameRegEx.Matches(Code, Pattern, [roIgnoreCase]) do
     begin
       var Owner:= Match.Groups[1].Value;
       var Other:= if Match.Groups.Count > 2 then Match.Groups[2].Value else '';
@@ -382,6 +398,10 @@ begin
   Result.Item.Prop:= pProp.Name;
   Result.Item.OldValue:= pProp.Text;
   Result.Listed:= FixedColour(pProp.Text) and IsAsked(pProp.Path);
+  if FRun.Tree.HasGap(pProp.Path) then
+    Result.Refuse(coFormFile, 'the form file was not read to its end, so what else is in the form is not known')
+  else if FRun.Tree.FormOf(pProp.Path).Utf16 then
+    Result.Refuse(coFormFile, 'the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first');
 end;
 
 { The node of a statement. }
@@ -426,13 +446,13 @@ end;
 { The class an object in code is known by: TEdit(Sender), (Sender as TEdit), a variable with a declaration; '' = not known. }
 function ClassInCode(const pOwner, pCode: string): string;
 begin
-  var Cast:= TRegEx.Match(pOwner, '^\(*(t\w+)\(|as(t\w+)\)$', [roIgnoreCase]);
+  var Cast:= TNameRegEx.Match(pOwner, '^\(*(t\w+)\(|as(t\w+)\)$', [roIgnoreCase]);
   if Cast.Success then
     Exit(Cast.Groups[Cast.Groups.Count - 1].Value);
   Result:= '';
-  if not TRegEx.IsMatch(pOwner, '^\w+$') then
+  if not TNameRegEx.IsMatch(pOwner, '^\w+$') then
     Exit;
-  var Declared:= TRegEx.Match(pCode, Format('\b%s\b(?:\s*,\s*\w+)*\s*:\s*(\w+)', [pOwner]), [roIgnoreCase]);
+  var Declared:= TNameRegEx.Match(pCode, Format('\b%s\b(?:\s*,\s*\w+)*\s*:\s*(\w+)', [pOwner]), [roIgnoreCase]);
   if Declared.Success then
     Result:= Declared.Groups[1].Value;
 end;
@@ -441,13 +461,13 @@ end;
 function MayBe(const pOwner, pCode: string; const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
   var Owner:= if pOwner.StartsWith(SELF_PREFIX) then pOwner.Substring(SELF_PREFIX.Length) else pOwner;
-  if (Owner = '') or (Owner = 'self') or TRegEx.IsMatch(Owner, NOT_A_CONTROL, [roIgnoreCase]) then
+  if (Owner = '') or (Owner = 'self') or TNameRegEx.IsMatch(Owner, NOT_A_CONTROL, [roIgnoreCase]) then
     Exit(False);
   for var Obj in pForm.Objects do
     if MatchText(Owner, [Obj.ObjName, Obj.Key]) then
       Exit(False);
   { a member of another object; ChangedAnotherWay looks for `Form2.Edit1` }
-  if TRegEx.IsMatch(Owner, '^[\w\.]+\.\w+$') then
+  if TNameRegEx.IsMatch(Owner, '^[\w\.]+\.\w+$') then
     Exit(False);
   var Known:= ClassInCode(Owner, pCode);
   Result:= (Known = '') or SameText(Known, pObj.ClsName) or MatchText(Known, ANY_CONTROL) or StartsText('TCustom', Known);
@@ -476,7 +496,7 @@ begin
   Result:= nil;
   if FChanges.ChangedAnotherWay(pForm, pObj) then
     Exit(OneSide(TSide.Make('')));
-  var UsesGraphics:= TRegEx.Create('\bGraphics\b', [roIgnoreCase]);
+  var UsesGraphics:= TNameRegEx.Create('\bGraphics\b', [roIgnoreCase]);
   for var CodeUnit in UnitsBeside(pForm, pObj) do
   begin
     var Code:= FChanges.CodeOf(CodeUnit);
@@ -595,10 +615,10 @@ begin
 end;
 
 { Is the colour read, apart from a comparison with a real colour? }
-function ReadsMoreThanCompare(const pCode: string; const pRead: TRegEx): Boolean;
+function ReadsMoreThanCompare(const pCode: string; const pRead: TNameRegEx): Boolean;
 begin
   Result:= False;
-  var Comparison:= TRegEx.Create('^\s*(?:=|<>)\s*(\w+)');
+  var Comparison:= TNameRegEx.Create('^\s*(?:=|<>)\s*(\w+)');
   for var Match in pRead.Matches(pCode) do
   begin
     var Behind:= Comparison.Match(pCode.Substring(Match.Index + Match.Length - 1, 60));
@@ -625,7 +645,7 @@ begin
     end;
   end;
   { a value the program works with: the colour field of a dialog }
-  var IsRead:= TRegEx.Create(Format('\b%s\s*\.\s*%s\b(?!\s*:=)', [TRegEx.Escape(pObj.ObjName), if pHalf = scText then '(?:Font\s*\.\s*)Color' else 'Color']), [roIgnoreCase]);
+  var IsRead:= TNameRegEx.Create(Format('\b%s\s*\.\s*%s\b(?!\s*:=)', [TNameRegEx.Escape(pObj.ObjName), if pHalf = scText then '(?:Font\s*\.\s*)Color' else 'Color']), [roIgnoreCase]);
   if pObj.ObjName <> '' then
     for var CodeUnit in UnitsBeside(pForm, pObj) do
       if ReadsMoreThanCompare(FChanges.CodeOf(CodeUnit), IsRead) then
@@ -727,6 +747,8 @@ begin
   begin
     if (Obj.Facts.Role in [vrNonVisual, vrReport]) or (Obj.Shown = vsReport) then
       Continue;
+    if (Obj.Facts.Role = vrUnknown) and IsAsked(pForm.Path) then
+      FUnknown.Add(Obj.ClsName);
     var Shown:= OwnColoursShown(Obj, FPrograms.SourceOf(pForm.Path) = csVclStyle);
     for var Prop in Obj.Props do
     begin
@@ -858,11 +880,22 @@ begin
     end));
 end;
 
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function TPlanner.Gaps: TArray<TFormGap>;
+begin
+  Result:= NameFormGaps(FRun.Tree.Gaps,
+    function(pPath: string): Boolean
+    begin
+      Result:= IsAsked(pPath);
+    end);
+end;
+
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pGaps: TArray<TFormGap>; out pUnknown: TArray<string>): TArray<TColourItem>;
 begin
   var Planner:= TPlanner.Create(pCtx, pScope);
   try
     Result:= Planner.Plan;
+    pGaps:= Planner.Gaps;
+    pUnknown:= Planner.Unknown;
   finally
     Planner.Free;
   end;

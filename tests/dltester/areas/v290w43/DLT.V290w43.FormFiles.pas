@@ -151,16 +151,18 @@ begin
 end;
 
 procedure TDLTV290W43FormFilesTest.UnitIsStillMarked;
+const
+  UNIT_RULE = 'magic-literal'; { a rule that has a finding in the unit }
 begin
   var Path: string:= TPath.Combine(FWork, 'Fm.pas');
   for var Verb: TArray<string> in [
-    TArray<string>.Create('allow', Path, '--fix-line', MARK_LINE, '--fix-rule', RULE, '--apply'),
-    TArray<string>.Create('rules', 'disable', '--rule', RULE, '--scope', 'line', '--in', Path, '--line', MARK_LINE, '--reason', 'seen')] do
+    TArray<string>.Create('allow', Path, '--fix-line', MARK_LINE, '--fix-rule', UNIT_RULE, '--apply'),
+    TArray<string>.Create('rules', 'disable', '--rule', UNIT_RULE, '--scope', 'line', '--in', Path, '--line', MARK_LINE, '--reason', 'seen')] do
   begin
-    TFile.WriteAllText(Path, UNIT_TEXT.Replace('~', #13#10), TEncoding.ASCII);
+    TFile.WriteAllText(Path, UNIT_TEXT.Replace('var A: Integer = 1;', 'procedure P; begin Sleep(4711); end;').Replace('~', #13#10), TEncoding.ASCII);
     var Ran: TDLRunResult:= TDLEngine.Run(Verb, FWork);
     Assert.AreEqual(0, Ran.ExitCode, Ran.StdOut);
-    Assert.Contains(TFile.ReadAllText(Path), 'dl:ok ' + RULE);
+    Assert.Contains(TFile.ReadAllText(Path), 'dl:ok ' + UNIT_RULE);
   end;
 end;
 

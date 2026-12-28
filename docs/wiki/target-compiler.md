@@ -32,6 +32,22 @@ drag-lint lint-all --project OrderDesk.dpr --db _D-RAG\OrderDesk.sqlite --librar
 ```
 This was measured with a small folder of the same shape, not with the source of a real Delphi 5.
 
+To name it once instead of in each run (2.11), add a library section with `targetCompiler` to `drag-lint.json`:
+```json
+{ "indexes": { "sections": [
+  { "name": "library-D5", "source": "registry-libraries", "targetCompiler": "5", "platforms": ["Win32"], "db": "C:\\DragLint\\lib-D5.sqlite" }
+] } }
+```
+`lint`, `lint-all`, `form-check`, `find-unit` and `hover` then find it for a `.dpr`, a `.dpk` and a `.bdsproj` when you name the project with `--project`:
+
+- A section with `targetCompiler` is read by projects of that Delphi only, and before every other library section. All other projects read the sections without the key. The Delphi of a project is `--target-compiler` of the run, else the one its index was built with, else `target_compiler` of the lint config. An index built before 2.11 does not hold it: build it once more, or pass the switch.
+- A project older than Delphi XE2 does not get a library of Delphi XE2 or later, also when `drag-lint.json` names no other one (2.11). One line on stderr says which library is left out and how to make one of your own Delphi. A project is that old when its Delphi is known, or when it has a `.dof` or `.bdsproj` and no `.dproj`. A library is that new when it was indexed with `--target-compiler` XE2 or later, or when it holds a unit `System.SysUtils`. A library named with `--library-db` or a section with a matching `targetCompiler` is always used.
+- A project without a `.dproj` names no platform. When all library sections offer one platform only, that platform is taken, whatever `defaultPlatform` says. `--platform` still wins.
+- `index --all` does not build such a section. Build the index by hand as above.
+- When no library is found, `lint-all` and `form-check` name the `drag-lint.json` they read and the line to add, or what the section lacks: `platforms`, or the index file.
+
+A `.bdsproj` stands for its main source (2.11). Before, `index --project App.bdsproj` gave an index with no file in it.
+
 Nothing is detected from the machine: on a D5 VM with no RAD Studio a run with no token and no config still describes 37. Pass the token or set `target_compiler`.
 
 `auto` reads the `<ProjectVersion>` of the `.dproj` named by `--project` (20.4 -> 37, 20.1-20.3 -> 36, 19.3-19.5 -> 35, 19.0-19.2 -> 34, 18.5-18.8 -> 33, 18.2-18.4 -> 32, 18.1 -> 31). A value outside that table exits 2. On a `.dpr` / `.dpk` it reads the `.dproj` beside it; with none, nothing names the compiler, so it assumes Delphi 5 (13) and says so on stderr. `auto` with no project at all exits 2. ProjectVersion says which IDE last saved the project, not which compilers must accept it -- name the version when they differ.

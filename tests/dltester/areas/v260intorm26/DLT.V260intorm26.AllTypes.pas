@@ -1,6 +1,6 @@
 unit DLT.V260intorm26.AllTypes;
 
-/// <summary>2.6 lane INTORM26: Save and Load of the generated data services over all 31 Firebird 4 column types.</summary>
+/// <summary>2.6 lane INTORM26: Save and Load of the generated data services over all Firebird 4 column types but TIME WITH TIME ZONE.</summary>
 /// <remarks>
 /// <para>TYPES has one row per column type. The test seeds a repository with two tables per type (D_x: the type as a data column,
 /// K_x: the type as the key; a BLOB is no key), generates the units in both save forms, compiles one probe program per form and
@@ -36,8 +36,8 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Deletes the scratch folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>The table holds 31 column types and no type twice.</summary>
-    [Test] procedure ControlThirtyOneTypes;
+    /// <summary>The table holds 30 column types and no type twice.</summary>
+    [Test] procedure ControlTypeCount;
     /// <summary>--save-form legacy (the default): every type as a data column and as a key.</summary>
     [Test] procedure LegacyForm;
     /// <summary>--save-form current: every type as a data column and as a key.</summary>
@@ -63,7 +63,7 @@ const
   REPO = 'r.dlrepo';
   FORM_LEGACY = 'legacy';
   FORM_CURRENT = 'current';
-  TYPE_COUNT = 31;
+  TYPE_COUNT = 30; { TIME WITH TIME ZONE is refused since 2.11 (DLT.V311orm.Keys) }
   MSG_LEN = 1500;
   RUN_TIMEOUT_MS = 120000;
   GOOD = 'saved, stored, loaded';
@@ -117,7 +117,6 @@ const
     (Tag: 'VBIN8'; Sql: 'VARBINARY(8)'; Assign: EIGHT; Literal: EIGHT_SQL; Same: EIGHT_SAME; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'DAT'; Sql: 'DATE'; Assign: 'O.C:= EncodeDate(2026, 1, 2)'; Literal: '= DATE ''2026-01-02'''; Same: 'L.C = EncodeDate(2026, 1, 2)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'TIM'; Sql: 'TIME'; Assign: 'O.C:= EncodeTime(6, 0, 0, 0)'; Literal: '= TIME ''06:00'''; Same: 'L.C = EncodeTime(6, 0, 0, 0)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
-    (Tag: 'TIMTZ'; Sql: 'TIME WITH TIME ZONE'; Assign: 'O.C:= EncodeTime(6, 0, 0, 0)'; Literal: 'IS NOT NULL'; Same: 'L.C = EncodeTime(6, 0, 0, 0)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'TS'; Sql: 'TIMESTAMP'; Assign: 'O.C:= DateTimeToSQLTimeStamp(EncodeDate(2026, 1, 2))'; Literal: '= TIMESTAMP ''2026-01-02 00:00'''; Same: 'SQLTimeStampToDateTime(L.C) = EncodeDate(2026, 1, 2)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'TSTZ'; Sql: 'TIMESTAMP WITH TIME ZONE'; Assign: 'O.C:= StrToSQLTimeStampOffset(''2026-01-02 03:00:00 +02:00'')'; Literal: '= TIMESTAMP ''2026-01-02 03:00 +02:00'''; Same: '(L.C.Hour = 3) and (L.C.TimeZoneHour = 2)'; Data: GOOD; DataNew: GOOD; Key: GOOD; KeyNew: GOOD),
     (Tag: 'BTXT'; Sql: 'BLOB SUB_TYPE TEXT'; Assign: 'O.C.Text:= ''AB'''; Literal: 'STARTING WITH ''AB'''; Same: 'L.C.Text.Trim = ''AB'''; Data: GOOD; DataNew: GOOD; Key: NO_KEY; KeyNew: NO_KEY),
@@ -232,7 +231,7 @@ begin
   FreeAndNil(FFx);
 end;
 
-procedure TDLV260IntOrmAllTypes.ControlThirtyOneTypes;
+procedure TDLV260IntOrmAllTypes.ControlTypeCount;
 var
   Seen: TArray<string>;
 begin

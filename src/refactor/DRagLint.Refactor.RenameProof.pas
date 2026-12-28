@@ -54,6 +54,7 @@ const
   CRefuseImplementsUnindexed = 'implements-unindexed';
   /// <summary>A descendant republishes the property (`property Name;`).</summary>
   CRefuseRedeclaredProperty = 'redeclared-property';
+  CRefuseLinkedObject = 'linked-object';
   /// <summary>A binary or unindexed form file may bind the name; a form that no longer loads is no compile error.</summary>
   CRefuseDfmNotRewritten = 'dfm-not-rewritten';
   /// <summary>A text form file names a published property, or a component where nothing can tell which one is meant.</summary>
@@ -346,12 +347,13 @@ uses
   System.StrUtils,
   System.Math,
   System.JSON,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.DelphiName, DRagLint.Refactor.UnitDirectives,
   System.Generics.Collections,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the one spelling of a ref kind the parser writes
   System.Generics.Defaults,
   Data.DB,
   FireDAC.Comp.Client,
+  FireDAC.Stan.Param,
   TreeSitter,
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol
   DRagLint.Diagnostics.ParseCache,
@@ -497,6 +499,9 @@ type
     procedure AddDelegates(const pIface: TSymRow; pWork: TQueue<TSymRow>);
     function SpecifierHeadType(const pTok: TTok; const pRow: TRefRow): Int64;
     function LeavesIntoLibrary(const pRow: TRefRow): Boolean;
+    function IsRepublished(const pProp: TSymRow): Boolean;
+    procedure AddRepublished(const pProp: TSymRow; pWork: TQueue<TSymRow>);
+    procedure CheckLinkedObjects;
     procedure BuildGroup;
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
@@ -505,6 +510,7 @@ type
     procedure TakeVerdict(const pTok: TTok; pVerdict: TChainVerdict; const pKind, pWhy: string);
     procedure ClassifyNoRef(const pTok: TTok);
     procedure ClassifyUnbound(const pTok: TTok; const pRow: TRefRow);
+    function StandsBeforeDeclaration(const pTok: TTok; pSymbol: Int64): Boolean;
     procedure ClassifyOldToken(const pTok: TTok; pDecls: TDeclMap);
     procedure CheckBareSite(const pTok: TTok; const pRef: TRefRow);
     procedure ClassifyNewToken(const pTok: TTok; pDecls: TDeclMap);
@@ -1504,7 +1510,7 @@ begin
   for var Span in FScope do
     if Span.FileId = pFileId then
       for var L:= Span.First to Min(Span.Last, pLines.Count) do
-        if TRegEx.IsMatch(pLines[L - 1], CIncludeDirective, [roIgnoreCase]) then
+        if TNameRegEx.IsMatch(pLines[L - 1], CIncludeDirective, [roIgnoreCase]) then
           Refuse(CRefuseNoRefOccurrence, pPath, L, 0, 'an {$I} inside the routine: included text holds no refs, so an occurrence there cannot be decided');
 end;
 
@@ -1631,6 +1637,63 @@ begin
     Props.Free;
   end;
 end;
+{ `property X;` without a type: it raises the visibility of the property X of an ancestor, or adds specifiers to it; no property of its own. }
+function TProver.IsRepublished(const pProp: TSymRow): Boolean;
+begin
+  if not SameText(pProp.Kind, CKindProperty) then Exit(False);
+  var Text: TArray<string>:= ReadSourceFileLines(FStore.GetFilePath(pProp.FileId));
+  var Decl: string:= string.Join(' ', Copy(Text, pProp.Line - 1, Max(pProp.EndLine - pProp.Line, 0) + 1));
+  Result:= TNameRegEx.IsMatch(Decl, '\bproperty\s+&?' + TNameRegEx.Escape(FOld) + '\b(?!\s*[:\[])', [roIgnoreCase]);
+end;
+
+{ 2.11 REFACT311: a property and every `property X;` that republishes it have one name. The one it republishes is looked for above it,
+  the republishing ones below it; both join the group. }
+procedure TProver.AddRepublished(const pProp: TSymRow; pWork: TQueue<TSymRow>);
+
+  procedure Join(pId: Int64);
+  begin
+    if FGroup.ContainsKey(pId) then Exit;
+    var Row: TSymRow:= SymRow(pId);
+    FGroup.Add(pId, Row);
+    pWork.Enqueue(Row);
+  end;
+
+const
+  CBelow = 'WITH RECURSIVE kin(id) AS (SELECT :i UNION SELECT a.symbol_id FROM type_ancestors a JOIN kin ON a.ancestor_symbol_id = kin.id) ' +
+    'SELECT s.id FROM symbols s JOIN kin ON kin.id = s.parent_id WHERE s.kind = ''property'' AND s.name = :n COLLATE NOCASE';
+  CAbove = 'WITH RECURSIVE kin(id, up) AS (SELECT :i, 0 UNION SELECT a.ancestor_symbol_id, kin.up + 1 FROM type_ancestors a JOIN kin ON a.symbol_id = kin.id ' +
+    'WHERE a.ancestor_symbol_id > 0 AND kin.up < 64) SELECT s.id FROM symbols s JOIN kin ON kin.id = s.parent_id ' +
+    'WHERE kin.up > 0 AND s.kind = ''property'' AND s.name = :n COLLATE NOCASE ORDER BY kin.up LIMIT 1';
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    if IsRepublished(pProp) then
+    begin
+      Q.SQL.Text:= CAbove;
+      Q.ParamByName('i').AsLargeInt:= pProp.ParentId;
+      Q.ParamByName('n').AsWideString:= FOld;
+      Q.Open;
+      if Q.Eof then
+        Refuse(CRefuseRedeclaredProperty, FStore.GetFilePath(pProp.FileId), pProp.Line, 0,
+          Format('%s republishes a property of a class that this index does not hold; that name cannot be changed here', [pProp.QName]))
+      else Join(Q.Fields[0].AsLargeInt);
+    end;
+    Q.Close;
+    Q.SQL.Text:= CBelow;
+    Q.ParamByName('i').AsLargeInt:= pProp.ParentId;
+    Q.ParamByName('n').AsWideString:= FOld;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      if not FGroup.ContainsKey(Q.Fields[0].AsLargeInt) and IsRepublished(SymRow(Q.Fields[0].AsLargeInt)) then Join(Q.Fields[0].AsLargeInt);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 procedure TProver.BuildGroup;
 begin
   var Work:= TQueue<TSymRow>.Create;
@@ -1676,6 +1739,7 @@ begin
         Q.Next;
       end;
       if SameText(SymRow(S.ParentId).Kind, CKindInterface) then AddDelegates(SymRow(S.ParentId), Work);
+      if SameText(S.Kind, CKindProperty) then AddRepublished(S, Work);
       if HasWord(S.Directives, CDirOverride) and not HasBase then
         Refuse(CRefuseOverrideOfLibrary, FStore.GetFilePath(S.FileId), S.Line, 0,
           Format('%s overrides a method the index does not hold; its base cannot be renamed', [S.QName]));
@@ -1683,6 +1747,23 @@ begin
   finally
     Q.Free;
     Work.Free;
+  end;
+end;
+
+{ `procedure memset; cdecl; external ..` in the implementation of a unit that links x.obj: the object file is its caller. }
+procedure TProver.CheckLinkedObjects;
+begin
+  for var S: TSymRow in FGroup.Values do
+  begin
+    if not MatchText(S.Kind, ['procedure', 'function']) or IsClassKind(SymRow(S.ParentId).Kind) then Continue;
+    var Path: string:= FStore.GetFilePath(S.FileId);
+    var Text: TArray<string>:= ReadSourceFileLines(Path);
+    if not LinksObjectFile(string.Join(#10, Text)) then Continue;
+    var Impl: Integer:= 0;
+    while (Impl < Length(Text)) and not SameText(Text[Impl].Trim, 'implementation') do Inc(Impl);
+    if (S.Line > Impl) and IsLinkedDeclaration(string.Join(' ', Copy(Text, S.Line - 1, Max(S.EndLine - S.Line, 0) + 1))) then
+      Refuse(CRefuseLinkedObject, Path, S.Line, 0,
+        Format('the unit links object files with {$L ..}, and they reach %s by this name', [S.QName]));
   end;
 end;
 
@@ -2039,7 +2120,7 @@ end;
   receiver type text DecideOutsideElement can look up by name in both indexes. }
 function IsPlainTypeName(const pText: string): Boolean;
 begin
-  Result:= (pText <> '') and IsValidIdent(pText);
+  Result:= IsDelphiName(pText);
 end;
 
 { B01 (1.51.1): the head of a hard cast `TEdit(FControls[i])` -- a bare identifier whose parenthesis closes at the very
@@ -2238,6 +2319,15 @@ begin
   end;
 end;
 
+{ 2.11 REFACT311: a name has to be declared before its use, so a bare token above the declaration of a routine, constant or variable of
+  the unit is another symbol (`Delete` of System above a `Delete` of the unit) although the index binds the two. }
+function TProver.StandsBeforeDeclaration(const pTok: TTok; pSymbol: Int64): Boolean;
+begin
+  var Decl: TSymRow:= SymRow(pSymbol);
+  Result:= not pTok.Qualified and (Decl.FileId = pTok.FileId) and (Decl.Line > pTok.Line) and
+    MatchText(Decl.Kind, ['procedure', 'function', 'const', 'var']) and not IsClassKind(SymRow(Decl.ParentId).Kind);
+end;
+
 procedure TProver.ClassifyOldToken(const pTok: TTok; pDecls: TDeclMap);
 var
   Rows: TList<TRefRow>;
@@ -2280,7 +2370,7 @@ begin
     else if R.SymbolId > 0 then
     begin
       if (R.Confidence <> '') and not SameText(R.Confidence, CCertain) then LowConf:= True;
-      if FGroup.ContainsKey(R.SymbolId) then
+      if FGroup.ContainsKey(R.SymbolId) and not StandsBeforeDeclaration(pTok, R.SymbolId) then
       begin
         ToTarget:= True;
         BoundRow:= R;
@@ -2791,6 +2881,7 @@ begin
   finally
     Probe.Free;
   end;
+  CheckLinkedObjects;
   BuildFamily;
   BuildScope;
   FTargetInLib:= LibHasQName(FQName);
@@ -2906,7 +2997,7 @@ begin
       begin
         var Conn:= (pStore as TSQLiteSymbolStore).GetConnection;
         var Fid: Int64:= 0;
-        var Target: Int64:= 0;
+        var Targets: TArray<Int64>:= nil;
         var MemberNew: Boolean;
         var Q:= TFDQuery.Create(nil);
         try
@@ -2916,16 +3007,24 @@ begin
           Q.Open;
           if not Q.Eof then Fid:= Q.Fields[0].AsLargeInt;
           Q.Close;
-          { the local's symbol: the row the declaration identifier sits on }
+          { the local's symbol: the row a declaration identifier sits on; a parameter has one for the heading and one for the implementation }
           Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
           Q.ParamByName('f').AsLargeInt:= Fid;
           Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
-          Q.ParamByName('l').AsInteger:= pLine;
-          Q.Open;
-          if not Q.Eof then Target:= Q.Fields[0].AsLargeInt;
-          Q.Next;
-          if not Q.Eof then Target:= 0; { two on the line: no identity }
-          Q.Close;
+          var AtLine: TFDParam:= Q.ParamByName('l');
+          var LastLine: Integer:= 0;
+          for var At: TRenameEdit in Base do
+          begin
+            if At.Line = LastLine then Continue; { Base is sorted by line }
+            LastLine:= At.Line;
+            AtLine.AsInteger:= At.Line;
+            Q.Open;  // dl:ok query-in-loop@225d -- one row by key for each declaration line of one local, mostly one or two
+            var Found: Int64:= 0;
+            if not Q.Eof then Found:= Q.Fields[0].AsLargeInt;
+            Q.Next;
+            if (Found > 0) and Q.Eof then Targets:= Targets + [Found]; { two on the line: no identity }
+            Q.Close;
+          end;
           Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND kind NOT IN (' + CNotLocal + ') LIMIT 1';
           Q.ParamByName('n').AsWideString:= pNewName;
           Q.Open;
@@ -2947,7 +3046,7 @@ begin
             while not Q.Eof do
             begin
               var Sym:= Q.Fields[0].AsLargeInt;
-              if (Sym > 0) and (Sym = Target) then ToTarget:= True
+              if (Sym > 0) and TArray.Contains<Int64>(Targets, Sym) then ToTarget:= True
               else if Sym > 0 then ToOther:= True;
               Q.Next;
             end;

@@ -9,6 +9,7 @@ uses
   System.SysUtils,
   System.Types,
   DRagLint.Refactor.FormRealign,
+  DRagLint.Report.FormSource,
   DRagLint.V151.Api,
   DRagLint.Visual.Text;
 
@@ -44,14 +45,22 @@ type
     After: TRealignPicture;
   end;
 
+/// <summary>The rules whose findings form-realign repairs; of dfm-control-outside-parent only the buttons at the border of a window. Form Check has more
+/// rules; a report of the plan says that they were not looked at.</summary>
+/// <returns>Rule ids.</returns>
+function RealignRules: TArray<string>;
+
 /// <summary>Plans the repairs of all forms of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pLimits">How far a form may grow.</param>
 /// <param name="pOnly">A form file or its name without path, more than one with a semicolon between them; '' for all forms.</param>
 /// <param name="pIsOurs">Says whether a form belongs to the project and not to a library it uses; nil = every form does.</param>
-/// <returns>One plan for every form with a finding. Nothing is written.</returns>
+/// <param name="pGaps">Receives those of the forms asked for that were not read or only partly. They are named by NameFormGaps too.</param>
+/// <returns>One plan for every form with a finding. Nothing is written. In a form with a gap and in one that Delphi cannot load nothing
+/// is repaired.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>): TArray<TRealignFormPlan>;
+function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>;
+  out pGaps: TArray<TFormGap>): TArray<TRealignFormPlan>;
 
 implementation
 
@@ -62,9 +71,11 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualOutside,  // dl:unit DRagLint.V300.VisualOutside accepted -- the name of the rule belongs to that unit
   DRagLint.V300.VisualOverlap,  // dl:unit DRagLint.V300.VisualOverlap accepted -- the names of these constants belong to that unit
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
+  DRagLint.Visual.Simulate,
   DRagLint.Visual.TextPlace;
 
 const
@@ -132,18 +143,21 @@ type
   strict private
     FRun: TVisualRun;
     FHost: IRealignHost;
+    FWindowButtons: IVisualWindowButtons;
     FLimits: TRealignLimits;
     FOnly: string;
     FIsOurs: TPredicate<string>;
     FPlans: TList<TRealignFormPlan>;
     function IsAsked(const pPath: string): Boolean;
     procedure PlanForm(const pForm: TVisualForm);
+    procedure PlanWindow(const pForm: TVisualForm; const pLost: TPoint; const pButtons: TArray<TVisualFinding>; var pPlan: TRealignPlan);
     function DrawnBox(const pForm: TVisualForm; const pObj: TVisualObject; out pBox: TRect; out pOrigin: TPoint): Boolean;
     function PictureOf(const pForm: TVisualForm; const pPlan: TRealignPlan): TRealignPicture;
   public
     constructor Create(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>);
     destructor Destroy; override;
     function Plans: TArray<TRealignFormPlan>;
+    function Gaps: TArray<TFormGap>;
   end;
 
 { ---------- the code of the project ---------- }
@@ -321,6 +335,10 @@ begin
   Result:= TRealignRefusal.None;
   FPlaced.Clear;
   FSized:= '';
+  if FRun.Tree.HasGap(pForm.Path) then
+    Exit(TRealignRefusal.Make(rrFormFile, 'the form file was not read to its end, so what else is in the form is not known'));
+  if FRun.Tree.FormOf(pForm.Path).Utf16 then
+    Exit(TRealignRefusal.Make(rrFormFile, 'the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first'));
   var Placed:= Default(TPlacedInCode);
   var Units:= UnitsOf(pForm);
   for var CodeUnit in Units do
@@ -486,6 +504,11 @@ end;
 
 { ---------- findings and ways ---------- }
 
+function RealignRules: TArray<string>;
+begin
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP, RULE_OUTSIDE_PARENT];
+end;
+
 function BothWays(pAcross, pDown: Integer): TRealignWay;
 begin
   Result:= TRealignWay.Enlarge(raAcross, pAcross);
@@ -582,10 +605,12 @@ begin
   FPlans:= TList<TRealignFormPlan>.Create;
   FRun:= TVisualRun.Create(pCtx);
   FHost:= THost.Create(pCtx, FRun);
+  FWindowButtons:= TV300VisualOutsideRules.WindowButtonsOf(FRun);
 end;
 
 destructor TProject.Destroy;
 begin
+  FWindowButtons:= nil;
   FHost:= nil;
   FRun.Free;
   FPlans.Free;
@@ -711,6 +736,66 @@ begin
     Result:= Result or MatchText(Name.Trim, [pPath, ExtractFileName(pPath), ChangeFileExt(ExtractFileName(pPath), '')]);
 end;
 
+{ Makes a number of the form itself larger. The plan can have changed it already. False = it is not written in this file. }
+function EnlargeForm(const pForm: TVisualForm; const pProp: string; pPixels: Integer; var pPlan: TRealignPlan): Boolean;
+begin
+  if pPixels = 0 then
+    Exit(True);
+  for var I:= 0 to High(pPlan.Changes) do  // dl:ok index-loop-to-for-in@3937 -- REVIEWED 2026-12-28 FORMS311: the element is changed in the array
+    if (pPlan.Changes[I].Key = '') and SameText(pPlan.Changes[I].Prop, pProp) then
+    begin
+      Inc(pPlan.Changes[I].NewValue, pPixels);
+      Exit(True);
+    end;
+  var Prop: TVisualProp;
+  var Change: TRealignChange;
+  Result:= pForm.Root.Find(pProp, Prop) and SameText(Prop.Path, pForm.Path) and TryStrToInt(Prop.Text, Change.OldValue);
+  if not Result then
+    Exit;
+  Change.Key:= '';
+  Change.Prop:= Prop.Name;
+  Change.Line:= Prop.Line;
+  Change.NewValue:= Change.OldValue + pPixels;
+  pPlan.Changes:= [Change] + pPlan.Changes;
+end;
+
+{ The window gets the pixels its frame took. No control moves: tried on 111 real forms, this cures 180 of 181 findings; moving the buttons is possible for
+  144 of them, the others stand behind something else. Greater outer numbers also survive when an old Delphi stores the form again, ClientWidth does not. }
+procedure TProject.PlanWindow(const pForm: TVisualForm; const pLost: TPoint; const pButtons: TArray<TVisualFinding>; var pPlan: TRealignPlan);
+const
+  LIMITS: array[TRealignAxis] of string = ('Constraints.MaxWidth', 'Constraints.MaxHeight');
+begin
+  if pButtons = nil then
+    Exit;
+  var Refusal:= FHost.FormObstacle(pForm);
+  if Refusal.Reason = rrCodeSetsPlace then
+    Refusal:= TRealignRefusal.None; { such code finds the room again that it was written for }
+  for var Limit in LIMITS do
+    if not Refusal.Refused and (StrToIntDef(pForm.Root.Text(Limit), 0) > 0) then
+      Refusal:= TRealignRefusal.Make(rrFormTooSmall, 'the form sets ' + Limit);
+  if not Refusal.Refused then
+  begin
+    var Whole:= pPlan;
+    Whole.Changes:= Copy(pPlan.Changes);
+    if EnlargeForm(pForm, 'Height', pLost.Y, Whole) and EnlargeForm(pForm, 'Width', pLost.X, Whole) then
+      pPlan:= Whole
+    else
+      Refusal:= TRealignRefusal.Make(rrNotInThisFile, 'the size of the form is not written in this file');
+  end;
+  for var Button in pButtons do
+  begin
+    var Item:= Default(TRealignItem);
+    Item.Rule:= Button.Rule;
+    Item.Key:= Button.Key;
+    Item.Line:= Button.Line;
+    Item.Text:= Button.Text.TrimRight(['.']);
+    Item.Refusal:= Refusal;
+    if not Refusal.Refused then
+      Item.Moves:= [rmForm];
+    pPlan.Items:= pPlan.Items + [Item];
+  end;
+end;
+
 procedure TProject.PlanForm(const pForm: TVisualForm);
 begin
   if (pForm.Root = nil) or not IsAsked(pForm.Path) then
@@ -726,12 +811,30 @@ begin
     Row.Key:= Need.Obj.Key;
     Probe.Items:= Probe.Items + [Row];
   end;
+  var Lost: TPoint;
+  var Buttons:= FWindowButtons.AtBorder(pForm, Lost);
+  for var Button in Buttons do
+  begin
+    var Row:= Default(TRealignItem);
+    Row.Key:= Button.Key;
+    Probe.Items:= Probe.Items + [Row];
+  end;
   if Probe.Items = nil then
     Exit;
   Item.Before:= PictureOf(pForm, Probe);
   Item.Plan:= PlanFormRealign(pForm, FHost, FLimits);
+  PlanWindow(pForm, Lost, Buttons, Item.Plan);
   Item.After:= PictureOf(pForm, Item.Plan);
   FPlans.Add(Item);
+end;
+
+function TProject.Gaps: TArray<TFormGap>;
+begin
+  Result:= NameFormGaps(FRun.Tree.Gaps,
+    function(pPath: string): Boolean
+    begin
+      Result:= IsAsked(pPath) and (not Assigned(FIsOurs) or FIsOurs(pPath));
+    end);
 end;
 
 function TProject.Plans: TArray<TRealignFormPlan>;
@@ -740,11 +843,13 @@ begin
   Result:= FPlans.ToArray;
 end;
 
-function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>): TArray<TRealignFormPlan>;
+function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>;
+  out pGaps: TArray<TFormGap>): TArray<TRealignFormPlan>;
 begin
   var Project:= TProject.Create(pCtx, pLimits, pOnly, pIsOurs);
   try
     Result:= Project.Plans;
+    pGaps:= Project.Gaps;
   finally
     Project.Free;
   end;

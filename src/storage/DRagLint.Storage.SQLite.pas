@@ -265,6 +265,13 @@ type
     Entries: TArray<TUnitUse>; // one per #include, System/SysInit and the unit itself dropped
   end;
 
+  { 2.11: a program whose main block declares variables, and the line of the first of them (ScopeMainBlock). }
+  TMainScope = record
+    FileId   : Int64  ;
+    ProgramId: Int64  ;
+    FirstLine: Integer;
+  end;
+
   /// <summary>2.9: a store that can keep the answers of its lookups by name for a check that writes nothing.</summary>
   /// <remarks>The rules ask for the same names again and again in one file. A write after KeepNameAnswers is not seen for a name that
   /// was asked before, so ForgetNameAnswers ends each check. One thread only, as the store itself.</remarks>
@@ -501,6 +508,7 @@ type
         the unscoped path, so every existing consumer keeps today's semantics
         and only the indexing path that wrote through THIS instance is scoped. }
       FScopeFiles            : TDictionary<Int64 , Boolean>;
+      FMainScopes            : TArray<TMainScope>; { LoadMainScopes }
       FScopeAdopted          : Boolean; { 1.70 LIBSPEED: the files outside FScopeFiles came resolved -- see AdoptResolvedRows }
       FScopeNames            : TDictionary<string, Boolean>;
       { 1.52.1 INCR18 (GitHub #18): the names of the LOCALS and PARAMETERS this run removed or
@@ -1287,6 +1295,11 @@ type
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
         ABind: TRefBindFn; out ACandidates, ABound: Int64);
+      { 2.11: the program files whose main block declares a variable (or whose anonymous methods do), read once per resolve }
+      procedure LoadMainScopes;
+      { 2.11: gives ARef, which has no enclosing symbol, its program as scope when it stands in such a main block: at or
+        below the first of those variables. In memory only -- readers know a main block by its empty enclosing_symbol_id. }
+      procedure ScopeMainBlock(var ARef: TReference);
       /// <summary>2.7 EXTR27: a bare call whose name is bound to a value (`FWants(ARule)`, FWants a field, variable, local,
       /// parameter, property or typed constant of procedural type) reads that value: its refs row gets access_mode 'read'.
       /// The row stays a `call` and gets no call edge, for the routine it reaches is not known.</summary>
@@ -4458,6 +4471,10 @@ type
       /// once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: PutIncludeRegions then writes nothing.</returns>
       function HasIncludeRegions: Boolean;
+      /// <summary>Removes what no foreign key removes with a file: the branch answers of include files that no indexed file enters any
+      /// more (a row of pp_inc_variants belongs to all its hosts), and the stored closure scans of files that do not exist.</summary>
+      /// <remarks>Call after rows of files went, in the same transaction.</remarks>
+      procedure DropRowsOfGoneFiles;
       /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
       /// every .pas row to the files row of its form file (same directory and base name, the .dfm
       /// first, else the .fmx), every other row to NULL.</summary>
@@ -10167,6 +10184,27 @@ begin
   Result:= FHasIncludeRegions = 1;
 end;
 
+procedure TSQLiteSymbolStore.DropRowsOfGoneFiles;
+begin
+  if HasIncludeRegions then
+    FConn.ExecSQL('DELETE FROM pp_inc_variants WHERE NOT EXISTS (SELECT 1 FROM pp_inc_hosts h WHERE h.variant_id = pp_inc_variants.id)');
+  if not TableExists('closure_cache') then Exit;
+  var Gone: TArray<string>:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT path FROM closure_cache WHERE path NOT IN (SELECT path FROM files)');
+    while not Q.Eof do
+    begin
+      if not FileExists(Q.Fields[0].AsString) then Gone:= Gone + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var Path: string in Gone do ExecWide(FConn, 'DELETE FROM closure_cache WHERE path = ?', [Path]);
+end;
+
 { 1.69 PP-INC: the digest of one include entry's branch rows -- equal rows give an equal digest, so
   hosts compiled under the same effective defines share one pp_inc_variants row. }
 function IncRegionSig(const ARows: TList<TPpRegionRow>): string;
@@ -12944,6 +12982,7 @@ begin
         NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));  // dl:ok query-in-loop@1316 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per duplicate file row, beside its delete; duplicates are rare repairs
         ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
       end;
+      if Doomed.Count > 0 then DropRowsOfGoneFiles;
       for I:= 0 to Rename.Count - 1 do
         ExecWide(FConn, 'UPDATE files SET path = ? WHERE id = ?', [Rows[Rename[I]].Canon, Rows[Rename[I]].Id]);
       SettleSymbolNames;
@@ -19080,9 +19119,10 @@ begin
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       { 2.10 R1: what schema_meta holds under the path of the file }
       ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // 2.10 R1: one DELETE per removed file beside its row
-                    'WHERE f.id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem]);
+                    'WHERE f.id = ? UNION ALL SELECT ? || path FROM files WHERE id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem, FILE_NON_UNIT_META_KEY, LItem]);
       ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
+    DropRowsOfGoneFiles;
     SettleSymbolNames;
     FConn.Commit;
   except
@@ -19315,6 +19355,9 @@ begin
   try
     FConn.ExecSQL('DELETE FROM string_literals'); { FTS5 sync triggers fire unless deferred above }  // dl:ok sql-update-delete-without-where@4ebf -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
     FConn.ExecSQL('DELETE FROM files');           { cascades everything else    }  // dl:ok sql-update-delete-without-where@f038 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
+    DropRowsOfGoneFiles;
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key LIKE ? OR key LIKE ? OR key LIKE ?',  // what schema_meta holds under the path of a file
+      [FILE_INCLUDES_META_KEY + '%', ANCESTOR_FILES_META_KEY + '%', FILE_NON_UNIT_META_KEY + '%']);
     if TableExists('symbol_names') then RebuildSymbolNames; { of no symbol: emptied }
     SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '1'); { same commit as the clear }
     FConn.Commit;
@@ -19337,6 +19380,22 @@ var
   function QuotePhrase(const S: string): string;
   begin // FTS5: wrap in double quotes, doubling embedded quotes -> phrase match
     Result:= '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"';
+  end;
+
+  { Has the text a letter or digit? The word index holds nothing else: an emoji, an arrow or a row of dots is a gap between words there. }
+  function HasWord(const pText: string): Boolean;
+  begin
+    Result:= False;
+    for var I:= 1 to Length(pText) do
+      if not pText[I].IsLowSurrogate and Char.IsLetterOrDigit(pText, I - 1) then Exit(True);
+  end;
+
+  { Characters as the trigram index counts them: a pair of surrogates is one. }
+  function CharCount(const pText: string): Integer;
+  begin
+    Result:= Length(pText);
+    for var C: Char in pText do
+      if C.IsLowSurrogate then Dec(Result);
   end;
 
   // Every result column but txt, and the FROM/JOINs over ATable: shared by the main query and the
@@ -19477,7 +19536,9 @@ begin
       Needle:= StringReplace(Copy(Needle, 2, Length(Needle) - 2), '''''', '''', [rfReplaceAll]);
     { B29: below 3 characters the trigram table cannot match anything; answer with the whole-word phrase match
       (what `--text ok` without --substring does), the CLI prints the matching NOTE. }
-    if SameText(AMode, 'substring') and (Length(Needle) < TRIGRAM_MIN_CHARS) then AMode:= 'phrase';
+    if SameText(AMode, 'substring') and (CharCount(Needle) < TRIGRAM_MIN_CHARS) then AMode:= 'phrase';
+    { 2.11: a query without a word is looked for in the texts themselves, one after the other }
+    var Scan: Boolean:= not SameText(AMode, 'substring') and (Trim(Needle) <> '') and not HasWord(Needle);
     if SameText(AMode, 'substring') then
     begin
       if not FTrigramAvailable then
@@ -19529,7 +19590,8 @@ begin
       literal stores the declaration it documents. On such a database `encl`
       names that symbol instead of the unit, and agrees with `owner` for body
       literals; the live subquery stays so a pre-1.26 database answers the same. }
-    Sql:= 'SELECT sl.text AS txt, ' + RowColsFrom(FtsTable) + 'WHERE ' + FtsTable + ' MATCH :q ';
+    Sql:= 'SELECT sl.text AS txt, ' + (if Scan then RowColsFrom('string_literals') + 'WHERE instr(sl.text, :q) > 0 '
+      else RowColsFrom(FtsTable) + 'WHERE ' + FtsTable + ' MATCH :q ');
     { 1.67 L6-SQLJOIN: --source sql also answers with the JOINED SQL text the extractor stores for a Pascal
       SQL build (kind 'sql-joined', source 'pas'): that text IS SQL, wherever it was written. }
     if ASource <> '' then Sql:= Sql + 'AND (sl.source = :src OR (:src = ''sql'' AND sl.kind = ''sql-joined'')) ';
@@ -19557,7 +19619,7 @@ begin
     Sql:= Sql + 'ORDER BY (lower(sl.text) = lower(:qraw)) DESC, ' +
       '(sl.kind IN (''comment'', ''doc'')), f.path, sl.start_line LIMIT :lim';
     Q.SQL.Text:= Sql;
-    Q.ParamByName('q').AsWideString:= MatchExpr;
+    Q.ParamByName('q').AsWideString:= if Scan then Trim(Needle) else MatchExpr;
     Q.ParamByName('qraw').AsWideString:= Needle;
     if ASource <> '' then Q.ParamByName('src').AsWideString:= ASource;
     if AKind   <> '' then Q.ParamByName('knd').AsWideString:= AKind;
@@ -27192,6 +27254,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Answers an id or 0. Every decline is counted by reason inside the
         resolver (AResolver.EnumStats) and printed on the stage's log line --
         a decline writes nothing, so the counters are its only trace. }
@@ -27290,6 +27353,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (ParenlessStats)
         and printed on the stage's log line -- a decline writes nothing. }
       Edge:= AResolver.ResolveParenlessRead(Ref, Reason);
@@ -27410,6 +27474,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (MemberReadStats). }
       Edge:= AResolver.ResolveBareMemberRead(Ref, Reason);
       if Edge.TargetSymbolId > 0 then
@@ -27478,6 +27543,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (WriteStats) and
         printed on the stage's log line -- a decline writes nothing. }
       { E-USE-EDGES-PHASE2: a property/field target also records its use --
@@ -27562,6 +27628,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= AResolver.ResolveBareValueRead(Ref, Reason);
       if Id > 0 then
       begin
@@ -27662,6 +27729,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryRead(Ref, XKind);
       { a write stores into a variable, field or property: a routine target (a call, a proc value)
         is not what the site does }
@@ -27749,6 +27817,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryTypeUse(Ref, XKind);
       if Target <> '' then
       begin
@@ -27773,6 +27842,35 @@ begin
 end;
 
 { B-31 + X6: the loop the identity-only streams share. The contract lives on the declaration. }
+procedure TSQLiteSymbolStore.LoadMainScopes;
+begin
+  FMainScopes:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT p.file_id, p.id, min(c.start_line) AS line FROM files f JOIN symbols p ON p.file_id = f.id AND p.kind = ''program'' ' +
+      'JOIN symbols c ON c.parent_id = p.id AND c.kind IN (''local_var'', ''param'') WHERE f.path NOT LIKE ''%.pas'' GROUP BY p.file_id, p.id');
+    while not Q.Eof do
+    begin
+      var Scope: TMainScope;
+      Scope.FileId:= Q.Fields[0].AsLargeInt;
+      Scope.ProgramId:= Q.Fields[1].AsLargeInt;
+      Scope.FirstLine:= Q.Fields[2].AsInteger;
+      FMainScopes:= FMainScopes + [Scope];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.ScopeMainBlock(var ARef: TReference);
+begin
+  for var I: Integer:= 0 to High(FMainScopes) do
+    if (FMainScopes[I].FileId = ARef.FileId) and (ARef.StartLine >= FMainScopes[I].FirstLine) then
+      ARef.EnclosingSymbolId:= FMainScopes[I].ProgramId;
+end;
+
 procedure TSQLiteSymbolStore.BindRefStream(const AUniverse, AKind, ASuffix: string;
   ABind: TRefBindFn; out ACandidates, ABound: Int64);
 var
@@ -27811,6 +27909,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= ABind(Ref, Reason);
       if Id > 0 then
       begin
@@ -28186,7 +28285,7 @@ begin
       Ref.StartLine:= FLine.AsInteger;
       Ref.StartCol := FCol.AsInteger;
       if not FSym.IsNull then Ref.SymbolId:= FSym.AsLargeInt;
-      if not FEncl.IsNull then Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
+      if FEncl.IsNull then ScopeMainBlock(Ref) else Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
       if not FRcv.IsNull then Ref.ReceiverText:= FRcv.AsString;
       var RcvTypeId: Int64:= if FRcvId.IsNull then 0 else FRcvId.AsLargeInt;
       var RcvTypeText: string:= if FRcvText.IsNull then '' else FRcvText.AsString;
@@ -29219,6 +29318,7 @@ begin
   TReadBound     := 0;
   Streamed:= 0;
   SourceShaClear; { 2.3 SHA2X23: a new calls -> dispatch -> indirect chain; the three resolvers share one hash per call-site file }
+  LoadMainScopes;
   Resolver:= TCallResolver.Create(Self, AExtraStores); // prepare name/scope maps ONCE
   except
     FConn.Rollback;
@@ -29474,7 +29574,8 @@ begin
         Ref.EndLine  := LEnd_lineField.AsInteger;
         Ref.EndCol   := LEnd_colField.AsInteger;
         if not LEnclosing_symbol_idField.IsNull then
-          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt;
+          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt
+        else ScopeMainBlock(Ref);
         { T-11: the receiver the PARSER recorded (or a previous resolve wrote);
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
         if not LReceiver_textField.IsNull then

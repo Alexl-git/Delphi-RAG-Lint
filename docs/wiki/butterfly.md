@@ -19,6 +19,11 @@ stdout. `--db PATH` may be repeated.
 Both wings walk address edges -- a handler assigned or passed (`R.OnPage := HandlePage`) -- by default
 (GitHub #24); `--calls-only` draws real calls only.
 
+## Calls under a condition (2.11)
+A call that runs only under a condition is marked with it, in both wings: `CONDITIONAL only when FVerbose` in the text, the
+label of the edge in DOT, Mermaid and the picture, `only_when` in the JSON. A callee that is called at several
+places has a mark only when none of the calls always runs.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Graph (Butterfly)...
 That menu item does NOT call this verb: it runs `reverse-calltree` twice

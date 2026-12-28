@@ -2070,6 +2070,9 @@ begin
     Exit('dangling');
   if pRow.Table = '' then
     Exit(if Ch.Grade = 'many' then 'ambiguous' else 'stops');
+  { a table component names a table that no script declares, or there are no scripts at all }
+  if FWalker.FSet.Table(pRow.Table) = nil then
+    Exit('no script');
   if FWalker.FSet.Table(pRow.Table).IsColumn(pRow.Column) then
     Exit('column');
   var State:= SqlColumnState(FWalker.FCatalog, FWalker.FSet, pRow.Table, pRow.Column, TServerSqlHit.None, '').State;

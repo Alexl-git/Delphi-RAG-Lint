@@ -37,7 +37,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--in <U.pas>` | Any unit or form of the project; resolved with `resolve-dbs --in`. When several indexes hold the unit, the one `report-pairs.json` pairs is taken; otherwise pass `--project`. |
 | `--db <index>` | The project index itself, skipping resolution (never its freshness check). |
 | `--to <B>` | Routine B of the `path` question (`--target` is routine A). |
-| `--server-db`, `--sql-db` | The SERVER and SQL-script indexes that `round-trip`, `lands-where`, `consumers` and `feeds-from` also read. Default: the pair in `report-pairs.json`. |
+| `--server-db`, `--sql-db` | The SERVER and SQL-script indexes that `round-trip`, `lands-where`, `consumers` and `feeds-from` also read. `round-trip` and `lands-where` need neither for a program that talks to the database itself (2.11). Default: the pair in `report-pairs.json`. |
 | `--counterpart-db` | The other side of `crosses-boundary`, `sent-not-handled` and `architecture-delta` (for the last, `--db` is the AFTER index and this the BEFORE index). Default: the pair's other index. |
 | `--depth`, `--cap`, `--surface-cap`, `--control`, `--mode` | Passed to the chart, as the question's page describes. |
 | `--mode data-flow` | `round-trip` only: draw the [data-flow diagram](round-trip-data-flow) instead of the full chart (`full`, the default). The text answer is the same. |

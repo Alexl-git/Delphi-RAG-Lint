@@ -247,7 +247,8 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.Diagnostics.ParseCache { 1.52 BK-COLS2: TAstParseCache.CharCol }
+  DRagLint.Diagnostics.ParseCache, { 1.52 BK-COLS2: TAstParseCache.CharCol }
+  DRagLint.Visual.StandardClasses { 2.11: StandardAncestor }
   , System.Classes
   , System.StrUtils
   , System.IOUtils
@@ -356,7 +357,8 @@ end;
 
 function CmpIsKnownComponent(const ALeaf: string): Boolean;
 begin
-  Result:= MatchStr(ALeaf, KNOWN_NONVISUAL) or MatchStr(ALeaf, KNOWN_CONTROLS);
+  { every class of the list of standard classes descends from TComponent (2.11: so a run without a library index knows them all) }
+  Result:= MatchStr(ALeaf, KNOWN_NONVISUAL) or MatchStr(ALeaf, KNOWN_CONTROLS) or (StandardAncestor(ALeaf) <> '');
 end;
 
 function CmpIsKnownControl(const ALeaf: string): Boolean;
