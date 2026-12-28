@@ -64,21 +64,11 @@ type
     Message: string;
   end;
 
-/// <summary>The formatter that comes with the engine.</summary>
-/// <returns>The path `yadf2\YADF2.exe` in the folder of this program; the file need not exist.</returns>
-function BundledMethodFormatter: string;
-
 /// <summary>Asks how a method would look. Writes nothing.</summary>
 /// <param name="pRequest">The unit and the method.</param>
 /// <returns>The new text, that nothing changes, or a refusal.</returns>
 /// <exception cref="EFormatMethod">There is no formatter, it did not answer as agreed, or an options file cannot be read.</exception>
 function AskMethodFormat(const pRequest: TMethodFormatRequest): TMethodFormatAnswer;
-
-/// <summary>A refusal in plain words.</summary>
-/// <param name="pReason">The id of the protocol.</param>
-/// <param name="pDetail">The text of the formatter; it follows in brackets.</param>
-/// <returns>What is wrong and what the user can do. An unknown id gives the text of the formatter.</returns>
-function RefusalInWords(const pReason, pDetail: string): string;
 
 /// <summary>Writes the new text into the unit. DRagLint.Refactor.LastChange takes it back.</summary>
 /// <param name="pAnswer">An mfChange.</param>
@@ -151,6 +141,7 @@ type
   strict private
     FPipe: THandle;
     FData: TBytesStream;
+    FError: string;
   protected
     procedure Execute; override;
   public
@@ -177,13 +168,20 @@ begin
   var Buffer: TBytes;
   SetLength(Buffer, PIPE_BUFFER);
   var Got: DWORD:= 0;
-  while ReadFile(FPipe, Buffer[0], PIPE_BUFFER, Got, nil) and (Got > 0) do
-    FData.WriteBuffer(Buffer[0], Got);
+  try
+    while ReadFile(FPipe, Buffer[0], PIPE_BUFFER, Got, nil) and (Got > 0) do
+      FData.WriteBuffer(Buffer[0], Got);
+  except
+    on E: Exception do
+      FError:= E.Message; { Bytes raises it in the thread that asks }
+  end;
 end;
 
 function TPipeReader.Bytes: TBytes;
 begin
   WaitFor;
+  if FError <> '' then
+    raise EFormatMethod.Create('the answer of the formatter could not be read: ' + FError);
   Result:= Copy(FData.Bytes, 0, FData.Size);
 end;
 

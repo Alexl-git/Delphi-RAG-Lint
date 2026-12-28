@@ -170,7 +170,7 @@ begin
   if First >= 0 then
     Doc := TJSONObject.ParseJSONValue(pText.Substring(First, pText.LastIndexOf('}') - First + 1));
   try
-    if not (Doc is TJSONObject) then
+    if Doc is not TJSONObject then
     begin
       Result.Text := Format('The engine gave no answer (exit %d). %s', [pExit, pText.Trim]);
       Exit;

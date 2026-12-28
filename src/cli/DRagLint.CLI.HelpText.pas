@@ -1078,7 +1078,7 @@ begin
   Writeln('                               with --commit-time. --branch keeps the trends of branches apart. A second export of a revision replaces the first.');
   Writeln('                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: a bundle holds the whole result.');
   Writeln('                               Exit 0 = written; 1 = the store or the index failed; 2 = usage, or no revision or commit time; 3 = unknown flag.');
-  Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a>-<b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+  Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
   Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
   Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
   Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');
@@ -2934,7 +2934,7 @@ begin
   end;
   if pVerb = 'format-method' then
   begin
-    Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a>-<b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
+    Writeln('  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]');
     Writeln('                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given');
     Writeln('                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.');
     Writeln('                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.');

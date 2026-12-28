@@ -8,6 +8,7 @@ interface
 
 uses
   System.JSON,
+  System.StrUtils,
   System.SysUtils,
   DUnitX.TestFramework;
 
@@ -283,9 +284,7 @@ procedure TDLTV312FormatMethodTest.Options;
 const
   STATEMENTS = 20;
 begin
-  var Body:= '';
-  for var I:= 1 to STATEMENTS do
-    Body:= Body + 'ShowMessage(''x''); showmessage(''y'');' + EOL;
+  var Body:= DupeString('ShowMessage(''x''); showmessage(''y'');' + EOL, STATEMENTS);
   Store(HEAD + 'procedure Long;' + EOL + 'var I, J: Integer;' + EOL + 'begin' + EOL + Body + 'end;' + TAIL);
   var Root:= Answer(['--qname', 'Long']);
   try

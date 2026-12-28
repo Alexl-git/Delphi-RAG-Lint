@@ -47,7 +47,7 @@ const
   RESULT_FAILED = 'failed';
   VALUE_FLAGS = [ffIn, ffLine, ffQName, ffRange, ffFileName, ffIni, ffFormatter, ffOutputEncoding];
   SELECTORS = [ffLine, ffQName, ffRange];
-  USAGE_LINE = 'usage: drag-lint format-method --in <unit.pas> (--line <n> | --qname <TFoo.Bar> | --range <n>-<m>) [--apply] [--ini <yadf.ini> | --no-ini] ' +
+  USAGE_LINE = 'usage: drag-lint format-method --in <unit.pas> (--line <n> | --qname <TFoo.Bar> | --range <a-b>) [--apply] [--ini <yadf.ini> | --no-ini] ' +
     '[--file-name <unit.pas>] [--formatter <YADF2.exe>] [--json]';
 
 type
@@ -134,8 +134,8 @@ begin
       Inc(Result);
 end;
 
-{ '' when the flags fit together and the unit is there. }
-function ArgsProblem(const pArgs: TVerbArgs): string;
+{ '' when --in names a source file that is there. }
+function UnitProblem(const pArgs: TVerbArgs): string;
 begin
   if ffIn not in pArgs.Given then
     Exit('name the unit with --in');
@@ -143,6 +143,15 @@ begin
     Exit('there is no file ' + pArgs.UnitFile);
   if not IsPascalSource(pArgs.UnitFile) then
     Exit(pArgs.UnitFile + ' is no Pascal source (.pas, .dpr, .dpk, .inc, .pp, .lpr)');
+  Result:= '';
+end;
+
+{ '' when the flags fit together and the files are there. }
+function ArgsProblem(const pArgs: TVerbArgs): string;
+begin
+  Result:= UnitProblem(pArgs);
+  if Result <> '' then
+    Exit;
   if CountOf(pArgs) <> 1 then
     Exit('say which method: one of --line, --qname and --range');
   if (ffLine in pArgs.Given) and (StrToIntDef(pArgs.Values[ffLine], 0) < 1) then
@@ -150,8 +159,7 @@ begin
   if [ffIni, ffNoIni] <= pArgs.Given then
     Exit('--ini and --no-ini exclude each other');
   if (ffIni in pArgs.Given) and not FileExists(pArgs.Values[ffIni]) then
-    Exit('there is no file ' + pArgs.Values[ffIni]);
-  Result:= '';
+    Result:= 'there is no file ' + pArgs.Values[ffIni];
 end;
 
 { ---------- the output ---------- }

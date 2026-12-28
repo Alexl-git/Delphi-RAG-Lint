@@ -42,7 +42,7 @@ type
     FOldLocal: string;
     function Scratch(const pFile: string): string;
     procedure Start(const pMore: TArray<string>; const pCheck: TProc<TDLGuiApp>);
-    procedure Says(pApp: TDLGuiApp; const pText: string);
+    class procedure Says(pApp: TDLGuiApp; const pText: string);
     procedure IsUnit(const pText: string);
   public
     /// <summary>Builds the console and an engine folder that has the formatter.</summary>
@@ -220,7 +220,7 @@ begin
     end);
 end;
 
-procedure TDLTV312FormatConsoleTest.Says(pApp: TDLGuiApp; const pText: string);
+class procedure TDLTV312FormatConsoleTest.Says(pApp: TDLGuiApp; const pText: string);
 begin
   Assert.IsTrue(pApp.WaitText(MESSAGE_BOX, pText), Format('expected "%s", the page says: %s', [pText, pApp.Text(MESSAGE_BOX)]));
 end;
