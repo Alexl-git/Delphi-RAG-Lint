@@ -25,4 +25,6 @@ TDLV290AssertNestingTest.Lint_BelowTheLimit_IsRead
 @TDLV290AssertNestingTest.Lint_DeepUnit_IsNamed
 	.anonymous methods
 	.begin..end
+TDLV290AssertParentsTest.LintChangeLint_ReportsTheNewText
+TDLV290AssertParentsTest.ManyTrees_NoStaleParent_NoGrowingMemory
 TDLV290AssertWindowTest.CRuntime_WritesToStderr_NoWindow
