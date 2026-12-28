@@ -7,7 +7,7 @@ unit DRagLint.Report.FontSizesUsed;
 interface
 
 uses
-  DRagLint.Report.FontMeter,
+  DRagLint.Report.FontMeter, // dl:unit DRagLint.Report.FontMeter accepted -- the limit and the resolution are declared with the meter
   DRagLint.Report.Fonts;
 
 const
@@ -65,7 +65,7 @@ uses
   System.Generics.Defaults,
   DRagLint.Core.JsonFile,
   DRagLint.Lint.Config, // dl:unit DRagLint.Lint.Config accepted -- the name of the setting is declared once
-  DRagLint.Report.FontOrigin;
+  DRagLint.Report.FontOrigin; // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
 
 const
   THOUSAND = 1000;

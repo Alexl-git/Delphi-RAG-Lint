@@ -5,10 +5,13 @@ unit DRagLint.Report.FontsInstalled;
 
 interface
 
-uses
-  DRagLint.Report.Fonts;
-
 type
+  /// <summary>Answers whether this machine has a font.</summary>
+  /// <param name="pName">The font name.</param>
+  /// <param name="pSubstitute">Receives the font Windows takes instead; '' when there is none.</param>
+  /// <returns>True when the font is installed.</returns>
+  TFontLookup = reference to function(const pName: string; out pSubstitute: string): Boolean;
+
   /// <summary>Is a font on this PC?</summary>
   TFontState = (
     /// <summary>Installed, for the user or for all; also under its name in another language.</summary>
@@ -158,10 +161,16 @@ begin
   Result:= 1;
 end;
 
+{ Lower case, without spaces. }
+function LooseKey(const pName: string): string;
+begin
+  Result:= AnsiLowerCase(pName.Replace(' ', ''));
+end;
+
 function SimilarFont(const pName: string): string;
 begin
   Result:= '';
-  var Key:= FontKey(pName);
+  var Key:= LooseKey(pName);
   if Key = '' then
     Exit;
   var Names:= TStringList.Create(dupIgnore, True, False);
@@ -171,7 +180,7 @@ begin
     Wanted.lfCharSet:= DEFAULT_CHARSET;
     EnumFontFamiliesEx(DC, Wanted, @OnName, LPARAM(Names), 0);
     for var Name in Names do
-      if FontKey(Name).StartsWith(Key) and ((Result = '') or (Name.Length < Result.Length)) then
+      if LooseKey(Name).StartsWith(Key) and ((Result = '') or (Name.Length < Result.Length)) then
         Result:= Name;
   finally
     DeleteDC(DC);

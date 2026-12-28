@@ -23,7 +23,7 @@ uses
 , System.RegularExpressions
 , DRagLint.Charts.Text
 
-, DRagLint.Report.FontMeter
+, DRagLint.Report.FontMeter // dl:unit DRagLint.Report.FontMeter accepted -- Tahoma 8, the size the page draws beside each font
 , DRagLint.Report.FontPicture
 , DRagLint.Report.FontSizesUsed
 , DRagLint.Site.Html

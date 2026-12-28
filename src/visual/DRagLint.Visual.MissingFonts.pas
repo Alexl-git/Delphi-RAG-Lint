@@ -7,7 +7,7 @@ unit DRagLint.Visual.MissingFonts;
 interface
 
 uses
-  DRagLint.Report.Fonts,
+  DRagLint.Report.FontsInstalled,
   DRagLint.Visual.Model;
 
 type
@@ -39,7 +39,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  DRagLint.Report.FontsInstalled;
+  System.Math;
 
 const
   FONT_NAME_ENDS: array[0..1] of string = ('Font.Name', 'FontName');
@@ -53,7 +53,7 @@ function IsGarbledFontName(const pName: string): Boolean;
 begin
   var Odd:= 0;
   for var Letter in pName do
-    if (Ord(Letter) >= ODD_FIRST) and (Ord(Letter) <= ODD_LAST) then
+    if InRange(Ord(Letter), ODD_FIRST, ODD_LAST) then
       Inc(Odd);
   Result:= (Odd > 0) and (Odd * ODD_SHARE >= pName.Length);
 end;

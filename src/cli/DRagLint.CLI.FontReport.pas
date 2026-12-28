@@ -50,8 +50,8 @@ uses
 , DRagLint.CLI.HelpText
 , DRagLint.Index.Closure
 , DRagLint.Project.TargetStudio
-, DRagLint.Report.FontMeter
-, DRagLint.Report.FontSizesUsed
+, DRagLint.Report.FontMeter // dl:unit DRagLint.Report.FontMeter accepted -- the resolution is declared with the meter
+, DRagLint.Report.FontSizesUsed // dl:unit DRagLint.Report.FontSizesUsed accepted -- the screens the letters are measured for
 , DRagLint.Report.FontsHtml
 , DRagLint.Report.FontsInstalled
   ;

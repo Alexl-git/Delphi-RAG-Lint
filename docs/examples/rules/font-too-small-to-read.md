@@ -1,7 +1,6 @@
 ---
 rule: font-too-small-to-read
 scope: project
-library: no
 ---
 
 # font-too-small-to-read

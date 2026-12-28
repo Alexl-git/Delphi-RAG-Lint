@@ -12,7 +12,7 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Report.Fonts; // dl:unit DRagLint.Report.Fonts accepted -- the lookup type of the font report
+  DRagLint.Report.FontsInstalled;
 
 type
   /// <summary>Where the numbers of a font come from.</summary>
@@ -67,9 +67,10 @@ type
     FTraits: TDictionary<string, TFontTraits>;
     FDrawn: Integer;
     function IsHere(const pFont: string): Boolean;
-    function DrawTraits(const pFont: string): TFontTraits;
+    class function DrawTraits(const pFont: string): TFontTraits; static;
   public
     /// <summary>A meter for the fonts of this PC.</summary>
+    /// <remarks>Constructor.</remarks>
     constructor Create; overload;
     /// <summary>A meter with a given list of fonts.</summary>
     /// <param name="pLookup">Says whether a font is installed.</param>
@@ -130,11 +131,19 @@ uses
   System.StrUtils,
   System.Math,
   Winapi.Windows,
-  DRagLint.Report.FontSizeTable,
-  DRagLint.Report.FontsInstalled;
+  DRagLint.Report.FontSizeTable; // dl:unit DRagLint.Report.FontSizeTable accepted -- the generated table; this unit is its only reader
 
 const
   POINTS_PER_INCH = 72;
+  BITS_PER_BYTE = 8;
+  { room in the picture for a letter with its line, whatever the font does }
+  ROOM_FACTOR = 3;
+  ROOM_AROUND = 20;
+  { the gasp table: version, number of rows, then rows of a largest size and its flags, two bytes each }
+  GASP_COUNT_AT = 2;
+  GASP_LIMIT_AT = 4;
+  GASP_FLAGS_AT = 6;
+  GASP_ROW = 4;
   TWIPS_PER_POINT = 20;
   THOUSAND = 1000;
   LARGE = 500; { the height at which strokes are measured }
@@ -283,13 +292,13 @@ begin
   pStroke:= 0;
   if FontBefore = 0 then
     Exit;
-  var Side:= 3 * pPixels + 20; { room for a letter with its line, whatever the font does }
+  var Side:= ROOM_FACTOR * pPixels + ROOM_AROUND;
   var Info:= Default(TBitmapInfo);
   Info.bmiHeader.biSize:= SizeOf(Info.bmiHeader);
   Info.bmiHeader.biWidth:= Side;
   Info.bmiHeader.biHeight:= -Side;
   Info.bmiHeader.biPlanes:= 1;
-  Info.bmiHeader.biBitCount:= 8 * SizeOf(Cardinal);
+  Info.bmiHeader.biBitCount:= BITS_PER_BYTE * SizeOf(Cardinal);
   var Bits: Pointer:= nil;
   var Bitmap:= CreateDIBSection(DC, Info, DIB_RGB_COLORS, Bits, 0, 0);
   if Bitmap = 0 then
@@ -345,10 +354,10 @@ end;
 function UnsmoothedRange(const pGasp: TBytes): Integer;
 begin
   Result:= 0;
-  for var I:= 0 to WordAt(pGasp, 2) - 1 do
+  for var I:= 0 to WordAt(pGasp, GASP_COUNT_AT) - 1 do
   begin
-    var Limit:= WordAt(pGasp, 4 + 4 * I);
-    if WordAt(pGasp, 6 + 4 * I) and GASP_SMOOTH <> 0 then
+    var Limit:= WordAt(pGasp, GASP_LIMIT_AT + GASP_ROW * I);
+    if WordAt(pGasp, GASP_FLAGS_AT + GASP_ROW * I) and GASP_SMOOTH <> 0 then
       Break;
     if Limit < GASP_LAST then
       Result:= Limit;
@@ -419,7 +428,7 @@ begin
   FMeasures.Add(Key, Result);
 end;
 
-function TFontMeter.DrawTraits(const pFont: string): TFontTraits;
+class function TFontMeter.DrawTraits(const pFont: string): TFontTraits;
 begin
   Result:= Default(TFontTraits);
   var Drawing: TFontDrawing;

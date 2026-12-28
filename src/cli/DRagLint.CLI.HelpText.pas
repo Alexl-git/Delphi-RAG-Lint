@@ -1007,7 +1007,7 @@ begin
   Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
   Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
   Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
-  Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+  Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]');
   Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
   Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
   Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
@@ -1015,6 +1015,9 @@ begin
   Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
   Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
   Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+  Writeln('                               letters: for each font and size the height of the small letters at 96, 120, 144 and 192 dpi, the size that reaches Tahoma 8, and');
+  Writeln('                               the fonts your colleagues need (they do not come with every Windows). --html draws each font and size with Tahoma 8 below it.');
+  Writeln('                               --allowed-fonts <file> writes these fonts once as the setting allowed_fonts of drag-lint-lint.json; a file that is there is not changed.');
   Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
   Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
@@ -2822,7 +2825,7 @@ begin
   end;
   if pVerb = 'font-report' then
   begin
-    Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
+    Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]');
     Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
     Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
     Writeln('                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or');
@@ -2830,6 +2833,9 @@ begin
     Writeln('                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.');
     Writeln('                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.');
     Writeln('                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.');
+    Writeln('                               letters: for each font and size the height of the small letters at 96, 120, 144 and 192 dpi, the size that reaches Tahoma 8, and');
+    Writeln('                               the fonts your colleagues need (they do not come with every Windows). --html draws each font and size with Tahoma 8 below it.');
+    Writeln('                               --allowed-fonts <file> writes these fonts once as the setting allowed_fonts of drag-lint-lint.json; a file that is there is not changed.');
     Writeln('                               --project reads the project''s own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.');
     Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
     Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');

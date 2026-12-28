@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.7.0",
-  "summary": "Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through, and shows how large their letters are",
+  "summary": "Lists the fonts a project sets in its forms and code, with units, places, sizes and the height of their letters, as text, JSON or a page you can click through",
   "intro": "Read this when you want fewer fonts in an application, one style for all forms, or the list of fonts your customers need. font-report reads text and binary .dfm files and the code, needs no index and works for a project that has only a .dpr. It marks fonts that are not installed, names that differ only in case or spaces, and fonts used in one place only, and says where each font comes from: Windows, Office or neither. Since 2.12 it also shows each font and size as Windows draws it, beside Tahoma 8, and lists the fonts your colleagues need.",
   "help": {
     "what": "`drag-lint font-report --project <x.dproj>` lists every font the forms and the code of a project set: the number of units and places, the sizes and styles, and for each unit its fonts. A font that the source does not tell (computed, copied from another font, or left to the ancestor form) is listed too.",
@@ -93,6 +93,6 @@
     "date": "2026-12-28",
     "by": "ENGINE",
     "build": "2.11.0",
-    "surfaceHash": "8b428ceceeea447989d8dd4e3f0e16bad0976d712a5bb8567780123d9b659689"
+    "surfaceHash": "8326c10d7932cf5c5ef90840f820321010409cf466ba6790e53d42943fbe8758"
   }
 }

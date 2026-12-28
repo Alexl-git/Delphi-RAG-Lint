@@ -1,7 +1,6 @@
 ---
 rule: font-not-on-this-pc
 scope: project
-library: no
 ---
 
 # font-not-on-this-pc

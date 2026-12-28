@@ -13,7 +13,8 @@ unit DRagLint.Report.Fonts;
 interface
 
 uses
-  DRagLint.Report.FontCode; // a place in code carries the spans that unit found
+  DRagLint.Report.FontCode, // a place in code carries the spans that unit found
+  DRagLint.Report.FontsInstalled;
 
 type
   /// <summary>What a place says about its font.</summary>
@@ -130,11 +131,8 @@ type
     Fonts: TArray<TFontUse>;
   end;
 
-  /// <summary>Answers whether this machine has a font.</summary>
-  /// <param name="pName">The font name.</param>
-  /// <param name="pSubstitute">Receives the font Windows takes instead; '' when there is none.</param>
-  /// <returns>True when the font is installed.</returns>
-  TFontLookup = reference to function(const pName: string; out pSubstitute: string): Boolean;
+  /// <summary>Answers whether this machine has a font: the type of DRagLint.Report.FontsInstalled, for those who only read the report.</summary>
+  TFontLookup = DRagLint.Report.FontsInstalled.TFontLookup;
 
   /// <summary>The fonts of a project.</summary>
   TFontReport = record
@@ -194,7 +192,6 @@ uses
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model
 , DRagLint.Report.FormSource
-, DRagLint.Report.FontsInstalled
 , DRagLint.Report.FontOrigin // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
   ;
 

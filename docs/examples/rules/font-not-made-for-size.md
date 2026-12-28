@@ -1,7 +1,6 @@
 ---
 rule: font-not-made-for-size
 scope: project
-library: no
 ---
 
 # font-not-made-for-size

@@ -1301,10 +1301,10 @@ Described in [font-replace](../../docs/wiki/font-replace.md).
 
 ### font-report
 
-Lists the fonts a project sets in its forms and code, with the units, places, sizes and styles, as text, JSON or a page you can click through.
+Lists the fonts a project sets in its forms and code, with units, places, sizes and the height of their letters, as text, JSON or a page you can click through.
 
 ```text
-drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]
+drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1315,6 +1315,7 @@ drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--pla
 | `--json` |  | print the result as JSON on stdout instead of the text form, for scripts and agents. |  |
 | `--html` |  | write one page: fonts, their units and their places, with links to the source. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
+| `--allowed-fonts` | `<file>` | also write the fonts that do not come with every Windows as the setting allowed_fonts; a file that is there is not changed. |  |
 
 Described in [font-report](../../docs/wiki/font-report.md).
 
@@ -2202,6 +2203,7 @@ Described in:
 * [Rules for faults the user of a form meets (fifteen rules)](../../docs/wiki/ui-faults.md)
 * [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
 * [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
+* [Fonts too small to read or not on this PC (four rules)](../../docs/wiki/font-sizes.md)
 
 ### lint-project
 

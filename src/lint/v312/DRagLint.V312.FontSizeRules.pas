@@ -58,8 +58,7 @@ uses
   Winapi.Windows,
   DRagLint.Core.Encoding,
   DRagLint.Report.FontCode,
-  DRagLint.Report.FontMeter,
-  DRagLint.Report.Fonts,
+  DRagLint.Report.FontMeter, // dl:unit DRagLint.Report.FontMeter accepted -- the limit is declared with the meter
   DRagLint.Report.FontsInstalled,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
@@ -141,7 +140,7 @@ type
   TCheck = class
   strict private
     FCtx: TV151ProjectCtx;
-    FHold: IVisualRunHold;  // dl:ok field-could-be-local -- keeps the shared run alive as long as the check uses it
+    FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- keeps the shared run alive as long as the check uses it
     FRun: TVisualRun; { of FHold }
     FMeter: TFontMeter;
     FHere: TFontLookup;
@@ -334,13 +333,12 @@ begin
   Result:= False;
   if (pObj = pForm.Root) or (pObj.Shown <> vsShown) or (pObj.Facts.Role in NO_TEXT_ROLES) or not SameText(pObj.Path, pForm.Path) or pObj.Incomplete then
     Exit;
-  if not (pObj.Facts.Role in TEXT_ROLES) and not HasOwnFont(pObj) then
+  if (pObj.Facts.Role not in TEXT_ROLES) and not HasOwnFont(pObj) then
     Exit;
   var Font:= EffectiveFont(pObj, pPixelsPerInch, DefaultFormFont(0));
-  if not Font.Known or (Font.Why <> '') or (Font.From = nil) or (Font.Font.Height >= 0) or StartsWithOneOf(Font.Font.Name, SIGN_FONTS) then
+  if not Font.Known or (Font.Why <> '') or (Font.From = nil) or (Font.Font.Height >= 0) or StartsWithOneOf(Font.Font.Name, SIGN_FONTS) or
+    pFormFontSet and (Font.From = pForm.Root) then
     Exit; { a height above 0 counts the gap between lines in }
-  if pFormFontSet and (Font.From = pForm.Root) then
-    Exit;
   pUse.Line:= FontLine(Font.From, pForm.Path);
   if pUse.Line = 0 then
   begin

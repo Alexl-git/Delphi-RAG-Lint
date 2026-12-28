@@ -57,6 +57,7 @@ end;
 function OfResource(const pSource, pArguments: string): TArray<string>;
 begin
   Result:= nil;
+  var FontFiles:= TRegEx.Create(FONT_FILE);
   for var Item in TRegEx.Matches(pArguments, QUOTED_OR_PLAIN) do
   begin
     if Item.Value.Contains('*') then
@@ -66,7 +67,7 @@ begin
       Result:= Result + Families(ReadResourceFonts(TSourceFile.ReadAllBytes(Path)));
     var Script:= ChangeFileExt(Path, '.rc');
     if FileExists(Script) then
-      for var Named in TRegEx.Matches(ReadSourceFileText(Script), FONT_FILE) do
+      for var Named in FontFiles.Matches(ReadSourceFileText(Script)) do
         Result:= Result + OfFile(Beside(Script, Named.Value));
   end;
 end;

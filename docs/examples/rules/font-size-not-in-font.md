@@ -1,7 +1,6 @@
 ---
 rule: font-size-not-in-font
 scope: project
-library: no
 ---
 
 # font-size-not-in-font
