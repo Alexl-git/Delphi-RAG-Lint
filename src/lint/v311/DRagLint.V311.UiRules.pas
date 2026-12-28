@@ -31,11 +31,11 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.V300.VisualRun,
-  DRagLint.V311.ControlRules,
-  DRagLint.V311.DialogRules,
+  DRagLint.V311.ControlRules, // dl:unit DRagLint.V311.ControlRules accepted -- the table of rules takes the rule ids from the unit that checks them
+  DRagLint.V311.DialogRules, // dl:unit DRagLint.V311.DialogRules accepted -- the table of rules takes the rule ids from the unit that checks them
   DRagLint.V311.FormCode,
-  DRagLint.V311.LabelRules,
-  DRagLint.V311.StyleRule,
+  DRagLint.V311.LabelRules, // dl:unit DRagLint.V311.LabelRules accepted -- the table of rules takes the rule ids from the unit that checks them
+  DRagLint.V311.StyleRule, // dl:unit DRagLint.V311.StyleRule accepted -- the table of rules takes the rule ids from the unit that checks them
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.Model;
 
