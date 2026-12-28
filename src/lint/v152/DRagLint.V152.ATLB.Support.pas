@@ -57,16 +57,15 @@ type
     /// another file names inside an inactive conditional branch is dropped. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.HasAttributeAbove (+14 more)</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 132 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+19 more)</para>
+    /// <para>Complexity: 34 (cyclomatic, outer body), 146 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Find(const AStore, ALibStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;
@@ -90,8 +89,8 @@ type
     /// Reads the store, never writes it. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+19 more)</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 130 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+23 more)</para>
+    /// <para>Complexity: 32 (cyclomatic, outer body), 130 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>

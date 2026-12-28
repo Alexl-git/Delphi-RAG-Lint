@@ -28,7 +28,7 @@ type
   /// <summary>Where a resolved profile's define SET came from.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.DefineProfile.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.IndexDefinesText (DRagLint.CLI.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Project.DefineProfile.pas), DRagLint.CLI.IndexRun.IndexDefinesText (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDefineSource = (dsBuiltins, dsDproj, dsDelphiLsp);
@@ -36,9 +36,10 @@ type
   /// <summary>One project's active build as the resolver saw it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Project.CondSelect.pas) ?, [drag-lint]declaration (DRagLint.Project.DefineProfile.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexCfgLimb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexDefinesText (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.IndexProfileDigest (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanToJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ProgramConsoleProbe (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.SectionIndexBuild (DRagLint.CLI.pas) ?,
-  /// [drag-lint]DRagLint.CLI.WriteIndexDefinesLine (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Project.CondSelect.CompareCandidate (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile (DRagLint.Project.DefineProfile.pas) ?</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Project.CondSelect, [drag-lint]DRagLint.Project.ContextFile, [drag-lint]DRagLint.Project.DefineProfile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]declaration (DRagLint.CLI.Support.pas) ?, [drag-lint]declaration (DRagLint.Project.CondSelect.pas) ?, [drag-lint]declaration (DRagLint.Project.DefineProfile.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.IndexCfgLimb (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.IndexDefinesText (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.IndexProfileDigest (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.PlanOneFileIndex (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.PlanToJson (DRagLint.CLI.IndexRun.pas) ?,
+  /// [drag-lint]DRagLint.CLI.IndexRun.SectionIndexBuild (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.WriteIndexDefinesLine (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ProgramConsoleProbe (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.Support.ResolveIndexBuild (DRagLint.CLI.Support.pas) ?, [drag-lint]DRagLint.Project.CondSelect.CompareCandidate (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.CondSelect.SelectCopies (DRagLint.Project.CondSelect.pas) ?, [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.DefineProfile.FallbackBuild (DRagLint.Project.DefineProfile.pas), [drag-lint]DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas),
+  /// [drag-lint]DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile (DRagLint.Project.DefineProfile.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Project.CondSelect, [drag-lint]DRagLint.Project.ContextFile, [drag-lint]DRagLint.Project.DefineProfile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TActiveBuild = record
@@ -96,8 +97,8 @@ function ReadDprojActiveSelection(const ADproj: string; out APlatform, AConfig: 
 /// <remarks>
 /// Never raises.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.EffectiveIndexPlatform (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
-/// <para>Calls: Copy, DRagLint.Preprocess.Profile.SplitDefineToken, DRagLint.Project.DefineProfile.ReadTextSafe, DRagLint.Project.DefineProfile.SplitOptions, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray (+10 more)</para>
+/// <para>Called from: DRagLint.CLI.Support.EffectiveIndexPlatform (DRagLint.CLI.Support.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.DefineProfile.ResolveActiveBuild (DRagLint.Project.DefineProfile.pas)</para>
+/// <para>Calls: Copy, DRagLint.Preprocess.Profile.SplitDefineToken, DRagLint.Project.DefineProfile.ReadTextSafe, DRagLint.Project.DefineProfile.SplitOptions, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray (+11 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -128,7 +129,7 @@ function ReadDelphiLspDefines(const ADproj: string; out APlatform: string; out A
 /// <remarks>
 /// Never raises. Pure apart from reading the two files.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas), DRagLint.CLI.ResolveIndexBuild (DRagLint.CLI.pas), DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile (DRagLint.Project.DefineProfile.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.DocExamples.TExampleRun.Create (DRagLint.CLI.DocExamples.pas), DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.InstallFileProfileResolver (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), DRagLint.CLI.Support.ResolveIndexBuild (DRagLint.CLI.Support.pas) (+3 more)</para>
 /// <para>Calls: Default, DRagLint.Preprocess.Profile.BuiltinsProfile, DRagLint.Preprocess.Profile.CompilerDefaultSwitches, DRagLint.Preprocess.Profile.CompilerNumerics, DRagLint.Preprocess.Profile.ProfileFromDproj, DRagLint.Project.DefineProfile.DigestOf, DRagLint.Project.DefineProfile.NormPlatform, DRagLint.Project.DefineProfile.ReadDelphiLspDefines, DRagLint.Project.DefineProfile.ReadDprojActiveSelection, DRagLint.Project.DefineProfile.UnionWithBuiltins, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TActiveBuild)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 68 lines (full implementation)</para>
@@ -154,8 +155,8 @@ type
   /// changes treatment. The file -> .dproj memo is dropped by Forget / Clear; a
   /// .dproj created later for an already-looked-up file is seen after Forget.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidClose (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.RefreshFileFromDisk (DRagLint.LSP.Server.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.LintRun.InstallFileProfileResolver (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.InstallLintIncludeContexts (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.RunLintAllOnce (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleDidClose (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.RefreshFileFromDisk (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.V290.TickCount.TTickScan.ChecksAreOn (DRagLint.V290.TickCount.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.V290.TickCount</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectProfileCache = class
@@ -169,13 +170,13 @@ type
     /// <param name="AUseDelphiLsp">D1: delphilsp.json is consulted only after the .dproj.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.InstallFileProfileResolver (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas)</para>
     /// <para>Calls: Copy, DRagLint.Project.DefineProfile.LoadManifestSafe, System.Generics.Collections.TDictionary.Clear</para>
     /// <seealso cref="DRagLint.Project.DefineProfile.LoadManifestSafe"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BeginRun"/>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile"/>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Clear"/>
-    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Forget"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Configure(const ADbPaths: TArray<string>; const AActiveProject, APlatformOverride,
@@ -185,7 +186,7 @@ type
     /// <returns>The build (never raises).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.CLI.InstallLintIncludeContexts (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.DefineProfile.TProjectProfileCache.ProfileForFile (DRagLint.Project.DefineProfile.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.InstallLintIncludeContexts (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), DRagLint.Project.DefineProfile.TProjectProfileCache.ProfileForFile (DRagLint.Project.DefineProfile.pas)</para>
     /// <para>Calls: DRagLint.Project.DefineProfile.DprojForFileWith, DRagLint.Project.DefineProfile.FallbackBuild, DRagLint.Project.DefineProfile.ResolveActiveBuild, DRagLint.Project.DefineProfile.StampOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: Entry.Build; FallbackBuild</para>
     /// <para>Catches: Exception (swallowed)</para>
@@ -202,13 +203,14 @@ type
     /// <returns>The define profile.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.InstallFileProfileResolver (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.InstallFileProfileResolver (DRagLint.CLI.LintRun.pas), DRagLint.V290.TickCount.TTickScan.ChecksAreOn (DRagLint.V290.TickCount.pas)</para>
     /// <para>Calls: DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile</para>
     /// <para>Returns: BuildForFile(AFile).Profile</para>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile"/>
+    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BeginRun"/>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Clear"/>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Configure"/>
-    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Forget"/>
+    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.EndRun"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ProfileForFile(const AFile: string): TDefineProfile;
@@ -221,8 +223,8 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BeginRun"/>
     /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.BuildForFile"/>
-    /// <seealso cref="DRagLint.Project.DefineProfile.TProjectProfileCache.Clear"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Forget(const AFile: string);

@@ -53,8 +53,8 @@ type
   /// <summary>One data column as the repository holds it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.IsRepoName (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadColumn (DRagLint.FieldRepo.AlterFacts.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.DomainOf (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.FinalNames (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.Alter.TAlterPlanner.IsRepoName (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadColumn (DRagLint.FieldRepo.AlterFacts.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.OrmReadBack</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrRepoColumn = record
@@ -71,8 +71,8 @@ type
   /// <summary>The repository's facts of one table.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas) ?, DRagLint.FieldRepo.Alter.PlanAlter (DRagLint.FieldRepo.Alter.pas) ?, DRagLint.FieldRepo.AlterFacts.ReadRepoTable (DRagLint.FieldRepo.AlterFacts.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterFacts, DRagLint.FieldRepo.OrmReadBack</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrRepoTable = record
@@ -218,14 +218,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoAlter.SelectLines (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterApply.RunPrechecks (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.AlterReport.RenderAlterJson (DRagLint.FieldRepo.AlterReport.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas)</para>
-    /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
     /// <para>Reads: LiveFingerprint, DatabaseName, TableName, HookAfter, HookBefore, Changes</para>
     /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <seealso cref="System.SysUtils.TStringBuilder.AppendFormat"/>
     /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
     /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
-    /// <seealso cref="DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Hash: string;
@@ -259,7 +259,7 @@ function PlanAlter(const pRepo: TFrRepoTable; const pLive: TFrTableFacts; const 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Alter.TAlterPlanner.Run (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterApply.CheckTicket (DRagLint.FieldRepo.AlterApply.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Alter.LiveFingerprint.AddType, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.FieldRepo.Alter.LiveFingerprint.AddType, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendFormat, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: THashSHA2.GetHashString(VText.ToString)</para>
 /// <seealso cref="DRagLint.FieldRepo.Alter.LiveFingerprint.AddType"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>

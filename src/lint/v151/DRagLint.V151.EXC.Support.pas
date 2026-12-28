@@ -23,7 +23,7 @@ type
   /// <summary>Directive and position facts of one method declared in a class body of the file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcClassInfo.Create (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.AncestorMember (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas) (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcClassInfo.Create (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.AncestorMember (DRagLint.V151.EXC.Support.pas) ?, DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas) (+8 more)</para>
   /// <para>Used in units: DRagLint.V151.EXC.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -102,7 +102,7 @@ type
     /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsIdent (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckMissingInherited (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckTry (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckWrongMethod (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsFreeOfMember (DRagLint.V151.EXC.Support.pas) (+5 more)</para>
     /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
@@ -118,7 +118,7 @@ type
     /// LowerCase(StringReplace(Trim(NodeStr(N)), ' ', '', [rfReplaceAll])).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.InheritedTarget (DRagLint.V151.EXC.Support.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClass (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.InheritedResult (DRagLint.V151.EXC.Support.pas) (+6 more)</para>
     /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.NodeStr, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.NodeStr"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -232,7 +232,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CollectClasses (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: Default, DRagLint.V151.EXC.Support.TExcClassInfo.Create, DRagLint.V151.EXC.Support.TExcRun.GatherMembers, DRagLint.V151.EXC.Support.TExcRun.HasKeyword, DRagLint.V151.EXC.Support.TExcRun.LastSegment, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.MethodArgs, DRagLint.V151.EXC.Support.TExcRun.StripGeneric, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+10 more)</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 56 lines (full implementation)</para>
     /// <para>Reads: FClasses</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcClassInfo.Create"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.GatherMembers"/>
@@ -265,7 +265,7 @@ type
     /// (AMethod &lt;&gt; '').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckMissingLife.NoteOwners (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.DtorOfThread (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ProcInfo (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: Copy, DRagLint.V151.EXC.Support.TExcRun.LastSegment, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.StripGeneric, System.SysUtils.LastDelimiter, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull</para>
     /// <para>Mutates: AClass (out), AMethod (out)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LastSegment"/>
@@ -383,7 +383,7 @@ type
     /// 'statement') and (AStmt.NamedChildCount = 1).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.FindBareInherited (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
@@ -428,7 +428,7 @@ type
     /// TList&lt;TTSNode&gt;.Create.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckMessageHandler (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckNoAncestor (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckDtorOrder (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckMessageHandler (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.CheckOnlyInherited (DRagLint.V151.EXC.Support.pas)</para>
     /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
@@ -508,15 +508,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.AncestorMember (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.V151.EXC.Support.TExcRun.StoreMember.Scan, LowerCase, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TPair.Create, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 87 lines (full implementation)</para>
-    /// <para>Reads: FStore, FLib</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Lint.InReach.InReach, DRagLint.V151.EXC.Support.TExcRun.StoreMember.Scan, LowerCase, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TPair.Create, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 88 lines (full implementation)</para>
+    /// <para>Reads: FStore, FFileId, FLib</para>
     /// <para>Mutates: AVis (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
+    /// <seealso cref="DRagLint.Lint.InReach.InReach"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.StoreMember.Scan"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
-    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function StoreMember(const AClassOrig, AMethod: string; out AVis: string): Integer;
@@ -621,12 +621,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, TreeSitter.TTSNodeHelper.ChildByField/1</para>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.NodeStr"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckWrongMethod(const ADef: TTSNode; const AInfo: TExcMethodInfo);
@@ -637,7 +637,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckWrongMethod (DRagLint.V151.EXC.Support.pas), DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, System.SysUtils.Format/2, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.LowerText, DRagLint.V151.EXC.Support.TExcRun.NodeStr, DRagLint.V151.EXC.Support.TExcRun.ScanWrongMethod, System.SysUtils.Format/2, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 16 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LowerText"/>
@@ -653,8 +654,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign, DRagLint.V151.EXC.Support.TExcRun.EmitAt, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.UpperCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 26 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.ContainsIdent, DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.ContainsResultAssign, DRagLint.V151.EXC.Support.TExcRun.EmitAt, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.UpperCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 32 lines (full implementation)</para>
+    /// <para>Reads: FSrc</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsIdent"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsNode"/>
@@ -671,13 +673,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.EXC.Support.TExcRun.AncestorMember, DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.IsBareInherited, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.AncestorMember, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.FindBareInherited, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 14 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.IsBareInherited"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.FindBareInherited"/>
+    /// <seealso cref="System.SysUtils.Format"/>
+    /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckNoAncestor(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
@@ -689,13 +691,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.AncestorMember, DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.InheritedTarget, DRagLint.V151.EXC.Support.TExcRun.LowerText, System.Generics.Collections.TList.GetItem, System.StrUtils.ContainsText, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
-    /// <para>Complexity: 23 (cyclomatic, outer body), 43 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.AncestorMember, DRagLint.V151.EXC.Support.TExcRun.BodyStatements, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.InheritedResult, DRagLint.V151.EXC.Support.TExcRun.InheritedTarget, DRagLint.V151.EXC.Support.TExcRun.LowerText, System.Generics.Collections.TList.GetItem, System.StrUtils.ContainsText, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 24 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.InheritedResult"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.InheritedTarget"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LowerText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckOnlyInherited(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
@@ -707,14 +709,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.Support.TExcRun.CheckProc (DRagLint.V151.EXC.Support.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.EmitAt, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.MatchText, System.SysUtils.Format/2, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 16 lines (full implementation)</para>
-    /// <para>Reads: FClasses</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.ContainsNode, DRagLint.V151.EXC.Support.TExcRun.EmitAt, DRagLint.V151.EXC.Support.TExcRun.LifeAbove, DRagLint.V151.EXC.Support.TExcRun.NodeStr, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 18 lines (full implementation)</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.ContainsNode"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.EmitAt"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.LifeAbove"/>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.NodeStr"/>
     /// <seealso cref="System.StrUtils.MatchText"/>
-    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckMissingInherited(const ADef: TTSNode; const AInfo: TExcMethodInfo; const AClass: string);
@@ -771,21 +772,21 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.EXC.TV151EXCRules.CheckFile (DRagLint.V151.EXC.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2</para>
     /// <para>constructor</para>
-    /// <para>Writes: FFile, FSrc, FStore, FLib, FFileId, FWants, FFindings, FClasses</para>
+    /// <para>Writes: FFile, FSrc, FStore, FLib, FFileId, FWants, FFindings, FClasses (+1 more)</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckDestroyDirect"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const AFile: string; const ASrc: TBytes; const AStore, ALib: ISymbolStore;
       AFileId: Int64; const AWants: TFunc<string, Boolean>);
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Reads: FClasses, FFindings</para>
+    /// <para>Reads: FTexts, FClasses, FFindings</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
@@ -801,13 +802,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V151.EXC.TV151EXCRules.CheckFile (DRagLint.V151.EXC.pas)</para>
-    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.CollectClasses, DRagLint.V151.EXC.Support.TExcRun.Visit, System.Generics.Collections.TList.ToArray</para>
-    /// <para>Reads: FFindings</para>
+    /// <para>Calls: DRagLint.V151.EXC.Support.TExcRun.CheckMissingLife, DRagLint.V151.EXC.Support.TExcRun.CollectClasses, DRagLint.V151.EXC.Support.TExcRun.Visit, FWants, System.Generics.Collections.TList.ToArray</para>
+    /// <para>Reads: FWants, FFindings</para>
+    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CheckMissingLife"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.CollectClasses"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.Visit"/>
     /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
     /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.AncestorMember"/>
-    /// <seealso cref="DRagLint.V151.EXC.Support.TExcRun.BodyStatements"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;

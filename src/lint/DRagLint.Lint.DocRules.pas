@@ -97,8 +97,8 @@ type
   /// <remarks>
   /// Stateless; reads the supplied open store. Never raises.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintJobs.TakeOverDocs (DRagLint.CLI.LintJobs.pas), DRagLint.CLI.LintJobs.TLintWorker.ScanDocs (DRagLint.CLI.LintJobs.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.LintJobs, DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocLintRules = class
@@ -128,16 +128,15 @@ type
     /// belongs in the optional handler-notes block (DRagLint.Query.HandlerNotes).
     /// A public / protected handler-shaped method still fires. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.DeclIsOverride, DRagLint.Lint.DocRules.DfmBoundHandlers, DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty, DRagLint.Lint.DocRules.IsAccessorOfUndocumentedProperty, DRagLint.Lint.DocRules.IsDocumentableKind, DRagLint.Lint.DocRules.IsPublishedEventHandler, DRagLint.Lint.DocRules.IsRoutineKind (+10 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.DocRules.TDocSurface.Create, DRagLint.Lint.DocRules.TDocSurface.NeedsDoc, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Pure</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Lint.DocRules.DeclIsOverride"/>
-    /// <seealso cref="DRagLint.Lint.DocRules.DfmBoundHandlers"/>
-    /// <seealso cref="DRagLint.Lint.DocRules.IsAccessorOfDocumentedProperty"/>
+    /// <seealso cref="DRagLint.Lint.DocRules.TDocSurface.Create"/>
+    /// <seealso cref="DRagLint.Lint.DocRules.TDocSurface.NeedsDoc"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RunMissingDoc(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TLintFinding>;  // dl:ok compiler-magic-comments@6c48 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -169,16 +168,14 @@ type
     /// matches its text -- and one stderr note names the files and the reindex.
     /// Its other kinds are still reported.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.ExistingDocFileReads, DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol, DRagLint.Doc.Drift.TDocDrift.Analyze/4, DRagLint.Doc.Drift.TDocDrift.FactsBuildTicks, DRagLint.Doc.Facts.DocFactsBuildProfile, DRagLint.Doc.Facts.ResetSourceFilesRead, DRagLint.Lint.DocRules.DocumentedPublicDecls, DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift.SkipCalleeFacts (+11 more)</para>
-    /// <para>Returns: nil; Findings.ToArray</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 207 lines (full implementation)</para>
-    /// <para>Catches: Exception (empty)</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: Default, DRagLint.Doc.Document.ExistingDocFileReads, DRagLint.Doc.Drift.TDocDrift.BeginRunMemo, DRagLint.Doc.Drift.TDocDrift.EndRunMemo, DRagLint.Doc.Drift.TDocDrift.FactsBuildTicks, DRagLint.Doc.Facts.DocFactsBuildProfile, DRagLint.Lint.DocRules.DocumentedPublicDecls, DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart, DRagLint.Lint.DocRules.TDocLintRules.NoteNotGraded, Flush, System.SysUtils.Format/2, System.SysUtils.GetEnvironmentVariable, Writeln</para>
+    /// <para>Returns: nil; Part.Findings</para>
     /// <seealso cref="DRagLint.Doc.Document.ExistingDocFileReads"/>
-    /// <seealso cref="DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol"/>
-    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.Analyze"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.EndRunMemo"/>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.FactsBuildTicks"/>
+    /// <seealso cref="DRagLint.Doc.Facts.DocFactsBuildProfile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RunDocDrift(const AStore: ISymbolStore;
@@ -256,11 +253,12 @@ type
     /// doc BuildFor returns daUnchanged (no edits), so a second --fix is a no-op.
     /// Never raises; per-symbol failures are swallowed.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.TDocumenter.BuildForSymbol, DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol, DRagLint.Doc.Drift.TDocDrift.Analyze/4, DRagLint.Doc.Facts.ResetSourceFilesRead, DRagLint.Lint.DocRules.DocumentedPublicDecls, DRagLint.Lint.DocRules.IsDocDriftFamily, DRagLint.Lint.DocRules.StaleCalleeReads, DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift.ReportTrace, System.Generics.Collections.TDictionary.Add (+11 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.TDocumenter.BuildForSymbol, DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol, DRagLint.Doc.Drift.TDocDrift.Analyze/4, DRagLint.Doc.Facts.ResetSourceFilesRead, DRagLint.Lint.DocRules.DocDriftRuleId, DRagLint.Lint.DocRules.DocumentedPublicDecls, DRagLint.Lint.DocRules.IsDocDriftFamily, DRagLint.Lint.DocRules.StaleCalleeReads, DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift.ReportTrace (+14 more)</para>
     /// <para>Returns: nil; Edits.ToArray</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 149 lines (full implementation)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 169 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
+    /// <para>Mutates: ASkippedForRule (out)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Document.TDocumenter.BuildForSymbol"/>
     /// <seealso cref="DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol"/>
@@ -329,7 +327,7 @@ type
     /// Edits.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Doc.Document.TDocumenter.BuildForSymbol, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Catches: Exception (empty)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>

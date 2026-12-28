@@ -99,16 +99,15 @@ function CountImplicitOrdinals(const pDeclText: string; out pTotal: Integer): In
 /// sees cast-out sites only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.CollectWholeGraphRule (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, CountImplicitOrdinals, DeclTextOf, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile, DRagLint.Lint.EnumOrdinalPersisted.LoadEnumPersistSinks, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName (+19 more)</para>
+/// <para>Calls: Copy, CountImplicitOrdinals, DeclTextOf, DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.RuleFiles.RuleDataFile, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report, DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile, DRagLint.Lint.EnumOrdinalPersisted.LoadEnumPersistSinks (+21 more)</para>
 /// <para>Returns: Findings.ToArray</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 180 lines (full implementation)</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 183 lines (full implementation)</para>
 /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed); EStreamError (swallowed)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindRefsNamingInFiles"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
+/// <seealso cref="DRagLint.Core.RuleFiles.RuleDataFile"/>
 /// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.Report"/>
-/// <seealso cref="DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted.ScanFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectEnumOrdinalPersisted(const AStore: ISymbolStore;
@@ -382,7 +381,7 @@ var
     Result:= '';
     try
       Lines:= ReadSourceFileLines(AStore.GetFilePath(AEnum.FileId));
-    except  // dl:ok try-except-swallowed@57ce -- by design, as in CollectAssertWithSideEffect: an unreadable source file costs that enum's finding only, never the whole lint run
+    except  // by design, as in CollectAssertWithSideEffect: an unreadable source file costs that enum's finding only, never the whole lint run
       on EInOutError do Exit;
       on EStreamError do Exit;
       on EEncodingError do Exit;

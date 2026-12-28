@@ -41,15 +41,15 @@ const
 /// index LoadMetrics cannot read yields no findings. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Query.Metrics.DefaultMetricsOptions, DRagLint.Query.Metrics.LoadMetrics, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SchemaRules.IndexRecordedProject, DRagLint.Lint.SpeculativeGenerality.IsExceptionBase, DRagLint.Lint.SpeculativeGenerality.IsSeamInterface, DRagLint.Lint.SpeculativeGenerality.TFileMemo.Create, DRagLint.Project.RequiredPackages.TRequiredPackages.Create, DRagLint.Query.Metrics.LoadSingleHeirs, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Catches: EMetricsError (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
-/// <seealso cref="DRagLint.Query.Metrics.DefaultMetricsOptions"/>
-/// <seealso cref="DRagLint.Query.Metrics.LoadMetrics"/>
+/// <seealso cref="DRagLint.Lint.SchemaRules.IndexRecordedProject"/>
+/// <seealso cref="DRagLint.Lint.SpeculativeGenerality.IsExceptionBase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -281,7 +281,7 @@ begin
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
   try
     Heirs:= LoadSingleHeirs(AStore.DbPath);
-  except  // dl:ok try-except-swallowed@0ba3 -- REVIEWED 2026-12-01 Q2RULES: an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
+  except  // an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;

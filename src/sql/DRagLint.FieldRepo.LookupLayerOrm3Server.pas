@@ -23,11 +23,12 @@ uses
 /// Key column of a table: the repository's DESTKEY / primary key (LookupTables), 'ID' when it has none.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers, DRagLint.FieldRepo.LookupLayerOrm3Server.RegionBody, DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers, DRagLint.FieldRepo.LookupLayerOrm3Server.RegionBody, DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: ''; string.Join(EOL, SERVER_HEAD_LINES) + EOL + RegionBody(Tables) + string.Join(EOL, SERVER_TAIL_LINES) + EOL</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.CheckPlainIdentifiers"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.RegionBody"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): string;

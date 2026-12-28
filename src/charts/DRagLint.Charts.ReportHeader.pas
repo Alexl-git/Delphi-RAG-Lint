@@ -25,7 +25,7 @@ type
   /// <summary>One argument of a COMMAND line.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.ReportHeader.pas), DRagLint.Charts.Ask.ReportCommandText.Keep (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.AddArg (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.SetArg (DRagLint.Charts.Compare.pas), DRagLint.Charts.ReportHeader.ArgIndex (DRagLint.Charts.ReportHeader.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.ReportHeader.pas), DRagLint.Charts.Ask.ReportCommandText.Keep (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.AddArg (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.SetArg (DRagLint.Charts.Compare.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.ReportHeader</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -47,8 +47,8 @@ type
   /// case-insensitive, so '-target' and '-Target' are one argument here too. Args never
   /// holds two entries with the same name.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.ChooseCommand (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.ProduceNewSide (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareBuildCommand (DRagLint.CLI.Compare.pas) (+29 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Producer, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Question, DRagLint.Charts.Render, DRagLint.Charts.ReportHeader, DRagLint.CLI.Compare, DRagLint.CLI.MigrateReports</para>
+  /// <para>Used by: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Compare.ChooseCommand (DRagLint.Charts.Compare.pas), DRagLint.Charts.Compare.ProduceNewSide (DRagLint.Charts.Compare.pas), DRagLint.CLI.Compare.CompareBuildCommand (DRagLint.CLI.Compare.pas) (+32 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.AskVerb, DRagLint.Charts.Compare, DRagLint.Charts.Producer, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.KnowledgeMap, DRagLint.Charts.Question, DRagLint.Charts.Render, DRagLint.Charts.ReportHeader, DRagLint.CLI.Compare, DRagLint.CLI.MigrateReports</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TReportCommand = record
@@ -62,7 +62,7 @@ type
     /// <returns>True when present (even with an empty value).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Compare.TargetWithTo (DRagLint.Charts.Compare.pas), DRagLint.Charts.Producer.Delphi.NumArg (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Q.FindingsMap.TFindingsMap.BuildDot (DRagLint.Charts.Q.FindingsMap.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.ReportCommandText (DRagLint.Charts.Ask.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+10 more)</para>
     /// <para>Calls: DRagLint.Charts.ReportHeader.ArgIndex</para>
     /// <para>Returns: ArgIndex(Args, pName) &lt;&gt; NOT_FOUND</para>
     /// <para>Reads: Args</para>
@@ -78,7 +78,7 @@ type
     /// <returns>The value, or '' when the argument is absent.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+19 more)</para>
+    /// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.CLI.Compare.CompareIsSnapshotOnly (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTakeSnapshot (DRagLint.CLI.Compare.pas), DRagLint.CLI.Compare.CompareTargetOf (DRagLint.CLI.Compare.pas) (+24 more)</para>
     /// <para>Calls: DRagLint.Charts.ReportHeader.ArgIndex</para>
     /// <para>Returns: if I = NOT_FOUND then ''</para>
     /// <para>Reads: Args</para>
@@ -172,7 +172,7 @@ type
 /// leaves Command empty and is not counted in HeaderLines. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.HeaderRange (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Compare.HeaderOf (DRagLint.Charts.Compare.pas), DRagLint.Charts.Remarks.RemarksBlockIsReport (DRagLint.Charts.Remarks.pas), DRagLint.CLI.MigrateReports.MigrateReportText (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ReportHeader.BodyAt, DRagLint.Charts.ReportHeader.IsContinuation, DRagLint.Charts.ReportHeader.LeadingSpaces, DRagLint.Charts.ReportHeader.ParseCommandLine, DRagLint.Charts.ReportHeader.StripDocPrefix, DRagLint.Charts.ReportHeader.XmlUnescape, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
+/// <para>Calls: Default, DRagLint.Charts.ReportHeader.BodyAt, DRagLint.Charts.ReportHeader.IsContinuation, DRagLint.Charts.ReportHeader.LeadingSpaces, DRagLint.Charts.ReportHeader.ParseCommandLine, DRagLint.Charts.ReportHeader.StripDocPrefix, DRagLint.Charts.ReportHeader.XmlUnescape, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>
 /// <para>Mutates: pHeader (out)</para>
@@ -277,7 +277,7 @@ function DetectCommandStyle(const pText: string): TCommandStyle;
 /// case-insensitive and coerces '03' -eq 3; both behaviours are kept.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.ChooseCommand (DRagLint.Charts.Compare.pas), DRagLint.CLI.MigrateReports.SameCommand (DRagLint.CLI.MigrateReports.pas)</para>
-/// <para>Calls: DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.NameKey, DRagLint.Charts.ReportHeader.ValuesMatch, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+6 more)</para>
+/// <para>Calls: DRagLint.Charts.ReportHeader.DisplayName, DRagLint.Charts.ReportHeader.NameKey, DRagLint.Charts.ReportHeader.ValuesMatch, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Create/1 (+6 more)</para>
 /// <para>Returns: SameText(pA.Question, pB.Question) and (Diff.Count = 0)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <para>Mutates: pDiffering (out)</para>
@@ -298,10 +298,13 @@ function SameQuestion(const pA, pB: TReportCommand; out pDiffering: TArray<strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Adapter.Text.CollectDocInsight (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Adapter.Text.DetectFormOf (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.Adapter.Text.HeaderRange (DRagLint.Charts.Adapter.Text.pas), DRagLint.Charts.ReportHeader.BodyAt (DRagLint.Charts.ReportHeader.pas), DRagLint.CLI.MigrateReports.BodyOf (DRagLint.CLI.MigrateReports.pas) (+1 more)</para>
-/// <para>Calls: System.SysUtils.TStringHelper.TrimLeft/0</para>
+/// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimLeft/0, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <para>Returns: S.StartsWith(DOC_PREFIX) and not S.StartsWith(DOC_PREFIX + '/')</para>
 /// <para>Mutates: pBody (out)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <seealso cref="System.SysUtils.TStringHelper.TrimLeft"/>
+/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StripDocPrefix(const pLine: string; out pBody: string): Boolean;

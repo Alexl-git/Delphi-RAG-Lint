@@ -50,7 +50,7 @@ type
   /// Must be repeatable: a writer may run it twice (count, then write) and both runs must emit the same
   /// text.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.JsonRowsSource (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WithLineEnd (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WriteStdoutDocument/1 (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas) (+12 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.JsonRowsSource (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WithLineEnd (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.WriteStdoutDocument/1 (DRagLint.CLI.Common.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas) (+15 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTextSource = reference to procedure(const pEmit: TTextEmit);
@@ -104,7 +104,7 @@ function TryParseOutputEncoding(const pText: string; out pEncoding: TOutputEncod
 /// <returns>The name --output-encoding accepts for it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Returns: 'utf8'; 'utf16'; 'ascii'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -170,7 +170,7 @@ function IsClosedPipeError(pCode: Integer): Boolean;
 /// <returns>The current mode.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Returns: GEncoding</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -187,7 +187,7 @@ function CurrentOutputEncoding: TOutputEncoding;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.OutputEncoding.TryParseOutputEncoding, ParamStr, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Core.OutputEncoding.TryParseOutputEncoding, ParamCount, ParamStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pEncoding (out), pValue (out)</para>
 /// <seealso cref="DRagLint.Core.OutputEncoding.TryParseOutputEncoding"/>
@@ -206,11 +206,11 @@ function OutputEncodingOnCommandLine(out pEncoding: TOutputEncoding; out pValue:
 /// and characters were lost so far in this run, a "lossy_output":N member is added
 /// as its first member.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas) (+14 more)</para>
-/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EncodeForOutput, System.SysUtils.IntToStr/1</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.OutputEncoding.EncodeForOutput"/>
-/// <seealso cref="System.SysUtils.IntToStr"/>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.EmitRendering (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Export.DoExportEnums (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.DoExportObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas) (+18 more)</para>
+/// <para>Calls: DRagLint.Core.OutputEncoding.WriteOutputFile/2, pEmit</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Recursive</para>
+/// <para>Directives: overload</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteOutputFile(const pPath, pText: string); overload;
@@ -224,16 +224,16 @@ procedure WriteOutputFile(const pPath, pText: string); overload;
 /// truncated file is never left behind to pass as a complete answer.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.EmitInBlocks, DRagLint.Core.OutputEncoding.EncodeForOutput, DRagLint.Core.OutputEncoding.LossyMember, System.Classes.TStream.WriteBuffer/2, System.SysUtils.DeleteFile</para>
+/// <para>Calls: Copy, DRagLint.Core.DirWalk.CreateFolderOf, DRagLint.Core.OutputEncoding.EmitInBlocks, DRagLint.Core.OutputEncoding.EncodeForOutput, DRagLint.Core.OutputEncoding.LossyMember, System.Classes.TStream.WriteBuffer/2, System.SysUtils.DeleteFile</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
 /// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderOf"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.EmitInBlocks"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.EncodeForOutput"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.LossyMember"/>
 /// <seealso cref="System.Classes.TStream.WriteBuffer"/>
-/// <seealso cref="System.SysUtils.DeleteFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); overload;
@@ -248,15 +248,15 @@ procedure WriteOutputFile(const pPath: string; const pSource: TTextSource); over
 /// The move is retried briefly (a reader or a peer replacing the same file holds it for an instant);
 /// this run's temp file is always removed, a peer's is never touched.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.OutputEncoding.WriteOutputFile/2, MoveFileEx, PChar, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.Sleep</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.OutputEncoding.WriteOutputFile/2, GetCurrentProcessId, GetLastError, GetTickCount64, MoveFileEx, PChar, Sleep, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
 /// <seealso cref="DRagLint.Core.OutputEncoding.WriteOutputFile"/>
 /// <seealso cref="System.SysUtils.DeleteFile"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <seealso cref="System.SysUtils.ExtractFilePath"/>
-/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteSharedOutputFile(const pPath, pText: string);

@@ -77,7 +77,7 @@ type
     /// <param name="AParams">{textDocument:{uri}, position:{line, character}}; a missing field answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ResolveSymbolAt, DRagLint.LSP.Feature.ImplDecl.AddLoc, DRagLint.LSP.Feature.ImplDecl.CollectImplementations, DRagLint.LSP.Feature.ImplDecl.IntField, DRagLint.LSP.Feature.ImplDecl.LocJson, DRagLint.LSP.Feature.ImplDecl.SortAndDedupe, DRagLint.LSP.Feature.ImplDecl.SymbolUri, System.Generics.Collections.TEnumerator.DoGetCurrent (+6 more)</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.ResolveSymbolAt, DRagLint.LSP.Feature.ImplDecl.AddLoc, DRagLint.LSP.Feature.ImplDecl.CollectImplementations, DRagLint.LSP.Feature.ImplDecl.IntField, DRagLint.LSP.Feature.ImplDecl.LocJson, DRagLint.LSP.Feature.ImplDecl.SortAndDedupe, DRagLint.LSP.Feature.ImplDecl.SymbolUri, System.Generics.Collections.TList.Create/0 (+6 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise)</para>

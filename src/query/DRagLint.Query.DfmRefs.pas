@@ -73,7 +73,7 @@ const
 /// Read-only; one SELECT on dfm_objects and one on dfm_properties. Not thread-safe on a shared
 /// connection. A component reached only from code (FindComponent('qryCust'), `with dmMain do`) is not seen here.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.QueryVerbs.DoUsagesReadersWriters (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Query.DfmRefs.LastIdentOf, DRagLint.Query.DfmRefs.LoadTargets, DRagLint.Query.DfmRefs.MatchTarget, DRagLint.Query.DfmRefs.SqlLit, DRagLint.Query.DfmRefs.TableExists, System.Classes.TStrings.SetTextStr, System.SysUtils.IntToStr/1, System.SysUtils.Trim</para>
 /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, FILES</para>
 /// <seealso cref="DRagLint.Query.DfmRefs.LastIdentOf"/>

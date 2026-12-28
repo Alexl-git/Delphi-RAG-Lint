@@ -84,14 +84,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, DRagLint.MenuDrift.TMenuRegistry.LoadFamilies, System.Generics.Collections.TList.Add, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, TJSONObject</para>
     /// <para>Reads: FExempt</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
     /// <seealso cref="DRagLint.MenuDrift.AddEntrySurfaces"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.LoadFamilies"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.JSON.TJSONObject.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFromDir(const pDir: string);
@@ -118,11 +118,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FSurfaces</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.AddSurface"/>
     /// <seealso cref="DRagLint.MenuDrift.TMenuRegistry.Create"/>
     /// <!-- drag-lint:auto END -->
@@ -136,13 +136,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.MenuDrift.TMenuRegistry.LoadFromDir (DRagLint.MenuDrift.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.AddEntrySurfaces, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.TEncoding.GetUTF8, TJSONArray, TJSONObject</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.MenuDrift.AddEntrySurfaces, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONArray, TJSONObject</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
     /// <seealso cref="DRagLint.MenuDrift.AddEntrySurfaces"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
-    /// <seealso cref="System.JSON.TJSONObject.GetEnumerator"/>
+    /// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure LoadFamilies(const pManifest: string);
@@ -274,12 +274,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: DRagLint.MenuDrift.TMenuDriftReport.SummaryLine, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Calls: DRagLint.MenuDrift.TMenuDriftReport.SummaryLine, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Reads: FMissing, FMoved, FUnregistered, FNotes</para>
     /// <seealso cref="DRagLint.MenuDrift.TMenuDriftReport.SummaryLine"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -289,12 +289,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+    /// <para>Calls: DRagLint.Core.JsonFile.JsonDocText, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Reads: FMissing, FMoved, FUnregistered, FNotes</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
-    /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="System.JSON.TJSONArray.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

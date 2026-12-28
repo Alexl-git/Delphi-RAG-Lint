@@ -14,7 +14,6 @@ interface
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Classes
   , System.IOUtils
   , System  .Generics.Collections
@@ -25,8 +24,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.CLI.DoLintProject (DRagLint.CLI.pas) ?, DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V152.PROJ2.Support</para>
+  /// <para>Used by: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.CLI.LintRun, DRagLint.V152.PROJ2.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectChecks = class
@@ -52,15 +51,16 @@ type
       /// NormUnitQualified(Orig).Contains('.')).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
-      /// <para>Calls: Default, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks, DRagLint.Lint.ProjectChecks.TProjectChecks.WithoutRoots, StemSatisfies (+16 more)</para>
-      /// <para>Complexity: 37 (cyclomatic, outer body), 205 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.V152.PROJ2.Support.FindUnlistedClosureOutsideRoots (DRagLint.V152.PROJ2.Support.pas)</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.CanReadSource, DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.NormUnit, DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified, DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences, DRagLint.Lint.ProjectChecks.RealCasedFileName, DRagLint.Lint.ProjectChecks.RequiredOf, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks (+25 more)</para>
+      /// <para>Complexity: 46 (cyclomatic, outer body), 220 lines (full implementation)</para>
+      /// <para>Recursive</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.CanReadSource"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.NormUnit"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.NormUnitQualified"/>
-      /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.ReadDCCReferences"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckUnitsInDpr( const ADprojPath: string;
@@ -116,14 +116,14 @@ type
       /// the project folder.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
-      /// <para>Calls: AddAdvice, Copy, Default, DRagLint.Lint.ProjectChecks.AddMatches, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.Lint.ProjectChecks.ReadTextOrEmpty, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanDfm, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanSource (+21 more)</para>
+      /// <para>Calls: AddAdvice, Copy, Default, DRagLint.Lint.ProjectChecks.AddMatches, DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, DRagLint.Lint.ProjectChecks.ReadTextOrEmpty, DRagLint.Lint.ProjectChecks.RequiredOf, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates, DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.ScanDfm (+26 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.AddMatches"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.FindSiblingProgramFile"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout"/>
       /// <seealso cref="DRagLint.Lint.ProjectChecks.ReadTextOrEmpty"/>
-      /// <seealso cref="DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks.CollectCandidates"/>
+      /// <seealso cref="DRagLint.Lint.ProjectChecks.RequiredOf"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckNonUsesLinks(const ADprojPath: string;
@@ -142,18 +142,18 @@ type
       /// <returns>One warning per unresolvable used unit; nil without a library.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.DoLintProject (DRagLint.CLI.pas)</para>
-      /// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+18 more)</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas)</para>
+      /// <para>Calls: ChangeFileExt, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine (+40 more)</para>
       /// <para>Returns: nil; Findings.ToArray</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 164 lines (full implementation)</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 199 lines (full implementation)</para>
       /// <para>Catches: Exception (empty)</para>
       /// <para>SQL: reads FILES</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
       /// <seealso cref="DRagLint.Core.Model.TUnitUse.FromInclude"/>
-      /// <seealso cref="DRagLint.Core.Model.TUnitUse.HostCol"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function CheckUsedUnitResolvable(const AStore: ISymbolStore;
@@ -164,6 +164,7 @@ implementation
 
 uses
   DRagLint.Project.LegacyOptions,
+  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FormText, { ReadFormBytes }
   FireDAC.Comp.Client
@@ -225,7 +226,7 @@ begin
   end;
 end;
 
-class function TProjectChecks.CheckUnitsInDpr( const ADprojPath: string;  // dl:ok cyclomatic-complexity@5636 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 45, the reason stands; REVIEWED 2026-11-21 SLZ-S05: measured 37 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TProjectChecks.CheckUnitsInDpr( const ADprojPath: string;  // dl:ok cyclomatic-complexity@01f7 -- SELFLZ29: grown to cyclomatic-complexity 45, the reason stands SLZ-S05: measured 37 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
                                                const AClosureFiles: TArray<string>;
                                                const AWithLinks: Boolean;
                                                const AExcludeRoots: TArray<string>): TArray<TLintFinding>;

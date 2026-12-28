@@ -218,7 +218,6 @@ uses
   , DRagLint.Project.DefineProfile
   , DRagLint.Project.CondSelect
   , DRagLint.Project.CondSeed { 1.70 LIBSPEED: the finished rows of the conditional library copies, kept for the next new index }
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.MultiProjectRename { a naming fix on a unit several project DBs own (lint --fix) }
   , DRagLint.Diagnostics.CompileCheck
   , DRagLint.Index.PPUnitSource
@@ -343,7 +342,12 @@ begin
     if PS.Mode = smLibrary then
       // Library sections: emit count only (hundreds of folders)
       JSecObj.AddPair('rootsCount', TJSONNumber.Create(Length(PS.Roots)))
-    else begin JRoots:= TJSONArray.Create; JSecObj.AddPair('roots', JRoots); for S in PS.Roots do JRoots.AddElement(TJSONString.Create(S)); end;
+    else
+    begin
+      JRoots:= TJSONArray.Create;
+      JSecObj.AddPair('roots', JRoots);
+      for S in PS.Roots do JRoots.AddElement(TJSONString.Create(S));
+    end;
 
     JDedup:= TJSONArray.Create;
     JSecObj.AddPair('dedupExcludeRoots', JDedup);
@@ -2030,7 +2034,7 @@ begin
   pLines:= nil;
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@8385, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-28 D5PATH312: 5 lines more for the missing units, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 656, the reason stands; REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@3a74, too-many-parameters@5cab, boolean-flag-parameter@3261 -- SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
@@ -2306,7 +2310,11 @@ begin
           { A single-FILE root gets the same isolation the folder walk gives every
             file it visits -- without it, the one arm of this case statement that
             does not go through WalkAndIndex was still unprotected. }
-          else if TFile.Exists(F) then begin IndexOneFileTolerant(Indexer, F); EvictRoots:= EvictRoots + [F]; end
+          else if TFile.Exists(F) then
+          begin
+            IndexOneFileTolerant(Indexer, F);
+            EvictRoots:= EvictRoots + [F];
+          end
           else Writeln(Format('  (skip, not found) %s', [F]));
         end;
         { The in-scope set of a folder walk is whatever the walk ADMITTED, after
@@ -3163,7 +3171,11 @@ begin
 
   if ConfigPath <> '' then
   begin
-    if not TFile.Exists(ConfigPath) then begin Writeln('ERROR: config file not found: ', ConfigPath); Exit(2); end;
+    if not TFile.Exists(ConfigPath) then
+    begin
+      Writeln('ERROR: config file not found: ', ConfigPath);
+      Exit(2);
+    end;
     GLibraryManifestPath:= ConfigPath;
     var Content:= TSourceFile.ReadAllText(ConfigPath);
     var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
@@ -3184,7 +3196,11 @@ begin
   end;
 
   ErrMsg:= TManifestIO.Validate(Manifest);
-  if ErrMsg <> '' then begin Writeln(ErrOutput, 'ERROR: manifest invalid: ', ErrMsg); Exit(2); end;
+  if ErrMsg <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: manifest invalid: ', ErrMsg);
+    Exit(2);
+  end;
 
 
   // Build platform filter from --platform (reuses CheckPlatform field).
@@ -3203,7 +3219,12 @@ begin
   // v0.46: CLI --max-file-kb overrides the filter on every plan item.
   // 0 = unlimited (explicit opt-out); positive = new limit.
   if AArgs.MaxFileKBSet then
-    for i:= 0 to High(Plan.Items) do begin var PS2:= Plan.Items[i]; PS2.Filter.MaxFileKB:= AArgs.MaxFileKB; Plan.Items[i]:= PS2; end;
+    for i:= 0 to High(Plan.Items) do
+    begin
+      var PS2:= Plan.Items[i];
+      PS2.Filter.MaxFileKB:= AArgs.MaxFileKB;
+      Plan.Items[i]:= PS2;
+    end;
 
   GIndexAllPlan:= PlanBuildable(Plan);
 
@@ -3222,8 +3243,16 @@ begin
       var PS:= Plan.Items[i];
       var Keep:= False;
       for var OnlyName in AArgs.OnlySections do
-        if SameText(PS.Name, OnlyName) then begin Keep:= True; Break; end;
-      if Keep then begin SetLength(Filtered, Length(Filtered) + 1); Filtered[High(Filtered)]:= PS; end;
+        if SameText(PS.Name, OnlyName) then
+        begin
+          Keep:= True;
+          Break;
+        end;
+      if Keep then
+      begin
+        SetLength(Filtered, Length(Filtered) + 1);
+        Filtered[High(Filtered)]:= PS;
+      end;
     end;
     Plan.Items:= Filtered;
 
@@ -3248,7 +3277,11 @@ begin
     begin
       var Hit:= False;
       for var SelName in Selectable do
-        if SameText(SelName, OnlyName) then begin Hit:= True; Break; end;
+        if SameText(SelName, OnlyName) then
+        begin
+          Hit:= True;
+          Break;
+        end;
       if not Hit then Unmatched:= Unmatched + [OnlyName];
     end;
     if Length(Unmatched) > 0 then
@@ -3750,7 +3783,9 @@ begin
           // Resolve Db to absolute using manifest OutDir/RootDir if relative.
           DbRaw:= Sec.DB;
           if DbRaw = '' then DbRaw:= Sec.Name + '.sqlite';
-          if not TPath.IsPathRooted(DbRaw) then
+          if TPath.IsPathRooted(DbRaw) then
+            BestDb:= DbRaw
+          else
           begin
             OutDir:= AManifest.OutDir;
             if OutDir <> '' then
@@ -3758,8 +3793,7 @@ begin
               BestDb:= if TPath.IsPathRooted(OutDir) then TPath.Combine(OutDir, DbRaw) else TPath.Combine(TPath.Combine(AManifest.RootDir, OutDir), DbRaw);
             end
             else BestDb:= TPath.Combine(AManifest.RootDir, DbRaw);
-          end
-          else BestDb:= DbRaw;
+          end;
         end; // if
       end; // for IncPath
     end; // for Sec
@@ -4539,9 +4573,17 @@ begin
     Exit(2);
   end;
   if AArgs.Path <> '' then
-    if not (TDirectory.Exists(AArgs.Path) or TFile.Exists(AArgs.Path)) then begin Writeln('ERROR: path does not exist: ', AArgs.Path); Exit(2); end;
+    if not (TDirectory.Exists(AArgs.Path) or TFile.Exists(AArgs.Path)) then
+    begin
+      Writeln('ERROR: path does not exist: ', AArgs.Path);
+      Exit(2);
+    end;
   if AArgs.ProjectPath <> '' then
-    if not TFile.Exists(AArgs.ProjectPath) then begin Writeln('ERROR: .dproj not found: ', AArgs.ProjectPath); Exit(2); end;
+    if not TFile.Exists(AArgs.ProjectPath) then
+    begin
+      Writeln('ERROR: .dproj not found: ', AArgs.ProjectPath);
+      Exit(2);
+    end;
 
   { The manifest search starts at what is being indexed: the positional path,
     else the --project file, else the CWD. }
@@ -4850,8 +4892,8 @@ begin
     var IdxGuardMB: Integer:= if AArgs.SizeGuardMBSet then AArgs.SizeGuardMB else CwdManifest.Settings.SizeGuardMB;
     SizeGuardCheck(ResolvedDb, IdxGuardMB, AArgs.Force32);
   end;
-  if not NoPp then Writeln('Preprocess: ON  (per-config directive resolution; platform=', PpPlatform, ')')
-  else Writeln('Preprocess: OFF  (--no-preprocess: raw all-branch parsing)');
+  if NoPp then Writeln('Preprocess: OFF  (--no-preprocess: raw all-branch parsing)')
+  else Writeln('Preprocess: ON  (per-config directive resolution; platform=', PpPlatform, ')');
   { INBOX 2.3: an engine/platform/preprocess change invalidates the stored parse
     even when every byte on disk is identical. }
   ApplyIndexerFingerprint(Store, Indexer, AArgs.ForceReparse, AArgs.Rebuild, not NoPp, PpPlatform, IdxCfgLimb, AArgs.ResolveOnly);
@@ -4891,7 +4933,11 @@ begin
 
   { v0.42: cross-dictionary dedup -- exclude any subtree the caller says is
     already covered by another index (library / active-project DB). }
-  for var ExDir in AArgs.ExcludeUnder do begin Indexer.AddExcludeRoot(ExDir); Writeln('Excluding subtree: ', ExDir); end;
+  for var ExDir in AArgs.ExcludeUnder do
+  begin
+    Indexer.AddExcludeRoot(ExDir);
+    Writeln('Excluding subtree: ', ExDir);
+  end;
 
   { v0.45/v0.46: apply walk filter when any filter flag is present. Start from
     TWalkFilter.Create (SqlOnlyMS=True, MaxFileKB=2048 by default) so the
@@ -5132,7 +5178,12 @@ begin
   if IdxGate.Refuse then Exit(2);
 
   if AArgs.DryRun then WriteMissingUnits(MissingUnits);
-  if AArgs.DryRun then begin Writeln('--dry-run: NOT indexing. Re-run without --dry-run to index.'); Result:= 0; Exit; end;
+  if AArgs.DryRun then
+  begin
+    Writeln('--dry-run: NOT indexing. Re-run without --dry-run to index.');
+    Result:= 0;
+    Exit;
+  end;
 
   { MODE: --rebuild empties the index of source before the walk, so the run
     starts from nothing. This is the only way rows for a file that has left the
@@ -5379,7 +5430,11 @@ begin
       take, which is the whole reason to reach for it before a big run. }
     var WalksAFolder: Boolean:= False;
     for F in Folders do
-      if TDirectory.Exists(F) then begin WalksAFolder:= True; Break; end;
+      if TDirectory.Exists(F) then
+      begin
+        WalksAFolder:= True;
+        Break;
+      end;
     var DrySweep : Boolean:= AArgs.NoPrune                ;
     var WantPrune: Boolean:= AArgs.Prune or WalksAFolder  ;
     { Rows either sweep reported. Feeds the resolve-pass guard below, which is
@@ -6007,7 +6062,11 @@ begin
     // TCompileChecker.NormalizeSeverity.)
     HasErrorFind:= False;
     for F in Res.Findings do
-      if SameText(F.Severity, 'Error') then begin HasErrorFind:= True; Break; end;
+      if SameText(F.Severity, 'Error') then
+      begin
+        HasErrorFind:= True;
+        Break;
+      end;
     CompileFailed:= (Res.ExitCode <> 0) and HasErrorFind;
 
     // Step 8: per covered file, clear + insert + (on success) stamp.
@@ -6281,8 +6340,16 @@ begin
   // Accept either positional arg (AArgs.Path) or explicit --project.
   ProjectFile:= AArgs.Path;
   if (ProjectFile = '') and (AArgs.ProjectPath <> '') then ProjectFile:= AArgs.ProjectPath;
-  if ProjectFile = '' then begin Writeln('ERROR: reconcile-project requires a .dpr or .dproj file path'); Exit (2 ); end;
-  if not TFile.Exists(ProjectFile) then begin Writeln('ERROR: project file not found: ', ProjectFile); Exit(2); end;
+  if ProjectFile = '' then
+  begin
+    Writeln('ERROR: reconcile-project requires a .dpr or .dproj file path');
+    Exit (2 );
+  end;
+  if not TFile.Exists(ProjectFile) then
+  begin
+    Writeln('ERROR: project file not found: ', ProjectFile);
+    Exit(2);
+  end;
 
   { --to picks the fix --apply writes: project (the default) or library. Refused
     before anything is read or written, so a typo can never fall back to the
@@ -6430,7 +6497,9 @@ begin
     HaveCoh   := False;
     CohMembers:= 0;
     CohIncoher:= 0;
-    CohNotIdx:= 0; CohIdxStale:= 0; CohCompStale:= 0;
+    CohNotIdx:= 0;
+    CohIdxStale:= 0;
+    CohCompStale:= 0;
     CohScanned:= 0;
     CohRecomp := False;
     if Length(AArgs.DbPaths) > 0 then

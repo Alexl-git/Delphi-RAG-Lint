@@ -28,14 +28,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.AcquireIndexLock, DRagLint.CLI.Common.ConfigDbRedirectsWrite, DRagLint.Core.Interfaces.ISymbolStore.Migrate, DRagLint.Core.Interfaces.ISymbolStore.PurgeLocals, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.FileExists, System.SysUtils.Format/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.AcquireIndexLock, DRagLint.CLI.Common.ConfigDbRedirectsWrite, DRagLint.CLI.Common.ForeignDbWriteRefused, DRagLint.Core.Interfaces.ISymbolStore.Migrate, DRagLint.Core.Interfaces.ISymbolStore.PurgeLocals, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.FileExists, System.SysUtils.Format/2, Writeln</para>
 /// <para>Returns: 2; 0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.AcquireIndexLock"/>
 /// <seealso cref="DRagLint.CLI.Common.ConfigDbRedirectsWrite"/>
+/// <seealso cref="DRagLint.CLI.Common.ForeignDbWriteRefused"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Migrate"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.PurgeLocals"/>
-/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoPurgeLocals(const AArgs: TArgs): Integer;
@@ -47,9 +47,10 @@ function DoPurgeLocals(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Format.Yadf.TYadfFormatter.Format, System.SysUtils.FileExists, System.SysUtils.Format/2, System.SysUtils.Trim, Writeln</para>
+/// <para>Calls: DRagLint.Core.DirWalk.IsPascalSource, DRagLint.Format.Yadf.TYadfFormatter.Format, System.SysUtils.FileExists, System.SysUtils.Format/2, System.SysUtils.Trim, Writeln</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 56 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 60 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DirWalk.IsPascalSource"/>
 /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.Format"/>
 /// <seealso cref="System.SysUtils.FileExists"/>
 /// <seealso cref="System.SysUtils.Format"/>

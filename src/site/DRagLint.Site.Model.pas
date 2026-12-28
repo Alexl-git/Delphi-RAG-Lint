@@ -154,8 +154,8 @@ type
   /// <summary>One uses-clause entry of a unit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadUses (DRagLint.Site.Model.pas)</para>
-  /// <para>Used in units: DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas), declaration (DRagLint.Site.Model.pas), DRagLint.Site.Generator.TSiteRun.UsedUnitUrl (DRagLint.Site.Generator.pas), DRagLint.Site.Model.TSiteLoader.ReadUses (DRagLint.Site.Model.pas)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteUse = record
@@ -172,8 +172,8 @@ type
   /// <summary>One direct ancestor (parent class or implemented interface) of a type.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Model.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.AncestorTip (DRagLint.Site.Generator.pas), DRagLint.Site.Model.TSiteLoader.ReadAncestors (DRagLint.Site.Model.pas)</para>
-  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Model</para>
+  /// <para>Used by: declaration (DRagLint.Site.BaseMembers.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.BaseMembers.BaseOf (DRagLint.Site.BaseMembers.pas), DRagLint.Site.BaseMembers.InheritedMembersHtml (DRagLint.Site.BaseMembers.pas) ?, DRagLint.Site.BaseMembers.IsInterfaceName (DRagLint.Site.BaseMembers.pas) ? (+8 more)</para>
+  /// <para>Used in units: DRagLint.Site.BaseMembers, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.OtherSets</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteAncestor = record
@@ -193,8 +193,8 @@ type
   /// <remarks>
   /// Owned by TSiteModel.Pages.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+29 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Trail (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.UnitOf (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Model.TSiteLoader.ReadPages (DRagLint.Site.Model.pas) (+45 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.BaseMembers, DRagLint.Site.Generator, DRagLint.Site.GuideLinks, DRagLint.Site.Guides, DRagLint.Site.Model, DRagLint.Site.OtherSets, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSitePage = class
@@ -278,8 +278,8 @@ type
   /// Not thread-safe while loading; read-only use (Resolve, Find) is safe from many threads once Load
   /// returned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator, DRagLint.Site.Model, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.BaseMembers.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.Prepare (DRagLint.Explorer.Wiki.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas), DRagLint.Site.Guides.CheckGuides (DRagLint.Site.Guides.pas) (+20 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.BaseMembers, DRagLint.Site.Generator, DRagLint.Site.GuideLinks, DRagLint.Site.Guides, DRagLint.Site.Model, DRagLint.Site.OtherSets, DRagLint.Site.Search, DRagLint.Site.SourcePages, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteModel = class
@@ -328,13 +328,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Model.TSiteLoader.Run (DRagLint.Site.Model.pas)</para>
-    /// <para>Calls: DRagLint.Site.Model.TSiteModel.AddUrl, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Site.Model.TSiteModel.AddUrl, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FPages, FShort, FShortPage   Writes: FShort, FShortPage</para>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildLinks;
@@ -342,10 +342,10 @@ type
     /// <summary>Constructor: creates an empty model.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas)</para>
+    /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas), DRagLint.Site.Guides.CheckGuides (DRagLint.Site.Guides.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>constructor</para>
-    /// <para>Writes: FPages, FByQName, FUrls, FShort, FShortPage</para>
+    /// <para>Writes: FPages, FByQName, FUrls, FShort, FShortPage, FSymbolUrls</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
@@ -386,12 +386,12 @@ type
     /// Callers are looked up per symbol id (an overload lists its own), impact once per qualified name.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas)</para>
-    /// <para>Calls: DRagLint.Site.Model.TSiteLoader.Create, DRagLint.Site.Model.TSiteLoader.Run, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection</para>
-    /// <seealso cref="DRagLint.Site.Model.TSiteLoader.Create"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteLoader.Run"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable"/>
-    /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+    /// <para>Calls: DRagLint.Site.Model.LoadModel</para>
+    /// <seealso cref="DRagLint.Site.Model.LoadModel"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.BuildLinks"/>
+    /// <seealso cref="DRagLint.Site.Model.TSiteModel.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
@@ -408,7 +408,7 @@ type
     /// <remarks>
     /// Tried in the order Resolve uses, pages only (never a member).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Site.Model.TSiteLoader.ResolveHasA (DRagLint.Site.Model.pas)</para>
+    /// <para>Called from: DRagLint.Site.GuideLinks.TGuideNames.TryFind (DRagLint.Site.GuideLinks.pas), DRagLint.Site.Model.TSiteLoader.ResolveHasA (DRagLint.Site.Model.pas)</para>
     /// <para>Calls: DRagLint.Site.Model.TSiteModel.Find, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: nil; Find(Key); Find(pUnitQName + '.' + Key)</para>
     /// <para>Reads: FShortPage</para>
@@ -428,15 +428,15 @@ type
     /// Tried in order: the cref as a qualified name, pUnitQName + '.' + the cref, then the cref as a short
     /// type / unit name that exactly one page carries.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.TourUrl (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0</para>
+    /// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.TourUrl (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CallerLink (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas)</para>
+    /// <para>Calls: DRagLint.Doc.Cref.ParseCref, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Trim/0</para>
     /// <para>Returns: ''</para>
     /// <para>Reads: FUrls, FShort</para>
+    /// <seealso cref="DRagLint.Doc.Cref.ParseCref"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
     /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddPage"/>
-    /// <seealso cref="DRagLint.Site.Model.TSiteModel.AddUrl"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Resolve(const pCref, pUnitQName: string): string;
@@ -445,7 +445,7 @@ type
     /// <returns>The page; nil when none is kept.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.SearchIndexJson (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.ClassPage (DRagLint.Explorer.Wiki.pas), DRagLint.Site.BaseMembers.BaseOf (DRagLint.Site.BaseMembers.pas), DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas) (+8 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FByQName</para>

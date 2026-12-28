@@ -43,15 +43,15 @@ function IsRepoEnumGenSub(const pSub: string): Boolean;
 /// regenerated; database values outside a code set are listed as bugs, never added.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoEnumGen.CollectJson, DRagLint.CLI.RepoEnumGen.LegacyTypeNames, DRagLint.CLI.RepoEnumGen.ResolveDbs, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, DRagLint.FieldRepo.EnumGen.TEnumGen.Summary, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetUTF8, Write, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoEnumGen.CollectJson, DRagLint.CLI.RepoEnumGen.LegacyTypeNames, DRagLint.CLI.RepoEnumGen.ResolveDbs, DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Core.OutputEncoding.WriteGeneratedSource, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests, DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit, DRagLint.FieldRepo.EnumGen.TEnumGen.Plan, DRagLint.FieldRepo.EnumGen.TEnumGen.Summary, System.SysUtils.FileExists, Write, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoEnumGen.CollectJson"/>
 /// <seealso cref="DRagLint.CLI.RepoEnumGen.LegacyTypeNames"/>
 /// <seealso cref="DRagLint.CLI.RepoEnumGen.ResolveDbs"/>
-/// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateTests"/>
-/// <seealso cref="DRagLint.FieldRepo.EnumGen.TEnumGen.GenerateUnit"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
+/// <seealso cref="DRagLint.Core.OutputEncoding.WriteGeneratedSource"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoEnumGenVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string): Integer;

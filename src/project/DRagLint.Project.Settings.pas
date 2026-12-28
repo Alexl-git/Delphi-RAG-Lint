@@ -34,8 +34,8 @@ type
   /// <remarks>
   /// The message is meant to be printed as is; the CLI maps it to exit 2.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Project.Settings.CheckPlainText (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.CheckEditable (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParsePathList (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParseRoot (DRagLint.Project.Settings.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Settings, DRagLint.Project.Settings</para>
+  /// <para>Used by: DRagLint.Project.Settings.CheckPlainText (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.CheckEditable (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Get (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.HoldRoot (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.ParsePathList (DRagLint.Project.Settings.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Settings, DRagLint.Lint.Config, DRagLint.Project.Settings</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   ESettingsError = class(Exception);
@@ -101,9 +101,9 @@ type
   /// Not thread-safe; one instance per call, the caller frees it. Both
   /// files are read once in the constructor and held for the instance lifetime.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Settings.pas) ?, [drag-lint]declaration (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), [drag-lint]DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), [drag-lint]DRagLint.CLI.Settings.DoGet (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), [drag-lint]DRagLint.CLI.Settings.ReportEdit (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas),
-  /// [drag-lint]DRagLint.FieldRepo.LookupTier.ReadLookupSettings (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ConfigAnchor, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoLookup, DRagLint.CLI.Settings, DRagLint.FieldRepo.LookupTier, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Settings.pas) ?, [drag-lint]declaration (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), [drag-lint]DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), [drag-lint]DRagLint.CLI.Settings.DoGet (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.DoList (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), [drag-lint]DRagLint.CLI.Settings.ReportEdit (DRagLint.CLI.Settings.pas) ?, [drag-lint]DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), [drag-lint]DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas),
+  /// [drag-lint]DRagLint.FieldRepo.LookupTier.ReadLookupSettings (DRagLint.FieldRepo.LookupTier.pas) ?, [drag-lint]DRagLint.Lint.Config.TLintConfig.LoadForIde (DRagLint.Lint.Config.pas), [drag-lint]DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.SendFindings (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.Settings.TProjectSettings.LoadProblem (DRagLint.Project.Settings.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.ConfigAnchor, [drag-lint]DRagLint.CLI.RepoDfmWrite, [drag-lint]DRagLint.CLI.RepoLookup, [drag-lint]DRagLint.CLI.Settings, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.FieldRepo.LookupTier, [drag-lint]DRagLint.Lint.Config, [drag-lint]DRagLint.Lint.LookupSourceFiltered, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectSettings = class
@@ -119,13 +119,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ResolveAnchor (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.SameText/2, System.SysUtils.StringReplace</para>
+    /// <para>Calls: DRagLint.Core.DirWalk.ParentDirOrEmpty, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.StringReplace</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DirWalk.ParentDirOrEmpty"/>
     /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
     /// <seealso cref="System.SysUtils.ExtractFileDir"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
     /// <seealso cref="System.SysUtils.StringReplace"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -183,12 +183,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ToCompact (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteJson (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.IsScalar, DRagLint.Project.Settings.JsonEscape, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.JSON.TJSONAncestor.ToString, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONString.Value, System.StrUtils.IfThen (+7 more)</para>
+    /// <para>Calls: DRagLint.Core.Model.JsonEscape, DRagLint.Project.Settings.IsScalar, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.JSON.TJSONAncestor.ToString, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetCount, System.JSON.TJSONObject.GetPair, System.JSON.TJSONString.Value, System.StrUtils.IfThen (+7 more)</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
     /// <seealso cref="DRagLint.Project.Settings.IsScalar"/>
-    /// <seealso cref="DRagLint.Project.Settings.JsonEscape"/>
     /// <seealso cref="System.JSON.TJSONAncestor.ToString"/>
     /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
     /// <seealso cref="System.JSON.TJSONArray.GetValue"/>
@@ -237,14 +237,13 @@ type
     /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->%s: not a JSON object</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Create (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
-    /// <para>Touches: file system</para>
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.Create (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.HoldRoot (DRagLint.Project.Settings.pas)</para>
+    /// <para>Calls: DRagLint.Core.JsonFile.ReadSettled, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, TJSONObject</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.JsonFile.ReadSettled"/>
     /// <seealso cref="System.JSON.TJSONObject.Create"/>
     /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
-    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -256,7 +255,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.ParseValue (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.TrimLeft/0, TJSONArray</para>
+    /// <para>Calls: DRagLint.Project.Settings.CheckPlainText, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1 (+6 more)</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Project.Settings.CheckPlainText"/>
@@ -305,7 +304,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: if pLocal then FLocalFile.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
+    /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.HoldRoot (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.WriteRoot (DRagLint.Project.Settings.pas)</para>
     /// <para>Reads: FLocalFile, FProjectFile</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.AsBool"/>
@@ -320,14 +319,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Project.Settings.TProjectSettings.SetValue (DRagLint.Project.Settings.pas), DRagLint.Project.Settings.TProjectSettings.Unset (DRagLint.Project.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.FileFor, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.SysUtils.ExtractFileDir, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+    /// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.JsonFile.WriteFileAtomic, DRagLint.Project.Settings.TProjectSettings.FileFor, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteJson, System.SysUtils.ExtractFileDir, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Writes: FLocalFileCreated</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+    /// <seealso cref="DRagLint.Core.JsonFile.WriteFileAtomic"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FileFor"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RootFor"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteJson"/>
-    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
-    /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WriteRoot(pLocal: Boolean);
@@ -413,7 +412,7 @@ type
     /// <returns>The anchor folder, or '' when none resolves.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.RepoDfmWrite.PolicyAnchors (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Project.OwnRoots.AnchorDirForDb, DRagLint.Project.Settings.TProjectSettings.WalkUp, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.StringReplace</para>
     /// <para>Returns: ''; if TDirectory.Exists(Full) then ExcludeTrailingPathDelimiter(Full); WalkUp(pInFile); AnchorDirForDb(pDb); WalkUp(pCwd)</para>
     /// <para>Touches: file system</para>
@@ -437,11 +436,10 @@ type
     /// <exception cref="ESettingsError">A file is not valid JSON or its root is not an object.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
+    /// <para>Called from: DRagLint.CLI.RepoDfmWrite.FileBdePolicy (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.CLI.Settings.LoadSettingsOrWarn (DRagLint.CLI.Settings.pas), DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas), DRagLint.Lint.Config.TLintConfig.LoadForIde (DRagLint.Lint.Config.pas) (+2 more)</para>
     /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.ParseRoot, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName</para>
     /// <para>constructor</para>
     /// <para>Reads: FAnchor, FProjectFile, FLocalFile   Writes: FAnchor, FProjectFile, FLocalFile, FProjRoot, FLocalRoot</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParseRoot"/>
     /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
@@ -520,13 +518,13 @@ type
     /// Write = temp file plus replace; 2-space indent, CRLF, 7-bit ASCII, key order kept.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.ParseValue, DRagLint.Project.Settings.TProjectSettings.PutNode, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.ToCompact, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.FindNode, DRagLint.Project.Settings.TProjectSettings.HoldRoot, DRagLint.Project.Settings.TProjectSettings.ParseValue, DRagLint.Project.Settings.TProjectSettings.PutNode, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.ToCompact, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt</para>
     /// <para>Returns: True</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindNode"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.HoldRoot"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.ParseValue"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.PutNode"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SetValue(const pKey, pText: string; pLocal: Boolean): Boolean;
@@ -538,13 +536,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Settings.RunSettingsVerb (DRagLint.CLI.Settings.pas)</para>
-    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.RemovePath, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.CheckEditable, DRagLint.Project.Settings.TProjectSettings.FindDef, DRagLint.Project.Settings.TProjectSettings.HoldRoot, DRagLint.Project.Settings.TProjectSettings.RemovePath, DRagLint.Project.Settings.TProjectSettings.RootFor, DRagLint.Project.Settings.TProjectSettings.WriteRoot, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: RemovePath(RootFor(pLocal), pKey.Split(['.']), 0)</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.CheckEditable"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.FindDef"/>
+    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.HoldRoot"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RemovePath"/>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.RootFor"/>
-    /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.WriteRoot"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Unset(const pKey: string; pLocal: Boolean): Boolean;
@@ -554,7 +552,7 @@ type
     /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->via DRagLint.Project.Settings.TProjectSettings.Get: unknown setting: %s (see: drag-lint settings list)</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
     /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get</para>
     /// <para>Returns: Get(pKey).ValueJson = 'true'</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>
@@ -571,7 +569,7 @@ type
     /// <exception cref="ESettingsError"><!-- drag-lint:auto exc -->via DRagLint.Project.Settings.TProjectSettings.Get: unknown setting: %s (see: drag-lint settings list)</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas), DRagLint.Lint.Config.TLintConfig.LoadForIde (DRagLint.Lint.Config.pas)</para>
     /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Get, System.JSON.TJSONString.Value, System.JSON.TJSONValue.ParseJSONValue/3, TJSONString</para>
     /// <para>Returns: ''; TJSONString(V).Value</para>
     /// <seealso cref="DRagLint.Project.Settings.TProjectSettings.Get"/>

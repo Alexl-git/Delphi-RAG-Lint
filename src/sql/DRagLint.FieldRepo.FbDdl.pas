@@ -30,7 +30,7 @@ type
   /// <summary>A statement the subset parser does not know.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.AddUnknown (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.ParseAlterTable (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.Statement (DRagLint.FieldRepo.FbDdl.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.AddUnknown (DRagLint.FieldRepo.FbDdl.pas), DRagLint.FieldRepo.FbDdl.TDdlParser.Create (DRagLint.FieldRepo.FbDdl.pas) ?, DRagLint.FieldRepo.FbDdl.TDdlParser.ParseAlterTable (DRagLint.FieldRepo.FbDdl.pas)</para>
   /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.FbDdl</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -88,8 +88,9 @@ type
 /// OwnerName is always ''.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.FieldRepo.FbDdl.TDdlParser.Create, DRagLint.FieldRepo.FbDdl.TDdlParser.Feed, DRagLint.FieldRepo.FbDdl.TDdlParser.Result, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Feed"/>
 /// <seealso cref="DRagLint.FieldRepo.FbDdl.TDdlParser.Result"/>

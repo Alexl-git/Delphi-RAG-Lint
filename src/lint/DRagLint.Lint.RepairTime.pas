@@ -64,8 +64,8 @@ function TotalRepairMinutes(const pFindings: TArray<TLintFinding>): Integer;  //
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.RepairTime.MinutesText, DRagLint.Lint.RepairTime.RepairMinutesOf, DRagLint.Lint.RepairTime.TotalRepairMinutes, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareStr/2, System.SysUtils.Format/2</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: DRagLint.Lint.RepairTime.MinutesText, DRagLint.Lint.RepairTime.RepairMinutesOf, DRagLint.Lint.RepairTime.TotalRepairMinutes, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CompareStr/2, System.SysUtils.Format/2</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="DRagLint.Lint.RepairTime.MinutesText"/>
 /// <seealso cref="DRagLint.Lint.RepairTime.RepairMinutesOf"/>

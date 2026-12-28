@@ -378,7 +378,7 @@ begin
         var Text:= ReadSourceFileText(Path);
         FTexts.Add(LowerCase(Path), Text);
         FUnits.Add(TFontCodeUnit.Create(Path, Text));
-      except  // dl:ok try-except-swallowed@7f76 -- REVIEWED 2026-12-25 FONTREPL28: the report over the same files names it in Problems
+      except  // the report over the same files names it in Problems
         on EInOutError do
           Continue;
       end;

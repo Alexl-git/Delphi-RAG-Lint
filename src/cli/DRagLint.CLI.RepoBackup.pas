@@ -93,7 +93,7 @@ function RunRepoFormatRestore(const pPath, pInFile: string; pReplace: Boolean): 
 /// the database the connection opens.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.DbBackupProblem, DRagLint.CLI.RepoBackup.RunBackup, DRagLint.CLI.RepoBackup.RunList, DRagLint.CLI.RepoBackup.RunPurge, DRagLint.CLI.RepoBackup.ScrubSecrets, ParamStr, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.DbBackupProblem, DRagLint.CLI.RepoBackup.RunBackup, DRagLint.CLI.RepoBackup.RunList, DRagLint.CLI.RepoBackup.RunPurge, DRagLint.CLI.RepoBackup.ScrubSecrets, DRagLint.Core.CmdArgs.ParamStr, System.SysUtils.Exception.Create/1, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_FAIL; RunList(pConnection, pJson); RunPurge(pConnection, pJson); RunBackup(pConnection, pJson)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.DbBackupProblem"/>
@@ -146,11 +146,12 @@ function RemoteBackupProblem(const pConnection: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoAlter.AlterTable (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoBackup.MakeBackup, System.SysUtils.Exception.Create/1</para>
+/// <para>Calls: DRagLint.CLI.RepoBackup.MakeBackup, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException</para>
 /// <para>Returns: MakeBackup(pConnection, pTable, pIdentity)</para>
-/// <para>Catches: Exception (raises EFrBackupError)</para>
+/// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.CLI.RepoBackup.MakeBackup"/>
 /// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.RaiseOuterException"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BackupBeforeApply(const pConnection, pTable: string; pIdentity: Int64): TFrAlterBackup;
