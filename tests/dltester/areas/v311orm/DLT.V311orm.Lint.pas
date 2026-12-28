@@ -138,7 +138,7 @@ end;
 
 procedure TDLV311OrmLint.NoFindingOfDefaultRules;
 const
-  { on by default; the option of the engine wants a name }
+  { off by default since 2.11, on with --profile style; Findings enables it }
   DEFAULT_RULE = 'redundant-begin-end';
 begin
   FRig:= TOrmRig.Create('v311lintoff');
