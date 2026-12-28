@@ -1177,13 +1177,11 @@ begin
   if (F.StartLine < 1) or (F.StartLine > Length(AMarkLines)) then Exit;
   var Hi: Integer:= if (AHi > F.StartLine) and (AHi <= Length(AMarkLines)) then AHi else F.StartLine;
   for var ML: Integer:= F.StartLine to Hi do
-    for var M: TReviewMarker in TReviewMarkers.Parse(AMarkLines[ML - 1]) do
-    begin
-      if not SameText(M.RuleId, F.RuleId) then Continue;
-      if (M.Hash <> '') and
-         (MarkerVerdict(AMarkLines, F.RuleId, M.Hash, F.StartLine, F.Metric) <> mvStale) then Exit(M.Hash);
-      Break; { first marker for the rule on this line decides it, as in Suppresses }
-    end;
+  begin
+    var M: TReviewMarker; { one mark of a line decides, as in Suppresses }
+    if FindMark(AMarkLines[ML - 1], F.RuleId, M) and (M.Hash <> '') and
+       (MarkerVerdict(AMarkLines, F.RuleId, M.Hash, F.StartLine, F.Metric) <> mvStale) then Exit(M.Hash);
+  end;
 end;
 
 { True when a marker reviews finding F of AFile (AMarkLines, its buffer): the C2
@@ -1196,7 +1194,7 @@ end;
 function MarkerReviews(const F: TLintFinding; const AFile: string; const AMarkLines: TArray<string>): Boolean;
 begin
   var Hi: Integer:= Max(F.EndLine, DocCommentMarkerLine(AMarkLines, F.StartLine));
-  if TReviewMarkers.Suppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
+  if MarkSuppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
        VerifiedMarkerHash(F, AMarkLines, Hi)) then Exit(True);
   Result:= False;
   var ScopeFile: string:= F.ScopeFile;
@@ -1213,9 +1211,9 @@ begin
   if (ScopeLine <= 0) or (ScopeFile = '') then Exit;
   var SLines: TArray<string>:= if SameText(ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(ScopeFile);
   if ScopeLine > Length(SLines) then Exit;
-  for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[ScopeLine - 1]) do
-    if SameText(SM.RuleId, F.RuleId) then
-      Exit((SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, ScopeLine - 1)));
+  var SM: TReviewMarker;
+  if FindMark(SLines[ScopeLine - 1], F.RuleId, SM) then
+    Result:= (SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, ScopeLine - 1));
 end;
 
 class function TLspCompletion.BuildDiagnostics(const ALinter: TLinter; const AFile: string; const AStore: ISymbolStore = nil): TJSONArray;
@@ -1512,7 +1510,7 @@ begin
         PARTNER site (RelatedLine), verified against the partner's own window. }
       if Length(MarkLines) = 0 then MarkLines:= TLiveDocuments.ReadLines(AFile);
       var DiagMarkHi: Integer:= Max(F.EndLine, DocCommentMarkerLine(MarkLines, F.StartLine)); { H2: /// -> its declaration }
-      if TReviewMarkers.Suppresses(MarkLines, F.RuleId, F.StartLine, DiagMarkHi,
+      if MarkSuppresses(MarkLines, F.RuleId, F.StartLine, DiagMarkHi,
            VerifiedMarkerHash(F, MarkLines, DiagMarkHi)) then Continue; { v1511 Y4: verdict, not equality }
       if (F.RelatedLine > 0) and (F.RelatedFile <> '') then
       begin
