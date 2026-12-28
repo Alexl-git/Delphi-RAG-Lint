@@ -22,6 +22,8 @@ type
   public
     /// <summary>The rules that remain are those of KEPT_RULES, each for a reason of the schema.</summary>
     [Test] procedure NoFindingOfAnyRule;
+    /// <summary>Without --begin-end the units have no finding of a rule that is on by default; with it redundant-begin-end is there.</summary>
+    [Test] procedure NoFindingOfDefaultRules;
     /// <summary>A property named by a reserved word, `&Begin`, belongs to its accessor GetBegin: neither its name nor its documentation is
     /// reported. A property with another accessor, and one without documentation, are.</summary>
     [Test] procedure ReservedWordAsPropertyName;
@@ -129,6 +131,26 @@ begin
     FRig.Fx.Put(FileName, FRig.Fx.Text(FileName).Replace('end.', 'procedure Control(var pValue: Integer);'#13#10'begin'#13#10'  if pValue > 0 then'#13#10 +
       '    pValue:= 0;'#13#10'end;'#13#10#13#10'end.'));
     Assert.Contains(string.Join(' ; ', Findings('Clean', AllRules, LibraryFile)), 'missing-begin-end uMicFieldHelpers.PAS');
+  finally
+    FreeAndNil(FRig);
+  end;
+end;
+
+procedure TDLV311OrmLint.NoFindingOfDefaultRules;
+const
+  { on by default; the option of the engine wants a name }
+  DEFAULT_RULE = 'redundant-begin-end';
+begin
+  FRig:= TOrmRig.Create('v311lintoff');
+  try
+    FRig.Fx.Put('all.sql', FRig.Fx.Text('borders.sql') + FRig.Fx.Text('names.sql'));
+    FRig.NewRepository(REPO, 'all.sql');
+    FRig.Generate(REPO, UNITS);
+    WriteProgram('Plain', UNITS);
+    Assert.AreEqual('', string.Join(' ; ', Findings('Plain', DEFAULT_RULE, LibraryFile)));
+    FRig.Generate(REPO, 'bracketed', 'on');
+    WriteProgram('Control', 'bracketed');
+    Assert.Contains(string.Join(' ; ', Findings('Control', DEFAULT_RULE, LibraryFile)), DEFAULT_RULE, 'control');
   finally
     FreeAndNil(FRig);
   end;

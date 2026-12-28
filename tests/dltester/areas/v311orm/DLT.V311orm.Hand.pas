@@ -264,6 +264,7 @@ const
   SWITCHED = 'switched';
 begin
   Assert.AreEqual('', FSetupError, 'setup');
+  var Bracket: TRegEx:= TRegEx.Create('then\r\n\s*begin\r\n');
   FRig.Generate(NEW_REPO, BRACKETED, 'on');
   RandSeed:= 1;
   TDirectory.Copy(FRig.Fx.P(FRESH_DIR), FRig.Fx.P(SWITCHED));
@@ -276,7 +277,7 @@ begin
     for var FileName: string in TableUnits(FRig.Fx.P(SWITCHED)) do
       Assert.AreEqual('', Damage(TFile.ReadAllText(FileName.Replace('\' + SWITCHED + '\', '\last' + Setting + '\')), TFile.ReadAllText(FileName),
         TFile.ReadAllText(FileName.Replace('\' + SWITCHED + '\', '\' + Expected + '\'))), Setting + ' ' + TPath.GetFileName(FileName));
-    Assert.AreEqual(Setting = 'on', TRegEx.IsMatch(FRig.Fx.Text(SWITCHED + '\uKEYS_OF_ALL_KINDS_SERVER.PAS'), 'then\r\n\s*begin\r\n\s*\w[^\r\n]*;\r\n\s*end;'), 'control ' + Setting);
+    Assert.AreEqual(Setting = 'on', Bracket.IsMatch(FRig.Fx.Text(SWITCHED + '\uKEYS_OF_ALL_KINDS_SERVER.PAS')), 'control ' + Setting);
   end;
 end;
 

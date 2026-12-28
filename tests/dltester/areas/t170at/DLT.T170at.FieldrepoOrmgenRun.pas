@@ -379,11 +379,11 @@ begin
   FSeq.Add((O1.ExitCode = 0) and (O2.ExitCode = 0) and TFile.Exists(TPath.Combine(Ix, 'uORMFIX_SERVER.PAS')), O1.Both + O2.Both);
   var O2t: string:= O2.Both;
   FSeq.Add(not TFile.Exists(TPath.Combine(Ix, 'uMicServerDataService.PAS')) and not TFile.Exists(TPath.Combine(Ix, 'uMicClientDataService.PAS')) and
-    TT4e2.Rx(O2t, 'skipped uMicServerDataService\.PAS: base unit already present \(the index\)') and
+    TT4e2.Rx(O2t, '(?i)skipped uMicServerDataService\.PAS: base unit already present \([^)]*\\lint-new\\uMicServerDataService\.pas\)') and  // 2.11: the file the index names
     TT4e2.Rx(O2t, 'skipped uMicClientDataService\.PAS: base unit already present'), O2t);
   CopyAll(FStubs, '*.*', Li, 'LintBad.pas');
   for var F: string in TDirectory.GetFiles(TPath.Combine(FFx, 'new'), 'uMic*.PAS') do
-    if TT4e2.Rx(TPath.GetFileName(F), '^uMic(\w+DataService|StreamFields)\.PAS$') then
+    if TT4e2.Rx(TPath.GetFileName(F), '(?i)^uMic(\w+DataService|StreamFields|ColumnValues)\.PAS$') then
       TFile.Copy(F, TPath.Combine(Li, TPath.GetFileName(F)), True);
   CopyAll(Ix, '*.pas', Li, '');
   var Ri: TOrmLint:= Lint(Li);

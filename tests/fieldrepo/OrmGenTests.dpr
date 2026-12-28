@@ -376,7 +376,7 @@ begin
     vBody := RegionBody(vOut, '7');
     Check('L4 region 7 NAME accessor is GetNAME', Pos('function TmcORDERS.GetNAME: string;'#13#10'begin'#13#10 +
       '  result:= fNAME;'#13#10'end;'#13#10#13#10'procedure TmcORDERS.SetNAME(const Value: string);'#13#10 +
-      'begin'#13#10'  fNAME:= Value;'#13#10'  fModified:= True;'#13#10'end;'#13#10#13#10, vBody) > 0, vBody);
+      'begin'#13#10'  fNAME:= Value;'#13#10'  FModified:= True;'#13#10'end;'#13#10#13#10, vBody) > 0, vBody);
     vBody := RegionBody(vOut, '9');
     Check('L5 region 9 generator key gets NextID', vBody.StartsWith(
       '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextID;'#13#10 +
@@ -696,13 +696,17 @@ begin
   end;
 end;
 
+const
+  { six units of two tables, the two base units, and the helper unit the server base unit names (2.11) }
+  PLAN_BOTH_BASES = 9;
+
 procedure TestBaseUnitsOnce(pRepo: TFDConnection; const pSrv, pCli: string);
 const
   SRV_BASE = 'uMicServerDataService.PAS';
   CLI_BASE = 'uMicClientDataService.PAS';
   PLAN_BASES_KEPT = 6;
-  PLAN_ONE_BASE = 7;
-  PLAN_BOTH_BASES = 8;
+  PLAN_CLIENT_BASE = 7;
+  PLAN_SERVER_BASE = 8;
 var
   LPlan: TArray<TOrmFileChange>;
   LSrv2, LCli2, LCommon: string;
@@ -730,7 +734,7 @@ begin
     LSkipped.Clear;
     LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, [], osfLegacy, nil, [LCommon], LSkipped);
     Check('P9d a base unit on the search path is not planned, the other one is',
-      (Length(LPlan) = PLAN_ONE_BASE) and PlansFile(LPlan, SRV_BASE) and not PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
+      (Length(LPlan) = PLAN_SERVER_BASE) and PlansFile(LPlan, SRV_BASE) and not PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
     { the index knows TMicServerDataService (the project already compiles it from somewhere): not planned }
     LSkipped.Clear;
     LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, [], osfLegacy,
@@ -739,7 +743,7 @@ begin
         Result := if SameText(pSymbol, 'TMicServerDataService') then 'uMicServerDataService' else '';
       end, nil, LSkipped);
     Check('P9e a base class the index places in a unit is not planned',
-      (Length(LPlan) = PLAN_ONE_BASE) and not PlansFile(LPlan, SRV_BASE) and PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
+      (Length(LPlan) = PLAN_CLIENT_BASE) and not PlansFile(LPlan, SRV_BASE) and PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
     { control: empty folders, no search path, no index -> both planned (P7) }
     LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, []);
     Check('P9f control: absent everywhere -> both base units planned', (Length(LPlan) = PLAN_BOTH_BASES) and
@@ -941,28 +945,28 @@ begin
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
-  Check('P7 gen-dataservice plans 8 files (6 + the two base units, v159 ORMGEN2 S4)', Length(vPlan) = 8, KindsOf(vPlan));
-  Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 8) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
+  Check('P7 gen-dataservice plans 9 files (6 + the two base units + uMicColumnValues of 2.11)', Length(vPlan) = PLAN_BOTH_BASES, KindsOf(vPlan));
+  Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = PLAN_BOTH_BASES) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
   { v166 ORMGEN6: the server DI unit swallowed every registration error (SafeRegister: try .. except on E: Exception
     do ;) although each registration is already guarded by HasService; one flat RegisterOnce call per service now,
     so a wrong registration raises at start-up and RegisterDependenciesServer stays at cyclomatic 1 }
   Check('P8a server DI has no SafeRegister and no except handler',
-    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('SafeRegister') and not vPlan[4].NewText.Contains('except'),
+    (Length(vPlan) = PLAN_BOTH_BASES) and not vPlan[4].NewText.Contains('SafeRegister') and not vPlan[4].NewText.Contains('except'),
     vPlan[4].NewText);
   { v169 ORM-TAIL (owner 2026-12-15, Q1b): GENERIC registrations the DI lint rules can read (di-resolve-unregistered,
     di-duplicate-registration, di-impl-not-implementing then cover the data services); supersedes the PTypeInfo
     RegisterOnce helper of ORMGEN6. Still one flat line per service (no HasService branch per table). }
   Check('P8b server DI registers ORDERS generically (service, per-thread) and (object, transient)',
-    (Length(vPlan) = 8) and
+    (Length(vPlan) = PLAN_BOTH_BASES) and
     vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TDataService_ORDERS_SERVER>.Implements<IDataService<ImcORDERS>>.AsSingletonPerThread;') and
     vPlan[4].NewText.Contains('  GlobalContainer.RegisterType<TmcORDERS>.Implements<ImcORDERS>;'));
   Check('P8c server DI has no RegisterOnce helper and no System.TypInfo',
-    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('RegisterOnce') and not vPlan[4].NewText.Contains('System.TypInfo'));  // dl:ok magic-literal@ce93 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the number of units the plan holds, as in the other P checks
+    (Length(vPlan) = PLAN_BOTH_BASES) and not vPlan[4].NewText.Contains('RegisterOnce') and not vPlan[4].NewText.Contains('System.TypInfo'));
   { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block.
     v169 ORM-TAIL (ORM3S-6 ruling 4): its body references no unit at all, so it has no uses clause (the old list --
     Spring, Spring.Container, iLoggingServiceP, IuMicObject, ... -- was all unused-unit-in-uses) }
   Check('P9 client DI: no uses clause, LINE_ITEM only in the comment block',
-    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('uses') and not vPlan[5].NewText.Contains('IuMicObject') and  // dl:ok magic-literal@b0f7 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the number of units the plan holds, as in the other P checks
+    (Length(vPlan) = PLAN_BOTH_BASES) and not vPlan[5].NewText.Contains('uses') and not vPlan[5].NewText.Contains('IuMicObject') and
     not vPlan[5].NewText.Contains('Spring') and vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
   ApplyOrmChanges(vPlan, True);
   TestBaseUnitsOnce(pRepo, vSrv, vCli);
@@ -2724,7 +2728,7 @@ begin
     Check('T2 thin _SERVER: regions 8A 9A 8K 8 9K 9, overrides named pObj',
       Text.Contains('{$REGION ''DB-RAD 8K''}') and Text.Contains('{$REGION ''DB-RAD 9K''}') and
       Text.Contains('procedure TDataService_ORDERS_SERVER.LoadKeys(const pObj: ImcORDERS);') and
-      Text.Contains('CheckKeys([''ID''], [pObj.ID > 0], ''Load from'');') and
+      Text.Contains('CheckKeys([''ID''], [pObj.ID > 0], ''Load'');') and
       Text.Contains('  if pObj.ID <= 0 then') and not NamesWord(Text, 'Obj'), Text);
     Check('T3 thin _SERVER uses: the base unit, none of the scaffolding units (FireDAC.Comp.Client, FireDAC.Stan.Error, CommonExceptions)',
       Text.Contains('  uMicServerDataService') and not Text.Contains('FireDAC.Comp.Client') and not Text.Contains('FireDAC.Stan.Error') and
