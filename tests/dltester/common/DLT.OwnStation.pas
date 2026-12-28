@@ -216,6 +216,8 @@ begin
         TDLProcess.UseDesktop(Before);
         SetEnvironmentVariable(RESULTS_ENV, if Results = '' then nil else PChar(Results));
       end;
+      if Run.StdErr.Contains(ATOMS_NOT_RUN) then
+        TDLGuiStop.NoteNotRun;
       for var Line: string in Run.StdErr.Split([#10]) do
         if Line.StartsWith(BEEP_PREFIX) then
           System.Writeln(ErrOutput, Line.TrimRight);

@@ -68,7 +68,12 @@ begin
         Result:= Load(Book).Contains('GuardUnitY');
       end);
     Ed.Idle;
-    if Planted('dirty') then Ed.Menu('Uses Units|Delete unit rule');
+    if Planted('unsaved') then
+    begin
+      Ed.Menu('Uses Units|Add unit...');
+      Ed.PickTyped('Add unit (#use)', 'GuardUnitZ');
+      Ed.Idle;
+    end;
     Why:= Ed.OpenClass('TZedPanel');
     var Prompt: HWND:= 0;
     TGuiEditor.Wait(SLOW_SEC,

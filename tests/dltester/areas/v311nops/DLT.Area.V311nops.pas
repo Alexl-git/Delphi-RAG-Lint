@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V311nops.Atoms,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311nops.Beeps,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311nops.Encoding,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311nops.NoNewScripts;  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration

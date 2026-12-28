@@ -49,6 +49,7 @@ uses
   DLT.V311guiconv.Win;
 
 const
+  BOX_SEC = 60;
   CHECKS: array[0..29] of string = (
     'fixture.index', 'main.window', 'tab.controls', 'offer.prompt', 'offer.answer.no', 'offer.no.only.desc', 'note.unconverted', 'anc.no.prompt',
     'order.desc.above.anc', 'order.warning', 'order.no.runs.nothing', 'engine.refusal.note.absent', 'sources.cleared', 'offer.yes.inserts.above',
@@ -102,6 +103,12 @@ end;
 function TV311GuiInheritedOfferTest.Quietly(const pUnit: string): Boolean;
 begin
   var Why: string:= FTab.Pick(P('prj\' + pUnit + '.pas'));
+  { a question comes after the calls of the engine, which take their time on a loaded machine }
+  FEd.Wait(BOX_SEC,
+    function: Boolean
+    begin
+      Result:= (FEd.WaitCls(CLS_MESSAGE, 0) <> 0) or FTab.Listed.Contains(pUnit + '.pas');
+    end);
   Result:= (Why = '') and (FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC) = 0);
   if not Result and (Why = '') then FEd.Answer('No');
   FEd.Idle;
@@ -112,7 +119,7 @@ function TV311GuiInheritedOfferTest.Question(out pStatus: string): HWND;
 begin
   FEd.Idle;
   TGuiWin.Click(FTab.ConvertButton);
-  Result:= FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC * 10);
+  Result:= FEd.WaitCls(CLS_MESSAGE, BOX_SEC);
   pStatus:= FEd.Status;
 end;
 
@@ -129,7 +136,7 @@ procedure TV311GuiInheritedOfferTest.Offer;
 begin
   { the descendant first: the editor offers its ancestor }
   var Why: string:= FTab.Pick(P('prj\Desc.pas'));
-  var Box: HWND:= FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC * 5);
+  var Box: HWND:= FEd.WaitCls(CLS_MESSAGE, BOX_SEC);
   Check('offer.prompt', (Why = '') and (Box <> 0) and FEd.Status.StartsWith('Add Anc.pas ahead of Desc.pas?'), Why + ' ' + FEd.Status);
   Why:= if Box = 0 then 'no question' else FEd.Answer(if Planted('yes') then 'Yes' else 'No');
   Check('offer.answer.no', Why = '', Why);
@@ -158,7 +165,7 @@ begin
   { two at once: one question for both }
   FTab.Clear;
   Why:= FTab.Pick(Format('"%s" "%s"', [P('prj\Desc.pas'), P('prj\Desc2.pas')]));
-  if Why = '' then Why:= FEd.Answer(if Planted('noteach') then 'No' else 'No to All', ABSENT_SEC * 5);
+  if Why = '' then Why:= FEd.Answer(if Planted('noteach') then 'No' else 'No to All', BOX_SEC);
   var Second: Boolean:= FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC) <> 0;
   if Second then FEd.Answer('No');
   FEd.Idle;
@@ -169,7 +176,7 @@ procedure TV311GuiInheritedOfferTest.Chain;
 begin
   FTab.Clear;
   var Why: string:= FTab.Pick(P('prj\Leaf.pas'));
-  var Box: HWND:= FEd.WaitCls(CLS_MESSAGE, ABSENT_SEC * 5);
+  var Box: HWND:= FEd.WaitCls(CLS_MESSAGE, BOX_SEC);
   Check('chain.intermediate.offered', (Why = '') and (Box <> 0) and FEd.Status.StartsWith('Add Anc.pas, Mid.pas ahead of Leaf.pas?'), Why + ' ' + FEd.Status);
   Reply(Box, 'Yes');
   Check('chain.yes.inserts.root.first', FTab.Listed = 'Anc.pas,Mid.pas,Leaf.pas', FTab.Listed);
@@ -206,7 +213,7 @@ begin
   var Line: string;
   var Box: HWND:= Question(Line);
   Reply(Box, if Planted('runno') then 'No' else 'Yes');
-  FEd.WaitStatus('^Converted |cancelled', SLOW_SEC);
+  if Box <> 0 then FEd.WaitStatus('^Converted |cancelled', SLOW_SEC);
   FEd.Idle;
   Check('order.yes.reordered', FTab.Listed = 'Anc.pas,Desc.pas', FTab.Listed);
   Check('order.yes.runs', FEd.Status.StartsWith('Converted ') and (TFile.Exists(P('prj\Anc.pas.BCK1')) or TFile.Exists(P('prj\Desc.pas.BCK1'))), FEd.Status);
@@ -227,7 +234,7 @@ begin
     not TFile.Exists(P('prj\Leaf.dfm.BCK1')) and (FTab.Listed = 'Leaf.pas'), FEd.Status + ' ' + FTab.Listed);
   Box:= Question(Line);
   Reply(Box, if Planted('blockno') then 'No' else 'Yes');
-  FEd.WaitStatus('^Converted |cancelled', SLOW_SEC);
+  if Box <> 0 then FEd.WaitStatus('^Converted |cancelled', SLOW_SEC);
   FEd.Idle;
   Check('c8.convert.block.yes.inserts', FTab.Listed.EndsWith('Mid.pas,Leaf.pas') and (Box <> 0), FTab.Listed);
 end;

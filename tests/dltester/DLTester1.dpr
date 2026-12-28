@@ -1746,6 +1746,7 @@ uses
   DLT.V311guiconv.ConvertWhole in 'areas\v311guiconv\DLT.V311guiconv.ConvertWhole.pas',
   DLT.Area.V311guiconv in 'areas\v311guiconv\DLT.Area.V311guiconv.pas',
   DLT.Beeps in 'common\DLT.Beeps.pas',
+  DLT.V311nops.Atoms in 'areas\v311nops\DLT.V311nops.Atoms.pas',
   DLT.V311nops.Beeps in 'areas\v311nops\DLT.V311nops.Beeps.pas',
   DLT.V311nops.Bytes in 'areas\v311nops\DLT.V311nops.Bytes.pas',
   DLT.V311nops.Encoding in 'areas\v311nops\DLT.V311nops.Encoding.pas',
@@ -1840,7 +1841,7 @@ begin
       Runner.AddLogger(TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile));
     Runner.AddLogger(TDLRunLogger.Create);
     Results:= Runner.Execute;
-    Problems:= TDLEmptyRun.Problems(Results.TestCount);
+    Problems:= TDLEmptyRun.Problems(Results.TestCount) + TDLGuiStop.NotRun;
     for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
     System.ExitCode:= if Problems <> nil then DLB_EXIT_NO_MATCH else if Results.AllPassed then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;

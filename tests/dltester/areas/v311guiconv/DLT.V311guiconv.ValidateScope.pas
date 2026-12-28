@@ -62,9 +62,8 @@ end;
 procedure TV311GuiValidateScopeTest.CancelledSave(pEd: TGuiEditor; const pBook: string);
 begin
   TGuiStage.Slow(PAIR_CALL, CANCELLED_MS);
-  if Planted('nowindow') then TGuiStage.Slow('none', 0);
   var Since: UInt64:= GetTickCount64;
-  Check('save1.invoke', pEd.Menu('File|Save'));
+  Check('save1.invoke', not Planted('nosave') and pEd.Menu('File|Save'));
   var Window: HWND:= pEd.WaitCls(CLS_WAIT, STEP_SEC);
   Check('save1.window.appears', Window <> 0, pEd.Forms);
   { cancel in the check of the pair, after the one of the syntax }

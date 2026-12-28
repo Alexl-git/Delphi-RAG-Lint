@@ -53,9 +53,10 @@ function Atoms(pEd: TGuiEditor): string;
 begin
   Result:= '';
   var Pid: string:= Format('Delphi%.8X', [pEd.Pid]);
-  var Tid: string:= Format('%.8X', [GetWindowThreadProcessId(pEd.Main, nil)]);
+  { with the module: an editor that was killed leaves a name with the same thread number }
+  var Control: string:= Format('ControlOfs%.8X%.8X', [GetWindowLongPtr(pEd.Main, GWLP_HINSTANCE), GetWindowThreadProcessId(pEd.Main, nil)]);
   for var S: string in TDLGuiStop.AtomNames do
-    if SameText(S, Pid) or (S.StartsWith('ControlOfs') and S.EndsWith(Tid, True)) then Result:= Result + S + ' ';
+    if SameText(S, Pid) or SameText(S, Control) then Result:= Result + S + ' ';
 end;
 
 { Presses Cancel in every dialog and message box, the topmost first. }
@@ -155,7 +156,9 @@ end;
 procedure TV311GuiFileMenuTest.Drive;
 begin
   var Db: string:= TGuiStage.Project(P('prj'), FIX_PAS, FIX_DFM);
+  TGuiEditor.SharesAtoms:= True; // env.vcl.atoms looks for the names of the editor
   var Ed: TGuiEditor:= TGuiEditor.Create([Put('Start.rules', '#unuse OldUnitZ'#13#10), '--project-db', Db]);
+  TGuiEditor.SharesAtoms:= False;
   try
     if not Check('main.window', Ed.Main <> 0) then Exit;
     Ed.Idle;

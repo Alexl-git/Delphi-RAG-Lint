@@ -161,7 +161,7 @@ var
   Before: DWORD;
   Done: NativeUInt;
 begin
-  Result:= VirtualProtectEx(pProcess, GEntry, SizeOf(pJump), PAGE_EXECUTE_READWRITE, Before);
+  Result:= VirtualProtectEx(pProcess, GEntry, SizeOf(pJump), PAGE_EXECUTE_READWRITE, Before);  // dl:ok writable-executable-memory@5374 -- REVIEWED 2026-12-28 GUITEST311: other threads run code of this page while the entry is replaced, so it must stay executable; for the length of one write
   if not Result then Exit;
   Result:= WriteProcessMemory(pProcess, GEntry, @pJump, SizeOf(pJump), Done);
   VirtualProtectEx(pProcess, GEntry, SizeOf(pJump), Before, Before);
@@ -169,8 +169,9 @@ begin
 end;
 
 { Silences one process. False = it stays as it is: 32 bits, not ready yet, or done before. }
-function Silence(pProcess: THandle): Boolean;
+function Silence(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@0984 -- REVIEWED 2026-12-28 GUITEST311: Windows can refuse each step, and the process then stays as it is
 var
+  Before: DWORD;
   Counter: TCounter;
   Done: NativeUInt;
   Found, New: TJump;
@@ -187,8 +188,9 @@ begin
   Move(LEAVE_CODE, Counter.Leave, SizeOf(LEAVE_CODE));
   Counter.Release:= GetProcAddress(GetModuleHandle(kernel32), 'ReleaseSemaphore');
   if not DuplicateHandle(GetCurrentProcess, GSemaphore, pProcess, @Counter.Semaphore, 0, False, DUPLICATE_SAME_ACCESS) then Exit;
-  var Code: Pointer:= VirtualAllocEx(pProcess, nil, SizeOf(Counter), MEM_COMMIT or MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+  var Code: Pointer:= VirtualAllocEx(pProcess, nil, SizeOf(Counter), MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
   if (Code = nil) or not WriteProcessMemory(pProcess, Code, @Counter, SizeOf(Counter), Done) then Exit;
+  if not VirtualProtectEx(pProcess, Code, SizeOf(Counter), PAGE_EXECUTE_READ, Before) then Exit;
   Move(JUMP, New.Code, SizeOf(JUMP));
   New.Target:= Code;
   Result:= PutEntry(pProcess, New);
@@ -244,7 +246,7 @@ begin
   FReady.Free;
 end;
 
-procedure TWatcher.Execute;
+procedure TWatcher.Execute;  // dl:ok exception-escapes-thread@6b59 -- REVIEWED 2026-12-28 GUITEST311: only Windows calls, none of them raises
 var
   Msg: TMsg;
 begin

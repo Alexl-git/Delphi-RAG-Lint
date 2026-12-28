@@ -35,7 +35,7 @@ type
     function FileDialog(const pButton, pPath: string): string;
     procedure Quit;
   public
-    /// <summary>True: the editor uses the atom table of the tester also on the interactive station, for a test that looks into the table.</summary>
+    /// <summary>True: the editor uses the atom table of the tester, for a test that looks into the table.</summary>
     class var SharesAtoms: Boolean;
     /// <summary>Starts the editor and waits for its main window.</summary>
     /// <param name="pArgs">Its command line.</param>
@@ -306,8 +306,8 @@ begin
     TerminateProcess(FProcess, 1); // suspended: it has no window and no atom yet
     RaiseLastOSError(Error);
   end;
-  { the atom table of the user is not touched, however the editor ends }
-  if TDLGuiStop.Interactive and not SharesAtoms then TDLJobAtoms.OwnTable(FProcess);
+  { an editor that is killed leaves nothing in the table of the station }
+  if not SharesAtoms then TDLJobAtoms.OwnTable(FProcess);
   ResumeThread(Pi.hThread);
   CloseHandle(Pi.hThread);
   FMain:= if TGuiWin.Planted('nomain') then 0 else WaitCls(CLS_MAIN, STEP_SEC);
