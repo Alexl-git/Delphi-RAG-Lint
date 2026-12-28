@@ -182,7 +182,7 @@ begin
   var Dir: string:= P('prj');
   var Db: string:= TGuiStage.Project(Dir, if Planted('othercode') then FIX_PAS else WORK_PAS, FIX_DFM);
   Check('fixture.index', TFile.Exists(Db));
-  Check('engine.migrate_members', Match(TDLProcess.Run(TGuiStage.Engine, ['info', '--json']).StdOut, '"migrate_members"\s*:\s*true'));
+  Check('engine.migrate_members', Match(TDLProcess.Run(TGuiStage.Engine, [if Planted('oldengine') then 'rules' else 'info', '--json']).StdOut, '"migrate_members"\s*:\s*true'));
   var Book: string:= Put('rules\Fix.rules', WORK_BOOK);
   var Ed: TGuiEditor:= TGuiEditor.Create([Book, '--project-db', Db]);
   try

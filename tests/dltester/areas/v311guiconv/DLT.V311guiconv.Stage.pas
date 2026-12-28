@@ -81,6 +81,7 @@ const
 implementation
 
 uses
+  DLT.V311guiconv.Win,
   Winapi.Windows,
   System.Classes,
   System.IOUtils,
@@ -241,6 +242,7 @@ begin
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(pDir, 'FixUnit.dfm'), pDfm);
   Reindex(pDir);
   Result:= TPath.Combine(pDir, '_D-RAG\Fix.sqlite');
+  if TGuiWin.Planted('noindex') then TFile.Delete(Result);
 end;
 
 end.
