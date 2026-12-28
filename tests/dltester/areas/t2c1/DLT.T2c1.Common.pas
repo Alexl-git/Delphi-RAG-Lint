@@ -85,7 +85,10 @@ class function TT2c.Fired(const pText, pRule: string): TArray<Integer>;
 begin
   var Seen: TList<Integer>:= TList<Integer>.Create;
   try
-    for var M: TMatch in TRegEx.Matches(pText, ':(\d+):\d+\s+\[\w+\]\s+' + TRegEx.Escape(pRule) + ':') do
+    { --json has every finding; the text of lint-all joins equal ones of a file since 2.11 }
+    var Finding: string:= if pText.Contains('"start_line"') then '"rule":\s*"' + TRegEx.Escape(pRule) + '"[^{}]*?"start_line":\s*(\d+)'
+      else ':(\d+):\d+\s+\[\w+\]\s+' + TRegEx.Escape(pRule) + ':';
+    for var M: TMatch in TRegEx.Matches(pText, Finding) do
     begin
       var N: Integer:= StrToInt(M.Groups[1].Value);
       if not Seen.Contains(N) then
