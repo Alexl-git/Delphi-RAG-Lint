@@ -15,6 +15,7 @@ interface
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Report.FormPicture,
   DRagLint.Report.FormSource,
@@ -95,6 +96,8 @@ type
     /// <summary>Controls a rule would look at and could not judge: one line for each reason, with the names. Nil in a check with a change, which says
     /// in Notes what it can no longer judge.</summary>
     NotJudged: TArray<string>;
+    /// <summary>The same with the names of all controls, for a program that reads the report; NotJudged names the first five.</summary>
+    NotJudgedAll: TArray<string>;
     /// <summary>The file with the page of this form; set by the caller that writes it.</summary>
     Page: string;
   end;
@@ -123,6 +126,22 @@ type
     IsOurs: TPredicate<string>;
   end;
 
+  /// <summary>How many texts of the forms were compared with their room, and why the others were not.</summary>
+  /// <remarks>A text counts once, on the form or frame whose file holds the control.</remarks>
+  TFormCheckTexts = record
+    /// <summary>Texts that were measured.</summary>
+    Measured: Integer;
+    /// <summary>Data fields and labels whose text the program sets: only the height of a line was compared.</summary>
+    HeightOnly: Integer;
+    /// <summary>Texts that were not compared.</summary>
+    NotMeasured: Integer;
+    /// <summary>The reasons for them with the number of texts, the most frequent first.</summary>
+    Reasons: TArray<TPair<string, Integer>>;
+    /// <summary>All of it in one line.</summary>
+    /// <returns>Without a full stop; '' when no text was looked at.</returns>
+    function InWords: string;
+  end;
+
   /// <summary>The answer.</summary>
   TFormCheckReport = record
     /// <summary>The index of the project.</summary>
@@ -134,6 +153,8 @@ type
     /// <summary>Forms that could not be read (nothing is known about them), and forms of which a part is missing: findings on these can be
     /// missing or wrong.</summary>
     Gaps: TArray<TFormGap>;
+    /// <summary>The texts that were compared with their room; empty in a check with a change.</summary>
+    Texts: TFormCheckTexts;
     /// <summary>What else lint-all said: a rule that did not run, a finding that is on no form.</summary>
     Notes: TArray<string>;
     /// <summary>The changes that were tried; nil in a check of the forms as they are.</summary>
@@ -160,13 +181,13 @@ uses
   System.JSON,
   System.Math,
   System.StrUtils,
-  System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.Lint.Config,
   DRagLint.Lint.RuleCatalog,
   DRagLint.Report.FindingsSource,
   DRagLint.V151.Api,
   DRagLint.V300.VisualChecks,
+  DRagLint.V300.VisualCut,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts;
 
@@ -191,6 +212,9 @@ type
     FChecks: TArray<IVisualCheck>;
     FSeverity: TDictionary<string, string>; { by rule }
     FRaw: TObjectDictionary<string, TList<TRawFinding>>; { by form file, lower case }
+    FReasons: TDictionary<string, Integer>; { texts not measured, by reason }
+    procedure CountTexts(const pLook: TVisualLook);
+    procedure SortReasons;
 
     procedure ReadRules;
     procedure ReadFindings;
@@ -201,7 +225,7 @@ type
     function RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
     procedure Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
     procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
-    function NotJudged(const pForm: TVisualForm): TArray<string>;
+    procedure ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure Visit(const pForm: TVisualForm);
     procedure NameTheRest;
   public
@@ -209,6 +233,25 @@ type
     destructor Destroy; override;
     function Run: TFormCheckReport;
   end;
+
+function TFormCheckTexts.InWords: string;
+const
+  NAMED = 6;
+begin
+  if Measured + HeightOnly + NotMeasured = 0 then
+    Exit('');
+  Result:= Format('texts: %d measured, %d compared in height only (data, or a text the program sets), %d not measured', [Measured, HeightOnly, NotMeasured]);
+  var Rest:= NotMeasured;
+  for var I:= 0 to Min(NAMED, Length(Reasons)) - 1 do
+  begin
+    Result:= Result + Format('%s%d: %s', [if I = 0 then ' (' else '; ', Reasons[I].Value, Reasons[I].Key]);
+    Dec(Rest, Reasons[I].Value);
+  end;
+  if Rest > 0 then
+    Result:= Result + Format('; %d for other reasons', [Rest]);
+  if Reasons <> nil then
+    Result:= Result + ')';
+end;
 
 function TFormCheckReport.FindingCount: Integer;
 begin
@@ -232,6 +275,7 @@ begin
   FOptions:= pOptions;
   FReport.DbPath:= pOptions.DbPath;
   FRaw:= TObjectDictionary<string, TList<TRawFinding>>.Create([doOwnsValues]);
+  FReasons:= TDictionary<string, Integer>.Create;
 
   FSeverity:= TDictionary<string, string>.Create;
 end;
@@ -242,6 +286,7 @@ begin
   FHold:= nil;
   FSeverity.Free;
 
+  FReasons.Free;
   FRaw.Free;
   inherited;
 end;
@@ -445,17 +490,51 @@ begin
   pResult:= Changed;
 end;
 
+{ A finding of another form about the same text is not counted here: a check is asked for the controls of its form only. }
+procedure TFormCheck.CountTexts(const pLook: TVisualLook);
+const
+  HIDDEN = ' has Visible = False';
+begin
+  Inc(FReport.Texts.Measured, pLook.MeasuredCount(False));
+  Inc(FReport.Texts.HeightOnly, pLook.MeasuredCount(True));
+  for var Item in pLook.NotJudged do
+  begin
+    if not MatchStr(Item.Rule, [RULE_TEXT_CUT, RULE_CAPTION_CUT]) then
+      Continue;
+    Inc(FReport.Texts.NotMeasured);
+    var Why:= Item.Why;
+    if EndsText(HIDDEN, Why) then { the name of the hidden control or parent stands before it }
+      Why:= 'the control or a parent' + HIDDEN;
+    var Count: Integer;
+    if not FReasons.TryGetValue(Why, Count) then
+      Count:= 0;
+    FReasons.AddOrSetValue(Why, Count + 1);
+  end;
+end;
+
+procedure TFormCheck.SortReasons;
+begin
+  FReport.Texts.Reasons:= FReasons.ToArray;
+  TArray.Sort<TPair<string, Integer>>(FReport.Texts.Reasons, TComparer<TPair<string, Integer>>.Construct(
+    function(const pLeft, pRight: TPair<string, Integer>): Integer
+    begin
+      Result:= pRight.Value - pLeft.Value;
+      if Result = 0 then
+        Result:= CompareText(pLeft.Key, pRight.Key);
+    end));
+end;
+
 { One line for each reason, in the order of the form. A control that several rules could not judge is named once. }
-function TFormCheck.NotJudged(const pForm: TVisualForm): TArray<string>;
+procedure TFormCheck.ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
 const
   NAMED = 5;
 begin
-  Result:= nil;
   var Look:= TVisualLook.Create;
   var Controls:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   try
     for var Check in FChecks do
       Check.Look(pForm, Look);
+    CountTexts(Look);
     var Reasons: TArray<string>:= nil;
     for var Item in Look.NotJudged do
     begin
@@ -475,7 +554,8 @@ begin
       var Names:= string.Join(', ', Keys.ToStringArray, 0, Min(NAMED, Keys.Count));
       if Keys.Count > NAMED then
         Names:= Format('%s and %d more', [Names, Keys.Count - NAMED]);
-      Result:= Result + [Format('%s: %s', [Names, Reason])];
+      pResult.NotJudged:= pResult.NotJudged + [Format('%s: %s', [Names, Reason])];
+      pResult.NotJudgedAll:= pResult.NotJudgedAll + [Format('%s: %s', [string.Join(', ', Keys.ToStringArray), Reason])];
     end;
   finally
     Controls.Free;
@@ -505,7 +585,7 @@ begin
       Exit;
     Describe(pForm, Raw, Form);
     if pForm.RootKind <> rkDataModule then
-      Form.NotJudged:= NotJudged(pForm);
+      ReadNotJudged(pForm, Form);
   end;
   FReport.Forms:= FReport.Forms + [Form];
 end;
@@ -535,6 +615,7 @@ begin
   FChecks:= AllVisualChecks(FRun);
   FRun.ForEach(Visit);
   NameTheRest;
+  SortReasons;
   Result:= FReport;
 end;
 

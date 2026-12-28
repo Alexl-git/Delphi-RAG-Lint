@@ -29,6 +29,8 @@ type
     Font: TVisualFont;
     /// <summary>The line of the form file the text is written in; 0 = that of the control.</summary>
     Line: Integer;
+    /// <summary>The control has a text of this kind, and it was compared with its room.</summary>
+    Looked: Boolean;
   end;
 
   /// <summary>The judgements.</summary>
@@ -42,6 +44,13 @@ type
     /// <param name="pLimit">The smallest number of pixel rows that counts.</param>
     /// <returns>Nothing for a class other than TEdit, TMaskEdit, TDBEdit and TDBText, and for one that takes the height it needs.</returns>
     class function OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
+    /// <summary>Is a label of a fixed size lower than a line of its font? For a label whose text is not known.</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">A TLabel or TStaticText with its layout calculated and with AutoSize = False.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixel rows that counts.</param>
+    /// <returns>The answer; Looked = False for a control without a place.</returns>
+    class function OfUnknownText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
     /// <summary>Is the caption beside or below a picture cut?</summary>
     /// <param name="pMeter">Measures texts.</param>
     /// <param name="pObj">Any object with its layout calculated.</param>
@@ -116,17 +125,10 @@ begin
   end;
 end;
 
-class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+{ Compares a line of the font with pRoom pixel rows. A text that does not start at the top loses rows on both sides; the empty rows over the letters are used up first. }
+function LineLoss(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit, pRoom: Integer; pFromTop: Boolean): TVisualTextLoss;
 begin
   Result:= Default(TVisualTextLoss);
-  var IsEdit:= MatchText(pObj.ClsName, EDITS);
-  if not IsEdit and not SameText(pObj.ClsName, DATA_TEXT) then
-    Exit;
-  var Border:= if IsEdit then BorderOf(pObj) else 0;
-  { a known default is AutoSize = True for an edit and False for a data field }
-  var ByItself: Boolean:= if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
-  if ByItself and (Border > 0) or ByItself and not IsEdit or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
-    Exit;
   var Font: TVisualFontAnswer;
   if not FontOf(pObj, pPixelsPerInch, Result, Font) then
     Exit;
@@ -136,12 +138,36 @@ begin
     Result.NotJudged:= FontMissing(Font.Font);
     Exit;
   end;
-  var Room:= Max(0, pObj.Bounds.Rect.Height - 2 * Border);
-  var Lost:= Size.Ink.Bottom - Room;
+  Result.Looked:= True;
+  var Lost:= (if pFromTop then Size.Ink.Bottom else Size.Ink.Height) - pRoom;
   if Lost < pLimit then
     Exit;
   Result.Font:= Font.Font;
-  Result.Text:= Format(': a line of its font is %d px high and has room for %d px: %d rows of its pixels are cut', [Size.LineHeight, Room, Lost]);
+  Result.Text:= Format(': a line of its font is %d px high and has room for %d px: %d rows of its pixels are cut', [Size.LineHeight, pRoom, Lost]);
+end;
+
+class function TVisualFieldText.OfUnknownText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit(Default(TVisualTextLoss));
+  Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, pObj.Bounds.Rect.Height, MatchText(pObj.Text('Layout'), ['', 'tlTop']));
+end;
+
+class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var IsEdit:= MatchText(pObj.ClsName, EDITS);
+  if not IsEdit and not SameText(pObj.ClsName, DATA_TEXT) then
+    Exit;
+  var Border:= if IsEdit then BorderOf(pObj) else 0;
+  { a known default is AutoSize = True for an edit and False for a data field }
+  var ByItself: Boolean:= if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
+  if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit;
+  if ByItself and (not IsEdit or (Border > 0)) then
+    Result.Looked:= True { it takes the height it needs }
+  else
+    Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, Max(0, pObj.Bounds.Rect.Height - 2 * Border), True);
 end;
 
 type
@@ -196,6 +222,7 @@ begin
     Result.NotJudged:= FontMissing(Font.Font);
     Exit;
   end;
+  Result.Looked:= True;
   Result.Font:= Font.Font;
   var Place:= pObj.Bounds.Rect;
   var Head:= Format(' with a picture of %d px and a gap of %d px): the text ''%s'' is ', [Block.Picture, Block.Gap, Shown]);

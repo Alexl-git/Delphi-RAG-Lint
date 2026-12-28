@@ -67,6 +67,7 @@ type
   strict private
     FFindings: TList<TVisualFinding>;
     FNotJudged: TDictionary<string, TVisualNotJudged>;
+    FMeasured: TDictionary<Integer, Boolean>;
     class function KeyOf(const pRule: string; pObjNo: Integer): string; static;
   public
     /// <summary>Constructor: creates an empty answer.</summary>
@@ -82,6 +83,14 @@ type
     /// <param name="pObj">The object.</param>
     /// <param name="pWhy">The reason, without a full stop.</param>
     procedure AddNotJudged(const pRule: string; const pObj: TVisualObject; const pWhy: string);
+    /// <summary>A rule about texts says that it measured the text of an object, whatever came out.</summary>
+    /// <param name="pObj">The object. One that is given twice counts once.</param>
+    /// <param name="pHeightOnly">The text is not known, data or a text that code sets: only the height of a line was compared.</param>
+    procedure AddMeasured(const pObj: TVisualObject; pHeightOnly: Boolean = False);
+    /// <summary>The number of objects given to AddMeasured.</summary>
+    /// <param name="pHeightOnly">Those of which only the height was compared, or all others.</param>
+    /// <returns>0 when no rule about texts looked.</returns>
+    function MeasuredCount(pHeightOnly: Boolean): Integer;
     /// <summary>Could one of the objects of a finding not be judged by its rule in this look?</summary>
     /// <param name="pFinding">A finding of another look at the same form.</param>
     /// <returns>True when nothing can be said about it here.</returns>
@@ -265,10 +274,12 @@ begin
   inherited Create;
   FFindings:= TList<TVisualFinding>.Create;
   FNotJudged:= TDictionary<string, TVisualNotJudged>.Create;
+  FMeasured:= TDictionary<Integer, Boolean>.Create;
 end;
 
 destructor TVisualLook.Destroy;
 begin
+  FMeasured.Free;
   FNotJudged.Free;
   FFindings.Free;
   inherited;
@@ -292,6 +303,19 @@ begin
   Item.Key:= pObj.Key;
   Item.Why:= pWhy;
   FNotJudged.AddOrSetValue(KeyOf(pRule, pObj.Index), Item);
+end;
+
+procedure TVisualLook.AddMeasured(const pObj: TVisualObject; pHeightOnly: Boolean);
+begin
+  FMeasured.AddOrSetValue(pObj.Index, pHeightOnly);
+end;
+
+function TVisualLook.MeasuredCount(pHeightOnly: Boolean): Integer;
+begin
+  Result:= 0;
+  for var HeightOnly in FMeasured.Values do
+    if HeightOnly = pHeightOnly then
+      Inc(Result);
 end;
 
 function TVisualLook.LeavesOpen(const pFinding: TVisualFinding): Boolean;

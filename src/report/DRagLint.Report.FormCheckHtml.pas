@@ -242,6 +242,8 @@ begin
   FText.AppendFormat('<header><h1>%s: %s</h1><p class="muted">%s. Drawn from the form files, not from the running program: colours, images and data are missing.</p>' + LF,
     [FORM_CHECK_TITLE, HtmlEscape(Subject), Summary]);
   AddWhatIf;
+  if (FOnly = ALL_FORMS) and (FReport.Texts.InWords <> '') then
+    FText.AppendFormat('<p class="muted">%s.</p>' + LF, [HtmlEscape(FReport.Texts.InWords)]);
   FText.Append('</header><main>' + LF);
   AddOverview;
   for var I:= 0 to High(FReport.Forms) do

@@ -22,6 +22,18 @@ type
   /// <param name="pForm">The form with its layout calculated; freed by the caller afterwards.</param>
   TVisualVisit = procedure(const pForm: TVisualForm) of object;
 
+  /// <summary>What code does with a control: sets its text; its size; its place, parent or order; its font; shows or hides it; hands it to a
+  /// routine or puts it into a list; names it in a with statement.</summary>
+  TCodeChange = (ccText, ccSize, ccPlace, ccFont, ccShown, ccHanded, ccWith);
+
+  /// <summary>Several of them.</summary>
+  TCodeChanges = set of TCodeChange;
+
+const
+  /// <summary>What makes the text, the font or the size of a control another one than in the form file.</summary>
+  LOOK_CHANGES = [ccText, ccSize, ccFont, ccHanded, ccWith];
+
+type
   /// <summary>The forms of one project for the visual rules.</summary>
   /// <remarks>Reads the form files and units once, in Create. Not thread-safe.</remarks>
   TVisualRun = class
@@ -32,6 +44,7 @@ type
       { One write of a property in code: `Form2.Label1.Caption:= ..` gives Name = label1, Before = form2. }
       TCodeWrite = record
         FilePath, Before: string;
+        What: TCodeChange;
       end;
     var
       FProject: TV151ProjectCtx;
@@ -51,9 +64,9 @@ type
     function IsCreated(const pClass: string): Boolean;
     procedure GiveDefaultStyle(const pForm: TVisualForm);
     procedure LoadWrites;
-    procedure AddWrite(const pPath, pReceiver: string);
-    function HandedOn(const pUnit, pName: string): Boolean;
-    function WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): Boolean;
+    procedure AddWrite(const pPath, pReceiver, pName: string);
+    function HandedOn(const pUnit, pName: string): TCodeChanges;
+    function WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): TCodeChanges;
   public
     /// <summary>Reads the project.</summary>
     /// <param name="pCtx">The project; Store must be a SQLite index.</param>
@@ -79,6 +92,16 @@ type
     /// <returns>True for a write of such a property (index), and when its form's unit or that of an ancestor or frame names it
     /// in a with statement or hands it to a routine (source text).</returns>
     function ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    /// <summary>What code does with the control, for a check that only some of it concerns.</summary>
+    /// <param name="pForm">The form.</param>
+    /// <param name="pObj">An object of it.</param>
+    /// <param name="pWanted">What the caller asks for.</param>
+    /// <returns>The part of pWanted that was found. Where: see ChangedInCode.</returns>
+    function ChangesInCode(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TCodeChanges;
+    /// <summary>The first of the changes in words.</summary>
+    /// <param name="pChanges">From ChangesInCode.</param>
+    /// <returns>A sentence without a full stop, 'code sets its text' for example; '' for an empty set.</returns>
+    class function InWords(pChanges: TCodeChanges): string; static;
     /// <summary>The place of the text of a control, when everything it depends on is known.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">An object of it.</param>
@@ -139,17 +162,26 @@ const
   PIXELS_PER_INCH = 'PixelsPerInch';
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
-  { the classes whose text was compared with the drawn control }
-  MEASURED: array[0..12] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
-    'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
+  { the classes whose text was compared with the drawn control; TDBCheckBox and TDBRadioGroup leave the drawing to the same ancestor as TCheckBox and TRadioGroup }
+  MEASURED: array[0..14] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+    'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
   DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',
     'Font.', 'Style.', 'Properties.', 'ShowAccelChar');
-  SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, '''') FROM refs r JOIN files f ON f.id = r.file_id ' +
+  SQL_WRITES = 'SELECT f.path, COALESCE(r.receiver_text, ''''), LOWER(r.name_text) FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE COALESCE(r.receiver_text, '''') <> '''' AND ' +
     '(((r.kind = ''write'' OR r.access_mode = ''write'') AND LOWER(r.name_text) IN (''caption'', ''text'', ''width'', ''height'', ''boundsrect'', ' +
-    '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'')) ' +
-    'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign''))';
+    '''align'', ''autosize'', ''wordwrap'', ''font'', ''style'', ''parentfont'', ''name'', ''size'', ''action'', ''properties'', ''stylecontroller'', ' +
+    '''visible'', ''left'', ''top'', ''parent'', ''anchors'')) ' +
+    'OR LOWER(r.name_text) IN (''setbounds'', ''settextbuf'', ''assign'', ''show'', ''hide'', ''bringtofront'', ''sendtoback''))';
+  { what a write of a property or a call of a method changes; every other name of SQL_WRITES is about the font }
+  TEXT_NAMES: array[0..3] of string = ('caption', 'text', 'action', 'settextbuf');
+  SIZE_NAMES: array[0..6] of string = ('width', 'height', 'boundsrect', 'align', 'autosize', 'wordwrap', 'setbounds');
+  PLACE_NAMES: array[0..5] of string = ('left', 'top', 'parent', 'anchors', 'bringtofront', 'sendtoback');
+  SHOWN_NAMES: array[0..2] of string = ('visible', 'show', 'hide');
+  FONT_PART = 'font';
+  WORDS: array[TCodeChange] of string = ('code sets its text', 'code sets its size', 'code sets its place', 'code sets its font', 'code shows or hides it',
+    'code hands it to a routine or puts it into a list', 'code names it in a with statement');
 
 constructor TVisualRun.Create(const pCtx: TV151ProjectCtx);
 begin
@@ -287,7 +319,7 @@ begin
   try
     while not Query.Eof do
     begin
-      AddWrite(Query.Fields[0].AsString, Query.Fields[1].AsString);
+      AddWrite(Query.Fields[0].AsString, Query.Fields[1].AsString, Query.Fields[2].AsString);
       Query.Next;
     end;
   finally
@@ -295,9 +327,27 @@ begin
   end;
 end;
 
-{ Every part of the receiver counts: the label of `Form2.Label1.Font` is its second one. }
-procedure TVisualRun.AddWrite(const pPath, pReceiver: string);
+{ `Label1.Font.Height:= 12` is about the font, `Memo1.Lines.Assign(..)` about the text. }
+function ChangeOf(const pReceiver, pName: string): TCodeChange;
 begin
+  if EndsText('.' + FONT_PART, pReceiver) then
+    Result:= ccFont
+  else if MatchStr(pName, TEXT_NAMES) or (pName = 'assign') and pReceiver.Contains('.') then
+    Result:= ccText
+  else if MatchStr(pName, SIZE_NAMES) then
+    Result:= ccSize
+  else if MatchStr(pName, PLACE_NAMES) then
+    Result:= ccPlace
+  else if MatchStr(pName, SHOWN_NAMES) then
+    Result:= ccShown
+  else
+    Result:= ccFont;
+end;
+
+{ Every part of the receiver counts: the label of `Form2.Label1.Font` is its second one. }
+procedure TVisualRun.AddWrite(const pPath, pReceiver, pName: string);
+begin
+  var What:= ChangeOf(pReceiver, pName);
   var Before:= '';
   for var Part in pReceiver.Split(['.']) do
   begin
@@ -313,6 +363,7 @@ begin
     var Write: TCodeWrite;
     Write.FilePath:= LowerCase(pPath);
     Write.Before:= Before;
+    Write.What:= What;
     Writes.Add(Write);
     Before:= Name;
   end;
@@ -392,17 +443,16 @@ begin
 end;
 
 { A name in another unit is this control only behind a name that is not another form of the project: `Form2.Label1`. }
-function TVisualRun.WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): Boolean;
+function TVisualRun.WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): TCodeChanges;
 begin
-  Result:= False;
+  Result:= [];
   var Writes: TList<TCodeWrite>;
   if not FWrites.TryGetValue(LowerCase(pObj.ObjName), Writes) then
     Exit;
   for var Write in Writes do
-    if MatchText(Write.FilePath, pUnits) then
-      Exit(True)
-    else if (Write.Before <> '') and (SameText(Write.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(Write.Before)) then
-      Exit(True);
+    if MatchText(Write.FilePath, pUnits) or
+      (Write.Before <> '') and (SameText(Write.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(Write.Before)) then
+      Include(Result, Write.What);
 end;
 
 { Is the name behind pBefore one in a list in brackets? A declaration `Label1, Label2: TLabel;` has no bracket, a comparison hands nothing on. }
@@ -414,9 +464,9 @@ begin
 end;
 
 { `with Label1 do`, `Translate(Label1)`, `[Label1, Label2]`: what happens to the control there is not followed. }
-function TVisualRun.HandedOn(const pUnit, pName: string): Boolean;
+function TVisualRun.HandedOn(const pUnit, pName: string): TCodeChanges;
 begin
-  Result:= False;
+  Result:= [];
   var Source:= FIndex.TextOf(pUnit);
   for var Place in Source.Places(pName) do
   begin
@@ -427,23 +477,34 @@ begin
     var After:= (Line.Substring(Place.Col - 1 + pName.Length) + ' ' + Source.CodeOf(Place.Line + 1, Place.Line + 1)).TrimLeft;
     if After.StartsWith('.') or After.StartsWith(':') then
       Continue;
-    if EndsText('with', Before) or StartsText('do', After) or After.StartsWith(']') then
-      Exit(True);
-    if (After.StartsWith(')') or After.StartsWith(',')) and IsArgument(Before) then
-      Exit(True);
+    if EndsText('with', Before) or StartsText('do', After) then
+      Include(Result, ccWith)
+    else if After.StartsWith(']') or (After.StartsWith(')') or After.StartsWith(',')) and IsArgument(Before) then
+      Include(Result, ccHanded);
   end;
+end;
+
+function TVisualRun.ChangesInCode(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TCodeChanges;
+begin
+  if pObj.ObjName = '' then
+    Exit([]);
+  var Units:= UnitsOf(pObj, pForm);
+  Result:= WrittenFor(pForm, Units, pObj) * pWanted;
+  if pWanted * [ccHanded, ccWith] <> [] then
+    for var CodeUnit in Units do
+      Result:= Result + HandedOn(CodeUnit, pObj.ObjName) * pWanted;
 end;
 
 function TVisualRun.ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
-  if pObj.ObjName = '' then
-    Exit(False);
-  var Units:= UnitsOf(pObj, pForm);
-  Result:= WrittenFor(pForm, Units, pObj);
-  if not Result then
-    for var CodeUnit in Units do
-      if HandedOn(CodeUnit, pObj.ObjName) then
-        Exit(True);
+  Result:= (ChangesInCode(pForm, pObj, LOOK_CHANGES - [ccHanded, ccWith]) <> []) or (ChangesInCode(pForm, pObj, [ccHanded, ccWith]) <> []);
+end;
+
+class function TVisualRun.InWords(pChanges: TCodeChanges): string;
+begin
+  Result:= '';
+  for var Change in pChanges do
+    Exit(WORDS[Change]);
 end;
 
 function HasWholeFont(const pObj: TVisualObject): Boolean;

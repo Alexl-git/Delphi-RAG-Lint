@@ -111,6 +111,12 @@ type
     Role: TVisualRole;
   end;
 
+  TStandardClass = record
+    ClsName: string;
+    Above: string; { the ancestors, nearest first }
+    Props: string; { name=default, .. }
+  end;
+
 const
   TABLE_FILE = 'visual-classes.json';
   WINDOWED_ROOT = 'TWinControl';
@@ -158,6 +164,58 @@ const
     (ClsName: 'TcxCustomGroupBox'; Role: vrGroup),
     (ClsName: 'TcxCustomTabControl'; Role: vrPages),
     (ClsName: 'TcxTabSheet'; Role: vrPage));
+  { The VCL classes of nearly every form, for a check without a library index: class, ancestors, published properties with their defaults. Delphi 5 to 13 agree on these. }
+  STANDARD: array[0..24] of TStandardClass = (
+    (ClsName: 'TLabel'; Above: 'TCustomLabel,TGraphicControl,TControl';
+      Props: 'AutoSize=True,WordWrap=False,Caption=,Layout=tlTop,Alignment=taLeftJustify,ShowAccelChar=True'),
+    (ClsName: 'TDBText'; Above: 'TCustomLabel,TGraphicControl,TControl';
+      Props: 'AutoSize=False,WordWrap=False'),
+    (ClsName: 'TStaticText'; Above: 'TCustomStaticText,TWinControl,TControl';
+      Props: 'AutoSize=True,BorderStyle=sbsNone,Caption='),
+    (ClsName: 'TButton'; Above: 'TCustomButton,TButtonControl,TWinControl,TControl';
+      Props: 'Caption='),
+    (ClsName: 'TBitBtn'; Above: 'TCustomBitBtn,TCustomButton,TButtonControl,TWinControl,TControl';
+      Props: 'Caption='),
+    (ClsName: 'TSpeedButton'; Above: 'TCustomSpeedButton,TGraphicControl,TControl';
+      Props: 'Caption='),
+    (ClsName: 'TCheckBox'; Above: 'TCustomCheckBox,TButtonControl,TWinControl,TControl';
+      Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TRadioButton'; Above: 'TButtonControl,TWinControl,TControl';
+      Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TDBCheckBox'; Above: 'TCustomCheckBox,TButtonControl,TWinControl,TControl';
+      Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TGroupBox'; Above: 'TCustomGroupBox,TCustomControl,TWinControl,TControl';
+      Props: 'Caption='),
+    (ClsName: 'TRadioGroup'; Above: 'TCustomRadioGroup,TCustomGroupBox,TCustomControl,TWinControl,TControl';
+      Props: 'Caption='),
+    (ClsName: 'TPanel'; Above: 'TCustomPanel,TCustomControl,TWinControl,TControl';
+      Props: 'AutoSize=False,BevelInner=bvNone,BevelOuter=bvRaised,BevelWidth=1,BorderWidth=0,BorderStyle=bsNone,Caption='),
+    (ClsName: 'TEdit'; Above: 'TCustomEdit,TWinControl,TControl';
+      Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TMaskEdit'; Above: 'TCustomMaskEdit,TCustomEdit,TWinControl,TControl';
+      Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TDBEdit'; Above: 'TCustomMaskEdit,TCustomEdit,TWinControl,TControl';
+      Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TMemo'; Above: 'TCustomMemo,TCustomEdit,TWinControl,TControl';
+      Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TDBMemo'; Above: 'TCustomMemo,TCustomEdit,TWinControl,TControl';
+      Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TComboBox'; Above: 'TCustomComboBox,TCustomCombo,TWinControl,TControl';
+      Props: ''),
+    (ClsName: 'TDBComboBox'; Above: 'TCustomComboBox,TCustomCombo,TWinControl,TControl';
+      Props: ''),
+    (ClsName: 'TListBox'; Above: 'TCustomListBox,TWinControl,TControl';
+      Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TDBGrid'; Above: 'TCustomDBGrid,TWinControl,TControl';
+      Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TPageControl'; Above: 'TCustomTabControl,TWinControl,TControl';
+      Props: ''),
+    (ClsName: 'TTabSheet'; Above: 'TWinControl,TControl';
+      Props: ''),
+    (ClsName: 'TBevel'; Above: 'TGraphicControl,TControl';
+      Props: ''),
+    (ClsName: 'TShape'; Above: 'TGraphicControl,TControl';
+      Props: ''));
   { The words of the table, in the order of TVisualRole. }
   ROLE_WORDS: array[TVisualRole] of string = ('opaque', 'non-visual', 'form', 'label', 'static-text', 'data-text', 'edit', 'button',
     'check', 'group', 'panel', 'pages', 'page', 'scroll', 'layout', 'repeater', 'bar', 'decoration', 'report', 'windowed', 'graphic');
@@ -402,18 +460,34 @@ begin
   end;
 end;
 
+{ The class without an index: one of STANDARD, or only its name. }
+function ChainAlone(const pClass: string): TDfmClassChain;
+begin
+  Result:= Default(TDfmClassChain);
+  Result.Names:= [pClass];
+  for var Row in STANDARD do
+    if SameText(Row.ClsName, pClass) then
+    begin
+      Result.Names:= Result.Names + Row.Above.Split([',']);
+      Result.Known:= True;
+      for var Part in Row.Props.Split([','], TStringSplitOptions.ExcludeEmpty) do
+      begin
+        var Prop:= Default(TDfmPublished);
+        Prop.Path:= Part.Substring(0, Part.IndexOf('='));
+        Prop.DefaultText:= Part.Substring(Part.IndexOf('=') + 1);
+        Result.PublishedProps:= Result.PublishedProps + [Prop];
+      end;
+      Exit;
+    end;
+end;
+
 function TVisualClassFactsReader.FactsOf(const pClass, pFormPath: string): TVisualClassFacts;
 begin
   var Key: string:= LowerCase(pFormPath + '|' + pClass);
   if FFacts.TryGetValue(Key, Result) then Exit;
   var Chains: TArray<TDfmClassChain>:= FChains.ChainsOf(pClass, pFormPath);
   if Chains = nil then
-  begin
-    { The table may know a class that no index has. }
-    var Alone: TDfmClassChain:= Default(TDfmClassChain);
-    Alone.Names:= [pClass];
-    Chains:= [Alone];
-  end;
+    Chains:= [ChainAlone(pClass)]; { the table may know a class that no index has }
   var All: TArray<TVisualClassFacts>:= nil;
   for var C: TDfmClassChain in Chains do All:= All + [FactsOfChain(pClass, C)];
   Result:= Merged(All);

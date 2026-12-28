@@ -284,8 +284,17 @@ begin
   if pWithChange then
     Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes))
   else
-    Result.AddPair('not_judged', TextsJson(pForm.NotJudged));
+    Result.AddPair('not_judged', TextsJson(pForm.NotJudgedAll));
   Result.AddPair('findings', Findings);
+end;
+
+function CountsJson(const pTexts: TFormCheckTexts): TJSONObject;
+begin
+  var Reasons:= TJSONArray.Create;
+  for var Reason in pTexts.Reasons do
+    Reasons.AddElement(TJSONObject.Create.AddPair('why', Reason.Key).AddPair('count', TJSONNumber.Create(Reason.Value)));
+  Result:= TJSONObject.Create.AddPair('measured', TJSONNumber.Create(pTexts.Measured)).AddPair('height_only', TJSONNumber.Create(pTexts.HeightOnly))
+    .AddPair('not_measured', TJSONNumber.Create(pTexts.NotMeasured)).AddPair('reasons', Reasons);
 end;
 
 function ReportJson(const pReport: TFormCheckReport): string;
@@ -295,6 +304,8 @@ begin
     Root.AddPair('schema', SCHEMA).AddPair('db', pReport.DbPath).AddPair('findings', TJSONNumber.Create(pReport.FindingCount));
     if pReport.WhatIf <> nil then
       Root.AddPair('what_if', TextsJson(pReport.WhatIf)).AddPair('new_findings', TJSONNumber.Create(pReport.NewCount));
+    if pReport.WhatIf = nil then
+      Root.AddPair('texts', CountsJson(pReport.Texts));
     var Rules:= TJSONArray.Create;
     Root.AddPair('rules', Rules);
     for var Rule in pReport.Rules do
@@ -342,6 +353,8 @@ begin
       Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Note in pReport.Notes do
       Text.Append('note: ').AppendLine(Note);
+    if pReport.Texts.InWords <> '' then
+      Text.AppendLine(pReport.Texts.InWords);
     Text.AppendLine(SummaryLine(pReport));
     Result:= Text.ToString;
   finally

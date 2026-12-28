@@ -126,6 +126,9 @@ const
   { TButton.Style = bsSplitButton, TcxGroupBox.Alignment = alTopCenter }
   STYLE_PLAIN = 'bsPushButton';
   GROUP_PLAIN = 'alTopLeft';
+  RUN_TIME_TEXT = 'its text is a number, a time or a placeholder that the program replaces';
+  LABELS: array[0..1] of string = ('TLabel', 'TStaticText');
+  PICTURE_BUTTONS: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
   NOUNS: array[TVisualRole] of string = ('', '', '', 'label', 'static text', '', '', 'button', 'check box', 'group box', '', '', '', '', '', '', '', '',
     '', '', '');
 
@@ -138,6 +141,7 @@ type
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     procedure CheckInherited(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     procedure CheckOther(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+    function CheckUnknownText(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
     procedure AddLoss(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pHead: string; const pLoss: TVisualTextLoss; const pLook: TVisualLook);
     function TextFor(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut; const pCause: string): string;
     function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
@@ -252,20 +256,21 @@ end;
 
 { ---------- filters ---------- }
 
-function DrawnOtherwise(const pObj: TVisualObject): Boolean;
+{ The value that makes the control draw its text in a way that was not measured; '' = none. }
+function DrawnOtherwise(const pObj: TVisualObject): string;
 begin
-  Result:= False;
+  Result:= '';
   for var Prop in pObj.Props do
   begin
     if MatchText(Prop.Text, ['False', '0', '-1', '', 'epNone', 'bkCustom', 'cxbkStandard']) then
       Continue;
     for var Name in OTHER_DRAWING do
       if SameText(Prop.Name, Name) or StartsText(Name + '.', Prop.Name) then
-        Exit(True);
+        Exit(Prop.Name);
     if (pObj.Facts.Role = vrButton) and SameText(Prop.Name, 'Style') and not SameText(Prop.Text, STYLE_PLAIN) then
-      Exit(True);
+      Exit(Prop.Name);
     if (pObj.Facts.Role = vrGroup) and SameText(Prop.Name, 'Alignment') and not SameText(Prop.Text, GROUP_PLAIN) then
-      Exit(True);
+      Exit(Prop.Name);
   end;
 end;
 
@@ -333,7 +338,9 @@ end;
 procedure TCutCheck.AddLoss(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pHead: string; const pLoss: TVisualTextLoss; const pLook: TVisualLook);
 begin
   if pLoss.NotJudged <> '' then
-    pLook.AddNotJudged(pRule, pObj, pLoss.NotJudged);
+    pLook.AddNotJudged(pRule, pObj, pLoss.NotJudged)
+  else if pLoss.Looked then
+    pLook.AddMeasured(pObj, pRule = RULE_TEXT_CUT);
   if pLoss.Text = '' then
     Exit;
   var Finding:= TVisualFinding.Make(pRule, pForm, pObj, pHead + pLoss.Text + Format('. Font: %s.', [FontText(pLoss.Font, pForm.PixelsPerInch.Value)]));
@@ -347,12 +354,19 @@ end;
 procedure TCutCheck.CheckOther(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
 begin
   var Pixels:= pForm.PixelsPerInch;
-  if (pObj.Shown <> vsShown) or not Pixels.Known or not TVisualRun.BelongsTo(pForm, pObj) or FRun.ChangedInCode(pForm, pObj) then
+  if (pObj.Shown <> vsShown) or not Pixels.Known or not TVisualRun.BelongsTo(pForm, pObj) then
     Exit;
   var Name:= if pObj.Key <> '' then pObj.Key else pObj.ClsName;
   if MatchStr(RULE_TEXT_CUT, FRules) then
-    AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), TVisualFieldText.OfLine(FRun.Meter, pObj, Pixels.Value, LimitOf(FRun, RULE_TEXT_CUT)), pLook);
-  if not MatchStr(RULE_CAPTION_CUT, FRules) then
+  begin
+    var Line:= TVisualFieldText.OfLine(FRun.Meter, pObj, Pixels.Value, LimitOf(FRun, RULE_TEXT_CUT));
+    if Line.Text <> '' then { the text is not known anyway }
+      Line.NotJudged:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES - [ccText]));
+    if Line.NotJudged <> '' then
+      Line.Text:= '';
+    AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), Line, pLook);
+  end;
+  if not MatchStr(RULE_CAPTION_CUT, FRules) or FRun.ChangedInCode(pForm, pObj) then
     Exit;
   var Limit:= LimitOf(FRun, RULE_CAPTION_CUT);
   if IsFixedText(pObj.Text('Caption')) then
@@ -468,9 +482,21 @@ class function TV300VisualCutRules.IsCut(const pRun: TVisualRun; const pForm: TV
 begin
   Result:= False;
   pNotJudged:= '';
-  if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) or DrawnOtherwise(pObj) or
-    not IsFixedText(pObj.Text('Caption')) then
+  pPlace:= Default(TVisualTextPlace);
+  if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup]) or (pObj.Text('Caption') = '') then
     Exit;
+  var Otherwise:= DrawnOtherwise(pObj);
+  if Otherwise <> '' then
+  begin
+    { a picture button is the matter of CheckOther }
+    pNotJudged:= if MatchText(pObj.ClsName, PICTURE_BUTTONS) and SameText(Otherwise, 'Glyph.Data') then '' else Format('how %s draws its text with %s was not measured', [pObj.ClsName, Otherwise]);
+    Exit;
+  end;
+  if not IsFixedText(pObj.Text('Caption')) then
+  begin
+    pNotJudged:= RUN_TIME_TEXT;
+    Exit;
+  end;
   pPlace:= pRun.PlaceOf(pForm, pObj);
   if not pPlace.Known or not pObj.Bounds.Known then
   begin
@@ -486,7 +512,30 @@ begin
   if IsCxLabel(pObj) then
     UseCxRoom(pPlace, pObj);
   pCut:= CutOf(pPlace, pPlace.Size, Across, Down, LimitOf(pRun, RuleOf(pObj)));
-  Result:= (pCut.Kind <> ckNone) and not pRun.ChangedInCode(pForm, pObj);
+  if pCut.Kind = ckNone then
+    Exit;
+  pNotJudged:= TVisualRun.InWords(pRun.ChangesInCode(pForm, pObj, LOOK_CHANGES));
+  Result:= pNotJudged = '';
+end;
+
+{ The text is not known: it is data of the program, or code sets it. The user sees nothing of the caption in the file, but a line must fit. }
+function TCutCheck.CheckUnknownText(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook): Boolean;
+begin
+  if not MatchText(pObj.ClsName, LABELS) or (pObj.Shown <> vsShown) or not pForm.PixelsPerInch.Known or (pObj.Flag('AutoSize') <> vaNo) or (DrawnOtherwise(pObj) <> '') then
+    Exit(False);
+  var Changes:= FRun.ChangesInCode(pForm, pObj, LOOK_CHANGES);
+  var Caption:= pObj.Text('Caption');
+  Result:= (ccText in Changes) or (Caption <> '') and (not IsFixedText(Caption) or IsPlaceholderCaption(Caption, pObj.ObjName, pObj.ClsName));
+  if not Result then
+    Exit;
+  var Loss:= TVisualFieldText.OfUnknownText(FRun.Meter, pObj, pForm.PixelsPerInch.Value, LimitOf(FRun, RULE_TEXT_CUT));
+  if Changes - [ccText] <> [] then
+  begin
+    Loss.Text:= '';
+    Loss.NotJudged:= TVisualRun.InWords(Changes - [ccText]);
+  end;
+  AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s, fixed size, %s)', [if pObj.Key <> '' then pObj.Key else NOUNS[pObj.Facts.Role], pObj.ClsName,
+    if ccText in Changes then TVisualRun.InWords([ccText]) else RUN_TIME_TEXT]), Loss, pLook);
 end;
 
 procedure TCutCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
@@ -499,15 +548,22 @@ begin
     CheckInherited(pForm, pObj, pLook);
     Exit;
   end;
+  if CheckUnknownText(pForm, pObj, pLook) then
+    Exit;
   var Place: TVisualTextPlace;
   var Cut: TVisualCut;
   var NotJudged: string;
   if not TV300VisualCutRules.FindCut(FRun, pForm, pObj, Place, Cut, NotJudged) then
   begin
+    if (NotJudged = '') and Place.Known and not Place.AutoSize then
+      NotJudged:= TVisualRun.InWords(FRun.ChangesInCode(pForm, pObj, [ccText]));
     if NotJudged <> '' then
-      pLook.AddNotJudged(Rule, pObj, NotJudged);
+      pLook.AddNotJudged(Rule, pObj, NotJudged)
+    else if Place.Known then
+      pLook.AddMeasured(pObj);
     Exit;
   end;
+  pLook.AddMeasured(pObj);
   pLook.Add(TVisualFinding.Make(Rule, pForm, pObj, TextFor(pForm, pObj, Place, Cut, CauseOf(pForm, pObj, Place, Cut))));
 end;
 
