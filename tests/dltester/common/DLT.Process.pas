@@ -69,6 +69,11 @@ type
   /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
   TDLProcess = class
   public
+    /// <summary>Runs pWork with this process at normal priority and puts the old priority back.</summary>
+    /// <param name="pWork">Starts the programs whose speed or priority the test judges.</param>
+    /// <remarks>A program started by an idle process is idle itself. Below a battery at idle priority on a full machine it can get no processor
+    /// time for seconds, and the test would judge the battery.</remarks>
+    class procedure AtNormalPriority(const pWork: TProc);
     /// <summary>Runs pExe with pArgs and waits for it (and its job) to end.</summary>
     /// <param name="pExe">Full path of the executable (or a name on PATH, e.g. 'cmd.exe').</param>
     /// <param name="pArgs">Arguments; one with whitespace or a quote is quoted with the MSVC
@@ -328,6 +333,17 @@ begin
 end;
 
 { TDLProcess }
+
+class procedure TDLProcess.AtNormalPriority(const pWork: TProc);
+begin
+  var Before: DWORD:= GetPriorityClass(GetCurrentProcess);
+  Win32Check(SetPriorityClass(GetCurrentProcess, NORMAL_PRIORITY_CLASS));
+  try
+    pWork();
+  finally
+    SetPriorityClass(GetCurrentProcess, Before);
+  end;
+end;
 
 class function TDLProcess.RulesOff: string;
 begin

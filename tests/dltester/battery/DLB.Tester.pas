@@ -69,11 +69,11 @@ type
     /// <summary>The categories it runs whole; empty when only a part runs, then its checks are not compared with the lists.</summary>
     Categories: TArray<string>;  // dl:ok public-field@e172 -- REVIEWED 2026-12-24 PARITY27: plain data carrier of the test driver, no invariant to guard
     /// <summary>The other processes of the same category and this one; 1 = it runs whole.</summary>
-    Parts: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
+    Parts: Integer;  // dl:ok public-field@cf8e -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
     /// <summary>Nothing else of this run beside it.</summary>
-    Alone: Boolean;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
+    Alone: Boolean;  // dl:ok public-field@65ee -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
     /// <summary>Seconds it is expected to take; long ones start first.</summary>
-    Expected: Double;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
+    Expected: Double;  // dl:ok public-field@0b59 -- REVIEWED 2026-12-27 TESTS311: plain data carrier of the test driver, no invariant to guard
     /// <summary>Cap in minutes.</summary>
     CapMin: Integer;  // dl:ok public-field@15c9 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Working folder.</summary>
@@ -84,6 +84,10 @@ type
     Log: string;  // dl:ok public-field@5e98 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>The process; nil before the start and after the end.</summary>
     Child: TDLBChild;  // dl:ok public-field@9686 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
+    /// <summary>It has written something. A tester writes its first lines before its first test, so one that is silent for minutes hangs in its start.</summary>
+    Spoke: Boolean;  // dl:ok public-field@1fa2 -- REVIEWED 2026-12-28 TESTS311: plain data carrier of the test driver, no invariant to guard
+    /// <summary>It was silent after its start, was ended and started once more.</summary>
+    Restarted: Boolean;  // dl:ok public-field@0ce2 -- REVIEWED 2026-12-28 TESTS311: plain data carrier of the test driver, no invariant to guard
     /// <summary>Counts. A shard that died or was killed counts as ONE failed test: how many it would have run is not known.</summary>
     Pass, Fail, Skip: Integer;  // dl:ok public-field@ce58, grouped-declaration@ce58 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard; REVIEWED 2026-12-24 SELFLZ26: the counters of one test result, always read together
     /// <summary>PASS, SKIP (nothing was checked), FAIL, TIMEOUT; '' = never ran.</summary>
@@ -136,6 +140,7 @@ type
     procedure WriteList(const pCategory: string; const pNames: TArray<string>);
     function UpdateLists: Integer;
     procedure CheckGoneCategories(const pAll: TArray<string>);
+    function EndedSilent(pShard: TDLBShard): Boolean;
     procedure RunShards;
     procedure Start(pShard: TDLBShard);
     procedure Reap(pShard: TDLBShard; pKilled: Boolean);
@@ -210,6 +215,9 @@ const
   EXIT_RED = 1;
   EXIT_FATAL = 2;
   SLICE_MS = 500;
+  { a tester that wrote nothing for this long hangs before its first line; on a full machine a start took up to 70 s }
+  SILENT_START_S = 300;
+  SILENT_START_ENV = 'DLBATTERY_SILENT_START_S'; { shorter in the test of this }
   MS_PER_MIN = 60_000;
   LISTING_LIMIT_MS = 300_000;
   MS_PER_SEC = 1000;
@@ -376,7 +384,7 @@ begin
       end;
 end;
 
-function TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>): TDLBShard;  // dl:ok boolean-flag-parameter@c90b -- REVIEWED 2026-12-24 PARITY27: a fact of the one caller (interactive shard), not a mode of the code
+function TDLBTesterRun.AddShard(const pName, pFilter: string; pGui: Boolean; const pCategories: TArray<string>): TDLBShard;  // dl:ok boolean-flag-parameter@2aa3 -- REVIEWED 2026-12-24 PARITY27: a fact of the one caller (interactive shard), not a mode of the code
 begin
   var S: TDLBShard:= TDLBShard.Create;
   Result:= S;
@@ -716,7 +724,8 @@ begin
   pShard.Child:= TDLBChild.Create;
   try
     var Args: TArray<string>:= ['--exitbehavior:Continue', '--xml:' + pShard.Xml];
-    pShard.Child.Start(FTesterExe, Args + pShard.Argv, pShard.Dir, pShard.Log, pShard.Log + '.err');
+    pShard.Child.OwnAtoms:= MatchText('--own-station', pShard.Argv); { it only starts the working tester; one that works finds no forms with a table of its own }
+  pShard.Child.Start(FTesterExe, Args + pShard.Argv, pShard.Dir, pShard.Log, pShard.Log + '.err');
   except
     on E: EOSError do
     begin
@@ -787,6 +796,27 @@ begin
   Result:= pShard.Alone or (pShard.Name = TIMING_SHARD) or FP4 and (pShard.Name = PARITY_SHARD);
 end;
 
+{ True = the shard was silent for too long after its start. It is ended; the first time it starts once more, the second time it has failed. }
+function TDLBTesterRun.EndedSilent(pShard: TDLBShard): Boolean;
+begin
+  var Limit: Integer:= StrToIntDef(GetEnvironmentVariable(SILENT_START_ENV), SILENT_START_S);
+  if pShard.Spoke or (pShard.Child.ElapsedMs < Int64(Limit) * MS_PER_SEC) then Exit(False);
+  pShard.Spoke:= (TDLBChild.ReadLog(pShard.Log) <> '') or (TDLBChild.ReadLog(pShard.Log + '.err') <> '');
+  if pShard.Spoke then Exit(False);
+  Result:= True;
+  pShard.Child.KillTree;
+  pShard.Seconds:= pShard.Child.ElapsedMs / MS_PER_SEC;
+  FreeAndNil(pShard.Child);
+  if pShard.Restarted then
+  begin
+    Dead(pShard, STATE_TIMEOUT, Format('wrote nothing for %d s after its start, twice: it hangs before its first line', [Limit]));
+    Exit;
+  end;
+  pShard.Restarted:= True;
+  Say(Format('RESTARTED %s shard=%s: it wrote nothing for %d s after its start, so it was ended and started once more', [FOpt.Tester, pShard.Name, Limit]));
+  Start(pShard);
+end;
+
 procedure TDLBTesterRun.RunShards;
 var
   Handles: TArray<THandle>;
@@ -821,6 +851,11 @@ begin
       for var S: TDLBShard in Running.ToArray do
       begin
         var Ended: Boolean:= S.Child.Wait(0);
+        if not Ended and EndedSilent(S) then
+        begin
+          if not Assigned(S.Child) then Running.Remove(S);
+          Continue;
+        end;
         var Late: Boolean:= not Ended and (S.Child.ElapsedMs >= Int64(S.CapMin) * MS_PER_MIN);
         if Late then S.Child.KillTree;
         if not (Ended or Late) then Continue;
@@ -884,6 +919,8 @@ begin
   if FSharded then
     Say(Format('DLTESTER %s shard=all tests=%d pass=%d fail=%d seconds=%s skip=%d', [FOpt.Tester, Tests, Pass, Tests - Pass - Skip,
       TDLBReport.N1(FLoad.RunSeconds), Skip]));
+  for var S: TDLBShard in FShards do
+    if S.Restarted then Say(Format('NOTE: shard %s was started twice: the first tester hung before its first line', [S.Name]));
   Say(Format('load: cpu %.0f %% (average of the whole run)', [Max(0.0, FLoad.RunPercent)]));
   if not FOpt.Quiet then
   begin
@@ -941,7 +978,7 @@ begin
     { every index a test builds leaves one entry in the rule cache: not in the user's own folder (2.8) }
     if GetEnvironmentVariable('DRAGLINT_RULE_CACHE_DIR') = '' then SetEnv('DRAGLINT_RULE_CACHE_DIR', TPath.Combine(FWork, 'rule-cache'));
     SetEnv('DLTESTER_ENGINE_EXE', TDLBEngine.Hermetic(FOpt.Exe, FWork));
-    Say(Format('NOTE: global atoms of this window station: %d of 16384 used; each shard gets a table of its own', [TDLJobAtoms.Used]));
+    Say(Format('NOTE: global atoms of this window station: %d of 16384 used', [TDLJobAtoms.Used]));
     Say(Format('NOTE: process-route engine: %s; mode=%s%s', [GetEnvironmentVariable('DLTESTER_ENGINE_EXE'), FMode,
       if FMode = MODE_INPROC then ' (TDLEngine.Run tests the engine code linked into the tester)' else '']));
     PrepareEvidence;

@@ -112,13 +112,13 @@ uses
   Winapi.Windows,
   DLB.Engine,
   DLB.Report,
-  DLB.Spawn;
+  DLB.Spawn,
+  DLT.Compiler;
 
 const
   EXIT_OK = 0;
   EXIT_FAILED = 1;
   EXIT_INPUT = 2;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EUREKA_DIR = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7';  // dl:ok hardcoded-absolute-path@9929 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EXIT_MARK = 'BUILD_EXITCODE=';
   GATE_ENV = 'DL_BUILD_GATE';
@@ -183,7 +183,7 @@ begin
   TDirectory.CreateDirectory(pWork);
   var Bat: string:= TPath.Combine(pWork, pName + '.bat');
   Result.LogFile:= TPath.Combine(pWork, pName + '.log');
-  TFile.WriteAllText(Bat, string.Join(#13#10, ['@echo off', 'call ' + InQuotes(RSVARS) + ' >NUL', 'cd /d ' + InQuotes(pDir), pCmd,
+  TFile.WriteAllText(Bat, string.Join(#13#10, ['@echo off', StudioCall, 'cd /d ' + InQuotes(pDir), pCmd,
     'echo ' + EXIT_MARK + '%ERRORLEVEL%', '']), TEncoding.ASCII);
   var Gate: string:= GetEnvironmentVariable(GATE_ENV);
   var Cmd: TArray<string>:= CommandOf(Gate, Bat, pDir);
@@ -249,6 +249,7 @@ begin
   var Log: string:= TPath.Combine(pOut, 'ecc32_' + pOpt.Tester + '.log');
   var C: TDLBChild:= TDLBChild.Create;
   try
+    C.OwnAtoms:= True; { ecc32 leaves its names in the table when it ends }
     C.Start(TPath.Combine(pOpt.EurekaLogDir, 'Bin64\ecc32.exe'), ['--el_alter_exe=' + TPath.Combine(pHere, pOpt.Tester + '.dproj') + ';' + pExe,
       '--el_buildconfig=Debug', '--el_platform=Win64'], pOut, Log, Log + '.err');
     C.Wait(INFINITE);
@@ -341,7 +342,7 @@ begin
   var CliDpr: string:= TPath.Combine(pOpt.Repo, 'src\cli\drag-lint.dpr');
   var OutDir: string:= TPath.Combine(Here, 'Win64\Debug');
   var UseEl: Boolean:= not pOpt.NoEurekaLog and (GetEnvironmentVariable('DL_EUREKALOG') <> '0');
-  var Needed: TArray<string>:= [TPath.Combine(Here, pOpt.Tester + '.dpr'), CliDpr, RSVARS];
+  var Needed: TArray<string>:= [TPath.Combine(Here, pOpt.Tester + '.dpr'), CliDpr, STUDIO_RSVARS];
   if UseEl then Needed:= Needed + [TPath.Combine(pOpt.EurekaLogDir, 'Bin64\ecc32.exe')];
   for var F: string in Needed do
     if not TFile.Exists(F) then

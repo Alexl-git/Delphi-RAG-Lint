@@ -1682,6 +1682,12 @@ begin
     PlantedNil:= nil;
     PlantedNil^:= 1;
   end;
+  { TESTS311: the proof that DLBattery ends a tester which hangs before its first line. The variable names a folder: a start that finds the file
+    once.txt there takes it away and hangs, one that finds always.txt hangs. Unset in every normal run. }
+  if (System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') <> '') and
+    (System.SysUtils.DeleteFile(System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') + '\once.txt') or
+    FileExists(System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_SILENCE') + '\always.txt')) then
+    Sleep(Cardinal(-1));
   if TDLOwnStation.HandleCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;

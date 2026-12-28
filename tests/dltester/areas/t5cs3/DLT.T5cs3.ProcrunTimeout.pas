@@ -39,6 +39,7 @@ uses
   Winapi.Windows,
   Winapi.TlHelp32,
   DragLint.Plugin.ProcRun,
+  DLT.Process,
   DLT.Temp;
 
 const
@@ -299,7 +300,7 @@ begin
   GS3Temp:= TDLTemp.NewTestDir('TDLT5cs3ProcrunTimeoutTest', 'program');
   GS3Rec:= FRec;
   try
-    RunProgram;
+    TDLProcess.AtNormalPriority(RunProgram); { the limits are 2 seconds without processor time }
   finally
     GS3Rec:= nil;
   end;

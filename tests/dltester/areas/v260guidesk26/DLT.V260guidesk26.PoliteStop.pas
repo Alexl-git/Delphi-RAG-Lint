@@ -2,7 +2,7 @@ unit DLT.V260guidesk26.PoliteStop;
 
 /// <summary>The GUI driver ends a program by closing it and kills it only when that fails; a full global atom table skips the GUI tests (INTPS26, 2.6).</summary>
 /// <remarks>The programs are compiled here: one small VCL program, and one plain Windows program that ignores WM_CLOSE. Every test about atoms runs
-/// in the window station of DLT.OwnStation; the runner gives each shard an atom table of its own (DLT.JobAtoms), which starts nearly empty. The tests that
+/// in the window station of DLT.OwnStation; its atom table is not the one of the owner's desktop, but killed testers have left names there since the last sign-in. The tests that
 /// count names start the program without the driver; the totals go to stderr as a note.</remarks>
 
 interface
@@ -27,13 +27,16 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Five start / end cycles of a VCL program: its atoms are there while it runs (control) and gone afterwards, nothing was killed.</summary>
     [Test] procedure VclProgram_ClosesAndLeavesNoAtom;
-    /// <summary>Below a job with an atom table of its own a second one is refused; the program must still be in its job, or its end would not end it.</summary>
-    [Test] procedure JobBelowALimitedJob_StillEndsTheProgram;
+    /// <summary>With a table of its own a killed VCL program leaves no name; KilledVclProgram_LeavesAtoms is the control.</summary>
+    [Test] procedure KilledProgramWithItsOwnTable_LeavesNothing;
+    /// <summary>What a test starts is outside the job that gives the first start of the tester its atom table: it may set up a job with limits, as the sandbox of a browser
+    /// does, and the end of the job around it still ends it.</summary>
+    [Test] procedure ProgramOfATest_MayHaveALimitedJob;
     /// <summary>A program that ignores WM_CLOSE is killed, and the kill is counted.</summary>
     [Test] procedure DeafProgram_IsKilledAndCounted;
     /// <summary>The driver is freed on another desktop than the program's: it still closes it politely.</summary>
     [Test] procedure EndFromAnotherDesktop_StillCloses;
-    /// <summary>The station of its own: not WinSta0, a nearly empty atom table (the one of the shard), and the driver starts its program there and not on WinSta0.</summary>
+    /// <summary>The station of its own: not WinSta0, enough free atoms for VCL programs, and the driver starts its program there and not on WinSta0.</summary>
     [Test] procedure OwnStation_HoldsTheProgramsOfTheDriver;
     /// <summary>Control: a killed VCL program leaves its atoms in the table.</summary>
     [Test] procedure KilledVclProgram_LeavesAtoms;
@@ -60,7 +63,7 @@ uses
 const
   CYCLES = 5;
   VCL_ATOMS = 3; // Delphi<process>, ControlOfs<module><thread>, WndProcPtr<module><thread>
-  NEARLY_EMPTY = 200; // of 16,384: a table of its own holds some 25 names of Windows
+  ATOM_TABLE = 16_384;
   GUI_START_MS = 60_000;
   VCL_SOURCE = '''
     program GuiStopVcl;
@@ -156,13 +159,13 @@ begin
 end;
 
 type
-  { a program started without the driver, so without a job of its own: it registers its names in the table of this tester, where they can be counted }
+  { a program started without the driver }
   TPlainStart = record
     Process: THandle;
     Pid: DWORD;
     Thread: DWORD;
-    function Atoms: TArray<string>;
-    class function Start(const pExe: string): TPlainStart; static;
+    function Atoms: TArray<string>; // its names in the table now
+    class function Start(const pExe: string; pOwnTable: Boolean = False): TPlainStart; static;
   end;
 
 function TPlainStart.Atoms: TArray<string>;
@@ -174,20 +177,37 @@ begin
       Result := Result + [Name];
 end;
 
-class function TPlainStart.Start(const pExe: string): TPlainStart;
+class function TPlainStart.Start(const pExe: string; pOwnTable: Boolean): TPlainStart;
+const
+  MAX_STARTS = 30;
 var
   Startup: TStartupInfo;
   Started: TProcessInformation;
+  Used: TArray<THandle>;
 begin
   Startup := Default(TStartupInfo);
   Startup.cb := SizeOf(Startup);
   var Desk: string := TDLGuiStop.ThreadDesktop;
   Startup.lpDesktop := PChar(Desk);
-  Win32Check(CreateProcess(PChar(pExe), nil, nil, nil, False, 0, nil, nil, Startup, Started));
+  { Windows reuses the ids, and a killed program can have left the very names this one would register: take the next id. The handles stay open
+    until then, or Windows gives the same id again. }
+  Used := [];
+  repeat
+    Win32Check(CreateProcess(PChar(pExe), nil, nil, nil, False, CREATE_SUSPENDED, nil, nil, Startup, Started));
+    Result.Process := Started.hProcess;
+    Result.Pid := Started.dwProcessId;
+    Result.Thread := Started.dwThreadId;
+    if (Length(Result.Atoms) = 0) or (Length(Used) = MAX_STARTS) then
+      Break;
+    TerminateProcess(Started.hProcess, 1);
+    Used := Used + [Started.hProcess, Started.hThread];
+  until False;
+  for var H: THandle in Used do
+    CloseHandle(H);
+  if pOwnTable then
+    Win32Check(TDLJobAtoms.OwnTable(Started.hProcess));
+  ResumeThread(Started.hThread);
   CloseHandle(Started.hThread);
-  Result.Process := Started.hProcess;
-  Result.Pid := Started.dwProcessId;
-  Result.Thread := Started.dwThreadId;
   WaitForInputIdle(Result.Process, GUI_START_MS);
 end;
 
@@ -226,13 +246,13 @@ begin
   if not InOwnStation('VclProgram_ClosesAndLeavesNoAtom') then
     Exit;
   var Kills: Integer := TDLGuiStop.Kills;
-  var Before: Integer := TDLGuiStop.FreeAtoms;
+  var Before: Integer := Length(TDLGuiStop.AtomNames);
   for var I: Integer := 1 to CYCLES do
   begin
     Assert.AreEqual(VCL_ATOMS, StartAndEnd(FVclExe, Left), Format('control, cycle %d: atoms of the running program', [I]));
     Assert.AreEqual(0, Left, Format('cycle %d: atoms left after the end', [I]));
   end;
-  System.Writeln(ErrOutput, Format('DLT.Note: %d start / close cycles: %d global atoms free before, %d after', [CYCLES, Before, TDLGuiStop.FreeAtoms]));
+  System.Writeln(ErrOutput, Format('DLT.Note: %d start / close cycles: %d global atoms used before, %d after', [CYCLES, Before, TDLJobAtoms.Used]));
   Assert.AreEqual(Kills, TDLGuiStop.Kills, 'programs killed');
 end;
 
@@ -245,7 +265,7 @@ begin
   Assert.IsFalse(TDLGuiStop.Interactive, 'the station is not the interactive one');
   var Used: Integer := Length(TDLGuiStop.AtomNames);
   System.Writeln(ErrOutput, Format('DLT.Note: %d global atoms used in %s', [Used, TDLGuiStop.ThreadDesktop]));
-  Assert.IsTrue(Used < NEARLY_EMPTY, Format('%d global atoms used at the start', [Used]));
+  Assert.IsTrue(ATOM_TABLE - Used >= TDLGuiStop.MinFreeAtoms, Format('%d global atoms used at the start', [Used]));
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
@@ -260,35 +280,51 @@ begin
   Assert.IsFalse(Desk.Contains('WinSta0'), 'never on WinSta0, got ' + Desk);
 end;
 
-procedure TDLTV260PoliteStopTest.JobBelowALimitedJob_StillEndsTheProgram;
+procedure TDLTV260PoliteStopTest.KilledProgramWithItsOwnTable_LeavesNothing;
+begin
+  if not InOwnStation('KilledProgramWithItsOwnTable_LeavesNothing') then
+    Exit;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App: TPlainStart := TPlainStart.Start(FVclExe, True);
+      try
+        Assert.IsTrue(TDLGuiStop.WindowsOf(App.Pid) <> '', 'control: the program runs');
+        TerminateProcess(App.Process, 1);
+        WaitForSingleObject(App.Process, GUI_CLOSE_MS);
+        Assert.AreEqual('', string.Join(' ', App.Atoms), 'names in the table of the station');
+      finally
+        TerminateProcess(App.Process, 1);
+        CloseHandle(App.Process);
+      end;
+    end);
+end;
+
+procedure TDLTV260PoliteStopTest.ProgramOfATest_MayHaveALimitedJob;
 var
   Startup: TStartupInfo;
   Started: TProcessInformation;
 begin
-  for var Depth: Integer := 1 to 2 do // the second program starts below a job of the same kind, whatever job this tester is in
-  begin
-    var Job: THandle := CreateJobObject(nil, nil);
+  if not InOwnStation('ProgramOfATest_MayHaveALimitedJob') then
+    Exit;
+  var Job: THandle := CreateJobObject(nil, nil);
+  try
+    Startup := Default(TStartupInfo);
+    Startup.cb := SizeOf(Startup);
+    Win32Check(CreateProcess(PChar(FDeafExe), nil, nil, nil, False, CREATE_SUSPENDED, nil, nil, Startup, Started));
     try
-      Startup := Default(TStartupInfo);
-      Startup.cb := SizeOf(Startup);
-      Win32Check(CreateProcess(PChar(FDeafExe), nil, nil, nil, False, CREATE_SUSPENDED, nil, nil, Startup, Started));
-      try
-        for var Level: Integer := 2 to Depth do
-        begin
-          var Outer: THandle := CreateJobObject(nil, nil); // its handle goes with the tester
-          Assert.IsTrue(TDLJobAtoms.Assign(Outer, Started.hProcess), 'the outer job');
-        end;
-        Assert.IsTrue(TDLJobAtoms.Assign(Job, Started.hProcess), Format('depth %d: %s', [Depth, SysErrorMessage(GetLastError)]));
-        Win32Check(TerminateJobObject(Job, 1));
-        Assert.AreEqual(Integer(WAIT_OBJECT_0), Integer(WaitForSingleObject(Started.hProcess, GUI_CLOSE_MS)), Format('depth %d: the end of the job ends the program', [Depth]));
-      finally
-        TerminateProcess(Started.hProcess, 1);
-        CloseHandle(Started.hThread);
-        CloseHandle(Started.hProcess);
-      end;
+      Win32Check(AssignProcessToJobObject(Job, Started.hProcess));
+      Assert.IsTrue(TDLJobAtoms.OwnTable(Started.hProcess), 'a job with limits for a program of a test: ' + SysErrorMessage(GetLastError));
+      Assert.IsFalse(TDLJobAtoms.OwnTable(Started.hProcess), 'control: Windows refuses a second one below the first');
+      Win32Check(TerminateJobObject(Job, 1));
+      Assert.AreEqual(Integer(WAIT_OBJECT_0), Integer(WaitForSingleObject(Started.hProcess, GUI_CLOSE_MS)), 'the end of the outer job ends the program');
     finally
-      CloseHandle(Job);
+      TerminateProcess(Started.hProcess, 1);
+      CloseHandle(Started.hThread);
+      CloseHandle(Started.hProcess);
     end;
+  finally
+    CloseHandle(Job);
   end;
 end;
 
@@ -351,9 +387,9 @@ var
 begin
   if not InOwnStation('KilledVclProgram_LeavesAtoms') then
     Exit;
-  var Before: Integer := TDLGuiStop.FreeAtoms;
+  var Before: Integer := Length(TDLGuiStop.AtomNames);
   StartAndEnd(FVclExe, Left, True);
-  System.Writeln(ErrOutput, Format('DLT.Note: 1 killed VCL program: %d global atoms free before, %d after', [Before, TDLGuiStop.FreeAtoms]));
+  System.Writeln(ErrOutput, Format('DLT.Note: 1 killed VCL program: %d global atoms used before, %d after', [Before, TDLJobAtoms.Used]));
   Assert.AreEqual(VCL_ATOMS, Left, 'atoms a killed program leaves');
 end;
 procedure TDLTV260PoliteStopTest.FullAtomTable_SkipsWithTheRemedy;

@@ -94,7 +94,7 @@ procedure S3Timed(const pName: string; const pGroup: TProc);
 begin
   if not Assigned(GS3Rec) then Exit;
   var From: Integer:= GS3Rec.Count;
-  TDLUnderLoad.Measure(pName,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: the verdicts are in the recorder, AssertCheck reads them there
+  TDLUnderLoad.Measure(pName,  // the result is not needed: the verdicts are in the recorder, AssertCheck reads them there
     function: string
     begin
       GS3Rec.CutTo(From);

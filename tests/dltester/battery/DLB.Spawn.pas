@@ -19,6 +19,7 @@ type
   TDLBChild = class
   private
     FJob: THandle;
+    FOwnAtoms: Boolean;
     FProcessHandle: THandle;
     FPid: Cardinal;
     FExitCode: Integer;
@@ -38,6 +39,8 @@ type
     /// <exception cref="EOSError">The job, a file or CreateProcess failed.</exception>
     /// <remarks>Call once per object.</remarks>
     procedure Start(const pExe: string; const pArgs: array of string; const pWorkDir, pOutPath, pErrPath: string);
+    /// <summary>True before Start = the child, not what it starts, gets a global atom table of its own (DLT.JobAtoms).</summary>
+    property OwnAtoms: Boolean read FOwnAtoms write FOwnAtoms;
     /// <summary>Waits up to pMs for the child to end.</summary>
     /// <param name="pMs">Milliseconds; 0 = poll.</param>
     /// <returns>True when the child has ended (ExitCode is then valid).</returns>
@@ -130,6 +133,7 @@ function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJ
   cbJobObjectInfoLength: DWORD): BOOL; stdcall; external kernel32;
 function QueryInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJobObjectInfo: Pointer;
   cbJobObjectInfoLength: DWORD; lpReturnLength: PDWORD): BOOL; stdcall; external kernel32;
+function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
 function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
 
 function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
@@ -242,12 +246,13 @@ begin
       if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
     FProcessHandle:= Pi.hProcess;
     FPid:= Pi.dwProcessId;
-    if not TDLJobAtoms.Assign(FJob, Pi.hProcess) then
+    if not AssignProcessToJobObject(FJob, Pi.hProcess) then
     begin
       TerminateProcess(Pi.hProcess, Cardinal(-1));
       CloseHandle(Pi.hThread);
       RaiseLastOSError;
     end;
+    if FOwnAtoms then TDLJobAtoms.OwnTable(Pi.hProcess); { refused = this driver runs below such a job already }
     ResumeThread(Pi.hThread);
     CloseHandle(Pi.hThread);
   finally

@@ -34,6 +34,7 @@ uses
   DLB.Parity in 'DLB.Parity.pas',
   DLT.UnitLists in '..\common\DLT.UnitLists.pas',
   DLT.JobAtoms in '..\common\DLT.JobAtoms.pas',
+  DLT.Compiler in '..\common\DLT.Compiler.pas',
   DLT.Paths in '..\common\DLT.Paths.pas';
 
 const
