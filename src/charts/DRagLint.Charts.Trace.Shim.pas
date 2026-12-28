@@ -880,8 +880,6 @@ begin
   end;
 end;
 
-function ResolveShimStatement(const pX: TShimContext; pP, pBlkStart, pBlkEnd: Integer): TShimResult; forward;
-
 function NewShimIfResult(const pX: TShimContext; pThenIdx: Integer; const pKeyword: string; pBlkStart, pBlkEnd: Integer): TShimResult;
 begin
   var I:= FindShimIf(pX, pThenIdx);

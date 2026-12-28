@@ -160,7 +160,6 @@ uses
   DRagLint.Core.ControlChannel,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the hook of the shared reader; the scan process sets it once, as the run does
-  DRagLint.Core.LintBudget,
   DRagLint.Doc.Drift,
   DRagLint.Lint.DocRules,
   DRagLint.Lint.RuleGuard,
@@ -559,10 +558,11 @@ begin
     Result:= Format('ERROR: lint-all: --jobs %s: a number from 1 to %d is expected. Nothing was answered.', [AArgs.JobsText, MAX_SCAN_PROCESSES]);
 end;
 
-{ The arguments of this process name lint-all: only then can another one be started for the same run. }
+{ The arguments of this process name lint-all: only then can another one be started for the same run. A program that runs the engine in its own
+  process is no drag-lint.exe: started once more it would do its own work, and the report stayed empty. }
 function RunIsLintAllItself(const AArgs: TArgs): Boolean;
 begin
-  if not SameText(AArgs.Command, 'lint-all') then Exit(False);
+  if IsInProcessHost or not SameText(AArgs.Command, 'lint-all') then Exit(False);
   for var I: Integer:= 1 to ParamCount do
     if SameText(ParamStr(I), 'lint-all') then Exit(True);
   Result:= False;

@@ -267,19 +267,6 @@ function ListControlPipesForThisUser: TArray<string>;
 function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string;
   AReplyTimeoutMs: Integer = 0): Boolean;
 
-/// <summary>Where honoured and refused requests are appended.</summary>
-/// <returns><c>%LOCALAPPDATA%\drag-lint\control-channel-audit.log</c>.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ControlChannel.Audit (DRagLint.Core.ControlChannel.pas)</para>
-/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
-/// <para>Returns: TPath.Combine(TPath.Combine(Base, AUDIT_DIR_NAME), AUDIT_FILE_NAME)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ControlAuditLogPath: string;
-
 { ---- ENGINE HEARTBEAT (1.40, owner design 2026-11-01) ----------------------
   Every engine action writes (action, step, n/total, timestamp) into ONE
   process-wide status record; a status-only listener thread -- the heartbeat
@@ -861,7 +848,7 @@ type
 var
   /// <summary>1.69 L-CTRLPIPE: the batch host's "close this store and end the run" -- the store has no
   /// transaction open when it is called. Installed by the CLI's index stand-down gate; nil elsewhere.</summary>
-  GBatchStandDownExit: TBatchStandDownExit;  // dl:ok mutable-global-variable@fdca -- REVIEWED 2026-12-13 CLI168-A: host hook like Storage.GFileTxGate -- set once on the main thread by InstallIndexStandDownGate, reset in RunCommand's finally
+  GBatchStandDownExit: TBatchStandDownExit;  // dl:ok mutable-global-variable@fdca, read-never-assigned@fdca -- REVIEWED 2026-12-13 CLI168-A: host hook like Storage.GFileTxGate -- set once on the main thread by InstallIndexStandDownGate, reset in RunCommand's finally; only the index run of drag-lint installs it; every other program that holds this unit leaves it nil on purpose, and it is read through Assigned
 
 /// <summary>A safe point INSIDE a transaction: raises EStandDownTaken when this run's batch channel has a
 /// stand-down request (taking it).</summary>
@@ -904,9 +891,6 @@ procedure BatchStandDownExit(AStore: TObject);
 /// </remarks>
 procedure BatchChannelClose;
 
-/// <summary>Pipe name of the open batch channel, '' when none.</summary>
-/// <returns><!-- drag-lint:auto -->string -- Observed: if GBatchChannel = nil then ''.</returns>
-function BatchChannelPipeName: string;
 implementation
 
 uses
@@ -1061,11 +1045,6 @@ begin
   if GBatchChannel = nil then Exit;
   if GBatchTaken then GBatchChannel.StandDownComplete;
   FreeAndNil(GBatchChannel);
-end;
-
-function BatchChannelPipeName: string;
-begin
-  Result:= if GBatchChannel = nil then '' else GBatchChannel.PipeName;
 end;
 
 { ---- heartbeat (1.40) ------------------------------------------------------ }
@@ -1460,8 +1439,7 @@ begin
       Leaf:= Found.cFileName;
       if Leaf.StartsWith(Mine, True) and (PidFromControlPipeLeaf(Leaf) > 0) then
       begin
-        SetLength(Result, Length(Result) + 1);
-        Result[High(Result)]:= PIPE_PREFIX_FULL + Leaf;
+        Result:= Result + [PIPE_PREFIX_FULL + Leaf];
       end;
     until not FindNextFileW(H, Found);
   finally
@@ -1469,6 +1447,17 @@ begin
   end;
 end;
 
+/// <summary>Where honoured and refused requests are appended.</summary>
+/// <returns><c>%LOCALAPPDATA%\drag-lint\control-channel-audit.log</c>.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ControlChannel.Audit (DRagLint.Core.ControlChannel.pas)</para>
+/// <para>Calls: System.SysUtils.GetEnvironmentVariable</para>
+/// <para>Returns: TPath.Combine(TPath.Combine(Base, AUDIT_DIR_NAME), AUDIT_FILE_NAME)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ControlAuditLogPath: string;
 var
   Base: string;

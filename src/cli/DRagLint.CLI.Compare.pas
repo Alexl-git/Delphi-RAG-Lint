@@ -40,7 +40,7 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.DirWalk, { CreateFolderOf }
-  Winapi.Windows, DRagLint.Core.CliError, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
+  Winapi.Windows, DRagLint.Core.CliError, System.SysUtils, System.Classes, System.IOUtils, 
   System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections, System.SyncObjs,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Charts.ReportHeader,
   DRagLint.Charts.Adapters, DRagLint.Charts.Producer, DRagLint.Charts.Producer.Delphi,

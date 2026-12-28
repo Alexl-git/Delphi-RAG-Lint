@@ -2588,6 +2588,7 @@ begin
     a bad value leaves ascii here and ParseArgs refuses it (exit 3). }
   OutputEncodingOnCommandLine(OutEnc, OutEncText);
   InstallOutputEncoding(OutEnc);
+  SetVerbOptions(VerbOptions);
   SetClosedPipeAction(if MatchText(ParamStr(1), ['lsp', 'serve']) then cpaError else cpaStop);
   BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
@@ -3191,7 +3192,11 @@ begin
         flag says so in a stable token; --json gets the JSON object only, not the FATAL prose. }
       var BadFlag:= '';
       if E.Message.StartsWith(UNKNOWN_ARG_PREFIX) then BadFlag:= E.Message.Substring(Length(UNKNOWN_ARG_PREFIX));
-      if BadFlag <> '' then WriteCliError(CLI_ERR_UNKNOWN_FLAG, E.Message, CommandLineWantsJson, 'flag', BadFlag);
+      if BadFlag <> '' then { a slip of the user, no fault of the engine: no FATAL, nothing in the fatal log }
+      begin
+        WriteUnknownOption(BadFlag);
+        Exit(EXIT_UNKNOWN_OPTION);
+      end;
       if RefusedForUnreadable(E) then Exit(2); { 2.7 LOCK27: a locked file is no fault of the engine either }
       if E is ETextNotWritten then
       begin
@@ -3210,8 +3215,7 @@ begin
         WriteCliError(CLI_ERR_STALE_INDEX, E.Message, CommandLineWantsJson, '', '');
         Exit(2);
       end;
-      if (BadFlag = '') or not CommandLineWantsJson then
-        Writeln(ErrOutput, 'FATAL: ', E.ClassName, ': ', E.Message);
+      Writeln(ErrOutput, 'FATAL: ', E.ClassName, ': ', E.Message);
       { A breadcrumb that survives a broken transport. Without this, a TRANSIENT
         fatal is unfalsifiable after the fact: there is no --log-file, and
         stderr is only as durable as whoever happened to be capturing it.

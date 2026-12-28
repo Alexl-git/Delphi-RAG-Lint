@@ -4,6 +4,13 @@ The codes follow grep: `1` is an answer (nothing found), not an error. An unknow
 `ask`, which reads its own command line and answers `2`. The area `v280ask28` of the test battery runs every row and
 compares it with this table.
 
+The message names the option and the verb, and lists what the verb takes (2.11):
+
+```text
+error[unknown-flag]: unknown option --db for font-report
+options of font-report: --project, --root, --places, --json, --html, --output
+```
+
 `10` can come from every command but `--version` and `--help` (2.12): a DLL of the program itself (`tree-sitter.dll`,
 `tree-sitter-delphi13.dll`, `tree-sitter-dfm.dll`, `sqlite3.dll`) is missing, damaged, from another version or for the
 other bitness. The message is on stderr and names the file, stdout is empty, and Windows shows no box:

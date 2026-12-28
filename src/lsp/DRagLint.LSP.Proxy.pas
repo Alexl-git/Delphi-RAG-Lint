@@ -1170,9 +1170,12 @@ begin
     end;
   end;
 
-  ChildInRd := 0; ChildInWr := 0;
-  ChildOutRd:= 0; ChildOutWr:= 0;
-  ChildErrRd:= 0; ChildErrWr:= 0;
+  ChildInRd := 0;
+  ChildInWr := 0;
+  ChildOutRd:= 0;
+  ChildOutWr:= 0;
+  ChildErrRd:= 0;
+  ChildErrWr:= 0;
 
   FillChar(SA, SizeOf(SA), 0);
   SA.nLength             := SizeOf(SA);
@@ -1193,7 +1196,8 @@ begin
   if not CreatePipe(ChildOutRd, ChildOutWr, @SA, 0) then
   begin
     StdErrLine('drag-lint lsp --proxy: CreatePipe (stdout) failed, error ' + IntToStr(GetLastError));
-    CloseHandle(ChildInRd); CloseHandle(ChildInWr);
+    CloseHandle(ChildInRd);
+    CloseHandle(ChildInWr);
     Exit(EXIT_SPAWN_FAILED);
   end;
   SetHandleInformation(ChildOutRd, HANDLE_FLAG_INHERIT, 0);
@@ -1201,8 +1205,10 @@ begin
   if not CreatePipe(ChildErrRd, ChildErrWr, @SA, 0) then
   begin
     StdErrLine('drag-lint lsp --proxy: CreatePipe (stderr) failed, error ' + IntToStr(GetLastError));
-    CloseHandle(ChildInRd ); CloseHandle(ChildInWr );
-    CloseHandle(ChildOutRd); CloseHandle(ChildOutWr);
+    CloseHandle(ChildInRd );
+    CloseHandle(ChildInWr );
+    CloseHandle(ChildOutRd);
+    CloseHandle(ChildOutWr);
     Exit(EXIT_SPAWN_FAILED);
   end;
   SetHandleInformation(ChildErrRd, HANDLE_FLAG_INHERIT, 0);
@@ -1232,9 +1238,12 @@ begin
   begin
     StdErrLine('drag-lint lsp --proxy: cannot spawn ' + Exe +
                ' (CreateProcess error ' + IntToStr(GetLastError) + ')');
-    CloseHandle(ChildInRd ); CloseHandle(ChildInWr );
-    CloseHandle(ChildOutRd); CloseHandle(ChildOutWr);
-    CloseHandle(ChildErrRd); CloseHandle(ChildErrWr);
+    CloseHandle(ChildInRd );
+    CloseHandle(ChildInWr );
+    CloseHandle(ChildOutRd);
+    CloseHandle(ChildOutWr);
+    CloseHandle(ChildErrRd);
+    CloseHandle(ChildErrWr);
     Exit(EXIT_SPAWN_FAILED);
   end;
 

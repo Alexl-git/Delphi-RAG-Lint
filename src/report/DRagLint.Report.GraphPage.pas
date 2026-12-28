@@ -9,7 +9,6 @@ unit DRagLint.Report.GraphPage;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   System.Generics.Collections,
   DRagLint.Core.OutputEncoding;
@@ -50,6 +49,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   System.Math,
   System.NetEncoding,
   System.Generics.Defaults;

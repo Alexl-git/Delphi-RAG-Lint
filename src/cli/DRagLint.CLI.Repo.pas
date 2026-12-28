@@ -52,7 +52,7 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.Core.OutputEncoding,
+  DRagLint.Core.CmdArgs, DRagLint.Core.CliError, DRagLint.Core.OutputEncoding,
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
@@ -678,8 +678,9 @@ begin
   var BadFlag: string:= UnsupportedOrmFlag(pSub);
   Result:= BadFlag <> '';
   if Result then
-    Writeln(ErrOutput, Format('error[unknown-flag]: Unknown argument: %s (repo %s does not take it%s)',
-      [BadFlag, pSub, if SameText(BadFlag, OVERWRITE_FLAG) then '; repo update-orm does' else '']))
+    { one line: the list WriteUnknownOption adds holds the options of every repo verb }
+    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Format('unknown option %s for repo %s: repo %1:s does not take it%s',
+      [BadFlag, pSub, if SameText(BadFlag, OVERWRITE_FLAG) then '; repo update-orm does' else '']), CommandLineWantsJson, 'flag', BadFlag)
   else if SameText(ParamStr(ParamCount), OVERWRITE_FLAG) then
   begin
     Writeln(ErrOutput, 'repo ', pSub, ': ', OVERWRITE_FLAG, ' needs a value: the numbers of the regions, such as 3,9, or all');

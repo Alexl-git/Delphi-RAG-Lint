@@ -835,10 +835,10 @@ begin
         'a call through the base is not one of its sites'];
   end;
   for var E in EdgeSites('c.target_symbol_id IN (' + IdList + ')') do
-    if not E.IsCall then
-      pEvent.IncompleteWhy:= pEvent.IncompleteWhy + ['it is named as a value at ' + SiteText(E.Site)]
+    if E.IsCall then
+      AddSite(pEvent, E.Site, E.Certain, 'the index resolved this call with confidence ' + E.Confidence)
     else
-      AddSite(pEvent, E.Site, E.Certain, 'the index resolved this call with confidence ' + E.Confidence);
+      pEvent.IncompleteWhy:= pEvent.IncompleteWhy + ['it is named as a value at ' + SiteText(E.Site)];
 end;
 
 procedure TEngine.ResolveUnresolved(var pEvent: THbvEvent; const pRefKinds: string);

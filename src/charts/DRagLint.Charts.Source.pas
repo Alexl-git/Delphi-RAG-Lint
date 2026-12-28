@@ -10,8 +10,7 @@ unit DRagLint.Charts.Source;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , System.RegularExpressions
   , DRagLint.Charts.Index
   ;
@@ -385,6 +384,7 @@ function PsTrim(const pS: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
   System.Classes
   , System.IOUtils

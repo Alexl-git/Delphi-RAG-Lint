@@ -231,7 +231,7 @@ begin
     Args:= Args + A;
     var R: TBkRun:= Run(Args);
     FRec.Add(C7Label(N, A, FFx.Work), (R.Code <> 0) and not TFile.Exists(FRepo + '.txt') and not Rx(R.Out, Pw) and not TFile.Exists(FManifest) and  // dl:ok boolean-expression-complexity@c143 -- REVIEWED 2026-12-09 DTEST4F: one check of the runner transcribed 1:1; splitting its condition would hide the parity with the runner line
-      Rx(R.Out, '(?m)^repo backup: |Unknown argument: --connection$') and not Rx(R.Out, 'not on this machine'), R.Out);
+      Rx(R.Out, '(?m)^repo backup: |unknown option --connection for repo') and not Rx(R.Out, 'not on this machine'), R.Out);
   end;
   var R: TBkRun:= Run(['repo', 'backup', '--repo', FRepo, '--out', FRepo + '.2.txt']);
   var R2: TBkRun:= Run(['repo', 'backup', '--repo', FRepo, '--output', FRepo + '.2.txt']);

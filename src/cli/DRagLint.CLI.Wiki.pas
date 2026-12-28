@@ -38,7 +38,7 @@ implementation
 
 uses
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, System.SysUtils, System.IOUtils,
-  System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
+  System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Doc.Wiki, DRagLint.Query.CopyShadow;
 

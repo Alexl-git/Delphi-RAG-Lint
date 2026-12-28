@@ -30,7 +30,6 @@ unit DRagLint.Core.ForwardStub;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Model;
 
 type
@@ -103,6 +102,9 @@ function FoldForwardStubs(const ARows: TArray<TSymbol>; const AHasChildren: THas
 function HasChildInSet(const ARows: TArray<TSymbol>): THasChildrenFn;
 
 implementation
+
+uses
+  System.SysUtils;
 
 function PairForwardStubs(const ARows: TArray<TSymbol>; const AHasChildren: THasChildrenFn): TArray<Integer>;
 var

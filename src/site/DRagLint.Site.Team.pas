@@ -19,7 +19,7 @@ unit DRagLint.Site.Team;
 interface
 
 uses
-  System.SysUtils; // dl:unit System.SysUtils accepted -- PathDelim is the path-separator const that travels with the file-name routines this unit calls
+  System.SysUtils;
 
 const
   /// <summary>The marker file a generated folder holds.</summary>

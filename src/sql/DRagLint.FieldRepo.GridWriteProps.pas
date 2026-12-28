@@ -389,7 +389,8 @@ begin
   if (pAt < 0) or (pAt > High(pLines)) then
     Exit(0);
   Result := 1;
-  while (pAt + Result <= pLast) and (IndentOf(pLines[pAt + Result]) > IndentOf(pLines[pAt])) do
+  var Indent := IndentOf(pLines[pAt]);
+  while (pAt + Result <= pLast) and (IndentOf(pLines[pAt + Result]) > Indent) do
     Inc(Result);
 end;
 

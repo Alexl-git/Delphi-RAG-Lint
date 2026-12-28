@@ -9,7 +9,6 @@ unit DRagLint.Project.ContextFile;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.ContextDefaults;
 
@@ -247,6 +246,7 @@ function FileSha1Hex(const AFile: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
   System.Classes,
@@ -288,7 +288,7 @@ begin
   SetLength(Result, Arr.Count);
   for I := 0 to Arr.Count - 1 do
   begin
-    Result[I] := Arr.Items[I].Value;
+    Result[I] := Arr[I].Value;
     if AExpand then Result[I] := ExpandEnvVars(Result[I]);
   end;
 end;

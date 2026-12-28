@@ -324,7 +324,7 @@ begin
   begin
     if BadFlag <> '' then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+      WriteUnknownOption(BadFlag);
       Exit(CExitUnknownFlag);
     end;
     Exit(Usage(Error));

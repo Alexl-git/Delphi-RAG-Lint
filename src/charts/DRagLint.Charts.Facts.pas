@@ -20,7 +20,7 @@ unit DRagLint.Charts.Facts;
 interface
 
 uses
-  System.SysUtils, DRagLint.Charts.Viewer,
+  DRagLint.Charts.Viewer,
   DRagLint.Charts.Question; // dl:unit DRagLint.Charts.Question accepted -- the events of a chart are part of its result record
 
 const
@@ -102,6 +102,7 @@ function IndexFingerprint(const pDb: string): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Math, System.Generics.Collections, System.Generics.Defaults, System.Hash, System.NetEncoding,
   System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Charts.Adapter.Graph;

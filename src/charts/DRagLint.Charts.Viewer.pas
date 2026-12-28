@@ -15,8 +15,6 @@ unit DRagLint.Charts.Viewer;
 
 interface
 
-uses
-  System.SysUtils;
 
 const
   /// <summary>The viewer contract version: meta.json "viewer" and the bridge's message "v".</summary>
@@ -447,6 +445,7 @@ function ViewerNodesJson(const pNodes: TArray<TViewerNode>; const pIndent, pLf: 
 implementation
 
 uses
+  System.SysUtils,
   System.RegularExpressions, System.NetEncoding, FireDAC.Stan.Param, FireDAC.Comp.Client, DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite, DRagLint.Charts.Question;
 

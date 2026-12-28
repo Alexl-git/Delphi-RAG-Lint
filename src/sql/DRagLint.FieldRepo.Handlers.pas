@@ -1366,9 +1366,7 @@ begin
   VState := drsUnusable;
   VRegion := Default(TDlfrRegion);
   VConverted := False;
-  if not IsAsciiText(pText) then
-    pItem.Reason := 'the unit is not 7-bit ASCII'
-  else
+  if IsAsciiText(pText) then
   begin
     VState := FindDlfrRegion(pText, pJob.RegionId, VRegion, pItem.Reason);
     if (VState = drsEdited) and VRegion.Volatile and not pJob.Volatile then
@@ -1396,7 +1394,9 @@ begin
         pItem.Reason := NOTHING_LEFT
       else
         VNew := EditHandler(pText, pFile, pJob, VState, VRegion, pItem.Reason);
-  end;
+  end
+  else
+    pItem.Reason := 'the unit is not 7-bit ASCII';
   if (pItem.Reason <> '') or (pJob.Content = '') then
     Exit;
   Result := VNew;

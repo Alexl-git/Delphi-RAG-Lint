@@ -9,7 +9,6 @@ interface
 uses
   System.Classes,
   Vcl.ComCtrls,
-  Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.Forms,
   Vcl.StdCtrls,

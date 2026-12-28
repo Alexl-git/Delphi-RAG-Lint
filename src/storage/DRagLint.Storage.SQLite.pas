@@ -17539,6 +17539,10 @@ function RawCallers(AConn: TFDConnection; var ACache: TObject; const ASql: strin
   out ARows: TArray<TResolvedCaller>): Boolean; forward;
 function RawDispatchLinks(AConn: TFDConnection; var ACache: TObject; const ASql: string; ASymbolId: Int64;
   out ARows: TArray<TDispatchLink>): Boolean; forward;
+function RawCallEdges(AConn: TFDConnection; var ACache: TObject; const ASql: string; AEnclosingId: Int64;
+  out ARows: TArray<TCallEdge>): Boolean; forward;
+function RawNameCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; AFileId: Int64; const ATexts: TArray<string>;
+  ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean; forward;
 
 { What the statement of FindResolvedCallers depends on, as one number. }
 function TSQLiteSymbolStore.CallersSqlShape: Integer;
@@ -17974,7 +17978,7 @@ begin
   Owned:= False;
   try
     { 152b O6F: one prepared statement per shape for the store's lifetime (see CachedQuery). }
-    Q:= CachedQuery(ScopeC +
+    var Sql: string:= ScopeC +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, ' +
       '       r.receiver_text, ' + RtyCol +
       'FROM refs r ' +
@@ -17986,40 +17990,46 @@ begin
       '        SELECT id FROM symbols WHERE name = :n2 AND kind IN (''class'',''interface'',''record'',''type''))) ' +
       RcvP +
       ScopeP +
-      'ORDER BY f.path, r.start_line', Owned);
-    Q.ParamByName('n').AsWideString:= AName;
-    Q.ParamByName('n2').AsWideString:= AName;
-    if RcvP <> '' then
+      'ORDER BY f.path, r.start_line';
+    var Texts: TArray<string>:= [AName, AName];
+    if RcvP <> '' then Texts:= Texts + [AOwnerTypeName, AOwnerTypeName];
+    if not RawNameCallers(FConn, FRawStmts, Sql, AReachableToFileId, Texts, List, RtyList) then
     begin
-      Q.ParamByName('own' ).AsWideString:= AOwnerTypeName;
-      Q.ParamByName('own2').AsWideString:= AOwnerTypeName;
+      Q:= CachedQuery(Sql, Owned);
+      Q.ParamByName('n').AsWideString:= AName;
+      Q.ParamByName('n2').AsWideString:= AName;
+      if RcvP <> '' then
+      begin
+        Q.ParamByName('own' ).AsWideString:= AOwnerTypeName;
+        Q.ParamByName('own2').AsWideString:= AOwnerTypeName;
+      end;
+      if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
+      Q.Open;
+      var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+      var LEncl_qnameField := Q.FieldByName('encl_qname');
+      var LFile_pathField := Q.FieldByName('file_path');
+      var LStart_lineField := Q.FieldByName('start_line');
+      var LReceiver_textField := Q.FieldByName('receiver_text');
+      var LRtyField := Q.FieldByName('rty');
+      while not Q.Eof do
+      begin
+        R:= Default(TResolvedCaller);
+        R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+        R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+        R.FullPath  := LFile_pathField.AsString;
+        R.Location  := ExtractFileName(R.FullPath);
+        { The SELECT has always fetched start_line and this loop never read it, so
+          every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
+          the reverse call tree the field was added for. }
+        R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+        R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
+        R.Confidence:= 'unverified';
+        List.Add(R);
+        RtyList.Add(LRtyField.AsString);
+        Q.Next;
+      end; // while
+      Q.Close;
     end;
-    if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
-    Q.Open;
-    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
-    var LEncl_qnameField := Q.FieldByName('encl_qname');
-    var LFile_pathField := Q.FieldByName('file_path');
-    var LStart_lineField := Q.FieldByName('start_line');
-    var LReceiver_textField := Q.FieldByName('receiver_text');
-    var LRtyField := Q.FieldByName('rty');
-    while not Q.Eof do
-    begin
-      R:= Default(TResolvedCaller);
-      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
-      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
-      R.FullPath  := LFile_pathField.AsString;
-      R.Location  := ExtractFileName(R.FullPath);
-      { The SELECT has always fetched start_line and this loop never read it, so
-        every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
-        the reverse call tree the field was added for. }
-      R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
-      R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
-      R.Confidence:= 'unverified';
-      List.Add(R);
-      RtyList.Add(LRtyField.AsString);
-      Q.Next;
-    end; // while
-    Q.Close;
     { item 4 TYPE FILTER -- see MarkForeignTypedCallers. }
     if (Trim(AOwnerTypeName) <> '') and not UnknownRty then MarkForeignTypedCallers(AOwnerTypeName, List, RtyList);
     Result:= List.ToArray;
@@ -18120,19 +18130,21 @@ var
   List: TList<TCallEdge>;
   E   : TCallEdge       ;
 begin
+  { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
+    whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
+    --calls-only, the "calls" readers skip it). }
+  var Sql: string:=
+    'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, r.receiver_text, ' +
+    (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
+    'FROM call_edges ce ' +
+    'JOIN refs r ON r.id = ce.ref_id ' +
+    'WHERE r.enclosing_symbol_id = :x';
+  if RawCallEdges(FConn, FRawStmts, Sql, AEnclosingSymbolId, Result) then Exit;
   List:= TList<TCallEdge>.Create;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
-      whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
-      --calls-only, the "calls" readers skip it). }
-    Q.SQL.Text:=
-      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, r.receiver_text, ' +
-      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
-      'FROM call_edges ce ' +
-      'JOIN refs r ON r.id = ce.ref_id ' +
-      'WHERE r.enclosing_symbol_id = :x';
+    Q.SQL.Text:= Sql;
     Q.ParamByName('x').AsLargeInt:= AEnclosingSymbolId;
     Q.Open;
     var LRef_idField := Q.FieldByName('ref_id'          );
@@ -20243,6 +20255,8 @@ type
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
     function CallerRows(out ARows: TArray<TResolvedCaller>): Boolean;
     function LinkRows(out ARows: TArray<TDispatchLink>): Boolean;
+    function EdgeRows(out ARows: TArray<TCallEdge>): Boolean;
+    function NameCallerRows(ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
     function FactRows(ARows: TList<TSymbolFacts>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
@@ -20564,6 +20578,68 @@ begin
   SetLength(ARows, if Result then Count else 0);
 end;
 
+{ GetCallEdgesFromSymbol's row. }
+function TRawStatement.EdgeRows(out ARows: TArray<TCallEdge>): Boolean;
+type
+  TEdgeCol = (reRef, reTarget, reConfidence, reRcvType, reRcvText, reKind);
+const
+  FIRST_ROWS = 8;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TCallEdge:= @ARows[Count];
+      R.RefId               := Int(Ord(reRef));
+      R.TargetSymbolId      := Int(Ord(reTarget));
+      R.Confidence          := Text(Ord(reConfidence));
+      R.ReceiverTypeSymbolId:= Int(Ord(reRcvType));
+      R.ReceiverText        := Text(Ord(reRcvText)); { v20 column; NULL -> '' (bare call / old index) }
+      R.EdgeKind            := Text(Ord(reKind));
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
+{ FindUnresolvedNameCallers' row; ARcvTypes gets the receiver type text of each. }
+function TRawStatement.NameCallerRows(ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
+type
+  TNameCallerCol = (rnEnclosing, rnQName, rnPath, rnLine, rnRcvText, rnRcvType);
+begin
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      var R: TResolvedCaller:= Default(TResolvedCaller);
+      R.EnclosingSymbolId:= Int(Ord(rnEnclosing));
+      R.EnclosingQName   := Text(Ord(rnQName));
+      R.FullPath         := Text(Ord(rnPath));
+      R.Location         := ExtractFileName(R.FullPath);
+      R.CallSiteLine     := Int32Of(Ord(rnLine));
+      R.ReceiverText     := Text(Ord(rnRcvText));
+      R.Confidence       := 'unverified';
+      ARows.Add(R);
+      ARcvTypes.Add(Text(Ord(rnRcvType)));
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+end;
+
 { 2.2 PERF22B: ReadSymbolFactsFromQuery over a statement, field for field: a NULL text reads '', a NULL number 0, and
   an ABSENT or NULL effect_free -1 ("not computed"); Present is True on every row. Columns are found by name. }
 function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
@@ -20695,6 +20771,37 @@ begin
   ARows:= nil;
   var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
   Result:= (St <> nil) and St.Bind('', ASymbolId, False) and St.LinkRows(ARows);
+end;
+
+function RawCallEdges(AConn: TFDConnection; var ACache: TObject; const ASql: string; AEnclosingId: Int64;
+  out ARows: TArray<TCallEdge>): Boolean;
+begin
+  ARows:= nil;
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  Result:= (St <> nil) and St.Bind('', AEnclosingId, False) and St.EdgeRows(ARows);
+end;
+
+{ The parameters in the order of the text: the file when there is one, then the texts. False leaves both lists as they were. }
+function RawNameCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; AFileId: Int64; const ATexts: TArray<string>;
+  ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
+begin
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  if St = nil then Exit(False);
+  var Place: Integer:= 0;
+  if AFileId > 0 then
+  begin
+    Inc(Place);
+    if not St.BindIntAt(Place, AFileId) then Exit(False);
+  end;
+  for var Text: string in ATexts do
+  begin
+    Inc(Place);
+    if not St.BindTextAt(Place, Text) then Exit(False);
+  end;
+  Result:= St.NameCallerRows(ARows, ARcvTypes);
+  if Result then Exit;
+  ARows.Clear;
+  ARcvTypes.Clear;
 end;
 
 function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean;
@@ -21188,7 +21295,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, end_line, end_col, ' +
-      '       enclosing_symbol_id, receiver_text FROM refs ' +
+      '       enclosing_symbol_id, receiver_text, external_target FROM refs ' +
       'WHERE ' + (if AEnclosingId = 0 then 'file_id' else Format('enclosing_symbol_id = %d AND +file_id', [AEnclosingId])) +
       ' IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
@@ -21207,6 +21314,7 @@ begin
     var FEndCol   := Q.FieldByName('end_col');
     var FEnclosing:= Q.FieldByName('enclosing_symbol_id');
     var FReceiver := Q.FieldByName('receiver_text');
+    var FExternal := Q.FieldByName('external_target');
     while not Q.Eof do
     begin
       R:= Default(TReference);
@@ -21221,6 +21329,7 @@ begin
       R.EndCol   := FEndCol.AsInteger;
       if not FEnclosing.IsNull then R.EnclosingSymbolId:= FEnclosing.AsLargeInt;
       if not FReceiver.IsNull then R.ReceiverText:= FReceiver.AsString;
+      R.ExternalTarget:= FExternal.AsString;
       List.Add(R);
       Q.Next;
     end;

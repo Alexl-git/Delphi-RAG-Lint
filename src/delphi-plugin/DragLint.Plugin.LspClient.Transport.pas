@@ -14,7 +14,6 @@ uses
   , Winapi.Windows
   , DragLint.Plugin.LspWriteQueue
   , DragLint.Plugin.LspStderr
-  , DRagLint.Core.Encoding
   ;
 
 /// <param name="AMsg"><!-- drag-lint:auto type -->const string</param>
@@ -497,6 +496,7 @@ uses
   , DRagLint.Core.StallJudge { MSG312: hung, or only starved of the processor }
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   , System.TimeSpan
+  , DRagLint.Core.Encoding
   ;
 
 { ---- Debug log ---- }
@@ -1041,8 +1041,8 @@ begin
   { v0.40.3: append every --db path the caller specified. Empty paths are
     skipped; paths get quoted so spaces survive. }
   FDbPaths:= Copy(ADbPaths);
-  for var DbI:= 0 to High(ADbPaths) do
-    if ADbPaths[DbI] <> '' then CmdLine:= CmdLine + Format(' --db "%s"', [ADbPaths[DbI]]);
+  for var LItem in ADbPaths do
+    if LItem <> '' then CmdLine:= CmdLine + Format(' --db "%s"', [LItem]);
   { v0.47: tell the engine to self-exit if THIS process (the IDE) dies --
     belt-and-suspenders to the kill-on-close job object below. }
   CmdLine:= CmdLine + Format(' --parent-pid %d', [GetCurrentProcessId]);

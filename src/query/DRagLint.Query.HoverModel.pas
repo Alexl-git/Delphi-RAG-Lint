@@ -336,7 +336,7 @@ begin
     var Top: TJSONArray:= pW.GetValue<TJSONArray>('callers.top', nil);
     var Names: string:= '';
     if Top <> nil then
-      for var K:= 0 to Top.Count - 1 do Names:= Names + IfThen(K = 0, ': ', ', ') + Top.Items[K].Value;
+      for var K:= 0 to Top.Count - 1 do Names:= Names + IfThen(K = 0, ': ', ', ') + Top[K].Value;
     Detail:= Detail + Format('; called from %d%s', [CallerCount, Names]);
   end;
   Result:= 'Set by: ' + IfThen(Routine <> '', Routine, Where) + ' (' + Detail + ')';
@@ -375,7 +375,7 @@ begin
       Head:= Head + IfThen(pAnswer.Summary.StartsWith('('), ' ', ' -- ') + pAnswer.Summary;
     Result.Lines:= [Head];
     if Writers.Count = 0 then Result.Lines:= Result.Lines + ['Set by: never set (no writer in the index)'];
-    for var K:= 0 to Shown - 1 do Result.Lines:= Result.Lines + [SetByRow(Writers.Items[K] as TJSONObject)];
+    for var K:= 0 to Shown - 1 do Result.Lines:= Result.Lines + [SetByRow(Writers[K] as TJSONObject)];
     if Writers.Count > Shown then
       Result.Lines:= Result.Lines + [Format('Set by: and %d more (check-init %s lists all)',
         [Writers.Count - Shown, pAnswer.Target.QName])];

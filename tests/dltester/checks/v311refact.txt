@@ -84,6 +84,23 @@ TDLV311NamesTest.Sources_UseTheCommonCheck
 	.a method
 	.an interface
 TDLV311ParamHeadingTest.UnitIsRefusedWithTheReason
+TDLV311ReworkTest.Backup_OfTheSameBytesIsOne
+@TDLV311ReworkTest.Backup_OtherVerbsKeepTheOlderOne
+	.doc-forget
+	.reconcile-project
+@TDLV311ReworkTest.Backup_TakesAFreeName
+	.a gap is not filled
+	.a strange name does not count
+	.none is there
+	.one is there
+TDLV311ReworkTest.DisableLine_NeedsAFinding
+TDLV311ReworkTest.DisableLine_RenewsAMarker
+TDLV311ReworkTest.DisableLine_TakesTheLineOfTheFinding
+TDLV311ReworkTest.RenamedLocal_LeavesTheDocumentation
+@TDLV311ReworkTest.RenamedParameter_IsRenamedInItsDocumentation
+	.from the body
+	.from the class
+	.from the implementation
 TDLV311StressTest.EnumHelper_OfTheImplementationStandsBelow
 TDLV311StressTest.EnumHelper_QualifiesScopedMembers
 @TDLV311StressTest.Extract_CallChangesNoFixedVariable

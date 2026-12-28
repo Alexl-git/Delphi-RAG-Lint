@@ -78,7 +78,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
-  DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
+  DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, 
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership, DRagLint.Index.Manifest,
   DRagLint.Index.Plan, DRagLint.Project.Resolver;

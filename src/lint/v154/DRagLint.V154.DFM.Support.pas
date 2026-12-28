@@ -8,8 +8,7 @@ unit DRagLint.V154.DFM.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.V151.DFMB.Support
   ;
 
@@ -168,21 +167,6 @@ function ShortCutName(AShortCut: Integer): string;
 /// </remarks>
 function ReadSource(const APath: string): string;
 
-/// <summary>Number of whole-word, case-insensitive occurrences of a name in the source outside comment-only lines, not counting its own field declaration line.</summary>
-/// <param name="ASource">Unit source.</param>
-/// <param name="AName">Component name.</param>
-/// <returns>Count of uses.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.Support.TCodeUseIndex.Count (DRagLint.V154.DFM.Support.pas)</para>
-/// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
-/// <seealso cref="System.StrUtils.StartsStr"/>
-/// <seealso cref="System.SysUtils.Trim"/>
-/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function CountCodeUses(const ASource, AName: string): Integer;
-
 type
   /// <summary>CountCodeUses for many names over ONE source: the source is read once (v169 DFMFLAKY).</summary>
   /// <remarks>
@@ -236,6 +220,7 @@ function MethodBody(const ASource, AMethod: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.StrUtils
   , System.Character
@@ -399,6 +384,19 @@ begin
   end;
 end;
 
+/// <summary>Number of whole-word, case-insensitive occurrences of a name in the source outside comment-only lines, not counting its own field declaration line.</summary>
+/// <param name="ASource">Unit source.</param>
+/// <param name="AName">Component name.</param>
+/// <returns>Count of uses.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V154.DFM.Support.TCodeUseIndex.Count (DRagLint.V154.DFM.Support.pas)</para>
+/// <para>Calls: System.StrUtils.StartsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <seealso cref="System.StrUtils.StartsStr"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CountCodeUses(const ASource, AName: string): Integer;
 begin
   Result:= 0;

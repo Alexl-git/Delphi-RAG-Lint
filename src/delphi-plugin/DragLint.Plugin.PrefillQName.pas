@@ -21,7 +21,6 @@ procedure PrefillQNameThen(const pExe, pDb, pIdent: string; const pDone: TProc<s
 implementation
 
 uses
-  System.Classes,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.SymbolRow,
   DRagLint.Core.ThreadJoin,

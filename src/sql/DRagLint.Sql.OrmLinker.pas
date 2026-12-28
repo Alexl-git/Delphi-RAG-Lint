@@ -26,8 +26,7 @@ unit DRagLint.Sql.OrmLinker;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System  .Generics.Collections
   , FireDAC .Comp    .Client
   ;
@@ -84,7 +83,8 @@ type
 implementation
 
 uses
-  Data.DB
+  System.SysUtils
+  , Data.DB
   , FireDAC.Stan.Intf
   , FireDAC.Stan.Param
   , DRagLint.Core.FileTime { NowUnixUtc }
@@ -237,7 +237,7 @@ var
     end; // try
   end; // procedure
 
-  procedure EmitLink(ADelphi: TDelphiSym; ASql: TSqlSym; const ALinkKind, AEvidence: string);
+  procedure EmitLink(const ADelphi: TDelphiSym; const ASql: TSqlSym; const ALinkKind, AEvidence: string);
   begin
     QIns.ParamByName('did').AsLargeInt:= ADelphi.Id;
     QIns.ParamByName('ddx').AsInteger := ADelphi.DbIndex;
@@ -363,7 +363,7 @@ begin
     SqlTablesByName.Free;
     SqlColumns.Free;
     SqlTables.Free;
-    for I:= 0 to High(Stores) do Stores[I].Free;
+    for var Item in Stores do Item.Free;
   end; // try
 end; // begin
 

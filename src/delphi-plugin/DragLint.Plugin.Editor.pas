@@ -10,17 +10,7 @@ uses
   , Vcl.Dialogs
   , ToolsAPI
   , DragLint.Plugin.LspClient
-  , DragLint.Plugin.LintOutputParse { SelectPaneRows/TPaneRow -- the testable half of the Messages-pane cap }
-  , DragLint.Plugin.ProjectNotifier
-  , DragLint.Plugin.Settings
   , DragLint.Plugin.HoverForm
-  , DragLint.Plugin.CompletionForm
-  , DragLint.Plugin.SignatureForm
-  , DragLint.Plugin.RefactorForm
-  , DragLint.Plugin.StructureForm
-  , DragLint.Plugin.UsagesForm
-  , DragLint.Plugin.SymbolSearchForm
-  , DragLint.Plugin.AboutForm
   ;
 
 const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
@@ -346,25 +336,6 @@ procedure InvokeCompletionAuto;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeQuickFixUses (Sender: TObject);
-/// <summary><!-- drag-lint:auto sum -->Quick-fix for compiler hint H2443 ("inline
-/// function not expanded because unit U not in USES"): find the H2443 diagnostic on the
-/// caret line, pull the unit U out of its message, and add U to the implementation uses
-/// clause -- reusing the same undoable insertion as the undeclared-identifier quick-fix.
-/// Requires the caret to be on the flagged line and the H2443 finding to be cached
-/// (compile-check must have run -- e.g. after a save or Compile &amp; Diagnose).</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLExtractInlineHintUnit, DragLint.Plugin.Telemetry.DLT, ShowMessage, Supports</para>
-/// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
-/// <seealso cref="DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine"/>
-/// <seealso cref="DragLint.Plugin.Editor.DLAddUnitsToImplUses"/>
-/// <seealso cref="DragLint.Plugin.Editor.DLExtractInlineHintUnit"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeQuickFixInlineHintUses(Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -488,26 +459,6 @@ procedure RebuildActiveProjectIndex(const pWhy: string = '');
 /// </remarks>
 procedure ShowButterflyForQName(const AQName, ADb: string);
 { v0.26: compiler diagnostics }
-/// <summary><!-- drag-lint:auto sum -->v0.26: compiler diagnostics</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.RunCompileDiagnoseAsync</para>
-/// <seealso cref="DragLint.Plugin.Editor.GetActiveProjectFile"/>
-/// <seealso cref="DragLint.Plugin.Editor.RunCompileDiagnoseAsync"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeCompileDiagnose(Sender: TObject);
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.RunGhostCheckAsync</para>
-/// <seealso cref="DragLint.Plugin.Editor.RunGhostCheckAsync"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeGhostCheck     (Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -572,16 +523,6 @@ procedure InvokeImportLog(Sender: TObject);
 /// </remarks>
 procedure InvokeFormatYadf(Sender: TObject);
 { v0.30: structure form }
-/// <summary><!-- drag-lint:auto sum -->v0.30: structure form</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.StructureForm.ShowDragLintStructure</para>
-/// <seealso cref="DragLint.Plugin.StructureForm.ShowDragLintStructure"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeShowStructure(Sender: TObject);
 { v0.31: AST checks }
 /// <summary><!-- drag-lint:auto sum -->v0.31: AST checks</summary>
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
@@ -747,21 +688,6 @@ function DLLibraryDb: string;
 /// Main thread only (reads the settings).</remarks>
 function DLExistingLibraryDb: string;
 
-/// <summary>Shows the drag-lint About / status window: versions, connection
-/// health, process footprint, which indexes are actually in use, and the
-/// actions moved off the Diagnostics submenu.</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// Menu entry point. Safe to call with no project open.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.AboutForm.ShowAboutDialog, ShowMessage</para>
-/// <para>Catches: Exception (dialog: ShowMessage)</para>
-/// <seealso cref="DragLint.Plugin.AboutForm.ShowAboutDialog"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeAbout(Sender: TObject);
-
 /// <summary>Saves all modified modules then shells out to drag-lint
 /// forms-csv for the active project and opens the resulting CSV in the
 /// IDE editor. Prompts the user for the output path via a save dialog.</summary>
@@ -783,6 +709,16 @@ procedure InvokeGenerateFormsCsv(Sender: TObject);
 implementation
 
 uses
+  DragLint.Plugin.AboutForm,
+  DragLint.Plugin.SymbolSearchForm,
+  DragLint.Plugin.UsagesForm,
+  DragLint.Plugin.StructureForm,
+  DragLint.Plugin.RefactorForm,
+  DragLint.Plugin.SignatureForm,
+  DragLint.Plugin.CompletionForm,
+  DragLint.Plugin.Settings,
+  DragLint.Plugin.ProjectNotifier,
+  DragLint.Plugin.LintOutputParse, { SelectPaneRows/TPaneRow -- the testable half of the Messages-pane cap }
   DRagLint.Core.Encoding,
   DRagLint.Core.DirWalk, { IsPascalSource }
   DragLint.Plugin.EditorPopup,
@@ -797,7 +733,6 @@ uses
   , System.UITypes
   , Vcl.Forms
   , Vcl.Controls
-  , Vcl.StdCtrls
   , Vcl.Clipbrd
   , Winapi.Windows
   , Winapi.ShellAPI
@@ -983,7 +918,7 @@ var
 begin
   if (AMethod = LSP_METHOD_SHOW_MESSAGE) or (AMethod = LSP_METHOD_LOG_MESSAGE) then ShowServerMessage(AMethod, AParams);
   if AMethod <> 'textDocument/publishDiagnostics' then Exit;
-  if not (AParams is TJSONObject) then Exit;
+  if (AParams is not TJSONObject) then Exit;
 
   if not (AParams as TJSONObject).TryGetValue<string>('uri', UriStr) then Exit;
   if not (AParams as TJSONObject).TryGetValue<TJSONArray>('diagnostics', Diags) then Exit;
@@ -1017,7 +952,7 @@ begin
     E.Line    := 1;
     E.Col     := 1;
 
-    if not (Diags.Items[i] is TJSONObject) then
+    if (Diags.Items[i] is not TJSONObject) then
     begin
       Entries[i]:= E;
       Continue;
@@ -1043,12 +978,12 @@ begin
 
   { Post everything to the main thread for the IDE message pane }
   QueueOwned(
-    procedure var MS: IOTAMessageServices; j: Integer; begin { v0.47: force the gutter to repaint so its glyphs match the cache we just
+    procedure var MS: IOTAMessageServices; begin { v0.47: force the gutter to repaint so its glyphs match the cache we just
         updated (an LSP publish that clears/changes findings must not leave stale
         dots behind). } ForceGutterRepaint; if not Supports(BorlandIDEServices, IOTAMessageServices,
         MS) then Exit; if Length(Entries) = 0 then begin MS.AddTitleMessage( Format('drag-lint: no diagnostics for %s',
             [FileName])); Exit; end; MS.AddTitleMessage( Format('drag-lint: %d diagnostic(s) for %s', [Length(Entries),
-            FileName])); for j:= 0 to High(Entries) do MS.AddToolMessage( Entries[j].FileName, Entries[j].Msg, Entries[j].Rule, Entries[j].Line, Entries[j].Col); end
+            FileName])); for var Item in Entries do MS.AddToolMessage( Item.FileName, Item.Msg, Item.Rule, Item.Line, Item.Col); end
   );
 end; // procedure
 
@@ -1691,7 +1626,9 @@ begin
   Result:= '';
   Start:= Pos(AOpen, AText);
   if Start = 0 then Exit;
-  Depth:= 0; InStr:= False; Esc:= False;
+  Depth:= 0;
+  InStr:= False;
+  Esc:= False;
   for i:= Start to Length(AText) do
   begin
     Ch:= AText[i];
@@ -1751,11 +1688,10 @@ var
   Raw      : TArray<TDragLintCallerInfo>;
   Filtered : TArray<TDragLintCallerInfo>;
   function AlreadyHave(const AArr: TArray<TDragLintCallerInfo>; const AItem: TDragLintCallerInfo): Boolean;
-  var k: Integer;
   begin
     Result:= False;
-    for k:= 0 to High(AArr) do
-      if (AArr[k].Line = AItem.Line) and SameText(AArr[k].FilePath, AItem.FilePath) then Exit(True);
+    for var Elem in AArr do
+      if (Elem.Line = AItem.Line) and SameText(Elem.FilePath, AItem.FilePath) then Exit(True);
   end;
 begin
   SetLength(Result, 0);
@@ -1780,8 +1716,11 @@ begin
   // only if there is nothing else (a pure-library hover).
   SetLength(ProjDbs, 0);
   for i:= 0 to High(ADbList) do
-    if Pos('library-', LowerCase(ExtractFileName(ADbList[i]))) = 0 then
-    begin SetLength(ProjDbs, Length(ProjDbs) + 1); ProjDbs[High(ProjDbs)]:= ADbList[i]; end;
+    if not LowerCase(ExtractFileName(ADbList[i])).Contains('library-') then
+    begin
+      SetLength(ProjDbs, Length(ProjDbs) + 1);
+      ProjDbs[High(ProjDbs)]:= ADbList[i];
+    end;
   if Length(ProjDbs) = 0 then ProjDbs:= ADbList;
 
   DbArgs:= '';
@@ -1803,9 +1742,9 @@ begin
   except
     JV:= nil;
   end;
-  if (JV = nil) or not (JV is TJSONArray) then
+  if (JV = nil) or (JV is not TJSONArray) then
   begin
-    if JV <> nil then JV.Free;
+    JV.Free;
     Exit;
   end;
 
@@ -1814,7 +1753,7 @@ begin
     SetLength(Raw, 0);
     for i:= 0 to JArr.Count - 1 do
     begin
-      if not (JArr.Items[i] is TJSONObject) then Continue;
+      if (JArr.Items[i] is not TJSONObject) then Continue;
       JItem:= JArr.Items[i] as TJSONObject;
       Info.FilePath:= JItem.GetValue<string> ('file_path' , '');
       Info.Line    := JItem.GetValue<Integer>('start_line', 0 );
@@ -1825,7 +1764,7 @@ begin
       for L in CtxLines do
       begin
         Trimmed:= Trim(L);
-        if Pos(LineNumStr, Trimmed) = 1 then
+        if Trimmed.StartsWith(LineNumStr) then
         begin
           Info.CodeText:= Trim(Copy(Trimmed, Length(LineNumStr) + 1, MaxInt));
           Break;
@@ -1880,7 +1819,7 @@ begin
       finally
         RJV.Free;
       end
-      else if RJV <> nil then RJV.Free;
+      else RJV.Free;
     end;
   end;
 
@@ -1901,13 +1840,16 @@ begin
     [AQName, Length(ResolvedRows), Length(NameRows), Length(Picked), Ord(Src)]));
 
   SetLength(Filtered, 0);
-  for i:= 0 to High(Picked) do
+  for var Item in Picked do
   begin
-    Info.FilePath:= Picked[i].FilePath;
-    Info.Line    := Picked[i].Line    ;
-    Info.CodeText:= Picked[i].CodeText;
+    Info.FilePath:= Item.FilePath;
+    Info.Line    := Item.Line    ;
+    Info.CodeText:= Item.CodeText;
     if not AlreadyHave(Filtered, Info) then
-    begin SetLength(Filtered, Length(Filtered) + 1); Filtered[High(Filtered)]:= Info; end;
+    begin
+      SetLength(Filtered, Length(Filtered) + 1);
+      Filtered[High(Filtered)]:= Info;
+    end;
   end;
   Result:= Filtered;
 end; // function
@@ -2091,9 +2033,9 @@ begin
   end;
   { The header line 0 is "**name** `kind`"; the qname lives on a later
     "`<qname>` - line N" line (optionally prefixed by a "- " bullet). }
-  for i:= 0 to High(Lines) do
+  for var Item in Lines do
   begin
-    L:= Trim(Lines[i]);
+    L:= Trim(Item);
     if (Length(L) >= 2) and (Copy(L, 1, 2) = '- ') then L:= Trim(Copy(L, 3, MaxInt));
     if (L = '') or (L[1] <> '`') then Continue;
     P1:= Pos('`', Copy(L, 2, MaxInt));
@@ -2263,7 +2205,6 @@ var
   Output  : string     ;
   DbArgs  : string     ;
   ExitCode: Integer    ;
-  i       : Integer    ;
   JV      : TJSONValue ;
   JObj    : TJSONObject;
   Spawn0  : UInt64     ;
@@ -2275,7 +2216,7 @@ begin
   if Trim(AQName) = '' then Exit;
 
   DbArgs:= '';
-  for i:= 0 to High(ADbList) do DbArgs:= DbArgs + Format(' --db "%s"', [ADbList[i]]);
+  for var Item in ADbList do DbArgs:= DbArgs + Format(' --db "%s"', [Item]);
 
   CmdLine:= Format('"%s" hover --qname "%s"%s --format json', [AExe, AQName, DbArgs]);
 
@@ -2309,9 +2250,9 @@ begin
   except
     on E: Exception do JV:= nil;
   end;
-  if (JV = nil) or not (JV is TJSONObject) then
+  if (JV = nil) or (JV is not TJSONObject) then
   begin
-    if JV <> nil then JV.Free;
+    JV.Free;
     Exit;
   end;
 
@@ -2471,15 +2412,15 @@ begin
       [AQName, Length(ResolvedRows), Length(NameRows), Length(Picked), Ord(Src)]));
 
     { De-duplicate by (file,line): a call site emits two refs (call + member). }
-    for i:= 0 to High(Picked) do
+    for var Elem in Picked do
     begin
       var Info: TDragLintCallerInfo;
-      Info.FilePath:= Picked[i].FilePath;
-      Info.Line    := Picked[i].Line    ;
-      Info.CodeText:= Picked[i].CodeText;
+      Info.FilePath:= Elem.FilePath;
+      Info.Line    := Elem.Line    ;
+      Info.CodeText:= Elem.CodeText;
       var Dup: Boolean:= False;
-      for var k:= 0 to High(ACallers) do
-        if (ACallers[k].Line = Info.Line) and SameText(ACallers[k].FilePath, Info.FilePath) then
+      for var Item in ACallers do
+        if (Item.Line = Info.Line) and SameText(Item.FilePath, Info.FilePath) then
         begin
           Dup:= True;
           Break;
@@ -2976,6 +2917,19 @@ begin
 end; // procedure
 
 
+/// <summary>Shows the drag-lint About / status window: versions, connection
+/// health, process footprint, which indexes are actually in use, and the
+/// actions moved off the Diagnostics submenu.</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// Menu entry point. Safe to call with no project open.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.AboutForm.ShowAboutDialog, ShowMessage</para>
+/// <para>Catches: Exception (dialog: ShowMessage)</para>
+/// <seealso cref="DragLint.Plugin.AboutForm.ShowAboutDialog"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeAbout(Sender: TObject);
 begin
   { Item 3 of session 27 plugin plan: show the About / status window --
@@ -3442,7 +3396,11 @@ const
   MAX_LISTED = 15;   // a 300-unit project must not produce an unreadable dialog
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
 
   if not ActiveProjectUnits(Units) then
   begin
@@ -3482,8 +3440,8 @@ begin
     runs, so the index matches whatever ended up on disk. }
   if not DLEngineFound(DLExe64) then Exit;
   Bat:= '@echo off'#13#10;
-  for i:= 0 to High(Units) do
-    Bat:= Bat + Format('"%s" format "%s"'#13#10, [DLExe64, Units[i]]);
+  for var Item in Units do
+    Bat:= Bat + Format('"%s" format "%s"'#13#10, [DLExe64, Item]);
   if Db <> '' then
     Bat:= Bat + BuildProjectIndexCmdLine(DLExe64, Proj, Db, GetActiveProjectPlatform) + sLineBreak;
 
@@ -3505,7 +3463,11 @@ begin
     begin
       { The trailing index needs the exclusive WAL lock; a live LSP connection
         blocks it. Same precondition as InvokeReindexProject. }
-      if GLspClient <> nil then begin GLspClient.Stop; FreeAndNil(GLspClient); end;
+      if GLspClient <> nil then
+      begin
+        GLspClient.Stop;
+        FreeAndNil(GLspClient);
+      end;
     end;
   FJob.OnDone     :=
     procedure(AExit: Integer; AOut: string)
@@ -3617,12 +3579,18 @@ var
   L       : TList<TDragLintDiagnostic>                     ;
   D       : TDragLintDiagnostic                            ;
 begin
-  nErr:= 0; nWarn:= 0; nHint:= 0;
+  nErr:= 0;
+  nWarn:= 0;
+  nHint:= 0;
   Result:= False;
   P1:= Pos('[', AOutput);
   P2:= 0;
   for K:= Length(AOutput) downto 1 do
-    if AOutput[K] = ']' then begin P2:= K; Break; end;
+    if AOutput[K] = ']' then
+    begin
+      P2:= K;
+      Break;
+    end;
   if (P1 = 0) or (P2 < P1) then Exit;
   JSON:= Copy(AOutput, P1, P2 - P1 + 1);
 
@@ -3635,7 +3603,7 @@ begin
         JArr:= JV as TJSONArray;
         for K:= 0 to JArr.Count - 1 do
         begin
-          if not (JArr.Items[K] is TJSONObject) then Continue;
+          if (JArr.Items[K] is not TJSONObject) then Continue;
           JItem:= JArr.Items[K] as TJSONObject;
 
           FilePath:= '';
@@ -3648,19 +3616,30 @@ begin
           JItem.TryGetValue<string>('severity', Sev);
 
           D:= Default(TDragLintDiagnostic);
-          D.Line    := LineNo - 1; if D.Line     < 0 then D.Line    := 0;
-          D.StartCol:= ColNo  - 1; if D.StartCol < 0 then D.StartCol:= 0;
+          D.Line    := LineNo - 1;
+          if D.Line     < 0 then D.Line    := 0;
+          D.StartCol:= ColNo  - 1;
+          if D.StartCol < 0 then D.StartCol:= 0;
           D.EndCol:= D.StartCol + 1;
           D.Source:= 'compiler';
           JItem.TryGetValue<string>('code'   , D.Code   );
           JItem.TryGetValue<string>('message', D.Message);
 
           if SameText(Sev, 'Error') or SameText(Sev, 'Fatal') then
-          begin D.Severity:= dlsError; Inc(nErr); end
+          begin
+            D.Severity:= dlsError;
+            Inc(nErr);
+          end
           else if SameText(Sev, 'Warning') then
-          begin D.Severity:= dlsWarning; Inc(nWarn); end
+          begin
+            D.Severity:= dlsWarning;
+            Inc(nWarn);
+          end
           else if SameText(Sev, 'Hint') then
-          begin D.Severity:= dlsHint; Inc(nHint); end
+          begin
+            D.Severity:= dlsHint;
+            Inc(nHint);
+          end
           else D.Severity:= dlsInfo;
 
           if not ByFile.TryGetValue(FilePath, L) then
@@ -3761,6 +3740,16 @@ begin
   ).Start;
 end; // procedure
 
+/// <summary><!-- drag-lint:auto sum -->v0.26: compiler diagnostics</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.RunCompileDiagnoseAsync</para>
+/// <seealso cref="DragLint.Plugin.Editor.GetActiveProjectFile"/>
+/// <seealso cref="DragLint.Plugin.Editor.RunCompileDiagnoseAsync"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeCompileDiagnose(Sender: TObject);
 begin
   RunCompileDiagnoseAsync(GetActiveProjectFile, True);
@@ -4011,7 +4000,8 @@ begin
         CmdLine:= Format('"%s" refresh-findings --project "%s" --db "%s" --full',
           [ExePath, AProjFile, ADb]);
         DebugLog('FullCompileSweep(async): START ' + CmdLine);
-        FillChar(SI, SizeOf(SI), 0); SI.cb:= SizeOf(SI);
+        FillChar(SI, SizeOf(SI), 0);
+        SI.cb:= SizeOf(SI);
         FillChar(PI, SizeOf(PI), 0);
         SetLength(CmdLineW, Length(CmdLine) + 1);
         Move(PChar(CmdLine)^, CmdLineW[0], (Length(CmdLine) + 1) * SizeOf(WideChar));
@@ -4080,42 +4070,6 @@ begin
     + 'the open file will refresh automatically once it completes.');
 end;
 
-{ v0.47: read the active editor's UNSAVED buffer (in-memory text) + its file path
-  so ghost-check can compile exactly what the user is typing. }
-function GetActiveBuffer(out APath, AText: string): Boolean;
-var
-  ES    : IOTAEditorServices        ;
-  Buf   : IOTAEditBuffer            ;
-  Reader: IOTAEditReader            ;
-  Pos   : Integer                   ;
-  Got   : Integer                   ;
-  Chunk : array[0..8191] of AnsiChar;
-  SB    : TStringBuilder            ;
-begin
-  Result:= False; APath:= ''; AText:= '';
-  if not Supports(BorlandIDEServices, IOTAEditorServices, ES) then Exit;
-  Buf:= ES.TopBuffer;
-  if Buf = nil then Exit;
-  APath := Buf.FileName;
-  Reader:= Buf.CreateReader;
-  if Reader = nil then Exit;
-  SB:= TStringBuilder.Create;
-  try
-    Pos:= 0;
-    repeat
-      Got:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk) - 1);
-      if Got <= 0 then Break;
-      Chunk[Got]:= #0;
-      SB.Append(string(AnsiString(Chunk)));
-      Inc(Pos, Got);
-    until False;
-    AText:= SB.ToString;
-    Result:= APath <> '';
-  finally
-    SB.Free;
-  end;
-end; // function
-
 { v0.48: read one source editor's full in-memory buffer via its reader (to EOF). }
 function ReadSourceEditorText(const ASrc: IOTASourceEditor): string;
 var
@@ -4172,7 +4126,9 @@ var
   Overlays : TGhostOverlayManifest;
   WithDfm  : Boolean              ;
 begin
-  Result:= 0; AManifestPath:= ''; SetLength(ATempFiles, 0);
+  Result:= 0;
+  AManifestPath:= '';
+  SetLength(ATempFiles, 0);
   if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
   WithDfm:= GhostDfmEnabled;
   Overlays:= TGhostOverlayManifest.Create;
@@ -4234,7 +4190,10 @@ begin
   Result  := True; { 'consumed' on no-op; only 'busy' returns False to retry }
   ProjFile:= GetActiveProjectFile;
   if ProjFile = '' then
-  begin if AInteractive then IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  begin
+    if AInteractive then IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
 
   { snapshot every unsaved unit (main thread, OTAPI) BEFORE taking the guard;
     0 overlays -> a plain compile of the saved project below. }
@@ -4264,6 +4223,14 @@ begin
   ).Start;
 end; // function
 
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.Editor.RunGhostCheckAsync</para>
+/// <seealso cref="DragLint.Plugin.Editor.RunGhostCheckAsync"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeGhostCheck(Sender: TObject);
 begin
   RunGhostCheckAsync(True);
@@ -4292,7 +4259,10 @@ var
 begin
   ProjFile:= AProjFile;
   if ProjFile = '' then
-  begin if AInteractive then IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  begin
+    if AInteractive then IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
   ExePath:= DLExe64;
   CreateOwnedAnonymousThread(
     procedure
@@ -4441,6 +4411,15 @@ begin
 end;
 
 { v0.30: show structure form }
+/// <summary><!-- drag-lint:auto sum -->v0.30: structure form</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.StructureForm.ShowDragLintStructure</para>
+/// <seealso cref="DragLint.Plugin.StructureForm.ShowDragLintStructure"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeShowStructure(Sender: TObject);
 begin
   ShowDragLintStructure;
@@ -4579,7 +4558,7 @@ begin
     Read:= Reader.GetText(LineStartPos, Buf, SizeOf(Buf));
     if Read <= 0 then Exit;
     var EolIdx:= 0;
-    while (EolIdx < Read) and not (Buf[EolIdx] in [#10, #13]) do Inc(EolIdx);
+    while (EolIdx < Read) and (Buf[EolIdx] not in [#10, #13]) do Inc(EolIdx);
     SetString(LineText, PAnsiChar(@Buf[0]), EolIdx);
 
     if CaretCol > Length(LineText) then Exit;
@@ -4984,7 +4963,7 @@ end;
   dock panel there, alongside Structure / Project Manager / Messages -- the
   conventional home for dockable tool windows. Falls back to the View menu
   itself, then nil (caller keeps the top-level drag-lint entry). }
-function FindViewToolWindowsMenu(Services: INTAServices): TMenuItem;
+function FindViewToolWindowsMenu(const Services: INTAServices): TMenuItem;
 var
   MainMenu: TMainMenu;
   ViewItem: TMenuItem;
@@ -5269,8 +5248,8 @@ begin
             Result:= L.LineNo - R.LineNo;
             if Result = 0 then Result:= L.ColNo - R.ColNo;
           end));
-        for i:= 0 to Rows.Count - 1 do
-          SB.AppendLine(Rows[i].Text);
+        for var Item in Rows do
+          SB.AppendLine(Item.Text);
 
         Params.AddPair('diagnostics', Arr   ); { Arr ownership -> Params }
         Cache .Update (FilePath     , Params);
@@ -5352,12 +5331,7 @@ end;
   open its text/CSV output in the IDE editor.
   ============================================================================ }
 
-function DLExe: string;
-begin
-  Result:= EngineExeOrEmpty;
-end;
-
-{ Like DLExe but prefers the Win64 build (..\dll-win64\drag-lint.exe) for heavy,
+{ The engine of the plugin: the Win64 build (..\dll-win64\drag-lint.exe) for heavy,
   long-running jobs (lint-all). The 32-bit IDE design package spawns drag-lint
   as a SEPARATE child process over a pipe, so the child's bitness is independent
   of the IDE; the Win64 exe is faster and does not OOM on large indexes, and it
@@ -5440,7 +5414,8 @@ var
   ESS: IOTAEditorServices;
   EV : IOTAEditView      ;
 begin
-  Result:= False; APath:= '';
+  Result:= False;
+  APath:= '';
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
   if (EV = nil) or (EV.Buffer = nil) then Exit;
@@ -5455,7 +5430,7 @@ begin
   Result:= IdeInputQuery('drag-lint', 'Qualified name (Unit.Type.Member):', AQ) and (Trim(AQ) <> '');
   { v0.46 review (security/robustness): a double-quote would break the
     "%s"-quoted engine argument. Reject it rather than mis-parse the command. }
-  if Result and (Pos('"', AQ) > 0) then
+  if Result and (AQ.Contains('"')) then
   begin
     IdeShowMessage('drag-lint: the name must not contain a double-quote (").');
     Result:= False;
@@ -5465,31 +5440,6 @@ end;
 function DLAskQName(out AQ: string): Boolean;
 begin
   Result:= DLAskQNameFrom(IdentifierAtCursor, AQ);
-end;
-
-{ 1.70 SAFEDELETE-PREFILL: the box opens with the QUALIFIED name of the identifier at the caret, so the engine finds it
-  (a bare name made Safe Delete answer "symbol not found"). One `query --name <id> --exact --json` off the main
-  thread (IDE-MAINTHREAD-CLI); ANext gets the qualified name when the name resolves to exactly one symbol, else the
-  bare identifier (ambiguous or unknown: the user edits it). }
-procedure DLQNamePrefillThen(const ADb: string; const ANext: TProc<string>);
-const
-  PREFILL_STALL_MS = 15000;
-begin
-  var Ident: string:= IdentifierAtCursor;
-  if (Ident = '') or (ADb = '') or not FileExists(ADb) then
-  begin
-    ANext(Ident);
-    Exit;
-  end;
-  var Next: TProc<string>:= ANext;
-  GEditorCommandRun.Start(Format('"%s" query --name "%s" --exact --json --db "%s"', [DLExe64, Ident, ADb]), PREFILL_STALL_MS,
-    procedure(AExitCode: Integer; const AOutput: string)
-    var
-      Q: string;
-    begin
-      Q:= ParseUniqueQName(AOutput);
-      Next(if Q <> '' then Q else Ident);
-    end);
 end;
 
 function DLUriToPath(const AUri: string): string;
@@ -5521,7 +5471,11 @@ begin
       for i:= 0 to Mod_.GetModuleFileCount - 1 do
       begin
         Ed:= Mod_.GetModuleFileEditor(i);
-        if Supports(Ed, IOTASourceEditor, Src) then begin Src.Show; Break; end;
+        if Supports(Ed, IOTASourceEditor, Src) then
+        begin
+          Src.Show;
+          Break;
+        end;
       end;
   end;
   if Supports(BorlandIDEServices, IOTAEditorServices, ESS) then
@@ -5610,7 +5564,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no active project index (DB) found.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project index (DB) found.');
+    Exit;
+  end;
   DLRunReport(Format('cycles --db "%s" --plan --edges --causes --format text', [Db]), 'drag-lint-circular-uses.txt');
 end;
 
@@ -5637,10 +5595,18 @@ procedure InvokeUsesAudit(Sender: TObject);
 var
   Pas, Db: string; MS: IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then
+  begin
+    IdeShowMessage('drag-lint: open a .pas unit first.');
+    Exit;
+  end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index (DB).'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index (DB).');
+    Exit;
+  end;
   DLRunReport(Format('uses-audit "%s" --db "%s" --format text', [Pas, Db]), 'drag-lint-uses-audit.txt');
 end;
 
@@ -5648,10 +5614,19 @@ procedure InvokeUsesFix(Sender: TObject);
 var
   Pas, Db, Proj: string; MS: IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then
+  begin
+    IdeShowMessage('drag-lint: open a .pas unit first.');
+    Exit;
+  end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
-  Db:= ResolvePrimaryIndexDb; Proj:= GetActiveProjectFile;
-  if (Db = '') or (Proj = '') then begin IdeShowMessage('drag-lint: no project/index found.'); Exit; end;
+  Db:= ResolvePrimaryIndexDb;
+  Proj:= GetActiveProjectFile;
+  if (Db = '') or (Proj = '') then
+  begin
+    IdeShowMessage('drag-lint: no project/index found.');
+    Exit;
+  end;
   { report-only preview (no --apply): compiler-verified moves + removals. }
   DLRunReport(Format('uses-fix "%s" --project "%s" --db "%s"', [Pas, Proj, Db]), 'drag-lint-uses-fix-preview.txt');
 end;
@@ -5674,7 +5649,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('deps-report --db "%s" --depth 3 --format text', [Db]), 'drag-lint-deps-report.txt');
 end;
 
@@ -5684,7 +5663,11 @@ var
 begin
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
   DLRunReport(Format('reconcile-project "%s"', [Proj]), 'drag-lint-reconcile.txt');
 end;
 
@@ -5694,7 +5677,11 @@ var
   OutCsv: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   OutCsv:= TPath.Combine(TPath.GetTempPath, 'drag-lint-uses-report.csv');
   DLRunReport(Format('uses-report --output "%s" --db "%s"', [OutCsv, Db]), 'drag-lint-uses-report-log.txt', REPORT_TIMEOUT_MS, OutCsv);
 end;
@@ -5705,7 +5692,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('impact --qname "%s" --db "%s" --depth 3 --format text', [Q, Db]), 'drag-lint-impact.txt');
 end;
@@ -5767,7 +5758,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('reverse-calltree --qname "%s" --db "%s" --depth 3 --format text', [Q, Db]), 'drag-lint-reverse-calltree.txt');
 end;
@@ -5791,7 +5786,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
 
   var Cmd: string:= Format('"%s" reverse-calltree --qname "%s" --db "%s" --depth 3 --format json', [DLExe64, Q, Db]);
@@ -5840,7 +5839,7 @@ begin
             Indent:= StringOfChar(' ', ADepth * 2);
             for i:= 0 to AArr.Count - 1 do
             begin
-              if not (AArr.Items[i] is TJSONObject) then Continue;
+              if (AArr.Items[i] is not TJSONObject) then Continue;
               NodeObj:= AArr.Items[i] as TJSONObject;
               NodeQName:= NodeObj.GetValue<string> ('qname', '');
               NodeFile := NodeObj.GetValue<string> ('file' , '');
@@ -5868,7 +5867,7 @@ begin
                 MS.AddTitleMessage(Format('drag-lint: reverse call tree for %s -- no result (symbol not found or command failed).', [Q]));
                 Exit;
               end;
-              if not (V is TJSONObject) then
+              if (V is not TJSONObject) then
               begin
                 MS.AddTitleMessage(Format('drag-lint: reverse call tree for %s -- unexpected response.', [Q]));
                 Exit;
@@ -6336,7 +6335,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   ShowButterflyForQName(Q, Db);
 end;
@@ -6431,21 +6434,41 @@ var
     begin
       if (K < N) and (Result[K] = '/') and (Result[K + 1] = '/') then
       begin
-        while K <= N do begin Result[K]:= ' '; Inc(K); end;
+        while K <= N do
+        begin
+          Result[K]:= ' ';
+          Inc(K);
+        end;
       end
       else if Result[K] = '{' then
       begin
-        while (K <= N) and (Result[K] <> '}') do begin Result[K]:= ' '; Inc(K); end;
-        if K <= N then begin Result[K]:= ' '; Inc(K); end;
+        while (K <= N) and (Result[K] <> '}') do
+        begin
+          Result[K]:= ' ';
+          Inc(K);
+        end;
+        if K <= N then
+        begin
+          Result[K]:= ' ';
+          Inc(K);
+        end;
       end
       else if (K < N) and (Result[K] = '(') and (Result[K + 1] = '*') then
       begin
-        Result[K]:= ' '; Result[K + 1]:= ' '; Inc(K, 2);
+        Result[K]:= ' ';
+        Result[K + 1]:= ' ';
+        Inc(K, 2);
         while K <= N do
         begin
           if (K < N) and (Result[K] = '*') and (Result[K + 1] = ')') then
-          begin Result[K]:= ' '; Result[K + 1]:= ' '; Inc(K, 2); Break; end;
-          Result[K]:= ' '; Inc(K);
+          begin
+            Result[K]:= ' ';
+            Result[K + 1]:= ' ';
+            Inc(K, 2);
+            Break;
+          end;
+          Result[K]:= ' ';
+          Inc(K);
         end;
       end
       else Inc(K);
@@ -6453,7 +6476,8 @@ var
   end; // function
 
 begin
-  Result:= False; AInserted:= '';
+  Result:= False;
+  AInserted:= '';
   Combined:= '';
   for i:= 0 to High(AUnits) do
     if Trim(AUnits[i]) <> '' then
@@ -6468,7 +6492,10 @@ begin
   ImplIdx:= -1;
   for i:= 0 to High(Lines) do
     if SameText(Trim(CleanLine(Lines[i])), 'implementation') then
-    begin ImplIdx:= i; Break; end;
+    begin
+      ImplIdx:= i;
+      Break;
+    end;
   if ImplIdx < 0 then Exit;
 
   UsesIdx:= -1;
@@ -6489,7 +6516,11 @@ begin
   begin
     SemiIdx:= -1;
     for i:= UsesIdx to High(Lines) do
-      if System.Pos(';', BlankComments(CleanLine(Lines[i]))) > 0 then begin SemiIdx:= i; Break; end;
+      if System.Pos(';', BlankComments(CleanLine(Lines[i]))) > 0 then
+      begin
+        SemiIdx:= i;
+        Break;
+      end;
     if SemiIdx < 0 then Exit;
     ColN:= System.Pos(';', BlankComments(CleanLine(Lines[SemiIdx])));
     EPos.Move(SemiIdx + 1, ColN);
@@ -6516,7 +6547,11 @@ var
   Cmd     : string            ;
   MS      : IOTAModuleServices;
 begin
-  if not DLActivePas(Pas) then begin IdeShowMessage('drag-lint: open a .pas unit first.'); Exit; end;
+  if not DLActivePas(Pas) then
+  begin
+    IdeShowMessage('drag-lint: open a .pas unit first.');
+    Exit;
+  end;
   if Supports(BorlandIDEServices, IOTAModuleServices, MS) then MS.SaveAll;
   Proj := GetActiveProjectFile;
   LibDb:= DLLibraryDb;
@@ -6754,7 +6789,7 @@ var
 begin
   Result:= '';
   { only act on the H2443 shape to avoid mis-parsing unrelated quoted messages }
-  if (Pos('H2443', AMsg) = 0) and (Pos('not been expanded', LowerCase(AMsg)) = 0) then Exit;
+  if (not AMsg.Contains('H2443')) and (not LowerCase(AMsg).Contains('not been expanded')) then Exit;
   Q1a:= Pos('''', AMsg);                       if Q1a = 0 then Exit;  // dl:ok multiple-statements-per-line@300c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
   Q1b:= PosEx('''', AMsg, Q1a + 1);            if Q1b = 0 then Exit;  // dl:ok multiple-statements-per-line@3e3c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
   Q2a:= PosEx('''', AMsg, Q1b + 1);            if Q2a = 0 then Exit;  // dl:ok multiple-statements-per-line@63b2 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
@@ -6768,6 +6803,24 @@ end;
   undoable insertion as the undeclared-identifier quick-fix. Requires the caret to
   be on the flagged line and the H2443 finding to be cached (compile-check must
   have run -- e.g. after a save or Compile & Diagnose). }
+/// <summary><!-- drag-lint:auto sum -->Quick-fix for compiler hint H2443 ("inline
+/// function not expanded because unit U not in USES"): find the H2443 diagnostic on the
+/// caret line, pull the unit U out of its message, and add U to the implementation uses
+/// clause -- reusing the same undoable insertion as the undeclared-identifier quick-fix.
+/// Requires the caret to be on the flagged line and the H2443 finding to be cached
+/// (compile-check must have run -- e.g. after a save or Compile &amp; Diagnose).</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLExtractInlineHintUnit, DragLint.Plugin.Telemetry.DLT, ShowMessage, Supports</para>
+/// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
+/// <seealso cref="DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine"/>
+/// <seealso cref="DragLint.Plugin.Editor.DLAddUnitsToImplUses"/>
+/// <seealso cref="DragLint.Plugin.Editor.DLExtractInlineHintUnit"/>
+/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeQuickFixInlineHintUses(Sender: TObject);
 var
   ESS      : IOTAEditorServices         ;
@@ -6781,7 +6834,11 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor view.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then
+  begin
+    IdeShowMessage('drag-lint: no active editor view.');
+    Exit;
+  end;
   FileName := EV.Buffer.FileName;
   CaretRow0:= EV.Position.Row - 1; { cache is 0-based }
   if CaretRow0 < 0 then CaretRow0:= 0;
@@ -6816,7 +6873,10 @@ var
   SemiP  : Integer;
   i      : Integer;
 begin
-  Result:= False; AIndent:= ''; AName:= ''; AType:= '';
+  Result:= False;
+  AIndent:= '';
+  AName:= '';
+  AType:= '';
   S:= ALine;
   { capture leading whitespace verbatim so the rewrite keeps the indentation }
   i:= 1;
@@ -6829,7 +6889,7 @@ begin
   if ColonP = 0 then Exit;
   AName:= Trim(Copy(S, 1, ColonP - 1));
   { a multi-name list, an '=' const/typed-const, or a non-identifier name -> bail }
-  if (AName = '') or (Pos(',', AName) > 0) or (Pos('=', S) > 0) then Exit;
+  if (AName = '') or (AName.Contains(',')) or (S.Contains('=')) then Exit;
   for i:= 1 to Length(AName) do
     if not CharInSet(AName[i], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit;
   S:= Copy(S, ColonP + 1, MaxInt);
@@ -6838,7 +6898,7 @@ begin
   AType:= Trim(Copy(S, 1, SemiP - 1));
   { reject array/record/anonymous inline types (would need a backing decl we
     cannot safely synthesise) and anything after the ';' }
-  if (AType = '') or (Pos(' ', AType) > 0) then Exit;
+  if (AType = '') or (AType.Contains(' ')) then Exit;
   Result:= True;
 end;
 
@@ -6856,7 +6916,6 @@ procedure InvokeConvertFieldToProperty(Sender: TObject);
 var
   ESS   : IOTAEditorServices;
   EV    : IOTAEditView      ;
-  EPos  : IOTAEditPosition  ;
   Src   : string            ;
   FileName: string          ;
   Lines : TArray<string>    ;
@@ -6867,14 +6926,22 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor view.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then
+  begin
+    IdeShowMessage('drag-lint: no active editor view.');
+    Exit;
+  end;
   FileName:= EV.Buffer.FileName;
   Row0:= EV.Position.Row - 1;
   if Row0 < 0 then Row0:= 0;
 
   Src:= ReadActiveBufferText(FileName);
   Lines:= Src.Replace(#13, '').Split([#10]);
-  if (Row0 < 0) or (Row0 > High(Lines)) then begin IdeShowMessage('drag-lint: caret line out of range.'); Exit; end;
+  if (Row0 < 0) or (Row0 > High(Lines)) then
+  begin
+    IdeShowMessage('drag-lint: caret line out of range.');
+    Exit;
+  end;
   RawLn:= Lines[Row0];
 
   if not DLParseSingleFieldLine(RawLn, Indent, Name, Typ) then
@@ -6928,7 +6995,8 @@ var
   DefPath: string     ;
   DefLine: Integer    ;
 begin
-  DefPath:= ''; DefLine:= 1;
+  DefPath:= '';
+  DefLine:= 1;
   ALoc.TryGetValue<string>('uri', DefPath);
   DefPath:= DLUriToPath(DefPath);
   if ALoc.TryGetValue<TJSONObject>('range', Rng) and Rng.TryGetValue<TJSONObject>('start', St) then DefLine:= St.GetValue<Integer>('line') + 1;
@@ -7031,7 +7099,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('surface --qname "%s" --db "%s" --format text', [Q, Db]), 'drag-lint-surface.txt');
 end;
@@ -7042,7 +7114,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('slice --qname "%s" --db "%s" --format text', [Q, Db]), 'drag-lint-slice.txt');
 end;
@@ -7053,11 +7129,20 @@ var
 begin
   if not Supports(BorlandIDEServices, IOTAEditorServices, ESS) then Exit;
   EV:= ESS.TopView;
-  if (EV = nil) or (EV.Buffer = nil) then begin IdeShowMessage('drag-lint: no active editor.'); Exit; end;
+  if (EV = nil) or (EV.Buffer = nil) then
+  begin
+    IdeShowMessage('drag-lint: no active editor.');
+    Exit;
+  end;
   Pas:= EV.Buffer.FileName;
-  Row:= EV.Position.Row; ColN:= EV.Position.Column;
+  Row:= EV.Position.Row;
+  ColN:= EV.Position.Column;
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(TypeAtCmdTail(Pas, Row, ColN, Db, DLExistingLibraryDb, 'text'), 'drag-lint-typeat.txt');
 end;
 
@@ -7066,7 +7151,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('find-deadcode --db "%s"', [Db]), 'drag-lint-deadcode.txt');
 end;
 
@@ -7077,7 +7166,11 @@ var
 begin
   Proj:= GetActiveProjectFile;
   if Proj <> '' then Dir:= ExtractFilePath(Proj) else Dir:= '';
-  if Dir = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Dir = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
   DLRunReport(Format('todos "%s"', [ExcludeTrailingPathDelimiter(Dir)]), 'drag-lint-todos.txt');
 end;
 
@@ -7086,7 +7179,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('query hints --db "%s"', [Db]), 'drag-lint-hints.txt');
 end;
 
@@ -7096,7 +7193,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('generate-docs --qname "%s" --format xmldoc --db "%s"', [Q, Db]), 'drag-lint-docstub.txt');
 end;
@@ -7120,7 +7221,11 @@ var
   MS: IOTAModuleServices;
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
   { ResolvePrimaryIndexDb, NOT GetActiveProjectDb -- same defect as
     InvokeReindexProject, and as Task 6's refresh-findings before it. This
     batch's THIRD step re-indexes precisely so hover/lint/LSP stay correct after
@@ -7128,7 +7233,11 @@ begin
     lands in a DB no consumer reads, leaving the LSP stale on exactly the files
     just rewritten -- the one outcome the third step exists to prevent. }
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLEngineFound(DLExe64) then Exit;
   if IdeMessageDlg('Write documentation comments into the units of ' + ExtractFileName(Proj) + '?' + sLineBreak + sLineBreak +
                 'Every open file is saved first. The changed files stay open, so the change can be read and undone.',
@@ -7150,7 +7259,11 @@ begin
   Job.OnPreRun   :=
     procedure
     begin
-      if GLspClient <> nil then begin GLspClient.Stop; FreeAndNil(GLspClient); end;
+      if GLspClient <> nil then
+      begin
+        GLspClient.Stop;
+        FreeAndNil(GLspClient);
+      end;
     end;
   Job.OnDone     :=
     procedure(AExit: Integer; AOut: string)
@@ -7172,7 +7285,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   if not DLAskQName(Q) then Exit;
   DLRunReport(Format('generate-test --qname "%s" --framework dunitx --db "%s"', [Q, Db]), 'drag-lint-teststub.txt');
 end;
@@ -7182,7 +7299,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('export enums --db "%s" --format delphi-const', [Db]), 'drag-lint-enums.txt');
 end;
 
@@ -7191,7 +7312,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('top --db "%s" --by fanin --limit 50', [Db]), 'drag-lint-top.txt');
 end;
 
@@ -7200,7 +7325,11 @@ var
   Db: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   DLRunReport(Format('query find --no-docs --public --db "%s"', [Db]), 'drag-lint-undocumented.txt');
 end;
 
@@ -7210,7 +7339,11 @@ var
   Outp: string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   Outp:= TPath.Combine(TPath.GetTempPath, 'drag-lint-graph.dot');
   DLRunReport(Format('graph --db "%s" --format dot --output "%s"', [Db, Outp]), 'drag-lint-graph-log.txt', REPORT_TIMEOUT_MS, Outp);
 end;
@@ -7222,7 +7355,11 @@ var
   Cmd   : string;
 begin
   Db:= ResolvePrimaryIndexDb;
-  if Db = '' then begin IdeShowMessage('drag-lint: no project index.'); Exit; end;
+  if Db = '' then
+  begin
+    IdeShowMessage('drag-lint: no project index.');
+    Exit;
+  end;
   Dir:= TPath.Combine(TPath.GetTempPath, 'drag-lint-obsidian');
   try TDirectory.CreateDirectory(Dir); except end;
   Cmd:= Format('"%s" export obsidian --db "%s" --output-dir "%s"', [DLExe64, Db, Dir]);
@@ -7437,7 +7574,11 @@ begin
     So: exact match, and REFUSE on anything less than one unambiguous owner. A
     wrong DB under --rebuild destroys an index; refusing costs a click. }
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
 
   Db:= '';
   var Claimants: TArray<string>:= nil;
@@ -7542,7 +7683,11 @@ begin
   RJob.OnPreRun   :=
     procedure
     begin
-      if GLspClient <> nil then begin GLspClient.Stop; FreeAndNil(GLspClient); end;
+      if GLspClient <> nil then
+      begin
+        GLspClient.Stop;
+        FreeAndNil(GLspClient);
+      end;
     end;
   RJob.OnDone     :=
     procedure(AExit: Integer; AOut: string)
@@ -7637,7 +7782,7 @@ begin
   pValue:= pDefault;
   Result:= IdeInputQuery('drag-lint', pPrompt, pValue) and (Trim(pValue) <> '');
   if Result then pValue:= Trim(pValue);
-  if Result and (Pos('"', pValue) > 0) then
+  if Result and (pValue.Contains('"')) then
   begin
     IdeShowMessage('drag-lint: the value must not contain a double-quote (").');
     Result:= False;
@@ -8190,7 +8335,11 @@ var
   MS: IOTAModuleServices;
 begin
   Proj:= GetActiveProjectFile;
-  if Proj = '' then begin IdeShowMessage('drag-lint: no active project.'); Exit; end;
+  if Proj = '' then
+  begin
+    IdeShowMessage('drag-lint: no active project.');
+    Exit;
+  end;
   { Resolve the index DB the manifest-aware way -- the index lives in the
     project's own <projdir>\_D-RAG\<projname>.sqlite (a Library or SQL
     manifest section instead resolves to a shared outDir, e.g.
@@ -8199,7 +8348,11 @@ begin
   Db:= '';
   try
     for var Dbc in ResolveActiveIndexDbs(LoadSettings) do
-      if FileExists(Dbc) then begin Db:= Dbc; Break; end;
+      if FileExists(Dbc) then
+      begin
+        Db:= Dbc;
+        Break;
+      end;
   except
     Db:= '';
   end;

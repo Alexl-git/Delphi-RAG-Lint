@@ -241,26 +241,6 @@ function RowLine(const pRow: TVerifyRow): string;
 function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCounts: TVerifyCounts;
   const pRows: TArray<TVerifyRow>): TJSONObject;
 
-/// <summary>Runs the verb (AC15-AC23).</summary>
-/// <param name="pOpts">The options; 0 or '' selects the default except WarmupMs.</param>
-/// <returns>0 = no mismatch, 1 = at least one mismatch, 2 = setup error (one ERROR line on stderr, nothing on stdout).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.AskAll, DRagLint.CLI.VerifyIndex.Fail, DRagLint.CLI.VerifyIndex.LoadSample, DRagLint.CLI.VerifyIndex.Render, DRagLint.CLI.VerifyIndex.ResolveSetup, DRagLint.CLI.VerifyIndex.StartSession, DRagLint.CLI.VerifyIndex.Tally, DRagLint.LSP.VerifyClient.TLspVerifyClient.Create, DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown</para>
-/// <para>Returns: 0; if Counts.Mismatch &gt; 0 then 1</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 42 lines (full implementation)</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.CLI.VerifyIndex.AskAll"/>
-/// <seealso cref="DRagLint.CLI.VerifyIndex.Fail"/>
-/// <seealso cref="DRagLint.CLI.VerifyIndex.LoadSample"/>
-/// <seealso cref="DRagLint.CLI.VerifyIndex.Render"/>
-/// <seealso cref="DRagLint.CLI.VerifyIndex.ResolveSetup"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;
-
 /// <summary>Entry point for the CLI hub: reads the verb's own flags (--sample, --seed, --warmup-ms, --delphi-lsp-config) from ParamStr and runs.</summary>
 /// <param name="pArgs">The parsed command line; DbPath is already resolved by the hub.</param>
 /// <returns>0 = no mismatch, 1 = at least one mismatch, 2 = setup error.</returns>
@@ -723,6 +703,24 @@ begin
   end;
 end;
 
+/// <summary>Runs the verb (AC15-AC23).</summary>
+/// <param name="pOpts">The options; 0 or '' selects the default except WarmupMs.</param>
+/// <returns>0 = no mismatch, 1 = at least one mismatch, 2 = setup error (one ERROR line on stderr, nothing on stdout).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.VerifyIndex.RunVerifyIndexVerb (DRagLint.CLI.VerifyIndex.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyIndex.AskAll, DRagLint.CLI.VerifyIndex.Fail, DRagLint.CLI.VerifyIndex.LoadSample, DRagLint.CLI.VerifyIndex.Render, DRagLint.CLI.VerifyIndex.ResolveSetup, DRagLint.CLI.VerifyIndex.StartSession, DRagLint.CLI.VerifyIndex.Tally, DRagLint.LSP.VerifyClient.TLspVerifyClient.Create, DRagLint.LSP.VerifyClient.TLspVerifyClient.Shutdown</para>
+/// <para>Returns: 0; if Counts.Mismatch &gt; 0 then 1</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.AskAll"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.Fail"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.LoadSample"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.Render"/>
+/// <seealso cref="DRagLint.CLI.VerifyIndex.ResolveSetup"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;
 var
   Opts  : TVerifyOptions;
@@ -732,7 +730,6 @@ var
   Exe   : string;
   Err   : string;
   Client: TLspVerifyClient;
-  i     : Integer;
 begin
   Opts:= pOpts;
   if Opts.Sample <= 0 then Opts.Sample:= VERIFY_DEFAULT_SAMPLE;
@@ -762,7 +759,7 @@ begin
     Client.Free;
   end;
   if Err <> '' then Exit(Fail(Err));
-  for i:= 0 to High(Rows) do Tally(Counts, Rows[i].Outcome);
+  for var Item in Rows do Tally(Counts, Item.Outcome);
   Render(Opts, Exe, Counts, Rows);
   Result:= if Counts.Mismatch > 0 then 1 else 0;
 end;

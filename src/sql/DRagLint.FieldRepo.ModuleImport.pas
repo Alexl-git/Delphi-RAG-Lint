@@ -9,9 +9,7 @@ unit DRagLint.FieldRepo.ModuleImport;
 interface
 
 uses
-  System.SysUtils,
   FireDAC.Comp.Client,
-  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.FbSchemaRead,
@@ -93,14 +91,6 @@ type
     RefusalMessage: string;
   end;
 
-/// <summary>Normalises a source name into a repository identifier (spec 3.2).</summary>
-/// <param name="pText">The name as the source shows it.</param>
-/// <param name="pIndex">1-based position, used for an empty result (COLUMN_n / TABLE_n).</param>
-/// <param name="pIsTable">True for a table (prefix T_ before a leading digit), False for a field (F_).</param>
-/// <returns>Trimmed, upper-case, every character outside A-Z 0-9 _ $ replaced by _, runs of _ collapsed, leading /
-/// trailing _ stripped, at most 63 characters.</returns>
-function NormaliseImportName(const pText: string; pIndex: Integer; pIsTable: Boolean): string;
-
 /// <summary>Builds the model, the hints and the table list of an import (spec 3.2 - 3.3, section 4 as amended by the
 /// owner rulings O-ORM1..9).</summary>
 /// <param name="pSources">The described tables, in source order.</param>
@@ -131,7 +121,7 @@ function IsImportText(pFieldType, pSubType: Integer): Boolean;
 /// <param name="pCharLength">Receives the length in characters (0 for the BLOB).</param>
 /// <param name="pCharset">Receives UTF8.</param>
 /// <param name="pChars">Characters, 1..IMPORT_MAX_TEXT_CHARS; 0 = BLOB SUB_TYPE TEXT.</param>
-procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;  // dl:ok primitive-obsession@f66f -- REVIEWED 2026-12-24 SELFLZ26: sets the five system-table numbers of a text column
+procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok primitive-obsession@f66f -- REVIEWED 2026-12-24 SELFLZ26: sets the five system-table numbers of a text column
   pChars: Integer);
 
 /// <summary>Reports the generators of the repository that do not have the name GEN_&lt;TABLE&gt;_&lt;FIELD&gt; (report only:
@@ -141,12 +131,6 @@ procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Inte
 /// field's row already names another generator, the planned one is taken out, so the stored name stays and no second
 /// generator is added; a name in DL_GENERATORS that only looks like the table's is a warning alone.</param>
 procedure ReportForeignGenerators(pRepo: TFDConnection; var pPlan: TModuleImportPlan);
-
-/// <summary>The DL_META value of an imported table: 'kind=..;conn=..;source=..;label=..;zone=..;at=..'.</summary>
-/// <param name="pOptions">The run options.</param>
-/// <param name="pTable">The table.</param>
-/// <returns>The value (never a credential: conn is the module's scrubbed server text, source a path).</returns>
-function ImportProvenanceValue(const pOptions: TModuleImportOptions; const pTable: TModuleImportTable): string;
 
 /// <summary>Ownership check and delete scope (spec 3.4), run BEFORE planning; only SELECTs.</summary>
 /// <param name="pRepo">An open repository connection.</param>
@@ -177,6 +161,8 @@ procedure WriteImportProvenance(pRepo: TFDConnection; const pOptions: TModuleImp
 implementation
 
 uses
+  DRagLint.PipeMod.Protocol,
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.Classes,
   System.StrUtils,
@@ -265,6 +251,12 @@ const
     ('yyyy-mm-dd hh:mm:ss', 'yyyy-mm-dd hh:nn:ss'));
   DIALECT_EXCEL = 'excel';
 
+/// <summary>Normalises a source name into a repository identifier (spec 3.2).</summary>
+/// <param name="pText">The name as the source shows it.</param>
+/// <param name="pIndex">1-based position, used for an empty result (COLUMN_n / TABLE_n).</param>
+/// <param name="pIsTable">True for a table (prefix T_ before a leading digit), False for a field (F_).</param>
+/// <returns>Trimmed, upper-case, every character outside A-Z 0-9 _ $ replaced by _, runs of _ collapsed, leading /
+/// trailing _ stripped, at most 63 characters.</returns>
 function NormaliseImportName(const pText: string; pIndex: Integer; pIsTable: Boolean): string;
 var
   VBuilder: TStringBuilder;
@@ -364,7 +356,7 @@ begin
     ((pFieldType = FB_BLOB) and (pSubType = FB_SUB_TEXT));
 end;
 
-procedure SetImportTextType(var pFieldType, pSubType, pLength, pCharLength: Integer; var pCharset: string;  // dl:ok data-clump@f66f -- REVIEWED 2026-12-24 SELFLZ26: the shape of a Firebird text column, passed to one small setter
+procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok data-clump@f66f -- REVIEWED 2026-12-24 SELFLZ26: the shape of a Firebird text column, passed to one small setter
   pChars: Integer);
 begin
   pFieldType := if pChars > 0 then FB_VARCHAR else FB_BLOB;
@@ -680,6 +672,10 @@ begin
   TArray.Sort<string>(Result.Model.Generators);
 end;
 
+/// <summary>The DL_META value of an imported table: 'kind=..;conn=..;source=..;label=..;zone=..;at=..'.</summary>
+/// <param name="pOptions">The run options.</param>
+/// <param name="pTable">The table.</param>
+/// <returns>The value (never a credential: conn is the module's scrubbed server text, source a path).</returns>
 function ImportProvenanceValue(const pOptions: TModuleImportOptions; const pTable: TModuleImportTable): string;
 begin
   Result := Format('%s=%s%s%s=%s%s%s=%s%s%s=%s%s%s=%s%s%s=%s', [PV_KIND, pOptions.Kind, PV_SEP, PV_CONN,

@@ -165,12 +165,6 @@ type
     function ExitCode: Integer;
   end;
 
-/// <summary>Splits a text into preview lines (the contract's line rule).</summary>
-/// <param name="pText">The decoded text.</param>
-/// <returns>Lines without breaks; a text ending in a break gets one final empty line; '' gives one empty line.</returns>
-/// <remarks>Pure. Breaks are CRLF, LF or a lone CR.</remarks>
-function SplitPreviewLines(const pText: string): TArray<string>;
-
 /// <summary>The unified hunks that turn pOld into pNew.</summary>
 /// <param name="pOld">The current text.</param>
 /// <param name="pNew">The text the apply would write (decoded).</param>
@@ -359,6 +353,10 @@ begin
   Result:= if IsRefused then PREVIEW_EXIT_REFUSED else PREVIEW_EXIT_OK;
 end;
 
+/// <summary>Splits a text into preview lines (the contract's line rule).</summary>
+/// <param name="pText">The decoded text.</param>
+/// <returns>Lines without breaks; a text ending in a break gets one final empty line; '' gives one empty line.</returns>
+/// <remarks>Pure. Breaks are CRLF, LF or a lone CR.</remarks>
 function SplitPreviewLines(const pText: string): TArray<string>;
 var
   Start: Integer;

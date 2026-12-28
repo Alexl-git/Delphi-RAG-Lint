@@ -100,13 +100,13 @@ begin
       TDirectory.CreateDirectory(O2);
       // flags: one the verb never reads fails loudly, naming the flag; the verb that reads it keeps working
       R:= TT3.Go(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O2, '--table', 'ORDERS', '--overwrite-edited', 'all']);
-      FRec.Add('F1 gen-orm --overwrite-edited: exit 3 and the message names the flag', (R.ExitCode = 3) and R.Both.Contains('Unknown argument: --overwrite-edited'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@db82 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
+      FRec.Add('F1 gen-orm --overwrite-edited: exit 3 and the message names the flag', (R.ExitCode = 3) and R.Both.Contains('unknown option --overwrite-edited'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@db82 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
       R:= TT3.Go(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O2, '--table', 'ORDERS', '--backup-dir', Fx.Work]);
-      FRec.Add('F2 gen-orm --backup-dir (a repo backup flag): exit 3 and the message names the flag', (R.ExitCode = 3) and R.Both.Contains('Unknown argument: --backup-dir'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@7d9f -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
+      FRec.Add('F2 gen-orm --backup-dir (a repo backup flag): exit 3 and the message names the flag', (R.ExitCode = 3) and R.Both.Contains('unknown option --backup-dir'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@7d9f -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
       R:= TT3.Go(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O2, '--table', 'ORDERS', '--bogus']);
-      FRec.Add('F3 gen-orm --bogus (known before this change): exit 3', (R.ExitCode = 3) and R.Both.Contains('Unknown argument: --bogus'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@2de6 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
+      FRec.Add('F3 gen-orm --bogus (known before this change): exit 3', (R.ExitCode = 3) and R.Both.Contains('unknown option --bogus'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);  // dl:ok magic-literal@2de6 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number, count or literal copied from the runner check
       R:= TT3.Go(Fx, ['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--overwrite-edited', 'all']);
-      FRec.Add('F4 control: update-orm still takes --overwrite-edited', (R.ExitCode = 0) and not R.Both.Contains('Unknown argument'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
+      FRec.Add('F4 control: update-orm still takes --overwrite-edited', (R.ExitCode = 0) and not R.Both.Contains('unknown option'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
       R:= TT3.Go(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O2, '--table', 'ORDERS', '--no-backup', '--no-manifest', '--save-form', 'current']);
       FRec.Add('F5 control: gen-orm still takes its own flags (--no-backup --no-manifest --save-form), dry run exit 0', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
     finally
