@@ -122,7 +122,7 @@ uses
   , System.Generics.Collections
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the DF_* kind constants ARE the data_flows contract T0 put in the model; the walker compares exactly those
   , DRagLint.Core.Interfaces
-  , DRagLint.V312.MemberPath;
+  ;
 
 const
   /// <summary>Rule id: tainted data reaches an SQL text sink (error, CWE-89).</summary>
@@ -623,6 +623,7 @@ uses
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
   , DRagLint.Lint.InReach
+  , DRagLint.V312.MemberPath
   , DRagLint.Storage.SQLite
   , DRagLint.Report.Deps
   ;
