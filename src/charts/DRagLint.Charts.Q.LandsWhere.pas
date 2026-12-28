@@ -20,7 +20,8 @@ unit DRagLint.Charts.Q.LandsWhere;
   -ServerDbPath / -SqlDbPath refuses with New-DiagramArtifact's own message, the layer that
   checks them before the PS emitter is reached. When the server index is the program's own (a program that talks to the
   database itself), the statements in its code and form files take the place of the DataService, and the dataset of a
-  control is found the way round-trip finds it; without SQL scripts the column is named as not checked. The PS local functions Format-N,
+  control is found the way round-trip finds it (TTraceAnchorResolver, also with three indexes when the chain in the form file
+  ends before a table). A server without TDataService classes is read the same way, together with its client; without SQL scripts the column is named as not checked. The PS local functions Format-N,
   Get-DataServiceClassCount, Get-ParamByNameStats and Get-RowAnchors are free routines below
   (Get-SqlTableSymbolCount and Get-WordRx, shared with consumers, live in DRagLint.Charts.Sql);
   New-Row, Find-OrmProperty, Add-Box and Add-Edge are private methods of TLandsWhereChart, and
@@ -246,6 +247,7 @@ type
     FNProp       : string;
     FNCol        : string;
     FOneIndex    : Boolean;
+    FReadsTexts  : Boolean;  { there is no DataService to look up: the SQL texts of the programs are read }
     FNoScripts   : Boolean;
     FResolver    : TTraceAnchorResolver;
     FHasData     : Boolean;
@@ -268,7 +270,9 @@ type
     procedure ReadServer;
     procedure ReadProgram;
     procedure AddStatement(const pSql: TProgramSql);
-    function ProgramTexts: TArray<TProgramSql>;
+    function ProgramTexts(pIndex: TChartsIndex): TArray<TProgramSql>;
+    function TableThroughForm(const pTarget: string): string;
+    procedure ReadBothPrograms;
     procedure RecheckColumn;
     procedure ReadDatabase;
     procedure ReadClient;
@@ -278,7 +282,7 @@ type
     procedure DrawDatabase;
     procedure DrawClient;
     procedure DrawFocus;
-    procedure FocusOfOneProgram(pHtml: TStringBuilder);
+    procedure FocusOfTexts(pHtml: TStringBuilder);
     function ResultFields: TArray<TMetaField>;
   public
     constructor Create(const pArgs: TQuestionArgs);
@@ -505,13 +509,8 @@ begin
   FOlCli:= OrmLinksState(FIndex);
   FOlSrv:= OrmLinksState(FSrvIndex);
   FNDsClasses:= DataServiceClassCount(FSrvIndex);
-  { one program: its own statements are read, no DataService is needed }
-  if FOneIndex then
-    Exit;
-  if FNDsClasses = 0 then
-    raise EChartsQuestion.CreateFmt('lands-where: %s holds no TDataService_<T>_SERVER class -- -ServerDbPath takes the SERVER clone ' +
-      '(the index of the server program), where the write and read path live', [FSrvDb]);
-  if DataServiceClassCount(FIndex) > 0 then
+  FReadsTexts:= FOneIndex or (FNDsClasses = 0);
+  if not FOneIndex and (DataServiceClassCount(FIndex) > 0) then
     raise EChartsQuestion.CreateFmt('lands-where: %s holds TDataService_<T>_SERVER classes, so it is a SERVER index -- -DbPath takes the CLIENT ' +
       'clone (the ORM classes and the DFM bindings); the SERVER clone goes in -ServerDbPath', [FDbPath]);
 end;
@@ -781,6 +780,17 @@ begin
   end;
 end;
 
+{ the table of a control the way round-trip finds it; '' also for a control round-trip refuses }
+function TLandsWhereChart.TableThroughForm(const pTarget: string): string;
+begin
+  try
+    Result:= ResolveThroughForm(pTarget, False);
+  except
+    on EChartsTrace do
+      Result:= '';
+  end;
+end;
+
 { ---- 3. resolve a DFM selection through the feeds-from chain ---- }
 procedure TLandsWhereChart.ResolveDfm;
 begin
@@ -812,7 +822,7 @@ begin
   FSelRows:= FSelRows + [NewRow(FCtl.Name + ' : ' + FCtl.Sig, FBindRow.Dfm, FBindRow.Line,
     Format('%s.%s = ''%s'' -- %s', [FCtl.QName, FBindRow.Prop, FBindRow.Column, At(FBindRow.Dfm, FBindRow.Line)]),
     FBindRow.Prop + ' = ' + FBindRow.Column)];
-  if FOneIndex or FNoScripts then
+  if FOneIndex or FNoScripts or ((FBindRow.Table = '') and (TableThroughForm(FSel) <> '')) then
   begin
     FTName:= ResolveThroughForm(FSel, True);
     FProp:= FBindRow.Column;
@@ -897,11 +907,10 @@ procedure TLandsWhereChart.ReadColumn;
 begin
   if FTName <> '' then
   begin
-    { (an ORM selection was checked in step 1; a DFM chain only resolves to a table of the set) }
     FTbl:= FCatalog.TableSet.Table(FTName);
     if FTbl <> nil then
       FTName:= FTbl.Name;
-    if (FTbl = nil) and (FOneIndex or FNoScripts) then
+    if FTbl = nil then
       FColState:= 'not-checked'
     else
     begin
@@ -937,12 +946,12 @@ begin
 end;
 
 { the texts of the files that name the table; the parts of one statement in neighbouring lines are one text }
-function TLandsWhereChart.ProgramTexts: TArray<TProgramSql>;
+function TLandsWhereChart.ProgramTexts(pIndex: TChartsIndex): TArray<TProgramSql>;
 begin
   Result:= [];
   var StartsSql:= TRegEx.Create(RE_SQL_START);
   var Last: Integer:= 0;
-  var Rows:= FIndex.AllRows(Format(SQL_PROGRAM_TEXTS, [TChartsIndex.SqlText(FTName)]), 'sl.file_id, sl.start_line, sl.id');
+  var Rows:= pIndex.AllRows(Format(SQL_PROGRAM_TEXTS, [TChartsIndex.SqlText(FTName)]), 'sl.file_id, sl.start_line, sl.id');
   try
     for var R in Rows do
     begin
@@ -1024,7 +1033,7 @@ end;
 procedure TLandsWhereChart.ReadProgram;
 begin
   var OwnTable:= False;
-  for var S in ProgramTexts do
+  for var S in ProgramTexts(FIndex) do
   begin
     AddStatement(S);
     OwnTable:= OwnTable or (FHasData and S.IsForm and SameText(S.Prop, PROP_TABLE_NAME) and S.QName.EndsWith('.' + FData.Name, True));
@@ -1038,6 +1047,22 @@ begin
   end;
 end;
 
+{ a server that keeps its SQL in classes of its own: the statements of the client and of the server; a unit both compile is read once }
+procedure TLandsWhereChart.ReadBothPrograms;
+begin
+  ReadProgram;
+  var InClient:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  try
+    for var S in ProgramTexts(FIndex) do
+      InClient.AddOrSetValue(S.Path, True);
+    for var S in ProgramTexts(FSrvIndex) do
+      if not InClient.ContainsKey(S.Path) then
+        AddStatement(S);
+  finally
+    InClient.Free;
+  end;
+end;
+
 { ---- 5. the server write / read path ---- }
 procedure TLandsWhereChart.ReadServer;
 var
@@ -1048,6 +1073,11 @@ begin
   if FOneIndex then
   begin
     ReadProgram;
+    Exit;
+  end;
+  if FReadsTexts then
+  begin
+    ReadBothPrograms;
     Exit;
   end;
   ClsId:= 0;
@@ -1360,12 +1390,7 @@ begin
   try
     if Rows.Count <> 1 then
       Exit;
-    try
-      Result:= ResolveThroughForm(Rows[0].S('form') + '.' + pBinding.Control, False);
-    except
-      on EChartsTrace do
-        Result:= '';  { a control round-trip refuses: counted among the ones without a table }
-    end;
+    Result:= TableThroughForm(Rows[0].S('form') + '.' + pBinding.Control);
   finally
     Rows.Free;
   end;
@@ -1379,7 +1404,7 @@ begin
     begin
       if not B.Column.ToUpperInvariant.Equals(FCol.ToUpperInvariant) then
         Continue;
-      if FOneIndex and (B.Table = '') and SameText(TableOfBinding(B), FTName) then
+      if (B.Table = '') and SameText(TableOfBinding(B), FTName) then
         FBindSame:= FBindSame + [B]
       else if (B.Table <> '') and B.Table.ToUpperInvariant.Equals(FTName.ToUpperInvariant) then
         FBindSame:= FBindSame + [B]
@@ -1485,9 +1510,9 @@ var
 begin
   var Sub:= if FSrvClass <> '' then FSrvClass + ' [by name]' else '';
   if Length(FSrvWrite) > 0 then
-    Nodes[0]:= AddBox(if FOneIndex then 'this program writes it' else 'server write path', Sub, FSrvWrite, K_WRITE, False);
+    Nodes[0]:= AddBox(if FOneIndex then 'this program writes it' else if FReadsTexts then 'client and server write it' else 'server write path', Sub, FSrvWrite, K_WRITE, False);
   if Length(FSrvRead) > 0 then
-    Nodes[1]:= AddBox(if FOneIndex then 'this program reads it' else 'server read path', Sub, FSrvRead, K_READ, False);
+    Nodes[1]:= AddBox(if FOneIndex then 'this program reads it' else if FReadsTexts then 'client and server read it' else 'server read path', Sub, FSrvRead, K_READ, False);
   if Length(FSrvOther) > 0 then
     Nodes[2]:= AddBox('other DataService routines', Sub, FSrvOther, K_STOP, False);
   Colors[0]:= WRITE_BORDER;
@@ -1500,9 +1525,9 @@ begin
       Continue;
     var IsRead:= K = 1;
     if Src <> '' then
-      AddEdge(Src, Nodes[K], if FOneIndex then '' else 'Obj.' + FProp, False, IsRead, Colors[K]);
+      AddEdge(Src, Nodes[K], if FReadsTexts then '' else 'Obj.' + FProp, False, IsRead, Colors[K]);
     if FNCol <> '' then
-      AddEdge(Nodes[K], FNCol, if FHasColumn or FOneIndex then '[inferred] SQL names it' else '', True, IsRead, Colors[K]);
+      AddEdge(Nodes[K], FNCol, if FHasColumn or FReadsTexts then '[inferred] SQL names it' else '', True, IsRead, Colors[K]);
   end;
   if (Src <> '') and (FNCol <> '') and (Nodes[0] = '') and (Nodes[1] = '') and (Nodes[2] = '') then
     AddEdge(Src, FNCol, if (FKind = KIND_DFM) and (FNProp = '') then '[inferred] chain' else '[inferred] naming convention', True);
@@ -1579,18 +1604,25 @@ begin
     AddEdge(NB, FNCol, '[inferred] chain resolves here', True, False, CTL_BORDER);
 end;
 
-{ the focus rows of a program that was read alone: where it looked, and what it did not see }
-procedure TLandsWhereChart.FocusOfOneProgram(pHtml: TStringBuilder);
+{ the focus rows of an answer from SQL texts: where it looked, and what it did not see }
+procedure TLandsWhereChart.FocusOfTexts(pHtml: TStringBuilder);
 begin
-  AddDisclosureRow(pHtml, 'one program: its own SQL texts, form files and datasets are read for the write and the read path', LINE_INK);
+  if FOneIndex then
+    AddDisclosureRow(pHtml, 'one program: its own SQL texts, form files and datasets are read for the write and the read path', LINE_INK)
+  else
+  begin
+    AddDisclosureRow(pHtml, 'the server has no TDataService class: the SQL texts and form files of the client and the server are read for the write and the read path',
+      LINE_INK);
+    AddDisclosureRow(pHtml, 'how a change gets from the client to these statements is not shown', LINE_INK);
+  end;
   var Transport:= TransportUnitsOf(FIndex);
-  if Length(Transport) > 0 then
+  if FOneIndex and (Length(Transport) > 0) then
     AddDisclosureRow(pHtml, Format('the program has transport units (%s): what its server writes and reads is not shown, add --server-db',
       [string.Join(', ', Transport)]), LINE_INK);
   if FTName = '' then
     AddDisclosureRow(pHtml, 'the table could not be determined, so no statement was looked up', LINE_INK)
   else if Length(FSrvWrite) + Length(FSrvRead) = 0 then
-    AddDisclosureRow(pHtml, Format('no SQL text of this program names %s.%s', [FTName, FCol]), LINE_INK);
+    AddDisclosureRow(pHtml, Format('no SQL text of %s names %s.%s', [if FOneIndex then 'this program' else 'the client or the server', FTName, FCol]), LINE_INK);
   if FUnnamed > 0 then
     AddDisclosureRow(pHtml, Format('%d more statement(s) name %s without %s, not shown', [FUnnamed, FTName, FCol]), LINE_INK);
   AddDisclosureRow(pHtml, 'SQL put together from variables is not shown -- its text names no table', LINE_INK);
@@ -1610,8 +1642,8 @@ begin
     FocusHtml.Append('<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="3" CELLPADDING="5">');
     FocusHtml.Append(Format('<TR><TD ALIGN="LEFT" BGCOLOR="%s"><FONT COLOR="#FFFFFF" FACE="%s" POINT-SIZE="14"><B> lands-where &#183; %s </B></FONT></TD></TR>',
       [FOCUS_HDR, FONT_SANS, XmlText(FSel)]));
-    if FOneIndex then
-      FocusOfOneProgram(FocusHtml)
+    if FReadsTexts then
+      FocusOfTexts(FocusHtml)
     else
     begin
       { R24 item 7: a QUOTED column the index does not extract is still a column }
@@ -1751,8 +1783,8 @@ begin
   Result.Layout:= DotLayout(pArgs.Dot, FSb.ToString, pOutDir, 'landswhere_' + TRegEx.Replace(FSel, '[^A-Za-z0-9]', '_'), Msgs);
   Result.LeftCount:= Length(FSrvWrite) + Length(FSrvRead) + Length(FSrvOther);
   Result.RightCount:= Length(FTrigRows);
-  if FOneIndex then
-    Result.LeftLabel:= 'write and read places in this program';
+  if FReadsTexts then
+    Result.LeftLabel:= if FOneIndex then 'write and read places in this program' else 'write and read places in the client and the server';
   if FNoScripts then
     Result.RightLabel:= 'triggers (not checked, no SQL scripts)';
   Result.ClickTargets:= Result.Layout.Anchors;

@@ -482,7 +482,7 @@ begin
   Writeln('  2  usage error, or a --db that is missing or at an OLD SCHEMA: nothing was answered.');
   Writeln('     So is a manifest-resolved list whose every database is stale.');
   Writeln('  3  FATAL: an unrecognised flag or an unexpected exception (message on stderr).');
-  Writeln('     A stdout pipe the reader closed early (| head) is FATAL 3 too: a truncated run never exits 0.');
+  Writeln('     A stdout pipe the reader closed early (| head) ends with 3 too, with one plain sentence on stderr: a truncated run never exits 0.');
   Writeln('  These answer 0 even when EMPTY: find-callees (once --qname resolves), usages,');
   Writeln('  outline, ambiguous-calls, query name-like|type-usage|unit-usage.');
   Writeln('  lint / lint-all use the opposite polarity: 1 = findings survived (see --fail-on).');
@@ -2585,6 +2585,7 @@ begin
     a bad value leaves ascii here and ParseArgs refuses it (exit 3). }
   OutputEncodingOnCommandLine(OutEnc, OutEncText);
   InstallOutputEncoding(OutEnc);
+  SetClosedPipeAction(if MatchText(ParamStr(1), ['lsp', 'serve']) then cpaError else cpaStop);
   BeginJsonGuard; { 2.8 JSON28: under --json stdout is one document -- DRagLint.CLI.JsonGuard }
   if (ParamStr(1) = '--selftest-fts5') then Exit(DoSelfTestFts5);
   if (ParamStr(1) = '--selftest-schema') then Exit(DoSelfTestSchema(ParamStr(SELFTEST_SCHEMA_DB_ARG)));
@@ -3156,9 +3157,10 @@ begin
       Result:= 2;
     end;
   except
+    { A reader that stops early (`| head`) is no fault of the engine: one sentence, nothing in the fatal log. The exit code stays 3, see EXIT_CLOSED_PIPE. }
+    on TClosedPipe do Result:= EndOnClosedPipe;
     on E: Exception do
     begin
-      { A reader that stops early (`| head`) is no fault of the engine: one sentence, nothing in the fatal log. The exit code stays 3, see EXIT_CLOSED_PIPE. }
       if IsClosedPipe(E) then Exit(EndOnClosedPipe);
       { ErrOutput, NOT stdout. For `lsp` and `serve` stdout IS the JSON-RPC
         transport -- both branches above say so in as many words -- so the bare
@@ -3228,9 +3230,9 @@ begin
   end; // try
 end; // function
 
-function Run: Integer;
+{ The command, and what every run leaves behind it. }
+function RunAndCleanUp(out Command: string): Integer;
 var
-  Command: string;
   Watch: IInterface;
 begin
   Command:= '';
@@ -3258,14 +3260,22 @@ begin
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
-  { A closed stdout pipe ends with 3 (owner ruling 2026-10-30), also when no write FAILED: Windows can report a pending WriteFile on the pipe as fully
-    written although its reader closed the pipe meanwhile (v151: `rules` wrote
-    16384 + 12174 bytes, the second "succeeded" after the reader read 64 chars
-    and closed; 5671 bytes in its place fail with 109). With nothing written
-    after it, no EInOutError ever fired and a truncated run exited 0. lsp and
-    serve own stdout as their transport; a client that hangs up is their
-    normal end, not a truncated run. }
-  if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then Result:= EndOnClosedPipe;
+end;
+
+function Run: Integer;
+begin
+  try
+    var Command: string;
+    Result:= RunAndCleanUp(Command);
+    Flush(Output);
+    { A closed stdout pipe ends with 3 (owner ruling 2026-10-30), also when no write FAILED: Windows can report a pending WriteFile on the pipe as fully
+      written although its reader closed the pipe meanwhile (v151: `rules` wrote 16384 + 12174 bytes, the second "succeeded" after the reader read 64 chars
+      and closed; 5671 bytes in its place fail with 109). lsp and serve own stdout as their transport; a client that hangs up is their normal end, not a
+      truncated run. }
+    if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then Result:= EndOnClosedPipe;
+  except
+    on TClosedPipe do Result:= EndOnClosedPipe; { a write before or behind the command }
+  end;
 end;
 
 end.

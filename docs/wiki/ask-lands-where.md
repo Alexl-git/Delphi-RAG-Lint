@@ -31,6 +31,16 @@ form file, and the datasets whose changed rows go to the table by `Post` or `App
 without the column are counted, not shown. Give `--sql-db` too and the column is checked against the SQL scripts and the
 triggers are listed; without it the answer says `not checked`. The same is said for a table that no script declares.
 
+## A server without TDataService classes (2.11)
+
+With the three indexes the server part comes from the class `TDataService_<TABLE>_SERVER`. A server that has no such class is
+read by its SQL texts instead, together with its client: the statements that write and read the column, with their routine and
+line. The chart says so, and says what is missing: how a change gets from the client to these statements is not shown. For a
+form control [`round-trip`](round-trip-data-flow) shows that way.
+
+A dataset that `round-trip` can follow is followed here too, also with three indexes: one in a private field of the form, one
+that is filled over the pipe, one whose table is named by a constant.
+
 ## You select
 
 Any one of:

@@ -2,6 +2,7 @@ unit DRagLint.CLI.ClosedPipe;
 
 /// <summary>What a run does when the reader of its stdout stops early, as in `drag-lint schema | select -First 5`: one plain sentence on stderr, exit
 /// code 3.</summary>
+/// <remarks>The write that fails raises TClosedPipe (DRagLint.Core.OutputEncoding), which no verb catches.</remarks>
 
 interface
 
@@ -13,25 +14,25 @@ const
   /// clean under pipefail and in CI.</summary>
   EXIT_CLOSED_PIPE = 3;
 
-/// <summary>Whether stdout is a pipe that nobody reads any more.</summary>
+/// <summary>Whether stdout is a pipe that nobody reads any more, although no write failed.</summary>
 /// <returns>False for a file and for a console.</returns>
-/// <remarks>Flushes Output; a flush that fails is the answer.</remarks>
+/// <remarks>Windows can report a pending write as done although the reader closed the pipe meanwhile.</remarks>
 function StdoutReaderGone: Boolean;
 
-/// <summary>Whether an error is the failed write to such a pipe.</summary>
+/// <summary>Whether an error is a write of another thread to such a pipe.</summary>
 /// <param name="AError">The error.</param>
-/// <returns>False for every other I/O error, also while the reader is gone.</returns>
-/// <remarks>A verb with a handler for every exception passes this one on.</remarks>
+/// <returns>False for every other I/O error.</returns>
 function IsClosedPipe(const AError: Exception): Boolean;
 
-/// <summary>Says on stderr that the answer was cut off.</summary>
+/// <summary>Says on stderr that the answer was cut off; what is still written to stdout is dropped.</summary>
 /// <returns>EXIT_CLOSED_PIPE.</returns>
 function EndOnClosedPipe: Integer;
 
 implementation
 
 uses
-  Winapi.Windows;
+  Winapi.Windows,
+  DRagLint.Core.OutputEncoding;
 
 const
   CUT_OFF = 'drag-lint: the reader closed the output early; the rest of the answer was not written (exit code 3)';
@@ -41,11 +42,6 @@ var
   Written: DWORD;
   Probe: Byte;
 begin
-  try
-    Flush(Output);
-  except
-    on E: EInOutError do Exit((E.ErrorCode = ERROR_BROKEN_PIPE) or (E.ErrorCode = ERROR_NO_DATA));
-  end;
   if GetFileType(TTextRec(Output).Handle) <> FILE_TYPE_PIPE then Exit(False);
   Probe:= 0;
   { zero bytes: an open pipe takes them, a closed one answers ERROR_NO_DATA }
@@ -54,12 +50,12 @@ end;
 
 function IsClosedPipe(const AError: Exception): Boolean;
 begin
-  Result:= (AError.ClassType = EInOutError) and ((EInOutError(AError).ErrorCode = ERROR_BROKEN_PIPE) or (EInOutError(AError).ErrorCode = ERROR_NO_DATA)) and
-    StdoutReaderGone;
+  Result:= (AError.ClassType = EInOutError) and IsClosedPipeError(EInOutError(AError).ErrorCode) and StdoutReaderGone;
 end;
 
 function EndOnClosedPipe: Integer;
 begin
+  SetClosedPipeAction(cpaDrop);
   Writeln(ErrOutput, CUT_OFF);
   Result:= EXIT_CLOSED_PIPE;
 end;

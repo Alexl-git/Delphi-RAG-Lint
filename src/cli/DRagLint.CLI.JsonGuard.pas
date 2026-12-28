@@ -21,7 +21,7 @@ procedure BeginJsonGuard;
 
 /// <summary>Writes the held stdout -- one JSON document, or nothing for a refused run -- and gives stdout back.</summary>
 /// <param name="pCode">The command's exit code.</param>
-/// <returns>pCode, or 3 when stdout was closed by its reader.</returns>
+/// <returns>pCode, or 3 when stdout does not take the answer.</returns>
 /// <remarks>Harmless without BeginJsonGuard. Call after EndReadWatch, which writes into the held stdout.</remarks>
 function EndJsonGuard(pCode: Integer): Integer;
 
@@ -34,7 +34,6 @@ uses
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
-  DRagLint.CLI.ClosedPipe,
   DRagLint.Core.CliError;
 
 const
@@ -230,7 +229,6 @@ begin
   except
     on E: EInOutError do
     begin
-      if IsClosedPipe(E) then Exit(EndOnClosedPipe);
       Writeln(ErrOutput, 'FATAL: EInOutError: ', E.Message, ' (the answer could not be written to stdout)');
       Result:= EXIT_FATAL;
     end;
