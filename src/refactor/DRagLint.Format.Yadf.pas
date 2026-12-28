@@ -256,6 +256,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FirstDivergence(const ABefore, AAfter: TArray<string>): string;
+    public
       /// <summary>A unified-ish diff of two texts.</summary>
       /// <param name="ABefore"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAfter"><!-- drag-lint:auto type -->const string</param>
@@ -279,6 +280,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SimpleDiff(const ABefore, AAfter, ALabel: string): string;
+    private
       /// <param name="ACmd"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ATimeoutMs"><!-- drag-lint:auto type -->DWORD</param>
       /// <param name="AOutput"><!-- drag-lint:auto type -->out string</param>

@@ -144,6 +144,18 @@ object DLConsoleForm: TDLConsoleForm
         OnClick = mniSettingsClick
       end
     end
+    object mniSource: TMenuItem
+      Caption = 'So&urce'
+      object mniFormatMethod: TMenuItem
+        Caption = '&Format this method'
+        ShortCut = 16452
+        OnClick = mniFormatMethodClick
+      end
+      object mniUndoFormat: TMenuItem
+        Caption = '&Undo the last format'
+        OnClick = mniUndoFormatClick
+      end
+    end
   end
   object tmrPoll: TTimer
     Interval = 100

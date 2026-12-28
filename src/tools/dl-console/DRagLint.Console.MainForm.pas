@@ -65,6 +65,15 @@ type
     mniOptions: TMenuItem;
     mniAskBeforeWrites: TMenuItem;
     mniSettings: TMenuItem;
+    mniSource: TMenuItem;
+    mniFormatMethod: TMenuItem;
+    mniUndoFormat: TMenuItem;
+    /// <summary>Source > Format this method: shows the method of the Current file tab before and after formatting; writes nothing.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniFormatMethodClick(Sender: TObject);
+    /// <summary>Source > Undo the last format: gives the unit of the Current file tab the text it had before the last written format.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniUndoFormatClick(Sender: TObject);
     /// <summary>Options > Settings: shows the Settings tab.</summary>
     /// <param name="Sender">The menu item.</param>
     procedure mniSettingsClick(Sender: TObject);
@@ -385,6 +394,18 @@ begin
   ShowAlwaysRunWrites(not FSettingsTab.AskBeforeWrites);
 end;
 
+procedure TDLConsoleForm.mniFormatMethodClick(Sender: TObject);
+begin
+  pcMain.ActivePage := tsFile;
+  FFileTab.FormatMethod;
+end;
+
+procedure TDLConsoleForm.mniUndoFormatClick(Sender: TObject);
+begin
+  pcMain.ActivePage := tsFile;
+  FFileTab.UndoFormat;
+end;
+
 procedure TDLConsoleForm.mniSettingsClick(Sender: TObject);
 begin
   pcMain.ActivePage := tsSettings;
@@ -555,7 +576,9 @@ begin
     pcMain.ActivePage := tsFile;
     FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word, Request.Notice);
     if Request.Received <> '' then
-      FFileTab.ShowLines(UnreadableFileLines(Request));
+      FFileTab.ShowLines(UnreadableFileLines(Request))
+    else if Request.Format then
+      FFileTab.FormatMethod;
   end;
   if Request.Show <> '' then
     ShowRequest(Request.Show);

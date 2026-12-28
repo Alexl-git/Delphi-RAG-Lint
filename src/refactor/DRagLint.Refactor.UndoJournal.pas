@@ -13,6 +13,13 @@ type
   /// <summary>The run cannot be taken back; the message names the file and the reason. Nothing was written.</summary>
   EUndoJournal = class(Exception);
 
+  /// <summary>What UndoFromJournal keeps of the content it takes away.</summary>
+  TUndoBackup = (
+    /// <summary>A backup beside each file.</summary>
+    ubBeside,
+    /// <summary>Nothing: the caller keeps its own copies.</summary>
+    ubNone);
+
 /// <summary>The outputs that put the old bytes back.</summary>
 /// <param name="pOutputs">What was written.</param>
 /// <returns>The same files with old and new changed over.</returns>
@@ -28,10 +35,11 @@ procedure WriteUndoJournal(const pJournal, pSchema: string; const pOutputs: TArr
 /// <summary>Gives the files of the run their old bytes, all or none, and removes the journal.</summary>
 /// <param name="pJournal">The file WriteUndoJournal wrote.</param>
 /// <param name="pSchema">The name of the format.</param>
+/// <param name="pBackup">What is kept of the content that goes.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EUndoJournal">There is no such run, a backup is missing, or a file was changed since.</exception>
 /// <exception cref="EDfmWriteError">A file is held by another program.</exception>
-function UndoFromJournal(const pJournal, pSchema: string): TArray<string>;
+function UndoFromJournal(const pJournal, pSchema: string; pBackup: TUndoBackup = ubBeside): TArray<string>;
 
 implementation
 
@@ -78,8 +86,9 @@ begin
   end;
 end;
 
-function UndoFromJournal(const pJournal, pSchema: string): TArray<string>;
+function UndoFromJournal(const pJournal, pSchema: string; pBackup: TUndoBackup): TArray<string>;
 begin
+  var Kept: TArray<string>:= nil;
   Result:= nil;
   if not TFile.Exists(pJournal) then
     raise EUndoJournal.Create('there is no run to take back: ' + pJournal + ' does not exist');
@@ -101,12 +110,16 @@ begin
         raise EUndoJournal.CreateFmt('%s was changed after the run; its old content is in %s', [Output.FileName, Backup]);
       Output.NewBytes:= TSourceFile.ReadAllBytes(Backup);
       Outputs:= Outputs + [Output];
+      Kept:= Kept + [Backup];
       Result:= Result + [Output.FileName];
     end;
   finally
     Root.Free;
   end;
-  WriteOutputs(Outputs);
+  if pBackup = ubBeside then
+    WriteOutputs(Outputs)
+  else
+    ReplaceOutputs(Outputs, Kept);
   TFile.Delete(pJournal);
 end;
 

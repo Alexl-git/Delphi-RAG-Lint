@@ -90,7 +90,7 @@ const
   CONSOLE_VALUE_SWITCHES: TArray<string> = ['--engine', '--project', '--state', '--save-to', '--commands', '--url-log', '--open-log',
     '--open-with', '--show', '--view-host', '--error-log-dir', '--file', '--line', '--word', '--column'];
   /// <summary>The switches without a value.</summary>
-  CONSOLE_FLAG_SWITCHES: TArray<string> = ['--test-names', '--test-raise', '--new-window'];
+  CONSOLE_FLAG_SWITCHES: TArray<string> = ['--test-names', '--test-raise', '--new-window', '--format-method'];
 
 implementation
 
@@ -106,6 +106,8 @@ uses
 
 const
   SWITCH_FILE = '--file';
+  { macros for the IDE itself (save the file, all files): some of them arrive as text }
+  IDE_ORDERS: array[0..1] of string = ('$SAVE', '$SAVEALL');
   PLACE_SWITCHES: array[0..2] of string = ('--word', '--line', '--column');
   VERB_ASK = 'ask';
   VERB_OUTLINE = 'outline';
@@ -177,7 +179,7 @@ function WithoutEmptyPlaces(const pParams: TArray<string>): TArray<string>;
 begin
   Result := nil;
   for var I: Integer := 0 to High(pParams) do
-    if not MatchText(pParams[I], PLACE_SWITCHES) or ((I < High(pParams)) and not pParams[I + 1].StartsWith('--')) then
+    if not MatchText(pParams[I], IDE_ORDERS) and (not MatchText(pParams[I], PLACE_SWITCHES) or ((I < High(pParams)) and not pParams[I + 1].StartsWith('--'))) then
       Result := Result + [pParams[I]];
 end;
 
