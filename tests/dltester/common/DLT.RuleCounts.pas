@@ -28,8 +28,9 @@ const
   /// 2.11 event-never-fired, assign-misses-property ON.
   /// 2.11 dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question, msg-destructive-default ON.
   /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.
-  /// 2.11 dfm-dialog-position ON.</summary>
-  RULES_EXPECT_ON = 494;
+  /// 2.11 dfm-dialog-position ON.
+  /// 2.11 OPTIONS311 ten rules of pure style OFF.</summary>
+  RULES_EXPECT_ON = 484;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',

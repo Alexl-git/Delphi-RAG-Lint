@@ -13594,7 +13594,7 @@ end; // procedure
 procedure TSQLiteSymbolStore.RecordFileDepth(AFileId: Int64; ADeep: Boolean);
 begin
   if FReadOnly then Exit;
-  FConn.ExecSQL('UPDATE files SET deep = ? WHERE id = ?', [Ord(ADeep), AFileId]);
+  ExecWide(FConn, 'UPDATE files SET deep = ? WHERE id = ?', [Ord(ADeep), AFileId]);
 end;
 
 function TSQLiteSymbolStore.FileIsDeep(AFileId: Int64): Boolean;

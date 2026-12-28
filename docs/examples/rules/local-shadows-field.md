@@ -1,6 +1,5 @@
 ---
 rule: local-shadows-field
-also: field-name-prefix
 ---
 
 # local-shadows-field

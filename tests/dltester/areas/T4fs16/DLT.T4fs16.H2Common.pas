@@ -182,7 +182,7 @@ end;
 class procedure TH2.RemoveDb(const pDb: string);
 begin
   for var S: string in ['', '-wal', '-shm'] do
-    if TFile.Exists(pDb + S) then TFile.Delete(pDb + S);  // dl:ok stat-gated-destructive@8f8d -- REVIEWED 2026-12-09 DTEST4F: deletes the twin own scratch DB files; a failed stat only leaves a stale scratch file
+    if TFile.Exists(pDb + S) then TFile.Delete(pDb + S);  // REVIEWED 2026-12-09 DTEST4F: deletes the twin own scratch DB files; a failed stat only leaves a stale scratch file
 end;
 
 class procedure TH2.CopyDb(const pFrom, pTo: string);

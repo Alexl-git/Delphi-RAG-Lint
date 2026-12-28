@@ -119,8 +119,8 @@ end;
 
 procedure ResetFiles;
 begin
-  if TFile.Exists(GProj) then TFile.Delete(GProj);  // dl:ok stat-gated-destructive@f01d -- REVIEWED 2026-12-09 DTEST4F: fixture file in the twin's own scratch folder, as the runner's Reset-Files
-  if TFile.Exists(GLocal) then TFile.Delete(GLocal);  // dl:ok stat-gated-destructive@7fdf -- REVIEWED 2026-12-09 DTEST4F: fixture file in the twin's own scratch folder, as the runner's Reset-Files
+  if TFile.Exists(GProj) then TFile.Delete(GProj);  // REVIEWED 2026-12-09 DTEST4F: fixture file in the twin's own scratch folder, as the runner's Reset-Files
+  if TFile.Exists(GLocal) then TFile.Delete(GLocal);  // REVIEWED 2026-12-09 DTEST4F: fixture file in the twin's own scratch folder, as the runner's Reset-Files
 end;
 
 function BytesOf(const pFile: string): TBytes;

@@ -79,7 +79,9 @@ end;
 
 function TDLTV300LegacyTipsTest.LintAll(const pMore: TArray<string>): string;
 begin
-  Result:= FWork.Run(TArray<string>.Create('lint-all', '--db', FWork.Db, '--library-db', 'none', '--output', FWork.P('r.txt')) + pMore).Out;
+  { the rule of STYLE_LINE is off by default since 2.11 }
+  Result:= FWork.Run(TArray<string>.Create('lint-all', '--db', FWork.Db, '--library-db', 'none', '--enable', 'trailing-whitespace',
+    '--output', FWork.P('r.txt')) + pMore).Out;
 end;
 
 { The line of pText that starts with TIP, '' without one. }

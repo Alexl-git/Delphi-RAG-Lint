@@ -69,7 +69,7 @@ const
   STEP_TIMEOUT_MS = 10 * MS_PER_MIN;
   MSG_LEN = 900;
   { today's text of region 7 / region 5 for an object column, and the line older generators wrote instead }
-  SETTER_RX = '(?s)(procedure TmcORMFIX\.Set(MEMO|PIC|STRM)\(const Value: \w+\);\r\nbegin\r\n).*?(  fModified:= True;)';
+  SETTER_RX = '(?s)(procedure TmcORMFIX\.Set(MEMO|PIC|STRM)\(const Value: \w+\);\r\nbegin\r\n).*?(  FModified:= True;)';
   SETTER_OLD = '$1  f$2:= Value;'#13#10'$3';
   COPY_RX = '(?s)    var L(MEMO|PIC|STRM): [\w.]+:= Value\.\1;\r\n.*?(?=\r\n    (?:var L|f[A-Z]))';
   COPY_OLD = '    f$1:= Value.$1;';

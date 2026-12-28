@@ -786,6 +786,7 @@ uses
   DRagLint.FieldRepo.OrmGen in '..\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.FieldRepo.NoneRecord in '..\sql\DRagLint.FieldRepo.NoneRecord.pas',
   DRagLint.FieldRepo.OrmUnitSet in '..\sql\DRagLint.FieldRepo.OrmUnitSet.pas',
+  DRagLint.FieldRepo.OrmBlocks in '..\sql\DRagLint.FieldRepo.OrmBlocks.pas',
   DRagLint.FieldRepo.OrmUses in '..\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.OrmBase in '..\sql\DRagLint.FieldRepo.OrmBase.pas',
   DRagLint.FieldRepo.OrmNames in '..\sql\DRagLint.FieldRepo.OrmNames.pas',

@@ -90,6 +90,7 @@ begin
         Assert.IsTrue(App.HasControl('frmGeneralSettings'), 'General page');
         Assert.IsTrue(App.HasControl('frmIndexerSettings'), 'Indexer page');
         Assert.IsTrue(App.HasControl('frmLinterSettings'), 'Linter page');
+        Assert.IsTrue(App.HasControl('frmLintRulesSettings'), 'Lint rules page');
         Assert.IsTrue(App.HasControl('frmEditorSettings'), 'Editor page');
         Assert.AreEqual('Ask before a command that changes files', App.Text('chkAskBeforeWrites'));
         Assert.IsTrue(App.IsChecked('chkAskBeforeWrites'), 'asks by default');

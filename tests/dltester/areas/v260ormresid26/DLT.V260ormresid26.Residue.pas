@@ -41,7 +41,7 @@ type
     /// <summary>--save-form current binds a TIMESTAMP WITH TIME ZONE column with AsSQLTimeStampOffset, and clears the parameter of an
     /// unset value, as it does for a TIMESTAMP column.</summary>
     [Test] procedure CurrentSaveFormBindsTheOffset;
-    /// <summary>Control: the other columns of the current save form keep .Value, and the legacy form is unchanged.</summary>
+    /// <summary>Control: the other columns of the current save form keep .Value. The legacy form stores an unset value as NULL too (2.11).</summary>
     [Test] procedure OtherSaveLinesAreUnchanged;
     /// <summary>The current-form Save compiles, and an offset value is saved and loaded back with its offset.</summary>
     [Test] procedure OffsetSurvivesSaveAndLoad;
@@ -277,7 +277,7 @@ begin
   var Current: string:= FGen.Text('srv\uOFFTAB_SERVER.PAS');
   Assert.IsTrue(TRegEx.IsMatch(Current, '(?i)F?QrySave\.Params\[\d\]\.Value:= p?Obj\.N\s*;'), 'current form, integer: ' + SaveLines(Current));
   var Legacy: string:= FGen.Text('srvold\uOFFTAB_SERVER.PAS');
-  Assert.IsTrue(TRegEx.IsMatch(Legacy, '(?im)^\s*F?QrySave\.Params\[\d\]\.AsSQLTimeStampOffset:= p?Obj\.C\s*;'), 'legacy form, offset: ' + SaveLines(Legacy));
+  Assert.IsTrue(TRegEx.IsMatch(Legacy, '(?i)if p?Obj\.C\.Year = 0 then F?QrySave\.Params\[\d\]\.Clear\s+else F?QrySave\.Params\[\d\]\.AsSQLTimeStampOffset:= p?Obj\.C\s*;'), 'legacy form, offset: ' + SaveLines(Legacy));
 end;
 
 procedure TDLV260OrmResid26.OffsetSurvivesSaveAndLoad;

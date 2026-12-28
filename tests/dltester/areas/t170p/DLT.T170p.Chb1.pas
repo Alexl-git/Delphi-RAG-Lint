@@ -68,7 +68,7 @@ function IndexFixture(pFx: TC4Fx; const pDir, pDb: string): string;
 begin
   var Db: string:= TT4fDb.Guard(pDb);
   if TFile.Exists(Db) then
-    TFile.Delete(Db);  // dl:ok stat-gated-destructive@2fd0 -- REVIEWED 2026-12-18 TESTCONVP: scratch DB inside the twin run root, deleted only to re-index fresh as the runner does
+    TFile.Delete(Db);  // REVIEWED 2026-12-18 TESTCONVP: scratch DB inside the twin run root, deleted only to re-index fresh as the runner does
   var R: TDLProcResult:= TT3.Go(pFx, ['index', pDir, '--db', Db]);
   Assert.AreEqual(0, R.ExitCode, 'FATAL: index failed: ' + R.Both);
   Result:= Db;
