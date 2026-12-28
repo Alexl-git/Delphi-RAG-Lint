@@ -11,7 +11,7 @@ Fix.Store | IsInstanceType | 1 | harmless -- any call of the name stops the fix:
 Fix.Store | FixClassNameCompare | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name
 Lint.ClassMetrics | RTC | 1 | limit -- a count of coupled classes; asked for every reference of the project, the uses clause of each would cost more than the count is worth
-Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only rows of one known parent or file out of the answer
+Lint.DeclBody | TDeclBodyReader.PrivateNames | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
