@@ -24,6 +24,9 @@ const
   /// <remarks>OrmRefreshUses asks it for a name more than one unit declares: the unit compiles with the units it lists, so the
   /// name is one of the listed ones among them.</remarks>
   ORM_UNITS_QUERY = '@units:';
+  /// <summary>2.11: the prefix of the question 'in which file is this unit?' a TOrmUnitResolver answers ('@file:uMicObjectBase' ->
+  /// its full path; '' = not indexed, the file is gone, or the resolver does not know the question).</summary>
+  ORM_UNIT_FILE_QUERY = '@file:';
 
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
@@ -222,8 +225,12 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 87] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 96] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
+    { 2.11: the key of a client service as text }
+    ('FormatDateTime', 'System.SysUtils'), ('FloatToStr', 'System.SysUtils'), ('BoolToStr', 'System.SysUtils'),
+    ('TFormatSettings', 'System.SysUtils'), ('BcdToStr', 'Data.FmtBcd'), ('THash', 'System.Hash'),
+    ('SQLTimeStampOffsetToStr', 'Data.SqlTimSt'),
     { 2.3 ORMN15: region 5 refuses a nil interface }
     ('EConvertError', 'System.SysUtils'),
     ('SysErrorMessage', 'System.SysUtils'), ('TEncoding', 'System.SysUtils'), ('TBytes', 'System.SysUtils'),
@@ -242,6 +249,7 @@ const
     ('TFDQuery', 'FireDAC.Comp.Client'), ('TFDCommand', 'FireDAC.Comp.Client'),
     ('TFDConnection', 'FireDAC.Comp.Client'), ('TFDCustomTransaction', 'FireDAC.Comp.Client'), ('TFDTransaction', 'FireDAC.Comp.Client'),
     ('EFDException', 'FireDAC.Stan.Error'), ('TFDParam', 'FireDAC.Stan.Param'),
+    ('dtWideString', 'FireDAC.Stan.Intf'), ('dtWideMemo', 'FireDAC.Stan.Intf'),
     ('TFDParams', 'FireDAC.Stan.Param'), ('TFDDatSRow', 'FireDAC.DatS'),
     ('DWORD', 'Winapi.Windows'), ('ERROR_SUCCESS', 'Winapi.Windows'),
     ('InjectAttribute', 'Spring.Container.Common'), ('Inject', 'Spring.Container.Common'),
@@ -300,7 +308,7 @@ const
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
     the index found Log in FMX.Types and listed it (measured on the fixture, v159 ORMGEN2) }
   BASE_MEMBERS: array [0 .. 60] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
-    'CheckKeys', 'NextID', 'Load', 'Save', 'Ready', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
+    'CheckKeys', 'NextID', 'Load', 'Save', 'Connected', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
     'FQryLoad', 'FQrySave', 'FCmdNextID', 'ThreadStorage', 'GetThreadStorage', 'SetThreadStorage', 'Modified', 'FModified',
     'GetModified', 'SetModified', 'Initialize', 'Reader', 'Writer', 'Assign', 'AssignTo', 'PrepareLoadSql', 'PrepareSaveSql',
     'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams',

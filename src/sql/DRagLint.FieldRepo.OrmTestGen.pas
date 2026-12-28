@@ -132,7 +132,7 @@ const
   { the most text a wrapped string constant of a generated unit holds per line }
   WRAP_WIDTH = 96;
   { the reasons of the dl:ok markers the generator writes }
-  REASON_LONG = 'REVIEWED by the drag-lint ORM test generator (gen-orm-tests, 1.67 ORM167): one or two lines per ' +
+  REASON_LONG = 'REVIEWED 2026-12-27 by the drag-lint ORM test generator (gen-orm-tests, 1.67 ORM167): one or two lines per ' +
     'stored column of a wide table, in BinWrite order -- splitting the routine would only hide the column list';
 
 function HasKind(const pFields: TArray<TOrmBinField>; pKind: TOrmBinKind): Boolean;

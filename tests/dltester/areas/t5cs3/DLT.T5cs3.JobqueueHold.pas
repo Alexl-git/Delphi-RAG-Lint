@@ -62,7 +62,7 @@ end;
 
 procedure ResetMarker;
 begin
-  if TFile.Exists(GRan) then TFile.Delete(GRan);  // dl:ok stat-gated-destructive@ea12 -- REVIEWED 2026-12-07 DTEST5C: scratch marker file in a DLT.Temp folder; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  if TFile.Exists(GRan) then TFile.Delete(GRan);  // REVIEWED 2026-12-07 DTEST5C: scratch marker file in a DLT.Temp folder; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { Lines the marker file holds, in order. Absent file = no lines, which is the

@@ -10,7 +10,7 @@ freeandnil-on-interface category resource-lifetime	runtime	1
 freeandnil-on-interface severity warning	runtime	1	
 reserved-word-casing present	runtime	1	
 reserved-word-casing category naming	runtime	1	
-reserved-word-casing default enabled	runtime	1	
+reserved-word-casing off by default	runtime	1	
 hungarian-or-short-identifier default DISABLED	runtime	1	
 param-name-prefix default DISABLED (2.8: 29 of 34 right)	runtime	1	
 used-before-assignment is data-flow	runtime	1	

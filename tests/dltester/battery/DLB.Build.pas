@@ -269,7 +269,7 @@ begin
     [TPath.Combine(pOut, 'dcu-stub'), pOut, TPath.Combine(pRepo, 'tests\tools\stub-engine\StubEngine.dpr')]));
   if not S.Text.Contains(EXIT_MARK + '0') then Exit(FailBuild('stub-engine (log ' + S.LogFile + ')'));
   var Target: string:= TPath.Combine(pOut, 'stub-engine.exe');
-  if TFile.Exists(Target) then TFile.Delete(Target);  // dl:ok stat-gated-destructive@549e -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+  if TFile.Exists(Target) then TFile.Delete(Target);  // REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TFile.Move(TPath.Combine(pOut, 'StubEngine.exe'), Target);
 end;
 
@@ -392,7 +392,7 @@ begin
   if Result <> EXIT_OK then Exit;
   TDLBEngine.StageCompanions(pOpt.Repo, OutDir);
   var Stray: string:= TPath.Combine(OutDir, 'drag-lint.json');
-  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }  // dl:ok stat-gated-destructive@7dd6 -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }  // REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TDLBReport.Say(Format('DLTESTER_BUILD seconds=%s exe=%s', [TDLBReport.N1(Sw.ElapsedMilliseconds / MS_PER_SEC), Exe]));
 end;
 

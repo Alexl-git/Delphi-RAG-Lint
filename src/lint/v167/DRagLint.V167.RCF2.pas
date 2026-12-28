@@ -537,7 +537,7 @@ begin
     'per line, at the first TAB. tab_width (thresholds."tab-character.tab-width", default 8) sets the stops the fix ' +
     'expands to', False, [TabWidthParam]));
   ADecls.Add(V151Rule(RULE_TRAILING_WHITESPACE, CATEGORY, SEVERITY, 'A source line ends in a space or a TAB. The ' +
-    'content lines of a ''''''multi-line string are data and are not reported', True));
+    'content lines of a ''''''multi-line string are data and are not reported', False));
 end;
 
 function Enabled(const ACtx: TV151FileCtx; const ARule: string): Boolean;

@@ -141,6 +141,22 @@ begin
   Click(procedure begin F.ShowCatalog(0, Catalog); end);
 end;
 
+const
+  EDITED_RULE = 'dfm-circular-datasource';
+
+{ What a click on the check box of a rule does. }
+procedure SwitchOff(F: TLintOptionsFrame; const pRule: string);
+begin
+  F.FModel.Checked[F.FModel.IndexOf(pRule)]:= False;
+  F.ListEdited(F.FList);
+end;
+
+{ An edit of the user that is not saved yet. }
+procedure Edit(F: TLintOptionsFrame);
+begin
+  SwitchOff(F, EDITED_RULE);
+end;
+
 procedure HeldWhileOpening;
 begin
   var Cfg: string:= NewProject('held_open', USER_RULES);
@@ -153,7 +169,7 @@ begin
     Click(procedure begin F.Save; end);
     Check('held_open_then_save_keeps_the_rules', TFile.ReadAllText(Cfg) = USER_RULES, TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -172,7 +188,7 @@ begin
     Click(procedure begin F.Save; end);
     Check('held_at_catalog_then_save_keeps_the_rules', TFile.ReadAllText(Cfg) = USER_RULES, TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -194,7 +210,7 @@ begin
     Check('held_profile_then_save_keeps_the_profile', not Now.IsEnabled('char-count-as-bytes') and Base.IsEnabled('char-count-as-bytes'),
       TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -211,7 +227,7 @@ begin
     Check('project_opened_after_the_page_keeps_its_rules', not TLintConfig.Load(Cfg, '').IsEnabled('address-of-local-returned'),
       TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -225,13 +241,14 @@ begin
   try
     F.OnSaved:= procedure begin Inc(Told); end;
     OpenPage(F);
+    Edit(F);
     Click(procedure begin F.Save; end);
     Check('a_save_is_told_once', Told = 1, Told.ToString);
     ProjDir:= '';
     Click(procedure begin F.Save; end);
     Check('a_refused_save_is_not_told', Told = 1, Told.ToString);
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -250,7 +267,7 @@ begin
     Check('another_active_project_keeps_its_rules',
       not Cfg.IsEnabled('control-flow-in-finally') and Cfg.IsEnabled('address-of-local-returned'), TFile.ReadAllText(Second));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -268,7 +285,7 @@ begin
     Check('a_change_on_disk_meanwhile_is_kept', not TLintConfig.Load(Cfg, '').IsEnabled('control-flow-in-finally'),
       TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -285,7 +302,7 @@ begin
     Click(procedure begin F.Save; end);
     Check('a_file_with_a_typing_error_is_not_replaced', TFile.ReadAllText(Cfg) = BROKEN, TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -298,29 +315,16 @@ begin
   var F: TLintOptionsFrame:= TQuietPage.Create(nil);
   try
     OpenPage(F);
-    F.FPending.AddOrSetValue('dfm-circular-datasource', False);
-    F.FSearch:= 'address'; { the changed rule is not on screen; its toggle is pending }
-    F.RenderCatalog(F.FCatalogJSON);
-    F.FDirty:= True;
+    Edit(F);
+    F.FEdtSearch.Text:= 'address'; { the changed rule is not on screen }
     Click(procedure begin F.Save; end);
     var Now: TLintConfig:= TLintConfig.Load(Cfg, '');
     Check('control_a_plain_save_writes', not Now.IsEnabled('dfm-circular-datasource') and not Now.IsEnabled('address-of-local-returned'),
       Raised + ' ' + TFile.ReadAllText(Cfg));
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
-end;
-
-const
-  EDITED_RULE = 'dfm-circular-datasource';
-
-{ An edit of the user that is not saved yet. }
-procedure Edit(F: TLintOptionsFrame);
-begin
-  F.FPending.AddOrSetValue(EDITED_RULE, False);
-  F.RenderCatalog(F.FCatalogJSON);
-  F.FDirty:= True;
 end;
 
 { The same values were changed by another program: Save asks, and No leaves the file alone. }
@@ -331,7 +335,7 @@ begin
   Click(procedure begin F.Save; end);
   Check(pId + ': file untouched', TFile.ReadAllText(pPath) = pBefore, TFile.ReadAllText(pPath));
   Check(pId + ': asks', Told.Contains(pWord) and Told.Contains('all the same?'), Raised + ' ' + Told);
-  Check(pId + ': the edit stays', F.FDirty and F.FPending.ContainsKey(EDITED_RULE));
+  Check(pId + ': the edit stays', F.Dirty and F.FModel.HasEdit(EDITED_RULE));
 end;
 
 { Save must leave the file alone, say so, and keep the edit on the page. }
@@ -341,7 +345,7 @@ begin
   Click(procedure begin F.Save; end);
   Check(pId + ': file untouched', TFile.ReadAllText(pPath) = pBefore, TFile.ReadAllText(pPath));
   Check(pId + ': says so', Told.StartsWith('Nothing was saved.') and Told.Contains(pWord) and Told.Contains('Reload'), Raised + ' ' + Told);
-  Check(pId + ': the edit stays', F.FDirty and F.FPending.ContainsKey(EDITED_RULE));
+  Check(pId + ': the edit stays', F.Dirty and F.FModel.HasEdit(EDITED_RULE));
 end;
 
 { One page on one project; pBody gets the page, the settings file. }
@@ -353,7 +357,7 @@ begin
   try
     pBody(F, Cfg);
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
 end;
@@ -443,7 +447,7 @@ begin
       try Click(procedure begin F.ProfileSelected(F.FCboProfile); end); finally Lock.Free; end;
       Check('profile picked while held: back on the old profile', (F.FCboProfile.Text = '(base)') and (F.FProfile = ''), F.FCboProfile.Text);
       Check('profile picked while held: says so', Told.Contains('strict') and Told.Contains(Cfg), Raised + Told);
-      Check('profile picked while held: the edit stays', F.FDirty and F.FPending.ContainsKey(EDITED_RULE));
+      Check('profile picked while held: the edit stays', F.Dirty and F.FModel.HasEdit(EDITED_RULE));
       Click(procedure begin F.Save; end);
       Check('profile picked while held: Save writes the shown profile', Off(Cfg, EDITED_RULE) and Off(Cfg, 'char-count-as-bytes', 'strict'), Told);
       F.FCboProfile.ItemIndex:= F.FCboProfile.Items.IndexOf('strict');
@@ -459,16 +463,14 @@ begin
       OpenPage(F);
       Edit(F);
       Click(procedure begin F.Save; end);
-      Check('first save without a file writes', TFile.Exists(Cfg) and Off(Cfg, EDITED_RULE) and not F.FDirty, Raised + Told);
+      Check('first save without a file writes', TFile.Exists(Cfg) and Off(Cfg, EDITED_RULE) and not F.Dirty, Raised + Told);
     end);
   WithPage('g_two', USER_RULES, procedure(F: TLintOptionsFrame; Cfg: string)
     begin
       OpenPage(F);
       Edit(F);
       Click(procedure begin F.Save; end);
-      F.RenderCatalog(F.FCatalogJSON);
-      F.FPending.AddOrSetValue('control-flow-in-finally', False);
-      F.RenderCatalog(F.FCatalogJSON);
+      SwitchOff(F, 'control-flow-in-finally');
       Click(procedure begin F.Save; end);
       Check('two saves in a row write both', Off(Cfg, EDITED_RULE) and Off(Cfg, 'control-flow-in-finally') and (Told = ''), Raised + Told);
     end);
@@ -478,7 +480,6 @@ begin
       TFile.WriteAllText(Cfg, OTHER_RULES, TEncoding.ASCII);
       OpenPage(F);
       Edit(F);
-      F.RenderCatalog(F.FCatalogJSON);
       Click(procedure begin F.Save; end);
       Check('save after Reload writes', Off(Cfg, EDITED_RULE) and Off(Cfg, 'control-flow-in-finally') and not Off(Cfg, 'address-of-local-returned'), Raised + Told);
     end);
@@ -486,7 +487,6 @@ begin
     begin
       OpenPage(F);
       Edit(F);
-      F.RenderCatalog(F.FCatalogJSON);
       F.FCboProfile.Text:= 'mine';
       Click(procedure begin F.Save; end);
       Check('save under a new profile name writes it', Off(Cfg, EDITED_RULE, 'mine') and not Off(Cfg, EDITED_RULE) and Off(Cfg, 'char-count-as-bytes', 'strict'), Raised + Told);
@@ -494,8 +494,8 @@ begin
   WithPage('g_filter', '{"autofix_off":["not-comparison-precedence"]}', procedure(F: TLintOptionsFrame; Cfg: string)
     begin
       OpenPage(F);
-      F.FSearch:= 'dfm-circular';
-      F.RenderCatalog(F.FCatalogJSON);
+      F.FEdtSearch.Text:= 'dfm-circular';
+      Edit(F);
       Click(procedure begin F.Save; end);
       Check('save with a search filter keeps the switched-off fixes', TLintConfig.Load(Cfg, '').IsAutoFixOff('not-comparison-precedence'), TFile.ReadAllText(Cfg));
     end);
@@ -583,7 +583,7 @@ begin
       try
         OpenPage(F);
         Check('held: the strip names file and program', F.FUnread.Why.Contains(Cfg) and F.FUnread.Why.Contains('process ' + GetCurrentProcessId.ToString), F.FUnread.Why);
-        Check('held: nothing can be edited or saved', not F.FScroll.Enabled and not F.FBtnSave.Enabled and not F.FCboProfile.Enabled);
+        Check('held: nothing can be edited or saved', not F.FBody.Enabled and not F.FBtnSave.Enabled and not F.FCboProfile.Enabled);
         Click(procedure begin F.Save; end);
         Check('held: Save says why', Told.Contains(Cfg) and Told.StartsWith('Nothing was saved.'), Raised + Told);
         Click(procedure begin F.TryAgainClick(nil); end);
@@ -594,13 +594,13 @@ begin
       Click(procedure begin F.TryAgainClick(nil); end);
       F.FRun.Cancel;
       Click(procedure begin F.ShowCatalog(0, Catalog); end);
-      Check('free again: Try again shows the rules', (F.FUnread.Why = '') and F.FScroll.Enabled and F.FBtnSave.Enabled and F.FHasData and
+      Check('free again: Try again shows the rules', (F.FUnread.Why = '') and F.FBody.Enabled and F.FBtnSave.Enabled and F.FHasData and
         not F.FCfg.IsEnabled('address-of-local-returned'), F.FUnread.Why);
     end);
   WithPage('u_damaged', '{"disabled":["address-of-local-returned"],'#10'  ,"profiles":{}}', procedure(F: TLintOptionsFrame; Cfg: string)
     begin
       OpenPage(F);
-      Check('typing error: the strip names the line', F.FUnread.Why.Contains('line 2') and not F.FScroll.Enabled, F.FUnread.Why);
+      Check('typing error: the strip names the line', F.FUnread.Why.Contains('line 2') and not F.FBody.Enabled, F.FUnread.Why);
     end);
   WithPage('u_elsewhere', USER_RULES, procedure(F: TLintOptionsFrame; Cfg: string)
     begin

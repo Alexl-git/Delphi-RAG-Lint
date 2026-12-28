@@ -138,7 +138,7 @@ Field name must carry the configured prefix
 
 In a method a reader sees at the F that a value belongs to the object and lives on. Without it he takes Count for a local variable.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -218,7 +218,7 @@ A name is spelled in a different case from its declaration -- locals and paramet
 
 Delphi ignores case, readers and searches do not. A name spelled two ways looks like two names.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -458,7 +458,7 @@ Reserved words must be lowercase
 
 Delphi writes reserved words in lower case. Other spellings make a unit look like two authors wrote it and disturb text searches.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
