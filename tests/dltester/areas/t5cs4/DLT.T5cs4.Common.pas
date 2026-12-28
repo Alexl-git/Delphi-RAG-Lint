@@ -48,6 +48,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.Math,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
@@ -89,7 +90,7 @@ end;
 
 
 const
-  DCC64_EXE = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@0a19 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as the runners' rsvars call; the callers' check fails (not skips) without it
+  DCC64_EXE = STUDIO_DCC64;
   CHILD_TIMEOUT_MS = 300000;
   TAIL_CHARS = 300;  { how much of the compiler output a failed build reports }
 

@@ -329,8 +329,10 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Rename.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.BackupFile.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CompileGate.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>

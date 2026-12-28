@@ -59,12 +59,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **A default report that is worth reading:** a cause that one change repairs is one finding with the number of places. A variable used before it is assigned is reported once per routine, a missing unit once with the files that use it, the controls of another form once per form. The text report prints the same sentence once per file (`the same at lines ...`) when it would stand there five times; the counts, `--json` and SARIF still hold every finding. See [lint-all](docs/wiki/lint-all.md).
 - Silent now, because it was no advice: `not (A in S)` in a unit without Delphi 13 operators, equal one-line rows of a `case` table, routines of a console program, a Double handed to a Single, the entry points of a DLL, units that only collect other units, the public names of a unit that belongs to a package.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back, a local that only an `asm` block or another branch of an `$IFDEF` uses, a handler that reports the error through a routine of the program, components that drive a control of their form or belong to a C++ form.
+- `uses-movable-to-implementation` no longer calls a move only possible because of a member: `TextHeight` inside `with Canvas do` is found before a function
+  of that name in any unit. Such a move is sure again, and the fix makes it.
 - `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
 - All rules on very large projects need much less time and memory; the JSON report is written row by row.
 - `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
 - `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
 
 ### Refactoring
+- Backups never replace an older one: `Unit.pas.bak`, then `Unit.pas.2.bak`, `.3.bak`. This holds for every command that writes: rename and the other refactorings, `lint --fix`, `doc-forget`, the uses commands and `reconcile-project`.
+- A renamed parameter is renamed in `<param name>` and `<paramref name>` of its headings too.
+- `rules disable --scope line` refuses a line without the finding (exit code 1), as `allow` does.
 - Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
 - `extract-method` works in nested and generic types, records and helpers, and adds a private section when the type has none. A class or static method stays one. It refuses what the new routine could not see: own constants and types, nested routines, `inherited`, a bare `raise`, a selection inside an `{$IFDEF}`.
 - `rename --kind param` works from the heading in the class or the interface section, too, and changes the branches of `{$IFDEF}` that are not active. `--kind property` renames the lines `property X;` of derived classes with it. A unit and a routine of a linked `.obj` are refused clearly.

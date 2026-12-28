@@ -50,10 +50,11 @@ const
   RULE_MV = 'uses-movable-to-implementation';
   CRLF = #13#10;
 
-  IDS: array[0..20] of string = ('json_parsed', 'certainty_on_every_row', 'c1_init_effect_possible',
+  IDS: array[0..23] of string = ('json_parsed', 'certainty_on_every_row', 'c1_init_effect_possible',
     'c1_fin_own_only_certain', 'c1_ctor_own_only_certain', 'c1_ctor_effect_possible', 'c2_registration_possible',
     'c2_anchored_certain', 'c8_init_order_possible', 'c3_dfm_possible', 'c3_ctl_certain', 'c6_inactive_possible',
     'c6_ctl_certain', 'c7_resource_possible', 'c7_ctl_certain', 'm4_interposer_possible', 'm5_shadow_possible',
+    'm5_member_in_with_certain', 'm5_member_of_self_certain', 'm5_helper_member_possible',
     'm_ctl_certain', 'fix_keeps_possible', 'fix_removed_some', 'mfix_keeps_possible');
 
 type
@@ -250,6 +251,30 @@ begin
       '', 'type', '  THolder = class(TObject)', '  public', '    P: TPanelX;', '    S: TShB;', '  end;', '',
       'procedure HostMRun;', '', 'implementation', '', 'procedure HostMRun;', 'var', '  X: string;', 'begin',
       '  InterpHelper;', '  X := Fmt;', '  ShAOther;', '  PlainHelper;', 'end;', '', 'end.']));
+    { check 5, members: a bare name bound to a member (through with, or of the own class) is found before any unit, so
+      no position in the uses clause rebinds it. uHelpM is the control: the helper of uHelpN wins today because it comes
+      later; with uHelpM moved down, the helper of uHelpM would win. }
+    Fx.Put('prj\uPen.pas', Src(['unit uPen;', '', 'interface', '', 'type', '  TPenX = class(TObject)', '  public',
+      '    function InkWidth: Integer;', '  end;', '', 'implementation', '', 'function TPenX.InkWidth: Integer;', 'begin',
+      '  Result := 1;', 'end;', '', 'end.']));
+    Fx.Put('prj\uMemA.pas', Src(['unit uMemA;', '', 'interface', '', 'function InkWidth: Integer;', 'procedure MemAOther;',
+      '', 'implementation', '', 'function InkWidth: Integer;', 'begin', '  Result := 2;', 'end;', '',
+      'procedure MemAOther;', 'begin', 'end;', '', 'end.']));
+    Fx.Put('prj\uMemB.pas', Src(['unit uMemB;', '', 'interface', '', 'function OwnStep: Integer;', 'procedure MemBOther;',
+      '', 'implementation', '', 'function OwnStep: Integer;', 'begin', '  Result := 2;', 'end;', '',
+      'procedure MemBOther;', 'begin', 'end;', '', 'end.']));
+    Fx.Put('prj\uHelpM.pas', Src(['unit uHelpM;', '', 'interface', '', 'uses', '  uPen;', '', 'type',
+      '  TPenHelp = class helper for TPenX', '    function InkWidth: Integer;', '  end;', '', 'procedure HelpOther;', '',
+      'implementation', '', 'function TPenHelp.InkWidth: Integer;', 'begin', '  Result := 3;', 'end;', '',
+      'procedure HelpOther;', 'begin', 'end;', '', 'end.']));
+    Fx.Put('prj\uHelpN.pas', Src(['unit uHelpN;', '', 'interface', '', 'uses', '  uPen;', '', 'type',
+      '  TPenHelpN = class helper for TPenX', '    function InkWidth: Integer;', '  end;', '', 'implementation', '',
+      'function TPenHelpN.InkWidth: Integer;', 'begin', '  Result := 5;', 'end;', '', 'end.']));
+    Fx.Put('prj\uHostW.pas', Src(['unit uHostW;', '', 'interface', '', 'uses', '  uHelpM, uHelpN, uMemA, uMemB, uPen;', '',
+      'type', '  THostW = class(TObject)', '  public', '    FPen: TPenX;', '    function OwnStep: Integer;',
+      '    procedure Run;', '  end;', '', 'implementation', '', 'function THostW.OwnStep: Integer;', 'begin',
+      '  Result := 4;', 'end;', '', 'procedure THostW.Run;', 'var', '  N: Integer;', 'begin', '  with FPen do',
+      '    N := InkWidth;', '  N := OwnStep;', '  MemAOther;', '  MemBOther;', '  HelpOther;', 'end;', '', 'end.']));
 
     var Db: string:= Fx.P('prj.sqlite');
     TT3.Go(Fx, ['index', Fx.P('prj'), '--db', TT4fDb.Guard(Db)]);
@@ -281,6 +306,9 @@ begin
     FRec.Add('c7_ctl_certain', IsCertain(Rows, RULE_UU, 'uHostU.pas', 'uNoRes'));
     FRec.Add('m4_interposer_possible', IsPossible(Rows, RULE_MV, 'uHostM.pas', 'uInterp', 'interposer', 'TPanelX'));
     FRec.Add('m5_shadow_possible', IsPossible(Rows, RULE_MV, 'uHostM.pas', 'uShA', 'shadowing', 'Fmt'));
+    FRec.Add('m5_member_in_with_certain', IsCertain(Rows, RULE_MV, 'uHostW.pas', 'uMemA'));
+    FRec.Add('m5_member_of_self_certain', IsCertain(Rows, RULE_MV, 'uHostW.pas', 'uMemB'));
+    FRec.Add('m5_helper_member_possible', IsPossible(Rows, RULE_MV, 'uHostW.pas', 'uHelpM', 'shadowing', 'InkWidth'));
     FRec.Add('m_ctl_certain', IsCertain(Rows, RULE_MV, 'uHostM.pas', 'uPlainM'));
 
     { the fixers: certain goes, possible stays }

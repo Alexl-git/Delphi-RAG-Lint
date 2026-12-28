@@ -59,6 +59,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
@@ -69,7 +70,7 @@ const
   CRLF = #13#10;
   SERVE_MS = 180000;
   APPLY_MS = 600000;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-21 LZ22-8: fixed RAD Studio 37.0 install path: the test builds a fixture with the installed compiler
+  RSVARS = STUDIO_RSVARS;
   RL_UNIT = 'RlUnit.pas';
   BASE_UNIT = 'RlMoverBase';
 

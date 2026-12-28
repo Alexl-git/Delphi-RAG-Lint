@@ -53,6 +53,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s5b.Common;
 
@@ -75,7 +76,7 @@ const
   A_DCUOUT = '<DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>';
   BUILD_OK = 'BUILD_EXITCODE=0';
   EDIT_ARITY = 3;  { an edit is three strings: file, old text, new text }
-  RSVARS   = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-12 CYC169: the RAD Studio 37.0 install path is fixed on every build box (as in DLT.T2c4.Common, whose constant is implementation-private)
+  RSVARS   = STUDIO_RSVARS;
 
 { the edits that add one member pDecl / pProp to TDemoGagePort and one read pUse to the `with` body }
 function MemberEdits(const pDecl, pProp, pUse: string): TArray<string>;
