@@ -226,7 +226,10 @@ begin
     TDLWorkDir.Drop(Work);
     Work:= TDLWorkDir.New('v270linedel');
     Prepare(Work, 'unused-local~ifdef');
-    Assert.Contains(ApplyFix(Work, 'unused-local'), 'unused-local not fixed: a conditional branch this build leaves out uses `U`');
+    { 2.11: a local that a branch left out of this build uses is no finding any more, so there is nothing to refuse }
+    Log:= ApplyFix(Work, 'unused-local');
+    Assert.IsFalse(Log.Contains('unused-local not fixed'), Log);
+    Assert.Contains(Log, 'fix: 2 certain (applied)');
   finally
     TDLWorkDir.Drop(Work);
   end;
