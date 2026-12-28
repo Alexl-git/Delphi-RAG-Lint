@@ -841,6 +841,9 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Lineage.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadDerived.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Adapter.Grid.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.BoxText.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.LaneLayout.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.GraphPage.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ClassDiagram.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Sequence.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ControlFlow.pas"/>

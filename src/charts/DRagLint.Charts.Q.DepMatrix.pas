@@ -57,6 +57,7 @@ end;
 /// <remarks>Read-only. Meta fields: Units, Edges, InterfaceEdges, LibraryRows, LibraryUnits, Hidden, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var All: TArray<TUnitInfo>:= [];
   var Known:= TDictionary<string, Integer>.Create;
@@ -190,7 +191,9 @@ begin
       end;
 
       var Msgs: TArray<string>;
-      Result.Layout:= DotLayout(pArgs.Dot, GridDot('dependency_matrix', 'uses', Cols, Rows), pOutDir, 'dependency_matrix', Msgs);
+      var Note:= if Length(All) > Length(Order) then
+        Format('%d more unit(s) not drawn (--cap %d): the ones with the fewest uses edges', [Length(All) - Length(Order), Cap]) else '';
+      Result.Layout:= DotLayout(pArgs.Dot, GridDot('dependency_matrix', 'uses', Cols, Rows, Note), pOutDir, 'dependency_matrix', Msgs);
       Result.LeftCount:= Length(Order);
       Result.RightCount:= Edges;
       Result.ClickTargets:= Result.Layout.Anchors;
@@ -212,6 +215,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(DEP_MATRIX_ID, Emit);
+  RegisterChartQuestion(DEP_MATRIX_ID, Emit, DEFAULT_CAP);
 
 end.

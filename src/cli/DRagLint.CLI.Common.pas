@@ -358,7 +358,7 @@ type
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
     GraphCommunities: Boolean; // graph: --communities (the Louvain community of each unit on every node)
     GraphInteractive: Boolean; // graph --format html: --interactive (one-page interactive unit graph, G10)
-    GraphNodeLimit: string; // graph --interactive: --node-limit N (raw; '' = the default)
+    GraphNodeLimit: string; // graph --interactive and graph --format dot: --node-limit N (raw; '' = the default)
     GraphCommunityScope: string; // graph --interactive: --community <id> (raw; '' = all)
     GraphSymbolBudget: string; // graph --interactive: --symbol-budget <KB> (raw; '' = the default; 0 = no drill-down, G12)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)

@@ -50,6 +50,7 @@ uses
 
 const
   IMPL_BORDER = '#B45309';
+  PAIR = 2;
   IMPL_FILL = '#FEF6EC';
   IMPL_HDR = '#B45309';
   INTF_BORDER = '#B02A37';
@@ -294,6 +295,7 @@ end;
 /// <remarks>Opens a read-only TSQLiteSymbolStore beside the TChartsIndex (two read-only handles on one file) for the Tarjan mirror. Zero cycles is an answer, not a refusal.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var UnitRows: TObjectList<TIndexRow>:= nil;
@@ -463,9 +465,13 @@ begin
 
           // arrows: EVERY measured intra-group edge, labelled with its line, coloured by its own section
           var PortOf:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+          var RowOf:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
           try
             for var I:= 0 to High(Mem) do
+            begin
               PortOf.AddOrSetValue(Mem[I], Ports[I]);
+              RowOf.AddOrSetValue(Mem[I], I);
+            end;
             for var I:= 0 to High(Mem) do
               for var O in Outs[I] do
               begin
@@ -475,12 +481,18 @@ begin
                 var IsIntfEdge:= SameText(O.Edge.S('section'), 'interface');
                 var ECol:= if IsIntfEdge then INTF_BORDER else IMPL_BORDER;
                 var EPen:= if IsIntfEdge then '2.2' else '1.6';
-                Sb.AppendLine(Format('  %s -> %s [color="%s", penwidth=%s, label=":%d"];',
-                  [PortOf[Mem[I]], ToPort, ECol, EPen, O.Edge.I('line')]));
+                { Downward arrows on the right of the box, upward ones on the left: A uses B and B uses A stay two arrows. dot puts
+                  every label of a side at one place, so with more than two units the line is in the tooltip. }
+                var Side:= if RowOf[O.To_] > I then 'e' else 'w';
+                var Line:= if Length(Mem) <= PAIR then Format('label=":%d"', [O.Edge.I('line')])
+                  else Format('tooltip="%s uses %s, line %d"', [Mem[I], O.To_, O.Edge.I('line')]);
+                Sb.AppendLine(Format('  %s:%s -> %s:%s [color="%s", penwidth=%s, %s];',
+                  [PortOf[Mem[I]], Side, ToPort, Side, ECol, EPen, Line]));
                 Inc(DrawnEdges);
                 EdgeList.Add(Format('%s->%s %s %d', [Mem[I], O.To_, O.Edge.S('section'), O.Edge.I('line')]));
               end;
           finally
+            RowOf.Free;
             PortOf.Free;
           end;
         end;

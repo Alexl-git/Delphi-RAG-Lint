@@ -31515,9 +31515,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "e06e4ecaa1b602e874d1df67dbd5bff6c97b5e93ecea62d18e813eea0028b756"
       }
     },
@@ -31625,9 +31625,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "0de15bbb402a246d37508d57f6ef6d94f3f452f86c7b2cf35cd1b990b4dde188"
       }
     },
@@ -32492,7 +32492,7 @@
         "what": "`drag-lint graph --db <index>` writes the indexed call and reference graph as DOT (the default), Mermaid, JSON, HTML, GraphML, graphify, Cypher or an Obsidian vault. The IDE commands drag-lint > Generate & Export > Export Graph (DOT)... and Interactive Graph... do the same; the interactive page opens in the drag-lint Chart window.",
         "when": "Use it when you want a picture of who calls what, either for the whole index or rooted at a name, in Graphviz, Mermaid or a clickable page.",
         "example": "```text\ndrag-lint graph --db _D-RAG\\drag-lint.sqlite --format dot --name DRagLint.Core.ControlChannel --output cc.dot\nWrote cc.dot\ndigraph DragLintDeps {\n  \"DRagLint.Core.ControlChannel\" [label=\"DRagLint.Core.ControlChannel\", tooltip=\"DRagLint.Core.ControlChannel\", fillcolor=\"#eeeeff\"];\n```\n\nRun on the DL source (2.3.0), first lines of the 384 KB file: a DOT graph of the units around the root whose name contains the --name text (a unit name, not a routine or class name: --name TControlChannel produced a graph with no nodes). Render it with Graphviz `dot -Tsvg cc.dot`.",
-        "flags": "--format picks dot, mermaid, json, html, graphml, graphify, cypher or obsidian; --name `<root-substr>` roots the graph; --level unit|symbol sets the node size; --interactive writes the clickable page; --node-limit N and --symbol-budget `<KB>` bound its size; --communities groups by community; --output `<file>` or --render `<folder>` pick where it goes."
+        "flags": "--format picks dot, mermaid, json, html, graphml, graphify, cypher or obsidian; --name `<root-substr>` roots the graph; --level unit|symbol sets the node size; --interactive writes the clickable page; --node-limit N bounds it and the dot drawing (default 60 units there, 0 = all); --symbol-budget `<KB>` bounds the symbols of the page; --communities groups by community; --output `<file>` or --render `<folder>` pick where it goes."
       },
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
@@ -32589,7 +32589,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --format dot [--node-limit N], also with --render: at most N units (default 60, 0 = all) and three arrows for each, the ones with the most references; the drawing says how many were left out; --format html is a page with a table of the units and one of the links, with a search field", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
         }
       ],
       "audience": "both",
@@ -32641,10 +32641,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "a34e4105612d0f838b55fb166cf5082e803d220be27a759c5bb4d5c74c4cdc6d"
+        "build": "2.9.0",
+        "surfaceHash": "b5e29b29eef34177910c111af0569f83a47657b61aa4afe19743b9e700b179d8"
       }
     },
     {
@@ -35592,9 +35592,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
       }
     },
@@ -36010,7 +36010,7 @@
       "summary": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward",
       "intro": "Read this when you ask a question from drag-lint > Reports and want the chart inside RAD Studio instead of the browser. With drag-lint-view.exe and WebView2Loader.dll installed beside the engine (the installer ships both) every chart opens as a tab of the dockable drag-lint Chart window; a row click opens its line in the editor, a node's recentre asks the same question on that symbol, the page's back / forward buttons walk the history. Needs the Microsoft Edge WebView2 Runtime; without it (or without the host exe) the chart opens in the browser as before.",
       "help": {
-        "what": "With `drag-lint-view.exe` and `WebView2Loader.dll` installed beside the engine (the installer ships both), every chart asked from `drag-lint > Reports` opens as a tab of the dockable drag-lint Chart window inside RAD Studio instead of in the browser. The tabs support click-to-line (a node click jumps to the editor), recentre, back and forward.",
+        "what": "With `drag-lint-view.exe` and `WebView2Loader.dll` installed beside the engine (the installer ships both), every chart asked from `drag-lint > Reports` opens as a tab of the dockable drag-lint Chart window inside RAD Studio instead of in the browser. The tabs support click-to-line (a node click jumps to the editor), recentre, back and forward. The first time it takes about half the monitor; a window that is not docked opens afterwards where you left it (2.10).",
         "when": "Use it when you want charts docked beside the editor and want clicks on nodes to open the code. If a chart still opens in the browser, one of the two files is missing from the engine folder.",
         "example": "Ask a question with drag-lint > Reports and pick a question while the caret is on `TOrder.Post`: the chart opens as a new tab of the drag-lint Chart window; click a node and the editor jumps to that declaration. Ask a second question: it opens as a second tab."
       },
@@ -36040,9 +36040,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.9.0",
         "surfaceHash": "ed4d4b96adfbd3ae774cda4297888e3a61cc77f79bd1bbc2e1b208ff483279c0"
       }
     },
@@ -36056,7 +36056,7 @@
       "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
       "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
       "help": {
-        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
         "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
         "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. It reads the CLIENT, SERVER and SQL-script indexes of the application: with no entry for the project in `charts\\report-pairs.json` it stops with `ask-report: round-trip also reads the SERVER index and the SQL-script index ... add one` (exit 2; not run further here, drag-lint has no such pair).",
         "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
@@ -36175,9 +36175,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
+        "build": "2.9.0",
         "surfaceHash": "9518782fa651a7a438badc8a6066e3c1f9452dfc42995117c589d2e88b45ee02"
       }
     },
@@ -36192,7 +36192,7 @@
       "intro": "Point the charts at a different Graphviz without editing anything: set DRAGLINT_DOT, or put a dot key in %APPDATA%\\drag-lint\\settings.json. A path you set that does not exist is an error naming where it was set; nothing set means the installed layout, then dot.exe on PATH, then the shared default.",
       "help": {
         "what": "The chart engine finds Graphviz `dot.exe` in a fixed order: the environment variable `DRAGLINT_DOT`, then a `dot` key in `%APPDATA%\\drag-lint\\settings.json`, then the layout the installer made, then PATH, then the shared default. A path you set that does not exist is an error that names where it was set; nothing is silently skipped. The rule is written on the page docs\\wiki\\Chart-Graphviz-Lookup.md.",
-        "when": "Use it when charts fail with 'Graphviz not found' or render with the wrong Graphviz version, or when a machine has several Graphviz installs and you must choose one. It is also the answer to why a chart bundle has a .dot but no .svg.",
+        "when": "Use it when charts fail with 'Graphviz not found' or render with the wrong Graphviz version, or when a machine has several Graphviz installs and you must choose one. It is also the answer to why a chart bundle has a .dot but no .svg: without Graphviz `ask` gives its text answer with exit code 0 and a NOTE that only the picture is missing (2.10).",
         "example": "```text\nset DRAGLINT_DOT=C:\\Tools\\Graphviz\\bin\\dot.exe\ndrag-lint butterfly --qname DRagLint.CLI.Coverage.RunCoverageVerb --db src\\cli\\_D-RAG\\drag-lint.sqlite --render out\\b\n```\n\nThe render uses the dot.exe named by the variable. The same path in settings.json under the key `dot` makes it permanent for the user. A wrong path makes the command stop and say that `DRAGLINT_DOT` points to a missing file.",
         "more": ["The order matters when two sources disagree: the environment variable beats settings.json, which beats the installed layout. Unset the variable to fall back to the next source."]
       },
@@ -36222,9 +36222,9 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.9.0",
         "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },

@@ -76,6 +76,10 @@ type
       FLegendTitle: string;
       FClusters: TList<TDotCluster>;
       FNotes: TList<TArray<string>>; { id, text, target }
+      FNodeLimit: Integer;
+      FLimitHint: string;
+    function KeptNodes: TDictionary<string, Boolean>;
+    function KeptEdges(pNodes: TDictionary<string, Boolean>): TArray<TDotEdge>;
     function EnsureNode(const pId: string): Integer;
     function EnsureEdge(const pFrom, pTo: string): Integer;
     function UnitColour(const pUnit: string): string;
@@ -128,6 +132,11 @@ type
     /// <summary>The word before the colour swatches of the legend; 'Units' unless the node "units" are something else (graph
     /// --communities names a swatch per community).</summary>
     property LegendTitle: string read FLegendTitle write FLegendTitle;
+    /// <summary>The most nodes a drawing shows; 0 (the default) = all. Above it the nodes with the most references stay, and at
+    /// most EDGES_PER_NODE times as many edges. The graph's own label says how many were left out.</summary>
+    property NodeLimit: Integer read FNodeLimit write FNodeLimit;
+    /// <summary>How to raise NodeLimit, for that label: `--node-limit N`.</summary>
+    property LimitHint: string read FLimitHint write FLimitHint;
     /// <summary>The DOT text: header comment, graph defaults, nodes, clusters, edges, legend.</summary>
     /// <returns>The whole document, LF-free CRLF lines (sLineBreak).</returns>
     function Render: string;
@@ -184,6 +193,8 @@ function DotShortLabel(const pId, pUnit: string): string;
 implementation
 
 uses
+  System.Generics.Defaults,
+  System.Math,
   System.SysUtils;
 
 const
@@ -200,6 +211,8 @@ const
   LEGEND_MIN_UNITS = 2;
   /// <summary>A merged edge shows its count from this many on.</summary>
   COUNT_LABEL_MIN = 2;
+  /// <summary>A drawing with a node limit shows at most this many edges per node of the limit.</summary>
+  EDGES_PER_NODE = 3;
   /// <summary>Separates the two IDs of an edge key (cannot occur in a Pascal name).</summary>
   KEY_SEP = #1;
   /// <summary>The DOT line-break escape inside a label.</summary>
@@ -454,6 +467,68 @@ begin
   end;
 end;
 
+{ The ids that are drawn: all of them, or the FNodeLimit with the most references. A reference the index can vouch for
+  counts before any number of matches by name; the root always stays. The caller frees the result. }
+function TDotGraph.KeptNodes: TDictionary<string, Boolean>;
+const
+  SURE = Int64(1) shl 32;
+begin
+  Result:= TDictionary<string, Boolean>.Create;
+  if (FNodeLimit <= 0) or (FNodes.Count <= FNodeLimit) then
+  begin
+    for var N in FNodes do Result.Add(N.Id, True);
+    Exit;
+  end;
+  var Score: TDictionary<string, Int64>:= TDictionary<string, Int64>.Create;
+  try
+    for var N in FNodes do Score.Add(N.Id, if N.Id = FRootId then High(Int64) div 2 else 0);
+    for var E in FEdges do
+    begin
+      var Points: Int64:= if E.Extracted then E.Weight * SURE else E.Weight;
+      Score[E.FromId]:= Score[E.FromId] + Points;
+      Score[E.ToId]:= Score[E.ToId] + Points;
+    end;
+    var Order: TArray<string>:= Score.Keys.ToArray;
+    TArray.Sort<string>(Order, TComparer<string>.Construct(
+      function(const A, B: string): Integer
+      begin
+        Result:= CompareValue(Score[B], Score[A]);
+        if Result = 0 then Result:= CompareText(A, B);
+        if Result = 0 then Result:= CompareStr(A, B);
+      end));
+    for var I: Integer:= 0 to FNodeLimit - 1 do Result.Add(Order[I], True);
+  finally
+    Score.Free;
+  end;
+end;
+
+{ The edges between drawn nodes, in their order; with a limit only the heaviest. }
+function TDotGraph.KeptEdges(pNodes: TDictionary<string, Boolean>): TArray<TDotEdge>;
+begin
+  var Between: TList<Integer>:= TList<Integer>.Create;
+  try
+    for var I: Integer:= 0 to FEdges.Count - 1 do
+      if pNodes.ContainsKey(FEdges[I].FromId) and pNodes.ContainsKey(FEdges[I].ToId) then Between.Add(I);
+    if (FNodeLimit > 0) and (Between.Count > FNodeLimit * EDGES_PER_NODE) then
+    begin
+      Between.Sort(TComparer<Integer>.Construct(
+        function(const A, B: Integer): Integer
+        begin
+          Result:= Ord(FEdges[B].Highlight) - Ord(FEdges[A].Highlight);
+          if Result = 0 then Result:= Ord(FEdges[B].Extracted) - Ord(FEdges[A].Extracted);
+          if Result = 0 then Result:= CompareValue(FEdges[B].Weight, FEdges[A].Weight);
+          if Result = 0 then Result:= A - B;
+        end));
+      Between.Count:= FNodeLimit * EDGES_PER_NODE;
+      Between.Sort;
+    end;
+    SetLength(Result, Between.Count);
+    for var I: Integer:= 0 to High(Result) do Result[I]:= FEdges[Between[I]];
+  finally
+    Between.Free;
+  end;
+end;
+
 procedure TDotGraph.RenderTo(const pEmit: TTextEmit);
 var
   Sb: TStringBuilder; { the piece being made }
@@ -520,9 +595,18 @@ var
   AnyInferred: Boolean;
   C: TDotCluster;
   Id: string;
+  Nodes: TDictionary<string, Boolean>;
+  Edges: TArray<TDotEdge>;
+  LeftOut: string;
 begin
+  Nodes:= nil;
   Sb:= TStringBuilder.Create;
   try
+    Nodes:= KeptNodes;
+    Edges:= KeptEdges(Nodes);
+    LeftOut:= if (Nodes.Count = FNodes.Count) and (Length(Edges) = FEdges.Count) then ''
+      else Format('%d of %d boxes and %d of %d arrows drawn: the ones with the most references. %s',
+        [Nodes.Count, FNodes.Count, Length(Edges), FEdges.Count, FLimitHint]).TrimRight;
     Sb.AppendLine('// Generated by drag-lint (shared report DOT writer: merged edges, unit colours, root highlighted)');
     Sb.Append('digraph ').Append(FName).AppendLine(' {');
     Sb.Append('  rankdir=').Append(FRankDir).AppendLine(';');
@@ -531,19 +615,20 @@ begin
     RootIx:= if FRootId = '' then -1 else FNodeIndex[FRootId]; // SetRoot adds the node, nothing removes one
     if RootIx >= 0 then EmitNode(FNodes[RootIx]);
     for I:= 0 to FNodes.Count - 1 do
-      if I <> RootIx then EmitNode(FNodes[I]);
+      if (I <> RootIx) and Nodes.ContainsKey(FNodes[I].Id) then EmitNode(FNodes[I]);
     for I:= 0 to FClusters.Count - 1 do
     begin
       C:= FClusters[I];
       Sb.AppendFormat('  subgraph cluster_ring_%d {', [I + 1]).AppendLine;
       Sb.Append('    label=').Append(DotQuote(C.Caption)).AppendLine(';');
       Sb.AppendLine('    style="rounded,dashed"; color="#999999";');
-      for Id in C.Ids do Sb.Append('    ').Append(DotQuote(Id)).AppendLine(';');
+      for Id in C.Ids do
+        if Nodes.ContainsKey(Id) then Sb.Append('    ').Append(DotQuote(Id)).AppendLine(';');
       Sb.AppendLine('  }');
     end;
-    for E in FEdges do EmitEdge(E);
+    for E in Edges do EmitEdge(E);
     for var Note: TArray<string> in FNotes do
-      if FNodeIndex.ContainsKey(Note[2]) then
+      if Nodes.ContainsKey(Note[2]) then
       begin
         Sb.Append('  ').Append(DotQuote('note:' + Note[0])).Append(' [shape=note, style=filled, fillcolor="#FFF8C4", fontsize=9, label=')
           .Append(DotQuote(DotShortNote(Note[1]))).Append(', tooltip=').Append(DotQuote(Note[1])).AppendLine('];');
@@ -551,8 +636,8 @@ begin
           .AppendLine(' [style=dotted, arrowhead=none, color="#C9A800"];');
       end;
     AnyInferred:= False;
-    for E in FEdges do AnyInferred:= AnyInferred or not E.Extracted;
-    if (FUnits.Count >= LEGEND_MIN_UNITS) or AnyInferred then
+    for E in Edges do AnyInferred:= AnyInferred or not E.Extracted;
+    if (FUnits.Count >= LEGEND_MIN_UNITS) or AnyInferred or (LeftOut <> '') then
     begin
       { owner 2026-12-13: the legend is ONE compact row at the bottom -- the graph's own HTML-like label (labelloc=b);
         a cluster would be laid out beside the graph (rank=sink is the RIGHT edge of an LR layout) }
@@ -567,11 +652,13 @@ begin
       if AnyInferred then
         Sb.Append('<TD BORDER="0">Edges:</TD><TD>solid = extracted (resolved in the index)</TD>')
           .Append('<TD>dashed = inferred N (name-only / heuristic; N = confidence)</TD>');
+      if LeftOut <> '' then Sb.Append('<TD BGCOLOR="#FFF8C4">' + HtmlEscape(LeftOut) + '</TD>');
       Sb.AppendLine('</TR></TABLE>>;');
     end;
     Sb.AppendLine('}');
     EmitPiece;
   finally
+    Nodes.Free;
     Sb.Free;
   end;
 end;

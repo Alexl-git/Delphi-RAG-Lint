@@ -32,8 +32,8 @@
     "version": "2.4.0"
   },
   "features/ask.md": {
-    "hash": "36363e20decbd10c1e1b3d478ec230d8c160218c3e02c8d0261bc9d54985c6bb",
-    "version": "2.7.0"
+    "hash": "34ececf0b7cc2b75c91fa0ed2d89ddce1db537298c4efa79da434773d0b19579",
+    "version": "2.9.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "92d908770f2f31e78f4a57437bc6b81c3be14222673ea5268638526f05979ac8",
@@ -92,8 +92,8 @@
     "version": "2.4.0"
   },
   "features/chart-engine-dot-lookup.md": {
-    "hash": "a556107635378d21e56320e8e2baeea963b09040ffb2c70761d067ed0528aa82",
-    "version": "2.3.0"
+    "hash": "51d926d0acc2fa6f7e5ff15dfceccc49f4769a534b88c31fcd39f292b7f56bd9",
+    "version": "2.9.0"
   },
   "features/chart-questions.md": {
     "hash": "2eef4e93a9b732202410ff8f611dbfa1b151bba912f5fe3216fe570d5a6feef3",
@@ -124,12 +124,12 @@
     "version": "2.6.0"
   },
   "features/codebase-health-report.md": {
-    "hash": "e96095bcfb31bae13a96745fac816313ecd8b0ce7418dc332276db05294bb801",
-    "version": "2.7.0"
+    "hash": "83cdc79b027dc3817906abf86b61c0a7c96082ba7e62071ce0f9acf6f734f17f",
+    "version": "2.9.0"
   },
   "features/codemap.md": {
-    "hash": "d1e8fd0616a0b3399c734c116dfcf301f539c2f8efe07815f74eefa9ca63dd53",
-    "version": "2.8.0"
+    "hash": "a02d79e2fcb316dfdb30851764d62d38ffea6d98fb6b8df8344c85d2e5ba5376",
+    "version": "2.9.0"
   },
   "features/command-search.md": {
     "hash": "b387bab0d0c7d7b1aea08cb038a5f44b0e78d7ddcfe493d6c8be79a8c1964b79",
@@ -332,8 +332,8 @@
     "version": "2.9.0"
   },
   "features/datamodule-report.md": {
-    "hash": "f59433e2ec0b2a59b00abb3a2a9b680225c8a04339400a9d3d3e7f4ac8a13031",
-    "version": "2.8.0"
+    "hash": "17e6903244b68b52ccd1f26393a071b3c8420fd638d3d47e49b0e83579cbd304",
+    "version": "2.9.0"
   },
   "features/datamodule-split.md": {
     "hash": "5ecb89859c986c933d8dd7335051869e5fd594818f34b288b669fe8c7fa83005",
@@ -416,8 +416,8 @@
     "version": "2.7.0"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "72f72cb2c61391abd1f8d643611ae975d8fb1c5e5f907862d7bc3e6787f7802c",
-    "version": "2.6.0"
+    "hash": "8725e561bc9fa3a26b7517f620e25a4ee42611b39b5aaaf633748eb046ca95ac",
+    "version": "2.9.0"
   },
   "features/drag-lint-graph-dockable.md": {
     "hash": "b9607b0be28f379505918dc85fe4c9b2bdbaa586f5a7faf0a772fbb6e9ab7a42",
@@ -500,8 +500,8 @@
     "version": "2.8.0"
   },
   "features/export-graph-dot.md": {
-    "hash": "a3a54a5245a1cb31f64b0cb3079a6b13be84d4b434def1f7c24df64f0f0e9071",
-    "version": "2.8.0"
+    "hash": "65a6c88fe6d170f53b44edcd95e6724bb7672f01320147c6134414e3d3a6642f",
+    "version": "2.9.0"
   },
   "features/export-to-obsidian.md": {
     "hash": "7a70cf3907e866b591f9c6a9382367da08b0081cff7272e6ab469fd62a5e3e45",
@@ -680,8 +680,8 @@
     "version": "2.6.0"
   },
   "features/graphs-in-drag-lint.md": {
-    "hash": "cf145f5e8e63371cfbd7dbc17432dd32d107d86f5839435ea5f03e6fe99b1a12",
-    "version": "2.8.0"
+    "hash": "408700eafbabbb784bf7ad8356bfa43e66d36c336d8752b2c9d180d9904541aa",
+    "version": "2.9.0"
   },
   "features/grid-column-editors.md": {
     "hash": "55f70966d615ac21917fa04137eca016520e931d28856e0da435babfaeda8b58",
@@ -1268,8 +1268,8 @@
     "version": "2.8.0"
   },
   "features/round-trip-data-flow.md": {
-    "hash": "d3f300b6b519c05c1e3e20753e3eecb97729203b59230f04e7707233cd58cc7b",
-    "version": "2.3.0"
+    "hash": "18e7194d52f8fe71ab5c093a3c13f846a9ba1c42aa9a3a6c4dc8f662500ada1f",
+    "version": "2.9.0"
   },
   "features/routine-history.md": {
     "hash": "75b6b6d678dece8988f7c86ac2b4f998eb41abb88cd2440bde0ec5840917b8e2",
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "97c45c11778d548b145ef2ea2470a83814c4508c912a65f86cbfe49494858adf",
+    "hash": "12f07ff241b023cbb2ae3b3146c4df46fd58ad97b2f100185602ba7a89e2226c",
     "version": "2.9.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1952,7 +1952,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "725352349f9a3b5bdb26ae093ba8173b23b92989cc64e88d0a1e73eb90d090bd",
+    "hash": "7ebb94537437297b9d0d18fdf4e88bc69b23c7be5dbf20ff092db8bba31f9818",
     "version": "2.9.0"
   },
   "features/v300-visual-overlap.md": {

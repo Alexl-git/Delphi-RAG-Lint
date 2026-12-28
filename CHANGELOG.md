@@ -74,6 +74,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Folders whose names have letters outside ASCII: the journal of `repo regen-build` and the manifest of a generator run keep the letters. Before, `--discard` refused such a target and `repo restore --run` called the units unchanged and undid nothing. Files of older versions are still read; where a letter is lost the message says so and nothing is deleted. `restore` also refuses an entry whose folder is gone.
 - `gen-orm` and `gen-dataservice` say when they could not check the base units for the binary form, because these are in none of the folders of the run (`unchecked_base_units` in `--json`).
 
+### Charts and questions
+- Charts drawn anew: main-sequence, hotspots, findings-map, cycles, implementors, architecture. Every chart says what it leaves out, and the documented defaults of `--cap` are the real ones.
+- `ask round-trip --mode data-flow` is drawn in lanes (client, pipe, server, database) with a start and the way there and back apart.
+- `ask` answers without Graphviz; only the picture is missing, and the answer says so.
+- `ask who-writes` counts `Inc`, `Dec` and arguments of `out` and `var` parameters.
+- `ask feeds-from` reaches the table a dataset names in the form file; code maps draw `triggers` links (what a `Post`, a posted message or a timer sets off).
+- `graph --format html` is a page to read; `graph --format dot` draws 60 units by default, `--node-limit N` changes it.
+- `facts.json` lists events only for the question that reads them.
+- RAD Studio: the chart window opens at about half the monitor and remembers its place.
+
 ### Language server
 - With `--full-rules` the server shows the findings of its own quick pass at once and replaces them when the full check is done. Before, the quick pass was made and thrown away.
 - The quick pass on save of a large unit takes about half the time (one unit measured).

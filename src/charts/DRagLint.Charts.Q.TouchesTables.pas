@@ -67,6 +67,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Lits: TObjectList<TIndexRow>;
 begin
+  Result:= Default(TChartResult);
   var Qname:= pArgs.Target;
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try

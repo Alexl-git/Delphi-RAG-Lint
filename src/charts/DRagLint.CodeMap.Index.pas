@@ -14,11 +14,13 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Charts.Index,
-  DRagLint.CodeMap.Model;
+  DRagLint.CodeMap.Model,
+  DRagLint.Core.Interfaces,
+  DRagLint.Query.Flow;
 
 type
   /// <summary>What a link says: its first node ... its second node.</summary>
-  TCodeMapRelation = (cmrContains, cmrInherits, cmrUses, cmrCalls, cmrHands, cmrReads, cmrWrites);
+  TCodeMapRelation = (cmrContains, cmrInherits, cmrUses, cmrCalls, cmrHands, cmrReads, cmrWrites, cmrStarts);
 
   /// <summary>What `related` looks for.</summary>
   TCodeMapKin = (cmkCallers, cmkCallees, cmkUses, cmkUsedBy, cmkAncestors, cmkDescendants, cmkFields);
@@ -99,7 +101,7 @@ type
 
 const
   /// <summary>The words of the relations, as every output writes them.</summary>
-  CODE_MAP_RELATIONS: array[TCodeMapRelation] of string = ('contains', 'inherits', 'uses', 'calls', 'hands over', 'reads', 'writes');
+  CODE_MAP_RELATIONS: array[TCodeMapRelation] of string = ('contains', 'inherits', 'uses', 'calls', 'hands over', 'reads', 'writes', 'triggers');
   /// <summary>The words of --kind.</summary>
   CODE_MAP_KINS: array[TCodeMapKin] of string = ('callers', 'callees', 'uses', 'used-by', 'ancestors', 'descendants', 'fields');
   /// <summary>The words of the states.</summary>
@@ -126,6 +128,12 @@ type
       FDecls: TDictionary<Integer, TArray<TDecl>>;
       FLinks: TDictionary<TLinkKey, TCodeMapLink>;
       FOutside: TArray<string>;
+      FDb: string;
+      FStore: ISymbolStore;
+      FFlow: TFlowGraph;       // made for the first question about run-time links
+    function StartedBy(const pIds: TArray<Integer>): TObjectList<TFlowRoutine>;
+    procedure TieStarts(const pOwner: TDictionary<Integer, Integer>);
+    procedure AddStarted(var pFound: TArray<TCodeMapCandidate>; const pSubject: TCodeMapTarget; const pOwned: TArray<Integer>);
     function ShortPath(const pPath: string): string;
     function RowsOf(const pWhere: string): TObjectList<TIndexRow>;
     function GroupsOf(const pRows: TObjectList<TIndexRow>): TArray<TCodeMapTarget>;
@@ -200,7 +208,9 @@ uses
   System.Generics.Defaults,
   DRagLint.Charts.Overload,
   DRagLint.Charts.Question,
-  DRagLint.Query.Fuzzy;
+  DRagLint.Query.Flow.Types,
+  DRagLint.Query.Fuzzy,
+  DRagLint.Storage.SQLite;
 
 const
   UNIT_KINDS: TArray<string> = ['unit', 'program', 'package', 'library'];
@@ -297,6 +307,7 @@ begin
   FDecls:= TDictionary<Integer, TArray<TDecl>>.Create;
   FLinks:= TDictionary<TLinkKey, TCodeMapLink>.Create;
   FIndex:= TChartsIndex.Create(pDbPath);
+  FDb:= pDbPath;
   { the project folder is the one that holds _D-RAG }
   FRoot:= ExtractFilePath(ExpandFileName(pDbPath));
   if SameText(ExtractFileName(ExcludeTrailingPathDelimiter(FRoot)), '_D-RAG') then FRoot:= ExtractFilePath(ExcludeTrailingPathDelimiter(FRoot));
@@ -304,6 +315,8 @@ end;
 
 destructor TCodeMapIndex.Destroy;
 begin
+  FFlow.Free;
+  FStore:= nil;
   FIndex.Free;
   FLinks.Free;
   FDecls.Free;
@@ -702,6 +715,62 @@ begin
   end;
 end;
 
+{ What the routines among some symbols start at run time (DRagLint.Query.Flow reads their bodies). The caller frees the list,
+  not the rows. }
+function TCodeMapIndex.StartedBy(const pIds: TArray<Integer>): TObjectList<TFlowRoutine>;
+begin
+  Result:= TObjectList<TFlowRoutine>.Create({AOwnsObjects=}False);
+  var Rows: TObjectList<TIndexRow>:= nil;
+  try
+    Rows:= FIndex.Query(Format('SELECT id FROM symbols WHERE id IN (%s) AND kind IN (%s) ORDER BY id', [IdList(pIds), TChartsIndex.SqlInList(ROUTINE_KINDS)]));
+    for var Row: TIndexRow in Rows do
+    begin
+      if FFlow = nil then
+      begin
+        FStore:= TSQLiteSymbolStore.CreateReadable(FDb, {AReadOnly=}True);
+        FFlow:= TFlowGraph.Create(FStore);
+      end;
+      Result.Add(FFlow.Routine(Row.I('id')));
+    end;
+  except
+    Result.Free;
+    Rows.Free;
+    raise;
+  end;
+  Rows.Free;
+end;
+
+{ A link that `flow` names one target for, and that is no call: `Post` runs the AfterPost handler, a message its handler. }
+function IsStart(const pLink: TFlowLink): Boolean;
+begin
+  Result:= (pLink.Kind <> fkCall) and (pLink.TargetId > 0) and not pLink.IsCandidate;
+end;
+
+procedure TCodeMapIndex.TieStarts(const pOwner: TDictionary<Integer, Integer>);
+begin
+  var Routines: TObjectList<TFlowRoutine>:= StartedBy(pOwner.Keys.ToArray);
+  try
+    for var Routine: TFlowRoutine in Routines do
+      for var Link: TFlowLink in Routine.Links do
+        if IsStart(Link) then Tie(pOwner, Integer(Routine.Id), Integer(Link.TargetId), cmrStarts, Link.Confidence = fcHigh); // a symbol id, far below 2^31
+  finally
+    Routines.Free;
+  end;
+end;
+
+procedure TCodeMapIndex.AddStarted(var pFound: TArray<TCodeMapCandidate>; const pSubject: TCodeMapTarget; const pOwned: TArray<Integer>);
+begin
+  var Routines: TObjectList<TFlowRoutine>:= StartedBy(pOwned);
+  try
+    for var Routine: TFlowRoutine in Routines do
+      for var Link: TFlowLink in Routine.Links do
+        if IsStart(Link) and not TArray.Contains<Integer>(pOwned, Integer(Link.TargetId)) then // a symbol id, far below 2^31
+          AddCandidate(pFound, pSubject, Integer(Link.TargetId), ROUTINE_KINDS, cmrStarts, Link.Confidence = fcHigh);
+  finally
+    Routines.Free;
+  end;
+end;
+
 { A node inside another one: only its nearest owner on the map is linked to it. }
 
 procedure TCodeMapIndex.TieOwners(const pSpots: TArray<TCodeMapSpot>; const pOwned: TArray<TArray<Integer>>; const pOwner: TDictionary<Integer, Integer>);
@@ -773,6 +842,7 @@ begin
     TieIndirect(Owner, Exact);
     TieTypes(Owner, Exact);
     TieUnits(Owner, Exact);
+    if Length(Order) > 1 then TieStarts(Owner);
     TieOwners(Result.Spots, Owned, Owner);
   finally
     Owner.Free;
@@ -825,6 +895,7 @@ begin
       AddCandidate(Result, pSubject, Other, ROUTINE_KINDS + TYPE_KINDS + UNIT_KINDS, (if Row.S('edge') = '' then cmrCalls else cmrHands),
         Row.S('confidence') = CERTAIN);
     end;
+    if pOutgoing then AddStarted(Result, pSubject, Owned.Keys.ToArray);
   finally
     Rows.Free;
     Owned.Free;

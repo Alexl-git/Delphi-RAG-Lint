@@ -516,6 +516,7 @@ end;
 
 function TFormDataMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Target:= FArgs.Target.Trim;
   var Fid:= FindFormFile(FIndex, Target);
   if Fid >= 0 then
@@ -572,6 +573,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(FORM_DATA_MAP_ID, Emit);
+  RegisterChartQuestion(FORM_DATA_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

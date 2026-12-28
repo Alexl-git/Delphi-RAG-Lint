@@ -102,7 +102,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;  // dl:ok uses-global-census@9711 -- REVIEWED 2026-12-21 v210 INT21h: uses DRagLint.Graph.Rationale for its routines and RATIONALE_MAX_DEFAULT; the census hint names only the one constant
+  DRagLint.Report.GraphPage, DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;  // dl:ok uses-global-census@edd9 -- REVIEWED 2026-12-21 v210 INT21h: uses DRagLint.Graph.Rationale for its routines and RATIONALE_MAX_DEFAULT; the census hint names only the one constant
 
 // --- graph ------------------------------------------------------------------
 
@@ -130,8 +130,8 @@ begin
     end;
 end;
 
-{ The HTML page: the edge list, the text layer, and the JSON document (AJson) in a data script. }
-function GraphHtmlSource(ARows: TStringList; const ATextLayer: string; const AJson: TTextSource): TTextSource;
+{ The HTML page: the tables of units and links (APage), the text layer, and the JSON document (AJson) in a data script. }
+function GraphHtmlSource(APage: TGraphPage; const ATextLayer: string; const AJson: TTextSource): TTextSource;
 var
   TextLayer: string;
   Json: TTextSource;
@@ -141,9 +141,8 @@ begin
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit('<!DOCTYPE html>' + sLineBreak + '<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="form-action ''none''; base-uri ''none''"><title>drag-lint graph</title></head><body>' + sLineBreak
-        + '<h1>drag-lint unit graph</h1><p>' + IntToStr(ARows.Count) + ' edges (from, to, weight).</p><ul>' + sLineBreak);
-      for var Row: string in ARows do pEmit('<li><code>' + TNetEncoding.HTML.Encode(Row) + '</code></li>' + sLineBreak);
-      pEmit('</ul>' + sLineBreak);
+        );
+      APage.WriteBody(pEmit);
       pEmit(TextLayer);
       pEmit('<script type="application/json" id="graph">');
       Json(procedure(const pPiece: string)
@@ -433,6 +432,16 @@ begin
   end;
 end;
 
+{ graph --format dot / --render: the most units one drawing shows. False after an error line on a bad --node-limit. }
+function DotNodeLimit(const AArgs: TArgs; out ALimit: Integer): Boolean;
+const
+  DEFAULT_NODE_LIMIT = 60;
+begin
+  ALimit:= if AArgs.GraphNodeLimit = '' then DEFAULT_NODE_LIMIT else StrToIntDef(AArgs.GraphNodeLimit, -1);
+  Result:= ALimit >= 0;
+  if not Result then Writeln(ErrOutput, 'ERROR: graph --node-limit takes a number of units, 0 = all (got "', AArgs.GraphNodeLimit, '")');
+end;
+
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
 // syntax. One node per indexed source file; one edge per (referring-file
 // -> defining-file) pair, weighted by reference count. Edge labels and
@@ -451,6 +460,7 @@ var
   Source     : TTextSource   ;
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
+  Page       : TGraphPage    ; { html: the tables }
   GraphMl    : TGraphMlWriter; { graphml: units and links, written at the end }
   Communities: TDictionary<string, Integer>; { --communities: unit -> community; nil without the flag }
   UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
@@ -478,6 +488,7 @@ var
 begin
   Rows:= nil;
   Dot:= nil;
+  Page:= nil;
   GraphMl:= nil;
   Communities:= nil;
   UnitNames:= nil;
@@ -508,7 +519,7 @@ begin
     Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, html, graphify or cypher');
     Exit(2);
   end;
-  if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') or (AArgs.GraphSymbolBudget <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10, v220 G12 }
+  if AArgs.GraphInteractive or ((AArgs.GraphNodeLimit <> '') and (Format <> 'dot')) or (AArgs.GraphCommunityScope <> '') or (AArgs.GraphSymbolBudget <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10, v220 G12 }
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
   if Format = 'obsidian' then Exit(WriteObsidianVault(AArgs));
@@ -527,6 +538,8 @@ begin
     Writeln(ErrOutput, 'ERROR: graph --communities needs --format dot, json, html, graphml, graphify or cypher');
     Exit(2);
   end;
+  var NodeLimit: Integer;
+  if not DotNodeLimit(AArgs, NodeLimit) then Exit(2);
   var Failed: Boolean;
   Communities:= CommunityMapFor(AArgs, Failed);
   if Failed then Exit(2);
@@ -547,6 +560,12 @@ begin
     if Format = 'graphml' then GraphMl:= TGraphMlWriter.Create
     else if Format <> 'dot' then Rows:= TStringList.Create
     else Dot:= TDotGraph.Create('DragLintDeps'); { 1.69 SHOW-GRAPH: shared writer, one node per unit, "xN" = reference count }
+    if Format = 'html' then Page:= TGraphPage.Create;
+    if Dot <> nil then
+    begin
+      Dot.NodeLimit:= NodeLimit;
+      Dot.LimitHint:= '--node-limit N draws more, 0 = all; --name <part> draws one part';
+    end;
     if GraphMl <> nil then GraphMl.Communities:= Communities;
     if Dot <> nil then Dot.LegendTitle:= if Communities <> nil then 'Communities' else 'Units';
     if (Communities <> nil) and (Rows <> nil) then
@@ -596,6 +615,7 @@ begin
         var Backing: string:= System.SysUtils.Format('"provenance":"%s","confidence":%s',
           [DotProvenanceName(Inferred), FormatFloat('0.00', Score, TFormatSettings.Invariant)]);
         Rows.Add(System.SysUtils.Format('{"from":"%s","to":"%s","weight":%d,%s}', [JsonEscape(FromUnit), JsonEscape(ToUnit), Weight, Backing]));
+        if Page <> nil then Page.AddLink(FromUnit, ToUnit, Weight, not Inferred);
       end;
 
       Q.Next;
@@ -649,7 +669,7 @@ begin
       var NoteJson: string:= RationaleJson(Notes, Units);
       Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson),
         if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
-      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + DocHtml + RationaleHtml(Notes, Units), Source);
+      if Format = 'html' then Source:= GraphHtmlSource(Page, GraphTextNodesHtml(TextNodes, TextEdges) + DocHtml + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;
@@ -663,6 +683,7 @@ begin
   finally
     Units.Free;
     Backed.Free;
+    Page.Free;
     Dot.Free;
     GraphMl.Free;
     UnitNames.Free;

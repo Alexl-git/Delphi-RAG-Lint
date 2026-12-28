@@ -147,6 +147,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 var
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try
@@ -298,9 +299,9 @@ begin
       { ---- edges: registration -> interface -> resolution (note rows keep their port) ---- }
       Sb.AppendLine('');
       for var P in LPorts do
-        Sb.AppendLine(Format('  %s -> %s:p1 [color="%s"];', [P, FNid, REG_BORDER]));
+        Sb.AppendLine(Format('  %s:e -> %s:p1:w [color="%s"];', [P, FNid, REG_BORDER]));
       for var P in RPorts do
-        Sb.AppendLine(Format('  %s:p1 -> %s [color="%s"];', [FNid, P, USE_BORDER]));
+        Sb.AppendLine(Format('  %s:p1:e -> %s:w [color="%s"];', [FNid, P, USE_BORDER]));
       Sb.AppendLine('}');
 
       { ---- lay out ---- }
