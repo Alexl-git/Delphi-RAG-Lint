@@ -41,6 +41,11 @@ engine stager enumerate `drag-lint-ctl-*`, so their behaviour is unchanged.
 * `LspClient.IsStuck`: samples the beat every 2 s; once one answered, the CPU
   mark is ignored. A beat that stops answering is frozen. The stuck limit is
   unchanged (180 s).
+* Hung or starved (2.12): before an engine without progress is stopped, its threads are looked at. One of them wants a
+  processor and the engine hardly got any: other programs use it, so the engine goes on and the status bar says
+  `the engine waits for the processor: other programs use it`. No thread wants one, or it had a lot and still told nothing
+  new: it is stopped, and the message says which (`hung: none of its threads asks for the processor (0.0 s used)`). When the
+  IDE itself waits for the answer, a starved engine gets four times the limit, no more.
 * The status bar shows the last beat, e.g. `index parse 120/400`.
 
 ## Reading it from outside (1.42)

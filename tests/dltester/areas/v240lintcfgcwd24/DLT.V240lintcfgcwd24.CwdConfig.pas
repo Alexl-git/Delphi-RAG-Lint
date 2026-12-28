@@ -184,10 +184,14 @@ begin
   FFx.Put('folder\Lone.pas', 'unit Lone;'#13#10'interface'#13#10'implementation'#13#10'// TODO tidy this'#13#10'end.'#13#10);
   var Ix: TC4Res:= FFx.Run(['index', FFx.P('folder'), '--db', FFx.P('copy\Folder.sqlite')]);
   Assert.AreEqual(0, Ix.Code, 'index of the folder: ' + Ix.Out);
-  FFx.Put('cwd\' + CFG_NAME, CWD_CFG_DISABLES);
+  FFx.Put('cwd\' + CFG_NAME, PROJ_CFG);
   FFx.Cwd:= FFx.P('cwd');
   var R: TC4Res:= FFx.Run(['lint-all', '--db', FFx.P('copy\Folder.sqlite'), '--library-db', 'none', '--enable', RULE]);
   Assert.Contains(R.Out, 'settings: ' + FFx.P('cwd\' + CFG_NAME), R.Out);
+  Assert.DoesNotContain(R.Out, RULE + ':', 'and it is applied: ' + R.Out);
+  FFx.Cwd:= FFx.P('neutral');
+  R:= FFx.Run(['lint-all', '--db', FFx.P('copy\Folder.sqlite'), '--library-db', 'none', '--enable', RULE]);
+  Assert.Contains(R.Out, RULE + ':', 'positive control, a folder without a config: ' + R.Out);
 end;
 procedure TDLV240lintcfgcwd24CwdConfigTest.LspDiscoveryNeverAnswersTheCwd;
 begin

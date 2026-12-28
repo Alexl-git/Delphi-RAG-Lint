@@ -168,7 +168,12 @@ type
       /// <summary>Notes the engine's CPU time at a sign of life. Under FLock.</summary>
       procedure MarkSignOfLife;
       /// <summary>Whether an engine without progress only waits for the processor.</summary>
-      /// <param name=      /// <param name="AJson"><!-- drag-lint:auto type -->const string</param>
+      /// <param name="AWindowMs">How long there was no progress.</param>
+      /// <returns>True for an engine that other programs starve: do not restart it. False for one that hangs, or when no process is known
+      /// (bare pipes).</returns>
+      /// <remarks>The answer holds for STARVED_RECHECK_MS. Not under FLock: a look at the threads takes about 50 ms.</remarks>
+      function HeldUpByOthers(AWindowMs: UInt64): Boolean;
+      /// <param name="AJson"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACoalesceKey"><!-- drag-lint:auto type -->const string = ''</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->

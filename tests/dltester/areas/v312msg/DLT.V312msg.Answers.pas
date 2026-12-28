@@ -35,6 +35,10 @@ type
     [Test] procedure UpdateOrm_AsksForTheValue;
     /// <summary>MCP find_unit with a project index still asks the served library, whatever the file of the library is called.</summary>
     [Test] procedure McpFindUnit_KnowsALibraryByItsSection;
+    /// <summary>exclude_units of rule_overrides names a program with or without the ending of its file.</summary>
+    [TestCase('without the ending', 'App')]
+    [TestCase('with the ending', 'App.dpr')]
+    procedure ExcludeUnits_TakesAProgram(const pName: string);
   end;
 
 implementation
@@ -42,6 +46,7 @@ implementation
 uses
   DLT.Process,
   DLT.Paths,
+  DRagLint.Lint.Config,
   System.SysUtils;
 
 const
@@ -128,6 +133,15 @@ begin
     '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"find_unit","arguments":{"name":"TShelf","db":"' + FFx.P('Casts.sqlite').Replace('\', '\\') + '"}}}' + #10);
   var R: TDLProcResult:= TDLProcess.RunStdIn(TDLPaths.EngineExe, ['serve', '--db', FFx.P('Casts.sqlite'), '--db', FFx.P('shelf.sqlite')], FFx.P('ask.txt'), FFx.Work, 60000);
   Assert.Contains(R.StdOut, 'uShelf', R.Both);
+end;
+
+procedure TDLTV312msgAnswersTest.ExcludeUnits_TakesAProgram(const pName: string);
+begin
+  FFx.Put('drag-lint-lint.json', Format('{ "rule_overrides": { "todo-comment": { "exclude_units": ["%s", "My.Unit"] } } }', [pName]));
+  var Config: TLintConfig:= TLintConfig.Load(FFx.P('drag-lint-lint.json'), '');
+  Assert.IsTrue(Config.IsRuleExcludedInUnit('todo-comment', FFx.P('App.dpr')), 'the program');
+  Assert.IsTrue(Config.IsRuleExcludedInUnit('todo-comment', FFx.P('My.Unit.pas')), 'a dotted unit name');
+  Assert.IsFalse(Config.IsRuleExcludedInUnit('todo-comment', FFx.P('Other.dpr')), 'another program');
 end;
 
 initialization

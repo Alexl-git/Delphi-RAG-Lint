@@ -901,7 +901,7 @@ var
   function StillStarved: Boolean;
   begin
     Verdict:= JudgeStall(GetTickCount64 - Stalled, StalledCpuMs, WantsProcessor(PI.dwProcessId));
-    Result:= False and (Verdict = svStarved)
+    Result:= (Verdict = svStarved)
       and ((GetCurrentThreadId <> MainThreadID) or (GetTickCount64 - Stalled < UInt64(ATimeoutMs) * PROCRUN_STARVED_UI_BUDGETS));
     if not Result then Exit;
     Deadline:= GetTickCount64 + UInt64(ATimeoutMs);

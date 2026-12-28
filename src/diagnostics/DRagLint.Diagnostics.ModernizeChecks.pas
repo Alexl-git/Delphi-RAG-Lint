@@ -283,7 +283,7 @@ var
     LF:= Default(TLintFinding);
     LF.RuleId   := 'index-loop-to-for-in';
     LF.Severity := 'hint';
-    LF.Message  := Format('Index loop only reads %s[%s] -- use "for ... in %s do"',
+    LF.Message  := Format('Index loop only reads %s[%s] -- use "for ... in %s do" (it copies each element: keep the index where the elements are large records)',
       [Ctx.Container, Ctx.LoopVar, Ctx.Container]);
     LF.FilePath := AFile;
     LF.StartLine:= Integer(F.StartPoint.Row) + 1;

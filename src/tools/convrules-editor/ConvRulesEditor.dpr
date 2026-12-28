@@ -5,6 +5,7 @@ program ConvRulesEditor;
   file that `drag-lint convert-apply` consumes; it does NOT convert. }
 
 uses
+  DRagLint.Core.EngineDlls in '..\..\core\DRagLint.Core.EngineDlls.pas', { MSG312: no box of Windows about a damaged DLL }
   DRagLint.Core.Model in '..\..\core\DRagLint.Core.Model.pas',
   DRagLint.UI.CmdHelp in '..\..\common\DRagLint.UI.CmdHelp.pas',
   System.SysUtils
