@@ -4754,6 +4754,16 @@ var
   const
     NO_CONTAINER = '^\s*\[\s*(?:Weak|Unsafe|Volatile)(?:\s*,\s*(?:Weak|Unsafe|Volatile))*\s*\]';
 
+    { 2.12: FLock.EnterWriteLock, FCount[I].Increment and no test for nil anywhere: a record that its own methods start. An
+      object nobody creates would have failed at the first such call; one the code tests for nil is a finding as before. }
+    function StartedByItsMethod(const AName: string): Boolean;
+    begin
+      var Source: string:= TEncoding.ANSI.GetString(PF.RawSrc);
+      var Field : string:= '(?<![\w.])' + TRegEx.Escape(AName) + '\b';
+      Result:= TRegEx.IsMatch(Source, '^(?:(?!//).)*?' + Field + '(?:\s*\[[^\]\r\n]*\])?\s*\.\s*(?!(?:Free|Destroy|DisposeOf)\b)\w', [roIgnoreCase, roMultiLine])
+        and not TRegEx.IsMatch(Source, 'Assigned\s*\(\s*' + Field + '|' + Field + '\s*(?:=|<>)\s*nil\b', [roIgnoreCase]);
+    end;
+
     { from the root down to the write at byte AAt: the method on the way tells the class }
     function WritesOwnField(AAt: Integer): Boolean;
     begin
@@ -4784,8 +4794,9 @@ var
     if (LAttr <> '') and not TRegEx.IsMatch(LAttr, NO_CONTAINER, [roIgnoreCase]) then Exit(True);
     Result:= False;
     for var LWrite: TMatch in TRegEx.Matches(TEncoding.ANSI.GetString(PF.RawSrc),
-      '^(?:(?!//).)*?(?<![\w.])(' + TRegEx.Escape(AField.NameLower) + ')\s*:=', [roIgnoreCase, roMultiLine]) do
+      '^(?:(?!//).)*?(?<![\w.])(' + TRegEx.Escape(AField.NameLower) + ')(?:\s*\[[^\]\r\n]*\])*\s*:=', [roIgnoreCase, roMultiLine]) do
       if not WritesOwnField(LWrite.Groups[1].Index - 1) then Exit(True);
+    Result:= StartedByItsMethod(AField.NameLower);
   end;
 
   { Main referenced-never-set check. }

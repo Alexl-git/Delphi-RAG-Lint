@@ -373,7 +373,7 @@ type
     function InheritedTarget(const ANode: TTSNode; const AOwnName: string; out AStmt: TTSNode): string;
     procedure CollectInherited(const ANode: TTSNode; APath: TList<TTSNode>; ACalls: TList<TNodePath>);
     function Exclusive(const APathA, APathB: TArray<TTSNode>): Boolean;
-    function SameArguments(const ACallA, ACallB: TTSNode): Boolean;
+    function SameArguments(const AHeader, ACallA, ACallB: TTSNode): Boolean;
     function GuardOf(const APath: TArray<TTSNode>; AFrom: Integer): string;
     procedure CheckInherited(const ADef: TTSNode);
   public
@@ -501,6 +501,8 @@ begin
   end;
   var LText: string:= MaskCode(CmpText(FSrc, AStmt));
   if LText.Contains('.') then Exit('');  { inherited Items.Clear: a member of a result, not the ancestor routine }
+  { 2.12: with inherited Canvas do reads a property }
+  if (not LUp.IsNull) and (LUp.NodeType = 'with') and (AStmt.EndByte < LUp.NamedChild(LUp.NamedChildCount - 1).StartByte) then Exit('');
   var LMatch: TMatch:= TRegEx.Match(LText, RX_INHERITED_NAME, [roIgnoreCase]);
   if LMatch.Success then Exit(LowerCase(LMatch.Groups[1].Value));
   if TRegEx.IsMatch(LText, '^inherited\s*$', [roIgnoreCase]) then Exit(AOwnName);
@@ -556,11 +558,18 @@ begin
 end;
 
 { 2.8: False when both calls write their arguments and the arguments differ: two pieces of work, not one done twice. }
-function TScaRun.SameArguments(const ACallA, ACallB: TTSNode): Boolean;
+function TScaRun.SameArguments(const AHeader, ACallA, ACallB: TTSNode): Boolean;
 begin
   var LA: string:= TRegEx.Replace(LowerCase(CmpText(FSrc, ACallA)), '\s', '');
   var LB: string:= TRegEx.Replace(LowerCase(CmpText(FSrc, ACallB)), '\s', '');
-  Result:= (LA = LB) or not (LA.Contains('(') and LB.Contains('('));
+  if LA = LB then Exit(True);
+  if LA.Contains('(') and LB.Contains('(') then Exit(False);
+  { 2.12: inherited; hands over the own parameters; a call with any other argument is another piece of work }
+  var LWritten: string:= if LA.Contains('(') then LA else LB;
+  var LOwn: string:= LowerCase(CmpText(FSrc, AHeader));
+  Result:= True;
+  for var LArg: string in LWritten.Substring(LWritten.IndexOf('(') + 1).TrimRight([')', ';']).Split([',']) do
+    if not TRegEx.IsMatch(LOwn, '\b' + TRegEx.Escape(LArg) + '\b') then Exit(False);
 end;
 
 { 2.8: the condition of the first `if` on APath from AFrom on, lower case without blanks and parentheses; '' when there is none. }
@@ -594,7 +603,7 @@ begin
     begin
       if LTargets[B] = '' then Continue;
       for var A: Integer:= 0 to B - 1 do
-        if (LTargets[A] = LTargets[B]) and SameArguments(LStmts[A], LStmts[B]) and not Exclusive(LCalls[A], LCalls[B]) then
+        if (LTargets[A] = LTargets[B]) and SameArguments(ADef.ChildByField('header'), LStmts[A], LStmts[B]) and not Exclusive(LCalls[A], LCalls[B]) then
         begin
           FOut.Add(CmpFinding(FFile, RULE_INHERITED_TWICE, SEV_WARNING,
             Format('inherited %s is called a second time in this method (first call at line %d)',

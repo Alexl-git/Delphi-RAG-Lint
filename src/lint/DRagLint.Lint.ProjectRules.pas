@@ -2670,7 +2670,8 @@ var
 
   function NameLooksLikePassword(const AName: string): Boolean;
   begin
-    Result:= ContainsText(AName, 'pass') or ContainsText(AName, 'pwd');
+    { 2.12: neither tePassportNo nor edPassengers }
+    Result:= TRegEx.IsMatch(AName, 'pass(?!port|enger|ed|es|ive|ing)|pwd', [roIgnoreCase]);
   end;
 
   function IsMaskProp(const AProp: string): Boolean;

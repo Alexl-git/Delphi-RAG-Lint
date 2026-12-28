@@ -46,6 +46,7 @@ end;
 
 procedure TRow.Grow(const AWidth: Integer; Amount: Extended); // OK money-as-float
 begin
+  SetLength(FCells, AWidth);
   Writeln(AWidth * Amount);
 end;
 

@@ -696,7 +696,8 @@ type
     /// <returns>True when every assignment to AY in the routine is `AY:= X` from the SAME plain identifier X, the first one ends before the cast, X is not assigned at or after it, and an `X is AClass` guard exists in the file; anything else is False (fail-closed).</returns>
     function IsPairedGuarded(const ANode: TTSNode; const AY, AClass: string): Boolean;
       procedure CheckCast(const ANode: TTSNode);
-      procedure CheckWith(const ANode: TTSNode);
+      function MayBeTheOwner(const AArg: TTSNode): Boolean;
+    procedure CheckWith(const ANode: TTSNode);
       function OwnRefCountClasses: TArray<string>;
     function CountsReferences(const AClass: TTypeFacts): Boolean;
       function SelfType(const AAssignLhs: TTSNode): TExprType;
@@ -1780,6 +1781,23 @@ begin
       if TKnownClasses.IsComponent(Name) then Exit(True);
 end;
 
+{ 2.12, with-on-temporary: the first argument is an object that can keep and free the new one: a layer collection, a metadata tree,
+  Self. A stream and a string list keep nothing. An argument whose type nobody knows is given the benefit when it is a name. }
+function TRefTypeScan.MayBeTheOwner(const AArg: TTSNode): Boolean;
+begin
+  if SameText(Text(AArg).Trim, SELF_WORD) then Exit(True);
+  if SameText(Text(AArg).Trim, NIL_WORD) then Exit(False);
+  FTyped:= True;
+  var Known: TExprType;
+  try
+    Known:= StaticType(AArg);
+  finally
+    FTyped:= False;
+  end;
+  if not Known.Known then Exit(MatchStr(AArg.NodeType, [TYPE_NODE_ID, NODE_DOT]) and not TRegEx.IsMatch(Text(AArg), 'name|path|file|text|str', [roIgnoreCase]));
+  Result:= Known.Facts.IsClass and not Known.Facts.HasAncestor('tstream') and not Known.Facts.HasAncestor('tstrings');
+end;
+
 procedure TRefTypeScan.CheckWith(const ANode: TTSNode);
 var
   Fact: TRefFact;
@@ -1805,6 +1823,7 @@ begin
     if Cls.HasAncestor(CLASS_THREAD) then Continue; { may free itself (FreeOnTerminate) }
     if IsComponentType(Cls) and (not Args.IsNull) and (Args.NamedChildCount > 0)
        and not SameText(Text(Args.NamedChild(0)).Trim, NIL_WORD) then Continue; { an owner takes it }
+    if (not Args.IsNull) and (Args.NamedChildCount > 0) and MayBeTheOwner(Args.NamedChild(0)) then Continue;
     if TRegEx.IsMatch(Text(Body), FREE_WORDS_RX, [roIgnoreCase]) then Continue;
     if CountsReferences(Cls) and TRegEx.IsMatch(Text(Body), INTERFACE_CAST_RX) then Continue;  // dl:ok regex-created-in-loop@cca4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use
     Emit(WITH_ON_TEMPORARY_RULE, Ent,

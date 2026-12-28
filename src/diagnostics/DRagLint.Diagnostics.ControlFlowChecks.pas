@@ -121,6 +121,7 @@ type
     function ProcKey(const AHeader: TTSNode; out AMethod: string): string;
     function IsExitStmt(const S: TTSNode): Boolean;
     function ExprCallsSelf(const N: TTSNode; const AName: string; AIsFunc: Boolean): TTSNode;
+    class function EndsByException(const N: TTSNode): Boolean; static;
     procedure CheckWhile(const N: TTSNode);
     procedure CheckRepeat(const N: TTSNode);
     procedure CheckFor(const N: TTSNode);
@@ -366,7 +367,8 @@ begin
   { A with is NOT a modification by itself (RF 2026-11-08, uStyles.pas:506): the names tracked here are
     plain locals, which a with-target cannot reach without the body naming them; the walk below sees
     an assignment / Inc / var-argument inside the with body like any other. asm stays opaque. }
-  if T = 'asm' then Exit(True);
+  { 2.12, for-bound-modified-in-body: neither asm nor @X shows a change }
+  if T = 'asm' then Exit(not FLeavingIsFine);
   if T = 'assignment' then
   begin
     if ANames.ContainsKey(RootIdent(N.ChildByField('lhs'))) and not (FLeavingIsFine and LeavesNext(N)) then Exit(True);
@@ -376,7 +378,7 @@ begin
     if (N.NamedChildCount > 1) and (N.NamedChild(1).NodeType = 'identifier')
        and ANames.ContainsKey(LowerCase(Trim(Txt(N.NamedChild(1))))) then Exit(True);
   end
-  else if T = 'exprUnary' then
+  else if (T = 'exprUnary') and not FLeavingIsFine then
   begin
     { `@X`, `@X.F`, `@X[I]` take the address of (part of) X, never of the index I
       (FPFIX24-2: `Stats(@Data[I], ..)` was read as a change of the loop variable I).
@@ -634,6 +636,19 @@ begin
   end;
 end;
 
+{ 2.12, infinite-loop-no-exit: a try around the loop N in the same routine. Code after an endless loop, an except or a finally
+  part, has a sense only when a called routine ends the loop by an exception (CheckTerminate, Abort). }
+class function TCfRun.EndsByException(const N: TTSNode): Boolean;
+begin
+  var Outer: TTSNode:= N.Parent;
+  while not Outer.IsNull and not MatchStr(Outer.NodeType, ['defProc', 'lambda']) do
+  begin
+    if Outer.NodeType = 'try' then Exit(True);
+    Outer:= Outer.Parent;
+  end;
+  Result:= False;
+end;
+
 { loop-condition-invariant (while) and infinite-loop-no-exit (while True). }
 procedure TCfRun.CheckWhile(const N: TTSNode);
 var
@@ -644,7 +659,7 @@ begin
   if Cond.IsNull or Body.IsNull then Exit;
   if Cond.NodeType = 'kTrue' then
   begin
-    if not HasExit(Body, 0) then
+    if not HasExit(Body, 0) and not EndsByException(N) then
       EmitAt(N, 'infinite-loop-no-exit',
         'while True loop has no Break, Exit, raise or Halt -- it can never end', 'warning');
     Exit;
@@ -690,7 +705,7 @@ begin
     CheckInvariantCond(N, Cond, Body, True);
     Exit;
   end;
-  if not HasExit(Body, 0) then
+  if not HasExit(Body, 0) and not EndsByException(N) then
     EmitAt(N, 'infinite-loop-no-exit',
       'repeat ... until False loop has no Break, Exit, raise or Halt -- it can never end', 'warning');
 end;

@@ -2699,7 +2699,7 @@ var
     end;
   end; // function
 
-  { aise with nothing after it but Exit, inherited and Result := ..: the lines are there for the compiler or
+  { raise with nothing after it but Exit, inherited and Result := ..: the lines are there for the compiler or
     the reader, and nothing that was meant to run is lost. }
   function OnlyClosesARaise(const pKids: TList<TTSNode>; const pRaiseAt: Integer): Boolean;
   const
@@ -12826,13 +12826,15 @@ var
           { 2.8: Lock / BeginRead / TryEnter, or the constructor of a guard class, only acquires; its partner method releases }
           { the verb is a word of the name: neither the noun of ReleaseLocks nor the end of UpdateBlock }
           { 2.9: only the bare verb is taken at its word; LockState or a constructor must have that partner in this file }
+          { 2.12: _AddRef and _Release, Pause and Resume: no release here at all, and a method of the class that only releases }
+          var NoRelease: Boolean:= not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]);
           var OnlyAcquires: Boolean:= TRegEx.IsMatch(NodeStr(N.ChildByField('header')),
                '^(?:\s*(?i:constructor)\b|[^(:;]*\b(?:\w*(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update)?)(?![a-z])\w*|(?i:lock|enter|acquire|beginread|beginwrite))\s*[(:;])')
-             and not TRegEx.IsMatch(NodeStr(Body), '\.\s*(leave|release|exit)\b', [roIgnoreCase]);
+             and NoRelease;
           if OnlyAcquires and TRegEx.IsMatch(NodeStr(N.ChildByField('header').ChildByField('name')),
                '(?:^|\.)\s*(?:Try)?(?:Lock|Enter|Acquire|Begin(?:Read|Write|Update))\s*$', [roIgnoreCase]) then Acquired.Clear;
           for Pair in Acquired do
-            if not ReleasedInFinally.ContainsKey(Pair.Key) and not (OnlyAcquires and PartnerReleases(N, Pair.Key)) then
+            if not ReleasedInFinally.ContainsKey(Pair.Key) and not (NoRelease and PartnerReleases(N, Pair.Key)) then
             begin
               { The TMonitor keys are namespaced so Enter(A)/Enter(B) stay
                 distinct; the namespace is an implementation detail, so the

@@ -14,7 +14,7 @@ drag-lint lint <unit.pas> --db <project.sqlite> --enable todo-comment,file-heade
 |---|---|---|
 | `bidi-control` | ON | a bidirectional control character (U+061C, U+200E/F, U+202A-202E, U+2066-2069) in the `.pas` or the text `.dfm`: the code can read differently from how it compiles |
 | `invisible-char` | ON | a zero-width or invisible character (soft hyphen, U+200B-200D, U+2060-2064, a second U+FEFF, Hangul fillers) |
-| `control-char` | ON | a control character (NUL, U+0001-U+001F except TAB / LF / FF / CR, U+007F-U+009F), a Ctrl-Z that is not the last byte, or an invalid UTF-8 byte in a file that starts with a UTF-8 byte order mark |
+| `control-char` | ON | a control character (NUL, U+0001-U+001F except TAB / LF / FF / CR, U+007F; U+0080-U+009F only in a file with a UTF-8 mark, since 2.12: in an ANSI file such a byte is a letter), a Ctrl-Z that is not the last byte, or an invalid UTF-8 byte in a file that starts with a UTF-8 byte order mark |
 | `todo-comment` | OFF | a comment whose text starts with `TODO` or `FIXME` (`//`, `{ }`, `(* *)`, IDE form `{ TODO 1 -oOwner : text }`) |
 | `file-header` | OFF | a unit that does not start with the lines of the configured header (lint config key `header`, else `drag-lint-header.txt`) |
 | `hardcoded-string` | OFF | a string literal with words for people (two or more words, a space) inside a statement body |

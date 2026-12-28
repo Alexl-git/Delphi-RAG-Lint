@@ -24,11 +24,19 @@ type
     [TestCase('events that every caller tests', 'p31_evt,3')]
     [TestCase('writes through an address, flags, objects from a method', 'p31_def,5')]
     [TestCase('constants count only when nothing else is taken', 'p312_cen,3')]
-    [TestCase('with targets, results, counts of points, names, type info', 'p312_a,24')]
+    [TestCase('with targets, results, counts of points, names, type info', 'p312_a,37')]
     [TestCase('a cast is a target', 'p312_cast,1')]
+    [TestCase('two tests with a container each', 'p312_di,1')]
+    [TestCase('tokens of a parser, a passport, a data link, a variable by the name of a function', 'p312_b,4')]
     [TestCase('a name in a branch this build leaves out', 'p312_branch,1')]
     [TestCase('names in IF directives and include files', 'p312_if,15')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
+    /// <summary>control-char: a letter of code page 1250 ($9D) is none; a bell is one, and $9D after a UTF-8 mark, too.</summary>
+    [Test]
+    procedure ALetterOfAnotherCodePageIsNoControlCharacter;
+    /// <summary>form-mark-without-form-file: a directive that the IDE put into the Form element of the .dproj marks no form; a name does.</summary>
+    [Test]
+    procedure ADirectiveInTheFormElementIsNoMark;
     /// <summary>A generic record of the library is started by its own method: Value.Reset is no read of Value.</summary>
     [Test]
     procedure GenericRecordOfTheLibraryIsStartedByItsMethod;
@@ -136,6 +144,59 @@ begin
     TDLProcess.PlainDefaults:= False;
     Found.Free;
     Rules.Free;
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLTV311PrecTest.ALetterOfAnotherCodePageIsNoControlCharacter;
+const
+  CARON_1250: Byte = $9D;
+  BELL      : Byte = 7;
+  FIRST_HALF: Byte = $C2; { U+009D in UTF-8: C2 9D }
+
+  function Text(const pAscii: string): TBytes;
+  begin
+    Result:= TEncoding.ASCII.GetBytes(pAscii);
+  end;
+
+begin
+  var Work: string:= TDLWorkDir.New('v311prec');
+  try
+    var Ansi: string:= TPath.Combine(Work, 'uAnsi.pas');
+    TFile.WriteAllBytes(Ansi, Text('unit uAnsi;'#13#10'interface'#13#10'const'#13#10'  A = ''Vlastnos') + [CARON_1250] +
+      Text(''';'#13#10'  B = ''') + [BELL] + Text(''';'#13#10'implementation'#13#10'end.'#13#10));
+    var Found: string:= TDLEngine.Run(['lint', Ansi, '--rule', 'control-char'], Work).StdOut;
+    Assert.IsFalse(Found.Contains('U+009D'), 'the letter of code page 1250: ' + Found);
+    Assert.IsTrue(Found.Contains('U+0007'), 'the bell: ' + Found);
+    var Marked: string:= TPath.Combine(Work, 'uMarked.pas');
+    TFile.WriteAllBytes(Marked, TEncoding.UTF8.GetPreamble + Text('unit uMarked;'#13#10'interface'#13#10'const'#13#10'  A = ''x') +
+      [FIRST_HALF, CARON_1250] + Text(''';'#13#10'implementation'#13#10'end.'#13#10));
+    Found:= TDLEngine.Run(['lint', Marked, '--rule', 'control-char'], Work).StdOut;
+    Assert.IsTrue(Found.Contains('U+009D'), 'the control character in a file with a UTF-8 mark: ' + Found);
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
+
+procedure TDLTV311PrecTest.ADirectiveInTheFormElementIsNoMark;
+const
+  RULE = 'form-mark-without-form-file';
+  UNITS: array[0..1] of string = ('uPlain', 'uOrder');
+  PROJECT_TEXT = '<Project><ItemGroup><DCCReference Include="uPlain.pas"><Form>$ENDIF</Form></DCCReference>' +
+    '<DCCReference Include="uOrder.pas"><Form>OrderForm</Form></DCCReference></ItemGroup></Project>';
+begin
+  var Work: string:= TDLWorkDir.New('v311prec');
+  try
+    for var Name: string in UNITS do
+      TFile.WriteAllText(TPath.Combine(Work, Name + '.pas'), 'unit ' + Name + ';'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Work, 'App.dproj'), PROJECT_TEXT, TEncoding.ASCII);
+    var Main: string:= TPath.Combine(Work, 'App.dpr');
+    TFile.WriteAllText(Main, 'program App;'#13#10'uses'#13#10'  uPlain in ''uPlain.pas'','#13#10'  uOrder in ''uOrder.pas'';'#13#10'begin'#13#10'end.'#13#10,
+      TEncoding.ASCII);
+    var Found: string:= TDLEngine.Run(['lint', Main, '--rule', RULE], Work).StdOut;
+    Assert.IsTrue(Found.Contains('uOrder is marked'), 'the name of a form: ' + Found);
+    Assert.IsFalse(Found.Contains('uPlain is marked'), 'the directive: ' + Found);
+  finally
     TDLWorkDir.Drop(Work);
   end;
 end;

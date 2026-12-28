@@ -2772,6 +2772,8 @@ begin
           var OwnDot: TTSNode;
           var Call: TTSNode:= CallNodeOf(Id, OwnDot);
           if not Run.Invariant(Call, Id, Call, OwnDot, PF.Src, Locals, Changes) then Continue;
+          { 2.12: a local variable by the name of the function: Wide:= Items[I].Wide }
+          if OwnDot.IsNull and Locals.ContainsKey(LowerCase(Sym.Name)) then Continue;
           var Fd: TLintFinding:= Default(TLintFinding);
           Fd.RuleId    := EFFECT_FREE_IN_LOOP_INVARIANT_RULE;
           Fd.FilePath  := C.FullPath;

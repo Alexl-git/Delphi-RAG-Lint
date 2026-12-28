@@ -16,7 +16,30 @@ your version and the new one. What stays stable: "Stability" in README.md.
   places where a member of `TRect`, `TPoint` or `TSize` that came with XE2 takes a name of the class or routine have this id; before, they were among
   the findings of `with-hides-outer-symbol`.
 - New rule `thread-resume-suspend`: `TThread.Resume` and `Suspend`, split off from `deprecated-rtl-function` and on by default.
-- `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field.
+- `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field; a name in a conditional branch that this build leaves out is
+  no finding.
+- `boolean-comparison-true` leaves a `Variant` alone: `if V then` raises on Null, `V = True` does not. A property needs the index for its type.
+- `var-param-never-written` leaves `class operator Finalize`, `Initialize` and `Assign` alone; the compiler prescribes their `var`.
+- `money-as-float`: `Amount` alone is money only in a unit that also names a price, an invoice, an account or the like.
+- `referenced-never-set`: an array element set in a nested routine is a write; a record that its own methods start is no finding.
+- `for-bound-modified-in-body` leaves out a body with `asm` and the address `@X` of the loop variable.
+- `infinite-loop-no-exit` leaves out a loop inside a `try`: an exception ends it.
+- `control-char`: a byte from 128 up counts only in a file marked as UTF-8. In an ANSI file it is a letter of the code page.
+- `with-on-temporary`: `with TFoo.Create(AOwner) do` is no finding when the first argument can be the object that frees the new one.
+- `di-duplicate-registration`: two test classes that each fill a container of their own are no pair.
+- `form-mark-without-form-file`: a compiler directive in the `Form` element of the `.dproj` is no form name.
+- `criticalsection-not-released`: a method that only takes the lock is left out when another method of the class only releases it.
+- `hardcoded-credential`: a character code (`#8`) and the name of a DLL entry point are no secrets.
+- `stringlist-objects-leak`: `TItem(List.Objects[I]).Free` frees the objects; an object stored in two lists is left out.
+- `hardcoded-connection-string`: a parameter in an SQL text (`pwd=:pwd`) and a command line switch (`/PASSWORD=`) are left out.
+- `prefer-case`: a chain that compares classes, fields, controls or texts is left out; `case` takes ordinal values only.
+- `inherited-called-twice`: `with inherited Canvas do` reads a property, and `inherited;` beside a call with other arguments is no repetition.
+- `cleartext-credential-storage`: the key `Token` alone and `token_type` are left out; `access_token`, `Password`, `Secret` stay.
+- `dataset-edit-without-post`: `FDataLink.Edit` in a data-aware control is left out, the user posts that record.
+- `dfm-password-edit-unmasked`: `edPassportNo` is no password field.
+- `effect-free-in-loop-invariant`: a local variable by the name of the function is no call of it.
+- `unused-label`: a branch in an ARM or PowerPC assembler block uses the label, and so does a jump in a conditional branch that this build leaves out.
+- `not-comparison-precedence`: silent for a `Boolean`, where `not A = B` and `not (A = B)` have the same value.
 - `dfm-duplicate-binding` compares only editors in the same container; the same column on two pages of a form is no slip.
 - `uses-global-census` reports constants only when nothing else is taken from the unit; global variables always.
 - `input-text-not-checked` gives one finding for a routine and names the other controls in its text.

@@ -1,3 +1,4 @@
+; 2.12: silent for a value that is a character code (isc_spb_sec_password = #8) and for the entry point of a DLL ('_apr_password_get@12').
 ; 2.8: silent for a caption or a message ('&Password', 'Password:', several words), a mask character, a GUID, and a name that says it is one
 ; (PasswordRequired, PasswordHint). LN_authToken = 'authToken' is a table of names.
 ; A const initialised to a string literal whose name looks like a secret
@@ -33,6 +34,7 @@
   (#not-match? @val "^''$")
   (#not-match? @val "\\$\\(")
   (#not-match? @val "\\.\\.\\.")
+  (#not-match? @val "^((#[$]?[0-9A-Fa-f]+)+|'_\\w+@[0-9]+')$")
   (#not-match? @val "^'(&[A-Za-z .:?()]*|[A-Za-z &.()-]*[:?]\\s*|[*\\s]*|.|[{][0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-.*)'$")
   (#not-match? @val "(?i)^'(?=[^']*(pass\\s?wor[dt]|passphrase|token|\\bkey|secret|credential|\\bcode|login|logon|user|invalid|enter|required|missing|wrong|error|cannot|please)).*[a-z]{2,}\\s+[a-z]{2,}.*'$")
   (#not-match? @name "(?i)(required|label|caption|hint|prompt|msg|message|error|help|chars?|characters|title|url|path|format|mask)$")

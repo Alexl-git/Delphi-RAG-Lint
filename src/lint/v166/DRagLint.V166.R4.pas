@@ -92,7 +92,7 @@ type
     /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function UnusedLabels(const AFile, AText: string): TArray<TLintFinding>; static;
+    class function UnusedLabels(const AFile, AText, AWhole: string): TArray<TLintFinding>; static;
     /// <summary>C9: RSA keys generated with a literal size below 2048 bits.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="AText">Unit source.</param>
@@ -307,6 +307,8 @@ const
   IV_ARG_POSITION = 3;
   { goto, and the jumps of an asm block (2.8 PREC28-B) }
   RX_JUMP = '(?i)\b(?:goto|j\w{1,4}|loop\w{0,2}|call)\s+(?:(?:short|near|far)\s+)?';
+  { 2.12: a branch of an ARM or PowerPC assembler block: bne LEnd, ble cr0, LEnd, cbz x0, LEnd }
+  RX_BRANCH = '(?im)^\s*(?:b[a-z.]{0,4}|cbn?z)\s+(?:\w+\s*,\s*)?';
   RX_LABEL_SECTION = '(?im)^[ \t]*label\s+([^;]+);';
   RX_RSA_CALL = '(?i)\b(\w*rsa\w*)\s*\(([^()]*)\)';
   RX_RSA_ASSIGN = '(?i)\b(?:\w*rsa\w*|[aflp]?rsa\w*\s*\.\s*\w*?)(?:bit|size|len)\w*\s*:=\s*(\d+)';
@@ -473,10 +475,11 @@ begin
   Result := string.Create(LChars);
 end;
 
-class function TR4Checks.UnusedLabels(const AFile, AText: string): TArray<TLintFinding>;
+class function TR4Checks.UnusedLabels(const AFile, AText, AWhole: string): TArray<TLintFinding>;
 begin
   Result := nil;
   var LStripped := Strip(AText);
+  var LJumps := Strip(AWhole); { 2.12: with the conditional branches that this build leaves out }
   var LIdx := TLineIndex.Create(AText);
   try
     for var LSection: TMatch in TRegEx.Matches(LStripped, RX_LABEL_SECTION) do
@@ -487,7 +490,8 @@ begin
       begin
         var LTrimmed := Trim(LName);
         var LLead := Length(LName) - Length(TrimLeft(LName));
-        if (LTrimmed <> '') and not TRegEx.IsMatch(LStripped, RX_JUMP + TRegEx.Escape(LTrimmed) + '\b') then
+        if (LTrimmed <> '') and not TRegEx.IsMatch(LJumps, RX_JUMP + TRegEx.Escape(LTrimmed) + '\b')
+          and not TRegEx.IsMatch(LJumps, RX_BRANCH + TRegEx.Escape(LTrimmed) + '\b') then
         begin
           var LLine, LCol: Integer;
           LIdx.Locate(LList.Index + LOffset + LLead, LLine, LCol);
@@ -839,7 +843,7 @@ begin
   var LText := TEncoding.UTF8.GetString(LParsed.Src);
   if LTry then Result := Result + TR4Checks.NestedTry(ACtx.Path, LParsed.Tree.RootNode);
   if LNeg then Result := Result + TR4Checks.NegatedWithElse(ACtx.Path, LParsed.Src, LParsed.RawSrc, LParsed.Tree.RootNode);
-  if LLabel then Result := Result + TR4Checks.UnusedLabels(ACtx.Path, LText);
+  if LLabel then Result := Result + TR4Checks.UnusedLabels(ACtx.Path, LText, TEncoding.UTF8.GetString(LParsed.RawSrc));
   if LRsa then Result := Result + TR4Checks.RsaKeyTooShort(ACtx.Path, LText);
   if LIv then Result := Result + TR4Checks.FixedCipherIv(ACtx.Path, LText);
   if LCookie then Result := Result + TR4Checks.CookieWithoutSecure(ACtx.Path, LText);

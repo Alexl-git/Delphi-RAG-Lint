@@ -1717,7 +1717,7 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..45] of string = (
+  KNOWN_PREDICATES: array[0..46] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
@@ -1725,7 +1725,7 @@ const
     'not-enclosing-class-descends?', 'not-declared-var?', 'declared-var?', 'value-match?', 'declared-class-descends?', 'not-declared-class-descends?',
     'in-scope-text?', 'not-in-scope-text?', 'not-in-receiver-text?', 'not-self-named-case?', 'not-cursor-reset?', 'not-test-double?',
     'not-conditional-body?', 'not-normal-inherited?', 'not-fixed-length-loop?', 'not-test-tally?', 'not-console-program?',
-    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?', 'not-variant?');
+    'not-dynamic-array?', 'not-in-closure?', 'not-own-field?', 'not-harmless?', 'not-enclosing-text?', 'runtime-length?', 'not-variant?', 'not-boolean?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -3217,9 +3217,11 @@ begin
   else Result:= TypeOfIdentifier(Node, ASource, ACache, AType);
 end;
 
-{ (#not-variant? @expr) -- 2.12, boolean-comparison-true. Passes unless the value of @expr is known to be a Variant; an element of
-  a Variant array or of a property of that type is one, too. Malformed arguments pass. }
-function EvalNotVariant(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;
+{ (#not-variant? @expr), boolean-comparison-true, and (#not-boolean? @expr), not-comparison-precedence -- 2.12. Passes unless the
+  type of @expr is known to be one of ATypes; an element of a Variant array or of a property of that type is one, too. Malformed
+  arguments pass. }
+function EvalNotOfType(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache;
+  const ATypes: array of string): Boolean;
 const
   OP_CAPTURE = 2; // the operator + one capture
 begin
@@ -3227,7 +3229,7 @@ begin
   var Ty: string;
   var Levels: Integer;
   Result:= not TypeOfValue(ResolveCaptureNode(AMatch, AArgs[1].CaptureIndex), ASource, ACache, Ty, Levels)
-    or not MatchText(Ty, ['Variant', 'OleVariant', 'System.Variant', 'System.OleVariant']);
+    or not MatchText(Ty, ATypes);
 end;
 
 { (#not-dynamic-array? @expr) -- 2.7 FPHARV27-B, nil-comparison. Passes unless the value of @expr is PROVEN a dynamic array:
@@ -3994,7 +3996,9 @@ begin
   if Op = 'not-dynamic-array?' then
     Exit(EvalNotDynamicArray(AMatch, ASource, AArgs, ACache));
   if Op = 'not-variant?' then
-    Exit(EvalNotVariant(AMatch, ASource, AArgs, ACache));
+    Exit(EvalNotOfType(AMatch, ASource, AArgs, ACache, ['Variant', 'OleVariant', 'System.Variant', 'System.OleVariant']));
+  if Op = 'not-boolean?' then
+    Exit(EvalNotOfType(AMatch, ASource, AArgs, ACache, ['Boolean', 'System.Boolean']));
   { (#runtime-length? @x "regex") -- 2.9: the declared type matches the regex, or it is a dynamic array under a name of its own
     (TRows = array of TRow). A fixed array and an unknown type fail. }
   if Op = 'runtime-length?' then

@@ -234,6 +234,7 @@ const
   RULE = 'deprecated-rtl-function';
 begin
   pCtx.Fx.Put('src\uFy.pas', SRC);
+  pCtx.Fx.Put('drag-lint-lint.json', '{ "enabled": ["' + RULE + '"] }'); { OFF by default since 2.12 }
   var Ctx: TCtx:= pCtx;
   Ctx.Body:= SRC;
   Ctx.Uri:= TS4.Uri(Ctx.Fx.P('src\uFy.pas'));

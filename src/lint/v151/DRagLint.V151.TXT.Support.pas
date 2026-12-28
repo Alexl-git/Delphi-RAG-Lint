@@ -251,6 +251,7 @@ procedure TxtScanChars(const AUtf8: TBytes; AHadUtf8Bom: Boolean; const AFilePat
 const
   MAX_BMP_CODE_POINT   = $FFFF; { above it a code point is a surrogate pair in a string }
   SURROGATE_PAIR_UNITS = 2;
+  LAST_ASCII           = $7F;
 var
   I, Len, Cp, Line, Col, NCtl, NBidi, NInv: Integer;
 begin
@@ -273,7 +274,8 @@ begin
         Inc(NCtl);
       end;
     end
-    else if IsControl(Cp) then
+    { 2.12: $80 to $9F in a file without the UTF-8 mark is a letter of another code page (the t with caron of 1250 is $9D) }
+    else if IsControl(Cp) and (AHadUtf8Bom or (Cp <= LAST_ASCII)) then
     begin
       { a Ctrl-Z (EOF marker) as the very last byte is a legacy DOS habit, not corruption }
       if AWants.Control and (NCtl < TXT_MAX_PER_RULE) and not ((Cp = $1A) and (I = High(AUtf8))) then
