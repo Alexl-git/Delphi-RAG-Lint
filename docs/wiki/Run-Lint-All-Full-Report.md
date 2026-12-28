@@ -48,7 +48,15 @@ The first of these that exists:
 4. The nearest one at or above the project: the `--project` file, else the project the index was built
    from (its `project_tag` and indexed `.dpr` / `.dpk`). So a COPY of a project index in a scratch
    folder keeps the project's rulings (1.53).
-5. The current directory.
+5. The working folder, only when no project is known (an index of a folder, or `lint <file>` without an index). For a
+   project without settings of its own the default rules apply, wherever the command is started (2.12).
+
+`lint-all` says in one line what it took, and names a file of the working folder that it left aside:
+
+```
+lint-all: settings: C:\App\drag-lint-lint.json, profile strict (the setting lint.profile)
+lint-all: settings: the default rules, no drag-lint-lint.json was found. Not used: C:\Work\drag-lint-lint.json of the working folder, it is not the project's (--config uses it)
+```
 
 When nothing is found for a project index whose project file is not on this machine, one note on stderr
 names the folders looked in; `--quiet` and `--json` / `--format sarif` runs stay silent. The project

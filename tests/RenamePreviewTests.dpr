@@ -28,6 +28,7 @@ uses
   DragLint.Plugin.RefactorRun in '..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas',
   DragLint.Plugin.Telemetry in '..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.ThemeHook in '..\src\delphi-plugin\DragLint.Plugin.ThemeHook.pas',
+  DRagLint.Core.StallJudge in '..\src\core\DRagLint.Core.StallJudge.pas',
   DRagLint.Core.JobObject in '..\src\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',

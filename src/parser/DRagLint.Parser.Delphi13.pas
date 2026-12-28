@@ -137,7 +137,7 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function tree_sitter_delphi13: PTSLanguage; cdecl;
-external 'tree-sitter-delphi13';
+external 'tree-sitter-delphi13' delayed;
 
 type
   /// <summary>X4: one SCOPEDENUMS switch met in a scanned text.</summary>

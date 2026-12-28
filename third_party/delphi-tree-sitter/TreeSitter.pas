@@ -1966,10 +1966,19 @@ begin
   var SetCrtMode: TSetCrtErrorMode:= GetProcAddress(LoadLibrary(CRT_RUNTIME), '_set_error_mode');
   if Assigned(SetCrtMode) then SetCrtMode(OUT_TO_STDERR);
 end;
+
+{ The import is delayed, so a DLL that is missing or damaged is an exception of the first call; here, before the program runs, nobody could
+  catch it. Left out, the program begins and can say what is wrong (DRagLint.Core.EngineDlls); nothing else works without the DLL. }
+function HasAllocatorCall: Boolean;
+begin
+  var Module: HMODULE:= LoadLibrary(ModuleName + '.dll');
+  Result:= (Module <> 0) and (GetProcAddress(Module, 'ts_set_allocator') <> nil);
+end;
+
 initialization
 SilenceCrashWindows;
 //provide our own MM functions so we can free data allocated by TS with our FreeMem
-ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
+if HasAllocatorCall then ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
 GTypeLock:= TObject.Create;
 GListsLock:= TObject.Create;
 GLists:= TDictionary<PTSTree, TNodeLists>.Create;

@@ -5390,7 +5390,8 @@ begin
   Opts.Platform    := AArgs.CheckPlatform;
   Opts.RsVars      := AArgs.CycleRsVars;
   Opts.BuildTimeout:= AArgs.CycleBuildTimeout;
-  Opts.Target      := AArgs.Target;
+  { MSG312: the file that lint is given is the scope. Only --target was read, so --apply changed every file of the index. }
+  Opts.Target      := if AArgs.Target <> '' then AArgs.Target else if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   Opts.Line        := AArgs.FixLine;
   Opts.Apply       := AArgs.Apply;
   Opts.NoBackup    := AArgs.NoBackup;
@@ -8575,6 +8576,7 @@ begin
     scanner, and the banner below must report the count actually scanned. }
   Prof.Phase('enumerate+scope files');
   var Cfg: TLintConfig:= LoadLintConfig(AArgs);
+  EmitStatusLine(AArgs, 'lint-all: ' + LintSettingsLine);
   { Ownership is a SCOPE decision, exactly like exclude_paths, so it belongs
     here -- before the scan, so an out-of-scope file never reaches the scanner
     and the banner counts what was actually scanned. }

@@ -46,6 +46,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.EngineHold in '..\..\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.JobObject in '..\..\core\DRagLint.Core.JobObject.pas',
+  DRagLint.Core.StallJudge in '..\..\core\DRagLint.Core.StallJudge.pas',
   DragLint.Plugin.ProcRun in '..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.HelpIndex in '..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas',
   DragLint.Plugin.CommandSearch in '..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas',

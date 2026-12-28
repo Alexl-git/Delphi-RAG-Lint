@@ -134,7 +134,7 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function tree_sitter_dfm: PTSLanguage; cdecl;
-external 'tree-sitter-dfm';
+external 'tree-sitter-dfm' delayed;
 
 /// <summary>Extracts every (object, event-property, handler) triple from a
 /// text DFM source -- e.g. `object Button1: TButton ... OnClick =

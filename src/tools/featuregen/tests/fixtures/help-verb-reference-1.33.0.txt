@@ -304,7 +304,7 @@
   Output/CI (lint, lint-all, check-ast):
     --format sarif            emit SARIF 2.1.0 (in addition to text|json)
     --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).
-    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)
+    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then, only when no project is known, the working folder; lint-all says which it took)
     --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)
     --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins
     --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)

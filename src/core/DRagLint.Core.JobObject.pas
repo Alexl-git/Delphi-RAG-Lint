@@ -59,13 +59,15 @@ procedure AssignToDragLintJob(AProcess: THandle);
 /// <returns>False when it did not start; GetLastError tells why.</returns>
 /// <remarks>Plain CreateProcess with bInheritHandles hands over EVERY inheritable handle of this process, also the write end of the pipe
 /// of a command that another thread runs at that moment. A child that lives on then keeps that pipe open, and the reader of that command
-/// waits for an end that does not come. So a program with several threads starts its long-lived children with this. Any thread.</remarks>
+/// waits for an end that does not come. So a program with several threads starts its long-lived children with this. Any thread.
+/// The child inherits an error mode in which Windows shows no box about a damaged or missing DLL; this process gets its own mode back.</remarks>
 function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
 
 implementation
 
 var
-  GJob: THandle = 0;
+  GJob      : THandle = 0;
+  GStartLock: TRTLCriticalSection; { one start at a time, see CreateProcessOwnHandles }
 
 function EnsureJob: THandle;
 var
@@ -94,7 +96,7 @@ begin
   AssignProcessToJobObject(Job, AProcess); { best-effort }
 end;
 
-function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+function CreateProcessWithList(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
 const
   ATTRIBUTE_HANDLE_LIST = $00020002; { PROC_THREAD_ATTRIBUTE_HANDLE_LIST, not declared by the RTL }
 type
@@ -150,9 +152,34 @@ begin
   end;
 end;
 
+{ The child inherits the error mode of the PROCESS, so it is set for the length of the start. One start at a time: two that overlap would
+  give the later one the quiet mode as "its own" and leave this process in it. }
+function CreateProcessOwnHandles(pApp, pCmdLine: PWideChar; pFlags: DWORD; const pStartup: TStartupInfoW; out pProcess: TProcessInformation): Boolean;
+const
+  NO_BOXES = SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX;
+begin
+  EnterCriticalSection(GStartLock);
+  try
+    var OldMode: UINT:= SetErrorMode(NO_BOXES);
+    SetErrorMode(OldMode or NO_BOXES);
+    Result:= CreateProcessWithList(pApp, pCmdLine, pFlags, pStartup, pProcess);
+    var Error: DWORD:= GetLastError; { the caller asks for it }
+    SetErrorMode(OldMode);
+    SetLastError(Error);
+  finally
+    LeaveCriticalSection(GStartLock);
+  end;
+end;
+
 { Intentionally NO finalization that closes GJob: closing it would kill the
   children, but on a clean unload the spawn sites already TerminateProcess them.
   When the IDE process truly exits, the OS closes GJob for us and kill-on-close
   fires -- which is exactly the crash/kill case we are guarding. }
+
+initialization
+  InitializeCriticalSection(GStartLock);
+
+finalization
+  DeleteCriticalSection(GStartLock);
 
 end.

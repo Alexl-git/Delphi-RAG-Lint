@@ -126,6 +126,25 @@ function ConfigAboveAnchor(const pAnchor: string): string;
 /// </remarks>
 procedure NoteNoLintConfig(const pPath, pProject, pDbPath: string);
 
+/// <summary>The drag-lint-lint.json of the working folder, for a run that belongs to no known project.</summary>
+/// <param name="pProject">--project value, or ''.</param>
+/// <param name="pDbPath">The index of the run, or ''.</param>
+/// <returns>The full path; '' when there is none, or when the run belongs to a project: the project's own settings count, and a project
+/// without any has the default rules, wherever the command is started.</returns>
+/// <remarks>A file left aside for that reason is named by LintSettingsLine.</remarks>
+function ConfigOfWorkingFolder(const pProject, pDbPath: string): string;
+
+/// <summary>Keeps which lint settings the run took, for LintSettingsLine.</summary>
+/// <param name="pPath">The settings file, or ''.</param>
+/// <param name="pProfile">The profile, or ''.</param>
+/// <param name="pProfileSource">Where the profile was named, for the user.</param>
+procedure NoteLintSettings(const pPath, pProfile, pProfileSource: string);
+
+/// <summary>Which lint settings the last LoadLintConfig took: the file or the default rules, the profile and who named it, and a settings
+/// file of the working folder that was left aside.</summary>
+/// <returns>One line, such as 'settings: C:\App\drag-lint-lint.json, profile strict (--profile)'.</returns>
+function LintSettingsLine: string;
+
 implementation
 
 uses
@@ -139,12 +158,18 @@ uses
   , DRagLint.CLI.RuleScope
   ;
 
+const
+  LINT_CONFIG_FILE = 'drag-lint-lint.json';
+
 var
   { The answer for GDb: its project tag ('' = not a project index) and project file. }
   GDb         : string;
   GTag        : string;
   GProjectFile: string;
   GNoted      : Boolean;
+  { What LintSettingsLine tells. }
+  GSettings   : string;
+  GLeftAside  : string;
 
 { The one indexed project source named pTag; '' when there is none, or when the candidates sit in
   different folders (then no folder is THE project's). A .dpr and a .dpk side by side are one folder. }
@@ -235,6 +260,29 @@ begin
     'it is the index of project %s, whose project file was not found on this machine, so that project''s lint rulings are NOT applied. ' +
     'Pass --config <drag-lint-lint.json> or --project <%s.dproj> (--quiet hides this note).',
     [pDbPath, ExcludeTrailingPathDelimiter(ExtractFilePath(TPath.GetFullPath(pDbPath))), GetCurrentDir, GTag, GTag]));
+end;
+
+function ConfigOfWorkingFolder(const pProject, pDbPath: string): string;
+begin
+  GLeftAside:= '';
+  Result:= TPath.Combine(GetCurrentDir, LINT_CONFIG_FILE);
+  if not TFile.Exists(Result) then Exit('');
+  if (pProject = '') and ((pDbPath = '') or (IndexedProjectFile(pDbPath) = '')) then Exit;
+  GLeftAside:= Result;
+  Result:= '';
+end;
+
+procedure NoteLintSettings(const pPath, pProfile, pProfileSource: string);
+begin
+  GSettings:= 'settings: ' + (if pPath = '' then 'the default rules, no ' + LINT_CONFIG_FILE + ' was found' else TPath.GetFullPath(pPath));
+  if pProfile <> '' then GSettings:= GSettings + Format(', profile %s (%s)', [pProfile, pProfileSource]);
+end;
+
+function LintSettingsLine: string;
+begin
+  Result:= GSettings;
+  if GLeftAside <> '' then
+    Result:= Result + Format('. Not used: %s of the working folder, it is not the project''s (--config uses it)', [GLeftAside]);
 end;
 
 end.

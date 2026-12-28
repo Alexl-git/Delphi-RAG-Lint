@@ -12,6 +12,13 @@ interface
 /// <remarks>By name only: a class of the program or of another library with the same name must be looked up first.</remarks>
 function StandardAncestor(const pClass: string): string;
 
+/// <summary>The published properties that decide how a control looks, for the classes of nearly every form.</summary>
+/// <param name="pClass">The class, any case.</param>
+/// <param name="pProps">name=default, separated by commas; can be '' for a class of the table.</param>
+/// <returns>False for a class that is not in the table: its properties are not known without a library index.</returns>
+/// <remarks>By name only, as StandardAncestor. Delphi 5 to 13 agree about what is said here.</remarks>
+function StandardProps(const pClass: string; out pProps: string): Boolean;
+
 implementation
 
 uses
@@ -119,6 +126,40 @@ const
     'TWindowClose=TWindowAction TWindowMinimizeAll=TWindowAction TWindowTileHorizontal=TWindowAction TWindowTileVertical=TWindowAction ' +
     'TWordField=TIntegerField TXPManifest=TComponent';
 
+type
+  TPropsOfClass = record
+    ClsName: string;
+    Props  : string; { name=default, .. }
+  end;
+
+const
+  STANDARD_PROPS: array[0..24] of TPropsOfClass = (
+    (ClsName: 'TLabel'; Props: 'AutoSize=True,WordWrap=False,Caption=,Layout=tlTop,Alignment=taLeftJustify,ShowAccelChar=True'),
+    (ClsName: 'TDBText'; Props: 'AutoSize=False,WordWrap=False'),
+    (ClsName: 'TStaticText'; Props: 'AutoSize=True,BorderStyle=sbsNone,Caption='),
+    (ClsName: 'TButton'; Props: 'Caption='),
+    (ClsName: 'TBitBtn'; Props: 'Caption='),
+    (ClsName: 'TSpeedButton'; Props: 'Caption='),
+    (ClsName: 'TCheckBox'; Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TRadioButton'; Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TDBCheckBox'; Props: 'Caption=,Alignment=taRightJustify'),
+    (ClsName: 'TGroupBox'; Props: 'Caption='),
+    (ClsName: 'TRadioGroup'; Props: 'Caption='),
+    (ClsName: 'TPanel'; Props: 'AutoSize=False,BevelInner=bvNone,BevelOuter=bvRaised,BevelWidth=1,BorderWidth=0,BorderStyle=bsNone,Caption='),
+    (ClsName: 'TEdit'; Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TMaskEdit'; Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TDBEdit'; Props: 'AutoSize=True,BorderStyle=bsSingle'),
+    (ClsName: 'TMemo'; Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TDBMemo'; Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TComboBox'; Props: ''),
+    (ClsName: 'TDBComboBox'; Props: ''),
+    (ClsName: 'TListBox'; Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TDBGrid'; Props: 'BorderStyle=bsSingle'),
+    (ClsName: 'TPageControl'; Props: ''),
+    (ClsName: 'TTabSheet'; Props: ''),
+    (ClsName: 'TBevel'; Props: ''),
+    (ClsName: 'TShape'; Props: ''));
+
 var
   GAncestors: TDictionary<string, string>;
 
@@ -126,6 +167,18 @@ function StandardAncestor(const pClass: string): string;
 begin
   if not GAncestors.TryGetValue(LowerCase(pClass.Substring(pClass.LastIndexOf('.') + 1)), Result) then
     Result:= '';
+end;
+
+function StandardProps(const pClass: string; out pProps: string): Boolean;
+begin
+  pProps:= '';
+  Result:= False;
+  for var Row: TPropsOfClass in STANDARD_PROPS do
+    if SameText(Row.ClsName, pClass) then
+    begin
+      pProps:= Row.Props;
+      Exit(True);
+    end;
 end;
 
 procedure FillAncestors;

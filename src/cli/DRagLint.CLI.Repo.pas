@@ -648,6 +648,7 @@ end;
   regen, enum-gen ...) is taken by no ORM verb; the rest is taken by the verbs that read it (CLI.Repo RepoOrmVerb). }
 const
   EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
+  OVERWRITE_FLAG    = '--overwrite-edited';
   OTHER_VERB_FLAGS: array[0..14] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
     '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after');
 
@@ -664,10 +665,27 @@ begin
     if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
-    if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
+    if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), [OVERWRITE_FLAG, '--include-edited', '--fix-callers', '--tests-dir']) then
       Exit(ParamStr(I));
   end;
 end;
+
+{ MSG312: asked before anything else, so an option of another repo verb is named even while --repo is still missing.
+  True = the reason is on stderr. }
+function RefusedOrmFlag(const pSub: string): Boolean;
+begin
+  var BadFlag: string:= UnsupportedOrmFlag(pSub);
+  Result:= BadFlag <> '';
+  if Result then
+    Writeln(ErrOutput, Format('error[unknown-flag]: Unknown argument: %s (repo %s does not take it%s)',
+      [BadFlag, pSub, if SameText(BadFlag, OVERWRITE_FLAG) then '; repo update-orm does' else '']))
+  else if SameText(ParamStr(ParamCount), OVERWRITE_FLAG) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': ', OVERWRITE_FLAG, ' needs a value: the numbers of the regions, such as 3,9, or all');
+    Result:= True;
+  end;
+end;
+
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
   --json (T7): one JSON plan document on stdout, whatever the exit code. }
 function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
@@ -675,12 +693,6 @@ var
   Opt: TOrmVerbOptions;
   Lines: TStringList;
 begin
-  var BadFlag:= UnsupportedOrmFlag(pSub);
-  if BadFlag <> '' then
-  begin
-    Writeln(ErrOutput, 'error[unknown-flag]: Unknown argument: ', BadFlag, ' (repo ', pSub, ' does not take it)');
-    Exit(EXIT_UNKNOWN_FLAG);
-  end;
   Opt:= Default(TOrmVerbOptions);
   Opt.Sub:= pSub;
   Opt.RepoPath:= pPath;
@@ -690,7 +702,7 @@ begin
   Opt.Tables:= CommandLineValue('--table', '');
   Opt.Apply:= CommandLineFlag('--apply');
   Opt.Backup:= not CommandLineFlag('--no-backup');
-  Opt.OverwriteEdited:= CommandLineValue('--overwrite-edited', '');
+  Opt.OverwriteEdited:= CommandLineValue(OVERWRITE_FLAG, '');
   Opt.LegacyExitCodes:= CommandLineFlag('--legacy-exit-codes');
   Opt.Resolver:= IndexUnitResolver();
   Opt.Json:= pJson;
@@ -774,8 +786,10 @@ var
 begin
   Result:= EXIT_FAIL;
   if SameText(pSub, 'gen-memtable') then Exit(GenMemTable(pInFile, pOutFile));
+  var IsOrmSub: Boolean:= MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']);
+  if IsOrmSub and RefusedOrmFlag(pSub) then Exit(EXIT_UNKNOWN_FLAG);
   if not ResolveRepoPath(pRepo, pProject, Path) then Exit(if SameText(pSub, 'check-const') then EXIT_FORMAT else EXIT_FAIL);
-  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']) then Exit(RepoOrmVerb(pSub, Path, pJson));
+  if IsOrmSub then Exit(RepoOrmVerb(pSub, Path, pJson));
   if IsRepoModelSub(pSub) then Exit(RunRepoModelVerb(pSub, Path, pJson)); // 1.53 FR-MODEL: migrate, check
   if IsRepoPathsSub(pSub) then Exit(RunRepoPathsVerb(Path, pJson)); // 1.55 XTABLE X2: paths
   if MatchText(pSub, ['gen-const', 'check-const']) then // 1.53 FR-CONSTGEN / FR-PRELOAD

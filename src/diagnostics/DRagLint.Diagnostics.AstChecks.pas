@@ -1201,7 +1201,7 @@ uses
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
 
 function tree_sitter_delphi13: PTSLanguage; cdecl;
-external 'tree-sitter-delphi13';
+external 'tree-sitter-delphi13' delayed;
 
 const
   { Recorded in the per-file TypeMap when a name is declared with two DIFFERENT

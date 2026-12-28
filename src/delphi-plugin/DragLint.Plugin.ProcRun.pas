@@ -337,9 +337,10 @@ procedure ReportEngineMissing;
 implementation
 
 uses
-  System.Math, System.Classes, System.JSON, System.RegularExpressions,
+  System.Math, System.Classes, System.JSON, System.TimeSpan, System.RegularExpressions,
   DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
+  DRagLint.Core.StallJudge, { MSG312: hung, or only starved of the processor }
   DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
 
@@ -393,6 +394,8 @@ const
   PROCRUN_BEAT_CONNECT_MS = 250;
   { Minimum asks per stall budget (a short budget polls faster than PROCRUN_BEAT_POLL_MS). }
   PROCRUN_BEAT_PER_BUDGET = 4;
+  { MSG312: how many stall budgets a child that only waits for the processor gets when the caller is the main thread. }
+  PROCRUN_STARVED_UI_BUDGETS = 4;
 
 type
   { JOBOBJECT_BASIC_PROCESS_ID_LIST with room for PROCRUN_KILL_MAX_HELD ids. }
@@ -751,12 +754,13 @@ begin
   else Result:= 0;
 end;
 
-{ The line RunCore appends to AOutput on a timeout. }
-function TimedOutText(ATimeoutMs: Integer; ABeatSeen: Boolean): string;
+{ The line RunCore appends to AOutput on a timeout: how long, which sign of life was missing, and why the child stood still. }
+function TimedOutText(AStalledMs: Int64; ABeatSeen: Boolean; AVerdict: TStallVerdict; ACpuMs: Int64): string;
 begin
-  Result:= Format('drag-lint plugin: timed out after %d s without progress (%s) -- hung; the child process tree was killed',
-                  [(ATimeoutMs + MSecsPerSec div 2) div MSecsPerSec,
-                   if ABeatSeen then 'its heartbeat status did not change' else 'no output, no CPU']);
+  Result:= Format('drag-lint plugin: timed out after %d s without progress (%s) -- %s; the child process tree was killed',
+                  [(AStalledMs + MSecsPerSec div 2) div MSecsPerSec,
+                   if ABeatSeen then 'its heartbeat status did not change' else 'no output, no CPU',
+                   StallVerdictText(AVerdict, ACpuMs)]);
 end;
 
 { The line RunCore appends to AOutput on a cancel. }
@@ -871,12 +875,37 @@ var
   BeatSeen  : Boolean            ; { 1.40: the child answered a heartbeat at least once }
   BeatSeq   : Int64              ; { the status counter of its last answer }
   NextBeat  : UInt64             ; { when to ask again }
+  Stalled   : UInt64             ; { MSG312: the last sign of life, }
+  StallCpu  : Int64              ; { the tree CPU time at that moment, }
+  Verdict   : TStallVerdict      ; { and what the stop found }
+
+  { The processor time of the child's tree since the last sign of life. }
+  function StalledCpuMs: Int64;
+  begin
+    Result:= (TreeCpu100ns(PI.hProcess, Job) - StallCpu) div (TTimeSpan.TicksPerMillisecond);
+  end;
 
   { Progress (output read, CPU burnt, or -- once the child has a heartbeat -- its status changed) moves
     the stall deadline. Once a stand-down has begun the deadline is the end of its grace and never moves. }
   procedure NoteProgress;
   begin
-    if (ATimeoutMs > 0) and (StandDown = nil) then Deadline:= GetTickCount64 + UInt64(ATimeoutMs);
+    if (ATimeoutMs <= 0) or (StandDown <> nil) then Exit;
+    Stalled := GetTickCount64;
+    StallCpu:= TreeCpu100ns(PI.hProcess, Job);
+    Deadline:= Stalled + UInt64(ATimeoutMs);
+  end;
+
+  { MSG312: the stall budget is over. A child whose threads want the processor and hardly get it is starved by other programs, not
+    hung: it gets the budget once more, again and again, and the status says what it waits for. On the main thread the IDE stands still
+    meanwhile, so there it ends after PROCRUN_STARVED_UI_BUDGETS. A cancel works all the time. }
+  function StillStarved: Boolean;
+  begin
+    Verdict:= JudgeStall(GetTickCount64 - Stalled, StalledCpuMs, WantsProcessor(PI.dwProcessId));
+    Result:= False and (Verdict = svStarved)
+      and ((GetCurrentThreadId <> MainThreadID) or (GetTickCount64 - Stalled < UInt64(ATimeoutMs) * PROCRUN_STARVED_UI_BUDGETS));
+    if not Result then Exit;
+    Deadline:= GetTickCount64 + UInt64(ATimeoutMs);
+    PublishBeat(PI.dwProcessId, STARVED_NOTE);
   end;
 
   { 1.40 heartbeat (owner design 2026-11-01): every PROCRUN_BEAT_POLL_MS ask the child for its status. A
@@ -917,6 +946,7 @@ var
   function Reason(AStop: Integer): Integer;
   begin
     Result:= AStop;
+    if (AStop = PROCRUN_TIMED_OUT_EXIT_CODE) and (StandDown = nil) and StillStarved then Exit(0);
     if AStandDownGraceMs <= 0 then Exit;
     if StandDown = nil then
     begin
@@ -1034,7 +1064,10 @@ begin
     ResumeThread(PI.hThread);
     CloseHandle(WritePipe);
     if ErrWrite <> 0 then CloseHandle(ErrWrite);
-    Deadline:= if ATimeoutMs > 0 then GetTickCount64 + UInt64(ATimeoutMs) else High(UInt64);
+    Stalled := GetTickCount64;
+    StallCpu:= 0;
+    Verdict := svHung;
+    Deadline:= if ATimeoutMs > 0 then Stalled + UInt64(ATimeoutMs) else High(UInt64);
     CpuMark := 0;
     BeatSeen:= False;
     BeatSeq := 0;
@@ -1085,9 +1118,10 @@ begin
       end;
       if Stop <> 0 then
       begin
+        var Notice: string:= if Stop = PROCRUN_TIMED_OUT_EXIT_CODE then TimedOutText(GetTickCount64 - Stalled, BeatSeen, Verdict, StalledCpuMs) else '';
         KillTree(PI.hProcess, Job, PROCRUN_KILL_WAIT_MS);
         if (SB.Length > 0) and (SB.Chars[SB.Length - 1] <> #10) then SB.AppendLine;
-        if Stop = PROCRUN_TIMED_OUT_EXIT_CODE then SB.Append(TimedOutText(ATimeoutMs, BeatSeen))
+        if Stop = PROCRUN_TIMED_OUT_EXIT_CODE then SB.Append(Notice)
         else if StandDown <> nil then SB.Append(StandDownKilledText(AStandDownGraceMs))
         else SB.Append(CancelledText);
         Result:= Stop;

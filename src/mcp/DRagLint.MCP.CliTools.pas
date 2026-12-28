@@ -49,6 +49,12 @@ type
 /// <returns>True for a name of the tool table (exact case, as every MCP tool name).</returns>
 function IsCliTool(const pTool: string): Boolean;
 
+/// <summary>Whether an index the server holds is a library index, of whatever file name: a library section of drag-lint.json, or the
+/// name every library index gets.</summary>
+/// <param name="pDb">The index file.</param>
+/// <returns>True for a library. Reads drag-lint.json once per process; one that cannot be read leaves the name to decide.</returns>
+function IsServedLibrary(const pDb: string): Boolean;
+
 /// <summary>The text a client shows its model for a tool.</summary>
 /// <param name="pTool">A name IsCliTool accepts.</param>
 /// <returns>The description, '' for another name.</returns>
@@ -112,6 +118,9 @@ uses
   , DRagLint.Storage.SQLite
   , DRagLint.Charts.Process
   , DRagLint.Query.PlaceRows
+  , DRagLint.Index.Manifest
+  , DRagLint.Index.Plan
+  , DRagLint.Project.Resolver
   ;
 
 type
@@ -472,6 +481,35 @@ begin
   Result:= MatchStr(pTool, CliToolNames);
 end;
 
+var
+  { The library sections of drag-lint.json, read by the first question. }
+  GLibraries    : TArray<string>;
+  GLibrariesRead: Boolean;
+
+{ The same sections as DRagLint.CLI.Common.LibrarySectionDbs, for the reason of SCAN_TYPE_KEY not taken from there. }
+procedure ReadLibraries;
+begin
+  GLibrariesRead:= True;
+  try
+    var Manifest: TIndexManifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
+    var Resolver: TProjectResolver:= TProjectResolver.Create;
+    try
+      for var Section: TPlanSection in ResolvePlan(Manifest, nil, Resolver).Items do
+        if Section.Mode = smLibrary then GLibraries:= GLibraries + [Section.DbPath];
+    finally
+      Resolver.Free;
+    end;
+  except
+    on Exception do GLibraries:= nil; { the lookup of the indexes has reported it; a tool call must not end for it }
+  end;
+end;
+
+function IsServedLibrary(const pDb: string): Boolean;
+begin
+  if not GLibrariesRead then ReadLibraries;
+  Result:= PlaceOfDb(pDb, GLibraries) = spLibrary;
+end;
+
 function SpecOf(const pTool: string): TToolSpec;
 begin
   for var T: TToolSpec in TOOLS do
@@ -649,7 +687,7 @@ begin
     Dbs:= [Given];
     if pTool = T_FIND_UNIT then
       for var S: string in pServed do
-        if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
+        if IsServedLibrary(S) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
   if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS,
     T_USES_AUDIT, T_UNIT_CYCLES, T_CALL_TREE, T_TYPE_ANCESTORS, T_HAPPENS_BEFORE, T_FLOW, T_REPAIR_ORDER,
@@ -659,7 +697,7 @@ begin
   for var D: string in Dbs do
     if not MatchStr(pTool, [T_FIND_CALLEES, T_EXTRACT_INTF, T_LAZY_INIT, T_NARROW_PARAM, T_UNWITH]) then Result:= Result + ' --db ' + Quoted(D)
     else if Result = '' then Result:= ' --db ' + Quoted(D)
-    else if PlaceOfDb(D) = spLibrary then
+    else if IsServedLibrary(D) then
     begin
       Result:= Result + ' --library-db ' + Quoted(D);
       Break; { the verb opens one library }

@@ -157,7 +157,18 @@ type
         again. Guarded by FLock, like the CPU mark. }
       FBeatSeen       : Boolean                         ;
       FLastBeatTick   : UInt64                          ;
-      /// <param name="AJson"><!-- drag-lint:auto type -->const string</param>
+      { MSG312: engine CPU (100 ns) at the last changed status or message; and the last verdict about an engine without progress: starved
+        until this tick (then it is asked again), and the words for the log and the status. Guarded by FLock. }
+      FSignCpu100ns   : Int64                           ;
+      FStarvedUntil   : UInt64                          ;
+      FStallText      : string                          ;
+      { MSG312: why the engine ended at its start (a DLL of its folder is missing or damaged); '' = it did not say so. Guarded by FLock. }
+      FEngineFault    : string                          ;
+      procedure NoteEngineFault(const AText: string);
+      /// <summary>Notes the engine's CPU time at a sign of life. Under FLock.</summary>
+      procedure MarkSignOfLife;
+      /// <summary>Whether an engine without progress only waits for the processor.</summary>
+      /// <param name=      /// <param name="AJson"><!-- drag-lint:auto type -->const string</param>
       /// <param name="ACoalesceKey"><!-- drag-lint:auto type -->const string = ''</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -421,6 +432,21 @@ type
       /// </remarks>
       function EngineBeatText: string;
 
+      /// <summary>Why the engine could not work at all, in its own words: a DLL of its folder is missing, damaged or of the wrong
+      /// kind. '' when it said nothing of the sort.</summary>
+      /// <returns>One line. Thread-safe.</returns>
+      function EngineFaultText: string;
+
+      /// <summary>True while the last verdict about an engine without progress is that it only waits for the processor.</summary>
+      /// <returns>False for an engine that works, hangs, or was never looked at.</returns>
+      /// <remarks>Thread-safe; IsStuck makes the verdict.</remarks>
+      function IsStarved: Boolean;
+
+      /// <summary>Why the engine made no progress, in words, from the last look at it; '' when none was needed.</summary>
+      /// <returns>Such as 'hung: none of its threads asks for the processor (0.0 s used)'.</returns>
+      /// <remarks>Thread-safe.</remarks>
+      function StallText: string;
+
       /// <summary>True while the spawned server process is still running.</summary>
       /// <returns>False when never started, exited, or the handle is invalid.</returns>
       /// <remarks>
@@ -463,7 +489,9 @@ uses
   DragLint.Plugin.LogPaths
   , DRagLint.Core.JobObject
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: RequestEngineBeat, BeatDisplayText }
+  , DRagLint.Core.StallJudge { MSG312: hung, or only starved of the processor }
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
+  , System.TimeSpan
   ;
 
 { ---- Debug log ---- }
@@ -649,6 +677,8 @@ const
     for the pipe (the listener answers at once; a missing pipe fails at once). }
   BEAT_POLL_MS         = 2000;
   BEAT_CONNECT_MS      = 200;
+  { MSG312: how long an engine found starved is left alone before it is looked at again. }
+  STARVED_RECHECK_MS   = 5000;
 
 type
   TDLLspTickerThread = class(TThread)
@@ -764,8 +794,18 @@ begin
       procedure(ALine: string)
       begin
         DebugLog('lsp stderr: ' + ALine);
+        if ALine.StartsWith(ENGINE_CANNOT_WORK) then NoteEngineFault(ALine.Substring(Length(ENGINE_CANNOT_WORK)));
         if Assigned(FOnStderrLine) then FOnStderrLine(ALine);
       end);
+end;
+
+{ The processor time of the engine so far; 0 without a process. }
+function EngineCpu100ns(AProcess: THandle): Int64;
+var
+  CreateT, ExitT, KernelT, UserT: TFileTime;
+begin
+  if (AProcess = 0) or not GetProcessTimes(AProcess, CreateT, ExitT, KernelT, UserT) then Exit(0);
+  Result:= PInt64(@UserT)^ + PInt64(@KernelT)^; { FILETIME = little-endian 64-bit 100 ns count }
 end;
 
 { Under FLock, from the ticker: moves the CPU progress mark when the server
@@ -773,12 +813,9 @@ end;
   (pipes attached directly) = no sample. }
 procedure TDragLintLspTransport.SampleEngineCpu(ANow: UInt64);
 var
-  CreateT, ExitT, KernelT, UserT: TFileTime;
-  Cpu                           : Int64    ;
+  Cpu: Int64;
 begin
-  if FProcessHandle = 0 then Exit;
-  if not GetProcessTimes(FProcessHandle, CreateT, ExitT, KernelT, UserT) then Exit;
-  Cpu:= PInt64(@UserT)^ + PInt64(@KernelT)^; { FILETIME = little-endian 64-bit 100 ns count }
+  Cpu:= EngineCpu100ns(FProcessHandle);
   if Cpu - FLastCpu100ns < CPU_PROGRESS_100NS then Exit;
   FLastCpu100ns:= Cpu;
   FLastCpuTick := ANow;
@@ -806,10 +843,88 @@ procedure TDragLintLspTransport.NoteEngineBeat(ASeq: Int64; const AText: string)
 begin
   FLock.Enter;
   try
-    if (not FBeatSeen) or (ASeq <> FBeatSeq) then FLastBeatTick:= GetTickCount64;
+    if (not FBeatSeen) or (ASeq <> FBeatSeq) then
+    begin
+      FLastBeatTick:= GetTickCount64;
+      MarkSignOfLife;
+    end;
     FBeatSeen:= True;
     FBeatSeq := ASeq;
     FBeatText:= AText;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+procedure TDragLintLspTransport.MarkSignOfLife;
+begin
+  FSignCpu100ns:= EngineCpu100ns(FProcessHandle);
+  FStarvedUntil:= 0;
+  FStallText   := '';
+end;
+
+function TDragLintLspTransport.HeldUpByOthers(AWindowMs: UInt64): Boolean;
+var
+  Pid  : DWORD;
+  CpuMs: Int64;
+begin
+  FLock.Enter;
+  try
+    if GetTickCount64 < FStarvedUntil then Exit(True);
+    Pid  := FProcessId;
+    { without a heartbeat CPU is itself a sign of life, so what counts is the little since the last mark }
+    CpuMs:= (EngineCpu100ns(FProcessHandle) - (if FBeatSeen then FSignCpu100ns else FLastCpu100ns)) div TTimeSpan.TicksPerMillisecond;
+  finally
+    FLock.Leave;
+  end;
+  if Pid = 0 then Exit(False);
+  var Verdict: TStallVerdict:= JudgeStall(AWindowMs, CpuMs, WantsProcessor(Pid));
+  Result:= Verdict = svStarved;
+  FLock.Enter;
+  try
+    FStallText   := StallVerdictText(Verdict, CpuMs);
+    FStarvedUntil:= if Result then GetTickCount64 + STARVED_RECHECK_MS else 0;
+  finally
+    FLock.Leave;
+  end;
+  if Result then DebugLog(Format('engine without progress for %d ms, left running -- %s', [AWindowMs, StallText]));
+end;
+
+procedure TDragLintLspTransport.NoteEngineFault(const AText: string);
+begin
+  FLock.Enter;
+  try
+    FEngineFault:= AText;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+function TDragLintLspTransport.EngineFaultText: string;
+begin
+  FLock.Enter;
+  try
+    Result:= FEngineFault;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+function TDragLintLspTransport.IsStarved: Boolean;
+begin
+  FLock.Enter;
+  try
+    Result:= GetTickCount64 < FStarvedUntil;
+  finally
+    FLock.Leave;
+  end;
+end;
+
+function TDragLintLspTransport.StallText: string;
+begin
+  FLock.Enter;
+  try
+    Result:= FStallText;
   finally
     FLock.Leave;
   end;

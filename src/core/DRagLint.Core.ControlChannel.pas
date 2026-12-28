@@ -75,6 +75,9 @@ uses
   ;
 
 const
+  /// <summary>How the engine begins its one line on stderr when it cannot work at all: a DLL of its folder is missing or damaged
+  /// (DRagLint.Core.EngineDlls, exit code 10). The plugin looks for it and shows the rest to the user.</summary>
+  ENGINE_CANNOT_WORK      = 'ERROR: drag-lint cannot work: ';
   /// <summary>Leaf prefix of every control pipe: <c>\\.\pipe\drag-lint-ctl-&lt;sid&gt;-s&lt;session&gt;-p&lt;pid&gt;</c>.</summary>
   CONTROL_PIPE_PREFIX     = 'drag-lint-ctl-';
   CONTROL_MSG_STATUS      = 'status';

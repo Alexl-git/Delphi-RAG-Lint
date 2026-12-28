@@ -73,6 +73,7 @@ uses
   DRagLint.Core.EurekaLogStarted in '..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   System.SysUtils,
+  DRagLint.Core.EngineDlls in '..\core\DRagLint.Core.EngineDlls.pas', { before every unit that could load a DLL: no box of Windows }
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
@@ -1340,5 +1341,14 @@ begin
   FormatSettings.DecimalSeparator := '.';  // dl:ok global-formatsettings-modified@b707 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant decimal separator
   FormatSettings.ThousandSeparator := ',';  // dl:ok global-formatsettings-modified@5da9 -- v167 LOOPZERO-DL: program startup, before any thread exists: the CLI's machine-readable output needs an invariant thousands separator
   GSqlDeadlineMayEndProcess := True; { this process runs one command: sql may end it at its time cap }
-  ExitCode := DRagLint.CLI.Run;
+  { The imports of tree-sitter and its grammars are delayed, so a DLL that is missing or damaged is OUR message on stderr and an exit
+    code; stdout stays empty for the readers of JSON and of the two server protocols. Version and help are told without the DLLs. }
+  var DllFault: string := '';
+  if not ((ParamStr(1) = '--version') or (ParamStr(1) = '--help') or (ParamStr(1) = '-h') or (ParamStr(1) = '-?')) then DllFault := UnusableDllText;
+  if DllFault <> '' then
+  begin
+    Writeln(ErrOutput, ENGINE_CANNOT_WORK + DllFault);
+    ExitCode := EXIT_DLL_UNUSABLE;
+  end
+  else ExitCode := DRagLint.CLI.Run;
 end.
