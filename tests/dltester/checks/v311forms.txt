@@ -59,6 +59,32 @@ TDLTV311FilesTest.RealignWritesOnlyWholeForms
 	.Realign
 	.Replace
 	.Report
+TDLTV311HeadersTest.RealignLeavesTheBevel
+@TDLTV311HeadersTest.Said
+	.BevelAroundLabel
+	.BevelAsUnderline
+	.BevelOfNothing
+	.BevelOverLabel
+	.BevelUnderLabel
+	.BevelUnderTransparentLabel
+	.DataMemo
+	.GridColumn
+	.GridColumnFits
+	.GridColumnWithoutCaption
+	.GridThatFitsItsColumns
+	.Header
+	.HeaderFits
+	.ListAsIcons
+	.ListDefaultWidth
+	.ListFindsTheWidth
+	.ListJustFits
+	.ListOnePixelShort
+	.ListWithPicture
+	.ListWithoutTitles
+	.Memo
+	.MemoFits
+	.MemoWithBar
+	.MemoWithSideBar
 @TDLTV311HiddenTest.AHiddenNamesakeChangesNothing
 	.BareScopedValue
 	.DefaultOfOverride
@@ -92,6 +118,29 @@ TDLTV311LayoutTest.HeirOfAnotherSize
 TDLTV311LayoutTest.PageOfAnHeir
 TDLTV311LayoutTest.PagesAsTheVcl
 TDLTV311LayoutTest.SeveralRowsAreNotKnown
+TDLTV311LeftOutTest.ConsoleSaysBoth
+TDLTV311LeftOutTest.DialogSaysBoth
+TDLTV311LeftOutTest.ManyFilesAreCounted
+TDLTV311LeftOutTest.OtherAnswersStay
+@TDLTV311PossibleTest.Named
+	.Button
+	.ButtonWithDots
+	.CodeSetsTheSize
+	.CodeSetsTheText
+	.Column
+	.DrawnButton
+	.Finding
+	.FontIsMissing
+	.ItFits
+	.NameAsCaption
+	.NeighbourIsANumber
+	.NeighbourIsAnUnknownClass
+	.NeighbourIsHidden
+	.NotShown
+	.Placeholder
+TDLTV311PossibleTest.OnlyCounted
+TDLTV311PossibleTest.PageHasTheList
+TDLTV311PossibleTest.ReasonStandsOnce
 TDLTV311RecallTest.EqualPairsAreAllReported
 TDLTV311RecallTest.JsonNamesThemAll
 @TDLTV311RecallTest.Said

@@ -51,6 +51,8 @@ type
     ShowAccelChar: Boolean;
     /// <summary>Place of the shorter lines of a text with several lines.</summary>
     Alignment: TAlignment;
+    /// <summary>Measure with the font Windows takes instead when the font is not installed, for a caller that says that it is a guess.</summary>
+    AnyFont: Boolean;
     /// <summary>The style of a TLabel as it is created: one line, accelerator, left.</summary>
     /// <returns>The style.</returns>
     class function Plain: TVisualTextStyle; static;
@@ -336,7 +338,7 @@ begin
   Result:= Default(TVisualTextSize);
   Result.Status:= vtFontMissing;
   var Substitute, Unused: string;
-  if not FInstalled(pFont.Name, Substitute) and ((Substitute = '') or not FInstalled(Substitute, Unused)) then
+  if not pStyle.AnyFont and not FInstalled(pFont.Name, Substitute) and ((Substitute = '') or not FInstalled(Substitute, Unused)) then
     Exit;
   Result.Status:= vtFailed;
   var Drawing: TTextDrawing;
@@ -347,7 +349,7 @@ begin
   try
     if not Drawing.Open(pFont) then
       Exit;
-    if not Drawing.DrawsWith(pFont.Name, Substitute) then
+    if not pStyle.AnyFont and not Drawing.DrawsWith(pFont.Name, Substitute) then
     begin
       Result.Status:= vtFontMissing;
       Exit;

@@ -611,7 +611,6 @@ const
   INDENT_WIDTH      = 2;
   CHAR_MIN_PRINT    = 32;
   CHAR_MAX_PRINT    = 126;
-  HEX_WIDTH         = 4;
   CRLF              = #13#10;
 
   BDE_POLICY_KEY = 'fieldrepo.bde';
@@ -673,15 +672,13 @@ begin
 end;
 
 class function TProjectSettings.FindDef(const pKey: string; out pDef: TSettingDef): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
   pDef:= Default(TSettingDef);
-  for I:= 0 to High(SETTING_CATALOG) do
-    if SETTING_CATALOG[I].Key = pKey then
+  for var Item in SETTING_CATALOG do
+    if Item.Key = pKey then
     begin
-      pDef:= SETTING_CATALOG[I];
+      pDef:= Item;
       Exit(True);
     end;
 end;
@@ -802,7 +799,7 @@ begin
     begin
       OneLine:= True;
       for I:= 0 to Arr.Count - 1 do
-        if not IsScalar(Arr.Items[I]) then OneLine:= False;
+        if not IsScalar(Arr[I]) then OneLine:= False;
     end;
     if Arr.Count = 0 then
     begin
@@ -814,7 +811,7 @@ begin
     for I:= 0 to Arr.Count - 1 do
     begin
       if not OneLine then pSb.Append(' ', (pIndent + 1) * INDENT_WIDTH);
-      WriteJson(Arr.Items[I], ChildIndent, pSb);
+      WriteJson(Arr[I], ChildIndent, pSb);
       if I < Arr.Count - 1 then pSb.Append(IfThen(OneLine and not Compact, ', ', ','));
       if not OneLine then pSb.Append(CRLF);
     end;
@@ -962,7 +959,6 @@ var
   Parsed: TJSONValue;
   Parts : TArray<string>;
   S     : string;
-  I     : Integer;
 begin
   Result:= TJSONArray.Create;
   try
@@ -973,11 +969,11 @@ begin
         if Parsed is not TJSONArray then
           raise ESettingsError.CreateFmt('%s: expected a JSON array of strings', [pKey]);
         Src:= TJSONArray(Parsed);
-        for I:= 0 to Src.Count - 1 do
+        for var Item in Src do
         begin
-          if (Src.Items[I] is not TJSONString) or (Src.Items[I] is TJSONNumber) then
+          if (Item is not TJSONString) or (Item is TJSONNumber) then
             raise ESettingsError.CreateFmt('%s: expected a JSON array of strings', [pKey]);
-          S:= Src.Items[I].Value;
+          S:= Item.Value;
           CheckPlainText(pKey, S);
           Result.Add(S);
         end;

@@ -17,8 +17,6 @@ unit DRagLint.Convert.GlyphExpr;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>The shape of one G[..] term of a glyph expression.</summary>
@@ -261,6 +259,9 @@ function SelectGlyphAlternative(const AExpr: TGlyphExpr; AActualN: Integer;
 function GlyphCountReaders: TArray<TGlyphCountReader>;
 
 implementation
+
+uses
+  System.SysUtils;
 
 const
   TermOpen       = 'G[';

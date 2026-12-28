@@ -18,8 +18,8 @@ unit DRagLint.CLI.CycleFix; // dl:ok unit-too-large@1a23 -- one verb's pipeline 
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections,
-  DRagLint.Core.Interfaces, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.TextEdit, DRagLint.Refactor.CompileGate; // dl:unit DRagLint.Report.CyclePlan accepted -- uses-global-census counts one shared const (CCycleNone, the no-cycle line both print); the unit is needed anyway for the planner itself (TCyclePlanView, TRefusal, VisitCyclePlans), so the const stays with the planner it belongs to
+  System.Generics.Collections,
+  DRagLint.Core.Interfaces, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate; // dl:unit DRagLint.Report.CyclePlan accepted -- uses-global-census counts one shared const (CCycleNone, the no-cycle line both print); the unit is needed anyway for the planner itself (TCyclePlanView, TRefusal, VisitCyclePlans), so the const stays with the planner it belongs to
 
 type
   /// <summary>The `cycles --fix` flags, as DoCycles parsed them.</summary>
@@ -299,6 +299,9 @@ function HubSurfaceFixHook(const pStore, pLibStore: ISymbolStore; const pSccs: T
 implementation
 
 uses
+  DRagLint.Refactor.TextEdit,
+  DRagLint.Project.OwnRoots,
+  System.SysUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,

@@ -45,10 +45,11 @@ const
   EV_READY = '-ready';         // the child is up and, but for mode late, has its pipe
   EV_CANCELLED = '-cancelled'; // the cancel was given
   CReadyLimitMs = 600000;
-  CChildLifeMs   = 30000; // a child that is never stopped ends by itself after this
+  CChildLifeMs   = 180000; // a child that is never stopped ends by itself after this
   CExitRolledBack = 1;    // what the cycle-fix engine exits with after a stand-down
   CNoChannelExit = 3;
-  CGraceLongMs = 10000;
+  CGraceLongMs = 120000;  // for a child that does stand down: long, so that a full machine does not end it by the clock; how soon it was gone is measured apart
+  CInsideGraceMs = 10000; // the grace the plugin gives
   CGraceShortMs = 2000;
   CInsideLongMs = 8000;
   CEarlyToleranceMs = 250;
@@ -227,7 +228,7 @@ begin
   var Code: Integer:= RunCancelled('late', CGraceLongMs, Output, Ms);
   Check('S5a a child without a pipe at the cancel is asked again: its own exit code', Code = CExitRolledBack, Format('code=%d ms=%d out=%s', [Code, Ms, Output]));
   Check('S5b its "cancelled -- rolled back" line is in the output', Output.Contains('cancelled -- rolled back'), Output);
-  Check('S5c after the pipe came and inside the 10 s grace', (Ms >= CPipeLateMs) and (Ms < CGraceLongMs), Format('ms=%d', [Ms]));
+  Check('S5c after the pipe came and inside the 10 s grace', (Ms >= CPipeLateMs) and (Ms < CInsideGraceMs), Format('ms=%d', [Ms]));
 end;
 
 procedure Tests;

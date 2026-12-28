@@ -560,7 +560,7 @@ end;
 
 function UnknownFlag(const pError, pBad: string): Integer;
 begin
-  WriteCliError(CLI_ERR_UNKNOWN_FLAG, pError, CommandLineWantsJson, 'flag', pBad);
+  WriteUnknownOption(pBad);
   Result:= CExitUnknownFlag;
 end;
 

@@ -49,6 +49,7 @@ uses
   System.JSON,
   System.Diagnostics,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
@@ -394,7 +395,7 @@ begin
       var Lib: string:= Fx.P('lib.sqlite');
       Fx.Run(['index', EmptyDir, '--db', Lib]);
       var Fake: string:= Fx.P('rsvars.bat');
-      TFile.WriteAllText(Fake, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'ping -n 600 ' + Host + ' > nul'#13#10,
+      TFile.WriteAllText(Fake, '@echo off'#13#10 + StudioCall + #13#10'ping -n 600 ' + Host + ' > nul'#13#10,
         TEncoding.ASCII);
       FRec.Add(C_SETUP, TFile.Exists(Db), IndexLog);
 

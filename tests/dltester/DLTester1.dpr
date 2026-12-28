@@ -60,6 +60,7 @@ uses
   DLT.Compiler in 'common\DLT.Compiler.pas',
   DLT.OwnHosts in 'common\DLT.OwnHosts.pas',
   DLT.UnderLoad in 'common\DLT.UnderLoad.pas',
+  DLT.Workers in 'common\DLT.Workers.pas',
   DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
@@ -714,6 +715,8 @@ uses
   DLT.V311chart.Folded in 'areas\v311chart\DLT.V311chart.Folded.pas',
   DLT.V311chart.OneIndex in 'areas\v311chart\DLT.V311chart.OneIndex.pas',
   DLT.V311chart.Servers in 'areas\v311chart\DLT.V311chart.Servers.pas',
+  DLT.V311chart.Changed in 'areas\v311chart\DLT.V311chart.Changed.pas',
+  DLT.V311chart.UnknownOption in 'areas\v311chart\DLT.V311chart.UnknownOption.pas',
   DLT.V311chart.ClosedPipe in 'areas\v311chart\DLT.V311chart.ClosedPipe.pas',
   DLT.V311chart.OneProgram in 'areas\v311chart\DLT.V311chart.OneProgram.pas',
   DLT.V311chart.Branches in 'areas\v311chart\DLT.V311chart.Branches.pas',
@@ -1429,6 +1432,7 @@ uses
   DLT.V311refact.ParamHeading in 'areas\v311refact\DLT.V311refact.ParamHeading.pas',
   DLT.V311refact.ExtractOwner in 'areas\v311refact\DLT.V311refact.ExtractOwner.pas',
   DLT.V311refact.Stress in 'areas\v311refact\DLT.V311refact.Stress.pas',
+  DLT.V311refact.Rework in 'areas\v311refact\DLT.V311refact.Rework.pas',
   DLT.V311refact.AllowNoFinding in 'areas\v311refact\DLT.V311refact.AllowNoFinding.pas',
   DLT.Area.V311options in 'areas\v311options\DLT.Area.V311options.pas',
   DLT.V311options.RuleList in 'areas\v311options\DLT.V311options.RuleList.pas',
@@ -1513,6 +1517,10 @@ uses
   DLT.Ps2604a.BatteryJobsGuard in 'areas\ps2604a\DLT.Ps2604a.BatteryJobsGuard.pas',
   DLT.BdeGate in 'common\DLT.BdeGate.pas',
   DLT.GuiStop in 'common\DLT.GuiStop.pas',
+  DLT.Beeps in 'common\DLT.Beeps.pas',
+  DLT.V311nops.Atoms in 'areas\v311nops\DLT.V311nops.Atoms.pas',
+  DLT.V311nops.Beeps in 'areas\v311nops\DLT.V311nops.Beeps.pas',
+  DLT.Area.V311nops in 'areas\v311nops\DLT.Area.V311nops.pas',
   DLT.OwnStation in 'common\DLT.OwnStation.pas',
   DLT.Area.Ps2602b in 'areas\ps2602b\DLT.Area.Ps2602b.pas',
   DLT.Ps2602b.Common in 'areas\ps2602b\DLT.Ps2602b.Common.pas',
@@ -1684,6 +1692,9 @@ uses
   DragLint.Plugin.FormCheck in '..\..\src\delphi-plugin\DragLint.Plugin.FormCheck.pas',
   DLT.V311forms.Fields in 'areas\v311forms\DLT.V311forms.Fields.pas',
   DLT.V311forms.Recall in 'areas\v311forms\DLT.V311forms.Recall.pas',
+  DLT.V311forms.Possible in 'areas\v311forms\DLT.V311forms.Possible.pas',
+  DLT.V311forms.LeftOut in 'areas\v311forms\DLT.V311forms.LeftOut.pas',
+  DLT.V311forms.Headers in 'areas\v311forms\DLT.V311forms.Headers.pas',
   DLT.V311forms.Files in 'areas\v311forms\DLT.V311forms.Files.pas',
   DLT.V311forms.Layout in 'areas\v311forms\DLT.V311forms.Layout.pas',
   DLT.V311forms.Hidden in 'areas\v311forms\DLT.V311forms.Hidden.pas',
@@ -1813,7 +1824,7 @@ begin
       Runner.AddLogger(TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile));
     Runner.AddLogger(TDLRunLogger.Create);
     Results:= Runner.Execute;
-    Problems:= TDLEmptyRun.Problems(Results.TestCount);
+    Problems:= TDLEmptyRun.Problems(Results.TestCount) + TDLGuiStop.NotRun;
     for Problem in Problems do Writeln(ErrOutput, EMPTY_RUN_PREFIX, Problem);
     System.ExitCode:= if Problems <> nil then DLB_EXIT_NO_MATCH else if Results.AllPassed then 0 else EXIT_FAILED;
     Leftovers:= TDLTemp.EndRun;

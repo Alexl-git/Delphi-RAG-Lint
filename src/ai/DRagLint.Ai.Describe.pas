@@ -158,11 +158,6 @@ function AiSettingsWarning(const pError: string): string;
 /// <returns>True when the description layer is disabled by policy.</returns>
 function AiDescribeDisabledByPolicy: Boolean;
 
-/// <summary>Whether an endpoint host is this machine.</summary>
-/// <param name="pHost">A host from AiUrlHost.</param>
-/// <returns>True for localhost, 127.x.x.x and ::1.</returns>
-function IsLoopbackHost(const pHost: string): Boolean;
-
 /// <summary>Why the layer may not run, before anything is read or sent.</summary>
 /// <param name="pSettings">The settings.</param>
 /// <returns>'' when allowed; else a one-line reason naming the setting (exit 2).</returns>
@@ -186,21 +181,6 @@ function PrivacyLeaks(const pBody: string): TArray<string>;
 /// an uncited sentence that carries a number, a node name or an event name, an event that a packet with an event list does not
 /// hold, or a packet that is not schema dl-chart-facts/2).</returns>
 function ValidateDescription(const pAnswer, pFactsJson: string): TAiValidation;
-
-/// <summary>Reads the answer out of an OpenAI-compatible chat response.</summary>
-/// <param name="pBody">The response body.</param>
-/// <param name="pText">choices[0].message.content.</param>
-/// <param name="pModel">The response's model field ('' when absent).</param>
-/// <returns>False when the body is not a chat completion.</returns>
-function ParseChatResponse(const pBody: string; out pText, pModel: string): Boolean;
-
-/// <summary>The label line every place carries.</summary>
-/// <param name="pModel">The model the endpoint reported.</param>
-/// <param name="pHost">The endpoint host.</param>
-/// <param name="pDate">yyyy-mm-dd.</param>
-/// <param name="pFactsSha">The 12 first hex digits of the facts.json SHA-256.</param>
-/// <returns>'AI-written description -- ...  Not verified by drag-lint; the chart is the fact.'</returns>
-function AiLabelLine(const pModel, pHost, pDate, pFactsSha: string): string;
 
 /// <summary>Describes one chart bundle: request, answer, validation, files.</summary>
 /// <param name="pBundleDir">A bundle folder holding facts.json.</param>
@@ -352,6 +332,9 @@ begin
   Result:= Trim(GetEnvironmentVariable(AI_KILL_SWITCH_ENV)) = '0';
 end;
 
+/// <summary>Whether an endpoint host is this machine.</summary>
+/// <param name="pHost">A host from AiUrlHost.</param>
+/// <returns>True for localhost, 127.x.x.x and ::1.</returns>
 function IsLoopbackHost(const pHost: string): Boolean;
 begin
   Result:= (pHost = 'localhost') or (pHost = '::1') or (pHost = '127.0.0.1') or pHost.StartsWith('127.');
@@ -600,6 +583,11 @@ begin
   end;
 end;
 
+/// <summary>Reads the answer out of an OpenAI-compatible chat response.</summary>
+/// <param name="pBody">The response body.</param>
+/// <param name="pText">choices[0].message.content.</param>
+/// <param name="pModel">The response's model field ('' when absent).</param>
+/// <returns>False when the body is not a chat completion.</returns>
 function ParseChatResponse(const pBody: string; out pText, pModel: string): Boolean;
 begin
   Result:= False;
@@ -617,10 +605,10 @@ begin
       Exit;
     (Root as TJSONObject).TryGetValue<string>('model', pModel);
     var Choices: TJSONArray:= nil;
-    if (Root as TJSONObject).TryGetValue<TJSONArray>('choices', Choices) and (Choices.Count > 0) and (Choices.Items[0] is TJSONObject) then
+    if (Root as TJSONObject).TryGetValue<TJSONArray>('choices', Choices) and (Choices.Count > 0) and (Choices[0] is TJSONObject) then
     begin
       var Msg: TJSONObject:= nil;
-      if (Choices.Items[0] as TJSONObject).TryGetValue<TJSONObject>('message', Msg) then
+      if (Choices[0] as TJSONObject).TryGetValue<TJSONObject>('message', Msg) then
         Result:= Msg.TryGetValue<string>('content', pText);
     end;
   finally
@@ -628,6 +616,12 @@ begin
   end;
 end;
 
+/// <summary>The label line every place carries.</summary>
+/// <param name="pModel">The model the endpoint reported.</param>
+/// <param name="pHost">The endpoint host.</param>
+/// <param name="pDate">yyyy-mm-dd.</param>
+/// <param name="pFactsSha">The 12 first hex digits of the facts.json SHA-256.</param>
+/// <returns>'AI-written description -- ...  Not verified by drag-lint; the chart is the fact.'</returns>
 function AiLabelLine(const pModel, pHost, pDate, pFactsSha: string): string;
 begin
   Result:= Format('AI-written description -- %s via %s, %s, facts %s, prompt %s. Not verified by drag-lint; the chart is the fact.',

@@ -5,7 +5,6 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.StrUtils
   , System.IOUtils
   , System.Hash
   , System.DateUtils
@@ -14,11 +13,7 @@ uses
   , System.SyncObjs             { 1.71 PARWALK: TEvent }
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
-  , DRagLint.Core    .Encoding
-  , DRagLint.Index   .Glob
   , DRagLint.Index   .IgnoreFiles
-  , DRagLint.Parser  .DocComments
-  , DRagLint.Preprocess         { PP-Task-9: in-process directive preprocessor }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
   , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TSymbolFactsPending in TFileExtract, TUiTouch in THeldUiFacts }  // dl:ok uses-global-census@fc76 -- REVIEWED 2026-12-20 INT21: FIELD_RW_CAP is the cap the facts-inherited pass must share with the analyser
@@ -1260,7 +1255,12 @@ procedure SetIndexMemoryManagerName(const AName: string);
 implementation
 
 uses
-  DRagLint.Core.FileTime
+  DRagLint.Preprocess { PP-Task-9: in-process directive preprocessor }
+  , DRagLint.Parser.DocComments
+  , DRagLint.Index.Glob
+  , DRagLint.Core.Encoding
+  , System.StrUtils
+  , DRagLint.Core.FileTime
   , DRagLint.Core.FormText         { 2.7 EXTR27: the text of a binary form, a large form without its pictures }
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
@@ -1876,10 +1876,10 @@ begin
     SelfCheckExpect(SelfCheckSig(Loops[I]) = SelfCheckSig(AFacts.LoopFacts[I]), 'loop_facts row', AFilePath);
   for I:= 0 to High(Cla) do
     SelfCheckExpect(SelfCheckSig(Cla[I]) = SelfCheckSig(AFacts.CallLiteralArgs[I]), 'call_literal_args row', AFilePath);
-  for I:= 0 to High(AFacts.SymbolExtras) do
+  for var Item in AFacts.SymbolExtras do
   begin
-    SelfCheckExpect(ASymbolIds.TryGetValue(AFacts.SymbolExtras[I].SymbolIdx, Sid), 'symbol_extras id', AFilePath);
-    SelfCheckExpect(SelfCheckSig(FStore.GetSymbolExtra(Sid)) = SelfCheckSig(AFacts.SymbolExtras[I]), 'symbol_extras row', AFilePath);
+    SelfCheckExpect(ASymbolIds.TryGetValue(Item.SymbolIdx, Sid), 'symbol_extras id', AFilePath);
+    SelfCheckExpect(SelfCheckSig(FStore.GetSymbolExtra(Sid)) = SelfCheckSig(Item), 'symbol_extras row', AFilePath);
   end;
   SelfCheckExpect(FStore.GetSymbolExtra(-1).ParamIndex = -1, 'symbol_extras default', AFilePath);
   Writeln(Format('%s: ok file=%s dfa=%d loops=%d cla=%d syx=%d', [SELF_CHECK_HOOK, ExtractFileName(AFilePath),
@@ -2009,7 +2009,6 @@ constructor TFieldMap.Create;
 begin
   inherited Create;
   Fields   := TDictionary<string, TAncField>.Create;
-  RankCount:= 0;
 end;
 
 destructor TFieldMap.Destroy;
@@ -2638,26 +2637,25 @@ end;
 function FindDocRegionAbove(ADocRegions: TList<TDocCommentRegion>; ASymStartLine: Integer;
   AAllowGap: Integer; ACaptureLoose: Boolean; const ASymStartLines: TArray<Integer>): TDocCommentRegion;
 var
-  I      : Integer          ;
   Best   : TDocCommentRegion;
   HasBest: Boolean          ;
 begin
   HasBest:= False;
   // ADocRegions is sorted by StartLine ascending.
-  for I:= 0 to ADocRegions.Count - 1 do
+  for var Item in ADocRegions do
   begin
     // Skip loose regions when captureLooseComments is disabled.
-    if (not ACaptureLoose) and (ADocRegions[I].Kind in [dckLooseLine, dckLooseBlock]) then Continue;
+    if (not ACaptureLoose) and (Item.Kind in [dckLooseLine, dckLooseBlock]) then Continue;
     // v(ADP3 T3j review round 1): the window is now the SHARED
     // DocRegionInGapWindow (DRagLint.Core.Model) -- same arithmetic, one
     // declaration. Control flow deliberately unchanged: pick the last region
     // satisfying the window, THEN apply the declaration guard to it below.
-    if DocRegionInGapWindow(ADocRegions[I].EndLine, ASymStartLine, AAllowGap) then
+    if DocRegionInGapWindow(Item.EndLine, ASymStartLine, AAllowGap) then
     begin
-      Best:= ADocRegions[I];
+      Best:= Item;
       HasBest:= True;
     end;
-    if ADocRegions[I].StartLine > ASymStartLine then Break;
+    if Item.StartLine > ASymStartLine then Break;
   end;
   // Intervening-declaration check: reject Best when some OTHER symbol starts
   // strictly between Best.EndLine and ASymStartLine. v(ADP3 T3j review round 1):
@@ -2857,10 +2855,10 @@ begin
   PosSeen:= TDictionary<string, Boolean>.Create;
   OrdMap := TDictionary<Integer, Integer>.Create;
   try
-    for var K:= 0 to High(AParses) do
+    for var Item in AParses do
     begin
       OrdMap.Clear;
-      for var S: TStringExprPartRow in AParses[K].StringExprs do
+      for var S: TStringExprPartRow in Item.StringExprs do
       begin
         if not OrdMap.TryGetValue(S.Ordinal, NewOrd) then
         begin
@@ -2878,7 +2876,7 @@ begin
         Row.Ordinal:= NewOrd;
         SeOut.Add(Row);
       end;
-      for var W: TMemberStringWriteRow in AParses[K].MemberStringWrites do
+      for var W: TMemberStringWriteRow in Item.MemberStringWrites do
       begin
         Key:= 'w' + IntToStr(W.Line) + '|' + IntToStr(W.Col);
         if PosSeen.ContainsKey(Key) then Continue;
@@ -2889,7 +2887,7 @@ begin
           { the expression came from an earlier parse: find its merged ordinal by position. A miss
             keeps -1: TryGetValue writes Default(Integer) = 0, a real ordinal, into its out var. }
           NewOrd:= -1;
-          for var S: TStringExprPartRow in AParses[K].StringExprs do
+          for var S: TStringExprPartRow in Item.StringExprs do
             if S.Ordinal = Row.ExprOrdinal then
             begin
               if not SeSeen.TryGetValue(string.Join('|', [IntToStr(S.Line), IntToStr(S.Col), S.Shape]), NewOrd) then NewOrd:= -1;
@@ -2899,14 +2897,14 @@ begin
         if Row.ExprOrdinal >= 0 then Row.ExprOrdinal:= NewOrd;
         MswOut.Add(Row);
       end;
-      for var C: TCallArgCountRow in AParses[K].CallArgCounts do
+      for var C: TCallArgCountRow in Item.CallArgCounts do
       begin
         Key:= 'c' + IntToStr(C.CallLine) + '|' + IntToStr(C.CallCol);
         if PosSeen.ContainsKey(Key) then Continue;
         PosSeen.Add(Key, True);
         CacOut.Add(C);
       end;
-      for var U: TValueUseRow in AParses[K].ValueUses do
+      for var U: TValueUseRow in Item.ValueUses do
         if PosSeen.TryAdd('u' + IntToStr(U.Line) + '|' + IntToStr(U.Col), True) then UseOut.Add(U);
     end;
     AMerged.StringExprs       := SeOut.ToArray;
@@ -4820,7 +4818,7 @@ var
   SubDirs  : TArray<string>;
   F        : string        ;
   D        : string        ;
-  FBaseName: string        ;
+  FileBase: string        ;
   DBaseName: string        ;
 begin
   if ShouldPruneDir(ADir) then Exit;
@@ -4842,12 +4840,12 @@ begin
         does, for the .md beside its project file (ExpandProjectScope). A folder
         or library walk over a docs-heavy tree stays what it was. }
       if IsTextDocExt(ExtractFileExt(F)) then Continue; { 1.69 GDK-1: .ini / .json / .pdf likewise }
-      FBaseName:= ExtractFileName(F);
+      FileBase:= ExtractFileName(F);
       { v0.45: GlobalExclude + SectionExclude on file base name. }
-      if TGlob.MatchesAny(FBaseName, FWalkFilter.GlobalExclude ) then Continue;
-      if TGlob.MatchesAny(FBaseName, FWalkFilter.SectionExclude) then Continue;
+      if TGlob.MatchesAny(FileBase, FWalkFilter.GlobalExclude ) then Continue;
+      if TGlob.MatchesAny(FileBase, FWalkFilter.SectionExclude) then Continue;
       { v0.45: IncludeOnly allow-list -- skip if non-empty and no match. }
-      if (Length(FWalkFilter.IncludeOnly) > 0) and (not TGlob.MatchesAny(FBaseName, FWalkFilter.IncludeOnly)) then Continue;
+      if (Length(FWalkFilter.IncludeOnly) > 0) and (not TGlob.MatchesAny(FileBase, FWalkFilter.IncludeOnly)) then Continue;
       { v0.45: ignore-file gate (highest precedence). }
       if (FIgnoreStack <> nil) and FIgnoreStack.IsIgnored(F, False) then Continue;
       { 2.10 R6: C / C++ under the name .inc is no Delphi source; it was parsed into garbage and linted. }

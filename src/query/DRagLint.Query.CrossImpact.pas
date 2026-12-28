@@ -19,7 +19,7 @@ unit DRagLint.Query.CrossImpact;
 interface
 
 uses
-  System.SysUtils, System.JSON,
+  System.JSON,
   DRagLint.Core.Model, DRagLint.Index.Plan;
 
 type
@@ -224,6 +224,7 @@ function CrossImpactToText(const pReport: TCrossImpactReport): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Generics.Collections, System.StrUtils,
   DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Storage.Schema, DRagLint.Index.Freshness,  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   DRagLint.Query.Callers, DRagLint.Query.Implementors;

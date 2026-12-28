@@ -73,7 +73,7 @@ begin
     var Flag: TTeamSiteFlag;
     if not FlagOf(Token, Flag) then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, 'Unknown argument: ' + Token, CommandLineWantsJson, 'flag', Token);
+      WriteUnknownOption(Token);
       Exit(EXIT_UNKNOWN_FLAG);
     end;
     var Value:= '';

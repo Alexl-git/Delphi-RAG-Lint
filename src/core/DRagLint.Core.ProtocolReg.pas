@@ -45,95 +45,6 @@ type
     Handler: string;
   end;
 
-/// <summary>The registry root the verb reads and writes.</summary>
-/// <returns>'Software\Classes\draglint' under HKCU, or '&lt;DRAGLINT_PROTOCOL_TEST_ROOT&gt;\Classes\draglint' when that
-/// environment variable is set (tests only; it never changes what a user's command line does).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ProtocolReg.ReadProtocolStatus (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.RegisterProtocol (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.UnregisterProtocol (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.TestRoot</para>
-/// <para>Returns: if Root = '' then REAL_ROOT</para>
-/// <para>Effect-free (proven)</para>
-/// <seealso cref="DRagLint.Core.ProtocolReg.TestRoot"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ProtocolRegistryRoot: string;
-
-/// <summary>Reads the current draglint:// registration.</summary>
-/// <returns>Kind pcNone when the key or its command is absent; pcOurs when the handler file name is
-/// drag-lint-open.exe; pcLegacyPowerShell when the command names Open-DragLintUri.ps1; else pcForeign -- including
-/// a command value that is not a string (Command is then '(a non-string value)').</returns>
-/// <remarks>
-/// Read-only; never raises on a missing key or a non-string value. Both name matches are case-insensitive.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ProtocolReg.RegisterProtocol (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.UnregisterProtocol (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.Classify, DRagLint.Core.ProtocolReg.FirstToken, DRagLint.Core.ProtocolReg.ProtocolRegistryRoot</para>
-/// <para>Touches: registry</para>
-/// <seealso cref="DRagLint.Core.ProtocolReg.Classify"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.FirstToken"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ReadProtocolStatus: TProtocolStatus;
-
-/// <summary>Registers pHandler as the draglint:// handler for the current user.</summary>
-/// <param name="pHandler">Full path of drag-lint-open.exe. Must exist.</param>
-/// <param name="pForce">Accept a path containing '-wt\' and replace a pcForeign registration.</param>
-/// <param name="pDryRun">Report what would be written and write nothing.</param>
-/// <param name="pReport">The lines the verb prints.</param>
-/// <returns>0 written (or would be); 1 refused (foreign without pForce, worktree without pForce); 2 handler missing,
-/// or DRAGLINT_PROTOCOL_TEST_ROOT resolving to or under the real Software\Classes.</returns>
-/// <exception cref="ERegistryException"><!-- drag-lint:auto exc -->cannot open HKCU\</exception>
-/// <remarks>
-/// HKCU only, never HKLM (owner D4). Writes (default)=URL:drag-lint protocol, an empty REG_SZ
-/// "URL Protocol" and shell\open\command\(default)="&lt;handler&gt;" "%1" (REG_SZ). Replacing a
-/// pcLegacyPowerShell registration also deletes the copy %LOCALAPPDATA%\drag-lint\Open-DragLintUri.ps1 that
-/// Register-DragLintProtocol.ps1 installed -- except under DRAGLINT_PROTOCOL_TEST_ROOT, where it is reported as
-/// left in place. A legacy copy that cannot be deleted (locked, read-only) is reported, not raised: the key is
-/// already written and the exit stays 0.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.ToLower/0</para>
-/// <para>Returns: EXIT_SETUP; EXIT_REFUSED; EXIT_OK</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
-/// <para>Mutates: pReport (out)</para>
-/// <para>Touches: file system, registry</para>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.RemoveLegacyCopy"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ShownCommand"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.UnsafeTestRoot"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function RegisterProtocol(const pHandler: string; pForce, pDryRun: Boolean; out pReport: string): Integer;
-
-/// <summary>Removes the draglint:// registration when it is ours or the legacy PowerShell one.</summary>
-/// <param name="pForce">Also remove a pcForeign registration.</param>
-/// <param name="pDryRun">Report what would be removed and remove nothing.</param>
-/// <param name="pReport">The lines the verb prints.</param>
-/// <returns>0 removed, absent, kept (a key with no shell\open\command, without pForce), or would be removed;
-/// 1 refused (pcForeign without pForce); 2 for an unsafe DRAGLINT_PROTOCOL_TEST_ROOT.</returns>
-/// <exception cref="ERegistryException"><!-- drag-lint:auto exc -->cannot delete HKCU\</exception>
-/// <remarks>
-/// The key is deleted recursively. A key that exists but names no command may be another program's and is
-/// kept ('nothing to remove') unless pForce. A legacy registration's copy is deleted with it, under the same
-/// test-root exception as RegisterProtocol.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1</para>
-/// <para>Returns: EXIT_SETUP; EXIT_OK; EXIT_REFUSED</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
-/// <para>Mutates: pReport (out)</para>
-/// <para>Touches: registry</para>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.RemoveLegacyCopy"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.UnsafeTestRoot"/>
-/// <seealso cref="System.SysUtils.Exception.Create"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function UnregisterProtocol(pForce, pDryRun: Boolean; out pReport: string): Integer;
-
 /// <summary>Entry point of `drag-lint protocol`: parses ParamStr(2..) itself (register|unregister|status and flags).</summary>
 /// <returns>The verb's exit code; 2 with usage on stderr for no sub-verb, an unknown sub-verb or an unknown flag.</returns>
 /// <exception cref="ERegistryException"><!-- drag-lint:auto exc -->via DRagLint.Core.ProtocolReg.RegisterProtocol: cannot open HKCU\; via DRagLint.Core.ProtocolReg.UnregisterProtocol: cannot delete HKCU\</exception>
@@ -164,7 +75,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  System.Win.Registry;
+  System.Win.Registry,
+  DRagLint.Core.CliError;
 
 type
   { The verb's flags. tests\autotest\run_docs_sync_guard.ps1 reads PROTOCOL_FLAG_NAMES as the set this
@@ -209,6 +121,18 @@ begin
   Result:= (Root = 'software') or (Root = 'software\classes') or Root.StartsWith('software\classes\');
 end;
 
+/// <summary>The registry root the verb reads and writes.</summary>
+/// <returns>'Software\Classes\draglint' under HKCU, or '&lt;DRAGLINT_PROTOCOL_TEST_ROOT&gt;\Classes\draglint' when that
+/// environment variable is set (tests only; it never changes what a user's command line does).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ProtocolReg.ReadProtocolStatus (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.RegisterProtocol (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.UnregisterProtocol (DRagLint.Core.ProtocolReg.pas)</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.TestRoot</para>
+/// <para>Returns: if Root = '' then REAL_ROOT</para>
+/// <para>Effect-free (proven)</para>
+/// <seealso cref="DRagLint.Core.ProtocolReg.TestRoot"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ProtocolRegistryRoot: string;
 begin
   var Root:= TestRoot;
@@ -244,6 +168,21 @@ begin
   Result:= pcForeign;
 end;
 
+/// <summary>Reads the current draglint:// registration.</summary>
+/// <returns>Kind pcNone when the key or its command is absent; pcOurs when the handler file name is
+/// drag-lint-open.exe; pcLegacyPowerShell when the command names Open-DragLintUri.ps1; else pcForeign -- including
+/// a command value that is not a string (Command is then '(a non-string value)').</returns>
+/// <remarks>
+/// Read-only; never raises on a missing key or a non-string value. Both name matches are case-insensitive.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ProtocolReg.RegisterProtocol (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.UnregisterProtocol (DRagLint.Core.ProtocolReg.pas)</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.Classify, DRagLint.Core.ProtocolReg.FirstToken, DRagLint.Core.ProtocolReg.ProtocolRegistryRoot</para>
+/// <para>Touches: registry</para>
+/// <seealso cref="DRagLint.Core.ProtocolReg.Classify"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.FirstToken"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadProtocolStatus: TProtocolStatus;
 begin
   Result.Command:= '';
@@ -300,6 +239,35 @@ begin
   end;
 end;
 
+/// <summary>Registers pHandler as the draglint:// handler for the current user.</summary>
+/// <param name="pHandler">Full path of drag-lint-open.exe. Must exist.</param>
+/// <param name="pForce">Accept a path containing '-wt\' and replace a pcForeign registration.</param>
+/// <param name="pDryRun">Report what would be written and write nothing.</param>
+/// <param name="pReport">The lines the verb prints.</param>
+/// <returns>0 written (or would be); 1 refused (foreign without pForce, worktree without pForce); 2 handler missing,
+/// or DRAGLINT_PROTOCOL_TEST_ROOT resolving to or under the real Software\Classes.</returns>
+/// <exception cref="ERegistryException"><!-- drag-lint:auto exc -->cannot open HKCU\</exception>
+/// <remarks>
+/// HKCU only, never HKLM (owner D4). Writes (default)=URL:drag-lint protocol, an empty REG_SZ
+/// "URL Protocol" and shell\open\command\(default)="&lt;handler&gt;" "%1" (REG_SZ). Replacing a
+/// pcLegacyPowerShell registration also deletes the copy %LOCALAPPDATA%\drag-lint\Open-DragLintUri.ps1 that
+/// Register-DragLintProtocol.ps1 installed -- except under DRAGLINT_PROTOCOL_TEST_ROOT, where it is reported as
+/// left in place. A legacy copy that cannot be deleted (locked, read-only) is reported, not raised: the key is
+/// already written and the exit stays 0.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.ToLower/0</para>
+/// <para>Returns: EXIT_SETUP; EXIT_REFUSED; EXIT_OK</para>
+/// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <para>Mutates: pReport (out)</para>
+/// <para>Touches: file system, registry</para>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.RemoveLegacyCopy"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ShownCommand"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.UnsafeTestRoot"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RegisterProtocol(const pHandler: string; pForce, pDryRun: Boolean; out pReport: string): Integer;
 begin
   pReport:= '';
@@ -354,6 +322,31 @@ begin
   Result:= EXIT_OK;
 end;
 
+/// <summary>Removes the draglint:// registration when it is ours or the legacy PowerShell one.</summary>
+/// <param name="pForce">Also remove a pcForeign registration.</param>
+/// <param name="pDryRun">Report what would be removed and remove nothing.</param>
+/// <param name="pReport">The lines the verb prints.</param>
+/// <returns>0 removed, absent, kept (a key with no shell\open\command, without pForce), or would be removed;
+/// 1 refused (pcForeign without pForce); 2 for an unsafe DRAGLINT_PROTOCOL_TEST_ROOT.</returns>
+/// <exception cref="ERegistryException"><!-- drag-lint:auto exc -->cannot delete HKCU\</exception>
+/// <remarks>
+/// The key is deleted recursively. A key that exists but names no command may be another program's and is
+/// kept ('nothing to remove') unless pForce. A legacy registration's copy is deleted with it, under the same
+/// test-root exception as RegisterProtocol.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1</para>
+/// <para>Returns: EXIT_SETUP; EXIT_OK; EXIT_REFUSED</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
+/// <para>Mutates: pReport (out)</para>
+/// <para>Touches: registry</para>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ProtocolRegistryRoot"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.RemoveLegacyCopy"/>
+/// <seealso cref="DRagLint.Core.ProtocolReg.UnsafeTestRoot"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function UnregisterProtocol(pForce, pDryRun: Boolean; out pReport: string): Integer;
 begin
   pReport:= '';
@@ -457,7 +450,7 @@ begin
     else if (Flag = PROTOCOL_FLAG_NAMES[pfForce]) and (Verb <> 'status') then Force:= True
     else if (Flag = PROTOCOL_FLAG_NAMES[pfDryRun]) and (Verb <> 'status') then DryRun:= True
     else if (Flag = PROTOCOL_FLAG_NAMES[pfJson]) and (Verb = 'status') then Json:= True
-    else Exit(UsageError('unknown flag for ' + Verb + ': ' + Flag));
+    else Exit(UsageError(UnknownOptionText(Flag, 'protocol ' + Verb)));
     Inc(I);
   end;
   var Report: string;

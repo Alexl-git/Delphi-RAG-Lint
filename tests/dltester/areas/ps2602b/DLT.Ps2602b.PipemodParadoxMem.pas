@@ -124,7 +124,7 @@ begin
   var Seen: Int64:= WalkRows(OutFile, EndRows, Messages);
   pRec.Add(CHECKS[2], (EndRows = BIG_ROWS) and (Seen = BIG_ROWS), Format('read-end=%d seen=%d%s', [EndRows, Seen, Messages]));
   var Shown: string:= Format('peak %.1f MiB, generated in %d s', [Peak / MIB, Made.ElapsedMs div MSecsPerSec], TFormatSettings.Invariant);
-  TDUnitX.CurrentRunner.Log(TLogLevel.Information, 'C-MEM ' + Shown);
+  System.Writeln(ErrOutput, 'DLT.Note: C-MEM ' + Shown);
   pRec.Add(CHECKS[3], Peak > PEAK_FLOOR, Shown);
   pRec.Add(CHECKS[4], (Peak > 0) and (Peak < PEAK_BOUND), Shown);
 end;

@@ -1,6 +1,6 @@
 unit DLT.T3s11.VmPolishGuard;
 
-/// <summary>Twin of run_vm_polish_guard.ps1 (bug-fix wave 1.31.5 lane 1, found on a clean Delphi-5 VM). V-A: a binary .dfm (FF 0A 00 'THTTPSERVER' 00 ... 'TPF0') and a bare TPF0 stream must be reported with TDFMParser's own diagnostic ("binary DFM (TPF0) -- save as Text DFM ...") and NOT as "parse error (1,1)". V-B: `index` must not write "FTS5 probe: AVAILABLE" to stderr. Controls: P1 a TEXT dfm in the same folder is indexed with no diagnostic, P2 the binary dfm is still not indexed as a form (no rows). lint / lint-all must not crash on the binary dfm.</summary>
+/// <summary>Twin of run_vm_polish_guard.ps1 (bug-fix wave 1.31.5 lane 1, found on a clean Delphi-5 VM). V-A: a binary .dfm (FF 0A 00 'THTTPSERVER' 00 ... 'TPF0') and a bare TPF0 stream must be reported with TDFMParser's own diagnostic ("binary DFM (TPF0) -- save as Text DFM ...") and NOT as "parse error (1,1)". V-B: `index` must not write "FTS5 probe: AVAILABLE" to stderr. Controls: P1 a TEXT dfm in the same folder is indexed with no diagnostic, P2 the binary dfm is still not indexed as a form (no rows). lint / lint-all must not crash on the binary dfm; since 2.11 lint-all names the damaged form file and ends with exit code 2.</summary>
 /// <remarks>11 runner checks -> 11 tests, 1:1 (ids = the runner's Check names). The three form files and their units are built in the scratch folder byte for byte as the runner does; every engine call is a SPAWNED engine (stdout and stderr kept apart for the V-B check, merged where the runner merges with 2&gt;&amp;1). The runner's lint-all writes its report to a file under TEMP; the twin writes it into the scratch folder. Category t3s11.</remarks>
 
 interface
@@ -107,7 +107,8 @@ begin
     var Lo: TDLProcResult:= TT3.Go(Fx, ['lint', TPath.Combine(Src, 'uBinForm.dfm'), '--db', Db]);
     FRec.Add(ID_LINT, (Lo.ExitCode < 2) and not C4Rx(Lo.Both, 'EEncodingError|Exception'), Lo.Both);
     var La: TDLProcResult:= TT3.Go(Fx, ['lint-all', '--output', Fx.P('lintall.txt'), '--db', Db]);
-    FRec.Add(ID_LINTALL, (La.ExitCode < 2) and not C4Rx(La.Both, 'EEncodingError|Exception'), La.Both);
+    { since 2.11 a damaged form file is named and the run does not count as a complete one }
+    FRec.Add(ID_LINTALL, (La.ExitCode = 2) and C4Rx(La.Both, 'file\(s\) not read') and C4Rx(La.Both, 'uTpfForm\.dfm') and not C4Rx(La.Both, 'EEncodingError|Exception'), La.Both);
     FRec.Add(ID_LINTALL_CTL, La.Both.Trim.Length > 0, La.Both);
     FRec.Add(ID_VB, not C4Rx(Se, 'FTS5 probe: AVAILABLE'), Se);
   finally

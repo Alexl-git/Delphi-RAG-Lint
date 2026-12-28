@@ -71,8 +71,7 @@ function FindScm(const pSearch: TScmSearch; const pFiles: TArray<string>): TScmR
 implementation
 
 uses
-  System.StrUtils
-, System.Character
+  System.Character
 , System.Generics.Collections
 , System.Generics.Defaults
 , System.Math
@@ -193,7 +192,7 @@ begin
 end;
 
 { The query compiled as a rule; the caller owns it. Raises EScmQueryError. }
-function CompileScm(const pQuery: string): TQueryRule; // dl:ok function-result-not-set@efc3 -- REVIEWED 2026-12-25: RaiseOuterException never returns
+function CompileScm(const pQuery: string): TQueryRule; // RaiseOuterException never returns
 var
   ErrOff : UInt32       ;
   ErrType: TTSQueryError;

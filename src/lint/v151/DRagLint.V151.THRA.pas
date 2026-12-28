@@ -117,8 +117,7 @@ type
 implementation
 
 uses
-  System.IOUtils
-  , DRagLint.Core.Encoding
+  DRagLint.Core.Encoding
   , DRagLint.V151.THRA.Support
   ;
 

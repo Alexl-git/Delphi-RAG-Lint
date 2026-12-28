@@ -502,17 +502,17 @@ begin
     if (A.NodeType = 'lambda') and Lambda.IsNull then Lambda:= A
     else if ((A.NodeType = 'identifier') or (A.NodeType = 'exprDot')) and RefArg.IsNull then RefArg:= A;
   end;
-  if not Lambda.IsNull then
+  if Lambda.IsNull then
+  begin
+    if RefArg.IsNull or (not RoutineBodyByName(ThrbLeaf(FParsedFile.Canon(RefArg)), Body)) then Exit;
+    Shown:= FParsedFile.Text(RefArg);
+  end
+  else
   begin
     if Callee = 'ttask.run' then Exit;                       // exception-escapes-thread reports it
     Body:= Lambda.ChildByField('body');
     if ThrbGuarded(Body) then Exit;
     Shown:= 'its anonymous method';
-  end
-  else
-  begin
-    if RefArg.IsNull or (not RoutineBodyByName(ThrbLeaf(FParsedFile.Canon(RefArg)), Body)) then Exit;
-    Shown:= FParsedFile.Text(RefArg);
   end;
   if TaskObserved(ACall) then Exit;
   FParsedFile.Emit(ACall, RULE_TASK_EXC, Format('%s runs %s, which has no try..except, and the task is never waited ' +

@@ -14,7 +14,6 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Diagnostics.ParseCache

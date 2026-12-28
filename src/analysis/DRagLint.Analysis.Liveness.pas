@@ -121,7 +121,7 @@ begin
     else
     begin
       CollectReadsAndCallDefs(AItem.Node, ASrc, AVars, Reads, CallDefs);
-      for J := 0 to Reads.Count - 1 do ALive[Reads[J]] := True;
+      for var Item in Reads do ALive[Item] := True;
       for var LItem in CallDefs do ALive[LItem] := True;
     end;
   finally

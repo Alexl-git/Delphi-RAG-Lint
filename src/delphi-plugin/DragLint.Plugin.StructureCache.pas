@@ -233,7 +233,6 @@ uses
   Winapi.Windows
   , System.Classes
   , System.JSON
-  , System.IOUtils
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.Telemetry
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
@@ -348,7 +347,6 @@ var
   Obj      : TJSONObject       ;
   S        : TSymbolInfo       ;
   List     : TList<TSymbolInfo>;
-  i        : Integer           ;
   ParseText: string             ;
   PosOpen  : Integer            ;
   PosClose : Integer            ;
@@ -370,10 +368,10 @@ begin
       if Root is TJSONArray then
       begin
         Arr:= TJSONArray(Root);
-        for i:= 0 to Arr.Count - 1 do
+        for var Item in Arr do
         begin
-          if not (Arr.Items[i] is TJSONObject) then Continue;
-          Obj:= TJSONObject(Arr.Items[i]);
+          if (Item is not TJSONObject) then Continue;
+          Obj:= TJSONObject(Item);
           S:= Default(TSymbolInfo);
           S.KindStr:= Obj.GetValue<string>('kind', '');
           S.Kind:= ParseKind(S.KindStr);

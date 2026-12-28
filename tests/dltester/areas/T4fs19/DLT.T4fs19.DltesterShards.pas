@@ -60,6 +60,10 @@ type
     OwnStation: Boolean;
     /// <summary>The DUnitX filter argument.</summary>
     Argv: string;
+    /// <summary>This shard as one part of its area.</summary>
+    /// <param name="pPart">Which one: 1/2.</param>
+    /// <returns>The part.</returns>
+    function Cut(const pPart: string): TShard;
   end;
 
 const
@@ -70,8 +74,16 @@ const
   GuiArea = 'v170console';
   PlainArea = 'selftest';
   PassPrefix = '[PASS]';
+  PartsId = '(a) an area that is split runs every part from 1 to N, each once';
+  PartsControlId = 'control: a part planned twice and one left out are found';
   FloorId = '(b) no shard is planned with a cap under 60 minutes';
   GuiId = '(d) an area that drives windows gets --own-station, one that does not gets none';
+
+function TShard.Cut(const pPart: string): TShard;
+begin
+  Result:= Self;
+  Result.Argv:= '--include:x --part:' + pPart;
+end;
 
 /// <summary>One `DLBattery.exe run` invocation.</summary>
 function InvokeRunner(const pArgs: array of string): TRunnerOut;
@@ -100,6 +112,49 @@ begin
       S.Argv:= M.Groups[3].Value.Replace(OwnStationArg, '').Trim;
       Result:= Result + [S];
     end;
+  end;
+end;
+
+/// <summary>The plan with the parts of an area joined again: an area that runs as 1/3, 2/3 and 3/3 becomes one shard with the filter of the whole area.</summary>
+/// <param name="pShards">The planned shards.</param>
+/// <param name="pBroken">Filters whose parts are not 1 to N, each once.</param>
+/// <returns>One shard for each area.</returns>
+function JoinParts(const pShards: TArray<TShard>; out pBroken: string): TArray<TShard>;
+begin
+  Result:= nil;
+  pBroken:= '';
+  var PartRx: TRegEx:= TRegEx.Create('^(.*) --part:(\d+)/(\d+)(?::test)?$');
+  var Parts: TDictionary<string, string>:= TDictionary<string, string>.Create;
+  try
+    for var S: TShard in pShards do
+    begin
+      var M: TMatch:= PartRx.Match(S.Argv);
+      if not M.Success then
+      begin
+        Result:= Result + [S];
+        Continue;
+      end;
+      var Whole: string:= M.Groups[1].Value;
+      var Seen: string:= '';
+      if not Parts.TryGetValue(Whole, Seen) then
+      begin
+        var Joined: TShard:= S;
+        Joined.Argv:= Whole;
+        Result:= Result + [Joined];
+      end;
+      Parts.AddOrSetValue(Whole, Seen + M.Groups[2].Value + '/' + M.Groups[3].Value + ' ');
+    end;
+    for var P: TPair<string, string> in Parts do
+    begin
+      var Last: Integer:= StrToInt(P.Value.TrimRight.Split(['/'])[P.Value.CountChar('/')]);
+      var Want: TArray<string>:= [];
+      for var I: Integer:= 1 to Last do
+        Want:= Want + [Format('%d/%d', [I, Last])];
+      if P.Value.TrimRight <> string.Join(' ', Want) then
+        pBroken:= pBroken + P.Key + ' (' + P.Value.TrimRight + ') ';
+    end;
+  finally
+    Parts.Free;
   end;
 end;
 
@@ -171,11 +226,16 @@ begin
     var Shards: TArray<TShard>:= PlanShards(Plan.Lines);
     FRec.Add('(a) --plan-only exits 0', Plan.Code = 0, 'exit=' + IntToStr(Plan.Code));
     FRec.Add('(a) unfiltered plan lists >= 2 shards', Length(Shards) >= 2, 'shards=' + IntToStr(Length(Shards)));
+    var Broken: string;
+    var Areas: TArray<TShard>:= JoinParts(Shards, Broken);
+    FRec.Add(PartsId, (Broken = '') and (Length(Areas) < Length(Shards)), 'shards=' + IntToStr(Length(Shards)) + ' areas=' + IntToStr(Length(Areas)) + ' broken: ' + Broken);
+    JoinParts([Shards[0].Cut('1/2'), Shards[0].Cut('1/2')], Broken);
+    FRec.Add(PartsControlId, Broken <> '', 'nothing said about 1/2 and 1/2');
     var Missing: string:= '';
     for var C: string in Cats do
     begin
       var Hit: Boolean:= False;
-      for var S: TShard in Shards do
+      for var S: TShard in Areas do
         if S.Argv = '--include:' + C then
           Hit:= True;
       if not Hit then
@@ -202,7 +262,7 @@ begin
       end;
       FRec.Add('(a) the catch-all excludes every category', NotExcl = '', 'not excluded: ' + NotExcl);
     end;
-    FRec.Add('(a) shard count = categories + 1 catch-all', Length(Shards) = Cats.Count + 1, 'shards=' + IntToStr(Length(Shards)) + ' categories=' + IntToStr(Cats.Count));
+    FRec.Add('(a) shard count = categories + 1 catch-all', Length(Areas) = Cats.Count + 1, 'areas=' + IntToStr(Length(Areas)) + ' categories=' + IntToStr(Cats.Count));
     var One: TRunnerOut:= InvokeRunner(['--plan-only', '--categories', 'selftest']);
     var OneShards: TArray<TShard>:= PlanShards(One.Lines);
     FRec.Add('control: --categories selftest plans exactly one shard and no catch-all', (One.Code = 0) and (Length(OneShards) = 1) and (OneShards[0].Argv = '--include:selftest'),
@@ -278,7 +338,7 @@ end;
 initialization
   TC4Registry.Add('T1S19ShardsCheck', ['setup: the area sources declare categories', '(a) --plan-only exits 0', '(a) unfiltered plan lists >= 2 shards',
     '(a) an --include shard exists for every category found in the sources', '(a) exactly one catch-all --exclude shard', '(a) the catch-all excludes every category',
-    '(a) shard count = categories + 1 catch-all', 'control: --categories selftest plans exactly one shard and no catch-all',
+    '(a) shard count = categories + 1 catch-all', PartsId, PartsControlId, 'control: --categories selftest plans exactly one shard and no catch-all',
     'control: --include selftest stays ONE filtered shard (the original single-process path)', FloorId, GuiId, '(c) setup: DLTester1.exe exists',
     '(c) setup: an engine exe is available for the ported shard (pass --exe)', '(c) positive control: the single-process run selected tests (N > 0)',
     '(c) the single-process run exits 0', '(c) the sharded run exits 0', '(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total',

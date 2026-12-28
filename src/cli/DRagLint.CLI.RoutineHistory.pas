@@ -251,7 +251,7 @@ begin
   except
     on E: ERoutineHistoryFlag do
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, 'Unknown argument: ' + E.Message, CommandLineWantsJson, 'flag', E.Message);
+      WriteUnknownOption(E.Message);
       Result:= EXIT_UNKNOWN_FLAG;
     end;
     on E: ERoutineHistoryUsage do

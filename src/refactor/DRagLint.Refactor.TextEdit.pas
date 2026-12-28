@@ -816,7 +816,7 @@ implementation
 
 uses
   System.Character, System.StrUtils, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Encoding;
+  DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
   MAX_ASCII = 127;
@@ -959,7 +959,7 @@ begin
           Inc(I, 2);
           Continue;
         end;
-        if not LitAny then SB.Append('''''') else CloseOut;
+        if LitAny then CloseOut else SB.Append('''''');
         SrcIn:= False;
         Inc(I);
         Continue;
@@ -1678,9 +1678,7 @@ begin
         if (AEdit.Line >= 1) and (AEdit.Line <= ALines.Count) then  // dl:ok manual-inrange@c653 -- fixer d8ebefa10 declines this site; a hand InRange rewrite (plus System.Math in uses) is deferred -- SLZ-S10 2026-11-22
         begin
           var S: string:= ALines[AEdit.Line - 1];
-          if not ReplaceEditIsValid(AEdit, S) then
-            Inc(ASkippedEdits)
-          else
+          if ReplaceEditIsValid(AEdit, S) then
           begin
             var C: Integer:= AEdit.Col;
             if C < 1 then C:= 1;
@@ -1689,7 +1687,9 @@ begin
             if EC > Length(S) + 1 then EC:= Length(S) + 1;
             ALines[AEdit.Line - 1]:= Copy(S, 1, C - 1) + AEdit.Text + Copy(S, EC, MaxInt);
             Inc(AApplied);
-          end;
+          end
+          else
+            Inc(ASkippedEdits);
         end
         else
           Inc(ASkippedEdits);   { line does not exist: out of range, never written }
@@ -1944,7 +1944,7 @@ begin
       no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
     { The .bak waits until something changed; OldBytes holds the original. }
-    if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
+    if AWriteBackups then KeepBackup(R.Path, R.OldBytes);
     FailWriteForTests(Touched + 1, R.Path);
     TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
     Inc(Touched);

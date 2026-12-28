@@ -459,7 +459,7 @@ begin
   inherited Destroy;
 end;
 
-procedure Refuse(const pKind, pDetail: string);
+procedure Refuse(const pKind, pDetail: string); noreturn;
 begin
   raise ERefuse.CreateKind(pKind, pDetail);
 end;
@@ -1438,7 +1438,7 @@ begin
             'and a regenerate restores the with -- change the generator, or move the code out of the region', [Row + 1, FGenRegion[Row]]));
       if W.HasError then Refuse(CUwParseError, 'the parser reports an error inside this with');
       Body:= W.ChildByField('body');
-      if Body.IsNull then Refuse(CUwParseError, 'a with with no body');
+      if Body.IsNull then Refuse(CUwParseError, 'a with statement with no body');
       Entities:= nil;
       for var I: Integer:= 0 to W.ChildCount - 1 do
       begin

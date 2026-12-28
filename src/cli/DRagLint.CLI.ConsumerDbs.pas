@@ -182,7 +182,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
-  System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
+  System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
   FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.Project.Resolver, DRagLint.Index.DbSelect;
 
 const

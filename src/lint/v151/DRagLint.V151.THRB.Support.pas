@@ -52,7 +52,6 @@ type
     FPath     : string;
     FSrc      : TBytes;
     FRawSrc   : TBytes;
-    FRoot     : TTSNode;
     FOk       : Boolean;
     FStore    : ISymbolStore;
     FLibStore : ISymbolStore;
@@ -565,8 +564,7 @@ begin
   FSrc   := PF.Src;
   FRawSrc:= PF.RawSrc;
   if Length(FRawSrc) = 0 then FRawSrc:= FSrc;
-  FRoot:= PF.Tree.RootNode;
-  Flatten(FRoot);
+  Flatten(PF.Tree.RootNode);
   for var N: TTSNode in FNodes do
     if N.NodeType = 'declType' then CollectClass(N)
     else if N.NodeType = 'declVars' then CollectGlobals(N);

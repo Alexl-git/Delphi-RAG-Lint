@@ -209,9 +209,9 @@ begin
     ACtx.ReplyError(AId, ERR_INVALID_PARAMS, Cmd + ': arguments must be [uri, line]');
     Exit;
   end;
-  var Path: string:= ACtx.FileFromUri(Args.Items[0].Value);
-  if Cmd = CMD_EXCEPTION_FACTS then ACtx.Reply(AId, ACtx.ExceptionFactsAt(Path, TJSONNumber(Args.Items[1]).AsInt))
-  else ACtx.Reply(AId, ShowCallers(ACtx, Path, TJSONNumber(Args.Items[1]).AsInt));
+  var Path: string:= ACtx.FileFromUri(Args[0].Value);
+  if Cmd = CMD_EXCEPTION_FACTS then ACtx.Reply(AId, ACtx.ExceptionFactsAt(Path, TJSONNumber(Args[1]).AsInt))
+  else ACtx.Reply(AId, ShowCallers(ACtx, Path, TJSONNumber(Args[1]).AsInt));
 end;
 
 initialization

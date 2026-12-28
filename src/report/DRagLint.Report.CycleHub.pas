@@ -14,7 +14,7 @@ unit DRagLint.Report.CycleHub;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, System.JSON,
+  System.Generics.Collections, System.JSON,
   DRagLint.Core.Interfaces, DRagLint.Report.CyclePlan;
 
 type
@@ -168,6 +168,7 @@ procedure AddCycleHubJson(const pReport: TCycleHubReport; const pGroup: TJSONObj
 implementation
 
 uses
+  System.SysUtils,
   System.Generics.Defaults, DRagLint.Core.Model, DRagLint.Index.CallSites;
 
 const

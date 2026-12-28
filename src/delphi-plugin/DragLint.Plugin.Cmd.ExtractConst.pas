@@ -19,8 +19,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.Classes,
-  Vcl.Dialogs,
   ToolsAPI,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.ModuleReload,

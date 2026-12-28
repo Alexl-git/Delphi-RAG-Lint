@@ -8,7 +8,6 @@ uses
   , System.JSON
   , System.Generics.Collections
   , System.SyncObjs
-  , DragLint.Plugin.Telemetry
   ; { TEMP debug telemetry }
 
 type
@@ -265,6 +264,9 @@ function DragLintRuleOf(const pDiags: TArray<TDragLintDiagnostic>): string;
 
 implementation
 
+uses
+  DragLint.Plugin.Telemetry;
+
 function IsDragLintLintSource(const pSource: string): Boolean;
 begin
   Result:= pSource.StartsWith('drag-lint', True) or SameText(pSource, DIAG_SOURCE_LIVE_LINT);
@@ -287,7 +289,10 @@ var
   D                : TDragLintDiagnostic;
   nE, nW, nH, nI   : Integer            ;
 begin
-  nE:= 0; nW:= 0; nH:= 0; nI:= 0;
+  nE:= 0;
+  nW:= 0;
+  nH:= 0;
+  nI:= 0;
   for D in ADiags do
     case D.Severity of
       dlsError  : Inc(nE);
@@ -337,7 +342,6 @@ var
   Arr     : TArray<TDragLintDiagnostic>;
   D       : TDragLintDiagnostic        ;
   DiagsArr: TJSONArray                 ;
-  i       : Integer                    ;
   Obj     : TJSONObject                ;
   RangeObj: TJSONObject                ;
   StartObj: TJSONObject                ;
@@ -346,15 +350,15 @@ var
   List    : TList<TDragLintDiagnostic> ;
   Prev    : TArray<TDragLintDiagnostic>;
 begin
-  if not (AParams is TJSONObject) then Exit;
+  if (AParams is not TJSONObject) then Exit;
   if not (AParams as TJSONObject).TryGetValue<TJSONArray>('diagnostics', DiagsArr) then Exit;
 
   List:= TList<TDragLintDiagnostic>.Create;
   try
-    for i:= 0 to DiagsArr.Count - 1 do
+    for var Item in DiagsArr do
     begin
-      if not (DiagsArr.Items[i] is TJSONObject) then Continue;
-      Obj:= DiagsArr.Items[i] as TJSONObject;
+      if (Item is not TJSONObject) then Continue;
+      Obj:= Item as TJSONObject;
 
       D.Line    := 0;
       D.StartCol:= 0;

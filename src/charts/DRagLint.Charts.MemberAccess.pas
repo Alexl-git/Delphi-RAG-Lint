@@ -35,7 +35,7 @@ unit DRagLint.Charts.MemberAccess;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Core.Interfaces,
+  System.Generics.Collections, DRagLint.Core.Interfaces,
   DRagLint.Charts.Index, // dl:unit DRagLint.Charts.Index accepted -- the resolver, the SQL text escaper and CompareGroupKeys travel with TChartsIndex, so the refusal texts and the sort order cannot drift from the other questions
   DRagLint.Charts.Text;
 
@@ -323,6 +323,7 @@ function CollectMemberAccess(pIndex: TChartsIndex; const pStore: ISymbolStore; c
 implementation
 
 uses
+  System.SysUtils,
   System.Classes, System.Generics.Defaults, DRagLint.Query.Callers, DRagLint.Charts.Question,
   DRagLint.Charts.PsSort, DRagLint.Charts.Sql;
 

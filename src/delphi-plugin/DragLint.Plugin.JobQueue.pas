@@ -74,12 +74,6 @@ type
   TJobPreRun = TProc;                  { UI thread, before the process starts }
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas)</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
-  TJobLine   = TProc<string>;          { worker thread, per output line }
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas), DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne (DragLint.Plugin.JobQueue.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -101,7 +95,6 @@ type
     TimeoutMs  : Integer   ;
     Streaming  : Boolean   ; { true -> RunCaptureStreaming + % parse; false -> RunCaptureStdout }
     OnPreRun   : TJobPreRun;
-    OnLine     : TJobLine  ;
     OnDone     : TJobDone  ;
     { true -> a USER-started job that edits source (Fix it / Fix all): counted
       by JobQueueBusy from Enqueue until it is superseded, cancelled, or has
@@ -466,7 +459,7 @@ var
   /// <summary>Runs what follows a job: OnDone and GReindexDoneHook. nil = at once, inside the synchronising of the threads.</summary>
   /// <remarks>The plugin sets RunInMessageLoop: an OnDone may open a box, and a box inside the synchronising can stop RAD
   /// Studio.</remarks>
-  GJobQueueDoneRunner: TProc<TProc> = nil;  // dl:ok mutable-global-variable@0ab0 -- REVIEWED 2026-12-27 W5-5: the plugin sets it once at start, like the hooks beside it
+  GJobQueueDoneRunner: TProc<TProc> = nil;  // the plugin sets it once at start, like the hooks beside it
 
 { Called on the MAIN thread when the count of live Busy jobs goes 0 -> 1 (True)
   and 1 -> 0 (False). The plugin sets the IDE's wait cursor here, so a user does
@@ -546,7 +539,6 @@ const
     under this; anything slower is abandoned rather than holding bds.exe open. }
   JOB_QUEUE_JOIN_MS = 2000;
 
-const
   { How long the worker sleeps between re-checks while the engine is held.
     Short enough that a released hold is picked up promptly, long enough
     that a 120 s hold costs 24 cheap file stats rather than thousands.
@@ -652,8 +644,6 @@ begin
   FWake    := TEvent.Create(nil, False { auto-reset }, False, '');
   FCancel  := TEvent.Create(nil, True { manual-reset }, False, '');
   FRunCancel:= TEvent.Create(nil, True { manual-reset }, False, '');
-  FShutdown:= False;
-  FDeferredLogged:= False;
   FHeldDbs := TList<string>.Create;
   FState.Running   := False;
   FState.Percent   := -1;
@@ -885,7 +875,7 @@ begin
   if not Assigned(GJobQueueDeferredHook) then Exit;
   try
     GJobQueueDeferredHook(AText);
-  except  // dl:ok try-except-swallowed@84ab -- this IS the log channel; a hook that raises is disabled, not retried
+  except  // this IS the log channel; a hook that raises is disabled, not retried
     on E: Exception do GJobQueueDeferredHook:= nil;
   end;
 end;
@@ -952,15 +942,14 @@ begin
             P:= Pos('%', ALine);
             if P > 1 then
             begin
-              E:= P - 1; B:= E;
+              E:= P - 1;
+              B:= E;
               while (B >= 1) and CharInSet(ALine[B], ['0'..'9']) do Dec(B);
               Pct:= StrToIntDef(Copy(ALine, B + 1, E - B), -1);
               Phase:= Trim(Copy(ALine, P + 1, MaxInt));
             end;
           end;
           if Pct >= 0 then SetPercent(Pct, Phase);
-          if Assigned(AJob.OnLine) then
-            try AJob.OnLine(ALine) except end;
         end,
         ExitCode, AJob.TimeoutMs, FCancel.Handle);
       Output:= SB.ToString;
@@ -1130,7 +1119,7 @@ begin
         try
           GJobQueueDeferredHook(Format('JobQueue: deferred "%s" (key %s) -- engine held for %ds',
                                        [ATitle, AKey, SecsLeft]));
-        except  // dl:ok try-except-swallowed@31eb -- this IS the log channel; a hook that raises is disabled below, not retried
+        except  // this IS the log channel; a hook that raises is disabled below, not retried
           { A LOGGING hook that raises cannot be reported anywhere -- this IS
             the reporting channel -- so it is DISABLED rather than swallowed
             and retried. A hook that threw once will throw on every deferral,

@@ -247,6 +247,7 @@ type
     FNProp       : string;
     FNCol        : string;
     FOneIndex    : Boolean;
+    FDoubt       : string;   { why the server index looks wrong; '' = it does not }
     FReadsTexts  : Boolean;  { there is no DataService to look up: the SQL texts of the programs are read }
     FNoScripts   : Boolean;
     FResolver    : TTraceAnchorResolver;
@@ -310,6 +311,16 @@ end;
 function DataServiceClassCount(pIndex: TChartsIndex): Integer;
 begin
   Result:= CountOf(pIndex, 'SELECT COUNT(*) AS n FROM symbols WHERE kind = ''class'' AND name GLOB ''TDataService_*_SERVER''');
+end;
+
+{ whether a program has any SQL: a statement in a text, or a component of a form with SQL or a table name }
+function HasSql(pIndex: TChartsIndex): Boolean;
+const
+  SQL_ANY = 'SELECT COUNT(*) AS n FROM (SELECT 1 FROM string_literals WHERE (kind = ''dfm-prop'' AND (owner_name LIKE ''%SQL%'' OR owner_name = ''TableName'')) ' +
+    'OR LTRIM(text) LIKE ''SELECT %'' OR LTRIM(text) LIKE ''INSERT INTO %'' OR LTRIM(text) LIKE ''UPDATE %'' OR LTRIM(text) LIKE ''DELETE FROM %'' ' +
+    'OR LTRIM(text) LIKE ''MERGE INTO %'' OR LTRIM(text) LIKE ''EXECUTE %'' OR LTRIM(text) LIKE ''WITH %'' LIMIT 1)';
+begin
+  Result:= CountOf(pIndex, SQL_ANY) > 0;
 end;
 
 { Get-RowAnchors: "Label:Line" of every anchored row }
@@ -510,6 +521,8 @@ begin
   FOlSrv:= OrmLinksState(FSrvIndex);
   FNDsClasses:= DataServiceClassCount(FSrvIndex);
   FReadsTexts:= FOneIndex or (FNDsClasses = 0);
+  if not FOneIndex and (FNDsClasses = 0) and not HasSql(FSrvIndex) then
+    FDoubt:= Format('this index looks like no server program: %s has no SQL text and no server class. Is --server-db right?', [ExtractFileName(FSrvDb)]);
   if not FOneIndex and (DataServiceClassCount(FIndex) > 0) then
     raise EChartsQuestion.CreateFmt('lands-where: %s holds TDataService_<T>_SERVER classes, so it is a SERVER index -- -DbPath takes the CLIENT ' +
       'clone (the ORM classes and the DFM bindings); the SERVER clone goes in -ServerDbPath', [FDbPath]);
@@ -1607,6 +1620,8 @@ end;
 { the focus rows of an answer from SQL texts: where it looked, and what it did not see }
 procedure TLandsWhereChart.FocusOfTexts(pHtml: TStringBuilder);
 begin
+  if FDoubt <> '' then
+    AddDisclosureRow(pHtml, FDoubt, LINE_INK);
   if FOneIndex then
     AddDisclosureRow(pHtml, 'one program: its own SQL texts, form files and datasets are read for the write and the read path', LINE_INK)
   else
@@ -1781,6 +1796,7 @@ begin
 
   var Msgs: TArray<string>;
   Result.Layout:= DotLayout(pArgs.Dot, FSb.ToString, pOutDir, 'landswhere_' + TRegEx.Replace(FSel, '[^A-Za-z0-9]', '_'), Msgs);
+  Result.Warning:= FDoubt;
   Result.LeftCount:= Length(FSrvWrite) + Length(FSrvRead) + Length(FSrvOther);
   Result.RightCount:= Length(FTrigRows);
   if FReadsTexts then

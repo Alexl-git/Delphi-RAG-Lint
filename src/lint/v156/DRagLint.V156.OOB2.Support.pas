@@ -9,8 +9,7 @@ unit DRagLint.V156.OOB2.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -88,6 +87,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.StrUtils
   , FireDAC.Comp.Client

@@ -141,10 +141,8 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.Generics.Defaults
-  , System.IOUtils
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Lint.Config
