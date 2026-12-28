@@ -103,8 +103,8 @@ type
   /// tree-sitter AST only; no symbol-store or DB is required.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDeadCodeChecker = class
@@ -202,15 +202,15 @@ type
     /// Thread-safe if the parse cache is thread-safe for the caller's pattern;
     /// the checker itself has no shared mutable state.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AnsiChar, ArgsHaveNoEncoding, Byte, CallReceiverField, CharInSet, CheckBooleanFlagParam, CheckUnusedParams, ClassifyRefs, ClassImplementsInterface, ClassIsDfmStreamed (+120 more)</para>
-    /// <para>Returns: nil; Deduped.ToArray</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 3458 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: AfterDot, AKeep, AnsiChar, ArgsHaveNoEncoding, Asks, AtomicIncrement, BareInReach, BranchText, Byte, CallOnlyReads (+191 more)</para>
+    /// <para>Returns: False; StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1])); (AClass = '') or Walk(PF.Tree.RootNode); (OpKind &lt;&gt; 'kXor') and Flat(N); ((Reader.Descends(Cls, 'TStrings') = tdYes) or (Reader.Descends(Cls, 'TStringList') = tdYes)); Cur.IsNull and (not Routine.IsNull) and UsesIn(Routine, False)</para>
+    /// <para>Complexity: 45 (cyclomatic, outer body), 4498 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.AddLongLineFindings"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckPublicWritableFields"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckReferencedNeverSet"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CollectAddrTaken"/>
-    /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CollectAddrTakenFromDeadBranches"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; AMinCaseBranches: Integer = 2;

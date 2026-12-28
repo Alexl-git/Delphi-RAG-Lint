@@ -40,8 +40,8 @@ type
   /// LintRuleWants(rule, LINT_GATE_LIFETIME_SHAPE); every rule is OFF by default, so the post-filter
   /// drops the findings unless the rule was asked for.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLifetimeShapeChecker = class
@@ -56,7 +56,7 @@ type
     /// <returns>One finding per violation; empty when clean or unparsable.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.LifetimeShapeChecks.TShapeRun.CheckBoundRefs, DRagLint.Diagnostics.LifetimeShapeChecks.TShapeRun.Create, DRagLint.Diagnostics.LifetimeShapeChecks.TShapeRun.Findings, DRagLint.Diagnostics.LifetimeShapeChecks.TShapeRun.Run, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; Run.Findings</para>
     /// <para>Directives: static</para>

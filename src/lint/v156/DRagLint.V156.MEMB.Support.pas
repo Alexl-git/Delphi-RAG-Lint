@@ -150,13 +150,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.CheckCall (DRagLint.V156.MEMB.Support.pas), DRagLint.V156.MEMB.Support.TMembRun.FreshClass (DRagLint.V156.MEMB.Support.pas), DRagLint.V156.MEMB.Support.TMembRun.VariableClass (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory, DRagLint.Lint.InReach.CategoryInReach, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Reads: FCategories, FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory"/>
+    /// <seealso cref="DRagLint.Lint.InReach.CategoryInReach"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.Format"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Category(const AType: string; AFileId: Int64): TTypeCategory;
@@ -168,13 +168,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.OwnedByComponent (DRagLint.V156.MEMB.Support.pas), DRagLint.V156.MEMB.Support.TMembRun.ReferenceCounted (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory, DRagLint.Core.Interfaces.ISymbolStore.UnresolvedAncestorNames, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory, DRagLint.Core.Interfaces.ISymbolStore.UnresolvedAncestorNames, DRagLint.Lint.InReach.CategoryInReach, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsDescendantOf"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeCategory"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.UnresolvedAncestorNames"/>
+    /// <seealso cref="DRagLint.Lint.InReach.CategoryInReach"/>
     /// <seealso cref="System.StrUtils.MatchText"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Descends(const AClass, AAncestor: string): TMembAnswer;
@@ -184,11 +184,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.ReferenceCounted (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors, DRagLint.Lint.InReach.ClassInReach</para>
     /// <para>Reads: FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetTransitiveAncestors"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.ResolveTypeNameToClass"/>
+    /// <seealso cref="DRagLint.Lint.InReach.ClassInReach"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Callee"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.CalleeOnlyReads"/>
     /// <!-- drag-lint:auto END -->
@@ -255,7 +255,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.CheckFresh (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.LastName, DRagLint.V156.MEMB.Support.NodeText, DRagLint.V156.MEMB.Support.ReadOnlyUse, DRagLint.V156.MEMB.Support.RoutineAt, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent (+10 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.LastName, DRagLint.V156.MEMB.Support.NodeText, DRagLint.V156.MEMB.Support.ReadOnlyUse, DRagLint.V156.MEMB.Support.RoutineAt, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Create/0 (+10 more)</para>
     /// <para>Reads: FReadOnly, FCtx</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -275,7 +275,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.CheckInterface (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.DeclaredType, DRagLint.V156.MEMB.Support.Declares, DRagLint.V156.MEMB.Support.Enclosing, DRagLint.V156.MEMB.Support.LastName, DRagLint.V156.MEMB.Support.TMembRun.Category, DRagLint.V156.MEMB.Support.TMembRun.ReferenceCounted, DRagLint.V156.MEMB.Support.TMembRun.Text, DRagLint.V156.MEMB.Support.WithoutGenerics, System.Generics.Collections.TEnumerator.DoGetCurrent (+7 more)</para>
+    /// <para>Calls: DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.DeclaredType, DRagLint.V156.MEMB.Support.Declares, DRagLint.V156.MEMB.Support.Enclosing, DRagLint.V156.MEMB.Support.LastName, DRagLint.V156.MEMB.Support.TMembRun.Category, DRagLint.V156.MEMB.Support.TMembRun.ReferenceCounted, DRagLint.V156.MEMB.Support.TMembRun.Text, DRagLint.V156.MEMB.Support.WithoutGenerics, System.Generics.Collections.TList.Create/0 (+7 more)</para>
     /// <para>Reads: FSrc, FCtx</para>
     /// <seealso cref="DRagLint.V156.MEMB.Support.AddUses"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.DeclaredType"/>
@@ -340,14 +340,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.Support.TMembRun.CheckStoredIndexes (DRagLint.V156.MEMB.Support.pas)</para>
-    /// <para>Calls: Default, DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.CalleeName, DRagLint.V156.MEMB.Support.Declares, DRagLint.V156.MEMB.Support.Enclosing, DRagLint.V156.MEMB.Support.InLoop, DRagLint.V156.MEMB.Support.LowerText, DRagLint.V156.MEMB.Support.SameNode, DRagLint.V156.MEMB.Support.TMembRun.Emit, DRagLint.V156.MEMB.Support.TMembRun.Text (+15 more)</para>
-    /// <para>Complexity: 19 (cyclomatic, outer body), 27 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Lint.QueryShapes.IsHarmlessShape, DRagLint.V156.MEMB.Support.AddUses, DRagLint.V156.MEMB.Support.CalleeName, DRagLint.V156.MEMB.Support.Declares, DRagLint.V156.MEMB.Support.Enclosing, DRagLint.V156.MEMB.Support.InLoop, DRagLint.V156.MEMB.Support.LowerText, DRagLint.V156.MEMB.Support.SameNode, DRagLint.V156.MEMB.Support.TMembRun.Emit (+16 more)</para>
+    /// <para>Complexity: 20 (cyclomatic, outer body), 28 lines (full implementation)</para>
     /// <para>Reads: FSrc</para>
+    /// <seealso cref="DRagLint.Lint.QueryShapes.IsHarmlessShape"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.AddUses"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.CalleeName"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.Declares"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.Enclosing"/>
-    /// <seealso cref="DRagLint.V156.MEMB.Support.InLoop"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckStoredIndex(const AAssign: TTSNode);
@@ -390,12 +390,12 @@ type
     /// or has no body in the index, or the class ancestry cannot be decided.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.TV156MEMBRules.CheckFile (DRagLint.V156.MEMB.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMB.Support.TMembRun.CheckCall, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.V156.MEMB.Support.TMembRun.CheckCall, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FCtx, FCalls</para>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.CheckCall"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Callee"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -406,12 +406,12 @@ type
     /// Syntax tree only. Silent when the assignment stands in a loop.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMB.TV156MEMBRules.CheckFile (DRagLint.V156.MEMB.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMB.Support.TMembRun.CheckStoredIndex, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.V156.MEMB.Support.TMembRun.CheckStoredIndex, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FAssigns</para>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.CheckStoredIndex"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.V156.MEMB.Support.TMembRun.Callee"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

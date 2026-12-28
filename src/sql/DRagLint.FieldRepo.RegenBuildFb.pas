@@ -121,14 +121,15 @@ function RunRegenBuild(const pOptions: TRgBuildOptions; const pLog: TProc<string
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuild (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.JournalLine, DRagLint.FieldRepo.RegenBuild.JournalOwnsTarget, DRagLint.FieldRepo.RegenBuild.TargetRefusal, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.Now, System.SysUtils.TEncoding.GetASCII</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenBuild.ConnDatabase, DRagLint.FieldRepo.RegenBuild.JournalLine, DRagLint.FieldRepo.RegenBuild.JournalOwnsTarget, DRagLint.FieldRepo.RegenBuild.TargetRefusal, DRagLint.FieldRepo.RegenBuildFb.AddJournalLine, DRagLint.FieldRepo.RegenBuildFb.OldJournalText, DRagLint.FieldRepo.RegenPlan.CheckPlanDir, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.Now, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: ExpandFileName(ConnDatabase(pTarget))</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.ConnDatabase"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.JournalLine"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.JournalOwnsTarget"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenBuild.TargetRefusal"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenPlan.CheckPlanDir"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.AddJournalLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DiscardRegenTarget(const pPlanDir, pTarget: string): string;

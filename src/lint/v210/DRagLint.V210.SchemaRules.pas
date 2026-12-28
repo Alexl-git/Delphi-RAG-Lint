@@ -17,8 +17,8 @@ type
   /// <remarks>
   /// Stateless; class methods only.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV210SchemaRules = class

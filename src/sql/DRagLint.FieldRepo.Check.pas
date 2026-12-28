@@ -123,6 +123,7 @@ function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<strin
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Check.CountSeverity, DRagLint.FieldRepo.Check.SeverityName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: VRoot.ToJSON</para>
+/// <seealso cref="DRagLint.FieldRepo.Check.CountSeverity"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.SeverityName"/>
 /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
 /// <seealso cref="System.JSON.TJSONArray.AddElement"/>

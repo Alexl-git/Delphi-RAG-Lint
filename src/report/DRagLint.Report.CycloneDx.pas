@@ -92,18 +92,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Sbom.Execute (DRagLint.CLI.Sbom.pas)</para>
-    /// <para>Calls: Default, DRagLint.Report.CycloneDx.ReadRow, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3 (+6 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Report.CycloneDx.ReadRow, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue (+7 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Reads: FRows   Writes: FRows</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: pError (out)</para>
-    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
     /// <seealso cref="DRagLint.Report.CycloneDx.ReadRow"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LoadFromFile(const pPath: string; out pError: string): Boolean;
@@ -226,7 +225,7 @@ type
   /// <remarks>
   /// Owns its lists. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.LoadMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteVex (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.TSbomRun.Create (DRagLint.CLI.Sbom.pas) (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.LoadMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteMap (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.NoteVex (DRagLint.CLI.Sbom.pas) ?, DRagLint.CLI.Sbom.TSbomRun.Create (DRagLint.CLI.Sbom.pas) (+5 more)</para>
   /// <para>Used in units: DRagLint.CLI.Sbom, DRagLint.Report.CycloneDx</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

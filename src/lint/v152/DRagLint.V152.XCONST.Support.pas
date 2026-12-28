@@ -112,14 +112,14 @@ type
 /// line. Multi-line (''') strings are not recognised.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.XCONST.Support.XcPlan (DRagLint.V152.XCONST.Support.pas), DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile (DRagLint.V152.XCONST.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.V152.XCONST.Support.IsDigitCh, DRagLint.V152.XCONST.Support.IsHexCh, DRagLint.V152.XCONST.Support.IsIdentChar, DRagLint.V152.XCONST.Support.IsIdentStart, DRagLint.V152.XCONST.Support.XcTokenize.Add, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2, System.StrUtils.MatchStr, System.StrUtils.PosEx, System.SysUtils.CharInSet/2</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.TextBlocks.HideTextBlockLines, DRagLint.V152.XCONST.Support.IsDigitCh, DRagLint.V152.XCONST.Support.IsHexCh, DRagLint.V152.XCONST.Support.IsIdentChar, DRagLint.V152.XCONST.Support.IsIdentStart, DRagLint.V152.XCONST.Support.XcTokenize.Add, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2, System.StrUtils.MatchStr, System.StrUtils.PosEx, System.SysUtils.CharInSet/2</para>
 /// <para>Returns: Toks.ToArray</para>
-/// <para>Complexity: 71 (cyclomatic, outer body), 179 lines (full implementation)</para>
+/// <para>Complexity: 71 (cyclomatic, outer body), 180 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlockLines"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.IsDigitCh"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.IsHexCh"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.IsIdentChar"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.IsIdentStart"/>
-/// <seealso cref="DRagLint.V152.XCONST.Support.XcTokenize.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcTokenize(ALines: TStrings): TArray<TXcToken>;
@@ -204,7 +204,7 @@ function XcPlanReport(const APath: string; const APlan: TXcPlan): TArray<string>
 /// `lint` already accepts.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.XCONST.FixExtractConst (DRagLint.Fix.V152.XCONST.pas), DRagLint.V152.XCONST.TV152XCONSTRules.CheckFile (DRagLint.V152.XCONST.pas)</para>
-/// <para>Calls: ParamStr, System.SysUtils.SameText/2</para>
+/// <para>Calls: ParamCount, ParamStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->

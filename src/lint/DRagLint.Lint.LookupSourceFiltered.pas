@@ -26,7 +26,6 @@ const
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.FieldRepo.Locate.LocateFieldRepository/2, DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create, DRagLint.FieldRepo.LookupTier.ReadLookupSettings, DRagLint.FieldRepo.Schema.OpenRepository, DRagLint.Lint.LookupSourceFiltered.CollectForm, DRagLint.Project.Settings.TProjectSettings.Create, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.FileExists</para>
 /// <para>Returns: nil; VFindings.ToArray</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
 /// <seealso cref="DRagLint.FieldRepo.Locate.LocateFieldRepository"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupFacts.ILookupFacts.Modules"/>

@@ -64,7 +64,7 @@ function CollectAncestorNotInProject(const AStore, ALibStore: ISymbolStore): TAr
 /// Never raises. NOISEFIX-167: god-class / high-response skip designer forms, whose
 /// component fields and handler methods the IDE writes.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ClassMetrics.TClassMetrics.Run.IsFrameworkShapedClass (DRagLint.Lint.ClassMetrics.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
+/// <para>Called from: DRagLint.Lint.ClassMetrics.TClassMetrics.Run.IsFormShapedClass (DRagLint.Lint.ClassMetrics.pas), DRagLint.Lint.ClassMetrics.TClassMetrics.Run.IsFrameworkShapedClass (DRagLint.Lint.ClassMetrics.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: DRagLint.Lint.AncestorNotInProject.FormRootClass, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Lint.AncestorNotInProject.FormRootClass"/>

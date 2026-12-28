@@ -52,7 +52,7 @@ function FbTypeEntries: TArray<TFbTypeEntry>;
 /// 1 (NUMERIC) or 2 (DECIMAL) are scaled decimals and give True with accessor 'AsBCD'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.AddColumn.ColumnTypeCells (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.FindEntry</para>
 /// <para>Returns: FindEntry(pType, pSubType, Item)</para>
 /// <para>Mutates: pAccessor (out)</para>
@@ -71,7 +71,7 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// <returns>False under the same conditions as TryFbFieldAccessor.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.AddColumn.ColumnTypeCells (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.FbTypes.FindEntry</para>
 /// <para>Returns: FindEntry(pType, pSubType, Item)</para>
 /// <para>Mutates: pVarType (out)</para>

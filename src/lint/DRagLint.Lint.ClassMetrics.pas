@@ -30,8 +30,8 @@ type
   /// Stateless; project-wide -- invoke from the lint-all store path only
   /// (not lint-project or the per-file LSP). Reads the store read-only; never raises.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClassMetrics = class
@@ -59,10 +59,10 @@ type
     /// Project-wide relations; `lint-all` passes AOnlyFileId = 0, `lint &lt;file&gt;` passes
     /// the file. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: ARuleKept, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField (+51 more)</para>
-    /// <para>Returns: Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
-    /// <para>Complexity: 33 (cyclomatic, outer body), 1233 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
+    /// <para>Calls: Ancestors, ARuleKept, CallsWithoutParenthesesInFile, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, CompareValue, Copy, CreatesIt (+73 more)</para>
+    /// <para>Returns: TFileProcs.Create; Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
+    /// <para>Complexity: 44 (cyclomatic, outer body), 1453 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildInventory"/>

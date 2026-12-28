@@ -45,8 +45,9 @@ type
   /// Comments, strings and compiler directives are skipped by a small
   /// tokenizer, so a `uses` or `;` inside a comment never counts. Thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.Lint.MissingUses.FixMissingUses (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.BuildFinding (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.IsUsed (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeQuickFixUses (DragLint.Plugin.Editor.pas), [dclDragLintWizard]DragLint.Plugin.MissingUses.DLAddUnitToUsesSection (DragLint.Plugin.MissingUses.pas), [dclDragLintWizard]DragLint.Plugin.MissingUses.DLCursorMissingUses (DragLint.Plugin.MissingUses.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.Lint.MissingUses, [drag-lint]DRagLint.LSP.Completion, [dclDragLintWizard]DragLint.Plugin.Editor, [dclDragLintWizard]DragLint.Plugin.MissingUses</para>
+  /// <para>Used by: [drag-lint]DRagLint.Lint.DfmLoad.TDfmClasses.DefaultOf.InSight (DRagLint.Lint.DfmLoad.pas), [drag-lint]DRagLint.Lint.DfmLoad.TDfmClasses.LinkParents.IsMisbound (DRagLint.Lint.DfmLoad.pas), [drag-lint]DRagLint.Lint.DfmLoad.TDfmClasses.TypeCandidates (DRagLint.Lint.DfmLoad.pas), [drag-lint]DRagLint.Lint.MissingUses.FixMissingUses (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.BuildFinding (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.IsUsed (DRagLint.Lint.MissingUses.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas), [dclDragLintWizard]DragLint.Plugin.Editor.InvokeQuickFixUses (DragLint.Plugin.Editor.pas),
+  /// [dclDragLintWizard]DragLint.Plugin.MissingUses.DLAddUnitToUsesSection (DragLint.Plugin.MissingUses.pas), [dclDragLintWizard]DragLint.Plugin.MissingUses.DLCursorMissingUses (DragLint.Plugin.MissingUses.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.Lint.DfmLoad, [drag-lint]DRagLint.Lint.MissingUses, [drag-lint]DRagLint.LSP.Completion, [dclDragLintWizard]DragLint.Plugin.Editor, [dclDragLintWizard]DragLint.Plugin.MissingUses</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsesText = class
@@ -129,7 +130,7 @@ type
     /// dotted suffix in either direction.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Core.UsesInsert.TUsesText.BuildInsertion (DRagLint.Core.UsesInsert.pas), DRagLint.Core.UsesInsert.TUsesText.UnitInUses (DRagLint.Core.UsesInsert.pas), DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.IsUsed (DRagLint.Lint.MissingUses.pas)</para>
+    /// <para>Called from: DRagLint.Core.UsesInsert.TUsesText.BuildInsertion (DRagLint.Core.UsesInsert.pas), DRagLint.Core.UsesInsert.TUsesText.UnitInUses (DRagLint.Core.UsesInsert.pas), DRagLint.Lint.DfmLoad.TDfmClasses.DefaultOf.InSight (DRagLint.Lint.DfmLoad.pas), DRagLint.Lint.DfmLoad.TDfmClasses.LinkParents.IsMisbound (DRagLint.Lint.DfmLoad.pas), DRagLint.Lint.DfmLoad.TDfmClasses.TypeCandidates (DRagLint.Lint.DfmLoad.pas) (+1 more)</para>
     /// <para>Calls: System.StrUtils.EndsText, System.SysUtils.SameText/2</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.StrUtils.EndsText"/>

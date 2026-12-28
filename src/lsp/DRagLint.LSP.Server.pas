@@ -56,7 +56,7 @@ type
   /// for an inherited or generic member. Caller queries must run against THIS
   /// store, or they answer about a different symbol that shares the name.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas) ? (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.FillIntrinsicHover (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas) ? (+3 more)</para>
   /// <para>Used in units: DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -107,7 +107,7 @@ type
   /// <para>HaveOwnerFloor: the resolver found the owner TYPE but not the
   /// member; OwnerFloorType is that type and Sel is NOT the hovered symbol.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.SelectDeclaredAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas)</para>
   /// <para>Used in units: DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -168,7 +168,7 @@ type
   /// project's own index and that platform's library index; '' = none.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.MakeLspContextDbResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.DbSetFor (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas) ?</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.MakeLspContextDbResolver (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeLspLintUnitScope (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MakeProxyLintUnitScope (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.DbSetFor (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -235,8 +235,9 @@ type
   /// (full sync) and stored in TLiveDocuments; SYMBOL RESOLUTION still comes from the index, so the
   /// original reasoning is intact -- only the text under the caret is live.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas),
-  /// [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TakeDeferHover (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Create (DRagLint.LSP.Server.pas) ?</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]declaration (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.BuildScopedDiagnostics (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FollowReindex (DRagLint.LSP.Proxy.Merge.pas),
+  /// [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverText (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LaneServer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.OpenServer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TakeDeferHover (DRagLint.LSP.Proxy.Merge.pas),
+  /// [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Create (DRagLint.LSP.Server.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -342,7 +343,7 @@ type
       /// DB) pair; Stores excludes the ephemeral index.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StorePathOf (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas)</para>
+      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OpenStoreOf (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StorePathOf (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas)</para>
       /// <para>Used in units: DRagLint.LSP.Server</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -372,7 +373,7 @@ type
       TReindexState = (risRunning, risDone, risFailed);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.Destroy (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.StartReindex (DRagLint.LSP.Server.pas) (+2 more)</para>
+      /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.Destroy (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.StartReindex (DRagLint.LSP.Server.pas) (+4 more)</para>
       /// <para>Used in units: DRagLint.LSP.Server</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -388,7 +389,7 @@ type
       end;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas)</para>
+      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas)</para>
       /// <para>Used in units: DRagLint.LSP.Server</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -473,7 +474,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RepublishRetargeted (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Lint.TargetCompiler.SetActiveTargetCompiler, DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate, DRagLint.LSP.Completion.TLspCompletion.LintConfigTargetCompiler, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
-      /// <para>Reads: FStartupTargetCompiler, FTargetGate   Writes: FTargetGate</para>
+      /// <para>Reads: FStartupTargetCompiler, FQuick, FTargetGate   Writes: FTargetGate</para>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.ResolveTargetCompiler"/>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.SetActiveTargetCompiler"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate"/>
@@ -503,16 +504,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: CloseHandle, CreateFile, CreateProcess, Default, DRagLint.LSP.Server.TLSPServer.ReindexFinished, FillChar, ParamStr, PChar, System.Classes.TThread.CreateAnonymousThread, System.Classes.TThread.SetFreeOnTerminate (+13 more)</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 95 lines (full implementation)</para>
+      /// <para>Calls: CloseHandle, CreateFile, Default, DRagLint.CLI.RenewHint.BuildArgsOfDb, DRagLint.CLI.RenewHint.LibraryGoneOfDb, DRagLint.Core.JobObject.CreateProcessOwnHandles, DRagLint.LSP.Server.TLSPServer.ReindexFinished, DRagLint.LSP.Server.TLSPServer.ShareReindexRun, FillChar, GetCurrentProcessId (+18 more)</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 100 lines (full implementation)</para>
       /// <para>Reads: FReindex, FStopEvent, FWorkLock, FReindexThreads</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.CLI.RenewHint.BuildArgsOfDb"/>
+      /// <seealso cref="DRagLint.CLI.RenewHint.LibraryGoneOfDb"/>
+      /// <seealso cref="DRagLint.Core.JobObject.CreateProcessOwnHandles"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ReindexFinished"/>
-      /// <seealso cref="System.Classes.TThread.CreateAnonymousThread"/>
-      /// <seealso cref="System.Classes.TThread.SetFreeOnTerminate"/>
-      /// <seealso cref="System.Classes.TThread.Start"/>
-      /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ShareReindexRun"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure StartReindex(const ADb, ADproj: string);
@@ -520,16 +521,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.StartReindex (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: CloseHandle, DRagLint.Convert.PropTree.ClearPropertyDeclaredTypeCache, DRagLint.LSP.Server.LastLogLine, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, GetExitCodeProcess (+11 more)</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 71 lines (full implementation)</para>
-      /// <para>Reads: FReindex, FExcIndexPath, FExcIndex, FSets, FStorePaths, FStores, FCtxCache, FProxyPaths (+1 more)   Writes: FExcIndexPath, FStores, FStore</para>
+      /// <para>Calls: CloseHandle, DRagLint.LSP.Server.LastLogLine, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.ReopenDb, DRagLint.LSP.Server.TLSPServer.ShareReindexRun, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TSharedHold.Create (+8 more)</para>
+      /// <para>Reads: FReindex, FProxyPaths, FOpenDocs</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
-      /// <seealso cref="DRagLint.Convert.PropTree.ClearPropertyDeclaredTypeCache"/>
       /// <seealso cref="DRagLint.LSP.Server.LastLogLine"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileFromUri"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FlushPending"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.PublishDiagnostics"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.QueueContextNotification"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReindexFinished(const AKey: string);
@@ -538,14 +538,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RefreshFileFromDisk (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RepublishRetargeted (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson, DRagLint.LSP.Server.TLSPServer.AnyStoreOwns, DRagLint.LSP.Server.TLSPServer.EnsureLinter, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.RunFullRulesLint, DRagLint.LSP.Server.TLSPServer.SendRawNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile (+19 more)</para>
-      /// <para>Complexity: 14 (cyclomatic, outer body), 76 lines (full implementation)</para>
-      /// <para>Reads: FPublishedTarget, FStore, FFullRules, FFullRulesSuperseded, FFixDiags</para>
+      /// <para>Calls: DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops, DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson, DRagLint.LSP.Completion.TLspCompletion.FullCheckMissing, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.OwnFindings, DRagLint.LSP.Server.TLSPServer.RunFullRulesLint, DRagLint.LSP.Server.TLSPServer.SendFindings, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TLSPServer.TargetGateFor (+14 more)</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 60 lines (full implementation)</para>
+      /// <para>Reads: FPublishedTarget, FFullRules, FFullRulesSuperseded</para>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.TTargetRuleGate.Drops"/>
-      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
+      /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.FullCheckMissing"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileContext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PublishDiagnostics(const AUri, APath: string);
@@ -558,11 +558,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.CallerSearchStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeExceptionFactsAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ExceptionFactLines (DRagLint.LSP.Server.pas) (+2 more)</para>
-      /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+      /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
       /// <para>Reads: FStores, FStorePaths, FSets</para>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
       /// <!-- drag-lint:auto END -->
@@ -692,15 +692,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.FindListingProject (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.DprojStamp, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Writeln</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.LSP.Server.TLSPServer.DprojStamp, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Writeln</para>
       /// <para>Reads: FProjectUnits</para>
       /// <para>Catches: Exception (swallowed)</para>
-      /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DprojStamp"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
-      /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ProjectListsUnit(const AProject, AUnitLower: string): Boolean;
@@ -718,15 +717,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.IsRepositoryRoot, DRagLint.LSP.Server.TLSPServer.NearProjects, DRagLint.LSP.Server.TLSPServer.ProjectListsUnit, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+      /// <para>Calls: DRagLint.Core.DirWalk.ParentDirOrEmpty, DRagLint.LSP.Server.IsRepositoryRoot, DRagLint.LSP.Server.TLSPServer.NearProjects, DRagLint.LSP.Server.TLSPServer.ProjectListsUnit, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
       /// <para>Mutates: AOthers (out)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.DirWalk.ParentDirOrEmpty"/>
       /// <seealso cref="DRagLint.LSP.Server.IsRepositoryRoot"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.NearProjects"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ProjectListsUnit"/>
       /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
-      /// <seealso cref="System.SysUtils.ExpandFileName"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  FindListingProject(const APath: string; out AOthers: string): string;
@@ -790,7 +789,7 @@ type
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OwnFindings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ProjectDbFor (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas) (+1 more)</para>
       /// <para>Calls: Default, DRagLint.LSP.Server.DefaultsLibraryDbFor, DRagLint.LSP.Server.TLSPServer.Defaults, DRagLint.LSP.Server.TLSPServer.OwningStartupProjectDb, DRagLint.LSP.Server.TLSPServer.StartupLibraryFor, FDbResolver, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Writeln</para>
       /// <para>Complexity: 26 (cyclomatic, outer body), 57 lines (full implementation)</para>
       /// <para>Reads: FDbResolver, FExplicitDbs, FResolved</para>
@@ -808,16 +807,16 @@ type
       /// <returns><!-- drag-lint:auto -->ISymbolStore -- Observed: nil; S.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2, Writeln</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReopenDb (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoreSet (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.IndexRunState.IndexRunNote, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.LSP.Server.TLSPServer.OpenReaderStore.Say, DRagLint.LSP.Server.TSharedHold.Create, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2, Writeln</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.IndexRunState.IndexRunNote"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
       /// <seealso cref="DRagLint.Doc.Facts.ClearDocFactsMemos"/>
-      /// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore.Say"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function  OpenReaderStore(const APath: string; ASayOnce: Boolean = False): ISymbolStore; static;
@@ -833,14 +832,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.OpenReaderStore, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Insert, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.OpenReaderStore, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Insert, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Complexity: 15 (cyclomatic, outer body), 40 lines (full implementation)</para>
-      /// <para>Reads: FSets, FStorePaths, FStores</para>
+      /// <para>Reads: FSets, FStorePaths, FStores, FLane</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <seealso cref="System.Generics.Collections.TList.Delete"/>
       /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+      /// <seealso cref="System.Generics.Collections.TList.Insert"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  StoreSet(const ADbs: TLspDbSet): TArray<ISymbolStore>;
@@ -853,15 +852,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.LSP.Server.TLSPServer.ContextNotice, DRagLint.LSP.Server.TLSPServer.ContextNotice.Add, DRagLint.LSP.Server.TLSPServer.ContextNotice.AddAdvice, DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason, DRagLint.LSP.Server.TLSPServer.StartReindex, DRagLint.LSP.Server.TLSPServer.StartupLibraryFor, DRagLint.LSP.Server.TLSPServer.TargetGateFor, DRagLint.Project.ContextFile.ContextDefaultsFile, ExtractFileDir (+7 more)</para>
-      /// <para>Complexity: 25 (cyclomatic, outer body), 104 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Core.IndexRunState.IndexRunNote, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.LSP.Server.TLSPServer.ContextNotice, DRagLint.LSP.Server.TLSPServer.ContextNotice.Add, DRagLint.LSP.Server.TLSPServer.ContextNotice.AddAdvice, DRagLint.LSP.Server.TLSPServer.OpenStoreOf, DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason, DRagLint.LSP.Server.TLSPServer.StartReindex, DRagLint.LSP.Server.TLSPServer.StartupLibraryFor (+10 more)</para>
+      /// <para>Complexity: 27 (cyclomatic, outer body), 114 lines (full implementation)</para>
       /// <para>Reads: FExplicitDbs, FReindex, FQueueNotices   Writes: FNoticeWarns</para>
       /// <para>Recursive</para>
+      /// <seealso cref="DRagLint.Core.IndexRunState.IndexRunNote"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.Lint.TargetCompiler.CompilerDisplayName"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ContextNotice.Add"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ContextNotice.AddAdvice"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ProjectDbIncompleteReason"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.StartReindex"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ContextNotice(const APath: string; const ACtx: TLspFileContext; const ADbs: TLspDbSet; AQueue: Boolean): string;
@@ -874,15 +873,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.LSP.Server.JsonStrOf, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExpandFileName, System.SysUtils.GetEnvironmentVariable, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, TJSONObject</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 43 lines (full implementation)</para>
-      /// <para>Reads: FReindex, FStorePaths, FStores, FSets</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.OpenStoreOf, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExpandFileName, System.SysUtils.GetEnvironmentVariable, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, TJSONObject</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
+      /// <para>Reads: FReindex</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
       /// <seealso cref="DRagLint.LSP.Server.JsonStrOf"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenStoreOf"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ProjectDbIncompleteReason(const AProjectDb: string): string;
@@ -890,7 +889,7 @@ type
       /// <param name="AParams"><!-- drag-lint:auto type -->TJSONObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice.Add (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice.AddAdvice (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextNotice.Add (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice.AddAdvice (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Defaults (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueUnreadFiles (DRagLint.LSP.Server.pas) (+1 more)</para>
       /// <para>Calls: System.Generics.Collections.TList.Add, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Reads: FQueueNotices, FPending</para>
       /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -917,14 +916,14 @@ type
       procedure QueueContextNotification(const APath: string);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Run (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.SendRawNotification, FNoticeSink, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.GetEnumerator, System.JSON.TJSONAncestor.ToJSON/0</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Run (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.SendRawNotification, FNoticeSink, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.JSON.TJSONAncestor.ToJSON/0</para>
       /// <para>Reads: FPending, FNoticeSink</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.SendRawNotification"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <seealso cref="System.Generics.Collections.TList.Clear"/>
       /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure FlushPending;
@@ -1012,16 +1011,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Run (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Context.TLspFeature.Handle, DRagLint.LSP.Server.TLSPServer.HandleCallerCounts, DRagLint.LSP.Server.TLSPServer.HandleCodeAction, DRagLint.LSP.Server.TLSPServer.HandleCompletion, DRagLint.LSP.Server.TLSPServer.HandleDeferHover, DRagLint.LSP.Server.TLSPServer.HandleDefinition, DRagLint.LSP.Server.TLSPServer.HandleDidChange, DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration, DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles, DRagLint.LSP.Server.TLSPServer.HandleDidClose (+17 more)</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.LSP.Context.TLspFeature.Handle, DRagLint.LSP.Server.TLSPServer.CountBegins, DRagLint.LSP.Server.TLSPServer.HandleCallerCounts, DRagLint.LSP.Server.TLSPServer.HandleCodeAction, DRagLint.LSP.Server.TLSPServer.HandleCompletion, DRagLint.LSP.Server.TLSPServer.HandleDeferHover, DRagLint.LSP.Server.TLSPServer.HandleDefinition, DRagLint.LSP.Server.TLSPServer.HandleDidChange, DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (+19 more)</para>
       /// <para>Returns: True; False</para>
-      /// <para>Complexity: 32 (cyclomatic, outer body), 63 lines (full implementation)</para>
+      /// <para>Complexity: 34 (cyclomatic, outer body), 68 lines (full implementation)</para>
       /// <para>Reads: FFeatureByMethod, FContext</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: ECountStopped (swallowed); Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.CLI.Unreadable.NoteRequestError"/>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Handle"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.CountBegins"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.HandleCallerCounts"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.HandleCodeAction"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.HandleCompletion"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.HandleDeferHover"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DispatchMessage(const AMsg: TJSONObject): Boolean;
@@ -1052,16 +1051,16 @@ type
       /// deferred no later one is served early, so a hover can never overtake
       /// a didChange it was sent after. Not re-entrant (FYielding).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HoverStillWanted (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.InputPending, DRagLint.LSP.Server.TLSPServer.ReadMessage, DRagLint.LSP.Server.TLSPServer.SendError, System.Generics.Collections.TQueue.Enqueue, System.JSON.TJSONObject.GetValue, Writeln</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 54 lines (full implementation)</para>
-      /// <para>Reads: FYielding, FDeferred   Writes: FYielding, FInputEnded</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HoverStillWanted (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.YieldWhileCounting (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.InputPending, DRagLint.LSP.Server.TLSPServer.ReadMessage, DRagLint.LSP.Server.TLSPServer.SendError, System.Generics.Collections.TQueue.Enqueue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.SameText/2, Writeln</para>
+      /// <para>Complexity: 23 (cyclomatic, outer body), 62 lines (full implementation)</para>
+      /// <para>Reads: FYielding, FDeferred, FCountId, FCountUri   Writes: FYielding, FInputEnded, FCountStopped</para>
       /// <para>Catches: Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.CLI.Unreadable.NoteRequestError"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DispatchMessage"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.InputPending"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ReadMessage"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.SendError"/>
-      /// <seealso cref="System.Generics.Collections.TQueue.Enqueue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure YieldToPendingRequests;
@@ -1117,7 +1116,7 @@ type
       /// connection per database and would put a file-open on the hover path
       /// for the common, owned case.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.SendFindings (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath</para>
       /// <para>Reads: FStores</para>
       /// <para>Pure</para>
@@ -1154,9 +1153,9 @@ type
       /// server is a worse one.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.StoresForFile (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: AssignFile, CloseFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts, DRagLint.Core.Indexer.TIndexer.Create/2, DRagLint.Core.Indexer.TIndexer.IndexFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.Migrate, DRagLint.Core.Interfaces.ISymbolStore.ResolveAncestry, DRagLint.Core.Interfaces.ISymbolStore.ResolveHelpers, DRagLint.Core.Interfaces.ISymbolStore.ResolveUnitUseTargets (+10 more)</para>
+      /// <para>Calls: AssignFile, CloseFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts, DRagLint.Core.Indexer.TIndexer.Create/2, DRagLint.Core.Indexer.TIndexer.IndexFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.Migrate, DRagLint.Core.Interfaces.ISymbolStore.ResolveAncestry, DRagLint.Core.Interfaces.ISymbolStore.ResolveHelpers, DRagLint.Core.Interfaces.ISymbolStore.ResolveUnitUseTargets (+12 more)</para>
       /// <para>Returns: False; True</para>
-      /// <para>Reads: FEphemSeq, FEphemDbPath   Writes: FEphemSeq, FEphemDbPath, FEphemStore, FEphemFile, FEphemStamp</para>
+      /// <para>Reads: FEphemDbPath   Writes: FEphemDbPath, FEphemStore, FEphemFile, FEphemStamp</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts"/>
@@ -1225,7 +1224,7 @@ type
       /// FEphemStore / FEphemFile / FEphemStamp. Call it only from the thread
       /// that owns this server (the stdio loop, or the merge proxy's worker).
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.CallerSearchStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeDefinition (DRagLint.LSP.Server.pas) (+14 more)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.CallerSearchStores (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeDefinition (DRagLint.LSP.Server.pas) (+16 more)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore, DRagLint.LSP.Server.TLSPServer.ContextNotice, DRagLint.LSP.Server.TLSPServer.DbSetFor, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.StoreSet, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 41 lines (full implementation)</para>
       /// <para>Reads: FStores, FEphemStore, FEphemFile, FEphemStamp</para>
@@ -1303,7 +1302,7 @@ type
       /// <param name="AObj"><!-- drag-lint:auto type -->const TJSONObject</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.FlushPending (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishEmptyDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.Notify (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.FlushPending (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishEmptyDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SendFindings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.Notify (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.SendMessage</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.SendMessage"/>
@@ -1319,7 +1318,7 @@ type
       /// <param name="AMessage"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleSetContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HoverStillWanted (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests (DRagLint.LSP.Server.pas) (+1 more)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleSetContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HoverStillWanted (DRagLint.LSP.Server.pas) (+3 more)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.SendMessage, System.JSON.TJSONAncestor.Clone, System.JSON.TJSONAncestor.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.SendMessage"/>
@@ -1437,17 +1436,17 @@ type
       /// <returns>As for ComputeHover.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.Model.IntrinsicSignature, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build (+33 more)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdownOf (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.FromBase.HoverDoc, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (+38 more)</para>
       /// <para>Returns: False; True</para>
-      /// <para>Complexity: 45 (cyclomatic, outer body), 336 lines (full implementation)</para>
+      /// <para>Complexity: 55 (cyclomatic, outer body), 348 lines (full implementation)</para>
       /// <para>Reads: FStores, FHoverFastOnly</para>
       /// <para>Mutates: AOut (out)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
-      /// <seealso cref="DRagLint.Core.Model.IntrinsicSignature"/>
+      /// <seealso cref="DRagLint.Core.Model.IsCompilerIntrinsic"/>
+      /// <seealso cref="DRagLint.Doc.Facts.FormatHoverCalledFromLine"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       /// <param name="ADeclFile">'' = the symbol the position means to the index (SelectSymbolAt).
@@ -1469,8 +1468,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Context.TLspFeature.AddCapabilities, DRagLint.LSP.Server.HasContextKeys, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.ApplyClientContext, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendMessage, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+17 more)</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 100 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.LSP.Context.TLspFeature.AddCapabilities, DRagLint.LSP.Server.HasContextKeys, DRagLint.LSP.Server.JsonStrOf, DRagLint.LSP.Server.TLSPServer.ApplyClientContext, DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile, DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendMessage, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent (+17 more)</para>
+      /// <para>Complexity: 16 (cyclomatic, outer body), 99 lines (full implementation)</para>
       /// <para>Reads: FFeatures, FExceptionFacts</para>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.AddCapabilities"/>
       /// <seealso cref="DRagLint.LSP.Server.HasContextKeys"/>
@@ -1595,8 +1594,8 @@ type
       /// database of its own.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Hover.Renderer.BuildHoverModel, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.LSP.Deferred.HoverKey (+38 more)</para>
-      /// <para>Complexity: 41 (cyclomatic, outer body), 322 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Hover.Renderer.BuildHoverModel, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.LSP.Deferred.HoverKey (+41 more)</para>
+      /// <para>Complexity: 43 (cyclomatic, outer body), 336 lines (full implementation)</para>
       /// <para>Reads: FStores   Writes: FHoverFastOnly</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Pure</para>
@@ -1653,13 +1652,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Deferred.InjectedHoverSlowMs, DRagLint.LSP.Server.TLSPServer.HoverStillWanted, System.SysUtils.Sleep/1</para>
+      /// <para>Calls: DRagLint.LSP.Deferred.InjectedHoverSlowMs, DRagLint.LSP.Server.TLSPServer.HoverStillWanted, Sleep</para>
       /// <para>Returns: True</para>
       /// <seealso cref="DRagLint.LSP.Deferred.InjectedHoverSlowMs"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.HoverStillWanted"/>
-      /// <seealso cref="System.SysUtils.Sleep"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnyStoreOwns"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  HoverSlowWork(const AId: TJSONValue; ARunSerial: Integer): Boolean;
@@ -1685,6 +1684,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Deferred.IDeferredHoverSlot.CancelRequest, DRagLint.LSP.Server.TLSPServer.DeferredHover, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONObject.GetValue</para>
+      /// <para>Reads: FCountId   Writes: FCountStopped</para>
       /// <seealso cref="DRagLint.LSP.Deferred.IDeferredHoverSlot.CancelRequest"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DeferredHover"/>
       /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
@@ -1708,14 +1708,15 @@ type
       /// here is already open.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts, DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.SendResult, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.Query.Implementors.ImplementorCountsForFile, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.TryGetValue/1</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts, DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses, DRagLint.LSP.Server.TLSPServer.ComputeImplementorCounts, DRagLint.LSP.Server.TLSPServer.CountBegins, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.NotesState, DRagLint.LSP.Server.TLSPServer.SendError, DRagLint.LSP.Server.TLSPServer.SendResult, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.Generics.Collections.TDictionary.AddOrSetValue (+12 more)</para>
       /// <para>Pure</para>
-      /// <para>Catches: Exception (re-raise)</para>
+      /// <para>Reads: FNotes</para>
+      /// <para>Catches: ECountStopped (swallowed); Exception (re-raise)</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeExceptionLenses"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeImplementorCounts"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.CountBegins"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileFromUri"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.SendResult"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.StoresForFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleCallerCounts   (const AId: TJSONValue; const AParams: TJSONObject);
@@ -1733,8 +1734,8 @@ type
       /// drift apart.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (+33 more)</para>
-      /// <para>Complexity: 50 (cyclomatic, outer body), 266 lines (full implementation)</para>
+      /// <para>Calls: Copy, Default, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TSymbolKindHelper.ToText, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (+34 more)</para>
+      /// <para>Complexity: 51 (cyclomatic, outer body), 268 lines (full implementation)</para>
       /// <para>Reads: FUsagesGroup, FStores, FStorePaths</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.CLI.Wiring.ResolvedImpactLevels"/>
@@ -1802,8 +1803,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.Generics.Collections.TDictionary.AddOrSetValue, System.JSON.TJSONAncestor.Value, System.JSON.TJSONObject.GetValue, System.SysUtils.LowerCase/1</para>
-      /// <para>Reads: FOpenDocs   Writes: FLastOpenPath</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONAncestor.Value, System.JSON.TJSONObject.GetValue, System.SysUtils.LowerCase/1</para>
+      /// <para>Reads: FCtxCache, FOpenDocs   Writes: FLastOpenPath</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Remove"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.SetText"/>
@@ -1827,18 +1828,18 @@ type
       /// server's stdin/stdout: its handles are a temp file and NUL.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: CloseHandle, CreateFile, CreateProcess, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LintBudget.LintChildTimeoutMs, DRagLint.LSP.Server.TLSPServer.DbSetFor, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild, FillChar, GetExitCodeProcess (+10 more)</para>
-      /// <para>Returns: False; (ExitCode &lt;= 1) and AJson.TrimLeft.StartsWith('[')</para>
-      /// <para>Complexity: 21 (cyclomatic, outer body), 100 lines (full implementation)</para>
+      /// <para>Calls: AMeanwhile, CloseHandle, CreateFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.JobObject.CreateProcessOwnHandles, DRagLint.Core.LintBudget.LintChildTimeoutMs, DRagLint.LSP.Server.TLSPServer.DbSetFor, DRagLint.LSP.Server.TLSPServer.FileContext, DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild, FillChar (+11 more)</para>
+      /// <para>Returns: False; (ExitCode &lt;= LINT_EXIT_INCOMPLETE) and AJson.TrimLeft.StartsWith('[')</para>
+      /// <para>Complexity: 22 (cyclomatic, outer body), 107 lines (full implementation)</para>
       /// <para>Reads: FStores, FStorePaths, FStartProject, FStartPlatform</para>
-      /// <para>Catches: Exception (empty); Exception (swallowed)</para>
+      /// <para>Catches: Exception (empty); Exception (re-raise); Exception (swallowed)</para>
       /// <para>Mutates: AJson (out)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
+      /// <seealso cref="DRagLint.Core.JobObject.CreateProcessOwnHandles"/>
       /// <seealso cref="DRagLint.Core.LintBudget.LintChildTimeoutMs"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DbSetFor"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileContext"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RunFullRulesLint(const AFile: string; out AJson: string; const ARule: string = ''; const AMeanwhile: TProc = nil): Boolean;
@@ -1849,13 +1850,13 @@ type
       /// Single-threaded: reads FDeferred, which only the stdio loop (and the yield inside it) fills.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.WaitFullRulesChild (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.FileFromUri, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TQueue.GetEnumerator, System.JSON.TJSONObject.GetValue, System.SysUtils.SameText/2</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.FileFromUri, System.Generics.Collections.TQueue.GetEnumerator, System.Generics.Collections.TQueue.TEnumerator.GetCurrent, System.Generics.Collections.TQueue.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.SysUtils.SameText/2</para>
       /// <para>Returns: False</para>
       /// <para>Reads: FDeferred</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FileFromUri"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <seealso cref="System.Generics.Collections.TQueue.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TQueue.TEnumerator.GetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TQueue.TEnumerator.MoveNext"/>
       /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
@@ -1872,7 +1873,7 @@ type
       /// Between 200 ms slices it serves waiting hovers (YieldToPendingRequests), so a slow child never freezes the editor.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.NewerSavePending, DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests, GetFileSize, GetProcessTimes, PInt64, WaitForSingleObject</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.NewerSavePending, DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests, GetFileSize, GetProcessTimes, GetTickCount64, PInt64, WaitForSingleObject</para>
       /// <para>Returns: False; True</para>
       /// <para>Writes: FFullRulesSuperseded</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.NewerSavePending"/>
@@ -2099,8 +2100,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeDefinition (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.IdentifierAtPosition (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Server.ByteCol0Of, DRagLint.LSP.Server.ContainsPosition, DRagLint.LSP.Server.FindSmallestNamedAt, DRagLint.LSP.Server.NodeTextLocal, DRagLint.LSP.Server.TLSPServer.IdentTreeFor, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
-      /// <para>Complexity: 18 (cyclomatic, outer body), 61 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Server.ByteCol0Of, DRagLint.LSP.Server.ContainsPosition, DRagLint.LSP.Server.FindSmallestNamedAt, DRagLint.LSP.Server.NodeTextLocal, DRagLint.LSP.Server.TLSPServer.IdentTreeFor, System.SysUtils.IsValidIdent, System.SysUtils.Trim (+7 more)</para>
+      /// <para>Complexity: 19 (cyclomatic, outer body), 64 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
@@ -2135,7 +2136,7 @@ type
       /// <returns><!-- drag-lint:auto -->TLinter -- Observed: FLinter.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.Linter (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OwnFindings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.Linter (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.Lint.Linter.TLinter.Create</para>
       /// <para>Reads: FLinter   Writes: FLinter</para>
       /// <para>Owns returned: borrowed</para>
@@ -2167,7 +2168,7 @@ type
       /// <param name="ADbPath"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.Create/1</para>
       /// <para>Overload 1 of 2</para>
       /// <para>constructor</para>
@@ -2197,16 +2198,18 @@ type
       /// writable store this server owns is the ephemeral single-unit index in
       /// %TEMP% (BuildEphemeralStore), which is never a project DB.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle, System.Classes.THandleStream.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.Generics.Collections.TObjectList.Create/1, System.Generics.Collections.TQueue.Create/0</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.CreateLane (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.SweepStaleEphemeralStores, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle, System.Classes.THandleStream.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+7 more)</para>
       /// <para>Overload 2 of 2</para>
       /// <para>constructor</para>
-      /// <para>Reads: FStores, FStorePaths, FFeatures, FFeatureByMethod   Writes: FExceptionFacts, FStdIn, FLinter, FStores, FStorePaths, FStore, FSets, FCtxCache (+18 more)</para>
+      /// <para>Reads: FStores, FStorePaths, FLane, FFeatures, FFeatureByMethod   Writes: FExceptionFacts, FStdIn, FLinter, FImplCounters, FNotes, FIndexStates, FStores, FStorePaths (+21 more)</para>
+      /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
       /// <seealso cref="DRagLint.LSP.Context.RegisteredLspFeatures"/>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Create"/>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Methods"/>
+      /// <seealso cref="DRagLint.LSP.Server.SweepStaleEphemeralStores"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLspServerContextAdapter.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>); overload;
@@ -2220,28 +2223,29 @@ type
       /// <exception cref="EThread"><!-- drag-lint:auto exc -->via System.Classes.TThread.WaitFor</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: CloseHandle, DRagLint.LSP.Server.TLSPServer.DropEphemeralStore, System.Classes.TThread.WaitFor, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TQueue.Dequeue</para>
-      /// <para>Reads: FStopEvent, FReindexThreads, FDeferred, FIdentTree, FExcIndex, FFeatureByMethod, FFeatures, FLinter (+15 more)   Writes: FContext, FStore</para>
+      /// <para>Calls: CloseHandle, DRagLint.LSP.Server.TLSPServer.DropEphemeralStore, System.Classes.TThread.WaitFor, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TQueue.Dequeue</para>
+      /// <para>Reads: FStopEvent, FReindexThreads, FDeferred, FIdentTree, FExcIndex, FImplCounters, FNotes, FIndexStates (+18 more)   Writes: FContext, FStore</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DropEphemeralStore"/>
       /// <seealso cref="System.Classes.TThread.WaitFor"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.Core.ControlChannel.BeatBegin, DRagLint.Core.ControlChannel.TControlChannel.BeginWork, DRagLint.Core.ControlChannel.TControlChannel.EndWork, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.ReadMessageGuarded, DRagLint.LSP.Server.TLSPServer.StandDownTaken, System.Generics.Collections.TQueue.Dequeue, System.JSON.TJSONObject.GetValue</para>
-      /// <para>Complexity: 10 (cyclomatic, outer body), 38 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.NoteRequestError, DRagLint.Core.ControlChannel.BeatBegin, DRagLint.Core.ControlChannel.TControlChannel.BeginWork, DRagLint.Core.ControlChannel.TControlChannel.EndWork, DRagLint.LSP.Server.TLSPServer.DispatchMessage, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.QueueUnreadFiles, DRagLint.LSP.Server.TLSPServer.ReadMessageGuarded, DRagLint.LSP.Server.TLSPServer.SendError, DRagLint.LSP.Server.TLSPServer.StandDownTaken, System.Generics.Collections.TQueue.Dequeue, System.JSON.TJSONObject.GetValue, System.StrUtils.MatchText</para>
+      /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
       /// <para>Reads: FShuttingDown, FDeferred, FInputEnded, FWorkLock, FControl   Writes: FQueueNotices</para>
       /// <para>Pure</para>
+      /// <para>Catches: ESourceUnreadable (swallowed)</para>
+      /// <seealso cref="DRagLint.CLI.Unreadable.BeginRequestWatch"/>
+      /// <seealso cref="DRagLint.CLI.Unreadable.NoteRequestError"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.BeatBegin"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.BeginWork"/>
       /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.EndWork"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DispatchMessage"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FlushPending"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure Run;
@@ -2305,8 +2309,8 @@ type
       /// Memoised per file against the project file's write stamp; the
       /// memo is dropped on didClose and on every client context change.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RepublishRetargeted (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.RunFullRulesLint (DRagLint.LSP.Server.pas) (+1 more)</para>
-      /// <para>Calls: DRagLint.LSP.Server.ProjectSearchStamp, DRagLint.LSP.Server.TLSPServer.ComputeFileContext, DRagLint.LSP.Server.TLSPServer.DprojStamp, DRagLint.Project.DefineProfile.TProjectProfileCache.Forget, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ContextFooter (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OwnFindings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ProjectDbFor (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.QueueContextNotification (DRagLint.LSP.Server.pas) (+3 more)</para>
+      /// <para>Calls: DRagLint.LSP.Server.ProjectSearchStamp, DRagLint.LSP.Server.TLSPServer.ComputeFileContext, DRagLint.LSP.Server.TLSPServer.DprojStamp, DRagLint.Project.DefineProfile.TProjectProfileCache.Forget, GetTickCount64, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
       /// <para>Returns: Entry.Ctx</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>
       /// <para>Reads: FCtxCache</para>
@@ -2329,15 +2333,15 @@ type
       /// <remarks>
       /// Waits for the request or the re-index that works with this server now.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Default, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.RepublishRetargeted, DRagLint.Project.DefineProfile.ReadDelphiLspDefines, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, Writeln</para>
-      /// <para>Reads: FCtxCache, FLastOpenPath   Writes: FHaveClientCtx, FClientCtx, FClientProject, FClientPlatform, FClientConfig, FClientTarget</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LaneServer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChangeConfiguration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: Default, DRagLint.LSP.Server.TLSPServer.FlushPending, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.RepublishRetargeted, DRagLint.Project.DefineProfile.ReadDelphiLspDefines, System.Generics.Collections.TDictionary.Clear, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, Writeln</para>
+      /// <para>Reads: FWorkLock, FCtxCache, FLastOpenPath, FNoticeSink   Writes: FHaveClientCtx, FClientCtx, FClientProject, FClientPlatform, FClientConfig, FClientTarget</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.FlushPending"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.QueueContextNotification"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.RepublishRetargeted"/>
       /// <seealso cref="DRagLint.Project.DefineProfile.ReadDelphiLspDefines"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
-      /// <seealso cref="System.SysUtils.ChangeFileExt"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ApplyClientSettingsFile(const AFile: string);
@@ -2460,12 +2464,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.Query.UsageScope.UsageScopeDbs, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
+      /// <para>Calls: DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.Query.UsageScope.AddUnreadIndex, DRagLint.Query.UsageScope.UsageScopeDbs, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
+      /// <para>Reads: FLane</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
+      /// <seealso cref="DRagLint.Query.UsageScope.AddUnreadIndex"/>
       /// <seealso cref="DRagLint.Query.UsageScope.UsageScopeDbs"/>
       /// <seealso cref="System.SysUtils.ExpandFileName"/>
       /// <seealso cref="System.SysUtils.SameText"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtraScopeStores(AScope: TUsageScope; const AOwnPaths: TArray<string>; const AGroup: string; out ANote: string): TArray<ISymbolStore>;      /// <summary>What a registered LSP feature answers for a request, without
@@ -2528,15 +2533,14 @@ type
       /// between them it calls YieldToPendingRequests, so hovers sent meanwhile are answered first.</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.CallerCounts (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.NameOf, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.StoreOf, DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.UnionCount, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TLSPServer.YieldToPendingRequests, Int64, Pos (+31 more)</para>
-      /// <para>Returns: Arr</para>
-      /// <para>Complexity: 15 (cyclomatic, outer body), 173 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.LSP.Server.CallerNotesOf, DRagLint.LSP.Server.NoteAt, DRagLint.LSP.Server.TCallerLineNote.Count, DRagLint.LSP.Server.TCallerLineNote.Merge, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.LSP.Server.TLSPServer.YieldWhileCounting, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+10 more)</para>
+      /// <para>Returns: TJSONArray.Create</para>
       /// <para>Catches: Exception (re-raise)</para>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.CountCallerSitesByNames"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.NameOf"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.StoreOf"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeCallerCounts.UnionCount"/>
+      /// <seealso cref="DRagLint.LSP.Server.CallerNotesOf"/>
+      /// <seealso cref="DRagLint.LSP.Server.NoteAt"/>
+      /// <seealso cref="DRagLint.LSP.Server.TCallerLineNote.Count"/>
+      /// <seealso cref="DRagLint.LSP.Server.TCallerLineNote.Merge"/>
+      /// <seealso cref="DRagLint.LSP.Server.TLSPServer.StoresForFile"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ComputeCallerCounts(const APath: string): TJSONArray;
@@ -2557,7 +2561,7 @@ type
       /// store of the file's context set that holds the file.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCallerCounts (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.ExceptionLenses (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.LSP.Server.TLSPServer.StorePathOf, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.Query.ExceptionFacts.ExceptionFactsOfFile, DRagLint.Query.ExceptionFacts.ExceptionLensTitle, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+10 more)</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.LSP.Server.TLSPServer.StorePathOf, DRagLint.LSP.Server.TLSPServer.StoresForFile, DRagLint.Query.ExceptionFacts.ExceptionFactsOfFile, DRagLint.Query.ExceptionFacts.ExceptionLensTitle, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+11 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 42 lines (full implementation)</para>
       /// <para>Reads: FExceptionFacts</para>
@@ -2652,7 +2656,7 @@ type
       /// <returns>The markdown; '' exactly when hover answers null.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverText (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt</para>
       /// <para>Returns: if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeHoverAt"/>
@@ -2688,6 +2692,7 @@ type
       /// <para>Called from: DRagLint.LSP.Server.TLspServerContextAdapter.ResolveSymbolAt (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.LSP.Server.DedupAndPreferSource, DRagLint.LSP.Server.TLSPServer.IdentifierAtPosition, DRagLint.LSP.Server.TLSPServer.SelectSymbolAt, DRagLint.LSP.Server.TLSPServer.StoresForFile</para>
       /// <para>Returns: False; True</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 26 lines (full implementation)</para>
       /// <para>Reads: FStores</para>
       /// <para>Mutates: ASym (out), AStore (out)</para>
       /// <seealso cref="DRagLint.Core.Model.IsCompilerIntrinsic"/>

@@ -149,7 +149,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia (DRagLint.Convert.UnitRules.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.TUsesLexer.SkipTo, Pos, System.Generics.Collections.TList.Add, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.TUsesLexer.SkipTo, System.Generics.Collections.TList.Add, System.SysUtils.UpperCase/1</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 16 lines (full implementation)</para>
     /// <para>Reads: FText, FDirectives, FDepth   Writes: FDepth, FPos</para>
     /// <seealso cref="DRagLint.Convert.UnitRules.IsIdentChar"/>
@@ -199,6 +199,7 @@ type
     /// <para>Called from: DRagLint.Convert.UnitRules.TUsesLexer.ReadString (DRagLint.Convert.UnitRules.pas)</para>
     /// <para>Calls: Copy, System.SysUtils.CharInSet/2</para>
     /// <para>Reads: FText, FPos</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
@@ -256,7 +257,7 @@ type
     /// end of the text, and on every call after it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Convert.UnitRules.ImplementationKeywordLine (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.ParseClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.ReadUnit (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.EntryHasTrivia (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ScanClause (DRagLint.Report.CyclePlan.pas) (+22 more)</para>
+    /// <para>Called from: DRagLint.Convert.UnitRules.ImplementationKeywordLine (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.ParseClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.ReadUnit (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.EntryHasTrivia (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.ScanClause (DRagLint.Report.CyclePlan.pas) (+66 more)</para>
     /// <para>Calls: Copy, Default, DRagLint.Convert.UnitRules.IsIdentChar, DRagLint.Convert.UnitRules.IsIdentStart, DRagLint.Convert.UnitRules.TUsesLexer.ReadString, DRagLint.Convert.UnitRules.TUsesLexer.SkipTrivia, System.SysUtils.CharInSet/2</para>
     /// <para>Returns: Default(TTok)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 43 lines (full implementation)</para>
@@ -277,12 +278,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.UnitRules.TUnitRulePlanner.PlanClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.RemovalSpans.TryFollow (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.RemovalSpans.TryPrecede (DRagLint.Convert.UnitRules.pas), DRagLint.Report.CyclePlan.AddClauseEntry (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.PrevAdjacent (DRagLint.Report.CyclePlan.pas) (+1 more)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Returns: False</para>
     /// <para>Reads: FDirectives</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Create"/>
     /// <seealso cref="DRagLint.Convert.UnitRules.TUsesLexer.Destroy"/>
     /// <!-- drag-lint:auto END -->
@@ -430,8 +431,8 @@ type
   /// <summary>One entry of a unit's uses clauses as the planner reads it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]declaration (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.CLI.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Convert.Apply.DemoteOnlySkips (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.ReadUsesEntries (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.TUnitRulePlanner.Entries (DRagLint.Convert.UnitRules.pas), [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.BuildPostPlan (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.DecideWatch (DRagLint.Convert.UsesReconcile.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.Apply, DRagLint.Convert.UnitRules, DRagLint.Convert.UsesReconcile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]declaration (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.Convert.Apply.DemoteOnlySkips (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.ReadUsesEntries (DRagLint.Convert.UnitRules.pas) ?, [drag-lint]DRagLint.Convert.UnitRules.TUnitRulePlanner.Entries (DRagLint.Convert.UnitRules.pas), [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.BuildPostPlan (DRagLint.Convert.UsesReconcile.pas) ?, [drag-lint]DRagLint.Convert.UsesReconcile.TReconciler.DecideWatch (DRagLint.Convert.UsesReconcile.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Convert.Apply, [drag-lint]DRagLint.Convert.UnitRules, [drag-lint]DRagLint.Convert.UsesReconcile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsesEntryInfo = record
@@ -572,7 +573,7 @@ function PlanUnitRules(const AUnitPas, AText: string; const ARules: TConversionR
 /// <remarks>
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.pas), DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas), DRagLint.Convert.UsesReconcile.TReconciler.Reconcile (DRagLint.Convert.UsesReconcile.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ReconcileUnusedUnitsWithBuffer (DRagLint.CLI.LintRun.pas), DRagLint.Convert.Apply.ReconcileUnitUses (DRagLint.Convert.Apply.pas), DRagLint.Convert.UsesReconcile.TReconciler.Reconcile (DRagLint.Convert.UsesReconcile.pas)</para>
 /// <para>Calls: Default, DRagLint.Convert.UnitRules.TUnitRulePlanner.Create, DRagLint.Convert.UnitRules.TUnitRulePlanner.Entries</para>
 /// <para>Returns: Planner.Entries(AEntries)</para>
 /// <seealso cref="DRagLint.Convert.UnitRules.TUnitRulePlanner.Create"/>

@@ -55,7 +55,7 @@ type
   //                             was simply never written. User ruling 2026-08-07.
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.Drift.pas), declaration (DRagLint.Lint.DocRules.pas), DRagLint.CLI.DocDriftKindStr (DRagLint.CLI.pas), DRagLint.Doc.Drift.MakeFinding (DRagLint.Doc.Drift.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Support.pas), [drag-lint]declaration (DRagLint.Doc.Drift.pas), [drag-lint]declaration (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.CLI.Support.DocDriftKindStr (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Doc.Drift.MakeFinding (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Lint.DocRules.DocDriftRuleId (DRagLint.Lint.DocRules.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocDriftKind = (
@@ -93,8 +93,8 @@ type
   /// function with nothing minable is report-only. Consumers must read this
   /// field, never infer fixability from Kind.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Drift.MakeFinding (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift.SkipCalleeFacts (DRagLint.Lint.DocRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Drift, DRagLint.Lint.DocRules</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.CLI.DocVerbs.DocDriftDocument (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.Doc.Drift.MakeFinding (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart.SkipCalleeFacts (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocDriftFinding = record
@@ -114,8 +114,8 @@ type
   /// the engine stays silent.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas), DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.DocRules</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.LintJobs.TLintWorker.ScanDocs (DRagLint.CLI.LintJobs.pas), [drag-lint]DRagLint.CLI.Support.AttachDocDriftLibrary (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.CLI.LintJobs, DRagLint.CLI.Support, DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocDrift = class
@@ -151,17 +151,17 @@ type
     /// drifted by a checker that opened one.</para>
     /// That is what TDocFactsRenderOptions is for.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Drift.CalleeRaisesType, DRagLint.Doc.Drift.CollapseAllWhitespace, DRagLint.Doc.Drift.DescReadsInputOnly, DRagLint.Doc.Drift.DocParamCovers, DRagLint.Doc.Drift.DocParamTagNames, DRagLint.Doc.Drift.EffectiveIndentWidth, DRagLint.Doc.Drift.EffectiveSignature, DRagLint.Doc.Drift.ExtractCodeIdents, DRagLint.Doc.Drift.ExtractCTokens (+47 more)</para>
+    /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.BareCalls.AlignBareLibraryCalls, DRagLint.Doc.Drift.CallbackArgumentRaises, DRagLint.Doc.Drift.CalleeRaisesType, DRagLint.Doc.Drift.CollapseAllWhitespace, DRagLint.Doc.Drift.DescReadsInputOnly, DRagLint.Doc.Drift.DocParamCovers, DRagLint.Doc.Drift.DocParamTagNames, DRagLint.Doc.Drift.EffectiveIndentWidth, DRagLint.Doc.Drift.EffectiveSignature (+57 more)</para>
     /// <para>Returns: Findings.ToArray</para>
     /// <para>Overload 1 of 2</para>
-    /// <para>Complexity: 69 (cyclomatic, outer body), 649 lines (full implementation)</para>
+    /// <para>Complexity: 82 (cyclomatic, outer body), 688 lines (full implementation)</para>
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Doc.BareCalls.AlignBareLibraryCalls"/>
+    /// <seealso cref="DRagLint.Doc.Drift.CallbackArgumentRaises"/>
     /// <seealso cref="DRagLint.Doc.Drift.CalleeRaisesType"/>
     /// <seealso cref="DRagLint.Doc.Drift.CollapseAllWhitespace"/>
-    /// <seealso cref="DRagLint.Doc.Drift.DescReadsInputOnly"/>
-    /// <seealso cref="DRagLint.Doc.Drift.DocParamCovers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Analyze(const AStore: ISymbolStore; const ASym: TSymbol;
@@ -177,15 +177,16 @@ type
     /// A caller that HAS extra stores or non-default caps must use the overload
     /// above, or the rebuild will not match what the documenter wrote.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas)</para>
     /// <para>Calls: DRagLint.Doc.Drift.TDocDrift.Analyze/4, DRagLint.Doc.Facts.TDocFactsRenderOptions.Defaults</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Pure</para>
     /// <para>Directives: overload</para>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.Analyze"/>
     /// <seealso cref="DRagLint.Doc.Facts.TDocFactsRenderOptions.Defaults"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.EndRunMemo"/>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.FactsBuildTicks"/>
-    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.SetLibraryLocator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Analyze(const AStore: ISymbolStore; const ASym: TSymbol;
@@ -202,6 +203,8 @@ type
     /// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.Analyze"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.EndRunMemo"/>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.SetLibraryLocator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -215,8 +218,10 @@ type
     /// store it returns is released when that check ends, so no connection outlives the
     /// run. A process-wide setting: Analyze's callers are single-threaded.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.AttachDocDriftLibrary (DRagLint.CLI.Support.pas)</para>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.Analyze"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.EndRunMemo"/>
     /// <seealso cref="DRagLint.Doc.Drift.TDocDrift.FactsBuildTicks"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

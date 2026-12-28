@@ -766,6 +766,8 @@ type
     /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.UpperCase/1</para>
     /// <para>Reads: FKeys   Writes: FRows</para>
     /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.SysUtils.UpperCase"/>
     /// <seealso cref="DRagLint.Convert.Apply.TRefFacts.Create"/>
     /// <seealso cref="DRagLint.Convert.Apply.TRefFacts.Destroy"/>
     /// <!-- drag-lint:auto END -->
@@ -952,7 +954,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.Apply.TConvertTreeCache.ScopedClass (DRagLint.Convert.Apply.pas)</para>
-    /// <para>Calls: ChangeFileExt, ClassFor, DeclaresRow, DfmStreamedProps, Discriminates, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.AliveCount, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByDfm, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByFormKind, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByFramework, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.QNameOf (+6 more)</para>
+    /// <para>Calls: ChangeFileExt, ClassFor, DeclaresRow, DfmStreamedProps, Discriminates, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.AliveCount, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByDfm, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByFormKind, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByFramework, DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.QNameOf (+7 more)</para>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.AliveCount"/>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByDfm"/>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.InferAmbiguous.DropByFormKind"/>
@@ -1173,14 +1175,14 @@ type
     /// again is a no-op.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas)</para>
-    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, DRagLint.Convert.Apply.BookChosenUnits, DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Convert.UsesReconcile.TUsesUnitIndex.SameUnit, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, System.Generics.Collections.TDictionary.Clear, System.StrUtils.MatchText, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Calls: DRagLint.Convert.Apply.BareTypeTail, DRagLint.Convert.Apply.BookChosenUnits, DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, System.Generics.Collections.TDictionary.Clear, System.StrUtils.MatchText, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FScopePath, FStores, FToOnly, FScopeFileId, FScopeStore, FBookUnits, FResolved, FScoped   Writes: FScopePath, FScopeStore, FScopeFileId, FToOnly, FBookUnits, FFrameworkDone, FFramework, FFrameworkSrc</para>
     /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
     /// <seealso cref="DRagLint.Convert.Apply.BookChosenUnits"/>
     /// <seealso cref="DRagLint.Convert.Apply.TConvertTreeCache.UnitIndex"/>
     /// <seealso cref="DRagLint.Convert.Apply.UnitFileIdIn"/>
-    /// <seealso cref="DRagLint.Convert.UsesReconcile.TUsesUnitIndex.SameUnit"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SetScope(const AUnitPas: string; const ARules: TConversionRuleSet);
@@ -1256,8 +1258,9 @@ function MakeQualifyFix(const ALineText: string; ALine: Integer; const AName, AS
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.AmbiguousReason (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function QualifyRefusalText(const AFix: TQualifyFix): string;
@@ -1474,7 +1477,7 @@ function UnitFileIdIn(const AStore: ISymbolStore; const APath: string): Int64;
 /// which is what 'converted' means here. Reads that .dfm; writes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: BareTypeTail, ClassOf, DecodeUnitBytes, Default, DfmDeclaresComponentVia, DfmTextOf, DRagLint.Convert.Apply.FindInheritedCodeUses.Candidate, DRagLint.Convert.Apply.FindInheritedCodeUses.CollectUnbound, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile (+23 more)</para>
+/// <para>Calls: BareTypeTail, ClassOf, DecodeUnitBytes, Default, DfmDeclaresComponentVia, DfmTextOf, DRagLint.Convert.Apply.FindInheritedCodeUses.Candidate, DRagLint.Convert.Apply.FindInheritedCodeUses.CollectUnbound, DRagLint.Convert.Apply.UnitFileIdIn, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile (+26 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 251 lines (full implementation)</para>
 /// <para>Catches: EFileStreamError (swallowed); EInOutError (swallowed)</para>
@@ -1690,9 +1693,9 @@ procedure AppendDescendantReport(const AUses: TArray<TDescendantUse>; const ADfm
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: BookChosenUnits, BookHasUnitRules, BoundAccessSites, BuildToTypeAdd, CharColumn, Choose, CompareText, Copy, DanglingPasUses, Default (+90 more)</para>
+/// <para>Calls: BookChosenUnits, BookHasUnitRules, BoundAccessSites, BuildToTypeAdd, CharColumn, Choose, CompareText, Copy, DanglingPasUses, Default (+89 more)</para>
 /// <para>Returns: if Length(Picked) = 1 then Spelling; Default(TApplyResult); TApplyResult.Refusal(UsesPlan.Error)</para>
-/// <para>Complexity: 38 (cyclomatic, outer body), 1570 lines (full implementation)</para>
+/// <para>Complexity: 38 (cyclomatic, outer body), 1571 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Convert.Apply.BareTypeTail"/>
 /// <seealso cref="DRagLint.Convert.Apply.BookNothingToDoReason"/>
@@ -1742,10 +1745,10 @@ function BookHasIdentifierMigrates(const ARules: TConversionRuleSet): Boolean;
 /// or a #migrate with a site never reaches them. The exit code stays 1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.Apply.BuildApplyPlan (DRagLint.Convert.Apply.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: 'conversion rules failed validation: ' + string.Join('; ', Lines); Format('no #migrate line of the rules file has a site in %s', [TPath.GetFileName(AUnitPas)]) + NOTHING; 'the rules file has no #convert block, unit rule or #migrate line' + NOTHING</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BookNothingToDoReason(const ARules: TConversionRuleSet; const AUnitPas: string): string;

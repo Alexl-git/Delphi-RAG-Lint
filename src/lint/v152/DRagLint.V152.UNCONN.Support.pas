@@ -39,6 +39,7 @@ type
 /// <para>Called from: DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas)</para>
 /// <para>Calls: System.SysUtils.LowerCase/1</para>
 /// <para>Returns: False</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -63,7 +64,7 @@ function UcIsCommandClass(const AClass: string): Boolean;
 /// property (Control, Component, SourceComponent, ControlComponent).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas)</para>
+/// <para>Called from: DRagLint.V152.UNCONN.CheckUnconnected (DRagLint.V152.UNCONN.pas), DRagLint.V152.UNCONN.HasWorkingCommand (DRagLint.V152.UNCONN.pas)</para>
 /// <para>Calls: DRagLint.V151.DFMA.Support.LastSegment, DRagLint.V152.UNCONN.Support.OwnPropsWire, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.V151.DFMA.Support.LastSegment"/>
@@ -81,15 +82,15 @@ function UcNodeWiredInDfm(const ADfm: TDfmDoc; AIndex: Integer; const ALines: TA
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: Copy, DRagLint.V152.UNCONN.Support.IsIdentChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: Copy, DRagLint.V152.UNCONN.Support.IsIdentChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: TUcIdentCounts.Create</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.V152.UNCONN.Support.IsIdentChar"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.SetItem"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UcCountIdents(const AText: string): TUcIdentCounts;

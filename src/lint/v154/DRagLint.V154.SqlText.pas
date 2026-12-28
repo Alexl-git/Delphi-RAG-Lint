@@ -30,8 +30,8 @@ type
   /// Source is filled for svSelect only and has its own Reason. TargetColumns is the column list an INSERT names
   /// (empty when it names none).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SCHEMA.Support.IsListed (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SqlText.ReadSqlText (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.ReadTarget (DRagLint.V154.SqlText.pas) ?</para>
-  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText</para>
+  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SCHEMA.Support.IsListed (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SqlText.ReadSqlText (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.ReadTarget (DRagLint.V154.SqlText.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SqlText, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlTextFacts = record
@@ -81,8 +81,8 @@ type
   /// <summary>One place where the unit touches a dataset.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SQL.Support.CallsInLoop (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.OneText (DRagLint.V154.SqlText.pas) (+17 more)</para>
-  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL.Support, DRagLint.V154.SqlText</para>
+  /// <para>Used by: DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SQL.Support.CallsInLoop (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.OneText (DRagLint.V154.SqlText.pas) (+22 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL.Support, DRagLint.V154.SqlText, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlSite = record
@@ -148,11 +148,12 @@ type
   /// <summary>One dataset of a unit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]declaration (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.DatasetKeyOf (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.IsMadeField (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.CheckParamByNameInLoop (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.CheckQueryInLoop (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.CheckSqlParams (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.LoopOwnsDataset (DRagLint.V154.SQL.Support.pas) ?,
-  /// [drag-lint]DRagLint.V154.SQL.Support.NeverSet (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.NewParamsInLoop (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.Repointed (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.RunsOtherStatement (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.SettersSeen (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AddCreated (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AskOutside (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.BindDfm (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.BindSymbol (DRagLint.V154.SqlText.pas) ?,
-  /// [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Blocked (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ColumnOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas), [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.OneText (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.OutsideReason (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ParamsMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.RunMember (DRagLint.V154.SqlText.pas) ?,
-  /// [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.SqlMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkWith (DRagLint.V154.SqlText.pas) ?</para>
-  /// <para>Used in units: Data.Bind.DBXScope, Data.SqlExpr, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL.Support, DRagLint.V154.SqlText, dxServerModeDBXDataSource</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]declaration (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.CheckTypedSites (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.DatasetKeyOf (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.IsMadeField (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.KnownSites (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.StatedAt (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SCHEMA.Support.WithDataset (DRagLint.V154.SCHEMA.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.CheckParamByNameInLoop (DRagLint.V154.SQL.Support.pas) ?,
+  /// [drag-lint]DRagLint.V154.SQL.Support.CheckQueryInLoop (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.CheckSqlParams (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.LoopOwnsDataset (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.NeverSet (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.NewParamsInLoop (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.Repointed (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.RunsOtherStatement (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SQL.Support.SettersSeen (DRagLint.V154.SQL.Support.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AddCreated (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AddSite (DRagLint.V154.SqlText.pas) ?,
+  /// [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.AskOutside (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.BindDfm (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.BindSymbol (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Blocked (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ColumnOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ColumnOfInWith (DRagLint.V154.SqlText.pas), [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Conclude (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.DatasetOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.NewDataset (DRagLint.V154.SqlText.pas),
+  /// [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.OneText (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.OutsideReason (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ParamsMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.RunMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.SqlMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkRoutine (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkWith (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V220.TypedRules2.CheckParamKind (DRagLint.V220.TypedRules2.pas) ?, [drag-lint]DRagLint.V220.TypedRules2.ParamColumn (DRagLint.V220.TypedRules2.pas) ?,
+  /// [drag-lint]DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas) ?</para>
+  /// <para>Used in units: Data.Bind.DBXScope, Data.SqlExpr, [drag-lint]DRagLint.V154.SCHEMA.Support, [drag-lint]DRagLint.V154.SQL.Support, [drag-lint]DRagLint.V154.SqlText, [drag-lint]DRagLint.V220.TypedRules2, dxServerModeDBXDataSource</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlDataset = class
@@ -211,8 +212,8 @@ type
   /// dataset (through the index) and the index. Without an index, names the unit does not declare stay ssOther with a
   /// Reason. A text .dfm only: a binary one gives the reason "the DFM is binary". Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.CheckSiteType (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.StatedInUnit (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas) (+11 more)</para>
-  /// <para>Used in units: DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL, DRagLint.V154.SQL.Support</para>
+  /// <para>Used by: DRagLint.V154.SCHEMA.Support.SiteColumn (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas), DRagLint.V220.TypedRules2.ParamColumn (DRagLint.V220.TypedRules2.pas), DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas) (+23 more)</para>
+  /// <para>Used in units: DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support, DRagLint.V154.SQL, DRagLint.V154.SQL.Support, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlTextScan = class  // dl:ok god-class@0e13,high-response@0e13 -- REVIEWED 2026-11-23 v154 SQL: one walk over one unit; scope, with and statement-list state belong together
@@ -222,8 +223,10 @@ type
     /// ('x').</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: [drag-lint]declaration (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.ArgCountOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.ArgOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Flatten (DRagLint.V154.SqlText.pas), [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ParamsMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.RunMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas) ?</para>
-    /// <para>Used in units: [drag-lint]DRagLint.Charts.Q.Effects, [drag-lint]DRagLint.Index.RepoCopy, [drag-lint]DRagLint.Refactor.Unwith, [drag-lint]DRagLint.Report.Graphify, [drag-lint]DRagLint.V154.SqlText, FMX.Styles.Objects</para>
+    /// <para>Used by: [drag-lint]declaration (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]declaration (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]declaration (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.AddLink (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.EmitBound (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.EmitCodeLinks (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.EmitFields (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.EmitGridItems (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.EmitViewColumns (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.FormLink (DRagLint.Index.RepoCopy.pas) ?, [drag-lint]DRagLint.Index.RepoCopy.TRepoCopyRun.ReadForm (DRagLint.Index.RepoCopy.pas) ?,
+    /// [drag-lint]DRagLint.Refactor.Unwith.TAnalyzer.CheckTargetStable (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]DRagLint.Refactor.Unwith.TAnalyzer.TargetLinks (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]DRagLint.Refactor.Unwith.TAnalyzer.TargetLinks.Add (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]DRagLint.Refactor.Unwith.TAnalyzer.UsesTargetBare (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]DRagLint.Refactor.Unwith.TAnalyzer.VisitBody (DRagLint.Refactor.Unwith.pas) ?, [drag-lint]DRagLint.V154.SqlText.ArgCountOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.ArgOf (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Flatten (DRagLint.V154.SqlText.pas), [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.Member (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.ParamsMember (DRagLint.V154.SqlText.pas) ?, [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.RunMember (DRagLint.V154.SqlText.pas) ?,
+    /// [drag-lint]DRagLint.V154.SqlText.TSqlTextScan.WalkChain (DRagLint.V154.SqlText.pas) ?</para>
+    /// <para>Used in units: [drag-lint]DRagLint.Charts.Q.Effects, [drag-lint]DRagLint.Index.RepoCopy, [drag-lint]DRagLint.Query.ImplementorCounts, [drag-lint]DRagLint.Refactor.Unwith, [drag-lint]DRagLint.Report.Graphify, [drag-lint]DRagLint.V154.SqlText, FMX.Styles.Objects</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
@@ -252,8 +255,8 @@ type
     /// <summary><!-- drag-lint:auto sum -->One declaration a routine can see.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Used by: declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddVars (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.FindDecl (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) (+4 more)</para>
-    /// <para>Used in units: DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk, DRagLint.Index.AliasFacts, DRagLint.V154.SqlText</para>
+    /// <para>Used by: declaration (DRagLint.CodeMap.Index.pas) ?, DRagLint.V154.SqlText.TSqlTextScan.AddConst (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.AddVars (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.FindDecl (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.WalkAssignment (DRagLint.V154.SqlText.pas) (+15 more)</para>
+    /// <para>Used in units: DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk, DRagLint.CodeMap.Index, DRagLint.Index.AliasFacts, DRagLint.V154.SqlText</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddCreated"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
@@ -326,7 +329,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.CollectFields (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.CollectUnit (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
-    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.AddConst, DRagLint.V154.SqlText.TSqlTextScan.AddVars, DRagLint.V154.SqlText.TSqlTextScan.CollectFields, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Txt, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.AddConst, DRagLint.V154.SqlText.TSqlTextScan.AddVars, DRagLint.V154.SqlText.TSqlTextScan.CollectFields, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Txt, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Reads: FUnitVars</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
@@ -433,14 +436,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Walk (DRagLint.V154.SqlText.pas)</para>
-    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.DatasetOf, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Walk, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Default, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.DatasetOf, DRagLint.V154.SqlText.TSqlTextScan.Flatten, DRagLint.V154.SqlText.TSqlTextScan.Walk, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Reads: FWith</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddSite"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.DatasetOf"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Flatten"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.Walk"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure WalkWith(const ANode: TTSNode);
@@ -628,7 +631,6 @@ type
     /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.LoadDfm, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Reads: FOwner, FFields, FFile, FDfmRoots, FDfms</para>
     /// <para>Mutates: AType (out)</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.LoadDfm"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -808,7 +810,6 @@ type
     /// <para>Complexity: 12 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <para>Reads: FFile, FDfmNotes, FDfmRoots, FDfms</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.V154.SqlText.LeafName"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.LoadDfm"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
@@ -839,22 +840,22 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.OutsideReason (DRagLint.V154.SqlText.pas)</para>
-    /// <para>Calls: DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, System.Classes.TStrings.SetTextStr, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: DRagLint.Sql.WideBind.BindText, DRagLint.V154.SqlText.ArrayHas, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, System.Classes.TStrings.SetTextStr, System.SysUtils.LowerCase/1</para>
     /// <para>Complexity: 18 (cyclomatic, outer body), 35 lines (full implementation)</para>
     /// <para>Reads: FStore, FHasRecv, FFileId</para>
     /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, REF_RECEIVERS, REFS</para>
+    /// <seealso cref="DRagLint.Sql.WideBind.BindText"/>
     /// <seealso cref="DRagLint.V154.SqlText.ArrayHas"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
-    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AskOutside(const AData: TSqlDataset; AParams: Boolean): string;
     /// <param name="AData"><!-- drag-lint:auto type -->const TSqlDataset</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
+    /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.ColumnOfInWith (DRagLint.V154.SqlText.pas), DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.CleanTableName, DRagLint.V154.SqlText.ReadSqlText, DRagLint.V154.SqlText.TSqlDataset.Has, DRagLint.V154.SqlText.TSqlTextScan.Blocked, DRagLint.V154.SqlText.TSqlTextScan.OneText, System.Generics.Collections.TArray.Sort/1, System.Math.CompareValue/3</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 30 lines (full implementation)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadSql.CleanTableName"/>
@@ -910,14 +911,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V154.SqlText.TSqlTextScan.Create (DRagLint.V154.SqlText.pas)</para>
-    /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.NewQuery, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.IfThen</para>
+    /// <para>Calls: DRagLint.Sql.WideBind.BindText, DRagLint.V154.SqlText.TSqlTextScan.NewQuery, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.StrUtils.IfThen</para>
     /// <para>Reads: FStore, FAnswers</para>
     /// <para>SQL: reads SQLITE_MASTER</para>
+    /// <seealso cref="DRagLint.Sql.WideBind.BindText"/>
     /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.NewQuery"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.StrUtils.IfThen"/>
-    /// <seealso cref="DRagLint.V154.SqlText.TSqlTextScan.AddConst"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TableExists(const AName: string): Boolean;
@@ -930,8 +931,8 @@ type
     /// <remarks>
     /// The caller frees the scan, which owns its datasets.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Conclude, DRagLint.V154.SqlText.TSqlTextScan.TableExists, DRagLint.V154.SqlText.TSqlTextScan.Walk, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TObjectList.Create/1, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Called from: DRagLint.V154.SCHEMA.TV154SCHEMARules.CheckFile (DRagLint.V154.SCHEMA.pas), DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas), DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SqlText.TSqlTextScan.AddSite, DRagLint.V154.SqlText.TSqlTextScan.CollectUnit, DRagLint.V154.SqlText.TSqlTextScan.Conclude, DRagLint.V154.SqlText.TSqlTextScan.TableExists, DRagLint.V154.SqlText.TSqlTextScan.Walk, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TObjectList.Create/1, TreeSitter.TTSTree.RootNode</para>
     /// <para>constructor</para>
     /// <para>Reads: FLate, FByKey, FDatasets   Writes: FFile, FStore, FFileId, FDatasets, FByKey, FLate, FScopes, FUnitVars (+9 more)</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
@@ -982,7 +983,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckSiteName (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSiteType (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas), DRagLint.V154.SQL.Support.SettersSeen (DRagLint.V154.SQL.Support.pas)</para>
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckSiteName (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.NullFinding (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.PrecisionFinding (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.TypeFinding (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SQL.Support.ParamsFollowSql (DRagLint.V154.SQL.Support.pas) (+2 more)</para>
     /// <para>Calls: DRagLint.V154.SqlText.TSqlTextScan.AskOutside, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.BoolToStr, System.SysUtils.Format/2</para>
     /// <para>Returns: AskOutside(AData, AParams)</para>
     /// <para>Reads: FStore, FHasRecv, FFileId, FAnswers</para>
@@ -1003,7 +1004,7 @@ type
     /// <returns>True when the SELECT or the table property states the column.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.KnownSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.SiteColumn (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SqlText.TSqlTextScan.ColumnOfInWith (DRagLint.V154.SqlText.pas), DRagLint.V220.TypedRules2.ParamColumn (DRagLint.V220.TypedRules2.pas), DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6, System.SysUtils.UpperCase/1</para>
     /// <para>Returns: (AReason = '') and SqlFieldColumn(AData.Facts.Source, AField, '', ATable, AColumn, AReason); AData.InDfm and (AData.Dfm.TableName &lt;&gt; '') and (AData.Table &lt;&gt; '') and (AData.Facts.Sql = '')</para>
     /// <para>Mutates: ATable (out), AColumn (out), AReason (out)</para>

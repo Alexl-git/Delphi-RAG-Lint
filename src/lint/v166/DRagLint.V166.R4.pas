@@ -62,16 +62,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.IfCondition (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.CookieWithoutSecure (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.FixedCipherIv (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.RsaKeyTooShort (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.UnusedLabels (DRagLint.V166.R4.pas) (+1 more)</para>
-    /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.ToCharArray/0</para>
+    /// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.Create/1, System.SysUtils.TStringHelper.ToCharArray/0</para>
     /// <para>Returns: string.Create(LChars)</para>
     /// <para>Complexity: 30 (cyclomatic, outer body), 57 lines (full implementation)</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Create"/>
     /// <seealso cref="System.SysUtils.TStringHelper.ToCharArray"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Strip(const AText: string): string; static;
@@ -137,7 +137,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
+    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.EndsText, System.StrUtils.IfThen, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.TrimRight</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>

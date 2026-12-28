@@ -57,7 +57,7 @@ function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const p
 /// <param name="pValue">The extra member's value.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas) (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Workspace.DoMenuDrift (DRagLint.CLI.Workspace.pas), DRagLint.CLI.Workspace.DoMenuTree (DRagLint.CLI.Workspace.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Core.CliError.CliErrorLine, Writeln</para>
 /// <seealso cref="DRagLint.Core.CliError.CliErrorLine"/>
 /// <!-- drag-lint:auto END -->
@@ -94,8 +94,8 @@ procedure WriteUnknownOption(const pFlag: string);
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas), DRagLint.CLI.HappensBefore.RunHappensBeforeVerb (DRagLint.CLI.HappensBefore.pas) (+8 more)</para>
-/// <para>Calls: ParamStr</para>
+/// <para>Called from: DRagLint.CLI.Metrics.RunMetricsVerb (DRagLint.CLI.Metrics.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.Unreadable.BeginReadWatch (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.Unreadable.RefusedForUnreadable (DRagLint.CLI.Unreadable.pas), DRagLint.CLI.UsesRecover.RunUsesRecoverVerb (DRagLint.CLI.UsesRecover.pas) (+2 more)</para>
+/// <para>Calls: ParamCount, ParamStr</para>
 /// <para>Returns: False</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

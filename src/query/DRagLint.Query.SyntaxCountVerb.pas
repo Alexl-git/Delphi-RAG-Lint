@@ -18,11 +18,11 @@ interface
 /// the text as written (no $IFDEF evaluation) and is never capped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, DRagLint.Query.SyntaxCount.CountSyntaxFeatures, DRagLint.Query.SyntaxCount.TryParseSyntaxFeatures, DRagLint.Query.SyntaxCountVerb.CollectFiles, DRagLint.Query.SyntaxCountVerb.ParseSyntaxCountArgs, DRagLint.Query.SyntaxCountVerb.Usage, DRagLint.Query.SyntaxCountVerb.WriteReport, ParamStr, System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteUnknownOption, DRagLint.Query.SyntaxCount.CountSyntaxFeatures, DRagLint.Query.SyntaxCount.TryParseSyntaxFeatures, DRagLint.Query.SyntaxCountVerb.CollectFiles, DRagLint.Query.SyntaxCountVerb.ParseSyntaxCountArgs, DRagLint.Query.SyntaxCountVerb.Usage, DRagLint.Query.SyntaxCountVerb.WriteReport, ParamCount, ParamStr, System.SysUtils.Format/2</para>
 /// <para>Returns: CExitUnknownFlag; Usage(LError, CommandLineWantsJson); CExitOk; Usage('give --db &lt;file.sqlite&gt; and/or --in &lt;path&gt;', LOpts.AsJson); Usage(LError, LOpts.AsJson)</para>
 /// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
 /// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
-/// <seealso cref="DRagLint.Core.CliError.WriteCliError"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteUnknownOption"/>
 /// <seealso cref="DRagLint.Query.SyntaxCount.CountSyntaxFeatures"/>
 /// <seealso cref="DRagLint.Query.SyntaxCount.TryParseSyntaxFeatures"/>
 /// <!-- drag-lint:auto END -->

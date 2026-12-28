@@ -122,13 +122,13 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// no branch conditions. TPath alone is not a file access. Certain call edges only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: AccessorOf, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note, DRagLint.Lint.InitSections.CollectHeavyInitialization.NoteLibrary (+32 more)</para>
+/// <para>Calls: AccessorOf, ContainsText, Copy, Default, DRagLint.Core.DeclText.TDeclTextReader.Create, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.CollectHeavyInitialization.FactCategories, DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound, DRagLint.Lint.InitSections.CollectHeavyInitialization.Note (+35 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 255 lines (full implementation)</para>
+/// <para>Complexity: 28 (cyclomatic, outer body), 280 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts"/>
 /// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
+/// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.FactCategories"/>
 /// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization.LoadBound"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -152,12 +152,14 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// frees that parameter; that routine's comments do not count, and what it calls in turn is not followed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesObject, DRagLint.Lint.InitSections.TextFreesVariable, DRagLint.Lint.InitSections.TFreeingCalls.Create (+29 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesObject, DRagLint.Lint.InitSections.TextFreesVariable, DRagLint.Lint.InitSections.TFreeingCalls.Create (+34 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 24 (cyclomatic, outer body), 111 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
 /// <seealso cref="DRagLint.Lint.InitSections.IsInterfaceTyped"/>
+/// <seealso cref="DRagLint.Lint.InitSections.IsProvenClass"/>
+/// <seealso cref="DRagLint.Lint.InitSections.ReleaseGraph"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectGlobalNeverFreed(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;
@@ -198,7 +200,7 @@ type
 /// net once a later uses change reverses a proved order.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.FinalOrderVerdict (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.InitOrderVerdict (DRagLint.Report.CycleEdge.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.PathAfterCut, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.OrderDependsOnConfig, DRagLint.Lint.InitSections.PathAfterCut, DRagLint.Lint.InitSections.TInitGraph.ComputeOrder, DRagLint.Lint.InitSections.TInitGraph.Create, DRagLint.Lint.InitSections.TInitGraph.ProgramFiles, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: Default(TInitOrderProof)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 75 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>

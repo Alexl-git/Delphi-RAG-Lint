@@ -220,10 +220,11 @@ function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pF
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.Sql.WideBind.OpenWide, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.AddRow"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
@@ -238,7 +239,8 @@ function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: System.SysUtils.Trim</para>
+/// <para>Calls: DRagLint.Sql.WideBind.OpenWide, System.SysUtils.Trim</para>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

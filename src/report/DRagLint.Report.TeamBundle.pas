@@ -147,15 +147,15 @@ function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): strin
 /// Written beside its target under a temporary name and renamed, so a reader never sees half a file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas)</para>
-/// <para>Calls: DRagLint.Report.TeamBundle.RenameOver, DRagLint.Report.TeamBundle.TeamBundlePath, DRagLint.Report.TeamBundle.WriteZip, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.ExtractFileDir</para>
+/// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Report.TeamBundle.RenameOver, DRagLint.Report.TeamBundle.TeamBundlePath, DRagLint.Report.TeamBundle.WriteZip, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.ExtractFileDir, System.SysUtils.TGUIDHelper.NewGuid</para>
 /// <para>Returns: TeamBundlePath(pStore, pBundle)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
 /// <seealso cref="DRagLint.Report.TeamBundle.RenameOver"/>
 /// <seealso cref="DRagLint.Report.TeamBundle.TeamBundlePath"/>
 /// <seealso cref="DRagLint.Report.TeamBundle.WriteZip"/>
 /// <seealso cref="System.SysUtils.DeleteFile"/>
-/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SaveTeamBundle(const pStore: string; const pBundle: TTeamBundle): string;

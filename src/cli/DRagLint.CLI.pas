@@ -10,12 +10,12 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, main block (drag-lint.dpr)</para>
-/// <para>Calls: DRagLint.CLI.Common.EndCliRunState, DRagLint.CLI.ConsumerDbs.ResetConsumerNotes, DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts, DRagLint.Doc.Document.ReportSkippedCallers, DRagLint.Doc.Document.ResetExistingDocMemo, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Doc.SharedFacts.ResetSharedFactsRunState, DRagLint.V151.DFMA.Support.ResetDfmaRunCaches, System.StrUtils.MatchText, Writeln</para>
-/// <seealso cref="DRagLint.CLI.Common.EndCliRunState"/>
-/// <seealso cref="DRagLint.CLI.ConsumerDbs.ResetConsumerNotes"/>
-/// <seealso cref="DRagLint.CLI.RunCommand"/>
-/// <seealso cref="DRagLint.CLI.StdoutReaderGone"/>
-/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
+/// <para>Calls: DRagLint.CLI.ClosedPipe.EndOnClosedPipe, DRagLint.CLI.ClosedPipe.StdoutReaderGone, DRagLint.CLI.RunAndCleanUp, Flush, System.StrUtils.MatchText</para>
+/// <para>Catches: TClosedPipe (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.ClosedPipe.EndOnClosedPipe"/>
+/// <seealso cref="DRagLint.CLI.ClosedPipe.StdoutReaderGone"/>
+/// <seealso cref="DRagLint.CLI.RunAndCleanUp"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Run: Integer;

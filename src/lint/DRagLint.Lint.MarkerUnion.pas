@@ -24,8 +24,8 @@ type
   /// <summary>A review-marker-stale hint a peer run emitted.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ApplyLineMarkers.EmitHint (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount (DRagLint.Lint.MarkerUnion.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.Create (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.MarkerUnion</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ApplyLineMarkers.EmitHint (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount (DRagLint.Lint.MarkerUnion.pas), [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.Create (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.GetStaleHints (DRagLint.Lint.MarkerUnion.pas) ?, [drag-lint]DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.MarkerUnion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPeerStaleHint = record
@@ -48,8 +48,8 @@ type
   /// from the main thread only. Keys come from MarkerKey, so both ends agree on the
   /// spelling of a path.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.MarkerKey (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: declaration (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ApplyLineMarkers.MarkerKey (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.RunMarkerPeers (DRagLint.CLI.LintRun.pas) (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMarkerUnion = class
@@ -65,8 +65,8 @@ type
     /// FStale.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
-    /// <para>Used in (via property StaleHints): DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas) [r]</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Used in (via property StaleHints): DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas) [r]</para>
     /// <para>Calls: System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FStale</para>
     /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
@@ -81,7 +81,7 @@ type
     /// <summary><!-- drag-lint:auto sum -->TMarkerUnion</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.RunMarkerPeers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FLive, FUnjudged, FScanCount, FStale</para>
@@ -112,7 +112,7 @@ type
     /// <returns>The normalised path; '' for ''.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.MarkerKey (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.PeersScanning (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.MarkerKey (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.PeersScanning (DRagLint.Lint.MarkerUnion.pas), DRagLint.Lint.MarkerUnion.TMarkerUnion.WriteAccount (DRagLint.Lint.MarkerUnion.pas)</para>
     /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.ExpandFileName"/>
@@ -131,7 +131,7 @@ type
     /// <returns>The key, comparable across processes that share a file tree.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers.MarkerKey (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers.MarkerKey (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: NormalPath(AFile) + '|' + IntToStr(ALine) + '|' + LowerCase(ARule)</para>
     /// <para>Directives: static</para>
@@ -154,7 +154,7 @@ type
     /// <remarks>
     /// Ends with an END line; a file without it is read as no account at all.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.SaveToFile/2, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath"/>
@@ -174,17 +174,17 @@ type
     /// did not take part.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RunMarkerPeers (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.SysUtils.StrToIntDef, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.RunMarkerPeers (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/2, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.SysUtils.StrToIntDef, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: False; True</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 33 lines (full implementation)</para>
     /// <para>Reads: FScanCount, FLive, FUnjudged, FStale   Writes: FPeers</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.SysUtils.StrToIntDef"/>
-    /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function AddPeerAccount(const APath, APeerDb: string): Boolean;
@@ -194,7 +194,7 @@ type
     /// <returns>The count; 0 when none did.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.MarkerUnion.TMarkerUnion.NormalPath, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: 0</para>
     /// <para>Reads: FScanCount</para>
@@ -212,7 +212,7 @@ type
     /// <returns>True when at least one did.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FLive.ContainsKey(AKey)</para>
     /// <para>Reads: FLive</para>
@@ -230,7 +230,7 @@ type
     /// <returns>True when at least one did; the marker then keeps the skip.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: FUnjudged.ContainsKey(AKey)</para>
     /// <para>Reads: FUnjudged</para>
@@ -246,7 +246,7 @@ type
     /// <summary>Counts a marker the union gave a verdict.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Writes: FJudged</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>
@@ -260,7 +260,7 @@ type
     /// <summary>Counts a marker the union could not judge.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Writes: FLeftUnjudged</para>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.AddPeerAccount"/>
     /// <seealso cref="DRagLint.Lint.MarkerUnion.TMarkerUnion.Create"/>

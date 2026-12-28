@@ -38,10 +38,10 @@ uses
 /// Pinned by DLTester areas t4bs3 (row cap) and v169sqlcrash (size).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.GridSource, DRagLint.CLI.Sql.JsonSource, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.Sql.Guarded.IsSingleStatement (+24 more)</para>
+/// <para>Calls: Cardinal, DRagLint.CLI.Common.AddStalenessPairs, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Sql.DoSql.CellJson, DRagLint.CLI.Sql.DoSql.CellText, DRagLint.CLI.Sql.GridSource, DRagLint.CLI.Sql.JsonSource, DRagLint.CLI.Sql.SqlTotalRowsPhrase, DRagLint.CLI.Sql.WriteSqlUsage (+35 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 43 (cyclomatic, outer body), 369 lines (full implementation)</para>
-/// <para>Catches: ESqlGuardError (swallowed); Exception (swallowed)</para>
+/// <para>Complexity: 48 (cyclomatic, outer body), 382 lines (full implementation)</para>
+/// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.AddStalenessPairs"/>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>

@@ -57,8 +57,8 @@ type
   /// authoritative for identity; Name is authoritative for what raise sites
   /// must say.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.RenderExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ExceptionUnitWriter</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), [drag-lint]DRagLint.Lint.ExceptionUnitWriter.RenderExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.ExceptionUnitWriter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExcEntry = record
@@ -74,8 +74,8 @@ type
   /// prints it, and the applying run produces the same record and then writes
   /// NewText. The two cannot disagree about what would happen.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ExceptionUnitWriter</para>
+  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.Lint.ExceptionUnitWriter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExcSyncPlan = record
@@ -112,7 +112,7 @@ type
 /// strictly alone -- it is someone's hand-written class living inside the block,
 /// and dropping it would delete their code.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.ParseDeclLine, DRagLint.Lint.ExceptionUnitWriter.SplitLines, DRagLint.Lint.Linter.NormalizeExcMessage, System.StrUtils.ContainsText</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionUnitWriter.ParseDeclLine"/>
@@ -133,7 +133,7 @@ function ParseExceptionBlock(const AUnitText: string): TArray<TExcEntry>;
 /// outside it does not compile once the region is empty, and the region is
 /// empty in exactly the case that matters -- a freshly created unit.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Pure</para>
@@ -164,9 +164,9 @@ function RenderExceptionBlock(const AEntries: TArray<TExcEntry>; const ARoot: st
 /// run to answer nothing; a handful of point lookups costs almost nothing and
 /// is still an actual check rather than an assumption.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: AIsTakenElsewhere, DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.SysUtils.Trim</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 90 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 90 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>
 /// <seealso cref="DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName"/>
@@ -190,7 +190,7 @@ procedure PlanExceptionEntries(const AExisting: TArray<TExcEntry>;
 /// before `implementation`, which is the only place in a unit where a type
 /// section is still legal and nothing of the user's is displaced.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: Copy, DRagLint.Lint.ExceptionUnitWriter.SplitLines, System.StrUtils.ContainsText, System.StrUtils.StartsStr, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 58 lines (full implementation)</para>
@@ -224,7 +224,7 @@ function SpliceExceptionBlock(const AUnitText, ABody: string): string;
 /// <para>Matching is whole-identifier and case-insensitive, so a unit named
 /// `Exceptions` is not considered present because `CommonExceptions` is.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: DRagLint.Lint.ExceptionUnitWriter.MentionsUnit, DRagLint.Lint.ExceptionUnitWriter.SplitLines, Pos, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: AUnitText; SB.ToString</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 60 lines (full implementation)</para>
@@ -244,7 +244,7 @@ function EnsureUsesEntry(const AUnitText, AUnitName: string): string;
 /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas)</para>
 /// <para>Calls: Copy, System.StrUtils.StartsStr, System.SysUtils.SameText/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Pure</para>
 /// <seealso cref="System.StrUtils.StartsStr"/>

@@ -35,7 +35,7 @@ uses
 /// (ASCII is valid UTF-8, so this returns the input unchanged). Pure function;
 /// thread-safe (no shared state; the CP1252 encoding it allocates is freed).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.CLI.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.pas), DRagLint.CLI.ApplyLineMarkers.LinesOf (DRagLint.CLI.pas), DRagLint.CLI.MarkedRuleIds (DRagLint.CLI.pas) (+42 more)</para>
+/// <para>Called from: DRagLint.Analysis.LintTree.RunLintTree (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.LintTree.ValidateAndResolve (DRagLint.Analysis.LintTree.pas), DRagLint.Charts.Process.Decode (DRagLint.Charts.Process.pas), DRagLint.CLI.LintRun.ApplyLineMarkers.LineIsPreprocessorInactive (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.MarkedRuleIds (DRagLint.CLI.LintRun.pas) (+56 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.IsValidUtf8, Move, System.SysUtils.TEncoding.GetBigEndianUnicode, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetEncoding/1, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUnicode, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 54 lines (full implementation)</para>
 /// <para>Pure</para>
@@ -57,10 +57,11 @@ function EnsureUtf8Bytes(const ABytes: TBytes): TBytes;
 /// writer (TTextFileFormat.Decode) tells a BOM-less UTF-8 file from an ANSI
 /// one by the SAME rule the indexer uses in EnsureUtf8Bytes.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Preprocess.IncludeBytesUtf8 (DRagLint.Preprocess.pas), DRagLint.Refactor.TextEdit.TTextFileFormat.Decode (DRagLint.Refactor.TextEdit.pas)</para>
+/// <para>Called from: DRagLint.Core.Encoding.EnsureUtf8Bytes (DRagLint.Core.Encoding.pas), DRagLint.Core.Encoding.TSourceFile.DecodeText (DRagLint.Core.Encoding.pas), DRagLint.Core.Encoding.TSourceFile.EncodingOf (DRagLint.Core.Encoding.pas), DRagLint.Preprocess.IncludeBytesUtf8 (DRagLint.Preprocess.pas)</para>
 /// <para>Calls: Cardinal, System.Math.InRange/3</para>
 /// <para>Returns: True; False</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 64 lines (full implementation)</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.Math.InRange"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -79,7 +80,7 @@ function IsValidUtf8(const ABytes: TBytes): Boolean;
 /// literals, data_flows, with scopes) is a CHARACTER column -- the column a reader of the source line
 /// counts. Pure; thread-safe. Pinned by tests\autotest\run_extgaps2_extraction.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.IncludePatchSpots (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts.AddOperand (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.HarvestNameRefArgs.Visit (DRagLint.Doc.SymbolFacts.pas) (+42 more)</para>
+/// <para>Called from: DRagLint.Core.Indexer.IncludePatchSpots (DRagLint.Core.Indexer.pas), DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.Doc.Facts.CatchSpansOf.AddTry (DRagLint.Doc.Facts.pas), DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts.AddOperand (DRagLint.Doc.SymbolFacts.pas), DRagLint.Doc.SymbolFacts.HarvestNameRefArgs.Visit (DRagLint.Doc.SymbolFacts.pas) (+44 more)</para>
 /// <para>Calls: Cardinal, Integer</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -98,6 +99,7 @@ function Utf8ByteColToCharCol(const ASource: TBytes; AByteOffset, AByteColumn: C
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.ParseCache.TAstParseCache.ByteCol (DRagLint.Diagnostics.ParseCache.pas), DRagLint.LSP.Server.ByteCol0Of (DRagLint.LSP.Server.pas), DRagLint.Refactor.Unwith.LoadRowsOf (DRagLint.Refactor.Unwith.pas)</para>
 /// <para>Returns: I - ALineStart + 1 + (ACharCol - 1 - Units)</para>
+/// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Utf8CharColToByteCol(const ASource: TBytes; ALineStart, ACharCol: Integer): Integer;
@@ -113,11 +115,10 @@ function Utf8CharColToByteCol(const ASource: TBytes; ALineStart, ACharCol: Integ
 /// text (three ANSI characters) and decoded every UTF-8 character as two ANSI ones, so context printed
 /// mojibake for a unit saved as UTF-8. 2.7: a .dfm / .fmx in binary form gives its text, whose lines the index names. Thread-safe. Pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.DeclText.TDeclTextReader.LinesOf (DRagLint.Core.DeclText.pas), DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines (DRagLint.Core.LiveDocs.pas), DRagLint.Doc.Drift.FileLinesCached (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.ReadDeclLineRaw (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.SourceLines (DRagLint.Doc.Facts.pas) (+26 more)</para>
-/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Called from: DRagLint.Analysis.PurityStage.TPurityRun.ReadFileLines (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.DocExamples.TExampleRun.Check (DRagLint.CLI.DocExamples.pas), DRagLint.Core.DeclText.TDeclTextReader.LinesOf (DRagLint.Core.DeclText.pas), DRagLint.Core.Encoding.FingerprintLines (DRagLint.Core.Encoding.pas), DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1 (DRagLint.Core.Encoding.pas) (+44 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.SourceBytesAsParsed, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: Lines.ToStringArray</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+/// <seealso cref="DRagLint.Core.Encoding.SourceBytesAsParsed"/>
 /// <seealso cref="System.Classes.TStringList.Create"/>
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <seealso cref="System.Classes.TStrings.ToStringArray"/>
@@ -134,11 +135,10 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 follow-up (1.52): replaces TFile.ReadAllText(APath, TEncoding.ANSI) in the
 /// read-only source readers. Thread-safe. The decoder it shares with ReadSourceFileLines is pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) (+15 more)</para>
-/// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
-/// <para>Returns: TEncoding.UTF8.GetString(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)))</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+/// <para>Called from: DRagLint.CLI.DocVerbs.MarkerLinesOf (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.ApplyLineMarkers.LinesOf (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DeriveSharedPeers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoBenchContext (DRagLint.CLI.OtherVerbs.pas) (+36 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.SourceBytesAsParsed, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Returns: TEncoding.UTF8.GetString(SourceBytesAsParsed(APath))</para>
+/// <seealso cref="DRagLint.Core.Encoding.SourceBytesAsParsed"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->

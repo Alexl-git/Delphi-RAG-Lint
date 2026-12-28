@@ -60,12 +60,12 @@ type
 /// only `drag-lint allow` measures) and the review-marker / parser-error ids, as allow does.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.RuleScope.Outcome, DRagLint.CLI.RuleScope.Report, DRagLint.CLI.RuleScope.RunConfigScope, DRagLint.CLI.RuleScope.RunLineScope, DRagLint.CLI.RuleScope.Validate, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+/// <para>Calls: DRagLint.CLI.RuleScope.Outcome, DRagLint.CLI.RuleScope.Report, DRagLint.CLI.RuleScope.RunConfigScopeOrBusy, DRagLint.CLI.RuleScope.RunLineScopeAtDeclaration, DRagLint.CLI.RuleScope.Validate, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: Res.Code</para>
 /// <seealso cref="DRagLint.CLI.RuleScope.Outcome"/>
 /// <seealso cref="DRagLint.CLI.RuleScope.Report"/>
-/// <seealso cref="DRagLint.CLI.RuleScope.RunConfigScope"/>
-/// <seealso cref="DRagLint.CLI.RuleScope.RunLineScope"/>
+/// <seealso cref="DRagLint.CLI.RuleScope.RunConfigScopeOrBusy"/>
+/// <seealso cref="DRagLint.CLI.RuleScope.RunLineScopeAtDeclaration"/>
 /// <seealso cref="DRagLint.CLI.RuleScope.Validate"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -77,14 +77,12 @@ function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Inte
 /// <returns>The config path, or '' when none exists up to the drive root.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigAboveAnchor (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.RuleScope.ResolveConfigPath (DRagLint.CLI.RuleScope.pas)</para>
-/// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFilePath, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigAboveAnchor (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.ConfigOfIndex (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.RuleScope.ResolveConfigPath (DRagLint.CLI.RuleScope.pas)</para>
+/// <para>Calls: DRagLint.Core.DirWalk.ParentDirOrEmpty, System.SysUtils.IncludeTrailingPathDelimiter</para>
 /// <para>Returns: TPath.Combine(Dir, CONFIG_NAME); TPath.Combine(TPath.Combine(Dir, STATE_DIR), CONFIG_NAME); ''</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
-/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="DRagLint.Core.DirWalk.ParentDirOrEmpty"/>
 /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindConfigAbove(const pDir: string): string;

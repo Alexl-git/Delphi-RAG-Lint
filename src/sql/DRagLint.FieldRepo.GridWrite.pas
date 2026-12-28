@@ -340,13 +340,13 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// schema-6 repository).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.LoadGridColumns, DRagLint.FieldRepo.Kinds.FrKindFromCode, System.Classes.TStrings.SetTextStr, System.SysUtils.SameText/2</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.LoadGridColumns, DRagLint.FieldRepo.Kinds.FrKindFromCode, DRagLint.Sql.WideBind.BindText, System.Classes.TStrings.SetTextStr, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 73 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindFromName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.LoadGridColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.FrKindFromCode"/>
+/// <seealso cref="DRagLint.Sql.WideBind.BindText"/>
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadGridWriteRows(pConn: TFDConnection; const pFormName, pViewName, pTableName: string): TArray<TGridWriteRow>;
@@ -539,7 +539,7 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderCode (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ProviderCode (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: EFrKindError (swallowed)</para>
 /// <para>Mutates: pCode (out), pReason (out)</para>

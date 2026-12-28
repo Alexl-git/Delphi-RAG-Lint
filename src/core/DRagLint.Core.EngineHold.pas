@@ -119,7 +119,6 @@ type
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.Core.EngineHold.ChangeHold (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.EngineHoldEntries (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.EngineIsHeld (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.SetBare (DRagLint.Core.EngineHold.pas)</para>
 /// <para>Calls: DRagLint.Core.EngineHold.EngineHoldDir</para>
 /// <para>Returns: TPath.Combine(EngineHoldDir, HOLD_FILE_NAME)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldDir"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -180,7 +179,7 @@ function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: 
 /// Read-only: tidies nothing, writes nothing. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
+/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
 /// <para>Returns: nil; List.ToArray</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>

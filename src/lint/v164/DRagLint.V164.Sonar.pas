@@ -73,6 +73,7 @@ type
     /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas)</para>
     /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>

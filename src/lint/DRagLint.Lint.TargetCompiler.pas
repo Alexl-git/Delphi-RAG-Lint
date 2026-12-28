@@ -52,8 +52,8 @@ type
   /// pure lookups. Empty (Active = False) at the default target, so a default
   /// run takes no new code path at all.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Lint.TargetCompiler.pas) ?, [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TargetCompiler, DRagLint.LSP.Completion, DRagLint.LSP.Server</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas) ?, [drag-lint]declaration (DRagLint.Lint.TargetCompiler.pas) ?, [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.OwnFindings (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.TargetCompiler, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTargetRuleGate = record
@@ -72,7 +72,7 @@ type
     /// <exception cref="EArgumentException">Raised when the three arrays differ in length.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildTargetGate (DRagLint.LSP.Completion.pas)</para>
     /// <para>Calls: Default, DRagLint.Lint.TargetCompiler.IsCompatOnForTarget, DRagLint.Lint.TargetCompiler.IsGatedByTarget, System.SysUtils.Exception.Create/1</para>
     /// <para>Returns: Default(TTargetRuleGate)</para>
     /// <para>Directives: static</para>
@@ -90,7 +90,7 @@ type
     /// <returns>Target is set (not 0) and is not DEFAULT_TARGET_COMPILER.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Returns: (Target &lt;&gt; 0) and (Target &lt;&gt; DEFAULT_TARGET_COMPILER)</para>
     /// <para>Reads: Target</para>
     /// <para>Effect-free (proven)</para>
@@ -105,7 +105,7 @@ type
     /// <returns>True for an id in Gated.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.RuleActiveAtRunTarget (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics.KeepRule (DRagLint.LSP.Completion.pas) (+1 more)</para>
     /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, Gated)</para>
     /// <para>Reads: Gated</para>
@@ -122,7 +122,7 @@ type
     /// <returns>True for an id in CompatOn.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.pas), DRagLint.CLI.RuleActiveAtRunTarget (DRagLint.CLI.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput.MarkerRuleKeptByRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.QueryRulesLeftOff (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.RuleActiveAtRunTarget (DRagLint.CLI.LintRun.pas) (+2 more)</para>
     /// <para>Calls: System.StrUtils.MatchText</para>
     /// <para>Returns: MatchText(pRuleId, CompatOn)</para>
     /// <para>Reads: CompatOn</para>
@@ -150,7 +150,7 @@ type
 /// overlap, so a bare number is never ambiguous. Delphi 2007 (CompilerVersion
 /// 18.5) maps to 18. Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ChooseLibrarySections (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.CompilerOfRun (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.NewLibraryOf (DRagLint.CLI.ConsumerDbs.pas), DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
 /// <para>Calls: DRagLint.Lint.TargetCompiler.NormaliseToken, DRagLint.Lint.TargetCompiler.TryVerToken, System.StrUtils.MatchStr, System.StrUtils.SplitString, System.SysUtils.Format/2, System.SysUtils.TryStrToInt</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pVersion (out), pError (out)</para>
@@ -189,7 +189,7 @@ function ProjectVersionToCompiler(const pProjectVersion: string; out pVersion: I
 /// for a number outside the table.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.DropNewLibraries (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.IndexRun.KeepStoredCompiler (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Server.TLSPServer.ContextNotice (DRagLint.LSP.Server.pas), DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
 /// <para>Calls: System.SysUtils.IntToStr/1</para>
 /// <para>Returns: 'CompilerVersion ' + IntToStr(pVersion)</para>
 /// <seealso cref="System.SysUtils.IntToStr"/>
@@ -217,7 +217,7 @@ function CompilerDisplayName(pVersion: Integer): string;
 /// The config beats the context file because the config is written by
 /// a person and the context file by a tool. Pure apart from reading pDprojPath.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.DoPpProfile (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.ApplyPreprocessCompilerVersion (DRagLint.CLI.pas), DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoPpProfile (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Lint.TargetCompiler.AutoAssumesLegacyCompiler, DRagLint.Lint.TargetCompiler.ParseCompilerToken, DRagLint.Lint.TargetCompiler.ProjectVersionToCompiler, DRagLint.Lint.TargetCompiler.ReadDprojProjectVersion, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: ParseCompilerToken(Tok, pVersion, pError); False; True</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 50 lines (full implementation)</para>
@@ -240,7 +240,7 @@ function ResolveTargetCompiler(const pCmdLine, pConfigValue, pContextValue, pDpr
 /// <remarks>
 /// Reads the file system only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.NoteLegacyCompilerAssumption (DRagLint.CLI.pas), DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.NoteLegacyCompilerAssumption (DRagLint.CLI.LintRun.pas), DRagLint.Lint.TargetCompiler.ResolveTargetCompiler (DRagLint.Lint.TargetCompiler.pas)</para>
 /// <para>Calls: System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt</para>
 /// <para>Returns: (MatchText(ExtractFileExt(pProjectFile), ['.dpr', '.dpk']))</para>
 /// <para>Touches: file system</para>
@@ -258,7 +258,7 @@ function AutoAssumesLegacyCompiler(const pProjectFile: string): Boolean;
 /// <returns>(pNeedsCompiler &gt; 0) and (pTarget &lt; pNeedsCompiler).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.Autofix.BuildBufferFixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.QueryRules.TQueryRule.AttachFix (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas)</para>
+/// <para>Called from: DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.Autofix.BuildBufferFixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.QueryRules.TQueryRule.AttachFix (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.TargetCompiler.TTargetRuleGate.Build (DRagLint.Lint.TargetCompiler.pas), DRagLint.V280.CompilerNeeds.TCompilerNeeds.FixIsGated (DRagLint.V280.CompilerNeeds.pas) (+2 more)</para>
 /// <para>Returns: (pNeedsCompiler &gt; 0) and (pTarget &lt; pNeedsCompiler)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -288,7 +288,7 @@ function IsCompatOnForTarget(pCompatSince, pTarget: Integer): Boolean;  // dl:ok
 /// one target. A host that lints several projects in one process (the LSP)
 /// sets it before each run.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.Autofix.BuildBufferFixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.QueryRules.TQueryRule.AttachFix (DRagLint.Lint.QueryRules.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.CompilerOfRun (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas), DRagLint.Lint.Autofix.BuildBufferFixEdits (DRagLint.Lint.Autofix.pas) (+4 more)</para>
 /// <para>Returns: GActiveTarget</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -300,7 +300,7 @@ function ActiveTargetCompiler: Integer;
 /// <remarks>
 /// Call once per run, before linting; not synchronised.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyRunTargetCompiler (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ApplyRunTargetCompiler (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Server.TLSPServer.TargetGateFor (DRagLint.LSP.Server.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetActiveTargetCompiler(pVersion: Integer);

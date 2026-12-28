@@ -138,15 +138,15 @@ type
       /// <para>Touches the file system and the registry.</para>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas)</para>
-      /// <para>Calls: DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr, DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath, DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence, DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion, DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff, DRagLint.Format.Yadf.TYadfFormatter.SpawnAndCapture, DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
-      /// <para>Complexity: 23 (cyclomatic, outer body), 221 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr, DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath, DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence, DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion, DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff, DRagLint.Format.Yadf.TYadfFormatter.SpawnAndCapture, DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TGUIDHelper.NewGuid</para>
+      /// <para>Complexity: 23 (cyclomatic, outer body), 222 lines (full implementation)</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath"/>
       /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion"/>
-      /// <seealso cref="DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Format(const AFile: string; const AYadfPath: string = '';
@@ -287,7 +287,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Format.Yadf.TYadfFormatter.Format (DRagLint.Format.Yadf.pas)</para>
-      /// <para>Calls: AnsiString, CloseHandle, Copy, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetStdHandle, Integer, PAnsiChar (+11 more)</para>
+      /// <para>Calls: AnsiString, CloseHandle, Copy, CreatePipe, CreateProcessW, FillChar, GetExitCodeProcess, GetLastError, GetStdHandle, Integer (+12 more)</para>
       /// <para>Complexity: 10 (cyclomatic, outer body), 68 lines (full implementation)</para>
       /// <para>Mutates: AOutput (out)</para>
       /// <seealso cref="System.SysUtils.Exception.Create"/>

@@ -34,8 +34,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Sql.OrmLinker.pas) ?, DRagLint.CLI.DoLinkOrm (DRagLint.CLI.pas) ?, DRagLint.Sql.OrmLinker.TOrmLinker.Run (DRagLint.Sql.OrmLinker.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Sql.OrmLinker</para>
+  /// <para>Used by: declaration (DRagLint.Sql.OrmLinker.pas) ?, DRagLint.CLI.OtherVerbs.DoLinkOrm (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Sql.OrmLinker.TOrmLinker.Run (DRagLint.Sql.OrmLinker.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Sql.OrmLinker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmLinkerStats = record
@@ -47,8 +47,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLinkOrm (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoLinkOrm (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmLinker = class
@@ -63,18 +63,18 @@ type
       /// <exception cref="EIndexNewerThanEngine"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate: refusing to write: this database is at schema v%d, NEWER than this engine's v%d (drag-lint %s).</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLinkOrm (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-      /// <para>Calls: DateTimeToUnix, Default, DRagLint.Sql.OrmLinker.ClassKey, DRagLint.Sql.OrmLinker.TOrmLinker.Run.EmitLink, DRagLint.Sql.OrmLinker.TOrmLinker.Run.LoadFromStore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate, StripPrefix, System.Classes.TStrings.SetTextStr (+10 more)</para>
-      /// <para>Complexity: 13 (cyclomatic, outer body), 245 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoLinkOrm (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
+      /// <para>Calls: Default, DRagLint.Core.FileTime.NowUnixUtc, DRagLint.Sql.OrmLinker.ClassKey, DRagLint.Sql.OrmLinker.TOrmLinker.Run.EmitLink, DRagLint.Sql.OrmLinker.TOrmLinker.Run.LoadFromStore, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Migrate, StripPrefix, System.Classes.TStrings.SetTextStr (+11 more)</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 246 lines (full implementation)</para>
       /// <para>Catches: Exception (re-raise)</para>
       /// <para>SQL: writes ORM_LINKS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.FileTime.NowUnixUtc"/>
       /// <seealso cref="DRagLint.Sql.OrmLinker.ClassKey"/>
       /// <seealso cref="DRagLint.Sql.OrmLinker.TOrmLinker.Run.EmitLink"/>
       /// <seealso cref="DRagLint.Sql.OrmLinker.TOrmLinker.Run.LoadFromStore"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Run(const ADbPaths: TArray<string>): TOrmLinkerStats; static;

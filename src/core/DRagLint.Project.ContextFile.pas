@@ -26,8 +26,8 @@ type
   /// Plain value record. Defines are lowercased and deduped exactly as
   /// ResolveActiveBuild(...).Profile.Defines yields them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.ContextFile.TryLoadProjectContext (DRagLint.Project.ContextFile.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server, DRagLint.Project.ContextFile</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoProjectContext (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ApplyClientSettingsFile (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Project.ContextFile.BuildProjectContext (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas), [drag-lint]DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas) ?, [drag-lint]DRagLint.Project.ContextFile.TryLoadProjectContext (DRagLint.Project.ContextFile.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Project.ContextFile</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectContext = record
@@ -140,8 +140,7 @@ function TryLoadContextDefaults(out ADefaults: TContextDefaults; out ANotices: T
 /// <returns>The same folder and base name with the .dlcontext.json suffix.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas)</para>
-/// <para>Touches: file system</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Server.TLSPServer.ComputeFileContext (DRagLint.LSP.Server.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ContextFileFor(const AProjectFile: string): string;
@@ -154,7 +153,7 @@ function ContextFileFor(const AProjectFile: string): string;
 /// Stale = SourceFile is a .dproj that exists and its SHA-1 differs from SourceSha1.
 /// A .dpr source is never stale; a missing source is not stale.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Server.TLSPServer.ApplyClientContext (DRagLint.LSP.Server.pas), DRagLint.Project.ContextFile.FindProjectContextForUnit (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.ContextFile.GetStr, DRagLint.Project.ContextFile.GetStrArray, DRagLint.Project.ContextFile.SafeParseObject, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TPair.Create, System.JSON.TJSONAncestor.Value (+8 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: ACtx (out)</para>
@@ -199,7 +198,7 @@ function FindProjectContextForUnit(const AUnitPath: string; out ACtx: TProjectCo
 /// ResolveActiveBuild knows only Win32 and Win64 define sets; any other platform name is
 /// kept in Platform but its defines are the Win64 built-ins (a known limit).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectContext (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Default, DRagLint.Project.ContextFile.FileSha1Hex, DRagLint.Project.DefineProfile.ResolveActiveBuild, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TProjectContext)</para>
 /// <para>Touches: file system</para>
@@ -217,7 +216,7 @@ function BuildProjectContext(const ADproj, APlatform, AConfig: string): TProject
 /// <exception cref="Exception">I/O errors propagate.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectContext (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectContext (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.NowUtc, DRagLint.Core.JsonFile.WriteJsonFileAtomic, DRagLint.Project.ContextFile.IsoUtc, DRagLint.Project.ContextFile.StrArrayToJson, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.FileTime.NowUtc"/>

@@ -50,15 +50,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V152.RTTI5.Support.AnonymousFieldMessage, DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Lint.Config.TLintConfig.ShouldKeep, DRagLint.V152.RTTI5.Support.AnonymousFieldMessage, DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
     /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
     /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ShouldKeep"/>
     /// <seealso cref="DRagLint.V152.RTTI5.Support.AnonymousFieldMessage"/>
     /// <seealso cref="DRagLint.V152.RTTI5.Support.FindAnonymousFieldTypes"/>
     /// <seealso cref="System.SysUtils.ExtractFileExt"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

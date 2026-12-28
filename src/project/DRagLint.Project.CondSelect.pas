@@ -59,8 +59,8 @@ type
   /// copies (LibraryOracle.SetShadow) and an edge of an unchanged project file
   /// can move (COND-ORACLE request).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.CondSelect</para>
+  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCondSelectRun = record
@@ -85,8 +85,8 @@ type
   /// = the run resolves against a library (the section's libraryResolve key, or an
   /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.CondSelect</para>
+  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Project.CondSelect</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCondSelectInputs = record
@@ -137,16 +137,16 @@ function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>
 /// raw-text parse reads every branch under every profile, so a copy would hold
 /// the same code; it is named in a NOTE.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
-/// <para>Calls: CondSeedPath, Default, DRagLint.Core.Interfaces.IIndexer.IndexFile, DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EndFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EvictOutOfScopeFiles, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.PutProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.SetMetaValue (+28 more)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas)</para>
+/// <para>Calls: CondSeedPath, Default, DRagLint.Core.Interfaces.IIndexer.Drain, DRagLint.Core.Interfaces.IIndexer.IndexFile, DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EndFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EvictOutOfScopeFiles, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.PutProjectCopies (+31 more)</para>
 /// <para>Returns: Default(TCondSelectRun)</para>
-/// <para>Complexity: 28 (cyclomatic, outer body), 191 lines (full implementation)</para>
+/// <para>Complexity: 29 (cyclomatic, outer body), 198 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.IIndexer.Drain"/>
 /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.IndexFile"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.EndFileBatch"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.EvictOutOfScopeFiles"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;

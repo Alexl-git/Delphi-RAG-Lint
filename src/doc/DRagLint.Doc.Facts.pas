@@ -190,10 +190,10 @@ type
   /// fields carry the true count so the renderer can add '(+N more)'.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Facts.pas) ?, [drag-lint]declaration (DRagLint.Doc.Regions.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.AddBehaviourFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddClosingFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddCoreFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddTouchWiringFactLines (DRagLint.Doc.Regions.pas) ?,
-  /// [drag-lint]DRagLint.Doc.Regions.McEmitEngineReturns (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.McMinedRaiseMessage (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocCommentMerger.MergeComment (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.MergeComment (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.RenderFactsBlock (DRagLint.Doc.Regions.pas) ?,
-  /// [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas) ?, [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas) ?</para>
-  /// <para>Used in units: [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Query.HoverModel, [drag-lint]DRagLint.Query.ProjectNotes</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.BareCalls.pas) ?, [drag-lint]declaration (DRagLint.Doc.Facts.pas) ?, [drag-lint]declaration (DRagLint.Doc.Regions.pas) ?, [drag-lint]declaration (DRagLint.Doc.SharedWiring.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.Doc.BareCalls.AlignBareLibraryCalls (DRagLint.Doc.BareCalls.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas) ?, [drag-lint]DRagLint.Doc.Facts.SetCallNames (DRagLint.Doc.Facts.pas) ?,
+  /// [drag-lint]DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.AddBehaviourFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddClosingFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddCoreFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.AddTouchWiringFactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.McEmitEngineReturns (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.McMinedRaiseMessage (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocCommentMerger.MergeComment (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.FormatPhase2FactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.FormatUsedInLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock (DRagLint.Doc.Regions.pas) ?,
+  /// [drag-lint]DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.MergeComment (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.Regions.TDocRegions.RenderFactsBlock (DRagLint.Doc.Regions.pas) ?, [drag-lint]DRagLint.Doc.SharedWiring.ReconcileStoredFacts (DRagLint.Doc.SharedWiring.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas) ?, [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.Doc.BareCalls, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedWiring, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Query.HoverModel, [drag-lint]DRagLint.Query.ProjectNotes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocFacts = record
@@ -646,8 +646,9 @@ type
   /// call every real one stale. Construct with Make or Defaults, never with
   /// Default(); Normalized() is the backstop for anything that slips through.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Drift.pas) ?, [drag-lint]declaration (DRagLint.Doc.Facts.pas) ?, [drag-lint]declaration (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Drift, DRagLint.Doc.Facts, DRagLint.Lint.DocRules</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]declaration (DRagLint.Doc.Drift.pas) ?, [drag-lint]declaration (DRagLint.Doc.Facts.pas) ?, [drag-lint]declaration (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.CLI.LintJobs.TLintWorker.ScanDocs (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DocRenderOptionsFor (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/3 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas) ?,
+  /// [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintJobs, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocFactsRenderOptions = record
@@ -697,8 +698,8 @@ type
     /// <returns><!-- drag-lint:auto type -->TDocFactsRenderOptions</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DocRenderOptionsFor (DRagLint.CLI.pas)</para>
-    /// <para>Pure</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DocRenderOptionsFor (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.Facts.TDocFactsRenderOptions.Defaults"/>
     /// <seealso cref="DRagLint.Doc.Facts.TDocFactsRenderOptions.Normalized"/>
@@ -723,7 +724,7 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.CalleeRaisesType (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.LibraryRoutineRaises (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
+  /// <para>Used by: [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.CallbackArgumentRaises (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.DirectCalleeRaises (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.LibraryRaisedClasses (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), [drag-lint]DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
   /// <para>Used in units: [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.Query.HoverModel, [drag-lint]DRagLint.Query.ProjectNotes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -775,14 +776,14 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName (+79 more)</para>
-    /// <para>Complexity: 94 (cyclomatic, outer body), 1260 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.StaleEngineTags (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas) (+1 more)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUnresolvedNameCallers, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol (+83 more)</para>
+    /// <para>Complexity: 97 (cyclomatic, outer body), 1263 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AStore: ISymbolStore; const ASym: TSymbol;
@@ -817,14 +818,14 @@ type
     /// the INNERMOST open handler only, and the rendering does not nest.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CloseTopHandler, DRagLint.Doc.Facts.CollectHandlers, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CloseTopHandler, DRagLint.Doc.Facts.CollectHandlers, DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Facts.CloseTopHandler"/>
     /// <seealso cref="DRagLint.Doc.Facts.CollectHandlers"/>
+    /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver"/>
     /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseNameKindResolver"/>
-    /// <seealso cref="DRagLint.Doc.Facts.SourceLines"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MineHandlers(const AStore: ISymbolStore; const ASym: TSymbol): TArray<TDocHandlerFact>;
@@ -849,13 +850,13 @@ type
     /// `document --apply` rewrite the same file forever.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf, LastDottedSegment, SameText, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareText/2, System.SysUtils.Format/2</para>
+    /// <para>Calls: DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf, LastDottedSegment, SameText, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareText/2, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.Facts.TDocFactsBuilder.RenderCatches.DispositionOf"/>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
     /// <seealso cref="System.SysUtils.CompareText"/>
     /// <seealso cref="System.SysUtils.Format"/>
-    /// <seealso cref="DRagLint.Doc.Facts.TDocFactsBuilder.Build"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RenderCatches(const AHandlers: TArray<TDocHandlerFact>;
@@ -878,15 +879,15 @@ type
     /// binding names nothing; `raise Unit.Class.Create` names the class.
     /// See ResolveRaiseClass in the implementation for the four shapes.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CollectRaiseClass, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Classes.TStrings.ToStringArray, System.Math.Min/2</para>
+    /// <para>Called from: DRagLint.Doc.Drift.CallbackArgumentRaises (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CollectRaiseClass, DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Classes.TStrings.ToStringArray, System.Math.Min/2</para>
     /// <para>Returns: nil; RaiseSet.ToStringArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Facts.CollectRaiseClass"/>
+    /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver"/>
     /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseNameKindResolver"/>
     /// <seealso cref="DRagLint.Doc.Facts.SourceLines"/>
-    /// <seealso cref="System.Classes.TStringList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MineRaises(const AStore: ISymbolStore; const ASym: TSymbol): TArray<string>;
@@ -904,15 +905,15 @@ type
     /// those rules produce. This routine exists so the message can be mined
     /// without touching them.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.LibraryRoutineRaises (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.Harvest (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CollectRaiseDetail, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2</para>
+    /// <para>Called from: DRagLint.Doc.Drift.LibraryRaisedClasses (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.Harvest (DRagLint.Doc.Facts.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Facts.CollectRaiseDetail, DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver, DRagLint.Doc.Facts.MakeRaiseNameKindResolver, DRagLint.Doc.Facts.SourceLines, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Math.Min/2</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Facts.CollectRaiseDetail"/>
+    /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseFactoryClassResolver"/>
     /// <seealso cref="DRagLint.Doc.Facts.MakeRaiseNameKindResolver"/>
     /// <seealso cref="DRagLint.Doc.Facts.SourceLines"/>
-    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function MineRaisesDetailed(const AStore: ISymbolStore; const ASym: TSymbol): TArray<TRaiseDetail>;
@@ -959,7 +960,7 @@ type
     /// an unsorted result would reorder between runs and `document --apply`
     /// would rewrite the same file forever.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.CalleeRaisesType (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Drift.DirectCalleeRaises (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
     /// <para>Calls: CatchSpansOf, CaughtAt, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol, DRagLint.Doc.Facts.KnownOsRaiser, DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.AddRaise, DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.EnsureSites, DRagLint.Doc.Facts.TDocFactsBuilder.MineCalleeRaises.Harvest, Int64 (+8 more)</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 120 lines (full implementation)</para>
@@ -1005,7 +1006,7 @@ function DocFactsBuildProfile: string;
 /// after every command, and a long-lived host (the LSP) may call it when it reopens its
 /// stores. Not thread-safe: call it from the thread that runs Build.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.CLI.Run (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OpenReaderStore (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocumentUnit (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.IndexStateFor (DRagLint.LSP.Server.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Doc.Facts.ClearMemoTables, System.Generics.Collections.TList.Clear</para>
 /// <seealso cref="DRagLint.Doc.Facts.ClearMemoTables"/>
 /// <seealso cref="System.Generics.Collections.TList.Clear"/>
@@ -1024,7 +1025,7 @@ procedure ClearDocFactsMemos;
 /// SourceFilesRead with the files the index reports changed. Not thread-safe:
 /// call it from the thread that runs Build.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocumentAll (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocumentProject (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.DoDocumentUnit (DRagLint.CLI.DocVerbs.pas), DRagLint.Doc.Drift.Kept (DRagLint.Doc.Drift.pas) (+2 more)</para>
 /// <para>Calls: System.Classes.TStringList.Clear</para>
 /// <seealso cref="System.Classes.TStringList.Clear"/>
 /// <!-- drag-lint:auto END -->
@@ -1037,10 +1038,9 @@ procedure ResetSourceFilesRead;
 /// <remarks>
 /// Not thread-safe, as ResetSourceFilesRead.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RescanTamperedFacts (DRagLint.CLI.pas), DRagLint.CLI.StaleFactSources (DRagLint.CLI.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.RescanTamperedFacts (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.DocVerbs.StaleFactSources (DRagLint.CLI.DocVerbs.pas), DRagLint.Doc.Drift.Kept (DRagLint.Doc.Drift.pas), DRagLint.Lint.DocRules.StaleCalleeReads (DRagLint.Lint.DocRules.pas)</para>
 /// <para>Calls: System.Classes.TStrings.ToStringArray</para>
 /// <para>Returns: GSrcFilesRead.ToStringArray</para>
-/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.Classes.TStrings.ToStringArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1119,7 +1119,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
   /// <returns><!-- drag-lint:auto -->Integer -- Observed: if ATotal &gt; 15 then 10.</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
+  /// <para>Called from: DRagLint.Doc.Facts.SetCallNames (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
   /// <para>Effect-free (proven)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -1155,6 +1155,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
   /// <para>Calls: CharInSet, Copy, DRagLint.Doc.Facts.EffectiveDocIndent.Lead, System.SysUtils.Trim</para>
   /// <para>Returns: ''; Lead(ALines[ADeclLine - 1]); First</para>
   /// <para>Complexity: 10 (cyclomatic, outer body), 25 lines (full implementation)</para>
+  /// <para>Effect-free (proven)</para>
   /// <seealso cref="DRagLint.Doc.Facts.EffectiveDocIndent.Lead"/>
   /// <seealso cref="System.SysUtils.Trim"/>
   /// <!-- drag-lint:auto END -->
@@ -1178,7 +1179,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
   /// by draglint/hoverBundle model facts (the RAD Studio popup renders resolvedCallers).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
-  /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries, System.Generics.Collections.TArray.Sort/1, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+  /// <para>Calls: DRagLint.Core.Model.CanBeCallTarget, DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries, System.Generics.Collections.TArray.Sort/1, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Join/2</para>
   /// <para>Complexity: 13 (cyclomatic, outer body), 32 lines (full implementation)</para>
   /// <seealso cref="DRagLint.Core.Model.CanBeCallTarget"/>
   /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>

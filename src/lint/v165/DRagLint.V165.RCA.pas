@@ -42,9 +42,10 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V165.RCA.TRcaRun.Run (DRagLint.V165.RCA.pas), DRagLint.V165.RCC.TRccRun.Run (DRagLint.V165.RCC.pas), DRagLint.V165.RCD.TRcdRun.CheckFor (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunLoopIndex (DRagLint.V165.RCD.pas), DRagLint.V165.RCD.TRcdRun.RunSetFocus (DRagLint.V165.RCD.pas) (+8 more)</para>
-/// <para>Calls: DRagLint.V165.RCA.MaskCode.Blank, Min</para>
-/// <para>Returns: AText</para>
+/// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, DRagLint.V165.RCA.MaskCode.Blank, Min</para>
+/// <para>Returns: HideTextBlocks(AText)</para>
 /// <para>Complexity: 21 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
 /// <seealso cref="DRagLint.V165.RCA.MaskCode.Blank"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -68,14 +69,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.RCA.TRcaChecks.KnownSize (DRagLint.V165.RCA.pas), DRagLint.V165.RCA.TRcaRun.CheckMemOps.SizeOfVar (DRagLint.V165.RCA.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, System.StrUtils.MatchStr, System.SysUtils.StrToInt64, System.SysUtils.TStringHelper.StartsWith/1</para>
-    /// <para>Returns: True; M.Success and KnownSize(M.Groups[3].Value, LElem); LCount &gt; 0</para>
+    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, Int64, System.StrUtils.MatchStr, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
+    /// <para>Returns: True; M.Success and TryStrToInt(M.Groups[1].Value, LLow) and TryStrToInt(M.Groups[2].Value, LHigh) and KnownSize(M.Groups[3].Value, LElem); (LCount &gt; 0) and (LElem &lt;= High(Int64) div LCount)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 23 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <para>Mutates: ASize (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V165.RCA.Squeeze"/>
     /// <seealso cref="System.StrUtils.MatchStr"/>
-    /// <seealso cref="System.SysUtils.StrToInt64"/>
+    /// <seealso cref="System.SysUtils.TryStrToInt"/>
     /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
     /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.Check"/>
     /// <!-- drag-lint:auto END -->
