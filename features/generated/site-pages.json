@@ -1280,8 +1280,8 @@
     "version": "2.11.0"
   },
   "features/routine-history.md": {
-    "hash": "da1c6f3ad23d8b9178f703391ccc98ccbdae8ca4845e43cf9b3c240938e3a659",
-    "version": "2.10.0"
+    "hash": "b13e65c7c9ea2506f7fb86774eb4f0fb450968f2f31e6664a5c052dcf127bb22",
+    "version": "2.11.0"
   },
   "features/rtti-unavailable.md": {
     "hash": "5901ec05cbee1f16aeca0984e4de9744caed17ed4c1150178798f7a74ed9d4e4",
@@ -1916,8 +1916,8 @@
     "version": "2.9.0"
   },
   "features/v290-lint-all-jobs.md": {
-    "hash": "fa41335469fce4743db6058398d96b614047f3abc6a83eb6df6c332bb817f381",
-    "version": "2.9.0"
+    "hash": "ebe0344d9d7634a4eb6aca75911d8d80c6bfb3c4f7fac12b1e7b9e8a5cc580ef",
+    "version": "2.11.0"
   },
   "features/v290-lint-all-speed.md": {
     "hash": "54d7e466b7e1d66edb4453032416ff1cc2ce9a8e4e1db2fbdb0d04a4ebb89b8c",
