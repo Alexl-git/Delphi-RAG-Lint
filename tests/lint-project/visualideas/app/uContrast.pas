@@ -19,6 +19,7 @@ type
     OkThemed: TPanel;
     OkOnThemed: TLabel;
     OkNone: TLabel;
+    OkWhiteBox: TEdit;
     procedure FormShow(Sender: TObject);
   end;
 

@@ -119,7 +119,7 @@ function CollectEnumOrdinalPersisted(const AStore: ISymbolStore;
 implementation
 
 uses
-  DRagLint.Core.Encoding, DRagLint.Lint.InReach, DRagLint.Lint.UnusedEnumValue; { DeclaredTypeName -- shared with unused-enum-value (DUPCODE-LEGACY) }
+  DRagLint.Core.Encoding, DRagLint.Core.RuleFiles, DRagLint.Lint.InReach, DRagLint.Lint.UnusedEnumValue; { DeclaredTypeName -- shared with unused-enum-value (DUPCODE-LEGACY) }
 
 const
   { The built-in ordinal casts whose argument is an enum value on a cast-out line. }
@@ -429,7 +429,7 @@ begin
   try
     var Path: string:= ASinksPath;
     if Path = '' then
-      Path:= TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules\' + ENUM_PERSIST_SINKS_FILE);
+      Path:= RuleDataFile(ENUM_PERSIST_SINKS_FILE);
     for var S in LoadEnumPersistSinks(Path) do Sinks.AddOrSetValue(LowerCase(S), True);
     for var C in ORD_CASTS do Casts.AddOrSetValue(C, True);
     for var E in AStore.FindSymbolsByKind('enum', False, MaxInt) do

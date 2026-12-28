@@ -65,6 +65,7 @@ implementation
 uses
   DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   DRagLint.CLI.RenewHint,
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
@@ -86,7 +87,7 @@ const
   CProjectDb = 0; // index of the project index in TSbomRun.FIndexes
   CNoFile = 0; // a NULL target_file_id
   CNoLibrary = 'none';
-  CCatalogueFile = 'rules\sbom-libraries.json';
+  CCatalogueFile = 'sbom-libraries.json';
   CJsonIndent = 2;
   CDprojMemberPattern = '<DCCReference\s+Include="([^"]+)"';
   CTimestampFormat = 'yyyy"-"mm"-"dd"T"hh":"nn":"ss"Z"';
@@ -1473,7 +1474,7 @@ begin
     Exit(Usage('no index for this project: ' + pOpts.DbPath + ' -- run: drag-lint ' +
       RenewIndexArgs(pOpts.DbPath, nil, '', pOpts.Project) + ', or pass --db'));
   if pOpts.Catalogue = '' then
-    pOpts.Catalogue:= ExtractFilePath(ParamStr(0)) + CCatalogueFile;
+    pOpts.Catalogue:= RuleDataFile(CCatalogueFile);
   LCatalogue:= TSbomCatalogue.Create;
   LRun:= TSbomRun.Create(pOpts);
   try

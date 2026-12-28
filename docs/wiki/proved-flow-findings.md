@@ -44,7 +44,10 @@ The object is made with a constructor and kept in one local variable. Then:
 
 The class is read as well, with its ancestors. A class that frees itself, a constructor that hands the object to an owner or a list, an
 interface that counts references, a method that stores `Self`, a thread with `FreeOnTerminate`: none of these is a proved leak. The
-index must hold the source of the class. So `object-leak` reports nothing for `lint <file>` without `--db`; the uncertain rule does.
+index must hold the source of the class. Since 2.10 the well-known classes of the RTL and the VCL (string lists, lists, streams, ini files,
+the registry, locks, generic collections, bitmaps, forms and common controls) need neither a platform library nor their source, so a
+project without a library index, such as one of an old Delphi version, gets leak findings too. The unit of the class has to stand in the
+`uses` clause. A class that is not in that list stays unknown without a library: the uncertain rule reports it, `object-leak` does not.
 
 ## Markers and configurations of earlier versions
 

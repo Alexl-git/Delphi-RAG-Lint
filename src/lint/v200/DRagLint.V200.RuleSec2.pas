@@ -264,7 +264,9 @@ const
     'write_dac|write_owner|mutex_all_access|event_all_access|section_all_access|file_map_write|file_map_all_access)\b';
   SDDL_NEEDLE = 'd:';
   SDDL_ACE = '\((?:A|XA);[^;()]*;([^;()]*);[^;()]*;[^;()]*;(?:WD|AN|S-1-1-0|S-1-5-7)[;)]';
-  SDDL_OPEN = 'D:[A-Z]*NO_ACCESS_CONTROL';
+  SDDL_OPEN_WORD = 'NO_ACCESS_CONTROL';
+  SDDL_OPEN = 'D:[A-Z]*' + SDDL_OPEN_WORD;
+  SDDL_SEPARATOR = ';';
   SDDL_WRITE_TOKENS: array[0..8] of string = ('GA', 'GW', 'FA', 'FW', 'KA', 'KW', 'WD', 'WO', 'DC');
   SDDL_TOKEN_LEN = 2;
   SDDL_HEX_PREFIX = '0x';
@@ -820,8 +822,8 @@ class function TSec2AccessChecks.SddlOpensToWorld(const AText: string): Boolean;
   end;
 
 begin
-  Result:= TRegEx.IsMatch(AText, SDDL_OPEN);
-  if Result then Exit;
+  Result:= AText.Contains(SDDL_OPEN_WORD) and TRegEx.IsMatch(AText, SDDL_OPEN);
+  if Result or not AText.Contains(SDDL_SEPARATOR) then Exit;
   for var LMatch: TMatch in TRegEx.Matches(AText, SDDL_ACE) do
     if Writes(LMatch.Groups[1].Value) then Exit(True);
 end;

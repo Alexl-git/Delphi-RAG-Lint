@@ -125,10 +125,8 @@ type
 implementation
 
 uses
-  System.IOUtils,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
-  DRagLint.V280.CompilerNeeds,
   DRagLint.Visual.ClassFacts;
 
 const
@@ -158,8 +156,7 @@ begin
   FProject:= pCtx;
   var Table:= TVisualClassTable.Create;
   try
-    var TablePath:= TPath.Combine(TCompilerNeeds.RulesFolder, ExtractFileName(TVisualClassTable.DefaultPath));
-    Table.LoadFromFile(if FileExists(TablePath) then TablePath else TVisualClassTable.DefaultPath);
+    Table.LoadFromFile(TVisualClassTable.DefaultPath);
   except
     Table.Free;
     raise;
