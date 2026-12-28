@@ -19,9 +19,7 @@ unit DRagLint.Refactor.EnumHelper;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.IOUtils
+  System.IOUtils
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.TextEdit
   ;
@@ -331,6 +329,8 @@ type
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
@@ -742,7 +742,7 @@ begin
       Exit(True);
 end;
 
-class function TEnumHelperRefactoring.Build(const AStore: ISymbolStore; const AEnumQName: string;  // dl:ok cyclomatic-complexity@bd5c -- measured 31 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+class function TEnumHelperRefactoring.Build(const AStore: ISymbolStore; const AEnumQName: string;  // dl:ok cyclomatic-complexity@12f3 -- measured 31 (max 30); one dispatch routine over node kinds, a split is a refactor outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   const AMethods: TEnumHelperMethods; const AToStringMode: TToStringMode): TEnumHelperResult;
 var
   Res        : TEnumHelperResolve;

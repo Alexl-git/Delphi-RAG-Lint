@@ -496,7 +496,7 @@ end;
 
 { No pair names the project index and a server or SQL index is needed. The place to write a pair is the user's own file, also when the pairs
   were read from another one; what goes in is written out, no file of the program's own sources is named. }
-procedure RefuseUnpaired(const pPairs: TReportPairs; const pRequest: TPairRequest);
+procedure RefuseUnpaired(const pPairs: TReportPairs; const pRequest: TPairRequest); noreturn;
 const
   PAIR_EXAMPLE = '{"pairs":[{"name":"Orders","client":"<client index>","server":"<server index>","sql":"<SQL-script index>"}]}';
 begin

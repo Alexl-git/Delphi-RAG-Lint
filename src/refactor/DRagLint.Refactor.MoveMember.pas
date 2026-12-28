@@ -160,7 +160,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.DelphiName, { SameLibraryUnit }
   DRagLint.Refactor.UnitDirectives,
-  System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
+  System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Sql.WideBind,

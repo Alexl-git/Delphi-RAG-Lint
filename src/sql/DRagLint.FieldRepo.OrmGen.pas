@@ -1630,6 +1630,7 @@ function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 /// <param name="pTimeStampBind">TOrmGenerator.TimeStampBind of the run (2.5, --timestamp-bind); '' = the pSaveForm line; ORM_TS_BIND_NONE = the pSaveForm line on purpose (2.5 ORMBINDSETTING25: with '' a unit whose region 9 calls a bind routine is REFUSED instead of reverted).</param>
 /// <param name="pDomainBinds">2.6 ORMBIND26: domain bindings of this run; each replaces the saved one of its domain; nil = the
 /// saved ones. A unit that carries a binding nobody declares any more is left unchanged ('REFUSED').</param>
+/// <param name="pForm">Switches for the form of the generated code (TOrmFormOptions); [] = the form used before the switches.</param>
 /// <returns>One entry per existing file, in table order (i, u, _SERVER, _CLIENT). A unit with a kept hand-edited
 /// region is still planned (its other regions updated) and gets one pSkipped line per kept region:
 /// '&lt;file&gt;: REFUSED region &lt;id&gt;, hand-edited ...'.</returns>
@@ -1820,6 +1821,8 @@ function RefuseTable(pRepo: TFDConnection; const pTable, pUnitFile: string; pSki
 /// <param name="pSkipped">Receives one '&lt;file&gt;: WARNING, &lt;names&gt; declared outside the DB-RAD regions ...' line per existing
 /// unit that holds such a type (a warning, not a refusal: the pair is still planned); nil = the warning is dropped. Also receives
 /// the REFUSED line of a table with an untyped column.</param>
+/// <param name="pDomainBinds">Domain bindings of this run; each replaces the saved one of its domain; nil = the saved ones.</param>
+/// <param name="pForm">Switches for the form of the generated code (TOrmFormOptions); [] = the form used before the switches.</param>
 /// <returns>Two entries per table (interface, implementation); none for a table with an untyped column. Then uMicStreamFields
 /// when needed, and -- when any table was planned -- the design-time pair uMicOrmRegister.PAS and dclMicOrm.dpk (v170
 /// REGSPLIT, see remarks).</returns>
@@ -4810,17 +4813,16 @@ end;
 { v159 ORMGEN2 S4: region 8K of a thin _SERVER unit (LoadKeys): the key check, then the key parameters }
 procedure TOrmGenerator.GenerateSection8K(pCode: TStringList);
 var
-  I: Integer;
   CurField: TOrmField;
   Names, Tests: TArray<string>;
   Name, Test: string;
 begin
   Names:= nil;
   Tests:= nil;
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var Item in FKeyFields do
   begin
-    Name:= FieldIdent(FKeyFields[I]);
-    Test:= KeySetTest(LocateField(FKeyFields[I]), Name, True);
+    Name:= FieldIdent(Item);
+    Test:= KeySetTest(LocateField(Item), Name, True);
     if Test <> '' then
     begin
       Names:= Names + [QuotedStr(Name)];
