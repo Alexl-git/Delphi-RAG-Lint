@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 847. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -876,6 +876,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A 
 
 ## visual
 
+* [`colour-fixed-in-code`](Rule-Examples-visual#colour-fixed-in-code) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
 * [`devexpress-with-vcl-style`](Rule-Examples-visual#devexpress-with-vcl-style) - A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-access-key-missing`](Rule-Examples-visual#dfm-access-key-missing) - Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
@@ -886,6 +887,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A 
 * [`dfm-colour-half-pair`](Rule-Examples-visual#dfm-colour-half-pair) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 * [`dfm-colour-ignored-by-style`](Rule-Examples-visual#dfm-colour-ignored-by-style) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
 * [`dfm-colour-pair-mixed`](Rule-Examples-visual#dfm-colour-pair-mixed) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
+* [`dfm-command-no-ellipsis`](Rule-Examples-visual#dfm-command-no-ellipsis) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 * [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
@@ -893,23 +895,36 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A 
 * [`dfm-destructive-default`](Rule-Examples-visual#dfm-destructive-default) - A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only
 * [`dfm-dialog-no-default`](Rule-Examples-visual#dfm-dialog-no-default) - Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
 * [`dfm-dialog-no-escape`](Rule-Examples-visual#dfm-dialog-no-escape) - Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
+* [`dfm-dialog-position`](Rule-Examples-visual#dfm-dialog-position) - A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-ellipsis-dots`](Rule-Examples-visual#dfm-ellipsis-dots) - A caption ends in two or four dots instead of an ellipsis; lint-all only
 * [`dfm-font-too-small`](Rule-Examples-visual#dfm-font-too-small) - The text of a control is smaller than 8 points; lint-all only
+* [`dfm-hint-too-long`](Rule-Examples-visual#dfm-hint-too-long) - A hint has more than 25 words; lint-all only
 * [`dfm-icon-button-no-hint`](Rule-Examples-visual#dfm-icon-button-no-hint) - A button shows a picture without a caption and has no hint; lint-all only
 * [`dfm-input-no-label`](Rule-Examples-visual#dfm-input-no-label) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-radio-count`](Rule-Examples-visual#dfm-radio-count) - A single radio button, or more than seven in one group; lint-all only
 * [`dfm-radio-none-selected`](Rule-Examples-visual#dfm-radio-none-selected) - A radio group opens without a selected option, and no code selects one; lint-all only
+* [`dfm-shortcut-alt-letter`](Rule-Examples-visual#dfm-shortcut-alt-letter) - A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
 * [`dfm-shortcut-ctrl-alt`](Rule-Examples-visual#dfm-shortcut-ctrl-alt) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+* [`dfm-shortcut-known-key`](Rule-Examples-visual#dfm-shortcut-known-key) - A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
+* [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-submenu-ellipsis`](Rule-Examples-visual#dfm-submenu-ellipsis) - A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
+* [`dfm-tabs-single`](Rule-Examples-visual#dfm-tabs-single) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](Rule-Examples-visual#dfm-tabstop-off) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 * [`dfm-target-too-small`](Rule-Examples-visual#dfm-target-too-small) - A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
+* [`dfm-window-too-big`](Rule-Examples-visual#dfm-window-too-big) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
 * [`msg-destructive-default`](Rule-Examples-visual#msg-destructive-default) - A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
+* [`msg-icon`](Rule-Examples-visual#msg-icon) - The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
 * [`msg-ok-cancel-question`](Rule-Examples-visual#msg-ok-cancel-question) - A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
 * [`msg-question-buttons`](Rule-Examples-visual#msg-question-buttons) - The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+* [`msg-wording`](Rule-Examples-visual#msg-wording) - A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
+* [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+* [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

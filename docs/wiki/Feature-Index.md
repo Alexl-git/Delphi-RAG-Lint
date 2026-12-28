@@ -848,6 +848,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-colour-half-pair](rules#dfm-colour-half-pair) -- visual, hint
 * [dfm-colour-ignored-by-style](rules#dfm-colour-ignored-by-style) -- visual, hint
 * [dfm-colour-pair-mixed](rules#dfm-colour-pair-mixed) -- visual, hint
+* [dfm-command-no-ellipsis](rules#dfm-command-no-ellipsis) -- visual, hint
 * [dfm-component-unused](rules#dfm-component-unused) -- dead-code, hint
 * [dfm-conflicting-accelerator](rules#dfm-conflicting-accelerator) -- bug-patterns, info
 * [dfm-conflicting-shortcut](rules#dfm-conflicting-shortcut) -- bug-patterns, warning
@@ -860,6 +861,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-destructive-default](rules#dfm-destructive-default) -- visual, hint
 * [dfm-dialog-no-default](rules#dfm-dialog-no-default) -- visual, hint
 * [dfm-dialog-no-escape](rules#dfm-dialog-no-escape) -- visual, hint
+* [dfm-dialog-position](rules#dfm-dialog-position) -- visual, hint
 * [dfm-duplicate-binding](rules#dfm-duplicate-binding) -- bug-patterns, warning
 * [dfm-duplicate-tab-order](rules#dfm-duplicate-tab-order) -- visual, info
 * [dfm-ellipsis-dots](rules#dfm-ellipsis-dots) -- visual, hint
@@ -868,6 +870,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-god-handler](rules#dfm-god-handler) -- structure, hint
 * [dfm-hardcoded-credential](rules#dfm-hardcoded-credential) -- security, warning
 * [dfm-hint-inactive](rules#dfm-hint-inactive) -- bug-patterns, hint
+* [dfm-hint-too-long](rules#dfm-hint-too-long) -- visual, hint
 * [dfm-icon-button-no-hint](rules#dfm-icon-button-no-hint) -- visual, hint
 * [dfm-input-control-on-form-root](rules#dfm-input-control-on-form-root) -- structure, hint
 * [dfm-input-no-label](rules#dfm-input-no-label) -- visual, hint
@@ -877,11 +880,16 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-mixed-fonts](rules#dfm-mixed-fonts) -- visual, hint
 * [dfm-password-edit-unmasked](rules#dfm-password-edit-unmasked) -- security, info, fixable
 * [dfm-property-not-declared](rules#dfm-property-not-declared) -- project-wide, warning
+* [dfm-radio-count](rules#dfm-radio-count) -- visual, hint
 * [dfm-radio-none-selected](rules#dfm-radio-none-selected) -- visual, hint
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
+* [dfm-shortcut-alt-letter](rules#dfm-shortcut-alt-letter) -- visual, hint
 * [dfm-shortcut-ctrl-alt](rules#dfm-shortcut-ctrl-alt) -- visual, hint
+* [dfm-shortcut-known-key](rules#dfm-shortcut-known-key) -- visual, hint
+* [dfm-skin-differs](rules#dfm-skin-differs) -- visual, hint
 * [dfm-submenu-ellipsis](rules#dfm-submenu-ellipsis) -- visual, hint
 * [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- visual, hint
+* [dfm-tabs-single](rules#dfm-tabs-single) -- visual, hint
 * [dfm-tabstop-off](rules#dfm-tabstop-off) -- visual, hint
 * [dfm-target-too-small](rules#dfm-target-too-small) -- visual, hint
 * [dfm-text-cut](rules#dfm-text-cut) -- visual, hint
@@ -1187,8 +1195,10 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [money-as-float](rules#money-as-float) -- bug-patterns, warning
 * [monitor-wait-not-in-loop](rules#monitor-wait-not-in-loop) -- concurrency, warning
 * [msg-destructive-default](rules#msg-destructive-default) -- visual, hint
+* [msg-icon](rules#msg-icon) -- visual, hint
 * [msg-ok-cancel-question](rules#msg-ok-cancel-question) -- visual, hint
 * [msg-question-buttons](rules#msg-question-buttons) -- visual, hint
+* [msg-wording](rules#msg-wording) -- visual, hint
 * [multiple-loop-jumps](rules#multiple-loop-jumps) -- bug-patterns, hint
 * [multiple-statements-per-line](rules#multiple-statements-per-line) -- structure, hint, fixable
 * [mutable-dictionary-key](rules#mutable-dictionary-key) -- bug-patterns, warning

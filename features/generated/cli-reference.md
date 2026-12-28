@@ -2141,6 +2141,7 @@ Described in:
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
 * [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
+* [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 
 ### lint-project
 
