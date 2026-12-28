@@ -1,0 +1,28 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312DocTest.CallersByNameInTurns
+TDLTV312DocTest.FirstRowOfAnEmptyTableIsFound
+TDLTV312DocTest.StampIsAskedOncePerRun
+TDLTV312DocTest.SymbolFactsAsStored
+TDLTV312DocTest.WithoutAMemoTheStampIsNew
+TDLTV312MemoryTest.FindingsEqualWithOwnHeap
+TDLTV312MemoryTest.OwnHeapIsRefusedAfterTheFirstBlock
+TDLTV312MemoryTest.ScanProcessGivesTreesBackAfterAPass
+TDLTV312MemoryTest.TreesLeaveWithTheirHeap
+TDLTV312PassesTest.APassThatFailsIsDoneByTheParent
+TDLTV312PassesTest.EachMovedPassFindsSomething
+TDLTV312PassesTest.MemoryLimitCountsThePasses
+TDLTV312PassesTest.ParentPassesComeFromScanProcesses
+TDLTV312UnchangedTest.AnotherLibrary
+TDLTV312UnchangedTest.ChangedDefine
+TDLTV312UnchangedTest.ChangedFile
+TDLTV312UnchangedTest.ChangedSearchPath
+TDLTV312UnchangedTest.EdgesOfAnotherEngine
+TDLTV312UnchangedTest.NoInitDepsStamp
+TDLTV312UnchangedTest.RebuiltLibrary
+TDLTV312UnchangedTest.RemovedFile
+TDLTV312UnchangedTest.RenamedUnit
+TDLTV312UnchangedTest.StoppedBeforeTheCallsStage
+TDLTV312UnchangedTest.StoppedBeforeTheDispatchStage
+TDLTV312UnchangedTest.UnchangedRunLeavesTheCallsOut
+TDLTV312UnchangedTest.UnfinishedLibrary
