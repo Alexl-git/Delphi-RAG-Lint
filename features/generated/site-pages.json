@@ -112,8 +112,8 @@
     "version": "2.3.0"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "ff46d7d853f4849b95fe334e2ab9b8d94418fb04e0d71f892737859f2908fbf6",
-    "version": "2.7.0"
+    "hash": "8d057f0671500de61c616bc881bac5cb06341ae46029d5d22defd17be8dacbd8",
+    "version": "2.11.0"
   },
   "features/class-surface.md": {
     "hash": "afad1ff6e4960e326aef94afc3be6ac4d305e7c57e88d24d7491574b827647d9",
@@ -316,8 +316,8 @@
     "version": "2.9.0"
   },
   "features/cycles-fix.md": {
-    "hash": "41778a5a126698709eb12819d0ad0f0b3fe75154425efc182d8f4e2796b0b791",
-    "version": "2.10.0"
+    "hash": "5ed2ee16ae7a84038eb2cc22aa9f52e0913156217e2af671fb54b7f29253a960",
+    "version": "2.11.0"
   },
   "features/data-clump.md": {
     "hash": "dea59e84fef5ea2be416249b3d0936a2731fedf7ba8842d1e75c0e695d829934",
@@ -364,8 +364,8 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "3b5ce64af586980002cee393a43d03788b017c36d6fd8fdde78d9a3d856047c4",
-    "version": "2.10.0"
+    "hash": "94ef248da1af187ae54c24fa120f532ceb088435a26830a5735ebb3befb1b302",
+    "version": "2.11.0"
   },
   "features/doc-comment-stub-symbol.md": {
     "hash": "3e4b3929da4e7619f2a15c1a729275958dfbb9446a2feb5e476b3ab02c4f8c0a",
@@ -624,8 +624,8 @@
     "version": "2.9.0"
   },
   "features/form-colours.md": {
-    "hash": "03652a12dc6e6843fb215378613c25ff5a1893814ff435dc00a992aea4a9e227",
-    "version": "2.10.0"
+    "hash": "f180842bc304652f65d2225942afd0d47393c62e652a3dd94090fea77ea43068",
+    "version": "2.11.0"
   },
   "features/form-no-ui-path.md": {
     "hash": "f00935da2bf8d133fa4c7041acb584ad1f13f2029a68579ca0e97fc87eae92ab",
@@ -752,7 +752,7 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "91f7d16a8aa771dffdbea2988c40e754e3b7ad1adbf50fbf7545e76ef0d1d3fe",
+    "hash": "7ab8d1f4c0264e1dc48983c4e370b2962fa47d95393979800584ac2ffb83b666",
     "version": "2.11.0"
   },
   "features/index-workers.md": {
@@ -1392,8 +1392,8 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "85f588045d30c037bc8ed0e97a1312595c2f5aba65aac90c6cdfd4bfb09203ca",
-    "version": "2.8.0"
+    "hash": "0a30c109577cd76c821a73e9adfacf3105aff94551914a17f83ba599af76ad32",
+    "version": "2.11.0"
   },
   "features/stream-buffer-after-free.md": {
     "hash": "80133e195149fc6990ff2df305524fae277040dd6a12c03f70627d689d72773c",
@@ -1428,7 +1428,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "98f8f5415085add4bb307eb1203d76ab84cc9309d711f7fa72a37237270185c0",
+    "hash": "f7a472ab8bd30aca44a22d98a1e1f7c08b7b230cce379accec775607634d1bc0",
     "version": "2.11.0"
   },
   "features/team-export.md": {
@@ -1592,8 +1592,8 @@
     "version": "2.9.0"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "7e6c556d191a266e5437f055284ecb61b796e010d24a2472cab81b29d44c94a0",
-    "version": "2.10.0"
+    "hash": "af584072774f3c94564b8b4465ea66a4ba6026080f652360b7a1d27964f62bc9",
+    "version": "2.11.0"
   },
   "features/v1511-ext-fixes.md": {
     "hash": "de351be1cbeac2244bea01e301beaba12949720ec90e69573cbf1124d7e657a8",
@@ -1616,7 +1616,7 @@
     "version": "2.8.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "b1dbdec50c6f176f703292b8088575e88542de794f7e451e663577c12932ef25",
+    "hash": "d32dd202efec147182828061bf1ac025a45581d4a264e9e07f1298bd4ca7683a",
     "version": "2.11.0"
   },
   "features/v152-attrrules.md": {
@@ -1844,8 +1844,8 @@
     "version": "2.9.0"
   },
   "features/v240-stale-index-reindex.md": {
-    "hash": "ba4f606fc71094a39ecb96b50dc6450e00c148bc588fa0c02901041ce4aa929b",
-    "version": "2.8.0"
+    "hash": "a247a6e886d5c7adb224dc56f592c4a7093de9227a6d8e7dae836e36712e0dac",
+    "version": "2.11.0"
   },
   "features/v240-superseded-rules.md": {
     "hash": "4e93f2dd12ad166033631f6288a64398ced32c3a695d09fd6295dcd9b569a839",

@@ -1351,7 +1351,7 @@ drag-lint form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db 
 | --- | --- | --- | --- |
 | `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
 | `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
-| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used, and without any the standard controls are known by name. |  |
 | `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
 | `--code` |  | look at statements in the units of the forms too; a form and its code change together. |  |
 | `--all` |  | list every fixed colour that stays, with its reason. |  |

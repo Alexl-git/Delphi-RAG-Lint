@@ -14566,7 +14566,7 @@
         {
           "name": "--library-db",
           "arg": "<file.sqlite>",
-          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used, and without any the standard controls are known by name.",
           "kind": "db"
         },
         {
