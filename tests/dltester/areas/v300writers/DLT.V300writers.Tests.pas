@@ -47,7 +47,13 @@ type
     /// <summary>Control: the parts together are the whole list, no job is in two of them, and a case stays whole.</summary>
     [Test] procedure Control_PartsAreTheWhole;
     /// <summary>The refactorings: only the reported edits, still compiles, a second run changes nothing.</summary>
-    [Test] procedure RefactoringsKeepTheRest;
+    /// <param name="pPart">Number of the part.</param>
+    [Test]
+    [TestCase('1', '1')]
+    [TestCase('2', '2')]
+    [TestCase('3', '3')]
+    [TestCase('4', '4')]
+    procedure RefactoringsKeepTheRest(pPart: Integer);
     /// <summary>Random units, words, encodings, line ends and commands.</summary>
     /// <param name="pShard">Number of the shard.</param>
     [Test]
@@ -350,12 +356,18 @@ begin
   Assert.AreEqual('', NeverWritten(Jobs, Found), 'cases that never wrote');
 end;
 
-procedure TDLV300WritersTest.RefactoringsKeepTheRest;
+function RefactoringJobs: TArray<TWriterJob>;
 begin
   var Jobs: TArray<TWriterJob>:= nil;
   for var C: TEncCase in EncVerbCases(TDLPaths.RepoRoot) do
     { 'rich: rename' and so on are the same commands with other texts; the twin of v290encproof judges those }
     if not C.Name.Contains(': ') then Jobs:= Jobs + [JobOf(C, if Odd(Length(Jobs)) then ekBomCyrillic else ekUtf8Astral, elCrlf, [wpPreview, wpCompile, wpAgain])];
+  Result:= Jobs;
+end;
+
+procedure TDLV300WritersTest.RefactoringsKeepTheRest(pPart: Integer);
+begin
+  var Jobs: TArray<TWriterJob>:= PartOf(RefactoringJobs, pPart);
   var Found: TArray<TWriterFinding>:= JudgeJobs(Jobs);
   var Proved: Integer;
   Assert.AreEqual('', FaultsOf(Jobs, Found, Proved));
