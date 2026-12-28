@@ -16,7 +16,8 @@ const
   /// dfm-invalid-property-value + dfm-class-not-component (OFF): 756; doc-cref-unresolved: 757; 2.8 PALGAP28 (rtl-result-discarded, dfm-tab-order-not-visual, start-value-lost-in-trygetvalue, all OFF): 760; main-thread-deadlock (OFF): 761; FONTLIC28 (four font-name rules + font-file-shipped, all OFF): 766; 2.9 taint-resource-injection (OFF): 767; 2.9 W37 (seven rules about names, parameters, calls and directives of one unit, all OFF): 774; 2.9 W38 (six rules proved on real code first, all OFF): 780; 2.9 five sample rules on the index (OFF): 785; 2.9 doc-example-does-not-compile (OFF): 786; 2.9 NEWRULE29-B (three rules that combine facts, all OFF): 789; 2.9 FLOWPREC29 (maybe-used-before-assignment, maybe-object-leak, OFF): 791; 2.9 NEWRULE29-A (three rules about calls and form files, all OFF): 794; 2.9 W43 (form-unit-not-marked, form-mark-without-form-file, both OFF): 796;
   /// 2.10 six rules from faults of our own: 811, seven colour rules: 818. 2.11 seven rules about calls of Windows and the RTL: 825.
   /// 2.11 five rules on properties, events, copy routines, arguments and dataset fields.
-  /// 2.11 nineteen rules from UI guidelines.</summary>
+  /// 2.11 nineteen rules from UI guidelines.
+  /// 2.11 fifteen rules for faults the user meets.</summary>
   RULES_EXPECT_TOTAL = 830;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
@@ -24,7 +25,8 @@ const
   /// 2.10 dfm-accelerator-twice, dfm-control-outside-parent ON: 470, comment-in-form-file, result-record-field-not-set, non-ascii-literal-in-ansi-file, modal-window-in-synchronize ON: 474, dfm-colour-half-pair ON: 475, dfm-text-low-contrast ON: 476.
   /// 2.11 file-read-locks-others, registry-read-needs-admin ON: 478.
   /// 2.11 event-never-fired, assign-misses-property ON.
-  /// 2.11 dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question, msg-destructive-default ON.</summary>
+  /// 2.11 dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question, msg-destructive-default ON.
+  /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.</summary>
   RULES_EXPECT_ON = 480;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>

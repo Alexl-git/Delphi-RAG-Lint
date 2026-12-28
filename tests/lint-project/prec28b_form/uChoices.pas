@@ -15,7 +15,7 @@ type
     edtCount: TEdit;
     udCount: TUpDown;
     edtForgotten: TEdit; // HIT
-    btnIdle: TButton; // HIT
+    cbIdle: TComboBox; // HIT
     rbLate: TRadioButton;
     procedure ShowCaption(Sender: TObject);
   public
@@ -42,8 +42,8 @@ procedure TfrmChoices.ShowCaption(Sender: TObject);
 var
   Item: TControl;
 begin
-  if Sender is TButton then
-    Caption := TButton(Sender).Caption;
+  if Sender is TComboBox then
+    Caption := TComboBox(Sender).Text;
   Item := grpKinds.Controls[0];
   if Item is TRadioButton then
     TRadioButton(Item).Checked := True;

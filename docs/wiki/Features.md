@@ -166,7 +166,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 16 | 3 |
-| dead-code | 28 | 16 |
+| dead-code | 29 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
 | field-repo | 11 | - |
@@ -292,11 +292,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
-| [Lint rules unconnected-control and hanging-handler](v152-unconn-rules) | `lint` |  |
+| [Lint rules unconnected-control, command-does-nothing and hanging-handler](v152-unconn-rules) | `lint` |  |
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 830 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 852 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -335,6 +335,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
 | [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
+| [Rules for faults the user of a form meets (fifteen rules)](ui-faults) | `lint-all` |  |
 | [Rules from the UI guidelines for Windows (nineteen rules)](ui-guideline-rules) | `lint-all` |  |
 | [Rules of your own](own-rules) | `rule-check`; `rule-allow`; drag-lint > Rules > New Rule from a Query... |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |

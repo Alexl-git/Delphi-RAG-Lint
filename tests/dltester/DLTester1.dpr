@@ -1599,6 +1599,8 @@ uses
   DLT.Area.V311rules in 'areas\v311rules\DLT.Area.V311rules.pas',
   DLT.V311rules.SystemCalls in 'areas\v311rules\DLT.V311rules.SystemCalls.pas',
   DLT.Area.V300rules in 'areas\v300rules\DLT.Area.V300rules.pas',
+  DLT.Area.V311uifaults in 'areas\v311uifaults\DLT.Area.V311uifaults.pas',
+  DLT.V311uifaults.Rules in 'areas\v311uifaults\DLT.V311uifaults.Rules.pas',
   DLT.V300rules.OwnFaults in 'areas\v300rules\DLT.V300rules.OwnFaults.pas',
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
   DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',

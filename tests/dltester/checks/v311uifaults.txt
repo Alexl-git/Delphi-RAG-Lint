@@ -1,0 +1,22 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV311UiFaultsTest.CodeFindings
+	.Ampersand
+	.DateOrder
+	.DeadCommand
+	.DeadControl
+	.IndexRaw
+	.InputRaw
+	.LocaleLeavesInput
+	.MessageLoop
+	.ModalKept
+	.ResultIgnored
+TDLTV311UiFaultsTest.Defaults
+@TDLTV311UiFaultsTest.FormFindings
+	.DefaultCaption
+	.NeverOn
+	.NotScaled
+	.OffScreen
+	.ResizeEmpty
+	.TextTwice
+	.WrongResult

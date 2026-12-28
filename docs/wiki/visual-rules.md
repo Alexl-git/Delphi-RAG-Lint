@@ -27,6 +27,10 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt` | hint | ON, ON, OFF, OFF, OFF | hints, labels and keys ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small` | hint | OFF | menus, choices and sizes ([rules from the UI guidelines](ui-guideline-rules)) |
 | `msg-destructive-default`, `msg-ok-cancel-question`, `msg-question-buttons` | hint | ON, ON, OFF | the buttons of message boxes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-control-never-on`, `dfm-default-caption`, `dfm-resize-leaves-empty` | hint | ON | a control nobody can use, a text of the designer, a window that grows around a small list ([faults the user meets](ui-faults)) |
+| `dfm-button-wrong-result`, `dfm-form-off-screen` | warning | OFF | Cancel that answers OK, a form saved beside the screen ([faults the user meets](ui-faults)) |
+| `dfm-command-text-twice`, `dfm-form-not-scaled` | hint | OFF | the same text for two commands, one form that does not scale ([faults the user meets](ui-faults)) |
+| `message-box-in-loop`, `date-order-fixed-on-screen`, `ampersand-in-caption` | hint | ON, ON, OFF | what the code shows to the user ([faults the user meets](ui-faults)) |
 | `devexpress-with-vcl-style` | hint | OFF | a VCL style in a program with DevExpress controls ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
 | `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |

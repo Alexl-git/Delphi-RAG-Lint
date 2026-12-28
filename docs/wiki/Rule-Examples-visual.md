@@ -361,6 +361,114 @@ object RenameDialog: TRenameDialog
 end
 ```
 
+## dfm-button-wrong-result
+
+A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
+
+The user presses Cancel, and the dialog answers OK: what he wanted to throw away is saved. It happens when a button is copied and only its text is changed.  Off by default: no finding in 25 sets of real source, so there is nothing to judge the rule by.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Dialog;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderDialog = class(TForm)
+    CancelButton: TButton;
+    OkButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderDialog: TOrderDialog
+  BorderStyle = bsDialog
+  Caption = 'Order'
+  Position = poScreenCenter
+  object CancelButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 1
+  end
+  object OkButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Dialog;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderDialog = class(TForm)
+    CancelButton: TButton;
+    OkButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderDialog: TOrderDialog
+  BorderStyle = bsDialog
+  Caption = 'Order'
+  Position = poScreenCenter
+  object CancelButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+  object OkButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+end
+```
+
 ## dfm-caption-cut
 
 The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
@@ -722,6 +830,245 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-command-text-twice
+
+Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+
+Two buttons say Delete. One deletes a line, the other the whole order, and the user finds out by trying.  Off by default: 22 findings in 25 sets of real source, 21 of them in one code base: too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderDeleteButton: TButton;
+    LineDeleteButton: TButton;
+    procedure OrderDeleteButtonClick(Sender: TObject);
+    procedure LineDeleteButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrderDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No order';
+end;
+
+procedure TOrderForm.LineDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No line';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderDeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    TabOrder = 0
+    OnClick = OrderDeleteButtonClick
+  end
+  object LineDeleteButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    TabOrder = 1
+    OnClick = LineDeleteButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderDeleteButton: TButton;
+    LineDeleteButton: TButton;
+    procedure OrderDeleteButtonClick(Sender: TObject);
+    procedure LineDeleteButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrderDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No order';
+end;
+
+procedure TOrderForm.LineDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No line';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderDeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete order'
+    TabOrder = 0
+    OnClick = OrderDeleteButtonClick
+  end
+  object LineDeleteButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete line'
+    TabOrder = 1
+    OnClick = LineDeleteButtonClick
+  end
+end
+```
+
+## dfm-control-never-on
+
+A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
+
+The button is grey for ever. The user looks for the condition that turns it on, and there is none.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    PrintButton: TButton;
+    procedure PrintButtonClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(Sender: TObject);
+begin
+  Caption := 'Orders of today';
+end;
+
+procedure TOrderForm.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  OnShow = FormShow
+  object PrintButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    Enabled = False
+    OnClick = PrintButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    PrintButton: TButton;
+    procedure PrintButtonClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(Sender: TObject);
+begin
+  Caption := 'Orders of today';
+  PrintButton.Enabled := True;
+end;
+
+procedure TOrderForm.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  OnShow = FormShow
+  object PrintButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    Enabled = False
+    OnClick = PrintButtonClick
+  end
+end
+```
+
 ## dfm-control-outside-parent
 
 A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
@@ -900,6 +1247,86 @@ object OrderForm: TOrderForm
     Height = 21
     TabOrder = 1
     OnChange = TownEditChange
+  end
+end
+```
+
+## dfm-default-caption
+
+The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
+
+The user reads "Label1" and takes the program for unfinished.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    Label1: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object Label1: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Label1'
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    Label1: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object Label1: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Order number'
   end
 end
 ```
@@ -1360,6 +1787,444 @@ object OrderForm: TOrderForm
     Font.Name = 'Tahoma'
     ParentFont = False
   end
+end
+```
+
+## dfm-form-not-scaled
+
+One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only
+
+With large fonts in Windows all windows grow except this one: its texts no longer fit into its labels.  Off by default: 136 findings in 25 sets of real source; 24 were read, all true, but only 14 worth a change.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Customers.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TCustomersForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCustomersForm.Reload;
+begin
+  Caption := 'Customers of today';
+end;
+
+end.
+```
+
+```dfm
+object CustomersForm: TCustomersForm
+  Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Items.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TItemsForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TItemsForm.Reload;
+begin
+  Caption := 'Items of today';
+end;
+
+end.
+```
+
+```dfm
+object ItemsForm: TItemsForm
+  Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Invoices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TInvoicesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TInvoicesForm.Reload;
+begin
+  Caption := 'Invoices of today';
+end;
+
+end.
+```
+
+```dfm
+object InvoicesForm: TInvoicesForm
+  Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Notes.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TNotesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNotesForm.Reload;
+begin
+  Caption := 'Notes of today';
+end;
+
+end.
+```
+
+```dfm
+object NotesForm: TNotesForm
+  Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+  Scaled = False
+end
+```
+
+**Right**
+
+```pascal
+unit Customers.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TCustomersForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCustomersForm.Reload;
+begin
+  Caption := 'Customers of today';
+end;
+
+end.
+```
+
+```dfm
+object CustomersForm: TCustomersForm
+  Caption = 'Customers'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Items.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TItemsForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TItemsForm.Reload;
+begin
+  Caption := 'Items of today';
+end;
+
+end.
+```
+
+```dfm
+object ItemsForm: TItemsForm
+  Caption = 'Items'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Prices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TPricesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TPricesForm.Reload;
+begin
+  Caption := 'Prices of today';
+end;
+
+end.
+```
+
+```dfm
+object PricesForm: TPricesForm
+  Caption = 'Prices'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Invoices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TInvoicesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TInvoicesForm.Reload;
+begin
+  Caption := 'Invoices of today';
+end;
+
+end.
+```
+
+```dfm
+object InvoicesForm: TInvoicesForm
+  Caption = 'Invoices'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Notes.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TNotesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNotesForm.Reload;
+begin
+  Caption := 'Notes of today';
+end;
+
+end.
+```
+
+```dfm
+object NotesForm: TNotesForm
+  Caption = 'Notes'
+  ClientHeight = 120
+  ClientWidth = 320
+  Position = poScreenCenter
+end
+```
+
+## dfm-form-off-screen
+
+A form with Position = poDesigned was saved at a place outside the screen; lint-all only
+
+The programmer had two monitors and saved the form on the second one. On a computer with one monitor the window opens where nobody can see it, and a dialog then blocks the program.  Off by default: 1 finding in 25 sets of real source is too few to judge the rule (read, right).
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.Reload;
+begin
+  Caption := 'Orders of today';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 2210
+  Top = 140
+  BorderStyle = bsDialog
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.Reload;
+begin
+  Caption := 'Orders of today';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 2210
+  Top = 140
+  BorderStyle = bsDialog
+  Caption = 'Orders'
+  Position = poScreenCenter
+  ClientHeight = 300
+  ClientWidth = 400
 end
 ```
 
@@ -2137,6 +3002,169 @@ object Search: TSearch
     OnChange = edtNameChange
   end
 end
+```
+
+## paint-colour-half-pair
+
+An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+
+With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
+
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.Font.Color:= clBlack;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+## paint-colour-not-styled
+
+A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+
+clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= clWindow;
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 ## paint-colour-half-pair

@@ -1636,7 +1636,7 @@ CLI-only verbs).
 | `flow` | What can run after a routine (`from`), also through window messages, timers and event properties; with `to` the shortest way there: the JSON of `flow --json` |
 | `repair_order` | Where to start with many lint findings (optional `findings`, `top`, `in`, `since`, `coverage_db`): the JSON of `metrics --repair-order --json` |
 
-### Lint rule pack (830 rules)
+### Lint rule pack (852 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **830 rules across 23 categories -- 669

@@ -993,6 +993,11 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.StyleRule.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageText.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageRules.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.ControlUse.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.FormFaults.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.InputFaults.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.ModalFaults.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.FaultRules.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.VisualColours.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.ColourPairs.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.StyleCode.pas"/>

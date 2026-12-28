@@ -17074,18 +17074,18 @@
     },
     {
       "id": "v152-unconn-rules",
-      "title": "Lint rules unconnected-control and hanging-handler",
+      "title": "Lint rules unconnected-control, command-does-nothing and hanging-handler",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "Warns on a form control that nothing wires and on an event-handler-shaped method that no form binds and no code assigns or calls",
-      "intro": "Read this to see which controls and handlers the two form rules report, what counts as a connection, and how the index widens the evidence beyond the unit.",
+      "summary": "Warns on an input control nothing wires, on a button or menu item that does nothing, and on an event handler that no form binds and no code calls",
+      "intro": "Read this to see which controls and handlers the form rules report, what counts as a connection, and how the index widens the evidence beyond the unit.",
       "help": {
-        "what": "Two `drag-lint lint` rules for forms: `unconnected-control` warns on a form control that nothing wires up (no event, no code, no data link) and `hanging-handler` on a method shaped like an event handler that no form binds and no code assigns or calls. With an index the evidence widens beyond the unit.",
+        "what": "Three `drag-lint lint` rules for forms: `unconnected-control` warns on an input control that nothing wires up (no event, no code, no data link), `command-does-nothing` on a button or menu item the user clicks in vain, and `hanging-handler` on a method shaped like an event handler that no form binds and no code assigns or calls. With an index the evidence widens beyond the unit.",
         "when": "Use them when you clean up a form after a long life of edits: dead buttons and handlers are what is left when a feature was removed from the screen but not from the code.",
-        "example": "```text\ndrag-lint lint CustomerForm.pas --rule unconnected-control,hanging-handler --db _D-RAG\\App.sqlite\n```\n\nlists each control and each handler that nothing in the unit, its .dfm or (with the index) any other unit connects.",
-        "flags": "--rule takes both ids in one comma list; --db provides the project index that finds connections in other units; --json for tools."
+        "example": "```text\ndrag-lint lint CustomerForm.pas --rule unconnected-control,command-does-nothing,hanging-handler --db _D-RAG\\App.sqlite\n```\n\nlists each control and each handler that nothing in the unit, its .dfm or (with the index) any other unit connects.",
+        "flags": "--rule takes the ids in one comma list; --db provides the project index that finds connections in other units; --json for tools."
       },
       "wikiPage": "v152-unconn-rules",
       "surfaces": [
@@ -17169,10 +17169,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.9.0",
+        "surfaceHash": "f18d4e428845fc47cae737587ebb17105d680eb53f2e3a66fbcf6b3bb4995721"
       }
     },
     {
@@ -20456,6 +20456,46 @@
       }
     },
     {
+      "id": "v311-ui-faults",
+      "title": "Rules for faults the user of a form meets (fifteen rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.9.0",
+      "summary": "Fifteen lint rules for forms that do something else than the user expects: a Cancel button that answers OK, a dead button, a grid that stays small",
+      "intro": "Read this to see which faults of forms and of the code behind them the rules report, how often they were right in real code, and what holds for an old project.",
+      "help": {
+        "what": "Fifteen rules that look for faults, not for taste, in form files and in the code of forms: a button whose text contradicts its result, a command nobody connected, a control that stays hidden or grey, a text left by the designer, a window that opens outside the screen, typed text converted without a check, a message box in every pass of a loop, a dialog whose Cancel is ignored. They need no index of the platform library and work with a project of Delphi 5. Seven are on: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop and date-order-fixed-on-screen.",
+        "when": "Use them before you give a program to users, or when you take over an old program and want to know which windows are broken.",
+        "example": "drag-lint lint-all --db App.sqlite --rule dfm-button-wrong-result,command-does-nothing",
+        "flags": "--rule runs only the rules named; --enable adds rules that are off by default; --json for tools."
+      },
+      "wikiPage": "ui-faults",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which buttons and menu items do nothing?",
+          "command": "drag-lint lint-all --db <db> --rule command-does-nothing"
+        },
+        {
+          "ask": "Where does a typing mistake of the user raise an exception?",
+          "command": "drag-lint lint-all --db <db> --rule input-text-not-checked"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.9.0",
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+      }
+    },
+    {
       "id": "v311-ui-guideline-rules",
       "title": "Rules from the UI guidelines for Windows (nineteen rules)",
       "group": "linting",
@@ -22519,7 +22559,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n830 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n852 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -47167,6 +47207,26 @@
         "wikiAnchor": "ambiguous-unit-reference"
       },
       {
+        "id": "rule.ampersand-in-caption",
+        "title": "ampersand-in-caption",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule ampersand-in-caption"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "ampersand-in-caption"
+      },
+      {
         "id": "rule.ancestor-not-in-project",
         "title": "ancestor-not-in-project",
         "group": "linting",
@@ -48225,6 +48285,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "com-string-ownership"
+      },
+      {
+        "id": "rule.command-does-nothing",
+        "title": "command-does-nothing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Button or menu item without a click event, Action, ModalResult or use in code: the user clicks and nothing happens (dead-code, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule command-does-nothing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "command-does-nothing"
       },
       {
         "id": "rule.comment-in-form-file",
@@ -49447,6 +49527,26 @@
         "wikiAnchor": "dataset-shared-by-unrelated-forms"
       },
       {
+        "id": "rule.date-order-fixed-on-screen",
+        "title": "date-order-fixed-on-screen",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The screen shows day and month in a fixed order, whatever the country setting says; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule date-order-fixed-on-screen"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "date-order-fixed-on-screen"
+      },
+      {
         "id": "rule.db-component-on-form",
         "title": "db-component-on-form",
         "group": "linting",
@@ -49887,6 +49987,26 @@
         "wikiAnchor": "dfm-button-order"
       },
       {
+        "id": "rule.dfm-button-wrong-result",
+        "title": "dfm-button-wrong-result",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A button says Cancel and closes the dialog with OK, or the reverse; lint-all only (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-button-wrong-result"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-button-wrong-result"
+      },
+      {
         "id": "rule.dfm-caption-cut",
         "title": "dfm-caption-cut",
         "group": "linting",
@@ -50027,6 +50147,26 @@
         "wikiAnchor": "dfm-colour-pair-mixed"
       },
       {
+        "id": "rule.dfm-command-text-twice",
+        "title": "dfm-command-text-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-command-text-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-command-text-twice"
+      },
+      {
         "id": "rule.dfm-component-unused",
         "title": "dfm-component-unused",
         "group": "linting",
@@ -50107,6 +50247,26 @@
         "wikiAnchor": "dfm-control-field-type-mismatch"
       },
       {
+        "id": "rule.dfm-control-never-on",
+        "title": "dfm-control-never-on",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-control-never-on"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-control-never-on"
+      },
+      {
         "id": "rule.dfm-control-outside-parent",
         "title": "dfm-control-outside-parent",
         "group": "linting",
@@ -50165,6 +50325,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-controls-same-place"
+      },
+      {
+        "id": "rule.dfm-default-caption",
+        "title": "dfm-default-caption",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-default-caption"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-default-caption"
       },
       {
         "id": "rule.dfm-default-component-name",
@@ -50345,6 +50525,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-font-too-small"
+      },
+      {
+        "id": "rule.dfm-form-not-scaled",
+        "title": "dfm-form-not-scaled",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-form-not-scaled"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-form-not-scaled"
+      },
+      {
+        "id": "rule.dfm-form-off-screen",
+        "title": "dfm-form-off-screen",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form with Position = poDesigned was saved at a place outside the screen; lint-all only (visual, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-form-off-screen"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-form-off-screen"
       },
       {
         "id": "rule.dfm-god-handler",
@@ -54967,6 +55187,26 @@
         "wikiAnchor": "inline-on-large-routine"
       },
       {
+        "id": "rule.input-text-not-checked",
+        "title": "input-text-not-checked",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule input-text-not-checked"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "input-text-not-checked"
+      },
+      {
         "id": "rule.insecure-temp-file",
         "title": "insecure-temp-file",
         "group": "linting",
@@ -55305,6 +55545,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "is-prefix-not-boolean"
+      },
+      {
+        "id": "rule.item-index-not-checked",
+        "title": "item-index-not-checked",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Items[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule item-index-not-checked"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "item-index-not-checked"
       },
       {
         "id": "rule.kdf-low-iterations",
@@ -56387,6 +56647,26 @@
         "wikiAnchor": "memory-op-count-exceeds-buffer"
       },
       {
+        "id": "rule.message-box-in-loop",
+        "title": "message-box-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A message box in a loop: the user has to close one per pass; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule message-box-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "message-box-in-loop"
+      },
+      {
         "id": "rule.message-chain",
         "title": "message-chain",
         "group": "linting",
@@ -56765,6 +57045,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "mixed-case-hex"
+      },
+      {
+        "id": "rule.modal-form-not-freed",
+        "title": "modal-form-not-freed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A dialog is created with an owner, shown and not freed: every call leaves one more in memory; lint-all only (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule modal-form-not-freed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "modal-form-not-freed"
+      },
+      {
+        "id": "rule.modal-result-ignored",
+        "title": "modal-result-ignored",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule modal-result-ignored"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "modal-result-ignored"
       },
       {
         "id": "rule.modal-window-in-synchronize",
@@ -62493,7 +62813,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Control with a default event that has no event, no Action, no binding and no code reference (dead-code, warning)",
+        "summary": "Input control that has no event, no Action, no binding and no code reference (dead-code, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

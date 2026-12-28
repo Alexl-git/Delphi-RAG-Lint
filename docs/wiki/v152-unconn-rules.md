@@ -5,7 +5,7 @@ wired, and a handler that was written and never bound (or lost its binding when 
 deleted or renamed). Neither breaks the build; both mislead the next reader, and a button that
 does nothing reaches the user.
 
-Both rules are default **ON**, category `dead-code`, severity `warning`. They run on every
+`hanging-handler` is **ON** by default, `unconnected-control` is **OFF** since 2.9. Category `dead-code`, severity `warning`. They run on every
 `.pas` that has a sibling `.dfm` (`lint`, `lint-all`, the IDE and VS Code). Run only them with
 `drag-lint lint <file> --rule unconnected-control,hanging-handler --db <index>`; turn one off
 with `"disabled": ["unconnected-control"]` in the lint config, or approve one line with a
@@ -13,9 +13,12 @@ with `"disabled": ["unconnected-control"]` in the lint config, or approve one li
 
 ## unconnected-control
 
-Reports a control of a class with a default event -- buttons (TButton, TBitBtn, TSpeedButton,
-TToolButton, TcxButton), menu and bar items (TMenuItem, TdxBarButton, TdxBarLargeButton,
-TdxBarCombo, TdxBarEdit), check and radio boxes and groups, edits, memos, combos, list boxes,
+Since 2.11 a push button, a tool button, a menu item and a bar button belong to a rule of their own,
+[`command-does-nothing`](ui-faults), and this rule reports the input controls only. It is silent about a memo that
+shows a text of its own (`Lines.Strings`), a control that is `ReadOnly`, and a control that the form file hides or
+switches off (that is `dfm-control-never-on`).
+
+Reports an input control of a class with a default event -- bar edits (TdxBarCombo, TdxBarEdit), check and radio boxes and groups, edits, memos, combos, list boxes,
 spin edits, track bars, date pickers and their DevExpress `Tcx*` counterparts -- and since 1.68
 list and tree views (TListView, TTreeView, TcxListView, TcxTreeView), string / draw grids,
 TValueListEditor, TColorBox, TScrollBar, THotKey, TToggleSwitch, TSearchBox, TNumberBox, button groups,
