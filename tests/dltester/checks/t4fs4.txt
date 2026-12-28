@@ -269,7 +269,7 @@
 	.lone-CR file: begin keyword on line 6
 	.lone-CR file: token list identical to the CRLF file
 @TDLT4fs4LspStdoutHygieneTest.T1LspStdoutHygieneCheck
-	.STDERR carries the reason, so the client channel can show it
+	.STDERR carries the FATAL, so the client channel can show it
 	.STDOUT is empty -- nothing was injected into the JSON-RPC stream
 	.a fatal breadcrumb was appended beside the exe
 	.every Writeln in Run is ErrOutput or allow-listed

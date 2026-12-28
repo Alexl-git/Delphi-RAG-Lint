@@ -52,7 +52,7 @@ const
   ID_UNK = 'the unknown-command branch writes to ErrOutput';
   ID_EXIT = 'exit code is still 3 (behaviour unchanged, only the channel moved)';
   ID_OUT = 'STDOUT is empty -- nothing was injected into the JSON-RPC stream';
-  ID_ERR = 'STDERR carries the reason, so the client channel can show it';
+  ID_ERR = 'STDERR carries the FATAL, so the client channel can show it'; // the name stands in the parity tables; the text is no FATAL line since 2.11
   ID_CRUMB = 'a fatal breadcrumb was appended beside the exe';
   ID_CRUMB2 = 'the breadcrumb names the command and the exception';
   ALLOW = 'Writeln(''drag-lint '', VERSION)';
