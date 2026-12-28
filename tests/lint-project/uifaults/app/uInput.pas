@@ -47,6 +47,12 @@ end;
 
 procedure TInputForm.DoButtonClick(Sender: TObject);
 begin
+  FCount := StrToInt(CountEdit.Text);
+  if FCount = 0 then
+    PlainLabel.Caption := 'none'
+  else
+    FCount := StrToInt(CountEdit.Text);
+  PathLabel.Caption := 'busy';
   FCount := StrToInt(CountEdit.Text); // hit input-text-not-checked
   FCount := StrToInt(DigitsEdit.Text);
   FCount := StrToInt(KeysEdit.Text);

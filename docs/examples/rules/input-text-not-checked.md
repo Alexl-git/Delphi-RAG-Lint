@@ -30,6 +30,7 @@ implementation
 
 procedure TOrderForm.SaveButtonClick(Sender: TObject);
 begin
+  SaveButton.Enabled := False;
   Tag := StrToInt(CountEdit.Text);
 end;
 
@@ -84,10 +85,13 @@ procedure TOrderForm.SaveButtonClick(Sender: TObject);
 var
   LCount: Integer;
 begin
-  if TryStrToInt(CountEdit.Text, LCount) then
-    Tag := LCount
-  else
+  if not TryStrToInt(CountEdit.Text, LCount) then
+  begin
     CountEdit.SetFocus;
+    Exit;
+  end;
+  SaveButton.Enabled := False;
+  Tag := LCount;
 end;
 
 end.

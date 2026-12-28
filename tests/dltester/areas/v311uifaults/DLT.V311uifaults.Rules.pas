@@ -420,7 +420,7 @@ const
   ANY_RULE = 'unchecked-conversion';
   FIRST = '  FCount := StrToInt(CountEdit.Text);';
   ASK_UNIT = 'unit Ua;~interface~uses~  System.SysUtils, Vcl.Forms, Vcl.StdCtrls;~type~  TFa = class(TForm)~    CountEdit: TEdit;~    GoButton: TButton;~' +
-    '    procedure GoClick(Sender: TObject);~  private~    FCount: Integer;~  end;~implementation~{$R *.dfm}~procedure TFa.GoClick(Sender: TObject);~begin~%s~' +
+    '    procedure GoClick(Sender: TObject);~  private~    FCount: Integer;~  end;~implementation~{$R *.dfm}~procedure TFa.GoClick(Sender: TObject);~begin~  GoButton.Caption := ''Busy'';~%s~' +
     '  FCount := StrToInt(CountEdit.Text) + StrToInt(ParamStr(1));~  FCount := StrToInt(ParamStr(1));~end;~end.~';
   ASK_FORM = 'object Fa: TFa~  object CountEdit: TEdit~    Text = ''~  end~  object GoButton: TButton~    OnClick = GoClick~  end~end~';
 begin
