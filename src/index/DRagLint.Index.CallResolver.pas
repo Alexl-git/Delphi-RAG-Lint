@@ -13802,7 +13802,10 @@ begin
   var Lt  : Integer:= Pos('<', AText);
   var Head: string := Trim(if Lt > 0 then Copy(AText, 1, Lt - 1) else AText);
   { a type of this name in the project that the declaration does not reach: which one is meant is not known here }
-  if (AFile > 0) and ProjectDeclaresTypeName(LowerCase(Copy(Head, Head.LastIndexOf('.') + 2, MaxInt))) then Exit;
+  var Bare: string:= LowerCase(Copy(Head, Head.LastIndexOf('.') + 2, MaxInt));
+  if (AFile > 0) and ProjectDeclaresTypeName(Bare) then
+    for var Own: TSymbol in FNameToCands[Bare] do
+      if not SameText(SymbolById(Own.Id).Section, 'implementation') or DeclInRefUnit(Own.FileId, AFile) then Exit;
   var Visible: TArray<string>:= if AFile > 0 then FileUsesUnits(AFile) else FLibraryUses;
   var Last   : TArray<string>:= if AFile > 0 then FileOwnUses(AFile) else FLibraryUses;
   if not FOracle.FindTypeRow(Head, if Lt > 0 then 1 else 0, Visible, Last, Found) then Exit;

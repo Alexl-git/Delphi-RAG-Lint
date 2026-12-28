@@ -374,7 +374,12 @@ begin
     Exit(if AArg.Kind = vkIntLit then AtLevel(LEVEL_HOLDS + INT64_INDEX) else Beside(LEVEL_HOLDS + INTEGER_INDEX, LEVEL_HOLDS + INT64_INDEX));
   end;
   if (AParam.Kind = vkOpenArray) and (AArg.Kind <> vkIntLit) and (AParam.ElementKind in [vkUnknown, vkInt, vkNativeInt]) then
-    Exit(if (AArg.Kind = vkInt) and (AArg.Key = AParam.ElementKey) then AtLevel(1) else FIT_DOUBT);
+  begin
+    if (AParam.ElementKind = vkUnknown) or (AParam.ElementKey = '') then Exit(FIT_DOUBT);
+    if AArg.Key = AParam.ElementKey then Exit(AtLevel(1));
+    { only a value of the very type of the elements; NativeInt has the width of one of two }
+    Exit(if (AArg.Kind = vkNativeInt) and not MatchStr(AParam.ElementKey, ['integer', 'int64']) or (AArg.Kind = vkInt) and (AParam.ElementKind = vkInt) then FIT_NEVER else FIT_DOUBT);
+  end;
   if AArg.Kind = vkNativeInt then Exit(if AParam.Kind in [vkUntyped, vkVariant] + FLOAT_KINDS then FIT_DOUBT else FIT_NEVER);
   Result:= if IsWide
     then ByOrder(AParam.Kind, [[], [vkUntyped], [vkVariant], [vkExtended], [vkDouble, vkDateTime, vkCurrency], [vkSingle]])

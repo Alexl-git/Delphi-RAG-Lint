@@ -77,7 +77,10 @@ const
     'choice-receiver-same-instance=Choice 115 Add Choice.TBag.Add 51',
     'choice-ancestor-argument=Choice 116 Add Choice.TBag.Add 49',
     'choice-ancestor-argument-array=Choice 117 Add Choice.TBag.Add 50',
-    'choice-exact-array=Vectors 21 Equals Vectors.Vector.Equals 14'];
+    'choice-exact-array=Vectors 21 Equals Vectors.Vector.Equals 14',
+    'choice-length-beside-bytes=Spans 17 Range Spans.TSpan.Range 8',
+    'choice-word-beside-bytes=Spans 18 Range Spans.TSpan.Range 8',
+    'choice-bytes-beside-length=Spans 19 Range Spans.TSpan.Range 7'];
 
   { the lines of Values.pas; each target is what the compiler chose (Delphi 13, Win64) }
   CT_VALUES: TArray<string> = [
