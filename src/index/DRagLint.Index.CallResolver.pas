@@ -6278,7 +6278,7 @@ type
 implementation
 
 uses
-  DRagLint.Index.LibraryOracle.Lookup, // dl:unit DRagLint.Index.LibraryOracle.Lookup accepted -- WithPlainNames is one rule for both sides
+  DRagLint.Index.LibraryOracle.Lookup, // WithPlainNames
   DRagLint.Index.AncestorScope, // IsEmbarcaderoUnitName
   DRagLint.Preprocess.Profile, // DprojUnitScopes
   DRagLint.Core.FileTime,
@@ -20083,8 +20083,9 @@ begin
   if (Result.TargetSymbolId = 0) and BindProceduralSlot(ACallRef, Rcv, TypeId, Result) then Exit;
 
   { 4e. 2.11: `Lib.Trees.TNode` before a dot -- a type of this index behind the name of its unit. The identity only. }
-  if (Result.TargetSymbolId = 0) and (TypeId = 0) and SameText(ACallRef.Kind, 'member-access') and IsValidIdent(Rcv, True)
-     and FNameToCands.ContainsKey(LowerCase(ACallRef.NameText)) and (UnshadowedUnitFile(ACallRef, Rcv) > 0) then
+  var BehindUnit: Boolean:= (Result.TargetSymbolId = 0) and (TypeId = 0) and SameText(ACallRef.Kind, 'member-access');
+  BehindUnit:= BehindUnit and IsValidIdent(Rcv, True) and FNameToCands.ContainsKey(LowerCase(ACallRef.NameText));
+  if BehindUnit and (UnshadowedUnitFile(ACallRef, Rcv) > 0) then
   begin
     var Why: string;
     Result.TargetSymbolId:= LookupTypeName(ACallRef, Why);
@@ -20910,10 +20911,10 @@ var
 begin
   Result:= HasLibraryStore;
   if not Result then Exit;
-  if ARcv = '' then
-    Result:= (WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone)
+  Result:= if ARcv = '' then
+    WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone
   else
-    Result:= IsDottedIdent(ARcv) and FOracle.NamesLibraryUnit(ARcv) and not NameNearerThanUnit(ACallRef, ARcv);
+    IsDottedIdent(ARcv) and FOracle.NamesLibraryUnit(ARcv) and not NameNearerThanUnit(ACallRef, ARcv);
   if not Result then Exit;
   var Kind: string;
   var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind);
@@ -21299,15 +21300,16 @@ begin
       Exit;
     end;
   end;
+  var Unknown: Boolean:= (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind));
   { 2.11: constants the compiler knows and System.pas does not spell out }
-  if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and MatchText(ARef.NameText, SYSTEM_CONSTANTS) then
+  if Unknown and MatchText(ARef.NameText, SYSTEM_CONSTANTS) then
   begin
     Result       := 'System.' + SYSTEM_CONSTANTS[IndexText(ARef.NameText, SYSTEM_CONSTANTS)];
     AExternalKind:= EXTERNAL_KIND_VALUE;
     Inc(FLibReadStats.Values);
     Exit;
   end;
-  if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and SameText(ARef.Kind, 'read') and NamesUsedUnit(ARef, Lines) then
+  if Unknown and SameText(ARef.Kind, 'read') and NamesUsedUnit(ARef, Lines) then
   begin
     Result       := ARef.NameText;
     AExternalKind:= EXTERNAL_KIND_NAMESPACE;

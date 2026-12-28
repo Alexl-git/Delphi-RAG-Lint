@@ -261,7 +261,7 @@ begin
     for var LFileId: Int64 in FCopied.Keys do
     begin
       LFile.AsLargeInt:= LFileId;
-      LQuery.Open;  // dl:ok query-in-loop -- one prepared, indexed read per copy of a unit; none in an index without copies
+      LQuery.Open;  // dl:ok query-in-loop@5644 -- one prepared, indexed read per copy of a unit; none in an index without copies
       if not LQuery.Eof then Result.Add(LFileId);
       LQuery.Close;
     end;
@@ -280,11 +280,13 @@ var
   { The copy in the folder, else the last one added; first of those that declare something. }
   function WantedCopy(const AUnit, AFolder: string): Int64;
   begin
-    if FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) and LDeclaring.Contains(Result) then Exit;
-    var LFiles: TList<Int64>:= FFiles[AUnit];
+    var LBeside: Boolean:= FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result);
+    if LBeside and LDeclaring.Contains(Result) then Exit;
+    var LFiles: TList<Int64>;
+    if not FFiles.TryGetValue(AUnit, LFiles) then Exit;
     for var I: Integer:= LFiles.Count - 1 downto 0 do
       if LDeclaring.Contains(LFiles[I]) then Exit(LFiles[I]);
-    if not FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) then Result:= LFiles.Last;
+    if not LBeside then Result:= LFiles.Last;
   end;
 
 begin
