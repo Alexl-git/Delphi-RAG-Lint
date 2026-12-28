@@ -357,7 +357,7 @@ begin
   for var Form in TArray<string>.Create('', '--json', '--html') do
   begin
     var Said:= Run(Arguments('form-realign', SOUND) + Form.Split([' '], TStringSplitOptions.ExcludeEmpty), 0);
-    for var Rule in TArray<string>.Create('dfm-text-cut', 'dfm-caption-cut', 'dfm-label-overlap') do
+    for var Rule in TArray<string>.Create('dfm-text-cut', 'dfm-caption-cut', 'dfm-label-overlap', 'dfm-control-outside-parent') do
       Assert.Contains(Said, Rule, Form);
   end;
 end;

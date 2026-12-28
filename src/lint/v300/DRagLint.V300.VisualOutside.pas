@@ -20,10 +20,12 @@ interface
 
 uses
   System.Generics.Collections,
+  System.Types,
   DRagLint.Core.Model,
   DRagLint.Lint.RuleCatalog,
   DRagLint.V151.Api,
   DRagLint.V300.VisualRun,
+  DRagLint.Visual.Model,
   DRagLint.Visual.Simulate;
 
 const
@@ -50,12 +52,17 @@ type
     /// <param name="pRun">The forms of the project; not owned, must live longer than the result.</param>
     /// <returns>The check. A control whose text cannot be placed is given to TVisualLook.AddNotJudged with the reason.</returns>
     class function CheckOf(const pRun: TVisualRun): IVisualCheck; static;
+    /// <summary>The buttons of one form that the frame of the window takes the room from, for form-realign.</summary>
+    /// <param name="pRun">See CheckOf.</param>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <param name="pLost">The pixels the room inside is narrower and lower than the form was drawn with; read only when there is a finding.</param>
+    /// <returns>These findings of the rule; empty when there is none.</returns>
+    class function AtWindowBorder(const pRun: TVisualRun; const pForm: TVisualForm; out pLost: TPoint): TArray<TVisualFinding>; static;
   end;
 
 implementation
 
 uses
-  System.Types,
   System.SysUtils,
   System.StrUtils,
   System.Math,
@@ -63,7 +70,6 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts,
-  DRagLint.Visual.Model,
   DRagLint.Visual.WindowSize;
 
 const
@@ -108,10 +114,11 @@ type
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
     function LostInFrame(const pForm: TVisualForm; const pObj: TVisualObject; const pOwn: TPoint): TPoint;
     procedure CheckFrame(const pForm: TVisualForm; const pFrame: TVisualObject);
-    procedure CheckWindow(const pForm: TVisualForm);
     procedure CheckButton(const pForm: TVisualForm; const pWindow: TWindowSize; const pObj: TVisualObject);
   public
     constructor Create(const pRun: TVisualRun);
+    procedure CheckWindow(const pForm: TVisualForm);
+    property Findings: TList<TVisualFinding> read FFindings;
     destructor Destroy; override;
     procedure Look(const pForm: TVisualForm; const pLook: TVisualLook);
     function Run: TArray<TLintFinding>;
@@ -358,7 +365,7 @@ begin
     Exit;
   var Lost:= pWindow.Lost;
   AddFinding(pForm, pObj, Format('%s %s: %s of %s. The file stores the outer size, %d x %d px, of which Windows 10 and 11 leave %d x %d px inside: %s%d px less in width and %d px less in height ' +
-    'than %s. Store ClientWidth and ClientHeight with AutoScroll = False, or move the button.',
+    'than %s. Make Width and Height so much larger, as drag-lint form-realign does, or store ClientWidth and ClientHeight.',
     [NameOf(pObj), if Cut <> nil then LossText(pWindow, pObj) else 'is too close to the border when the window opens', string.Join(' and ', Cut + Close), NameOf(pObj.Parent),
     pWindow.Outer.X, pWindow.Outer.Y, pWindow.Inside.X, pWindow.Inside.Y, if pWindow.DrawnStored then '' else 'up to ', Lost.X, Lost.Y, if pWindow.DrawnStored then 'the form was drawn with' else 'Windows XP left']));
 end;
@@ -553,6 +560,18 @@ end;
 class function TV300VisualOutsideRules.CheckOf(const pRun: TVisualRun): IVisualCheck;
 begin
   Result:= TOutsideCheck.Create(pRun);
+end;
+
+class function TV300VisualOutsideRules.AtWindowBorder(const pRun: TVisualRun; const pForm: TVisualForm; out pLost: TPoint): TArray<TVisualFinding>;
+begin
+  pLost:= TWindowSize.OfForm(pForm).Lost;
+  var Check:= TOutsideCheck.Create(pRun);
+  try
+    Check.CheckWindow(pForm);
+    Result:= Check.Findings.ToArray;
+  finally
+    Check.Free;
+  end;
 end;
 
 class procedure TV300VisualOutsideRules.Catalog(const ADecls: TList<TV151RuleDecl>);

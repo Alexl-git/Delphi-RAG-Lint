@@ -140,7 +140,7 @@ const
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
   { the classes whose text was compared with the drawn control }
-  MEASURED: array[0..11] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
+  MEASURED: array[0..12] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
     'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
   { what decides the text, its font and its room }
   DECIDING: array[0..12] of string = ('Caption', 'Width', 'Height', 'Align', 'AutoSize', 'WordWrap', 'Alignment', 'Layout', 'ParentFont',

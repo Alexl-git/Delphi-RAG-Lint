@@ -1607,6 +1607,7 @@ uses
   DLT.V300formv12.Report in 'areas\v300formv12\DLT.V300formv12.Report.pas',
   DLT.Area.V300formv12 in 'areas\v300formv12\DLT.Area.V300formv12.pas',
   DragLint.Plugin.FormCheck in '..\..\src\delphi-plugin\DragLint.Plugin.FormCheck.pas',
+  DLT.V311forms.Fields in 'areas\v311forms\DLT.V311forms.Fields.pas',
   DLT.V311forms.Files in 'areas\v311forms\DLT.V311forms.Files.pas',
   DLT.V311forms.Layout in 'areas\v311forms\DLT.V311forms.Layout.pas',
   DLT.V311forms.Hidden in 'areas\v311forms\DLT.V311forms.Hidden.pas',

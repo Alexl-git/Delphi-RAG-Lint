@@ -965,6 +965,7 @@
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.FieldText.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>

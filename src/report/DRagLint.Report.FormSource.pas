@@ -47,7 +47,7 @@ type
     Utf16: Boolean;
     /// <summary>The objects; index 0 is the form.</summary>
     Objects: TArray<TDfmObjectRow>;
-    /// <summary>The property rows.</summary>
+    /// <summary>The property rows. The value of a Glyph.Data is the size of its bitmap, 16x16; '' = it is none.</summary>
     Rows: TArray<TDfmPropertyRow>;
     /// <summary>What is missing. Without an object the file is no form: Partly is then False.</summary>
     Gap: TFormGap;
@@ -82,6 +82,7 @@ procedure AddGapsToJson(const pRoot: TJSONObject; const pGaps: TArray<TFormGap>)
 implementation
 
 uses
+  System.Math,
   System.StrUtils,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.DfmRead,
@@ -177,6 +178,57 @@ begin
   Result:= 0;
 end;
 
+{ A number of four bytes, the lowest first, at a place counted in bytes; -1 = the text ends before it. }
+function NumberAt(const pHex: string; pAt: Integer): Integer;
+const
+  DIGITS = 2;
+  BYTES = 4;
+begin
+  Result:= -1;
+  if pHex.Length < (pAt + BYTES) * DIGITS then
+    Exit;
+  var Text:= '';
+  for var I:= BYTES - 1 downto 0 do
+    Text:= Text + pHex.Substring((pAt + I) * DIGITS, DIGITS);
+  Result:= Integer(StrToInt64Def('$' + Text, -1));
+end;
+
+{ The size of the bitmap in the property at pLine of the text form, 16x16; '' = no bitmap. The value begins with its length, then the file of the bitmap follows. }
+function BitmapSize(const pLines: TArray<string>; pLine: Integer): string;
+const
+  WIDTH_AT = 22;
+  HEIGHT_AT = 26;
+  ENOUGH = 60; { digits up to the end of the height }
+  MARK_AT = 8;
+  MARK = '424D';
+begin
+  var Hex:= '';
+  for var I:= pLine to Min(High(pLines), pLine + ENOUGH) do
+  begin
+    Hex:= Hex + pLines[I].Trim.Replace('}', '').Replace(' ', '');
+    if (Hex.Length >= ENOUGH) or pLines[I].Contains('}') then
+      Break;
+  end;
+  if not SameText(Hex.Substring(MARK_AT, Length(MARK)), MARK) then
+    Exit('');
+  Result:= Format('%dx%d', [NumberAt(Hex, WIDTH_AT), Abs(NumberAt(Hex, HEIGHT_AT))]);
+end;
+
+procedure ReadBitmapSizes(var pSource: TFormSource);
+const
+  GLYPH = 'Glyph.Data';
+begin
+  var Lines: TArray<string>:= nil;
+  for var I:= 0 to High(pSource.Rows) do
+    if (pSource.Rows[I].Depth = 0) and SameText(pSource.Rows[I].Name, GLYPH) then
+    begin
+      if Lines = nil then
+        Lines:= TEncoding.ANSI.GetString(pSource.Bytes).Split([#10]);
+      { the digits begin in the line below the name }
+      pSource.Rows[I].ValueText:= BitmapSize(Lines, pSource.Rows[I].StartLine);
+    end;
+end;
+
 class function TFormSource.Read(const pPath: string): TFormSource;
 begin
   Result:= Default(TFormSource);
@@ -202,6 +254,7 @@ begin
     Parser.Free;
   end;
   Result.Rows:= ExtractDfmPropertyRowsFromBytes(Result.Bytes);
+  ReadBitmapSizes(Result);
 end;
 
 procedure AddGapsToJson(const pRoot: TJSONObject; const pGaps: TArray<TFormGap>);

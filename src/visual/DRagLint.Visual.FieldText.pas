@@ -1,0 +1,270 @@
+unit DRagLint.Visual.FieldText;
+
+{ Form Check: texts that stand not simply in the caption of a control.
+
+  AN EDIT OR A DATA FIELD. What it shows is not known, but every text needs the height of a line. An edit with a border and AutoSize takes that height
+  by itself when the form opens, whatever the file says; so do combo boxes. Measured: the first line starts at the top of the room, and the
+  room is the whole control without a border, 2 pixels less on each side with one.
+  A BUTTON WITH A PICTURE (TBitBtn, TSpeedButton). TButtonGlyph.CalcButtonLayout puts picture, gap and text into the middle of the button as one block;
+  measured, no border takes room from it. A block that is too wide loses the outer side of the text on one side and of the picture on the other.
+  THE TITLE OF A GRID COLUMN (TDBGrid). It starts 3 pixels behind the edge of the column, 1 without lines, and ends at the next column. The grid gives
+  its title row the height of the font. A column without a width in the file takes the width it needs.
+
+  Measured with Delphi 13 on Windows 11 with a theme, 96 pixels per inch. }
+
+interface
+
+uses
+  DRagLint.Visual.Model,
+  DRagLint.Visual.Text;
+
+type
+  /// <summary>A text that does not fit, or why that is not known.</summary>
+  TVisualTextLoss = record
+    /// <summary>What is lost, a sentence without a full stop that starts with a colon or a comma and follows the name of the control; '' = nothing.</summary>
+    Text: string;
+    /// <summary>Why the text was not judged; '' when it was, or when there is none.</summary>
+    NotJudged: string;
+    /// <summary>The font; read only when Text is not empty.</summary>
+    Font: TVisualFont;
+    /// <summary>The line of the form file the text is written in; 0 = that of the control.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>The judgements.</summary>
+  /// <remarks>Stateless. The meter is not owned.</remarks>
+  TVisualFieldText = class
+  public
+    /// <summary>Is an edit or a data field lower than a line of its font?</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object with its layout calculated.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixel rows that counts.</param>
+    /// <returns>Nothing for a class other than TEdit, TMaskEdit, TDBEdit and TDBText, and for one that takes the height it needs.</returns>
+    class function OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
+    /// <summary>Is the caption beside or below a picture cut?</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object with its layout calculated.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixels that counts.</param>
+    /// <returns>Nothing for a control without a picture in its Glyph and for a class other than TBitBtn and TSpeedButton.</returns>
+    class function OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
+    /// <summary>The titles of a grid that are wider than their columns.</summary>
+    /// <param name="pMeter">Measures texts.</param>
+    /// <param name="pObj">Any object.</param>
+    /// <param name="pPixelsPerInch">Of the form.</param>
+    /// <param name="pLimit">The smallest number of pixels that counts.</param>
+    /// <returns>One entry for each such column; one with NotJudged when the font is not known or the class was not measured.</returns>
+    class function OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>; static;
+  end;
+
+implementation
+
+uses
+  System.Math,
+  System.StrUtils,
+  System.SysUtils,
+  System.Types,
+  DRagLint.Visual.TextPlace;
+
+const
+  { the highest and the lowest letters }
+  LINE = #$C5'gj';
+  EDITS: array[0..2] of string = ('TEdit', 'TMaskEdit', 'TDBEdit');
+  DATA_TEXT = 'TDBText';
+  WITH_PICTURE: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
+  GRID = 'TDBGrid';
+  EDIT_BORDER = 2;
+  FLAT_BORDER = 1;
+  BLOCK_GAP = 4; { TBitBtn.Spacing }
+  TITLE_GAP = 3;
+  TITLE_GAP_PLAIN = 1;
+  MOST_PICTURES = 4; { TButtonGlyph.SetGlyph: more pictures side by side are one }
+
+function FontMissing(const pFont: TVisualFont): string;
+begin
+  Result:= 'font ' + pFont.Name + ' is not installed on this machine';
+end;
+
+{ The font of an object that is known without an assumption; else False with the reason. }
+function FontOf(const pObj: TVisualObject; pPixelsPerInch: Integer; var pLoss: TVisualTextLoss; out pFont: TVisualFontAnswer): Boolean;
+begin
+  pFont:= EffectiveFont(pObj, pPixelsPerInch, DefaultFormFont(0));
+  pLoss.NotJudged:= pFont.Why;
+  var Up:= pObj;
+  while (Up <> nil) and (Up <> pFont.From) do
+  begin
+    Up:= Up.Parent;
+    if (Up <> nil) and Up.Incomplete then
+      pLoss.NotJudged:= 'the form or frame that gives the font was not found';
+  end;
+  Result:= pFont.Known and (pLoss.NotJudged = '');
+end;
+
+{ The pixels on each side that the border of an edit takes. }
+function BorderOf(const pObj: TVisualObject): Integer;
+begin
+  if SameText(pObj.Text('BorderStyle'), 'bsNone') then
+    Exit(0);
+  Result:= EDIT_BORDER;
+  var Up:= pObj;
+  while Up <> nil do
+  begin
+    if SameText(Up.Text('Ctl3D'), 'False') then
+      Exit(FLAT_BORDER);
+    Up:= Up.Parent;
+  end;
+end;
+
+class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var IsEdit:= MatchText(pObj.ClsName, EDITS);
+  if not IsEdit and not SameText(pObj.ClsName, DATA_TEXT) then
+    Exit;
+  var Border:= if IsEdit then BorderOf(pObj) else 0;
+  { a known default is AutoSize = True for an edit and False for a data field }
+  var ByItself: Boolean:= if pObj.Has('AutoSize') then SameText(pObj.Text('AutoSize'), 'True') else IsEdit;
+  if ByItself and (Border > 0) or ByItself and not IsEdit or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+    Exit;
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Result, Font) then
+    Exit;
+  var Size:= pMeter.Measure(Font.Font, LINE, TVisualTextStyle.Plain);
+  if not Size.Measured then
+  begin
+    Result.NotJudged:= FontMissing(Font.Font);
+    Exit;
+  end;
+  var Room:= Max(0, pObj.Bounds.Rect.Height - 2 * Border);
+  var Lost:= Size.Ink.Bottom - Room;
+  if Lost < pLimit then
+    Exit;
+  Result.Font:= Font.Font;
+  Result.Text:= Format(': a line of its font is %d px high and has room for %d px: %d rows of its pixels are cut', [Size.LineHeight, Room, Lost]);
+end;
+
+type
+  { Picture and gap beside or over the text. }
+  TBlock = record
+    Picture, Gap: Integer;
+    { the picture stands before the text }
+    First: Boolean;
+    { side by side, not one over the other }
+    Across: Boolean;
+    function Lost(pRoom, pSize, pFrom, pTo: Integer): Integer;
+  end;
+
+{ The drawn pixels pFrom to pTo of a text of pSize that lie outside pRoom. }
+function TBlock.Lost(pRoom, pSize, pFrom, pTo: Integer): Integer;
+begin
+  var Start:= (pRoom - Picture - Gap - pSize + 1) div 2;
+  if First then
+    Inc(Start, Picture + Gap);
+  Result:= Max(0, Start + pTo - pRoom) + Max(0, -(Start + pFrom));
+end;
+
+function BlockOf(const pObj: TVisualObject; const pPicture: string; out pBlock: TBlock): Boolean;
+begin
+  var Parts:= pPicture.Split(['x']);
+  var Width, Height: Integer;
+  if (Length(Parts) <> 2) or not TryStrToInt(Parts[0], Width) or not TryStrToInt(Parts[1], Height) or (Width <= 0) or (Height <= 0) then
+    Exit(False);
+  var Count:= if pObj.Has('NumGlyphs') then StrToIntDef(pObj.Text('NumGlyphs'), 1) else if (Width mod Height = 0) and (Width div Height <= MOST_PICTURES) then Width div Height else 1;
+  var Layout:= pObj.Text('Layout');
+  pBlock.Across:= not MatchText(Layout, ['blGlyphTop', 'blGlyphBottom']);
+  pBlock.First:= not MatchText(Layout, ['blGlyphRight', 'blGlyphBottom']);
+  pBlock.Picture:= if pBlock.Across then Width div Max(1, Count) else Height;
+  pBlock.Gap:= if pObj.Has('Spacing') then StrToIntDef(pObj.Text('Spacing'), -1) else BLOCK_GAP;
+  { Margin fixes the picture to an edge, and Spacing = -1 puts the text into the middle of what is left: not measured }
+  Result:= (pBlock.Gap >= 0) and (StrToIntDef(pObj.Text('Margin'), -1) = -1) and not SameText(pObj.Text('WordWrap'), 'True');
+end;
+
+class function TVisualFieldText.OfPicture(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
+begin
+  Result:= Default(TVisualTextLoss);
+  var Block: TBlock;
+  if not MatchText(pObj.ClsName, WITH_PICTURE) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty or not BlockOf(pObj, pObj.Text('Glyph.Data'), Block) then
+    Exit;
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Result, Font) then
+    Exit;
+  var Shown:= pObj.Text('Caption');
+  var Size:= pMeter.Measure(Font.Font, Shown, TVisualTextStyle.Plain);
+  if not Size.Measured then
+  begin
+    Result.NotJudged:= FontMissing(Font.Font);
+    Exit;
+  end;
+  Result.Font:= Font.Font;
+  var Place:= pObj.Bounds.Rect;
+  var Head:= Format(' with a picture of %d px and a gap of %d px): the text ''%s'' is ', [Block.Picture, Block.Gap, Shown]);
+  var None:= Default(TBlock);
+  var Lost:= if Block.Across then Block.Lost(Place.Width, Size.Width, Size.Ink.Left, Size.Ink.Right) else None.Lost(Place.Width, Size.Width, Size.Ink.Left, Size.Ink.Right);
+  if Lost >= pLimit then
+  begin
+    Result.Text:= Head + Format('%d px wide and has room for %d px: %d px of it are cut', [Size.Width, Max(0, Place.Width - (if Block.Across then Block.Picture + Block.Gap else 0)), Lost]);
+    Exit;
+  end;
+  Lost:= if Block.Across then None.Lost(Place.Height, Size.Height, Size.Ink.Top, Size.Ink.Bottom) else Block.Lost(Place.Height, Size.Height, Size.Ink.Top, Size.Ink.Bottom);
+  if Lost >= pLimit then
+    Result.Text:= Head + Format('%d px high and has room for %d px: %d rows of its pixels are cut', [Size.Height, Max(0, Place.Height - (if Block.Across then 0 else Block.Picture + Block.Gap)), Lost]);
+end;
+
+{ The font of a title: its own values over those of the grid. }
+function TitleFont(const pColumn: TVisualColumn; const pGrid: TVisualFont): TVisualFont;
+begin
+  Result:= if pColumn.HasStyle then TVisualFont.Make(pGrid.Name, pGrid.Height, pColumn.FontStyle) else pGrid;
+  if pColumn.FontName <> '' then
+    Result.Name:= pColumn.FontName;
+  if pColumn.FontHeight <> 0 then
+    Result.Height:= pColumn.FontHeight;
+end;
+
+class function TVisualFieldText.OfTitles(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TArray<TVisualTextLoss>;
+begin
+  Result:= nil;
+  var Prop: TVisualProp;
+  if not pObj.Find('Columns', Prop) or (Prop.Columns = nil) then
+    Exit;
+  var Loss:= Default(TVisualTextLoss);
+  if not SameText(pObj.ClsName, GRID) then
+  begin
+    Loss.NotJudged:= 'how ' + pObj.ClsName + ' draws the titles of its columns was not measured';
+    Exit(TArray<TVisualTextLoss>.Create(Loss));
+  end;
+  var Options:= pObj.Text('Options');
+  if pObj.Has('Options') and not ContainsText(Options, 'dgTitles') then
+    Exit;
+  var Font: TVisualFontAnswer;
+  if not FontOf(pObj, pPixelsPerInch, Loss, Font) then
+    Exit(TArray<TVisualTextLoss>.Create(Loss));
+  var Gap:= if not pObj.Has('Options') or ContainsText(Options, 'dgColLines') then TITLE_GAP else TITLE_GAP_PLAIN;
+  var Titles:= FontUnder(pObj, 'TitleFont.', pPixelsPerInch, Font.Font);
+  for var I:= 0 to High(Prop.Columns) do
+  begin
+    var Column:= Prop.Columns[I];
+    if (Column.Caption.Trim = '') or (Column.Width <= 0) or not Column.Visible then
+      Continue;
+    Loss:= Default(TVisualTextLoss);
+    Loss.Font:= TitleFont(Column, Titles);
+    Loss.Line:= Column.Line;
+    var Style:= TVisualTextStyle.Plain;
+    Style.ShowAccelChar:= False;
+    var Size:= pMeter.Measure(Loss.Font, Column.Caption, Style);
+    if not Size.Measured then
+      Loss.NotJudged:= FontMissing(Loss.Font)
+    else
+    begin
+      var Room:= Max(0, Column.Width - Gap);
+      var Lost:= Size.Ink.Width - Room;
+      if Lost < pLimit then
+        Continue;
+      Loss.Text:= Format(', column %d (%s): the title ''%s'' is %d px wide and has room for %d px: %d px of it are cut',
+        [I + 1, if Column.FieldName = '' then GRID else Column.FieldName, Column.Caption, Size.Width, Room, Lost]);
+    end;
+    Result:= Result + [Loss];
+  end;
+end;
+
+end.

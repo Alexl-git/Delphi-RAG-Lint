@@ -283,7 +283,7 @@ begin
       if not LRead then LUses:= UsesOf(AStore, AFileId);
       if not LRead and (LUses = nil) and not MatchText(ExtractFileExt(PathOf(AStore, AFileId)), HAS_USES) then Exit(ASymbols);
       LRead:= True;
-      LSeen:= (LMember or not IsHiddenFrom(LSymbol, AFileId)) and UsesFile(AStore, AFileId, LSymbol.FileId, LUses);
+      LSeen:= not IsHiddenFrom(LSymbol, AFileId) and UsesFile(AStore, AFileId, LSymbol.FileId, LUses);
     end;
     if LMember and not LSeen then
     begin
@@ -379,7 +379,7 @@ function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AF
 
 begin
   Result:= AStore.ResolveTypeCategory(ATypeName, AFileId);
-  if (Result = tcUnknown) or (AFileId = 0) then Exit;
+  if AFileId = 0 then Exit;
   var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
   if LNamed = nil then Exit;  { a type of the language }
   var LSeen: TArray<TSymbol>:= InReach(AStore, AFileId, LNamed);
@@ -397,7 +397,7 @@ end;
 function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
 begin
   Result:= AStore.ResolveTypeNameToClass(ATypeName, AFileId);
-  if (Result.Id = 0) or (Result.FileId = AFileId) then Exit;
+  if (AFileId = 0) or (Result.FileId = AFileId) then Exit;
   var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
   if LNamed = nil then Exit;
   var LSeen: TArray<TSymbol>:= InReach(AStore, AFileId, LNamed);

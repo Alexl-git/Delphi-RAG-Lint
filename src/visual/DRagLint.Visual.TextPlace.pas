@@ -77,6 +77,14 @@ function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
 /// no font from any of these takes pDefault, not the font of its parent (measured with DevExpress for Delphi 13).</returns>
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
 
+/// <summary>The written values of a font property over another font.</summary>
+/// <param name="pObj">The object.</param>
+/// <param name="pPrefix">The property with its dot: TitleFont.</param>
+/// <param name="pPixelsPerInch">Of the form.</param>
+/// <param name="pBase">What counts where nothing is written.</param>
+/// <returns>The font.</returns>
+function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerInch: Integer; const pBase: TVisualFont): TVisualFont;
+
 /// <summary>The height of a line in the font of an object.</summary>
 /// <param name="pObj">The object.</param>
 /// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value.</param>
@@ -165,6 +173,11 @@ begin
   var Size: Integer;
   if not pObj.Has(pPrefix + 'Height') and TryStrToInt(pObj.Text(pPrefix + 'Size'), Size) then
     Result.Height:= TVisualFont.HeightOfSize(Size, pPixelsPerInch);
+end;
+
+function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerInch: Integer; const pBase: TVisualFont): TVisualFont;
+begin
+  Result:= StoredFont(pObj, pPrefix, pPixelsPerInch, pBase);
 end;
 
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;

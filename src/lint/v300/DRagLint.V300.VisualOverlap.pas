@@ -27,6 +27,8 @@ uses
 const
   /// <summary>Rule id: the text of a label lies under another control or on another text.</summary>
   RULE_LABEL_OVERLAP = 'dfm-label-overlap';
+  /// <summary>Option of dfm-control-overlap: the narrowest strip in pixels that is reported; 3 when it is not set.</summary>
+  OPTION_SMALLEST_OVERLAP = 'smallest_overlap';
   /// <summary>Rule id: two controls share a strip at their edges.</summary>
   RULE_CONTROL_OVERLAP = 'dfm-control-overlap';
   /// <summary>Rule id: one control lies in the place of another.</summary>
@@ -91,6 +93,7 @@ uses
   System.Character,
   System.Math,
   System.RegularExpressions,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts;
@@ -216,9 +219,9 @@ begin
   Result:= (Common > 0) and (Common * WHOLE_PERCENT > (Area(pA) + Area(pB) - Common) * SAME_PERCENT);
 end;
 
-function IsStrip(const pCommon: TRect): Boolean;
+function IsStrip(const pCommon: TRect; pFrom: Integer): Boolean;
 begin
-  Result:= not pCommon.IsEmpty and InRange(Min(pCommon.Width, pCommon.Height), STRIP_FROM, STRIP_TO);
+  Result:= not pCommon.IsEmpty and InRange(Min(pCommon.Width, pCommon.Height), pFrom, STRIP_TO);
 end;
 
 function IsDeep(const pA, pB: TRect): Boolean;
@@ -674,13 +677,14 @@ begin
 end;
 
 { A label below is the matter of dfm-label-overlap. }
-function HasStripUnder(const pLower, pUpper: TItem): Boolean;
+function HasStripUnder(const pLower, pUpper: TItem; pFrom: Integer): Boolean;
 begin
-  Result:= pLower.IsBox and not pLower.IsLabel and IsAbove(pUpper, pLower) and IsStrip(Shared(pUpper.Box, pLower.Seen));
+  Result:= pLower.IsBox and not pLower.IsLabel and IsAbove(pUpper, pLower) and IsStrip(Shared(pUpper.Box, pLower.Seen), pFrom);
 end;
 
 procedure TCheck.CheckStrips(const pForm: TVisualForm; const pItems: TArray<TItem>);
 begin
+  var From:= Max(1, StrToIntDef(FRun.Project.Cfg.RuleParam(RULE_CONTROL_OVERLAP, OPTION_SMALLEST_OVERLAP, ''), STRIP_FROM));
   var Deep: TArray<Boolean>;
   SetLength(Deep, Length(pItems));
   for var I:= 0 to High(pItems) do
@@ -697,7 +701,7 @@ begin
     var First:= -1;
     var Count:= 0;
     for var J:= 0 to High(pItems) do
-      if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I]) and Judged(pForm, pItems[I], pItems[J]) then
+      if (I <> J) and not Deep[J] and HasStripUnder(pItems[J], pItems[I], From) and Judged(pForm, pItems[I], pItems[J]) then
       begin
         if First < 0 then
           First:= J;
@@ -754,7 +758,10 @@ class procedure TV300VisualOverlapRules.Catalog(const ADecls: TList<TV151RuleDec
 begin
   ADecls.Add(V151Rule(RULE_LABEL_OVERLAP, CATEGORY_VISUAL, HINT, 'The text of a label lies under another control or on another text, so the user cannot read ' +
     'all of it; lint-all only', False));
-  ADecls.Add(V151Rule(RULE_CONTROL_OVERLAP, CATEGORY_VISUAL, INFO, 'Two controls of one parent overlap by a narrow strip at their edges; lint-all only', False));
+  var Option:= Default(TRuleParam);
+  Option.Name:= OPTION_SMALLEST_OVERLAP;
+  Option.ParamType:= 'int';
+  ADecls.Add(V151Rule(RULE_CONTROL_OVERLAP, CATEGORY_VISUAL, INFO, 'Two controls of one parent overlap by a narrow strip at their edges; lint-all only', False, [Option]));
   ADecls.Add(V151Rule(RULE_SAME_PLACE, CATEGORY_VISUAL, INFO, 'Two controls of one parent have the same place, or one lies inside the other, and no code shows ' +
     'or hides one of them; lint-all only', False));
 end;

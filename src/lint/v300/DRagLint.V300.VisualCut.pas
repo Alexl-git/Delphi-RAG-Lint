@@ -27,9 +27,11 @@ uses
   DRagLint.Visual.TextPlace;
 
 const
-  /// <summary>Rule id: the text of a label or static text is cut.</summary>
+  /// <summary>Option of both rules: the smallest number of pixels cut that is reported; 2 when it is not set.</summary>
+  OPTION_SMALLEST_CUT = 'smallest_cut';
+  /// <summary>Rule id: the text of a label or static text is cut, or an edit or data field is lower than a line.</summary>
   RULE_TEXT_CUT = 'dfm-text-cut';
-  /// <summary>Rule id: the caption of a button, check box, radio button or group box is cut.</summary>
+  /// <summary>Rule id: the caption of a button, check box, radio button or group box is cut, or the title of a grid column.</summary>
   RULE_CAPTION_CUT = 'dfm-caption-cut';
 
 type
@@ -101,9 +103,11 @@ uses
   System.Character,
   System.Math,
   System.RegularExpressions,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.FieldText,
   DRagLint.Visual.Text;
 
 const
@@ -133,6 +137,8 @@ type
     FRules: TArray<string>;
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
     procedure CheckInherited(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+    procedure CheckOther(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+    procedure AddLoss(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pHead: string; const pLoss: TVisualTextLoss; const pLook: TVisualLook);
     function TextFor(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut; const pCause: string): string;
     function CauseOf(const pForm: TVisualForm; const pObj: TVisualObject; const pPlace: TVisualTextPlace; const pCut: TVisualCut): string;
   public
@@ -177,14 +183,20 @@ begin
   if pStart < 0 then
     Inc(Result, Max(0, -(pStart + pInkFrom)));
 end;
-function CutOf(const pPlace: TVisualTextPlace; const pSize: TVisualTextSize; pAcross, pDown: Boolean): TVisualCut;
+{ The smallest cut that counts for a rule. }
+function LimitOf(const pRun: TVisualRun; const pRule: string): Integer;
+begin
+  Result:= Max(1, StrToIntDef(pRun.Project.Cfg.RuleParam(pRule, OPTION_SMALLEST_CUT, ''), PIXELS_CUT));
+end;
+
+function CutOf(const pPlace: TVisualTextPlace; const pSize: TVisualTextSize; pAcross, pDown: Boolean; pLimit: Integer): TVisualCut;
 begin
   Result:= Default(TVisualCut);
   if pAcross then
   begin
     Result.Lost:= Outside(StartOf(pPlace.Room.Left, pPlace.Room.Right, pPlace.Box.Left, pPlace.Box.Right, pSize.Width), pSize.Ink.Left, pSize.Ink.Right,
       pPlace.Room.Width);
-    if Result.Lost >= PIXELS_CUT then
+    if Result.Lost >= pLimit then
     begin
       Result.Kind:= ckWidth;
       Exit;
@@ -204,7 +216,7 @@ begin
   end;
   Result.Lost:= Outside(StartOf(pPlace.Room.Top, pPlace.Room.Bottom, pPlace.Box.Top, pPlace.Box.Bottom, pSize.Height), pSize.Ink.Top, pSize.Ink.Bottom,
     pPlace.Room.Height);
-  if Result.Lost >= PIXELS_CUT then
+  if Result.Lost >= pLimit then
     Result.Kind:= ckRows;
 end;
 
@@ -312,7 +324,43 @@ end;
 procedure TCutCheck.Look(const pForm: TVisualForm; const pLook: TVisualLook);
 begin
   for var Obj in pForm.Objects do
+  begin
     CheckObject(pForm, Obj, pLook);
+    CheckOther(pForm, Obj, pLook);
+  end;
+end;
+
+procedure TCutCheck.AddLoss(const pRule: string; const pForm: TVisualForm; const pObj: TVisualObject; const pHead: string; const pLoss: TVisualTextLoss; const pLook: TVisualLook);
+begin
+  if pLoss.NotJudged <> '' then
+    pLook.AddNotJudged(pRule, pObj, pLoss.NotJudged);
+  if pLoss.Text = '' then
+    Exit;
+  var Finding:= TVisualFinding.Make(pRule, pForm, pObj, pHead + pLoss.Text + Format('. Font: %s.', [FontText(pLoss.Font, pForm.PixelsPerInch.Value)]));
+  if pLoss.Line > 0 then
+    Finding.Line:= pLoss.Line;
+  Finding.Part:= pLoss.Line;
+  pLook.Add(Finding);
+end;
+
+{ The texts DRagLint.Visual.FieldText knows. A control of an ancestor or a frame is looked at there. }
+procedure TCutCheck.CheckOther(const pForm: TVisualForm; const pObj: TVisualObject; const pLook: TVisualLook);
+begin
+  var Pixels:= pForm.PixelsPerInch;
+  if (pObj.Shown <> vsShown) or not Pixels.Known or not TVisualRun.BelongsTo(pForm, pObj) or FRun.ChangedInCode(pForm, pObj) then
+    Exit;
+  var Name:= if pObj.Key <> '' then pObj.Key else pObj.ClsName;
+  if MatchStr(RULE_TEXT_CUT, FRules) then
+    AddLoss(RULE_TEXT_CUT, pForm, pObj, Format('%s (%s)', [Name, pObj.ClsName]), TVisualFieldText.OfLine(FRun.Meter, pObj, Pixels.Value, LimitOf(FRun, RULE_TEXT_CUT)), pLook);
+  if not MatchStr(RULE_CAPTION_CUT, FRules) then
+    Exit;
+  var Limit:= LimitOf(FRun, RULE_CAPTION_CUT);
+  if IsFixedText(pObj.Text('Caption')) then
+    AddLoss(RULE_CAPTION_CUT, pForm, pObj, Format('%s (%s, fixed size,', [Name, pObj.ClsName]), TVisualFieldText.OfPicture(FRun.Meter, pObj, Pixels.Value, Limit), pLook);
+  var Columns: TVisualProp;
+  if pObj.Find('Columns', Columns) and SameText(Columns.Path, pForm.Path) then
+    for var Loss in TVisualFieldText.OfTitles(FRun.Meter, pObj, Pixels.Value, Limit) do
+      AddLoss(RULE_CAPTION_CUT, pForm, pObj, Name, Loss, pLook);
 end;
 
 constructor TProjectCheck.Create(const pCtx: TV151ProjectCtx; const pRules: TArray<string>);
@@ -391,7 +439,7 @@ begin
     if Outer.Known and (Outer.Why = '') then
     begin
       var Size:= FRun.Meter.Measure(Outer.Font, pPlace.Text, pPlace.Style);
-      if Size.Measured and (CutOf(pPlace, Size, True, True).Kind = ckNone) then
+      if Size.Measured and (CutOf(pPlace, Size, True, True, LimitOf(FRun, TV300VisualCutRules.RuleOf(pObj))).Kind = ckNone) then
         Exit(Format('font size, with the font of its parent (%s) the text fits', [FontText(Outer.Font, Pixels)]));
     end;
   end;
@@ -437,7 +485,7 @@ begin
     UseStoredSize(pPlace, pObj);
   if IsCxLabel(pObj) then
     UseCxRoom(pPlace, pObj);
-  pCut:= CutOf(pPlace, pPlace.Size, Across, Down);
+  pCut:= CutOf(pPlace, pPlace.Size, Across, Down, LimitOf(pRun, RuleOf(pObj)));
   Result:= (pCut.Kind <> ckNone) and not pRun.ChangedInCode(pForm, pObj);
 end;
 
@@ -515,10 +563,13 @@ end;
 
 class procedure TV300VisualCutRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_TEXT_CUT, CATEGORY_VISUAL, HINT, 'The text of a label or static text is wider or higher than the control, so the user sees a part of it; ' +
-    'lint-all only', False));
-  ADecls.Add(V151Rule(RULE_CAPTION_CUT, CATEGORY_VISUAL, HINT, 'The caption of a button, check box, radio button or group box is wider than the control allows; ' +
-    'lint-all only', False));
+  var Option:= Default(TRuleParam);
+  Option.Name:= OPTION_SMALLEST_CUT;
+  Option.ParamType:= 'int';
+  ADecls.Add(V151Rule(RULE_TEXT_CUT, CATEGORY_VISUAL, HINT, 'The text of a label or static text is wider or higher than the control, or an edit or data field is lower than ' +
+    'a line of its font, so the user sees a part of it; lint-all only', False, [Option]));
+  ADecls.Add(V151Rule(RULE_CAPTION_CUT, CATEGORY_VISUAL, HINT, 'The caption of a button, check box, radio button or group box is wider than the control allows, or the title ' +
+    'of a grid column is wider than the column; lint-all only', False, [Option]));
 end;
 
 class function TV300VisualCutRules.CheckOf(const pRun: TVisualRun; const pRules: TArray<string>): IVisualCheck;

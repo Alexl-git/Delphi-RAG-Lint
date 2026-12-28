@@ -86,6 +86,23 @@ begin
         Result:= Max(Result, Child.Bounds.Rect.Bottom);
 end;
 
+{ Takes the menu of the form a line? Not when none of its items is visible, and an MDI child gives its menu to the main window. A menu of another file is
+  taken as one that does. }
+function HasMenuLine(const pForm: TVisualForm): Boolean;
+begin
+  var Name:= pForm.Root.Text('Menu');
+  Result:= (Name <> '') and not SameText(Name, 'nil') and not SameText(pForm.Root.Text('FormStyle'), 'fsMDIChild');
+  if not Result then
+    Exit;
+  var Menu:= pForm.Find(Name);
+  if Menu = nil then
+    Exit;
+  for var Item in Menu.Children do
+    if Item.Flag('Visible') <> vaNo then
+      Exit;
+  Result:= False;
+end;
+
 class function TWindowSize.OfForm(const pForm: TVisualForm): TWindowSize;
 begin
   Result:= Default(TWindowSize);
@@ -94,7 +111,7 @@ begin
     not Root.Bounds.Known or SameText(Root.Text('WindowState'), 'wsMaximized') or (Root.Flag('AutoSize') = vaYes) then
     Exit;
   var Style:= if Root.Has('BorderStyle') then Root.Text('BorderStyle') else SIZING[0];
-  var Menu: Boolean:= Root.Has('Menu') and not SameText(Root.Text('Menu'), 'nil') and not SameText(Style, 'bsDialog') and not SameText(Root.Text('FormStyle'), 'fsMDIChild');
+  var Menu: Boolean:= not SameText(Style, 'bsDialog') and HasMenuLine(pForm);
   if not MatchText(Style, SIZING) and not MatchText(Style, WITH_FRAME) then { bsNone has no frame }
     Exit;
   Result.Outer:= Point(Root.Bounds.Rect.Width, Root.Bounds.Rect.Height);
@@ -142,9 +159,11 @@ begin
   if not Known or (Missing = 0) or (Parent = nil) or not pObj.Bounds.Known then
     Exit(False);
 
+  var InPage:= False;
   var Up:= Parent;
   while Up.Parent <> nil do
   begin
+    InPage:= InPage or (Up.Facts.Role = vrPage);
     if Up.Scrolls or Up.Incomplete or (Up.Flag('AutoSize') = vaYes) then
       Exit(False);
     if (Up.Facts.Role <> vrPage) and not MatchText(Up.Align, FOLLOWS[pSide]) then
@@ -163,7 +182,10 @@ begin
   var Tied: Boolean:= if pSide = wsRight then (anRight in pObj.Anchors) or (anLeft not in pObj.Anchors) else (anBottom in pObj.Anchors) or (anTop not in pObj.Anchors);
   var Design: TPoint;
   if Tied then
-    if not Parent.DesignSize(Design) then
+    { a page gets its size when it is shown, after the form was read; then what is tied moves along }
+    if InPage then
+      Exit(False)
+    else if not Parent.DesignSize(Design) then
     begin
       if AutoScroll <> vaYes then
         Exit(False);

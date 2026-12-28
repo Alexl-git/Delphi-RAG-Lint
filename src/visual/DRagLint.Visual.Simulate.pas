@@ -33,6 +33,8 @@ type
     Line: Integer;
     /// <summary>What is wrong, for the user.</summary>
     Text: string;
+    /// <summary>Tells the findings of one object apart, the columns of a grid for example; 0 = there is one only.</summary>
+    Part: Integer;
     /// <summary>A finding about an object.</summary>
     /// <param name="pRule">The rule.</param>
     /// <param name="pForm">The form.</param>
@@ -250,11 +252,12 @@ begin
   Result.Path:= pForm.Path;
   Result.Line:= pObj.Line;
   Result.Text:= pText;
+  Result.Part:= 0;
 end;
 
 function TVisualFinding.Id: string;
 begin
-  Result:= Format('%s|%d|%d', [LowerCase(Rule), Min(ObjNo, OtherNo), Max(ObjNo, OtherNo)]);
+  Result:= Format('%s|%d|%d|%d', [LowerCase(Rule), Min(ObjNo, OtherNo), Max(ObjNo, OtherNo), Part]);
 end;
 
 constructor TVisualLook.Create;
@@ -376,6 +379,7 @@ type
     procedure ScaleObject(const pObj: TVisualObject; pTo, pFrom: Integer);
     procedure DoEdits(const pEdits: TArray<TVisualEdit>);
     procedure DoFont(const pChange: TVisualChange);
+    procedure DoTitles(const pObj: TVisualObject; const pProp: TVisualProp; const pChange: TVisualChange);
     procedure DoSize(const pObj: TVisualObject; const pPrefix: string; const pChange: TVisualChange);
     procedure DoScale(pPixels: Integer);
     procedure DoLongerText(pPercent: Integer);
@@ -480,11 +484,34 @@ begin
     SetText(pObj, Prop, IntToStr(pChange.NewSize));
 end;
 
+procedure TSimulator.DoTitles(const pObj: TVisualObject; const pProp: TVisualProp; const pChange: TVisualChange);
+begin
+  var Changed:= pProp;
+  Changed.Columns:= Copy(pProp.Columns);
+  var Pixels:= FForm.PixelsPerInch.Value;
+  var Any:= False;
+  for var I:= 0 to High(Changed.Columns) do
+    if Changed.Columns[I].FontName = pChange.FromFont then
+    begin
+      Any:= True;
+      Changed.Columns[I].FontName:= pChange.ToFont;
+      if (pChange.OldSize <> 0) and (Pixels > 0) and (-MulDiv(Changed.Columns[I].FontHeight, POINTS_PER_INCH, Pixels) = pChange.OldSize) then
+        Changed.Columns[I].FontHeight:= TVisualFont.HeightOfSize(pChange.NewSize, Pixels);
+    end;
+  if not Any then
+    Exit;
+  pObj.SetProp(Changed);
+  FTouched:= True;
+end;
+
 procedure TSimulator.DoFont(const pChange: TVisualChange);
 begin
   for var Item in FSaved do
     for var Prop in Item.Obj.Props.ToArray do
-      if (Prop.Text = pChange.FromFont) and (SameText(Prop.Name, FONT_NAME) or EndsText('.' + FONT_NAME, Prop.Name)) then
+      if Prop.Columns <> nil then
+        DoTitles(Item.Obj, Prop, pChange)
+      else
+      if (Prop.Text = pChange.FromFont) and EndsText(FONT_NAME, Prop.Name) then
       begin
         SetText(Item.Obj, Prop, pChange.ToFont);
         DoSize(Item.Obj, Prop.Name.Substring(0, Prop.Name.Length - Length(FONT_NAME)), pChange);

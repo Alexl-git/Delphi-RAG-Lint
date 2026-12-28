@@ -17,6 +17,7 @@ type
   strict private
     FWork, FAll: string;
     procedure AddForm(const pName, pHead, pBody: string);
+    function Realign(const pForm: string; const pMore: TArray<string>): string;
   public
     /// <summary>Writes and indexes the forms, then runs the rule once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -42,6 +43,9 @@ type
     [TestCase('OtherDesignSize', 'TiedElsewhere|', '|')]
     [TestCase('Range', 'OnRange|OnRange (TButton) makes the window open with scroll bars: 10 px past the bottom edge', '|')]
     [TestCase('Menu', 'OnMenu|is cut off when the window opens, or an old Delphi shows scroll bars: 7 px past the bottom edge', '|')]
+    [TestCase('MenuWithoutItem', 'OnEmptyMenu|', '|')]
+    [TestCase('TiedInPage', 'TiedInPage|', '|')]
+    [TestCase('InPage', 'InPage|InPage (TButton) is cut off when the window opens: 6 px past the right edge', '|')]
     [TestCase('ClientSize', 'OnClient|', '|')]
     [TestCase('Maximised', 'OnMaximised|', '|')]
     [TestCase('SizedByCode', 'OnSized|', '|')]
@@ -49,6 +53,11 @@ type
     procedure Said(const pButton, pSaid: string);
     /// <summary>The option border_distance: 0 takes away what is only close.</summary>
     [Test] procedure DistanceIsAnOption;
+    /// <summary>form-realign gives the window the pixels its frame took: a preview first, then the files; the finding is gone, no control has moved, and
+    /// --undo gives the old bytes back.</summary>
+    [Test] procedure RealignEnlargesTheWindow;
+    /// <summary>A form with a largest size is refused, with the reason.</summary>
+    [Test] procedure RealignRefusesALimit;
   end;
 
 implementation
@@ -126,7 +135,13 @@ begin
     Control('TiedElsewhere', 'TButton', PLAIN_LEFT, 8, 'Anchors = [akTop, akRight]')));
   AddForm('RangeForm', '  AutoScroll = False' + EOL + '  VertScrollBar.Range = 400' + EOL + OUTER, Control('OnRange', 'TButton', 8, PLAIN_TOP));
   AddForm('OldForm', OUTER, Control('OnOld', 'TButton', PLAIN_LEFT, PLAIN_TOP) + Control('TiedOnOld', 'TButton', 475, PLAIN_TOP, TIED));
+  AddForm('LimitForm', OUTER + '  Constraints.MaxWidth = 640' + EOL, Control('OnLimit', 'TButton', PLAIN_LEFT, PLAIN_TOP));
   AddForm('MenuForm', OUTER + '  Menu = MainMenu1' + EOL, Control('OnMenu', 'TButton', 8, 350));
+  AddForm('EmptyForm', OUTER + '  Menu = MainMenu1' + EOL, Control('OnEmptyMenu', 'TButton', 8, 350) + '  object MainMenu1: TMainMenu' + EOL + '    object Item1: TMenuItem' + EOL + '      Visible = False' + EOL + '    end' + EOL +
+    '  end' + EOL);
+  AddForm('PageForm', OUTER, '  object Pages: TPageControl' + EOL + '    Left = 0' + EOL + '    Top = 0' + EOL + '    Width = 632' + EOL + '    Height = 400' + EOL + '    ActivePage = Page1' + EOL + '    Align = alClient' + EOL +
+    '    object Page1: TTabSheet' + EOL + '      Caption = ''One''' + EOL + Panel('PagePanel', 'alBottom', Rect(0, 332, 624, 372), '    DesignSize = (' + EOL + '      624' + EOL + '      40)' + EOL +
+    Control('TiedInPage', 'TButton', 547, 8, 'Anchors = [akTop, akRight]') + Control('InPage', 'TButton', 547, 8)) + '    end' + EOL + '  end' + EOL);
   AddForm('ClientForm', INNER, Control('OnClient', 'TButton', PLAIN_LEFT, PLAIN_TOP));
   AddForm('MaxForm', OUTER + '  WindowState = wsMaximized' + EOL, Control('OnMaximised', 'TButton', PLAIN_LEFT, PLAIN_TOP));
   AddForm('SizedForm', OUTER, Control('OnSized', 'TButton', PLAIN_LEFT, PLAIN_TOP));
@@ -173,6 +188,38 @@ begin
     '--rule', RULE, '--config', TPath.Combine(FWork, 'near.json')], FWork).StdOut;
   Assert.AreEqual('', MessageOf(Text, 'NearInPanel'));
   Assert.Contains(MessageOf(Text, 'CutInPanel'), 'cut off');
+end;
+
+function TDLTV311WindowTest.Realign(const pForm: string; const pMore: TArray<string>): string;
+begin
+  var Arguments: TArray<string>:= ['form-realign', '--db', TPath.Combine(FWork, APP + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  if pForm <> '' then
+    Arguments:= Arguments + ['--form', pForm + '.dfm'];
+  var Answer:= TDLProcess.Run(TDLPaths.EngineExe, Arguments + pMore, FWork);
+  Assert.AreEqual(0, Integer(Answer.ExitCode), Answer.StdOut + Answer.StdErr);
+  Result:= Answer.StdOut;
+end;
+
+procedure TDLTV311WindowTest.RealignEnlargesTheWindow;
+begin
+  var Path:= TPath.Combine(FWork, APP + '\uPanelForm.dfm');
+  var Before:= TFile.ReadAllText(Path);
+  var Plan:= Realign('uPanelForm', []);
+  Assert.Contains(Plan, 'form.Width: 640 -> 648');
+  Assert.Contains(Plan, 'form.Height: 427 -> 439');
+  Assert.AreEqual(Before, TFile.ReadAllText(Path), 'a preview writes nothing');
+  Realign('uPanelForm', ['--apply']);
+  Assert.AreEqual(Before.Replace('  Width = 640' + EOL + '  Height = 427', '  Width = 648' + EOL + '  Height = 439'), TFile.ReadAllText(Path));
+  Assert.Contains(Realign('uPanelForm', []), 'findings: 0');
+  Realign('', ['--undo']);
+  Assert.AreEqual(Before, TFile.ReadAllText(Path));
+end;
+
+procedure TDLTV311WindowTest.RealignRefusesALimit;
+begin
+  var Plan:= Realign('uLimitForm', []);
+  Assert.Contains(Plan, 'the form sets Constraints.MaxWidth');
+  Assert.DoesNotContain(Plan, ' -> ');
 end;
 
 type

@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
+  DLT.V311forms.Fields,
   DLT.V311forms.Files,
   DLT.V311forms.Layout,
   DLT.V311forms.Hidden,

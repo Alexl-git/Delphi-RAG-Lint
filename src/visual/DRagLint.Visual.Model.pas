@@ -134,13 +134,37 @@ type
     function FactsOf(const pClass, pFormPath: string): TVisualClassFacts;
   end;
 
+  /// <summary>One column of a grid that keeps its columns in a collection.</summary>
+  TVisualColumn = record
+    /// <summary>Title.Caption; '' = not written, the grid then shows the name of the field.</summary>
+    Caption: string;
+    /// <summary>FieldName.</summary>
+    FieldName: string;
+    /// <summary>Width; 0 = not written.</summary>
+    Width: Integer;
+    /// <summary>False only when Visible = False is written.</summary>
+    Visible: Boolean;
+    /// <summary>Title.Font.Name; '' = that of the grid.</summary>
+    FontName: string;
+    /// <summary>Title.Font.Height; 0 = that of the grid.</summary>
+    FontHeight: Integer;
+    /// <summary>Title.Font.Style, read only when HasStyle.</summary>
+    FontStyle: string;
+    /// <summary>Is Title.Font.Style written?</summary>
+    HasStyle: Boolean;
+    /// <summary>The line of the item, 1-based.</summary>
+    Line: Integer;
+  end;
+
   /// <summary>One property value of an object.</summary>
   TVisualProp = record
     /// <summary>The property as written, dotted for sub-properties: Font.Name.</summary>
     Name: string;
     /// <summary>The value. A string is decoded, without quotes; a list of whole numbers has them with a blank between; any other list,
-    /// a collection and a picture are ''; everything else is as in the file.</summary>
+    /// a collection is ''; the bitmap of a button is its size, 16x16, any other picture ''; everything else is as in the file.</summary>
     Text: string;
+    /// <summary>The items of the property Columns.</summary>
+    Columns: TArray<TVisualColumn>;
     /// <summary>The kind of the value as TDfmPropertyRow.ValueKind gives it: string, integer, float, ident, set ...</summary>
     Kind: string;
     /// <summary>The form file it is written in; after a merge often the file of an ancestor or frame.</summary>
@@ -487,8 +511,42 @@ begin
   Result:= string.Join(' ', Numbers);
 end;
 
+{ The items of the collection at pAt. }
+function ColumnsOf(const pRows: TArray<TDfmPropertyRow>; pAt: Integer): TArray<TVisualColumn>;
+begin
+  Result:= nil;
+  for var I:= pAt + 1 to High(pRows) do
+  begin
+    var Row:= pRows[I];
+    if Row.Depth <= pRows[pAt].Depth then
+      Break;
+    if Row.Depth = pRows[pAt].Depth + 1 then
+    begin
+      var Column:= Default(TVisualColumn);
+      Column.Visible:= True;
+      Column.Line:= Row.StartLine;
+      Result:= Result + [Column];
+    end
+    else if (Result <> nil) and (Row.Depth = pRows[pAt].Depth + 2) then
+      case IndexText(Row.Name, ['Title.Caption', 'FieldName', 'Width', 'Visible', 'Title.Font.Name', 'Title.Font.Height', 'Title.Font.Style']) of
+        0: Result[High(Result)].Caption:= Row.ValueText;
+        1: Result[High(Result)].FieldName:= Row.ValueText;
+        2: Result[High(Result)].Width:= StrToIntDef(Row.ValueText, 0);
+        3: Result[High(Result)].Visible:= not SameText(Row.ValueText, 'False');
+        4: Result[High(Result)].FontName:= Row.ValueText;
+        5: Result[High(Result)].FontHeight:= StrToIntDef(Row.ValueText, 0);
+        6:
+          begin
+            Result[High(Result)].FontStyle:= Row.ValueText;
+            Result[High(Result)].HasStyle:= True;
+          end;
+      end;
+  end;
+end;
+
 class function TVisualProp.FromRow(const pRows: TArray<TDfmPropertyRow>; pAt: Integer; const pPath: string): TVisualProp;
 begin
+  Result.Columns:= if SameText(pRows[pAt].Name, 'Columns') and SameText(pRows[pAt].ValueKind, 'collection') then ColumnsOf(pRows, pAt) else nil;
   Result.Name:= pRows[pAt].Name;
   Result.Kind:= pRows[pAt].ValueKind;
   Result.Text:= if SameText(Result.Kind, 'list') then NumbersOf(pRows, pAt) else pRows[pAt].ValueText;
