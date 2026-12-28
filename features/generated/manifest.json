@@ -26515,10 +26515,10 @@
       ],
       "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "0c34b7d3ec38b1d493c5f86fe854d88bfa842ef255a203197f0eddc43d8221ea"
+        "build": "2.11.0",
+        "surfaceHash": "ab7fd5cd04fc523fc7daca34e66fdef1050b339ff803ca9b5dad8d239052ebc4"
       }
     },
     {
@@ -26725,10 +26725,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.5.0",
-        "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
+        "build": "2.11.0",
+        "surfaceHash": "afc1f748bbec39e4af53580a41f3003ebfd560f994020d95b157be71a1947073"
       }
     },
     {
@@ -28956,10 +28956,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
+        "build": "2.11.0",
+        "surfaceHash": "735381177e026084f54eb8428342e91d506006835edeee7838f73a17f574d523"
       }
     },
     {
