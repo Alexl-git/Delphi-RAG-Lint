@@ -13,21 +13,27 @@ TDLV300OrmForm.OldClientBaseIsNamed
 TDLV300OrmForm.OldProjectGetsColumnsInBothForms
 TDLV300OrmForm.OldProjectIsLeftAlone
 TDLV300OrmForm.ServicesProjectStays
-TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.LF
-TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.mixed
-TDLV300OrmLineEnds.ParamArrayKeepsLineEnds.mixed, first line LF
-TDLV300OrmLineEnds.UpdateKeepsLineEnds.LF
-TDLV300OrmLineEnds.UpdateKeepsLineEnds.mixed
-TDLV300OrmLineEnds.UpdateKeepsLineEnds.mixed, first line LF
-TDLV300OrmPaths.FailedBuildIsDiscarded.Cyrillic
-TDLV300OrmPaths.FailedBuildIsDiscarded.umlaut
-TDLV300OrmPaths.OldJournalIsExplained.Cyrillic
-TDLV300OrmPaths.OldJournalIsExplained.umlaut
-TDLV300OrmPaths.OldManifestIsExplained.Cyrillic
-TDLV300OrmPaths.OldManifestIsExplained.umlaut
+@TDLV300OrmLineEnds.ParamArrayKeepsLineEnds
+	.LF
+	.mixed
+	.mixed, first line LF
+@TDLV300OrmLineEnds.UpdateKeepsLineEnds
+	.LF
+	.mixed
+	.mixed, first line LF
+@TDLV300OrmPaths.FailedBuildIsDiscarded
+	.Cyrillic
+	.umlaut
+@TDLV300OrmPaths.OldJournalIsExplained
+	.Cyrillic
+	.umlaut
+@TDLV300OrmPaths.OldManifestIsExplained
+	.Cyrillic
+	.umlaut
 TDLV300OrmPaths.RefusedPathIsInTheJournal
-TDLV300OrmPaths.RunIsUndone.Cyrillic
-TDLV300OrmPaths.RunIsUndone.umlaut
+@TDLV300OrmPaths.RunIsUndone
+	.Cyrillic
+	.umlaut
 TDLV300OrmPaths.UncheckedBaseIsNamed
 TDLV300OrmTexts.ByteTagScriptQuotesTheName
 TDLV300OrmTexts.ConstUnitNamesItsSource

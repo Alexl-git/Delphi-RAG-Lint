@@ -1,0 +1,276 @@
+unit DLT.V311resolve.Links;
+
+/// <summary>2.11 RESOLVE311: a reference that names a class of the library, a compiler routine called in a class with an ancestor
+/// in the library, the stored depth of a parse, and a walk up the callers that follows no guess.</summary>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>One index per fixture folder; every check reads one row of it or one answer.</summary>
+  [TestFixture]
+  [Category('v311resolve')]
+  TDLTV311resolveLinksTest = class
+  strict private
+    FRec: TC4Rec;
+    procedure CheckNames(AFx: TC4Fx);
+    procedure CheckCopies(AFx: TC4Fx);
+    procedure CheckRoot(AFx: TC4Fx);
+    procedure CheckTwins(AFx: TC4Fx);
+    procedure CheckDepth(AFx: TC4Fx);
+    procedure CheckWalk(AFx: TC4Fx);
+  public
+    /// <summary>Indexes the fixtures and records all checks once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One check.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure V311resolveLinksCheck(const pId: string);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  DRagLint.Core.Interfaces,
+  DRagLint.Storage.SQLite,
+  DRagLint.Query.CallerWalk;
+
+const
+  FIXTURES  = 'tests\dltester\areas\v311resolve\fixtures\';
+  SHOWN_OUT = 7000;   { characters of the tool output in a failure message }
+
+  { check id = file, line, kind and name of a reference, then what it is bound to }
+  CT_NAMES: TArray<string> = [
+    'value-beside-far-type=UseHook 14 read LibHook Lib.Hook.LibHook value',
+    'type-used-last=UseHookRef 14 read LibHook Lib.HookRef.LibHook type',
+    'alias-as-written=UseKeyMsg 8 type_use TKeyMsg Lib.KeyMsg.TKeyMsg type',
+    'far-type=FarHook 8 type_use LibHook Lib.HookRef.LibHook type',
+    'intrinsic-in-library-class=UseNames 23 call Assigned System.@intrinsic.Assigned intrinsic',
+    'intrinsic-in-library-class-2=UseNames 23 call Inc System.@intrinsic.Inc intrinsic',
+    'class-name-read=UseNames 24 read TLibList Lib.Base.TLibList type',
+    'cast=UseNames 25 call TLibRect Lib.Base.TLibRect type',
+    'raised-class=UseNames 27 raise ELibError Lib.Base.ELibError type',
+    'handled-class=UseNames 29 handle ELibError Lib.Base.ELibError type',
+    { controls: the ancestor has a method of the name, a unit of the library declares it }
+    'ancestor-method=UseNames 36 call Inc Lib.Base.TLibCounter.Inc ',
+    'intrinsic-beside-method=UseNames 35 call Assigned System.@intrinsic.Assigned intrinsic',
+    'unit-routine=UseOdd 14 call Assigned Lib.Odd.Assigned ',
+    { UseLoops.pas: the member is declared as &For }
+    'escaped-library=UseLoops 33 call For Lib.Loops.TLibLoops.&For ',
+    'escaped-library-escaped=UseLoops 34 call &For Lib.Loops.TLibLoops.&For ',
+    'escaped-library-chain=UseLoops 35 call Wait Lib.Loops.TLibLoops.Wait ',
+    'escaped-own=UseLoops 30 call For UseLoops.TOwnLoops.&For ',
+    'escaped-own-escaped=UseLoops 31 call &For UseLoops.TOwnLoops.&For ',
+    'escaped-own-chain=UseLoops 32 call Wait UseLoops.TOwnLoops.Wait ',
+    { UseQual.pas: a library type behind the name of its unit; in the last row a parameter has the name of the unit }
+    'unit-cast=UseQual 15 call TLibRect Lib.Base.TLibRect type',
+    'unit-name=UseQual 15 read Base Base namespace',
+    'unit-type=UseQual 17 member-access TLibList Lib.Base.TLibList type',
+    'unit-type-member=UseQual 17 call Create Lib.Base.TLibList.Create ',
+    'unit-name-shadowed=UseQual 24 read Base UseQual.Shadow.Base ',
+    { UseConst.pas: an element of an array of const is a TVarRec, and System is a unit of every file }
+    'const-element-member=UseConst 24 member-access VType UseConst.TVarRec.VType ',
+    'const-with-member=UseConst 23 read VInteger UseConst.TVarRec.VInteger ',
+    'const-with-local=UseConst 23 read Total UseConst.AddUp.Total ',
+    'system-unit-name=UseConst 24 read System System namespace',
+    'console-intrinsic=UseConst 24 call Writeln System.@intrinsic.Writeln intrinsic',
+    { UseHidden.pas: unit Far, which it does not use, has a TLibRect; unit Near, which it uses, a TLibBag without parameters
+      and, in its implementation, a TLibPanel }
+    'type-of-unused-unit=UseHidden 8 type_use TLibRect Lib.Base.TLibRect type',
+    'type-with-parameters=UseHidden 8 type_use TLibBag Lib.Bags.TLibBag type',
+    'type-without-parameters=UseHidden 8 type_use TLibBag Near.TLibBag ',
+    'class-reference-type=UseHidden 8 type_use TLibClass Lib.Bags.TLibClass type',
+    'type-of-implementation=UseHidden 8 type_use TLibPanel Lib.Base.TLibPanel type',
+    { UseReach.pas: the library has a Base and an FMX.Base; unit Far, which it does not use, has a Quiet }
+    'variable-of-two-scopes=UseReach 17 read LibApp Lib.Base.LibApp value',
+    'member-of-two-scopes=UseReach 17 call Paint Lib.Base.TLibPanel.Paint ',
+    'routine-of-unused-unit=UseReach 18 call Quiet Lib.Plain.Quiet ',
+    'project-type-behind-unit=UseReach 19 TNode @6',
+    'compiler-constant=UseReach 20 read maxint System.MaxInt value',
+    'class-reference-member=UseReach 23 call Create Lib.Base.TLibList.Create ',
+    { Twins.pas: three types of one name; and a record of its own beside the library type with parameters }
+    'twin-compared=UseDiffer 20 TDiffer @6',
+    'twin-plain=Twins 23 TPair @9',
+    'twin-one-parameter=Twins 24 TPair @13',
+    'twin-two-parameters=Twins 25 TPair @17',
+    'own-plain-type-hides-no-generic=Twins 27 type_use TLibBag Lib.Bags.TLibBag type',
+    { UseTable.pas: a function that needs arguments, in a constant table: its address }
+    'function-in-table=UseTable 23 read Conv2 UseTable.Conv2 ',
+    'function-in-record-constant=UseTable 25 read ConvFail UseTable.ConvFail '];
+  { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
+  CT_TWINS: TArray<string> = [
+    'alias-of-own-name=41 Signal 8',
+    'one-parameter=42 Add 15',
+    'two-parameters=43 Add 20'];
+  { UseCopy.pas: the project holds a copy of Lib.Cond, because it is compiled with other checks than the library }
+  CT_COPIES: TArray<string> = [
+    'copied-unit=copies 1',
+    'alias-of-copied-type=24 Free System.TObject.Free',
+    'copied-type=25 Free System.TObject.Free',
+    'member-of-copied-type=26 Add Lib.Cond.TCondList.Add'];
+  { two folders with a copy of the same units; the user stands beside the old ones }
+  CT_ROOT: TArray<string> = [
+    'root-of-class-without-parent=18 Free System.TObject.Free root\System.pas',
+    'root-behind-unknown-parent=19 Free - -',
+    'copy-without-declarations=20 LoadPlat Plat.LoadPlat root\new\Plat.pas',
+    'copy-beside=Scan root\old\Scan.pas'];
+  CT_DEPTH: TArray<string> = ['depth-stored', 'depth-second-deep-run', 'depth-shallow-run', 'depth-shallow-again', 'depth-old-rows'];
+  CT_WALK: TArray<string> = ['walk-certain', 'walk-guess', 'walk-guess-exists'];
+
+function IdsOf(const ARows: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Row: string in ARows do Result:= Result + [Row.Split(['='])[0]];
+end;
+
+procedure TDLTV311resolveLinksTest.CheckNames(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
+  AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
+    'SELECT ''['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    ''' '' || COALESCE(r.external_target, t.qualified_name, s.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || ''] ['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' @'' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'', ''type_use'') ORDER BY 1']).Out;
+  for var Row: string in CT_NAMES do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckCopies(AFx: TC4Fx);
+begin
+  AFx.Run(['index', '--project', AFx.P('copies\Copies.dproj'), '--db', AFx.P('copies.sqlite'), '--library-db', AFx.P('lib.sqlite')]);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('copies.sqlite'), '--query', 'SELECT ''[copies '' || count(*) || '']'' AS r FROM project_copies UNION ALL ' +
+    'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(r.external_target, s.qualified_name, ''-'') || '']'' FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind = ''call''']).Out;
+  for var Row: string in CT_COPIES do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckRoot(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('root'), '--db', AFx.P('root.sqlite')]);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('root.sqlite'), '--query',
+    'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(f.path, ''-'') || '']'' AS r ' +
+    'FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN files f ON f.id = s.file_id WHERE r.kind = ''call'' ' +
+    'UNION ALL SELECT ''['' || u.unit_name || '' '' || COALESCE(f.path, ''-'') || '']'' FROM unit_uses u LEFT JOIN files f ON f.id = u.target_file_id']).Out;
+  Answer:= Answer.Replace(IncludeTrailingPathDelimiter(AFx.P('')), '');
+  for var Row: string in CT_ROOT do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckTwins(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('twins'), '--db', AFx.P('twins.sqlite'), '--deep']);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('twins.sqlite'), '--query', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || t.start_line || '']'' AS r ' +
+    'FROM call_edges c JOIN refs r ON r.id = c.ref_id JOIN symbols t ON t.id = c.target_symbol_id WHERE c.confidence = ''certain''']).Out;
+  for var Row: string in CT_TWINS do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+{ Decls.pas reads nothing: its depth cannot be seen in its references. }
+procedure TDLTV311resolveLinksTest.CheckDepth(AFx: TC4Fx);
+const
+  AGAIN = 'Depth: re-parsed';
+
+  function Indexed(const AFlag: string): string;
+  begin
+    Result:= AFx.Run(['index', AFx.P('depth'), '--db', AFx.P('depth.sqlite'), AFlag]).Out;
+  end;
+
+  function Depths: string;
+  begin
+    Result:= AFx.Run(['sql', '--db', AFx.P('depth.sqlite'), '--query', 'SELECT ''['' || group_concat(COALESCE(deep, ''-''), '' '') || '']'' AS r FROM files']).Out;
+  end;
+
+begin
+  Indexed('--deep');
+  FRec.Add('depth-stored', Depths.Contains('[1 1]'), Depths);
+  var Second: string:= Indexed('--deep');
+  FRec.Add('depth-second-deep-run', not Second.Contains(AGAIN) and Second.Contains('skipped 2 up-to-date'), Copy(Second, 1, SHOWN_OUT));
+  var Shallow: string:= Indexed('--shallow');
+  FRec.Add('depth-shallow-run', Shallow.Contains(AGAIN + ' 2 file(s)') and Depths.Contains('[0 0]'), Copy(Shallow, 1, SHOWN_OUT));
+  Shallow:= Indexed('--shallow');
+  FRec.Add('depth-shallow-again', not Shallow.Contains(AGAIN), Copy(Shallow, 1, SHOWN_OUT));
+  { rows from before the column: the references answer, so the file without a read is parsed once more and then known }
+  Indexed('--deep');
+  var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(AFx.P('depth.sqlite'));
+  var Held: ISymbolStore:= Store;
+  { an older engine has no such column: then the other checks still answer }
+  if Store.GetConnection.ExecSQLScalar('SELECT count(*) FROM pragma_table_info(''files'') WHERE name = ''deep''') > 0 then
+    Store.GetConnection.ExecSQL('UPDATE files SET deep = NULL');
+  Held:= nil;
+  var Old: string:= Indexed('--deep');
+  FRec.Add('depth-old-rows', Old.Contains(AGAIN + ' 1 file(s)') and not Indexed('--deep').Contains(AGAIN), Copy(Old, 1, SHOWN_OUT));
+end;
+
+{ Take(FromNowhere) could be either overload; the edge names the first one, which is a guess. }
+procedure TDLTV311resolveLinksTest.CheckWalk(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('walk'), '--db', AFx.P('walk.sqlite'), '--deep']);
+  var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(AFx.P('walk.sqlite'));
+  var Held: ISymbolStore:= Store;
+  var Hops: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    var Guess: Integer:= Store.GetConnection.ExecSQLScalar('SELECT count(*) FROM call_edges WHERE confidence = ''ambiguous''');
+    FRec.Add('walk-guess-exists', Guess = 1, Guess.ToString);
+    var First: Int64:= Store.GetConnection.ExecSQLScalar('SELECT min(id) FROM symbols WHERE name = ''Take''');
+    WalkCallers(Store.GetConnection, [First], CALLER_WALK_DEPTH, 0, nil, Hops);
+    var Reached: string:= '';
+    for var Id: Int64 in Hops.Keys do Reached:= Reached + ' ' + Held.GetSymbolById(Id).Name + ' ';
+    FRec.Add('walk-certain', Reached.Contains(' Sure '), Reached);
+    FRec.Add('walk-guess', not Reached.Contains(' Doubtful '), Reached);
+  finally
+    Hops.Free;
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
+  try
+    for var Folder: string in ['lib', 'names', 'copies', 'root', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    CheckNames(Fx);
+    CheckCopies(Fx);
+    CheckRoot(Fx);
+    CheckTwins(Fx);
+    CheckDepth(Fx);
+    CheckWalk(Fx);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLTV311resolveLinksTest.V311resolveLinksCheck(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+initialization
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_ROOT) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
+  TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
+
+end.

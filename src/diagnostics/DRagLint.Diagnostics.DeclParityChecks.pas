@@ -94,6 +94,8 @@ type
     FParents : TDictionary<string, TArray<string>>;
     FVirt    : TObjectDictionary<string, TDictionary<string, Boolean>>;
     FReadAcc : TDictionary<string, string>;
+    { 2.11: read accessors with an overload beside them, of a property without an index: the one without a parameter reads it }
+    FPlainAcc: TDictionary<string, Boolean>;
     FWriteAcc: TDictionary<string, string>;
     FStoreVirt: TObjectDictionary<string, TDictionary<string, Boolean>>;
     FLibVirt : TObjectDictionary<string, TDictionary<string, Boolean>>;
@@ -161,6 +163,7 @@ begin
   FParents  := TDictionary<string, TArray<string>>.Create;
   FVirt     := TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
   FReadAcc  := TDictionary<string, string>.Create;
+  FPlainAcc := TDictionary<string, Boolean>.Create;
   FWriteAcc := TDictionary<string, string>.Create;
   FStoreVirt:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
   FLibVirt  := TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
@@ -172,6 +175,7 @@ begin
   FParents.Free;
   FVirt.Free;
   FReadAcc.Free;
+  FPlainAcc.Free;
   FWriteAcc.Free;
   FStoreVirt.Free;
   FLibVirt.Free;
@@ -375,6 +379,10 @@ begin
           Key:= AName + '|' + LowerText(Acc);
           if FReadAcc.ContainsKey(Key) and (FReadAcc[Key] <> Prop) then FReadAcc.AddOrSetValue(Key, '')
           else FReadAcc.AddOrSetValue(Key, Prop);
+          var Namesakes: Integer:= 0;
+          for var Other: TTSNode in Members do
+            if (Other.NodeType = 'declProc') and (LowerText(Other.ChildByField('name')) = LowerText(Acc)) then Inc(Namesakes);
+          if (Namesakes > 1) and not NodeStr(M).Split([':'])[0].Contains('[') then FPlainAcc.AddOrSetValue(Key, True);
         end;
         Acc:= M.ChildByField('setter');
         if (not Acc.IsNull) and (Acc.NodeType = 'identifier') then
@@ -658,7 +666,8 @@ begin
     begin
       if M.NodeType <> 'declProp' then Continue;
       if (not M.ChildByField('index').IsNull) or HasKeyword(M, ['kIndex']) then Continue;
-      Prop:= LowerText(M.ChildByField('name'));
+      { 2.11: the & of a name that is a reserved word is no part of the name: GetBegin reads &Begin }
+      Prop:= LowerText(M.ChildByField('name')).TrimLeft(['&']);
       if InheritsVirtual(AName, 'get' + Prop, 0) or InheritsVirtual(AName, 'set' + Prop, 0) then Continue;
       Acc:= M.ChildByField('getter');
       Verify(Acc, 'Get');
@@ -936,6 +945,15 @@ begin
   finally
     Vars.Free;
   end;
+  { 2.11: so does a constant of the routine }
+  for var I: Integer:= 0 to ADef.NamedChildCount - 1 do
+    if ADef.NamedChild(I).NodeType = 'declConsts' then
+      for var J: Integer:= 0 to ADef.NamedChild(I).NamedChildCount - 1 do
+      begin
+        var Name: string:= LowerText(ADef.NamedChild(I).NamedChild(J).ChildByField('name'));
+        if (Name <> '') and ((FReadAcc.TryGetValue(Key, Prop) and (Prop = Name)) or (FWriteAcc.TryGetValue(Key, Prop) and (Prop = Name))) then Exit;
+      end;
+  if FPlainAcc.ContainsKey(Key) and not Hdr.ChildByField('args').IsNull then Exit;
   if FReadAcc.TryGetValue(Key, Prop) and (Prop <> '') then ScanSelfRead(Body, Prop);
   if FWriteAcc.TryGetValue(Key, Prop) and (Prop <> '') then ScanSelfWrite(Body, Prop);
 end;

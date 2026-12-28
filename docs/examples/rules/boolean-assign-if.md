@@ -1,7 +1,6 @@
 ---
 rule: boolean-assign-if
 units: Vcl.StdCtrls
-also: ifthen-to-if-expression
 ---
 
 # boolean-assign-if

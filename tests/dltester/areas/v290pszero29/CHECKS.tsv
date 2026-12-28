@@ -207,7 +207,7 @@ run_v154_DFM.ps1	dfm-conflicting-shortcut is ON by default	TDLT2i1DfmTest.I1DfmC
 run_v154_DFM.ps1	dfm-action-and-onclick is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-conflicting-shortcut]	D3
 run_v154_DFM.ps1	disallowed-dfm-property is ON by default	TDLT2i1DfmTest.I1DfmCheck[on:dfm-action-and-onclick]	D3
 run_v154_DFM.ps1	dfm-default-component-name is ON by default (1.67 DEFAULTS167)	TDLT2i1DfmTest.I1DfmCheck[on:disallowed-dfm-property]	D3
-run_v154_DFM.ps1	dfm-default-component-name plain run fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[on:dfm-default-component-name]	D3
+run_v154_DFM.ps1	dfm-default-component-name plain run fires exactly on its controls	TDLT2i1DfmTest.I1DfmCheck[name:plain]	D3
 run_v154_DFM.ps1	db-component-on-form is OFF by default	TDLT2i1DfmTest.I1DfmCheck[off:db-component-on-form]	INPUT
 run_v154_DFM.ps1	dfm-hint-inactive is OFF by default	TDLT2i1DfmTest.I1DfmCheck[off:dfm-hint-inactive]	INPUT
 run_usage_log_contract_guard.ps1	live log: no numeric tool key (shifted rows repaired) (found: )	TDLT4fs17UsageLogContractGuardTest.T1S17UsageLogCheck[live log: no numeric tool key (shifted rows repaired)]	U1

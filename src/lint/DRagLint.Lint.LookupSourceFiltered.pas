@@ -39,6 +39,7 @@ function CollectLookupSourceFiltered(const AStore: ISymbolStore): TArray<TLintFi
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.Classes
   , System.IOUtils
@@ -144,7 +145,7 @@ begin
       if VTable = '' then
         Continue;
       VQuery.Close;
-      VQuery.ParamByName('T').AsString := VTable;
+      BindText(VQuery.ParamByName('T'), VTable);
       VQuery.Open;  // dl:ok query-in-loop@8761 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: one query per dataset of one form (a handful), each with its own table parameter; not a per-row query
       VFName := VQuery.FieldByName('FIELD_NAME');
       VFDest := VQuery.FieldByName('DESTTABLE');

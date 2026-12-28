@@ -110,6 +110,10 @@ begin
       var SavedFb: string:= GetEnvironmentVariable('FIREBIRD');
       var SavedEmbed: string:= GetEnvironmentVariable('DL_TEST_FB_EMBED');
       var SavedMod: string:= GetEnvironmentVariable('DL_TEST_FB_MODULE');
+      { the engine gives a module 5 s for its first frame, and a full machine needs longer to start one }
+      FRec.Timed('PIPEMOD-FB',
+      procedure(pRec: TC4Rec)
+      begin
       var R: TDLProcResult;
       try
         TT4e10.SetEnv('DL_TEST_FB_EMBED', Embed);
@@ -125,21 +129,25 @@ begin
       var Skips: Integer:= 0;
       var Passes: Integer:= 0;
       var Sum: string:= '';
+      var Red: string:= '';
       for var L: string in Lines do
       begin
         if L.StartsWith('SKIP') then
           Inc(Skips);
         if L.StartsWith('PASS ') then
           Inc(Passes);
+        if L.StartsWith('FAIL ') then
+          Red:= Red + ' | ' + L;
         if L.StartsWith('SUMMARY ') then
           Sum:= L;
       end;
-      FRec.Add(C_NOSKIP, Skips = 0, 'SKIP lines=' + Skips.ToString);
-      FRec.Add(C_SUM, Sum <> '');
-      FRec.Add(C_FAIL0, (R.ExitCode = 0) and TRegEx.IsMatch(Sum, 'fail=0\b'), 'exit ' + R.ExitCode.ToString + ' ' + Sum);
+      pRec.Add(C_NOSKIP, Skips = 0, 'SKIP lines=' + Skips.ToString);
+      pRec.Add(C_SUM, Sum <> '');
+      pRec.Add(C_FAIL0, (R.ExitCode = 0) and TRegEx.IsMatch(Sum, 'fail=0\b'), 'exit ' + R.ExitCode.ToString + ' ' + Sum + Red);
       for var C: string in CONTROLS do
-        FRec.Add('control line: ' + C.Trim, R.Both.Contains(C));
-      FRec.Add(C_COUNT, Passes >= EXPECTED_PASS, 'PASS lines=' + Passes.ToString);
+        pRec.Add('control line: ' + C.Trim, R.Both.Contains(C));
+      pRec.Add(C_COUNT, Passes >= EXPECTED_PASS, 'PASS lines=' + Passes.ToString);
+      end);
       var Left: string:= TT4e10.Pwsh('@(Get-Process dl-data-firebird -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq ''' + Module +
         ''' }).Count');
       FRec.Add(C_LEFT, Left = '0', 'outlived=' + Left);

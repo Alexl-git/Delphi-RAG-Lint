@@ -2293,33 +2293,21 @@ begin
   Result:= FDepthReparsed;
 end;
 
+{ A Pascal source with its own parse: the depth of a .dfm / .sql / .inc row says nothing. }
+function IsDelphiUnitFile(const APath: string): Boolean;
+begin
+  Result:= MatchText(ExtractFileExt(APath), ['.pas', '.dpr', '.dpk']);
+end;
+
 { 2.4 IDXFLAGS24 (DEEPLIB24 finding 1). The depth is not in the indexer fingerprint, and adding it there
-  would change the stamp of every existing database. The stored parse answers instead: a deep parse
-  emits read / member-access refs (EmitUsageRefs), a shallow one never does -- the test the purity
-  stage's LibFileIsDeep uses. Pascal units only: a .dfm / .sql / .inc row says nothing about depth. A
-  deep unit without a single read (declarations only) reads as shallow and is re-parsed by each
-  explicit --deep run: cheap, and never wrong. }
+  would change the stamp of every existing database. The store answers instead (ISymbolStore.FileIsDeep). }
 function TIndexer.StoredDepthDiffers(const APath: string): Boolean;
-const
-  KIND_READ   = 'read';
-  KIND_MEMBER = 'member-access';
 begin
   Result:= False;
-  if not FDepthCheck then Exit;
-  var Ext: string:= LowerCase(ExtractFileExt(APath));
-  if (Ext <> '.pas') and (Ext <> '.dpr') and (Ext <> '.dpk') then Exit;
+  if not (FDepthCheck and IsDelphiUnitFile(APath)) then Exit;
   var Id: Int64:= FStore.FindFileIdByPath(APath);
   if Id <= 0 then Exit;
-  var HasUsage: Boolean:= False;
-  for var R: TReference in FStore.GetReferencesFromFile(Id) do
-  begin
-    if (R.Kind = KIND_READ) or (R.Kind = KIND_MEMBER) then
-    begin
-      HasUsage:= True;
-      Break;
-    end;
-  end;
-  Result:= HasUsage <> FDepthDeep;
+  Result:= FStore.FileIsDeep(Id) <> FDepthDeep;
   if Result then
     Inc(FDepthReparsed);
 end;
@@ -4402,6 +4390,7 @@ begin
         handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
         shifted every later nesting level of the batch (a file commit then released the batch). }
       FStore.RecordFileSize(AJob.Path, AJob.ReadSize, AJob.StampSettled); { in the file's transaction: the bytes just hashed }
+      if IsDelphiUnitFile(AJob.Path) then FStore.RecordFileDepth(Token.FileId, AFile.Parse.Deep);
       // v0.16: clear stale doc rows for this file before emitting fresh ones
       // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
       // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).

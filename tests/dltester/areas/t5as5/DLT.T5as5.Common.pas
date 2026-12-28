@@ -3,9 +3,9 @@ unit DLT.T5as5.Common;
 /// <summary>Shared helpers of the t5as5 twins (DTEST5A slice 5, 1.68: the runners the static scan marked BLOCKED -- dcc / msbuild,
 /// library DB, stdio protocol). Holds the compiler gate every compiling t5as5 fixture goes through, the spawned lane engine,
 /// `sql --json` over a spawned engine, and the fixture texts kept as data files in the area's fx folder.</summary>
-/// <remarks>Compiler gate (DTEST5A S5 redesign 1, idea taken from DTEST4E DLT.T4e.Dcc): before a compile the caller waits in 60 s
-/// steps while C:\TEMP\claude\watchdog\HOLD or C:\TEMP\claude\lanes\HOLD exists or 3 or more dcc32 / dcc64 / msbuild processes
-/// run on the machine; after 30 minutes it raises ET5Gate "compiler gate timeout" (the test FAILS, it never compiles ungated).
+/// <remarks>Compiler gate: a compile takes a slot of the shared gate (DLT.T4e.Dcc), after a wait while C:\TEMP\claude\watchdog\HOLD or
+/// C:\TEMP\claude\lanes\HOLD exists; after 30 minutes of that it raises ET5Gate (the test FAILS, it never compiles ungated). The gate this
+/// unit had itself slept 60 s at a time while any 3 compilers ran on the machine: 50 minutes of a 53 minute area on a busy evening.
 /// Every compile writes into a TDLWorkDir folder, never into the tree. Children run through DLT.Process (Job Object, hard
 /// timeout). Not thread-safe across fixtures that share a scratch folder; every call owns its handles.</remarks>
 
@@ -14,36 +14,34 @@ interface
 uses
   System.SysUtils,
   DLT.Process,
-  DLT.Json;
+  DLT.Json,
+  DLT.T4e.Dcc;
 
 const
   /// <summary>The RAD Studio 37.0 environment script every compiling runner calls.</summary>
   T5_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@1d4c -- REVIEWED 2026-12-07 DTEST5A: machine paths the runners probe (RAD Studio rsvars, lane HOLD files)
-  /// <summary>Most compiler processes the gate lets run on the machine at once (owner rule: max 3 builds).</summary>
-  T5_MAX_BUILDS = 3;
-  /// <summary>One gate wait step: 60 s.</summary>
-  T5_GATE_STEP_MS = 60_000;
-  /// <summary>Longest gate wait: 30 minutes.</summary>
+  /// <summary>Between two looks for a HOLD file: 2 s.</summary>
+  T5_GATE_STEP_MS = 2_000;
+  /// <summary>Longest wait for a HOLD file to go: 30 minutes.</summary>
   T5_GATE_CAP_MS = 1_800_000;
   /// <summary>Hard limit of one compile child: 15 minutes.</summary>
   T5_BUILD_TIMEOUT_MS = 900_000;
 
 type
-  /// <summary>Raised when the compiler gate does not open within T5_GATE_CAP_MS.</summary>
+  /// <summary>Raised when a HOLD file stays longer than T5_GATE_CAP_MS.</summary>
   ET5Gate = class(Exception);
 
   /// <summary>Static helpers of the t5as5 twins.</summary>
   T5S5 = class  // dl:ok high-response@216f -- REVIEWED 2026-12-07 DTEST5A: one harness / helper class per runner port; splitting it would break the 1:1 reading with the runner
   public
-    /// <summary>Number of dcc32.exe / dcc64.exe / msbuild.exe processes running on this machine now.</summary>
-    /// <returns>The count.</returns>
-    class function BuildCount: Integer;
     /// <summary>Whether a lane HOLD file exists (watchdog or lanes HOLD).</summary>
     /// <returns>True while a HOLD is set.</returns>
     class function Held: Boolean;
-    /// <summary>Waits in 60 s steps while a HOLD file exists or T5_MAX_BUILDS or more compilers run.</summary>
-    /// <exception cref="ET5Gate">The gate did not open within 30 minutes ("compiler gate timeout").</exception>
-    class procedure Gate;
+    /// <summary>Waits while a HOLD file exists, then takes a slot of the shared compiler gate.</summary>
+    /// <returns>The slot; it is given back with the last reference.</returns>
+    /// <exception cref="ET5Gate">A HOLD file stayed for 30 minutes.</exception>
+    /// <exception cref="ET4eDcc">No slot within the budget of the shared gate.</exception>
+    class function Gate: IT4eSlot;
     /// <summary>Whether RAD Studio is installed (rsvars.bat exists): the runners' "Needs dcc" probe.</summary>
     /// <returns>True when T5_RSVARS exists.</returns>
     class function HasDelphi: Boolean;
@@ -126,7 +124,6 @@ implementation
 
 uses
   Winapi.Windows,
-  Winapi.TlHelp32,
   System.IOUtils,
   System.Diagnostics,
   System.RegularExpressions,
@@ -139,40 +136,21 @@ const
   FX_DIR = 'tests\dltester\areas\t5as5\fx';
   SQL_LIMIT = '1000';
 
-class function T5S5.BuildCount: Integer;
-begin
-  Result:= 0;
-  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if Snap = INVALID_HANDLE_VALUE then
-    Exit;
-  try
-    var E: TProcessEntry32;
-    E.dwSize:= SizeOf(E);
-    if Process32First(Snap, E) then
-      repeat
-        var N: string:= LowerCase(string(E.szExeFile));
-        if (N = 'dcc32.exe') or (N = 'dcc64.exe') or (N = 'msbuild.exe') then
-          Inc(Result);
-      until not Process32Next(Snap, E);
-  finally
-    CloseHandle(Snap);
-  end;
-end;
-
 class function T5S5.Held: Boolean;
 begin
   Result:= TFile.Exists(HOLD_WATCHDOG) or TFile.Exists(HOLD_LANES);
 end;
 
-class procedure T5S5.Gate;
+class function T5S5.Gate: IT4eSlot;
 begin
   var Watch: TStopwatch:= TStopwatch.StartNew;
-  while Held or (BuildCount >= T5_MAX_BUILDS) do
+  while Held do
   begin
     if Watch.ElapsedMilliseconds >= T5_GATE_CAP_MS then
-      raise ET5Gate.Create('compiler gate timeout (HOLD file or 3+ dcc32/dcc64/msbuild for 30 min)');
+      raise ET5Gate.Create('compiler gate timeout (a HOLD file for 30 min)');
     Sleep(T5_GATE_STEP_MS);
   end;
+  Result:= TT4eDcc.Slot;
 end;
 
 class function T5S5.HasDelphi: Boolean;
@@ -184,7 +162,7 @@ function RunBat(const pBat, pBody, pWork: string): TDLProcResult;
 begin
   TFile.WriteAllText(pBat, '@echo off'#13#10'call "' + T5_RSVARS + '"'#13#10 + pBody + #13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
-  T5S5.Gate;
+  var Slot: IT4eSlot:= T5S5.Gate; // dl:ok write-only-local@943e -- REVIEWED 2026-12-28 TESTS311: the interface holds the slot until the end of this routine
   Result:= TDLProcess.Run('cmd.exe', ['/c', pBat], pWork, T5_BUILD_TIMEOUT_MS);
 end;
 
@@ -205,7 +183,7 @@ end;
 
 class function T5S5.GatedEng(const pArgs: array of string; const pWork: string): TDLProcResult;
 begin
-  Gate;
+  var Slot: IT4eSlot:= Gate; // dl:ok write-only-local@a051 -- REVIEWED 2026-12-28 TESTS311: the interface holds the slot until the end of this routine
   Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, pWork, T5_BUILD_TIMEOUT_MS);
 end;
 

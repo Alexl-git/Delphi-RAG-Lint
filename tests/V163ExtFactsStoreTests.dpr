@@ -18,6 +18,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.Model      in '..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.Interfaces in '..\src\core\DRagLint.Core.Interfaces.pas',
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.SQLite  in '..\src\storage\DRagLint.Storage.SQLite.pas',
   DRagLint.Analysis.Purity in '..\src\analysis\DRagLint.Analysis.Purity.pas',
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',

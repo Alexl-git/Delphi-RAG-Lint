@@ -1,10 +1,8 @@
 unit DragLint.Plugin.PlugUiCore;
 
-{ Lane PLUGUI (1.52): the pure, ToolsAPI-free halves of two plugin UI fixes, so
+{ Lane PLUGUI (1.52): the pure, ToolsAPI-free half of plugin UI fixes, so
   a headless test can pin them.
 
-    N2  rules search (Lint Options): the debounce interval and the "does this
-        edit need a refill at all" rule.
     N3  Find Usages panel: the row colours, computed through an injected colour
         mapper (the IDE theme in the plugin, a fake dark theme in the test). }
 
@@ -14,11 +12,6 @@ uses
   Vcl.Graphics
   , DRagLint.Lint.Config
   ;
-
-const
-  /// <summary>Quiet time after the last keystroke / clear before the rules
-  /// list is refilled, in milliseconds.</summary>
-  SEARCH_DEBOUNCE_MS = 250;
 
 type
   /// <summary>Maps a system colour (clWindow, clWindowText, ...) to the colour
@@ -31,21 +24,6 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TColorMapper = reference to function(AColor: TColor): TColor;
-
-/// <summary>True when the rules list must be refilled for the new search text.</summary>
-/// <param name="AAppliedTrim">The trimmed search text the list currently shows.</param>
-/// <param name="ANewText">The raw text now in the search box.</param>
-/// <param name="AHasData">False while no catalog is loaded (nothing to refill).</param>
-/// <returns>False when nothing is loaded or the trimmed text did not change
-/// (e.g. only a trailing space was typed).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.SearchTimerTick (DragLint.Plugin.LintOptionsFrame.pas)</para>
-/// <para>Calls: Trim</para>
-/// <para>Returns: AHasData and (Trim(ANewText) &lt;&gt; AAppliedTrim)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function SearchRefillNeeded(const AAppliedTrim, ANewText: string; AHasData: Boolean): Boolean;
 
 /// <summary>Colours for one caller row of the Find Usages tree.</summary>
 /// <param name="ASelected">True for the selected / marked row.</param>
@@ -81,7 +59,7 @@ function RuleOverrideCaption(const AOverride: TRuleOverride): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.BuildControls (DragLint.Plugin.LintOptionsFrame.pas), DragLint.Plugin.LintOptionsFrame.TLintOptionsFrame.UpdateOverridesButton (DragLint.Plugin.LintOptionsFrame.pas)</para>
-/// <para>Calls: Format, SearchRefillNeeded</para>
+/// <para>Calls: Format</para>
 /// <para>Returns: if ACount &gt; 0 then Format('Overrides (%d)...', [ACount])</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -116,9 +94,6 @@ end;
 function OverridesButtonCaption(ACount: Integer): string;
 begin
   Result:= if ACount > 0 then Format('Overrides (%d)...', [ACount]) else 'Overrides...';
-end;function SearchRefillNeeded(const AAppliedTrim, ANewText: string; AHasData: Boolean): Boolean;
-begin
-  Result:= AHasData and (Trim(ANewText) <> AAppliedTrim);
 end;
 
 procedure UsageRowColors(ASelected: Boolean; const AMap: TColorMapper; out ABack, AText, AMatch: TColor);

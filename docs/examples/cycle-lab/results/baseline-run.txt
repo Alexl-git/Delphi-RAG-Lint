@@ -1,6 +1,6 @@
 [init] consumer started
 [INFO] (s0/0 -) config loaded: env=staging minLevel=INFO retain=7d
-[WARN] (s1/1 alexanderl) unit graph contains a cycle
+[WARN] (s1/1 someone) unit graph contains a cycle
 [audit] CircularDemo/staging: 4 entries, retained 7 days
 [config] CircularDemo on staging, 2 log line(s) emitted at INFO or above
 [blueprint] folder 7 shown: drawing of folder 7

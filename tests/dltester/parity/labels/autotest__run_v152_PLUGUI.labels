@@ -4,6 +4,6 @@ PlugUiCore in .dproj	runtime	1
 UsagesForm applies the IDE theme	runtime	1	
 UsagesForm draws rows with themed colours	runtime	1	
 custom draw has no bare system colours	runtime	1	
-frame has clear button, timer, wait cursor	runtime	1	
+frame has clear button, filters at once	runtime	1	
 PlugUiHarness builds	runtime	1	
 harness all pass	runtime	1	

@@ -1475,7 +1475,7 @@ following the old wording here.)
   You normally do not need to open it at all.
 - **Writing (handoff/save) -- RESOLVE the path, never assume it:**
   ```
-  node "C:/Users/alexanderl/.claude/hooks/lib/add-project.js" --check .
+  node "C:/Users/someone/.claude/hooks/lib/add-project.js" --check .
   ```
   Prints `REGISTERED as "<Name>"` + the exact `hot cache:` path, or
   `NOT REGISTERED (falls back to the shared cache)`. `--list` shows every project.

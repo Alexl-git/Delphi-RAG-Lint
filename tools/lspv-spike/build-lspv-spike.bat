@@ -1,6 +1,6 @@
 @echo off
 REM 1.69 LSPV-SPIKE: builds tools\lspv-spike\Win64\LspvSpike.exe (not shipped). Run from anywhere.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0..\..\build\rsvars64.bat"
 if errorlevel 1 exit /b 1
 cd /D "%~dp0"
 if not exist Win64\dcu mkdir Win64\dcu

@@ -64,7 +64,7 @@
   "related": ["fix-all-in-unit", "fix-it", "rename-symbol"],
   "lastVerified": {
     "date": "2026-10-14",
-    "by": "alexanderl",
+    "by": "ENGINE",
     "build": "1.31.0-alpha"
   }
 }

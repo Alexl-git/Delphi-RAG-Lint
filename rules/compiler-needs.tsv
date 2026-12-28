@@ -8,6 +8,7 @@ address-of-local-returned	0	any
 address-of-nested-routine	23	text	(Win64 shifts the arguments; reading an outer local fails)	(reading an outer local fails)
 alloc-size-from-data	0	any
 ambiguous-unit-reference	0	any
+ampersand-in-caption	0	any
 ancestor-not-in-project	0	any
 anonymous-thread-not-started	22	silent
 application-terminate-in-library	0	any
@@ -15,9 +16,11 @@ approx-constant	23	text	System.Math/System	the unit Math or System
 argument-equals-default	0	any
 argument-exception-unknown-parameter	0	any
 argument-narrows	0	any
+arguments-in-swapped-order	0	any
 asm-without-win64-variant	23	silent
 assert-call	0	any
 assert-with-side-effect	0	any
+assign-misses-property	0	any
 assign-override-unsafe-cast	0	any
 assignment-narrows	0	any
 bad-bit-mask	0	any
@@ -58,6 +61,7 @@ collapsible-if	0	any
 collection-modified-in-loop	0	any
 com-in-thread-without-coinitialize	0	any
 com-string-ownership	0	any
+command-does-nothing	0	any
 comment-in-form-file	0	any
 comment-names-missing-member	0	any
 commented-out-code	0	any
@@ -95,6 +99,7 @@ cookie-not-secure	0	any
 cookie-without-secure	0	any
 copy-paste-assignment	0	any
 cors-allow-any-origin	0	any
+count-never-negative	0	any
 create-inside-try	0	any
 createprocess-readonly-commandline	0	any
 createprocess-unquoted-path	0	any
@@ -116,9 +121,11 @@ datamodule-ui-unit-in-uses	0	any
 dataset-active-in-form	0	any
 dataset-edit-without-post	0	any
 dataset-event-reenters	0	any
+dataset-field-unknown	0	any
 dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
+date-order-fixed-on-screen	0	any
 db-component-on-form	0	any
 db-transport-not-secured	0	any
 dead-store-before-out-arg	0	any
@@ -135,36 +142,63 @@ derived-variable	0	any
 destroy-called-directly	0	any
 destructor-not-nil-safe	0	any
 destructor-without-override	0	any
+devexpress-with-vcl-style	0	any
+dfm-access-key-missing	0	any
 dfm-action-and-onclick	0	any
+dfm-button-heights	0	any
+dfm-button-order	0	any
+dfm-button-wrong-result	0	any
 dfm-circular-datasource	0	any
 dfm-class-not-component	0	any
 dfm-caption-cut	0	any
+dfm-command-text-twice	0	any
 dfm-component-unused	0	any
 dfm-conflicting-accelerator	0	any
 dfm-conflicting-shortcut	0	any
 dfm-control-field-type-mismatch	0	any
+dfm-control-never-on	0	any
 dfm-control-outside-parent	0	any
 dfm-control-overlap	0	any
 dfm-controls-same-place	0	any
+dfm-default-caption	0	any
 dfm-default-component-name	0	any
+dfm-default-twice	0	any
+dfm-destructive-default	0	any
+dfm-dialog-no-default	0	any
+dfm-dialog-no-escape	0	any
 dfm-duplicate-binding	0	any
 dfm-duplicate-tab-order	0	any
 dfm-event-handler-missing	0	any
+dfm-font-too-small	0	any
+dfm-form-not-scaled	0	any
+dfm-form-off-screen	0	any
 dfm-god-handler	0	any
 dfm-hardcoded-credential	0	any
 dfm-hint-inactive	0	any
+dfm-icon-button-no-hint	0	any
 dfm-input-control-on-form-root	0	any
+dfm-input-no-label	0	any
 dfm-invalid-property-value	0	any
 dfm-label-overlap	0	any
 dfm-master-without-fields	0	any
 dfm-password-edit-unmasked	0	any
 dfm-property-not-declared	0	any
+dfm-radio-none-selected	0	any
 dfm-required-field-without-control	0	any
+dfm-resize-leaves-empty	0	any
+dfm-shortcut-ctrl-alt	0	any
+dfm-submenu-ellipsis	0	any
 dfm-tab-order-not-visual	0	any
+dfm-tabstop-off	0	any
+dfm-target-too-small	0	any
 dfm-text-cut	0	any
 dfm-accelerator-twice	0	any
 dfm-text-low-contrast	0	any
 dfm-colour-fixed	0	any
+dfm-command-no-ellipsis	0	any
+dfm-dialog-position	0	any
+dfm-ellipsis-dots	0	any
+dfm-hint-too-long	0	any
 dfm-colour-half-pair	0	any
 dfm-colour-pair-mixed	0	any
 dfm-colour-ignored-by-style	0	any
@@ -173,6 +207,11 @@ colour-fixed-in-code	0	any
 paint-colour-half-pair	0	any
 paint-colour-not-styled	0	any
 dfm-mixed-fonts	0	any
+dfm-radio-count	0	any
+dfm-shortcut-alt-letter	0	any
+dfm-shortcut-known-key	0	any
+dfm-tabs-single	0	any
+dfm-window-too-big	0	any
 di-build-missing	0	any
 di-captive-dependency	0	any
 di-duplicate-registration	0	any
@@ -251,6 +290,7 @@ equals-without-gethashcode	20	silent
 equals-without-nil-check	0	any
 evaluation-order-dependence	0	any
 event-call-without-assigned	0	any
+event-never-fired	0	any
 except-handler-order	0	any
 except-only-reraises	0	any
 exception-as-loop-control	14	text	/Use TryStrTo\w+, which returns False instead	Use StrToIntDef with a value that cannot occur, or Val, which returns an error position
@@ -280,6 +320,7 @@ field-written-never-read	0	any
 field-written-under-read-lock	0	any
 file-exists-toctou	0	any
 file-header	0	any
+file-read-locks-others	0	any
 filename-compare-case	0	any
 fillchar-args-swapped	0	any
 finalization-after-dependency	0	any
@@ -343,6 +384,7 @@ halt-in-library	0	any
 hand-kept-loop-counter	0	any
 hand-written-rtl-loop	0	any
 handle-leak	0	any
+handle-tested-wrongly	0	any
 handler-type-never-raised	0	any
 hanging-handler	0	any
 hardcoded-absolute-path	21	text	(TPath.GetHomePath / GetDocumentsPath, GetEnvironmentVariable)	(SHGetSpecialFolderPath, GetEnvironmentVariable)
@@ -374,6 +416,7 @@ index-loop-to-for-in	17	silent
 index-possibly-out-of-range	20	fix
 index-possibly-out-of-range	20	text	/; fix raises EArgumentOutOfRangeException at line \d+	
 indexof-result-unchecked	0	any
+indexof-skips-first	0	any
 infinite-loop-no-exit	0	any
 inherited-bare	0	any
 inherited-called-twice	0	any
@@ -387,6 +430,7 @@ inline-body-after-call	0	any
 inline-declaration-captured-by-anonymous	33	silent
 inline-declaration-explicit-type	33	silent
 inline-on-large-routine	0	any
+input-text-not-checked	0	any
 insecure-temp-file	21	text	Use TPath.GetTempFileName	Use GetTempPath and GetTempFileName of the Windows API
 instability	0	any
 integer-division-to-float	0	any
@@ -404,7 +448,9 @@ is-always-true	0	any
 is-never-true	0	any
 is-not-operator	37	silent
 is-prefix-not-boolean	0	any
+item-index-not-checked	0	any
 kdf-low-iterations	0	any
+key-state-tested-wrongly	0	any
 label-accelerator-without-focuscontrol	0	any
 large-magic-number	0	any
 large-stack-local	0	any
@@ -457,6 +503,7 @@ maybe-used-before-assignment	0	any
 member-could-be-private	0	any
 member-hides-ancestor-member	0	any
 memory-op-count-exceeds-buffer	0	any
+message-box-in-loop	0	any
 message-chain	0	any
 message-handler-without-inherited	0	any
 method-could-be-static	0	any
@@ -476,9 +523,16 @@ missing-inherited-ctor	0	any
 missing-inherited-dtor	0	any
 mixed-and-or-without-brackets	0	any
 mixed-case-hex	0	any
+modal-form-not-freed	0	any
+modal-result-ignored	0	any
 modal-window-in-synchronize	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent
+msg-icon	0	any
+msg-wording	0	any
+msg-destructive-default	0	any
+msg-ok-cancel-question	0	any
+msg-question-buttons	0	any
 multiple-loop-jumps	0	any
 multiple-statements-per-line	0	any
 mutable-dictionary-key	20	silent
@@ -556,12 +610,14 @@ prefer-case	0	any
 primitive-obsession	0	any
 privileged-action-without-check	0	any
 process-bare-exe-name	0	any
+process-handles-not-closed	0	any
 processmessages-in-handler	0	any
 processmessages-in-loop	0	any
 property-accessor-name	0	any
 property-getter-with-effect	0	any
 property-reads-other-field	0	any
 property-references-itself	0	any
+property-replaces-owned-object	0	any
 public-field	0	any
 public-writable-field	0	any
 query-in-loop	0	any
@@ -595,6 +651,7 @@ regex-compiled-per-call	22	silent
 regex-created-in-loop	22	silent
 regex-redos-literal	22	silent
 registry-hklm-write	0	any
+registry-read-needs-admin	0	any
 repeated-else-if-condition	0	any
 repeated-string-literal	0	any
 repeated-type-switch	0	any

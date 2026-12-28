@@ -368,12 +368,18 @@ begin
   FDesktop := TDLGuiStop.ThreadDesktop;
   Si.lpDesktop := PChar(FDesktop);
   FJob := CreateJobObject(nil, nil);
+  Win32Check(FJob <> 0);
   if not CreateProcess(PChar(pExe), PChar(Cmd), nil, nil, False, CREATE_SUSPENDED, nil, nil, Si, Pi) then
     RaiseLastOSError;
   TDLProcess.NoteSpawn;
   FProcess := Pi.hProcess;
   FPid := Pi.dwProcessId;
-  AssignProcessToJobObject(FJob, FProcess);
+  if not AssignProcessToJobObject(FJob, FProcess) then
+  begin
+    var Error: DWORD := GetLastError;
+    TerminateProcess(FProcess, 1); // outside the job it would outlive its test
+    RaiseLastOSError(Error);
+  end;
   ResumeThread(Pi.hThread);
   CloseHandle(Pi.hThread);
   if not Poll(

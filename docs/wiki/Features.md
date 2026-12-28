@@ -158,19 +158,19 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**818 rules. 166 have an auto-fix. 476 are on by default.** 657 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
+**875 rules. 166 have an auto-fix. 484 are on by default.** 714 are built-in checks; 156 are external tree-sitter `.scm` rules you can read and extend in `rules\`; 5 are samples of [your own queries on the index](own-rules). Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 307 | 48 |
+| bug-patterns | 320 | 48 |
 | complexity | 19 | 3 |
 | concurrency | 8 | - |
 | data-flow | 16 | 3 |
-| dead-code | 28 | 16 |
+| dead-code | 29 | 16 |
 | dependency-injection | 13 | - |
 | documentation | 12 | 6 |
 | field-repo | 11 | - |
-| firedac | 7 | 3 |
+| firedac | 8 | 3 |
 | metrics | 8 | - |
 | modernize | 14 | 10 |
 | naming | 16 | 10 |
@@ -179,13 +179,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | policy | 8 | - |
 | project-wide | 86 | 9 |
 | refactoring | 47 | 19 |
-| resource-lifetime | 29 | 9 |
+| resource-lifetime | 31 | 9 |
 | review-markers | 6 | 2 |
 | security | 77 | 2 |
 | structure | 43 | 17 |
 | ui | 1 | 1 |
-| visual | 20 | - |
-| **Total** | **818** | **166** |
+| visual | 60 | - |
+| **Total** | **875** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -196,6 +196,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Bare re-raise and Equals overload lint rules (both OFF)](reraise-and-equals-rules) | `lint` |  |
 | [Blocking wait behind a form event lint rule (OFF)](ui-handler-reaches-blocking-wait) | `lint-all` |  |
 | [Bug-shape rules: comparisons and calculations that cannot mean what they say](bug-shape-rules) | `lint`; `lint-all` |  |
+| [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](ui-wording-layout) | `lint-all` |  |
 | [CLI fixes in 1.51.1](v1511-cli-fixes) | `lint-all`; `rules`; `info`; `index`; `find-deadcode` |  |
 | [Colours for light and dark (rules)](visual-colours) | `lint-all` |  |
 | [Complexity counts the if-expression](complexity-if-expression) | `lint-all` |  |
@@ -248,6 +249,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Fix tiers: certain, possible, suggestion](autofix-tiers) | `lint-all`; `lint-all`; `lint`; `rules` |  |
 | [Fixed-array counter unchecked lint rule (fixed-array-counter-unchecked)](fixed-array-counter-unchecked) | `lint` |  |
 | [Fonts of Windows 11 and Office, and font files in the setup (OFF)](font-rules) | `lint-all`; `lint` |  |
+| [Forgotten events, incomplete Assign, replaced objects: five rules](class-contract-rules) | `lint-all` |  |
 | [Form and unit consistency rules](form-unit-consistency-rules) | `lint`; `lint-all` |  |
 | [Form Check](form-check) | drag-lint > Form Check > This form; drag-lint > Form Check > All forms of the project; `form-check` |  |
 | [Form files that fail to load (lint rules)](dfm-load-rules) | `lint-all` |  |
@@ -291,11 +293,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
-| [Lint rules unconnected-control and hanging-handler](v152-unconn-rules) | `lint` |  |
+| [Lint rules unconnected-control, command-does-nothing and hanging-handler](v152-unconn-rules) | `lint` |  |
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint` |  |
-| [Lint rules](rules) | 818 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 875 rules, 166 fixable; `rules` |  |
 | [lint-all in several processes (--jobs)](lint-all-jobs) | `lint-all` |  |
 | [lint-all says where its time went (--timings)](lint-all-speed) | `lint-all` |  |
 | [lint-all](lint-all) | `lint-all`; `lint-all` |  |
@@ -334,6 +336,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
 | [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
+| [Rules for faults the user of a form meets (fifteen rules)](ui-faults) | `lint-all` |  |
+| [Rules from the UI guidelines for Windows (nineteen rules)](ui-guideline-rules) | `lint-all` |  |
 | [Rules of your own](own-rules) | `rule-check`; `rule-allow`; drag-lint > Rules > New Rule from a Query... |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
@@ -375,6 +379,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
 | [Wider built-in rules (1.51)](v151-wid-ast-rules) | `lint` |  |
 | [Wider scm rules and three new fixers](v151-wid-scm-rules) | `lint` |  |
+| [Wrong use of Windows and RTL calls: seven rules](system-call-rules) | `lint-all`; `lint` |  |
 
 ## Documentation
 
@@ -422,6 +427,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [font-replace](font-replace) | `font-replace` |  |
+| [form-colours](form-colours) | `form-colours` | experimental |
 | [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
@@ -491,6 +497,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Codebase health report](report) | `report` | experimental |
 | [codemap](codemap) | drag-lint > Reports > Maps of the project; `codemap` |  |
 | [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
+| [component-report](component-report) | `component-report` |  |
 | [coverage](coverage) | `coverage` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |

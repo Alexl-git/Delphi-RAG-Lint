@@ -96,7 +96,7 @@ same name is written with its parameters: `"UBase.TPair<K,V>"`.
 
 | Kind | For | Finds |
 |---|---|---|
-| `callers`, `callees` | unit, type, routine | the routines that call it or anything in it; the routines it calls. A routine handed over as an event or a callback counts and is marked |
+| `callers`, `callees` | unit, type, routine | the routines that call it or anything in it; the routines it calls. For the handler of a dataset or timer event the routine with the `Post`, `Open` or `Enabled:= True` that runs it is a caller too, marked `triggers` (2.11). A routine handed over as an event or a callback counts and is marked |
 | `uses`, `used-by` | everything; `uses` not for a field | for a unit the units in its `uses` and the units that use it; else the types it names, and the routines and types that name it |
 | `ancestors`, `descendants` | type | all of them, the nearest first |
 | `fields` | type, routine | the fields a type declares; the fields a routine reads or writes |

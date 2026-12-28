@@ -68,6 +68,7 @@ function DropHeirsInCompanions(const AStore: ISymbolStore; const ACompanions: TA
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.StrUtils
@@ -331,7 +332,7 @@ begin
     Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
     Q.SQL.Text:= SQL_HEIRS;
     Q.ParamByName('file').AsLargeInt:= FileId;
-    Q.ParamByName('name').AsString:= AName;
+    BindText(Q.ParamByName('name'), AName);
     Q.Open;
     while not Q.Eof do
     begin

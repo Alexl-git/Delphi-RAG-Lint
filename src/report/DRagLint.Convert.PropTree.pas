@@ -183,6 +183,11 @@ type
     /// still expand. Default False (unchanged legacy behavior); the proptree verb
     /// sets it from --refs-as-leaves.</summary>
     TreatRefsAsLeaves: Boolean;
+    /// <summary>When True, Parent, HostDockSite, Canvas and ActionLink are listed but not
+    /// walked into, unless the class publishes them: a form file sets nothing below them, and
+    /// their trees are other components, up to the form itself. Default False;
+    /// convert-scaffold sets it for form files unless --all-paths is given.</summary>
+    SkipRuntimeHops: Boolean;
     /// <summary>Called with a progress snapshot while a tree is built (engine
     /// 1.20.6, T2e); nil (the default) = no progress. proptree and
     /// convert-scaffold set it from --progress-interval.</summary>

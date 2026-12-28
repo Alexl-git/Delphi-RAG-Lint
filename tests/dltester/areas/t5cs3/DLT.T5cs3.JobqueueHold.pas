@@ -40,7 +40,8 @@ uses
   DRagLint.Core.EngineHold,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.JobQueue,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.WorkDir;
 
 const
   CHECKS = 12;
@@ -61,7 +62,7 @@ end;
 
 procedure ResetMarker;
 begin
-  if TFile.Exists(GRan) then TFile.Delete(GRan);  // dl:ok stat-gated-destructive@ea12 -- REVIEWED 2026-12-07 DTEST5C: scratch marker file in a DLT.Temp folder; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  if TFile.Exists(GRan) then TFile.Delete(GRan);  // REVIEWED 2026-12-07 DTEST5C: scratch marker file in a DLT.Temp folder; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 
 { Lines the marker file holds, in order. Absent file = no lines, which is the
@@ -74,9 +75,8 @@ begin
   if not TFile.Exists(GRan) then Exit;
   L:= TStringList.Create;
   try
-    { A job may be mid-write; a share-denied read here would look like a test
-      failure rather than a timing artefact. }
-    try L.LoadFromFile(GRan); except Exit; end;  // dl:ok bare-except@8b58, default-encoding-io@8b58, try-except-swallowed@8b58 -- REVIEWED 2026-12-07 DTEST5C: marker-file read racing the job that appends to it; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; REVIEWED 2026-12-07 DTEST5C: ASCII marker lines written by cmd echo; ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    { a reader that denies writing keeps the job's echo out: the line is then lost for ever }
+    L.Text:= TDLWorkDir.ReadShared(GRan);
     Result:= L.ToStringArray;
   finally
     L.Free;

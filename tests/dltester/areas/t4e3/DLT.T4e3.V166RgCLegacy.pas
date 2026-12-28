@@ -223,7 +223,7 @@ begin
   TT4e3.CopyTree(Plan, TPath.Combine(SwapDir, 'plan'));
   var Journal: string:= TPath.Combine(SwapDir, 'plan\journal.txt');
   if TFile.Exists(Journal) then
-    TFile.Delete(Journal);  // dl:ok stat-gated-destructive@7f18 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the path comes from the area scratch folder or the repo tree the twin is testing, never from outside input
+    TFile.Delete(Journal);  // REVIEWED 2026-12-08 DTEST4E-LINT: test twin line mirrors the runner; reviewed 1:1 against it; REVIEWED 2026-12-08 DTEST4E-LINT: test twin: the path comes from the area scratch folder or the repo tree the twin is testing, never from outside input
   TFile.Copy(Src, TPath.Combine(U, 'src-kept.fdb'));
   TFile.Copy(D1, Src, True);
   var Tgt2: string:= TPath.Combine(SwapDir, 'tgt2.fdb');

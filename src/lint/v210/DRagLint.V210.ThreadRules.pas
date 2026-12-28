@@ -80,6 +80,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.Classes // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   , System.StrUtils
@@ -313,7 +314,7 @@ begin
   try
     LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
     LQuery.SQL.Text:= ASql;
-    LQuery.ParamByName(P_NAME).AsString:= AName;
+    BindText(LQuery.ParamByName(P_NAME), AName);
     LQuery.Open;
     Result:= not LQuery.Eof;
   finally
@@ -755,8 +756,8 @@ begin
   try
     LQuery.Connection:= (FStore as TSQLiteSymbolStore).GetConnection;
     LQuery.SQL.Text:= SQL_WRITES_ELSEWHERE;
-    LQuery.ParamByName(P_NAME).AsString:= AName;
-    LQuery.ParamByName(P_PATH).AsString:= FPath;
+    BindText(LQuery.ParamByName(P_NAME), AName);
+    BindText(LQuery.ParamByName(P_PATH), FPath);
     LQuery.Open;
     Result:= not LQuery.Eof;
   finally

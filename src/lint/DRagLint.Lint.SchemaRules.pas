@@ -238,6 +238,7 @@ procedure NoteSchemaReportSaid;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils,
   System.IOUtils,
@@ -579,7 +580,7 @@ var
 begin
   VQuery := NewQuery('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n');
   try
-    VQuery.ParamByName('n').AsString := pName;
+    BindText(VQuery.ParamByName('n'), pName);
     VQuery.Open;
     Result := VQuery.Fields[0].AsInteger > 0;
   finally
@@ -613,7 +614,7 @@ begin
   try
     VQuery.ParamByName('f').AsLargeInt := pFileId;
     VQuery.ParamByName('l').AsInteger := pLine;
-    VQuery.ParamByName('n').AsString := pName;
+    BindText(VQuery.ParamByName('n'), pName);
     VQuery.Open;
     while not VQuery.Eof do
     begin
@@ -666,8 +667,8 @@ begin
   VQuery := NewQuery('SELECT s.id FROM symbols s JOIN files f ON f.id = s.file_id ' +
     'WHERE s.kind = ''field'' AND s.name = :n COLLATE NOCASE AND f.path = :p COLLATE NOCASE');
   try
-    VQuery.ParamByName('n').AsString := pName;
-    VQuery.ParamByName('p').AsString := ChangeFileExt(pDfmPath, '.pas');
+    BindText(VQuery.ParamByName('n'), pName);
+    BindText(VQuery.ParamByName('p'), ChangeFileExt(pDfmPath, '.pas'));
     VQuery.Open;
     while not VQuery.Eof do
     begin
@@ -1128,7 +1129,7 @@ begin
     begin
       VQuery := NewQuery('SELECT id FROM files WHERE path = :p COLLATE NOCASE');
       try
-        VQuery.ParamByName('p').AsString := ChangeFileExt(VPath, '.dfm');
+        BindText(VQuery.ParamByName('p'), ChangeFileExt(VPath, '.dfm'));
         VQuery.Open;
         if not VQuery.Eof then
           FOnlyDfmId := VQuery.Fields[0].AsLargeInt;
@@ -1174,7 +1175,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
-    VQuery.Open('SELECT "TABLE_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("FIELD_NAME") = :F ORDER BY 1', [pColumn]);
+    OpenWide(VQuery, 'SELECT "TABLE_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("FIELD_NAME") = :F ORDER BY 1', [pColumn]);
     while not VQuery.Eof do
     begin
       VLength := CharLength(VQuery.Fields[0].AsString, pColumn);

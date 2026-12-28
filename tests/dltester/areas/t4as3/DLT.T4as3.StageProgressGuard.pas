@@ -40,6 +40,7 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   DLT.Process,
+  DLT.UnderLoad,
   DLT.Paths,
   DLT.T4as1.Common,
   DLT.T4as3.Common;
@@ -99,40 +100,52 @@ begin
 end;
 
 procedure TDLT4as3StageProgressGuardTest.CheckShutdownView(pFx: TC4Fx; const pSrc, pDb: string);
+const
+  FIRST_HOLD_MS = 6000;
+  LOOK_GAP_MS = 300;
+  EXIT_LIMIT_MS = 120000;
 begin
   var Seen: string:= '';
-  var Code: Integer;
-  SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', '6000');
-  SetEnvironmentVariable('DRAGLINT_TEST_BEAT_MOVES', '1');
-  var Live: TT43Live:= TT43Live.Create(TT4.Exe, ['index', pSrc, '--db', pDb, '--resolve-only'], pFx.Work, pFx.P('live.log'), []);
-  try
-    SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
-    SetEnvironmentVariable('DRAGLINT_TEST_BEAT_MOVES', nil);
-    var T0: TDateTime:= Now;
-    while (Now < T0 + 5 / 86400) and (Seen = '') do  // dl:ok large-magic-number@8b60, magic-literal@8b60 -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
+  var Code: Integer:= -1;
+  { looks at the live engine until it shows its step or has ended; when no look came in time the step is held longer }
+  HoldUntilSeen(FIRST_HOLD_MS,  // the result is not needed: P3 asserts what was seen
+    function(pHoldMs: Integer): Boolean
     begin
-      var D: TDLProcResult:= TT4.Go(pFx, ['shutdown', '--all', '--dry-run']);
-      var Pat: string:= 'pid ' + IntToStr(Live.Pid) + ' beat: index: calls \d+';
-      for var L: string in Lines(D.Both) do
-        if TT43.Rx(L, Pat) then
-        begin
-          Seen:= L.Trim;
-          Break;
-        end;
-      if Seen = '' then
-        Sleep(300);  // dl:ok large-magic-number@2f1c, magic-literal@2f1c -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
-    end;
-    Code:= Live.WaitExit(120000);  // dl:ok large-magic-number@a408, magic-literal@a408 -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
-  finally
-    Live.Free;
-  end;
+      SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(pHoldMs)));
+      SetEnvironmentVariable('DRAGLINT_TEST_BEAT_MOVES', '1');
+      var Live: TT43Live:= TT43Live.Create(TT4.Exe, ['index', pSrc, '--db', pDb, '--resolve-only'], pFx.Work, pFx.P(Format('live%d.log', [pHoldMs])), []);
+      try
+        SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
+        SetEnvironmentVariable('DRAGLINT_TEST_BEAT_MOVES', nil);
+        var Pat: string:= 'pid ' + IntToStr(Live.Pid) + ' beat: index: calls \d+';
+        repeat
+          for var L: string in Lines(TT4.Go(pFx, ['shutdown', '--all', '--dry-run']).Both) do
+            if TT43.Rx(L, Pat) then
+            begin
+              Seen:= L.Trim;
+              Break;
+            end;
+        until (Seen <> '') or Live.Ended(LOOK_GAP_MS);
+        Code:= Live.WaitExit(pHoldMs + EXIT_LIMIT_MS);
+      finally
+        Live.Free;
+      end;
+      Result:= (Seen <> '') or (Code <> 0);
+    end);
   FRec.Add('P3 shutdown --dry-run shows the step from outside, and the engine carries on to exit 0', (Seen <> '') and (Code = 0), 'exit=' + IntToStr(Code) + ' ''' + Seen + '''');
 end;
 
 procedure TDLT4as3StageProgressGuardTest.CheckBigStreams(pFx: TC4Fx);
 const
-  CALLS = 1500;
+  FIRST_CALLS = 1500;
 begin
+  var B: TDLProcResult;
+  var Counted: Integer:= 0;
+  var First: string:= '';
+  { the heartbeat thread gets no processor in a short stage on a full machine: then the stage gets more work }
+  HoldUntilSeen(FIRST_CALLS,  // the result is not needed: P4 asserts what was seen
+  function(CALLS: Integer): Boolean
+  begin
   var Body: TStringBuilder:= TStringBuilder.Create;
   try
     for var I: Integer:= 1 to CALLS do
@@ -141,9 +154,7 @@ begin
   finally
     Body.Free;
   end;
-  var B: TDLProcResult:= TT43.GoEnv(pFx, ['index', pFx.P('big'), '--db', pFx.P('big.sqlite')], ['DRAGLINT_STAGE_HEARTBEAT_MS=1']);
-  var Counted: Integer:= 0;
-  var First: string:= '';
+  B:= TT43.GoEnv(pFx, ['index', pFx.P('big'), '--db', pFx.P('big.sqlite')], ['DRAGLINT_STAGE_HEARTBEAT_MS=1']);
   for var L: string in Lines(B.Both) do
   begin
     var M: TMatch:= TRegEx.Match(L, 'resolve calls (\d+) of (\d+)', [roIgnoreCase]);
@@ -154,16 +165,26 @@ begin
         First:= L.Trim;
     end;
   end;
+  Result:= (B.ExitCode <> 0) or (Counted > 0);
+  end);
   FRec.Add('P4 the calls stream reports N of an exact M', (B.ExitCode = 0) and (Counted > 0), 'exit=' + IntToStr(B.ExitCode) + ' lines=' + IntToStr(Counted) + ' first=''' + First + '''');
   var SqlPas: string:= TDLPaths.Repo('src\storage\DRagLint.Storage.SQLite.pas');
   var Bulk: TMatch:= TRegEx.Match((if TFile.Exists(SqlPas) then TFile.ReadAllText(SqlPas) else ''), 'BULK_MIN_ROWS\s*=\s*(\d+)', [roIgnoreCase]);
   FRec.Add('P5 setup: BULK_MIN_ROWS read from the store source', Bulk.Success, SqlPas);
   var BulkN: Integer:= (if Bulk.Success then StrToInt(Bulk.Groups[1].Value) + 100 else 1100);  // dl:ok large-magic-number@0acf, magic-literal@0acf -- REVIEWED 2026-12-06 DTEST4A: expected fixture line number or literal copied from the runner check
-  pFx.Put('bulk\ProgBulk.pas', UnitText('ProgBulk', BulkN, 'Bulk', False) + 'end.'#13#10);
-  var K: TDLProcResult:= TT43.GoEnv(pFx, ['index', pFx.P('bulk'), '--db', pFx.P('bulk.sqlite')], ['DRAGLINT_STAGE_HEARTBEAT_MS=1', 'DRAGLINT_TEST_SEARCH_HOLD_MS=600']);
+  var K: TDLProcResult;
+  var Pur: Integer:= 0;
+  var Sea: Integer:= 0;
+  HoldUntilSeen(BulkN,  // the result is not needed: P5 asserts what was seen
+  function(pRows: Integer): Boolean
+  begin
+  pFx.Put('bulk\ProgBulk.pas', UnitText('ProgBulk', pRows, 'Bulk', False) + 'end.'#13#10);
+  K:= TT43.GoEnv(pFx, ['index', pFx.P('bulk'), '--db', pFx.P('bulk.sqlite')], ['DRAGLINT_STAGE_HEARTBEAT_MS=1', 'DRAGLINT_TEST_SEARCH_HOLD_MS=600']);
   var Tail: string;
-  var Pur: Integer:= CountLinesMatching(K.Both, 'stage: purity -- still running.*purity \w+', Tail);
-  var Sea: Integer:= CountLinesMatching(K.Both, 'stage: search -- still running.*search fts rebuild', Tail);
+  Pur:= CountLinesMatching(K.Both, 'stage: purity -- still running.*purity \w+', Tail);
+  Sea:= CountLinesMatching(K.Both, 'stage: search -- still running.*search fts rebuild', Tail);
+  Result:= (K.ExitCode <> 0) or ((Pur > 0) and (Sea > 0));
+  end);
   FRec.Add('P5 purity and search name their step on the beat line (search held open by its seam)', (K.ExitCode = 0) and (Pur > 0) and (Sea > 0),
     'exit=' + IntToStr(K.ExitCode) + ' purity=' + IntToStr(Pur) + ' search-fts-rebuild=' + IntToStr(Sea));
 end;

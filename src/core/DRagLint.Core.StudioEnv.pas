@@ -199,6 +199,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RsvarsBat: string; static;
+    /// <summary>How a command line that ran pRsVars starts the compiler pName: the 64-bit program beside it where the Studio has one.</summary>
+    /// <param name="pRsVars">The rsvars.bat the command line calls.</param>
+    /// <param name="pName">dcc32 or dcc64.</param>
+    /// <returns>The quoted path of bin64\pName.exe, or pName itself when that Studio has no such file.</returns>
+    /// <remarks>bin\dcc32.exe and bin\dcc64.exe are 32-bit programs without an execution level: Windows keeps two folder handles for each
+    /// file they look for in a folder that also has a copy in the user's VirtualStore, until the next restart. The program in bin64 is the
+    /// same compiler version and does not do this.</remarks>
+    class function CompilerCommand(const pRsVars, pName: string): string; static;
+    /// <summary>The same choice for msbuild: sets DCC_PreferredToolArchitecture=x64 for the programs this process starts.</summary>
+    /// <param name="pRsVars">The rsvars.bat the build calls.</param>
+    /// <remarks>A value the user has set stays; without a compiler in bin64 nothing is set.</remarks>
+    class procedure PreferCompiler64(const pRsVars: string); static;
     /// <summary>The value $(BDSCOMMONDIR) has for one Studio: what that Studio's own
     /// bin\rsvars.bat sets, else %PUBLIC%\Documents\Embarcadero\Studio\&lt;key&gt;.</summary>
     /// <param name="ARoot">The Studio's root; '' goes straight to the fallback.</param>
@@ -325,6 +337,23 @@ class function TStudioEnv.RsvarsBat: string;
 begin
   Result:= TPath.Combine(Root, 'bin\rsvars.bat');
 end; // function
+
+class function TStudioEnv.CompilerCommand(const pRsVars, pName: string): string;
+var
+  Exe: string;
+begin
+  Exe:= TPath.Combine(ExtractFileDir(ExtractFileDir(pRsVars)), 'bin64\' + pName + '.exe');
+  Result:= if TFile.Exists(Exe) then '"' + Exe + '"' else pName;
+end; // function
+
+class procedure TStudioEnv.PreferCompiler64(const pRsVars: string);
+const
+  MSBUILD_SWITCH = 'DCC_PreferredToolArchitecture';
+  COMPILER = 'dcc64';
+begin
+  if (GetEnvironmentVariable(MSBUILD_SWITCH) = '') and (CompilerCommand(pRsVars, COMPILER) <> COMPILER) then
+    SetEnvironmentVariable(PChar(MSBUILD_SWITCH), 'x64');
+end; // procedure
 
 class function TStudioEnv.CommonDirOf(const ARoot, AStudioKey: string): string;
 const

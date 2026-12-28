@@ -6,7 +6,7 @@ REM flashes a console. RTL only. This script DEPLOYS (copies the exe into
 REM third_party\dll-win64); for a build that stays in the tree, run msbuild on
 REM src\tools\uri-handler\drag-lint-open.dproj directly.
 setlocal
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+set RSVARS="%~dp0rsvars64.bat"
 call %RSVARS%
 if errorlevel 1 exit /b 1
 

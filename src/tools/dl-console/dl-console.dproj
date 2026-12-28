@@ -90,7 +90,13 @@
             <Form>DLPageFrame</Form>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleSubjects.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleListModel.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleExamples.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleList.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleDetails.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RulesOptionsPage.pas"/>
         <DCCReference Include="DRagLint.Console.ProjectBar.pas">
             <Form>DLProjectBar</Form>
             <FormType>dfm</FormType>
@@ -156,6 +162,8 @@
         </DCCReference>
         <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStart.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStarted.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.StudioEnv.pas"/>

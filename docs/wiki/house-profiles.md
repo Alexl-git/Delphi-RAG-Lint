@@ -62,14 +62,39 @@ with it (all `missing-begin-end` on a next-line body).
 
 `grouped-declaration` stays on: one name per declaration is that style.
 
-## `legacy`: old programs that are kept running (2.10)
+## `style`: the ten rules of style that were on until 2.10 (2.11)
 
+```
+drag-lint lint-all --db <db> --profile style
+```
+
+`"profile": "style"` in `drag-lint-lint.json` does the same for every run and for the editor. The profile switches on
+ten rules and changes nothing else, so the report is the one of the defaults until 2.10:
+
+| Rule | Findings on four older code bases | Read in the source: true | Worth a change |
+|---|---:|---:|---:|
+| `commented-out-code` | 6,902 | 40 of 40 | 0 |
+| `ifthen-to-if-expression` | 5,228 | 20 of 20 | 0 |
+| `trailing-whitespace` | 4,662 | 20 of 20 | 0 |
+| `redundant-begin-end` | 3,461 | 20 of 20 | 0 |
+| `field-name-prefix` | 2,296 | 20 of 20 | 0 |
+| `identifier-case-mismatch` | 1,811 | 20 of 20 | 0 |
+| `collapsible-if` | 1,255 | 20 of 20 | 0 |
+| `manual-min-max` | 1,120 | 20 of 20 | 0 |
+| `reserved-word-casing` | 932 | 20 of 20 | 0 |
+| `dfm-default-component-name` | 925 | 20 of 20 | 0 |
+
+"Worth a change" was asked for programs that run and are only kept running. For new code the answer can be another one:
+then take the profile, or name single rules under `"enabled"`. What the project switches off stays off under the profile.
+
+## `legacy`: old programs that are kept running (2.10)
 ```
 drag-lint lint-all --project OldProgram.dpr --profile legacy
 ```
 
 A program from the time of Delphi 5 to 7 gets very many findings that are true and that nobody will act on, because
-the change would do nothing but cost a test of the whole program. The profile leaves those out. Each default-on rule
+the change would do nothing but cost a test of the whole program. The profile leaves those out. Ten of the 34 are off by
+default since 2.11 (see `style` above); the profile keeps them off also where a project switches them on. Each default-on rule
 of the categories naming, structure, refactoring and modernize, and `commented-out-code`, was asked one question:
 **can this finding be an error, or hide one?** No = off. All other rules stay as they are.
 

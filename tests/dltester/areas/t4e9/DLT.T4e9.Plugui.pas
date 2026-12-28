@@ -53,7 +53,7 @@ const
   C_THEME = 'UsagesForm applies the IDE theme';
   C_COLORS = 'UsagesForm draws rows with themed colours';
   C_DRAW = 'custom draw has no bare system colours';
-  C_FRAME = 'frame has clear button, timer, wait cursor';
+  C_FRAME = 'frame has clear button, filters at once';
   C_BUILD = 'PlugUiHarness builds';
   C_PASS = 'harness all pass';
   HARNESS_TIMEOUT_MS = 300000;
@@ -89,7 +89,7 @@ begin
         [roSingleLine]).Value;
       FRec.Add(C_DRAW, (Draw <> '') and not C4Rx(Draw, '\bcl(Window|WindowText|Highlight|HighlightText)\b'));
       var Lo: string:= CodeOnly(TFile.ReadAllText(TPath.Combine(Plug, 'DragLint.Plugin.LintOptionsFrame.pas')));
-      FRec.Add(C_FRAME, C4Rx(Lo, 'FBtnSearchClear') and C4Rx(Lo, 'FSearchTimer') and C4Rx(Lo, 'crHourGlass'));
+      FRec.Add(C_FRAME, C4Rx(Lo, 'FBtnSearchClear') and C4Rx(Lo, 'OnChange\s*:=\s*SearchChanged') and not C4Rx(Lo, 'TTimer'));
       if not TT4eDcc.Available then
       begin
         FRec.Add(C_BUILD, True, 'SKIP harness: no rsvars');

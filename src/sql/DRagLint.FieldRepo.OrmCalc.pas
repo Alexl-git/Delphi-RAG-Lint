@@ -96,6 +96,7 @@ function OrmInterfaceRegions(const pTable: TFevTable): TArray<TFevRegion>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- the scope of a field event is a value of that schema
@@ -334,7 +335,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_ROW, [pTable]);
+    OpenWide(VQuery, SQL_ROW, [pTable]);
     while not VQuery.Eof do
     begin
       VName := VQuery.Fields[FC_NAME].AsString.TrimRight;

@@ -1002,8 +1002,8 @@ begin
   FManifest := AManifest;
   RefreshSectionList;
 
-  { Set coverage root default: parent of OutDir if set, else C:\Projects }
-  DefaultRoot := 'C:\Projects';
+  { Set coverage root default: parent of OutDir if set, else the root folder of the manifest }
+  DefaultRoot := if AManifest <> nil then AManifest^.RootDir else '';
   if (AManifest <> nil) and (AManifest^.OutDir <> '') then
   begin
     var AbsOut: string;

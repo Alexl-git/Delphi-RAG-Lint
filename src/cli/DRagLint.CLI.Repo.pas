@@ -474,6 +474,21 @@ begin
   end;
 end;
 
+{ 2.11: the source file of unit pName; '' when no store has it or the file is gone. The stores are asked in their order. }
+function UnitFileOf(const pStores: TArray<ISymbolStore>; const pName: string): string;
+begin
+  for var St: ISymbolStore in pStores do
+    for var S: TSymbol in St.FindSymbolsByExactName(pName) do
+    begin
+      if S.Kind <> skUnit then
+        Continue;
+      Result:= St.GetFilePath(S.FileId);
+      if TFile.Exists(Result) then
+        Exit(TPath.GetFullPath(Result));
+    end;
+  Result:= '';
+end;
+
 type
   { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
   IResolverAnswers = interface
@@ -520,6 +535,7 @@ end;
   units = '' (the generator's own table decides). nil when no DB is given or none opens.
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
+  2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X.
   2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
@@ -556,6 +572,8 @@ begin
         end;
         Exit;
       end;
+      if pSymbol.StartsWith(ORM_UNIT_FILE_QUERY, True) then
+        Exit(UnitFileOf(Stores, pSymbol.Substring(Length(ORM_UNIT_FILE_QUERY))));
       if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
       begin
         var Units: TArray<string>:= nil;
@@ -643,7 +661,7 @@ begin
   for I:= 1 to ParamCount do
   begin
     if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
-    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units']) then Exit(ParamStr(I));
+    if MatchText(pSub, ['adopt-regions', 'upgrade-orm-headers']) and MatchText(ParamStr(I), ['--domain-bind', '--stream-form', '--base-units', '--begin-end']) then Exit(ParamStr(I));
     if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice']) and SameText(ParamStr(I), '--field-events') then Exit(ParamStr(I));
     if not SameText(pSub, 'update-orm') and SameText(ParamStr(I), '--legacy-exit-codes') then Exit(ParamStr(I));
     if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
@@ -708,6 +726,7 @@ begin
     adopt-regions and upgrade-orm-headers have refused both options before this point }
   Opt.StreamForm:= string.Join(',', CommandLineValues('--stream-form'));
   Opt.BaseUnits:= string.Join(',', CommandLineValues('--base-units'));
+  Opt.BeginEnd:= string.Join(',', CommandLineValues('--begin-end'));
   { 2.9 FEV29-B: stored field events in the generated units }
   if (CommandLineValues('--field-events') <> nil) and (not ParseFieldEvents(string.Join(',', CommandLineValues('--field-events')), Opt.FieldEvents) or (Opt.FieldEvents = feLeave)) then
   begin
@@ -716,7 +735,7 @@ begin
   end;
   if Opt.FieldEvents = feOn then
     Opt.Globals:= EventGlobalFinder(CommandLineValue('--db', ''));
-  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits <> '');
+  var Savable: Boolean:= (Opt.DomainBinds <> nil) or (Opt.StreamForm + Opt.BaseUnits + Opt.BeginEnd <> '');
   Opt.SaveSetting:= CommandLineFlag('--save') and (MatchText(pSub, ['update-orm', 'gen-dataservice']) or Savable);
   if Opt.SaveSetting and SameText(pSub, 'gen-orm-tests') then
   begin
@@ -725,7 +744,7 @@ begin
   end;
   if Opt.SaveSetting and (Opt.TimeStampBind = '') and not Savable then
   begin
-    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form or --base-units');
+    Writeln(ErrOutput, 'repo ', pSub, ': --save needs --timestamp-bind <Unit>.<Routine> (or ', ORM_TS_BIND_NONE, ' to clear the setting), --domain-bind, --stream-form, --base-units or --begin-end');
     Exit(EXIT_FAIL);
   end;
   Lines:= TStringList.Create;

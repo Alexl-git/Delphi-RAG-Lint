@@ -1,0 +1,36 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV311OrmBaseUnits.FoundThroughTheIndex
+TDLV311OrmBaseUnits.MissingFileIsNamed
+TDLV311OrmBaseUnits.OldBaseIsRefused
+TDLV311OrmHand.BeginEndAndBack
+@TDLV311OrmHand.LinesBesideRegions
+	.1
+	.2
+	.3
+	.4
+	.5
+	.6
+	.7
+	.8
+@TDLV311OrmHand.LinesInRegions
+	.11
+	.12
+	.13
+	.14
+	.15
+	.16
+	.17
+	.18
+TDLV311OrmHand.OverwriteIsSeen
+TDLV311OrmHand.SecondRunChangesNothing
+TDLV311OrmHand.UnitsOf210
+TDLV311OrmLint.NoFindingOfAnyRule
+TDLV311OrmLint.NoFindingOfDefaultRules
+TDLV311OrmLint.ReservedWordAsPropertyName
+@TDLV311OrmValues.BordersAreKept
+	.current
+	.legacy
+@TDLV311OrmValues.NamesAndKeysWork
+	.current
+	.legacy

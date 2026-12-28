@@ -393,7 +393,7 @@ type
   /// <summary>1.51.1 B02 / B04: counters of the library-read pass
   /// (TCallResolver.ResolveLibraryRead), in refs.</summary>
   /// <remarks>
-  /// Values + Calls + ProcValues = the reads bound; Declined is every other read the
+  /// Values + Calls + ProcValues + Types = the reads bound; Declined is every other read the
   /// pass was asked about (a declined read stores nothing).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas)</para>
@@ -407,6 +407,10 @@ type
     Calls     : Int64;
     /// <summary>Bound to a library routine named as a value ('proc-value').</summary>
     ProcValues: Int64;
+    /// <summary>Bound to a library type named in an expression, `TStringList.Create` ('type').</summary>
+    Types     : Int64;
+    /// <summary>The name of a used unit before a dot, `Windows.TRect` ('namespace').</summary>
+    UnitNames : Int64;
     /// <summary>Left unbound: qualified, under a with, declared by the project, not visible in
     /// exactly one used library unit, or not decidable as a call.</summary>
     Declined  : Int64;
@@ -1793,6 +1797,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+    /// <summary>2.11: whether a file can see the interface of the unit that holds a declaration.</summary>
+    /// <param name="ASiteFileId">The file that names something.</param>
+    /// <param name="ADeclFileId">The file of the declaration; an include counts as the unit that includes it.</param>
+    /// <returns>True for the same unit and for a unit its uses clauses name.</returns>
+    function UnitReaches(ASiteFileId, ADeclFileId: Int64): Boolean;
+    /// <summary>2.11: whether a bare name in a file can mean a declaration at unit level.</summary>
+    /// <param name="ASiteFileId">The file that names something.</param>
+    /// <param name="ADecl">The declaration with its section and parent.</param>
+    /// <returns>True for any declaration of the same unit, and for one in the interface section, at unit level, of a used unit.</returns>
+    /// <remarks>A type inside an ancestor of the class at the site is not covered: the class chain is asked apart.</remarks>
+    function DeclReaches(ASiteFileId: Int64; const ADecl: TSymbol): Boolean;
     /// <summary>2.10 R1: ProjectDeclaresBare without the unit-level names of units ASite's file does not use:
     /// `rfReplaceAll` of a unit nobody names here does not hide the value of System.SysUtils.</summary>
     /// <param name="ASite">The bare name's ref.</param>
@@ -1821,8 +1836,9 @@ type
     /// <summary>1.67 TYU1B: ProjectDeclaresBare for the library TYPE-use stream: True when a
     /// declaration of this index keeps ASite's type name from a library target.</summary>
     /// <param name="ASite">A `type_use` ref; NameText, FileId and EnclosingSymbolId set.</param>
-    /// <returns>True when a type, an UNSCOPED enum value, a unit-level value or routine of the
-    /// project spells the name, or the enclosing routine / class chain declares it.</returns>
+    /// <param name="ASiteGeneric">1 when generic arguments follow the name, 0 when none do, -1 unknown.</param>
+    /// <returns>True when a type, an UNSCOPED enum value, a unit-level value or routine that the site's
+    /// unit declares or sees in a used unit (2.11) spells the name, or the enclosing routine / class chain declares it.</returns>
     /// <remarks>
     /// Two kinds of declaration do not count, unlike ProjectDeclaresBare: a value of a
     /// SCOPEDENUMS enum (reachable only as Enum.Value, UnitScopeWriteTarget's E14 rule), and a
@@ -1841,7 +1857,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ProjectDeclaresTypeAtSite(const ASite: TReference): Boolean;
+    function ProjectDeclaresTypeAtSite(const ASite: TReference; ASiteGeneric: Integer): Boolean;
     /// <summary>1.51.1 B06: the result type name of the LIBRARY unit-level function the bare name
     /// AName stands for at ASite (`HiLibReg` in `HiLibReg.OpenKey`, `HiLibReg().OpenKey`,
     /// `var R := HiLibReg`).</summary>
@@ -2411,6 +2427,12 @@ type
     /// declaration (`TObject = class;`) and the full declaration it announces are one type -- the full declaration
     /// answers.</returns>
     function SystemDeclOf(ACands: TList<TSymbol>): Int64;
+    /// <summary>2.11: TObject, where it ends the chain of a class and this index holds the unit System.</summary>
+    /// <param name="ATypeId">The class.</param>
+    /// <returns>0 for another kind of type, for a helper, and where an ancestor is not in this index.</returns>
+    /// <remarks>`TFoo = class` stores no ancestor row, so the chain alone never reaches TObject. An index without the
+    /// unit System asks the library instead (IMPLICIT_ROOT_CLASS).</remarks>
+    function ImplicitRootOf(ATypeId: Int64): Int64;
     /// <summary>1.70 K3: the type a hard cast PInt64(X) names, when the calling unit can see it.</summary>
     /// <param name="ACallRef">The bare call ref; FileId and NameText are consulted.</param>
     /// <returns>ResolveTypeNameToSymbol's answer when that type is declared in the calling unit, in a unit it
@@ -2608,10 +2630,25 @@ type
     /// <param name="ATypeId">The enclosing class ResolveOne typed for the bare call (0, or a unit / program).</param>
     /// <param name="AEdge">ExternalTarget / ExternalKind are set when True.</param>
     /// <returns>True when bound: EXTERNAL_KIND_INTRINSIC, INTRINSIC_SYSTEM_PREFIX + the catalogue spelling.</returns>
-    /// <remarks>Declines when the enclosing class has an ancestor the index does not hold or its chain declares
+    /// <remarks>Declines when the enclosing class has an ancestor that neither index holds or its chain declares
     /// the name, when the own unit or a resolved used unit declares the name as anything, and when an unresolved
-    /// used unit outside the Embarcadero namespaces may declare it (UnresolvedMayDeclare).</remarks>
+    /// used unit outside the Embarcadero namespaces may declare it: one that no index holds, or one whose rows
+    /// in the library index do (2.11).</remarks>
     function BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.11: binds a library type named by a call with one argument, a hard cast (`TRect(X)`, `Windows.TRect(X)`), or
+    /// behind the name of its unit (`Graphics.TBitmap`).</summary>
+    /// <param name="ACallRef">A 'call' or 'member-access' ref every project rung, the library and the intrinsics declined.</param>
+    /// <param name="ARcv">What stands before the name: '' or the name of a unit.</param>
+    /// <param name="AEdge">ExternalTarget / ExternalKind are set and the receiver type is cleared when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_TYPE and the qualified name of the type.</returns>
+    /// <remarks>Declines when the project declares a bare name anywhere it can reach, when a with target may own the name, and
+    /// when something nearer than the unit has the name of the unit.</remarks>
+    function BindLibraryTypeName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.11: whether a bare read is the name of a unit the file uses, or the first part of it, before a dot.</summary>
+    /// <param name="ARef">A bare 'read' ref nothing else answered.</param>
+    /// <param name="ALines">The source lines of its file.</param>
+    /// <returns>True for `Windows` in `Windows.TRect` when the file uses Winapi.Windows or Windows; every file uses System.</returns>
+    function NamesUsedUnit(const ARef: TReference; ALines: TStringList): Boolean;
     /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
     /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
     /// ELowLevel.FreeAndNil after System.SysUtils.</summary>
@@ -4922,6 +4959,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+    /// <summary>Whether something nearer than a unit has the name a dotted receiver starts with.</summary>
+     /// <param name="ARef">The reference behind the receiver.</param>
+     /// <param name="AReceiver">The receiver, spelled like a unit.</param>
+     /// <returns>True for a value of the routine, a member of the class, a visible unit-level value, or a with target that may own it.</returns>
+     function NameNearerThanUnit(const ARef: TReference; const AReceiver: string): Boolean;
     /// <summary>Rung 3d (D22): the unit-level var or const a UNIT-QUALIFIED
     /// member-access names -- `uStyles.SkipRefresh`, read or written.</summary>
     /// <param name="ARef">The member-access ref.</param>
@@ -6236,6 +6278,7 @@ type
 implementation
 
 uses
+  DRagLint.Index.LibraryOracle.Lookup, // WithPlainNames
   DRagLint.Index.AncestorScope, // IsEmbarcaderoUnitName
   DRagLint.Preprocess.Profile, // DprojUnitScopes
   DRagLint.Core.FileTime,
@@ -6891,6 +6934,23 @@ begin
     for var Copied: TProjectCopyRow in AStore.GetProjectCopies do
       if Copied.FileId > 0 then FCopyFiles.AddOrSetValue(Copied.FileId, True);
   BuildMaps;
+end;
+
+{ How many type arguments AText carries: 2 for `TPair<string, TList<Integer>>`, 0 for a text without them. }
+function GenericArgCount(const AText: string): Integer;
+begin
+  var Lt: Integer:= AText.IndexOf('<');
+  if Lt < 0 then Exit(0);
+  Result:= 1;
+  var Depth: Integer:= 0;
+  for var C: Char in AText.Substring(Lt + 1) do
+    if C = '<' then Inc(Depth)
+    else if C = '>' then
+    begin
+      Dec(Depth);
+      if Depth < 0 then Break; { the list is closed }
+    end
+    else if (C = ',') and (Depth = 0) then Inc(Result);
 end;
 
 function TCallResolver.HasLibraryStore: Boolean;
@@ -7674,7 +7734,8 @@ var
     candidate is a forward when it has no heritage and no members and a LATER candidate of the same kind in
     the same file completes it. Answers the one candidate left after dropping forwards, or 0 (still ambiguous,
     or nothing was a forward). AInScopeOnly: consider only candidates the declaring file can see. }
-  function FullDeclOverForward(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean): Int64;
+  { AArity: only a type of so many type parameters counts; 0 = any. }
+  function FullDeclOf(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean; AArity: Integer): Int64;
   var
     Seen: TList<TSymbol>;
     Left: Integer;
@@ -7685,7 +7746,8 @@ var
     try
       for var C: TSymbol in ACands do
         if ((not AInScopeOnly) or CandInScope(AFile, C.FileId))
-           and ((Trim(SymbolById(C.Id).GenericParams) <> '') = ASiteGeneric) then // 150-RS2 (7): not the generic twin
+           and ((Trim(SymbolById(C.Id).GenericParams) <> '') = ASiteGeneric) // 150-RS2 (7): not the generic twin
+           and ((AArity = 0) or (Length(GenericParamNames(SymbolById(C.Id).GenericParams)) = AArity)) then
           Seen.Add(SymbolById(C.Id));
       for var C: TSymbol in Seen do
       begin
@@ -7702,6 +7764,13 @@ var
     finally
       Seen.Free;
     end;
+  end;
+
+  { 2.11: `TTree<K, V>` beside a `TTree<T>` -- where several are left, the number of arguments in the text tells. }
+  function FullDeclOverForward(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean): Int64;
+  begin
+    Result:= FullDeclOf(ACands, AFile, AInScopeOnly, ASiteGeneric, 0);
+    if (Result = 0) and ASiteGeneric then Result:= FullDeclOf(ACands, AFile, AInScopeOnly, True, GenericArgCount(ATypeText));
   end;
 
   { No candidate is in scope: the one global definition (plus its forward, 149-RB1) is a guess by name. FP170 K4:
@@ -7946,7 +8015,7 @@ begin
   if AParentId <= 0 then Exit(nil);
   if FChildCache.TryGetValue(AParentId, Result) then Exit;
   Result:= TList<TSymbol>.Create;
-  Arr   := FStore.FindAllChildSymbols(AParentId);
+  Arr   := WithPlainNames(FStore.FindAllChildSymbols(AParentId));
   for S in Arr do Result.Add(S);
   FChildCache.Add(AParentId, Result);
 end;
@@ -9726,6 +9795,14 @@ begin
       if Matches.Count = 0 then
         for A in AncestorsOf(ATypeSymbolId) do
           if A.Resolved and (A.SymbolId > 0) then AddHelperMethods(A.SymbolId);
+    end;
+    { 4. 2.11: the root that no heritage names }
+    if Matches.Count = 0 then
+    begin
+      Kids:= ChildrenOf(ImplicitRootOf(ATypeSymbolId));
+      if Kids <> nil then
+        for S in NamedOf(Kids, AMethodName) do
+          if S.Kind in METHOD_KINDS then Matches.Add(S);
     end;
 
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
@@ -13085,6 +13162,13 @@ begin
   end;
 end;
 
+{ 2.11: a comma, a closing bracket, a semicolon or a directive follows the name on its line. }
+function EndsValueAt(ALines: TStringList; const ARef: TReference): Boolean;
+begin
+  var After: string:= TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt));
+  Result:= (After <> '') and (CharInSet(After[1], [',', ')', ';']) or After.StartsWith('{$'));
+end;
+
 function TCallResolver.ResolveParenlessRead(const ARef: TReference; out AReason: string): TCallEdge;
 var
   Lines  : TStringList   ;
@@ -13157,14 +13241,16 @@ begin
       scope answers with exactly ONE routine and either that routine is a
       PROCEDURE (it has no value to be read, so a bare read can only be its
       address) or the site is a procedure-value site (ParenlessIsProcValue).
-      An overload set, or a function needing arguments at a value site, stays
-      'not-callable': which routine the source means is not decidable here. }
+      2.11: or the function needs arguments and the value ends behind its name
+      (`Table: array[0..1] of TConv = (ConvFail, ConvInt)`): no call can be meant.
+      An overload set stays 'not-callable': which routine the source means is not
+      decidable here. }
     if (AReason = 'not-callable') and (Matches.Count = 1) then
     begin
       Target:= PickFromMatches(Matches, 0, True, Conf);
       RetType:= SignatureReturnType(Matches[0].Signature);
       if (Target > 0) and (Conf = 'certain')
-         and ((RetType = '') or ParenlessIsProcValue(ARef, Lines, Rcv, RetType)) then
+         and ((RetType = '') or EndsValueAt(Lines, ARef) or ParenlessIsProcValue(ARef, Lines, Rcv, RetType)) then
       begin
         AReason              := 'proc-value';
         Result.TargetSymbolId:= Target;
@@ -13316,13 +13402,14 @@ end;
 { X1: the ELEMENT type text of an array type text, or '' when ATypeText is not
   one this pass reads. `array[0..1] of T` / `packed array of T` / `array of T`
   / `TArray<T>` -> `T`. One subscript of a multi-dimensional `array[a, b] of T`
-  leaves `array[b] of T`. `array of const` answers ''. }
+  leaves `array[b] of T`. The elements of `array of const` are System.TVarRec (2.11). }
 function ArrayElementTypeText(const ATypeText: string): string;
 const
   TARRAY_OPEN = 'TArray<';
   KW_PACKED   = 'packed ';
   KW_ARRAY    = 'array';
   KW_OF       = 'of ';
+  OPEN_CONST_ELEMENT = 'TVarRec';
 var
   T    : string ;
   Rest : string ; // the index types after the first one
@@ -13360,7 +13447,7 @@ begin
   end;
   if not T.StartsWith(KW_OF, True) then Exit;
   Result:= Trim(Copy(T, Length(KW_OF) + 1, MaxInt));
-  if SameText(Result, 'const') then Result:= ''
+  if SameText(Result, 'const') then Result:= OPEN_CONST_ELEMENT
   else if Rest <> '' then Result:= 'array[' + Rest + '] of ' + Result;
 end;
 
@@ -13389,15 +13476,10 @@ begin
   if (Lt <= 0) or not Sig.EndsWith('>') then Exit;
   var Head: string:= Trim(Sig.Substring(0, Lt));
   if not IsValidIdent(Head, True) then Exit; { `Unit1.TBag<Integer>` too }
-  var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Head, AAlias.FileId));
+  { 2.11: with its arguments: `TSync = TSync<string>` names the generic type, not itself }
+  var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Sig, AAlias.FileId));
   if (Decl.Id <= 0) or (Decl.Kind = skTypeAlias) or (Decl.GenericParams = '') then Exit;
-  var Depth: Integer:= 0;
-  var Arity: Integer:= 1;
-  for var C: Char in Sig.Substring(Lt + 1, Sig.Length - Lt - 2) do
-    if C = '<' then Inc(Depth)
-    else if C = '>' then Dec(Depth)
-    else if (C = ',') and (Depth = 0) then Inc(Arity);
-  if Arity = Length(GenericParamNames(Decl.GenericParams)) then Result:= Decl.Id;
+  if GenericArgCount(Sig) = Length(GenericParamNames(Decl.GenericParams)) then Result:= Decl.Id;
 end;
 
 { X1: split a receiver at its TOP-LEVEL dots only -- `A[I.J].K` is the two
@@ -16000,15 +16082,14 @@ begin
   end;
 end;
 
-function TCallResolver.UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+function TCallResolver.NameNearerThanUnit(const ARef: TReference; const AReceiver: string): Boolean;
 var
   First   : string         ;
-  Key     : string         ;
   ClassId : Int64          ;
   WithType: Int64          ;
   WithKind: TWithMemberKind;
 begin
-  Result:= 0;
+  Result:= True;
   { A nearer VALUE spelled like the unit's first segment is what the compiler
     reads -- a local of an unindexed type reaches here with TypeId = 0 all the
     same, and binding its member to the unit's declaration would be a wrong fact. }
@@ -16027,8 +16108,14 @@ begin
     the with scope left UNDECIDED, which is exactly the TypeId the unit rungs
     take, so without this test an untypable target's member spelled like a unit
     would be bound to that unit's declaration. }
-  if WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, First, WithType, WithKind) <> wvNone then Exit;
-  Key:= LowerCase(AReceiver);
+  Result:= WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, First, WithType, WithKind) <> wvNone;
+end;
+
+function TCallResolver.UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+begin
+  Result:= 0;
+  if NameNearerThanUnit(ARef, AReceiver) then Exit;
+  var Key: string:= LowerCase(AReceiver);
   if not FUnitFileOf.TryGetValue(Key, Result) then
   begin
     Result:= UnitNameToFileId(AReceiver);
@@ -16938,7 +17025,8 @@ begin
     if ScopeNamesGeneric(ADeclScope, Lc) or ScopeNamesGeneric(ASiteScope, Lc) then Exit(False);
     var AtSite: Int64:= ResolveTypeNameToSymbol(Name, ASiteFile);
     if AtSite <> ResolveTypeNameToSymbol(Name, ADeclFile) then Exit(False);
-    if (AtSite = 0) and FNameToCands.ContainsKey(Lc.Substring(Lc.LastDelimiter('.') + 1)) then Exit(False);
+    { 2.11: a project copy of the library unit declares no other type than the library: TObjectList<TRow> is the same at both }
+    if (AtSite = 0) and ProjectDeclaresTypeName(Lc.Substring(Lc.LastDelimiter('.') + 1)) then Exit(False);
   end;
 end;
 
@@ -18883,6 +18971,8 @@ var
   Count: Integer         ;
   Anc  : TTypeAncestor   ;
   DropGen: Boolean       ;
+  NeedGen: Boolean       ;
+  SiteArgs: Integer      ;
 
   { 150-RS2 (7) / 150-RB2-d: ORM3 IuMicObject.pas declares `IDataService = interface;`, `IDataService<I> =
     interface;` and both full declarations -- four candidates of one name, so every use declined (443 of the
@@ -18902,7 +18992,7 @@ var
       begin
         var P: Integer:= ASite.StartCol + Length(ASite.NameText);
         while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-        Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+        Result:= if (P <= Length(L)) and (L[P] = '<') and (Copy(L, P, 2) <> '<>') and (Copy(L, P, 2) <> '<=') then 1 else 0; { 2.11: `<>` compares }
       end;
     end;
   end;
@@ -18913,6 +19003,29 @@ var
   function GenericTwinOfBuiltin(AId: Int64): Boolean;
   begin
     Result:= DropGen and (Trim(SymbolById(AId).GenericParams) <> '');
+  end;
+
+  { 2.11: TArray<Integer> never names a type without parameters (the class Spring.TArray): the search goes on past it. }
+  function WrongTwin(AId: Int64): Boolean;
+  begin
+    if not NeedGen then Exit(GenericTwinOfBuiltin(AId));
+    var Params: Integer:= Length(GenericParamNames(SymbolById(AId).GenericParams));
+    Result:= (Params = 0) or ((SiteArgs > 0) and (Params <> SiteArgs));
+  end;
+
+  { 2.11: how many arguments the site gives; 0 when the list does not close on its line. }
+  function SiteArgCount: Integer;
+  begin
+    var Text: string:= Copy(Lines[ARef.StartLine - 1], ARef.StartCol, MaxInt);
+    var Depth: Integer:= 0;
+    for var I: Integer:= 1 to Length(Text) do
+      if Text[I] = '<' then Inc(Depth)
+      else if Text[I] = '>' then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Exit(GenericArgCount(Copy(Text, 1, I)));
+      end;
+    Result:= 0;
   end;
 
   { 1.71 LOOKUPSPEED: FindChildOfKind(AParentId, the name, TYPE_LIKE, False).Id, answered from the name's own
@@ -18926,6 +19039,13 @@ var
   begin
     Result:= 0;
     if not FNameToCands.TryGetValue(Lc, Named) then Exit;
+    { 2.11: `TFoo` and `TFoo<T>` of one parent are two types: the site with `<` names the second, its forward last }
+    if NeedGen then
+    begin
+      for var S: TSymbol in Named do
+        if (S.ParentId = AParentId) and not WrongTwin(S.Id) and ((Result = 0) or not IsOneLineForward(SymbolById(S.Id))) then Result:= S.Id;
+      Exit;
+    end;
     for var I: Integer:= 0 to Named.Count - 1 do
       if Named.List[I].ParentId = AParentId then
       begin
@@ -18974,7 +19094,7 @@ var
       var OwnerId: Int64:= T.ParentId;
       var IncH: TIncludeHostRow;
       if (OwnerId <= 0) and FIncHost.TryGetValue(T.FileId, IncH) then OwnerId:= IncH.HostUnitId;  { 152c RINC }
-      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) or GenericTwinOfBuiltin(T.Id) then Continue;
+      if (T.Kind not in TYPE_LIKE) or (OwnerId <= 0) or WrongTwin(T.Id) then Continue;
       { v151 INC: a forward and the declaration that completes it are one type -- count the full one. }
       if (T.ParentId > 0) and IsOneLineForward(T) and (FindChildOfKind(T.ParentId, T.Name, [T.Kind]).Id <> T.Id) then Continue;
       var Owner: TSymbol:= SymbolById(OwnerId);
@@ -18994,8 +19114,10 @@ begin
   try
   Result := 0;
   AReason:= BareReadSite(ARef, Lines, Rcv);
-  DropGen:= FNameToCands.ContainsKey(LowerCase(ARef.NameText)) and IsSystemBuiltinTypeName(LowerCase(ARef.NameText))
-            and (SiteGenericAt(ARef, Lines) = 0); { 1.67 PTR167 }
+  var SiteGen: Integer:= if FNameToCands.ContainsKey(LowerCase(ARef.NameText)) then SiteGenericAt(ARef, Lines) else -1;
+  DropGen:= (SiteGen = 0) and IsSystemBuiltinTypeName(LowerCase(ARef.NameText)); { 1.67 PTR167 }
+  NeedGen:= SiteGen = 1;
+  SiteArgs:= if NeedGen then SiteArgCount else 0;
   if (AReason = '') and (Rcv <> '') then AReason:= 'qualified';
   if (AReason = 'qualified') and (Rcv <> '') then
   begin
@@ -19031,7 +19153,7 @@ begin
             Result:= ChildType(Anc.SymbolId);
             if Result > 0 then Break;
           end;
-      if (Result > 0) and GenericTwinOfBuiltin(Result) then Result:= 0; { 1.67 PTR167: look further out }
+      if (Result > 0) and WrongTwin(Result) then Result:= 0; { 1.67 PTR167: look further out }
       Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
     end;
   end;
@@ -19042,7 +19164,7 @@ begin
     Count:= 0;
     for S in Cands do
       if (S.FileId <> ARef.FileId) and DeclInRefUnit(S.FileId, ARef.FileId) and IsUnitLevelDecl(SymbolById(S.Id))
-         and not GenericTwinOfBuiltin(S.Id) then
+         and not WrongTwin(S.Id) then
       begin
         Inc(Count);
         Result:= S.Id;
@@ -19058,7 +19180,7 @@ begin
     if FNameToCands.TryGetValue(Lc, Cands) then
       for S in Cands do
         if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
-           and not GenericTwinOfBuiltin(S.Id) then
+           and not WrongTwin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then
@@ -19073,7 +19195,7 @@ begin
       var Ids: TArray<Int64>:= [];
       for S in Cands do
         if (S.FileId <> ARef.FileId) and CandInScope(ARef.FileId, S.FileId) and not CopyArityMismatch(S, SiteG)
-           and not GenericTwinOfBuiltin(S.Id) then
+           and not WrongTwin(S.Id) then
         begin
           Full:= SymbolById(S.Id);
           if SameText(Full.Section, 'interface') and IsUnitLevelDecl(Full) then Ids:= Ids + [S.Id];
@@ -19960,6 +20082,20 @@ begin
     routine; the routine bound INTO the slot is indirect_edges' job). }
   if (Result.TargetSymbolId = 0) and BindProceduralSlot(ACallRef, Rcv, TypeId, Result) then Exit;
 
+  { 4e. 2.11: `Lib.Trees.TNode` before a dot -- a type of this index behind the name of its unit. The identity only. }
+  var BehindUnit: Boolean:= (Result.TargetSymbolId = 0) and (TypeId = 0) and SameText(ACallRef.Kind, 'member-access');
+  BehindUnit:= BehindUnit and IsValidIdent(Rcv, True) and FNameToCands.ContainsKey(LowerCase(ACallRef.NameText));
+  if BehindUnit and (UnshadowedUnitFile(ACallRef, Rcv) > 0) then
+  begin
+    var Why: string;
+    Result.TargetSymbolId:= LookupTypeName(ACallRef, Why);
+    if Result.TargetSymbolId > 0 then
+    begin
+      Result.Confidence:= 'certain';
+      Result.ValueOnly := True;
+      Exit;
+    end;
+  end;
 
   // 5. v21 CROSS-DB, and it runs LAST for a reason: only a call this index could
   // not resolve locally is offered to another index. A local answer always wins,
@@ -19997,7 +20133,9 @@ begin
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else if not BindCompilerName(ACallRef, Rcv, Result) { 2.2 X3 / X4: a namespace segment, a System intrinsic }
-            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) then { 2.2 X6 (c): `Length(S)` }
+            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) { 2.2 X6 (c): `Length(S)` }
+            and not (SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) and BindLibraryTypeName(ACallRef, Rcv, Result))
+            and not (SameText(ACallRef.Kind, 'member-access') and (Rcv <> '') and BindLibraryTypeName(ACallRef, Rcv, Result)) then
       KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     MarkLibraryMemberCall(ACallRef, Result);
@@ -20238,6 +20376,26 @@ end;
 function TCallResolver.OracleStats: TOracleStats;
 begin
   Result:= FOracle.Stats;
+end;
+
+function TCallResolver.ImplicitRootOf(ATypeId: Int64): Int64;
+var
+  Roots: TList<TSymbol>;
+begin
+  Result:= 0;
+  if not FNameToCands.TryGetValue(LowerCase(IMPLICIT_ROOT_CLASS), Roots) then Exit;
+  var Root : Int64:= SystemDeclOf(Roots);
+  var Cur  : Int64:= ATypeId;
+  var Depth: Integer:= 0;
+  while (Root > 0) and (Cur > 0) and (Cur <> Root) and (Depth < MAX_LEXICAL_DEPTH) do
+  begin
+    Inc(Depth);
+    var Cls: TSymbol:= SymbolById(Cur);
+    if (Cls.Kind <> skClass) or Cls.IsHelper then Exit;
+    var Anc: TArray<TTypeAncestor>:= AncestorsOf(Cur);
+    if (Length(Anc) = 0) or (Anc[0].Ordinal <> 0) or (Anc[0].Resolved and (SymbolById(Anc[0].SymbolId).Kind = skInterface)) then Exit(Root);
+    Cur:= if Anc[0].Resolved then Anc[0].SymbolId else 0;
+  end;
 end;
 
 function TCallResolver.FirstUnresolvedAncestorName(ATypeId: Int64): string;
@@ -20530,7 +20688,20 @@ begin
     project type here. When the project's own rungs could not answer a member of it, the oracle answers
     from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
     TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
-  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
+  var Asked: TRcvTypeText:= AText;
+  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then
+  begin
+    { 2.11: the text may be an alias of this index (`TRows = TObjectList<TRow>`), which the library does not know }
+    var Alias: TSymbol:= SymbolById(ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId));
+    if (Alias.Kind = skTypeAlias) and not FCopyFiles.ContainsKey(Alias.FileId) and IsPlainTypeRef(Trim(Alias.Signature)) then
+    begin
+      Asked.Text    := Trim(Alias.Signature);
+      Asked.Args    := '';
+      Asked.DeclFile:= Alias.FileId;
+      Asked.DeclLine:= Alias.StartLine;
+    end;
+    ProjId:= 0;
+  end;
   { 2.3 XRES23H: the receiver IS a type name the project declares too, taken as the project's type although the
     site's scope names the LIBRARY's (the unit used last, LibraryTypeInScope) -- the library type answers, a visible
     library helper of it first (ORM3 CLIENT Blueprint4 `TArray.Add<T>`, ArrayHelper.TArrayHelper). }
@@ -20573,25 +20744,25 @@ begin
       interface uses, then the implementation uses written before the declaration, in source order. }
     var PfDecl: Int64:= ProfBegin(cpsDeclUses); { 151 PF: was a GetUnitUsesForFile read per ref }
     var DeclUses: TArray<string>:= [];
-    if AText.DeclFile > 0 then
+    if Asked.DeclFile > 0 then
     begin
       var Impl: TArray<string>:= [];
       DeclUses:= ['system', 'sysinit'];
       var FileUses: TArray<TUnitUse>;
-      if not FDeclFileUses.TryGetValue(AText.DeclFile, FileUses) then
+      if not FDeclFileUses.TryGetValue(Asked.DeclFile, FileUses) then
       begin
-        FileUses:= FStore.GetUnitUsesForFile(AText.DeclFile);
-        FDeclFileUses.Add(AText.DeclFile, FileUses);
+        FileUses:= FStore.GetUnitUsesForFile(Asked.DeclFile);
+        FDeclFileUses.Add(Asked.DeclFile, FileUses);
       end;
       for var U: TUnitUse in FileUses do
         if U.Section <> uusImplementation then DeclUses:= DeclUses + [LowerCase(U.UnitName)]
-        else if (U.OriginPath = '') and (U.StartLine < AText.DeclLine) then Impl:= Impl + [LowerCase(U.UnitName)];
+        else if (U.OriginPath = '') and (U.StartLine < Asked.DeclLine) then Impl:= Impl + [LowerCase(U.UnitName)];
       DeclUses:= DeclUses + Impl;
     end;
     ProfEnd(cpsDeclUses, PfDecl);
     FOracle.DeclUses:= DeclUses;
     try
-      Exit(InHelperScope(FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind,
+      Exit(InHelperScope(FOracle.Bind(Asked.Text + Asked.Args, Asked.Pending, ACallRef.NameText, Kind,
         FileUsesUnits(ACallRef.FileId), Reason)));
     finally
       FOracle.DeclUses:= nil;
@@ -20653,14 +20824,18 @@ end;
 
 const
   { 2.2 X4: compiler intrinsics written as `System.Name` that System.pas declares nowhere (compiler magic).
-    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it. }
-  SYSTEM_INTRINSICS: array[0..53] of string = (
-    'Abs', 'Addr', 'Assert', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement', 'AtomicExchange',
-    'AtomicIncrement', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose',
-    'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High', 'Inc',
-    'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd',
-    'Ord', 'Pi', 'Pred', 'ReturnAddress', 'Round', 'SetLength', 'SetString', 'SizeOf', 'Slice', 'Sqr', 'Str',
-    'Succ', 'Swap', 'Trunc', 'TypeHandle', 'TypeInfo', 'Val');
+    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it.
+    2.11: with the file, memory, console and variant routines the compiler knows. }
+  SYSTEM_INTRINSICS: array[0..89] of string = (
+    'Abs', 'Addr', 'Append', 'Assert', 'Assign', 'AssignFile', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement',
+    'AtomicExchange', 'AtomicIncrement', 'BlockRead', 'BlockWrite', 'Break', 'Chr', 'Close', 'CloseFile', 'Concat',
+    'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose', 'Eof', 'Eoln', 'Erase', 'Exclude', 'Exit', 'FilePos',
+    'FileSize', 'FillChar', 'Finalize', 'FreeMem', 'GetDir', 'GetMem', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi',
+    'High', 'Inc', 'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low',
+    'MulDivInt64', 'New', 'Odd', 'Ord', 'Pi', 'Pred', 'Ptr', 'Read', 'Readln', 'ReallocMem', 'Rename', 'Reset',
+    'ReturnAddress', 'Rewrite', 'Round', 'RunError', 'Seek', 'SeekEof', 'SeekEoln', 'SetLength', 'SetString',
+    'SetTextBuf', 'SizeOf', 'Slice', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'Truncate', 'TypeHandle', 'TypeInfo',
+    'TypeOf', 'Val', 'VarArrayRedim', 'VarCast', 'VarClear', 'VarCopy', 'Write', 'Writeln');
 
 function TCallResolver.BindCompilerName(const ACallRef: TReference; const ARcv: string;
   var AEdge: TCallEdge): Boolean;
@@ -20695,6 +20870,16 @@ end;
 { 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
   intrinsic; any other unresolved unit may. }
 function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+
+  { 2.11: a unit the library index holds declares what its rows say; one that no index holds may declare anything. }
+  function LibraryUnitMayDeclare(const AUnit: string): Boolean;
+  var
+    AllOverload: Boolean;
+  begin
+    Result:= not FOracle.NamesLibraryUnit(AUnit) or FOracle.UnitDeclaresName(AUnit, ACallRef.NameText, AllOverload)
+      or FOracle.UnitDeclaresType(AUnit, ACallRef.NameText);
+  end;
+
 begin
   Result:= False;
   if (AEdge.TargetSymbolId <> 0) or not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
@@ -20705,18 +20890,39 @@ begin
   var Lc: string:= LowerCase(Name);
   { an ancestor the index does not hold, or a member of the chain, may own the name }
   if (ATypeId > 0) and (SymbolById(ATypeId).Kind not in [skUnit, skProgram, skPackage])
-     and ((FirstUnresolvedAncestorName(ATypeId) <> '') or ChainDeclaresName(ATypeId, Name)) then Exit;
+     and (((FirstUnresolvedAncestorName(ATypeId) <> '') and not LibraryProvesAbsent(ATypeId, Name)) or ChainDeclaresName(ATypeId, Name)) then Exit;
   var Host: Int64:= RefUnitFile(ACallRef.FileId);
   if UnitDeclares(Host, Lc, True) then Exit;
   for var Slot: TUsesSlot in UsesSlotsOf(Host) do
   begin
     var Declares: Boolean:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
-                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc);
+                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc) and LibraryUnitMayDeclare(Slot.Name);
     if Declares then Exit;
   end;
   AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
   AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
   Result:= True;
+end;
+
+function TCallResolver.BindLibraryTypeName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
+var
+  WithType: Int64          ;
+  WithKind: TWithMemberKind;
+begin
+  Result:= HasLibraryStore;
+  if not Result then Exit;
+  Result:= if ARcv = '' then
+    WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone
+  else
+    IsDottedIdent(ARcv) and FOracle.NamesLibraryUnit(ARcv) and not NameNearerThanUnit(ACallRef, ARcv);
+  if not Result then Exit;
+  var Kind: string;
+  var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind);
+  Result:= Target <> '';
+  if not Result then Exit;
+  AEdge.ExternalTarget      := Target;
+  AEdge.ExternalKind        := Kind;
+  AEdge.ReceiverTypeSymbolId:= 0;
 end;
 
 function TCallResolver.UsedUnitValueWinner(const ACallRef: TReference): Int64;
@@ -20828,13 +21034,42 @@ begin
   end;
 end;
 
+function TCallResolver.UnitReaches(ASiteFileId, ADeclFileId: Int64): Boolean;
+begin
+  Result:= DeclInRefUnit(ADeclFileId, ASiteFileId) or CandInScope(ASiteFileId, ADeclFileId);
+  if Result then Exit;
+  { the uses clause names the unit of the declaration, though the index did not match the two }
+  var UnitLc: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(UnitFileOfDecl(ADeclFileId))), ''));
+  for var U: string in FileOwnUses(ASiteFileId) do
+    if (U = UnitLc) or UnitLc.EndsWith('.' + U) then Exit(True);
+end;
+
+function TCallResolver.DeclReaches(ASiteFileId: Int64; const ADecl: TSymbol): Boolean;
+begin
+  Result:= DeclInRefUnit(ADecl.FileId, ASiteFileId)
+    or (IsUnitLevelDecl(ADecl) and not SameText(ADecl.Section, 'implementation') and UnitReaches(ASiteFileId, ADecl.FileId));
+end;
+
 function TCallResolver.ProjectDeclaresBare(const ASite: TReference; const AName: string): Boolean;
+
+  function AnyReaches(AMap: TObjectDictionary<string, TList<TSymbol>>; const ALc: string): Boolean;
+  var
+    L: TList<TSymbol>;
+  begin
+    Result:= False;
+    if AMap.TryGetValue(ALc, L) then
+      for var S: TSymbol in L do
+        if DeclReaches(ASite.FileId, SymbolById(S.Id)) then Exit(True);
+  end;
+
 var
-  ClassId: Int64;
+  ClassId: Int64                ;
+  E      : TList<TEnumValueDecl>;
 begin
   var Lc: string:= LowerCase(AName);
-  Result:= FNameToCands.ContainsKey(Lc) or FNameToUnitValues.ContainsKey(Lc) or FNameToRoutines.ContainsKey(Lc)
-    or FNameToEnumValues.ContainsKey(Lc);
+  Result:= AnyReaches(FNameToCands, Lc) or AnyReaches(FNameToUnitValues, Lc) or AnyReaches(FNameToRoutines, Lc);
+  if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
+    for var V: TEnumValueDecl in E do Result:= Result or UnitReaches(ASite.FileId, V.FileId);
   if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
   Result:= RoutineDeclaresName(ASite, AName)
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, AName, ClassId);
@@ -20891,12 +21126,20 @@ begin
 end;
 
 { 1.67 TYU1B. The contract lives on the declaration. }
-function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference): Boolean;
+function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference; ASiteGeneric: Integer): Boolean;
 
-  { A declaration counts unless a project copy holds it and the site is outside that unit. }
-  function Counts(ADeclFileId: Int64): Boolean;
+  { A declaration counts in its own unit, and where that unit is used unless a project copy holds it. }
+  function FileCounts(ADeclFileId: Int64): Boolean;
   begin
-    Result:= not FCopyFiles.ContainsKey(ADeclFileId) or DeclInRefUnit(ADeclFileId, ASite.FileId);
+    Result:= UnitReaches(ASite.FileId, ADeclFileId) and (not FCopyFiles.ContainsKey(ADeclFileId) or DeclInRefUnit(ADeclFileId, ASite.FileId));
+  end;
+
+  { 2.11: `T<X>` names no type without parameters. }
+  function Counts(const ADecl: TSymbol): Boolean;
+  begin
+    var Full: TSymbol:= SymbolById(ADecl.Id);
+    if (ASiteGeneric = 1) and (Full.Kind in [skClass, skInterface, skRecord, skTypeAlias]) and (Trim(Full.GenericParams) = '') then Exit(False);
+    Result:= FileCounts(ADecl.FileId) and DeclReaches(ASite.FileId, Full);
   end;
 
   function AnyCounts(AMap: TObjectDictionary<string, TList<TSymbol>>; const ALc: string): Boolean;
@@ -20905,7 +21148,7 @@ function TCallResolver.ProjectDeclaresTypeAtSite(const ASite: TReference): Boole
   begin
     Result:= False;
     if AMap.TryGetValue(ALc, L) then
-      for var S: TSymbol in L do Result:= Result or Counts(S.FileId);
+      for var S: TSymbol in L do Result:= Result or Counts(S);
   end;
 
 var
@@ -20915,7 +21158,7 @@ begin
   var Lc: string:= LowerCase(ASite.NameText);
   Result:= AnyCounts(FNameToCands, Lc) or AnyCounts(FNameToUnitValues, Lc) or AnyCounts(FNameToRoutines, Lc);
   if not Result and FNameToEnumValues.TryGetValue(Lc, E) then
-    for var V: TEnumValueDecl in E do Result:= Result or (not V.Scoped and Counts(V.FileId));  { E14: a scoped value hides no bare name }
+    for var V: TEnumValueDecl in E do Result:= Result or (not V.Scoped and FileCounts(V.FileId));  { E14: a scoped value hides no bare name }
   if Result or (ASite.EnclosingSymbolId <= 0) then Exit;
   Result:= RoutineDeclaresName(ASite, ASite.NameText)
     or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ASite.NameText, ClassId);
@@ -20988,6 +21231,8 @@ begin
 end;
 
 function TCallResolver.ResolveLibraryRead(const ARef: TReference; out AExternalKind: string): string;
+const
+  SYSTEM_CONSTANTS: array[0..2] of string = ('MaxInt', 'MaxLongint', 'Pi');
 var
   Lines  : TStringList    ;
   Rcv    : string         ;
@@ -21044,6 +21289,33 @@ begin
       FOracle.SiteUses:= nil;
     end;
   end;
+  { 2.11: `TStringList.Create`, `X is TButton`: no value or routine of the name is visible, a library type is. A library member
+    of the enclosing class that is neither, which Kind tells, is nearer. }
+  if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and SameText(ARef.Kind, 'read') then
+  begin
+    Result:= ResolveLibraryTypeUse(ARef, AExternalKind);
+    if Result <> '' then
+    begin
+      Inc(FLibReadStats.Types);
+      Exit;
+    end;
+  end;
+  var Unknown: Boolean:= (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind));
+  { 2.11: constants the compiler knows and System.pas does not spell out }
+  if Unknown and MatchText(ARef.NameText, SYSTEM_CONSTANTS) then
+  begin
+    Result       := 'System.' + SYSTEM_CONSTANTS[IndexText(ARef.NameText, SYSTEM_CONSTANTS)];
+    AExternalKind:= EXTERNAL_KIND_VALUE;
+    Inc(FLibReadStats.Values);
+    Exit;
+  end;
+  if Unknown and SameText(ARef.Kind, 'read') and NamesUsedUnit(ARef, Lines) then
+  begin
+    Result       := ARef.NameText;
+    AExternalKind:= EXTERNAL_KIND_NAMESPACE;
+    Inc(FLibReadStats.UnitNames);
+    Exit;
+  end;
   if Result = '' then
   begin
     Inc(FLibReadStats.Declined);
@@ -21093,6 +21365,16 @@ begin
   else Inc(FLibReadStats.ProcValues);
 end;
 
+function TCallResolver.NamesUsedUnit(const ARef: TReference; ALines: TStringList): Boolean;
+begin
+  Result:= False;
+  if not TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt)).StartsWith('.')
+     or NameNearerThanUnit(ARef, ARef.NameText) then Exit;
+  var Lc: string:= LowerCase(ARef.NameText);
+  for var U: string in FileOwnUses(ARef.FileId) + ['system'] do
+    if (U = Lc) or U.StartsWith(Lc + '.') or U.EndsWith('.' + Lc) then Exit(True);
+end;
+
 function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
 const
   LOCAL_TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
@@ -21112,7 +21394,8 @@ var
       Inc(Depth);
       if NamesGenericParam(Cur.GenericParams, Lc)
          or ((Cur.Kind in METHOD_KINDS) and LocalDeclNamesOf(Cur.Id, ARef.FileId).Contains('|' + Lc + '|'))
-         or (FindChildOfKind(Cur.Id, ARef.NameText, LOCAL_TYPE_KINDS, False).Id > 0) then Exit(True);
+         { 2.11: not the unit itself: ProjectDeclaresTypeAtSite has decided its declarations, with their parameters }
+         or ((Cur.ParentId > 0) and (FindChildOfKind(Cur.Id, ARef.NameText, LOCAL_TYPE_KINDS, False).Id > 0)) then Exit(True);
       Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
     end;
     Result:= False;
@@ -21126,7 +21409,7 @@ var
     if not SameText(Copy(L, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit(-1);
     var P: Integer:= ARef.StartCol + Length(ARef.NameText);
     while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-    Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+    Result:= if (P <= Length(L)) and (L[P] = '<') and (Copy(L, P, 2) <> '<>') and (Copy(L, P, 2) <> '<=') then 1 else 0; { 2.11: `<>` compares }
   end;
 
 begin
@@ -21142,7 +21425,7 @@ begin
     var Why: string:= BareReadSite(ARef, Lines, Rcv);
     Open:= ((Why = '') and (Rcv = '')) or ((Why = 'qualified') and IsIdentChain([Rcv]));
   end;
-  if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef) or DeclaredInScope)) then Exit;
+  if not Open or ((Rcv = '') and (ProjectDeclaresTypeAtSite(ARef, SiteGeneric) or DeclaredInScope)) then Exit;
   { 1.69 PERF-INDEX: a qualifier no library unit is named ('FList.Count', 'Self.Caption') cannot bind -- BindTypeName
     keeps only candidates of that unit -- so the oracle is not asked (64k of 160k DL type-use sites). }
   if (Rcv <> '') and not FOracle.NamesLibraryUnit(Rcv) then Exit;

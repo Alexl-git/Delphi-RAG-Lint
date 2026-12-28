@@ -258,7 +258,7 @@ begin
     FRec.Add('project index exit 0', TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.P('proj.sqlite')]).ExitCode = 0,
       'the project index failed');
     var All: string:= TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.P('proj.sqlite'), '--library-db', Fx.P('lib.sqlite'), '--no-reindex', '--enable',
-      RULE_NIL + ',' + RULE_MIDDLE + ',' + RULE_LOCAL, '--json']).StdOut;
+      RULE_NIL + ',' + RULE_MIDDLE + ',' + RULE_LOCAL + ',field-name-prefix', '--json']).StdOut;
     var Finds: TArray<TTwinFind>:= TTwinKit.FindsOf(All);
 
     for var Shape: string in NIL_SILENT do

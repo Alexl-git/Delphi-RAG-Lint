@@ -45,7 +45,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
@@ -109,6 +109,9 @@ type
     /// <summary>2.7 ORMBIN27: on writes the public base units that are absent (--base-units on|off); the same verbs. '' = the
     /// repository setting base_units, else off. SaveSetting saves it.</summary>
     BaseUnits: string;
+    /// <summary>2.11: on puts one statement behind then, else and do between begin and end (--begin-end on|off); the same verbs.
+    /// '' = the repository setting begin_end, else off. SaveSetting saves it.</summary>
+    BeginEnd: string;
     /// <summary>2.9: stored field events in the generated units (--field-events on|off); gen-orm, update-orm, gen-dataservice.
     /// feLeave = not given: no event code is added, and what a unit has stays.</summary>
     FieldEvents: TFieldEventMode;
@@ -216,19 +219,16 @@ const
   { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
   SUB_ADOPT_NAME = 'adopt-regions';
 
-{ 1.67 ORM167 (ORMGEN7): the dl:ok markers the DI units carry for the findings that are right to stay -- the client
-  unit keeps the name ORM3's CLIENT project lists it under (DIContainerConfig_Client in 'uDIContainerConfig_Client.PAS',
-  TableTools C_DIContainerName_Client), and RegisterDependenciesServer holds two registrations per table, so a large
-  repository passes method-too-long (body = header line to its end; line) }
-procedure MarkDIUnits(pServer, pClient: TStringList);
+{ 1.67 ORM167 (ORMGEN7): the dl:ok marker the server DI unit carries for the finding that is right to stay --
+  RegisterDependenciesServer holds two registrations per table, so a large repository passes method-too-long
+  (body = header line to its end; line). 2.11: the client unit has the name of its file and needs none (a unit
+  DIContainerConfig_Client in uDIContainerConfig_Client.PAS does not compile, E1038) }
+procedure MarkDIUnit(pServer: TStringList);
 const
-  REVIEWED = 'REVIEWED by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
+  REVIEWED = 'REVIEWED 2026-12-27 by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
 var
   I, Header: Integer;
 begin
-  pClient[0]:= pClient[0].TrimRight + Format('  // dl:ok unit-name-matches-file@%s -- %sthe ORM3 CLIENT project lists the unit ' +
-    'as %s in ''%s%s%s''; renaming it would break that project', [TReviewMarkers.HashWindow(pClient.ToStringArray, 0), REVIEWED,
-    DI_UNIT_CLIENT, ORM_PAS_PREFIX, DI_UNIT_CLIENT, ORM_FILE_EXT]);
   Header:= -1;
   for I:= 0 to pServer.Count - 1 do
     if pServer[I].Trim = 'procedure RegisterDependenciesServer;' then
@@ -252,6 +252,7 @@ begin
   DIText.Add('                      '               );
   DIText.Add('interface             '               );
   DIText.Add('                      '               );
+  DIText.Add('/// <summary>Registers every data service, every data class and what they need in GlobalContainer, then builds it.</summary>');
   DIText.Add('procedure RegisterDependenciesServer;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
@@ -269,10 +270,11 @@ end;
 
 procedure GenerateDIClientObjectStart(DIText: TStringList);  // dl:ok param-name-prefix@5f3a -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
-  DIText.Add('unit ' + DI_UNIT_CLIENT + ';');
+  DIText.Add('unit ' + ORM_PAS_PREFIX + DI_UNIT_CLIENT + ';');
   DIText.Add('                      '               );
   DIText.Add('interface             '               );
   DIText.Add('                      '               );
+  DIText.Add('/// <summary>The place to register the client data services; each needs the pipe connection of its owner.</summary>');
   DIText.Add('procedure RegisterDependenciesClient;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
@@ -329,14 +331,18 @@ begin
   DITextClient.Add       ('end.'                                                                            );
 end;
 
-{ v160 ORMGEN3 item 7: where a base unit already is -- the first folder holding <unit>.PAS, else 'the index' when
-  the resolver places its class in a unit; '' = absent (plan it) }
+{ v160 ORMGEN3 item 7: where a base unit already is -- the first folder holding <unit>.PAS, else its file when the resolver places
+  its class in a unit ('the index' when it does not know the file); '' = absent (plan it) }
 function BaseUnitWhere(const pUnit, pClass: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver): string;
 begin
   for var D: string in pDirs do
     if (D <> '') and TFile.Exists(TPath.Combine(D, pUnit + ORM_FILE_EXT)) then
       Exit(TPath.Combine(D, pUnit + ORM_FILE_EXT));
-  Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
+  if not Assigned(pResolver) or (pResolver(pClass) = '') then
+    Exit('');
+  Result:= pResolver(ORM_UNIT_FILE_QUERY + pUnit);
+  if Result = '' then
+    Result:= 'the index';
 end;
 
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@5ded, data-clump@0574 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-parameters 11, the reason stands; REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
@@ -366,7 +372,7 @@ begin
   DITextClient:= TStringList.Create;
   DIText2Client:= TStringList.Create;
   try
-    CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm);
+    CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm, pResolver);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
@@ -398,7 +404,7 @@ begin
     begin
       FinishServerDI(DIText, DIText2);
       FinishClientDI(DITextClient, DIText2Client);
-      MarkDIUnits(DIText, DITextClient);
+      MarkDIUnit(DIText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
     end;
@@ -429,6 +435,7 @@ begin
     end;
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
+    PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -512,7 +519,7 @@ function UncheckedBase(const pOptions: TOrmVerbOptions): string;
 begin
   Result:= '';
   if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) or (SameText(pOptions.Sub, 'update-orm') and (ofoKeepOld not in pOptions.Form)) then
-    Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form);
+    Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form, pOptions.Resolver);
 end;
 
 procedure ReportPlan(const pOptions: TOrmVerbOptions; const pPlan: TArray<TOrmFileChange>;
@@ -660,6 +667,12 @@ begin
   if pOptions.StreamForm = '' then
     pOptions.StreamForm:= GetRepoMeta(pConn, ORM_STREAM_FORM_META_KEY);
   pOptions.Form:= OrmFormOptions(pOptions.StreamForm, pOptions.BaseUnits);
+  if pOptions.BeginEnd = '' then
+    pOptions.BeginEnd:= GetRepoMeta(pConn, ORM_BEGIN_END_META_KEY);
+  if (pOptions.BeginEnd <> '') and not MatchText(pOptions.BeginEnd, [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF]) then
+    raise EOrmFormError.CreateFmt('--begin-end takes %s or %s, not %s', [ORM_BASE_UNITS_ON, ORM_BASE_UNITS_OFF, pOptions.BeginEnd]);
+  if SameText(pOptions.BeginEnd, ORM_BASE_UNITS_ON) then
+    Include(pOptions.Form, ofoBeginEnd);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
     as NULL, where the legacy one ends in an error }
   if ofoPublicBase in pOptions.Form then
@@ -687,6 +700,7 @@ begin
     StreamForm:= ORM_STREAM_FORM_BINARY;
   Store(ORM_STREAM_FORM_META_KEY, StreamForm, '');
   Store(ORM_BASE_UNITS_META_KEY, pOptions.BaseUnits, ORM_BASE_UNITS_OFF);
+  Store(ORM_BEGIN_END_META_KEY, pOptions.BeginEnd, ORM_BASE_UNITS_OFF);
 end;
 
 { 2.6 ORMBIND26: --save stores what the run was given -- the timestamp routine (update-orm, gen-dataservice) and the domain
@@ -821,6 +835,8 @@ begin
           if not PlanVerb(Conn, Opts, Tables, Binds, Skipped, Plan, pOut) then
             Exit;
           PlanEvents(Conn, Opts, Binds, Plan, Skipped);
+          if ofoBeginEnd in Opts.Form then
+            Plan:= OrmBeginEndPlan(Plan, SameText(Opts.Sub, 'update-orm'));
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           NameOlderForm(Opts, Plan, pOut);
           ReportPlan(Opts, Plan, Skipped, pOut);

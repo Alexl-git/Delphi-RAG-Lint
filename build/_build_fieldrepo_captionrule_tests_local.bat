@@ -1,7 +1,7 @@
 @echo off
 REM Build the OQ3 caption-rule test runner (Win64) from THIS checkout. Lane ORM3-FILL (1.62).
 REM Usage: _build_fieldrepo_captionrule_tests_local.bat [outdir]
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\fieldrepo"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

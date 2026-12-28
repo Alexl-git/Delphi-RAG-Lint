@@ -75,6 +75,7 @@ function TryRunConceptRepoQuery(const pQuery: TConceptRepoQuery; out pExitCode: 
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils, System.Character, System.IOUtils, System.DateUtils, System.JSON,
   System.Generics.Collections, System.Generics.Defaults, System.Math, System.StrUtils,
   Winapi.Windows, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client, DRagLint.Core.Interfaces,
@@ -455,7 +456,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.Open('SELECT 1 FROM sqlite_master WHERE name = :n', [pName]);
+    OpenWide(Q, 'SELECT 1 FROM sqlite_master WHERE name = :n', [pName]);
     Result:= not Q.Eof;
   finally
     Q.Free;
@@ -582,7 +583,7 @@ begin
       for W in FWords do Match:= Match + IfThen(Match = '', '', ' OR ') + '"' + W + '"';
       Sql:= SELECT_TEXTS + '-bm25(concept_texts_fts) AS sc FROM concept_texts_fts ' +
         'JOIN concept_texts t ON t.id = concept_texts_fts.rowid WHERE concept_texts_fts MATCH :q';
-      Q.Open(Sql, [Match]);
+      OpenWide(Q, Sql, [Match]);
     end
     else
     begin
@@ -638,7 +639,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.Open(SELECT_NAMES, [FSingle, FSingle]);
+    OpenWide(Q, SELECT_NAMES, [FSingle, FSingle]);
     while not Q.Eof do
     begin
       Ix:= EntityFor(Q.FieldByName('table_name').AsString, Q.FieldByName('field_name').AsString);  // dl:ok field-by-name-in-loop@4798 -- a few rows per query (the texts, links or name matches of ONE field; symbols capped by --limit): the lookup is noise next to the query
@@ -669,7 +670,7 @@ begin
     begin
       E:= FEntities[I];
       Q.Close;
-      Q.Open(SELECT_FIELD, [E.TableName, E.FieldName]);  // dl:ok query-in-loop@d415 -- one indexed lookup per matched field; the loop is bounded by the fields the query words hit
+      OpenWide(Q, SELECT_FIELD, [E.TableName, E.FieldName]);  // one indexed lookup per matched field; the loop is bounded by the fields the query words hit
       if not Q.Eof then
       begin
         E.InRepo:= True;
@@ -727,7 +728,7 @@ begin
       else
       begin
         Q.Close;
-        Q.Open(SELECT_FIRST_LINK, [E.FieldName, E.TableName]);  // dl:ok query-in-loop@4d6c -- one indexed lookup per project-caption hit; the loop is bounded by the fields the query words hit
+        OpenWide(Q, SELECT_FIRST_LINK, [E.FieldName, E.TableName]);  // one indexed lookup per project-caption hit; the loop is bounded by the fields the query words hit
         if not Q.Eof then
         begin
           H.FilePath:= Q.FieldByName('fpath').AsString;  // dl:ok field-by-name-in-loop@1536 -- a few rows per query (the texts, links or name matches of ONE field; symbols capped by --limit): the lookup is noise next to the query
@@ -781,7 +782,7 @@ begin
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= pConn;
-      Q.Open(Sql, [FSingle, FQuery.Limit]);
+      OpenWide(Q, Sql, [FSingle, FQuery.Limit]);
       while not Q.Eof do
       begin
         H:= Default(THit);
@@ -969,7 +970,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.Open(SELECT_FIELD_TEXTS, [pEntity.TableName, pEntity.FieldName]);
+    OpenWide(Q, SELECT_FIELD_TEXTS, [pEntity.TableName, pEntity.FieldName]);
     while not Q.Eof do
     begin
       R.Kind:= Q.FieldByName('text_kind').AsString;  // dl:ok field-by-name-in-loop@9974 -- a few rows per query (the texts, links or name matches of ONE field; symbols capped by --limit): the lookup is noise next to the query
@@ -1014,7 +1015,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.Open(SELECT_LINKS, [pEntity.FieldName, pEntity.TableName]);
+    OpenWide(Q, SELECT_LINKS, [pEntity.FieldName, pEntity.TableName]);
     while not Q.Eof do
     begin
       R:= Default(TLinkRow);
@@ -1081,7 +1082,7 @@ begin
         end));
     end;
     Q.Close;
-    Q.Open(SELECT_CANDIDATES, [pEntity.FieldName]);
+    OpenWide(Q, SELECT_CANDIDATES, [pEntity.FieldName]);
     Result.CandidateTables:= Q.FieldByName('n').AsInteger;
   finally
     Q.Free;

@@ -665,9 +665,9 @@ begin
     Result:= Result + ' --depth ' + IntToStr(pArgs.Depth);
   if InList(pArgs.Question, REGEN_CAP) then
     Result:= Result + ' --cap ' + IntToStr(pArgs.Cap);
-  if QuestionReadsSqlIndex(pArgs.Question) then
+  if QuestionReadsSqlIndex(pArgs.Question) and not SameText(pArgs.SqlDbPath, pArgs.DbPath) then
     Result:= Result + ' --sql-db "' + pArgs.SqlDbPath + '"';
-  if QuestionReadsServerIndex(pArgs.Question) then
+  if QuestionReadsServerIndex(pArgs.Question) and not SameText(pArgs.ServerDbPath, pArgs.DbPath) then
     Result:= Result + ' --server-db "' + pArgs.ServerDbPath + '"';
   if ReadsCounterpart(pArgs.Question) and (pArgs.CounterpartDb <> '') then
     Result:= Result + ' --counterpart-db "' + pArgs.CounterpartDb + '"';
@@ -694,9 +694,9 @@ end;
 function AnswerIndexLines(const pArgs: TQuestionArgs): TArray<string>;
 begin
   Result:= ['INDEX ' + ShownIndex(pArgs)];
-  if QuestionReadsServerIndex(pArgs.Question) then
+  if QuestionReadsServerIndex(pArgs.Question) and not SameText(pArgs.ServerDbPath, pArgs.DbPath) then
     Result:= Result + ['INDEX ' + pArgs.ServerDbPath + ' (server)'];
-  if QuestionReadsSqlIndex(pArgs.Question) then
+  if QuestionReadsSqlIndex(pArgs.Question) and not SameText(pArgs.SqlDbPath, pArgs.DbPath) then
     Result:= Result + ['INDEX ' + pArgs.SqlDbPath + ' (sql)'];
   if ReadsCounterpart(pArgs.Question) and (pArgs.CounterpartDb <> '') then
     Result:= Result + ['INDEX ' + pArgs.CounterpartDb + ' (counterpart)'];
@@ -1041,7 +1041,7 @@ begin
     { the pictures of an earlier answer in this folder }
     for var Old in [GRAPH_SVG, GRAPH_PLAIN, GRAPH_PNG, GRAPH_PDF] do
       if TFile.Exists(TPath.Combine(Dir, Old)) then
-        TFile.Delete(TPath.Combine(Dir, Old)); // dl:ok stat-gated-destructive@86ce -- an old picture of our own; a wrong 'not there' only leaves it
+        TFile.Delete(TPath.Combine(Dir, Old)); // an old picture of our own; a wrong 'not there' only leaves it
   end;
   MoveOver(Chart.Layout.Svg, TPath.Combine(Dir, GRAPH_SVG));
   MoveOver(Chart.Layout.Plain, TPath.Combine(Dir, GRAPH_PLAIN));
@@ -1096,6 +1096,8 @@ begin
   Lines:= Lines + [Format('CHART %s %s -- %d %s / %d %s', [pArgs.Question, SentTarget, Chart.LeftCount, LeftLabel, Chart.RightCount, RightLabel])];
   if Chart.ChartError <> '' then
     Rows:= Rows + [NOTE_CHART_FAIL + Chart.ChartError];
+  for var C in Chart.Conditions do
+    Rows:= Rows + ['  CONDITIONAL ' + C];
   Result.Lines:= Lines + Rows;
   Result.BundleDir:= Dir;
 end;

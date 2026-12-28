@@ -102,13 +102,76 @@ begin
 end;
 ```
 
+## command-does-nothing
+
+Button or menu item without a click event, Action, ModalResult or use in code: the user clicks and nothing happens
+
+The user clicks Find and nothing happens. He clicks again and then calls for help.
+
+Default: ON, warning. The code uses `Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TSearchForm = class(TForm)
+    FindButton: TButton;
+    CloseButton: TButton;
+  end;
+
+{$R *.dfm}
+```
+
+```dfm
+object SearchForm: TSearchForm
+  object CloseButton: TButton
+    Caption = 'Close'
+    ModalResult = 2
+  end
+  object FindButton: TButton
+    Caption = 'Find'
+  end
+end
+```
+
+**Right**
+
+```pascal
+type
+  TSearchForm = class(TForm)
+    FindButton: TButton;
+    CloseButton: TButton;
+    procedure FindButtonClick(Sender: TObject);
+  end;
+
+{$R *.dfm}
+
+procedure TSearchForm.FindButtonClick(Sender: TObject);
+begin
+  Caption := 'searching';
+end;
+```
+
+```dfm
+object SearchForm: TSearchForm
+  object CloseButton: TButton
+    Caption = 'Close'
+    ModalResult = 2
+  end
+  object FindButton: TButton
+    Caption = 'Find'
+    OnClick = FindButtonClick
+  end
+end
+```
+
 ## commented-out-code
 
 Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 
 Nobody knows whether the line is still needed, wrong or a reminder, so nobody dares to delete it. The version control keeps the old text.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -770,9 +833,9 @@ end;
 
 ## unconnected-control
 
-Control with a default event that has no event, no Action, no binding and no code reference
+Input control that has no event, no Action, no binding and no code reference
 
-A button without a handler or action does nothing when the user clicks it.
+The user ticks Whole words, and the search does not know it: no line of the program reads the box.
 
 Default: OFF, warning. The code uses `Vcl.Forms, Vcl.StdCtrls`.
 
@@ -781,16 +844,23 @@ Default: OFF, warning. The code uses `Vcl.Forms, Vcl.StdCtrls`.
 ```pascal
 type
   TSearchForm = class(TForm)
-    FindButton: TButton;
+    WholeWordsBox: TCheckBox;
+  public
+    function FindOptions: string;
   end;
 
 {$R *.dfm}
+
+function TSearchForm.FindOptions: string;
+begin
+  Result := 'all';
+end;
 ```
 
 ```dfm
 object SearchForm: TSearchForm
-  object FindButton: TButton
-    Caption = 'Find'
+  object WholeWordsBox: TCheckBox
+    Caption = 'Whole words'
   end
 end
 ```
@@ -800,23 +870,25 @@ end
 ```pascal
 type
   TSearchForm = class(TForm)
-    FindButton: TButton;
-    procedure FindButtonClick(Sender: TObject);
+    WholeWordsBox: TCheckBox;
+  public
+    function FindOptions: string;
   end;
 
 {$R *.dfm}
 
-procedure TSearchForm.FindButtonClick(Sender: TObject);
+function TSearchForm.FindOptions: string;
 begin
-  Caption := 'searching';
+  Result := 'all';
+  if WholeWordsBox.Checked then
+    Result := 'whole words';
 end;
 ```
 
 ```dfm
 object SearchForm: TSearchForm
-  object FindButton: TButton
-    Caption = 'Find'
-    OnClick = FindButtonClick
+  object WholeWordsBox: TCheckBox
+    Caption = 'Whole words'
   end
 end
 ```

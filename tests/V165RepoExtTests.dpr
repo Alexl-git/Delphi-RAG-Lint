@@ -16,7 +16,9 @@ uses
   EMapWin32,
   EAppConsole,
   EDialogConsole,
+  DRagLint.Core.EurekaLogStart in '..\src\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\src\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF EurekaLog}
   System.SysUtils,
   DRagLint.Core.Model,
@@ -24,6 +26,7 @@ uses
   DRagLint.Lint.Config,
   DRagLint.Storage.SQLite,
   DRagLint.V151.Api,
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.V164.RepoFacts in '..\src\lint\v164\DRagLint.V164.RepoFacts.pas',
   DRagLint.V165.REPO.Ext in '..\src\lint\v165\DRagLint.V165.REPO.Ext.pas',
   DRagLint.Analysis.Purity in '..\src\analysis\DRagLint.Analysis.Purity.pas',

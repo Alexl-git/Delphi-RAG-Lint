@@ -63,6 +63,7 @@ function RunSbomVerb: Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
@@ -675,7 +676,7 @@ begin
   pDispatch:= '';
   pQuery.SQL.Text:= SQL_ROUTINE;
   pQuery.ParamByName('f').AsLargeInt:= pFileId;
-  pQuery.ParamByName('q').AsString:= pQName;
+  BindText(pQuery.ParamByName('q'), pQName);
   pQuery.Open;
   try
     while not pQuery.Eof do
@@ -721,7 +722,7 @@ begin
   begin
     LQuery:= pQueries[I];
     LQuery.SQL.Text:= SQL_NAME_REFS;
-    LQuery.ParamByName('n').AsString:= pName;
+    BindText(LQuery.ParamByName('n'), pName);
     LQuery.Open;
     try
       while not LQuery.Eof do

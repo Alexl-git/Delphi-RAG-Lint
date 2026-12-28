@@ -14,11 +14,17 @@ The equivalent standalone command, with the same catalog:
 ```
 drag-lint rules [--json] [--category <name>] [--rules-dir <dir>]
 ```
-As loaded by this dialog, the catalog has 818 rules, 166 of them fixable,
-476 on by default, across 23 categories.
+As loaded by this dialog, the catalog has 875 rules, 166 of them fixable,
+484 on by default, across 23 categories.
 
 ## Reaching it in the IDE
 drag-lint > drag-lint Options...
+
+The list of rules is at three places, and they are the same page:
+
+* RAD Studio: Tools > Options > Third Party > drag-lint > **Lint rules** (2.11)
+* RAD Studio: the tab **Lint Options** of the drag-lint panel
+* [DL Console](dl-console): Settings > **Lint rules** (2.11)
 
 ## What it needs
 Not documented as needing an index -- the feature map marks this row's
@@ -28,7 +34,7 @@ database.
 
 ## Example
 Illustrative only: opening drag-lint > drag-lint Options... shows the
-full 818-rule catalog, grouped by its 23 categories, with a toggle per
+full 875-rule catalog, grouped by its 23 categories, with a toggle per
 rule and a marker for which of the 166 fixable rules have an auto-fix.
 
 ## When the settings file cannot be read, or somebody else changes it (2.8)
@@ -75,7 +81,7 @@ group "Inline Markers":
 * untick "Enable inline markers (gutter + underline)" to hide all of them.
 
 To silence one noisy rule instead of a whole severity, switch it off in
-drag-lint > drag-lint Options... (the rule catalog above) or review the line
+the page Lint rules (above) or review the line
 with a `dl:ok` marker.
 
 A value you saved earlier wins over the default. The default only applies to

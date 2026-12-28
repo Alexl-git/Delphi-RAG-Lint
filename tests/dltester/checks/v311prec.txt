@@ -1,0 +1,8 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311PrecTest.GenericRecordOfTheLibraryIsStartedByItsMethod
+@TDLTV311PrecTest.MarksAreMet
+	.events that every caller tests
+	.locks, floats, properties, left out code, blocks, deletes
+	.two copies of a unit
+	.writes through an address, flags, objects from a method
