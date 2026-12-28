@@ -562,7 +562,9 @@ begin
       if (Name = COLOUR) and MatchText(Obj.ClsName, ['TLabel', 'TDBText']) then
         Continue;
       if not IsOwn(pForm, Obj, Name) or (Obj.Has(STYLE_ELEMENTS) and not ContainsText(Elements, Element)) or not FixedColour(Obj.Text(Name), Value) or
-        IsGrey(Value) or ((Name = FONT_COLOUR) and PanelWithoutText(Obj)) then
+        IsGrey(Value) then
+        Continue;
+      if (Name = FONT_COLOUR) and PanelWithoutText(Obj) then
         Continue;
       Result:= Result + [Hit(Obj, LineOf(pForm, Obj, Name), Format('%s.%s = %s (%s is in StyleElements)', [NameOf(Obj), Name, Obj.Text(Name), Element]))];
       Break;
