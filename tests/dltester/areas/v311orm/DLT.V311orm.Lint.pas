@@ -35,6 +35,8 @@ uses
 const
   REPO = 'l.dlrepo';
   UNITS = 'orm';
+  LINT_TIMEOUT_MS = 600000;
+  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-27 v311 ORM311: the platform library is at this path on every machine of the team; read only
   { a row class has the members its table has columns; IThreadStorage is there for the program that has storages of its own; the texts of
     two SQL statements for two tables are equal by chance and change apart; a rule the project has no settings for }
   KEPT_RULES: array [0 .. 3] of string = ('own-class-member-count', 'speculative-generality', 'repeated-string-literal', 'rule-skipped-error');
@@ -66,11 +68,11 @@ begin
       Continue;
     Units:= Units + [Format('  %s in ''%s\%s''', [Name, pDir, TPath.GetFileName(FileName)])];
     if Name.EndsWith('_SERVER') then
-      Calls:= Calls + Format('  Service:= TDataService_%0:s_SERVER.Create(Storage, Log);'#13#10'  Row:= Tmc%0:s.Create(nil);'#13#10,
+      Calls:= Calls + Format('  Work<Imc%0:s>(TDataService_%0:s_SERVER.Create(Storage, Log), Tmc%0:s.Create(nil));'#13#10,
         [Name.Substring(1, Name.Length - Length('u_SERVER'))]);
   end;
   FRig.Fx.Put(pName + '.dpr', Format('program %s;'#13#10#13#10'uses'#13#10'%s;'#13#10#13#10'var'#13#10'  Storage: IThreadStorage;'#13#10 +
-    '  Log: IABZLoggingSys;'#13#10'  Service: IDataService;'#13#10'  Row: IMicObject;'#13#10#13#10'begin'#13#10 +
+    '  Log: IABZLoggingSys;'#13#10#13#10'begin'#13#10 +
     '  Storage:= TMicThreadStorage.Create(nil);'#13#10'  Log:= TLastErrorLog.Create;'#13#10'%send.'#13#10, [pName, string.Join(','#13#10, Units), Calls]));
 end;
 
@@ -81,6 +83,9 @@ begin
   for var Line: string in TT3.Go(FRig.Fx, ['resolve-dbs', '--platform', 'Win64']).StdOut.Split([#10]) do
     if TFile.Exists(Line.Trim) then
       Result:= Line.Trim;
+  { an engine copy with a drag-lint.json of its own lists none }
+  if (Result = '') and TFile.Exists(LIBRARY_FALLBACK) then
+    Result:= LIBRARY_FALLBACK;
   Assert.AreNotEqual('', Result, 'environment: no library index');
 end;
 
@@ -91,7 +96,7 @@ begin
   var Db: string:= FRig.Fx.P(pProject + '.sqlite');
   var R: TDLProcResult:= TT3.Go(FRig.Fx, ['index', '--project', FRig.Fx.P(pProject + '.dpr'), '--db', Db, '--library-db', pLibrary]);
   Assert.AreEqual(0, R.ExitCode, Copy(R.Both, 1, SHOWN_LEN));
-  R:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', pLibrary, '--enable', pRules, '--json'], False, 600000);
+  R:= TT3.Go(FRig.Fx, ['lint-all', '--db', Db, '--library-db', pLibrary, '--enable', pRules, '--json'], False, LINT_TIMEOUT_MS);
   var Json: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
   try
     Assert.IsTrue(Json is TJSONArray, Copy(R.Both, 1, SHOWN_LEN));
@@ -143,7 +148,7 @@ begin
     Assert.DoesNotContain(Found, 'property-accessor-name uWords.pas:15 ', '&Begin read GetBegin');
     Assert.Contains(Found, 'property-accessor-name uWords.pas:17 ', 'control: &End read GetOther');
     Assert.DoesNotContain(Found, 'missing-doc uWords.pas:12 ', 'GetBegin has the documentation of &Begin');
-    Assert.Contains(Found, 'missing-doc uWords.pas:18 ', 'control: GetType, &Type has none');
+    Assert.Contains(Found, 'missing-doc uWords.pas:19 ', 'control: &Type has none');
   finally
     FreeAndNil(FRig);
   end;

@@ -191,7 +191,7 @@ begin
   Ready;
   var R7: string:= Region(FRig.Text('bound' + U_PAS), '7');
   Has(R7, 'GetSPENT: TTimeSpan;\s+begin\s+Result:= DaysToSpan\(fSPENT\);\s+end;', 'getter');
-  Has(R7, 'SetSPENT\(const Value: TTimeSpan\);\s+begin\s+if SameSpan\(Value, DaysToSpan\(fSPENT\)\) then\s+Exit;\s+' +
+  Has(R7, 'SetSPENT\(const Value: TTimeSpan\);\s+begin\s+if SameSpan\(Value, DaysToSpan\(fSPENT\)\) then\s+begin\s+Exit;\s+end;\s+' +
     'fSPENT:= SpanToDays\(Value\);\s+fModified:= True;\s+end;', 'setter');
 end;
 

@@ -353,7 +353,7 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 ### What a generated unit does with a value (2.11)
 
 - **A value the column cannot hold is refused** before the statement runs, with a message that names the column: a number
-  above its precision (NUMERIC, DECFLOAT(16), DECFLOAT(34), FLOAT) and a letter an `AnsiString` column cannot store. Until 2.10
+  above its precision (NUMERIC, DECFLOAT(16), DECFLOAT(34), FLOAT) and a letter outside the ANSI code page in a text column of character set OCTETS. Until 2.10
   Firebird or the driver refused some of them and rounded or replaced others. The connection stays usable.
 - **A computed column** (`COMPUTED BY`) is read, not saved.
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
