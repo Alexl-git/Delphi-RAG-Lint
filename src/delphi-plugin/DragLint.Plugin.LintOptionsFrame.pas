@@ -678,6 +678,12 @@ begin
   Result.OnClick:= pClick;
 end;
 
+{ A label that was built at another resolution keeps a size that was scaled twice. }
+procedure FitLabel(pLabel: TLabel);
+begin
+  pLabel.SetBounds(pLabel.Left, pLabel.Top, WidestText(pLabel.Font, [pLabel.Caption]), LineHeight(pLabel.Font));
+end;
+
 { The controls of a row one after the other; what does not fit goes into the next line, and the row grows. }
 procedure TLintOptionsFrame.RowResize(Sender: TObject);
 begin
@@ -689,12 +695,17 @@ begin
   for var I: Integer:= 0 to Row.ControlCount - 1 do
   begin
     var Item: TControl:= Row.Controls[I];
+    { the font can have changed since the last time }
+    if Item is TCheckBox then
+      Item.SetBounds(X, Y, FitWidth(Item, [TCheckBox(Item).Caption], 0, CHECK_EXTRA), LineH)
+    else if Item is TLabel then FitLabel(TLabel(Item));
     if (X > Gap) and (X + Item.Width + Gap > Row.ClientWidth) then
     begin
       X:= Gap;
       Inc(Y, LineH + Gap);
     end;
-    Item.SetBounds(X, Y + (LineH - Item.Height) div 2, Item.Width, Item.Height);
+    { a combo box takes the height of its new font only later: never above the row }
+    Item.SetBounds(X, Y + Max(0, LineH - Item.Height) div 2, Item.Width, Item.Height);
     Inc(X, Item.Width + 2 * Gap);
   end;
   if Row.Height <> Y + LineH + Gap then Row.Height:= Y + LineH + Gap;
@@ -786,6 +797,8 @@ begin
   var Gap: Integer:= ScaleValue(EDGE);
   var H: Integer:= FitHeight(Self, ROW_H, ROW_PAD);
   var HitsW: Integer:= WidestText(Font, [MANY]);
+  FitLabel(FLblSearchIcon);
+  FitLabel(FLblHits);
   FLblSearchIcon.SetBounds(2 * Gap, Gap + (H - FLblSearchIcon.Height) div 2, FLblSearchIcon.Width, FLblSearchIcon.Height);
   var Left: Integer:= FLblSearchIcon.Left + FLblSearchIcon.Width + 2 * Gap;
   FEdtSearch.SetBounds(Left, Gap, Max(H, FPanelSearch.ClientWidth - Left - H - HitsW - GAPS * Gap), H);
