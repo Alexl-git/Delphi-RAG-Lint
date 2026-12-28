@@ -648,9 +648,28 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..133] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..140] of TDefaultReason = (
     (Id: 'ambiguous-unit-reference';
      Why: 'OFF since 2.12: 381 findings in 49 sets of source; 20 were read, all true, 7 worth a change: often both names are one type under two names, or the later unit is meant'),
+    (Id: 'confusable-identifier';
+     Why: 'OFF since 2.12: 160 findings in 49 sets of source; 30 were read, all true, 9 worth a change: many names come from C headers, ' +
+       'and a constant BLEND_REG beside a routine BlendReg is a naming style'),
+    (Id: 'local-field-prefix';
+     Why: 'OFF since 2.12: 235 findings in nine code bases; 22 were read, all true, 14 worth a change: where the names of a project follow ' +
+       'no F / p rule, the prefix misleads nobody (FName is a file name there)'),
+    (Id: 'override-only-inherited';
+     Why: 'OFF since 2.12: 507 findings in 49 sets of source; 20 were read, all true, 6 worth a change: the empty override costs nothing'),
+    (Id: 'boolean-assign-if';
+     Why: 'OFF since 2.12: 307 findings in 49 sets of source; 20 were read, all true, 3 worth a change: a matter of taste, the code is right as it is'),
+    (Id: 'empty-conditional';
+     Why: 'OFF since 2.12: 192 findings in 49 sets of source; 20 were read, all true, 8 worth a change: many are written on purpose ' +
+       '(if X then ; keeps a value in the debugger, else ; stands before a statement that is commented out)'),
+    (Id: 'indexof-result-unchecked';
+     Why: 'OFF since 2.12: 83 findings in 49 sets of source; 20 were read, 12 right: in the others the list surely holds the item, ' +
+       'because it was found in it or put into it just before'),
+    (Id: 'deprecated-rtl-function';
+     Why: 'OFF since 2.12: 484 findings in 49 sets of source; 20 were read, 17 of them StrPas, which works as before. ' +
+       'The calls of TThread.Resume and Suspend are a rule of their own now, thread-resume-suspend, and that one is ON'),
     (Id: 'form-object-without-field';
      Why: 'OFF since 2.12: 442 findings in 49 sets of source; 20 were read, all true, none worth a change: the field was removed because no code needs it'),
     (Id: 'field-could-be-local';
@@ -915,7 +934,8 @@ const
      Why: 'OFF since 2.4: 562 findings on four code bases, 5 of 61 judged true; ' +
        'the rule fixed-array-counter-unchecked reports the step-counter / count-copy overruns by evidence (OFF too since 2.8)'),
     (Id: 'processmessages-in-handler';
-     Why: 'ON since 1.68: 6 findings in 5 files on a client application, 0 on drag-lint, its server and YADF; 6 of 6 sampled true (ProcessMessages directly in an event handler)'),
+     Why: 'OFF since 2.12: 228 findings in 49 sets of source; 20 were read, 13 worth a change: in a progress or idle event the call is what the author wants, ' +
+       'and the assignment of the method (OnIdle := Application.ProcessMessages) calls nothing'),
     (Id: 'boolean-flag-parameter';
      Why: 'OFF since 1.68: 566 findings in 251 files on drag-lint, 49 / 27 on a client application, 30 / 9 on its server, 14 / 4 on YADF; ' +
        'sample: every hit matches, but 1 of 4 is a routine worth splitting (the rest are mode / endianness switches)'),
@@ -1259,7 +1279,7 @@ begin
       [MkParam('const_case','stringlist','PascalCase,UPPER_CASE')]);
     { 2026-10-13: two unit/class-level consts or vars that differ only by
       underscores (StationType_Operator / StationTypeOperator). }
-    B('confusable-identifier', 'naming', 'warning', 'Two declarations differ only by underscores', True);
+    B('confusable-identifier', 'naming', 'warning', 'Two declarations differ only by underscores', False);
     B('local-var-casing',    'naming', 'info', 'Local variable name casing', False,
       [MkParam('local_case','string','PascalCase')]);
     { Split out of local-var-casing (2026-08-10). Casing is high-noise and this
@@ -1267,7 +1287,7 @@ begin
       as an object field and is not one. Shares field_prefix/param_prefix with
       the field/param rules rather than declaring its own, so "what F means"
       has ONE answer across the whole naming family. }
-    B('local-field-prefix',  'naming', 'info', 'Local variable wears the field/param prefix', True,
+    B('local-field-prefix',  'naming', 'info', 'Local variable wears the field/param prefix', False,
       [MkParam('field_prefix','string','F'),
        MkParam('param_prefix','string','p')]);
     B('unit-name-matches-file','naming','info', 'Unit name must equal the file base name');

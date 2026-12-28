@@ -691,6 +691,9 @@ begin
   var S: string:= ASrc.Text;
   var Open: Integer:= EnclosingOpen(S, B, Index);
   if (Open = 0) or (S[Open] = '[') then Exit(wvRead);   { an index or an open-array constructor }
+  { 2.12: `Pointer(FParent) := AParent` -- a cast is a target, and what it casts is written }
+  var Target: Integer:= SkipWsFwd(S, SkipBalancedFwd(S, Open));
+  if Copy(S, Target, Length(':=')) = ':=' then Exit(wvWrite);
   var Callee: string:= CalleeBefore(S, Open, NStart);
   if (Callee = '') or FNotCallees.ContainsKey(LowerCase(Callee)) then Exit(wvRead);
   if BoundCallee(AFileId, ASrc, NStart, Modes) then

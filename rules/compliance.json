@@ -771,6 +771,7 @@
   "task-synchronize-deadlock": {"cwe": ["CWE-833"]},
   "thread-configured-after-start": {"cwe": ["CWE-362"]},
   "thread-execute-called-directly": {"cwe": ["CWE-572"]},
+  "thread-resume-suspend": {"cwe": ["CWE-477"]},
   "thread-loop-without-terminated": {"cwe": ["CWE-835"]},
   "thread-start-in-constructor": {"cwe": ["CWE-362"]},
   "thread-unsafe-increment": {"cwe": ["CWE-366"]},

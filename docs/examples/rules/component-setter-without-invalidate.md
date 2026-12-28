@@ -1,7 +1,6 @@
 ---
 rule: component-setter-without-invalidate
 units: Vcl.Controls
-also: trivial-accessor
 ---
 
 # component-setter-without-invalidate

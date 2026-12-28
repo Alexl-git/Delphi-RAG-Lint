@@ -1,7 +1,7 @@
 ---
 rule: global-only-uses-edge
 scope: project
-also: mutable-global-variable, uses-global-census
+also: uses-global-census
 ---
 
 # global-only-uses-edge

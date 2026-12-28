@@ -1,30 +1,26 @@
 ---
 rule: deprecated-rtl-function
-units: System.Classes
+units: System.SysUtils
 ---
 
 # deprecated-rtl-function
 
-Resume was made for debuggers and can start a thread twice or not at all. The compiler warns, and one day the method is gone.
+StrPas is from the time when a string could not hold a PChar. The RTL keeps it for old code; a plain assignment does the same.
 
 ## Wrong
 
 ```pascal
-procedure StartWorker(AWorker: TThread);
+function NameOf(AText: PChar): string;
 begin
-  AWorker.Resume;
+  Result := StrPas(AText);
 end;
 ```
 
 ## Right
 
 ```pascal
-procedure StartWorker(AWorker: TThread);
+function NameOf(AText: PChar): string;
 begin
-  AWorker.Start;
+  Result := AText;
 end;
 ```
-
-## Delphi 5
-
-Start came with Delphi 2010. In older versions Resume is correct for a thread that was created suspended.

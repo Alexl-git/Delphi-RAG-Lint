@@ -18,9 +18,17 @@ type
   end;
 
   TPanel = class
-    Width: Integer;
+  private
+    FWidth: Integer;
+  public
     procedure Shift(var ABounds: TRect);
+    property Width: Integer read FWidth write FWidth;
   end;
+
+function TRect.Width: Integer;
+begin
+  Result := Right - Left;
+end;
 
 procedure TPanel.Shift(var ABounds: TRect);
 begin
@@ -39,9 +47,17 @@ type
   end;
 
   TPanel = class
-    Width: Integer;
+  private
+    FWidth: Integer;
+  public
     procedure Shift(var ABounds: TRect);
+    property Width: Integer read FWidth write FWidth;
   end;
+
+function TRect.Width: Integer;
+begin
+  Result := Right - Left;
+end;
 
 procedure TPanel.Shift(var ABounds: TRect);
 begin

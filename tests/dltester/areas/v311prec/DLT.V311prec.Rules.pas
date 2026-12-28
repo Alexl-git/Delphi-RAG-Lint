@@ -1,7 +1,7 @@
 unit DLT.V311prec.Rules;
 
-/// <summary>Causes of false findings that 2.11 removed: each harmless shape beside the true fault that looks like it.</summary>
-/// <remarks>Each fixture folder tests\lint-project\p31_.. is indexed without a library, then lint-all runs the rules its marks name.
+/// <summary>Causes of false findings that 2.11 and 2.12 removed: each harmless shape beside the true fault that looks like it.</summary>
+/// <remarks>Each fixture folder tests\lint-project\p31_.. and p312_.. is indexed without a library, then lint-all runs the rules its marks name.
 /// `// HIT rule` = the line must carry the rule, `// OK rule` = it must not. // HIT rule @uForm.dfm:5 marks a line of another file. Category v311prec.</remarks>
 
 interface
@@ -23,6 +23,9 @@ type
     [TestCase('two copies of a unit', 'p31_cyc,1')]
     [TestCase('events that every caller tests', 'p31_evt,3')]
     [TestCase('writes through an address, flags, objects from a method', 'p31_def,5')]
+    [TestCase('constants count only when nothing else is taken', 'p312_cen,3')]
+    [TestCase('with targets, results, counts of points, names, type info', 'p312_a,18')]
+    [TestCase('a cast is a target', 'p312_cast,1')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>A generic record of the library is started by its own method: Value.Reset is no read of Value.</summary>
     [Test]

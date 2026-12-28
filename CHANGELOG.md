@@ -7,13 +7,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Rules
 - **Fewer rules are on by default.** Each rule was read on old programs (Delphi 5 to 7 style) and stays on when at least 16 of 20 findings are true and worth a
-  change. Off now, with the figures in `drag-lint explain <rule>`: `ambiguous-unit-reference`, `argument-narrows`, `assignment-narrows`,
+  change. Off now, with the figures in `drag-lint explain <rule>`: `ambiguous-unit-reference`, `argument-narrows`, `assignment-narrows`, `boolean-assign-if`,
+  `confusable-identifier`, `deprecated-rtl-function`, `empty-conditional`, `indexof-result-unchecked`, `local-field-prefix`, `override-only-inherited`, `processmessages-in-handler`,
   `component-fixed-pixels`, `control-fixed-bounds`, `field-could-be-local`, `form-object-without-field`, `global-formatsettings-modified`,
   `loop-control-flag`, `mutable-global-variable`, `processmessages-in-loop`, `redundant-cast`, `redundant-field-init`, `rtti-unavailable`,
   `trivial-accessor`, `virtual-method-in-constructor`, `write-only-property`. To have one back: `--enable <rule>` or the list `"enabled"`.
 - New rule `with-takes-newer-member`: `with ABounds do Right := Width;` meant the width of the control until Delphi XE2 gave `TRect` a `Width`. The
   places where a member of `TRect`, `TPoint` or `TSize` that came with XE2 takes a name of the class or routine have this id; before, they were among
   the findings of `with-hides-outer-symbol`.
+- New rule `thread-resume-suspend`: `TThread.Resume` and `Suspend`, split off from `deprecated-rtl-function` and on by default.
+- `read-never-assigned`: a cast is a target, `Pointer(FParent) := AParent` stores into the field.
+- `dfm-duplicate-binding` compares only editors in the same container; the same column on two pages of a form is no slip.
 - `uses-global-census` reports constants only when nothing else is taken from the unit; global variables always.
 - `input-text-not-checked` gives one finding for a routine and names the other controls in its text.
 - `write-only-local` sees every object of `with A, B do`.

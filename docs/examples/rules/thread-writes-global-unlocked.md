@@ -2,7 +2,6 @@
 rule: thread-writes-global-unlocked
 units: System.Classes, System.SysUtils, System.SyncObjs
 scope: project
-also: mutable-global-variable
 ---
 
 # thread-writes-global-unlocked

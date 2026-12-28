@@ -134,7 +134,7 @@ begin
     'Method bodies are not in the order of the class declaration', False)); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
   { companion of the scm rule processmessages-in-loop: the same call directly in an event handler (ON since 1.68, DEFAULTS168 -- DefaultReasonFor) }
   ADecls.Add(V151Rule(RULE_PROCMSG, 'bug-patterns', 'info',
-    'Application.ProcessMessages directly in an event handler', True));
+    'Application.ProcessMessages directly in an event handler', False));
 end;
 
 class function TV151STYRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
