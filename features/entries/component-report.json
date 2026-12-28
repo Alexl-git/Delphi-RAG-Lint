@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.11.0",
-  "summary": "Counts the components on the forms of a project by class, library or unit, with the properties and events that are really set, and checks whether another class can take their place",
+  "summary": "Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place",
   "intro": "Read this before you replace a component library, move an old project to a new Delphi, or remove a package. component-report reads the text and binary form files of a project and lists every component class with its number of components and forms, the properties and events that are set, and the classes created only in code. With --fit it names each used property and event that another class does not have.",
   "help": {
     "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",

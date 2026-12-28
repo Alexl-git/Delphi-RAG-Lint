@@ -1156,6 +1156,22 @@ begin
   if Res.Ok then Exit(0) else Exit(1);
 end; // function
 
+{ a form file can set nothing below Parent, Canvas and the like; --all-paths lists those paths all the same }
+function SkipsRuntimeHops(const pArgs: TArgs; const pSurface: string): Boolean;
+begin
+  Result:= (pSurface = 'dfm') and not pArgs.AllPaths;
+end;
+
+{ '' when both classes were found }
+function MissingClassText(const pDbs: TArray<string>; const pArgs: TArgs; const pFrom, pTo: TPropTree): string;
+begin
+  Result:= '';
+  if pFrom.RootType = '' then
+    Result:= NotFoundText(pDbs, pArgs.CallFrom, '--from')
+  else if pTo.RootType = '' then
+    Result:= NotFoundText(pDbs, pArgs.RenameTo, '--to');
+end;
+
 function DoConvertScaffold(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@84d3 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs      : TArray<string>  ;
@@ -1348,7 +1364,7 @@ begin
   Opts:= Default(TPropTreeOptions);
   Opts.Depth       := Depth;
   Opts.ToPersistent:= AArgs.ToPersistent;
-  Opts.SkipRuntimeHops:= (Surface = 'dfm') and not AArgs.AllPaths;
+  Opts.SkipRuntimeHops:= SkipsRuntimeHops(AArgs, Surface);
   Opts.ProgressIntervalMs:= ProgMs;
   if ProgMs > 0 then Opts.OnProgress:= MakeProgressWriter('convert-scaffold');
 
@@ -1401,14 +1417,10 @@ begin
     Writeln('ERROR: no readable drag-lint index among --db path(s)');
     Exit(2);
   end;
-  if FromTree.RootType = '' then
+  var Missing:= MissingClassText(Dbs, AArgs, FromTree, ToTree);
+  if Missing <> '' then
   begin
-    Writeln(NotFoundText(Dbs, AArgs.CallFrom, '--from'));
-    Exit(1);
-  end;
-  if ToTree.RootType   = '' then
-  begin
-    Writeln(NotFoundText(Dbs, AArgs.RenameTo, '--to'));
+    Writeln(Missing);
     Exit(1);
   end;
 

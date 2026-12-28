@@ -70,7 +70,6 @@ implementation
 
 uses
   System.SysUtils
-, System.StrUtils
 , System.Generics.Collections
 , System.Generics.Defaults
   ;

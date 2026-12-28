@@ -114,12 +114,6 @@ const
 function ReadComponentCode(const pStores: TArray<ISymbolStore>; pHasProject: Boolean; const pOwnFiles: TArray<string>; const pForms: TComponentForms;
   const pClasses: TArray<string>): TComponentCode;
 
-/// <summary>The name of the library a source file belongs to.</summary>
-/// <param name="pUnit">The unit name.</param>
-/// <param name="pPath">The full path of its source.</param>
-/// <returns>A known library, else the nearest folder above the file with a name of its own (not Source, Lib, D5 ...).</returns>
-function LibraryOfSource(const pUnit, pPath: string): string;
-
 /// <summary>Is a type declared by a unit itself, not inside another class?</summary>
 /// <param name="pStore">The index the symbol is from.</param>
 /// <param name="pType">The type.</param>
@@ -232,6 +226,7 @@ begin
   Result:= pName.Substring(0, pName.LastIndexOf('.'));
 end;
 
+{ a known library, else the nearest folder above the file with a name of its own (not Source, Lib, D5 ...) }
 function LibraryOfSource(const pUnit, pPath: string): string;
 const
   NAMES: array[dgRTL..dgFireDAC] of string = ('Delphi', 'DevExpress', 'Spring4D', 'FireDAC');

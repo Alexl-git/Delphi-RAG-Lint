@@ -176,7 +176,7 @@
     "version": "2.9.0"
   },
   "features/component-report.md": {
-    "hash": "bed0900cecbaa1388757e965dfefb5874a3ab6a0e5c60898b271fcef94dd3452",
+    "hash": "cb444d04ffdb46d5c9a208b326cc77f4c11b869582891f69e8a679e379a9c07c",
     "version": "2.10.0"
   },
   "features/concept-search.md": {
@@ -208,7 +208,7 @@
     "version": "2.3.0"
   },
   "features/convert-scaffold.md": {
-    "hash": "53d97936fd254d749bf56e489d4f0341b602eec10876efeac45451f4b553b1d3",
+    "hash": "71f2a6f3fb9ccf90dc104ccb30b24a864766bfadadbca2b516822c40b28265e2",
     "version": "2.10.0"
   },
   "features/convert-validate.md": {

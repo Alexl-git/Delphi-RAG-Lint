@@ -64,14 +64,14 @@ uses
 , System.JSON
 , System.Generics.Collections
 , DRagLint.Core.DirWalk
-, DRagLint.Core.CliError
+, DRagLint.Core.CliError // dl:unit DRagLint.Core.CliError accepted -- the reason constant travels with the call that formats it
 , DRagLint.Core.JsonFile
 , DRagLint.CLI.Common
 , DRagLint.CLI.ConsumerDbs
 , DRagLint.CLI.FontReport
 , DRagLint.CLI.HelpText
 , DRagLint.CLI.Support
-, DRagLint.Report.ComponentFit
+, DRagLint.Report.ComponentFit // dl:unit DRagLint.Report.ComponentFit accepted -- the names of the results travel with the check that gives them
 , DRagLint.Report.ComponentTable
 , DRagLint.Report.Deps
   ;
