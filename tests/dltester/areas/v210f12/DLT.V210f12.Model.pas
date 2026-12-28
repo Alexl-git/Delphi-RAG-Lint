@@ -151,6 +151,8 @@ const
   ONE = 'note'#10'[{"kind":"method","qualified_name":"U.TFoo.Run","signature":"(A: Integer)","file":"C:\\u.pas","start_line":5,"end_line":5}]';
   TWO = '[{"kind":"method","qualified_name":"U.TFoo.Run","signature":"(A: Integer)","file":"C:\\u.pas","start_line":5,"end_line":5},' +
         '{"kind":"method","qualified_name":"U.TFoo.Run","signature":"(A, B: Integer)","file":"C:\\u.pas","start_line":9,"end_line":9}]';
+  SAME = '[{"kind":"method","qualified_name":"U.TFoo.Run","signature":"(A: Integer; B: TArray<string>)","file":"C:\\u.pas","start_line":5,"end_line":5,"impl_start_line":20,"impl_end_line":25},' +
+         '{"kind":"method","qualified_name":"U.TFoo.Run","signature":"(const A: string; B: Integer = 1)","file":"C:\\u.pas","start_line":6,"end_line":6,"impl_start_line":30,"impl_end_line":35}]';
   UNIT_ONLY = '[{"kind":"unit","qualified_name":"U","signature":"","file":"C:\\u.pas","start_line":1,"end_line":40}]';
 begin
   var R: TCsRoutine;
@@ -161,6 +163,12 @@ begin
   Assert.AreEqual('U.TFoo.Run/2', R.Target, 'the overload under the caret, with its parameter count');
   Assert.AreEqual('', PickRoutine(TWO, '', 0, R));
   Assert.AreEqual('U.TFoo.Run/1', R.Target, 'no caret: the first');
+  Assert.IsTrue(R.Notice.Contains('the first one is shown'), 'no caret: said');
+  Assert.AreEqual('', PickRoutine(SAME, 'C:\u.pas', 32, R));
+  Assert.AreEqual('U.TFoo.Run(string, Integer)', R.Target, 'same count: the types; the caret is in the body');
+  Assert.AreEqual('', R.Notice, 'the caret decided');
+  Assert.AreEqual('', PickRoutine(SAME, 'C:\u.pas', 5, R));
+  Assert.AreEqual('U.TFoo.Run(Integer, TArray<string>)', R.Target);
   Assert.AreNotEqual('', PickRoutine(UNIT_ONLY, '', 0, R), 'a unit is not a routine');
   Assert.AreNotEqual('', PickRoutine('nothing', '', 0, R), 'no JSON');
 end;

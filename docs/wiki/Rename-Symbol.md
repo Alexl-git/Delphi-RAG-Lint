@@ -57,6 +57,10 @@ A parameter can be named at its place in the heading (class, record, interface, 
 implementation; both headings and the body change together, and an overload with other parameters stays as it is (2.11).
 `<param name="...">` and `<paramref name="..."/>` in the `///` comment directly above each of these headings change with it. The words of the text
 stay, and so do the headings of other classes (the ancestor, an override, an interface): rename the parameter there too, with one call for each.
+A local name is renamed in its own scope (2.12): the same word stays where it is another symbol, such as a parameter or a variable of an anonymous
+method or a nested routine, an inline or `for var` variable of another block, a member that a `with` target brings in, a field in a record constant,
+a named argument, or `inherited X`. The rename is refused when the new name would hide, or be hidden by, another declaration at one of the places. Inside a `with` the engine
+must know the members of the target: without the platform library (`--library-db`) it refuses.
 Without `--apply` (or with `--dry-run`), the run is a preview only. `--plan [--json]` adds what was decided and every refusal, exit 0.
 
 **Include files.** The index records no references inside `{$I}` included

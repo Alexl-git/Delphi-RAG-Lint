@@ -1423,6 +1423,7 @@ uses
   DLT.Area.V300r2 in 'areas\v300r2\DLT.Area.V300r2.pas',
   DLT.V300r2.Lanes in 'areas\v300r2\DLT.V300r2.Lanes.pas',
   DLT.Area.V312refact in 'areas\v312refact\DLT.Area.V312refact.pas',
+  DLT.V312refact.Signature in 'areas\v312refact\DLT.V312refact.Signature.pas',
   DLT.V312refact.LocalScope in 'areas\v312refact\DLT.V312refact.LocalScope.pas',
   DLT.Area.V311refact in 'areas\v311refact\DLT.Area.V311refact.pas',
   DLT.V311refact.Names in 'areas\v311refact\DLT.V311refact.Names.pas',
