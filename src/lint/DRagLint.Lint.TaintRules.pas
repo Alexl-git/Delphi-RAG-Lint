@@ -618,7 +618,7 @@ uses
   , System.IOUtils
   , System.StrUtils
   , System.Diagnostics
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
@@ -2329,7 +2329,7 @@ function WordAt(const S: string; AIndex: Integer; const AWord: string): Boolean;
 begin
   var After: Integer:= AIndex + Length(AWord);
   Result:= SameText(Copy(S, AIndex, Length(AWord)), AWord)
-    and ((After > Length(S)) or not CharInSet(S[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+    and ((After > Length(S)) or not IsNameChar(S[After]));
 end;
 
 { 2.5 TAINTGUARD26: the `and` parts of the condition ACond (outer brackets already dropped); nil when a top-level `or` /
@@ -2344,7 +2344,7 @@ begin
   for var I: Integer:= 1 to Length(ACond) do
     if ACond[I] = '(' then Inc(Depth)
     else if ACond[I] = ')' then Dec(Depth)
-    else if (Depth = 0) and ((I = 1) or not CharInSet(ACond[I - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+    else if (Depth = 0) and ((I = 1) or not IsNameChar(ACond[I - 1])) then
       if WordAt(ACond, I, 'or') or WordAt(ACond, I, 'xor') then Exit(nil)
       else if WordAt(ACond, I, KW_AND) then
       begin
@@ -2992,7 +2992,7 @@ begin
   if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
   S:= Lines[ALine - 1];
   P:= ACol;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(P);
+  while (P <= Length(S)) and (IsNameChar(S[P]) or (S[P] = '.')) do Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   if (P > Length(S)) or not CharInSet(S[P], ['(', '[']) then Exit; { 2.4 TAINTTAIL24: X.Values['Key'] := V is an index write }
   Start:= P + 1;
@@ -3023,7 +3023,7 @@ begin
   if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
   var S: string:= Lines[ALine - 1];
   var P: Integer:= ACol;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   while (P <= Length(S)) and CharInSet(S[P], ['(', '[']) do
   begin
@@ -3042,7 +3042,7 @@ begin
   Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   var Start: Integer:= P;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
   if P = Start then Exit;
   ATail := Copy(S, Start, P - Start);
   Result:= Start;

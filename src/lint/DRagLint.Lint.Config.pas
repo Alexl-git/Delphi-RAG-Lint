@@ -1227,6 +1227,7 @@ function RuleYieldsTo(const pRuleId: string): string;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { ReadSettled }
   DRagLint.Lint.Compliance, { COMPLIANCE_PROFILE_NAMES }  // dl:unit DRagLint.Lint.Compliance accepted -- the names of these constants belong to that unit
@@ -1536,7 +1537,7 @@ begin
     var IxObj: TJSONObject:= (AObj.GetValue('params') as TJSONObject).GetValue('index-possibly-out-of-range') as TJSONObject;
     if IxObj.GetValue('exception_class') <> nil then
     begin
-      if not IsValidIdent(IxObj.GetValue('exception_class').Value, True) then
+      if not HasNameForm(IxObj.GetValue('exception_class').Value, True) then
         raise ELintConfigError.Create('config: params.index-possibly-out-of-range.exception_class must be a Pascal class name');
       IndexGuardExceptionClass:= IxObj.GetValue('exception_class').Value;
     end;

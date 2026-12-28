@@ -117,7 +117,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , Data.DB
   , DRagLint.V210.SqlQuery // dl:unit DRagLint.V210.SqlQuery accepted -- one rule id for both shapes of the list-in-a-column rule (query and DDL)
   ;

@@ -386,7 +386,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RuleCatalog
   , DRagLint.V151.CMP.Support

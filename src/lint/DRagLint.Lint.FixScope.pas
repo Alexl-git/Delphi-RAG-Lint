@@ -35,7 +35,7 @@ uses
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

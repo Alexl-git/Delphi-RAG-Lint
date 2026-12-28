@@ -67,6 +67,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -287,7 +288,7 @@ begin
   Result:= (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']);
   if not Result then Exit;
   for I:= 2 to Length(T) do
-    if not CharInSet(T[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(T[I]) then Exit(False);
 end;
 
 class function TDeclRun.IsManagedType(const AType: string): Boolean;

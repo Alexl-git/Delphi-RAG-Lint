@@ -45,7 +45,7 @@ uses
   , System.Classes
   , System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   ;
 
@@ -132,8 +132,8 @@ begin
     end
     else if FText[FAt] = '{' then LEnd:= Pos('}', FText, FAt)
     else if FText[FAt] = '''' then LEnd:= Pos('''', FText, FAt + 1)
-    else if CharInSet(FText[FAt], ['A'..'Z', 'a'..'z', '_', '&']) then
-      while (LEnd < Length(FText)) and CharInSet(FText[LEnd + 1], ['A'..'Z', 'a'..'z', '_', '.', '0'..'9']) do Inc(LEnd);
+    else if (IsNameStart(FText[FAt]) or (FText[FAt] = '&')) then
+      while (LEnd < Length(FText)) and (IsNameChar(FText[LEnd + 1]) or (FText[LEnd + 1] = '.')) do Inc(LEnd);
     if LEnd <= 0 then LEnd:= Length(FText);
     var LText: string:= Copy(FText, FAt, LEnd - FAt + 1);
     if (LTwo <> '//') and (LTwo <> '(*') then Exit(LText);

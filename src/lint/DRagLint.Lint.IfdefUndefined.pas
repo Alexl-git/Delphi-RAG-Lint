@@ -228,7 +228,7 @@ uses
   System.Math,
   System.StrUtils,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections,
   DRagLint.Preprocess,
   DRagLint.Preprocess.Types,
@@ -277,12 +277,12 @@ type
 
 function IsIdentStart(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(AChar);
 end;
 
 function IsIdentChar(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(AChar);
 end;
 
 // The leading identifier of a directive argument ('' when there is none).

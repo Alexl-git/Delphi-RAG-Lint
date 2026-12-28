@@ -364,8 +364,8 @@ begin
     var P: Integer:= Pos(LName, LLine, From);
     if P = 0 then Exit;
     var After: Integer:= P + Length(AName);
-    var BeforeOk: Boolean:= (P = 1) or not CharInSet(ALine[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-    var AfterOk : Boolean:= (After > Length(ALine)) or not CharInSet(ALine[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    var BeforeOk: Boolean:= (P = 1) or not IsNameChar(ALine[P - 1]);
+    var AfterOk : Boolean:= (After > Length(ALine)) or not IsNameChar(ALine[After]);
     if BeforeOk and AfterOk and ACode[P] then Exit(P - 1);
     From:= P + 1;
   end;

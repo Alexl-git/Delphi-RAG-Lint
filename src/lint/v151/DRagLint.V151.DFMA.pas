@@ -146,7 +146,7 @@ uses
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.V151.DFMA.Support
   , DRagLint.V152.DEFAULTS

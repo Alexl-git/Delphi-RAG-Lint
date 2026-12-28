@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,
@@ -790,7 +791,7 @@ begin
   { 2.8 PREC28-B: an alias of a string (TFileName) starts empty as well; the bare spelling never comes here }
   if (ADepth > 0) and MatchStr(T, ['string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string']) then Exit(True);
   if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
-  if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
+  if (T = '') or not IsNameStart(T[1]) then Exit;  { ^T, (a, b), 1 .. 2 }
   var Head: string:= T.Split(['<'])[0];
   var Leaf: string:= Trim(Copy(Head, LastDelimiter('.', Head) + 1, MaxInt));
   if Leaf.IndexOfAny([' ', '[']) >= 0 then Exit;  { a static array, a set, a procedural type }
@@ -3163,7 +3164,7 @@ begin
   begin
     if P = 1 then Exit(True);
     Ch := S[P - 1];
-    if not (CharInSet(Ch, ['a'..'z', '0'..'9', '_'])) then Exit(True);
+    if not (IsNameChar(Ch)) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;
@@ -5820,8 +5821,8 @@ begin
   P := Pos(AWhat, S);
   while P > 0 do
   begin
-    if ((P = 1) or (not CharInSet(S[P - 1], ['a'..'z', '0'..'9', '_'])))
-       and ((P + L > N) or (not CharInSet(S[P + L], ['a'..'z', '0'..'9', '_']))) then Exit(True);
+    if ((P = 1) or (not IsNameChar(S[P - 1])))
+       and ((P + L > N) or (not IsNameChar(S[P + L]))) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;

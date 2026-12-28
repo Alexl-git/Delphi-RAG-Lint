@@ -171,7 +171,7 @@ uses
   System.StrUtils,
   System.Math,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Core.Versions,
   DRagLint.Refactor.TextEdit;
 
