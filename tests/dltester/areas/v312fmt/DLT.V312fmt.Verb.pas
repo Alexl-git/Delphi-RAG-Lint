@@ -2,7 +2,7 @@ unit DLT.V312fmt.Verb;
 
 /// <summary>`format-method` and `undo-change`: what they show, what they refuse in plain words, that a write changes the method and nothing
 /// else, and that the last change of a file comes back, whichever command made it.</summary>
-/// <remarks>Every test has a folder of its own, also for the backups (%LOCALAPPDATA%). The formatter is third_party\yadf2\bin64\YADF2.exe. Category v312fmt.</remarks>
+/// <remarks>Every test has a folder of its own, also for the backups (DRAGLINT_LAST_CHANGE_DIR). The formatter is third_party\yadf2\bin64\YADF2.exe. Category v312fmt.</remarks>
 
 interface
 
@@ -80,7 +80,7 @@ uses
 const
   AREA = 'v312fmt';
   FORMATTER = 'third_party\yadf2\bin64\YADF2.exe';
-  LOCAL = 'LOCALAPPDATA';
+  LOCAL = 'DRAGLINT_LAST_CHANGE_DIR';
   EOL = #13#10;
   ANSI_PAGE = 1252;
   LINE_A = '9';

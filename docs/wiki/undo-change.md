@@ -9,7 +9,7 @@ drag-lint undo-change --in Orders.pas
 Every file of that change gets its old bytes, or none. Call it again and the change before that comes back.
 
 - When one of the files was changed since, nothing is written. The message names the copy of the old text, so you can compare and take what you need.
-- A copy has a name of its own and never overwrites an older one. They are in `%LOCALAPPDATA%\drag-lint\last-change`. You may delete that folder; then older changes cannot be taken back.
+- A copy has a name of its own and never overwrites an older one. They are in `%LOCALAPPDATA%\drag-lint\last-change`; the environment variable `DRAGLINT_LAST_CHANGE_DIR` names another folder, for example for tests. You may delete that folder; then older changes cannot be taken back.
 - It also works for a repair that ran with `--no-backup`. The `.bak` files that `lint --fix --apply` leaves beside the unit are not touched.
 - Two repairs write in another way and are not known here: `--fix-rule redundant-cast` and the repair of `with` statements. Use the copies beside the unit or your version control.
 - Other commands have an undo of their own, for example `form-colours --undo` and `form-realign --undo`.

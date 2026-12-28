@@ -62,6 +62,8 @@ uses
 
 const
   STORE_FOLDER = 'last-change';
+  { another store, for tests: a test must not fill the one of the user }
+  STORE_ENV = 'DRAGLINT_LAST_CHANGE_DIR';
   SCHEMA = 'last-change/1';
   JOURNAL_EXTENSION = '.json';
   { sorts by time; the process id keeps two programs apart }
@@ -70,7 +72,9 @@ const
 
 function StoreFolder: string;
 begin
-  Result:= TPath.Combine(DragLintLocalDataDir, STORE_FOLDER);
+  Result:= System.SysUtils.GetEnvironmentVariable(STORE_ENV);
+  if Result = '' then
+    Result:= TPath.Combine(DragLintLocalDataDir, STORE_FOLDER);
 end;
 
 { One folder per file. The name of the backup is made by KeepBackup, as beside a source: File.pas.bak, File.pas.2.bak. }

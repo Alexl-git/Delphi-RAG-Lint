@@ -30,8 +30,9 @@ implementation
 uses
   System.IOUtils,
   System.SysUtils,
-  DLT.Core,
-  DLT.Exec,
+  DLT.Engine,
+  DLT.Paths,
+  DLT.WorkDir,
   DragLint.Plugin.MethodEdit;
 
 const
@@ -42,7 +43,7 @@ const
 
 procedure TDLTV312MethodEditTest.Setup;
 begin
-  FWork:= TDLWorkDir.Fresh('v312edit');
+  FWork:= TDLWorkDir.New('v312edit');
 end;
 
 procedure TDLTV312MethodEditTest.TearDown;

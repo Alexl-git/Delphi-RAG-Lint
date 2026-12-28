@@ -2,7 +2,7 @@ unit DLT.V312fmt.Console;
 
 /// <summary>"Format this method" in the DL Console: the preview, Apply and Undo in the launched window, and what the Tools menu of an old IDE
 /// hands over.</summary>
-/// <remarks>The window runs on a desktop of its own. Backups go to %LOCALAPPDATA% of the test. Category v312fmt.</remarks>
+/// <remarks>The window runs on a desktop of its own. Backups go to a folder of the test. Category v312fmt.</remarks>
 
 interface
 
@@ -90,7 +90,7 @@ const
   ITEM_UNDO = 1;
   MENU_OPTIONS = 0;
   ITEM_ASK = 0;
-  LOCAL = 'LOCALAPPDATA';
+  LOCAL = 'DRAGLINT_LAST_CHANGE_DIR';
   PROGRAM_PART = '"C:\drag lint\dl-console.exe" ';
   EOL = #13#10;
   HEAD = 'unit uOrders;' + EOL + 'interface' + EOL + 'type' + EOL + '  TOrder = class' + EOL + '    procedure Send;' + EOL + '  end;' + EOL +
