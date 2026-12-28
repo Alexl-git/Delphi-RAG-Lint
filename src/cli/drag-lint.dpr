@@ -68,7 +68,9 @@ uses
   EAppConsole,
   EDialogConsole,
   EFileMemory,
+  DRagLint.Core.EurekaLogStart in '..\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   System.SysUtils,
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',

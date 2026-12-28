@@ -159,6 +159,8 @@
         <DCCReference Include="..\core\DRagLint.Core.PascalText.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.FileTime.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EurekaLogStart.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.EurekaLogStarted.pas"/>
         <DCCReference Include="..\parser\DRagLint.Parser.DocComments.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Fuzzy.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.IdentWords.pas"/>

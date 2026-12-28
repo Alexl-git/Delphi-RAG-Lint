@@ -20,7 +20,9 @@ uses
   EMapWin32,
   EAppConsole,
   EDialogConsole,
+  DRagLint.Core.EurekaLogStart in '..\src\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\src\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF EurekaLog}
   System.SysUtils,
   System.Classes,
