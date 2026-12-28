@@ -181,17 +181,17 @@ end;
 
 procedure TDLTV311RecallTest.TextsAreCounted;
 begin
-  { By height: TextByCode, TextFits, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven with a font that is not there, Handed, and the captions '...' of
-    the ten buttons. The rest wholly: Fixed, four labels beside or under something, ten check boxes. }
+  { By height: TextByCode, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven with a font that is not there, Handed, and the captions '...' of
+    the ten buttons. The rest wholly: Fixed, TextFits (the text that code gives it is known), four labels beside or under something, ten check boxes. }
   var Doc:= TJSONObject.ParseJSONValue(FJson);
   try
-    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.measured'));
-    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.height_only'));
+    Assert.AreEqual<Integer>(16, Doc.GetValue<Integer>('texts.measured'));
+    Assert.AreEqual<Integer>(14, Doc.GetValue<Integer>('texts.height_only'));
     Assert.AreEqual<Integer>(19, Doc.GetValue<Integer>('texts.not_measured'));
   finally
     Doc.Free;
   end;
-  Assert.Contains(FText, 'texts: 15 measured, 15 compared in height only (data, or a text the program sets), 19 not measured (');
+  Assert.Contains(FText, 'texts: 16 measured, 14 compared in height only (data, or a text the program sets), 19 not measured (');
   Assert.Contains(FText, '7: font Font of nobody is not installed on this machine');
 end;
 

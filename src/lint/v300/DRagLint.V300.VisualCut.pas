@@ -131,8 +131,8 @@ const
   RUN_TIME_TEXT = 'its text is a number, a time or a placeholder that the program replaces';
 
   LABELS: array[0..1] of string = ('TLabel', 'TStaticText');
-  { the borders and bevels of a parent on both sides }
-  LARGEST_BORDER = 24;
+  { what TMargins has when the form file says nothing }
+  DEFAULT_MARGIN = 3;
   SPEED_BUTTON = 'TSpeedButton';
   PICTURE_BUTTONS: array[0..1] of string = ('TBitBtn', SPEED_BUTTON);
   NOUNS: array[TVisualRole] of string = ('', '', '', 'label', 'static text', '', '', 'button', 'check box', 'group box', '', '', '', '', '', '', '', '',
@@ -251,6 +251,17 @@ begin
   if SameText(Tied, 'taVCenter') then
     pPlace.Room.Bottom:= pPlace.Bounds.Bottom;
 end;
+
+{ What the margins on two sides take of the parent. }
+function MarginsOf(const pObj: TVisualObject; const pSides: array of string): Integer;
+begin
+  Result:= 0;
+  if not SameText(pObj.Text('AlignWithMargins'), 'True') then
+    Exit;
+  for var Side in pSides do
+    Inc(Result, StrToIntDef(pObj.Text('Margins.' + Side), DEFAULT_MARGIN));
+end;
+
 { An AutoSize control that Align holds: the stored size counts along the axes the parent decides. }
 procedure UseStoredSize(var pPlace: TVisualTextPlace; const pObj: TVisualObject);
 begin
@@ -263,11 +274,11 @@ begin
   { the size that the parent decides can be older than the parent: a page that was never opened in the designer keeps the size of the text }
   if pObj.Parent = nil then
     Exit;
-  var Whole:= pObj.Parent.Bounds;
+  var Whole:= if pObj.Parent.Inner.Known then pObj.Parent.Inner else pObj.Parent.Bounds;
   if MatchText(pObj.Align, ['alTop', 'alBottom']) then
-    pPlace.Room.Right:= Max(pPlace.Room.Right, pPlace.Room.Left + (if Whole.Known then Whole.Rect.Width - LARGEST_BORDER else MaxInt div 2))
+    pPlace.Room.Right:= Max(pPlace.Room.Right, pPlace.Room.Left + (if Whole.Known then Whole.Rect.Width - MarginsOf(pObj, ['Left', 'Right']) else MaxInt div 2))
   else if MatchText(pObj.Align, ['alLeft', 'alRight']) then
-    pPlace.Room.Bottom:= Max(pPlace.Room.Bottom, pPlace.Room.Top + (if Whole.Known then Whole.Rect.Height - LARGEST_BORDER else MaxInt div 2));
+    pPlace.Room.Bottom:= Max(pPlace.Room.Bottom, pPlace.Room.Top + (if Whole.Known then Whole.Rect.Height - MarginsOf(pObj, ['Top', 'Bottom']) else MaxInt div 2));
 end;
 
 { ---------- filters ---------- }

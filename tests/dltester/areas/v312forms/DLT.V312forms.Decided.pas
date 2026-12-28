@@ -66,6 +66,9 @@ type
     [TestCase('RowsSetInCode', 'grdCode|possible|', '|')]
     [TestCase('AlignedLabelOfAnOldSize', 'lblTop|none|', '|')]
     [TestCase('AlignedLabelTooLong', 'lblTopLong|found|are cut', '|')]
+    [TestCase('AlignedLabelInItsMargins', 'lblInMargins|found|rows of its pixels are cut', '|')]
+    [TestCase('AlignedLabelInPadding', 'lblInPadding|found|rows of its pixels are cut', '|')]
+    [TestCase('AlignedLabelWithRoom', 'lblSmallMargins|none|', '|')]
     procedure Said(const pControl, pKind, pText: string);
   end;
 
@@ -84,6 +87,7 @@ const
   AREA = 'v312decided';
   EOL = #13#10;
   ROW = 30;
+  LOW_PANEL = 30;
 
 { ---------- the project ---------- }
 
@@ -97,7 +101,7 @@ type
     { a label of about 90 pixels and a button that starts at 60 }
     procedure Pair(const pEnd: string; const pCaption: string = 'Customer number');
     { a control with other lines instead of a caption }
-    procedure Other(const pName, pClass: string; const pLines: TArray<string>);
+    procedure Other(const pName, pClass: string; const pLines: TArray<string>; pHeight: Integer = LOW_PANEL);
   end;
 
 procedure TForms.Add(const pName, pClass, pCaption: string; pLeft, pWidth, pHeight: Integer; pFixed: Boolean);
@@ -120,11 +124,11 @@ begin
   Inc(Top, ROW);
 end;
 
-procedure TForms.Other(const pName, pClass: string; const pLines: TArray<string>);
+procedure TForms.Other(const pName, pClass: string; const pLines: TArray<string>; pHeight: Integer = LOW_PANEL);
 begin
-  Body:= Body + Format('  object %s: %s'#13#10'    Left = 200'#13#10'    Top = %d'#13#10'    Width = 180'#13#10'    Height = 30', [pName, pClass, Top]) + EOL + '    ' + string.Join(EOL + '    ', pLines) + EOL + '  end' + EOL;
+  Body:= Body + Format('  object %s: %s'#13#10'    Left = 200'#13#10'    Top = %d'#13#10'    Width = 180'#13#10'    Height = %d', [pName, pClass, Top, pHeight]) + EOL + '    ' + string.Join(EOL + '    ', pLines) + EOL + '  end' + EOL;
   Fields:= Fields + Format('    %s: %s;', [pName, pClass]) + EOL;
-  Inc(Top, ROW + ROW);
+  Inc(Top, ROW + ROW + pHeight - LOW_PANEL);
 end;
 
 procedure WriteForm(const pFolder, pName: string; const pForm: TForms; const pCode: string);
@@ -228,6 +232,21 @@ begin
   for var Name in ['grdLow', 'grdCode'] do
     Main.Other(Name, 'TStringGrid', ['DefaultRowHeight = 10']);
   { labels on a page that was never opened: the width in the file is that of a text and not that of the panel }
+  { the panel is 67 px high: 37 px are left between the margins, the text needs 45 px }
+  for var Name in ['lblInMargins', 'lblInPadding', 'lblSmallMargins'] do
+  begin
+    var Lines: TArray<string>:= nil;
+    if Name = 'lblInPadding' then
+      Lines:= Lines + ['Padding.Top = 15', 'Padding.Bottom = 15'];
+    Lines:= Lines + ['object ' + Name + ': TLabel', '  Left = 0', '  Top = 15', '  Width = 300', '  Height = 37', '  Align = alLeft', '  Caption = ''Proposal Preview''', '  Layout = tlCenter', '  Font.Height = -32',
+      '  Font.Name = ''Segoe UI''', '  Font.Style = [fsBold]', '  ParentFont = False'];
+    if Name <> 'lblInPadding' then
+      Lines:= Lines + ['  AlignWithMargins = True'];
+    if Name = 'lblInMargins' then
+      Lines:= Lines + ['  Margins.Top = 15', '  Margins.Bottom = 15'];
+    Main.Other('pnl' + Name, 'TPanel', Lines + ['end'], 67);
+    Main.Fields:= Main.Fields + Format('    %s: TLabel;', [Name]) + EOL;
+  end;
   for var Name in ['lblTop', 'lblTopLong'] do
   begin
     Main.Other('pnl' + Name, 'TPanel', ['object ' + Name + ': TLabel', '  Left = 0', '  Top = 0', '  Width = 4', '  Height = 13', '  Align = alTop', 'end']);
