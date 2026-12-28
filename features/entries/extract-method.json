@@ -108,9 +108,9 @@
   ],
   "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "cc7475704a8220d5c86877ebb6749b046ce820a88ea4ec5463f691db2441e3eb"
+    "build": "2.11.0",
+    "surfaceHash": "e7639c3b5fde6720386125dded276dfd1cdcce7f87b636a27603eb72c3715e85"
   }
 }

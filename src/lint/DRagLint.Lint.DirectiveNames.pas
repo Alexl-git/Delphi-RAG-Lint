@@ -73,6 +73,7 @@ uses
   System.StrUtils,
   System.SysUtils,
   DRagLint.Core.Encoding,
+  DRagLint.Core.NameRegEx,
   DRagLint.Preprocess,
   DRagLint.Storage.SQLite;
 

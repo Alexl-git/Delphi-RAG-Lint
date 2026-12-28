@@ -54,7 +54,7 @@ uses
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Analysis.Flow.Lattices
