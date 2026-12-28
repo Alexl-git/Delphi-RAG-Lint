@@ -671,9 +671,10 @@ begin
 end;
 
 { MSG312: asked before anything else, so an option of another repo verb is named even while --repo is still missing.
-  True = the reason is on stderr. }
+  True = the reason is on stderr; always False for a verb that is no generator. }
 function RefusedOrmFlag(const pSub: string): Boolean;
 begin
+  if not MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']) then Exit(False);
   var BadFlag: string:= UnsupportedOrmFlag(pSub);
   Result:= BadFlag <> '';
   if Result then
@@ -786,10 +787,9 @@ var
 begin
   Result:= EXIT_FAIL;
   if SameText(pSub, 'gen-memtable') then Exit(GenMemTable(pInFile, pOutFile));
-  var IsOrmSub: Boolean:= MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']);
-  if IsOrmSub and RefusedOrmFlag(pSub) then Exit(EXIT_UNKNOWN_FLAG);
+  if RefusedOrmFlag(pSub) then Exit(EXIT_UNKNOWN_FLAG);
   if not ResolveRepoPath(pRepo, pProject, Path) then Exit(if SameText(pSub, 'check-const') then EXIT_FORMAT else EXIT_FAIL);
-  if IsOrmSub then Exit(RepoOrmVerb(pSub, Path, pJson));
+  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']) then Exit(RepoOrmVerb(pSub, Path, pJson));
   if IsRepoModelSub(pSub) then Exit(RunRepoModelVerb(pSub, Path, pJson)); // 1.53 FR-MODEL: migrate, check
   if IsRepoPathsSub(pSub) then Exit(RunRepoPathsVerb(Path, pJson)); // 1.55 XTABLE X2: paths
   if MatchText(pSub, ['gen-const', 'check-const']) then // 1.53 FR-CONSTGEN / FR-PRELOAD

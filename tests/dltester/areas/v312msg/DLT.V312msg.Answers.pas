@@ -47,9 +47,11 @@ uses
   DLT.Process,
   DLT.Paths,
   DRagLint.Lint.Config,
+  Winapi.Windows,
   System.SysUtils;
 
 const
+  ENV_MANIFEST      = 'DRAGLINT_MANIFEST';
   EXIT_USAGE        = 2;
   EXIT_UNKNOWN_FLAG = 3;
   NL                = #13#10;
@@ -127,11 +129,19 @@ begin
   FFx.Put('lib\uShelf.pas', 'unit uShelf;' + NL + 'interface' + NL + 'type' + NL + '  TShelf = class' + NL + '  end;' + NL + 'implementation' + NL + 'end.' + NL);
   var Ix: TC4Res:= FFx.Run(['index', FFx.P('lib'), '--db', FFx.P('shelf.sqlite')]);
   Assert.AreEqual(0, Ix.Code, Ix.Out);
-  FFx.Put('.drag-lint.json', '{ "indexes": { "sections": [ { "name": "Shelf", "source": "registry-libraries", "platforms": ["Win64"], "db": "' +
+  FFx.Put('drag-lint.json', '{ "indexes": { "sections": [ { "name": "Shelf", "source": "registry-libraries", "platforms": ["Win64"], "db": "' +
     FFx.P('shelf.sqlite').Replace('\', '\\') + '" } ] } }');
   FFx.Put('ask.txt', '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}' + #10 +
-    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"find_unit","arguments":{"name":"TShelf","db":"' + FFx.P('Casts.sqlite').Replace('\', '\\') + '"}}}' + #10);
-  var R: TDLProcResult:= TDLProcess.RunStdIn(TDLPaths.EngineExe, ['serve', '--db', FFx.P('Casts.sqlite'), '--db', FFx.P('shelf.sqlite')], FFx.P('ask.txt'), FFx.Work, 60000);
+    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"find_unit","arguments":{"name":"TShelf","in":"' + FFx.P('uOne.pas').Replace('\', '\\') + '","db":"' + FFx.P('Casts.sqlite').Replace('\', '\\') + '"}}}' + #10);
+  { the server takes the environment of this process }
+  var Before: string:= GetEnvironmentVariable(ENV_MANIFEST);
+  SetEnvironmentVariable(ENV_MANIFEST, PChar(FFx.P('drag-lint.json')));
+  var R: TDLProcResult;
+  try
+    R:= TDLProcess.RunStdIn(TDLPaths.EngineExe, ['serve', '--db', FFx.P('Casts.sqlite'), '--db', FFx.P('shelf.sqlite')], FFx.P('ask.txt'), FFx.Work, 60000);
+  finally
+    SetEnvironmentVariable(ENV_MANIFEST, if Before = '' then nil else PChar(Before));
+  end;
   Assert.Contains(R.StdOut, 'uShelf', R.Both);
 end;
 
