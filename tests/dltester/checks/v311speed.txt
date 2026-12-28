@@ -14,5 +14,7 @@ TDLTV311SpeedTest.HiddenNameOfTheNearestUnit
 	.UnitNotUsed
 	.UnknownClass
 TDLTV311SpeedTest.ManyUnitsWithTheSameNames
+TDLTV311SpeedTest.MarkerOfARuleThatIsOff
 TDLTV311SpeedTest.MarkerRuleRunsTheMarkedRules
+TDLTV311SpeedTest.NamedReferencesKnowTheirLibraryRoutine
 TDLTV311SpeedTest.OneRuleIsItsPartOfTheWholeRun

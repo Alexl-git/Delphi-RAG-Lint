@@ -114,23 +114,6 @@ type
     Stopped: string;
   end;
 
-/// <summary>Tells whether an index path names a platform-library index.</summary>
-/// <param name="pDbPath">Path (or bare file name) of a .sqlite index; may be ''.</param>
-/// <returns>True when the file name starts with <c>library-</c>, case-insensitively
-/// -- the same test the engine's lint gates (FlowIsLibrary) use.</returns>
-/// <remarks>
-/// Pure; thread-safe.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.LintBudget.IsLibrarySourceFile (DRagLint.Core.LintBudget.pas), DRagLint.Core.LintBudget.LintChildTimeoutMs (DRagLint.Core.LintBudget.pas)</para>
-/// <para>Calls: System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.StartsWith/1</para>
-/// <para>Returns: LowerCase(ExtractFileName(pDbPath)).StartsWith('library-')</para>
-/// <seealso cref="System.SysUtils.ExtractFileName"/>
-/// <seealso cref="System.SysUtils.LowerCase"/>
-/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function IsLibraryIndexPath(const pDbPath: string): Boolean;
-
 /// <summary>Chooses the lint-child budget for a file from the index that OWNS it.</summary>
 /// <param name="pOwningDbPath">The first index, in the order the child lint is given
 /// them, that contains the file; '' when none does.</param>
@@ -522,6 +505,21 @@ var
   GStandstill  : Int64;                  { the test seam, 0 = the constants }
   GSeams       : array[Boolean] of TPair<string, Integer>; { rule and ms; True = work, False = wait }
 
+/// <summary>Tells whether an index path names a platform-library index.</summary>
+/// <param name="pDbPath">Path (or bare file name) of a .sqlite index; may be ''.</param>
+/// <returns>True when the file name starts with <c>library-</c>, case-insensitively
+/// -- the same test the engine's lint gates (FlowIsLibrary) use.</returns>
+/// <remarks>
+/// Pure; thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.LintBudget.IsLibrarySourceFile (DRagLint.Core.LintBudget.pas), DRagLint.Core.LintBudget.LintChildTimeoutMs (DRagLint.Core.LintBudget.pas)</para>
+/// <para>Calls: System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Returns: LowerCase(ExtractFileName(pDbPath)).StartsWith('library-')</para>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsLibraryIndexPath(const pDbPath: string): Boolean;
 begin
   Result:= LowerCase(ExtractFileName(pDbPath)).StartsWith('library-');

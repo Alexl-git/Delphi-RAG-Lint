@@ -73,6 +73,25 @@ type
     Change: string;
   end;
 
+  /// <summary>A place the user should look at himself: the form file shows it, but code or a text of the program decides about it.</summary>
+  TFormCheckPossible = record
+    /// <summary>The rule id.</summary>
+    Rule: string;
+    /// <summary>The control, named as in its form.</summary>
+    Control: string;
+    /// <summary>The class of the control.</summary>
+    ClsName: string;
+    /// <summary>The line in the form file; of its text when the file is binary.</summary>
+    Line: Integer;
+    /// <summary>What the form file shows.</summary>
+    Message: string;
+    /// <summary>Why it is no finding, without a full stop.</summary>
+    Why: string;
+    /// <summary>All of it in one line, for the reader.</summary>
+    /// <returns>The line number, the rule, the message and the reason.</returns>
+    function InWords: string;
+  end;
+
   /// <summary>One form.</summary>
   TFormCheckForm = record
     /// <summary>The form file.</summary>
@@ -93,7 +112,10 @@ type
     Gone: TArray<string>;
     /// <summary>What the change did not do and what can no longer be judged.</summary>
     Notes: TArray<string>;
-    /// <summary>Controls a rule would look at and could not judge: one line for each reason, with the names. Nil in a check with a change, which says
+    /// <summary>Places that are no findings, because code or a text of the program decides about them, in the order of the lines. Nil in a check with a
+    /// change.</summary>
+    Possible: TArray<TFormCheckPossible>;
+    /// <summary>Controls a rule would look at and could not judge, without those of Possible: one line for each reason, with the names. Nil in a check with a change, which says
     /// in Notes what it can no longer judge.</summary>
     NotJudged: TArray<string>;
     /// <summary>The same with the names of all controls, for a program that reads the report; NotJudged names the first five.</summary>
@@ -168,6 +190,9 @@ type
     /// <summary>The number of findings on all forms that a change makes.</summary>
     /// <returns>The sum of the new ones; 0 in a check without a change.</returns>
     function NewCount: Integer;
+    /// <summary>The number of possible places on all forms.</summary>
+    /// <returns>The sum; never part of FindingCount.</returns>
+    function PossibleCount: Integer;
   end;
 
 /// <summary>Checks the forms of an indexed project.</summary>
@@ -233,6 +258,7 @@ type
     function RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
     procedure Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
     procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
+
     procedure ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure Visit(const pForm: TVisualForm);
     procedure AddMissing(const pFont, pDrawnWith: string);
@@ -262,6 +288,18 @@ begin
     Named_:= Named_ + [Format('%d for other reasons', [Rest])];
   if Reasons <> nil then
     Result:= Result + ' (' + string.Join('; ', Named_) + ')';
+end;
+
+function TFormCheckPossible.InWords: string;
+begin
+  Result:= Format('line %d [%s] %s Not certain: %s.', [Line, Rule, Message, Why]);
+end;
+
+function TFormCheckReport.PossibleCount: Integer;
+begin
+  Result:= 0;
+  for var Form in Forms do
+    Inc(Result, Length(Form.Possible));
 end;
 
 function TFormCheckReport.FindingCount: Integer;
@@ -535,6 +573,37 @@ begin
     end));
 end;
 
+procedure ReadPossible(const pForm: TVisualForm; const pLook: TVisualLook; var pResult: TFormCheckForm);
+begin
+  for var Item in pLook.Possible do
+  begin
+    var Place: TFormCheckPossible;
+    Place.Rule:= Item.Finding.Rule;
+    Place.Control:= Item.Finding.Key;
+    Place.ClsName:= pForm.Objects[Item.Finding.ObjNo].ClsName;
+    Place.Line:= Item.Finding.Line;
+    Place.Message:= Item.Finding.Text;
+    Place.Why:= Item.Why;
+    pResult.Possible:= pResult.Possible + [Place];
+  end;
+  TArray.Sort<TFormCheckPossible>(pResult.Possible, TComparer<TFormCheckPossible>.Construct(
+    function(const pLeft, pRight: TFormCheckPossible): Integer
+    begin
+      Result:= pLeft.Line - pRight.Line;
+      if Result = 0 then
+        Result:= CompareText(pLeft.Rule + pLeft.Message, pRight.Rule + pRight.Message);
+    end));
+end;
+
+{ Does a possible place name the control, for the same rule or with the same reason? Then nothing is left to say. }
+function IsPossible(const pLook: TVisualLook; const pItem: TVisualNotJudged): Boolean;
+begin
+  Result:= False;
+  for var Place in pLook.Possible do
+    if (SameText(Place.Finding.Rule, pItem.Rule) or Place.Why.EndsWith(pItem.Why)) and ((Place.Finding.ObjNo = pItem.ObjNo) or (Place.Finding.OtherNo = pItem.ObjNo)) then
+      Exit(True);
+end;
+
 { One line for each reason, in the order of the form. A control that several rules could not judge is named once. }
 procedure TFormCheck.ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
 const
@@ -546,9 +615,12 @@ begin
     for var Check in FChecks do
       Check.Look(pForm, Look);
     CountTexts(Look);
+    ReadPossible(pForm, Look, pResult);
     var Reasons: TArray<string>:= nil;
     for var Item in Look.NotJudged do
     begin
+      if IsPossible(Look, Item) then
+        Continue;
       var Keys: TStringList;
       if not Controls.TryGetValue(Item.Why, Keys) then
       begin

@@ -116,8 +116,7 @@ type
 implementation
 
 uses
-  System.IOUtils
-  , DRagLint.V151.APP.Support  // RULE_CONTRACT_CLASS
+  DRagLint.V151.APP.Support  // RULE_CONTRACT_CLASS
   , DRagLint.V152.ATLA.Support
   ;
 

@@ -290,7 +290,7 @@ function BundleIndexHtml(const pBundle: string): string;
 /// <summary>The local path of a file: URL.</summary>
 /// <param name="pUrl">e.g. file:///C:/T/ask/x/index.html (percent-escapes allowed).</param>
 /// <returns>C:\T\ask\x\index.html; '' for anything that is not a file: URL.</returns>
-function FileUrlToPath(const pUrl: string): string;  // dl:ok unused-public-symbol@cd58 -- public for the DUnitX suite tests\chartframe
+function FileUrlToPath(const pUrl: string): string;  // public for the DUnitX suite tests\chartframe
 
 /// <summary>Plugin -> host: open another bundle in the WebView (its history grows).</summary>
 /// <param name="pBundle">The bundle folder or .html file.</param>
@@ -300,7 +300,7 @@ function EncodeNavigate(const pBundle: string): string;
 /// <summary>Plugin -> host: a command without arguments.</summary>
 /// <param name="pKind">'back', 'forward' or 'close'.</param>
 /// <returns>{"v":1,"kind":pKind}.</returns>
-function EncodeHostCommand(const pKind: string): string;  // dl:ok unused-public-symbol@6fcd -- public for the DUnitX suite tests\chartframe
+function EncodeHostCommand(const pKind: string): string;  // public for the DUnitX suite tests\chartframe
 
 /// <summary>Plugin -> host: a message the host hands to the page (PostWebMessageAsJson).</summary>
 /// <param name="pPageJson">The page message, one JSON object (e.g. TChartTabs.TabsJson).</param>
@@ -413,7 +413,7 @@ begin
   try
     Result:= pObj.ToJSON;
   finally
-    pObj.Free;  // dl:ok free-of-parameter@02a9 -- takes ownership by design: every caller passes a fresh object and keeps no reference
+    pObj.Free;  // takes ownership by design: every caller passes a fresh object and keeps no reference
   end;
 end;
 

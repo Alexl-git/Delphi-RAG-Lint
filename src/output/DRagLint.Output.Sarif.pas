@@ -3,7 +3,7 @@ unit DRagLint.Output.Sarif;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.JSON, DRagLint.Core.Model, DRagLint.Lint.Compliance;
+  System.Classes, System.JSON, DRagLint.Core.Model, DRagLint.Lint.Compliance;
 
 const
   /// <summary>The key of drag-lint's fingerprint in a result's partialFingerprints; the suffix is the recipe's version
@@ -182,6 +182,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Math, System.Generics.Collections;
 

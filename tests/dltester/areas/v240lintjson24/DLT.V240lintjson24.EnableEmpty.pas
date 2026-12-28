@@ -98,7 +98,7 @@ procedure TDLV240EnableEmptyTest.T2_TrailingEnableStaysJson;
 begin
   var LOut: TArray<string>:= Json(['--json', '--enable']);
   Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; exit/stderr ' + LOut[1] + ' stdout ' + Copy(LOut[0], 1, 120));
-  Assert.IsFalse(LOut[1].Contains('Unknown argument'), LOut[1]);
+  Assert.IsFalse(LOut[1].Contains('unknown option'), LOut[1]);
 end;
 
 procedure TDLV240EnableEmptyTest.T3_ValuedEnableUnchanged;
@@ -117,7 +117,7 @@ procedure TDLV240EnableEmptyTest.T5_TrailingDisableStaysJson;
 begin
   var LOut: TArray<string>:= Json(['--json', '--disable']);
   Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; ' + LOut[1]);
-  Assert.IsFalse(LOut[1].Contains('Unknown argument'), LOut[1]);
+  Assert.IsFalse(LOut[1].Contains('unknown option'), LOut[1]);
 end;
 
 procedure TDLV240EnableEmptyTest.T6_ValuedDisableUnchanged;

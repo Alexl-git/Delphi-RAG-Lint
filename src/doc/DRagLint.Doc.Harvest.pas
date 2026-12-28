@@ -89,8 +89,6 @@ unit DRagLint.Doc.Harvest;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>Why a candidate comment block was rejected, or hrAccepted.</summary>
@@ -252,6 +250,7 @@ function EndPastBanners(const ALines: TArray<string>; AEndLine: Integer): Intege
 implementation
 
 uses
+  System.SysUtils,
   // v(ADP3 T7): EscXml only. Taken here rather than in the interface so the
   // cycle DRagLint.Doc.Regions -> DRagLint.Doc.Facts -> DRagLint.Doc.Harvest ->
   // DRagLint.Doc.Regions never closes through three interface sections, which
@@ -621,8 +620,7 @@ begin
     begin
       if Trim(Cur) <> '' then
       begin
-        SetLength(Paras, Length(Paras) + 1);
-        Paras[High(Paras)]:= CollapseSpaces(Cur);
+        Paras:= Paras + [CollapseSpaces(Cur)];
       end;
       Cur:= '';
     end

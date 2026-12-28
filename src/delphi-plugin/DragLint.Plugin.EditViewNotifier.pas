@@ -9,7 +9,6 @@ uses
   , Winapi.Windows
   , Vcl.Graphics
   , Vcl.Forms
-  , Vcl.Controls
   , Vcl.ExtCtrls
   , DockForm
   , ToolsAPI
@@ -228,15 +227,13 @@ begin
 end; // procedure
 
 function ViewAlreadyHasNotifier(const AView: IOTAEditView): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
   if (GViewRegistrations = nil) or (GViewRegLock = nil) then Exit;
   System.TMonitor.Enter(GViewRegLock);
   try
-    for I:= 0 to GViewRegistrations.Count - 1 do
-      if GViewRegistrations[I].View = AView then Exit(True);
+    for var Item in GViewRegistrations do
+      if Item.View = AView then Exit(True);
   finally
     System.TMonitor.Exit(GViewRegLock);
   end;
@@ -410,10 +407,8 @@ var
   StartX         : Integer                    ;
   EndX           : Integer                    ;
   BottomY        : Integer                    ;
-  I              : Integer                    ;
   WaveY          : Integer                    ;
   WaveX          : Integer                    ;
-  CY             : Integer                    ;
   SavedColor     : TColor                     ;
   SavedStyle     : TPenStyle                  ;
   SavedWidth     : Integer                    ;
@@ -589,9 +584,8 @@ begin
     PaintSeverityGlyph(Canvas, Rect(GX, GY, GX + GlyphD, GY + GlyphD), MaxSev, GlyphFill);
 
     { ---- Wavy underline per diagnostic ---- }
-    for I:= 0 to High(Diags) do
+    for D in Diags do
     begin
-      D:= Diags[I];
       if not SevEnabled(D.Severity) then Continue;
 
       StartX:= TextRect.Left + D.StartCol * CellSize.cx;
@@ -958,12 +952,12 @@ finalization
   DLT('teardown', 'EditViewNotifier: finalization BEGIN');
 { v0.40: drop our hint window + timer first so the IDE doesn't try to
     paint into objects we've freed }
-if GHintTimer  <> nil then FreeAndNil(GHintTimer );
-if GHintWindow <> nil then FreeAndNil(GHintWindow);
+  FreeAndNil(GHintTimer);
+  FreeAndNil(GHintWindow);
 { Then remove every per-view notifier (the BPL is about to be unloaded) }
-UnregisterAllViewNotifiers;
-if GViewRegistrations <> nil then FreeAndNil(GViewRegistrations);
-if GViewRegLock       <> nil then FreeAndNil(GViewRegLock      );
+  UnregisterAllViewNotifiers;
+  FreeAndNil(GViewRegistrations);
+  FreeAndNil(GViewRegLock);
 
   DLT('teardown', 'EditViewNotifier: finalization END');
 

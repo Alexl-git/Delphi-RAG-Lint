@@ -624,7 +624,6 @@ uses
   , DRagLint.Project.ContextFile
   , DRagLint.Core.ContextDefaults
   , DRagLint.Project.Coherence  // dl:unit DRagLint.Project.Coherence accepted -- project_tag_key belong to the interface of that unit; this unit only reads or sets them there
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Doc.Harvest
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.Diagnostics.AstChecks
@@ -1532,18 +1531,17 @@ end;
 function ManifestProjectFileForDb(const ADbPath: string): string;
 var
   Manifest: TIndexManifest;
-  I       : Integer       ;
   ProjFile: string        ;
 begin
   Result:= '';
   if ADbPath = '' then Exit;
   try
     Manifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
-    for I:= 0 to High(Manifest.Sections) do
+    for var Item in Manifest.Sections do
     begin
-      ProjFile:= SectionProjectFile(Manifest, Manifest.Sections[I]);
+      ProjFile:= SectionProjectFile(Manifest, Item);
       if ProjFile = '' then Continue;
-      if SameText(ExpandSectionDb(Manifest, Manifest.Sections[I]), ExpandFileName(ADbPath)) then
+      if SameText(ExpandSectionDb(Manifest, Item), ExpandFileName(ADbPath)) then
         Exit(ProjFile);
     end;
   except
@@ -1654,7 +1652,11 @@ begin
         as "[WEAKPACKAGEUNIT]" (over-stripping would also corrupt the dedup key). }
       Rec.Message:= TRegEx.Replace(Rec.Message, '\s*\[[^\]]*\.(?:dproj|dpk|dpr|proj)\]\s*$', '', [roIgnoreCase]);
       Key:= LowerCase(P) + '|' + IntToStr(Rec.LineNo) + '|' + Rec.Code + '|' + Rec.Message;
-      if not Seen.ContainsKey(Key) then begin Seen.Add(Key, True); Acc.Add(Rec); end;
+      if not Seen.ContainsKey(Key) then
+      begin
+        Seen.Add(Key, True);
+        Acc.Add(Rec);
+      end;
     end;
     DropCompileCascade(Acc);
     Result:= Acc.ToArray;

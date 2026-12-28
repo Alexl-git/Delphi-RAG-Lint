@@ -295,7 +295,7 @@ begin
   except
     on E: ECodeListFlag do
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, 'Unknown argument: ' + E.Message, CommandLineWantsJson, 'flag', E.Message);
+      WriteUnknownOption(E.Message);
       Result:= EXIT_UNKNOWN_FLAG;
     end;
     on E: ECodeListUsage do Result:= Fail(E.Message, EXIT_USAGE);

@@ -3,8 +3,7 @@ unit DRagLint.Query.Fuzzy;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   ;
 
 // Classic O(|a|*|b|) Levenshtein distance with two rolling rows.
@@ -64,6 +63,9 @@ function FuzzyMaxDistanceFor(const APattern: string): Integer;
 function Trigrams(const S: string): TArray<string>;
 
 implementation
+
+uses
+  System.SysUtils;
 
 function LevenshteinDistance(const A, B: string): Integer;
 var

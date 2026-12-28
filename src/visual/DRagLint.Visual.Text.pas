@@ -51,6 +51,8 @@ type
     ShowAccelChar: Boolean;
     /// <summary>Place of the shorter lines of a text with several lines.</summary>
     Alignment: TAlignment;
+    /// <summary>Measure with the font Windows takes instead when the font is not installed, for a caller that says that it is a guess.</summary>
+    AnyFont: Boolean;
     /// <summary>The style of a TLabel as it is created: one line, accelerator, left.</summary>
     /// <returns>The style.</returns>
     class function Plain: TVisualTextStyle; static;
@@ -336,7 +338,7 @@ begin
   Result:= Default(TVisualTextSize);
   Result.Status:= vtFontMissing;
   var Here:= LookAtFont(FInstalled, pFont.Name);
-  if Here.State = fstMissing then
+  if not pStyle.AnyFont and (Here.State = fstMissing) then
     Exit;
   var Font:= pFont;
   Font.Name:= if Here.State = fstAlias then Here.DrawnWith else pFont.Name.TrimLeft(['@']);
@@ -349,7 +351,7 @@ begin
   try
     if not Drawing.Open(Font) then
       Exit;
-    if not Drawing.DrawsWith(Font.Name) then
+    if not pStyle.AnyFont and not Drawing.DrawsWith(Font.Name) then
     begin
       Result.Status:= vtFontMissing;
       Exit;

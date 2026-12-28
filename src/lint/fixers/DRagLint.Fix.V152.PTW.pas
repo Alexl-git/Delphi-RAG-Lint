@@ -28,7 +28,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions, DRagLint.Core.DelphiName
+  , DRagLint.Core.DelphiName
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NarrowParam

@@ -133,7 +133,7 @@ var
   /// <summary>1.69 SHOW-GRAPH: draws a routine's butterfly as a graph (Editor.pas assigns DLShowButterflyAsGraph;
   /// same hook pattern as GButterflyNav). The Call Graph tab's Show as Graph button, its right-click item and the
   /// node-level "Show &lt;routine&gt; as Graph" call it with the qualified name and the depth chosen on the tab.</summary>
-  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;  // dl:ok mutable-global-variable@c27d -- REVIEWED 2026-12-15 v169 INT-ROLL6: a hook Editor.pas assigns once at wizard start, the GButterflyNav pattern: DockForm cannot use Editor (cycle)
+  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;  // a hook Editor.pas assigns once at wizard start, the GButterflyNav pattern: DockForm cannot use Editor (cycle)
 
 implementation
 
@@ -146,7 +146,6 @@ uses
   , System.Generics.Collections
   , Winapi.Windows
   , Winapi.Messages
-  , Winapi.ShellAPI
   , Vcl.Controls
   , Vcl.Forms
   , Vcl.StdCtrls
@@ -155,7 +154,6 @@ uses
   , Vcl.ImgList
   , Vcl.Menus
   , Vcl.ExtCtrls
-  , Vcl.Dialogs    { ShowMessage: Show as Graph on an empty Call Graph tab (1.69) }
   , DesignIntf
   , { TEditState / TEditAction }
     ToolsAPI
@@ -167,17 +165,13 @@ uses
   , { TEMP debug telemetry }
     DragLint.Plugin.UsagesForm
   , DragLint.Plugin.SearchForm
-  , DragLint.Plugin.GraphWindow
-  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.EditViewNotifier
   , { v0.47: ForceGutterRepaint }
     DragLint.Plugin.Settings
-  , DragLint.Plugin.JobQueue
   , DragLint.Plugin.StatusBar
   , DragLint.Plugin.LintOptionsFrame
   , DragLint.Plugin.LiveDiagnostics { RequestRelint after a save of the rules }
   , DragLint.Plugin.UsesDepsFrame
-  , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.HelpLine
   , DragLint.Plugin.HelpIndex   { DLHelpIdForDockTab }
   , DragLint.Plugin.Help        { DLOpenHelp / DLSharedHelpIndex }
@@ -207,7 +201,6 @@ type
   TDragLintDockFrame = class(TCustomFrame)
     private
       FPages         : TPageControl;
-      FStatusBar     : TDragLintStatusBar; { v0.65.1: R2 job-queue status strip (alBottom) }
       FHelpLine      : TDLHelpLine       ; { 2026-10-23: help line (alTop), spec ide-help-line 3.4 }
       FStructure     : TForm       ; { embedded TDragLintStructureForm }
       FTabStruct          : TTabSheet   ;
@@ -233,7 +226,6 @@ type
       FGraphNodeItem : TMenuItem   ; { 1.69 SHOW-GRAPH: "Show <routine> as Graph", re-captioned on popup }
       FInited        : Boolean     ;
       FInitTimer     : TTimer      ; { v0.42: defers the embed off the ctor }
-      FWatchTimer    : TTimer      ; { v0.46: auto-refresh Structure on code-tab switch }
       FLastStructFile: string      ;
       FLastDiagCount : Integer     ; { v0.46: refresh Diagnostics node when cache changes }
       FLastDiagSig   : Cardinal    ; { 2026-10-13: content signature -- a same-count change refreshes too }
@@ -347,13 +339,16 @@ begin
 end;
 
 constructor TDragLintDockFrame.Create(AOwner: TComponent);
+var
+  WatchTimer: TTimer;
+  StatusBar: TDragLintStatusBar;
 begin
   inherited;
 
   { v0.65.1: R2 job-queue status strip along the bottom, visible across all tabs.
     Created before the page control so the alClient pages fill the area above it. }
-  FStatusBar:= TDragLintStatusBar.Create(Self);
-  FStatusBar.Parent:= Self;
+  StatusBar:= TDragLintStatusBar.Create(Self);
+  StatusBar.Parent:= Self;
 
   { 2026-10-23: the help line along the top (alTop), created before the page
     control for the same reason as the strip: alClient fills what is left. }
@@ -401,10 +396,10 @@ begin
 
   { v0.46: auto-refresh the Structure tab when the active code unit changes
     (switching editor tabs), not only when the Structure tab is re-selected. }
-  FWatchTimer:= TTimer.Create(Self);
-  FWatchTimer.Interval:= 400;
-  FWatchTimer.OnTimer := HandleWatchTimer;
-  FWatchTimer.Enabled := True;
+  WatchTimer:= TTimer.Create(Self);
+  WatchTimer.Interval:= 400;
+  WatchTimer.OnTimer := HandleWatchTimer;
+  WatchTimer.Enabled := True;
 end; // constructor
 
 destructor TDragLintDockFrame.Destroy;
@@ -451,7 +446,6 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
 
   procedure WalkArray(const AArr: TJSONArray; AParent: TTreeNode);
   var
-    i    : Integer    ;
     Obj  : TJSONObject;
     QN, F: string      ;
     Ln   : Integer     ;
@@ -461,16 +455,18 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
     Kids : TJSONArray  ;
   begin
     if AArr = nil then Exit;
-    for i:= 0 to AArr.Count - 1 do
+    for var Item in AArr do
     begin
-      if not (AArr.Items[i] is TJSONObject) then Continue;
-      Obj:= AArr.Items[i] as TJSONObject;
+      if (Item is not TJSONObject) then Continue;
+      Obj:= Item as TJSONObject;
       QN := Obj.GetValue<string>('qname', '');
       F  := Obj.GetValue<string>('file', '');
       Ln := Obj.GetValue<Integer>('line', 0);
-      Cyc:= False; Obj.TryGetValue<Boolean>('cycle', Cyc);
+      Cyc:= False;
+      Obj.TryGetValue<Boolean>('cycle', Cyc);
       if Cyc then QN:= QN + ' (cycle)';
-      Nav := TNav.Create(F, Ln); FNavList.Add(Nav);
+      Nav := TNav.Create(F, Ln);
+      FNavList.Add(Nav);
       Nav.FQName:= Obj.GetValue<string>('qname', '');
       Node:= FButterflyTree.Items.AddChildObject(AParent, QN, Nav);
       if (not Cyc) and Obj.TryGetValue<TJSONArray>('callers', Kids) then
@@ -494,7 +490,8 @@ begin
     try CallersV:= TJSONObject.ParseJSONValue(ACallersJson); except CallersV:= nil; end;
     try CalleesV:= TJSONObject.ParseJSONValue(ACalleesJson); except CalleesV:= nil; end;
     try
-      CallersRoot:= nil; CalleesRoot:= nil;
+      CallersRoot:= nil;
+      CalleesRoot:= nil;
       if CallersV is TJSONObject then TJSONObject(CallersV).TryGetValue<TJSONObject>('root', CallersRoot);
       if CalleesV is TJSONObject then TJSONObject(CalleesV).TryGetValue<TJSONObject>('root', CalleesRoot);
 
@@ -633,7 +630,7 @@ var
 begin
   N:= FButterflyTree.Selected;
   if N = nil then Exit;
-  if not (TObject(N.Data) is TNav) then Exit;
+  if (TObject(N.Data) is not TNav) then Exit;
   Nav:= TNav(N.Data);
   if (Nav.FFile <> '') and (Nav.FLine > 0) and Assigned(GButterflyNav) then
     GButterflyNav(Nav.FFile, Nav.FLine);

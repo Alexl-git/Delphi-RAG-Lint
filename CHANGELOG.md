@@ -47,6 +47,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index --rebuild` removes all rows of files that no longer exist. `index --library-db none` with nothing changed does nothing; before, it resolved every call again.
 
 ### Forms (Form Check)
+- **Possible places:** places that code, a place holder or a missing font can change are listed as possible places and counted apart, in the text, on the page and in JSON (`possible`).
+- Form Check also looks at the height of memos, the titles of list views, header controls and DevExpress grid columns, and bevel lines through a text.
+- The preview dialog and the DL Console say what was written also when another form could not be read. New wiki page: check all forms before you change the font.
 - **Form Check finds more texts that do not fit:** labels of fixed size and `TDBText` that are too low, labels under a neighbour, edits, data fields, picture buttons and grid titles. Of 63 labels that lose lines it names 56 (2.10: 36), of 27 data texts all (2.10: none). It counts the texts it could not measure and says why.
 - **Buttons cut off by the border of the window** are found on a form that stores its outer size, and `form-realign` gives the window the lost pixels.
 - New options `smallest_cut`, `smallest_overlap`, `border_distance`. Page controls, frames and heirs of another size are placed as the VCL does.
@@ -57,6 +60,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
+- `lint-all` no longer calls the review marker of a switched-off project rule unused.
+- `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
 - unconnected-control reports input controls only; buttons and menu items have the rule command-does-nothing. A dl:ok that names unconnected-control on a button or menu item still counts; a configuration or a baseline needs the new id.
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
@@ -90,6 +96,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-colours` works without a library index: it knows the controls that come with Delphi by name, and names the classes it does not know. `--apply` with nothing to change says so.
 
 ### Charts
+- A call whose source changed after it was indexed says that its condition was not read.
+- `ask lands-where` doubts a `--server-db` that holds no server program.
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
 - `ask lands-where` and `ask crosses-boundary` answer for a program without a server from its one index. `ask feeds-from` and `ask lands-where` no longer stop when a table is in no SQL script.
@@ -109,6 +117,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
+- `export enums` counts the enumerations in its summary line; it always said 0.
+- An option that a command does not take is named in one plain sentence with the options of that command. Before, some commands ended with a FATAL line.
 - A reader that closes the output early (`| select -First 5`) gets one plain sentence instead of `FATAL: EInOutError: I/O error 232`; the exit code stays 3.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.

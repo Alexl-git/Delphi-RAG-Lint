@@ -11,15 +11,12 @@ interface
 uses
   System.Classes
   , System.SysUtils
-  , System.StrUtils
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
   , Vcl.ComCtrls
   , System.Generics.Collections   { GBars -- the live strips a note reaches }
   , DragLint.Plugin.JobQueue
-  , DRagLint.Core.EngineHold      { EngineIsHeld -- announced from the tick below }
-  , DragLint.Plugin.QueueText     { DLQueueLines -- the pure task-line formatter }
   ;
 
 type
@@ -41,7 +38,6 @@ type
       under the one-line strip. Hidden, and the strip one row high, while no
       job waits -- the strip then looks exactly as before. }
     FLinesLbl: TLabel      ;
-    FTimer   : TTimer      ;
     FLast    : TQueueState ;
     FHasLast : Boolean     ;
     { Engine-hold announcement. FHoldText is what WE last wrote, so the clear
@@ -232,7 +228,9 @@ procedure SetDragLintNote(const AText: string);
 implementation
 
 uses
-  DragLint.Plugin.ProcRun { ProcRunBeatText -- 1.40: the running engine child's own status }
+  DragLint.Plugin.QueueText { DLQueueLines -- the pure task-line formatter }
+  , DRagLint.Core.EngineHold { EngineIsHeld -- announced from the tick below }
+  , DragLint.Plugin.ProcRun { ProcRunBeatText -- 1.40: the running engine child's own status }
   , DragLint.Plugin.HoverNote { DLStripTexts / DLStripLayout -- what the row says and where }
   , Vcl.Graphics
   , System.Math
@@ -279,6 +277,8 @@ begin
 end;
 
 constructor TDragLintStatusBar.Create(AOwner: TComponent);
+var
+  Timer: TTimer;
 begin
   inherited Create(AOwner);
   if GBars = nil then GBars:= TList<TDragLintStatusBar>.Create;
@@ -340,10 +340,10 @@ begin
     property) in the ctor forces handle creation while the panel still has no
     parent -> "control has no parent window". Layout happens in Resize, which the
     VCL calls after the dock frame parents + aligns us. }
-  FTimer:= TTimer.Create(Self);
-  FTimer.Interval:= 200;
-  FTimer.OnTimer := HandleTimer;
-  FTimer.Enabled := True;
+  Timer:= TTimer.Create(Self);
+  Timer.Interval:= 200;
+  Timer.OnTimer := HandleTimer;
+  Timer.Enabled := True;
 end;
 
 destructor TDragLintStatusBar.Destroy;

@@ -17,7 +17,6 @@ implementation
 
 uses
   System.SysUtils,
-  Vcl.Dialogs,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.DbResolver,
   DragLint.Plugin.Settings,

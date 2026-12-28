@@ -3,8 +3,7 @@ unit DRagLint.Refactor.DocStub;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.Generics.Collections { ParseParamDecls' accumulator }
   , System.RegularExpressions
   , DRagLint.Core.Interfaces
@@ -261,7 +260,8 @@ function ExtractPascalComments(const AText: string; out ARest: string): string;
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.IOUtils
+  System.SysUtils
+  , DRagLint.Core.Encoding, System.IOUtils
   , System.Math                 { Min -- SignatureWithoutComments' line window }
   , DRagLint.Analysis.Purity    { StripCommentsAndStrings -- the one comment masker }
   , DRagLint.Core.Model
@@ -610,7 +610,6 @@ var
   NTrimmed  : string        ;
   Acc       : TList<TParamDecl>;
   ColonPos  : Integer       ;
-  I         : Integer       ;
   D         : TParamDecl    ;
 const
   Qualifiers: array[0..4] of string = ('const ', 'var ', 'out ', 'in ', 'array of ');
@@ -619,9 +618,9 @@ begin
   Groups:= AParamList.Split([';']);
   Acc:= TList<TParamDecl>.Create;
   try
-    for I:= 0 to High(Groups) do
+    for var Item in Groups do
     begin
-      Group:= Trim(Groups[I]);
+      Group:= Trim(Item);
       if Group = '' then Continue;
       // Strip leading qualifiers (const/var/out/in/array of), REMEMBERING them:
       // 'const AName: string' documents as 'const string', which is a fact about

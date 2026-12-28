@@ -44,6 +44,8 @@ drag-lint form-check --project App.dproj --scale 150 --text-growth 30 --html for
 Shows what another font, another screen scaling or longer texts would do, without writing anything. The pictures show the changed forms. Each finding is `new` (the change makes
 it), `kept` (it is there already) or `unsure` (the control could not be judged before). Findings that go away are listed below the others.
 
+Step by step, with the repair and the way back: [Check all forms before you change the font](check-forms-before-font-change).
+
 * `--font-change "Old=New"` replaces the name everywhere; `"Old:8=New:9"` also changes the size of the places that have size 8.
 * `--text-growth 30` makes each caption 30 % longer with its own characters.
 * `--scale 150` gives the form the numbers it has on a screen with 150 %.
@@ -90,9 +92,29 @@ Delphi itself cannot load a form in UTF-16. It is checked here, but no command w
 When a form, or the change you try, names a font that is not installed here, the first line of the answer says so (`warning:` in the text, `missing_fonts` in the JSON). Windows then draws another font,
 and sizes and cut-off texts of these controls are not reliable. Install the font before you change the form: [Fonts too small to read](font-sizes).
 
+## Possible places
+
+Since 2.11. Some places look wrong in the form file, but the program can change them before anyone sees them. They are no findings, and they are not counted as such. They have a list of
+their own, so that you can look yourself:
+
+```text
+  possible, look yourself: line 40 [dfm-text-cut] Total (TLabel, fixed size): the text 'Sum of all orders' is 84 px wide and has room for 40 px: 44 px of it are cut. Not certain: code sets its text.
+Form Check: 3 finding(s) in 2 form(s), 60 rule(s); 5 possible place(s) to look at yourself
+```
+
+The usual reasons:
+
+* code shows or hides the control, sets its size or its text, or hands it to a routine;
+* the caption is a place holder that the program replaces;
+* the font is not installed on this computer, so another one was measured;
+* the control beside it has an unknown class, or draws without a window of its own, so it is not known what shows through.
+
+On the page each form has them in a list to open, in the JSON they are in `possible`. `lint-all` does not report them, and form-realign does not repair them. With a what-if change
+the list is left out.
+
 ## Controls that were not judged
 
-No finding does not always mean that a control is in order. Some controls the rules would look at, but cannot judge: the font is not installed on this computer, code sets the size, the class draws in its
+No finding does not always mean that a control is in order. Some controls the rules would look at, but cannot judge: the class is not known, the size is not in the form file, the class draws in its
 own way. Since 2.11 they are named with the reason, in the text (`not judged:`), on the page and in the JSON (`not_judged`), also for a form without findings:
 
 ```text

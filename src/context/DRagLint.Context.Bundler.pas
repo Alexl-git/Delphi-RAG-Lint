@@ -7,15 +7,11 @@ unit DRagLint.Context.Bundler;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System.DateUtils
-  , System.StrUtils
-  , System  .Generics.Collections
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
   , DRagLint.Index   .LibraryOracle { TLibraryOracle -- the opt-in query-time Library calls count (RSV-R2) }
-  , DRagLint.Query   .Callers
   ;
 
 type
@@ -77,7 +73,7 @@ type
         AIncludeImpl: Boolean; AExcludeDfmFields: Boolean = True; const ATaskText: string = ''; AOracle: TLibraryOracle = nil;
         ABodyTokenCap: Integer = CONTEXT_BODY_TOKEN_CAP): TContextBundle;
       /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
-      /// <returns><!-- drag-lint:auto -->Integer -- Observed: Round(Length(AText) / 3.7).</returns>
+      /// <returns><!-- drag-lint:auto -->Integer -- Observed: Round(Length(AText) / CHARS_PER_TOKEN).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Context.Bundler.CapTypeBodies (DRagLint.Context.Bundler.pas), DRagLint.Context.Bundler.TContextBundler.Build (DRagLint.Context.Bundler.pas)</para>
@@ -141,7 +137,11 @@ type
 implementation
 
 uses
-  DRagLint.Doc.Regions
+  DRagLint.Query.Callers
+  , System.Generics.Collections
+  , System.StrUtils
+  , System.SysUtils
+  , DRagLint.Doc.Regions
   , DRagLint.Index.CallSites { LibraryCallsWithoutParentheses }
   , DRagLint.Wiring     { DropForeignFormBindings -- GH #15 / #21, shared with wiring }
   , DRagLint.Doc.Wiki   { TWikiParser -- alias matching for the ## Wiki section }
@@ -152,13 +152,14 @@ uses
 const
   { How many external targets the "Library calls" line names. }
   LIBRARY_CALLS_TOP = 3;
+  CHARS_PER_TOKEN = 3.7; { an estimate for Pascal source }
   { CTX-TYPECAP: estimated tokens of one omitted-body line beyond its header
     text (the backticks, the L<a>-<b> range and the token note). }
   OMITTED_LINE_TOKENS = 6;
 
 class function TContextBundler.EstimateTokens(const AText: string): Integer;
 begin
-  Result:= Round(Length(AText) / 3.7);
+  Result:= Round(Length(AText) / CHARS_PER_TOKEN);
 end;
 
 // True when a trimmed class-body line is a simple field declaration of the form
@@ -314,18 +315,17 @@ var
   Seen: TDictionary<string, Boolean>;
   Key : string;
   N   : Integer;
-  I   : Integer;
 begin
   SetLength(Result, Length(ARefs));
   N:= 0;
   Seen:= TDictionary<string, Boolean>.Create;
   try
-    for I:= 0 to High(ARefs) do
+    for var Item in ARefs do
     begin
-      Key:= Format('%d:%d:%d', [ARefs[I].FileId, ARefs[I].StartLine, ARefs[I].StartCol]);
+      Key:= Format('%d:%d:%d', [Item.FileId, Item.StartLine, Item.StartCol]);
       if Seen.ContainsKey(Key) then Continue;
       Seen.Add(Key, True);
-      Result[N]:= ARefs[I];
+      Result[N]:= Item;
       Inc(N);
     end;
   finally
@@ -663,9 +663,9 @@ begin
   ABundle.BodyTokensShown:= Used;
   Kept:= nil;
   var M: Integer:= 0;  { position in Ix }
-  for K:= 0 to High(ABundle.ImplSlice) do
+  for var Item in ABundle.ImplSlice do
   begin
-    var C: TSliceChunk:= ABundle.ImplSlice[K];
+    var C: TSliceChunk:= Item;
     if C.Kind = 'impl-method' then
     begin
       if Keep[M] then Kept:= Kept + [C]
@@ -1097,16 +1097,12 @@ begin
     end;
     { The omitted-bodies list is rendered, so it is counted (header + range). }
     for I:= 0 to High(Result.OmittedBodies) do Inc(Total, EstimateTokens(Result.OmittedBodies[I].Text) + OMITTED_LINE_TOKENS);
-    for I:= 0 to High(Result.Callers) do
-    begin
-      BC:= Result.Callers[I];
-      Inc(Total, EstimateTokens(BC.ContextText));
-    end;
+    for var Caller in Result.Callers do Inc(Total, EstimateTokens(Caller.ContextText));
     { Wiki bodies are rendered, so they are counted. A token estimate that
       omitted a section the reader can see would understate the bundle by
       exactly the amount that matters when deciding whether to read it. }
-    for I:= 0 to High(Result.WikiTopics) do
-      Inc(Total, EstimateTokens(Result.WikiTopics[I].Name + Result.WikiTopics[I].Body));
+    for var Item in Result.WikiTopics do
+      Inc(Total, EstimateTokens(Item.Name + Item.Body));
     Result.TokenEstimate:= Total;
   finally
     SB.Free;
@@ -1239,9 +1235,9 @@ begin
         SB.AppendLine(Format('## Callers (%d of %d)', [Length(ABundle.Callers), ABundle.TotalCallers]))
       else
         SB.AppendLine(Format('## Callers (%d)', [Length(ABundle.Callers)]));
-      for I:= 0 to High(ABundle.Callers) do
+      for var Item in ABundle.Callers do
       begin
-        BC:= ABundle.Callers[I];
+        BC:= Item;
         { XERJ item 3: only a caller that is NOT an exact bind says so. }
         SB.AppendLine(Format('- %s:%d:%d%s%s', [BC.FilePath, BC.Line, BC.Col,
           (if (BC.Resolution = '') or (BC.Resolution = RESOLUTION_EXACT) then '' else ' [' + BC.Resolution + ']'),
@@ -1260,9 +1256,8 @@ begin
     if Length(ABundle.ViaCallers) > 0 then
     begin
       var LastVia: string:= #0;
-      for I:= 0 to High(ABundle.ViaCallers) do
+      for BC in ABundle.ViaCallers do
       begin
-        BC:= ABundle.ViaCallers[I];
         if BC.Via <> LastVia then
         begin
           var Cnt: Integer:= 0;
@@ -1278,9 +1273,8 @@ begin
     if Length(ABundle.ImpactSummary) > 0 then
     begin
       SB.AppendLine('## Impact summary');
-      for I:= 0 to High(ABundle.ImpactSummary) do
+      for IL in ABundle.ImpactSummary do
       begin
-        IL:= ABundle.ImpactSummary[I];
         SB.AppendLine(Format('- Depth %d: %d callers in %d units', [IL.Depth, IL.CallerCount, IL.UnitCount]));
       end;
     end;
@@ -1294,9 +1288,7 @@ end; // function
 class function TContextBundler.RenderRaw(const ABundle: TContextBundle): string;
 var
   SB: TStringBuilder;
-  I : Integer       ;
   L : TSurfaceLine  ;
-  C : TSliceChunk   ;
 begin
   SB:= TStringBuilder.Create;
   try
@@ -1305,19 +1297,15 @@ begin
       SB.AppendLine(ABundle.Doc.RawBlock);
       SB.AppendLine;
     end;
-    for I:= 0 to High(ABundle.ClassSurface) do
+    for var Elem in ABundle.ClassSurface do
     begin
-      L:= ABundle.ClassSurface[I];
+      L:= Elem;
       SB.AppendLine(L.Text);
     end;
     SB.AppendLine;
-    for I:= 0 to High(ABundle.ImplSlice) do
-    begin
-      C:= ABundle.ImplSlice[I];
-      SB.AppendLine(C.Text);
-    end;
-    for I:= 0 to High(ABundle.OmittedBodies) do  { CTX-TYPECAP }
-      SB.AppendLine(Format('// omitted: %s  (L%d-%d)', [ABundle.OmittedBodies[I].Text, ABundle.OmittedBodies[I].StartLine, ABundle.OmittedBodies[I].EndLine]));
+    for var Slice in ABundle.ImplSlice do SB.AppendLine(Slice.Text);
+    for var Item in ABundle.OmittedBodies do  { CTX-TYPECAP }
+      SB.AppendLine(Format('// omitted: %s  (L%d-%d)', [Item.Text, Item.StartLine, Item.EndLine]));
     Result:= SB.ToString;
   finally
     SB.Free;

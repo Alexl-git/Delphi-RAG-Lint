@@ -11,8 +11,7 @@ unit DRagLint.Project.Members;
 interface
 
 uses
-  System.SysUtils
-  , System.IOUtils
+  System.IOUtils
   ;
 
 type
@@ -50,6 +49,9 @@ type
 function PairDfmSiblings(const AUnitPaths: TArray<string>): TArray<TProjectMember>;
 
 implementation
+
+uses
+  System.SysUtils;
 
 function PairDfmSiblings(const AUnitPaths: TArray<string>): TArray<TProjectMember>;
 var

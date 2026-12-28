@@ -2940,12 +2940,20 @@ end;
 procedure TestHelpText(const pRepo: string);
 var
   lReg: TRegistry;
+  lE: TFeatureEntry;
   lGen, lDisk: string;
 begin
   lReg := TRegistry.Create;
   try
     lReg.Load(pRepo);
     lGen := RenderHelpTextUnit(lReg);
+    for lE in lReg.Entries do
+      if lE.Id = 'ask' then
+      begin
+        Check('Help.QuestionsFromTheFamily', lE.Help.Example.Contains('`lands-where`, `round-trip`, '), 'the {{questions}} mark lists the report questions');
+        Check('Help.QuestionsMarkIsGone', not lE.Help.Example.Contains('{{questions}}'), 'the mark is replaced');
+      end;
+    Check('Help.VerbOptionsOfFontReport', Pos('if pName = ''font-report'' then'#10'    Result := [''--project''', lGen) > 0, 'VerbOptions lists the flags of the registry');
   finally
     lReg.Free;
   end;

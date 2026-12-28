@@ -434,7 +434,7 @@ inline-body-after-call	0	any
 inline-declaration-captured-by-anonymous	33	silent
 inline-declaration-explicit-type	33	silent
 inline-on-large-routine	0	any
-input-text-not-checked	0	any
+input-text-not-checked	14	text	/Use TryStrTo\w+ and say what is wrong, or catch it	Catch it and say what is wrong
 insecure-temp-file	21	text	Use TPath.GetTempFileName	Use GetTempPath and GetTempFileName of the Windows API
 instability	0	any
 integer-division-to-float	0	any

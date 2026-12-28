@@ -614,7 +614,7 @@ end;
 function TPrepareRun.ParamDataLines(const pQ: TDfmObj; const pSql: string): TArray<string>;
 var
   LIndent, LParam, LKey, LCls, LSize: string;
-  LIdx, LPIdx: Integer;
+  LPIdx: Integer;
   LField: TDfmObj;
   LProp: TPrepDfmProp;
   LFieldClass, LFieldSize: TDictionary<string, string>;
@@ -628,9 +628,9 @@ begin
   LFieldClass := TDictionary<string, string>.Create;
   LFieldSize := TDictionary<string, string>.Create;
   try
-    for LIdx := 0 to High(pQ.ChildFirst) do
+    for var Item in pQ.ChildFirst do
     begin
-      LField := ScanObject(Lines, pQ.ChildFirst[LIdx]);
+      LField := ScanObject(Lines, Item);
       if not FindProp(LField, 'FieldName', LProp) then
         Continue;
       LKey := UpperCase(DecodeLiteral(PropValue(Lines[LProp.First])));
@@ -844,12 +844,12 @@ begin
         LRun.Names.AddOrSetValue(UpperCase(LRun.Comps[LIdx].Name), LIdx);
       end;
       LSelect := TRegEx.Create(SELECT_RX, [roIgnoreCase, roSingleLine]);
-      for LIdx := 0 to High(LRun.Comps) do
-        if SameText(LRun.Comps[LIdx].ClassName, 'TFDQuery') and
-          ((pOnlyQuery = '') or SameText(LRun.Comps[LIdx].Name, pOnlyQuery)) and
-          FindProp(LRun.Comps[LIdx], 'SQL.Strings', LProp) and
+      for var Item in LRun.Comps do
+        if SameText(Item.ClassName, 'TFDQuery') and
+          ((pOnlyQuery = '') or SameText(Item.Name, pOnlyQuery)) and
+          FindProp(Item, 'SQL.Strings', LProp) and
           LSelect.IsMatch(DecodeStringList(LRun.Lines, LProp)) then
-          LRun.PrepareQuery(LRun.Comps[LIdx]);
+          LRun.PrepareQuery(Item);
       LRun.RenameReferences;
       Result := LRun.Res;
       Result.Dfm := LRun.Edits.Render(LBreak);

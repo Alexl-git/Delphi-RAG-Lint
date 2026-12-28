@@ -414,7 +414,7 @@ begin
       else ApplyValue(pArgs, F, pArgv[I + 1]);
       Inc(I);
     end
-    else if A.StartsWith('-') then pError:= 'unknown argument: ' + A
+    else if A.StartsWith('-') then pError:= UnknownOptionText(A, 'ask')
     else if pArgs.Question = '' then pArgs.Question:= A
     else pError:= 'unexpected argument: ' + A + ' (the question is already ' + pArgs.Question + ')';
     if pError <> '' then Exit(False);

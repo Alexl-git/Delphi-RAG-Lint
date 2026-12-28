@@ -273,6 +273,14 @@ begin
     Result.AddPair('frame', TJSONNull.Create).AddPair('why_no_frame', pFinding.Frame.Why);
 end;
 
+function PossibleJson(const pPlaces: TArray<TFormCheckPossible>): TJSONArray;
+begin
+  Result:= TJSONArray.Create;
+  for var Place in pPlaces do
+    Result.AddElement(TJSONObject.Create.AddPair('rule', Place.Rule).AddPair('control', Place.Control).AddPair('class', Place.ClsName)
+      .AddPair('line', TJSONNumber.Create(Place.Line)).AddPair('message', Place.Message).AddPair('why', Place.Why));
+end;
+
 function FormJson(const pForm: TFormCheckForm; pWithChange: Boolean): TJSONObject;
 begin
   var Findings:= TJSONArray.Create;
@@ -284,7 +292,7 @@ begin
   if pWithChange then
     Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes))
   else
-    Result.AddPair('not_judged', TextsJson(pForm.NotJudgedAll));
+    Result.AddPair('possible', PossibleJson(pForm.Possible)).AddPair('not_judged', TextsJson(pForm.NotJudgedAll));
   Result.AddPair('findings', Findings);
 end;
 
@@ -306,7 +314,7 @@ begin
       Root.AddPair('what_if', TextsJson(pReport.WhatIf)).AddPair('new_findings', TJSONNumber.Create(pReport.NewCount));
     Root.AddPair('missing_fonts', TextsJson(pReport.MissingFonts));
     if pReport.WhatIf = nil then
-      Root.AddPair('texts', CountsJson(pReport.Texts));
+      Root.AddPair('possible', TJSONNumber.Create(pReport.PossibleCount)).AddPair('texts', CountsJson(pReport.Texts));
     var Rules:= TJSONArray.Create;
     Root.AddPair('rules', Rules);
     for var Rule in pReport.Rules do
@@ -328,6 +336,8 @@ begin
   Result:= Format('%s: %d finding(s) in %d form(s), %d rule(s)', [FORM_CHECK_TITLE, pReport.FindingCount, Length(pReport.Forms), Length(pReport.Rules)]);
   if pReport.WhatIf <> nil then
     Result:= Format('%s; what if %s: %d new', [Result, string.Join(', ', pReport.WhatIf), pReport.NewCount]);
+  if pReport.PossibleCount > 0 then
+    Result:= Format('%s; %d possible place(s) to look at yourself', [Result, pReport.PossibleCount]);
 end;
 
 function ReportText(const pReport: TFormCheckReport): string;
@@ -338,7 +348,7 @@ begin
       Text.Append('warning: ').AppendLine(Font);
     for var Form in pReport.Forms do
     begin
-      if (Form.Findings = nil) and (Form.Gone = nil) and (Form.NotJudged = nil) then
+      if (Form.Findings = nil) and (Form.Gone = nil) and (Form.Possible = nil) and (Form.NotJudged = nil) then
         Continue;
       Text.AppendFormat('%s (%s)', [Form.Name, Form.Path]).AppendLine;
       for var Finding in Form.Findings do
@@ -348,6 +358,8 @@ begin
         Text.Append('  gone: ').AppendLine(Gone);
       for var Note in Form.Notes do
         Text.Append('  note: ').AppendLine(Note);
+      for var Place in Form.Possible do
+        Text.Append('  possible, look yourself: ').AppendLine(Place.InWords);
       for var Line in Form.NotJudged do
         Text.Append('  not judged: ').AppendLine(Line);
       Text.AppendLine;
@@ -476,7 +488,7 @@ begin
   begin
     if BadFlag = '' then
       Exit(Fail(Error, EXIT_USAGE));
-    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+    WriteUnknownOption(BadFlag);
     Exit(EXIT_UNKNOWN_FLAG);
   end;
   if fcfHelp in Args.Given then

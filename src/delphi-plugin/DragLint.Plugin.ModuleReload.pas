@@ -24,11 +24,6 @@ function BufferIsModified(const pPath: string): Boolean;
 /// <remarks>MAIN THREAD ONLY. Reads the files; takes what is on disk, not the buffers.</remarks>
 function OpenFileStamps(const pAlso: TArray<string> = nil): TDiskStamps;  // dl:ok default-parameter@1f6e -- REVIEWED 2026-12-16 v1691 CYCAPPLY: package-internal; every caller is rebuilt with it
 
-/// <summary>The open source files with unsaved changes.</summary>
-/// <returns>Their paths; empty when every editor is saved.</returns>
-/// <remarks>MAIN THREAD ONLY.</remarks>
-function UnsavedOpenFiles: TArray<string>;
-
 /// <summary>The files of every form, frame and data module the designer holds, changed or not.</summary>
 /// <returns>One path per module; empty when none is open. A form shown as text is not one of them.</returns>
 /// <remarks>MAIN THREAD ONLY. A parent form or a frame that the IDE loaded itself, for a form that is open, counts too. An error is
@@ -159,6 +154,9 @@ begin
   end;
 end;
 
+/// <summary>The open source files with unsaved changes.</summary>
+/// <returns>Their paths; empty when every editor is saved.</returns>
+/// <remarks>MAIN THREAD ONLY.</remarks>
 function UnsavedOpenFiles: TArray<string>;
 begin
   Result:= OpenSourceFiles(True);

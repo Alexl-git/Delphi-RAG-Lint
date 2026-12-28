@@ -45,7 +45,7 @@ unit DRagLint.Charts.Trace.Chart;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Charts.Trace.FormA;
+  System.Generics.Collections, DRagLint.Charts.Trace.FormA;
 
 const
   /// <summary>The section names the renderer knows (the Trace.FormA grammar's).</summary>
@@ -403,6 +403,7 @@ function TraceChartItemHead(pItem: TTraceItem): string;
 implementation
 
 uses
+  System.SysUtils,
   System.Classes, System.Generics.Defaults, System.Math, System.RegularExpressions,
   DRagLint.Charts.Text, DRagLint.Charts.Dot;
 

@@ -136,9 +136,10 @@ uses
   DragLint.Plugin.Telemetry,
   DragLint.Plugin.Theme,
   DragLint.Plugin.FieldSelectDialog,
+  {$ELSE}
+  DragLint.Plugin.Cmd152, { Cmd152NotYetAvailable }
   {$ENDIF}
-  DragLint.Plugin.ThemeHook,
-  DragLint.Plugin.Cmd152;
+  DragLint.Plugin.ThemeHook;
 
 const
   KEY_CHANGES = 'changes';

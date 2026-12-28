@@ -8,7 +8,6 @@ interface
 uses
   System.Classes,
   Vcl.ComCtrls,
-  Vcl.Controls,
   DRagLint.Console.Results;
 
 type
@@ -68,7 +67,6 @@ type
 implementation
 
 uses
-  System.Math,
   System.SysUtils,
   Winapi.CommCtrl,
   Winapi.Windows,

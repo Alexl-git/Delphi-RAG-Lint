@@ -7,7 +7,6 @@ unit DRagLint.Convert.GlyphStrip;
 interface
 
 uses
-  System.Math,
   System.SysUtils;
 
 type
@@ -59,22 +58,6 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DecodeDfmHex(const AValueText: string): TBytes;
-
-/// <summary>Image format from the magic bytes at <paramref name="AOffset"/>.</summary>
-/// <param name="ABytes">The payload bytes to sniff.</param>
-/// <param name="AOffset">Byte offset within <paramref name="ABytes"/> to read the magic number from.</param>
-/// <returns>'bmp' | 'ico' | 'wmf' | 'emf' | 'png' | 'jpg' | 'gif' | 'svg' | '' (unrecognised).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Convert.GlyphStrip.IsLengthPrefixedImage (DRagLint.Convert.GlyphStrip.pas), DRagLint.Convert.GlyphStrip.UnwrapGraphicData (DRagLint.Convert.GlyphStrip.pas)</para>
-/// <para>Calls: DRagLint.Convert.GlyphStrip.IsEmfSignature, DRagLint.Convert.GlyphStrip.LooksLikeSvg, DRagLint.Convert.GlyphStrip.StartsWith</para>
-/// <para>Returns: ''</para>
-/// <seealso cref="DRagLint.Convert.GlyphStrip.IsEmfSignature"/>
-/// <seealso cref="DRagLint.Convert.GlyphStrip.LooksLikeSvg"/>
-/// <seealso cref="DRagLint.Convert.GlyphStrip.StartsWith"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function SniffImageFormat(const ABytes: TBytes; AOffset: Integer): string;
 
 /// <summary>Decode a streamed graphic payload: wrapper preamble first (the
 /// writer's own declaration), magic bytes as the fallback, then the BMP DIB
@@ -286,6 +269,9 @@ function StitchBitmapSlots(const ABmp: TBytes; ASourceN: Integer; const ASlots: 
 
 implementation
 
+uses
+  System.Math;
+
 const
   MaxClassNameLen   = 63;
   PreambleSizeBytes = 4;
@@ -393,6 +379,20 @@ end;
 // of the others; folding these into a loop over an array of (sig, format)
 // pairs would need a dynamic-array typed constant per entry for zero
 // behavioural gain on a routine this small.
+/// <summary>Image format from the magic bytes at <paramref name="AOffset"/>.</summary>
+/// <param name="ABytes">The payload bytes to sniff.</param>
+/// <param name="AOffset">Byte offset within <paramref name="ABytes"/> to read the magic number from.</param>
+/// <returns>'bmp' | 'ico' | 'wmf' | 'emf' | 'png' | 'jpg' | 'gif' | 'svg' | '' (unrecognised).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Convert.GlyphStrip.IsLengthPrefixedImage (DRagLint.Convert.GlyphStrip.pas), DRagLint.Convert.GlyphStrip.UnwrapGraphicData (DRagLint.Convert.GlyphStrip.pas)</para>
+/// <para>Calls: DRagLint.Convert.GlyphStrip.IsEmfSignature, DRagLint.Convert.GlyphStrip.LooksLikeSvg, DRagLint.Convert.GlyphStrip.StartsWith</para>
+/// <para>Returns: ''</para>
+/// <seealso cref="DRagLint.Convert.GlyphStrip.IsEmfSignature"/>
+/// <seealso cref="DRagLint.Convert.GlyphStrip.LooksLikeSvg"/>
+/// <seealso cref="DRagLint.Convert.GlyphStrip.StartsWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SniffImageFormat(const ABytes: TBytes; AOffset: Integer): string;  // dl:ok too-many-exit-points@657a
 begin
   Result:= '';

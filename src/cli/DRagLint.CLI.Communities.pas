@@ -52,7 +52,7 @@ implementation
 
 uses
   DRagLint.Core.CmdArgs, DRagLint.Core.DirWalk,
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
+  System.SysUtils, System.IOUtils, DRagLint.Core.CliError, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
   DRagLint.Explorer.Store;
 
 const
@@ -386,8 +386,7 @@ begin
   begin
     if BadFlag <> '' then
     begin
-      Writeln(ErrOutput, CVerb + ': ' + Error);
-      Writeln(ErrOutput, CUsage);
+      WriteUnknownOption(BadFlag);
       Exit(CExitUnknownFlag);
     end;
     Exit(Usage(Error));
