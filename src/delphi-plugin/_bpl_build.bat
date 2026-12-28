@@ -7,6 +7,6 @@ rem Base group sets the output paths). Release 1.31.5 shipped BOTH; build each
 rem platform you deploy. RAD Studio must be CLOSED (it locks the loaded BPL).
 set PLAT=%1
 if "%PLAT%"=="" set PLAT=Win32
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0..\..\build\rsvars64.bat"
 cd /d "%~dp0"
 msbuild /t:Build /p:Config=Debug /p:Platform=%PLAT% dclDragLintWizard.dproj

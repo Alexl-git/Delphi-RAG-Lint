@@ -1,6 +1,6 @@
 @echo off
 REM Build the per-table ALTER (TT-ALTER) test runner (Win64) from THIS checkout.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\fieldrepo"
 if not exist "dcu" mkdir "dcu"
 REM The event names reach the form reader, which loads the parser: its two DLLs lie beside the exe.

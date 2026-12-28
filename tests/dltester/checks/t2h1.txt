@@ -84,7 +84,12 @@
 @TDLT2h1StudioRootGuardTest.H1StudioRootGuardCheck
 	.bds_control_env_read
 	.bds_control_label
+	.bin64_project
+	.bin64_unit
+	.bin64_user_choice
 	.no_bds_reader
+	.no_bin64_project
+	.no_bin64_unit
 	.no_rsvars_namer
 	.one_literal
 	.owner_unit

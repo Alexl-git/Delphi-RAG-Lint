@@ -85,7 +85,7 @@ param([Parameter(Mandatory=$true)][string]$Version,
 
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$rs = 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"'
+$rs = "call `"$PSScriptRoot\rsvars64.bat`""
 $dproj = Join-Path $repo "src\cli\drag-lint.dproj"
 
 if ($BinRoot -eq "") { $BinRoot = $repo }

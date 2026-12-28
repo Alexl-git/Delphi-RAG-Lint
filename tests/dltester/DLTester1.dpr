@@ -55,6 +55,7 @@ uses
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
   DLT.Parts in 'common\DLT.Parts.pas',
   DLT.JobAtoms in 'common\DLT.JobAtoms.pas',
+  DLT.Compiler in 'common\DLT.Compiler.pas',
   DLT.UnderLoad in 'common\DLT.UnderLoad.pas',
   DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
