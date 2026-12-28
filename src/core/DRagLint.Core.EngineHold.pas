@@ -435,7 +435,7 @@ begin
   begin
     try
       Exit(TFileStream.Create(TPath.Combine(EngineHoldDir, HOLD_LOCK_FILE), fmCreate or fmShareExclusive));
-    except  // dl:ok try-except-swallowed@a4cf -- REVIEWED 2026-11-29 v159 HOLD: a retry loop: the create failure IS the signal to wait and try again; after LOCK_TRIES the caller goes ahead unlocked (PER-OWNER HOLDS)
+    except  // a retry loop: the create failure IS the signal to wait and try again; after LOCK_TRIES the caller goes ahead unlocked (PER-OWNER HOLDS)
       on EFileStreamError do Sleep(LOCK_RETRY_MS); { another writer has it open }
     end; // try
   end;

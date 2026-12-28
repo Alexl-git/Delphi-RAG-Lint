@@ -223,7 +223,7 @@ var
     Result:= '';
     try
       Lines:= TSourceFile.ReadAllLines(AStore.GetFilePath(AEnum.FileId), TEncoding.ANSI);
-    except  // dl:ok try-except-swallowed@57ce -- an unreadable declaring file only means the pin cannot be proven: the enum counts as unpinned
+    except  // an unreadable declaring file only means the pin cannot be proven: the enum counts as unpinned
       on EInOutError do Exit;
       on EStreamError do Exit;
       on EEncodingError do Exit;

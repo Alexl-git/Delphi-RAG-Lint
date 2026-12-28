@@ -2842,7 +2842,7 @@ end;
   for it on the worker at once, so it is usually ready before DelphiLSP
   answers. A hover is only recorded: its symbol is known once DelphiLSP has
   answered (QueueHover). Never delays the frame beyond one JSON parse. }
-procedure TProxyMergeEngine.RecordRequest(const AFrame: TBytes; ALen: Integer);  // dl:ok too-many-exit-points@5302, cyclomatic-complexity@6870 -- re-reviewed 2026-12-20 v171 HOVERLINK (a hover is only recorded: 8 exits, 38); each Exit is a decline (nothing recorded, relay unchanged); one flat guard sequence reads better than nesting (re-reviewed A5: 8 exits; INT-FINAL 1.52.3 re-stamp: 9 exits, cyclomatic 41 after LSP-MERGE; the four request kinds share one parse, so the kind selection adds branches, not state)
+procedure TProxyMergeEngine.RecordRequest(const AFrame: TBytes; ALen: Integer);  // dl:ok too-many-exit-points@5302, cyclomatic-complexity@7bf2 -- re-reviewed 2026-12-20 v171 HOVERLINK (a hover is only recorded: 8 exits, 38); each Exit is a decline (nothing recorded, relay unchanged); one flat guard sequence reads better than nesting (re-reviewed A5: 8 exits; INT-FINAL 1.52.3 re-stamp: 9 exits, cyclomatic 41 after LSP-MERGE; the four request kinds share one parse, so the kind selection adds branches, not state)
 var
   Json  : TJSONValue;
   Method: string;

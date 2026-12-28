@@ -2279,7 +2279,7 @@ var
   end;
 
   { True when the occurrence O of the variable releases it or hands it on. }
-  function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@45be, cyclomatic-complexity@2659 -- REVIEWED 2026-11-14 v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag; REVIEWED 2026-12-26 GUARDS28: one early exit for each way a block or handle leaves the routine
+  function ReleasedOrEscapes(const O: TTSNode; const AAlloc: TAlloc): Boolean;  // dl:ok too-many-exit-points@45be, cyclomatic-complexity@d91e -- v151 MEM: escape walker; each exit is one way the allocation is released or escapes, guard clauses read better than a flag GUARDS28: one early exit for each way a block or handle leaves the routine
   var
     P, Child, Args: TTSNode;
     Nm, Pre: string;

@@ -123,7 +123,7 @@ begin
     Exit;  // an indexed DFM deleted from disk since: nothing to read
   try
     VForm := LoadDfmForm(pDfm);
-  except  // dl:ok try-except-swallowed@90a8 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: an unreadable DFM is skipped on purpose (a lint rule must not abort the run; the DFM reader already reports it as a parse finding)
+  except  // an unreadable DFM is skipped on purpose (a lint rule must not abort the run; the DFM reader already reports it as a parse finding)
     on EDfmReadError do
       Exit;
     on EInOutError do

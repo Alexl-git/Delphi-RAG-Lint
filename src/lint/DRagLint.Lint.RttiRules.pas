@@ -1121,7 +1121,7 @@ begin
     var Lines: TArray<string>;
     try
       Lines:= TSourceFile.ReadAllLines(Path);
-    except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable enum source judges nothing; the enum counts as having type info (silent, never a false finding)
+    except  // an unreadable enum source judges nothing; the enum counts as having type info (silent, never a false finding)
       on EInOutError do Continue;
       on EEncodingError do Continue;
     end;
@@ -1294,7 +1294,7 @@ begin
       var Text: string;
       try
         Text:= TSourceFile.ReadAllText(Path);
-      except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable source file is skipped, as the DocInsight remarks of CollectRttiUnavailable state
+      except  // an unreadable source file is skipped, as the DocInsight remarks of CollectRttiUnavailable state
         on EInOutError do Continue;
         on EEncodingError do Continue;
       end;

@@ -1608,7 +1608,7 @@ begin
   end; // try
 end; // function
 
-class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@a397 -- REVIEWED 2026-12-27 INT29: now cyclomatic-complexity 50, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TAstChecker.CheckUnbalancedBeginEnd( const AFile: string): TArray<TLintFinding>;  // dl:ok cyclomatic-complexity@1d01 -- INT29: now cyclomatic-complexity 50, more branches of the same kind, the reason stands SLZ-S04: measured 33 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 var
   Source           : string      ;
   SrcBytes         : TBytes      ;
@@ -2335,7 +2335,7 @@ var
   { One routine's own var sections. Mirrors CheckUnusedLocals: only declVars
     that are DIRECT children of the defProc, so a nested routine's sections are
     handled when the walk reaches that routine. }
-  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@556a, cyclomatic-complexity@e2ba -- REVIEWED 2026-12-23 SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure HandleProc(const ADefProc: TTSNode);  // dl:ok cognitive-complexity@e1e3, cyclomatic-complexity@e573 -- SELFLZ25: measured 79 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I         : Integer          ;
     J         : Integer          ;
@@ -2441,7 +2441,7 @@ var
             if not Flagged.ContainsKey(NodeKey(Item)) then
             begin
               if Keep <> '' then Keep:= Keep + ', ';  // dl:ok concat-in-loop@5070 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-              Keep:= Keep + NStr(Item);  // dl:ok concat-in-loop@0eed -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              Keep:= Keep + NStr(Item);  // dl:ok concat-in-loop@23c7 -- SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             end;
           if Trim(Keep) = '' then begin AnyKept:= True;
           Continue; end;
@@ -4487,7 +4487,7 @@ var
     Findings.Add(AFinding);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@94ab, deep-nesting@751a, cyclomatic-complexity@c23a, cognitive-complexity@67ba -- REVIEWED 2026-12-26 W51, CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@05a5, deep-nesting@751a, cyclomatic-complexity@02fb, cognitive-complexity@842b -- W51, CLAIMS27-A+B: win64-pointer-cast also takes a class instance, an address and a PChar; deferral stands; SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds SELFLZ26: SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -6562,7 +6562,7 @@ var
     RootClass:= '';
     try
       Lines:= ReadSourceFileLines(ADfm);
-    except  // dl:ok try-except-swallowed@b9b9 -- REVIEWED 2026-12-07 NOISEFIX-167: FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
+    except  // FAIL OPEN -- an unreadable .dfm leaves the root unknown and the rule behaves as before
       on E: EInOutError do Exit;
       on E: EFOpenError do Exit;
     end;
@@ -11199,7 +11199,7 @@ var
     end;
   end;
 
-  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@a9ac -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 18, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@e4da -- INT29: now too-many-exit-points 18, more branches of the same kind, the reason stands SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
     T  : string ;

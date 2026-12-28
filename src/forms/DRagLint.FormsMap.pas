@@ -3328,7 +3328,7 @@ end;
 /// APrimary and AExtras (this function never constructs/frees a store).
 /// FORMS-REACH-1: every row ends with the launch-proof cells (REACH_CSV_COLUMNS);
 /// AReach returns the proved / unproved counts and the --unproved list.</summary>
-function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@f45b, cognitive-complexity@b5eb, too-many-locals@d58b -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
+function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@4703, cognitive-complexity@f2e3, too-many-locals@4703 -- measured 34 locals (max 25); split deferred with the routine's complexity; restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
 var
   Nodes      : TList<TFormNode>              ;
   Sb         : TStringBuilder                ;

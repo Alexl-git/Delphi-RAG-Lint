@@ -1253,7 +1253,7 @@ begin
   if not TFile.Exists(pLogPath) then Exit;
   try
     Text:= Trim(TSourceFile.ReadAllText(pLogPath, TEncoding.ANSI));
-  except  // dl:ok try-except-swallowed@065c -- best effort: an unreadable build log only loses the quoted tail of an already-reported failure
+  except  // best effort: an unreadable build log only loses the quoted tail of an already-reported failure
     on EInOutError do Exit;
   end;
   if Length(Text) > CLogTailChars then Text:= '...' + Copy(Text, Length(Text) - CLogTailChars + 1, CLogTailChars);

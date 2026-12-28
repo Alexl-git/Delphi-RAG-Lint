@@ -381,7 +381,7 @@ var
     Result:= '';
     try
       Lines:= ReadSourceFileLines(AStore.GetFilePath(AEnum.FileId));
-    except  // dl:ok try-except-swallowed@57ce -- by design, as in CollectAssertWithSideEffect: an unreadable source file costs that enum's finding only, never the whole lint run
+    except  // by design, as in CollectAssertWithSideEffect: an unreadable source file costs that enum's finding only, never the whole lint run
       on EInOutError do Exit;
       on EStreamError do Exit;
       on EEncodingError do Exit;

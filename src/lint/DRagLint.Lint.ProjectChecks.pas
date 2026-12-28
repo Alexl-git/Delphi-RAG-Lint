@@ -225,7 +225,7 @@ begin
   end;
 end;
 
-class function TProjectChecks.CheckUnitsInDpr( const ADprojPath: string;  // dl:ok cyclomatic-complexity@5636 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 45, the reason stands; REVIEWED 2026-11-21 SLZ-S05: measured 37 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TProjectChecks.CheckUnitsInDpr( const ADprojPath: string;  // dl:ok cyclomatic-complexity@01f7 -- SELFLZ29: grown to cyclomatic-complexity 45, the reason stands SLZ-S05: measured 37 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
                                                const AClosureFiles: TArray<string>;
                                                const AWithLinks: Boolean;
                                                const AExcludeRoots: TArray<string>): TArray<TLintFinding>;

@@ -562,7 +562,7 @@ begin
   try
     for VBytes in pForm.AncestorDfms do
       FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
-  except  // dl:ok try-except-swallowed@f171 -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
+  except  // not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
     on EDfmWriteError do
       Exit;
   end;
@@ -754,7 +754,7 @@ begin
     try
       FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
       FUnit.Declarations(FFormClass);
-    except  // dl:ok try-except-swallowed@4259 -- REVIEWED 2026-11-30 FR2-EVENTS: not swallowed -- the message becomes the Blocked reason of every change of the plan
+    except  // not swallowed -- the message becomes the Blocked reason of every change of the plan
       on E: EDfmWriteError do
         FUnitProblem := E.Message;
     end;

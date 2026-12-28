@@ -705,7 +705,7 @@ end;
 class function TSourceFile.ReadAllText(const pPath: string): string;
 begin
   var Read: string;
-  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);  // dl:ok taint-path-traversal@d201 -- REVIEWED 2026-12-26 W42: the path is a source file the project index recorded, read only
+  Attempt(pPath, procedure begin Read:= DecodeText(TFile.ReadAllBytes(pPath)); end);  // the path is a source file the project index recorded, read only
   Result:= Read;
 end;
 

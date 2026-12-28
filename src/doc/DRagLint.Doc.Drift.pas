@@ -1954,7 +1954,7 @@ begin
   Result:= Analyze(AStore, ASym, ADoc, TDocFactsRenderOptions.Defaults);
 end;
 
-class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@174f, cyclomatic-complexity@c2cf, method-too-long@f4a3 -- REVIEWED 2026-12-26: 673 lines, cyclomatic 82, cognitive 129; one dispatch over the kinds of rules and facts, splitting it is a refactor of its own and adds no clarity
+class function TDocDrift.Analyze(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@3546, cyclomatic-complexity@3c46, method-too-long@f4a3 -- 673 lines, cyclomatic 82, cognitive 129; one dispatch over the kinds of rules and facts, splitting it is a refactor of its own and adds no clarity
   const ADoc: TParsedDoc; const AOpts: TDocFactsRenderOptions): TArray<TDocDriftFinding>;
 var
   Findings  : TList<TDocDriftFinding>;

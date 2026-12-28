@@ -1105,7 +1105,7 @@ begin
       try
         FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
         FUnit.Declarations(FFormClass);
-      except  // dl:ok try-except-swallowed@4259 -- REVIEWED 2026-11-29 FR-WRITE: not swallowed -- the message becomes the Blocked reason of every new column of the plan
+      except  // not swallowed -- the message becomes the Blocked reason of every new column of the plan
         on E: EDfmWriteError do
           FUnitProblem := E.Message;
       end;

@@ -281,7 +281,7 @@ begin
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
   try
     Heirs:= LoadSingleHeirs(AStore.DbPath);
-  except  // dl:ok try-except-swallowed@0ba3 -- REVIEWED 2026-12-01 Q2RULES: an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
+  except  // an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;

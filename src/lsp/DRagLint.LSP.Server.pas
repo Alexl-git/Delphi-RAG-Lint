@@ -5883,7 +5883,7 @@ begin
     [AName, AName, if AOut.IntrinsicSig <> '' then AOut.IntrinsicSig else AName]);
 end;
 
-function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@37c4, cognitive-complexity@0034, method-too-long@5c34 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 333, the reason stands; REVIEWED 2026-12-20 v200 SELFLINT: 331 lines, CC 55, cognitive 126; one rendering pass for the hover (symbol choice, declaration link, linked hover); splitting it would scatter shared state
+function TLSPServer.ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string; ADeclLine: Integer): Boolean;  // dl:ok cyclomatic-complexity@37c4, cognitive-complexity@0034, method-too-long@84d5 -- SELFLZ29: grown to method-too-long 333, the reason stands v200 SELFLINT: 331 lines, CC 55, cognitive 126; one rendering pass for the hover (symbol choice, declaration link, linked hover); splitting it would scatter shared state
 var
   Path    : string         ;
   Ident   : string         ;

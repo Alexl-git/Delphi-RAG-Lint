@@ -1152,7 +1152,7 @@ begin
     VBytes := TSourceFile.ReadAllBytes(VDfm);
     try
       VHandlers := CalcHandlersOf(VBytes, VDfm);
-    except  // dl:ok try-except-swallowed@3cf0 -- REVIEWED 2026-12-18 TTSLICE2: calc-order skips a DFM it cannot parse (documented on CheckRepository); the other checks of repo check still run
+    except  // calc-order skips a DFM it cannot parse (documented on CheckRepository); the other checks of repo check still run
       on EDfmWriteError do
         Continue;
     end;

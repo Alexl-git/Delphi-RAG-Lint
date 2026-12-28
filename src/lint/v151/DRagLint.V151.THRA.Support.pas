@@ -671,7 +671,7 @@ end;
 
 { Tokenizer ------------------------------------------------------------- }
 
-function Tokenize(const S: string): TArray<TThrTok>;  // dl:ok cyclomatic-complexity@62a4, cognitive-complexity@9b34 -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
+function Tokenize(const S: string): TArray<TThrTok>;  // dl:ok cyclomatic-complexity@9c5c, cognitive-complexity@a55c -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
 var
   Lst: TList<TThrTok>;
   I, N, Line, Col, StartI, StartLine, StartCol, BranchNo: Integer;
@@ -2025,7 +2025,7 @@ end;
 
 { Expansion of freeonterminate-then-wait: FreeAndNil / DisposeOf ----------- }
 
-procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath, AHostRuleId: string; const AOut: TList<TLintFinding>);  // dl:ok cyclomatic-complexity@5cff, cognitive-complexity@880f -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
+procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath, AHostRuleId: string; const AOut: TList<TLintFinding>);  // dl:ok cyclomatic-complexity@a8df, cognitive-complexity@880f -- v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
 var
   K, M, Q, LastTok, VarTok: Integer;
   R: TThrRoutine;
