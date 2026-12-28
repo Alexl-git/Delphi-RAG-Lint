@@ -16,7 +16,7 @@ type
   /// <summary>Raised when the repository cannot give the schema-8 facts the regeneration needs.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenRepoRead.Int32Of (DRagLint.FieldRepo.RegenRepoRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas)</para>
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenRepoRead.Int32Of (DRagLint.FieldRepo.RegenRepoRead.pas), DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel (DRagLint.FieldRepo.RegenRepoRead.pas)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenRepoRead</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -34,7 +34,7 @@ type
 /// FIELD_KIND 1 or NULL. DefaultSource is the column's own default, else its domain's. Identity generators are facts
 /// of their column, not sequences. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.FbSchemaRead.SortSchemaModel, DRagLint.FieldRepo.RegenRepoRead.ReadColumns, DRagLint.FieldRepo.RegenRepoRead.ReadConstraints, DRagLint.FieldRepo.RegenRepoRead.ReadDomains, DRagLint.FieldRepo.RegenRepoRead.ReadGenerators, DRagLint.FieldRepo.RegenRepoRead.ReadIndices, DRagLint.FieldRepo.RegenRepoRead.ReadTables, DRagLint.FieldRepo.Schema.GetRepoMeta, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: Default(TFbSchemaModel)</para>
 /// <seealso cref="DRagLint.FieldRepo.FbSchemaRead.SortSchemaModel"/>

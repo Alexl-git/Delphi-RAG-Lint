@@ -56,7 +56,7 @@ type
   /// COMMAND line names exactly what was asked; ParseAskArgs has already checked it is an
   /// integer.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ApplySwitch (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ApplyValue (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.AskCommandOf (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ApplySwitch (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ApplyValue (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.AskFactsCap (DRagLint.Charts.AskVerb.pas) ?, DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.Charts.AskVerb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -150,15 +150,15 @@ type
 /// Flags are case-sensitive, as every other engine flag. Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskVerbFromCommandLine (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.AskVerb.ApplySwitch, DRagLint.Charts.AskVerb.ApplyValue, DRagLint.Charts.AskVerb.FindFlag, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Calls: Default, DRagLint.Charts.AskVerb.ApplySwitch, DRagLint.Charts.AskVerb.ApplyValue, DRagLint.Charts.AskVerb.FindFlag, DRagLint.Charts.AskVerb.NormaliseAskQuestion, DRagLint.Core.CliError.UnknownOptionText, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: True</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 27 lines (full implementation)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 34 lines (full implementation)</para>
 /// <para>Mutates: pArgs (out), pError (out)</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.ApplySwitch"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.ApplyValue"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.FindFlag"/>
-/// <seealso cref="System.SysUtils.TryStrToInt"/>
-/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <seealso cref="DRagLint.Charts.AskVerb.NormaliseAskQuestion"/>
+/// <seealso cref="DRagLint.Core.CliError.UnknownOptionText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out pError: string): Boolean;
@@ -169,7 +169,7 @@ function ParseAskArgs(const pArgv: TArray<string>; out pArgs: TAskVerbArgs; out 
 /// <returns>True when the id is known.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.ParseAskArgs (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
 /// <para>Calls: DRagLint.Charts.Question.QuestionIds, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pId (out)</para>
@@ -199,11 +199,12 @@ function UnindexedFileMessage(const pFile: string; pExit: Integer): string;  // 
 /// --cap, --surface-cap, --control, --mode, --max-rows), so a printed COMMAND line names the
 /// flags that ask the same question again.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.AskVerb.AddArg, System.SysUtils.ExpandFileName</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.AnswerKnowledge (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.AskVerb.AddArg, System.SysUtils.ExpandFileName, System.SysUtils.IntToStr/1</para>
 /// <para>Returns: Default(TReportCommand)</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.AddArg"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AskCommandOf(const pArgs: TAskVerbArgs): TReportCommand;
@@ -229,12 +230,13 @@ function AskFactsCap(const pArgs: TAskVerbArgs; out pWarning: string): Integer;
 /// The producer is called with every index resolved and AllowStale True (freshness is checked
 /// here first). Not thread-safe: the in-process producer touches the process environment.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.RunAskVerbFromCommandLine (DRagLint.Charts.AskVerb.pas)</para>
-/// <para>Calls: DRagLint.Charts.AskVerb.RunAskCore, DRagLint.Charts.AskVerb.WriteText, DRagLint.Core.CliError.CliErrorLine, pErr, Pos</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.RunAskAsJson (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.RunAskVerbFromCommandLine (DRagLint.Charts.AskVerb.pas)</para>
+/// <para>Calls: DRagLint.Charts.AskVerb.RunAskCore, DRagLint.Charts.AskVerb.WriteText, DRagLint.CLI.EdgeMode.SetDlOnlyEdges, DRagLint.Core.CliError.CliErrorLine, pErr, Pos</para>
 /// <para>Returns: RunAskCore(pArgs, pProducer, pOut, pErr); E.Code; ASK_VERB_EXIT_REFUSED</para>
 /// <para>Catches: EAskStop (swallowed); Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.RunAskCore"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.WriteText"/>
+/// <seealso cref="DRagLint.CLI.EdgeMode.SetDlOnlyEdges"/>
 /// <seealso cref="DRagLint.Core.CliError.CliErrorLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -246,11 +248,13 @@ function RunAsk(const pArgs: TAskVerbArgs; const pProducer: IReportProducer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Charts.AskVerb.AskUsage, DRagLint.Charts.AskVerb.ParseAskArgs, DRagLint.Charts.AskVerb.RunAsk, ParamStr, Writeln</para>
+/// <para>Calls: DRagLint.Charts.AskVerb.AskUsage, DRagLint.Charts.AskVerb.ParseAskArgs, DRagLint.Charts.AskVerb.RunAsk, DRagLint.Charts.AskVerb.RunAskAsJson, DRagLint.Core.CmdArgs.ParamCount, DRagLint.Core.CmdArgs.ParamStr, Writeln</para>
 /// <para>Returns: ASK_VERB_EXIT_SETUP</para>
 /// <seealso cref="DRagLint.Charts.AskVerb.AskUsage"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.ParseAskArgs"/>
 /// <seealso cref="DRagLint.Charts.AskVerb.RunAsk"/>
+/// <seealso cref="DRagLint.Charts.AskVerb.RunAskAsJson"/>
+/// <seealso cref="DRagLint.Core.CmdArgs.ParamCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunAskVerbFromCommandLine: Integer;

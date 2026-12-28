@@ -19,7 +19,7 @@ areas\t4e8\DLT.T4e8.Common.pas	PENDING	t4e8	a generic -EncodedCommand helper (th
 areas\t4e9\DLT.T4e9.Common.pas	PENDING	t4e9	a generic -EncodedCommand helper (the follower is native since TAILS23A)
 areas\t4fs1\DLT.T4fs1.AutocreateProjectDb.pas	PENDING	t4fs1	pwsh as a file-lock holder (a Delphi handle can hold it)
 areas\t5cs3\DLT.T5cs3.ProcrunTimeout.pas	PENDING	t5cs3	Windows PowerShell as a CPU-busy child (any busy child will do)
-battery\DLB.Battery.pas	PENDING	X01	the battery starts the script tests of tests\PS-KEEP.txt
+battery\DLB.Battery.pas	PENDING	X01	the battery starts the script tests of tests\PS-KEEP.txt, and DLB.Build a build through the script that DL_BUILD_GATE names (constant PWSH_EXE)
 areas\t4fS10\DLT.T4fS10.V1521Incr18.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs
 areas\T4fs16\DLT.T4fs16.H2Common.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the incremental twins V1522 / V1523)
 areas\T4fs16\DLT.T4fs16.Gh18Symid.pas	SUBJECT	tools\measure\index_db_diff.ps1	runs the index DB diff tool on two scratch DBs (the GH18_SYMID twin)

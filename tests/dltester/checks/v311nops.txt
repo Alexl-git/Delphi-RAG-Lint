@@ -8,3 +8,32 @@ TV311BeepsTest.ABeepOfTheTesterIsSwallowed
 TV311BeepsTest.AMessageBoxOfAStartedProgramIsSwallowed
 TV311BeepsTest.AnAnnouncedSoundIsCounted
 TV311BeepsTest.NoTestSendsAClickTheKernelRingsFor
+TV311EncodingControlTest.AttributesAreChecked
+TV311EncodingControlTest.EachByteFaultIsFound
+TV311EncodingControlTest.FoldersAreChecked
+TV311EncodingControlTest.UnknownFileIsAWarning
+@TV311EncodingRepoTest.V311EncodingRepoCheck
+	..gitattributes present
+	..gitattributes still declares *.bat text eol=crlf
+	..gitattributes still declares *.cmd text eol=crlf
+	..gitattributes still declares *.dfm text eol=crlf
+	..gitattributes still declares *.dpk text eol=crlf
+	..gitattributes still declares *.dpr text eol=crlf
+	..gitattributes still declares *.inc text eol=crlf
+	..gitattributes still declares *.pas text eol=crlf
+	..gitattributes still declares *.ps1 text eol=crlf
+	..gitattributes still declares *.rules text eol=crlf
+	.declared eol=crlf extensions parsed from .gitattributes
+	.every declared eol=crlf extension is scanned or excluded with a reason
+	.every deliberate-violation exemption names a file that exists
+	.every directory holding scannable files is scanned or excluded with a reason
+	.files scanned
+	.no BOM in any source file
+	.no bare CR (a CR not followed by LF)
+	.no byte >127 in any source file
+	.no file has a lone LF
+	.no stray C0 control byte (anything under 32 that is not TAB/CR/LF)
+	.top-level directories holding scannable files enumerated
+TV311NoNewScriptsTest.ANewScriptIsFound
+TV311NoNewScriptsTest.EveryExceptionIsNeeded
+TV311NoNewScriptsTest.NoScriptIsATest

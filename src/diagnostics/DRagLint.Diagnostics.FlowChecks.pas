@@ -2569,7 +2569,7 @@ var
       if NestedRoutineMentionsFlag(N.Child(I)) then Exit(True);
   end;
 
-  procedure Walk(const N: TTSNode);  // dl:ok deep-nesting@9f3d, too-many-exit-points@e0d0 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Walk(const N: TTSNode);  // dl:ok deep-nesting@9f3d, too-many-exit-points@f8c1 -- SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I       : Integer;
     Par     : TTSNode;
@@ -7324,7 +7324,6 @@ begin
       var
         Key, Sig: string;
         Syms: TArray<TSymbol>;
-        Parts: TArray<TParamPart>;
         M, Seen, MethodSeen: TParamMode;
         Any, MethodAny: Boolean;
         I: Integer;
@@ -7842,7 +7841,7 @@ begin
   for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AHere, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@9160, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@822f, routine-nesting-depth@efa5, cognitive-complexity@d10f, method-too-long@d062, deep-nesting@a3f9 -- W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -7860,7 +7859,6 @@ var
   Causes  : TList<string>;       { one per finding: '' or rule, routine and variable; see OncePerCause }
   InProc  : Cardinal;            { start of the routine being checked }
   Procs: TArray<TTSNode>;
-  PI: Integer;
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
@@ -8003,7 +8001,7 @@ var
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
     component (an owner), an exception (exception-constructed-but-not-raised
     reports it) or a reference-counted object. Unknown -> False. }
-  function SlLeakingClass(const ATypeName: string): Boolean;  // dl:ok too-many-exit-points@effd -- REVIEWED 2026-11-14: each Exit is one way the leak is not proven (managed ancestor, unknown chain)
+  function SlLeakingClass(const ATypeName: string): Boolean;  // dl:ok too-many-exit-points@2c63 -- each Exit is one way the leak is not proven (managed ancestor, unknown chain)
   const
     MANAGED: array[0..3] of string = ('tthread', 'tcomponent', 'exception', 'tinterfacedobject');
   var
@@ -8295,7 +8293,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@2f77, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- REVIEWED 2026-12-27 INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@c987, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -9464,7 +9462,7 @@ begin
       function(const ACalleeName: string; AArgIdx: Integer): Boolean
       var
         Key, CPath, PName: string; Ambig, Have: Boolean; Syms: TArray<TSymbol>;
-        RSym: TSymbol; I: Integer; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@04fb -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        RSym: TSymbol; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@6e41 -- SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         T0: Int64; Miss, Cached, Verifying: Boolean;
         Owns: TDictionary<string, Boolean>;
         NamedProcs: TArray<TNamedProc>;
@@ -9493,14 +9491,14 @@ begin
         Ambig := False;
         FId := -1;
         RSym := Default(TSymbol);
-        for I := 0 to High(Syms) do
-          if Syms[I].Kind in [skProcedure, skFunction, skMethod] then
+        for var Elem in Syms do
+          if Elem.Kind in [skProcedure, skFunction, skMethod] then
           begin
-            if not Have then begin FId := Syms[I].FileId;
-            RSym := Syms[I];
+            if not Have then begin FId := Elem.FileId;
+            RSym := Elem;
             Have := True; end
-            else if Syms[I].FileId <> FId then Ambig := True;
-            if Syms[I].ImplStartLine > 0 then RSym := Syms[I]; { prefer the bodied one }
+            else if Elem.FileId <> FId then Ambig := True;
+            if Elem.ImplStartLine > 0 then RSym := Elem; { prefer the bodied one }
           end;
         if (not Have) or Ambig then Exit; { unresolved / cross-file -> conservative }
         CPath := AStore.GetFilePath(RSym.FileId);
@@ -9704,7 +9702,7 @@ begin
     end;
   try
     Procs := CfgFindProcs(PF.Tree.RootNode);
-    for PI := 0 to High(Procs) do CheckRoutine(Procs[PI]);
+    for var Item in Procs do CheckRoutine(Item);
     Result := OncePerCause(Findings.ToArray, Causes.ToArray);
   finally
     Care.Free;

@@ -65,15 +65,15 @@ const
 /// Not thread-safe; writes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.RttiRules.CollectRttiUnavailable.Seed, DRagLint.Lint.RttiRules.InList, DRagLint.Lint.RttiRules.TRttiScan.Create, DRagLint.Lint.RttiRules.TRttiScan.Run, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.RttiRules.CollectRttiUnavailable.Seed, DRagLint.Lint.RttiRules.InList, DRagLint.Lint.RttiRules.TRttiScan.Create, DRagLint.Lint.RttiRules.TRttiScan.Run, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: nil; Sh.Findings.ToArray</para>
 /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Lint.RttiRules.CollectRttiUnavailable.Seed"/>
 /// <seealso cref="DRagLint.Lint.RttiRules.InList"/>
-/// <seealso cref="DRagLint.Lint.RttiRules.TRttiScan.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectRttiUnavailable(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil;
@@ -1145,7 +1145,7 @@ begin
     var Lines: TArray<string>;
     try
       Lines:= TSourceFile.ReadAllLines(Path);
-    except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable enum source judges nothing; the enum counts as having type info (silent, never a false finding)
+    except  // an unreadable enum source judges nothing; the enum counts as having type info (silent, never a false finding)
       on EInOutError do Continue;
       on EEncodingError do Continue;
     end;
@@ -1318,7 +1318,7 @@ begin
       var Text: string;
       try
         Text:= TSourceFile.ReadAllText(Path);
-      except  // dl:ok try-except-swallowed@665b -- REVIEWED 2026-11-11: an unreadable source file is skipped, as the DocInsight remarks of CollectRttiUnavailable state
+      except  // an unreadable source file is skipped, as the DocInsight remarks of CollectRttiUnavailable state
         on EInOutError do Continue;
         on EEncodingError do Continue;
       end;

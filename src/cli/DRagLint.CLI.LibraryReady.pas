@@ -19,7 +19,7 @@ type
   /// <remarks>
   /// lrReady = schema current, not rebuilding, completed, extractor limb equal. lrMissing = no file or the other platform's DB. lrRebuilding = rebuild_in_progress=1 (B-23). lrStaleExtractor / lrNewerThanEngine = extractor limb older / newer than this engine. lrNeverCompleted = no completed-walk stamp. lrIncomplete (2.6) = a later index run started and did not finish, and none is writing now (DRagLint.Core.IndexRunState).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.LibraryReadinessToken (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.LibraryReadinessToken (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ProbeLibraryReadiness (DRagLint.CLI.LibraryReady.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLibraryReadiness = (
@@ -42,8 +42,8 @@ type
   /// must stop with exit 2 (--require-library and not ready). Explicit = the user named the store
   /// with --library-db: printed, never waited on, never refused.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.EvaluateLibraryGate (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.ManifestLibraryStores (DRagLint.CLI.IndexRun.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.IndexRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
 type
@@ -65,8 +65,8 @@ type
 /// 'newer-than-engine', 'never-completed' or 'incomplete'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Returns: 'ready'; 'missing'; 'unreadable'; 'schema-old'; 'rebuilding'; 'stale-extractor'; 'newer-than-engine'; 'never-completed'</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.EvaluateLibraryGate (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Returns: 'ready'; 'missing'; 'unreadable'; 'schema-old'; 'rebuilding'; 'stale-extractor'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -83,17 +83,17 @@ function LibraryReadinessToken(AState: TLibraryReadiness): string;
 /// Read-only (query_only handle, 5 s busy). A stale extractor counts as NOT ready (plan Q1
 /// default): binding against an old parse would record a fingerprint the next `info` calls stale.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.LibraryReady.ClassifyLibraryStamps, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2</para>
-/// <para>Returns: lrMissing; lrSchemaOld; lrUnreadable</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.EvaluateLibraryGate (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: DRagLint.CLI.LibraryReady.ClassifyLibraryStamps, DRagLint.Core.IndexRunState.IndexRunIsLive, DRagLint.Core.IndexRunState.IndexRunReason, DRagLint.Core.IndexRunState.ParseIndexRunMarks, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2</para>
+/// <para>Returns: lrMissing; lrSchemaOld; lrIncomplete; lrUnreadable</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: AStampFp (out), AWhy (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.LibraryReady.ClassifyLibraryStamps"/>
+/// <seealso cref="DRagLint.Core.IndexRunState.IndexRunIsLive"/>
+/// <seealso cref="DRagLint.Core.IndexRunState.IndexRunReason"/>
+/// <seealso cref="DRagLint.Core.IndexRunState.ParseIndexRunMarks"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
-/// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
-/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProbeLibraryReadiness(const ALibDb, APlatform: string; out AWhy, AStampFp: string): TLibraryReadiness;
@@ -104,7 +104,7 @@ function ProbeLibraryReadiness(const ALibDb, APlatform: string; out AWhy, AStamp
 /// <returns>The limb value, or '' when absent.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.KeepStoredBuild (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OneFileRefusal (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.KeepStoredBuild (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.IndexRun.KeepStoredCompiler (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.OneFileRefusal (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.PlanOneFileIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas) (+2 more)</para>
 /// <para>Calls: Copy, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: ''</para>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
@@ -122,7 +122,7 @@ function FingerprintLimbValue(const AFingerprint, APrefix: string): string;
 /// <returns>A platform token such as 'Win64'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ContextDefaultLibraryDb (DRagLint.CLI.pas), DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.EvaluateLibraryGate (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.ContextDefaultLibraryDb (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.Sbom.DefaultLibraryDb (DRagLint.CLI.Sbom.pas)</para>
 /// <para>Calls: DRagLint.CLI.LibraryReady.CanonicalPlatform, DRagLint.CLI.LibraryReady.FingerprintLimbValue, DRagLint.CLI.LibraryReady.PlatformOfDproj</para>
 /// <para>Returns: APlatformArg; Stamped; Plat; ADefaultPlatform</para>
 /// <para>Mutates: ASource (out)</para>
@@ -139,16 +139,16 @@ function ChooseLibraryPlatform(const APlatformArg, AProjectFingerprint, ADproj, 
 /// <returns>The canonical spelling of a KnownPlatforms token (Win32, Win64, Linux64, OSX64, OSXARM64, Android, ...), or '' (no file, no element, unknown token). A non-Windows token is returned as is, so such a project no longer falls to the Win32 manifest default (L-C20).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.CycleFixPlatform (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.EffectiveIndexPlatform (DRagLint.CLI.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, DRagLint.CLI.LibraryReady.CanonicalPlatform, Pos, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.PlatformIsDefault (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.CycleFix.CycleFixPlatform (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.LibraryReady.ChooseLibraryPlatform (DRagLint.CLI.LibraryReady.pas), DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.Support.EffectiveIndexPlatform (DRagLint.CLI.Support.pas)</para>
+/// <para>Calls: Copy, DRagLint.CLI.LibraryReady.CanonicalPlatform, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, Pos, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: ''</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.LibraryReady.CanonicalPlatform"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <seealso cref="System.SysUtils.SameText"/>
-/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlatformOfDproj(const ADproj: string): string;

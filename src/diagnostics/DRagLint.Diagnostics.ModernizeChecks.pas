@@ -21,8 +21,8 @@ type
   /// Stateless; thread-safe. Called from DoLint and DoLintAll behind
   /// LintRuleWants(rule, LINT_GATE_MODERNIZE).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TModernizeChecker = class
@@ -35,8 +35,8 @@ type
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: CheckFor, Default, DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, NodeText, ParseBound, ReadsAfter, ScanBody, Squash, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: CheckFor, Default, DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, Integer, MakeParamModeLookup, NodeText, ParseBound, ReadsAfter, ScanBody, Squash, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; Findings</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check.Walk"/>
@@ -54,7 +54,7 @@ uses
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Analysis.Flow.Lattices

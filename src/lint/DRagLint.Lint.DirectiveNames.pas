@@ -73,6 +73,7 @@ uses
   System.StrUtils,
   System.SysUtils,
   DRagLint.Core.Encoding,
+  DRagLint.Core.NameRegEx,
   DRagLint.Preprocess,
   DRagLint.Storage.SQLite;
 
@@ -206,7 +207,7 @@ begin
       if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place, FNames)
       else if MatchText(M.Groups[Group].Value, ['I', 'INCLUDE']) then Take(M.Groups[Group + 1].Value, AFile, Place);
     end
-    else if CharInSet(M.Value[1], ['A'..'Z', 'a'..'z', '_']) then
+    else if IsNameChar(M.Value[1]) then
       if AHostLine > 0 then Note(M.Value, Place, FNames)
       else if IsLeftOut(Line) then Note(M.Value, Line, FOther);
   end;

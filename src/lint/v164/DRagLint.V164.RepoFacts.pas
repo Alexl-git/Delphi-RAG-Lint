@@ -36,8 +36,8 @@ type
   /// Names (Table, Field, LookupDataset ...) keep the repository's spelling; every lookup by name is
   /// case-insensitive. A column the repository's schema does not have reads as '' / 0 / False.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.FindField (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.ReadFields (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+18 more)</para>
-  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <para>Used by: DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.FindField (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TLintRepoFacts.ReadFields (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoFieldFact = record
@@ -127,8 +127,8 @@ type
   /// <summary>One DL_ENUMVALUES row.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.Create (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.EnumValuesOf (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.ReadEnums (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas) ?</para>
-  /// <para>Used in units: DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext2</para>
+  /// <para>Used by: declaration (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.Create (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.EnumValuesOf (DRagLint.V164.RepoFacts.pas) ?, DRagLint.V164.RepoFacts.TLintRepoFacts.ReadEnums (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas) ? (+3 more)</para>
+  /// <para>Used in units: DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext2, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRepoEnumValue = record
@@ -144,8 +144,8 @@ type
   /// Immutable once returned; safe to share between threads. Obtained from LintRepoFactsOf (cached) or
   /// LoadLintRepoFacts (not cached).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RepoDfmFindings (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.CheckProp (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas) (+20 more)</para>
-  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
+  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RepoDfmFindings (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.CheckProp (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.REPO.Lookup.Silenced (DRagLint.V164.REPO.Lookup.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2, DRagLint.V220.TypedRules2</para>
   /// <para>Implemented by: TLintRepoFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -198,7 +198,7 @@ type
     /// <returns>True when the row exists.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckDataset (DRagLint.V165.REPO.Ext2.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.EnumValuesOf"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
@@ -279,7 +279,7 @@ type
     /// <returns>The rows; nil when none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <para>Called from: DRagLint.V165.REPO.Ext2.CheckEnum (DRagLint.V165.REPO.Ext2.pas), DRagLint.V220.TypedRules2.CheckEnumSite (DRagLint.V220.TypedRules2.pas)</para>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.AllFields"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.Excepted"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.ILintRepoFacts.FieldsOf"/>
@@ -336,7 +336,7 @@ type
   /// <summary>One component of a form, from dfm_objects, with its own properties.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.RepoFacts.ReadComponents (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoForm.FindComponent (DRagLint.V164.RepoFacts.pas) (+36 more)</para>
+  /// <para>Used by: DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Report (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Dfm.Resolve (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.RepoFacts.ReadComponents (DRagLint.V164.RepoFacts.pas), DRagLint.V164.RepoFacts.TRepoForm.FindComponent (DRagLint.V164.RepoFacts.pas) (+37 more)</para>
   /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -373,7 +373,7 @@ type
     /// <returns>The unquoted value; '' when the DFM does not state it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckRequired (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckSize (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckUpdateTable (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) (+10 more)</para>
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckCaption (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckRequired (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckSize (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.CheckUpdateTable (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.IsDataField (DRagLint.V164.REPO.Dfm.pas) (+11 more)</para>
     /// <para>Calls: DRagLint.V164.RepoFacts.TRepoDfmComponent.Prop</para>
     /// <para>Returns: if Prop(pName, VProp) then VProp.Value</para>
     /// <seealso cref="DRagLint.V164.RepoFacts.TRepoDfmComponent.Prop"/>
@@ -397,7 +397,7 @@ type
   /// <summary>The repository coordinates of one persistent field or grid column.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TRepoForm.RepoKeyOf (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+13 more)</para>
+  /// <para>Used by: declaration (DRagLint.V164.REPO.Dfm.pas) ?, DRagLint.V164.REPO.Lookup.LookupFact (DRagLint.V164.REPO.Lookup.pas), DRagLint.V164.RepoFacts.TRepoForm.RepoKeyOf (DRagLint.V164.RepoFacts.pas), DRagLint.V165.REPO.Ext.FieldFact (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.FieldFact (DRagLint.V165.REPO.Ext2.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.V164.REPO.Dfm, DRagLint.V164.REPO.Lookup, DRagLint.V164.RepoFacts, DRagLint.V165.REPO.Ext, DRagLint.V165.REPO.Ext2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -474,7 +474,7 @@ type
     /// <returns>A copy of the array.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckForm (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckForm (DRagLint.V165.REPO.Ext2.pas)</para>
+    /// <para>Called from: DRagLint.V164.REPO.Dfm.CheckForm (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Dfm.RecordedTableOf (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.CheckForm (DRagLint.V165.REPO.Ext2.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetKey"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetOfView"/>
     /// <seealso cref="DRagLint.V164.RepoFacts.IRepoForm.DatasetTable"/>
@@ -569,8 +569,8 @@ type
 /// the manifest, or the index's own project) at most every 2 s per index, and re-read only when the file or its
 /// -wal changes. A failed read is retried on the next call. Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas)</para>
-/// <para>Calls: DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V164.RepoFacts.Refresh, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.V164.REPO.Dfm.TV164REPODfmRules.CheckProject (DRagLint.V164.REPO.Dfm.pas), DRagLint.V164.REPO.Lookup.TV164RepoLookupRules.CheckProject (DRagLint.V164.REPO.Lookup.pas), DRagLint.V165.REPO.Ext.TV165RepoExtRules.CheckProject (DRagLint.V165.REPO.Ext.pas), DRagLint.V165.REPO.Ext2.TV165RepoExt2Rules.CheckProject (DRagLint.V165.REPO.Ext2.pas), DRagLint.V220.TypedRules2.TV220TypedRules2.CheckFile (DRagLint.V220.TypedRules2.pas)</para>
+/// <para>Calls: DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath, DRagLint.V164.RepoFacts.Refresh, GetTickCount64, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil; GFacts</para>
 /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.DbPath"/>

@@ -42,8 +42,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Sql.FbSnapshot.pas) ?, DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas) ?, DRagLint.Sql.FbSnapshot.TFbSnapshot.Run (DRagLint.Sql.FbSnapshot.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Sql.FbSnapshot</para>
+  /// <para>Used by: declaration (DRagLint.Sql.FbSnapshot.pas) ?, DRagLint.CLI.OtherVerbs.DoFbSnapshot (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Sql.FbSnapshot.TFbSnapshot.Run (DRagLint.Sql.FbSnapshot.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Sql.FbSnapshot</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFbSnapshotStats = record
@@ -57,8 +57,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoFbSnapshot (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFbSnapshot = class
@@ -73,9 +73,9 @@ type
       /// (TFbSnapshotStats).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoFbSnapshot (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-      /// <para>Calls: Copy, DateTimeToUnix, Default, DRagLint.Sql.FbSnapshot.ClearPriorSnapshot, DRagLint.Sql.FbSnapshot.ResolveSqlSymbolLinks, DRagLint.Sql.FbSnapshot.TableExists, DRagLint.Sql.FbSnapshot.TFbSnapshot.Run.ConnectFb, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Pos, RequireFbConnectionSafe (+9 more)</para>
-      /// <para>Complexity: 11 (cyclomatic, outer body), 310 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoFbSnapshot (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
+      /// <para>Calls: Copy, Default, DRagLint.Sql.FbSnapshot.ClearPriorSnapshot, DRagLint.Sql.FbSnapshot.ResolveSqlSymbolLinks, DRagLint.Sql.FbSnapshot.TableExists, DRagLint.Sql.FbSnapshot.TFbSnapshot.Run.ConnectFb, DRagLint.Sql.FbSnapshot.TFbSnapshot.StampNow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, Pos, RequireFbConnectionSafe (+8 more)</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 310 lines (full implementation)</para>
       /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
       /// <para>SQL: reads FIB$DATASETS_INFO, FIB$ENUMVALUES, FIB$FIELDS_INFO, RDB$FIELDS, RDB$RELATION_FIELDS, RDB$RELATIONS; writes FB_COLUMNS, FB_DATASETS, FB_ENUM_VALUES, FB_FIELD_INFO, FB_RELATIONS</para>
       /// <para>Transaction: starts, commits, rolls back</para>
@@ -84,7 +84,7 @@ type
       /// <seealso cref="DRagLint.Sql.FbSnapshot.ResolveSqlSymbolLinks"/>
       /// <seealso cref="DRagLint.Sql.FbSnapshot.TableExists"/>
       /// <seealso cref="DRagLint.Sql.FbSnapshot.TFbSnapshot.Run.ConnectFb"/>
-      /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
+      /// <seealso cref="DRagLint.Sql.FbSnapshot.TFbSnapshot.StampNow"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Run(const AConnectionString: string; const ASqliteStore: TSQLiteSymbolStore): TFbSnapshotStats; static;

@@ -41,8 +41,8 @@ type
   /// Every text field may hold inner XMLDoc markup (para, c, code, see, paramref, list); the renderer
   /// handles it. An empty field is not rendered.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Html.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.SiteDocOf (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas), DRagLint.Site.Search.SiteSearchFiles (DRagLint.Site.Search.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Search</para>
+  /// <para>Used by: DRagLint.Site.Generator.ResolverFor (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Model.LoadDocs (DRagLint.Site.Model.pas), DRagLint.Site.Model.SiteDocOf (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.DocOf (DRagLint.Site.Model.pas), DRagLint.Site.Search.SiteSearchFiles (DRagLint.Site.Search.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.Site.Generator, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Search</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteDoc = record
@@ -86,9 +86,10 @@ type
 /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Explorer.Page.AddGuide (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddHeader (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddPlainList (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.SummaryText (DRagLint.Explorer.Page.pas) (+47 more)</para>
+/// <para>Called from: DRagLint.Explorer.Page.AddGuide (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddHeader (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddPlainList (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.SummaryText (DRagLint.Explorer.Page.pas) (+114 more)</para>
 /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <para>Complexity: 15 (cyclomatic, outer body), 33 lines (full implementation)</para>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
@@ -103,7 +104,7 @@ function HtmlEscape(const pText: string): string;
 /// Two names that differ only by case, or only by replaced characters, give the same slug; the
 /// generator makes them unique (it adds a suffix in its own fixed page order).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddMember (DRagLint.Site.Search.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddPage (DRagLint.Site.Search.pas)</para>
+/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Guides.TSiteGuides.SetUrls (DRagLint.Site.Guides.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas), DRagLint.Site.Search.TSiteSearchBuilder.AddMember (DRagLint.Site.Search.pas) (+1 more)</para>
 /// <para>Returns: TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -141,9 +142,9 @@ function PlainDocText(const pXml: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.MemberHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.PageHtml (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Site.Html.DocXmlToHtml, DRagLint.Site.Html.HtmlEscape, DRagLint.Site.Html.Section, DRagLint.Site.Html.TSiteDoc.HasAny, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Calls: DRagLint.Site.Html.DocXmlToHtml, DRagLint.Site.Html.HtmlEscape, DRagLint.Site.Html.Section, DRagLint.Site.Html.TSiteDoc.HasAny, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: ''; SB.ToString</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 51 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Site.Html.DocXmlToHtml"/>
 /// <seealso cref="DRagLint.Site.Html.HtmlEscape"/>
 /// <seealso cref="DRagLint.Site.Html.Section"/>

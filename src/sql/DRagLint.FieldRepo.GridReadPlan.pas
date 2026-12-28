@@ -192,6 +192,7 @@ function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<strin
 /// <para>Returns: 0; Length(pChosen)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.GridColumnEvents.ApplyLayoutEventChange"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.SaveGridContainers"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.SaveGridView"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.SaveUnboundEntry"/>

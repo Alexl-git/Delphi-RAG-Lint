@@ -27,13 +27,14 @@ uses
 /// line on stderr and nothing on stdout. Only --save writes, and only the history file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Metrics.Execute, DRagLint.CLI.Metrics.ParseMetricsArgs, DRagLint.CLI.Metrics.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr</para>
-/// <para>Returns: CExitUnknownFlag; Usage(LError, CommandLineWantsJson); CExitOk; Usage('give --db &lt;file.sqlite&gt;', LOpts.AsJson); Usage('--save and --trend record the whole index: drop --in', LOpts.AsJson); Execute(LOpts)</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Metrics.Execute, DRagLint.CLI.Metrics.FlagsProblem, DRagLint.CLI.Metrics.ParseMetricsArgs, DRagLint.CLI.Metrics.RunRepair, DRagLint.CLI.Metrics.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteUnknownOption, DRagLint.Core.CmdArgs.ParamCount, DRagLint.Core.CmdArgs.ParamStr</para>
+/// <para>Returns: CExitUnknownFlag; Usage(LError, CommandLineWantsJson); CExitOk; Usage(FlagsProblem(LOpts), LOpts.AsJson); Usage('give --db &lt;file.sqlite&gt;', LOpts.AsJson); Usage('--save and --trend record the whole index: drop --in', LOpts.AsJson)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 35 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
 /// <seealso cref="DRagLint.CLI.Metrics.Execute"/>
+/// <seealso cref="DRagLint.CLI.Metrics.FlagsProblem"/>
 /// <seealso cref="DRagLint.CLI.Metrics.ParseMetricsArgs"/>
-/// <seealso cref="DRagLint.CLI.Metrics.Usage"/>
-/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <seealso cref="DRagLint.CLI.Metrics.RunRepair"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunMetricsVerb(pConfigOfIndex: TConfigOfIndex): Integer;

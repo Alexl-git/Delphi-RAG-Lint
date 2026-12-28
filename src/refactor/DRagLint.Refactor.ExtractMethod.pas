@@ -51,7 +51,7 @@ type
   /// 1-based line/column span from the first statement's start to the last
   /// statement's end, as reported by tree-sitter's StartPoint/EndPoint.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.ItemInRunSpan (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.LiveOutOfRun (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.ResolveExtractSelection (DRagLint.Refactor.ExtractMethod.pas), DRagLint.Refactor.ExtractMethod.VarUsedOutsideRun (DRagLint.Refactor.ExtractMethod.pas) ? (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.CollectLoopVars (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.ItemInRunSpan (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.LiveOutOfRun (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.ResolveExtractSelection (DRagLint.Refactor.ExtractMethod.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.Refactor.ExtractMethod</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -81,7 +81,7 @@ type
   /// new method parameter or return type cannot be synthesized without it.
   /// All fields are undefined when Refuse &lt;> ''.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.ClassifyVars (DRagLint.Refactor.ExtractMethod.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.HeadingFault (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.RoutineScopeFault (DRagLint.Refactor.ExtractMethod.pas) ?, DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.ClassifyVars (DRagLint.Refactor.ExtractMethod.pas) (+1 more)</para>
   /// <para>Used in units: DRagLint.Refactor.ExtractMethod</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -113,8 +113,8 @@ type
   /// guessing -- see the module comment.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoExtractMethod (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExtractMethodRefactoring = class
@@ -150,15 +150,15 @@ type
     /// parameter.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
-    /// <para>Calls: AssignmentTargetIndex, CollectExprUses, CollectReadsAndCallDefs, Copy, Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Refactor.ExtractMethod.LiveOutOfRun, DRagLint.Refactor.ExtractMethod.LocateStatementList, DRagLint.Refactor.ExtractMethod.RoutineBodyList (+15 more)</para>
+    /// <para>Calls: AssignmentTargetIndex, CollectExprUses, CollectReadsAndCallDefs, Copy, Default, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Refactor.ExtractMethod.CollectLoopVars, DRagLint.Refactor.ExtractMethod.LiveOutOfRun, DRagLint.Refactor.ExtractMethod.LocateStatementList (+17 more)</para>
     /// <para>Returns: Default(TExtractVars)</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 337 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 341 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Count"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
+    /// <seealso cref="DRagLint.Refactor.ExtractMethod.CollectLoopVars"/>
     /// <seealso cref="DRagLint.Refactor.ExtractMethod.LiveOutOfRun"/>
     /// <seealso cref="DRagLint.Refactor.ExtractMethod.LocateStatementList"/>
-    /// <seealso cref="DRagLint.Refactor.ExtractMethod.RoutineBodyList"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ClassifyVars(const ASel: TExtractSelection; ACfg: TCfg;
@@ -181,16 +181,16 @@ type
     /// only: every selection that passes all safety checks still refuses
     /// with 'not-yet-implemented' (Tasks 3-4 add classification + synthesis).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ClassHasMemberNamed, DRagLint.Refactor.ExtractMethod.EmitInternalDeletions, DRagLint.Refactor.ExtractMethod.FindDeclClass (+24 more)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoExtractMethod (DRagLint.CLI.OtherVerbs.pas)</para>
+    /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build, DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get, DRagLint.Core.DelphiName.DelphiNameFault, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ArgListText, DRagLint.Refactor.ExtractMethod.ByteOfLineEnd, DRagLint.Refactor.ExtractMethod.ByteOfLineStart (+36 more)</para>
     /// <para>Returns: nil; ' + OutName + '; Edits.ToArray</para>
-    /// <para>Complexity: 28 (cyclomatic, outer body), 235 lines (full implementation)</para>
+    /// <para>Complexity: 39 (cyclomatic, outer body), 254 lines (full implementation)</para>
     /// <para>Mutates: ARefuse (out)</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
     /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Build"/>
     /// <seealso cref="DRagLint.Analysis.Flow.Lattices.TRoutineVarTable.Get"/>
-    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.DelphiNameFault"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AFile: string; AFromLine, AToLine: Integer;
@@ -203,7 +203,7 @@ type
     /// TTextEditApplier.RenderDryRun(AEdits).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoExtractMethod (DRagLint.CLI.OtherVerbs.pas)</para>
     /// <para>Calls: DRagLint.Refactor.TextEdit.TTextEditApplier.RenderDryRun</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.RenderDryRun"/>
@@ -227,9 +227,9 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Called from: DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas)</para>
-  /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ByteOfLineEnd, DRagLint.Refactor.ExtractMethod.ByteOfLineStart, DRagLint.Refactor.ExtractMethod.CollectEnclosingProcs, DRagLint.Refactor.ExtractMethod.ContainsGotoOrLabel, DRagLint.Refactor.ExtractMethod.FindEscapingControlFlow, DRagLint.Refactor.ExtractMethod.InnermostProc (+15 more)</para>
+  /// <para>Calls: Default, DRagLint.Analysis.Cfg.TCfg.ComputePreds, DRagLint.Analysis.Cfg.TCfgBuilder.Build, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.ExtractMethod.ByteOfLineEnd, DRagLint.Refactor.ExtractMethod.ByteOfLineStart, DRagLint.Refactor.ExtractMethod.CollectEnclosingProcs, DRagLint.Refactor.ExtractMethod.ContainsGotoOrLabel, DRagLint.Refactor.ExtractMethod.FindEscapingControlFlow, DRagLint.Refactor.ExtractMethod.InnermostProc (+16 more)</para>
   /// <para>Returns: eoRefused; eoOK</para>
-  /// <para>Complexity: 37 (cyclomatic, outer body), 225 lines (full implementation)</para>
+  /// <para>Complexity: 43 (cyclomatic, outer body), 230 lines (full implementation)</para>
   /// <para>Mutates: ASel (out), ARefuse (out)</para>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfg.ComputePreds"/>
   /// <seealso cref="DRagLint.Analysis.Cfg.TCfgBuilder.Build"/>
@@ -277,7 +277,7 @@ type
   /// edit does not reach, which still refuses a project that does not build. Runner:
   /// tests\autotest\run_v152_GATE2_fixers.ps1.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Called from: DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.WriteFixerEdits (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
+  /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.ApplyCreateOverloadEdits (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoCreateEnumHelper (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoExtractMethod (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoMoveMember (DRagLint.CLI.OtherVerbs.pas) (+2 more)</para>
   /// <para>Calls: DRagLint.Refactor.ExtractMethod.DbOwnProject, DRagLint.Refactor.ExtractMethod.NearestProjectOf, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
   /// <para>Returns: fgvUnbuilt; fgvRefused; fgvGated</para>
   /// <para>Mutates: pGateProject (out), pMessage (out)</para>

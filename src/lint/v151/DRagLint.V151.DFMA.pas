@@ -72,15 +72,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMA.CheckAccessBeforeCreate, DRagLint.V151.DFMA.CheckAutocreateAndManual, DRagLint.V151.DFMA.CheckForeignFormAccess, DRagLint.V151.DFMA.Support.FindDprFor, DRagLint.V151.DFMA.Support.LoadPas, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 17 lines (full implementation)</para>
-    /// <para>Touches: file system</para>
+    /// <para>Calls: DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMA.CheckAccessBeforeCreate, DRagLint.V151.DFMA.CheckAutocreateAndManual, DRagLint.V151.DFMA.CheckFmxResource, DRagLint.V151.DFMA.CheckForeignFormAccess, DRagLint.V151.DFMA.Support.FindDprFor, DRagLint.V151.DFMA.Support.LoadPas, System.SysUtils.SameText/2</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 18 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.DFMA.CheckAccessBeforeCreate"/>
     /// <seealso cref="DRagLint.V151.DFMA.CheckAutocreateAndManual"/>
+    /// <seealso cref="DRagLint.V151.DFMA.CheckFmxResource"/>
     /// <seealso cref="DRagLint.V151.DFMA.CheckForeignFormAccess"/>
-    /// <seealso cref="DRagLint.V151.DFMA.Support.FindDprFor"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

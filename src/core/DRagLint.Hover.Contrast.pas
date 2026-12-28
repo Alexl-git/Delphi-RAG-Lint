@@ -16,7 +16,7 @@ uses
 /// <remarks>
 /// Order-independent (lighter/darker sorted internally).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Hover.DoContrastSelfTest (DRagLint.CLI.Hover.pas), DRagLint.Hover.Contrast.EnsureReadable (DRagLint.Hover.Contrast.pas)</para>
+/// <para>Called from: DRagLint.CLI.Hover.DoContrastSelfTest (DRagLint.CLI.Hover.pas), DRagLint.Hover.Contrast.EnsureReadable (DRagLint.Hover.Contrast.pas), DRagLint.V300.ColourPairs.TColourPairs.StyledHalf (DRagLint.V300.ColourPairs.pas), DRagLint.V300.ColourPairs.TColourPairs.SurfaceHalf (DRagLint.V300.ColourPairs.pas), DRagLint.V300.ColourPairs.TColourPairs.VclHalf (DRagLint.V300.ColourPairs.pas) (+4 more)</para>
 /// <para>Calls: DRagLint.Hover.Contrast.RelLuminance</para>
 /// <para>Returns: (Hi + 0.05) / (Lo + 0.05)</para>
 /// <para>Pure</para>

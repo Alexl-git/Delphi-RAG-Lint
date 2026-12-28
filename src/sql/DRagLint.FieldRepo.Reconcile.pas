@@ -371,7 +371,7 @@ function RcFieldPropValue(const pFieldProps, pName: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ReconcileRun.WriteValue (DRagLint.FieldRepo.ReconcileRun.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.Sort, System.Classes.TStrings.ToStringArray, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Substring/2</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.Sort, System.Classes.TStrings.ToStringArray, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: string.Join(#13#10, VList.ToStringArray)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.FrFieldPropGroups"/>
 /// <seealso cref="System.Classes.TStringList.Add"/>
@@ -437,10 +437,11 @@ function RcBuildRows(const pFacts: TArray<TRcFact>; const pCurrent: TRcCurrentFu
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Reconcile.DiffBodies (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: Int64, System.Math.Max/2, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: Int64, System.Math.Max/2, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: ''; string.Join(#10, VOut)</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 44 lines (full implementation)</para>
 /// <seealso cref="System.Math.Max"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

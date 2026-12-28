@@ -78,7 +78,6 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Core.DirWalk { CreateFolderIfMissing }
   , DRagLint.Project.Resolver
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.TextEdit
   , DRagLint.Diagnostics.CompileCheck
   , DRagLint.Index.Manifest
@@ -101,7 +100,10 @@ var
 begin
   if not ExplicitDbsExist(AArgs, 'find-unit') then Exit(2);
   if (AArgs.Name = '') or (AArgs.InFile = '') then
-  begin ReportNotFound(AArgs, 'ERROR: find-unit needs --name <Symbol> --in <file>'); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: find-unit needs --name <Symbol> --in <file>');
+    Exit(2);
+  end;
 
   { INBOX find-unit-silently-uses-only-the-last-db. This read AArgs.DbPath --
     the LAST `--db` -- and opened exactly one store, while ParseArgs happily
@@ -175,7 +177,10 @@ begin
   end;
   PrintPlaceNotes(PathsToScan, UnitPlaces, AArgs.ProjectPath, False, {pRepoNote=}False, AArgs.Quiet); { v156 TS-N: stderr; a repository declares no unit }
   if NameStore = nil then
-  begin ReportNotFound(AArgs, Format('Could not resolve a unit declaring "%s".', [AArgs.Name])); Exit(1); end;
+  begin
+    ReportNotFound(AArgs, Format('Could not resolve a unit declaring "%s".', [AArgs.Name]));
+    Exit(1);
+  end;
   var UnitPlace: string:= PlaceName(PlaceOfDb(NameDb, Libraries)); { v156 TS-N }
   { No index contains the target file -- exactly the single-store situation this
     verb was in before, so hand the same store to both halves and let Build
@@ -189,13 +194,21 @@ begin
     if AArgs.AsJson then Writeln('[]'); { the --json contract: the edits to apply, none here }
     Exit(0);
   end;
-  if ResolvedUnit  = '' then begin ReportNotFound(AArgs, Format('Could not resolve a unit declaring "%s".', [AArgs.Name])); Exit(1); end;
+  if ResolvedUnit  = '' then
+  begin
+    ReportNotFound(AArgs, Format('Could not resolve a unit declaring "%s".', [AArgs.Name]));
+    Exit(1);
+  end;
   if (Length(Edits) = 0) and (IncReason <> '') then { N-06 }
   begin
     ReportNotFound(AArgs, 'No edit computed: ' + IncReason);
     Exit(1);
   end;
-  if Length(Edits) = 0 then begin ReportNotFound(AArgs, 'No edit computed.'); Exit(1); end;
+  if Length(Edits) = 0 then
+  begin
+    ReportNotFound(AArgs, 'No edit computed.');
+    Exit(1);
+  end;
   if AArgs.AsJson then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
@@ -478,7 +491,11 @@ const
   USAGE = 'Usage: drag-lint ghost-check <dproj> ( --unit <real.pas> --buffer <buf>' + ' | --overlays <manifest> ) [--platform win32|win64] [--in-place] [--format json|text]';
 begin
   Dproj:= AArgs.Target;
-  if Dproj = '' then begin Writeln(USAGE); Exit(2); end;
+  if Dproj = '' then
+  begin
+    Writeln(USAGE);
+    Exit(2);
+  end;
 
   Entries:= TList<TGhostOverlay>.Create;
   try
@@ -491,7 +508,10 @@ begin
     if AArgs.GhostOverlays <> '' then
     begin
       if not TFile.Exists(AArgs.GhostOverlays) then
-      begin Writeln('ERROR: overlays manifest not found: ', AArgs.GhostOverlays); Exit(2); end;
+      begin
+        Writeln('ERROR: overlays manifest not found: ', AArgs.GhostOverlays);
+        Exit(2);
+      end;
       try ManifestLines:= TSourceFile.ReadAllLines(AArgs.GhostOverlays);
       except SetLength(ManifestLines, 0); end;  // dl:ok try-except-swallowed@a1d6, bare-except@a1d6 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
       for Ln in ManifestLines do
@@ -513,13 +533,21 @@ begin
       Entries.Add(E);
     end
     else
-    begin Writeln(USAGE); Exit(2); end;
+    begin
+      Writeln(USAGE);
+      Exit(2);
+    end;
 
     { Load + validate each entry (drop any whose files are missing). }
     for i:= Entries.Count - 1 downto 0 do
     begin
       E:= Entries[i];
-      if (not TFile.Exists(E.RealPath)) or (not TFile.Exists(E.BufPath)) then begin Writeln('ghost-check: skip (missing): ', E.RealPath); Entries.Delete(i); Continue; end;
+      if (not TFile.Exists(E.RealPath)) or (not TFile.Exists(E.BufPath)) then
+      begin
+        Writeln('ghost-check: skip (missing): ', E.RealPath);
+        Entries.Delete(i);
+        Continue;
+      end;
       E.OrigBytes:= TSourceFile.ReadAllBytes    (E.RealPath);
       E.OrigMtime:= TFile.GetLastWriteTime(E.RealPath);
       E.HaveFT:= ReadFileWriteTime(E.RealPath, E.OrigFT);
@@ -531,10 +559,36 @@ begin
     end; // for
 
     if Entries.Count = 0 then
-    begin Writeln('ghost-check: nothing to overlay.'); Exit(2); end;
+    begin
+      Writeln('ghost-check: nothing to overlay.');
+      Exit(2);
+    end;
 
     Res:= Default(TCompileCheckResult);
-    if not AArgs.GhostInPlace then
+    if AArgs.GhostInPlace then
+      try
+      { ---- OPT-IN SINCE 2026-09-08: the historical in-place overlay.
+        It WRITES YOUR REAL FILES for the duration of the compile. Reachable only
+        via --in-place; nothing in the plugin passes it. }
+      { Indexed, not for-in: GhostApplyOverlay records the ownership timestamp of
+        its own write back into the record, and a for-in loop variable is a COPY
+        -- the token would be discarded and every restore would fall back to
+        "cannot prove ownership". }
+      MakeGhostDir(Dproj);
+      for i:= 0 to Entries.Count - 1 do
+      begin
+        E:= Entries[i];
+        GhostApplyOverlay(E);
+        Entries[i]:= E;
+      end;
+      Res:= TCompileChecker.Run(Dproj);
+      Res.Findings:= NormalizeFindings(Res.Findings,
+        ExtractFilePath(StringReplace(Dproj, '/', '\', [rfReplaceAll])));
+    finally
+      { ALWAYS restore EVERY overlaid file (each independently hardened). }
+      for E in Entries do GhostRestoreOverlay(E);
+    end
+    else
     begin
       { ---- DEFAULT SINCE 2026-09-08: SHADOW. THE REAL FILES ARE NEVER WRITTEN.
 
@@ -590,9 +644,9 @@ begin
               Writeln(ErrOutput, 'ghost-check: WARNING: could not write the shadow copy of ', E.RealPath, ' (', Ex.Message, '); the compile may run on a stale file.');
           end;
         end;
-        for i:= 0 to Entries.Count - 1 do
+        for var Item in Entries do
         begin
-          E:= Entries[i];
+          E:= Item;
           if BytesSame(E.BufBytes, E.OrigBytes) then Continue;
           { Only source files are compiled. A .dfm (or .inc) is staged above for the units that read it; given to dcc
             by itself it always fails, and since 1.69 a failed compile is an Error finding (DLX0001). }
@@ -613,32 +667,11 @@ begin
       end;
       Res.Findings:= NormalizeFindings(Res.Findings,
         ExtractFilePath(StringReplace(Dproj, '/', '\', [rfReplaceAll])));
-    end
-    else
-    try
-      { ---- OPT-IN SINCE 2026-09-08: the historical in-place overlay.
-        It WRITES YOUR REAL FILES for the duration of the compile. Reachable only
-        via --in-place; nothing in the plugin passes it. }
-      { Indexed, not for-in: GhostApplyOverlay records the ownership timestamp of
-        its own write back into the record, and a for-in loop variable is a COPY
-        -- the token would be discarded and every restore would fall back to
-        "cannot prove ownership". }
-      MakeGhostDir(Dproj);
-      for i:= 0 to Entries.Count - 1 do
-      begin
-        E:= Entries[i];
-        GhostApplyOverlay(E);
-        Entries[i]:= E;
-      end;
-      Res:= TCompileChecker.Run(Dproj);
-      Res.Findings:= NormalizeFindings(Res.Findings,
-        ExtractFilePath(StringReplace(Dproj, '/', '\', [rfReplaceAll])));
-    finally
-      { ALWAYS restore EVERY overlaid file (each independently hardened). }
-      for E in Entries do GhostRestoreOverlay(E);
     end;
 
-    ErrCount:= 0; WarnCount:= 0; HintCount:= 0;
+    ErrCount:= 0;
+    WarnCount:= 0;
+    HintCount:= 0;
     for F in Res.Findings do
       if SameText(F.Severity, 'Error') then Inc(ErrCount)
     else if SameText(F.Severity, 'Warning') then Inc(WarnCount)
@@ -737,7 +770,13 @@ begin
       if Usable then Inc(Score, 10000);
       if not AlreadyUsed then Inc(Score, 1000);
       if not IsLib       then Inc(Score, 100 );
-      if Score > BestScore then begin BestScore:= Score; Result.Found := True; Result.UnitName:= UnitName; Result.Usable := Usable; end;
+      if Score > BestScore then
+      begin
+        BestScore:= Score;
+        Result.Found := True;
+        Result.UnitName:= UnitName;
+        Result.Usable := Usable;
+      end;
     end; // for
   finally
     UsedUnits.Free;
@@ -821,7 +860,8 @@ begin
 
   var OtherErrs: Integer:= 0;
   var StoppedIn: string:= '';
-  ErrCount:= 0; WarnCount:= 0;
+  ErrCount:= 0;
+  WarnCount:= 0;
   Sb:= TStringBuilder.Create;
   try
     Sb.Append('[');
@@ -855,7 +895,11 @@ begin
         begin
           Ident:= MID.Groups[1].Value;
           Sug:= SuggestUnitForSymbol(Store, Ident, AArgs.Target);
-          if Sug.Found and Sug.Usable then begin AddUnit:= Sug.UnitName; Note:= Format(' -- add unit %s to the uses clause', [Sug.UnitName]); end;
+          if Sug.Found and Sug.Usable then
+          begin
+            AddUnit:= Sug.UnitName;
+            Note:= Format(' -- add unit %s to the uses clause', [Sug.UnitName]);
+          end;
         end;
       end;
 
@@ -1174,7 +1218,11 @@ begin
   if NoDbResolved(AArgs.DbPath, 'cycles') then Exit(2);
   var OwnLibAnswer: Boolean:= AArgs.Plan or AArgs.Fix or (AArgs.Causes and SameText(AArgs.Format, 'json'));
   if LibraryDbArgRefused(AArgs, {AMissingToo=}not OwnLibAnswer) then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'cycles', AArgs.DbPath) then Exit(2);
@@ -1612,7 +1660,11 @@ begin
     Exit(2);
   end;
   if NoDbResolved(AArgs.DbPath, 'uses-audit') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'uses-audit', AArgs.DbPath) then Exit(2);
@@ -1621,10 +1673,15 @@ begin
     uses-movable-to-implementation lint rule. }
   Auditor:= TUsesAuditor.Create(Store);
   try
-    if not Auditor.TryFindFile(AArgs.Target, FileId) then begin Writeln('Not indexed (re-run "drag-lint index"): ', AArgs.Target); Exit(2); end;
+    if not Auditor.TryFindFile(AArgs.Target, FileId) then
+    begin
+      Writeln('Not indexed (re-run "drag-lint index"): ', AArgs.Target);
+      Exit(2);
+    end;
 
     JArr:= TJSONArray.Create;
-    nMove:= 0; nUnused:= 0;
+    nMove:= 0;
+    nUnused:= 0;
     try
       for var Row in Auditor.Audit(FileId, AArgs.Target) do
       begin
@@ -1740,7 +1797,11 @@ var
     if NameCache.TryGetValue(AName, Result) then Exit;
     Us:= TList<string>.Create;
     try
-      for Sm in Store.FindSymbolsByExactName(AName) do begin St:= UnitStemOf(Store.GetFilePath(Sm.FileId)); if (St <> '') and not Us.Contains(St) then Us.Add(St); end;
+      for Sm in Store.FindSymbolsByExactName(AName) do
+      begin
+        St:= UnitStemOf(Store.GetFilePath(Sm.FileId));
+        if (St <> '') and not Us.Contains(St) then Us.Add(St);
+      end;
       Result:= Us.ToArray;
     finally Us.Free; end;
     NameCache.AddOrSetValue(AName, Result);
@@ -1769,7 +1830,11 @@ var
   HeaderShown: Boolean           ;
 begin
   if NoDbResolved(AArgs.DbPath, 'uses-fix-sweep') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   RootFilter:= LowerCase(StringReplace(AArgs.InFile, '/', '\', [rfReplaceAll]));
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
@@ -1783,7 +1848,9 @@ begin
   try
     for Fid in Store.GetUnitFileIds do AddUnitFile(IndexedUnits, UnitStemOf(Store.GetFilePath(Fid)), Fid);
 
-    TotalMove:= 0; TotalUnused:= 0; UnitsWithChanges:= 0;
+    TotalMove:= 0;
+    TotalUnused:= 0;
+    UnitsWithChanges:= 0;
     Writeln('Project uses sweep (DRY-RUN, index proposal -- apply per-unit to verify):');
     Writeln(''                                                                         );
 
@@ -1799,10 +1866,15 @@ begin
       begin
         try TSourceFile.LoadLines(Lines, Path); except Continue; end;  // dl:ok bare-except@75aa, try-except-swallowed@75aa -- REVIEWED 2026-12-25 LOCK27: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
         for i:= 0 to Lines.Count - 1 do
-          if SameText(Trim(Lines[i]), 'implementation') then begin ImplLine:= i + 1; Break; end;
+          if SameText(Trim(Lines[i]), 'implementation') then
+          begin
+            ImplLine:= i + 1;
+            Break;
+          end;
       end;
 
-      RefIntf.Clear; RefImpl.Clear;
+      RefIntf.Clear;
+      RefImpl.Clear;
       Refs:= Store.GetReferencesFromFile(Fid);
       for R in Refs do
         for U in UnitsDefining(R.NameText) do
@@ -1827,15 +1899,24 @@ begin
 
         var Verdict: string:= '';
         if (Uo.Section = uusInterface) and (not RefIntf.ContainsKey(uStem)) and (RefImpl.ContainsKey(uStem)) then
-        begin Verdict:= 'MOVE   ' + Uo.UnitName + ' -> implementation'; Inc(TotalMove); end
+        begin
+          Verdict:= 'MOVE   ' + Uo.UnitName + ' -> implementation';
+          Inc(TotalMove);
+        end
         else if AArgs.RemoveUnused and (not RefIntf.ContainsKey(uStem)) and (not RefImpl.ContainsKey(uStem)) then
         begin
           if HasInitSection(uStem) then Continue; { side-effect unit, leave it }
-          Verdict:= 'UNUSED ' + Uo.UnitName + ' (comment out)'; Inc(TotalUnused);
+          Verdict:= 'UNUSED ' + Uo.UnitName + ' (comment out)';
+          Inc(TotalUnused);
         end;
         if Verdict = '' then Continue;
 
-        if not HeaderShown then begin Writeln(Format('%s  (%s)', [ExtractFileName(Path), Path])); HeaderShown:= True; Inc(UnitsWithChanges); end;
+        if not HeaderShown then
+        begin
+          Writeln(Format('%s  (%s)', [ExtractFileName(Path), Path]));
+          HeaderShown:= True;
+          Inc(UnitsWithChanges);
+        end;
         Writeln(Format('    line %4d: %s', [Uo.StartLine, Verdict]));
       end; // for
     end; // for
@@ -1845,7 +1926,11 @@ begin
     Writeln('Apply per unit (verified): drag-lint uses-fix <unit.pas> --project <dproj> --apply [--remove-unused]');
     Result:= 0;
   finally
-    IndexedUnits.Free; NameCache.Free; RefIntf.Free; RefImpl.Free; Lines.Free;
+    IndexedUnits.Free;
+    NameCache.Free;
+    RefIntf.Free;
+    RefImpl.Free;
+    Lines.Free;
   end; // try
 end; // begin
 
@@ -1935,7 +2020,11 @@ var
     if NameCache.TryGetValue(AName, Result) then Exit;
     Us:= TList<string>.Create;
     try
-      for Sm in Store.FindSymbolsByExactName(AName) do begin St:= UnitStemOf(Store.GetFilePath(Sm.FileId)); if (St <> '') and not Us.Contains(St) then Us.Add(St); end;
+      for Sm in Store.FindSymbolsByExactName(AName) do
+      begin
+        St:= UnitStemOf(Store.GetFilePath(Sm.FileId));
+        if (St <> '') and not Us.Contains(St) then Us.Add(St);
+      end;
       Result:= Us.ToArray;
     finally Us.Free; end;
     NameCache.AddOrSetValue(AName, Result);
@@ -2113,7 +2202,11 @@ var
         begin
           var Q:= Length(sj);
           while (Q > 0) and (sj[Q] <> ',') do Dec(Q);
-          if Q > 0 then begin Delete(sj, Q, 1); Work[J]:= sj; end;
+          if Q > 0 then
+          begin
+            Delete(sj, Q, 1);
+            Work[J]:= sj;
+          end;
         end;
       end;
     end;
@@ -2127,7 +2220,11 @@ var
         if Trim(sj).StartsWith(',') then
         begin
           var Q:= Pos(',', sj);
-          if Q > 0 then begin Delete(sj, Q, 1); Work[J]:= sj; end;
+          if Q > 0 then
+          begin
+            Delete(sj, Q, 1);
+            Work[J]:= sj;
+          end;
         end;
       end;
     end;
@@ -2149,7 +2246,11 @@ var
     for K:= ImplLine - 1 to Work.Count - 1 do
     begin
       T:= LowerCase(Trim(Work[K]));
-      if (T = 'uses') or T.StartsWith('uses ') then begin usesLine:= K; Break; end;
+      if (T = 'uses') or T.StartsWith('uses ') then
+      begin
+        usesLine:= K;
+        Break;
+      end;
     end;
 
     if usesLine < 0 then
@@ -2254,7 +2355,11 @@ var
       begin
         var Found:= False;
         var B: string;
-        for B in Baseline do if B = sg then begin Found:= True; Break; end;
+        for B in Baseline do if B = sg then
+        begin
+          Found:= True;
+          Break;
+        end;
         if not Found then
         begin
           NewErr:= True;
@@ -2442,7 +2547,11 @@ var
         begin
           var Seen: Boolean:= False;
           for var It in Items do
-            if SameText(It.UnitName, Sel) then begin Seen:= True; Break; end;
+            if SameText(It.UnitName, Sel) then
+            begin
+              Seen:= True;
+              Break;
+            end;
           if not Seen then JUn.Add(Sel);
         end;
         JRoot.AddPair('unmatched', JUn);
@@ -2512,7 +2621,11 @@ begin
     Exit   (2                                                                                                          );
   end;
   if NoDbResolved(AArgs.DbPath, 'uses-fix') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   Proj:= AArgs.ProjectPath;
   Plat:= AArgs.CheckPlatform;
   WantJson:= SameText(AArgs.Format, 'json');
@@ -2550,7 +2663,11 @@ begin
     { implementation line + outgoing-ref sections (uses-audit logic) }
     ImplLine:= MaxInt;
     for i:= 0 to Orig.Count - 1 do
-      if SameText(Trim(Orig[i]), 'implementation') then begin ImplLine:= i + 1; Break; end;
+      if SameText(Trim(Orig[i]), 'implementation') then
+      begin
+        ImplLine:= i + 1;
+        Break;
+      end;
 
     Refs:= Store.GetReferencesFromFile(FileId);
     for R in Refs do
@@ -2573,7 +2690,9 @@ begin
     { baseline compile (so we only reject edits that add NEW errors) }
     Baseline:= ErrorSignatures(CompileUnitInContext(SrcPath, Proj, Plat, ''));
 
-    nMove:= 0; nRemove:= 0; nSkip:= 0;
+    nMove:= 0;
+    nRemove:= 0;
+    nSkip:= 0;
     UU:= Store.GetUnitUsesForFile(FileId);
     for Uo in UU do
     begin
@@ -2736,11 +2855,20 @@ begin
       end;
     end // if
     else if WantJson then Writeln(ItemsToJson)
-    else begin PrintDiff; Writeln(Format('-- DRY-RUN: %d move(s), %d remove(s) (best-effort verify -- ' + 'a full project build is required to confirm).', [nMove, nRemove])); end;
+    else
+    begin
+      PrintDiff;
+      Writeln(Format('-- DRY-RUN: %d move(s), %d remove(s) (best-effort verify -- ' + 'a full project build is required to confirm).', [nMove, nRemove]));
+    end;
     Result:= 0;
   finally
-    RefIntf.Free; RefImpl.Free; IndexedUnits.Free; NameCache.Free;
-    Orig.Free; Work.Free; Items.Free;
+    RefIntf.Free;
+    RefImpl.Free;
+    IndexedUnits.Free;
+    NameCache.Free;
+    Orig.Free;
+    Work.Free;
+    Items.Free;
     SkippedInc.Free;
   end; // try
 end; // begin

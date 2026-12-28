@@ -32,8 +32,8 @@ type
   /// <remarks>
   /// Holds one read-only connection; the trace never writes. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.CacheOriginTrace.NewCacheOriginTracer (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanOrigins (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.CLI.RepoOrigins.ReadOrigins (DRagLint.CLI.RepoOrigins.pas), DRagLint.FieldRepo.CacheOriginTrace.NewCacheOriginTracer (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanOrigins (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoOrigins, DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <para>Implemented by: TCacheOriginTracer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
