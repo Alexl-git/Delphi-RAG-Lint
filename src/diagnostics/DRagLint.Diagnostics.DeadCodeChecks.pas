@@ -90,7 +90,6 @@ interface
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
@@ -231,6 +230,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -4810,8 +4810,8 @@ var
           FieldMaps[I]:= TDictionary<string, Boolean>.Create;
           ReadMaps[I] := TDictionary<string, Integer>.Create;
           WriteMaps[I]:= TDictionary<string, Integer>.Create;
-          for J:= 0 to CI.Fields.Count - 1 do
-            FieldMaps[I].AddOrSetValue(CI.Fields[J].NameLower, True);
+          for var Item in CI.Fields do
+            FieldMaps[I].AddOrSetValue(Item.NameLower, True);
         end;
 
         { Walk all defProc nodes, classify refs for each class. }

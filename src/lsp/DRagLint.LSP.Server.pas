@@ -13,26 +13,11 @@ uses
   , Winapi.Windows
   , TreeSitter
   , DRagLint.Core    .Model
-  , DRagLint.Core    .Versions // dl:unit DRagLint.Core.Versions accepted -- INDEXER_FINGERPRINT_META_KEY: the stamp each --db is reported with at startup; LIBRARY_RESOLVE_STATE_META_KEY: the lf-marker key
   , DRagLint.Core    .ControlChannel { W3: the maintenance control channel the lsp host cooperates with in Run }
   , DRagLint.Core    .Interfaces
-  , DRagLint.Core    .Encoding
-  , DRagLint.Core    .LintBudget { C13: LintChildTimeoutMs -- the --full-rules child budget, shared with the IDE plugin }
-  , DRagLint.Storage .SQLite
-  , DRagLint.Parser  .Delphi13
-  , DRagLint.Core    .Indexer  { INBOX-lsp-hover-unindexed-file: TIndexer.IndexFile builds the ephemeral single-unit index }
-  , DRagLint.Hover   .Renderer
-  , DRagLint.Hover   .Returns
   , DRagLint.Resolver.TypeAt
   , DRagLint.Lint    .Linter
-  , DRagLint.LSP     .Completion
-  , DRagLint.LSP     .SyntaxTree  { C15: ParseDelphiUtf8 -- the preprocessed parse }
-  , DRagLint.Core    .LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Doc     .Facts     { v(ADP2 T9): TDocFactsBuilder.Build -- hover's Phase-2 facts }
-  , DRagLint.Doc     .Regions   { v(ADP2 T9): TDocRegions.FormatPhase2FactLines -- the shared formatter }
-  , DRagLint.Index   .Manifest  { v(ADP2 T9): LoadDocComplexityMin -- same threshold `document` uses }
-  , DRagLint.Query   .Callers   { v(hover bundle): the shared caller queries the CLI also renders from }
-  , DRagLint.Query   .HoverModel{ v(hover bundle): the shared model assembly `hover --format json` uses }
   , DRagLint.Query   .UsageScope{ 1.52 FUSCOPE: the Find Usages scope references honour }
   , DRagLint.LSP     .Context   { S0: ILspServerContext + the feature registry }
   , DRagLint.Query   .ImplementorCounts { the implementors of draglint/callerCounts and codeLens }
@@ -2730,6 +2715,21 @@ function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-
 implementation
 
 uses
+  DRagLint.Query.HoverModel, { v(hover bundle): the shared model assembly `hover --format json` uses }
+  DRagLint.Query.Callers, { v(hover bundle): the shared caller queries the CLI also renders from }
+  DRagLint.Index.Manifest, { v(ADP2 T9): LoadDocComplexityMin -- same threshold `document` uses }
+  DRagLint.Doc.Regions, { v(ADP2 T9): TDocRegions.FormatPhase2FactLines -- the shared formatter }
+  DRagLint.Core.LiveDocs, { v(live-buffer): unsaved editor text, consulted before disk }
+  DRagLint.LSP.SyntaxTree, { C15: ParseDelphiUtf8 -- the preprocessed parse }
+  DRagLint.LSP.Completion,
+  DRagLint.Hover.Returns,
+  DRagLint.Hover.Renderer,
+  DRagLint.Core.Indexer, { INBOX-lsp-hover-unindexed-file: TIndexer.IndexFile builds the ephemeral single-unit index }
+  DRagLint.Parser.Delphi13,
+  DRagLint.Storage.SQLite,
+  DRagLint.Core.LintBudget, { C13: LintChildTimeoutMs -- the --full-rules child budget, shared with the IDE plugin }
+  DRagLint.Core.Encoding,
+  DRagLint.Core.Versions, // dl:unit DRagLint.Core.Versions accepted -- INDEXER_FINGERPRINT_META_KEY: the stamp each --db is reported with at startup; LIBRARY_RESOLVE_STATE_META_KEY: the lf-marker key
   DRagLint.Core.DelphiName,
   DRagLint.Core.IndexRunState,  // dl:unit DRagLint.Core.IndexRunState accepted -- the schema_meta key travels with the parser and the wording of its value
   DRagLint.Core.JobObject, { CreateProcessOwnHandles }
@@ -3730,7 +3730,6 @@ var
   Symbols: TArray<TSymbol>;
   Sym    : TSymbol        ;
   SymObj : TJSONObject    ;
-  StIdx  : Integer        ;
   StCur  : ISymbolStore   ;
   Kind   : Integer        ;
 begin
@@ -3742,9 +3741,9 @@ begin
       Per-store fallback is intentional -- if project DB has an exact hit
       we don't want library DB's fuzzy noise diluting the result. }
     var WsShadow: ICopyShadow:= LoadShadow(FStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
-    for StIdx:= 0 to High(FStores) do
+    for var Item in FStores do
     begin
-      StCur:= FStores[StIdx];
+      StCur:= Item;
       Symbols:= StCur.FindSymbolsByExactName(AQuery);
       if Length(Symbols) = 0 then Symbols:= StCur.FindSymbolsFuzzy(AQuery, FUZZY_MAX_PER_STORE);
       Symbols:= KeepSymbols(WsShadow, StCur.DbPath, StCur, Symbols);
@@ -3986,14 +3985,14 @@ begin
           end;
         if Indexed then RefStores:= ProjectStores;
       end;
-      for var StIdx:= 0 to High(RefStores) do
+      for var Item in RefStores do
       begin
-        Refs:= RefStores[StIdx].FindCallersByName(Ident);
-        for R in Refs do Arr.AddElement(LocationFromRef(R, RefStores[StIdx]));
+        Refs:= Item.FindCallersByName(Ident);
+        for R in Refs do Arr.AddElement(LocationFromRef(R, Item));
         if IncludeDecl then
         begin
-          Symbols:= RefStores[StIdx].FindSymbolsByExactName(Ident);
-          for Sym in Symbols do Arr.AddElement(LocationFromSymbol(Sym, RefStores[StIdx]));
+          Symbols:= Item.FindSymbolsByExactName(Ident);
+          for Sym in Symbols do Arr.AddElement(LocationFromSymbol(Sym, Item));
         end;
         { NO early Break here, unlike HandleDefinition, and the difference is
           deliberate. 'Go to definition' wants the ONE declaration the reader is
@@ -4144,7 +4143,6 @@ function DedupAndPreferSource(const ASyms: TArray<TSymbol>): TArray<TSymbol>;
   end;
 var
   I        : Integer        ;
-  J        : Integer        ;
   Dup      : Boolean        ;
   HasSource: Boolean        ;
   Deduped  : TArray<TSymbol>;
@@ -4154,8 +4152,8 @@ begin
   for I:= 0 to High(ASyms) do
   begin
     Dup:= False;
-    for J:= 0 to High(Deduped) do
-      if (Deduped[J].QualifiedName = ASyms[I].QualifiedName) and (Deduped[J].FileId = ASyms[I].FileId) and (Deduped[J].StartLine = ASyms[I].StartLine) then
+    for var Elem in Deduped do
+      if (Elem.QualifiedName = ASyms[I].QualifiedName) and (Elem.FileId = ASyms[I].FileId) and (Elem.StartLine = ASyms[I].StartLine) then
       begin
         Dup:= True;
         Break;
@@ -4170,11 +4168,11 @@ begin
 
   // A source declaration is present -> drop the generated DFM components.
   SetLength(Result, 0);
-  for I:= 0 to High(Deduped) do
-    if IsSourceKind(Deduped[I].Kind) then
+  for var Item in Deduped do
+    if IsSourceKind(Item.Kind) then
     begin
       SetLength(Result, Length(Result) + 1);
-      Result[High(Result)]:= Deduped[I];
+      Result[High(Result)]:= Item;
     end;
 end; // begin
 
@@ -5736,12 +5734,12 @@ begin
     cases the user can use Find Usages to see all stores' results. }
   Symbols:= nil;
   var HitStore: ISymbolStore:= nil;
-  for var StIdx:= 0 to High(Stores) do
+  for var Item in Stores do
   begin
-    Symbols:= Stores[StIdx].FindSymbolsByExactName(Ident);
+    Symbols:= Item.FindSymbolsByExactName(Ident);
     if Length(Symbols) > 0 then
     begin
-      HitStore:= Stores[StIdx];
+      HitStore:= Item;
       Break;
     end;
   end;
@@ -5777,7 +5775,9 @@ begin
         and ((Symbols[si].StartLine = CurLine1)
              or ((Symbols[si].ImplStartLine > 0) and (CurLine1 >= Symbols[si].ImplStartLine) and (CurLine1 <= Symbols[si].ImplEndLine))) then
       begin
-        Chosen:= si; FoundDeclImpl:= True; Break;
+        Chosen:= si;
+        FoundDeclImpl:= True;
+        Break;
       end;
   end;
   var Sel: TSymbol:= Symbols[Chosen];

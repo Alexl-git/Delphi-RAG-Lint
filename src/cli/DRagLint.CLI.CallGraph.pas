@@ -745,7 +745,6 @@ var
   PathIds : TArray<Int64>;
   QNames  : TList<string>;
   ToB     : string       ;
-  i       : Integer      ;
 begin
   ToB:= AArgs.RenameTo; // --to reuses RenameTo (rename + call-path never co-run)
   if (AArgs.CallFrom = '') or (ToB = '') then
@@ -797,8 +796,8 @@ begin
 
   QNames:= TList<string>.Create;
   try
-    for i:= 0 to High(PathIds) do
-      QNames.Add(Store.GetSymbolById(PathIds[i]).QualifiedName);
+    for var Elem in PathIds do
+      QNames.Add(Store.GetSymbolById(Elem).QualifiedName);
     var Conditions: TArray<TPathCondition>:= ConditionsOnPath(AArgs.DbPath, Store, PathIds, AArgs.CallsOnly);
 
     if AArgs.AsJson then

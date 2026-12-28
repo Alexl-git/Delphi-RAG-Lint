@@ -2974,8 +2974,7 @@ begin
             var Caller: TSymbol:= SymOf(C.EnclosingSymbolId);
             { A thread body is a terminal: never marked visited, so EACH of its
               call sites that reaches U is reported (Emitted dedupes a line). }
-            if not IsThreadExecute(Caller) then Visited.Add(C.EnclosingSymbolId, True)
-            else
+            if IsThreadExecute(Caller) then
             begin
               var FileId: Int64;
               if not FileIdOf.TryGetValue(C.FullPath, FileId) then FileId:= 0;
@@ -2999,7 +2998,9 @@ begin
                 [ShortName(Caller.QualifiedName), ShortName(Caller.QualifiedName), St.Path, SF.UiAffinity]);
               Findings.Add(Fd);
               Continue;
-            end;
+            end
+            else
+              Visited.Add(C.EnclosingSymbolId, True);
             var Step: TStep;
             Step.SymId:= Caller.Id;
             Step.Name := Caller.Name;

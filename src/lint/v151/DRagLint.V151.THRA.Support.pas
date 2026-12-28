@@ -2056,9 +2056,9 @@ begin
             Break;
           end;
     end;
-    for Idx:= 0 to AScan.Routines.Count - 1 do
+    for var Item in AScan.Routines do
     begin
-      R:= AScan.Routines[Idx];
+      R:= Item;
       if R.BodyBeg < 0 then Continue;
       for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
       begin

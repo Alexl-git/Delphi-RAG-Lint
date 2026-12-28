@@ -9448,7 +9448,7 @@ begin
       function(const ACalleeName: string; AArgIdx: Integer): Boolean
       var
         Key, CPath, PName: string; Ambig, Have: Boolean; Syms: TArray<TSymbol>;
-        RSym: TSymbol; I: Integer; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@04fb -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        RSym: TSymbol; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@04fb -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         T0: Int64; Miss, Cached, Verifying: Boolean;
         Owns: TDictionary<string, Boolean>;
         NamedProcs: TArray<TNamedProc>;
@@ -9477,14 +9477,14 @@ begin
         Ambig := False;
         FId := -1;
         RSym := Default(TSymbol);
-        for I := 0 to High(Syms) do
-          if Syms[I].Kind in [skProcedure, skFunction, skMethod] then
+        for var Elem in Syms do
+          if Elem.Kind in [skProcedure, skFunction, skMethod] then
           begin
-            if not Have then begin FId := Syms[I].FileId;
-            RSym := Syms[I];
+            if not Have then begin FId := Elem.FileId;
+            RSym := Elem;
             Have := True; end
-            else if Syms[I].FileId <> FId then Ambig := True;
-            if Syms[I].ImplStartLine > 0 then RSym := Syms[I]; { prefer the bodied one }
+            else if Elem.FileId <> FId then Ambig := True;
+            if Elem.ImplStartLine > 0 then RSym := Elem; { prefer the bodied one }
           end;
         if (not Have) or Ambig then Exit; { unresolved / cross-file -> conservative }
         CPath := AStore.GetFilePath(RSym.FileId);
@@ -9688,7 +9688,7 @@ begin
     end;
   try
     Procs := CfgFindProcs(PF.Tree.RootNode);
-    for PI := 0 to High(Procs) do CheckRoutine(Procs[PI]);
+    for var Item in Procs do CheckRoutine(Item);
     Result := OncePerCause(Findings.ToArray, Causes.ToArray);
   finally
     Care.Free;

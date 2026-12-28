@@ -2016,24 +2016,22 @@ type
 function ResolveCaptureText(const AMatch: TTSQueryMatch; ACaptureIndex: UInt32; const ASource: TBytes): string;
 var
   Caps: TTSQueryCaptureArray;
-  i   : Integer             ;
 begin
   Result:= '';
   Caps:= AMatch.CapturesArray;
-  for i:= 0 to Length(Caps) - 1 do
-    if Caps[i].index = ACaptureIndex then Exit(NodeText(Caps[i].node, ASource));
+  for var Item in Caps do
+    if Item.index = ACaptureIndex then Exit(NodeText(Item.node, ASource));
 end;
 
 // The NODE behind a capture index, or a null node when the match has none.
 function ResolveCaptureNode(const AMatch: TTSQueryMatch; ACaptureIndex: UInt32): TTSNode;
 var
   Caps: TTSQueryCaptureArray;
-  i   : Integer             ;
 begin
   Result:= Default(TTSNode);
   Caps:= AMatch.CapturesArray;
-  for i:= 0 to Length(Caps) - 1 do
-    if Caps[i].index = ACaptureIndex then Exit(Caps[i].node);
+  for var Item in Caps do
+    if Item.index = ACaptureIndex then Exit(Item.node);
 end;
 
 { (#in? @cap "nodeType" ["nameRegex"]) / (#not-in? ...) -- 2026-09-16.

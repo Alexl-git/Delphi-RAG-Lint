@@ -3,7 +3,7 @@ unit DRagLint.Doc.Drift;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils,
+  System.SysUtils, System.Classes, 
   System.Generics.Collections,
   DRagLint.Core.Model, DRagLint.Core.Interfaces,
   DRagLint.Doc.Facts; { TDocFactsRenderOptions -- Analyze's render contract }
@@ -240,6 +240,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.FileTime, { SourceStampOf }
   DRagLint.Core.Encoding, System.Diagnostics, { TStopwatch -- FactsBuildTicks, see TDocDrift }
   System.IOUtils,
