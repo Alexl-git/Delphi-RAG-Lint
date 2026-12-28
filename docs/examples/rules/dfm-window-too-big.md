@@ -8,6 +8,8 @@ library: yes
 
 On the screen of the developer the window fits. On a notebook the row with OK and Cancel is below the edge of the screen, and the border cannot be moved.
 
+Off by default: 12 findings in 23 sets of real source, all true, are too few to judge the rule.
+
 ## Wrong
 
 ```dfm

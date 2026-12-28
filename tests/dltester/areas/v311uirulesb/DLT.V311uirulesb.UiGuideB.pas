@@ -32,7 +32,8 @@ type
     /// <remarks>Silent, by rule. dfm-ellipsis-dots: three dots. dfm-command-no-ellipsis: three dots; a handler that asks only sometimes or not at
     /// all. dfm-shortcut-alt-letter: the letter is free, or its owner does the same. dfm-shortcut-known-key: Ctrl+C on Copy; a key given twice (dfm-conflicting-shortcut). dfm-hint-too-long:
     /// 25 words; a long part for the status bar; ShowHint = False (dfm-hint-inactive). dfm-radio-count: seven options; a list that code changes; two radio buttons. dfm-dialog-position:
-    /// Position set in the form, in an ancestor, in its code or by the caller; a routine that gets the form; a form that is not modal. dfm-window-too-big: a border that can be
+    /// Position set in the form, in an ancestor, in its code or by the caller; a routine that gets the form; a form that is not modal, or that only opens one; the form of
+    /// another program with the same class name. dfm-window-too-big: a border that can be
     /// moved, scroll bars, a form designed at 192 dpi. dfm-tabs-single: two tabs, a page added in code. msg-*: a plain sentence, abbreviations, a
     /// text that is not known, icons that fit. A control of a frame is reported once, in the frame.</remarks>
     [Test]
@@ -42,7 +43,7 @@ type
     [TestCase('KnownKey', 'dfm-shortcut-known-key|uCommands.HitCloseAll', '|')]
     [TestCase('Hint', 'dfm-hint-too-long|uCommands.HitWordy', '|')]
     [TestCase('Radios', 'dfm-radio-count|uRadios.HitEight uRadios.HitOnly', '|')]
-    [TestCase('Position', 'dfm-dialog-position|uHitAsked.HitAsked uHitPlace.HitPlace', '|')]
+    [TestCase('Position', 'dfm-dialog-position|uHitAsked.HitAsked uHitPlace.HitPlace uHitWith.HitWith', '|')]
     [TestCase('TooBig', 'dfm-window-too-big|uHitWide.HitWide', '|')]
     [TestCase('SingleTab', 'dfm-tabs-single|uTabs.HitPages', '|')]
     [TestCase('Wording', 'msg-wording|uWords.HitCapitals uWords.HitIllegal uWords.HitMarks', '|')]
@@ -81,8 +82,17 @@ const
   FIXTURE = 'tests\lint-project\uiguideb';
   { the library classes that both halves of the rules need }
   SHARED_LIBRARY = 'tests\lint-project\uiguide\lib';
-  // positive-control: dfm-ellipsis-dots dfm-command-no-ellipsis dfm-shortcut-alt-letter dfm-shortcut-known-key dfm-hint-too-long
-  // positive-control: dfm-radio-count dfm-dialog-position dfm-window-too-big dfm-tabs-single msg-wording msg-icon
+  // positive-control: dfm-ellipsis-dots
+  // positive-control: dfm-command-no-ellipsis
+  // positive-control: dfm-shortcut-alt-letter
+  // positive-control: dfm-shortcut-known-key
+  // positive-control: dfm-hint-too-long
+  // positive-control: dfm-radio-count
+  // positive-control: dfm-dialog-position
+  // positive-control: dfm-window-too-big
+  // positive-control: dfm-tabs-single
+  // positive-control: msg-wording
+  // positive-control: msg-icon
   RULES_ON: array[0..0] of string = ('dfm-dialog-position');
   RULES_OFF: array[0..9] of string = ('dfm-ellipsis-dots', 'dfm-command-no-ellipsis', 'dfm-shortcut-alt-letter', 'dfm-shortcut-known-key',
     'dfm-hint-too-long', 'dfm-radio-count', 'dfm-window-too-big', 'dfm-tabs-single', 'msg-wording', 'msg-icon');

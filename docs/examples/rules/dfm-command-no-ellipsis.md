@@ -8,6 +8,8 @@ library: yes
 
 The user wants to look first and does not dare to press Export, because nothing says that a file name comes next and that Cancel is still possible. The three dots say it.
 
+Off by default: the finding is nearly always true (35 of 36 read), but it changes only how a menu looks.
+
 ## Wrong
 
 ```pascal

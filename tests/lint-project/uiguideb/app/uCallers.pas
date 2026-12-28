@@ -7,7 +7,7 @@ procedure OpenAll;
 implementation
 
 uses
-  System.Classes, Vcl.Controls, Vcl.Forms, uHitPlace, uOkOwner, uOkHeir, uOkOwnCode, uOkCaller, uOkModeless, uOkHandedOn, uOkPopup, uHitAsked;
+  System.Classes, Vcl.Controls, Vcl.Forms, uHitPlace, uOkOwner, uOkHeir, uOkOwnCode, uOkCaller, uOkModeless, uOkHandedOn, uOkPopup, uHitAsked, uSecond;
 
 procedure OpenPlaced;
 var
@@ -32,6 +32,7 @@ procedure OpenAll;
 begin
   OkOwner.ShowModal;
   OkHeir.ShowModal;
+  OkSame.ShowModal;
   OkOwnCode.ShowModal;
   OkModeless.Show;
   OkPopup.Show;

@@ -8,6 +8,8 @@ library: yes
 
 A single tab promises other pages. The user clicks on it, nothing happens, and the row costs height. Take a panel until there is a second page.
 
+Off by default: 9 findings in 23 sets of real source, all true, are too few to judge the rule.
+
 ## Wrong
 
 ```dfm

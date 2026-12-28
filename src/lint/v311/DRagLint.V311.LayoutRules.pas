@@ -30,12 +30,12 @@ type
   strict private
     FCode: TFormCode; { not owned }
     FReport: TUiReport;
-    { the words of all routines that call ShowModal, and the units that call it for themselves }
-    FOpened: TDictionary<string, Boolean>;
-    { the words of those that also place the form or hand it on }
+    { the classes and variables that a call of ShowModal opens, with the folders of the calls }
+    FOpened: TDictionary<string, string>;
+    { those that the routine also places or hands on }
     FPlaced: TDictionary<string, Boolean>;
     procedure LoadCalls;
-    procedure LoadCall(const pPath, pCode: string);
+    procedure LoadCall(const pFolder, pCode: string);
     function IsOpened(const pForm: TVisualForm): Boolean;
     procedure CheckPosition(const pForm: TVisualForm);
     procedure CheckSize(const pForm: TVisualForm);
@@ -74,7 +74,7 @@ begin
   inherited Create;
   FCode:= pCode;
   FReport:= pReport;
-  FOpened:= TDictionary<string, Boolean>.Create;
+  FOpened:= TDictionary<string, string>.Create;
   FPlaced:= TDictionary<string, Boolean>.Create;
   if FCode.Index.Ready then
     LoadCalls;
@@ -87,11 +87,15 @@ begin
   inherited;
 end;
 
-{ Reads the routine of every call of ShowModal: the variable alone says nothing about the class, so all words of the routine count. A program
-  file is left out: its one long body names all forms. }
+function FolderOf(const pPath: string): string;
+begin
+  Result:= LowerCase(ExtractFileDir(pPath));
+end;
+
+{ Reads the routine of every call of ShowModal, for the class of the form that opens. A program file is left out: its one long body names all forms. }
 procedure TLayoutRules.LoadCalls;
 const
-  { if Dialog.ShowModal = mrOk is no reference of the kind call: there it is member-access, and read without a receiver }
+  { `if Dialog.ShowModal = mrOk` is no reference of the kind call: there it is member-access, and read without a receiver }
   SQL_MODAL = 'SELECT DISTINCT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.kind IN (''call'', ''member-access'', ''read'') AND r.name_text = ''ShowModal'' COLLATE NOCASE';
   LINES_BEFORE_CALL = 60;
@@ -103,7 +107,7 @@ begin
       var Path:= Query.Fields[0].AsString;
       var Line:= Query.Fields[1].AsInteger;
       if not Path.EndsWith('.dpr', True) then
-        LoadCall(Path, FCode.Index.TextOf(Path).CodeOf(Max(1, Line - LINES_BEFORE_CALL), Line));
+        LoadCall(FolderOf(Path), FCode.Index.TextOf(Path).CodeOf(Max(1, Line - LINES_BEFORE_CALL), Line));
       Query.Next;
     end;
   finally
@@ -111,38 +115,82 @@ begin
   end;
 end;
 
-procedure TLayoutRules.LoadCall(const pPath, pCode: string);
+{ The classes and variables that the last ShowModal of a routine can open:
+    Dialog.ShowModal                    Dialog, and the class it is declared with or created from
+    TPickForm.Create(Self).ShowModal    TPickForm
+    with TPickForm.Create(Self) do .. ShowModal    TPickForm
+    ShowModal                           the class of the method }
+function OpenedBy(const pCode, pReceiver: string): TArray<string>;
+begin
+  var Pattern:= '\bwith\b([^;]*?)\bdo\b';
+  if pReceiver <> '' then
+    Pattern:= Format('\b%s\s*:\s*(\w+)|\b%s\s*:=\s*(\w+)\s*\.\s*Create|\bCreateForm\s*\(\s*(\w+)\s*,\s*%s\b', [pReceiver, pReceiver, pReceiver])
+  else if TRegEx.IsMatch(pCode, '\)\s*\.\s*ShowModal\s*$', [roIgnoreCase]) then
+    Pattern:= '(\w+)\s*\.\s*Create\w*\s*\([^()]*\)\s*\.\s*ShowModal\s*$';
+  Result:= [];
+  for var Found in TRegEx.Matches(pCode, Pattern, [roIgnoreCase]) do
+    Result:= Result + WordsOf(Found.Value);
+  if pReceiver <> '' then
+    Result:= Result + [pReceiver]
+  else if Result = nil then
+  begin
+    var Method:= TRegEx.Match(pCode, '^\w+\s+(\w+)\s*\.', [roIgnoreCase]);
+    if Method.Success then
+      Result:= [Method.Groups[1].Value];
+  end;
+end;
+
+procedure TLayoutRules.LoadCall(const pFolder, pCode: string);
 const
   { %s: the variable; a name without a receiver can stand in a with statement }
   PLACES = '(?:(?<![\w.])|\b%s\s*\.\s*)(?:Position|Left|Top|BoundsRect)\s*:=|\b(?:SetBounds|SetWindowPos|Center\w*)\b';
-begin
-  var Start:= 0;
-  for var Head in TRegEx.Matches(pCode, '\b(?:procedure|function|constructor|destructor)\b', [roIgnoreCase]) do
-    Start:= Head.Index - 1;
-  var Code:= pCode.Substring(Start);
   { a routine that gets the form can place it }
-  var Receiver:= TRegEx.Match(Code, '(\w+)\s*\.\s*ShowModal\b(?!.*\bShowModal\b)', [roIgnoreCase, roSingleLine]);
-  var IsPlaced:= TRegEx.IsMatch(Code, Format(PLACES, [if Receiver.Success then Receiver.Groups[1].Value else 'Self']), [roIgnoreCase]) or
-    (Receiver.Success and TRegEx.IsMatch(Code, '\b(?!FreeAndNil\b|Assigned\b|Supports\b|if\b|not\b|and\b|or\b)\w+\s*\([^()]*(?<![\w.])' +
-    Receiver.Groups[1].Value + '\b(?!\s*\.)[^()]*\)', [roIgnoreCase]));
-  for var Word in WordsOf(Code) do
+  HANDS_ON = '\b(?!(?:FreeAndNil|Assigned|Supports|CreateForm|if|not|and|or)\b)\w+\s*\([^()]*(?<![\w.])%s\b(?!\s*\.)[^()]*\)';
+begin
+  var Call:= TRegEx.Match(pCode, '^.*\bShowModal\b', [roIgnoreCase, roSingleLine]);
+  if not Call.Success then
+    Exit;
+  var Start:= 0;
+  for var Head in TRegEx.Matches(Call.Value, '\b(?:procedure|function|constructor|destructor)\b', [roIgnoreCase]) do
+    Start:= Head.Index - 1;
+  var Code:= Call.Value.Substring(Start);
+  var Match:= TRegEx.Match(Code, '(\w+)\s*\.\s*ShowModal$', [roIgnoreCase]);
+  var Receiver:= if Match.Success then Match.Groups[1].Value else '';
+  if SameText(Receiver, 'Self') then
+    Receiver:= '';
+  var IsPlaced:= TRegEx.IsMatch(Code, Format(PLACES, [if Receiver = '' then 'Self' else Receiver]), [roIgnoreCase]) or
+    ((Receiver <> '') and TRegEx.IsMatch(Code, Format(HANDS_ON, [Receiver]), [roIgnoreCase]));
+  for var Name in OpenedBy(Code, Receiver) do
   begin
-    FOpened.AddOrSetValue(LowerCase(Word), True);
+    var Folders: string;
+    if not FOpened.TryGetValue(LowerCase(Name), Folders) then
+      Folders:= '|';
+    if not Folders.Contains('|' + pFolder + '|') then
+      FOpened.AddOrSetValue(LowerCase(Name), Folders + pFolder + '|');
     if IsPlaced then
-      FPlaced.AddOrSetValue(LowerCase(Word), True);
+      FPlaced.AddOrSetValue(LowerCase(Name), True);
   end;
-  if not Receiver.Success then
-    FOpened.AddOrSetValue(LowerCase(pPath), True);
 end;
 
 { Is there a call of ShowModal for the form? A button with a modal result is not enough: a popup window can have one. }
 function TLayoutRules.IsOpened(const pForm: TVisualForm): Boolean;
+const
+  SQL_CLASSES = 'SELECT COUNT(*) FROM symbols WHERE kind = ''class'' AND name = :p0 COLLATE NOCASE';
 begin
-  Result:= FOpened.ContainsKey(LowerCase(pForm.Root.ClsName)) or FOpened.ContainsKey(LowerCase(pForm.Root.ObjName));
-  if not Result then
-    for var Path in FCode.UnitsOf(pForm) do
-      if FOpened.ContainsKey(LowerCase(Path)) then
-        Exit(True);
+  var Folders, Others: string;
+  if not FOpened.TryGetValue(LowerCase(pForm.Root.ClsName), Folders) then
+    Folders:= '';
+  if FOpened.TryGetValue(LowerCase(pForm.Root.ObjName), Others) then
+    Folders:= Folders + Others;
+  if Folders = '' then
+    Exit(False);
+  { an index of several programs has many a TForm1: then only a call in the folder of the form counts }
+  var Query:= FCode.Index.Open(SQL_CLASSES, [pForm.Root.ClsName]);
+  try
+    Result:= (Query.Fields[0].AsInteger <= 1) or Folders.Contains('|' + FolderOf(pForm.Path) + '|');
+  finally
+    Query.Free;
+  end;
 end;
 { Can the user see that there are tabs? }
 function ShowsTabs(const pObj: TVisualObject): Boolean;

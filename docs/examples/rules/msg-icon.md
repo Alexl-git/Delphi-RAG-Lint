@@ -8,6 +8,8 @@ scope: project
 
 The blue i says that all is well, so the user closes the box without reading it. The order was not loaded, and somebody notices it a day later.
 
+Off by default: 19 findings in 23 sets of real source, all true, are too few to judge the rule.
+
 ## Wrong
 
 ```pascal

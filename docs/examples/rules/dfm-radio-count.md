@@ -8,6 +8,8 @@ library: yes
 
 Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.
 
+Off by default: 28 findings in 23 sets of real source were read. All are true, but most stand in demo programs and few are worth a change.
+
 ## Wrong
 
 ```dfm
@@ -33,6 +35,7 @@ object ColourForm: TColourForm
       'Grey'
       'Brown'
       'Orange')
+    OnClick = ColourChange
   end
 end
 ```
@@ -62,6 +65,7 @@ object ColourForm: TColourForm
       'Grey'
       'Brown'
       'Orange')
+    OnClick = ColourChange
   end
 end
 ```

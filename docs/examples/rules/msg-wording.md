@@ -8,6 +8,8 @@ scope: project
 
 The user typed a zero, and the program speaks of something illegal. Say what is wrong and what helps, in a normal voice.
 
+Off by default: 25 findings in 23 sets of real source were read, about 20 are right. The wording of a message is partly taste.
+
 ## Wrong
 
 ```pascal
