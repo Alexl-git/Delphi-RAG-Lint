@@ -1424,9 +1424,8 @@ var
       for var Item in Paths do
       begin
         Lines:= FileLines(Item);
-        for var LItem in Lines do
+        for T in Lines do
         begin
-          T:= LItem;
           if not T.Contains(':=') then Continue;
           if (ParseHookAssign(T, OC, Rout)) and (Launchers.ContainsKey(LowerCase(Rout))) then HandlerToHook.AddOrSetValue(LowerCase(Rout), OC);
         end;
@@ -1502,16 +1501,14 @@ var
       try
         var Hooked:= False;  // dl:ok overwrite-before-read@aa58 -- REVIEWED SLZ-S11 2026-11-22: initial value kept as the documented default of the hook search; dead store is harmless
         var HookField:= '';
-        if not (FindNearestFormCaller(AStore, '', Rout, AClassToNode, PasLines, Vis2s,  // dl:ok ifthen-to-if-expression@3201 -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
-                                      AExtraStores, FormCls, FormRout) and
-                AClassToNode.TryGetValue(FormCls, XN)) then
+        Hooked:= FindNearestFormCaller(AStore, '', Rout, AClassToNode, PasLines, Vis2s, AExtraStores, FormCls, FormRout) and
+                 AClassToNode.TryGetValue(FormCls, XN);
+        if not Hooked then
           // v4 Layer 2: the direct fan-in dead-ended. If Rout is a hook handler
           // (registered as HookField := Rout, invisible to refs), resume from the
           // hook field's invocation sites -- which rejoin the interface walk to a
           // form. Reuse the SAME visited set so the fan-in cannot loop.
-          Hooked:= if HandlerToHook.TryGetValue(LowerCase(Rout), HookField) then FindFormViaHook(AStore, HookField, AClassToNode, PasLines, Vis2s, AExtraStores, FormCls, FormRout) and AClassToNode.TryGetValue(FormCls, XN) else False
-        else
-          Hooked:= True; // direct walk already reached a form
+          Hooked:= if HandlerToHook.TryGetValue(LowerCase(Rout), HookField) then FindFormViaHook(AStore, HookField, AClassToNode, PasLines, Vis2s, AExtraStores, FormCls, FormRout) and AClassToNode.TryGetValue(FormCls, XN) else False;
 
         if Hooked then
         begin

@@ -140,9 +140,8 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for var LItem in DbList do
+    for Path in DbList do
     begin
-      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'uses-report: db not found, skipping: ', Path);
@@ -505,9 +504,8 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for var LItem in DbList do
+    for Path in DbList do
     begin
-      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'deps-report: db not found, skipping: ', Path);

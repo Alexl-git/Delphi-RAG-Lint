@@ -1348,7 +1348,6 @@ var
   Anc   : TTypeAncestor;
   St    : ISymbolStore;
   Todo  : TList<TPair<ISymbolStore, Int64>>;
-  I     : Integer;
   Lib   : TArray<TSymbol>;
   Fresh : TSymbol;
   Seen  : Boolean;

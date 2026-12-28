@@ -849,13 +849,11 @@ end;
 
 destructor TSiteLoader.Destroy;
 begin
-  { pages not kept were never handed to the model's owning list }
-  for var R in FUnits do
-    if not FKept.ContainsKey(R.Page) then
-      R.Page.Free;
-  for var R in FTypes do
-    if not FKept.ContainsKey(R.Page) then
-      R.Page.Free;
+  { pages not kept were never handed to the model's owning list; a constructor that raised has made no page }
+  if Assigned(FKept) then
+    for var R in FUnits.ToArray + FTypes.ToArray do
+      if not FKept.ContainsKey(R.Page) then
+        R.Page.Free;
   FKept.Free;
   FUnitOfFile.Free;
   FOwnDecl.Free;

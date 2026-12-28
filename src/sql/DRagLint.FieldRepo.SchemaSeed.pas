@@ -1453,14 +1453,16 @@ begin
     begin
       Key := KeyText(Row.KeyVals);
       Wanted.Add(Key);
-      if not Existing.TryGetValue(Key, OldV) then
-        AddPlanned(fcoInsert, pTable, pKeyCols, Row.KeyVals, '', '', SummaryOf(pValCols, Row.Vals), True, pValCols,
-          Row.Vals)
-      else
+      if Existing.TryGetValue(Key, OldV) then
+      begin
         for i := 0 to High(pValCols) do
           if not SameVal(OldV[i], Row.Vals[i]) then
             AddPlanned(fcoUpdate, pTable, pKeyCols, Row.KeyVals, pValCols[i], ValText(OldV[i]), ValText(Row.Vals[i]),
               True, [pValCols[i]], [Row.Vals[i]]);
+      end
+      else
+        AddPlanned(fcoInsert, pTable, pKeyCols, Row.KeyVals, '', '', SummaryOf(pValCols, Row.Vals), True, pValCols,
+          Row.Vals);
     end;
     for Key in Order do
       if (Wanted.IndexOf(Key) < 0) and ((not Assigned(pAllowDelete)) or pAllowDelete(ExistKeys[Key])) then

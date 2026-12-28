@@ -1833,9 +1833,8 @@ begin
       Continue;
     VWanted := VFk.RefConstraint;
     VFk.RefConstraint := '';
-    for var LItem in FConstraints do
+    for VKey in FConstraints do
     begin
-      VKey := LItem;
       if (VKey.TableName = VFk.RefTable) and ((VKey.Kind = 'PK') or (VKey.Kind = 'UNIQUE'))
         and ((VWanted = '') or (VWanted = '(' + string.Join(',', VKey.Columns) + ')')) then
       begin

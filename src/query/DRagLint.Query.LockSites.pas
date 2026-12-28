@@ -943,10 +943,10 @@ begin
       Entry.AddPair('file', Item.FilePath);
       var Sites:= TJSONArray.Create;
       Entry.AddPair('sites', Sites);
-      for var K:= 0 to High(Item.Sites) do Sites.AddElement(SiteJson(Item.Sites[K]));
+      for var Site in Item.Sites do Sites.AddElement(SiteJson(Site));
       var Regions:= TJSONArray.Create;
       Entry.AddPair('regions', Regions);
-      for var K:= 0 to High(Item.Regions) do Regions.AddElement(RegionJson(Item.Regions[K]));
+      for var Region in Item.Regions do Regions.AddElement(RegionJson(Region));
     end;
     Result:= Doc.ToJSON;
   finally

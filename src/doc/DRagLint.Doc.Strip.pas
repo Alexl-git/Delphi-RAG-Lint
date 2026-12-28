@@ -470,7 +470,7 @@ begin
     //
     // Counted as a BLOCK, not a tag: it is a contiguous engine-owned region
     // like the fence, and no <tag> was removed.
-    if (MarkPos > 0) and (Pos(AUTO_MARK, DocLineContent(Line)) = 1) then
+    if (MarkPos > 0) and DocLineContent(Line).StartsWith(AUTO_MARK) then
     begin
       J:= I + 1;
       while (J <= AHi) do

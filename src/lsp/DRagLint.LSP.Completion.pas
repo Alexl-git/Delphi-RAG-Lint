@@ -742,9 +742,8 @@ var
 begin
   Result:= False;
   if ATypeName = '' then Exit;
-  for var Elem in AStores do
+  for St in AStores do
   begin
-    St:= Elem;
     if St = nil then Continue;
     FileId:= St.FindFileIdByPath(AFile);
     if FileId <= 0 then Continue;          // not the store that owns this file

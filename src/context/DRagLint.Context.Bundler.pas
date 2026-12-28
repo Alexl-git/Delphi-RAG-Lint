@@ -1097,11 +1097,7 @@ begin
     end;
     { The omitted-bodies list is rendered, so it is counted (header + range). }
     for I:= 0 to High(Result.OmittedBodies) do Inc(Total, EstimateTokens(Result.OmittedBodies[I].Text) + OMITTED_LINE_TOKENS);
-    for I:= 0 to High(Result.Callers) do
-    begin
-      BC:= Result.Callers[I];
-      Inc(Total, EstimateTokens(BC.ContextText));
-    end;
+    for var Caller in Result.Callers do Inc(Total, EstimateTokens(Caller.ContextText));
     { Wiki bodies are rendered, so they are counted. A token estimate that
       omitted a section the reader can see would understate the bundle by
       exactly the amount that matters when deciding whether to read it. }
@@ -1260,9 +1256,8 @@ begin
     if Length(ABundle.ViaCallers) > 0 then
     begin
       var LastVia: string:= #0;
-      for I:= 0 to High(ABundle.ViaCallers) do
+      for BC in ABundle.ViaCallers do
       begin
-        BC:= ABundle.ViaCallers[I];
         if BC.Via <> LastVia then
         begin
           var Cnt: Integer:= 0;
@@ -1278,9 +1273,8 @@ begin
     if Length(ABundle.ImpactSummary) > 0 then
     begin
       SB.AppendLine('## Impact summary');
-      for var Item in ABundle.ImpactSummary do
+      for IL in ABundle.ImpactSummary do
       begin
-        IL:= Item;
         SB.AppendLine(Format('- Depth %d: %d callers in %d units', [IL.Depth, IL.CallerCount, IL.UnitCount]));
       end;
     end;
@@ -1311,11 +1305,7 @@ begin
       SB.AppendLine(L.Text);
     end;
     SB.AppendLine;
-    for I:= 0 to High(ABundle.ImplSlice) do
-    begin
-      C:= ABundle.ImplSlice[I];
-      SB.AppendLine(C.Text);
-    end;
+    for var Slice in ABundle.ImplSlice do SB.AppendLine(Slice.Text);
     for var Item in ABundle.OmittedBodies do  { CTX-TYPECAP }
       SB.AppendLine(Format('// omitted: %s  (L%d-%d)', [Item.Text, Item.StartLine, Item.EndLine]));
     Result:= SB.ToString;

@@ -2339,14 +2339,14 @@ begin
       if S.Kind not in [skFunction, skProcedure, skMethod, skConstructor] then Continue;
       One:= '';
       M:= ReParams.Match(S.Signature);
-      if not M.Success then One:= '?'
-      else
+      if M.Success then
         for Part in M.Groups[1].Value.Split([';']) do
         begin
           Head:= LowerCase(Trim(Part));
           for I:= 0 to Length(Copy(Head, 1, Pos(':', Head + ':') - 1).Split([','])) - 1 do
             One:= One + (if ReByRef.IsMatch(Head) then 'r' else 'v');  // dl:ok concat-in-loop@46ea -- REVIEWED 2026-11-23 SLZ-IDXFP: one letter per parameter of one routine, cached per name
-        end;
+        end
+      else One:= '?';
       Modes:= if Have and (Modes <> One) then '?' else One;
       Have:= True;
     end;

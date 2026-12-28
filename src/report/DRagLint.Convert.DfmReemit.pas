@@ -2628,9 +2628,8 @@ begin
 
     // 4. Per top-level F leaf, remap. Nested sub-objects are classified as an
     // owned part (recurse via #convert) or a contained child (copied verbatim).
-    for var LItem in Root.Children do
+    for Leaf in Root.Children do
     begin
-      Leaf:= LItem;
       if Leaf.Kind = dnkSubObject then HandleNested(Leaf)
       else RemapLeaf(Leaf, Leaf.Name);
     end;

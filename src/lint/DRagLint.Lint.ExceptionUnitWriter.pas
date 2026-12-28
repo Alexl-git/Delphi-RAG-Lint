@@ -391,8 +391,8 @@ begin
       if ACandidates[I].ClsName <> '' then Taken:= Taken + [ACandidates[I].ClsName];
     { a message a hand-written class already carries needs no generated one --
       raise-bare-exception's enrichment already points the site at that class }
-    for I:= 0 to High(ACandidates) do
-      if ACandidates[I].Msg <> '' then Keys.Add(ACandidates[I].Msg);
+    for var Known in ACandidates do
+      if Known.Msg <> '' then Keys.Add(Known.Msg);
 
     for var Item in ASites do
     begin

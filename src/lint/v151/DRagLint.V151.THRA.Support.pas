@@ -1775,9 +1775,8 @@ begin
           end;
         end;
       end;
-      for var LItem in Included do
+      for Sub in Included do
       begin
-        Sub:= LItem;
         CheckLoops(AScan.Routines[Sub].BodyBeg + 1, AScan.Routines[Sub].BodyEnd - 1, AScan.Routines[Idx].OwnerLow);
       end;
     finally
@@ -1790,7 +1789,7 @@ end;
 
 procedure ThrCheckUseAfterFreeOnTerminate(const AScan: TThrScan; const APath: string; AWaitIsReported: Boolean; const AOut: TList<TLintFinding>);  // dl:ok deep-nesting@6ee5 -- REVIEWED 2026-12-26 W43, same depth as before: single-pass token scanner; the branches are the grammar of the construct
 var
-  Idx, K, M, Q: Integer;
+  K, M, Q: Integer;
   R: TThrRoutine;
   Name: string;
 
@@ -1860,9 +1859,8 @@ var
   end;
 
 begin
-  for var Item in AScan.Routines do
+  for R in AScan.Routines do
   begin
-    R:= Item;
     if R.BodyBeg < 0 then Continue;
     for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
     begin
@@ -2045,9 +2043,8 @@ begin
   SelfFree:= TList<string>.Create;
   try
     // thread classes whose constructor sets FreeOnTerminate := True
-    for var Item in AScan.Routines do
+    for R in AScan.Routines do
     begin
-      R:= Item;
       if (R.Kind = 'constructor') and (R.BodyBeg >= 0) and (R.OwnerLow <> '') then
         for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
           if (AScan.L(K) = 'freeonterminate') and (AScan.L(K + 1) = ':=') and (AScan.L(K + 2) = 'true') and (AScan.L(K - 1) <> '.') then

@@ -235,7 +235,7 @@ implementation
 uses
   System.Classes
   , System.SysUtils
-  , DRagLint.Core.Encoding, System.IOUtils
+  , DRagLint.Core.Encoding
   , System.Math
   , System.StrUtils
   , System.RegularExpressions

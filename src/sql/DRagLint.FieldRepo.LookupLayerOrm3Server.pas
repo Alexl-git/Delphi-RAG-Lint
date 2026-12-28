@@ -765,10 +765,10 @@ begin
   try
     if Length(pOptions.Tables) = 0 then
     begin
-      for I:= 0 to High(Info) do
+      for var Lookup in Info do
       begin
-        Item.Table:= Info[I].Table;
-        Item.Key:= if Info[I].KeyColumn = '' then DEFAULT_KEY else Info[I].KeyColumn;
+        Item.Table:= Lookup.Table;
+        Item.Key:= if Lookup.KeyColumn = '' then DEFAULT_KEY else Lookup.KeyColumn;
         List.Add(Item);
       end;
     end

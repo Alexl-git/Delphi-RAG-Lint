@@ -315,9 +315,9 @@ begin
     ViaLeft:= 0;
     ViaHead:= -1;
     ViaKept:= 0;
-    for var Item in ARows do
+    for var Source in ARows do
     begin
-      Row:= Item;
+      Row:= Source; { edited below }
       if Row.FirstOfTarget then PendingFirst:= True;
       if Row.ViaCount > 0 then
       begin

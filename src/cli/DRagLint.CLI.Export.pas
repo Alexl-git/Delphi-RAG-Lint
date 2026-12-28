@@ -421,7 +421,8 @@ begin
       end;
     end; // for
 
-    if not AlreadyRegistered then
+    if AlreadyRegistered then Writeln('  Vault already registered with Obsidian.')
+    else
     begin
       NewEntry:= TJSONObject.Create;
       NewEntry.AddPair('path', AbsPath);
@@ -434,8 +435,7 @@ begin
         Stream.Free;
       end;
       Writeln('  Registered as Obsidian vault.');
-    end
-    else Writeln('  Vault already registered with Obsidian.');
+    end;
   finally
     Cfg.Free;
   end; // try
