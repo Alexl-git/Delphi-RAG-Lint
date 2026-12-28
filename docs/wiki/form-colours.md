@@ -45,13 +45,17 @@ With `--code` the same holds for `Edit1.Color:= clWhite;` and `Edit1.Font.Color:
 | `columns` | The columns of a grid have colours of their own. |
 | `picture`, `class-not-known`, `transparent-colour`, `index-old` | A line or a picture, or a container with a picture on it; a class of which nothing is known; a form with `TransparentColor`; a unit that is newer than the index. |
 
+## Without a library index
+
+An old Delphi often has no library index. Since 2.11 the command then knows the controls that come with Delphi by their names (`TEdit`, `TPanel`, `TDBGrid`, `TTimer` ...), so forms made of them are repaired as with a library. A class of another library stays unknown: its own colours stay, and so does the background of a form it lies on. The last lines name these classes (`not known, and their own colours and a form they lie on stay: TMyThing`), the JSON has them in `unknown_classes`. A class of your own that descends from a standard control is known. A colour without a text on it is listed as `no-text`, as always.
+
 A form that inherits is looked at together with its ancestor, and a frame with the forms it lies on: a white panel stays white when one of the heirs puts a navy label on it.
 
 ## Writing
 
 `--apply` writes all files or none, with a backup beside each, reads them again and compares every value with the plan. A binary `.dfm` stays binary, a unit keeps its encoding. `--undo` gives the files their old bytes; it refuses when one was changed since.
 
-The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`, `property`, `old`, `new`, `changes`, `reason` and `sentence`.
+The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`, `property`, `old`, `new`, `changes`, `reason` and `sentence`; `unknown_classes` has the control classes of which nothing is known.
 
 ## Measured on real code
 

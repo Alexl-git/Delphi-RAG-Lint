@@ -69,7 +69,7 @@ write to `sqlite_master`, because that is the action SQLite authorizes first.
 | `--query "<sql>"` | the statement to run |
 | `--in <q.sql>` | read the statement from a file instead |
 | `--db <file.sqlite>` | the index to query (required) |
-| `--limit N` | row cap; default 200 (no cap with `--output`); `0` = every row |
+| `--limit N` | row cap; default 200 (no cap with `--output`); `0` = every row. `--max-rows N`, the name other commands use, does the same (2.11) |
 | `--timeout-ms N` | wall-clock cap; default 10000. There is no "unlimited" -- pass a bigger number |
 | `--format json` / `--json` | emit the stable `sql/1` JSON document |
 | `--output <file>` | write to a file instead of stdout |
