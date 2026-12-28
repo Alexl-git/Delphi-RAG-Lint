@@ -9716,10 +9716,8 @@ begin
       PROJECT_RULES_OFF_BY_DEFAULT  -- middle-man / fan-out / fan-in /
                                        feature-envy / instability (emitted by
                                        TClassMetrics.Run above), repeated-type-
-                                       switch and missing-doc. A catalog
-                                       default_enabled=False does NOT suppress
-                                       CLI output on its own, so these must be
-                                       named for the ShouldKeep filter; missing-
+                                       switch and missing-doc: named for the
+                                       ShouldKeep filter; missing-
                                        doc in particular is a TDocLintRules
                                        project rule absent from
                                        Linter.DefaultDisabledRuleIds, and left

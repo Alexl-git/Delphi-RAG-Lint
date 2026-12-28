@@ -32,7 +32,8 @@ const
 const
   { THE PER-FILE RULES THAT SHIP OFF BY DEFAULT, IN ONE PLACE.
 
-    A catalog entry's default_enabled=False does NOT suppress output on its own:
+    Since 2.11 a row of BuiltinRegistry that says False is enough: BUILTIN_RULES_OFF_BY_DEFAULT adds it by itself,
+    and this list keeps the ids whose reason is told here. Before, default_enabled=False did not suppress output:
     every surface that reports findings has to hand these ids to
     TLintConfig.ShouldKeep as the "default-disabled" set, or the rule is
     published anyway. The CLI's `lint` and `lint-all` verbs each wrote that list
@@ -571,6 +572,8 @@ var
     only during unit initialization. }
   GProviderRows: TArray<TRuleInfo>;
   GProviderOff : TArray<string>;
+  { the ids that the rows of BuiltinRegistry declare OFF and no other list names; made at the first call, constant from then on }
+  GOwnOff: TArray<string>;
   { the rules on the index of the present run and the OFF ids among them; guarded by TMonitor on GSidecarFixes }
   GIndexRows: TArray<TRuleInfo>;
   GIndexOff : TArray<string>;
@@ -607,11 +610,28 @@ begin
     for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
       if SameText(R.Id, AId) then Exit(True);
 end;
+
+{ 2.11: a row of the catalogue that says OFF is enough. Before, its id had to be in BUILTIN_RULES_OFF_BY_DEFAULT_CORE as well, and a rule
+  that was not (epsilon-too-small, format-specifier-invalid, regex-class-suspicious-range) reported in every run. }
+function OwnRowsOff: TArray<string>;
+begin
+  TMonitor.Enter(GSidecarFixes);
+  try
+    if GOwnOff = nil then
+      for var R: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+        if not R.DefaultEnabled and not MatchStr(R.Id, BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff) then GOwnOff:= GOwnOff + [R.Id];
+    Result:= GOwnOff;
+  finally
+    TMonitor.Exit(GSidecarFixes);
+  end;
+end;
+
 function BUILTIN_RULES_OFF_BY_DEFAULT: TArray<string>;
 begin
   var IndexOff: TArray<string>;
   IndexRows(IndexOff);
   Result:= BUILTIN_RULES_OFF_BY_DEFAULT_CORE + GProviderOff + IndexOff;
+  Result:= Result + OwnRowsOff;
 end;
 
 type
