@@ -58,6 +58,11 @@ function StoredBuildArgs(const pStore: ISymbolStore; pWithLibraries: Boolean = T
 /// resolve in another way.</returns>
 function LibraryGone(const pStore: ISymbolStore): string;
 
+/// <summary>Opens an index for a look at what it says about itself.</summary>
+/// <param name="pDb">The database.</param>
+/// <returns>The index, read-only; nil when there is no such file or it cannot be opened.</returns>
+function ReadableIndex(const pDb: string): ISymbolStore;
+
 /// <summary>LibraryGone of an index that is not open.</summary>
 /// <param name="pDb">The database.</param>
 /// <returns>'' also when it does not exist or cannot be opened. It is closed again before the return.</returns>
@@ -231,7 +236,6 @@ begin
       Exit(Format('its library %s does not exist any more; name another one with --library-db', [Path]));
 end;
 
-{ nil when there is no such file or it cannot be opened. }
 function ReadableIndex(const pDb: string): ISymbolStore;
 begin
   var Why: string;

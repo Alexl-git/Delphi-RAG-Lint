@@ -1240,6 +1240,8 @@ uses
   DLT.Area.V280prec28b in 'areas\v280prec28b\DLT.Area.V280prec28b.pas',
   DLT.Area.V311tails in 'areas\v311tails\DLT.Area.V311tails.pas',
   DLT.V311tails.Console in 'areas\v311tails\DLT.V311tails.Console.pas',
+  DLT.V311tails.IndexFiles in 'areas\v311tails\DLT.V311tails.IndexFiles.pas',
+  DLT.V311tails.SmallFaults in 'areas\v311tails\DLT.V311tails.SmallFaults.pas',
   DLT.V311tails.OldLibrary in 'areas\v311tails\DLT.V311tails.OldLibrary.pas',
   DLT.V311tails.Paths in 'areas\v311tails\DLT.V311tails.Paths.pas',
   DLT.V311tails.Renewal in 'areas\v311tails\DLT.V311tails.Renewal.pas',

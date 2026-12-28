@@ -139,6 +139,9 @@ type
     [TestCase('DataField', 'oncalcfields-sets-datafield||QTotal.Value := 1;|18', '|')]
     [TestCase('NotCalculated', 'oncalcfields-sets-datafield|Calculated = False|QTotal.Value := 1;|18', '|')]
     [TestCase('OldCalculatedReadFirst', 'calc-field-read-before-calculated|Calculated = True|if QTotal.Value = 0 then Beep;~  QTotal.Value := 1;|18', '|')]
+    [TestCase('CalculatedReadInFirstWrite', 'calc-field-read-before-calculated|Calculated = True|QTotal.Value := QTotal.Value + 1;|18', '|')]
+    [TestCase('CalculatedReadInSecondWrite', 'calc-field-read-before-calculated|Calculated = True|QTotal.Value := 1;~  QTotal.Value := QTotal.Value + 1;|-', '|')]
+    [TestCase('CalculatedReadAfterElse', 'calc-field-read-before-calculated|Calculated = True|if Tag = 0 then QTotal.Value := 1 else QTotal.Value := QTotal.Value + 1;|-', '|')]
     [TestCase('DataFieldReadFirst', 'calc-field-read-before-calculated||if QTotal.Value = 0 then Beep;~  QTotal.Value := 1;|-', '|')]
     procedure CalcHandler(const pRule, pKind, pText, pLines: string);
     /// <summary>The rule reports exactly these lines of a form and its unit, with a library that holds the VCL and FireMonkey.</summary>
