@@ -99,7 +99,7 @@ end;
 function RunFix(const pEngine, pProj, pDb, pLib, pWork: string; out pOut: string): Integer;
 begin
   var R: TDLProcResult:= TDLProcess.Run(pEngine, ['cycles', '--fix', '--project', pProj, '--db', pDb, '--unit', 'demogageport',
-    '--platform', 'win64', '--library-db', pLib, '--build-timeout', BUILD_TIMEOUT_S], pWork, RUN_TIMEOUT_MS);
+    '--platform', 'win64', '--library-db', pLib, '--build-timeout', BUILD_TIMEOUT_S, '--build-in-project'], pWork, RUN_TIMEOUT_MS);
   pOut:= R.Both;
   Result:= R.ExitCode;
 end;
