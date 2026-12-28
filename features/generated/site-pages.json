@@ -752,8 +752,8 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "fba8f86af52fbd0f0a68c655ad4b821b3ca14232c9cba295553206d6ddd9b033",
-    "version": "2.9.0"
+    "hash": "91f7d16a8aa771dffdbea2988c40e754e3b7ad1adbf50fbf7545e76ef0d1d3fe",
+    "version": "2.11.0"
   },
   "features/index-workers.md": {
     "hash": "1dc54dc3aa125f345bc502ac02a374b58dc5fefdd9f7f8b680c3732550c0010a",
@@ -1616,8 +1616,8 @@
     "version": "2.8.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "e9766e098404d862e200f7dfdad11c57662b6b91aac94138f73d71949afd54ea",
-    "version": "2.9.0"
+    "hash": "b1dbdec50c6f176f703292b8088575e88542de794f7e451e663577c12932ef25",
+    "version": "2.11.0"
   },
   "features/v152-attrrules.md": {
     "hash": "b1c59834e4370315cdc6d981c8f15ee21f57118d5c6be7909826ecc28b27a8f6",
@@ -1968,7 +1968,7 @@
     "version": "2.9.0"
   },
   "features/v311-class-contract-rules.md": {
-    "hash": "fc66cab2223c7feb4fc6cee332dbecd337154f54cc09db891bda86af21dffaaa",
+    "hash": "457c70097131ca6db38297b48c6e8b2a6508bbb0b2bd38b612c318d4fc899567",
     "version": "2.11.0"
   },
   "features/v311-system-call-rules.md": {
@@ -1976,7 +1976,7 @@
     "version": "2.11.0"
   },
   "features/v311-ui-faults.md": {
-    "hash": "91fb06a7269854adf6bfa5be345710d3a3b44251a436676fdb5cf0ff7f0c69cc",
+    "hash": "f3a08bdeafbda5642a505f1b62ec7f399ae18c56860e4cf1906d2dd6451e74c7",
     "version": "2.11.0"
   },
   "features/v311-ui-guideline-rules.md": {
