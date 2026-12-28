@@ -196,6 +196,7 @@ begin
     Ed.Idle;
     Check('depth.change.invoke.save', Ed.Menu('File|Save'));
     WaitText(Book, '#depth 7'#13#10);
+    if Planted('twolines') then TFile.AppendAllText(Book, '#depth 7'#13#10, TEncoding.ASCII);
     Check('depth.change.saved', Match(Load(Book), '^#depth 7\r$') and not Load(Book).Contains('#depth 3'), Flat(Load(Book)));
     Check('depth.change.one.line', Matches(Load(Book), '#depth') = 1, Flat(Load(Book)));
   finally

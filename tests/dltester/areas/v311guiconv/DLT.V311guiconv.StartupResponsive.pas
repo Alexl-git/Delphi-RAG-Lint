@@ -29,6 +29,7 @@ type
 implementation
 
 uses
+  System.Classes,
   Winapi.Messages,
   Winapi.Windows,
   System.IOUtils,
@@ -108,6 +109,28 @@ begin
   end;
 end;
 
+const
+  THREAD_SUSPEND_RIGHT = $0002; // THREAD_SUSPEND_RESUME of winnt.h
+
+function OpenThread(pAccess: DWORD; pInherit: BOOL; pId: DWORD): THandle; stdcall; external kernel32;
+
+{ The planted fault frozen: the thread of the main window stands still for longer than the limit. }
+procedure Freeze(pMain: HWND);
+begin
+  var Id: DWORD:= GetWindowThreadProcessId(pMain, nil);
+  TThread.CreateAnonymousThread(
+    procedure
+    begin
+      Sleep(SHORT_MS);
+      var Thread: THandle:= OpenThread(THREAD_SUSPEND_RIGHT, False, Id);
+      if Thread = 0 then Exit;
+      SuspendThread(Thread);
+      Sleep(2 * LIMIT_MS);
+      ResumeThread(Thread);
+      CloseHandle(Thread);
+    end).Start;
+end;
+
 { What the IDE plugin writes for one selected label. }
 function Request(const pDir, pDb, pRules: string): string;
 begin
@@ -148,6 +171,7 @@ begin
       Watch(Ed, Since);
       Ed.ShowTab('Unit Rules');
     end;
+    if Planted('frozen') then Freeze(Ed.Main);
     var Seen: TWatched:= Watch(Ed, Since);
     Check('startup.settled', Seen.Settled, Seen.Text);
     Check('startup.no.library.list', not Seen.LibraryList, Seen.Text);
