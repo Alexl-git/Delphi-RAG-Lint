@@ -1229,6 +1229,7 @@ uses
   DLT.V311tails.OldLibrary in 'areas\v311tails\DLT.V311tails.OldLibrary.pas',
   DLT.V311tails.Paths in 'areas\v311tails\DLT.V311tails.Paths.pas',
   DLT.V311tails.Renewal in 'areas\v311tails\DLT.V311tails.Renewal.pas',
+  DLT.V311tails.SameFormName in 'areas\v311tails\DLT.V311tails.SameFormName.pas',
   DLT.Area.V300r1 in 'areas\v300r1\DLT.Area.V300r1.pas',
   DLT.V300r1.Edits in 'areas\v300r1\DLT.V300r1.Edits.pas',
   DLT.V300r1.Names in 'areas\v300r1\DLT.V300r1.Names.pas',
