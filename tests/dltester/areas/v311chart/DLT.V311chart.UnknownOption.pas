@@ -91,7 +91,7 @@ begin
   var Own: Boolean:= TArray.IndexOf<string>(USAGE_VERBS, pVerb) >= 0;
   if R.ExitCode <> (if Own then EXIT_USAGE else EXIT_UNKNOWN) then
     Exit(Format('exit %d', [R.ExitCode]));
-  if not R.StdErr.Contains(Format('unknown option %s for %s', [BOGUS, pVerb])) then { protocol: or protocol status }
+  if not R.StdErr.Contains(Format('unknown option %s for %s', [BOGUS, pVerb])) then { protocol: for protocol status }
     Exit('no sentence');
   if R.Both.Contains('FATAL') then
     Exit('FATAL');
