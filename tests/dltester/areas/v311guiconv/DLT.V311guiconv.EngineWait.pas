@@ -103,14 +103,14 @@ begin
     Ed.Idle;
     for var I: Integer:= 1 to TRIES do
     begin
-      if Planted('slowreload') then TGuiStage.Slow('proptree', ABSENT_SEC * 1_000);
+      if Planted('slowreload') or Planted('longdelay') then TGuiStage.Slow('proptree', ABSENT_SEC * 1_000);
       var Start: UInt64:= GetTickCount64;
       Ed.OpenClass('TOtherXyz');
       Ed.WaitStatus('Loaded TOtherXyz', STEP_SEC);
       Ed.Idle;
       Ed.ShowTab('Classes');
       if not Planted('slowreload') then Start:= GetTickCount64;
-      Ed.OpenClass('TNoSuchClassXyz');
+      Ed.OpenClass(if Planted('longdelay') then 'TcxButton' else 'TNoSuchClassXyz');
       var SeenAt: Int64:= -1;
       while GetTickCount64 - Start < WATCH_MS do
       begin
@@ -123,7 +123,7 @@ begin
       var Life: Int64:= if Length(Calls) = 1 then Int64(Calls[0].Finish - Calls[0].Start) else -1;
       Trail:= Trail + Format('[try %d: calls %d, %d ms, window at %d ms, %s] ', [I, Length(Calls), Life, SeenAt, Ed.Status]);
       Cached:= Cached and (Length(Calls) = 1);
-      Early:= Early or ((SeenAt >= 0) and (SeenAt < SHOW_DELAY_MS - SLACK_MS));
+      Early:= Early or ((SeenAt >= 0) and (SeenAt < (if Planted('longdelay') then WATCH_MS else SHOW_DELAY_MS) - SLACK_MS));
       Excused:= Excused or ((SeenAt >= 0) and (Life >= EXCUSE_MS));
       if (SeenAt < 0) and (Length(Calls) > 0) and Ed.StatusIs('Loaded TNoSuchClassXyz') then
       begin

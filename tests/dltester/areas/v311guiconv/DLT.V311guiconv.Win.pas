@@ -822,6 +822,7 @@ end;
 
 class function TGuiWin.MenuCaptions(pMain: HWND): string;
 begin
+  if Planted('nocaptions') then Exit('');
   Result:= '';
   var Bar: HMENU:= MenuOf(pMain);
   for var Top: Integer:= 0 to GetMenuItemCount(Bar) - 1 do
