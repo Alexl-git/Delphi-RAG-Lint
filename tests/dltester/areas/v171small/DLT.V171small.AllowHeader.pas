@@ -88,8 +88,8 @@ end;
 procedure TDLV171AllowHeaderTest.ForDoBodyMarkerKept;
 begin
   var F: string:= Prepare('hdA',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
-    '    Str := Str + AItems[I]; // @OK@ concat-in-loop@0001 -- REVIEWED x: body');
+    '  for I := 42 to High(AItems) do' + sLineBreak +
+    '    Str := Str + AItems[I]; // @OK@ magic-literal@0001 -- REVIEWED x: body');
   var Before: TArray<string>:= TT2a1.GetLines(F);
   var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'REVIEWED x: body');
@@ -102,9 +102,9 @@ end;
 procedure TDLV171AllowHeaderTest.ForDoBeginBodyMarkerKept;
 begin
   var F: string:= Prepare('hdB',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
+    '  for I := 42 to High(AItems) do' + sLineBreak +
     '  begin' + sLineBreak +
-    '    Str := Str + AItems[I]; // @OK@ concat-in-loop@0001 -- REVIEWED x: body' + sLineBreak +
+    '    Str := Str + AItems[I]; // @OK@ magic-literal@0001 -- REVIEWED x: body' + sLineBreak +
     '  end;');
   var Before: TArray<string>:= TT2a1.GetLines(F);
   var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);

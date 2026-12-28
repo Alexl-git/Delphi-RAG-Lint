@@ -64,7 +64,7 @@ end.
 ''';
 
   RULE = 'concat-in-loop';
-  RULE_FOR = 'index-loop-to-for-in'; { reports the line of the "for" }
+  RULE_FOR = 'magic-literal'; { the 42 of the "for" line, the 4711 of the body }
 
 procedure TDLTV169AllowFixNonUsesTest.SetupFixture;
 begin
@@ -121,11 +121,11 @@ end;
 procedure TDLTV169AllowFixNonUsesTest.MarkerAfterBlockEndKept;
 begin
   var F: string:= Prepare('nuC',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
+    '  for I := 42 to High(AItems) do' + sLineBreak +
     '  begin' + sLineBreak +
-    '    Str := Str + AItems[I];' + sLineBreak +
+    '    Str := Str + Chr(4711);' + sLineBreak +
     '  end;' + sLineBreak +
-    '  Str := Str + AItems[0]; // @OK@ concat-in-loop@0001 -- REVIEWED x: after block');
+    '  Str := Str + AItems[0]; // @OK@ magic-literal@0001 -- REVIEWED x: after block');
   var Before: TArray<string>:= TT2a1.GetLines(F);
   var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'after block');
@@ -136,14 +136,14 @@ end;
 procedure TDLTV169AllowFixNonUsesTest.OwnHashBodyMarkerKept;
 begin
   var F: string:= Prepare('nuD',
-    '  for I := Low(AItems) to High(AItems) do' + sLineBreak +
+    '  for I := 42 to High(AItems) do' + sLineBreak +
     '  begin' + sLineBreak +
-    '    Str := Str + AItems[I];' + sLineBreak +
+    '    Str := Str + Chr(4711);' + sLineBreak +
     '  end;');
-  Allow(F, 'Str := Str + AItems[I]');
+  Allow(F, 'Chr(4711)', RULE_FOR);
   var Before: TArray<string>:= TT2a1.GetLines(F);
   var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
-  var L: Integer:= TT2a1.LineOf(Before, 'Str := Str + AItems[I]');
+  var L: Integer:= TT2a1.LineOf(Before, 'Chr(4711)');
   Assert.AreEqual(Before[L - 1], After[L - 1], 'the body marker (own real hash) must stay byte for byte');
   Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE_FOR + '@'), 'POSITIVE CONTROL: anchor got a marker');
 end;

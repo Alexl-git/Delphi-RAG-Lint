@@ -110,7 +110,14 @@ type
     [TestCase('inline', 'Calls.TCalls.Quick|function Quick(A: Integer): Integer; overload; inline;', '|')]
     [TestCase('reintroduce', 'Calls.TCalls.Again|function Again(A: Integer): Integer; reintroduce; overload; virtual;', '|')]
     procedure Overload_StandsInFront(const pName, pHeading: string);
-    /// <summary>The members of a scoped enum are written with its name.</summary>
+    /// <summary>A routine that hides one of a used unit gets no `overload`: the compiler would then look at both.</summary>
+    /// <param name="pUses">The uses clause.</param>
+    /// <param name="pExit">The exit code.</param>
+    /// <param name="pExpected">The reason, or a part of the result.</param>
+    [Test]
+    [TestCase('a used unit has the name too', 'uses Shared;|2|a routine of that name too', '|')]
+    [TestCase('no used unit has it', '|0|procedure Trimmed(A: Integer); overload;', '|')]
+    procedure Overload_RefusesTheNameOfAUsedUnit(const pUses: string; pExit: Integer; const pExpected: string);    /// <summary>The members of a scoped enum are written with its name.</summary>
     [Test] procedure EnumHelper_QualifiesScopedMembers;
     /// <summary>The bodies of a helper for an enum of the implementation section stand below it.</summary>
     [Test] procedure EnumHelper_OfTheImplementationStandsBelow;

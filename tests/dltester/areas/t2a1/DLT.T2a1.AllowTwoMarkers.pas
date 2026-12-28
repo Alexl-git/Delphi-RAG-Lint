@@ -54,7 +54,7 @@ begin
   TT2a1.PutLines(Pas, ['unit uTwo;', '', 'interface', '', 'procedure P(const A: array of string; out O: string);', '',
     'implementation', '', 'procedure P(const A: array of string; out O: string);', 'var', '  I: Integer;',
     '  S: string;', 'begin', '  S := '''';', '  for I := 0 to High(A) do',
-    '    S := S + A[I]; // dl:ok concat-in-loop@0000 -- reason one // dl:ok magic-literal@0000 -- reason two',
+    '    S := S + A[I]; Beep; // dl:ok concat-in-loop@0000 -- reason one // dl:ok magic-literal@0000 -- reason two',
     '  O := S; // dl:ok concat-in-loop@0000 -- solo reason', 'end;', '', 'end.']);
   TDLEngine.Run(['allow', Pas, '--fix-line', '16', '--fix-rule', 'concat-in-loop', '--apply'], FWork);
   FStep1:= TT2a1.GetLines(Pas)[15];
@@ -62,7 +62,7 @@ begin
   FStep3:= TT2a1.GetLines(Pas)[16];
   TDLEngine.Run(['allow', Pas, '--fix-line', '16', '--fix-rule', 'magic-literal', '--apply'], FWork);
   FStep4:= TT2a1.GetLines(Pas)[15];
-  TDLEngine.Run(['allow', Pas, '--fix-line', '16', '--fix-rule', 'inherited-bare', '--apply'], FWork);
+  TDLEngine.Run(['allow', Pas, '--fix-line', '16', '--fix-rule', 'multiple-statements-per-line', '--apply'], FWork);
   FStep5:= TT2a1.GetLines(Pas)[15];
 end;
 
@@ -99,7 +99,7 @@ end;
 
 procedure TDLT2a1AllowTwoMarkersTest.ControlNewRuleGoesToLastComment;
 begin
-  Assert.IsTrue(TRegEx.IsMatch(FStep5, '-- reason one // dl:ok magic-literal@[0-9a-f]{4}, inherited-bare@[0-9a-f]{4} -- reason two$'),
+  Assert.IsTrue(TRegEx.IsMatch(FStep5, '-- reason one // dl:ok magic-literal@[0-9a-f]{4}, multiple-statements-per-line@[0-9a-f]{4} -- reason two$'),
     '5 CONTROL new rule goes to the last comment, first untouched: ' + FStep5);
 end;
 

@@ -47,7 +47,7 @@ Each refusal has a named code, and the same shape without the blocker gets a pla
 | code | why |
 |---|---|
 | `ambiguous-call` | an existing call of the overload set would become ambiguous (the compiler's E2251: default parameters overlapping the new list), or it would silently move to the new overload, or the plan cannot prove it stays; an unresolved reference of the name; the routine used as a value |
-| `overload-collision` | the new parameter list equals one of the set's, or that of a routine of the same name in an ancestor class (the project index, then the library index) |
+| `overload-collision` | the new parameter list equals one of the set's, or that of a routine of the same name in an ancestor class (the project index, then the library index); also when the routine has no `overload` yet and a used unit has a routine of that name: the compiler would then look at both |
 | `published-method` | a published method, a method of an unlabelled section of a class with an ancestor (it may be published under `{$M+}`), or a method a `.dfm` binds as an event handler |
 | `message-method` | a `message` method |
 | `interface-method` | declared in an interface, linked to one by dispatch, or named by an interface the class implements (also one only the library index holds); without a library, an implemented interface the project index does not hold |
