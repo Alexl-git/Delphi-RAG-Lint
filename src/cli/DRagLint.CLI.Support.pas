@@ -962,7 +962,7 @@ end;
 
 function HouseProfilesPath(const AArgs: TArgs): string;
 begin
-  Result:= TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE);
+  Result:= RuleDataFile(HOUSE_PROFILES_FILE, AArgs.RulesDir);
 end;
 
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
