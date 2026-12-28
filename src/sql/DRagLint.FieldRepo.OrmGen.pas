@@ -114,6 +114,7 @@ type
     FOctets: Boolean;
     FScale: Integer;
     FReadOnly: Boolean;
+    FIdentityAlways: Boolean;
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
@@ -200,6 +201,9 @@ type
     property Scale: Integer read FScale write FScale;
     /// <summary>2.11: a COMPUTED BY column (COMPUTED_SOURCE); Load reads it and Save leaves it out. LoadTable sets it after Create.</summary>
     property ReadOnly: Boolean read FReadOnly write FReadOnly;
+    /// <summary>2.11: a GENERATED ALWAYS AS IDENTITY column (IDENTITY_TYPE 0): an INSERT that names it needs OVERRIDING SYSTEM VALUE.
+    /// LoadTable sets it after Create. False when the repository does not know it.</summary>
+    property IdentityAlways: Boolean read FIdentityAlways write FIdentityAlways;
     /// <summary>2.11: whether the row holds a DECFLOAT column as TBcd.</summary>
     /// <returns>True for FIELD_TYPE 24 or 25 with VAR_TYPE TBcd.</returns>
     function IsDecFloatBcd: Boolean;
@@ -322,6 +326,8 @@ type
     FGenName: string;
     { 2.9: the names came from a database, with its letters (DL_META schema_facts_version) }
     FExactNames: Boolean;
+    { 2.11: the database has a primary key of other columns than the repository, or none }
+    FOwnKey: Boolean;
     FLoadedTable: string;
     FGuidProvider: TFunc<TGUID>;
     FSaveForm: TOrmSaveForm;
@@ -670,6 +676,10 @@ type
     function FieldIdent(const pColumn: string): string;
     /// <summary>Gives the loaded columns their Delphi names, all different.</summary>
     procedure NameColumns;
+    { 2.11: whether the schema facts name no primary key made of the key columns of the repository; False without such facts }
+    function KeyIsNotOfDatabase: Boolean;
+    { 2.11: whether a stored column of the table is GENERATED ALWAYS AS IDENTITY }
+    function NeedsOverriding: Boolean;
     /// <param name="pKeyField"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TOrmField -- Observed: F.</returns>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -1792,6 +1802,15 @@ function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<str
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
+/// <summary>2.11: RefuseTypeless, and the same for a table with a TIME WITH TIME ZONE column: FireDAC reads and stores it without the
+/// zone.</summary>
+/// <param name="pRepo">Open repository.</param>
+/// <param name="pTable">TABLE_NAME to check.</param>
+/// <param name="pUnitFile">File name the line starts with.</param>
+/// <param name="pSkipped">Receives the line; nil = raise EOrmGenError with it.</param>
+/// <returns>True when the table is refused.</returns>
+/// <exception cref="EOrmGenError">The table is refused and pSkipped is nil.</exception>
+function RefuseTable(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 /// <summary>Plans repo gen-orm: new i&lt;T&gt;.PAS and u&lt;T&gt;.PAS in pCodeDir per table.</summary>
 /// <param name="pRepo">Open repository.</param>
 /// <param name="pCodeDir">Target folder.</param>
@@ -1840,9 +1859,11 @@ function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables:
 /// <summary>2.7 ORMBIN27: plans the public base units (OrmPublicUnit) that are absent.</summary>
 /// <param name="pUnits">The unit names.</param>
 /// <param name="pDirs">The first one receives the units; a unit in any of them, or in the folder above one, is present.</param>
+/// <param name="pResolver">2.11: the index; a unit it has a file for is present too. nil = none.</param>
 /// <param name="pPlan">Receives the new files.</param>
 /// <param name="pSkipped">Receives one line per unit that is present; nil = none.</param>
-procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
+procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver;
+  pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
 
 /// <summary>2.7 ORMBIN27: plans uMicFieldHelpers when a unit of the plan uses it and it is absent.</summary>
 /// <param name="pDirs">As PlanPublicUnits.</param>
@@ -1994,6 +2015,10 @@ const
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
     ':FIELD' the length is at least 10, so '> Length(VALUES_OPEN)' decides the same) }
   VALUES_OPEN = 'VALUES (';
+  { 2.11: without it Firebird refuses an INSERT that names a GENERATED ALWAYS column }
+  OVERRIDING = 'OVERRIDING SYSTEM VALUE';
+  { IDENTITY_TYPE of such a column }
+  IDENTITY_ALWAYS = 0;
   { 2.5 ORMENUMTYPED25: the generated unit of the record helpers of explicit-ordinal enumerations without one }
   ORM_ENUM_HELPER_UNIT = 'uMicEnumHelpers';
   { 2.5 ORMENUMTYPED25: the file OrmEnumSourceFile looks for }
@@ -2728,9 +2753,9 @@ begin
   if M.Groups.Count > G_FRACTION then
     MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
   DateValue:= 0;
-  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then  // dl:ok argument-narrows@acb9 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
     Exit;
-  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then  // dl:ok argument-narrows@6568 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
     Exit;
   var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
   var TimeText: string:= if TimeValue = 0 then '' else
@@ -3261,13 +3286,14 @@ const
   FC_CHARSET = 19;
   FC_SCALE = 20;
   FC_COMPUTED = 21;
+  FC_IDENTITY = 22;
 
   SQL_CHARSET =
     'COALESCE(NULLIF(TRIM(CHARSET), ''''), (SELECT D.CHARSET FROM DL_DOMAINS D WHERE D.DOMAIN_NAME = DL_FIELDS_INFO.DOMAIN_NAME))';
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -3311,7 +3337,8 @@ begin
     { 2.6 ORMSAVE26: CHARSET came with schema 8; a column of a domain may have it in DL_DOMAINS only }
     OpenWide(Q, Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
       if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL',
-      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_COMPUTED_SOURCE else 'NULL']), [pTableName]);
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_COMPUTED_SOURCE else 'NULL',
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_IDENTITY_TYPE else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -3330,6 +3357,7 @@ begin
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
         Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
+        Field.IdentityAlways:= not Q.Fields[FC_IDENTITY].IsNull and (Q.Fields[FC_IDENTITY].AsInteger = IDENTITY_ALWAYS);
         Field.Scale:= if Q.Fields[FC_SCALE].IsNull then -1 else Abs(Q.Fields[FC_SCALE].AsInteger);
         Field.Octets:= FbIsOctets(Field.FbType, Q.Fields[FC_SUBTYPE].AsInteger, Q.Fields[FC_CHARSET].AsString.Trim);
         Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
@@ -3354,11 +3382,47 @@ begin
       Q.Next;
     end;
     NameColumns;
+    FOwnKey:= KeyIsNotOfDatabase;
   finally
     Q.Free;
   end;
   if Rows = 0 then
     raise EOrmGenError.CreateFmt('Table <%s> has no field rows in the repository', [pTableName]);
+end;
+
+function TOrmGenerator.KeyIsNotOfDatabase: Boolean;
+const
+  SQL_KEY = 'SELECT K.COLUMN_NAME FROM DL_CONSTRAINTS C JOIN DL_CONSTRAINT_COLUMNS K ON K.CONSTRAINT_NAME = C.CONSTRAINT_NAME ' +
+    'WHERE C.TABLE_NAME = :T AND C.KIND = ''PK''';
+var
+  Q: TFDQuery;
+begin
+  if (FKeyFields.Count = 0) or not FExactNames then
+    Exit(False);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FRepo;
+    Q.Open(SQL_KEY, [FLoadedTable]);
+    var Found: Integer:= 0;
+    while not Q.Eof do
+    begin
+      if not FKeyFields.Contains(Q.Fields[0].AsString.TrimRight) then
+        Exit(True);
+      Inc(Found);
+      Q.Next;
+    end;
+    Result:= Found <> FKeyFields.Count;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TOrmGenerator.NeedsOverriding: Boolean;
+begin
+  for var Field: TOrmField in FFieldList do
+    if Field.IdentityAlways then
+      Exit(True);
+  Result:= False;
 end;
 
 procedure TOrmGenerator.GenerateInterfaceFooter(InterfaceObject: TStringList);
@@ -4519,6 +4583,9 @@ begin
       pCode.Add('  var KeyError: string := '''';');
     pCode.Add(Format('  %sif %s then %s := ''%s''', [if First then '' else 'else ', Cond, if FThin then Target else 'KeyError', Msg]));
     First:= False;
+    { 2.11: the server ends a value of the key text at the separator, so such a key would name another row }
+    if MatchText(AsType, ['asstring', 'aswidestring']) and (pMethod <> 'Save') then
+      pCode.Add(Format('  else if %s%s.Contains(''|'') then %s := ''%s must not contain |''', [pRef, FieldN, if FThin then Target else 'KeyError', FieldN]));
   end;
   if First then
     Exit;
@@ -5189,9 +5256,12 @@ end;
 function KeyArgument(pField: TOrmField; const pValue: string): string;
 const
   FORMATS: array [0 .. 5] of array [0 .. 1] of string = (
-    ('tsqltimestamp', 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', %s)'),
-    ('tsqltimestampoffset', 'SQLTimeStampOffsetToStr(''YYYY-MM-DD HH:NN:SS TZH:TZM'', %s)'),
-    ('tbcd', 'BcdToStr(%s, TFormatSettings.Invariant)'), ('double', 'FloatToStr(%s, TFormatSettings.Invariant)'),
+    ('tsqltimestamp', 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS.ZZZ'', %s, TFormatSettings.Invariant)'),
+    { the function writes a sign and the offset behind the text, the offset with the time separator of the computer }
+    ('tsqltimestampoffset', 'SQLTimeStampOffsetToStr(''YYYY-MM-DD HH:NN:SS.ZZZ'', %0:s, TFormatSettings.Invariant).Substring(0, 25) + ' +
+      'Format(''%%.2d:%%.2d'', [Abs(%0:s.TimeZoneHour), %0:s.TimeZoneMinute])'),
+    { 17 digits give the same value back }
+    ('tbcd', 'BcdToStr(%s, TFormatSettings.Invariant)'), ('double', 'FloatToStrF(%s, ffGeneral, 17, 0, TFormatSettings.Invariant)'),
     ('boolean', 'BoolToStr(%s, True)'), ('tbytes', 'THash.DigestAsString(%s)'));
 begin
   if pField.ISENUM then
@@ -6283,7 +6353,7 @@ begin
   AddList(Changes, ',');
   pCode.Add('    QRYSave.CommandText.Add(''WHEN NOT MATCHED THEN INSERT ('');');
   AddList(Names, ',');
-  pCode.Add('    QRYSave.CommandText.Add('') VALUES ('');');
+  pCode.Add(Format('    QRYSave.CommandText.Add('')%s VALUES ('');', [if NeedsOverriding then ' ' + OVERRIDING else '']));
   AddList(Values, ',');
   pCode.Add('    QRYSave.CommandText.Add('')'');');
   pCode.Add('      QRYSave.Prepare;');
@@ -6301,6 +6371,7 @@ begin
   if EmitInstantSave(SectionCode, TableName0) then
     Exit;
 
+  { 2.11: Firebird looks for the row by the primary key of the table; a key only the repository knows has to be named }
   SBKeys  := TStringBuilder.Create('MATCHING (');
   SBFields:= TStringBuilder.Create('('         );
   SBValues:= TStringBuilder.Create(VALUES_OPEN);
@@ -6313,7 +6384,7 @@ begin
           SBKeys.Append(', ');
         SBKeys.Append(SqlName(FKeyFields[I]));
       end;
-      SBKeys.Append(' )');
+      SBKeys.Append(')');
     end;
 
     for CurField in FFieldList do
@@ -6341,6 +6412,8 @@ begin
       SectionCode.Add(Format('     var sTmp: string := %s;', [S]));
       SectionCode.Add('     QRYSave.CommandText.Add(sTmp);')
     end;
+    if NeedsOverriding then
+      SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [OVERRIDING]));
     if SBValues.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBValues.ToString]))
     else
@@ -6349,6 +6422,8 @@ begin
       SectionCode.Add(Format('     var sTmp2: string := %s;', [S]));
       SectionCode.Add('     QRYSave.CommandText.Add(sTmp2);')
     end;
+    if FOwnKey then
+      SectionCode.Add(Format('    QRYSave.CommandText.Add(%s);', [ToLiteral(SBKeys)]));
     SectionCode.Add('      QRYSave.Prepare;');
   finally
     SBKeys.Free;
@@ -7104,14 +7179,15 @@ var
 
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
-  function KeepsForeign(const pId, pOld, pNew, pShort: string): Boolean;
+  function KeepsForeign(const pId, pOld, pShort: string): Boolean;
   var
     Foreign: TOrmForeignRegion;
     Columns: TArray<string>;
   begin
     Columns:= nil;
     for var Field in FFieldList do
-      Columns:= Columns + [Field.FIELD_NAME];
+      { 2.11: the units write FIB_VERSION for the column FIB$VERSION }
+      Columns:= Columns + [Field.FIELD_NAME, OrmIdentifier(Field.FIELD_NAME)];
     Foreign.Id:= pId;
     var Generated: TArray<string>:= nil;
     { 2.11: with and without begin .. end around one statement; up to 2.10 no number was checked for its column.
@@ -7200,7 +7276,7 @@ begin
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body, Short) then
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Short) then
       begin
         AddDraft(Region.Id, OldBody, Body, {pKept=}True);
         Continue;
@@ -7375,11 +7451,14 @@ end;
 
 { v166 ORMSF166: defined below beside PlanGenOrm; update-orm plans the same helper unit }
 procedure GenerateStreamFieldsUnit(pOut: TStrings); forward;
+{ 2.11: the sentence with the first TIME WITH TIME ZONE column of a table and the ways out; '' = it has none }
+function LostZoneProblem(pRepo: TFDConnection; const pTable: string): string; forward;
 
 { 2.5 ORMENUMTYPED25: gen-orm / update-orm plan uMicEnumHelpers in the code folder when an enumeration column names an
   explicit-ordinal enumeration the source has no helper for (the whole repository decides, not the --table list, so a
   run for one table never drops another table's helper); nothing without an enumeration source }
-procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
+procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver;
+  pPlan: TList<TOrmFileChange>; pSkipped: TStrings);
 var
   Text: TStringList;
   Present: string;
@@ -7389,6 +7468,8 @@ begin
     for var BaseUnit: string in pUnits do
     begin
       Present:= OrmBaseUnitFile(BaseUnit, pDirs);
+      if (Present = '') and Assigned(pResolver) then
+        Present:= pResolver(ORM_UNIT_FILE_QUERY + BaseUnit);
       if Present <> '' then
       begin
         if pSkipped <> nil then
@@ -7416,7 +7497,7 @@ begin
     Needed:= Needed and not SameText(TPath.GetFileNameWithoutExtension(Change.FileName), pUnit);
   if not Needed or (Assigned(pResolver) and (pResolver(ORM_UNIT_QUERY + pUnit) <> '')) then
     Exit;
-  PlanPublicUnits([pUnit], pDirs, pPlan, nil);
+  PlanPublicUnits([pUnit], pDirs, nil, pPlan, nil);
 end;
 
 procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
@@ -7604,7 +7685,10 @@ var
     { 2.7 ORMINIT27: a kept region 3, or a set left whole, may leave fields without a value }
     var ClassUnit: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
     if MatchText(ClassUnit, SetFiles) then
+    begin
       OrmListInitializeGaps(ClassUnit, FinalText(ClassUnit), Ident, KnownRegionIds, pSkipped);
+      OrmListSelfCopies(ClassUnit, FinalText(ClassUnit), Ident, pSkipped);
+    end;
   end;
 
   { 2.7 ORMBIN27: uMicClientDataService and uMicServerDataService have no region; only the stream code and MStreams change }
@@ -7659,6 +7743,12 @@ begin
       if Gen.FieldCount = 0 then
       begin
         pSkipped.Add(T + ': no field row with FIELD_KIND = 1; regions left unchanged');
+        Continue;
+      end;
+      var Problem: string:= LostZoneProblem(pRepo, T);  // the units of an older version load and save such a column without its zone
+      if Problem <> '' then
+      begin
+        pSkipped.Add(Format('%s: REFUSED, the units of %s are left unchanged: %s', [ClassFile, T, Problem]));
         Continue;
       end;
       AllTables:= AllTables + [Ident];
@@ -8043,6 +8133,30 @@ begin
     raise EOrmGenError.Create(Note);
   pSkipped.Add(Note);
 end;
+
+function LostZoneProblem(pRepo: TFDConnection; const pTable: string): string;
+const
+  FB_TIME_TZ = 28;
+begin
+  var Cols: TArray<string>:= ColumnsWhere(pRepo, pTable, Format('FIELD_TYPE = %d', [FB_TIME_TZ]));
+  Result:= if Cols = nil then '' else Format('column %s is a TIME WITH TIME ZONE, and FireDAC reads and stores such a value without its zone; ' +
+    'make it a TIMESTAMP WITH TIME ZONE or a TIME, or leave it out of the units (FIELD_KIND of its repository row = NULL; refresh-schema and an import set it to 1 again)', [Cols[0]]);
+end;
+
+function RefuseTable(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
+begin
+  if RefuseTypeless(pRepo, pTable, pUnitFile, pSkipped) then
+    Exit(True);
+  var Problem: string:= LostZoneProblem(pRepo, pTable);
+  Result:= Problem <> '';
+  if not Result then
+    Exit;
+  Problem:= Format('%s: REFUSED, no unit of %s is written: %s', [pUnitFile, pTable, Problem]);
+  if pSkipped = nil then
+    raise EOrmGenError.Create(Problem);
+  pSkipped.Add(Problem);
+end;
+
 { v166 ORMGEN6 (owner Q2, approved 2026-12-03): Writer / Reader were one `Result:= Result and AStream.X(f);` per
   column, so their cyclomatic / cognitive score grew with the table (each `and` counts). StreamOut / StreamIn take
   the `and`: one overload per TABZMemoryStream.WriteB / Read overload ORM3's MStreams declares for a value type,
@@ -8367,7 +8481,7 @@ begin
     for T in CheckedTables(Gen, pTables) do
     begin
       { v162 ORMGEN5.2 D1: a column with no type cannot be generated: refuse the table, name the column }
-      if RefuseTypeless(pRepo, T, ORM_INTF_PREFIX + OrmIdentifier(T) + ORM_FILE_EXT, pSkipped) then
+      if RefuseTable(pRepo, T, ORM_INTF_PREFIX + OrmIdentifier(T) + ORM_FILE_EXT, pSkipped) then
         Continue;
       Intf.Clear;
       Pas.Clear;
@@ -8401,7 +8515,7 @@ begin
       PlanEnumHelperUnit(Gen, pCodeDir, L);
     { 2.7 ORMBIN27: the base units of the row classes, on request }
     if (L.Count > 0) and (ofoPublicBase in pForm) then
-      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], L, pSkipped);
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pCodeDir], pResolver, L, pSkipped);
     { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the units register nothing; one design-time unit + package do. 2.7: not with the
       public base units, a new project has no Tool Palette page for its rows }
     if (L.Count > 0) and (ofoPublicBase not in pForm) then

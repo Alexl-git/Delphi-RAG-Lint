@@ -872,6 +872,8 @@ begin
     for T in CheckedTables(Gen, pTables) do
     begin
       FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + OrmIdentifier(T) + TEST_FILE_EXT);
+      if RefuseTable(pRepo, T, FileName, pSkipped) then
+        Continue;
       Gen.LoadTable(T);  // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-04 v166 ORMT2-C (re-stamped v167 ORM167): one LoadTable per --table is the generator's unit of work (PlanGenOrm / PlanUpdateOrm load the same way); BinFields is built from the field list LoadTable fills
       Fields:= Gen.BinFields;
       Unstreamed:= '';

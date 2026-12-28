@@ -1340,6 +1340,8 @@ uses
   DLT.V311orm.BaseUnits in 'areas\v311orm\DLT.V311orm.BaseUnits.pas',
   DLT.V311orm.Lint in 'areas\v311orm\DLT.V311orm.Lint.pas',
   DLT.V311orm.Hand in 'areas\v311orm\DLT.V311orm.Hand.pas',
+  DLT.V311orm.Keys in 'areas\v311orm\DLT.V311orm.Keys.pas',
+  DLT.V311orm.Copies in 'areas\v311orm\DLT.V311orm.Copies.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',

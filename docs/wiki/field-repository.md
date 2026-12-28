@@ -223,7 +223,9 @@ class column it does not own (`TPicture`) is copied by reference. `Assign(const 
 skipped, a nil `Value` raises as before); a stream source keeps its Position and the copy ends at Position 0. Only the
 property setters still share an object. Order for existing
 units: `update-orm`, build, then `upgrade-orm-headers`; commit both. `update-orm` on a unit that has not been upgraded yet
-still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. A table with a column named `SOURCE` / `DEST`
+still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. Since 2.11 a unit whose
+old Assign or AssignTo stays (hand code in the region, a refused table) is named in the output: `TmcX.Assign copies the object onto itself, ...`;
+and a column with a dollar sign in its name no longer makes `update-orm` take the old form for hand code. A table with a column named `SOURCE` / `DEST`
 needs `upgrade-orm-headers` first (`update-orm` skips such a unit and says so).
 
 **AssignI is now an overload of Assign (1.54).** `i<T>.PAS` declares `procedure Assign(const IValue: Imc<T>);` and
@@ -358,7 +360,18 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **A computed column** (`COMPUTED BY`) is read, not saved.
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
 - **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
+- **An identity column `GENERATED ALWAYS`** is saved with `OVERRIDING SYSTEM VALUE`, so the number the object has is stored. Until 2.10
+  Firebird refused every save of such a table. A number you assign yourself does not move the sequence of the column on.
+- **A key only the repository knows** (the table has no primary key, or one of other columns) is named with `MATCHING`. Until 2.10
+  Firebird refused the save of a table without a primary key, and with another primary key it looked for the row by that one. The
+  repository must hold the constraints of the database (`seed-fb`, `refresh-schema`).
+- **`TIME WITH TIME ZONE` is refused** by `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests`: FireDAC reads and stores
+  such a value without its zone. Make the column a `TIMESTAMP WITH TIME ZONE` or a `TIME`, or leave it out of the units: set
+  `FIELD_KIND` of its row in `DL_FIELDS_INFO` to NULL (`refresh-schema` and an import set it to 1 again). The other tables of the run are written; units that exist are left unchanged.
 - **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
+  A time stamp has its milliseconds and its offset, a floating-point number all its digits. A text key with `|`, the separator of the key
+  text, is refused with a message, because the server would read a shorter key and find another row. `KeyPayload` of a `_CLIENT`
+  unit stands outside the regions, so `update-orm` does not change it: run `gen-dataservice` again for these units.
 - **Letters of every alphabet are kept**, as values and in keys, when the connection has `CharacterSet=UTF8`; the generated units need
   that setting. With another character set the driver refuses to save a text BLOB (FireDAC -338).
 
@@ -457,8 +470,10 @@ with what Delphi comes with:
 | `iLoggingServiceP` | the log interface and `TLastErrorLog`, which keeps the last failure | `gen-dataservice` |
 | `uMicThreadStorage` | `TMicThreadStorage`: one connection with its transactions | `gen-dataservice` |
 
-They are yours: a unit that exists is never changed. The option means `--stream-form binary` and `--save-form current`
-(a time stamp without a value is stored as NULL). It writes no `_CLIENT` unit, no Spring4D registration unit and no
+They are yours: a unit that exists is never changed. With `--db <project index>` a unit in any other folder counts as
+existing too (2.11), and the output says where it is. The option means `--stream-form binary` and `--save-form current`
+(a time stamp without a value is stored as NULL). Since 2.11 an explicit `--save-form legacy` is kept, with a warning: that form ends in
+an error for a time stamp without a value unless `--timestamp-bind` names a routine. It writes no `_CLIENT` unit, no Spring4D registration unit and no
 design-time package, and `--client-dir` is not needed. `--save --apply` stores it as the repository setting `base_units`;
 `off` clears it.
 

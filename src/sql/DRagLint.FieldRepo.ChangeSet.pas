@@ -149,7 +149,8 @@ function SelectChanges(const pSet: TFrChangeSet; const pLines: TArray<string>): 
 
 /// <summary>The itemised log line of an applied change (FU-9).</summary>
 /// <param name="pChange">The applied change.</param>
-/// <returns>`replacing &lt;old&gt; with &lt;new&gt;` (ASCII-escaped like the text rendering).</returns>
+/// <returns>`replacing &lt;old&gt; with &lt;new&gt;` (ASCII-escaped like the text rendering). 2.11: for a new row or an empty old
+/// value `replacing nothing with &lt;new&gt; in &lt;target&gt; &lt;prop&gt;`; an empty new value is `nothing` too.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.ApplyDfmRead (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
@@ -172,6 +173,7 @@ const
   DIR_NAMES: array[TFrDirection] of string = ('db-to-repo', 'repo-to-db', 'dfm-to-repo', 'repo-to-dfm', 'orm-to-repo');
   SELECT_ALL = 'all';
   COMMENT_PREFIX = '#';
+  NOTHING = 'nothing';
   ASCII_LAST = $7E;
   ASCII_FIRST = $20;
   HEX_DIGITS = 4;
@@ -335,7 +337,12 @@ end;
 
 function ApplyLogLine(const pChange: TFrChange): string;
 begin
-  Result := 'replacing ' + EscapeValue(pChange.OldValue) + ' with ' + EscapeValue(pChange.NewValue);
+  if (pChange.OldValue <> '') and (pChange.NewValue <> '') then
+    Exit('replacing ' + EscapeValue(pChange.OldValue) + ' with ' + EscapeValue(pChange.NewValue));
+  Result := Format('replacing %s with %s in %s', [if pChange.OldValue = '' then NOTHING else EscapeValue(pChange.OldValue),
+    if pChange.NewValue = '' then NOTHING else EscapeValue(pChange.NewValue), pChange.Target]);
+  if pChange.Prop <> '' then
+    Result := Result + ' ' + pChange.Prop;
 end;
 
 end.

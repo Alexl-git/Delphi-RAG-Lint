@@ -70,6 +70,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Generated ORM units keep every value.** Borders of all numeric types, DECFLOAT, dates from year 1 to 9999, long texts and BLOBs survive save, stream and load; a value the column cannot hold is refused with the name of the column. Computed columns are not saved, tables without a key are inserted, keys can have any type.
 - **They have no lint finding** of any rule, on or off by default, except what the schema causes. With `--begin-end on` they are clean under all rules, without it under the default set. Hand code stays.
 - `gen-orm --db` checks the base units in any folder the index knows. The client registration unit has a name that compiles.
+- **Save works for more tables:** with an identity column `GENERATED ALWAYS`, and when only the repository knows the key. Until 2.10 Firebird refused the first, and a table without a primary key could not be saved.
+- `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests` refuse a table with a `TIME WITH TIME ZONE` column and name the ways out. Until 2.10 the zone was lost without a word.
+- The key text of a `_CLIENT` unit keeps the milliseconds of a time stamp and all digits of a floating-point key; a text key with `|` is refused. Until 2.10 such a key named no row or another row. Run `gen-dataservice` again for these units.
+- `update-orm` repairs the old `Assign` of a table with a dollar sign in a column name, and names a class whose kept `Assign` or `AssignTo` copies the object onto itself.
+- `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.

@@ -1792,8 +1792,8 @@
     "version": "2.8.0"
   },
   "features/v170-sonar-crypto.md": {
-    "hash": "dab914b604d6cdf458f23ff83aa57fd8d04bd838ec025382cebf2fac001b6ed3",
-    "version": "2.9.0"
+    "hash": "ab6e08f86698791a788461e915e17ec901620be1a108c651c103201c76e92cbb",
+    "version": "2.10.0"
   },
   "features/v200-access-rules.md": {
     "hash": "998b81d570e67aa5f1b4d99cce90db5d63ba31fe62f0b34fa623f98264ae95ec",

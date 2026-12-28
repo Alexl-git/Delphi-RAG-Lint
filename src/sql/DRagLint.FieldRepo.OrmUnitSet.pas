@@ -107,6 +107,16 @@ function OrmGoneMembers(const pDrafts: TArray<TOrmRegionDraft>; const pUnitTexts
 /// </remarks>
 procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegionIds: TArray<string>; pOut: TStrings);
 
+/// <summary>Names the columns whose Assign or AssignTo still copies the object onto itself, the form TableTools wrote: the other object gets
+/// nothing.</summary>
+/// <param name="pFile">Full path of the class unit, for the message.</param>
+/// <param name="pText">The unit as it is after the run.</param>
+/// <param name="pIdent">Table identifier: Tmc&lt;pIdent&gt; is the class.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line per method with such a column; nothing when there is none. Not cleared.</param>
+/// <remarks>Such a line is fX:= X; in Assign and X:= fX; in AssignTo, with or without the old 'with' around it. update-orm writes the right form
+/// into every region it may write; what is named here stands in a region it kept.</remarks>
+procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
+
 type
   /// <summary>Finds hand-written code that uses a member the generated units no longer declare.</summary>
   /// <remarks>
@@ -665,6 +675,37 @@ begin
   var LineNo: Integer:= Copy(Code, 1, Method.Index).CountChar(#10) + 1;
   pOut.Add(Format('%s%s(%d): Initialize of %s does not set %s: an object that is used again keeps the old value there; region 3 was left as it is, '
     + 'so set each field by hand or settle what is skipped for this table', [ORM_HAND_CODE_PREFIX, pFile, LineNo, ClassId, string.Join(', ', Missing)]));
+end;
+
+procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
+type
+  TCopyMethod = record
+    Name, RegionId, Pattern: string;
+  end;
+const
+  COPY_METHODS: array [0 .. 1] of TCopyMethod = (
+    (Name: 'Assign'; RegionId: '4'; Pattern: '(?im)^[ \t]*f(\w+)[ \t]*:=[ \t]*&?\1[ \t]*;'),
+    (Name: 'AssignTo'; RegionId: '6'; Pattern: '(?im)^[ \t]*&?(\w+)[ \t]*:=[ \t]*f\1[ \t]*;'));
+  { the method up to the next method of a class; %0:s = the class, %1:s = the method }
+  PAT_METHOD_OF = '(?ims)^[ \t]*procedure\s+%0:s\.%1:s\s*\(\s*\w+\s*:\s*(?:System\.Classes\.)?TPersistent\s*\).*?' +
+    '(?=^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+\w+\.|\z)';
+begin
+  var Code: string:= CodeOnly(pText);
+  var ClassId: string:= 'Tmc' + pIdent;
+  for var Copying: TCopyMethod in COPY_METHODS do
+  begin
+    var Method: TMatch:= TRegEx.Match(Code, Format(PAT_METHOD_OF, [ClassId, Copying.Name]));
+    if not Method.Success then
+      Continue;
+    var Columns: TArray<string>:= nil;
+    for var Line: TMatch in TRegEx.Matches(Method.Value, Copying.Pattern) do
+      Columns:= Columns + [Line.Groups[1].Value];
+    if Columns = nil then
+      Continue;
+    pOut.Add(Format('%s%s(%d): %s.%s copies the object onto itself, the other object does not get %s: region %s was left as it is, so '
+      + 'settle what is skipped for this table or let --overwrite-edited %6:s write the region', [ORM_HAND_CODE_PREFIX, pFile,
+      Copy(Code, 1, Method.Index).CountChar(#10) + 1, ClassId, Copying.Name, string.Join(', ', Columns), Copying.RegionId]));
+  end;
 end;
 
 { TOrmHandCodeScan }
