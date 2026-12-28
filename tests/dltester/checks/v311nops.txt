@@ -1,0 +1,10 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TV311AtomsTest.ARunWithoutAtomsIsNotGreen
+TV311AtomsTest.AWindowTestAsksFirst
+TV311AtomsTest.OnlyNamesOfEndedProgramsGo
+TV311BeepsTest.ABeepOfAStartedProgramIsSwallowed
+TV311BeepsTest.ABeepOfTheTesterIsSwallowed
+TV311BeepsTest.AMessageBoxOfAStartedProgramIsSwallowed
+TV311BeepsTest.AnAnnouncedSoundIsCounted
+TV311BeepsTest.NoTestSendsAClickTheKernelRingsFor
