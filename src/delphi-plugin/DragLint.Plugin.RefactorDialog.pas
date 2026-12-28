@@ -950,8 +950,7 @@ begin
       FHunkMemo.Lines.Text:= pOutput;
       var Note: string:= '';
       if Assigned(FOnApplied) then Note:= FOnApplied(pExitCode, pOutput, Files);
-      FBanner.Caption:= (if pExitCode = 0 then 'Applied.' else Format('Apply ended with exit code %d -- see the output.', [pExitCode]))
-        + (if Note <> '' then ' ' + Note else '');
+      FBanner.Caption:= ApplyBanner(pExitCode, pOutput) + (if Note <> '' then ' ' + Note else '');
       UpdateApplyEnabled;
     end);
 end;

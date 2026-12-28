@@ -62,6 +62,8 @@ type
     procedure AddNamed(const pHeading: string; const pItems: TArray<string>);
     procedure AddGaps;
     procedure AddNotJudged;
+    procedure AddPossible(const pForm: TFormCheckForm);
+    procedure AddOtherPossible;
     procedure AddRules;
   public
     constructor Create(const pReport: TFormCheckReport; pOnly: Integer);
@@ -106,11 +108,14 @@ begin
       if Finding.Change = FORM_CHANGE_NEW then
         Inc(Made);
   end;
+  var Possible:= if FOnly = ALL_FORMS then FReport.PossibleCount else Length(FReport.Forms[FOnly].Possible);
   Result:= Counted(Count, 'finding', 'findings');
   if FReport.WhatIf <> nil then
     Result:= Result + Format(' (%d new)', [Made]);
   if not IsAlone then
     Result:= Result + ' in ' + Counted(Length(FReport.Forms), 'form', 'forms');
+  if Possible > 0 then
+    Result:= Result + '; ' + Counted(Possible, 'possible place', 'possible places') + ' to look at yourself';
 end;
 
 procedure TFormCheckPage.AddWhatIf;
@@ -166,6 +171,37 @@ begin
   FText.Append('</ul>');
 end;
 
+{ Closed at first: these are no findings. }
+procedure TFormCheckPage.AddPossible(const pForm: TFormCheckForm);
+begin
+  if pForm.Possible = nil then
+    Exit;
+  FText.AppendFormat('<details><summary><b>Possible, look yourself (%d)</b></summary><ul>', [Length(pForm.Possible)]);
+  for var Place in pForm.Possible do
+    FText.AppendFormat('<li>%s <i>Not certain: %s.</i> <span class="rule">%s, <a href="%s">line %d</a></span></li>' + LF, [HtmlEscape(Place.Message), HtmlEscape(Place.Why),
+      HtmlEscape(Place.Rule), RowHref(pForm.Path, Place.Line), Place.Line]);
+  FText.Append('</ul></details>');
+end;
+
+{ The forms without findings have no section of their own. }
+procedure TFormCheckPage.AddOtherPossible;
+begin
+  if FOnly <> ALL_FORMS then
+    Exit;
+  var IsFirst:= True;
+  for var Form in FReport.Forms do
+    if (Form.Findings = nil) and (Form.Pictures = nil) and (Form.Possible <> nil) then
+    begin
+      if IsFirst then
+        FText.Append('<section><h2>Possible, on forms without findings</h2>');
+      IsFirst:= False;
+      FText.Append('<p>').Append(HtmlEscape(Form.Name)).Append('</p>');
+      AddPossible(Form);
+    end;
+  if not IsFirst then
+    FText.Append('</section>' + LF);
+end;
+
 procedure TFormCheckPage.AddForm(pIndex: Integer);
 begin
   var Form:= FReport.Forms[pIndex];
@@ -188,6 +224,7 @@ begin
     FText.Append('<p>No findings.</p>');
   AddLines('No longer a finding', Form.Gone);
   AddLines('Notes', Form.Notes);
+  AddPossible(Form);
   AddLines('Not judged', Form.NotJudged);
   FText.Append('</div></div></section>' + LF);
 end;
@@ -251,6 +288,7 @@ begin
       AddForm(I);
   AddGaps;
   AddNamed('Notes', FReport.Notes);
+  AddOtherPossible;
   AddNotJudged;
   AddRules;
   FText.Append('</main></body></html>' + LF);
