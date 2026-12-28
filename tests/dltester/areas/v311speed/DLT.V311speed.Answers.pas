@@ -170,11 +170,13 @@ begin
   Put('src\UF.dfm', 'object Form1: TForm1~  Caption = ''F''~  object Button1: TButton~    Left = 8~    Top = 8~    Width = 75~    Height = 25~' +
     '    Caption = ''Button1''~  end~end~');
   Put('src\UF.pas', 'unit UF;~interface~uses Classes, Forms, StdCtrls, UA;~type~  TForm1 = class(TForm)~    Button1: TButton;~  private~' +
-    '    FOne, FTwo: Integer;~    procedure Lost;~  public~    procedure A;~    procedure B;~  end;~implementation~{$R *.dfm}~' +
+    '    FOne, FTwo: Integer;~    procedure Lost;~  public~    procedure A;~    procedure B;~    function Change: Boolean;~  end;~implementation~{$R *.dfm}~' +
     'procedure TForm1.Lost;~begin~end;~procedure TForm1.A;~label~  Out1;~var~  L: TStringList;~  Total, Never: Integer;~begin~  FOne := 1;~' +
     '  Total := FOne; Writeln(Total);~  L := TStringList.Create;~  L.Add(''select * from ORDERS'');~  goto Out1;~  Out1:~' +
     '  Writeln(''x'');  // dl:ok goto-statement -- no longer here~  Writeln(''y'');  // dl:ok with-statement -- no longer here~end;~' +
-    'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);  // dl:ok writeln-in-gui-app -- still here~  except~  end;~  with Button1 do Caption := ''a'';~end;~end.~');
+    'procedure TForm1.B;~begin~  FTwo := 2;~  try~    Writeln(FTwo);  // dl:ok writeln-in-gui-app -- still here~  except~  end;~  with Button1 do Caption := ''a'';~' +
+    '  if (FTwo > 1) and Change then  // dl:ok side-effect-in-short-circuit -- the rule is off~    FTwo := 3;~end;~' +
+    'function TForm1.Change: Boolean;~begin~  FOne := FOne + 1;~  Result := FOne > 2;~end;~end.~');
 end;
 
 function TDLTV311SpeedTest.LintAll(const pMore: TArray<string>): TDLFindings;
@@ -217,6 +219,7 @@ begin
   var Part: string:= LinesAbout(LintAll(['--rule', RULE_UNUSED]), '');
   Assert.AreEqual(LinesAbout(LintAll([]), RULE_UNUSED), Part);
   Assert.Contains(Part, '"goto-statement"');
+  Assert.Contains(Part, '"side-effect-in-short-circuit"', 'the marker of a rule that is off');
   Assert.IsFalse(Part.Contains('writeln-in-gui-app'), 'a marker that suppresses a finding is called unused: ' + Part);
 end;
 initialization

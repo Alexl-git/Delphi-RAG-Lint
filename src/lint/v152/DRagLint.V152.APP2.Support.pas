@@ -270,7 +270,8 @@ begin
   Result.Count:= Length(Lines);
   Result.Lines:= nil;
   for I:= 0 to High(Lines) do
-    if ((Pos('(', Lines[I]) > 0) or (Pos('.', Lines[I]) > 0)) and not Trim(Lines[I]).StartsWith('//') and ARe.IsMatch(Lines[I]) then  { every dialog call has one of the two } Result.Lines:= Result.Lines + [I + 1];
+    if ((Pos('(', Lines[I]) > 0) or (Pos('.', Lines[I]) > 0)) and not Trim(Lines[I]).StartsWith('//') and ARe.IsMatch(Lines[I]) then { every dialog call has one of the two }
+      Result.Lines:= Result.Lines + [I + 1];
   ACache.Add(APath, Result);
 end;
 

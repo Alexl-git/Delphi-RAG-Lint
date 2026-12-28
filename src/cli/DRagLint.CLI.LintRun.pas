@@ -2670,6 +2670,72 @@ begin
   end;
 end;
 
+{ The same for a document that comes in pieces: a report of half a gigabyte is never one string. }
+procedure EmitFindingsPieces(const AArgs: TArgs; const ASource: TTextSource);
+begin
+  if AArgs.Output = '' then
+  begin
+    ASource(procedure(const APiece: string) begin Write(APiece); end);
+    Writeln;
+    Exit;
+  end;
+  WriteOutputFile(AArgs.Output, procedure(const AEmit: TTextEmit)
+    begin
+      ASource(AEmit);
+      AEmit(sLineBreak);
+    end);
+  Writeln(ErrOutput, 'drag-lint: findings written to ' + AArgs.Output);
+end;
+
+type
+  { A JSON array written row by row: the text JsonDocText gives for the whole array, without the array. }
+  TJsonRowWriter = class
+  strict private
+    FEmit: TTextEmit;
+    FRows: Integer  ;
+  public
+    constructor Create(const AEmit: TTextEmit);
+    { Writes ARow and frees it. }
+    procedure Add(ARow: TJSONObject);
+    procedure Finish;
+  end;
+
+constructor TJsonRowWriter.Create(const AEmit: TTextEmit);
+begin
+  inherited Create;
+  FEmit:= AEmit;
+end;
+
+procedure TJsonRowWriter.Add(ARow: TJSONObject);
+const
+  OPENING = '[' + sLineBreak;
+  CLOSING = sLineBreak + ']';
+begin
+  var One: TJSONArray:= TJSONArray.Create;
+  try
+    One.AddElement(ARow);
+    var Text: string:= JsonDocText(One);
+    FEmit((if FRows = 0 then OPENING else ',' + sLineBreak) + Copy(Text, Length(OPENING) + 1, Length(Text) - Length(OPENING) - Length(CLOSING)));
+    Inc(FRows);
+  finally
+    One.Free;
+  end;
+end;
+
+procedure TJsonRowWriter.Finish;
+begin
+  if FRows > 0 then
+  begin
+    FEmit(sLineBreak + ']');
+    Exit;
+  end;
+  var Empty: TJSONArray:= TJSONArray.Create;
+  try
+    FEmit(JsonDocText(Empty));
+  finally
+    Empty.Free;
+  end;
+end;
 { The text answer of lint and lint-project: one line per finding, then the count. It goes where EmitFindingsDoc puts the
   document; until 2.9 --output was ignored without --json. }
 function FindingsTextEmitter(const AArgs: TArgs): TProc<TArray<TLintFinding>>;
@@ -4203,38 +4269,40 @@ begin
   if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, SarifWithNotifications(DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints), NoticeRows))
   else if AArgs.AsJson or SameText(AArgs.Format, 'json') then
   begin
-    JArr:= TJSONArray.Create;
-    try
-      for F in Survivors do
+    EmitFindingsPieces(AArgs, procedure(const AEmit: TTextEmit)
+    begin
+      var Rows: TJsonRowWriter:= TJsonRowWriter.Create(AEmit);
+      try
+      for var Item: TLintFinding in Survivors do
       begin
-        JObj:= TJSONObject.Create;
-        JObj.AddPair('rule'      , F.RuleId  );
-        JObj.AddPair('severity'  , F.Severity);
-        JObj.AddPair('file_path' , F.FilePath);
-        JObj.AddPair('start_line', TJSONNumber.Create(F.StartLine));
-        JObj.AddPair('start_col' , TJSONNumber.Create(F.StartCol ));
-        JObj.AddPair('end_line'  , TJSONNumber.Create(F.EndLine  ));
-        JObj.AddPair('end_col'   , TJSONNumber.Create(F.EndCol   ));
-        JObj.AddPair('message' , F.Message );
+        var JObj: TJSONObject:= TJSONObject.Create;
+        JObj.AddPair('rule'      , Item.RuleId  );
+        JObj.AddPair('severity'  , Item.Severity);
+        JObj.AddPair('file_path' , Item.FilePath);
+        JObj.AddPair('start_line', TJSONNumber.Create(Item.StartLine));
+        JObj.AddPair('start_col' , TJSONNumber.Create(Item.StartCol ));
+        JObj.AddPair('end_line'  , TJSONNumber.Create(Item.EndLine  ));
+        JObj.AddPair('end_col'   , TJSONNumber.Create(Item.EndCol   ));
+        JObj.AddPair('message' , Item.Message );
         { Only for the whole-routine metric rules, and only when measured: an
           absent key says "this rule has no metric", which a 0 would not. }
-        if F.Metric > 0 then JObj.AddPair('metric', TJSONNumber.Create(F.Metric));
+        if Item.Metric > 0 then JObj.AddPair('metric', TJSONNumber.Create(Item.Metric));
         { E18 T15b: the verb that fixes it (per-file circular-uses); absent = no such verb }
-        if F.FixHint <> '' then JObj.AddPair('fix_hint', F.FixHint);
+        if Item.FixHint <> '' then JObj.AddPair('fix_hint', Item.FixHint);
         var CompLb: TComplianceLabels;
-        CompTbl.TryGet(F.RuleId, CompLb);
+        CompTbl.TryGet(Item.RuleId, CompLb);
         if not CompLb.IsEmpty or (Length(CompLb.Owasp) > 0) then JObj.AddPair('compliance', ComplianceToJson(CompLb, False));
-        if Length(F.Path) > 0 then JObj.AddPair('path', TaintPathToJson(F.Path));
+        if Length(Item.Path) > 0 then JObj.AddPair('path', TaintPathToJson(Item.Path));
         { TAINTDEDUP 1.52: every distinct path into this sink (shortest first) when there is more than one }
-        if Length(F.Paths) > 1 then
+        if Length(Item.Paths) > 1 then
         begin
           var JPaths: TJSONArray:= TJSONArray.Create;
-          for var OnePath: TArray<TLintLocation> in F.Paths do JPaths.AddElement(TaintPathToJson(OnePath));
+          for var OnePath: TArray<TLintLocation> in Item.Paths do JPaths.AddElement(TaintPathToJson(OnePath));
           JObj.AddPair('paths', JPaths);
         end;
-        if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
-        if F.Certainty <> '' then JObj.AddPair('certainty', F.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
-        JArr.AddElement(JObj);
+        if Item.Via <> '' then JObj.AddPair('via', Item.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
+        if Item.Certainty <> '' then JObj.AddPair('certainty', Item.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
+        Rows.Add(JObj);
       end;
       { 2.4 META24: the notices stay out of the array (--notices-file); --notices-in-findings restores the 2.3 shape,
         without the kind member a 2.3 consumer never saw. The census, own-filter and run rows were built once above. }
@@ -4243,18 +4311,19 @@ begin
         begin
           var Copy23: TJSONObject:= TJSONObject(LegacyRow.Clone);
           Copy23.RemovePair('kind').Free;
-          JArr.AddElement(Copy23);
+          Rows.Add(Copy23);
         end
       else { 2.7 LOCK27: a file that was not read is in the document itself, with its kind member }
         for var UnreadRow: TJSONObject in UnreadableNoteRows + RuleSkipRows do
         begin
           MarkNoticeRow(UnreadRow);
-          JArr.AddElement(UnreadRow);
+          Rows.Add(UnreadRow);
         end;
-      EmitFindingsDoc(AArgs, JsonDocText(JArr));
-    finally
-      JArr.Free;
-    end; // try
+      Rows.Finish;
+      finally
+        Rows.Free;
+      end; // try
+    end);
   end // if
   else if Assigned(AEmitText) then
   begin
@@ -8146,7 +8215,15 @@ begin
   Result:= LintRuleWants(ANarrow, LINT_GATE_PROJECT_RULES);
   GProjectRulesSkipped:= 0;
   if Result and (ANarrow = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
-    Result:= ProjectRulesKept(AKept, AOptIn, ARules);
+    Result:= ProjectRulesKept(AKept, AOptIn, ARules)
+  else if Result and ANarrow.Contains(',') then
+  begin { 2.11: the rules a marker names are in the list too, and Run takes a listed id for one the user asked for }
+    var Due: string:= '';
+    for var Id: string in ARules.Split([',']) do
+      if not MatchText(Id, PROJECT_RULES_OPTIN_GATED) or MatchText(Id, AOptIn) then Due:= (Due + ',' + Id).TrimLeft([',']);
+    ARules:= Due;
+    Result:= Due <> '';
+  end;
 end;
 
 { The project-wide rules of a lint-all; AOptIn and ARules as ProjectRulesWanted gave them.
