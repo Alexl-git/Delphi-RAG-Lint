@@ -122,7 +122,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.RegularExpressions
+  DRagLint.Core.Encoding, System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.V151.Dfm.Common
   , DRagLint.V151.DFMA.Support
   , DRagLint.V152.UNCONN.Support

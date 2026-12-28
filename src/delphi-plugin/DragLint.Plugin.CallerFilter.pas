@@ -192,11 +192,11 @@ begin
 
   if Length(Mine) > 0 then
   begin
-    for I:= 0 to High(ANameRows) do
+    for var Current in ANameRows do
       for var Elem in Mine do
-        if SameCallSite(ANameRows[I], Elem) then
+        if SameCallSite(Current, Elem) then
         begin
-          AppendUnique(Acc, ANameRows[I]);
+          AppendUnique(Acc, Current);
           Break;
         end;
     { No name row covered them -- show the resolved rows rather than nothing.

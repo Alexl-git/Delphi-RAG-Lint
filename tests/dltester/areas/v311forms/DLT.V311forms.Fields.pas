@@ -229,7 +229,9 @@ begin
   try
     var Items:= Doc.GetValue<TJSONArray>('forms[0].not_judged');
     Assert.IsTrue(Items.Count > 0);
-    Assert.Contains(Items.ToJSON, 'NoFont');
+    { a text that would be cut with the font Windows takes instead is a possible place, with the same reason }
+    Assert.DoesNotContain(Items.ToJSON, 'NoFont');
+    Assert.Contains(Doc.GetValue<TJSONArray>('forms[0].possible').ToJSON, WHY);
     Assert.DoesNotContain(Items.ToJSON, 'FourButton');
   finally
     Doc.Free;

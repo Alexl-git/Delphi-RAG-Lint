@@ -84,11 +84,11 @@ autotest__run_expr_bare_call_refs	<*> is NOT called dead	TDLT2fExprBareCallRefsT
 autotest__run_expr_bare_call_refs	a genuinely uncalled export IS still reported	TDLT2fExprBareCallRefsTest.UncalledStillReported	exe	check-for-check
 autotest__run_duplicate_unit_on_search_path	index exits 0	TDLT2fDuplicateUnitOnSearchPathTest.IndexExitsZero	exe	check-for-check
 autotest__run_duplicate_unit_on_search_path	positive: a\uDup.pas flagged	TDLT2fDuplicateUnitOnSearchPathTest.FirstDuplicateFlagged	exe	check-for-check
-autotest__run_duplicate_unit_on_search_path	positive: b\uDup.pas flagged	TDLT2fDuplicateUnitOnSearchPathTest.SecondDuplicateFlagged	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	positive: b\uDup.pas flagged	TDLT2fDuplicateUnitOnSearchPathTest.SecondDuplicateNotRepeated	exe	check-for-check
 autotest__run_duplicate_unit_on_search_path	message names the other file	TDLT2fDuplicateUnitOnSearchPathTest.MessageNamesOtherFile	exe	check-for-check
 autotest__run_duplicate_unit_on_search_path	severity is warning	TDLT2fDuplicateUnitOnSearchPathTest.SeverityIsWarning	exe	check-for-check
 autotest__run_duplicate_unit_on_search_path	negative: unique stem uUnique.pas not flagged	TDLT2fDuplicateUnitOnSearchPathTest.UniqueStemNotFlagged	exe	check-for-check
-autotest__run_duplicate_unit_on_search_path	only the two duplicate files are reported	TDLT2fDuplicateUnitOnSearchPathTest.OnlyTwoDuplicatesReported	exe	check-for-check
+autotest__run_duplicate_unit_on_search_path	only the two duplicate files are reported	TDLT2fDuplicateUnitOnSearchPathTest.OneFindingForThePair	exe	check-for-check
 autotest__run_exception_facts	index exits 0	TDLT2fExceptionFactsTest.IndexExitsZero	exe	check-for-check
 autotest__run_exception_facts	A. --target TypeFacts.Stamp: exact rows (<*>)	TDLT2fExceptionFactsTest.StampExactRows	exe	check-for-check
 autotest__run_exception_facts	A. count field equals the rows	TDLT2fExceptionFactsTest.StampCountEqualsRows	exe	check-for-check

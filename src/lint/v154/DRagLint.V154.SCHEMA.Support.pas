@@ -115,6 +115,7 @@ function CheckForm(const ACtx: TV151FileCtx; const AFacts: ISchemaFacts): TArray
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Sql.WideBind,
   System.SysUtils
   , System.IOUtils
@@ -123,7 +124,7 @@ uses
   , System.Math
   , System.Classes
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , Winapi.Windows
   , FireDAC.Comp.Client
   , FireDAC.Stan.Error
@@ -444,7 +445,7 @@ end;
 
 function IsPlainName(const AName: string): Boolean;
 begin
-  Result:= IsValidIdent(AName.Replace('$', '_'));
+  Result:= HasNameForm(AName.Replace('$', '_'));
 end;
 
 { Select items and INSERT columns that a known table does not have, as one finding. }

@@ -171,26 +171,38 @@ begin
   Result:= '';
   var LineComment: TRegEx:= TRegEx.Create('(^|\s)//.*$');
   var OwnPattern: TRegEx:= TRegEx.Create(OWN);
+  var OwnRegEx: TRegEx:= TRegEx.Create('\bTRegEx\s*\.');
+  var HasAlias: Boolean:= pText.Contains('DRagLint.Core.NameRegEx'); { there TRegEx is TNameRegEx }
   for var Line: string in pText.Replace(#13, '').Split([#10]) do
   begin
     var Code: string:= LineComment.Replace(Line, '');
+    if HasAlias then Code:= OwnRegEx.Replace(Code, '');
     if not Code.Contains('NamePattern(') and OwnPattern.IsMatch(Code) then Exit(Line.Trim);
   end;
 end;
 
 procedure TDLV311NamesTest.Sources_UseTheCommonCheck;
+const
+  { these sets are no names of the source: keywords of SQL, ids of a drawing, the letters a set of SQL-safe characters may have; the marker hash
+    may not change, and knows the other letters already, as FontCode does; the last four only write about TRegEx in a text or a comment }
+  OTHER_SETS: array[0..8] of string = ('DRagLint.Lint.IndexRuleRun.pas', 'DRagLint.Graph.Rationale.pas', 'DRagLint.Lint.TaintRules.pas', 'DRagLint.Lint.MarkerHash.pas', 'DRagLint.Report.FontCode.pas',
+    'DRagLint.Lint.RuleCatalog.pas', 'DRagLint.V156.TAINTEXC.pas', 'DRagLint.V210.RegexInLoop.pas', 'DRagLint.V300.RegexPerCall.pas');
 begin
   { positive control: each of the three shapes is seen, the allowed ones are not }
   Assert.AreNotEqual('', OwnCheck('  if TRegEx.IsMatch(S, ''\bX\b'') then'));
   Assert.AreNotEqual('', OwnCheck('  while CharInSet(C, [''A''..''Z'', ''a''..''z'', ''0''..''9'', ''_'']) do'));
   Assert.AreNotEqual('', OwnCheck('  if not IsValidIdent(Name) then'));
   Assert.AreEqual('', OwnCheck('  if TNameRegEx.IsMatch(S, ''\bX\b'') and IsNameChar(C) then // TRegEx.IsMatch'));
-  var Paths: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('src\refactor'), '*.pas') + TDirectory.GetFiles(TDLPaths.Repo('src\report'), 'DRagLint.Report.Cycle*.pas') +
-    TDirectory.GetFiles(TDLPaths.Repo('src\lint\fixers'), '*.pas') + [TDLPaths.Repo('src\cli\DRagLint.CLI.CycleFix.pas')];
-  Assert.IsTrue(Length(Paths) > 50, 'the units are there');
+  Assert.AreEqual('', OwnCheck('uses System.RegularExpressions, DRagLint.Core.NameRegEx;'#10'  if TRegEx.IsMatch(S, ''\bX\b'') then'));
+  Assert.AreNotEqual('', OwnCheck('uses DRagLint.Core.NameRegEx;'#10'  if TRegEx.IsMatch(S, X) or not IsValidIdent(Name) then'));
+  var Paths: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('src\refactor'), '*.pas') + TDirectory.GetFiles(TDLPaths.Repo('src\report'), '*.pas') +
+    TDirectory.GetFiles(TDLPaths.Repo('src\lsp'), '*.pas') + TDirectory.GetFiles(TDLPaths.Repo('src\diagnostics'), '*.pas') +
+    TDirectory.GetFiles(TDLPaths.Repo('src\lint'), '*.pas', TSearchOption.soAllDirectories) + [TDLPaths.Repo('src\cli\DRagLint.CLI.CycleFix.pas')];
+  Assert.IsTrue(Length(Paths) > 300, 'the units are there');
   var Bad: string:= '';
   for var Path: string in Paths do
   begin
+    if MatchText(ExtractFileName(Path), OTHER_SETS) then Continue;
     var Line: string:= OwnCheck(TFile.ReadAllText(Path));
     if Line <> '' then Bad:= Bad + sLineBreak + ExtractFileName(Path) + ': ' + Line;
   end;

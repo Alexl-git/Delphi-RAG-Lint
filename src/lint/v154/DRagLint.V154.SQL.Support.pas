@@ -100,7 +100,7 @@ uses
   , System.Classes
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , TreeSitter

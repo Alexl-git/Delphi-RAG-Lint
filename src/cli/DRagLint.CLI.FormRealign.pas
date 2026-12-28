@@ -31,7 +31,6 @@ uses
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
-  DRagLint.CLI.Common,
   DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
   DRagLint.Refactor.FormRealign,  // dl:unit DRagLint.Refactor.FormRealign accepted -- the names of these constants belong to that unit

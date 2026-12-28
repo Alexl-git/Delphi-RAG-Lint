@@ -100,9 +100,16 @@ type
     Repaired: Integer;
     /// <summary>The form files with at least one number to change; every one is written by --apply.</summary>
     Files: TArray<string>;
+    /// <summary>The form files that could not be read, or not to their end: nothing was changed in them, or only what was read.</summary>
+    LeftOut: TArray<string>;
     /// <summary>The backups of an --apply run.</summary>
     Backups: TArray<string>;
   end;
+
+/// <summary>The form files of an answer that were left out, for the end of a status line.</summary>
+/// <param name="pAnswer">From RepairAnswerOf.</param>
+/// <returns>'; 2 form file(s) could not be read, or not to the end: A.dfm, B.dfm'; '' for none. The first three are named.</returns>
+function LeftOutText(const pAnswer: TDLRepairAnswer): string;
 
 /// <summary>The command that checks all forms of an index and writes a page for each.</summary>
 /// <param name="pDb">The index.</param>
@@ -141,6 +148,7 @@ implementation
 uses
   System.Generics.Collections,
   System.Generics.Defaults,
+  System.IOUtils,
   System.JSON,
   System.Math,
   System.StrUtils,
@@ -279,7 +287,12 @@ begin
   Result.Name := pItem.GetValue<string>('name', '');
   Result.FileName := pItem.GetValue<string>('file', '');
   Result.Page := pItem.GetValue<string>('page', '');
-  Result.Notes := TextsOf(pItem, 'notes');
+  var Places: TJSONArray;
+  if pItem.TryGetValue<TJSONArray>('possible', Places) then
+    for var Place: TJSONValue in Places do
+      Result.Notes := Result.Notes + [Format('possible, look yourself: line %d %s Not certain: %s', [Place.GetValue<Integer>('line', 0), Place.GetValue<string>('message', ''),
+        Place.GetValue<string>('why', '')])];
+  Result.Notes := Result.Notes + TextsOf(pItem, 'notes');
   for var Gone: string in TextsOf(pItem, 'gone') do
     Result.Notes := Result.Notes + ['no longer a finding: ' + Gone];
   var List: TJSONArray;
@@ -320,6 +333,20 @@ begin
     end));
 end;
 
+function LeftOutText(const pAnswer: TDLRepairAnswer): string;
+const
+  NAMED = 3;
+begin
+  if pAnswer.LeftOut = nil then
+    Exit('');
+  var Names: TArray<string> := nil;
+  for var Path: string in Copy(pAnswer.LeftOut, 0, NAMED) do
+    Names := Names + [TPath.GetFileName(Path)];
+  Result := Format('; %d form file(s) could not be read, or not to the end: %s', [Length(pAnswer.LeftOut), string.Join(', ', Names)]);
+  if Length(pAnswer.LeftOut) > NAMED then
+    Result := Result + Format(' and %d more', [Length(pAnswer.LeftOut) - NAMED]);
+end;
+
 function RepairAnswerOf(pExit: Integer; const pOutput: string): TDLRepairAnswer;
 begin
   Result := Default(TDLRepairAnswer);
@@ -331,6 +358,7 @@ begin
     Result.Findings := Doc.GetValue<Integer>('findings', 0);
     Result.Repaired := Doc.GetValue<Integer>('repaired', 0);
     Result.Backups := TextsOf(Doc, 'backups');
+    Result.LeftOut := TextsOf(Doc, 'not_read') + TextsOf(Doc, 'partly_read');
     var List, Changes: TJSONArray;
     if Doc.TryGetValue<TJSONArray>('forms', List) then
       for var Item: TJSONValue in List do

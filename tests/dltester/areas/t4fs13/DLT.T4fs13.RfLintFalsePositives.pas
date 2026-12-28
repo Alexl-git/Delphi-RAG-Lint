@@ -193,6 +193,7 @@ const
     function F(A: Integer; S: TIntSet): Boolean;
     begin
       Result := not (A in S);
+      if A not in S then Halt;
     end;
     end.
     ''';

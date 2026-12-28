@@ -101,9 +101,9 @@ procedure WithRead;
 var
   R: TRec;
 begin
-  with R.Sub do
+  with R.Sub do // HIT maybe-used-before-assignment
     Writeln(First);
-  Writeln(R.A); // HIT maybe-used-before-assignment
+  Writeln(R.A); // the same local: named in the finding above
 end;
 
 procedure AddressRead;

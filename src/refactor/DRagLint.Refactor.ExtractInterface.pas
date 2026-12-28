@@ -9,7 +9,7 @@ unit DRagLint.Refactor.ExtractInterface;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces;
+  DRagLint.Core.Interfaces;
 
 type
   /// <summary>The flags of one `extract-interface` run.</summary>
@@ -114,6 +114,7 @@ function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArra
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Hash,

@@ -49,6 +49,14 @@ type
     function Id: string;
   end;
 
+  /// <summary>What would be a finding if the form ran as its file says, but code or a text of the program decides about it.</summary>
+  TVisualPossible = record
+    /// <summary>What is wrong with the numbers and texts of the form file.</summary>
+    Finding: TVisualFinding;
+    /// <summary>Why it is not reported as a finding, without a full stop.</summary>
+    Why: string;
+  end;
+
   /// <summary>An object a rule could not judge.</summary>
   TVisualNotJudged = record
     /// <summary>The rule.</summary>
@@ -66,6 +74,7 @@ type
   TVisualLook = class
   strict private
     FFindings: TList<TVisualFinding>;
+    FPossible: TList<TVisualPossible>;
     FNotJudged: TDictionary<string, TVisualNotJudged>;
     FMeasured: TDictionary<Integer, Boolean>;
     class function KeyOf(const pRule: string; pObjNo: Integer): string; static;
@@ -77,6 +86,15 @@ type
     /// <summary>A rule reports a finding.</summary>
     /// <param name="pFinding">The finding.</param>
     procedure Add(const pFinding: TVisualFinding);
+    /// <summary>A rule names a place the user should look at himself. It is never a finding, and two looks are not compared by it.</summary>
+    /// <param name="pFinding">What the form file shows.</param>
+    /// <param name="pWhy">Why that is not certain, without a full stop.</param>
+    procedure AddPossible(const pFinding: TVisualFinding; const pWhy: string);
+    /// <summary>Is there a finding of this rule about the object?</summary>
+    /// <param name="pRule">The rule.</param>
+    /// <param name="pObjNo">TVisualObject.Index.</param>
+    /// <returns>True when Add was called with it.</returns>
+    function HasFinding(const pRule: string; pObjNo: Integer): Boolean;
     /// <summary>A rule says that it cannot judge an object it would look at. Without this a finding that only becomes visible because
     /// the change makes something known would be taken for a new one.</summary>
     /// <param name="pRule">The rule.</param>
@@ -101,6 +119,8 @@ type
     function HasNotJudged(const pItem: TVisualNotJudged): Boolean;
     /// <summary>The findings, in the order they were reported.</summary>
     property Findings: TList<TVisualFinding> read FFindings;
+    /// <summary>The places of AddPossible, in the order they were named.</summary>
+    property Possible: TList<TVisualPossible> read FPossible;
     /// <summary>What could not be judged, by object.</summary>
     /// <returns>Sorted by object and rule.</returns>
     function NotJudged: TArray<TVisualNotJudged>;
@@ -273,6 +293,7 @@ constructor TVisualLook.Create;
 begin
   inherited Create;
   FFindings:= TList<TVisualFinding>.Create;
+  FPossible:= TList<TVisualPossible>.Create;
   FNotJudged:= TDictionary<string, TVisualNotJudged>.Create;
   FMeasured:= TDictionary<Integer, Boolean>.Create;
 end;
@@ -281,6 +302,7 @@ destructor TVisualLook.Destroy;
 begin
   FMeasured.Free;
   FNotJudged.Free;
+  FPossible.Free;
   FFindings.Free;
   inherited;
 end;
@@ -293,6 +315,22 @@ end;
 procedure TVisualLook.Add(const pFinding: TVisualFinding);
 begin
   FFindings.Add(pFinding);
+end;
+
+procedure TVisualLook.AddPossible(const pFinding: TVisualFinding; const pWhy: string);
+begin
+  var Item: TVisualPossible;
+  Item.Finding:= pFinding;
+  Item.Why:= pWhy;
+  FPossible.Add(Item);
+end;
+
+function TVisualLook.HasFinding(const pRule: string; pObjNo: Integer): Boolean;
+begin
+  Result:= False;
+  for var Finding in FFindings do
+    if (Finding.ObjNo = pObjNo) and SameText(Finding.Rule, pRule) then
+      Exit(True);
 end;
 
 procedure TVisualLook.AddNotJudged(const pRule: string; const pObj: TVisualObject; const pWhy: string);

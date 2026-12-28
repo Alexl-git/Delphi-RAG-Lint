@@ -228,7 +228,7 @@ uses
   , System.StrUtils
   , System.Math
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.CommentBlock

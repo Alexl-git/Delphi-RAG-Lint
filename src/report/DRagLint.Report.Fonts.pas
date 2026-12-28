@@ -187,7 +187,7 @@ uses
 , System.Math
 , System.Generics.Collections
 , System.Generics.Defaults
-, System.RegularExpressions
+, System.RegularExpressions, DRagLint.Core.NameRegEx
 , Winapi.Windows
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model

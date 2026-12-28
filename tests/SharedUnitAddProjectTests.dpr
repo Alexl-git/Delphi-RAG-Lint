@@ -9,7 +9,9 @@ uses
   DRagLint.Lint.SharedUnit,
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Lint.ReviewMarker in '..\src\lint\DRagLint.Lint.ReviewMarker.pas',
-  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas';
+  DRagLint.Core.FormText in '..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas';
 
 var
   GFailed: Integer = 0;

@@ -21,7 +21,6 @@ unit DRagLint.Project.DefineProfile;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Preprocess.Types;
 
@@ -240,6 +239,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.IOUtils,
@@ -578,7 +578,6 @@ function DprojForFileWith(const AFile: string; const ADbPaths: TArray<string>;
   const AActiveProject: string; const AManifest: TIndexManifest; AHaveManifest: Boolean): string;
 var
   Db      : string;
-  I       : Integer;
   Proj    : string;
   Claimed : Boolean;
   Anchor  : string;
@@ -599,11 +598,11 @@ begin
       if not IndexHolds(Db, AFile) then Continue;
       Claimed := False;
       if AHaveManifest then
-        for I := 0 to High(AManifest.Sections) do
-          if SameText(ExpandSectionDb(AManifest, AManifest.Sections[I]), ExpandFileName(Db)) then
+        for var Item in AManifest.Sections do
+          if SameText(ExpandSectionDb(AManifest, Item), ExpandFileName(Db)) then
           begin
             Claimed := True;
-            Proj := SectionProjectFile(AManifest, AManifest.Sections[I]);
+            Proj := SectionProjectFile(AManifest, Item);
             if (Proj <> '') and TFile.Exists(Proj) then Exit(ExpandFileName(Proj));
           end;
       if not Claimed then

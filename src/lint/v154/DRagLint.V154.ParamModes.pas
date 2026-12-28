@@ -148,6 +148,7 @@ function V154RoutineParams(const AStore: ISymbolStore; const ARoutine: TSymbol):
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.SysUtils
   , System.StrUtils
   , DRagLint.Analysis.Purity  // dl:unit DRagLint.Analysis.Purity accepted -- ParseMutatedParamNames is the one reader of the stored mutates_params text
@@ -316,7 +317,7 @@ begin
     var V: TV154Param:= Default(TV154Param);
     V.Name:= BareName(P.Name);
     V.Mode:= ModeOfModifier(P.Modifier);
-    if not IsValidIdent(V.Name) then Exit(Refuse('not a parameter name: ' + V.Name));
+    if not HasNameForm(V.Name) then Exit(Refuse('not a parameter name: ' + V.Name));
     if P.TypeText.Contains('...') then Exit(Refuse('the signature text is cut'));
     var Eq: Integer:= Pos('=', P.TypeText);
     V.HasDefault:= Eq > 0;
