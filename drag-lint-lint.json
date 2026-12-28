@@ -14,7 +14,7 @@
     "resolution needs it -- but it is not ours to restyle. It accounted for 134 of",
     "2,765 findings, 95 of them method-pascalcase on C binding names such as",
     "ts_query_cursor_new, where renaming would diverge from upstream and turn",
-    "every future sync into a conflict. tests\\autotest\\run_encoding_guard.ps1",
+    "every future sync into a conflict. tests\\dltester\\areas\\v311nops\\DLT.V311nops.Bytes.pas",
     "already exempts this exact directory for this exact reason.",
     "",
     "taint.disable: GetEnvironmentVariable is a taint SOURCE by default (a service may read a",

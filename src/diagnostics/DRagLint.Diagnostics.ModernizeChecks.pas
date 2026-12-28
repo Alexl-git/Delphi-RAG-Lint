@@ -54,6 +54,7 @@ uses
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Analysis.Flow.Lattices
@@ -279,6 +280,30 @@ begin
     if ReadsAfter(ASrc, N.NamedChild(I), AName, AFromByte) then Exit(True);
 end;
 
+{ True when an element of the container AName is a static array: with an inferred type the compiler has no elements for the
+  variable of the for-in loop, LPair[0] is E2157. The declaration is read from the file; the element type also from the index. }
+function ElementIsStaticArray(const ASource, AName: string; const AStore: ISymbolStore): Boolean;
+const
+  DECLARED = '(?<![\w.])%s\s*(?:,[\w\s,]*)?:\s*(?:(array)\s*(\[[^\]]*\])?\s*of\s+(array\s*\[|[\w.]+)|[\w.]+<\s*([\w.]+)\s*>)';
+  G_RANGE  = 2; { group: the index range of the outer array; the last group is its element or the type argument }
+  STATIC   = '^\s*(?:packed\s+)?array\s*\[';
+begin
+  Result:= False;
+  var StaticType: TRegEx:= TRegEx.Create(STATIC, [roIgnoreCase]);
+  var Leaf: string:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
+  for var M: TMatch in TRegEx.Matches(ASource, Format(DECLARED, [TRegEx.Escape(Leaf)]), [roIgnoreCase]) do
+  begin
+    if (M.Groups.Count > G_RANGE) and M.Groups[G_RANGE].Value.Contains(',') then Exit(True);
+    var Element: string:= M.Groups[M.Groups.Count - 1].Value;
+    if Element.EndsWith('[') then Exit(True);
+    Element:= Copy(Element, LastDelimiter('.', Element) + 1, MaxInt);
+    if TRegEx.IsMatch(ASource, '(?<![\w.])' + TRegEx.Escape(Element) + '\s*=\s*(?:packed\s+)?array\s*\[', [roIgnoreCase]) then Exit(True);
+    if AStore <> nil then
+      for var S: TSymbol in AStore.FindSymbolsByExactName(Element) do
+        if StaticType.IsMatch(S.Signature) then Exit(True);
+  end;
+end;
+
 class function TModernizeChecker.Check(const AFile: string; const ACfg: TLintConfig; // dl:ok unused-parameter@2dbb -- fixed signature shared by every built-in checker; this rule is AST-only
   const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
 var
@@ -286,7 +311,7 @@ var
   ParamMode: TParamModeLookup;
   Findings: TArray<TLintFinding>;
 
-  procedure CheckFor(const F: TTSNode); // dl:ok too-many-exit-points@5aac -- a chain of shape guards; each Exit is a distinct 'not our pattern' bail-out
+  procedure CheckFor(const F: TTSNode); // dl:ok too-many-exit-points@7661 -- a chain of shape guards; each Exit is a distinct 'not our pattern' bail-out
   var
     Start, Lhs, BodyN, Scope: TTSNode;
     Ctx     : TLoopCtx;
@@ -322,6 +347,7 @@ var
     Ctx.Store:= AStore;
     ScanBody(BodyN, Ctx);
     if Ctx.Bad or (Ctx.UseCount = 0) then Exit;
+    if ElementIsStaticArray(TEncoding.UTF8.GetString(PF.Src), Ctx.Container, AStore) then Exit;
     if not IsInline then
     begin
       Scope:= F.Parent;

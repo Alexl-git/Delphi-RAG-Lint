@@ -110,6 +110,7 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   Winapi.Windows,
+  DLB.Battery,
   DLB.Engine,
   DLB.Report,
   DLB.Spawn,
@@ -175,7 +176,7 @@ class function TDLBBuild.CommandOf(const pGate, pBat, pDir: string): TArray<stri
 begin
   if pGate = '' then Exit(TArray<string>.Create('cmd.exe', '/c', pBat));
   if not TFile.Exists(pGate) then raise EDLBBuildInput.CreateFmt('%s names a build gate that does not exist: %s', [GATE_ENV, pGate]);
-  Result:= ['pwsh.exe', '-NoProfile', '-File', pGate, '-Exe', 'cmd.exe', '-Arguments', '/c ' + InQuotes(pBat), '-Dir', pDir];
+  Result:= [PWSH_EXE, '-NoProfile', '-File', pGate, '-Exe', 'cmd.exe', '-Arguments', '/c ' + InQuotes(pBat), '-Dir', pDir];
 end;
 
 class function TDLBBuild.Run(const pWork, pName, pDir, pCmd: string): TDLBStep;  // dl:ok data-clump@dc77 -- REVIEWED 2026-12-24 SELFLZ26: the parts of one build step, named at the parameter

@@ -89,9 +89,9 @@
     "build": "1.31.0-alpha"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "72446d5261c6ad286d8a99ddde4001f99895191f4220f1db6b84968b4289c0f1"
+    "build": "2.11.0",
+    "surfaceHash": "c5eea73c21dc0f718d5fdd79abe5891f72978e5628dfb1f374bcd142e912dc18"
   }
 }
