@@ -85,5 +85,9 @@ Since 2.11 the rule also reads edits, data fields and grid titles. On the same s
 15 that were read in the form files are right. No edit out of 4,673 and none of the 56 grid titles is too small in the font it was made with: these checks are of use after a change of
 the font (`--font-change`).
 
+Since 2.12 the text that code gives a label is read as well. Of 178 texts on real forms that were drawn and seen to be cut or covered, 97 were only *possible* before, because code
+touches the label; now it is 32. The others became findings (21 more) or went away: the number that code writes fits the label, or the two controls are never shown together. The last
+two reasons were checked in the source on samples only.
+
 The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
 The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.
