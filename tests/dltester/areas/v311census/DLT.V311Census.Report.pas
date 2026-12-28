@@ -19,7 +19,7 @@ type
     FWork: TC4Fx;
     FFull: TC4Res;
     function Report(const pArgs: array of string): TC4Res;
-    function ClassItem(const pResult: TC4Res; const pName: string): TJSONObject;
+    class function ClassItem(const pResult: TC4Res; const pName: string): TJSONObject; static;
     function Number(const pClass, pList, pName, pField: string): Integer;
   public
     /// <summary>Writes the sample and reads its full report once.</summary>
@@ -122,7 +122,7 @@ begin
   Result:= FWork.Run(Line);
 end;
 
-function TDLTV311CensusReportTest.ClassItem(const pResult: TC4Res; const pName: string): TJSONObject;
+class function TDLTV311CensusReportTest.ClassItem(const pResult: TC4Res; const pName: string): TJSONObject;
 begin
   Assert.IsNotNull(pResult.J, pResult.Out);
   Result:= ItemWith(pResult.J.FindValue('classes'), 'class', pName);

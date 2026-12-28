@@ -236,15 +236,16 @@ begin
   if Group in [dgRTL..dgFireDAC] then
     Exit(NAMES[Group]);
   var Folders:= ExtractFilePath(pPath).Split(['\', '/'], TStringSplitOptions.ExcludeEmpty);
+  var Plain:= TRegEx.Create(PLAIN_FOLDER, [roIgnoreCase]);
   for var I:= High(Folders) downto 1 do
-    if not TRegEx.IsMatch(Folders[I], PLAIN_FOLDER, [roIgnoreCase]) then
+    if not Plain.IsMatch(Folders[I]) then
       Exit(Folders[I]);
   Result:= ExcludeTrailingPathDelimiter(ExtractFilePath(pPath));
 end;
 
 function IsUnitLevel(const pStore: ISymbolStore; const pType: TSymbol): Boolean;
 begin
-  Result:= (pType.ParentId = 0) or not (pStore.GetSymbolById(pType.ParentId).Kind in [skClass, skRecord, skInterface]);
+  Result:= (pType.ParentId = 0) or (pStore.GetSymbolById(pType.ParentId).Kind not in [skClass, skRecord, skInterface]);
 end;
 
 constructor TCodeReader.Create(const pStores: TArray<ISymbolStore>; pHasProject: Boolean);
@@ -413,16 +414,18 @@ end;
 
 procedure TCodeReader.FindCreates;
 begin
+  var ClassName_:= TRegEx.Create('^(\w+\.)*T[A-Z]\w+$');
+  var Owner:= TRegEx.Create(OWNER_ARGUMENT, [roIgnoreCase]);
   for var Ref in FStores[0].FindCallersByName(CONSTRUCTOR_NAME) do
   begin
     var Path:= FStores[0].GetFilePath(Ref.FileId);
-    if (Ref.Kind <> REF_CALL) or not SameText(Ref.NameText, CONSTRUCTOR_NAME) or not IsOwn(Path) or not TRegEx.IsMatch(Ref.ReceiverText, '^(\w+\.)*T[A-Z]\w+$') then
+    if (Ref.Kind <> REF_CALL) or not SameText(Ref.NameText, CONSTRUCTOR_NAME) or not IsOwn(Path) or not ClassName_.IsMatch(Ref.ReceiverText) then
       Continue;
     var Item:= Default(TComponentCreate);
     Item.ClassName:= LastPart(Ref.ReceiverText);
     Item.FilePath:= Path;
     Item.Line:= Ref.StartLine;
-    Item.WithOwner:= TRegEx.IsMatch(ArgumentsAt(Path, Ref.StartLine, Ref.StartCol), OWNER_ARGUMENT, [roIgnoreCase]);
+    Item.WithOwner:= Owner.IsMatch(ArgumentsAt(Path, Ref.StartLine, Ref.StartCol));
     FCreates.Add(Item);
     FWanted.AddOrSetValue(LowerCase(Item.ClassName), True);
   end;
@@ -594,7 +597,7 @@ begin
       if not FUnits.TryGetValue(Pair.Key, Row) then
       begin
         Row:= Default(TUsedUnitRow);
-        Row.UnitName:= Names[Pair.Key];  // dl:ok dictionary-get-without-check -- 2026-12-27 CENSUS311: Names gets a key wherever Needs does
+        Row.UnitName:= Names[Pair.Key];
       end;
       Inc(Row.Files);
       Row.Known:= Row.Known or (Pair.Value.Types + Pair.Value.Others > 0);

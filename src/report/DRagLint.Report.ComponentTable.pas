@@ -119,7 +119,7 @@ begin
     Result.Path:= pPath;
     PropPlaces.Add(Key, TList<TCensusPlace>.Create);
   end;
-  PropPlaces[Key].Add(pPlace);  // dl:ok dictionary-get-without-check -- 2026-12-27 CENSUS311: PropPlaces gets a key wherever Props does
+  PropPlaces[Key].Add(pPlace);
 end;
 
 procedure TClassCount.AddComponent(const pComponent: TFormComponent; const pFilePath: string);
@@ -178,7 +178,7 @@ begin
   for var Pair in Props do
   begin
     var Prop:= Pair.Value;
-    Prop.Places:= PropPlaces[Pair.Key].ToArray;  // dl:ok dictionary-get-without-check -- 2026-12-27 CENSUS311: PropPlaces gets a key wherever Props does
+    Prop.Places:= PropPlaces[Pair.Key].ToArray;
     Result.Props:= Result.Props + [Prop];
   end;
   TArray.Sort<TCensusProp>(Result.Props, TComparer<TCensusProp>.Construct(

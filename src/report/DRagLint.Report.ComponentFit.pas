@@ -125,7 +125,6 @@ type
     FCaches: TObjectDictionary<string, TPropMemberCache>; { one per index, by its position }
     function CacheOf(const pStore: ISymbolStore): TPropMemberCache;
     function StoreWith(const pQName: string): ISymbolStore;
-    function EventText(const pStore: ISymbolStore; const pType, pDeclaredIn: string): string;
     procedure Compare(var pRow: TFitRow; pInForm: Boolean);
     function UsedRows(const pClass: string; const pForms: TComponentForms; const pCode: TComponentCode): TArray<TFitRow>;
   public
@@ -174,7 +173,7 @@ begin
     Exit;
   Result:= Result + (if pName.Contains('.') then ' -- a class of this name is in another unit:' else ' -- give the name with its unit:');
   for var Name in Names do
-    Result:= Result + sLineBreak + '  use: ' + (if pOption = '' then Name else pOption + ' ' + Name);  // dl:ok concat-in-loop -- 2026-12-27 CENSUS311: the few units that declare one class name
+    Result:= Result + sLineBreak + '  use: ' + (if pOption = '' then Name else pOption + ' ' + Name);  // dl:ok concat-in-loop@fabb -- 2026-12-27 CENSUS311: the few units that declare one class name
 end;
 
 constructor TFitRun.Create(const pStores: TArray<ISymbolStore>);
@@ -216,14 +215,17 @@ end;
 { `procedure(Sender: TObject; X, Y: Integer) of object` as `procedure(TObject;Integer;Integer)`: names, spaces and unit names do not
   matter, order, passing and types do. }
 function NormalSignature(const pText: string): string;
+const
+  PARAMETERS = 2; { groups of the expression }
+  FUNCTION_TYPE = 3;
 begin
   Result:= '';
   var Found:= TRegEx.Match(pText, '^\s*(procedure|function)\s*(?:\(([^)]*)\))?\s*(?::\s*([\w.]+))?', [roIgnoreCase]);
   if not Found.Success then
     Exit;
   var Parts: TArray<string>:= nil;
-  if Found.Groups.Count > 2 then
-    for var Group in Found.Groups[2].Value.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  if Found.Groups.Count > PARAMETERS then
+    for var Group in Found.Groups[PARAMETERS].Value.Split([';'], TStringSplitOptions.ExcludeEmpty) do
     begin
       var Halves:= Group.Split([':']);
       var Left:= Halves[0].Trim;
@@ -240,13 +242,13 @@ begin
           Parts:= Parts + [Passing + TypeName];
     end;
   Result:= LowerCase(Found.Groups[1].Value) + '(' + LowerCase(string.Join(';', Parts)) + ')';
-  if Found.Groups.Count > 3 then
-    Result:= Result + LowerCase(LastPart(Found.Groups[3].Value));
+  if Found.Groups.Count > FUNCTION_TYPE then
+    Result:= Result + LowerCase(LastPart(Found.Groups[FUNCTION_TYPE].Value));
 end;
 
 { The parameter list of an event type; '' when the type is no event or two units declare it differently and none of them is the
   unit of the property. }
-function TFitRun.EventText(const pStore: ISymbolStore; const pType, pDeclaredIn: string): string;
+function EventText(const pStore: ISymbolStore; const pType, pDeclaredIn: string): string;
 begin
   Result:= '';
   var Home:= pDeclaredIn.Substring(0, pDeclaredIn.LastIndexOf('.') + 1);

@@ -454,7 +454,7 @@ begin
       pText.AppendLine(Line.TrimRight);
       Line:= StringOfChar(' ', pHeading.Length);
     end;
-    Line:= Line + Item;  // dl:ok concat-in-loop -- 2026-12-27 CENSUS311: one screen line
+    Line:= Line + Item;  // dl:ok concat-in-loop@cbb2 -- 2026-12-27 CENSUS311: one screen line
   end;
   pText.AppendLine(Line);
 end;
