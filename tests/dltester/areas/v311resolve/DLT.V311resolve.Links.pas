@@ -180,13 +180,17 @@ const
   CT_IMPLICIT: TArray<string> = [
     'implicit-heritage=5 TObject System.TObject 4',
     'implicit-generic-array=6 TArray System.TArray 7',
-    'implicit-generic-array-in-routine=17 TArray System.TArray 7',
+    'implicit-generic-array-in-routine=27 TArray System.TArray 7',
     'implicit-record=7 TGUID System.TGUID 8',
     'implicit-as-argument=12 TObject System.TObject 4',
     'implicit-used-unit-goes-first=8 TProbe Coll.TProbe 7',
-    'implicit-class-method-names-the-class=19 TArray Coll.TArray 4',
+    'implicit-class-method-names-the-class=29 TArray Coll.TArray 4',
     'implicit-unknown-stays-open=13 TNowhere - 0',
     'implicit-unit-not-used-stays-open=14 TFarType - 0',
+    'root-behind-own-property=33 UnitName UseColl.TWords.UnitName 23',
+    'root-behind-own-constant=34 Create UseColl.TWords.Create 20',
+    'root-behind-own-variable=35 ToString UseColl.TWords.ToString 22',
+    'root-answers-the-rest=36 Free System.TObject.Free 5',
     'params-over-two-lines=9 TIndexed Coll.TIndexed 9',
     'params-twin-without=10 TIndexed Coll.TIndexed 13',
     'params-with-comment=11 TComparer Coll.TComparer 15',
@@ -286,8 +290,8 @@ procedure TDLTV311resolveLinksTest.CheckImplicit(AFx: TC4Fx);
 begin
   AFx.Run(['index', AFx.P('implicit'), '--db', AFx.P('implicit.sqlite')]);
   CheckRows(CT_IMPLICIT, AFx.Run(['sql', '--db', AFx.P('implicit.sqlite'), '--limit', '0', '--query', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || ' +
-    'COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
-    'WHERE f.path LIKE ''%UseColl.pas'' UNION ALL SELECT ''['' || qualified_name || '': '' || generic_params || '']'' FROM symbols WHERE generic_params <> ''''']).Out);
+    'COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'LEFT JOIN symbols s ON s.id = COALESCE(c.target_symbol_id, r.symbol_id) WHERE f.path LIKE ''%UseColl.pas'' UNION ALL SELECT ''['' || qualified_name || '': '' || generic_params || '']'' FROM symbols WHERE generic_params <> ''''']).Out);
 end;
 procedure TDLTV311resolveLinksTest.CheckDepth(AFx: TC4Fx);
 const

@@ -9753,6 +9753,22 @@ var
     end;
   end;
 
+  { The type or a class it derives from has a member of the name, whatever its kind. }
+  function DeclaredOnChain: Boolean;
+
+    function Declares(AOwner: Int64): Boolean;
+    begin
+      Result:= False;
+      var Own: TList<TSymbol>:= ChildrenOf(AOwner);
+      if Own <> nil then
+        for var Kid: TSymbol in NamedOf(Own, AMethodName) do Exit(Kid.Id > 0);
+    end;
+
+  begin
+    Result:= Declares(ATypeSymbolId);
+    for var Anc: TTypeAncestor in AncestorsOf(ATypeSymbolId) do
+      Result:= Result or (Anc.Resolved and (Anc.SymbolId > 0) and Declares(Anc.SymbolId));
+  end;
 begin
   Result     := 0;
   AConfidence:= '';
@@ -9826,8 +9842,8 @@ begin
         for A in AncestorsOf(ATypeSymbolId) do
           if A.Resolved and (A.SymbolId > 0) then AddHelperMethods(A.SymbolId);
     end;
-    { 4. 2.11: the root that no heritage names }
-    if Matches.Count = 0 then
+    { 4. 2.11: the root that no heritage names; a field, property or constant of the name on the chain is nearer }
+    if (Matches.Count = 0) and not DeclaredOnChain then
     begin
       Kids:= ChildrenOf(ImplicitRootOf(ATypeSymbolId));
       if Kids <> nil then
