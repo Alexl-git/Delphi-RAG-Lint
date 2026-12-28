@@ -4,6 +4,19 @@ unit Vcl.Dialogs;
 
 interface
 
+uses
+  System.Classes;
+
+type
+  TCommonDialog = class(TComponent)
+  end;
+
+  TOpenDialog = class(TCommonDialog)
+  end;
+
+  TSaveDialog = class(TOpenDialog)
+  end;
+
 procedure ShowMessage(const AText: string);
 
 implementation

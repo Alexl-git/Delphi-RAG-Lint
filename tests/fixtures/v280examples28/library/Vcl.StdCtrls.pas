@@ -34,6 +34,18 @@ type
   TButton = class(TCustomButton)
   end;
 
+  TCheckBox = class(TWinControl)
+  end;
+
+  TRadioButton = class(TWinControl)
+  end;
+
+  TCustomGroupBox = class(TWinControl)
+  end;
+
+  TComboBox = class(TWinControl)
+  end;
+
 implementation
 
 end.

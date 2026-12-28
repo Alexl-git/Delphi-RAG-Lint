@@ -1,0 +1,67 @@
+---
+rule: dfm-radio-count
+scope: project
+library: yes
+---
+
+# dfm-radio-count
+
+Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.
+
+## Wrong
+
+```dfm
+object ColourForm: TColourForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ColourGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 120
+    Height = 100
+    Caption = 'Colour'
+    ItemIndex = 0
+    Items.Strings = (
+      'Black'
+      'White'
+      'Red'
+      'Green'
+      'Blue'
+      'Yellow'
+      'Grey'
+      'Brown'
+      'Orange')
+  end
+end
+```
+
+## Right
+
+```dfm
+object ColourForm: TColourForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ColourBox: TComboBox
+    Left = 8
+    Top = 8
+    Width = 120
+    Height = 21
+    Style = csDropDownList
+    ItemIndex = 0
+    Items.Strings = (
+      'Black'
+      'White'
+      'Red'
+      'Green'
+      'Blue'
+      'Yellow'
+      'Grey'
+      'Brown'
+      'Orange')
+  end
+end
+```

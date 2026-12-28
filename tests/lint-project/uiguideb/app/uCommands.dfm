@@ -20,7 +20,15 @@ object Commands: TCommands
     end
     object HitCloseAll: TAction
       Caption = 'Close all'
-      ShortCut = 16451
+      ShortCut = 16463
+    end
+    object OkPaint: TAction
+      Caption = 'Paint'
+      ShortCut = 16464
+    end
+    object OkPick: TAction
+      Caption = 'Pick'
+      ShortCut = 16464
     end
     object OkCopy: TAction
       Caption = 'Copy'
@@ -80,5 +88,15 @@ object Commands: TCommands
     Height = 25
     Hint = 'Short|word word word word word word word word word word word word word word word word word word word word word word word word word word'
     Caption = 'Third'
+  end
+  object OkSwitchedOff: TButton
+    Left = 8
+    Top = 128
+    Width = 75
+    Height = 25
+    Hint = 'word word word word word word word word word word word word word word word word word word word word word word word word word word'
+    Caption = 'Fourth'
+    ParentShowHint = False
+    ShowHint = False
   end
 end

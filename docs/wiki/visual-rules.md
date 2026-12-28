@@ -15,6 +15,14 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `dfm-text-low-contrast` | hint | OFF | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |
 | `dfm-colour-fixed` | hint | OFF | colours that do not follow Windows ([letters, colours and fonts](visual-ideas)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-tabs-single` | hint | OFF | a page control with one tab ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-command-no-ellipsis`, `dfm-ellipsis-dots` | hint | OFF | the three dots of a caption are missing or are not three ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key` | hint | OFF | a shortcut takes a key that has another meaning ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-hint-too-long` | hint | OFF | a hint is hidden before it is read ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-radio-count` | hint | OFF | one radio button, or more than seven ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `msg-wording`, `msg-icon` | hint | OFF | a message shouts or frightens, or its icon contradicts it ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
 | `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
 | `label-accelerator-without-focuscontrol` | info | ON | a label shows an Alt+letter and has no `FocusControl` |

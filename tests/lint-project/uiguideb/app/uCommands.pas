@@ -12,6 +12,8 @@ type
     OkLeave: TAction;
     OkNext: TAction;
     HitCloseAll: TAction;
+    OkPaint: TAction;
+    OkPick: TAction;
     OkCopy: TAction;
     Menu: TMainMenu;
     FileMenu: TMenuItem;
@@ -26,6 +28,7 @@ type
     HitWordy: TButton;
     OkWordy: TButton;
     OkStatusBar: TButton;
+    OkSwitchedOff: TButton;
     procedure OpenClick(Sender: TObject);
     procedure SaveClick(Sender: TObject);
     procedure AboutClick(Sender: TObject);

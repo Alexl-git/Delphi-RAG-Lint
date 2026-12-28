@@ -165,7 +165,16 @@ dfm-text-cut	0	any
 dfm-accelerator-twice	0	any
 dfm-text-low-contrast	0	any
 dfm-colour-fixed	0	any
+dfm-command-no-ellipsis	0	any
+dfm-dialog-position	0	any
+dfm-ellipsis-dots	0	any
+dfm-hint-too-long	0	any
 dfm-mixed-fonts	0	any
+dfm-radio-count	0	any
+dfm-shortcut-alt-letter	0	any
+dfm-shortcut-known-key	0	any
+dfm-tabs-single	0	any
+dfm-window-too-big	0	any
 di-build-missing	0	any
 di-captive-dependency	0	any
 di-duplicate-registration	0	any
@@ -472,6 +481,8 @@ mixed-case-hex	0	any
 modal-window-in-synchronize	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent
+msg-icon	0	any
+msg-wording	0	any
 multiple-loop-jumps	0	any
 multiple-statements-per-line	0	any
 mutable-dictionary-key	20	silent

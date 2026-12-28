@@ -30,9 +30,9 @@ type
     procedure TearDownFixture;
     /// <summary>Each rule reports the places that are wrong and no other: `unit.name`, sorted.</summary>
     /// <remarks>Silent, by rule. dfm-ellipsis-dots: three dots. dfm-command-no-ellipsis: three dots; a handler that asks only sometimes or not at
-    /// all. dfm-shortcut-alt-letter: the letter is free, or its owner does the same. dfm-shortcut-known-key: Ctrl+C on Copy. dfm-hint-too-long: 25
-    /// words; a long part for the status bar. dfm-radio-count: seven options; a list that code changes; two radio buttons. dfm-dialog-position:
-    /// Position set in the form, in an ancestor, in its code or by the caller; a form that is not modal. dfm-window-too-big: a border that can be
+    /// all. dfm-shortcut-alt-letter: the letter is free, or its owner does the same. dfm-shortcut-known-key: Ctrl+C on Copy; a key given twice (dfm-conflicting-shortcut). dfm-hint-too-long:
+    /// 25 words; a long part for the status bar; ShowHint = False (dfm-hint-inactive). dfm-radio-count: seven options; a list that code changes; two radio buttons. dfm-dialog-position:
+    /// Position set in the form, in an ancestor, in its code or by the caller; a routine that gets the form; a form that is not modal. dfm-window-too-big: a border that can be
     /// moved, scroll bars, a form designed at 192 dpi. dfm-tabs-single: two tabs, a page added in code. msg-*: a plain sentence, abbreviations, a
     /// text that is not known, icons that fit. A control of a frame is reported once, in the frame.</remarks>
     [Test]
@@ -42,7 +42,7 @@ type
     [TestCase('KnownKey', 'dfm-shortcut-known-key|uCommands.HitCloseAll', '|')]
     [TestCase('Hint', 'dfm-hint-too-long|uCommands.HitWordy', '|')]
     [TestCase('Radios', 'dfm-radio-count|uRadios.HitEight uRadios.HitOnly', '|')]
-    [TestCase('Position', 'dfm-dialog-position|uHitPlace.HitPlace', '|')]
+    [TestCase('Position', 'dfm-dialog-position|uHitAsked.HitAsked uHitPlace.HitPlace', '|')]
     [TestCase('TooBig', 'dfm-window-too-big|uHitWide.HitWide', '|')]
     [TestCase('SingleTab', 'dfm-tabs-single|uTabs.HitPages', '|')]
     [TestCase('Wording', 'msg-wording|uWords.HitCapitals uWords.HitIllegal uWords.HitMarks', '|')]
@@ -52,7 +52,7 @@ type
     [Test]
     [TestCase('NoEllipsis', 'dfm-command-no-ellipsis|OpenDialog|"Open..."', '|')]
     [TestCase('AltLetter', 'dfm-shortcut-alt-letter|Alt+F|FileMenu ("File")', '|')]
-    [TestCase('KnownKey', 'dfm-shortcut-known-key|Ctrl+C|Copy', '|')]
+    [TestCase('KnownKey', 'dfm-shortcut-known-key|Ctrl+O|Open', '|')]
     [TestCase('Hint', 'dfm-hint-too-long|HitWordy|26 words', '|')]
     [TestCase('Position', 'dfm-dialog-position|300, 200|poOwnerFormCenter', '|')]
     [TestCase('Icon', 'msg-icon|with the icon for information|with the icon for an error', '|')]

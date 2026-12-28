@@ -30,9 +30,13 @@ type
   strict private
     FCode: TFormCode; { not owned }
     FReport: TUiReport;
-    { classes named shortly before a ShowModal, where the lines between also set a place }
+    { the words of all routines that call ShowModal, and the units that call it for themselves }
+    FOpened: TDictionary<string, Boolean>;
+    { the words of those that also place the form or hand it on }
     FPlaced: TDictionary<string, Boolean>;
-    procedure LoadPlaced;
+    procedure LoadCalls;
+    procedure LoadCall(const pPath, pCode: string);
+    function IsOpened(const pForm: TVisualForm): Boolean;
     procedure CheckPosition(const pForm: TVisualForm);
     procedure CheckSize(const pForm: TVisualForm);
     procedure CheckSingleTab(const pForm: TVisualForm; const pPages: TVisualObject);
@@ -55,6 +59,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   System.RegularExpressions,
   DRagLint.V270.Support;
 
@@ -69,38 +74,36 @@ begin
   inherited Create;
   FCode:= pCode;
   FReport:= pReport;
+  FOpened:= TDictionary<string, Boolean>.Create;
   FPlaced:= TDictionary<string, Boolean>.Create;
   if FCode.Index.Ready then
-    LoadPlaced;
+    LoadCalls;
 end;
 
 destructor TLayoutRules.Destroy;
 begin
   FPlaced.Free;
+  FOpened.Free;
   inherited;
 end;
 
-{ `F:= TPickForm.Create(Self); F.Position:= poScreenCenter; F.ShowModal`: the variable says nothing about the class, so the lines are read. }
-procedure TLayoutRules.LoadPlaced;
+{ Reads the routine of every call of ShowModal: the variable alone says nothing about the class, so all words of the routine count. A program
+  file is left out: its one long body names all forms. }
+procedure TLayoutRules.LoadCalls;
 const
-  SQL_MODAL = 'SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''call'' AND r.name_text = ''ShowModal'' COLLATE NOCASE';
-  PLACES = '\.\s*(?:Position|Left|Top|BoundsRect)\s*:=|\b(?:SetBounds|SetWindowPos|Center\w*)\b|\bwith\b[^;]*\bdo\b.*?\b(?:Position|Left|Top)\s*:=';
-  LINES_BEFORE_CALL = 30;
+  { if Dialog.ShowModal = mrOk is no reference of the kind call: there it is member-access, and read without a receiver }
+  SQL_MODAL = 'SELECT DISTINCT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE r.kind IN (''call'', ''member-access'', ''read'') AND r.name_text = ''ShowModal'' COLLATE NOCASE';
+  LINES_BEFORE_CALL = 60;
 begin
   var Query:= FCode.Index.Open(SQL_MODAL, []);
   try
     while not Query.Eof do
     begin
+      var Path:= Query.Fields[0].AsString;
       var Line:= Query.Fields[1].AsInteger;
-      var Start:= 1;
-      var Code:= FCode.Index.TextOf(Query.Fields[0].AsString).CodeOf(Line - LINES_BEFORE_CALL, Line);
-      { only the routine of the call }
-      for var Head in TRegEx.Matches(Code, '\b(?:procedure|function|constructor|destructor)\b', [roIgnoreCase]) do
-        Start:= Head.Index;
-      Code:= Code.Substring(Start - 1);
-      if TRegEx.IsMatch(Code, PLACES, [roIgnoreCase, roSingleLine]) then
-        for var Word in WordsOf(Code) do
-          FPlaced.AddOrSetValue(LowerCase(Word), True);
+      if not Path.EndsWith('.dpr', True) then
+        LoadCall(Path, FCode.Index.TextOf(Path).CodeOf(Max(1, Line - LINES_BEFORE_CALL), Line));
       Query.Next;
     end;
   finally
@@ -108,6 +111,39 @@ begin
   end;
 end;
 
+procedure TLayoutRules.LoadCall(const pPath, pCode: string);
+const
+  { %s: the variable; a name without a receiver can stand in a with statement }
+  PLACES = '(?:(?<![\w.])|\b%s\s*\.\s*)(?:Position|Left|Top|BoundsRect)\s*:=|\b(?:SetBounds|SetWindowPos|Center\w*)\b';
+begin
+  var Start:= 0;
+  for var Head in TRegEx.Matches(pCode, '\b(?:procedure|function|constructor|destructor)\b', [roIgnoreCase]) do
+    Start:= Head.Index - 1;
+  var Code:= pCode.Substring(Start);
+  { a routine that gets the form can place it }
+  var Receiver:= TRegEx.Match(Code, '(\w+)\s*\.\s*ShowModal\b(?!.*\bShowModal\b)', [roIgnoreCase, roSingleLine]);
+  var IsPlaced:= TRegEx.IsMatch(Code, Format(PLACES, [if Receiver.Success then Receiver.Groups[1].Value else 'Self']), [roIgnoreCase]) or
+    (Receiver.Success and TRegEx.IsMatch(Code, '\b(?!FreeAndNil\b|Assigned\b|Supports\b|if\b|not\b|and\b|or\b)\w+\s*\([^()]*(?<![\w.])' +
+    Receiver.Groups[1].Value + '\b(?!\s*\.)[^()]*\)', [roIgnoreCase]));
+  for var Word in WordsOf(Code) do
+  begin
+    FOpened.AddOrSetValue(LowerCase(Word), True);
+    if IsPlaced then
+      FPlaced.AddOrSetValue(LowerCase(Word), True);
+  end;
+  if not Receiver.Success then
+    FOpened.AddOrSetValue(LowerCase(pPath), True);
+end;
+
+{ Is there a call of ShowModal for the form? A button with a modal result is not enough: a popup window can have one. }
+function TLayoutRules.IsOpened(const pForm: TVisualForm): Boolean;
+begin
+  Result:= FOpened.ContainsKey(LowerCase(pForm.Root.ClsName)) or FOpened.ContainsKey(LowerCase(pForm.Root.ObjName));
+  if not Result then
+    for var Path in FCode.UnitsOf(pForm) do
+      if FOpened.ContainsKey(LowerCase(Path)) then
+        Exit(True);
+end;
 { Can the user see that there are tabs? }
 function ShowsTabs(const pObj: TVisualObject): Boolean;
 begin
@@ -148,6 +184,15 @@ begin
     FCode.Sets(pForm, pForm.Root, ['position', 'left', 'top', 'setbounds', 'boundsrect', 'parent', 'align']);
 end;
 
+{ A component that puts the window where it was the last time. }
+function HasPlaceKeeper(const pForm: TVisualForm): Boolean;
+begin
+  Result:= False;
+  for var Obj in pForm.Objects do
+    if (Obj.Facts.Role = vrNonVisual) and TRegEx.IsMatch(Obj.ClsName, 'Form(?:Placement|Storage|State|Saver|Pos)|WindowState|PropertiesStore|PropertyStore', [roIgnoreCase]) then
+      Exit(True);
+end;
+
 procedure TLayoutRules.CheckPosition(const pForm: TVisualForm);
 begin
   var Root:= pForm.Root;
@@ -155,7 +200,7 @@ begin
   if not MatchText(Position, ['poDesigned', 'poDefault', 'poDefaultPosOnly', 'poDefaultSizeOnly']) or SameText(Root.Text('WindowState'), 'wsMaximized') or
     StartsText('fsMDI', Root.Text('FormStyle')) or not SameText(Root.Path, pForm.Path) then
     Exit;
-  if not FCode.IsModal(pForm) or FCode.HasHeirs(pForm) or IsPlacedInCode(pForm) then
+  if not IsOpened(pForm) or FCode.HasHeirs(pForm) or IsPlacedInCode(pForm) or HasPlaceKeeper(pForm) then
     Exit;
   var Where:= if StartsText('poDefault', Position) and not SameText(Position, 'poDefaultSizeOnly') then 'at a place Windows picks' else
     Format('at %d, %d of the screen, where it stood in the designer', [StrToIntDef(Root.Text('Left'), 0), StrToIntDef(Root.Text('Top'), 0)]);

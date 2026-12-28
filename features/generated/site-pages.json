@@ -1936,7 +1936,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "5a13aeaa8aa708e15c39873d6773e22cfe5575fc9fa0f499a32929977885ebd3",
+    "hash": "b7d715f4dba15b4790f06f23617d9aa28e4aacc066049ca53490f3efab8a9315",
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
@@ -1955,6 +1955,10 @@
     "hash": "f2e294b69f7052d243fd4c6236eb06a129cb63f92dea77575cecfaaadecc39e3",
     "version": "2.9.0"
   },
+  "features/v311-ui-wording-layout.md": {
+    "hash": "df595a3d75883e6bd941c5e1e61b971c15df5da680a7b351554bee2b438e7113",
+    "version": "2.9.0"
+  },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",
     "version": "2.8.0"
@@ -1968,11 +1972,11 @@
     "version": "2.7.0"
   },
   "features/warm-rule-cache.md": {
-    "hash": "b454378e87bc3e1a78bf60013b15ee8ee592fbfff251c9538b8d1ce43c768e34",
+    "hash": "34d1aa3faed64895810b4952b6fee9e0e4e1795cd3621e5ae6e6d95f8cf6edf1",
     "version": "2.9.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "64fc79390deac63c8946d2aaa8ef7c80f4b24574c590acd0b1ea162d845b8d7f",
+    "hash": "0e58e954e40ae704740b46da4f773eb696f72ad19abddd615820503482e65ebf",
     "version": "2.9.0"
   },
   "features/wiki-blocks-authoring.md": {

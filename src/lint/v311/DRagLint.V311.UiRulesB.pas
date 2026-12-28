@@ -55,7 +55,7 @@ const
     (Id: RULE_KNOWN_KEY; Title: 'A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only'; IsOn: False),
     (Id: RULE_HINT_LONG; Title: 'A hint has more than 25 words; lint-all only'; IsOn: False),
     (Id: RULE_RADIO_COUNT; Title: 'A single radio button, or more than seven in one group; lint-all only'; IsOn: False),
-    (Id: RULE_POSITION; Title: 'A dialog opens at a fixed point of the screen instead of over its owner; lint-all only'; IsOn: False),
+    (Id: RULE_POSITION; Title: 'A dialog opens at a fixed point of the screen instead of over its owner; lint-all only'; IsOn: True),
     (Id: RULE_TOO_BIG; Title: 'A window of fixed size does not fit on a screen of 1366 x 768; lint-all only'; IsOn: False),
     (Id: RULE_TABS_SINGLE; Title: 'A page control has a single tab, and no code adds another; lint-all only'; IsOn: False));
 

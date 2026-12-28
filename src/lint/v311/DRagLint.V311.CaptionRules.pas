@@ -154,7 +154,7 @@ begin
   var IsCommand:= IsMenuItem(pObj) or IsAction(pObj) or (pObj.Facts.Role = vrButton);
   if not (IsCommand or (pObj.Facts.Role in [vrCheck, vrPage])) then
     Exit;
-  if pWants(RULE_DOTS) and TRegEx.IsMatch(Caption, '\w\s*(?:\.\.|\.{4,})$') then
+  if pWants(RULE_DOTS) and TRegEx.IsMatch(Caption, '[A-Za-z]\s*(?:\.\.|\.{4})$') then
   begin
     FReport(RULE_DOTS, pForm, pObj.Line, Format('%s ("%s") ends in %d dots: an ellipsis has three.',
       [pObj.Key, Short(Caption), Length(Caption) - Length(Caption.TrimRight(['.']))]));
@@ -172,7 +172,8 @@ function TCaptionRules.AsksForFile(const pForm: TVisualForm; const pObj: TVisual
 const
   SQL_HANDLER = 'SELECT f.path, s.impl_start_line, s.impl_end_line FROM symbols s JOIN files f ON f.id = s.file_id ' +
     'JOIN symbols c ON c.id = s.parent_id WHERE s.name = :p0 COLLATE NOCASE AND c.name = :p1 COLLATE NOCASE AND s.impl_start_line > 0';
-  ASKS = '\bbegin\s+(?:if\s+)?(?:\(?\s*not\s+)?\(?\s*(\w+)\s*\.\s*Execute\b';
+  { from the first begin of the routine, so that a dialog in a branch does not count }
+  ASKS = '^(?:(?!\bbegin\b).)*\bbegin\s+(?:if\s+)?(?:\(?\s*not\s+)?\(?\s*(\w+)\s*\.\s*Execute\b';
 begin
   Result:= False;
   pDialog:= '';
@@ -186,7 +187,7 @@ begin
       Query.Next;
     if Query.Eof then
       Exit;
-    var Match:= TRegEx.Match(FCode.Index.TextOf(Query.Fields[0].AsString).CodeOf(Query.Fields[1].AsInteger, Query.Fields[2].AsInteger), ASKS, [roIgnoreCase]);
+    var Match:= TRegEx.Match(FCode.Index.TextOf(Query.Fields[0].AsString).CodeOf(Query.Fields[1].AsInteger, Query.Fields[2].AsInteger), ASKS, [roIgnoreCase, roSingleLine]);
     if not Match.Success then
       Exit;
     pDialog:= Match.Groups[1].Value;
@@ -211,6 +212,15 @@ begin
   end;
 end;
 
+{ Has another command of the form the same shortcut? }
+function HasTwin(const pForm: TVisualForm; const pCommand: TVisualObject): Boolean;
+begin
+  Result:= False;
+  for var Obj in pForm.Objects do
+    if (Obj <> pCommand) and SameText(Obj.Text('ShortCut'), pCommand.Text('ShortCut')) and not SameText(Obj.Text('Action'), pCommand.ObjName) then
+      Exit(True);
+end;
+
 procedure TCaptionRules.CheckShortCut(const pForm: TVisualForm; const pObj: TVisualObject; const pWants: TUiWanted);
 begin
   var Key:= StrToIntDef(pObj.Text('ShortCut'), 0);
@@ -225,7 +235,8 @@ begin
     if Other <> '' then
       FReport(RULE_ALT_LETTER, pForm, pObj.Line, Format('%s has the shortcut %s, so %s cannot be reached with its underlined letter.', [pObj.Key, ShortCutName(Key), Other]));
   end;
-  if (Modifiers <> scCtrl) or not pWants(RULE_KNOWN_KEY) or not TRegEx.IsMatch(Caption, '[A-Za-z]{3}') then
+  { two commands with one key: dfm-conflicting-shortcut reports them }
+  if (Modifiers <> scCtrl) or not pWants(RULE_KNOWN_KEY) or not TRegEx.IsMatch(Caption, '[A-Za-z]{3}') or HasTwin(pForm, pObj) then
     Exit;
   for var Known in KNOWN_KEYS do
     if (Known.Key = Letter) and not TRegEx.IsMatch(Caption.Replace('&', '') + ' ' + pObj.ObjName + ' ' + pObj.ClsName, Known.Words, [roIgnoreCase]) then
@@ -234,6 +245,9 @@ end;
 
 procedure TCaptionRules.CheckHint(const pForm: TVisualForm; const pObj: TVisualObject);
 begin
+  { a hint that is switched off: dfm-hint-inactive reports it }
+  if SameText(pObj.Text('ShowHint'), 'False') then
+    Exit;
   var Hint:= pObj.Text('Hint');
   var Bar:= Hint.IndexOf('|');
   if Bar >= 0 then

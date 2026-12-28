@@ -5,13 +5,19 @@ unit Vcl.ExtCtrls;
 interface
 
 uses
-  System.Classes, Vcl.Controls;
+  System.Classes, Vcl.Controls, Vcl.StdCtrls;
 
 type
   TCustomPanel = class(TWinControl)
   end;
 
   TPanel = class(TCustomPanel)
+  end;
+
+  TCustomRadioGroup = class(TCustomGroupBox)
+  end;
+
+  TRadioGroup = class(TCustomRadioGroup)
   end;
 
   TTimer = class(TComponent)

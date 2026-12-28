@@ -6574,6 +6574,41 @@
       }
     },
     {
+      "id": "v311-ui-wording-layout",
+      "title": "Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.11.0",
+      "summary": "Finds dialogs that open where they stood in the designer, commands without an ellipsis, shortcuts that mean something else, and messages with the wrong icon",
+      "intro": "Read this to see what the eleven rules take from the public guidelines of Microsoft, where they stay silent, and what they found in real forms.",
+      "help": {
+        "what": "Eleven lint rules in the category visual: nine read the forms together with their code (dfm-dialog-position, dfm-window-too-big, dfm-tabs-single, dfm-ellipsis-dots, dfm-command-no-ellipsis, dfm-shortcut-alt-letter, dfm-shortcut-known-key, dfm-hint-too-long, dfm-radio-count), two read the calls that show a message (msg-wording, msg-icon). dfm-dialog-position is on, the others are off.",
+        "when": "Use them before a release or when an old program gets a new look. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-command-no-ellipsis,dfm-shortcut-known-key,msg-icon",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+      },
+      "wikiPage": "ui-wording-layout",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-command-no-ellipsis,msg-icon"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which dialogs open at a fixed place of the screen?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-dialog-position"
+        },
+        {
+          "ask": "Which messages show the wrong icon?",
+          "command": "drag-lint lint-all --db <db> --rule msg-icon"
+        }
+      ]
+    },
+    {
       "id": "v1511-cli-fixes",
       "title": "CLI fixes in 1.51.1",
       "group": "linting",
@@ -49473,6 +49508,26 @@
         "wikiAnchor": "destructor-without-override"
       },
       {
+        "id": "rule.devexpress-with-vcl-style",
+        "title": "devexpress-with-vcl-style",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule devexpress-with-vcl-style"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "devexpress-with-vcl-style"
+      },
+      {
         "id": "rule.dfm-accelerator-twice",
         "title": "dfm-accelerator-twice",
         "group": "linting",
@@ -49493,6 +49548,26 @@
         "wikiAnchor": "dfm-accelerator-twice"
       },
       {
+        "id": "rule.dfm-access-key-missing",
+        "title": "dfm-access-key-missing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-access-key-missing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-access-key-missing"
+      },
+      {
         "id": "rule.dfm-action-and-onclick",
         "title": "dfm-action-and-onclick",
         "group": "linting",
@@ -49511,6 +49586,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-action-and-onclick"
+      },
+      {
+        "id": "rule.dfm-button-heights",
+        "title": "dfm-button-heights",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Buttons beside each other in the button row of a dialog have different heights; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-button-heights"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-button-heights"
+      },
+      {
+        "id": "rule.dfm-button-order",
+        "title": "dfm-button-order",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-button-order"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-button-order"
       },
       {
         "id": "rule.dfm-caption-cut",
@@ -49591,6 +49706,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-colour-fixed"
+      },
+      {
+        "id": "rule.dfm-command-no-ellipsis",
+        "title": "dfm-command-no-ellipsis",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-command-no-ellipsis"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-command-no-ellipsis"
       },
       {
         "id": "rule.dfm-component-unused",
@@ -49753,6 +49888,106 @@
         "wikiAnchor": "dfm-default-component-name"
       },
       {
+        "id": "rule.dfm-default-twice",
+        "title": "dfm-default-twice",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two buttons of a form have Default = True: Enter presses only one of them; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-default-twice"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-default-twice"
+      },
+      {
+        "id": "rule.dfm-destructive-default",
+        "title": "dfm-destructive-default",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-destructive-default"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-destructive-default"
+      },
+      {
+        "id": "rule.dfm-dialog-no-default",
+        "title": "dfm-dialog-no-default",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-dialog-no-default"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-dialog-no-default"
+      },
+      {
+        "id": "rule.dfm-dialog-no-escape",
+        "title": "dfm-dialog-no-escape",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-dialog-no-escape"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-dialog-no-escape"
+      },
+      {
+        "id": "rule.dfm-dialog-position",
+        "title": "dfm-dialog-position",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A dialog opens at a fixed point of the screen instead of over its owner; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-dialog-position"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-dialog-position"
+      },
+      {
         "id": "rule.dfm-duplicate-binding",
         "title": "dfm-duplicate-binding",
         "group": "linting",
@@ -49793,6 +50028,26 @@
         "wikiAnchor": "dfm-duplicate-tab-order"
       },
       {
+        "id": "rule.dfm-ellipsis-dots",
+        "title": "dfm-ellipsis-dots",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A caption ends in two or four dots instead of an ellipsis; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-ellipsis-dots"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-ellipsis-dots"
+      },
+      {
         "id": "rule.dfm-event-handler-missing",
         "title": "dfm-event-handler-missing",
         "group": "linting",
@@ -49811,6 +50066,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-event-handler-missing"
+      },
+      {
+        "id": "rule.dfm-font-too-small",
+        "title": "dfm-font-too-small",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of a control is smaller than 8 points; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-font-too-small"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-font-too-small"
       },
       {
         "id": "rule.dfm-god-handler",
@@ -49873,6 +50148,46 @@
         "wikiAnchor": "dfm-hint-inactive"
       },
       {
+        "id": "rule.dfm-hint-too-long",
+        "title": "dfm-hint-too-long",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A hint has more than 25 words; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-hint-too-long"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-hint-too-long"
+      },
+      {
+        "id": "rule.dfm-icon-button-no-hint",
+        "title": "dfm-icon-button-no-hint",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A button shows a picture without a caption and has no hint; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-icon-button-no-hint"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-icon-button-no-hint"
+      },
+      {
         "id": "rule.dfm-input-control-on-form-root",
         "title": "dfm-input-control-on-form-root",
         "group": "linting",
@@ -49891,6 +50206,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-input-control-on-form-root"
+      },
+      {
+        "id": "rule.dfm-input-no-label",
+        "title": "dfm-input-no-label",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-input-no-label"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-input-no-label"
       },
       {
         "id": "rule.dfm-invalid-property-value",
@@ -50013,6 +50348,46 @@
         "wikiAnchor": "dfm-property-not-declared"
       },
       {
+        "id": "rule.dfm-radio-count",
+        "title": "dfm-radio-count",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A single radio button, or more than seven in one group; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-radio-count"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-radio-count"
+      },
+      {
+        "id": "rule.dfm-radio-none-selected",
+        "title": "dfm-radio-none-selected",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A radio group opens without a selected option, and no code selects one; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-radio-none-selected"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-radio-none-selected"
+      },
+      {
         "id": "rule.dfm-required-field-without-control",
         "title": "dfm-required-field-without-control",
         "group": "linting",
@@ -50033,6 +50408,86 @@
         "wikiAnchor": "dfm-required-field-without-control"
       },
       {
+        "id": "rule.dfm-shortcut-alt-letter",
+        "title": "dfm-shortcut-alt-letter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-shortcut-alt-letter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-shortcut-alt-letter"
+      },
+      {
+        "id": "rule.dfm-shortcut-ctrl-alt",
+        "title": "dfm-shortcut-ctrl-alt",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-shortcut-ctrl-alt"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-shortcut-ctrl-alt"
+      },
+      {
+        "id": "rule.dfm-shortcut-known-key",
+        "title": "dfm-shortcut-known-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-shortcut-known-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-shortcut-known-key"
+      },
+      {
+        "id": "rule.dfm-submenu-ellipsis",
+        "title": "dfm-submenu-ellipsis",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-submenu-ellipsis"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-submenu-ellipsis"
+      },
+      {
         "id": "rule.dfm-tab-order-not-visual",
         "title": "dfm-tab-order-not-visual",
         "group": "linting",
@@ -50051,6 +50506,66 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-tab-order-not-visual"
+      },
+      {
+        "id": "rule.dfm-tabs-single",
+        "title": "dfm-tabs-single",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A page control has a single tab, and no code adds another; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-tabs-single"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-tabs-single"
+      },
+      {
+        "id": "rule.dfm-tabstop-off",
+        "title": "dfm-tabstop-off",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-tabstop-off"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-tabstop-off"
+      },
+      {
+        "id": "rule.dfm-target-too-small",
+        "title": "dfm-target-too-small",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-target-too-small"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-target-too-small"
       },
       {
         "id": "rule.dfm-text-cut",
@@ -50091,6 +50606,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-text-low-contrast"
+      },
+      {
+        "id": "rule.dfm-window-too-big",
+        "title": "dfm-window-too-big",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A window of fixed size does not fit on a screen of 1366 x 768; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-window-too-big"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-window-too-big"
       },
       {
         "id": "rule.di-build-missing",
@@ -56071,6 +56606,106 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "monitor-wait-not-in-loop"
+      },
+      {
+        "id": "rule.msg-destructive-default",
+        "title": "msg-destructive-default",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-destructive-default"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-destructive-default"
+      },
+      {
+        "id": "rule.msg-icon",
+        "title": "msg-icon",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-icon"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-icon"
+      },
+      {
+        "id": "rule.msg-ok-cancel-question",
+        "title": "msg-ok-cancel-question",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-ok-cancel-question"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-ok-cancel-question"
+      },
+      {
+        "id": "rule.msg-question-buttons",
+        "title": "msg-question-buttons",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-question-buttons"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-question-buttons"
+      },
+      {
+        "id": "rule.msg-wording",
+        "title": "msg-wording",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule msg-wording"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "msg-wording"
       },
       {
         "id": "rule.multiple-loop-jumps",
