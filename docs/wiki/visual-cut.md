@@ -67,5 +67,9 @@ drawn at its size and once more in a larger one, and the pixels were compared.
 | `dfm-text-cut` | 65 | 19 | 11 | 60 of the first 60; in 2 of them a single row, which is hard to see |
 | `dfm-caption-cut` | 23 | 14 | 9 | 22 of the first 22 |
 
+Since 2.11 the rule also reads edits, data fields and grid titles. On the same sets that gave 27 more findings, all data texts (`TDBText`) that are lower than a line of their font; the
+15 that were read in the form files are right. No edit out of 4,673 and none of the 56 grid titles is too small in the font it was made with: these checks are of use after a change of
+the font (`--font-change`).
+
 The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
 The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.

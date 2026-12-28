@@ -5,12 +5,12 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 
 | Rule | Severity | Default | Reports |
 |---|---|---|---|
-| `dfm-text-cut` | hint | OFF | a label or static text is too small for its text ([texts that do not fit](visual-cut)) |
+| `dfm-text-cut` | hint | OFF | a label or static text is too small for its text, an edit or data field is lower than a line of its font, a title of a data grid is wider than its column ([texts that do not fit](visual-cut)) |
 | `dfm-caption-cut` | hint | OFF | a button, check box, radio button or group box is too small for its caption ([texts that do not fit](visual-cut)) |
 | `dfm-control-overlap` | info | OFF | two controls share a narrow strip ([controls on top of each other](visual-overlap)) |
 | `dfm-label-overlap` | hint | OFF | the text of a label lies under another control ([controls on top of each other](visual-overlap)) |
 | `dfm-controls-same-place` | info | OFF | a control lies inside another or in its place ([controls on top of each other](visual-overlap)) |
-| `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent ([controls outside their parent](visual-outside)) |
+| `dfm-control-outside-parent` | hint | ON | a control reaches past the edge of its parent, or a button is cut off at the border of a resizable window on Windows 10 and 11 ([controls outside their parent](visual-outside)) |
 | `dfm-accelerator-twice` | hint | ON | one Alt+letter for two controls in different containers ([letters, colours and fonts](visual-ideas)) |
 | `dfm-text-low-contrast` | hint | ON | the colour of a text is close to its background ([letters, colours and fonts](visual-ideas)) |
 | `dfm-colour-fixed` | hint | OFF | black, white or a grey for which a system colour exists ([colours for light and dark](visual-colours)) |

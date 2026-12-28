@@ -604,28 +604,28 @@
     "version": "2.8.0"
   },
   "features/font-replace.md": {
-    "hash": "938076d135537c852bf8e63721f05057adb77c2506e6a2c15e0af592e2fce129",
-    "version": "2.9.0"
+    "hash": "e76c01b95a16104db5ce9f41bfacdc39e30d2e4aceb6fcb86cabc14fb3707632",
+    "version": "2.10.0"
   },
   "features/font-report.md": {
-    "hash": "2c29597d9d3e2d4ce44b98b4195492d772ea21c973bf91dc1a5e19b186fb6b2a",
-    "version": "2.8.0"
+    "hash": "8af5bb3900083c02af60856874ea1cb2246a7106f5f3e8b62f4558bf05c7205d",
+    "version": "2.10.0"
   },
   "features/for-pascal-analyzer-users.md": {
     "hash": "c9d5690850da48ff77c07e71e20710f6d4f3558ddab6cbda5c0cc6bbe351b101",
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "dd4b2dddd2687f7f5bd0b1aa06270948e6a37a29727c9f8bbde1cf2ca71d78a1",
-    "version": "2.9.0"
+    "hash": "d77d3a06a33c6b1a4bf4ab91dafd4c65d3286894dabae93a2607ce86d3af008a",
+    "version": "2.10.0"
   },
   "features/form-no-ui-path.md": {
     "hash": "f00935da2bf8d133fa4c7041acb584ad1f13f2029a68579ca0e97fc87eae92ab",
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "880c223a0ff9d4515b0a24a9cc893ecacc7395358a341f8a42a54ca76a24a55e",
-    "version": "2.9.0"
+    "hash": "402cf42b5601875d8ac50e51dd316dcf4e16906028d345730fc74bdc6ac53669",
+    "version": "2.10.0"
   },
   "features/format-whole-project-with-yadf.md": {
     "hash": "64b9f791a9e6ccf897eedb7dc7c87ecde513c4a5ecd3eb02dbb6fb83b4265d37",
@@ -1944,20 +1944,20 @@
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "f51abd5916d2cdbe6b7d4b66bf4be11096f7e50a16fc76ee8332aacdbba71390",
-    "version": "2.9.0"
+    "hash": "1eb258ca8209db13a2cf43a12e90a416f836f4e528d4676ac394f1844f99dcc2",
+    "version": "2.10.0"
   },
   "features/v300-visual-ideas.md": {
     "hash": "ca245d10b98dea7ed1b4893806c8ce58b2524386182f79352c5fe20794be81c7",
     "version": "2.10.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "09bc26b1bf7d39a44b23010159ebff2fdd2aa3ff147080244a2e042f6f02121b",
-    "version": "2.9.0"
+    "hash": "20e191cf435dc3e29da8ab5aa2cd070b4ec83d48eca121f6bcb55d687fed1876",
+    "version": "2.10.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "381817b50141be64ec1e570cf066d3880df6e9cb9bc1ea523b86287e6b485ab0",
-    "version": "2.9.0"
+    "hash": "fb241c8a91ab0878c0385496074aecd7c9caaf690ca9e8460ee95af467741425",
+    "version": "2.10.0"
   },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",

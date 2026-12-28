@@ -45,7 +45,7 @@ Two repairs were tried on copies of real forms with 181 such findings, and the f
 | add the lost pixels to `Width` and `Height` | 180 of 181 findings gone; the last button has another cause |
 | move the button and the row it stands in | possible for 144 of 181; the others stand behind an edit, a grid, a label or another button |
 
-The first one is what form-realign does. To store `ClientWidth` and `ClientHeight` instead gives the same size at 96 pixels per inch, but the lines get other names, and an old Delphi writes `Width` and `Height` again at the next save.
+The first one is what form-realign does. On the form files of 26 projects and libraries it has a plan for 169 of 170 findings; the last form sets its own largest size. To store `ClientWidth` and `ClientHeight` instead gives the same size at 96 pixels per inch, but the lines get other names, and an old Delphi writes `Width` and `Height` again at the next save.
 
 A form with a `Constraints.MaxWidth` or `Constraints.MaxHeight` is refused. Code that moves controls does not stop this repair, because the room is only what the form was drawn with.
 

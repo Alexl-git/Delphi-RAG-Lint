@@ -9,7 +9,6 @@ Diagnostics.FlowChecks | TMethodArgModes.SymbolsOf | 1 | harmless -- several dec
 Diagnostics.FlowChecks | Consider | 1 | harmless -- UnitRank judges each row by the uses clause, IsHiddenFrom by the section
 Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
 Fix.Store | IsInstanceType | 1 | limit -- one class of the name in the project proves an instance; a record of that name in a library is not looked for, the comparison with ClassType then does not compile
-Fix.Store | FixClassNameCompare | 1 | harmless -- the text names no unit: two classes of the project stop the fix, and so does a class of a library beside one the file cannot see
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name
 Lint.ClassMetrics | RTC | 1 | limit -- a count of coupled classes; asked for every reference of the project, the uses clause of each would cost more than the count is worth
 Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only a declaration of the file itself
