@@ -132,7 +132,9 @@ uses
   DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
-  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas';
+  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas';
 var GPass, GFail: Integer;
 procedure Check(const AName: string; ACond: Boolean);
 begin

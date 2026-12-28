@@ -352,7 +352,9 @@ uses
   DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
   DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
-  DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
+  DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\..\src\lint\DRagLint.Lint.DeclBody.pas';
 
 const
   EXIT_FAILED = 1;
