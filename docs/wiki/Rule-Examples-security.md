@@ -2385,7 +2385,7 @@ implementation
 procedure TCustomersForm.FindButtonClick(Sender: TObject);
 begin
   CustomerQuery.Close;
-  CustomerQuery.SQL.Text := 'SELECT * FROM CUSTOMER WHERE NAME = ''' + NameEdit.Text + '''';
+  CustomerQuery.SQL.Text := 'SELECT ID, CITY FROM CUSTOMER WHERE NAME = ''' + NameEdit.Text + '''';
   CustomerQuery.Open;
 end;
 
@@ -2444,7 +2444,7 @@ implementation
 procedure TCustomersForm.FindButtonClick(Sender: TObject);
 begin
   CustomerQuery.Close;
-  CustomerQuery.SQL.Text := 'SELECT * FROM CUSTOMER WHERE NAME = :NAME';
+  CustomerQuery.SQL.Text := 'SELECT ID, CITY FROM CUSTOMER WHERE NAME = :NAME';
   CustomerQuery.ParamByName('NAME').AsString := NameEdit.Text;
   CustomerQuery.Open;
 end;
