@@ -20,11 +20,8 @@ type
     TABLE_FILE = 'compiler-needs.tsv';
   public
     /// <summary>Reads the table of a rules folder; the same folder is read once.</summary>
-    /// <param name="pRulesDir">The rules folder. A folder without the table gives an empty one.</param>
+    /// <param name="pRulesDir">The rules folder. Without the table there the one beside the engine is read.</param>
     class procedure Load(const pRulesDir: string); static;
-    /// <summary>The rules folder of the run, for a rule that reads another table there.</summary>
-    /// <returns>As given to Load; '' before the catalogue was built.</returns>
-    class function RulesFolder: string; static;
     /// <summary>Lowest compiler a rule speaks for.</summary>
     /// <param name="pRuleId">The rule.</param>
     /// <returns>A CompilerVersion; 0 = every compiler.</returns>
@@ -52,6 +49,7 @@ uses
   System.RegularExpressions,
   System.SysUtils,
   DRagLint.Core.Encoding,
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   DRagLint.Lint.TargetCompiler; // dl:unit DRagLint.Lint.TargetCompiler accepted -- the default target means that no row applies
 
 const
@@ -89,7 +87,7 @@ begin
   GDir:= pRulesDir;
   FreeAndNil(GRows);
   GRows:= TDictionary<string, TArray<TNeed>>.Create;
-  var FileName: string:= TPath.Combine(pRulesDir, TABLE_FILE);
+  var FileName: string:= RuleDataFile(TABLE_FILE, pRulesDir);
   if not TFile.Exists(FileName) then Exit;
   for var Line: string in TSourceFile.ReadAllLines(FileName) do
   begin
@@ -103,11 +101,6 @@ begin
     if Length(Cells) > COL_REPLACE then Need.Replace:= Cells[COL_REPLACE];
     GRows.AddOrSetValue(LowerCase(Cells[COL_RULE]), RowsOf(Cells[COL_RULE]) + [Need]);
   end;
-end;
-
-class function TCompilerNeeds.RulesFolder: string;
-begin
-  Result:= GDir;
 end;
 
 class function TCompilerNeeds.SilentBelow(const pRuleId: string): Integer;

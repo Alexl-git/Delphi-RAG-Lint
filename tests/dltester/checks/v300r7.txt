@@ -12,6 +12,12 @@
 	.PlainForm
 	.RibbonForm
 	.UnknownBase
+@TDLTV300R7Test.FormWithoutLibrary
+	.FormByApplication
+	.FormNeverMade
+	.WithOnFormWithoutOwner
+	.WithOnOwnedForm
+	.WithOnOwnedScroller
 @TDLTV300R7Test.NoLibrary
 	.ButtonWithParent
 	.ConstructedAndLost

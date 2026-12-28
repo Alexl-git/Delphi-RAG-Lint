@@ -2135,6 +2135,7 @@ Described in:
 * [Proved and uncertain data-flow findings (used-before-assignment, object-leak)](../../docs/wiki/proved-flow-findings.md)
 * [Resource injection taint rule](../../docs/wiki/v290-taint-resource-injection.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
+* [Colours for light and dark (rules)](../../docs/wiki/visual-colours.md)
 * [Texts that do not fit their control (two rules)](../../docs/wiki/visual-cut.md)
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)

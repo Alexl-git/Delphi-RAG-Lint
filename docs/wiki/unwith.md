@@ -13,7 +13,7 @@ drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <
 
 `--plan` writes nothing: for every `with` in the file (or, without `--in`, the project) it prints `candidate` or
 `refused <kind>: <why>`; with `--in` also what each identifier becomes and what it binds to today. `--apply` writes the
-candidates. Exit codes: 0 plan printed or applied; 1 the `--line` with refused, nothing to apply, or the gate or the proof
+candidates, and always builds them: `--apply --no-compile-gate` or `--no-compile` is exit 2 and writes nothing (2.10). Exit codes: 0 plan printed or applied; 1 the `--line` with refused, nothing to apply, or the gate or the proof
 refused and rolled back; 2 a usage error or a failed rollback.
 
 `--exclude-under <dir>` (repeatable) leaves every file under that folder out of a project-wide run, for example a generated
