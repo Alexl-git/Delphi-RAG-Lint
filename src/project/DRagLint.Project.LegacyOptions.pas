@@ -112,7 +112,7 @@ begin
   try
     Result:= TSourceFile.ReadAllLines(pFile);
   except
-    on Exception do Result:= nil; // dl:ok catch-all-not-handled -- REVIEWED 2026-12-28 D5PATH312: never raises by contract; an unreadable options file counts as absent
+    on Exception do Result:= nil; // dl:ok catch-all-not-handled@b89c -- REVIEWED 2026-12-28 D5PATH312: never raises by contract; an unreadable options file counts as absent
   end;
   for var I: Integer:= 0 to High(Result) do Result[I]:= Trim(Result[I]);
 end;
@@ -148,7 +148,7 @@ begin
   for var Line: string in LinesOf(pFile) do
     for var Option: string in OptionsOfLine(Line) do
     begin
-      if (Length(Option) < 3) or not CharInSet(Option[1], ['-', '/']) then Continue; // dl:ok magic-literal -- REVIEWED 2026-12-28 D5PATH312: a sign, a letter and at least one character of value
+      if (Length(Option) < 3) or not CharInSet(Option[1], ['-', '/']) then Continue; // dl:ok magic-literal@e860 -- REVIEWED 2026-12-28 D5PATH312: a sign, a letter and at least one character of value
       var Value: string:= Option.Substring(2);
       case UpCase(Option[2]) of
         'U': Result.Units:= Result.Units + ItemsOf(Value, [LIST_END]);
@@ -242,7 +242,7 @@ begin
     Result.Path:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Full));
     Result.Exists:= TDirectory.Exists(Result.Path);
   except
-    on Exception do Exit; // dl:ok catch-all-not-handled -- REVIEWED 2026-12-28 D5PATH312: characters no path can hold; it is reported as a folder that does not exist
+    on Exception do Result.Exists:= False; // dl:ok catch-all-not-handled@d740 -- REVIEWED 2026-12-28 D5PATH312: characters no path can hold; it is reported as a folder that does not exist
   end;
   if pDelphiRoot <> '' then
     Result.OfDelphi:= StartsText(IncludeTrailingPathDelimiter(pDelphiRoot), IncludeTrailingPathDelimiter(Result.Path));
