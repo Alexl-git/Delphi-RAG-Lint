@@ -37,7 +37,7 @@ uses
   DRagLint.CLI.Common,
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
-  DRagLint.Refactor.FormRealign,
+  DRagLint.Refactor.FormRealign,  // dl:unit DRagLint.Refactor.FormRealign accepted -- the names of these constants belong to that unit
   DRagLint.Refactor.FormRealignApply,
   DRagLint.Refactor.FormRealignProject,
   DRagLint.Refactor.Preview,

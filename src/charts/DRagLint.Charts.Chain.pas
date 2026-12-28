@@ -745,6 +745,7 @@ uses
   , System.RegularExpressions
   , System.Generics.Defaults
   , DRagLint.Charts.Text
+  , DRagLint.Charts.FormData
   , DRagLint.Charts.Columns
   ;
 
@@ -1252,15 +1253,71 @@ begin
   B.Chain.BoundColumns:= SortNames(B.Chain.BoundColumns);
 end;
 
+{ hops 2 and 3 of a dataset set in the form file: the form file that declares it names its table (TableName,
+  UpdateTableName) or holds its SQL, as form-data-map reads it. The chain ends here either way. }
+procedure StepDesignerTable(pW: TChainWalker; const pSite: TDataSetSite; var B: TChainBuild);
+begin
+  var FormId:= B.DFid;
+  var ObjName:= pSite.Rhs;
+  var Dot:= ObjName.LastIndexOf('.');
+  if Dot >= 0 then
+  begin
+    FormId:= FindFormFile(pW.FIndex, ObjName.Substring(0, Dot)); { `dmOrders.qryOrders`: a dataset of another form }
+    ObjName:= ObjName.Substring(Dot + 1);
+  end;
+  var Form:= LoadFormDfm(pW.FIndex, FormId);
+  try
+    var Obj: TFormObject:= if Form <> nil then Form.Find(ObjName) else nil;
+    var Tables:= TFormDfm.TablesOf(Obj);
+    if Length(Tables) = 0 then
+    begin
+      var Why:= Format('the dataset %s is set in the DFM, and that form file gives it neither a table name nor a SQL text', [pSite.Rhs]);
+      B.AddHop('dataset', GRADE_CERTAIN, 'DataSet = ' + pSite.Rhs, B.DsFile, pSite.Line, Why);
+      B.Stop('dfm-dataset', Why);
+      Exit;
+    end;
+    B.AddHop('dataset', GRADE_CERTAIN, 'DataSet = ' + pSite.Rhs, B.DsFile, pSite.Line, '');
+    B.Chain.RhsType.TypePath:= Form.Path;
+    B.Chain.CandidateTables:= Tables;
+    for var T in Tables do
+    begin
+      B.Chain.CandidateLines:= B.Chain.CandidateLines + [Obj.Line];
+      if (Length(B.Chain.BoundColumns) > 0) and (Length(ColumnsNotHeld(pW.FCatalog, pW.FSet, T, B.Chain.BoundColumns)) = 0) then
+        B.Chain.ColumnMatch:= B.Chain.ColumnMatch + [T];
+    end;
+    var UnitFile:= FileNameOf(Form.Path);
+    if Length(Tables) = 1 then
+    begin
+      B.Chain.ResolvedTable:= Tables[0];
+      B.AddHop('table', GRADE_CERTAIN, Tables[0], Form.Path, Obj.Line, Format('the only table %s names in %s', [ObjName, UnitFile]));
+      B.Stop('one-table', '');
+    end
+    else if Length(B.Chain.ColumnMatch) = 1 then
+    begin
+      B.Chain.ResolvedTable:= B.Chain.ColumnMatch[0];
+      B.AddHop('table', GRADE_INFERRED, B.Chain.ColumnMatch[0], Form.Path, Obj.Line, Format('%s names %d tables in %s; only %s holds all %d bound column(s)',
+        [ObjName, Length(Tables), UnitFile, B.Chain.ColumnMatch[0], Length(B.Chain.BoundColumns)]));
+      B.Stop('by-columns', '');
+    end
+    else
+    begin
+      var Why:= Format('%s names %d tables in %s and the bound columns do not tell them apart', [ObjName, Length(Tables), UnitFile]);
+      B.AddHop('table', GRADE_UNRESOLVED, Format('%d candidates', [Length(Tables)]), Form.Path, Obj.Line, Why);
+      B.Stop('many', Why);
+    end;
+  finally
+    Form.Free;
+  end;
+end;
+
 { hop 2 when no non-nil assignment exists: a designer dataset, or nothing assigns one. }
-function StopWithoutAssignment(var B: TChainBuild): Boolean;
+function StopWithoutAssignment(pW: TChainWalker; var B: TChainBuild): Boolean;
 begin
   for var S in B.Chain.DataSetSites do
     if S.Kind = KIND_DFM then
     begin
-      var Why:= Format('the dataset %s is set in the DFM; a designer dataset names no table this index can follow', [S.Rhs]);
-      B.AddHop('dataset', GRADE_CERTAIN, 'DataSet = ' + S.Rhs, B.DsFile, S.Line, Why);
-      Exit(B.Stop('dfm-dataset', Why));
+      StepDesignerTable(pW, S, B);
+      Exit(False);
     end;
   var Why:= if Length(B.Chain.DataSetSites) > 0 then
     Format('%d DataSet site(s) in code, none assigns a dataset', [Length(B.Chain.DataSetSites)])
@@ -1287,7 +1344,7 @@ begin
     Exit(B.Stop(GRADE_STALE, Why));
   end;
   if Length(Assigns) = 0 then
-    Exit(StopWithoutAssignment(B));
+    Exit(StopWithoutAssignment(pW, B));
   B.A0:= Assigns[0];
   { the assignment LINE is a fact read from fresh source: certain when it is the only story }
   var RhsUpper: TArray<string>:= [];

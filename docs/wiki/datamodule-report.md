@@ -79,7 +79,7 @@ cannot be named anywhere else). Still exit 1 when neither a .dfm nor such a hold
 `drag-lint ask datamodule-map --target <module>` draws the same model: components by role (data sources, datasets
 and update objects, connections and transactions), the units and .dfm files that use the module with an edge to
 each component they bind or call, the components of other modules it names (external), unused components marked
-UNUSED. `datamodule_map.csv` lists every node and edge (row,kind,name,target,class,detail,path,line); `--cap N`
+UNUSED. `datamodule_map.csv` lists every node and edge (row,kind,name,target,class,detail,path,line); `--cap N` (default 40)
 bounds the consumer rows drawn per cluster. Meta: Module, Kind, Components, Datasets, DataSources, Connections,
 Transactions, Updates, ConsumerUnits, ConsumerDfms, LinksOut, Unused, Hidden.
 

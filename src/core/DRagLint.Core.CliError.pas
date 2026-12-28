@@ -22,6 +22,8 @@ const
   CLI_ERR_UNKNOWN_FLAG = 'unknown-flag';
   /// <summary>Reason: an index a file of which changed since it was built (exit 3).</summary>
   CLI_ERR_STALE_INDEX = 'stale-index';
+  /// <summary>Reason: a profile name, from --profile or a settings file, that does not exist (exit 2).</summary>
+  CLI_ERR_UNKNOWN_PROFILE = 'unknown-profile';
   /// <summary>Reason: a file the command needs is there and could not be read, e.g. another program holds it (exit 2);
   /// also the note of a read-only command that left such a file out of its answer. Key: file.</summary>
   CLI_ERR_UNREADABLE_FILE = 'unreadable-file';

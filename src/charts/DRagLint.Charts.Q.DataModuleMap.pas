@@ -406,6 +406,7 @@ end;
 
 function TDataModuleMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Target:= FArgs.Target.Trim;
   FReport:= BuildDataModuleReport(FIndex, Target);
   if FReport = nil then
@@ -457,6 +458,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(DATAMODULE_MAP_ID, Emit);
+  RegisterChartQuestion(DATAMODULE_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

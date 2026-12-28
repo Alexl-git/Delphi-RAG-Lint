@@ -3,7 +3,9 @@
 **The charts draw their pictures with Graphviz `dot.exe`; this page says where the
 engine looks for it and how to point it somewhere else.** The text answers of
 `drag-lint ask` and the Reports menu never need Graphviz: when no `dot.exe` is found
-the text is still delivered, with `NOTE the chart could not be drawn`.
+the text is still delivered, with exit code 0 and the line `NOTE the chart could not be drawn: Graphviz (dot.exe) was not
+found, so only the picture is missing`. The page of the answer (`index.html`, the one RAD Studio and DL Console show) then holds the text and that line
+instead of the picture. (Up to 2.9 only `round-trip` and `knowledge-map` did so; the other questions stopped.)
 
 ## The order
 
@@ -22,7 +24,7 @@ The engine takes the first candidate that exists:
 A missing or unreadable `settings.json`, a missing key or an unset variable is
 skipped. A path someone SET -- `DRAGLINT_DOT` or the `settings.json` key -- that does
 not exist is an error naming where it was set, so a typo never silently picks another
-file. When nothing exists the error names every place looked at, in order. `PATH` is
+file. When nothing exists, `ask` answers without a picture (see above); a command that only draws stops, and its error names every place looked at, in order. `PATH` is
 walked entry by entry; the current folder is never searched.
 
 ## Examples

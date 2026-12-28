@@ -507,6 +507,14 @@ begin
   Result:= True;
 end;
 
+{ '' or the line about base units the run could not check; update-orm that keeps the form of each unit needs nothing of them }
+function UncheckedBase(const pOptions: TOrmVerbOptions): string;
+begin
+  Result:= '';
+  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) or (SameText(pOptions.Sub, 'update-orm') and (ofoKeepOld not in pOptions.Form)) then
+    Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form);
+end;
+
 procedure ReportPlan(const pOptions: TOrmVerbOptions; const pPlan: TArray<TOrmFileChange>;
   pSkipped, pOut: TStrings);
 const
@@ -519,6 +527,7 @@ var
   HandLines: Integer;
   Run: TOrmRunInfo;
 begin
+  var Unchecked: string:= UncheckedBase(pOptions);
   if pOptions.Json then
   begin
     Run:= Default(TOrmRunInfo);
@@ -526,12 +535,16 @@ begin
     var Root: TJSONObject:= OrmPlanJson(pOptions.Sub, pOptions.Apply, pPlan, pSkipped, Written);
     try
       AddOrmRunJson(Root, Run);
+      if Unchecked <> '' then
+        Root.AddPair('unchecked_base_units', Unchecked);
       pOut.Add(Root.ToJSON);
     finally
       Root.Free;
     end;
     Exit;
   end;
+  if Unchecked <> '' then
+    pOut.Add(Unchecked);
   FillChar(Counts, SizeOf(Counts), 0);
   for C in pPlan do
   begin
@@ -810,7 +823,7 @@ begin
           PlanEvents(Conn, Opts, Binds, Plan, Skipped);
           SaveAfter:= pOptions.SaveSetting and pOptions.Apply;
           NameOlderForm(Opts, Plan, pOut);
-          ReportPlan(pOptions, Plan, Skipped, pOut);
+          ReportPlan(Opts, Plan, Skipped, pOut);
         end;
         Result:= ExitCodeOf(pOptions, Skipped);
 

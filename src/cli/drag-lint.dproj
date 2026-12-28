@@ -841,6 +841,9 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Lineage.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadDerived.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Adapter.Grid.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.BoxText.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.LaneLayout.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.GraphPage.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ClassDiagram.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Sequence.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ControlFlow.pas"/>
@@ -1149,6 +1152,7 @@
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
+        <DCCReference Include="DRagLint.CLI.OldPrograms.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryReady.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>
@@ -1159,6 +1163,7 @@
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.ReindexProgress.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
+        <DCCReference Include="DRagLint.CLI.RuleWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
         <DCCReference Include="DRagLint.CLI.DbArg.pas"/>

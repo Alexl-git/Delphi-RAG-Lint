@@ -60,7 +60,8 @@ type
 /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>): string;
+function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>;
+  const pNote: string = ''): string;
 
 implementation
 
@@ -81,12 +82,15 @@ begin
   Result:= Result + '>';
 end;
 
-function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>): string;
+function GridDot(const pGraphName, pCorner: string; const pColumns: TArray<string>; const pRows: TArray<TGridRow>;
+  const pNote: string): string;
 begin
   var Sb:= TStringBuilder.Create;
   try
     Sb.AppendLine('digraph ' + pGraphName + ' {');
     Sb.AppendLine('  bgcolor="transparent";');
+    if pNote <> '' then
+      Sb.AppendLine(Format('  label="%s"; labelloc=b; fontname="Consolas"; fontsize=%d;', [XmlText(pNote), CELL_FONT_SIZE]));
     Sb.AppendLine(Format('  node [shape=plaintext, fontname="Consolas", fontsize=%d];', [CELL_FONT_SIZE]));
     Sb.AppendLine('  grid [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">');
     Sb.Append('<TR>').Append(CellOpen(HEADER_FILL, '')).Append(XmlText(pCorner)).Append('</TD>');

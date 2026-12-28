@@ -340,7 +340,7 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.both units reach the report as MISSING (scenario fires)
 @TDLT4e4ReconcileDpkTest.T1ReconcileDpkCheck
 	.K1 .dpk accepted, JSON with 'missing' (exit 0)
-	.K2 PkgB (in contains, not in the .dproj) is missing
+	.K2 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not
 	.K3 --apply on a .dpk writes nothing
 @TDLT4e4ReconcileDprSearchPathsTest.T1ReconcileDprSearchPathsCheck
 	.a listed-but-unreachable unit IS still reported EXTRA
@@ -468,7 +468,7 @@ TDLT4e4LintTreeCompileProbeTest.T2CompileFindingAnchor
 	.App.Truly.Orphan IS reported as EXTRA
 	.closure contains App.Aligned.Used
 @TDLT4e4V166TailsReconcileDprojDpkTest.T1V166TailsReconcileDprojDpkCheck
-	.D1 PkgB (in contains, not in the .dproj) is missing
+	.D1 PkgC (used by PkgB, in neither list) is missing; PkgB (in contains) is not
 	.D1 package .dproj reconciles (exit 0, no 'not found')
 	.D2 --apply on the package .dproj exits 0
 	.D2 --apply wrote nothing (all files byte-identical)

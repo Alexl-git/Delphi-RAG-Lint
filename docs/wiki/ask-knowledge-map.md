@@ -20,7 +20,7 @@ In the IDE: `drag-lint > Reports > Units at risk: few people know them (knowledg
 | `--no-names` | A1, A2, ... instead of names, and no full path, in every form of the answer. The letters follow the list of units and say nothing about the person |
 | `--html` | prints the map as one page, for example `> map.html`. It holds no full path, no link and nothing that is loaded from elsewhere |
 | `--json` | prints one `drag-lint/ask/1` document; its member `report` is the whole map (schema `drag-lint/knowledge-map/1`) |
-| `--cap N` | how many units each list of the text shows (default 20). The page and the JSON hold all |
+| `--cap N` | how many units the chart and each list of the text show (default 20); the chart says how many it leaves out. The page and the JSON hold all |
 
 The units must lie in a git or hg working copy. Without a history there is no answer: exit 1 and the reason. The history is read when you ask; nothing of it is stored in the index. The same index and history give the same `--json` and `--html`.
 

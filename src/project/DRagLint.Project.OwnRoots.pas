@@ -103,6 +103,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsOurs(const AFilePath: string): Boolean;
+    /// <summary>Makes more folders the project's own for this run (lint-all --own-root).</summary>
+    /// <param name="ADirs">Folders, absolute or relative to the current directory; an empty name is skipped.</param>
+    /// <remarks>Added beside the declared or defaulted roots; an excludeRoots entry still wins. Does nothing
+    /// without an anchor, where every file is ours anyway.</remarks>
+    procedure AddRoots(const ADirs: TArray<string>);
     /// <summary>Resolved roots, each with a trailing path delimiter.</summary>
     property Roots: TArray<string> read FRoots;
     /// <summary>The project folder this was loaded for.</summary>
@@ -296,6 +301,13 @@ begin
   for R in FRoots do
     if (R <> '') and StartsText(R, P) then Exit(True);
   Result:= False;
+end;
+
+procedure TOwnRoots.AddRoots(const ADirs: TArray<string>);
+begin
+  if not FActive then Exit;
+  for var D: string in ADirs do
+    if Trim(D) <> '' then FRoots:= FRoots + [NormalizeDir(Trim(D))];
 end;
 
 end.

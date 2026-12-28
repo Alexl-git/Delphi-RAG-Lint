@@ -11,7 +11,7 @@ drag-lint ask form-data-map --target TfrmOrders --db <project.sqlite>
 drag-lint ask form-data-map --target dmOrders --db <project.sqlite>
 ```
 
-`--cap N` bounds the control rows drawn (DFM order); the chart says how many were left out. Every node and every link, drawn or not, is also written as `form_data_map.csv` (row, kind, name, target, class, detail, path, line): a `node` row per dataset / datasource / control / external, an `edge` row per link (kind `dataset`, `master`, `params`, `nested`, `lookup`, `bind` or `list`; name = from, target = to; a link in a loop says `cycle`).
+`--cap N` bounds the control rows drawn (default 40, DFM order); the chart says how many were left out. Every node and every link, drawn or not, is also written as `form_data_map.csv` (row, kind, name, target, class, detail, path, line): a `node` row per dataset / datasource / control / external, an `edge` row per link (kind `dataset`, `master`, `params`, `nested`, `lookup`, `bind` or `list`; name = from, target = to; a link in a loop says `cycle`).
 
 ## You select
 

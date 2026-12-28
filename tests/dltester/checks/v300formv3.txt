@@ -1,13 +1,17 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV300ClassFactsTest.AliasBeside_OfAnotherUnit
 TDLV300ClassFactsTest.Alias_IsFollowed
 @TDLV300ClassFactsTest.DefaultValue
 	.constant
+	.constant of a unit no index has
+	.constant that only an unused unit has
 	.inherited
 	.no clause
 	.nodefault
 	.redeclared
 	.sub-object
+TDLV300ClassFactsTest.HeirKeepsTheClassOfTheAncestor
 TDLV300ClassFactsTest.MissingAncestor_IsNamed
 TDLV300ClassFactsTest.MissingTable_Raises
 TDLV300ClassFactsTest.Namesakes
@@ -29,6 +33,7 @@ TDLV300ClassFactsTest.Protected_IsNotPublished
 	.repeater
 	.unknown
 	.windowed
+TDLV300ClassFactsTest.Stranger_IsNotTaken
 TDLV300ClassFactsTest.SubObjects_DottedNames
 TDLV300ClassFactsTest.TableRow_Overrides
 @TDLV300ClassFactsTest.WrongRow_Raises

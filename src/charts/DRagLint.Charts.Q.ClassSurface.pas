@@ -98,6 +98,7 @@ var
   ByKind, ByVis: TCounts;
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   ByKind:= Default(TCounts);
   ByVis:= Default(TCounts);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
