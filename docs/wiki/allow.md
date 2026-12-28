@@ -17,6 +17,19 @@ drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text
 usage banner, this is a dry run without `--apply`: "record a dl:ok review of
 ONE finding; dry-run without --apply".
 
+## A line without the finding (2.11)
+
+A marker where the rule reports nothing would suppress nothing, so `allow` refuses it: exit code 1 and no write, also in
+a dry run. The message names the lines where the rule does report:
+
+```
+Refusing to write: lint reports no "empty-except" at Unit1.pas:9, so a marker there would suppress nothing. It reports it at line 10.
+```
+
+A rule that only `lint-all` can judge (`unused-public-symbol` for example) is not known from one file. The marker is
+written, the exit code is 0, and stderr says that nothing was checked. A marker that is already on the line is always
+re-hashed.
+
 A review of a block comment of several lines (`commented-out-code`) also counts when it stands behind the closing `}` or
 `*)` (2.8). Before, only the first line of the comment was read, where no review fits.
 

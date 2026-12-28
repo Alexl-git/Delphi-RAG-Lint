@@ -69,7 +69,7 @@
 	.B index exits 0
 	.B legacy --apply exits 0
 	.C index exits 0
-	.C names shared\IncB.Uses.inc
+	.C says that IncA is a unit
 	.C rename of unit IncA exits 2
 	.C sources unchanged
 @TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck

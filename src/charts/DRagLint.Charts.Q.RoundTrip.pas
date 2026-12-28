@@ -91,7 +91,6 @@ const
   NOTE_NO_BOUNDARY = 'no process boundary: this program writes to the database itself';
   TIERS_ONE_PROGRAM = 'program -> database';
   { datasets that hold their rows in memory only: a Post does not reach a database }
-  MEMORY_DATASET_RX = '(?i)MemTable|MemData|MemoryTable|ClientDataSet|VirtualTable|VirtualData';
   NOTE_HANDLER_NAMED = 'handler named on the wiring line';
   NOTE_FROM_SERVER = 'server index';
   NOTE_FROM_CLIENT = 'client index';
@@ -486,7 +485,7 @@ begin
     try
       { the handler runs ON the event -- the routine that wires it (Create) does not call it }
       var Entry:= NewTraceStep(KIND_STEP, 'CALLS ' + W0.HandlerShort, TraceAnchorText(W0.HandlerPath, W0.HandlerImpl), '', '',
-        Format('on %s.%s, wired at :%d in %s', [Ds.Name, W0.Event, W0.Line, if W0.Routine <> '' then W0.Routine else 'the form file']));
+        WithFolded(Format('on %s.%s, wired at :%d in %s', [Ds.Name, W0.Event, W0.Line, if W0.Routine <> '' then W0.Routine else 'the form file']), Sub));
       for var C in Sub.Conds do
         Entry.Children.Add(C);
       Disown(Sub.Conds);
@@ -539,7 +538,7 @@ end;
 { a query or table component writes its row to the database; a dataset in memory does not }
 function TRoundTripRun.IsDirectDataSet: Boolean;
 begin
-  Result:= not TRegEx.IsMatch(FAnchor.DataSet.TypeName, MEMORY_DATASET_RX);
+  Result:= not IsMemoryDataSet(FAnchor.DataSet.TypeName);
 end;
 
 { CachedUpdates is set, in the form file or by a line of code: a Post stays in memory until ApplyUpdates }
@@ -767,7 +766,7 @@ begin
   FSecRd.Items.Add(NewTraceStep(KIND_STEP, Format('LOADS %s VIA %s%s', [Ds.Name, pRoute.TargetShort, pRoute.Lits]),
     TraceAnchorText(Ds.FileName, pRoute.Line), '', pRoute.Routine, if pRoute.Loader then NOTE_LOADER else NOTE_FILL_CALL));
   var Entry:= NewTraceStep(KIND_STEP, 'CALLS ' + pRoute.TargetShort + pRoute.Lits, TraceAnchorText(pRoute.TargetPath, pRoute.TargetImpl), '',
-    pRoute.Routine, Format('from :%d', [pRoute.Line]));
+    pRoute.Routine, WithFolded(Format('from :%d', [pRoute.Line]), pRoute.Walk));
   for var C in pRoute.Walk.Conds do
     Entry.Children.Add(C);
   Disown(pRoute.Walk.Conds);

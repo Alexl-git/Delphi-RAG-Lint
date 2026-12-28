@@ -107,14 +107,6 @@ begin
       Result:= False;
 end;
 
-function NoExt(const pR: TDLSqlResult): Boolean;
-begin
-  Result:= pR.RowCount >= 1;
-  for var I: Integer:= 0 to pR.RowCount - 1 do
-    if pR.Cell(I, 'ext') <> '' then
-      Result:= False;
-end;
-
 procedure TDLT5as5BareNamespaceUnitBindTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -138,7 +130,7 @@ begin
     FRec.Add('S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)', AllExt(R, 'Vcl.Forms.TCustomForm.Show'), Show(R));
     var None: string:= B.Build('none', '');
     R:= B.ExtAt(None, 'F1', 'Show');
-    FRec.Add('N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)', NoExt(R), Show(R));
+    FRec.Add('N1  no DCC_Namespace: the short name Forms means Vcl.Forms, never FMX.Forms (2.11)', AllExt(R, 'Vcl.Forms.TCustomForm.Show'), Show(R));
   finally
     B.Free;
     TDLWorkDir.Drop(Work);
@@ -164,7 +156,7 @@ initialization
     'F1  F.Show (uses Forms, namespace Vcl): Vcl.Forms.TCustomForm.Show',
     'F2  Application.ProcessMessages: Vcl.Forms.TApplication.ProcessMessages',
     'S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)',
-    'N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)']);
+    'N1  no DCC_Namespace: the short name Forms means Vcl.Forms, never FMX.Forms (2.11)']);
   TDUnitX.RegisterTestFixture(TDLT5as5BareNamespaceUnitBindTest);
 
 end.

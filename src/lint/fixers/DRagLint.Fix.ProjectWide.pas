@@ -73,7 +73,7 @@ uses
   , System.Math
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Lint.Autofix
   ;
 
@@ -95,12 +95,12 @@ var
 begin
   Result:= nil;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
-  M:= TRegEx.Match(ALines[AFinding.StartLine - 1], '^(\s*)(?:object|inherited|inline)\s+(\S+)\s*:\s*([A-Za-z_][\w.]*)', [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALines[AFinding.StartLine - 1], '^(\s*)(?:object|inherited|inline)\s+(\S+)\s*:\s*([A-Za-z_][\w.]*)', [roIgnoreCase]);
   if not M.Success then Exit;
   { stale index: the property is already in the object (a second run before a reindex) }
   for i:= AFinding.StartLine to ALines.Count - 1 do
-    if TRegEx.IsMatch(ALines[i], '^\s*(?:object|inherited|inline|end)\b', [roIgnoreCase]) then Break
-    else if TRegEx.IsMatch(ALines[i], '^\s*(?:PasswordChar|Properties\.EchoMode|Properties\.PasswordChar)\s*=', [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(ALines[i], '^\s*(?:object|inherited|inline|end)\b', [roIgnoreCase]) then Break
+    else if TNameRegEx.IsMatch(ALines[i], '^\s*(?:PasswordChar|Properties\.EchoMode|Properties\.PasswordChar)\s*=', [roIgnoreCase]) then Exit;
   Prop:= if SameText(M.Groups[GROUP_CLASS].Value, 'TcxTextEdit') or SameText(M.Groups[GROUP_CLASS].Value, 'TcxMaskEdit')
          then 'Properties.EchoMode = eemPassword'
          else 'PasswordChar = ''*''';
@@ -126,7 +126,7 @@ begin
   Result:= nil;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   Line:= ALines[AFinding.StartLine - 1];
-  M:= TRegEx.Match(Line, '\s*\b(?:virtual|dynamic)\s*;', [roIgnoreCase]);
+  M:= TNameRegEx.Match(Line, '\s*\b(?:virtual|dynamic)\s*;', [roIgnoreCase]);
   if (not M.Success) or ContainsText(Copy(Line, 1, M.Index - 1), '//') then Exit;
   Edit:= Default(TTextEdit);
   Edit.FilePath  := AFinding.FilePath;
@@ -349,7 +349,7 @@ begin
   Result.CaseSensitive:= False;
   for i:= AUsesAt to ALines.Count - 1 do
   begin
-    for Tok in TRegEx.Split(ALines[i], '[^A-Za-z0-9_.]+') do
+    for Tok in TNameRegEx.Split(ALines[i], '[^A-Za-z0-9_.]+') do
       if (Tok <> '') and not SameText(Tok, 'uses') then Result.Add(Tok);
     if ContainsText(ALines[i], ';') then Break;
   end;

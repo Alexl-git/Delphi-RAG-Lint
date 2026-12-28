@@ -59,7 +59,7 @@ type
     [Test] procedure HtmlPage;
     /// <summary>--root reads a folder, also a form without a unit.</summary>
     [Test] procedure FolderMode;
-    /// <summary>A damaged binary form is named as a problem and the rest is still reported.</summary>
+    /// <summary>A damaged binary form is named as a problem, the rest is still reported, and the exit code is 2 (2.11).</summary>
     [Test] procedure DamagedFormIsNamed;
     /// <summary>Usage errors exit 2, an unknown flag 3.</summary>
     [Test] procedure UsageErrors;
@@ -443,7 +443,7 @@ begin
     TFile.WriteAllBytes(TPath.Combine(Dir, 'Broken.dfm'), [$FF, $0A, 0, 1, 2, 3]);  { a resource header with nothing behind it }
     TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Dir, 'Good.dfm'), 'object Good: TGood'#13#10'  Font.Name = ''Verdana'''#13#10'end'#13#10);
     var R:= TDLEngine.Run(['font-report', '--root', Dir, '--json'], Dir);
-    Assert.AreEqual(0, R.ExitCode, R.StdErr);
+    Assert.AreEqual(2, R.ExitCode, R.StdErr);
     var Root:= ParsedObject(R.StdOut);
     try
       Assert.AreEqual(1, Root.GetValue<TJSONArray>('problems').Count);

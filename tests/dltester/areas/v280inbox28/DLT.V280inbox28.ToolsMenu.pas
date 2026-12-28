@@ -153,7 +153,7 @@ begin
   Assert.AreEqual('C:\no such\place.pas', Request.FileName);
   var Text: string := string.Join('|', UnreadableFileLines(Request));
   Assert.Contains(Text, 'received: ' + Line);
-  Assert.Contains(Text, '--file $EDNAME --word "$CURTOKEN"');
+  Assert.Contains(Text, '--file $EDNAME --line $ROW --column $COL');
   var Wire: string := PackRequest(Request);
   var Data: TCopyDataStruct;
   Data.dwData := HANDOVER_ID;

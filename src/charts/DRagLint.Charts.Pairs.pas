@@ -236,9 +236,6 @@ type
     NeedSql   : Boolean;
     /// <summary>The question draws a counterpart (crosses-boundary).</summary>
     WantOther : Boolean;
-    /// <summary>The caller's server override flag, named in a refusal: '-ServerDbPath' (Ask-Report)
-    /// or '--server-db' (the ask verb).</summary>
-    ServerFlag: string;
     /// <summary>The caller's SQL override flag, named in a refusal: '-SqlDbPath' (Ask-Report) or
     /// '--sql-db' (the ask verb).</summary>
     SqlFlag   : string;
@@ -267,12 +264,12 @@ type
 /// <param name="pRequest">The question, its project index, the engine and the caller's flag names.</param>
 /// <param name="pIndexes">The indexes given; on return each empty one the question needs is filled
 /// from the pair that names pRequest.Db (Server and Sql from the pair, Other from its far side).</param>
-/// <exception cref="EReportPairStop">Code 2 -- a server or SQL index is needed and no pair names
+/// <exception cref="EReportPairStop">Code 2 -- only a SQL index is needed and no pair names
 /// the project index (the file is missing, or has no entry); a server is needed and the project
 /// index is the pair's SERVER; or a path taken from the file is neither one resolve-dbs lists nor an index beside its project.</exception>
 /// <remarks>
 /// A crosses-boundary question with no pair keeps Other '' and does not refuse (the
-/// bundler draws one side and says so). A round-trip with no pair reads the project index for every part that was not given: a program
+/// bundler draws one side and says so). A round-trip or lands-where with no pair reads the project index for every part that was not given: a program
 /// without a server of its own is one index. Asks the engine only when a path came from the file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
@@ -298,7 +295,6 @@ uses
 const
   PAIRS_FILE_NAME = 'report-pairs.json';
   USER_PAIRS_REL = 'drag-lint\' + PAIRS_FILE_NAME;
-  ONE_INDEX_QUESTION = 'round-trip'; { answers from one index when nothing else is named }
   ENGINE_TIMEOUT_MS = 120000;
   EXIT_REFUSED = 1;
   EXIT_SETUP = 2;
@@ -504,14 +500,12 @@ procedure RefuseUnpaired(const pPairs: TReportPairs; const pRequest: TPairReques
 const
   PAIR_EXAMPLE = '{"pairs":[{"name":"Orders","client":"<client index>","server":"<server index>","sql":"<SQL-script index>"}]}';
 begin
-  var Reads:= if pRequest.NeedServer then 'the SERVER index and ' else '';
-  var Pass:= (if pRequest.NeedServer then pRequest.ServerFlag + ' and ' else '') + pRequest.SqlFlag;
   var Root, Scripts, Why: string;
   var Place:= pPairs.FileName;
   if (UserPairsFile <> '') and ResolveChartsHome('', Root, Scripts, Why) and SameIndexPath(TPath.Combine(Root, PAIRS_FILE_NAME), Place) then
     Place:= UserPairsFile;
-  raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s also reads %sthe SQL-script index, and no pair names them for %s -- pass %s, or write ' +
-    'the pair into %s: %s', [pRequest.Question, Reads, pRequest.Db, Pass, Place, PAIR_EXAMPLE]));
+  raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s also reads the SQL-script index, and no pair names them for %s -- pass %s, or write ' +
+    'the pair into %s: %s', [pRequest.Question, pRequest.Db, pRequest.SqlFlag, Place, PAIR_EXAMPLE]));
 end;
 
 { A pairing-file path must still be one the manifest configures. }
@@ -547,14 +541,14 @@ begin
   if not (MissServer or MissSql or MissOther) then Exit;
   if not FindReportPair(pPairs.Pairs, pRequest.Db, Pair) then
   begin
-    if SameText(pRequest.Question, ONE_INDEX_QUESTION) then
+    if pRequest.NeedServer then
     begin
-      { a program without a server of its own is the ordinary case: the trace reads the one index for every part and says what it lacks }
+      { a program without a server of its own is the ordinary case: the question reads the one index for every part and says what it lacks }
       if MissServer then pIndexes.Server:= pRequest.Db;
       if MissSql then pIndexes.Sql:= pRequest.Db;
       Exit;
     end;
-    if pRequest.NeedServer or pRequest.NeedSql then
+    if pRequest.NeedSql then
       RefuseUnpaired(pPairs, pRequest);
     { crosses-boundary without a counterpart draws one side and says so (the bundler's own behaviour) }
     Exit;

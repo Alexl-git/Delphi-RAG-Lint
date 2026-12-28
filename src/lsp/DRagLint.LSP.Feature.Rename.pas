@@ -115,6 +115,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   System.Math,
   System.SysUtils
   , System.Classes
@@ -382,14 +383,14 @@ begin
     Exit;
   end;
   var NewName: string:= NewNameVal.Value;
-  if not IsValidIdent(NewName) then
-  begin
-    ACtx.ReplyError(AId, ERR_REQUEST_FAILED, Format('cannot rename -- "%s" is not a valid identifier', [NewName]));
-    Exit;
-  end;
   if TRenameRefactoring.IsReservedWord(NewName) then
   begin
     ACtx.ReplyError(AId, ERR_REQUEST_FAILED, Format('cannot rename -- "%s" is a reserved word', [NewName]));
+    Exit;
+  end;
+  if not IsDelphiName(NewName) then
+  begin
+    ACtx.ReplyError(AId, ERR_REQUEST_FAILED, Format('cannot rename -- "%s" is not a valid identifier', [NewName]));
     Exit;
   end;
   var T: TRenameTarget;

@@ -68,7 +68,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions,
+  System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Sql.WideBind;
@@ -230,7 +230,7 @@ end;
 { A name without its generic parameter lists: TFoo<T>.Bar -> TFoo.Bar. }
 function StripGenerics(const pName: string): string;
 begin
-  Result:= TRegEx.Replace(pName, '<[^<>]*>', '');
+  Result:= TNameRegEx.Replace(pName, '<[^<>]*>', '');
 end;
 
 { The visibility keyword of the member's modifiers. }
@@ -252,7 +252,7 @@ end;
 function FirstWord(const pText: string): string;
 begin
   var I:= 1;
-  while (I <= Length(pText)) and CharInSet(pText[I], ['a'..'z', 'A'..'Z', '0'..'9', '_']) do Inc(I);
+  while (I <= Length(pText)) and IsNameChar(pText[I]) do Inc(I);
   Result:= LowerCase(Copy(pText, 1, I - 1));
 end;
 
@@ -590,9 +590,9 @@ begin
       FMember.Kind, FSource.Name, FVia]);
   var Dirs:= LowerCase(FMember.Directives);
   for var W in CVirtualWords do
-    if FMember.IsVirtual or TRegEx.IsMatch(Dirs, '\b' + W + '\b') then
+    if FMember.IsVirtual or TNameRegEx.IsMatch(Dirs, '\b' + W + '\b') then
       Refuse(mmrVirtualChain, '%s is %s; moving it would change which method a virtual call reaches', [FReq.Symbol,
-        (if TRegEx.IsMatch(Dirs, '\b' + W + '\b') then W else 'virtual')]);
+        (if TNameRegEx.IsMatch(Dirs, '\b' + W + '\b') then W else 'virtual')]);
   if ContainsText(FMember.Modifiers, 'published') then
     Refuse(mmrPublished, '%s is published; the streaming system and RTTI bind it by name in %s', [FReq.Symbol, FSource.Name]);
   var Path:= '';
@@ -645,19 +645,31 @@ begin
   MaskLines(FTgtLines, FTgtMasked);
 end;
 
-{ The first of pNames written as a whole word on lines pLo..pHi of the masked text; '' when none is. }
+{ The first of pNames written as a whole word on lines pLo..pHi of the masked text, bare or behind `Self.`; '' when none is.
+  The words of a line are taken once: a class with 2,000 members asked every line 4,000 times (2.11 REFACT311: 29 minutes). }
 function TCmPlanner.FirstNameIn(pLo, pHi: Integer; const pNames: TArray<string>; out pLine: Integer): string;
 begin
   pLine:= 0;
-  for var L:= pLo to Min(pHi, FMasked.Count) do
-    for var N in pNames do
-      if TRegEx.IsMatch(FMasked[L - 1], NamePattern('(?<![\w.])' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) or
-        TRegEx.IsMatch(FMasked[L - 1], NamePattern('\bSelf\s*\.\s*' + TRegEx.Escape(N) + '\b'), [roIgnoreCase]) then
-      begin
-        pLine:= L;
-        Exit(N);
-      end;
   Result:= '';
+  var Words: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var L: Integer:= pLo to Min(pHi, FMasked.Count) do
+    begin
+      Words.Clear;
+      for var Hit: TMatch in TNameRegEx.Matches(FMasked[L - 1], '\b(Self)\s*\.\s*&?(\w+)|(?<![\w.])(\w+)', [roIgnoreCase]) do
+        for var I: Integer:= 1 to Hit.Groups.Count - 1 do
+          if Hit.Groups[I].Success then Words.AddOrSetValue(LowerCase(Hit.Groups[I].Value), True);
+      if Words.Count = 0 then Continue;
+      for var N: string in pNames do
+        if Words.ContainsKey(LowerCase(WithoutNameEscape(N))) then
+        begin
+          pLine:= L;
+          Exit(N);
+        end;
+    end;
+  finally
+    Words.Free;
+  end;
 end;
 
 { A strict private member is invisible to the members that stay in the class once it lives in the ancestor: the first
@@ -908,7 +920,7 @@ function TCmPlanner.TargetEndLine: Integer;
 begin
   Result:= FTarget.EndLine;
   if not InRange(Result, 1, FTgtMasked.Count) or
-    not TRegEx.IsMatch(Trim(FTgtMasked[Result - 1]), '^end\s*;?$', [roIgnoreCase]) then
+    not TNameRegEx.IsMatch(Trim(FTgtMasked[Result - 1]), '^end\s*;?$', [roIgnoreCase]) then
     Refuse(mmrUnparsedSite, '%s:%d: the end of %s shares its line with something else', [ExtractFileName(FTgtPath), Result,
       FTarget.Name]);
 end;
@@ -933,10 +945,10 @@ end;
 function TCmPlanner.Requalified(const pHeaderLine: string): string;
 begin
   var Rx:= NamePattern('\b' + TRegEx.Escape(FSource.Name) + '(\s*\.\s*' + TRegEx.Escape(FMember.Name) + '\b)');
-  if not TRegEx.IsMatch(pHeaderLine, Rx, [roIgnoreCase]) then
+  if not TNameRegEx.IsMatch(pHeaderLine, Rx, [roIgnoreCase]) then
     Refuse(mmrUnparsedSite, '%s: the implementation header does not read %s.%s', [Place(FMember.ImplStart), FSource.Name,
       FMember.Name]);
-  Result:= TRegEx.Replace(pHeaderLine, Rx, FTarget.Name + '$1', [roIgnoreCase]);
+  Result:= TNameRegEx.Replace(pHeaderLine, Rx, FTarget.Name + '$1', [roIgnoreCase]);
 end;
 
 { The routine needs an implementation in this file. }
@@ -958,7 +970,7 @@ function AnchorWord(const pLine: string): string;
 begin
   var S:= LowerCase(Trim(pLine));
   var I:= 1;
-  while (I <= Length(S)) and CharInSet(S[I], ['a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(S)) and (IsNameChar(S[I]) or (S[I] = '.')) do Inc(I);
   Result:= Copy(S, 1, I - 1);
 end;
 

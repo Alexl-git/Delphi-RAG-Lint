@@ -77,7 +77,7 @@ object LabelForm: TLabelForm
     Caption = 'Name of the customer'
   end
   object EditCutBefore: TEdit
-    Left = 56
+    Left = 57
     Top = 168
     Width = 120
     Height = 21

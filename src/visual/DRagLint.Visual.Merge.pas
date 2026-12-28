@@ -49,11 +49,17 @@ type
 implementation
 
 uses
+  System.Math,
   System.SysUtils,
   System.StrUtils,
+  System.Types,
   DRagLint.FieldRepo.DfmRead;
 
 const
+  PROP_LEFT = 'Left';
+  PROP_TOP = 'Top';
+  PROP_WIDTH = 'Width';
+  PROP_HEIGHT = 'Height';
   KIND_INLINE = 'inline';
   KIND_INHERITED = 'inherited';
   KIND_OBJECT = 'object';
@@ -76,6 +82,7 @@ type
     procedure Apply(const pSource: TFormFile; const pScope: TVisualObject; pLevel: Integer);
     procedure StartFrom(const pSource: TFormFile; pObject: Integer; const pObj: TVisualObject; pLevel: Integer);
     function Place(const pSource: TFormFile; pObject: Integer; const pScope, pParent: TVisualObject; pLevel: Integer): TVisualObject;
+    procedure Dock(const pParent: TVisualObject; const pMore: TPoint; pAtRunTime: Boolean; const pPath: string);
   public
     constructor Create(const pForm: TVisualForm; const pAsked: TFormFile);
     destructor Destroy; override;
@@ -170,11 +177,96 @@ begin
     StartFrom(pSource, pObject, Result, pLevel);
 end;
 
+{ The written size; False when it is not written or is the size with the window frame. }
+function SizeOfObject(const pObj: TVisualObject; out pSize: TPoint): Boolean;
+begin
+  var Client:= if pObj.Has('ClientWidth') then 'Client' else '';
+  Result:= TryStrToInt(pObj.Text(Client + PROP_WIDTH), pSize.X) and TryStrToInt(pObj.Text(Client + PROP_HEIGHT), pSize.Y);
+end;
+
+{ The sides an object follows when its parent gets another size; 'l', 't', 'r', 'b'. pByAnchors: else only by Align. }
+function SidesOf(const pObj: TVisualObject; pByAnchors: Boolean): string;
+const
+  ALIGNED: array[0..4, 0..1] of string = (('alTop', 'ltr'), ('alBottom', 'lbr'), ('alLeft', 'ltb'), ('alRight', 'trb'), ('alClient', 'ltrb'));
+begin
+  Result:= '';
+  for var I:= Low(ALIGNED) to High(ALIGNED) do
+    if SameText(pObj.Text('Align'), ALIGNED[I, 0]) then
+      Exit(ALIGNED[I, 1]);
+  if not pByAnchors or not pObj.Has('Anchors') then
+    Exit;
+  var Written:= pObj.Text('Anchors');
+  for var Side in ['Left', 'Top', 'Right', 'Bottom'] do
+    if ContainsText(Written, 'ak' + Side) then
+      Result:= Result + LowerCase(Side.Chars[0]);
+end;
+
+procedure Follow(const pObj: TVisualObject; const pPlace, pSize: string; pMore: Integer; pNear, pFar: Boolean; out pGrown: Integer);
+begin
+  pGrown:= 0;
+  if (pMore = 0) or not pFar then
+    Exit;
+  var Prop: TVisualProp;
+  var Value: Integer;
+  if not pObj.Find(if pNear then pSize else pPlace, Prop) or not TryStrToInt(Prop.Text, Value) then
+    Exit;
+  var After:= if pNear then Max(0, Value + pMore) else Value + pMore;
+  if pNear then
+    pGrown:= After - Value;
+  Prop.Text:= IntToStr(After);
+  pObj.SetProp(Prop); { the value still names the file it comes from: nothing here is written in the file of the heir }
+end;
+
+{ The stored client area of an object, or of a page, grows with it. }
+procedure GrowArea(const pObj: TVisualObject; const pMore: TPoint);
+const
+  PROP_DESIGN_SIZE = 'DesignSize';
+begin
+  var Size: TPoint;
+  var Prop: TVisualProp;
+  if not pObj.DesignSize(Size) or not pObj.Find(PROP_DESIGN_SIZE, Prop) then
+    Exit;
+  Prop.Text:= Format('%d %d', [Size.X + pMore.X, Size.Y + pMore.Y]);
+  pObj.SetProp(Prop);
+end;
+
+{ An heir, or the form a frame lies on, gives an object another size than its own file did. Measured on real forms (lane FORMS311): when the
+  form is shown the VCL docks the aligned children again. What is anchored moves only inside of these, because their size changes after loading;
+  directly in the object it stays where its file says. Objects the file pPath gives a place itself have the right one already. }
+procedure TFormBuilder.Dock(const pParent: TVisualObject; const pMore: TPoint; pAtRunTime: Boolean; const pPath: string);
+begin
+  for var Child in pParent.Children do
+  begin
+    if not (Child.Has(PROP_WIDTH) or Child.Has(PROP_HEIGHT) or Child.Has(PROP_LEFT)) then
+    begin
+      GrowArea(Child, pMore); { a page is as large as its page control }
+      Dock(Child, pMore, pAtRunTime, pPath);
+      Continue;
+    end;
+    var Own:= False;
+    var Prop: TVisualProp;
+    for var Name in [PROP_LEFT, PROP_TOP, PROP_WIDTH, PROP_HEIGHT] do
+      Own:= Own or Child.Find(Name, Prop) and SameText(Prop.Path, pPath);
+    var Sides:= SidesOf(Child, pAtRunTime);
+    if Own or (Sides = '') then
+      Continue;
+    var Grown: TPoint;
+    Follow(Child, PROP_LEFT, PROP_WIDTH, pMore.X, Sides.Contains('l'), Sides.Contains('r'), Grown.X);
+    Follow(Child, PROP_TOP, PROP_HEIGHT, pMore.Y, Sides.Contains('t'), Sides.Contains('b'), Grown.Y);
+    if (Grown.X = 0) and (Grown.Y = 0) then
+      Continue;
+    GrowArea(Child, Grown);
+    Dock(Child, Grown, True, pPath);
+  end;
+end;
+
 procedure TFormBuilder.Apply(const pSource: TFormFile; const pScope: TVisualObject; pLevel: Integer);
 begin
   StartFrom(pSource, 0, pScope, pLevel);
   var Placed: TArray<TVisualObject>;
+  var Before: TArray<TPoint>; { the size before this file changed it; 0, 0 = not known }
   SetLength(Placed, Length(pSource.Objects));
+  SetLength(Before, Length(pSource.Objects));
   var Next:= 0; { the rows of an object come before those of the next one }
   var Rows:= pSource.Rows;
   for var I:= 0 to High(pSource.Objects) do
@@ -183,6 +275,8 @@ begin
       raise EDfmReadError.CreateFmt('more than one form in the form file: %s', [pSource.Path]);
     var Obj:= if I = 0 then pScope else Place(pSource, I, pScope, Placed[pSource.Parents[I]], pLevel);
     Placed[I]:= Obj;
+    if not SizeOfObject(Obj, Before[I]) then
+      Before[I]:= Point(0, 0);
     { the file of a frame does not say where the frame lies; the form that carries it does }
     if (I > 0) or (pLevel = 0) or (pScope.Parent = nil) then
     begin
@@ -203,6 +297,12 @@ begin
     for var J:= First to Next - 1 do
       if Rows[J].Depth = 0 then
         Obj.SetProp(TVisualProp.FromRow(Rows, J, pSource.Path));
+  end;
+  for var I:= 0 to High(Placed) do
+  begin
+    var After: TPoint;
+    if (Before[I] <> Point(0, 0)) and SizeOfObject(Placed[I], After) and (After <> Before[I]) then
+      Dock(Placed[I], After - Before[I], False, pSource.Path);
   end;
 end;
 

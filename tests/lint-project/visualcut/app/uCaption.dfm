@@ -90,8 +90,15 @@ object CaptionForm: TCaptionForm
     Caption = 'Customer number of the last order'
     Style = bsSplitButton
   end
-  object OkNotMeasured: TSpeedButton
+  object HitSpeedButton: TSpeedButton
     Left = 8
+    Top = 338
+    Width = 60
+    Height = 25
+    Caption = 'Customer number of the last order'
+  end
+  object OkNotMeasured: TOwnButton
+    Left = 80
     Top = 338
     Width = 60
     Height = 25

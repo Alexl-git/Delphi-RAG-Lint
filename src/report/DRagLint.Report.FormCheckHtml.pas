@@ -34,7 +34,7 @@ const
     ':root{color-scheme:light dark;--bg:#f4f6f9;--card:#fff;--ink:#1b2430;--muted:#566274;--line:#d5dbe4;--accent:#1d5fc2;--hit:#fde3e5}' + LF +
     '@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1c232d;--ink:#e5e9ef;--muted:#a0acbb;--line:#364150;--accent:#82b1ff;--hit:#57262c}}' + LF +
     '*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}' + LF +
-    'header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0}' + LF +
+    'header{padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0}h1,h2,p{overflow-wrap:anywhere}' + LF +
     'main{max-width:1600px;margin:0 auto;padding:14px 20px}.muted{color:var(--muted)}a{color:var(--accent);text-decoration:none}main a:hover{text-decoration:underline}' + LF +
     ':focus-visible{outline:2px solid var(--accent);outline-offset:2px}' + LF +
     'section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 16px}' + LF +
@@ -43,7 +43,7 @@ const
     'svg a:target .mark{fill-opacity:.35;stroke-width:4}' + LF +
     'ol{list-style:none;margin:0;padding:0}li{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}li:target{background:var(--hit)}' + LF +
     '.no{display:inline-block;min-width:22px;padding:0 5px;margin-right:8px;border-radius:4px;background:#d1242f;color:#fff;font-weight:600;text-align:center}' + LF +
-    '.rule{color:var(--muted);font-size:13px}table{border-collapse:collapse}th,td{text-align:left;padding:3px 18px 3px 0;border-bottom:1px solid var(--line)}td.num{text-align:right}';
+    '.rule{color:var(--muted);font-size:13px}.wide{overflow-x:auto}table{border-collapse:collapse}th,td{text-align:left;padding:3px 18px 3px 0;border-bottom:1px solid var(--line)}td.num{text-align:right}';
 
 type
   TFormCheckPage = class
@@ -60,6 +60,8 @@ type
     procedure AddLines(const pHeading: string; const pLines: TArray<string>);
     procedure AddForm(pIndex: Integer);
     procedure AddNamed(const pHeading: string; const pItems: TArray<string>);
+    procedure AddGaps;
+    procedure AddNotJudged;
     procedure AddRules;
   public
     constructor Create(const pReport: TFormCheckReport; pOnly: Integer);
@@ -122,7 +124,7 @@ procedure TFormCheckPage.AddOverview;
 begin
   if IsAlone then
     Exit;
-  FText.Append('<section><h2>Forms with findings</h2><table><tr><th>Form</th><th>Findings</th><th>File</th></tr>' + LF);
+  FText.Append('<section><h2>Forms with findings</h2><div class="wide"><table><tr><th>Form</th><th>Findings</th><th>File</th></tr>' + LF);
   var Clean:= 0;
   for var I:= 0 to High(FReport.Forms) do
   begin
@@ -133,7 +135,7 @@ begin
       FText.AppendFormat('<tr><td><a href="#f%d">%s</a></td><td class="num">%d</td><td>%s</td></tr>' + LF, [I + 1, HtmlEscape(Form.Name), Length(Form.Findings),
         HtmlEscape(ExtractFileName(Form.Path))]);
   end;
-  FText.AppendFormat('</table><p class="muted">Without findings: %s.</p></section>' + LF, [Counted(Clean, 'form', 'forms')]);
+  FText.AppendFormat('</table></div><p class="muted">Without findings: %s.</p></section>' + LF, [Counted(Clean, 'form', 'forms')]);
 end;
 
 procedure TFormCheckPage.AddFinding(const pForm: TFormCheckForm; const pFinding: TFormCheckFinding; pFormNo: Integer);
@@ -186,6 +188,7 @@ begin
     FText.Append('<p>No findings.</p>');
   AddLines('No longer a finding', Form.Gone);
   AddLines('Notes', Form.Notes);
+  AddLines('Not judged', Form.NotJudged);
   FText.Append('</div></div></section>' + LF);
 end;
 
@@ -199,12 +202,35 @@ begin
   FText.Append('</ol></section>' + LF);
 end;
 
+{ On the page of one form only its own gap. }
+procedure TFormCheckPage.AddGaps;
+begin
+  var Lines: TArray<string>:= nil;
+  for var Gap in FReport.Gaps do
+    if (FOnly = ALL_FORMS) or SameText(Gap.Path, FReport.Forms[FOnly].Path) then
+      Lines:= Lines + [Gap.Path + ': ' + Gap.Reason];
+  AddNamed('Forms that could not be read, or only partly', Lines);
+end;
+
+{ A form without findings has no section of its own, but it is not proved to be in order. }
+procedure TFormCheckPage.AddNotJudged;
+begin
+  if FOnly <> ALL_FORMS then
+    Exit;
+  var Lines: TArray<string>:= nil;
+  for var Form in FReport.Forms do
+    if (Form.Findings = nil) and (Form.Pictures = nil) then
+      for var Line in Form.NotJudged do
+        Lines:= Lines + [Form.Name + ', ' + Line];
+  AddNamed('Not judged, on forms without findings', Lines);
+end;
+
 procedure TFormCheckPage.AddRules;
 begin
-  FText.Append('<section><h2>Rules</h2><table><tr><th>Rule</th><th>Reports</th><th>In lint-all</th></tr>' + LF);
+  FText.Append('<section><h2>Rules</h2><div class="wide"><table><tr><th>Rule</th><th>Reports</th><th>In lint-all</th></tr>' + LF);
   for var Rule in FReport.Rules do
     FText.AppendFormat('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' + LF, [HtmlEscape(Rule.Id), HtmlEscape(Rule.Title), if Rule.OnByDefault then 'on' else 'off']);
-  FText.Append('</table></section>' + LF);
+  FText.Append('</table></div></section>' + LF);
 end;
 
 function TFormCheckPage.Build: string;
@@ -216,14 +242,16 @@ begin
   FText.AppendFormat('<header><h1>%s: %s</h1><p class="muted">%s. Drawn from the form files, not from the running program: colours, images and data are missing.</p>' + LF,
     [FORM_CHECK_TITLE, HtmlEscape(Subject), Summary]);
   AddWhatIf;
+  if (FOnly = ALL_FORMS) and (FReport.Texts.InWords <> '') then
+    FText.AppendFormat('<p class="muted">%s.</p>' + LF, [HtmlEscape(FReport.Texts.InWords)]);
   FText.Append('</header><main>' + LF);
   AddOverview;
   for var I:= 0 to High(FReport.Forms) do
     if (FOnly = ALL_FORMS) or (FOnly = I) then
       AddForm(I);
-  if FOnly = ALL_FORMS then
-    AddNamed('Forms that could not be read', FReport.NotRead);
+  AddGaps;
   AddNamed('Notes', FReport.Notes);
+  AddNotJudged;
   AddRules;
   FText.Append('</main></body></html>' + LF);
   Result:= FText.ToString;

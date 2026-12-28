@@ -167,7 +167,7 @@ end;
 procedure TDLTV300VisualCutTest.CaptionCut;
 begin
   // positive-control: dfm-caption-cut
-  Assert.AreEqual('uCaption.HitBitWord uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitWordButton',
+  Assert.AreEqual('uCaption.HitBitWord uCaption.HitButton uCaption.HitButtonLines uCaption.HitCheck uCaption.HitCxCheck uCaption.HitGroup uCaption.HitNamesake uCaption.HitRadio uCaption.HitSpeedButton uCaption.HitWordButton',
     Reported(FAll, RULE_CAPTION));
 end;
 

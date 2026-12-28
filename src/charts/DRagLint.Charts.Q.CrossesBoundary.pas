@@ -6,6 +6,8 @@ unit DRagLint.Charts.Q.CrossesBoundary;
   (enum_value refs) it names, and the call edges INTO a transport routine -- never on a
   callee walk, which stops dead at a withheld transport file. The transport units are
   matched by a naming convention (Pipes.% | uPipe% | uBroadcast%) and the chart says so.
+  A program without any transport unit (one index, no server of its own) is said to have none, and
+  the calls to the database that the routine and the routines it calls make are listed instead.
   With -CounterpartDb the routines of the OTHER index that name the same commands are
   drawn in their own dashed cluster, joined by command name. No evidence is said as
   "no evidence in this index", never "does not cross".
@@ -17,16 +19,24 @@ unit DRagLint.Charts.Q.CrossesBoundary;
 
 interface
 
+uses
+  DRagLint.Charts.Index;
+
 const
   /// <summary>The registered question id.</summary>
   CROSSES_BOUNDARY_ID = 'crosses-boundary';
+
+/// <summary>The units of a program that carry requests to another program, found by their names (Pipes.*, uPipe*, uBroadcast*).</summary>
+/// <param name="pIndex">The open index of the program.</param>
+/// <returns>The unit names in order; empty for a program without such a unit.</returns>
+function TransportUnitsOf(pIndex: TChartsIndex): TArray<string>;
 
 implementation
 
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.RegularExpressions,
-  DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Sql, DRagLint.Charts.Tools;
+  DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
+  DRagLint.Charts.Sql, DRagLint.Charts.Tools, DRagLint.Charts.Trace.Anchor;
 
 const
   CMD_BORDER = '#7C3AED';
@@ -54,7 +64,68 @@ const
   VERDICT_SELF = 'is the boundary';
   VERDICT_CROSSES = 'crosses';
   VERDICT_NONE = 'no evidence in this index';
+  { a program without any transport unit }
+  VERDICT_DATABASE = 'speaks to the database itself';
+  VERDICT_NO_TRANSPORT = 'no transport unit in this program';
   HINT = 'crosses-boundary selects a METHOD';
+  { calls that reach a database when their receiver is no routine of the program }
+  DATABASE_CALLS: TArray<string> = ['ApplyUpdates', 'ExecSQL', 'ExecSQLScalar', 'ExecProc', 'ExecuteDirect', 'StartTransaction', 'Commit',
+    'CommitRetaining', 'Rollback', 'RollbackRetaining', 'Open'];
+  OPEN_CALL = 'Open';
+  DATASET_TYPE_RX = '(?i)Query|Table|StoredProc|DataSet|Connection|Database';
+  { the routine and what it calls, to this depth }
+  SQL_DATABASE_CALLS = 'WITH RECURSIVE w(id, d) AS (SELECT %d, 0 UNION SELECT t.id, w.d + 1 FROM w JOIN refs r ON r.enclosing_symbol_id = w.id ' +
+    'JOIN symbols t ON t.id = COALESCE((SELECT ce.target_symbol_id FROM call_edges ce WHERE ce.ref_id = r.id), r.symbol_id) ' +
+    'WHERE w.d < 8 AND t.impl_start_line > 0 AND t.kind IN (''method'', ''function'', ''procedure'', ''constructor'', ''destructor'') ' +
+    'AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id AND NOT (%s))) ' +
+    'SELECT DISTINCT r.receiver_text AS recv, r.name_text AS nm, r.start_line AS line, f.path AS path, e.qualified_name AS q, ' +
+    '(SELECT s.signature FROM symbols s WHERE s.file_id = r.file_id AND UPPER(s.name) = UPPER(REPLACE(r.receiver_text, ''Self.'', '''')) ' +
+    'AND s.kind IN (''field'', ''component'', ''var'', ''property'') LIMIT 1) AS sig FROM w JOIN refs r ON r.enclosing_symbol_id = w.id ' +
+    'JOIN symbols e ON e.id = w.id JOIN files f ON f.id = r.file_id WHERE r.kind IN (''call'', ''member-access'') AND r.name_text COLLATE NOCASE IN (%s) ' +
+    'AND COALESCE(r.receiver_text, '''') <> '''' AND r.symbol_id IS NULL AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ' +
+    'ORDER BY f.path, r.start_line';
+
+{ the condition 'u is a transport unit' over an alias u of symbols }
+function TransportCondition: string;
+begin
+  var Likes: TArray<string>:= [];
+  for var P in BOUNDARY_PATTERN.Split(['|']) do
+    Likes:= Likes + ['u.qualified_name LIKE ''' + TChartsIndex.SqlText(P) + ''''];
+  Result:= string.Join(' OR ', Likes);
+end;
+
+function TransportUnitsOf(pIndex: TChartsIndex): TArray<string>;
+begin
+  Result:= [];
+  var Rows:= pIndex.Query(Format('SELECT DISTINCT u.name AS nm FROM symbols u WHERE u.kind = ''unit'' AND (%s) ORDER BY u.name', [TransportCondition]));
+  try
+    for var R in Rows do
+      Result:= Result + [R.S('nm')];
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ the calls to the database made by a routine and by the routines it calls, with one row per place }
+function DatabaseCallsOf(pIndex: TChartsIndex; pId: Integer): TArray<TDotRow>;
+begin
+  Result:= [];
+  var IsDataSet:= TRegEx.Create(DATASET_TYPE_RX);
+  var Rows:= pIndex.Query(Format(SQL_DATABASE_CALLS, [pId, pIndex.CallsOnlySql('ce'), TChartsIndex.SqlInList(DATABASE_CALLS)]));
+  try
+    for var R in Rows do
+    begin
+      if SameText(R.S('nm'), OPEN_CALL) and (IsMemoryDataSet(R.S('sig')) or not IsDataSet.IsMatch(R.S('sig'))) then
+        Continue;
+      var Call:= R.S('recv') + '.' + R.S('nm');
+      var Routine:= ShortName(R.S('q'), UnitNameOf(R.S('path')));
+      Result:= Result + [TDotRow.Anchored(Call, R.I('line'), RowHref(R.S('path'), R.I('line')),
+        Format('%s in %s -- %s:%d', [Call, Routine, FileNameOf(R.S('path')), R.I('line')]), Routine)];
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
 
 { Get-CommonRootLen over the directory of every file in the index }
 function IndexRootLen(pIndex: TChartsIndex): Integer;
@@ -115,10 +186,7 @@ begin
     var MyZone:= PathZone(Sel.Path, IndexRootLen(Index));
 
     { ---- boundary unit predicate ---- }
-    var Likes: TArray<string>:= [];
-    for var P in BOUNDARY_PATTERN.Split(['|']) do
-      Likes:= Likes + ['u.qualified_name LIKE ''' + TChartsIndex.SqlText(P) + ''''];
-    var LikeSql:= string.Join(' OR ', Likes);
+    var LikeSql:= TransportCondition;
 
     var SelfRows:= Index.Query(
       'SELECT 1 AS x FROM symbols u JOIN files f ON f.id = u.file_id' + sLineBreak +  // dl:ok sql-injection-concat@f1ea -- REVIEWED 2026-10-14: read-only index query; the path goes through SqlText and the LIKE patterns are the BOUNDARY_PATTERN constant, each through SqlText
@@ -153,8 +221,15 @@ begin
     var FarCount:= if Far = nil then 0 else Far.Count;
     var FarName:= if pArgs.CounterpartDb = '' then '' else ChangeFileExt(FileNameOf(pArgs.CounterpartDb), '');
 
+    { ---- a program that has no transport unit at all ---- }
+    var OneProgram:= (pArgs.CounterpartDb = '') and (CmdRows.Count = 0) and (Length(TransportUnitsOf(Index)) = 0);
+    var DbCalls: TArray<TDotRow>:= [];
+    if OneProgram then
+      DbCalls:= DatabaseCallsOf(Index, Sel.Id);
+
     { ---- the verdict ---- }
-    var Verdict:= if SelfIsPipe then VERDICT_SELF
+    var Verdict:= if OneProgram then (if Length(DbCalls) > 0 then VERDICT_DATABASE else VERDICT_NO_TRANSPORT)
+      else if SelfIsPipe then VERDICT_SELF
       else if (CmdRows.Count > 0) or (PipeCalls.Count > 0) then VERDICT_CROSSES
       else VERDICT_NONE;
 
@@ -191,7 +266,12 @@ begin
       var EdgelessNote:= TChartsIndex.EdgelessDisclosure(Index.EdgelessFiles);
       if EdgelessNote <> '' then
         AddDisclosureRow(FTbl, EdgelessNote, LINE_INK);
-      if pArgs.CounterpartDb = '' then
+      if OneProgram then
+      begin
+        AddDisclosureRow(FTbl, 'one program: none of its units is named like a transport to another program', LINE_INK);
+        AddDisclosureRow(FTbl, 'not shown: a call of an internet or socket component, and what a call through an interface reaches', LINE_INK);
+      end
+      else if pArgs.CounterpartDb = '' then
         AddDisclosureRow(FTbl, 'no counterpart index given -- the far side is not shown', LINE_INK);
       FTbl.Append('</TABLE>');
       Sb.AppendLine(Format('  subgraph cluster_focus_%d {', [NodeId]));
@@ -268,6 +348,17 @@ begin
       AddEvidence('the far side', Format('%d routine(s)', [FarCount]), Cells, FAR_BORDER, FAR_FILL, FAR_HDR, DASHED_STYLE);
     end;
 
+    if Length(DbCalls) > 0 then
+    begin
+      var Top:= TRanked<TDotRow>.TopRanked(DbCalls, pArgs.Cap, nil);
+      var Cells:= Top.Shown;
+      Inc(Anchored, Length(Cells));
+      var Dt:= DisclosureText(Top.HiddenRows, 0, 'calls');
+      if Dt <> '' then
+        Cells:= Cells + [NoteRow(Dt)];
+      AddEvidence('calls to the database', IntToStr(Length(DbCalls)), Cells, FAR_BORDER, FAR_FILL, FAR_HDR, SOLID_STYLE);
+    end;
+
     if Verdict = VERDICT_NONE then
     begin
       Inc(NodeId);
@@ -288,6 +379,8 @@ begin
     Result.Layout:= DotLayout(pArgs.Dot, Sb.ToString, pOutDir, 'boundary_' + TRegEx.Replace(Sel.QName, '[^A-Za-z0-9]', '_'), Msgs);
     Result.LeftCount:= CmdRows.Count;
     Result.RightCount:= PipeCalls.Count;
+    if OneProgram then
+      Result.RightLabel:= Format('transport calls, no transport unit in this program, %d calls to the database', [Length(DbCalls)]);
     Result.ClickTargets:= Result.Layout.Anchors;
     Result.AllClickable:= Result.Layout.Anchors >= Anchored;
     Result.Fields:= [TMetaField.Str('Qname', Sel.QName), TMetaField.Str('Zone', MyZone), TMetaField.Str('Verdict', Verdict),

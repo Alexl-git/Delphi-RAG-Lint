@@ -34,6 +34,13 @@ procedure CreateFolderOf(const pFile: string);
 /// and then does not create the levels below it. Thread-safe.</remarks>
 function TryCreateFolder(const pDir: string): Boolean;
 
+/// <summary>The path in the spelling the path routines of Delphi know: every `/` becomes `\`.</summary>
+/// <param name="pPath">A path as the user typed it (`_D-RAG/App.sqlite`); it need not exist.</param>
+/// <returns>The path, otherwise unchanged.</returns>
+/// <remarks>Windows opens a file by either spelling, but ExtractFilePath, ExtractFileName and a comparison of two paths
+/// know `\` only: the folder of `_D-RAG/App.sqlite` came out empty and was not made.</remarks>
+function NativePath(const pPath: string): string;
+
 /// <summary>Whether a file is Pascal source by its extension: .pas, .dpr, .dpk, .inc, .pp or .lpr, in any letter case.</summary>
 /// <param name="pFile">The file; it need not exist.</param>
 /// <returns>False for every other file, a form file among them.</returns>
@@ -51,6 +58,11 @@ uses
 function IsPascalSource(const pFile: string): Boolean;
 begin
   Result:= MatchText(ExtractFileExt(pFile), ['.pas', '.dpr', '.dpk', '.inc', '.pp', '.lpr']);
+end;
+
+function NativePath(const pPath: string): string;
+begin
+  Result:= pPath.Replace('/', PathDelim);
 end;
 
 function ParentDirOrEmpty(const pDir: string): string;

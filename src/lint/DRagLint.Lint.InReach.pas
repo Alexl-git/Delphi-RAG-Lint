@@ -38,6 +38,13 @@ function IsUsedUnit(const AUses: TArray<string>; const AUnit: string): Boolean;
 /// symbol of another file is among ASymbols.</remarks>
 function InReach(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
 
+/// <summary>True for a type, routine or constant in the implementation section of another unit: no uses clause shows it.</summary>
+/// <param name="ASymbol">A symbol of the index that also holds the file.</param>
+/// <param name="AFileId">The file that writes the name; IN_LIBRARY when ASymbol comes from the index of the platform library.</param>
+/// <returns>False for every symbol of the file itself, and where the index holds no section.</returns>
+/// <remarks>For lookups that compare the unit of a symbol with a uses clause themselves; InReach asks this already.</remarks>
+function IsHiddenFrom(const ASymbol: TSymbol; AFileId: Int64): Boolean;
+
 /// <summary>InReach over the symbols of a name (FindSymbolsByExactName).</summary>
 /// <param name="AStore">The index of the project; nil gives an empty result.</param>
 /// <param name="AFileId">The file that contains the name; 0 takes nothing away.</param>
@@ -84,7 +91,8 @@ function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AF
 /// <param name="AStore">The index of the project; must not be nil.</param>
 /// <param name="ATypeName">The type as written.</param>
 /// <param name="AFileId">The file that writes the name; 0 takes nothing away.</param>
-/// <returns>The class, interface or record behind the name and its aliases; Id 0 when unknown.</returns>
+/// <returns>The class, interface or record behind the name and its aliases; Id 0 when unknown, and when the index names a type
+/// the file cannot see while the file sees several others.</returns>
 function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
 
 /// <summary>Starts a run in which the uses clauses, the ancestors and the types of a name are read from the index once.</summary>
@@ -245,10 +253,16 @@ begin
   if LMemo <> nil then LMemo.UsedFiles.Add(AOther, Result);
 end;
 
+function IsHiddenFrom(const ASymbol: TSymbol; AFileId: Int64): Boolean;
+const
+  SECTION_IMPLEMENTATION = 'implementation';
+begin
+  Result:= (ASymbol.FileId <> AFileId) and SameText(ASymbol.Section, SECTION_IMPLEMENTATION);
+end;
+
 { ABare: a member counts only for its class; else every member stays. }
 function Seen(const AStore: ISymbolStore; AFileId: Int64; const ASymbols: TArray<TSymbol>; ABare: Boolean): TArray<TSymbol>;
 const
-  SECTION_IMPLEMENTATION = 'implementation';
   HAS_USES: array[0..2] of string = ('.pas', '.dpr', '.dpk');
 begin
   if (AStore = nil) or (ASymbols = nil) or (AFileId = IN_LIBRARY) then Exit(nil);
@@ -269,8 +283,7 @@ begin
       if not LRead then LUses:= UsesOf(AStore, AFileId);
       if not LRead and (LUses = nil) and not MatchText(ExtractFileExt(PathOf(AStore, AFileId)), HAS_USES) then Exit(ASymbols);
       LRead:= True;
-      LSeen:= (LMember or not SameText(LSymbol.Section, SECTION_IMPLEMENTATION))
-        and UsesFile(AStore, AFileId, LSymbol.FileId, LUses);
+      LSeen:= not IsHiddenFrom(LSymbol, AFileId) and UsesFile(AStore, AFileId, LSymbol.FileId, LUses);
     end;
     if LMember and not LSeen then
     begin
@@ -366,7 +379,7 @@ function CategoryInReach(const AStore: ISymbolStore; const ATypeName: string; AF
 
 begin
   Result:= AStore.ResolveTypeCategory(ATypeName, AFileId);
-  if (Result = tcUnknown) or (AFileId = 0) then Exit;
+  if AFileId = 0 then Exit;
   var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
   if LNamed = nil then Exit;  { a type of the language }
   var LSeen: TArray<TSymbol>:= InReach(AStore, AFileId, LNamed);
@@ -384,9 +397,15 @@ end;
 function ClassInReach(const AStore: ISymbolStore; const ATypeName: string; AFileId: Int64): TSymbol;
 begin
   Result:= AStore.ResolveTypeNameToClass(ATypeName, AFileId);
-  if (Result.Id = 0) or (Result.FileId = AFileId) then Exit;
+  if (AFileId = 0) or (Result.FileId = AFileId) then Exit;
   var LNamed: TArray<TSymbol>:= TypesNamed(AStore, ATypeName);
-  if (LNamed <> nil) and (InReach(AStore, AFileId, LNamed) = nil) then Result:= Default(TSymbol);
+  if LNamed = nil then Exit;
+  var LSeen: TArray<TSymbol>:= InReach(AStore, AFileId, LNamed);
+  if Length(LSeen) = Length(LNamed) then Exit;
+  { 2.11: the index knows no section; the class it names may be the one the file cannot see }
+  for var LSymbol: TSymbol in LSeen do
+    if (LSymbol.Id = Result.Id) or (LSymbol.Kind = skTypeAlias) then Exit;
+  Result:= if (Length(LSeen) = 1) and (LSeen[0].Kind in [skClass, skInterface, skRecord]) then LSeen[0] else Default(TSymbol);
 end;
 
 end.

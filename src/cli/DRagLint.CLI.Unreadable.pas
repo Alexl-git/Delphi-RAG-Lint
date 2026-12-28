@@ -129,7 +129,8 @@ end;
 { Records one file; a skipping verb names it at once, the others when they end (they may refuse instead). }
 procedure NoteUnreadable(const pPath, pReason: string);
 begin
-  var Line: string:= Format('SKIP %s: %s', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]) + NOT_READ_LINE_END;
+  var Line: string:= Format('SKIP %s: %s', [pPath, pReason.Replace(#13, ' ').Replace(#10, ' ')]) + NOT_READ_LINE_END
+    + if pReason.StartsWith(PARTLY_READ) then ' to its end' else '';
   GListLock.Enter;
   try
     for var Known: TPair<string, string> in GUnreadable do

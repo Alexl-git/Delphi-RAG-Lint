@@ -205,6 +205,14 @@ procedure AttachDocDriftLibrary(const AArgs: TArgs);
 /// </remarks>
 function EffectiveIndexPlatform(const APlatform: string; const ADproj: string = ''): string;
 
+/// <summary>1.70 FIXACC: the project file whose build an index run resolves for ARoot: the
+/// .dproj of the same name beside a .dpr / .dpk root when one exists, else ARoot itself.</summary>
+/// <param name="ARoot">A .dproj, .dpr or .dpk path, or '' for the built-ins build.</param>
+/// <returns>The sibling .dproj, or ARoot unchanged (also for '' and for a .dproj).</returns>
+/// <remarks>Never raises. The closure is still walked from ARoot; only the build (platform,
+/// config, defines) comes from the .dproj, as the IDE builds that project.</remarks>
+function IndexBuildRoot(const ARoot: string): string;
+
 /// <summary>A7-I: the full active build an INDEX run preprocesses a PROJECT section
 /// against: the .dproj's ACTIVE Config marker (or AConfig, which wins), the
 /// delphilsp.json -D set only when the .dproj has no Config marker (owner D1), the
@@ -794,12 +802,6 @@ begin
   if Result = '' then Result:= CNoPlatformDefault;
 end;
 
-/// <summary>1.70 FIXACC: the project file whose build an index run resolves for ARoot: the
-/// .dproj of the same name beside a .dpr / .dpk root when one exists, else ARoot itself.</summary>
-/// <param name="ARoot">A .dproj, .dpr or .dpk path, or '' for the built-ins build.</param>
-/// <returns>The sibling .dproj, or ARoot unchanged (also for '' and for a .dproj).</returns>
-/// <remarks>Never raises. The closure is still walked from ARoot; only the build (platform,
-/// config, defines) comes from the .dproj, as the IDE builds that project.</remarks>
 function IndexBuildRoot(const ARoot: string): string;
 begin
   Result:= ARoot;
@@ -2142,7 +2144,7 @@ begin
       else TManifestIO.Load(EngineDir, GetCurrentDir);
 
     Platform:= ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath);
-
+    ChooseLibrarySections(Manifest, AArgs, Platform);
 
     { ONE ResolvePlan per call (~0.7 s on a 15-project manifest): the LSP --full-rules
       child has an 8 s budget (LintChildTimeoutMs, run_lsp_dlok_filtering_guard).

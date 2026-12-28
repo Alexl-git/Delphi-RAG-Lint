@@ -72,7 +72,7 @@ type
 
   /// <summary>Why a finding is not repaired. rrNone: it is.</summary>
   TRealignReason = (rrNone, rrCodeSetsPlace, rrIndexOld, rrHeir, rrFrameFile, rrClassNotKnown, rrSizeNotKnown, rrParentPlaces, rrParentKind,
-    rrAcrossTheLine, rrFormTooSmall, rrDocked, rrNotInThisFile, rrTiedByAnchor, rrNotSolved, rrNewFinding);
+    rrAcrossTheLine, rrFormTooSmall, rrDocked, rrNotInThisFile, rrTiedByAnchor, rrNotSolved, rrNewFinding, rrFormFile);
 
   /// <summary>A reason with its sentence.</summary>
   TRealignRefusal = record
@@ -172,7 +172,8 @@ const
   REALIGN_COLUMN = 2;
   /// <summary>The spelling of the reasons in JSON.</summary>
   REALIGN_REASONS: array[TRealignReason] of string = ('', 'code-sets-place', 'index-old', 'heir', 'frame-file', 'class-not-known', 'size-not-known',
-    'parent-places-children', 'parent-kind', 'across-the-line', 'form-too-small', 'docked', 'not-in-this-file', 'tied-by-anchor', 'not-solved', 'new-finding');
+    'parent-places-children', 'parent-kind', 'across-the-line', 'form-too-small', 'docked', 'not-in-this-file', 'tied-by-anchor', 'not-solved', 'new-finding',
+    'form-file');
   /// <summary>The spelling of the moves in JSON.</summary>
   REALIGN_MOVES: array[TRealignMove] of string = ('free-room', 'shift', 'column', 'frame', 'form');
 

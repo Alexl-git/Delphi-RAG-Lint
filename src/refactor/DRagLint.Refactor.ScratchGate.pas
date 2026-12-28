@@ -79,7 +79,7 @@ implementation
 
 uses
   DRagLint.Core.DirWalk,
-  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.RegularExpressions,
+  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections;
 
 const
@@ -188,7 +188,7 @@ begin
   end;
   if TFile.Exists(Log) then
     for var L in TFile.ReadAllLines(Log) do
-      if TRegEx.IsMatch(L, CDccError, [roIgnoreCase]) then Result:= Result + [Trim(L)];
+      if TNameRegEx.IsMatch(L, CDccError, [roIgnoreCase]) then Result:= Result + [Trim(L)];
   if (Code <> 0) and (Length(Result) = 0) then Result:= [Format('msbuild exited %d; see %s', [Code, Log])];
 end;
 

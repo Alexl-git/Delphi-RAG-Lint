@@ -9,7 +9,8 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- the row records of the .dfm parser
-  DRagLint.Report.FontCode;
+  DRagLint.Report.FontCode,
+  DRagLint.Report.FormSource;
 
 type
   /// <summary>What a .dfm says about ParentFont of one object.</summary>
@@ -29,6 +30,8 @@ type
     FTexts: TArray<string>;
     FVisual: TArray<Boolean>;
     FSources: TArray<TFormFile>;
+    FGap: TFormGap;
+    FUtf16: Boolean;
     procedure ReadParents;
     procedure ReadFacts;
   public
@@ -71,6 +74,10 @@ type
     property Sources: TArray<TFormFile> read FSources;
     /// <summary>All property rows.</summary>
     property Rows: TArray<TDfmPropertyRow> read FRows;
+    /// <summary>What of the file was not read.</summary>
+    property Gap: TFormGap read FGap;
+    /// <summary>Is it a text form in UTF-16, which Delphi cannot load?</summary>
+    property Utf16: Boolean read FUtf16;
   end;
 
   /// <summary>An object of another form that takes its values from an object of a form.</summary>
@@ -98,14 +105,16 @@ type
     FUnits: TObjectDictionary<string, TFontCodeUnit>;
     FOrder: TList<TFontCodeUnit>;
     FForms: TObjectList<TFormFile>;
+    FGaps: TArray<TFormGap>;
+    procedure NameMissingSource(const pForm: TFormFile; const pUnitPath: string);
     function UnitOf(const pFrom: TFontCodeUnit; const pClass: string): TFontCodeUnit;
     procedure AddUnit(const pUnit: TFontCodeUnit);
     procedure AddInstances(const pForm: TFormFile);
     procedure SetKeys(const pForm: TFormFile);
   public
     /// <summary>Reads the forms and the units.</summary>
-    /// <param name="pFiles">Full paths of .dfm and code files. A file that cannot be read is left out here; the font report
-    /// names it.</param>
+    /// <param name="pFiles">Full paths of .dfm and code files. A form file that cannot be read is left out, see Gaps; a unit that
+    /// another program holds was reported by the reader.</param>
     constructor Create(const pFiles: TArray<string>);
     /// <summary>Frees the forms and units.</summary>
     destructor Destroy; override;
@@ -121,6 +130,13 @@ type
     function HeirsOf(const pForm: TFormFile; const pKey: string): TArray<TFormHeir>;
     /// <summary>The forms, in the order of the files.</summary>
     property Forms: TObjectList<TFormFile> read FForms;
+    /// <summary>Has this form a gap?</summary>
+    /// <param name="pPath">The .dfm.</param>
+    /// <returns>True for one of Gaps.</returns>
+    function HasGap(const pPath: string): Boolean;
+    /// <summary>The form files that were not read or only partly, each once. Partly read is also a form whose ancestor form or frame has
+    /// a gap: the values it takes from there are missing.</summary>
+    property Gaps: TArray<TFormGap> read FGaps;
   end;
 
 implementation
@@ -131,8 +147,6 @@ uses
 , System.Math
 , System.Generics.Defaults
 , DRagLint.Core.Encoding
-, DRagLint.FieldRepo.DfmRead
-, DRagLint.Parser.DFM
   ;
 
 const
@@ -147,15 +161,11 @@ begin
   inherited Create;
   FPath:= pPath;
   FUnit:= pUnit;
-  var Binary: Boolean;
-  var Bytes:= DfmTextBytes(pPath, Binary);
-  var Parser:= TDFMParser.Create;
-  try
-    FObjects:= Parser.Parse(Bytes, pPath).DfmObjects;
-  finally
-    Parser.Free;
-  end;
-  FRows:= ExtractDfmPropertyRowsFromBytes(Bytes);
+  var Source:= TFormSource.Read(pPath);
+  FObjects:= Source.Objects;
+  FRows:= Source.Rows;
+  FGap:= Source.Gap;
+  FUtf16:= Source.Utf16;
   ReadParents;
   ReadFacts;
 end;
@@ -252,14 +262,31 @@ begin
           Beside:= nil;
         FForms.Add(TFormFile.Create(Path, Beside));
         FByPath.Add(LowerCase(Path), FForms.Last);
-      except  // dl:ok try-except-swallowed@e436 -- REVIEWED 2026-12-25 FONTREPL28: the font report over the same files names it
-        on Exception do
-          Continue;
+        if FForms.Last.Gap.Exists then
+          FGaps:= FGaps + [FForms.Last.Gap];
+      except
+        on E: Exception do  // whatever a damaged file raises, it must not cost the other forms; it is named
+          FGaps:= FGaps + [TFormGap.Make(Path, E.Message, False)];
       end;
   for var Form in FForms do
     SetKeys(Form);
   for var Form in FForms do
     AddInstances(Form);
+end;
+
+function TFormTree.HasGap(const pPath: string): Boolean;
+begin
+  Result:= False;
+  for var Gap in FGaps do
+    Result:= Result or SameText(Gap.Path, pPath);
+end;
+
+{ The form takes values from the form beside a unit; when that one was not read completely, they are missing here. }
+procedure TFormTree.NameMissingSource(const pForm: TFormFile; const pUnitPath: string);
+begin
+  var Source:= ChangeFileExt(pUnitPath, FORM_EXTENSION);
+  if HasGap(Source) and not HasGap(pForm.Path) then
+    FGaps:= FGaps + [TFormGap.Make(pForm.Path, Format('it takes values from %s, which was not read to its end', [Source]), True)];
 end;
 
 procedure TFormTree.AddUnit(const pUnit: TFontCodeUnit);
@@ -319,6 +346,7 @@ begin
     var Distance:= 0;
     while (At <> nil) and (Distance <= MAX_ANCESTORS) do
     begin
+      NameMissingSource(pForm, At.Path);
       var Target:= FormOf(ChangeFileExt(At.Path, FORM_EXTENSION));
       if (Target <> nil) and (Length(Target.FObjects) > 0) and SameText(Name, Target.FObjects[0].ClassName) and
         ((Target <> pForm) or (I > 0)) then

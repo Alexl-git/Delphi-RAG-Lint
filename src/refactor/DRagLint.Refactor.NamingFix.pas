@@ -311,13 +311,14 @@ function ReadIdentifierAt(const AFile: string; ALine, AStartCol, AEndCol: Intege
 implementation
 
 uses
+  System.Character,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
   System.Classes,
   System.Math,
   System.Generics.Collections,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.DelphiName,
   TreeSitter,
   DRagLint.Core.Encoding, { 1.52 COLS: EnsureUtf8Bytes -- FindingLine decodes as the parser does }
   DRagLint.Diagnostics.ParseCache,
@@ -348,7 +349,7 @@ begin
       Start:= 0;
       Continue;
     end;
-    if (Start > 0) and CharInSet(AName[I], ['A'..'Z']) and CharInSet(AName[I - 1], ['a'..'z', '0'..'9']) then
+    if (Start > 0) and AName[I].IsUpper and (AName[I - 1].IsLower or CharInSet(AName[I - 1], ['0'..'9'])) then
     begin
       Result:= Result + [Copy(AName, Start, I - Start)];
       Start:= 0;
@@ -457,8 +458,8 @@ begin
   // Already prefixed? (APrefix followed by an uppercase letter)
   if (Length(AOldName) > Length(APrefix))
      and SameText(Copy(AOldName, 1, Length(APrefix)), APrefix)
-     and CharInSet(AOldName[Length(APrefix) + 1], ['A'..'Z']) then Exit(AOldName);
-  Result := APrefix + UpperCase(AOldName[1]) + Copy(AOldName, 2, MaxInt);
+     and AOldName[Length(APrefix) + 1].IsUpper then Exit(AOldName);
+  Result := APrefix + AOldName[1].ToUpper + Copy(AOldName, 2, MaxInt);
 end;
 
 { 1.52 COLS: line ALine (1-based) of AFile as the parser saw it (EnsureUtf8Bytes, decoded), and the 1-based
@@ -850,6 +851,7 @@ begin
   Result:= '';
   if TRenameRefactoring.IsReservedWord(ANewName) then
     Result:= Format('"%s" is a reserved word', [ANewName])
+  else if not IsDelphiName(ANewName) then Result:= DelphiNameFault(ANewName)
   else if LocalNameCollides(AFile, ALine, ACol, ANewName) then
     Result:= Format('a parameter or local of the same routine is already named "%s"', [ANewName])
   else
@@ -933,7 +935,7 @@ begin
     { The message names both legal names (DeclParityChecks.CheckAccessorNames):
       "should be named F<Prop> or Get<Prop>" -- the first for a field, the
       second for a method accessor. }
-    var AccM: TMatch:= TRegEx.Match(AF.Message, 'should be named ([A-Za-z_]\w*) or ([A-Za-z_]\w*)$');
+    var AccM: TMatch:= TNameRegEx.Match(AF.Message, 'should be named ([A-Za-z_]\w*) or ([A-Za-z_]\w*)$');
     if not AccM.Success then Exit;
     Sym:= ResolveAccessor(AStore, AF, AOldName);
     if Sym.Id = 0 then Exit;
@@ -962,7 +964,7 @@ begin
                else if Length(ANaming.ParamPrefixes) > 0 then ANaming.ParamPrefixes[0] else '';
       var FLen: Integer:= Length(ANaming.FieldPrefix);
       if (Prefix <> '') and (FLen > 0) and (Length(AOldName) > FLen)
-        and (Copy(AOldName, 1, FLen) = ANaming.FieldPrefix) and CharInSet(AOldName[FLen + 1], ['A'..'Z']) then
+        and (Copy(AOldName, 1, FLen) = ANaming.FieldPrefix) and AOldName[FLen + 1].IsUpper then
         Exit(TArray<string>.Create(Prefix + Copy(AOldName, FLen + 1, MaxInt)));
     end
     else if TryExpectedPrefixFromTypePrefixMessage(AF.Message, Prefix) then
@@ -1161,7 +1163,7 @@ var
         if Count = 1 then First:= NStr(AClass.NamedChild(I));
       end;
     Result:= (Count >= 2)
-      or ((Count = 1) and (Length(First) > 1) and (First[1] = 'I') and CharInSet(First[2], ['A'..'Z']));
+      or ((Count = 1) and (Length(First) > 1) and (First[1] = 'I') and First[2].IsUpper);
   end;
 
   { Why a CLASS-BODY (or interface-body) declProc's parameters are shared. }
@@ -1521,7 +1523,7 @@ begin
         if (REs[I].Line < 1) or (REs[I].Line > SL.Count) then Continue;
         OnProp:= OnProp or ((REs[I].Line = F.StartLine) and SameText(REs[I].FilePath, F.FilePath));
         if SameText(Copy(SL[REs[I].Line - 1], REs[I].Col, Length(REs[I].OldName)), REs[I].OldName) then Continue;
-        var Ms: TMatchCollection:= TRegEx.Matches(SL[REs[I].Line - 1], '\b' + TRegEx.Escape(REs[I].OldName) + '\b', [roIgnoreCase]);
+        var Ms: TMatchCollection:= TNameRegEx.Matches(SL[REs[I].Line - 1], '\b' + TNameRegEx.Escape(REs[I].OldName) + '\b', [roIgnoreCase]);
         if Ms.Count = 1 then REs[I].Col:= Ms[0].Index;
       end;
       if not OnProp then

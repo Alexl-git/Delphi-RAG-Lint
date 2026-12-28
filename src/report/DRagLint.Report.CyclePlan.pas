@@ -826,7 +826,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.IOUtils, System.StrUtils, System.RegularExpressions, System.Math, System.TypInfo,
+  System.IOUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Math, System.TypInfo,
   System.Generics.Defaults, System.Diagnostics,
   DRagLint.Convert.UnitRules, DRagLint.Report.CycleEdge,  // dl:unit DRagLint.Report.CycleEdge accepted -- 150 CY1 INT-E1b: the planner reads the edge scanner's unit-qualifier constant, one definition for both
   DRagLint.Report.UntangleCatalog;
@@ -1676,11 +1676,11 @@ end;
 function SameLineKeyword(const pLine, pName: string; pOneLine: Boolean): string;
 begin
   var Code:= Trim(CodePart(pLine));
-  var M   := TRegEx.Match(Code, '^(type|var|const)\s+' + pName + '\b', [roIgnoreCase]);
+  var M   := TNameRegEx.Match(Code, '^(type|var|const)\s+' + pName + '\b', [roIgnoreCase]);
   if not M.Success then Exit('');
   if pOneLine then
   begin
-    var Bare:= TRegEx.Replace(Code, '''[^'']*''', '');
+    var Bare:= TNameRegEx.Replace(Code, '''[^'']*''', '');
     if Pos(';', Bare) <> Length(Bare) then Exit('');
   end;
   Result:= LowerCase(M.Groups[1].Value);
@@ -1992,8 +1992,8 @@ begin
   var InClause:= (OpenAt > pOrig.UsesTok.Stop) and (CloseAt > 0) and (CloseAt < pOrig.Semi.Start);
   var Closed  := (OpenEnd > 0) and (CloseEnd > 0);
   Result:= InClause and Closed;
-  Result:= Result and TRegEx.IsMatch(Copy(pText, OpenAt, OpenEnd - OpenAt + 1), COpenRx, [roIgnoreCase]);
-  Result:= Result and TRegEx.IsMatch(Copy(pText, CloseAt, CloseEnd - CloseAt + 1), CCloseRx, [roIgnoreCase]);
+  Result:= Result and TNameRegEx.IsMatch(Copy(pText, OpenAt, OpenEnd - OpenAt + 1), COpenRx, [roIgnoreCase]);
+  Result:= Result and TNameRegEx.IsMatch(Copy(pText, CloseAt, CloseEnd - CloseAt + 1), CCloseRx, [roIgnoreCase]);
   Result:= Result and not Copy(pText, OpenEnd + 1, CloseAt - OpenEnd - 1).Contains('{');
   if Result then pSpan:= OfsSpan(OpenAt, CloseEnd + 1);
 end;
@@ -2320,7 +2320,7 @@ begin
   S:= TrimRight(Copy(CodePart(LineAt(pLines, pLine)), 1, pCol - 1));
   if not EndsStr(':', S) then Exit(tsOther);
   S:= TrimRight(Copy(S, 1, Length(S) - 1));
-  if EndsStr(')', S) or TRegEx.IsMatch(S, '\bfunction\s+[\w.<>]+$', [roIgnoreCase]) then Exit(tsResult);
+  if EndsStr(')', S) or TNameRegEx.IsMatch(S, '\bfunction\s+[\w.<>]+$', [roIgnoreCase]) then Exit(tsResult);
   Tail := '';
   Depth:= 0;
   L    := pLine;
@@ -2345,7 +2345,7 @@ begin
     if IsBlockWord(S) or SameText(Trim(S), 'begin') then Exit(tsOther);
   end;
   Head:= TrimRight(Copy(S, 1, Open - 1));
-  if not TRegEx.IsMatch(Head, '\b(procedure|function|constructor|destructor|operator)\s+[\w.<>, ]+$', [roIgnoreCase]) then
+  if not TNameRegEx.IsMatch(Head, '\b(procedure|function|constructor|destructor|operator)\s+[\w.<>, ]+$', [roIgnoreCase]) then
     Exit(tsOther);
   Tail:= Copy(S, Open + 1, MaxInt) + ' ' + Tail;
   pParam:= Trim(Copy(Tail, LastDelimiter(';', Tail) + 1, MaxInt));
@@ -2383,8 +2383,8 @@ function IsReceiverOrNilTest(const pCode: string; pIndex, pLen: Integer): Boolea
 begin
   var Rest  := Copy(pCode, pIndex + pLen, MaxInt);
   var Before:= Copy(pCode, 1, pIndex - 1);
-  Result:= TRegEx.IsMatch(Rest, '^\s*\.') or TRegEx.IsMatch(Rest, '^\s*(=|<>)\s*nil\b', [roIgnoreCase]) or
-    TRegEx.IsMatch(Before, '\bnil\s*(=|<>)\s*$', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(Rest, '^\s*\.') or TNameRegEx.IsMatch(Rest, '^\s*(=|<>)\s*nil\b', [roIgnoreCase]) or
+    TNameRegEx.IsMatch(Before, '\bnil\s*(=|<>)\s*$', [roIgnoreCase]);
 end;
 
 { Whether pIds holds pId. }
@@ -3221,7 +3221,7 @@ begin
   end;
   var Line:= LineAt(pF.Lines, pItem.Sym.StartLine);
   var Code:= CodePart(Line);
-  M:= TRegEx.Match(Code, '^(\s*)' + pItem.Sym.Name + '\s*=\s*class\s*(\(([^()]*)\))?\s*$', [roIgnoreCase]);
+  M:= TNameRegEx.Match(Code, '^(\s*)' + pItem.Sym.Name + '\s*=\s*class\s*(\(([^()]*)\))?\s*$', [roIgnoreCase]);
   if not M.Success then
   begin
     pItem.Reason:= Format('its header (line %d) is not a plain `%s = class` or `%s = class(...)` line ' +
@@ -3304,7 +3304,7 @@ begin
   Result:= '';
   var HasRes:= False;
   for var L in pF.Lines do
-    if TRegEx.IsMatch(L, '\{\$R\s+\*\.(dfm|fmx)\}', [roIgnoreCase]) then HasRes:= True;
+    if TNameRegEx.IsMatch(L, '\{\$R\s+\*\.(dfm|fmx)\}', [roIgnoreCase]) then HasRes:= True;
   if not HasRes then Exit;
   for var B in pItem.BaseMembers do
     if SameText(Trim(B.Sym.Modifiers), 'published') or not B.Sym.VisExplicit then
@@ -3332,7 +3332,7 @@ begin
     begin
       var F:= GetFile(Fid);
       for var I:= 0 to High(F.Lines) do
-        if TRegEx.IsMatch(CodePart(F.Lines[I]), '\bClassParent\b', [roIgnoreCase]) then
+        if TNameRegEx.IsMatch(CodePart(F.Lines[I]), '\bClassParent\b', [roIgnoreCase]) then
           Exit(Format('`%s:%d`: `ClassParent` is named here; `%s.ClassParent` would turn from `%s` into `%s`, ' +
             'an observable change', [ExtractFileName(F.Path), I + 1, pItem.Sym.Name,
             (if pItem.BaseAncestor <> '' then pItem.BaseAncestor else 'TObject'), pItem.BaseName]));
@@ -3368,7 +3368,7 @@ begin
     if pClassName <> '' then
       for var Fid in pCut do
         for var Line in GetFile(Fid).Lines do
-          for var M in TRegEx.Matches(CodePart(Line), '\(\s*[A-Za-z_][\w.]*\s+as\s+' + pClassName + '\s*\)\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
+          for var M in TNameRegEx.Matches(CodePart(Line), '\(\s*[A-Za-z_][\w.]*\s+as\s+' + pClassName + '\s*\)\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
             if Names.ContainsKey(LowerCase(M.Groups[1].Value)) then Result.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
   finally
     Names.Free;
@@ -3411,7 +3411,7 @@ var
     Fld: TSymbol;
   begin
     var Text:= string.Join(' ', SliceLines(pF.Lines, OneRange(pProp.StartLine, pProp.EndLine)));
-    for var M in TRegEx.Matches(CodePart(Text), '\b(read|write)\s+([A-Za-z_]\w*)', [roIgnoreCase]) do
+    for var M in TNameRegEx.Matches(CodePart(Text), '\b(read|write)\s+([A-Za-z_]\w*)', [roIgnoreCase]) do
     begin
       if not FieldNamed(M.Groups[2].Value, Fld) and (Fld.Kind in [skMethod, skFunction, skProcedure]) then
       begin
@@ -3509,9 +3509,9 @@ begin
       begin
         var Line:= F.Lines[I - 1];
         var Code:= CodeOf(Line, Starts[I - 1]);
-        if not TRegEx.IsMatch(Code, '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) then Continue;
+        if not TNameRegEx.IsMatch(Code, '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) then Continue;
         { B8: `TX.<constructor>` goes through the pointer; any other `TX.` stays refused }
-        for var CM in TRegEx.Matches(Code, '\b' + pItem.Sym.Name + '\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
+        for var CM in TNameRegEx.Matches(Code, '\b' + pItem.Sym.Name + '\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
           if not TakeCtor(pItem, F, I, CM.Groups[1].Value) then Exit;
         var Text:= Line;
         if pItem.CtorName <> '' then
@@ -3546,7 +3546,7 @@ begin
   begin
     var Colon:= Pos(':', Group);
     if Colon = 0 then Continue;
-    var Names:= Trim(TRegEx.Replace(Copy(Group, 1, Colon - 1), '^\s*(\[\s*ref\s*\]\s*)?((const|var|out|constref)\s+)?', '', [roIgnoreCase]));
+    var Names:= Trim(TNameRegEx.Replace(Copy(Group, 1, Colon - 1), '^\s*(\[\s*ref\s*\]\s*)?((const|var|out|constref)\s+)?', '', [roIgnoreCase]));
     Result:= Result + (if Result <> '' then ', ' else '') + Names;
   end;
   if Result <> '' then Result:= '(' + Result + ')';
@@ -3664,7 +3664,7 @@ begin
     var TypeText:= Trim(Copy(Group, Colon + 1, MaxInt));
     var Eq:= Pos('=', TypeText);
     if Eq > 0 then TypeText:= Trim(Copy(TypeText, 1, Eq - 1));
-    if not TRegEx.IsMatch(TypeText, '^[A-Za-z_]\w*$') then
+    if not TNameRegEx.IsMatch(TypeText, '^[A-Za-z_]\w*$') then
       Exit(Format('the parameter type `%s` is not a plain name', [TypeText]));
     if IsBuiltinTypeName(TypeText) then Continue;
     var Seen:= False;
@@ -3708,7 +3708,7 @@ begin
     var F:= GetFile(Fid);
     var Starts:= CodeStarts(F.Lines);
     for var I:= 1 to Length(F.Lines) do
-      for var M in TRegEx.Matches(CodeOf(F.Lines[I - 1], Starts[I - 1]), '\b' + pItem.Sym.Name + '\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
+      for var M in TNameRegEx.Matches(CodeOf(F.Lines[I - 1], Starts[I - 1]), '\b' + pItem.Sym.Name + '\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
         if FindCtor(pItem, M.Groups[1].Value, Sig, Why) or (Why <> '') then
         begin
           pFid:= Fid;
@@ -3793,15 +3793,15 @@ begin
   if pItem.CtorName = '' then Exit;
   { `L.Add(TX.Create(..))` with L a list field that switches: T of the list is the base class too (--ctor-wide w4; on
     the default path since 150-CY-10b, lane 150 CY1: Loader TFolderWorker) }
-  var IntoList:= (Length(pLists) > 0) and TRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\b(Self\s*\.\s*)?(' +
+  var IntoList:= (Length(pLists) > 0) and TNameRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\b(Self\s*\.\s*)?(' +
     string.Join('|', pLists) + ')\s*\.\s*Add\s*\(\s*$', [roIgnoreCase]);
-  if not IntoList and ((Length(pSlots) = 0) or not TRegEx.IsMatch(Copy(pCode, 1, pIndex - 1),
+  if not IntoList and ((Length(pSlots) = 0) or not TNameRegEx.IsMatch(Copy(pCode, 1, pIndex - 1),
     '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pSlots) + ')\s*:=\s*$', [roIgnoreCase])) then Exit;
   var Rest:= Copy(pCode, pIndex + pLen, MaxInt);
-  var Head:= TRegEx.Match(Rest, '^\s*\.\s*' + pItem.CtorName + '\b', [roIgnoreCase]);
+  var Head:= TNameRegEx.Match(Rest, '^\s*\.\s*' + pItem.CtorName + '\b', [roIgnoreCase]);
   if not Head.Success then Exit;
   Rest:= Copy(Rest, Head.Length + 1, MaxInt);
-  var Open:= TRegEx.Match(Rest, '^\s*\(');
+  var Open:= TNameRegEx.Match(Rest, '^\s*\(');
   if Open.Success then
   begin
     var Depth:= 0;
@@ -3819,7 +3819,7 @@ begin
     if Close = 0 then Exit;
     Rest:= Copy(Rest, Close + 1, MaxInt);
   end;
-  Result:= TRegEx.IsMatch(Rest, (if IntoList then '^\s*\)\s*(;|$|end\b|else\b)' else '^\s*(;|$|end\b|else\b)'), [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(Rest, (if IntoList then '^\s*\)\s*(;|$|end\b|else\b)' else '^\s*(;|$|end\b|else\b)'), [roIgnoreCase]);
 end;
 
 { The occurrence at pCol of line pLine is a dotted unit name in a uses clause: the slot of the same
@@ -3827,11 +3827,11 @@ end;
 function InUsesClause(const pLines: TArray<string>; pLine, pCol: Integer): Boolean;
 begin
   var Code:= CodePart(LineAt(pLines, pLine));
-  if not TRegEx.IsMatch(Copy(Code, 1, pCol - 1), '\w\.$') then Exit(False);
+  if not TNameRegEx.IsMatch(Copy(Code, 1, pCol - 1), '\w\.$') then Exit(False);
   for var L:= pLine downto 1 do
   begin
     var Text:= CodePart(LineAt(pLines, L));
-    if TRegEx.IsMatch(Text, '^\s*uses\b', [roIgnoreCase]) then Exit(True);
+    if TNameRegEx.IsMatch(Text, '^\s*uses\b', [roIgnoreCase]) then Exit(True);
     if (L < pLine) and Text.Contains(';') then Exit(False);
     if (L = pLine) and Copy(Text, 1, pCol - 1).Contains(';') then Exit(False);
   end;
@@ -3867,9 +3867,9 @@ end;
   `F.Insert(i, p)`. }
 function IsListArg(const pCode: string; pIndex, pLen: Integer; const pFields: TArray<string>): Boolean;
 begin
-  Result:= (Length(pFields) > 0) and TRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\b(Self\s*\.\s*)?(' +
+  Result:= (Length(pFields) > 0) and TNameRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\b(Self\s*\.\s*)?(' +
     string.Join('|', pFields) + ')\s*\.\s*(Add|Insert|Remove|IndexOf|Contains)\s*\(([^()]*,)?\s*$', [roIgnoreCase]) and
-    TRegEx.IsMatch(Copy(pCode, pIndex + pLen, MaxInt), '^\s*\)');
+    TNameRegEx.IsMatch(Copy(pCode, pIndex + pLen, MaxInt), '^\s*\)');
 end;
 { B4: one occurrence (pIndex, pLen) of a slot's name in pCode that survives the switch of the
   slot's type to the base class, the names in pSlots / pArrays switching too: a receiver or a nil
@@ -3884,22 +3884,22 @@ begin
   var SlotRx := if Length(pSlots) > 0 then '(' + string.Join('|', pSlots) + ')' else '(?!)';
   var ArrayRx:= if Length(pArrays) > 0 then '(' + string.Join('|', pArrays) + ')' else '(?!)';
   var StmtEnd:= '\s*(;|$|end\b|else\b)';
-  if TRegEx.IsMatch(Before, '\b(Assigned|FreeAndNil)\s*\(\s*$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s*\)') then
+  if TNameRegEx.IsMatch(Before, '\b(Assigned|FreeAndNil)\s*\(\s*$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s*\)') then
     Exit(True);
-  if TRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?$', [roIgnoreCase]) and
-    TRegEx.IsMatch(Rest, '^\s*:=\s*(nil|(Self\s*\.\s*)?' + SlotRx + '|(Self\s*\.\s*)?' + ArrayRx + '\s*\[[^;]*\])' + StmtEnd,
+  if TNameRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?$', [roIgnoreCase]) and
+    TNameRegEx.IsMatch(Rest, '^\s*:=\s*(nil|(Self\s*\.\s*)?' + SlotRx + '|(Self\s*\.\s*)?' + ArrayRx + '\s*\[[^;]*\])' + StmtEnd,
     [roIgnoreCase]) then Exit(True);
-  if TRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?(' + SlotRx + '|' + ArrayRx + '\s*\[[^;]*\])\s*:=\s*$', [roIgnoreCase]) and
-    TRegEx.IsMatch(Rest, '^' + StmtEnd, [roIgnoreCase]) then Exit(True);
-  Result:= TRegEx.IsMatch(Before, '\bfor\s+(var\s+)?$', [roIgnoreCase]) and
-    TRegEx.IsMatch(Rest, '^\s*(:\s*[\w.<>]+\s*)?in\s+(Self\s*\.\s*)?' + ArrayRx + '\s+do\b', [roIgnoreCase]);
+  if TNameRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?(' + SlotRx + '|' + ArrayRx + '\s*\[[^;]*\])\s*:=\s*$', [roIgnoreCase]) and
+    TNameRegEx.IsMatch(Rest, '^' + StmtEnd, [roIgnoreCase]) then Exit(True);
+  Result:= TNameRegEx.IsMatch(Before, '\bfor\s+(var\s+)?$', [roIgnoreCase]) and
+    TNameRegEx.IsMatch(Rest, '^\s*(:\s*[\w.<>]+\s*)?in\s+(Self\s*\.\s*)?' + ArrayRx + '\s+do\b', [roIgnoreCase]);
 end;
 
 { B4-c: pCode is `F := TList<TX>.Create...` (TObjectList too) with F one of the list fields pFields that
   switch (its uses, this one included, are judged by IsListFieldUse). }
 function IsListCreation(const pCode, pTypeName: string; const pFields: TArray<string>): Boolean;
 begin
-  Result:= (Length(pFields) > 0) and TRegEx.IsMatch(pCode, '^\s*(Self\s*\.\s*)?(' + string.Join('|', pFields) +
+  Result:= (Length(pFields) > 0) and TNameRegEx.IsMatch(pCode, '^\s*(Self\s*\.\s*)?(' + string.Join('|', pFields) +
     ')\s*:=\s*T(Object)?List\s*<\s*' + pTypeName + '\s*>\s*\.\s*Create\b', [roIgnoreCase]);
 end;
 { B4-f: a class test the base class answers the same: `X is TX` (only TX derives from the new TXBase, so
@@ -3909,9 +3909,9 @@ function TCyclePlanner.ClassTestSiteOk(const pCode: string; pIndex, pLen: Intege
 begin
   var Before:= Copy(pCode, 1, pIndex - 1);
   var Rest  := Copy(pCode, pIndex + pLen, MaxInt);
-  if TRegEx.IsMatch(Before, '[\w)\]]\s+is\s+$', [roIgnoreCase]) then Exit(True);
-  if not TRegEx.IsMatch(Before, '\(\s*[A-Za-z_][\w.]*\s+as\s+$', [roIgnoreCase]) then Exit(False);
-  var R:= TRegEx.Match(Rest, '^\s*\)\s*\.\s*([A-Za-z_]\w*)\b(?!\s*:=)', [roIgnoreCase]);
+  if TNameRegEx.IsMatch(Before, '[\w)\]]\s+is\s+$', [roIgnoreCase]) then Exit(True);
+  if not TNameRegEx.IsMatch(Before, '\(\s*[A-Za-z_][\w.]*\s+as\s+$', [roIgnoreCase]) then Exit(False);
+  var R:= TNameRegEx.Match(Rest, '^\s*\)\s*\.\s*([A-Za-z_]\w*)\b(?!\s*:=)', [roIgnoreCase]);
   if not R.Success then Exit(False);
   for var BM in pItem.BaseMembers do
     if SameText(BM.Sym.Name, R.Groups[1].Value) then Exit(True);
@@ -3942,12 +3942,12 @@ begin
       Fields:= Fields + [Field];
       Continue;
     end;
-    for var M in TRegEx.Matches(CodeOf(LineAt(F.Lines, S.Line), csCode), '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) do
+    for var M in TNameRegEx.Matches(CodeOf(LineAt(F.Lines, S.Line), csCode), '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) do
       case TypeSiteAt(F.Lines, S.Line, M.Index, Param) of
         tsOther: if ObjSlotAt(pItem, S.Fid, S.Line, M.Index, Slot) then Slots:= Slots + [Slot];
         tsParam:
           begin
-            var Group:= Trim(TRegEx.Replace(Param, '^\[\s*ref\s*\]', '', [roIgnoreCase]));
+            var Group:= Trim(TNameRegEx.Replace(Param, '^\[\s*ref\s*\]', '', [roIgnoreCase]));
             var Modifier:= LowerCase(Copy(Group, 1, Pos(' ', Group + ' ') - 1));
             if MatchText(Modifier, ['const', 'constref']) then Group:= Trim(Copy(Group, Length(Modifier) + 1, MaxInt));
             for var Name in Group.Split([',']) do
@@ -3966,7 +3966,7 @@ begin
   begin
     var F   := GetFile(S.Fid);
     var Site:= Format('`%s:%d`', [ExtractFileName(F.Path), S.Line]);
-    for var M in TRegEx.Matches(CodeOf(LineAt(F.Lines, S.Line), csCode), '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) do
+    for var M in TNameRegEx.Matches(CodeOf(LineAt(F.Lines, S.Line), csCode), '\b' + pItem.Sym.Name + '\b', [roIgnoreCase]) do
     begin
       case TypeSiteAt(F.Lines, S.Line, M.Index, Param) of
         tsResult: Exit(Format('%s: a function result of type `%s` -- %s', [Site, pItem.Sym.Name, CReasonResult]));
@@ -3981,8 +3981,8 @@ begin
             else if Field = '' then
             begin
               { lane CYC3 (case 15): a generic type argument says why }
-              var Gen:= TRegEx.Match(CodeOf(LineAt(F.Lines, S.Line), csCode), '([A-Za-z_][\w.]*)\s*<[^<>;]*\b' +
-                TRegEx.Escape(pItem.Sym.Name) + '\b[^<>;]*>', [roIgnoreCase]);
+              var Gen:= TNameRegEx.Match(CodeOf(LineAt(F.Lines, S.Line), csCode), '([A-Za-z_][\w.]*)\s*<[^<>;]*\b' +
+                TNameRegEx.Escape(pItem.Sym.Name) + '\b[^<>;]*>', [roIgnoreCase]);
               if Gen.Success then
                 Exit(Format('%s: `%s` is a generic type argument here (`%s`) -- `%s<%s>` and `%3:s<%5:s>` are different ' +
                   'types (E2010), so every use of the constructed type would have to be retyped', [Site, pItem.Sym.Name,
@@ -3994,7 +3994,7 @@ begin
             Continue;
           end;
       end;
-      var Group:= Trim(TRegEx.Replace(Param, '^\[\s*ref\s*\]', '', [roIgnoreCase]));
+      var Group:= Trim(TNameRegEx.Replace(Param, '^\[\s*ref\s*\]', '', [roIgnoreCase]));
       var Modifier:= LowerCase(Copy(Group, 1, Pos(' ', Group + ' ') - 1));
       if MatchText(Modifier, ['var', 'out']) then
         Exit(Format('%s: `%s` is a `%s` parameter of type `%s`; a base class cannot stand in for it -- %s',
@@ -4017,8 +4017,8 @@ begin
   pSlot:= Default(TObjSlot);
   var F   := GetFile(pFid);
   var Code:= CodePart(LineAt(F.Lines, pLine));
-  var Head:= TRegEx.Match(Copy(Code, 1, pCol - 1), '(^|\bvar\s+|\bfor\s+var\s+)\s*([A-Za-z_]\w*)\s*:\s*$', [roIgnoreCase]);
-  if not Head.Success or not TRegEx.IsMatch(Copy(Code, pCol + Length(pItem.Sym.Name), MaxInt), '^\s*(;|:=|in\b)',
+  var Head:= TNameRegEx.Match(Copy(Code, 1, pCol - 1), '(^|\bvar\s+|\bfor\s+var\s+)\s*([A-Za-z_]\w*)\s*:\s*$', [roIgnoreCase]);
+  if not Head.Success or not TNameRegEx.IsMatch(Copy(Code, pCol + Length(pItem.Sym.Name), MaxInt), '^\s*(;|:=|in\b)',
     [roIgnoreCase]) then Exit(False);
   pSlot.Name:= Head.Groups[2].Value;
   pSlot.Fid := pFid;
@@ -4086,10 +4086,10 @@ begin
     if L = pSlot.Line then Continue;
     var Code:= CodeOf(LineAt(F.Lines, L), Starts[L - 1]);
     var Names:= SlotNames(pSlots, if pSlot.IsField then RoutineAt(F, L).Id else pSlot.RoutineId);
-    for var U in TRegEx.Matches(Code, '\b' + pSlot.Name + '\b', [roIgnoreCase]) do
+    for var U in TNameRegEx.Matches(Code, '\b' + pSlot.Name + '\b', [roIgnoreCase]) do
       if InUsesClause(F.Lines, L, U.Index) then Continue
       else if not IsSlotUse(Code, U.Index, U.Length, Names, pFields) and not ((pItem.CtorName <> '') and
-        TRegEx.IsMatch(Copy(Code, U.Index + U.Length, MaxInt), '^\s*:=\s*' + pItem.Sym.Name + '\s*\.\s*' + pItem.CtorName + '\b',
+        TNameRegEx.IsMatch(Copy(Code, U.Index + U.Length, MaxInt), '^\s*:=\s*' + pItem.Sym.Name + '\s*\.\s*' + pItem.CtorName + '\b',
           [roIgnoreCase])) then
         Exit(Format('`%s:%d`: %s', [ExtractFileName(F.Path), L, What]));
   end;
@@ -4111,7 +4111,7 @@ begin
     { a member the class does not declare is what it inherits, and the base class inherits it from the same parent:
       same object, same member (--ctor-wide w4; on the default path since 150-CY-10b: `W.Finished` of a TThread
       child). A store stays refused: its setter was never on the whitelist }
-    if not IsRead and (pItem.CtorName <> '') and not MatchText(R.NameText, Own) and not TRegEx.IsMatch(CodePart(LineAt(F.Lines, R.StartLine)),
+    if not IsRead and (pItem.CtorName <> '') and not MatchText(R.NameText, Own) and not TNameRegEx.IsMatch(CodePart(LineAt(F.Lines, R.StartLine)),
       '\b' + pSlot.Name + '\s*\.\s*' + R.NameText + '\s*:=', [roIgnoreCase]) then IsRead:= True;
     if not IsRead and not SameText(R.NameText, 'Free') then
       Exit(Format('`%s:%d`: %s; `%s.%s` is not a read of a member', [ExtractFileName(F.Path), R.StartLine, What,
@@ -4132,14 +4132,14 @@ var
 begin
   var Before:= Copy(pCode, 1, pIndex - 1);
   var Rest  := Copy(pCode, pIndex + pLen, MaxInt);
-  var SetLen:= TRegEx.IsMatch(Before, '\bSetLength\s*\(\s*$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s*,');
-  if SetLen or (TRegEx.IsMatch(Before, '\b(Length|High|Low)\s*\(\s*$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s*\)')) then
+  var SetLen:= TNameRegEx.IsMatch(Before, '\bSetLength\s*\(\s*$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s*,');
+  if SetLen or (TNameRegEx.IsMatch(Before, '\b(Length|High|Low)\s*\(\s*$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s*\)')) then
     Exit(True);
   { B4: `for [var] S in F do` with S a slot that switches }
-  if (Length(pSlots) > 0) and TRegEx.IsMatch(Before, '\bfor\s+(var\s+)?(' + string.Join('|', pSlots) +
-    ')\s*(:\s*[\w.<>]+\s*)?in\s+(Self\s*\.\s*)?$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s+do\b', [roIgnoreCase]) then
+  if (Length(pSlots) > 0) and TNameRegEx.IsMatch(Before, '\bfor\s+(var\s+)?(' + string.Join('|', pSlots) +
+    ')\s*(:\s*[\w.<>]+\s*)?in\s+(Self\s*\.\s*)?$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s+do\b', [roIgnoreCase]) then
     Exit(True);
-  var Open:= TRegEx.Match(Rest, '^\s*\[');
+  var Open:= TNameRegEx.Match(Rest, '^\s*\[');
   if not Open.Success then Exit(False);
   Depth:= 0;
   Close:= 0;
@@ -4159,12 +4159,12 @@ begin
   if Close = 0 then Exit(False);
   var After:= Copy(Rest, Close + 1, MaxInt);
   { B4: `S := F[..]` as a whole statement, S a slot that switches }
-  var IntoSlot:= (Length(pSlots) > 0) and TRegEx.IsMatch(After, '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) and
-    TRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pSlots) + ')\s*:=\s*(Self\s*\.\s*)?$', [roIgnoreCase]);
-  if IntoSlot or TRegEx.IsMatch(After, '^\s*:=') then Exit(True);
-  var Member:= TRegEx.Match(After, '^\s*\.\s*([A-Za-z_]\w*)');
+  var IntoSlot:= (Length(pSlots) > 0) and TNameRegEx.IsMatch(After, '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) and
+    TNameRegEx.IsMatch(Before, '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pSlots) + ')\s*:=\s*(Self\s*\.\s*)?$', [roIgnoreCase]);
+  if IntoSlot or TNameRegEx.IsMatch(After, '^\s*:=') then Exit(True);
+  var Member:= TNameRegEx.Match(After, '^\s*\.\s*([A-Za-z_]\w*)');
   Result:= Member.Success and MatchText(Member.Groups[1].Value, pPulled) and
-    not TRegEx.IsMatch(Copy(After, Member.Length + 1, MaxInt), '^\s*:=');
+    not TNameRegEx.IsMatch(Copy(After, Member.Length + 1, MaxInt), '^\s*:=');
 end;
 
 { B4-c: one use of the TList<TX> / TObjectList<TX> field named at pIndex in pCode that survives the
@@ -4178,21 +4178,21 @@ function IsListFieldUse(const pCode: string; pIndex, pLen: Integer; const pTypeN
 begin
   if IsSwitchableFieldUse(pCode, pIndex, pLen, pPulled, pSlots) then Exit(True);
   var Rest:= Copy(pCode, pIndex + pLen, MaxInt);
-  var Items:= TRegEx.Match(Rest, '^\s*\.\s*Items\b', [roIgnoreCase]);
+  var Items:= TNameRegEx.Match(Rest, '^\s*\.\s*Items\b', [roIgnoreCase]);
   if Items.Success and IsSwitchableFieldUse(Copy(pCode, 1, pIndex + pLen - 1) + Copy(Rest, Items.Length + 1, MaxInt),
     pIndex, pLen, pPulled, pSlots) then Exit(True);
-  if TRegEx.IsMatch(Rest, '^\s*\.\s*(Add|Insert|Remove|IndexOf|Contains|Delete|Clear|Count|Free)\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Rest, '^\s*\.\s*(Add|Insert|Remove|IndexOf|Contains|Delete|Clear|Count|Free)\b', [roIgnoreCase]) then
     Exit(True);
   { `var S: TX := F[..]` as a whole statement, S a slot that switches (--ctor-wide w4; default since 150-CY-10b) }
-  if (Length(pSlots) > 0) and TRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\bvar\s+(' + string.Join('|', pSlots) +
-    ')\s*:\s*' + pTypeName + '\s*:=\s*(Self\s*\.\s*)?$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s*\[[^;]*\]\s*(;|$)') then Exit(True);
+  if (Length(pSlots) > 0) and TNameRegEx.IsMatch(Copy(pCode, 1, pIndex - 1), '\bvar\s+(' + string.Join('|', pSlots) +
+    ')\s*:\s*' + pTypeName + '\s*:=\s*(Self\s*\.\s*)?$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s*\[[^;]*\]\s*(;|$)') then Exit(True);
   { the ownership switch of the list itself names no element type (--ctor-wide w4; default since 150-CY-10b) }
-  if TRegEx.IsMatch(Rest, '^\s*\.\s*OwnsObjects\b', [roIgnoreCase]) then Exit(True);
-  if TRegEx.IsMatch(Rest, '^\s*(=|<>)\s*nil\b', [roIgnoreCase]) then Exit(True);
+  if TNameRegEx.IsMatch(Rest, '^\s*\.\s*OwnsObjects\b', [roIgnoreCase]) then Exit(True);
+  if TNameRegEx.IsMatch(Rest, '^\s*(=|<>)\s*nil\b', [roIgnoreCase]) then Exit(True);
   var Before:= Copy(pCode, 1, pIndex - 1);
-  if TRegEx.IsMatch(Before, '\b(Assigned|FreeAndNil)\s*\(\s*$', [roIgnoreCase]) and TRegEx.IsMatch(Rest, '^\s*\)') then
+  if TNameRegEx.IsMatch(Before, '\b(Assigned|FreeAndNil)\s*\(\s*$', [roIgnoreCase]) and TNameRegEx.IsMatch(Rest, '^\s*\)') then
     Exit(True);
-  Result:= TRegEx.IsMatch(Rest, '^\s*:=\s*T(Object)?List\s*<\s*' + pTypeName + '\s*>\s*\.\s*Create\b', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(Rest, '^\s*:=\s*T(Object)?List\s*<\s*' + pTypeName + '\s*>\s*\.\s*Create\b', [roIgnoreCase]);
 end;
 { D1 (owner ruling 2026-10-25, option a+): whether the switched line pLine of
   pFid declares a FIELD `F: TArray<TX>` / `F: array of TX` (TX = pItem's class)
@@ -4212,7 +4212,7 @@ begin
   pField:= '';
   Result:= '';
   var F:= GetFile(pFid);
-  var M:= TRegEx.Match(CodePart(LineAt(F.Lines, pLine)), '^\s*([A-Za-z_]\w*)\s*:\s*(TArray\s*<\s*' + pItem.Sym.Name +
+  var M:= TNameRegEx.Match(CodePart(LineAt(F.Lines, pLine)), '^\s*([A-Za-z_]\w*)\s*:\s*(TArray\s*<\s*' + pItem.Sym.Name +
     '\s*>|array\s+of\s+' + pItem.Sym.Name + '|(?:TList|TObjectList)\s*<\s*' + pItem.Sym.Name + '\s*>)\s*;\s*$', [roIgnoreCase]);
   if not M.Success then Exit;
   var IsList:= StartsText('TList', Trim(M.Groups[2].Value)) or StartsText('TObjectList', Trim(M.Groups[2].Value));
@@ -4246,7 +4246,7 @@ begin
   begin
     for var C in FStore.FindAllChildSymbols(pItem.Sym.Id) do Own:= Own + [C.Name];
     for var L:= 1 to Length(F.Lines) do
-      for var E in TRegEx.Matches(CodePart(LineAt(F.Lines, L)), '\b' + Fld.Name + '\s*\[[^\]]*\]\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
+      for var E in TNameRegEx.Matches(CodePart(LineAt(F.Lines, L)), '\b' + Fld.Name + '\s*\[[^\]]*\]\s*\.\s*([A-Za-z_]\w*)', [roIgnoreCase]) do
         if not MatchText(E.Groups[1].Value, Own) then Pulled:= Pulled + [E.Groups[1].Value];
   end;
   { a multi-line comment naming the field is no use of it }
@@ -4255,7 +4255,7 @@ begin
   begin
     if L = pLine then Continue;
     var Code:= CodeOf(LineAt(F.Lines, L), Starts[L - 1]);
-    for var U in TRegEx.Matches(Code, '\b' + Fld.Name + '\b', [roIgnoreCase]) do
+    for var U in TNameRegEx.Matches(Code, '\b' + Fld.Name + '\b', [roIgnoreCase]) do
       if not (if IsList then IsListFieldUse(Code, U.Index, U.Length, pItem.Sym.Name, Pulled, pSlots)
         else IsSwitchableFieldUse(Code, U.Index, U.Length, Pulled, pSlots)) then
         Exit(Format('`%s:%d`: %s', [ExtractFileName(F.Path), L, Head]));
@@ -4292,21 +4292,21 @@ begin
   for var L:= BodyAt to Routine.ImplEndLine do
   begin
     var Code:= CodePart(LineAt(F.Lines, L));
-    for var M in TRegEx.Matches(Code, '\b' + pParam + '\b', [roIgnoreCase]) do
+    for var M in TNameRegEx.Matches(Code, '\b' + pParam + '\b', [roIgnoreCase]) do
     begin
       if (L = BodyAt) and (M.Index <= BodyCol) then Continue;
       if IsReceiverOrNilTest(Code, M.Index, M.Length) then Continue;
       if IsListArg(Code, M.Index, M.Length, pFields) then Continue;
       { B4: stored whole into a plain field or local that switches (`S := p`) }
       if (Length(pSlots) > 0) and
-        TRegEx.IsMatch(Copy(Code, 1, M.Index - 1), '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pSlots) + ')\s*:=\s*$',
+        TNameRegEx.IsMatch(Copy(Code, 1, M.Index - 1), '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pSlots) + ')\s*:=\s*$',
           [roIgnoreCase]) and
-        TRegEx.IsMatch(Copy(Code, M.Index + M.Length, MaxInt), '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) then
+        TNameRegEx.IsMatch(Copy(Code, M.Index + M.Length, MaxInt), '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) then
         Continue;
       if (Length(pFields) > 0) and
-        TRegEx.IsMatch(Copy(Code, 1, M.Index - 1), '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pFields) +
+        TNameRegEx.IsMatch(Copy(Code, 1, M.Index - 1), '(^|[;\s])(Self\s*\.\s*)?(' + string.Join('|', pFields) +
           ')\s*\[[^;]*\]\s*:=\s*$', [roIgnoreCase]) and
-        TRegEx.IsMatch(Copy(Code, M.Index + M.Length, MaxInt), '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) then
+        TNameRegEx.IsMatch(Copy(Code, M.Index + M.Length, MaxInt), '^\s*(;|$|end\b|else\b)', [roIgnoreCase]) then
         Continue;
       Exit(Format('line %d (column %d) uses `%s` other than to read a member or compare it with nil',
         [L, M.Index, pParam]));
@@ -4563,7 +4563,7 @@ begin
   if (pNeed.Owner.Id = pItem.Sym.Id) or pPlaced.Contains(pNeed.Owner.Id) or not FItems.TryGetValue(pNeed.Owner.Id, Other) then Exit;
   if not MatchText(Other.Stem, pStems) then Exit;
   if pNeed.Owner.Kind not in [skClass, skInterface] then Exit(True);
-  Result:= TRegEx.IsMatch(pItem.Sym.Heritage, '\b' + TRegEx.Escape(pNeed.Owner.Name) + '\b', [roIgnoreCase]);
+  Result:= TNameRegEx.IsMatch(pItem.Sym.Heritage, '\b' + TNameRegEx.Escape(pNeed.Owner.Name) + '\b', [roIgnoreCase]);
 end;
 
 { Lane cyc4 (D1): the declaration order of one merged leaf, or False with the reason. It holds a single `type`
@@ -4598,7 +4598,7 @@ begin
         begin
           var Item:= FItems[Id];
           if (Item.Kind <> mvDecl) or not SameText(Item.Keyword, 'type') or
-            TRegEx.IsMatch(LineAt(GetFile(Item.Sym.FileId).Lines, Item.Sym.StartLine), '^\s*\w+\s*<') then
+            TNameRegEx.IsMatch(LineAt(GetFile(Item.Sym.FileId).Lines, Item.Sym.StartLine), '^\s*\w+\s*<') then
           begin
             pWhy:= Format('`%s` is not a plain type declaration without bodies', [Item.Sym.Name]);
             Exit(False);
@@ -4703,7 +4703,7 @@ begin
   var Sect:= SectOf(pF, pLine);
   var DeclUnit:= UnitNameOfStem(pStem);
   var Changed:= False;
-  var Ms:= TRegEx.Matches(CodeOnly(Text, pStartBrace, pStartParen), pRx, [roIgnoreCase]);
+  var Ms:= TNameRegEx.Matches(CodeOnly(Text, pStartBrace, pStartParen), pRx, [roIgnoreCase]);
   for var M:= Ms.Count - 1 downto 0 do
   begin
     var Name:= Ms[M].Groups[1].Value;
@@ -4739,7 +4739,7 @@ begin
     var StartBrace:= InBrace;
     var StartParen:= InParen;
     var Code:= CodeOnly(pF.Lines[L - 1], InBrace, InParen);
-    if IsDeleted(pF.Fid, L) or not TRegEx.IsMatch(Code, pRx, [roIgnoreCase]) then Continue;
+    if IsDeleted(pF.Fid, L) or not TNameRegEx.IsMatch(Code, pRx, [roIgnoreCase]) then Continue;
     var InClause:= False;
     for var U in pF.UsesList do
       if (not U.FromInclude) and (L >= U.StartLine) and (L <= U.EndLine) then InClause:= True;
@@ -4773,7 +4773,7 @@ begin
         for var U in Users do
           if not Files.Contains(U) then Files.Add(U);
       var Parts:= Decl.UnitName.Split(['.']);
-      for var I:= 0 to High(Parts) do Parts[I]:= TRegEx.Escape(Parts[I]);
+      for var I:= 0 to High(Parts) do Parts[I]:= TNameRegEx.Escape(Parts[I]);
       var Rx:= CUnitQualifierStart + string.Join('\s*\.\s*', Parts) + '\s*\.\s*([A-Za-z_]\w*)';
       for var Fid in Files do RewriteQualifiedIn(GetFile(Fid), Stem, Rx, Names.ToArray);
     end;
@@ -5028,11 +5028,11 @@ begin
   begin
     if Stem = pItem.Stem then Continue;
     var Parts:= UnitNameOfStem(Stem).Split(['.']);
-    for var I:= 0 to High(Parts) do Parts[I]:= TRegEx.Escape(Parts[I]);
+    for var I:= 0 to High(Parts) do Parts[I]:= TNameRegEx.Escape(Parts[I]);
     var Rx:= '(?<![\w.@])' + string.Join('\s*\.\s*', Parts) + '\s*\.\s*([A-Za-z_]\w*)';
     for var R in MovedRanges(pItem) do
       for var L:= R.First to R.Last do
-        for var M in TRegEx.Matches(CodePart(LineAt(F.Lines, L)), Rx, [roIgnoreCase]) do
+        for var M in TNameRegEx.Matches(CodePart(LineAt(F.Lines, L)), Rx, [roIgnoreCase]) do
         begin
           var Moved:= False;
           for var Id in FOrder do
@@ -5139,7 +5139,7 @@ begin
     InParen:= False;
     InUses := False;
     for var Ln:= pFirst to pLast do
-      for var M in TRegEx.Matches(CodeOnly(LineAt(pLines, Ln), InBrace, InParen), '[0-9$#]\w*|[A-Za-z_]\w*|;') do
+      for var M in TNameRegEx.Matches(CodeOnly(LineAt(pLines, Ln), InBrace, InParen), '[0-9$#]\w*|[A-Za-z_]\w*|;') do
       begin
         if M.Value = ';' then InUses:= False
         else if SameText(M.Value, 'uses') then InUses:= True
@@ -5279,7 +5279,7 @@ begin
   var Line:= pDproj[pAt];
   var At  := pAt;
   if Trim(Line).EndsWith('/>') then
-    Line:= TRegEx.Replace(Line, 'Include="[^"]*"', 'Include="' + pInclude + '"')
+    Line:= TNameRegEx.Replace(Line, 'Include="[^"]*"', 'Include="' + pInclude + '"')
   else
   begin
     while (At < High(pDproj)) and not ContainsText(pDproj[At], '</DCCReference>') do Inc(At);
@@ -5564,7 +5564,7 @@ begin
     TUsesLexer tokens (ClauseEdit), never a whole-clause rewrite: comments
     survive, a directive the edit would touch refuses the cycle }
   UsesLine:= Entries[0].StartLine;
-  while (UsesLine > 1) and not TRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
+  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
     Dec(UsesLine);
   { lane 149 CYB: the stems the other section gains -- a removed guarded entry among them is a move }
   var Moved: TArray<string>:= nil;
@@ -5593,7 +5593,7 @@ begin
   var Entries:= SectionEntries(pF, pSect);
   if Length(Entries) = 0 then Exit;
   var UsesLine:= Entries[0].StartLine;
-  while (UsesLine > 1) and not TRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
+  while (UsesLine > 1) and not TNameRegEx.IsMatch(CodePart(LineAt(pF.Lines, UsesLine)), '\buses\b', [roIgnoreCase]) do
     Dec(UsesLine);
   Lex:= TUsesLexer.Create(string.Join(CClauseBreak, Copy(pF.Lines, UsesLine - 1, MaxInt)));
   try
@@ -6318,7 +6318,7 @@ begin
   if Length(Declared) = 0 then Exit;
   for var S: TSymbol in Declared do
     if S.IsHelper or pWords.ContainsKey(LowerCase(S.Name)) then Exit;
-  Result:= not TRegEx.IsMatch(string.Join(#10, ReadSourceLines(Path)), INCLUDE_DIRECTIVE, [roIgnoreCase]);
+  Result:= not TNameRegEx.IsMatch(string.Join(#10, ReadSourceLines(Path)), INCLUDE_DIRECTIVE, [roIgnoreCase]);
 end;
 
 function TCyclePlanner.MovedWords(const pStem: string; pSect: TSect): TDictionary<string, Boolean>;
@@ -6330,9 +6330,9 @@ begin
     if pSect <> scIntf then Text:= '';
     for var R: TLineRange in Bodies do
       Text:= Text + #10 + string.Join(#10, SliceLines(GetFile(FidOfStem(pStem)).Lines, R)); // dl:ok concat-in-loop@479f -- the bodies of one leaf, a handful
-    if TRegEx.IsMatch(Text, INCLUDE_DIRECTIVE, [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(Text, INCLUDE_DIRECTIVE, [roIgnoreCase]) then Exit;
     Result:= TDictionary<string, Boolean>.Create;
-    for var M: TMatch in TRegEx.Matches(Text, '[A-Za-z_]\w*') do Result.AddOrSetValue(LowerCase(M.Value), True);
+    for var M: TMatch in TNameRegEx.Matches(Text, '[A-Za-z_]\w*') do Result.AddOrSetValue(LowerCase(M.Value), True);
   finally
     Bodies.Free;
   end;
@@ -7119,7 +7119,7 @@ function DeclarationText(const pLines: TArray<string>; const pSym: TSymbol): str
 begin
   Result:= '';
   for var L:= pSym.StartLine to Max(pSym.StartLine, pSym.EndLine) do Result:= Result + ' ' + CodePart(LineAt(pLines, L));
-  Result:= Trim(TRegEx.Replace(Trim(TRegEx.Replace(Result, '\s+', ' ')), '^(type|var)\s+', '', [roIgnoreCase]));
+  Result:= Trim(TNameRegEx.Replace(Trim(TNameRegEx.Replace(Result, '\s+', ' ')), '^(type|var)\s+', '', [roIgnoreCase]));
 end;
 
 { W6 C2: R2 into an existing leaf that already declares I<Class>Surface. The same code text (comments
@@ -7143,7 +7143,7 @@ begin
     begin
       var Mine:= '';
       for var T in pSurf.IfaceDecl do Mine:= Mine + ' ' + CodePart(T);
-      Result:= SameText(DeclarationText(F.Lines, pClash), Trim(TRegEx.Replace(Mine, '\s+', ' ')));
+      Result:= SameText(DeclarationText(F.Lines, pClash), Trim(TNameRegEx.Replace(Mine, '\s+', ' ')));
     end;
   Names:= nil;
   for var S in pSteps.Surfaces do Names:= Names + [S.IfaceName];
@@ -7216,12 +7216,12 @@ begin
       HasVar:= True;
     end;
   if not (HasType or HasVar) then Exit;
-  if HasType and HasVar and SameText(DeclarationText(F.Lines, TypeSym), Trim(TRegEx.Replace(pSteps.TypeDecl, '\s+', ' '))) and
-    SameText(DeclarationText(F.Lines, VarSym), Trim(TRegEx.Replace(pSteps.VarDecl, '\s+', ' '))) then
+  if HasType and HasVar and SameText(DeclarationText(F.Lines, TypeSym), Trim(TNameRegEx.Replace(pSteps.TypeDecl, '\s+', ' '))) and
+    SameText(DeclarationText(F.Lines, VarSym), Trim(TNameRegEx.Replace(pSteps.VarDecl, '\s+', ' '))) then
   begin
     pSteps.ReuseDecl   := True;
-    pSteps.AssignExists:= TRegEx.IsMatch(string.Join(#10, GetFile(FidOfStem(pSteps.DeclStem)).Lines),
-      '(?im)^\s*' + TRegEx.Escape(pSteps.PtrVar) + '\s*:=\s*' + TRegEx.Escape(pSteps.RoutineName) + '\s*;');
+    pSteps.AssignExists:= TNameRegEx.IsMatch(string.Join(#10, GetFile(FidOfStem(pSteps.DeclStem)).Lines),
+      '(?im)^\s*' + TNameRegEx.Escape(pSteps.PtrVar) + '\s*:=\s*' + TNameRegEx.Escape(pSteps.RoutineName) + '\s*;');
     if pSteps.AssignExists then SetLength(pSteps.Edits, Length(pSteps.Edits) - 1);  { the assignment edit is the last one }
     Exit;
   end;
@@ -7321,14 +7321,14 @@ begin
   var F:= GetFile(FidOfStem(pEv.FromStem));
   var D:= GetFile(FidOfStem(pEv.ToStem));
   var Parts:= D.UnitName.Split(['.']);
-  for var I:= 0 to High(Parts) do Parts[I]:= TRegEx.Escape(Parts[I]);
+  for var I:= 0 to High(Parts) do Parts[I]:= TNameRegEx.Escape(Parts[I]);
   var Rx:= CUnitQualifierStart + string.Join('\s*\.\s*', Parts) + '\s*\.\s*([A-Za-z_]\w*)';
   var InBrace:= False;
   var InParen:= False;
   L:= TList<TSymbol>.Create;
   try
     for var Line in F.Lines do
-      for var M in TRegEx.Matches(CodeOnly(Line, InBrace, InParen), Rx, [roIgnoreCase]) do
+      for var M in TNameRegEx.Matches(CodeOnly(Line, InBrace, InParen), Rx, [roIgnoreCase]) do
         for var S in D.Syms do
           if SameText(S.Name, M.Groups[1].Value) and (S.Kind in [skVarDecl, skConstDecl]) and OwnerOf(S, Owner) and (Owner.Id = S.Id) and
             not L.Contains(S) then L.Add(S);
@@ -7429,9 +7429,9 @@ procedure TCyclePlanner.QualifiedClassRef(const pUnitStem: string; var pRefusal:
 begin
   if (pRefusal.Kind <> 'class-ref') or (pRefusal.Fid <= 0) or (pRefusal.Line <= 0) or (pUnitStem = '') then Exit;
   var Parts:= pUnitStem.Split(['.']);
-  for var I:= 0 to High(Parts) do Parts[I]:= TRegEx.Escape(Parts[I]);
+  for var I:= 0 to High(Parts) do Parts[I]:= TNameRegEx.Escape(Parts[I]);
   var Code:= CodePart(LineAt(GetFile(pRefusal.Fid).Lines, pRefusal.Line));
-  if not TRegEx.IsMatch(Code, '(?<![\w.])' + string.Join('\s*\.\s*', Parts) + '\s*\.\s*' + TRegEx.Escape(pRefusal.Symbol) + '\b',
+  if not TNameRegEx.IsMatch(Code, '(?<![\w.])' + string.Join('\s*\.\s*', Parts) + '\s*\.\s*' + TNameRegEx.Escape(pRefusal.Symbol) + '\b',
     [roIgnoreCase]) then Exit;
   pRefusal.Kind  := 'qualified-ref';
   pRefusal.Reason:= Format('line %d names `%s` qualified by its unit (`%s`); that use keeps needing the uses entry the ' +
@@ -7529,7 +7529,7 @@ begin
   if pSteps.ReuseDecl or pR1.ReuseDecl or pR1.AssignExists then
     Why:= 'the leaf already declares the interface or a pointer of this edge: R1 and R2 cannot share the reuse';
   for var R in pR1.Routines do
-    for var M in TRegEx.Matches(R.TypeDecl, ':\s*([A-Za-z_][\w.]*)') do
+    for var M in TNameRegEx.Matches(R.TypeDecl, ':\s*([A-Za-z_][\w.]*)') do
       if (Why = '') and not IsBuiltinTypeName(M.Groups[1].Value) then
         Why:= Format('`%s` names `%s` in its signature: with R2 on the same edge the leaf carries System types only',
           [R.Name, M.Groups[1].Value]);
@@ -7638,8 +7638,8 @@ begin
     for var U in SectionEntries(A, Sect) do UsedUnits:= UsedUnits + [U.UnitName];
   for var R in S.Refs do
   begin
-    var M:= TRegEx.Match(CodePart(LineAt(A.Lines, R.Line)), '(?<![\w.])([A-Za-z_]\w*)\s*\(\s*((?:[^(),]+,\s*)*)' +
-      TRegEx.Escape(TX) + '\s*[,)]', [roIgnoreCase]);
+    var M:= TNameRegEx.Match(CodePart(LineAt(A.Lines, R.Line)), '(?<![\w.])([A-Za-z_]\w*)\s*\(\s*((?:[^(),]+,\s*)*)' +
+      TNameRegEx.Escape(TX) + '\s*[,)]', [roIgnoreCase]);
     var Typ:= if M.Success then MetaclassArgType(M.Groups[1].Value, M.Groups[2].Value.CountChar(','), UsedUnits) else '';
     if not M.Success then
       pWhy:= Format('class-ref -- line %d passes the class `%s` as a value outside a call argument (`%s`)',
@@ -7666,7 +7666,7 @@ begin
     Edit.Fid     := A.Fid;
     Edit.Line    := R.Line;
     Edit.Replace := True;
-    Edit.NewLines:= [ReplaceInCode(LineAt(A.Lines, R.Line), Starts[R.Line - 1], '(?<![\w.])' + TRegEx.Escape(TX) + '\b', VarName)];
+    Edit.NewLines:= [ReplaceInCode(LineAt(A.Lines, R.Line), Starts[R.Line - 1], '(?<![\w.])' + TNameRegEx.Escape(TX) + '\b', VarName)];
     var Dup:= False;
     for var E in Edits do Dup:= Dup or ((E.Fid = Edit.Fid) and (E.Line = Edit.Line));
     if not Dup then Edits:= Edits + [Edit];
@@ -7723,7 +7723,7 @@ begin
       Seen  := True;
     end;
   end;
-  if not TRegEx.IsMatch(Result, '^[A-Za-z_]\w*$') then Result:= '';
+  if not TNameRegEx.IsMatch(Result, '^[A-Za-z_]\w*$') then Result:= '';
 end;
 
 { 150-CY-7b: the uses entry the leaf's interface needs for the formal type pFormal (none for a System built-in): the
@@ -8003,7 +8003,7 @@ begin
       Calls.Clear;
       for var E in FInversion.Edits do
         if (E.Fid = FInversion.ConsumerFid) and (Length(E.NewLines) > 0) and
-          TRegEx.IsMatch(E.NewLines[0], '(?<![\w.])' + TRegEx.Escape(R.PtrVar) + '\b', [roIgnoreCase]) then
+          TNameRegEx.IsMatch(E.NewLines[0], '(?<![\w.])' + TNameRegEx.Escape(R.PtrVar) + '\b', [roIgnoreCase]) then
           Calls.Add(IntToStr(E.Line));
       if FInversion.ReuseDecl then
         EmitFmt('- `%s` already declares the procedural type `%s` and the variable `%s` with exactly this text: they ' +
@@ -8130,7 +8130,7 @@ begin
     var Calls:= '';
     for var E in FInversion.Edits do
       if (E.Fid = FInversion.ConsumerFid) and (Length(E.NewLines) > 0) and
-        TRegEx.IsMatch(E.NewLines[0], '(?<![\w.])' + TRegEx.Escape(R.PtrVar) + '\b', [roIgnoreCase]) then
+        TNameRegEx.IsMatch(E.NewLines[0], '(?<![\w.])' + TNameRegEx.Escape(R.PtrVar) + '\b', [roIgnoreCase]) then
         Calls:= Calls + (if Calls <> '' then ', ' else '') + IntToStr(E.Line);
     EmitFmt('- The edge also calls the routine `%s` of `%s`: **routine-call inversion** on the same edge -- `%s` gets ' +
       'the procedural type `%s` (the routine''s signature, verbatim) and the variable `%s`; `%s` assigns `%s := %s;` ' +

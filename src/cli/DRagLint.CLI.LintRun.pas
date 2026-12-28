@@ -60,6 +60,23 @@ var
     accept team-export's flags. }
   GLintRunSink: TFunc<TTeamExportRun, Integer>;
 
+type
+  /// <summary>2.11: what a `lint FILE --rule RULE` finds, for a verb that needs the answer and not the report.</summary>
+  TRuleFindings = record
+    /// <summary>True when that run can say that a line has no finding: it ran, and the rule is not one only lint-all judges.</summary>
+    Judged: Boolean;
+    /// <summary>The findings of the rule, those a dl:ok marker accepts included.</summary>
+    Findings: TArray<TLintFinding>;
+  end;
+
+/// <summary>Lints one file for one rule and gives the findings instead of printing them.</summary>
+/// <param name="AArgs">The arguments of the verb that asks: its index, configuration, profile and rules folder are used.</param>
+/// <param name="AFile">The file.</param>
+/// <param name="ARule">The rule; it runs also when it is off.</param>
+/// <returns>See TRuleFindings.</returns>
+/// <remarks>Not thread-safe: one run at a time, like DoLint.</remarks>
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+
 /// <summary>PP-Task-9: resolve the define profile the indexer preprocesses
 /// against. When a .dproj is given, derive the per-config profile from it
 /// (ProfileFromDproj: Base + selected-config DCC_Define, unioned with the
@@ -844,13 +861,17 @@ end; // function
   AOwnProject (FPFIX26-5) is the project file the run's index was built from; '' = unknown. An unaccounted
   unit-used-by-no-unit marker in a unit that another program lists too is not reported unused: the finding it
   answers is that program's (ORM3: 128 "reserve bench" markers the SERVER run called dead and the package test
-  needed). }
+  needed).
+
+  AUnusedAsked (2.11) answers whether the caller keeps a review-marker-unused hint about this rule; nil = every one.
+  Without it a --rule run preprocessed each file with a marker again, for hints it then dropped. }
 function ApplyLineMarkers(const AFindings: TArray<TLintFinding>;
   const AScannedFiles: TArray<string> = nil;
   AReviewMaxAgeDays: Integer = REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS;
   const AUnjudgedRules: TArray<string> = nil; AUnion: TMarkerUnion = nil;
   const ARulesDir: string = ''; AAccepted: TList<TLintFinding> = nil;
-  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = ''): TArray<TLintFinding>;
+  const ARulesNotEvaluable: TArray<string> = nil; const AOwnProject: string = '';
+  const AUnusedAsked: TFunc<string, Boolean> = nil): TArray<TLintFinding>;
 const
   { Rules that count a comment as content, so the marker itself stops them
     firing. Measured, not assumed -- see the note at the unused-marker scan. }
@@ -1502,7 +1523,7 @@ begin
               matches" would be a claim the run has no evidence for (YADF FP #6:
               a try..except behind a DECLARED gate with no library to answer it). }
             if not Accounted.ContainsKey(MarkerKey(SF, LN, M.RuleId))
-               and not LineIsPreprocessorInactive(SF, LN) then
+               and (not Assigned(AUnusedAsked) or AUnusedAsked(M.RuleId)) and not LineIsPreprocessorInactive(SF, LN) then
               EmitHint(SF, LN, 'review-marker-unused',
                 Format('dl:ok marker for "%s" no longer matches any finding on this line -- remove it.', [M.RuleId]));
           end;
@@ -2658,6 +2679,72 @@ begin
   end;
 end;
 
+{ The same for a document that comes in pieces: a report of half a gigabyte is never one string. }
+procedure EmitFindingsPieces(const AArgs: TArgs; const ASource: TTextSource);
+begin
+  if AArgs.Output = '' then
+  begin
+    ASource(procedure(const APiece: string) begin Write(APiece); end);
+    Writeln;
+    Exit;
+  end;
+  WriteOutputFile(AArgs.Output, procedure(const AEmit: TTextEmit)
+    begin
+      ASource(AEmit);
+      AEmit(sLineBreak);
+    end);
+  Writeln(ErrOutput, 'drag-lint: findings written to ' + AArgs.Output);
+end;
+
+type
+  { A JSON array written row by row: the text JsonDocText gives for the whole array, without the array. }
+  TJsonRowWriter = class
+  strict private
+    FEmit: TTextEmit;
+    FRows: Integer  ;
+  public
+    constructor Create(const AEmit: TTextEmit);
+    { Writes ARow and frees it. }
+    procedure Add(ARow: TJSONObject);
+    procedure Finish;
+  end;
+
+constructor TJsonRowWriter.Create(const AEmit: TTextEmit);
+begin
+  inherited Create;
+  FEmit:= AEmit;
+end;
+
+procedure TJsonRowWriter.Add(ARow: TJSONObject);
+const
+  OPENING = '[' + sLineBreak;
+  CLOSING = sLineBreak + ']';
+begin
+  var One: TJSONArray:= TJSONArray.Create;
+  try
+    One.AddElement(ARow);
+    var Text: string:= JsonDocText(One);
+    FEmit((if FRows = 0 then OPENING else ',' + sLineBreak) + Copy(Text, Length(OPENING) + 1, Length(Text) - Length(OPENING) - Length(CLOSING)));
+    Inc(FRows);
+  finally
+    One.Free;
+  end;
+end;
+
+procedure TJsonRowWriter.Finish;
+begin
+  if FRows > 0 then
+  begin
+    FEmit(sLineBreak + ']');
+    Exit;
+  end;
+  var Empty: TJSONArray:= TJSONArray.Create;
+  try
+    FEmit(JsonDocText(Empty));
+  finally
+    Empty.Free;
+  end;
+end;
 { The text answer of lint and lint-project: one line per finding, then the count. It goes where EmitFindingsDoc puts the
   document; until 2.9 --output was ignored without --json. }
 function FindingsTextEmitter(const AArgs: TArgs): TProc<TArray<TLintFinding>>;
@@ -2987,6 +3074,36 @@ begin
     if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
 end;
 
+var
+  GCaptureRule: string; { FindingsOfRule: the rule whose findings FinalizeAndOutput hands over; '' = no such run }
+  GCaptured   : TRuleFindings;
+
+function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
+begin
+  var Run: TArgs:= AArgs;
+  Run.Command:= 'lint';
+  Run.Path:= AFile;
+  Run.Rule:= ARule;
+  Run.Target:= '';
+  Run.InFile:= '';
+  Run.FixRule:= '';
+  Run.FixLine:= 0;
+  Run.Fix:= False;
+  Run.Apply:= False;
+  Run.AsJson:= True;
+  Run.Quiet:= True;
+  GCaptured:= Default(TRuleFindings);
+  GCaptureRule:= ARule;
+  try
+    DoLint(Run);
+  finally
+    GCaptureRule:= '';
+  end;
+  Result:= GCaptured;
+  { the rules of a form file run in lint-all only }
+  if (Length(Result.Findings) = 0) and MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Result.Judged:= False;
+end;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -3069,6 +3186,14 @@ var
 
 begin
   RemeasuredSeen:= 0;
+  if GCaptureRule <> '' then { FindingsOfRule: the findings are the answer, nothing is printed }
+  begin
+    GCaptured.Findings:= nil;
+    for F in AFindings do
+      if SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
+    GCaptured.Judged:= not MatchText(GCaptureRule, AUnjudgedRules);
+    Exit(0);
+  end;
   { 2.2 LSPLINT guard 2: the DL-only collecting pass of RunWithLspAttribution ends here, before any output. }
   if CollectingDlFindings then
   begin
@@ -3200,7 +3325,14 @@ begin
       end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
-      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore));
+      AArgs.RulesDir, AcceptedList, RulesNotEvaluableHere + IndexRulesNotJudged, ProjectFileOfStore(AStore),
+      function(pRuleId: string): Boolean
+      begin
+        var Hint: TLintFinding:= Default(TLintFinding);
+        Hint.RuleId := 'review-marker-unused';
+        Hint.Message:= '"' + pRuleId + '"';
+        Result:= AskedFor(Hint, if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule);
+      end);
     if AcceptedList <> nil then Accepted:= AcceptedList.ToArray;
   finally
     AcceptedList.Free;
@@ -4184,38 +4316,40 @@ begin
   if SameText(AArgs.Format, 'sarif') then EmitFindingsDoc(AArgs, SarifWithNotifications(DRagLint.Output.Sarif.TSarifWriter.ToJson(Survivors, VERSION, SarifMetaLookup(AArgs.RulesDir), Prints), NoticeRows))
   else if AArgs.AsJson or SameText(AArgs.Format, 'json') then
   begin
-    JArr:= TJSONArray.Create;
-    try
-      for F in Survivors do
+    EmitFindingsPieces(AArgs, procedure(const AEmit: TTextEmit)
+    begin
+      var Rows: TJsonRowWriter:= TJsonRowWriter.Create(AEmit);
+      try
+      for var Item: TLintFinding in Survivors do
       begin
-        JObj:= TJSONObject.Create;
-        JObj.AddPair('rule'      , F.RuleId  );
-        JObj.AddPair('severity'  , F.Severity);
-        JObj.AddPair('file_path' , F.FilePath);
-        JObj.AddPair('start_line', TJSONNumber.Create(F.StartLine));
-        JObj.AddPair('start_col' , TJSONNumber.Create(F.StartCol ));
-        JObj.AddPair('end_line'  , TJSONNumber.Create(F.EndLine  ));
-        JObj.AddPair('end_col'   , TJSONNumber.Create(F.EndCol   ));
-        JObj.AddPair('message' , F.Message );
+        var JObj: TJSONObject:= TJSONObject.Create;
+        JObj.AddPair('rule'      , Item.RuleId  );
+        JObj.AddPair('severity'  , Item.Severity);
+        JObj.AddPair('file_path' , Item.FilePath);
+        JObj.AddPair('start_line', TJSONNumber.Create(Item.StartLine));
+        JObj.AddPair('start_col' , TJSONNumber.Create(Item.StartCol ));
+        JObj.AddPair('end_line'  , TJSONNumber.Create(Item.EndLine  ));
+        JObj.AddPair('end_col'   , TJSONNumber.Create(Item.EndCol   ));
+        JObj.AddPair('message' , Item.Message );
         { Only for the whole-routine metric rules, and only when measured: an
           absent key says "this rule has no metric", which a 0 would not. }
-        if F.Metric > 0 then JObj.AddPair('metric', TJSONNumber.Create(F.Metric));
+        if Item.Metric > 0 then JObj.AddPair('metric', TJSONNumber.Create(Item.Metric));
         { E18 T15b: the verb that fixes it (per-file circular-uses); absent = no such verb }
-        if F.FixHint <> '' then JObj.AddPair('fix_hint', F.FixHint);
+        if Item.FixHint <> '' then JObj.AddPair('fix_hint', Item.FixHint);
         var CompLb: TComplianceLabels;
-        CompTbl.TryGet(F.RuleId, CompLb);
+        CompTbl.TryGet(Item.RuleId, CompLb);
         if not CompLb.IsEmpty or (Length(CompLb.Owasp) > 0) then JObj.AddPair('compliance', ComplianceToJson(CompLb, False));
-        if Length(F.Path) > 0 then JObj.AddPair('path', TaintPathToJson(F.Path));
+        if Length(Item.Path) > 0 then JObj.AddPair('path', TaintPathToJson(Item.Path));
         { TAINTDEDUP 1.52: every distinct path into this sink (shortest first) when there is more than one }
-        if Length(F.Paths) > 1 then
+        if Length(Item.Paths) > 1 then
         begin
           var JPaths: TJSONArray:= TJSONArray.Create;
-          for var OnePath: TArray<TLintLocation> in F.Paths do JPaths.AddElement(TaintPathToJson(OnePath));
+          for var OnePath: TArray<TLintLocation> in Item.Paths do JPaths.AddElement(TaintPathToJson(OnePath));
           JObj.AddPair('paths', JPaths);
         end;
-        if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
-        if F.Certainty <> '' then JObj.AddPair('certainty', F.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
-        JArr.AddElement(JObj);
+        if Item.Via <> '' then JObj.AddPair('via', Item.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
+        if Item.Certainty <> '' then JObj.AddPair('certainty', Item.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
+        Rows.Add(JObj);
       end;
       { 2.4 META24: the notices stay out of the array (--notices-file); --notices-in-findings restores the 2.3 shape,
         without the kind member a 2.3 consumer never saw. The census, own-filter and run rows were built once above. }
@@ -4224,18 +4358,19 @@ begin
         begin
           var Copy23: TJSONObject:= TJSONObject(LegacyRow.Clone);
           Copy23.RemovePair('kind').Free;
-          JArr.AddElement(Copy23);
+          Rows.Add(Copy23);
         end
       else { 2.7 LOCK27: a file that was not read is in the document itself, with its kind member }
         for var UnreadRow: TJSONObject in UnreadableNoteRows + RuleSkipRows do
         begin
           MarkNoticeRow(UnreadRow);
-          JArr.AddElement(UnreadRow);
+          Rows.Add(UnreadRow);
         end;
-      EmitFindingsDoc(AArgs, JsonDocText(JArr));
-    finally
-      JArr.Free;
-    end; // try
+      Rows.Finish;
+      finally
+        Rows.Free;
+      end; // try
+    end);
   end // if
   else if Assigned(AEmitText) then
   begin
@@ -5235,7 +5370,7 @@ begin
         ' (pass --library-db <file> to choose another, or --library-db none for none).')
     else
       Writeln(ErrOutput, 'drag-lint: NOTE: no --library-db given and the manifest names no platform library: ' +
-        'casts and ancestors that need a library stay refused (pass --library-db <file>).');
+        'casts and ancestors that need a library stay refused (pass --library-db <file>). ' + MissingLibraryHint(AArgs));
   end;
   for var P in Paths do
   begin
@@ -8127,7 +8262,15 @@ begin
   Result:= LintRuleWants(ANarrow, LINT_GATE_PROJECT_RULES);
   GProjectRulesSkipped:= 0;
   if Result and (ANarrow = '') then { 2.5 PROFILECERT25: hand Run the project ids this run keeps -- a rule block the filter would empty is not entered }
-    Result:= ProjectRulesKept(AKept, AOptIn, ARules);
+    Result:= ProjectRulesKept(AKept, AOptIn, ARules)
+  else if Result and ANarrow.Contains(',') then
+  begin { 2.11: the rules a marker names are in the list too, and Run takes a listed id for one the user asked for }
+    var Due: string:= '';
+    for var Id: string in ARules.Split([',']) do
+      if not MatchText(Id, PROJECT_RULES_OPTIN_GATED) or MatchText(Id, AOptIn) then Due:= (Due + ',' + Id).TrimLeft([',']);
+    ARules:= Due;
+    Result:= Due <> '';
+  end;
 end;
 
 { The project-wide rules of a lint-all; AOptIn and ARules as ProjectRulesWanted gave them.
@@ -8358,7 +8501,7 @@ begin
     Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
-      'Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
+      'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
 
   { Open project store }
@@ -8599,13 +8742,21 @@ begin
     runs only when it can emit X (LintRuleWants over the same LINT_GATE_* lists
     `lint` uses), and the .scm pass runs only X's query (TLinter.OnlyRuleId).
     Before, every checker ran for every file and only the REPORT was filtered,
-    so a one-rule question cost a whole lint-all. Nr is '' for a review-marker
-    rule, which is computed from every other rule's findings (LintNarrowRule);
+    so a one-rule question cost a whole lint-all. LintNarrowRule is '' for a review-marker
+    rule, which is computed from other rules' findings: then the marked rules run too;
     the report is still filtered to AArgs.Rule in FinalizeAndOutput. }
   { v1511 B16: a --rule a,b list (RuleList; main dispatch clears Rule) narrows execution
     too -- before, Nr was '' for a list and every checker ran (520 s vs 3 s on YADF).
     Passes that take ONE id get LintSubRule(Nr, <their ids>). }
-  var Nr: string:= LintNarrowRule(if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule);
+  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
+  var Nr: string:= LintNarrowRule(Asked);
+  var Marked: TArray<string>:= if Worker <> nil then Worker.MarkedRules else nil;
+  { 2.11: a marker rule judges the findings of the rules the markers of this run name, so those rules run and no other. }
+  if (Nr = '') and (Asked <> '') then
+  begin
+    if Worker = nil then Marked:= MarkedRuleIds(FilePaths);
+    Nr:= Asked + ',' + string.Join(',', Marked);
+  end;
   var V151Ids: TArray<string>:= TV151Dispatch.RuleIds;
   var V151Wanted: Boolean:= (Length(V151Ids) > 0) and LintRuleWants(Nr, V151Ids);
   var HasConsole: TProgramConsoleProbe:= ProgramConsoleProbe(Store, ProjectDb, AArgs.ProjectPath);
@@ -8620,7 +8771,7 @@ begin
     FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan.
     2.9 LINTSPEED29: a marker can only keep a rule the filter drops, so a narrowed run whose rules are all kept
     does not look for them. And the answer covers the --rule list: what is not listed is not computed. }
-  var RunMarked: TArray<string>:= if Worker <> nil then Worker.MarkedRules else if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
+  var RunMarked: TArray<string>:= if (Worker <> nil) or (Marked <> nil) then Marked else if AllKept(Nr, OwnKept) then nil else MarkedRuleIds(FilePaths);
   var FlowKeep: TFunc<string, Boolean>:= NarrowedKeep(Nr, RuleKeptByRun(AArgs, Cfg, RunMarked));
   DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.ResetRuleCounters; { 2.5 PROFILECERT26: per-run rule-work counters }
   DRagLint.Diagnostics.AstChecks.TAstChecker.ResetTypeAwareCounters;

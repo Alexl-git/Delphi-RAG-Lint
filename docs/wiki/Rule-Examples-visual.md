@@ -777,7 +777,7 @@ end
 
 ## dfm-caption-cut
 
-The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than the column; lint-all only
 
 A button draws its caption in the middle, so a caption that is too long loses its first and its last letters. It often happens after a new font or a translation.
 
@@ -1483,7 +1483,7 @@ end
 
 ## dfm-control-outside-parent
 
-A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
+A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 
 The panel was made lower after the button was placed. Windows draws a control only inside its parent, and a panel with alTop does not become higher with the window, so the lower part of the button is never seen.
 
@@ -3954,7 +3954,7 @@ end
 
 ## dfm-text-cut
 
-The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
+The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 
 The label was drawn for a shorter text or a smaller font. Nobody gets an error: the user reads "Delivery ad" and guesses the rest.
 

@@ -956,7 +956,7 @@ begin
   if (Before <> '') and (Before[Length(Before)] = '.') then
   begin
     var P:= Length(Before) - 1;
-    while (P > 0) and CharInSet(Before[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(P);
+    while (P > 0) and (IsNameChar(Before[P]) or (Before[P] = '.')) do Dec(P);
     Before:= TrimRight(Copy(Before, 1, P));
   end;
   if (Before <> '') and (Before[Length(Before)] = '@') then Result:= True;
