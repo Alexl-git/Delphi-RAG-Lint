@@ -706,9 +706,8 @@ begin
   CallerNode:= nil;
   try
     Lines.Text:= AOutput;
-    for var Item in Lines do
+    for Line in Lines do
     begin
-      Line:= Item;
       if Line = '' then Continue;
 
       { Context sub-line (indented) }

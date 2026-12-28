@@ -497,9 +497,8 @@ begin
   begin
     TMonitor.Enter(GRegLock);
     try
-      for var Item in GRegistrations do
+      for Existing in GRegistrations do
       begin
-        Existing:= Item;
         if Existing.Module = AModule then Exit;
       end;
     finally

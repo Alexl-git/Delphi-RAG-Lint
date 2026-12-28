@@ -512,9 +512,8 @@ begin
   Lines:= TStringList.Create;
   try
     Lines.Text:= Output;
-    for var Item in Lines do
+    for Line in Lines do
     begin
-      Line:= Item;
       { A line that does not yield a real location is NOT a finding. It used to
         become one, on line 1 of the user's file. }
       if not TryParseFindingLine(Line, LineNo, ColNo, Tag, Rest) then
@@ -620,9 +619,8 @@ begin
         if JArr = nil then Exit;
         Acc:= TList<TDragLintDiagItem>.Create;
         try
-          for var Item in JArr do
+          for JObj in JArr do
           begin
-            JObj:= Item;
             if (JObj is not TJSONObject) then Continue;
             DObj:= TJSONObject(JObj);
             { 1.69: an error of ANOTHER file (the compile stopped there) is not an error of this unit: one note on line 1 names that file. }

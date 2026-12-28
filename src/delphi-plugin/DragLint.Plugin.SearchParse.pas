@@ -216,8 +216,12 @@ end;
 
 function ParseNameJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; O: TJSONObject;
-  Nm, Kd, F: string; Ln: Integer; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Arr: TJSONArray;
+  O: TJSONObject;
+  Nm, Kd, F: string;
+  Ln: Integer;
+  List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
@@ -252,8 +256,12 @@ end;
 
 function ParseTextJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; O: TJSONObject;
-  Tx, Sr, F: string; Ln: Integer; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Arr: TJSONArray;
+  O: TJSONObject;
+  Tx, Sr, F: string;
+  Ln: Integer;
+  List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
@@ -288,7 +296,9 @@ end;
 
 function ParseUsagesJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Obj: TJSONObject; List: TList<TSearchRow>;
+  Root: TJSONValue;
+  Obj: TJSONObject;
+  List: TList<TSearchRow>;
 
   procedure AddGroup(const AKey, ACat: string);
   var Arr: TJSONArray; O: TJSONObject; F, QN: string; Ln: Integer;

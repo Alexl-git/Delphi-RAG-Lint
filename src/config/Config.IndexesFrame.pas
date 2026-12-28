@@ -1059,9 +1059,8 @@ begin
       Resolver.Free;
     end;
 
-    for var Elem in Plan.Items do
+    for Sec in Plan.Items do
     begin
-      Sec  := Elem;
       Item := lvPlan.Items.Add;
       Item.Caption    := Sec.Name;
       Item.SubItems.Add(PlanModeDisplayStr(Sec.Mode));

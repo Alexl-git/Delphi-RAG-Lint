@@ -1006,9 +1006,8 @@ begin
     RootSym:= FTree.Items.Add(nil, ''); { caption set after we count }
     RootSym.Data:= nil;
     SetNodeGlyph(RootSym, KindGlyphIndex(kgFolder));
-    for var Item in FSyms do
+    for S in FSyms do
     begin
-      S:= Item;
       if not SymMatches(S, AFilter) then Continue;
       Inc(Shown);
       ND:= TStructureNodeData.Create;

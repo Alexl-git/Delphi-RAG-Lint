@@ -586,9 +586,8 @@ begin
     PaintSeverityGlyph(Canvas, Rect(GX, GY, GX + GlyphD, GY + GlyphD), MaxSev, GlyphFill);
 
     { ---- Wavy underline per diagnostic ---- }
-    for var Item in Diags do
+    for D in Diags do
     begin
-      D:= Item;
       if not SevEnabled(D.Severity) then Continue;
 
       StartX:= TextRect.Left + D.StartCol * CellSize.cx;
