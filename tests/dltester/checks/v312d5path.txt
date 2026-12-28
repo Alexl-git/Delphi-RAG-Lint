@@ -1,0 +1,44 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV312MissingUnitTest.Index_DcuIsEnough
+@TDLTV312MissingUnitTest.Index_NamesThem
+	.Dpr
+	.Dproj
+TDLTV312MissingUnitTest.Index_QuietWhenAllThere
+TDLTV312MissingUnitTest.Lint_QuietForTheOthers
+TDLTV312MissingUnitTest.Lint_ReportsTheMissingFile
+TDLTV312MissingUnitTest.Reconcile_NamesThem
+@TDLTV312OldOptionsTest.Alias_IsFollowed
+	.Cfg
+	.Dof
+TDLTV312OldOptionsTest.Both_Alike_Quiet
+TDLTV312OldOptionsTest.Both_CfgFirst
+TDLTV312OldOptionsTest.Both_DefinesDiffer
+TDLTV312OldOptionsTest.Both_FolderOnlyInDof
+TDLTV312OldOptionsTest.Cfg_CommentIsNoOption
+TDLTV312OldOptionsTest.ChangedDof_NextRun
+@TDLTV312OldOptionsTest.Checks_ReadIt
+	.FormCheck
+	.LintAll
+@TDLTV312OldOptionsTest.Defines_ReachUnits
+	.Comma
+	.Semicolon
+	.TwoLines
+TDLTV312OldOptionsTest.Dproj_IgnoresOldFiles
+TDLTV312OldOptionsTest.FontReport_ReadsIt
+TDLTV312OldOptionsTest.IncludeFolder_IsNotForUnits
+TDLTV312OldOptionsTest.IncludeFolder_IsRead
+TDLTV312OldOptionsTest.IndexAll_ReadsIt
+TDLTV312OldOptionsTest.MissingFolder_IsNamed
+TDLTV312OldOptionsTest.NoOptionsFile_SaysSo
+@TDLTV312OldOptionsTest.SearchFolder_IsRead
+	.Cfg
+	.CfgOneLine
+	.CfgPlain
+	.CfgQuotedParts
+	.CfgSecondLine
+	.CfgSeveral
+	.CfgSlash
+	.CompilerCfg
+	.Dof
+	.DofSeveral

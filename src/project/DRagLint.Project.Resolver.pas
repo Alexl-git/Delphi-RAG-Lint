@@ -522,7 +522,8 @@ uses
   System.SysUtils,
   DRagLint.Core.StudioEnv,
   DRagLint.Core.Encoding, { TSourceFile }
-  System.JSON;
+  System.JSON,
+  DRagLint.Project.LegacyOptions;
 
 const
   BDS_REG_ROOT = '\Software\Embarcadero\BDS\';
@@ -1244,6 +1245,8 @@ begin
   if not TFile.Exists(ADprojPath) then raise EFileNotFoundException.CreateFmt('.dproj not found: %s', [ADprojPath]);
 
   ReadDProj(ADprojPath, AList);
+  for var LegacyDir: string in ReadLegacyOptions(ADprojPath).UnitPaths do { 2.12: a .dpr with a .cfg / .dof; nothing for a .dproj }
+    if AList.IndexOf(LegacyDir) < 0 then AList.Add(LegacyDir);
 
   // Try to find the matching .dpr (same basename) next to the .dproj
   MainSource:= TPath.ChangeExtension(ADprojPath, '.dpr');

@@ -228,6 +228,7 @@ uses
   , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
   , DRagLint.Index.Glob
   , DRagLint.Index.Closure
+  , DRagLint.Index.ListedUnits
   , DRagLint.Index.Reconcile
   , DRagLint.Index.Freshness { ProbeIndexFreshness -- the 2026-08-13 staleness ruling }  // dl:unit DRagLint.Index.Freshness accepted -- indexed_at_key belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Preprocess.Types
@@ -2020,6 +2021,15 @@ begin
   Result:= string.Join(',', Names);
 end;
 
+{ Names the listed units without a file and forgets them, so a watch says it once. }
+procedure WriteMissingUnits(var pLines: TArray<string>);
+begin
+  if pLines = nil then Exit;
+  Writeln(Format('WARNING: %d unit(s) that the program lists are missing from the index:', [Length(pLines)]));
+  for var Line: string in pLines do Writeln('  ', Line);
+  pLines:= nil;
+end;
+
 function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@b844, too-many-parameters@5cab, boolean-flag-parameter@3261 -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 656, the reason stands; REVIEWED 2026-12-26 W33 (re-read after its edit, the reason stands); REVIEWED 2026-12-21 LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail; REVIEWED 2026-12-24 SELFLZ26: the value of the index option --preprocess, handed through by the one caller; REVIEWED 2026-12-25 INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
@@ -2046,6 +2056,7 @@ var
     than raised so one bad root cannot starve the healthy roots of the same
     section: the section still indexes what it can, then fails. }
   DeadProjects   : TArray<string>                            ;
+  MissingUnits   : TArray<string>                            ; { 2.12: listed units without a file, named after the summary line }
   { The section's in-scope set and the roots eviction is bounded to. For a
     closure section both are accumulated across the section's project files; for
     a folder/library section the walk itself answers the first (VisitedFiles). }
@@ -2352,7 +2363,9 @@ begin
                 PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths);
                 if PPMissed then CR:= ResolveTargetClosure(Cl, F, ExcludePatterns, SecTail);
               end;
-              for W in CR.Warnings do Writeln('  ', W);
+              for W in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
+              for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(SectionBuild.Platform)) do
+                MissingUnits:= MissingUnits + [ExtractFileName(F) + ': ' + MissingUnitLine(Lost)];
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
               SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
@@ -2687,6 +2700,7 @@ begin
       [AItem.Name, PlatSuffix, AItem.DbPath, Store.CountFiles, Store.CountSymbols,
        Store.CountReferences, Length(Indexer.VisitedFiles), Indexer.ParsedFiles,
        Indexer.SkippedUpToDate, SectionCommitted, Elapsed, RateStr, Indexer.ParseErrorFiles, Indexer.SkippedNonUnitFiles]));
+    WriteMissingUnits(MissingUnits);
     { F1: a section with a file that failed to store is a FAILED section -- the
       failed file keeps its old rows. Read the count before the warm below
       releases the indexer. The rule cache is still warmed: the rows that did
@@ -4902,6 +4916,7 @@ begin
 
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
   var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
+  var MissingUnits: TArray<string>:= nil; { 2.12: listed units without a file, named after the Done line }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
   // unchanged files are skipped via mtime+sha256.
@@ -5021,7 +5036,10 @@ begin
           include names resolved on the same search path the closure used. }
         Indexer.SetIncludeContext(not NoPp, CR.SearchPaths);
         IdxSearchPaths:= CR.SearchPaths;
-        for var W: string in CR.Warnings do Writeln('  ', W);
+        for var W: string in CR.Warnings + CR.OptionNotes do Writeln('  ', W);
+        if AArgs.ProjectPath <> '' then
+          for var Lost: TListedUnit in MissingListedUnits(CR, Resolver.ReadPlatformLibraryPaths(IdxBuild.Platform)) do
+            MissingUnits:= MissingUnits + [MissingUnitLine(Lost)];
 
         if OneFile.Applies then Folders:= [AArgs.Path]
         else
@@ -5758,6 +5776,7 @@ begin
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
+    WriteMissingUnits(MissingUnits);
     if (AArgs.ProjectPath <> '') or AArgs.AsJson then WriteIndexStudioSummary(IdxStudio, AArgs.AsJson, Store); { 2.8 JSON28: --json has a document for a folder too }
     AnyFileFailed:= AnyFileFailed or (TickFailed > 0);
     if not AArgs.Watch then Break;
@@ -6214,6 +6233,8 @@ var
   EngineDir   : string                                    ;
   Reconciler  : TProjectReconciler                        ;
   LibRoots    : TArray<string>                            ;
+  LibPaths    : TArray<string>                            ;
+  NotFound    : TArray<TListedUnit>                       ;
   StaleGlobs  : TArray<string>                            ;
   Manifest    : TIndexManifest                            ;
   ProjResolver: DRagLint.Project.Resolver.TProjectResolver;
@@ -6305,6 +6326,7 @@ begin
   ProjResolver:= RecStudio.OpenResolver;
   try
     LibRoots:= ProjResolver.MembershipLibraryRoots + ManifestLibraryIncludeRoots(Manifest);
+    LibPaths:= ProjResolver.ReadPlatformLibraryPaths(EffectiveIndexPlatform(AArgs.CheckPlatform, ProjectFile));
   finally
     ProjResolver.Free;
   end;
@@ -6321,6 +6343,15 @@ begin
   Reconciler:= TProjectReconciler.Create(LibRoots, StaleGlobs);
   try
     RR:= Reconciler.Analyze(ProjectFile);
+    { 2.12: in the build that the index is made for: a unit of an inactive branch is not asked for }
+    var Listing: TClosureResolver:= TClosureResolver.Create(LibRoots);
+    try
+      Listing.SetPreprocess(True, ResolveIndexBuild(ProjectFile, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
+      Listing.ListingOnly:= True;
+      NotFound:= MissingListedUnits(Listing.Resolve(ProjectFile, []), LibPaths + ManifestLibraryIncludeRoots(Manifest));
+    finally
+      Listing.Free;
+    end;
 
     { NIL IT EXPLICITLY. Delphi zero-initialises managed types (strings,
       interfaces, dynamic arrays) but NOT plain object references, so without
@@ -6571,6 +6602,17 @@ begin
         end;
         JRoot.AddPair('missing', JMissing);
 
+        { 2.12: the units the program lists and no file was found for; "file" is that of "in", or '' }
+        var JLost: TJSONArray:= TJSONArray.Create;
+        for var Lost: TListedUnit in NotFound do
+        begin
+          JObj:= TJSONObject.Create;
+          JObj.AddPair('unit', Lost.UnitName);
+          JObj.AddPair('file', Lost.InFile);
+          JLost.AddElement(JObj);
+        end;
+        JRoot.AddPair('unitsNotFound', JLost);
+
         { Folders --apply --to library actually added; present only for that run. }
         if AArgs.Apply and (ApplyTo = RECONCILE_FIX_LIBRARY) then
         begin
@@ -6716,6 +6758,12 @@ begin
           NotAUnit:= '   [project unit -> --apply]';
         if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)%s', [Item.UnitName, Item.RelPath, Item.UsedBy, NotAUnit]))
         else Writeln(Format('  %s -> %s%s', [Item.UnitName, Item.RelPath, NotAUnit]));
+      end;
+
+      if NotFound <> nil then
+      begin
+        Writeln(Format('NOT FOUND (%d) - listed, but there is no such file (correct the path or remove the unit):', [Length(NotFound)]));
+        for var Lost: TListedUnit in NotFound do Writeln('  ' + MissingUnitLine(Lost));
       end;
 
       Writeln(Format('EXTRA (%d) - listed but never reached via uses (review):', [Length(RR.Extra)]));
