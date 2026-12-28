@@ -12,6 +12,16 @@ Default direction is `callers` (who calls X); `--direction callees` instead
 shows what X calls. `--depth` bounds the tree; `--format` selects text, json,
 dot, or mermaid output. The command is cycle-guarded.
 
+## Calls that run only sometimes (2.11)
+A call that stands in an `if`, in a `case` arm or behind an early `Exit` is marked:
+```
+uCache.ReadValue
+  uStore.TStore.Load [uStore.pas:75] CONDITIONAL only when not (AnswerFromCache(pPayload))
+```
+Going up (`callers`) each line is one call and has its own condition. Going down (`callees`) a routine is one line for all
+its calls, so it is marked only if every call has a condition. `--json` has `only_when` at such a node; `dot` and
+`mermaid` write the condition on the line.
+
 ## Address edges and --calls-only (1.68)
 A site that only ASSIGNS or PASSES the routine (`R.OnPage := HandlePage`) is an address edge (GitHub #24):
 the tree lists it as a caller by default; `reverse-calltree --calls-only` keeps real calls only.

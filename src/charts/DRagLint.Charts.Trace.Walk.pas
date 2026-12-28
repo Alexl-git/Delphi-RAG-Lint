@@ -319,7 +319,7 @@ type
     /// <summary>The routines of the RTL that the walked routine itself calls only to compute something, one entry per call; they are no steps.</summary>
     property Folded: TArray<string> read FFolded write FFolded;
     /// <summary>What a reader is told about the folded calls.</summary>
-    /// <returns>`2 computing calls of the RTL not listed: Format, Trim`; empty when there is none.</returns>
+    /// <returns>`2 calls of the RTL not listed: Format, Trim`; empty when there is none.</returns>
     function FoldedText: string;
     /// <summary>The trace items, in walk order; owned.</summary>
     property Items: TObjectList<TTraceItem> read FItems write FItems;
@@ -1308,7 +1308,7 @@ function BoundaryLikes(const pPattern: string): string;
 /// <summary>A note of a CALLS step with the folded calls of its routine behind it.</summary>
 /// <param name="pNote">The note; may be empty.</param>
 /// <param name="pSub">The walk of the called routine.</param>
-/// <returns>The note, with `, 2 computing calls of the RTL not listed: Format, Trim` when there are such calls.</returns>
+/// <returns>The note, with `, 2 calls of the RTL not listed: Format, Trim` when there are such calls.</returns>
 function WithFolded(const pNote: string; pSub: TWalkResult): string;
 
 /// <summary>The stream format a `SaveToStream(&lt;stream&gt;, &lt;format&gt;)` call names.</summary>
@@ -1690,7 +1690,7 @@ begin
     if not InNames(N, Names) then
       Names:= Names + [N];
   var Shown:= string.Join(', ', Copy(Names, 0, FOLDED_NAMES_MAX)) + (if Length(Names) > FOLDED_NAMES_MAX then ' and others' else '');
-  Result:= Format('%d computing call%s of the RTL not listed: %s', [Length(FFolded), if Length(FFolded) = 1 then '' else 's', Shown]);
+  Result:= Format('%d call%s of the RTL not listed: %s', [Length(FFolded), if Length(FFolded) = 1 then '' else 's', Shown]);
 end;
 
 { pNote with the folded calls of pSub behind it }

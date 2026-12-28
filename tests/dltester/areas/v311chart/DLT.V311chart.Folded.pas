@@ -55,8 +55,8 @@ end;
 
 procedure TDLV311chartFoldedTest.TheStepCountsItsOwnCalls;
 begin
-  Assert.Contains(FTrip, 'wired at :23 in the form file, 3 computing calls of the RTL not listed: SameText, Trim, Format');
-  Assert.Contains(FTrip, 'from :56, 1 computing call of the RTL not listed: UpperCase');
+  Assert.Contains(FTrip, 'wired at :23 in the form file, 3 calls of the RTL not listed: SameText, Trim, Format');
+  Assert.Contains(FTrip, 'from :56, 1 call of the RTL not listed: UpperCase');
 end;
 
 procedure TDLV311chartFoldedTest.OnlyTheConditionsOfTheProgramStay;

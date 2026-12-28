@@ -34,8 +34,12 @@ type
     [Test] procedure WhoCallsNamesTheCondition;
     /// <summary>`path` names the condition of each call on the way.</summary>
     [Test] procedure ThePathNamesTheCondition;
-    /// <summary>`call-path` names the condition of a call under the path, as text and in the JSON answer; a call that always runs has no line.</summary>
-    [Test] procedure CallPathNamesTheCondition;
+    /// <summary>`call-path` names the condition of a call under the path, as text and in the JSON answer, also with `--run-time`; a call that always runs has
+    /// no line.</summary>
+    [Test]
+    [TestCase('Calls', '--db')]
+    [TestCase('RunTime', '--run-time;--db')]
+    procedure CallPathNamesTheCondition(const pOptions: string);
     /// <summary>`reverse-calltree` marks the calls under a condition, up to the callers and down to the callees.</summary>
     [Test]
     [TestCase('Callers', 'callers|ReadValue|uStockStore.TStockStore.HandleTableLoad [uStockStore.pas:75] (cycle) CONDITIONAL only when not (AnswerFromCache(|uStockCache.AnswerFromCache [uStockCache.pas:49] CONDITIONAL', '|')]
@@ -139,9 +143,9 @@ begin
   Result:= FFx.Run(['reverse-calltree', '--qname', pRoutine, '--db', FFx.At('bserver.sqlite')] + pMore);
 end;
 
-procedure TDLV311chartCallersTest.CallPathNamesTheCondition;
+procedure TDLV311chartCallersTest.CallPathNamesTheCondition(const pOptions: string);
 begin
-  var Args: TArray<string>:= ['call-path', '--from', 'HandleTableLoad', '--to', 'RefillCache', '--db', FFx.At('bserver.sqlite')];
+  var Args: TArray<string>:= ['call-path', '--from', 'HandleTableLoad', '--to', 'RefillCache'] + pOptions.Split([';']) + [FFx.At('bserver.sqlite')];
   var T: string:= FFx.Run(Args);
   Assert.Contains(T, 'uStockStore.TStockStore.HandleTableLoad -> uStockCache.AnswerFromCache -> uStockCache.RefillCache');
   Assert.Contains(T, CONDITIONAL + 'uStockCache.AnswerFromCache -> uStockCache.RefillCache @uStockCache.pas:50 -- only when not (');

@@ -267,7 +267,7 @@ uses
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Index.CallSites, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Charts.Index, DRagLint.Charts.CallCond,
+  DRagLint.Charts.Index, DRagLint.Charts.CallCond, DRagLint.CLI.PathConditions,
   DRagLint.Query.CallPath, DRagLint.Query.UsesPath; // dl:unit DRagLint.Query.CallPath accepted -- the call-path default depth belongs to the query unit that walks it
 
 /// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
@@ -293,14 +293,6 @@ begin
     Result:= if Condition <> '' then Format('  %s -->|"%s"| %s', [AFrom, Condition, ATo]) else Format('  %s --> %s', [AFrom, ATo]);
 end;
 
-/// <summary>The last part of a qualified name.</summary>
-/// <param name="AQName">Unit.TClass.Method.</param>
-/// <returns>Method.</returns>
-function BareName(const AQName: string): string;
-begin
-  Result:= AQName.Substring(AQName.LastIndexOf('.') + 1);
-end;
-
 /// <summary>Writes into every node of a call tree the condition its call runs under.</summary>
 /// <param name="AConditions">Reads the conditions from the sources the index names.</param>
 /// <param name="ANode">The node whose children get their condition; its own is left alone.</param>
@@ -313,46 +305,6 @@ begin
     if ACallees then ANode.Callers[K].Only:= AConditions.OnlyOfCalls(ANode.Callers[K].CallRefs, BareName(ANode.Callers[K].QName), At)
     else ANode.Callers[K].Only:= AConditions.OnlyWhen(ANode.Callers[K].SiteFile, ANode.Callers[K].SiteLine, BareName(ANode.QName));
     ReadTreeConditions(AConditions, ANode.Callers[K], ACallees);
-  end;
-end;
-
-type
-  /// <summary>One call of a call path that runs only under a condition.</summary>
-  TPathCondition = record
-    /// <summary>The caller and the called routine, qualified.</summary>
-    Caller, Callee: string;
-    /// <summary>The place of the first call, Unit.pas:12.</summary>
-    At: string;
-    /// <summary>The condition, only when ...</summary>
-    Only: string;
-  end;
-
-/// <summary>The conditions on a call path.</summary>
-/// <param name="ADbPath">The index the path comes from.</param>
-/// <param name="AStore">The same index, open.</param>
-/// <param name="AIds">The routines of the path, from its start.</param>
-/// <param name="ACallsOnly">True leaves out the places that only take the address of a routine, as the walk did.</param>
-/// <returns>One entry per step that is called under a condition at every place; a step from an interface to its implementation has none.</returns>
-function ConditionsOnPath(const ADbPath: string; const AStore: ISymbolStore; const AIds: TArray<Int64>; ACallsOnly: Boolean): TArray<TPathCondition>;
-begin
-  Result:= [];
-  var Index: TChartsIndex:= TChartsIndex.Create(ADbPath);
-  var Conditions: TCallConditions:= TCallConditions.Create(Index);
-  try
-    for var K: Integer:= 1 to High(AIds) do
-    begin
-      var Refs: TArray<Int64>:= [];
-      for var E: TCallEdge in CallEdgesOnly(AStore.GetCallEdgesFromSymbol(AIds[K - 1]), ACallsOnly) do
-        if E.TargetSymbolId = AIds[K] then Refs:= Refs + [E.RefId];
-      var Step: TPathCondition;
-      Step.Caller:= AStore.GetSymbolById(AIds[K - 1]).QualifiedName;
-      Step.Callee:= AStore.GetSymbolById(AIds[K]).QualifiedName;
-      Step.Only:= Conditions.OnlyOfCalls(Refs, BareName(Step.Callee), Step.At);
-      if Step.Only <> '' then Result:= Result + [Step];
-    end;
-  finally
-    Conditions.Free;
-    Index.Free;
   end;
 end;
 
@@ -821,25 +773,14 @@ begin
         var JArr:= TJSONArray.Create;
         for i:= 0 to QNames.Count - 1 do JArr.Add(QNames[i]);
         JOut.AddPair('path', JArr);
-        var JOnly:= TJSONArray.Create;
-        for var C: TPathCondition in Conditions do
-        begin
-          var JStep:= TJSONObject.Create;
-          JStep.AddPair('from'     , C.Caller);
-          JStep.AddPair('to'       , C.Callee);
-          JStep.AddPair('at'       , C.At    );
-          JStep.AddPair('only_when', C.Only  );
-          JOnly.AddElement(JStep);
-        end;
-        JOut.AddPair('conditional', JOnly);
+        JOut.AddPair('conditional', PathConditionsJson(Conditions));
         Writeln(JsonDocText(JOut));
       finally JOut.Free; end;
     end
     else
     begin
       Writeln(string.Join(' -> ', QNames.ToArray));
-      for var C: TPathCondition in Conditions do
-        Writeln(Format('  CONDITIONAL %s -> %s @%s -- %s', [C.Caller, C.Callee, C.At, C.Only]));
+      for var C: TPathCondition in Conditions do Writeln(C.Line);
     end;
     Result:= 0;
   finally
