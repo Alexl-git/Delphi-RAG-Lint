@@ -139,7 +139,7 @@ type
     Where: TArray<string>; { forms and units }
   end;
 
-  TCheck = class
+  TCheck = class  // dl:ok high-response@62d0 -- 2026-12-28 FONTSIZE312: four rules share one pass over the form; two classes would read it twice
   strict private
     FCtx: TV151ProjectCtx;
     FHold: IVisualRunHold;  // dl:ok field-could-be-local@bdae -- keeps the shared run alive as long as the check uses it
@@ -340,6 +340,14 @@ begin
     Result:= Result or IsForm(pForm, Place.Component);
 end;
 
+{ A height above 0 counts the gap between lines in. }
+function CanMeasure(const pFont: TVisualFontAnswer): Boolean;
+begin
+  if not pFont.Known or (pFont.Why <> '') or (pFont.From = nil) then
+    Exit(False);
+  Result:= (pFont.Font.Height < 0) and not StartsWithOneOf(pFont.Font.Name, SIGN_FONTS);
+end;
+
 { False for a control whose text, font or size is not known or that shows no text. }
 function TCheck.UseOf(const pForm: TVisualForm; const pObj: TVisualObject; pPixelsPerInch: Integer; pFormFontSet: Boolean; out pUse: TUse): Boolean;
 begin
@@ -350,9 +358,8 @@ begin
   if (pObj.Facts.Role not in TEXT_ROLES) and not HasOwnFont(pObj) then
     Exit;
   var Font:= EffectiveFont(pObj, pPixelsPerInch, DefaultFormFont(0));
-  if not Font.Known or (Font.Why <> '') or (Font.From = nil) or (Font.Font.Height >= 0) or StartsWithOneOf(Font.Font.Name, SIGN_FONTS) or
-    pFormFontSet and (Font.From = pForm.Root) then
-    Exit; { a height above 0 counts the gap between lines in }
+  if not CanMeasure(Font) or pFormFontSet and (Font.From = pForm.Root) then
+    Exit;
   pUse.Line:= FontLine(Font.From, pForm.Path);
   if pUse.Line = 0 then
   begin
