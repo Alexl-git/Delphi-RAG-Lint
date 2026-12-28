@@ -658,7 +658,8 @@ begin
     begin
       if M.NodeType <> 'declProp' then Continue;
       if (not M.ChildByField('index').IsNull) or HasKeyword(M, ['kIndex']) then Continue;
-      Prop:= LowerText(M.ChildByField('name'));
+      { 2.11: the & of a name that is a reserved word is no part of the name: GetBegin reads &Begin }
+      Prop:= LowerText(M.ChildByField('name')).TrimLeft(['&']);
       if InheritsVirtual(AName, 'get' + Prop, 0) or InheritsVirtual(AName, 'set' + Prop, 0) then Continue;
       Acc:= M.ChildByField('getter');
       Verify(Acc, 'Get');

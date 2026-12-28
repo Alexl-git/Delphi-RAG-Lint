@@ -2308,11 +2308,15 @@ begin
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
-{ SetNAME hides the virtual TComponent.SetName (W1010): the class declaration says so.
-  TableTools renamed both accessors to GetZNAME / SetZNAME instead. }
-function SetterDirective(const pFieldName: string): string;
+{ SetNAME hides the virtual TComponent.SetName, GetOWNER the virtual TComponent.GetOwner (W1010): the class declaration says so.
+  TableTools renamed both accessors to GetZNAME / SetZNAME instead. pAccessor = 'SetNAME'. }
+function AccessorDirective(const pAccessor: string): string;
+const
+  { the virtual methods of TPersistent and TComponent with the name of an accessor }
+  HIDDEN: array [0 .. 9] of string = ('GetChildOwner', 'GetChildParent', 'GetChildren', 'GetDeltaStreams', 'GetNamePath',
+    'GetOwner', 'GetParentComponent', 'SetChildOrder', 'SetName', 'SetParentComponent');
 begin
-  Result:= if SameText(pFieldName, 'NAME') then ' reintroduce;' else '';
+  Result:= if MatchText(pAccessor, HIDDEN) then ' reintroduce;' else '';
 end;
 
 { TableTools ToolsAPIHelper.ToLiteral: a Pascal string literal, split into '+'-joined
@@ -4449,8 +4453,9 @@ begin
       FmtSpec:= '%d';
       ArgExpr:= 'A' + FieldN;
     end
-    else if CurField.FIELD_AS_TYPE.ToLower = 'aslargeint' then
+    else if CurField.ISENUM or SameText(CurField.FIELD_AS_TYPE, 'aslargeint') or SameText(CurField.VAR_TYPE, 'Byte') then
     begin
+      { 2.11: a BuildKeyPayload that takes a Byte formats a number, as ClientKeyStrings does }
       FmtSpec:= '%d';
       ArgExpr:= 'A' + FieldN;
     end
@@ -4993,6 +4998,12 @@ begin
   end;
 end;
 
+{ '' for a table without a key: Pascal writes a routine without parameters without brackets }
+function InBrackets(const pList: string): string;
+begin
+  Result:= if pList = '' then '' else '(' + pList + ')';
+end;
+
 { v159 ORMGEN2 S4: a thin _CLIENT unit -- key check, key payload and key text over TMicClientDataService }
 procedure TOrmGenerator.GenerateThinClientObject(const pTable: string; pOut: TStringList);
 var
@@ -5055,11 +5066,11 @@ begin
     pOut.Add('    /// <summary>The cmdLoad / cmdDelete payload of a key.</summary>');
     AddKeyParamDocs;
     pOut.Add('    /// <returns>TABLE=...|KEY=v|... as UTF-8.</returns>');
-    pOut.Add(Format('    function BuildKeyPayload(%s): TBytes;', [Sig]));
+    pOut.Add(Format('    function BuildKeyPayload%s: TBytes;', [InBrackets(Sig)]));
     pOut.Add('    /// <summary>Deletes the row of a key.</summary>');
     AddKeyParamDocs;
     pOut.Add('    /// <returns>True when the server deleted it.</returns>');
-    pOut.Add(Format('    function Delete(%s): Boolean;', [Sig]));
+    pOut.Add(Format('    function Delete%s: Boolean;', [InBrackets(Sig)]));
     pOut.Add('  end;');
     pOut.Add('');
     pOut.Add('implementation');
@@ -5067,7 +5078,7 @@ begin
     Body(Format('KeyError(const Obj: Imc%s): string', [TableId]), 'CL-LOAD');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyPayload(const Obj: Imc%s): TBytes;', [TableId, TableId]));
     pOut.Add('begin');
-    pOut.Add(Format('  Result := BuildKeyPayload(%s);', [ArgObj]));
+    pOut.Add(Format('  Result := BuildKeyPayload%s;', [InBrackets(ArgObj)]));
     pOut.Add('end;');
     pOut.Add('');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyText(const Obj: Imc%s): string;', [TableId, TableId]));
@@ -5082,9 +5093,9 @@ begin
     pOut.Add('end;');
     pOut.Add('');
     Body('NextID: Int64', 'CL-NEXTID');
-    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
-    Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
-      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
+    Body(Format('BuildKeyPayload%s: TBytes', [InBrackets(Sig)]), 'CL-KEY');
+    Body(Format('Delete%s: Boolean', [InBrackets(Sig)]), 'CL-DEL',
+      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload%s, ''%s'');', [InBrackets(ArgDir), LogFmt])
       else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
     pOut.Add('end.');
     ApplyParamNames(pOut);
@@ -5166,6 +5177,27 @@ begin
   end;
 end;
 
+{ 2.11: a key column as the argument of BuildKeyPayload: a number and a text as they are, every other type as a text that no
+  setting of the computer changes }
+function KeyArgument(pField: TOrmField; const pValue: string): string;
+const
+  FORMATS: array [0 .. 5] of array [0 .. 1] of string = (
+    ('tsqltimestamp', 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', %s)'),
+    ('tsqltimestampoffset', 'SQLTimeStampOffsetToStr(''YYYY-MM-DD HH:NN:SS TZH:TZM'', %s)'),
+    ('tbcd', 'BcdToStr(%s, TFormatSettings.Invariant)'), ('double', 'FloatToStr(%s, TFormatSettings.Invariant)'),
+    ('boolean', 'BoolToStr(%s, True)'), ('tbytes', 'THash.DigestAsString(%s)'));
+begin
+  if pField.ISENUM then
+    Exit(Format('Byte(%s)', [pValue]));
+  if SameText(pField.VAR_TYPE, 'TDateTime') then
+    Exit(Format('FormatDateTime(''%s'', %s, TFormatSettings.Invariant)',
+      [if FbIsDate(pField.FbType) then 'yyyy-mm-dd' else 'hh:nn:ss.zzz', pValue]));
+  for var I: Integer:= Low(FORMATS) to High(FORMATS) do
+    if SameText(pField.VAR_TYPE, FORMATS[I, 0]) then
+      Exit(Format(FORMATS[I, 1], [pValue]));
+  Result:= pValue;
+end;
+
 { v159 ORMGEN2 S4: the key strings of a _CLIENT unit (fat and thin); moved out of GenerateNewClientObject }
 procedure TOrmGenerator.ClientKeyStrings(out pSig, pArgObj, pArgDir, pLogFmt, pLogObj, pLogDir: string; out pTimestamp: Boolean);
 var
@@ -5194,7 +5226,7 @@ begin
       ParamType:= 'Int64';
       FmtSpec  := '%d';
     end
-    else if CurField.ISENUM or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
+    else if CurField.ISENUM or SameText(CurField.VAR_TYPE, 'Byte') then
     begin
       ParamType:= 'Byte';
       FmtSpec  := '%d';
@@ -5214,22 +5246,10 @@ begin
       pLogDir := pLogDir  + ', ';  // dl:ok concat-in-loop@59b6 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
     end;
     pSig:= pSig + 'const A' + FieldN + ': ' + ParamType;
-    if SameText(CurField.VAR_TYPE, 'TSQLTimeStamp') then
-    begin
-      pTimestamp:= True;
-      pArgObj:= pArgObj + 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', Obj.' + FieldN + ')';
-      pLogObj := pLogObj  + 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', Obj.' + FieldN + ')';
-    end
-    else if CurField.ISENUM then
-    begin
-      pArgObj:= pArgObj + 'Byte(Obj.' + FieldN + ')';
-      pLogObj := pLogObj  + 'Byte(Obj.' + FieldN + ')';
-    end
-    else
-    begin
-      pArgObj:= pArgObj + 'Obj.' + FieldN;
-      pLogObj := pLogObj  + 'Obj.' + FieldN;
-    end;
+    pTimestamp:= pTimestamp or SameText(CurField.VAR_TYPE, 'TSQLTimeStamp');
+    var Value: string:= KeyArgument(CurField, 'Obj.' + FieldN);
+    pArgObj:= pArgObj + Value;
+    pLogObj:= pLogObj + Value;
     pArgDir:= pArgDir + 'A' + FieldN;
     pLogFmt:= pLogFmt + FieldN + '=' + FmtSpec;
     pLogDir:= pLogDir + 'A' + FieldN;
@@ -5712,9 +5732,10 @@ begin
   for CurField in FFieldList do
   begin
     RealType:= CurField.PropertyType;
-    SectionCode.Add(Format('    function Get%s: %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType]));
+    SectionCode.Add(Format('    function Get%s: %s;%s',
+      [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, AccessorDirective('Get' + CurField.GetCurrentFieldName)]));
     SectionCode.Add(Format('    procedure Set%s(const Value: %s);%s',
-      [CurField.GetCurrentFieldName, RealType, SetterDirective(CurField.GetCurrentFieldName)]));
+      [CurField.GetCurrentFieldName, RealType, AccessorDirective('Set' + CurField.GetCurrentFieldName)]));
     if CurField.Bind.Converted then
     begin
       SectionCode.Add(Format('    function Get%s: %s;', [CurField.StoredName.PadRight(PAD_NAME), CurField.VAR_TYPE]));
@@ -6302,7 +6323,9 @@ begin
     SBFields.Append(')');
     SBValues.Append(')');
 
-    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [SqlName(TableName0)]));
+    { 2.11: Firebird refuses UPDATE OR INSERT for a table without a key, so each Save of such a row adds one }
+    SectionCode.Add(Format('    QRYSave.CommandText.Add(''%sINSERT INTO %s'');',
+      [if FKeyFields.Count > 0 then 'UPDATE OR ' else '', SqlName(TableName0)]));
     if SBFields.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBFields.ToString]))
     else

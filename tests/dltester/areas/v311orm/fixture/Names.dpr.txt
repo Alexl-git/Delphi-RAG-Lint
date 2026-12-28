@@ -1,0 +1,203 @@
+program Names;
+
+{ The tables of names.sql: names that are words of Pascal or SQL, 63 characters, a computed column, keys of every type, no key.
+  Names.exe <fbclient.dll> <database file> <names.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, Data.FmtBcd, Data.SqlTimSt,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iOrder_Line, uOrder_Line, uOrder_Line_SERVER, iCODES, uCODES, uCODES_SERVER, iLONE, uLONE, uLONE_SERVER,
+  iA_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X, uA_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X,
+  uA_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X_SERVER, iLINKS, uLINKS, uLINKS_SERVER,
+  iKEYS_OF_ALL_KINDS, uKEYS_OF_ALL_KINDS, uKEYS_OF_ALL_KINDS_SERVER, iKEYLESS, uKEYLESS, uKEYLESS_SERVER;
+
+type
+  TLongRow = TmcA_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X;
+  ILongRow = ImcA_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X;
+  TLongService = TDataService_A_TABLE_WITH_A_NAME_OF_SIXTY_THREE_CHARACTERS_FOR_FIREBIRD_4_X_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+  Cases: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  Inc(Cases);
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' ', Log.TakeLastError);
+end;
+
+procedure CheckOrderLine;
+begin
+  var Service: IDataService<ImcOrder_Line>:= TDataService_Order_Line_SERVER.Create(Storage, LogRef);
+  var Row: ImcOrder_Line:= TmcOrder_Line.Create(nil);
+  Row.&Type:= -7;
+  Row.&End:= 32767;
+  Row.&Begin:= 'it''s "so"';
+  Row.Unit_Price:= StrToBcd('-0.0001', TFormatSettings.Invariant);
+  Row.&Class.Text:= 'a' + sLineBreak + sLineBreak + 'b' + sLineBreak;
+  Expect(Service.Save(Row), 'Order Line: saved');
+  Row.&Begin:= 'second';
+  Expect(Service.Save(Row), 'Order Line: saved again');
+  Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM "Order Line"') = 1, 'Order Line: one row');
+  var Copy: ImcOrder_Line:= TmcOrder_Line.Create(nil);
+  Copy.&Type:= -7;
+  Copy.&End:= 32767;
+  Expect(Service.Load(Copy), 'Order Line: loaded');
+  Expect((Copy.&Begin = 'second') and (BcdToStr(Copy.Unit_Price, TFormatSettings.Invariant) = '-0.0001') and
+    (Copy.&Class.Text = Row.&Class.Text), 'Order Line: values');
+end;
+
+procedure CheckCodes;
+begin
+  var Service: IDataService<ImcCODES>:= TDataService_CODES_SERVER.Create(Storage, LogRef);
+  var Row: ImcCODES:= TmcCODES.Create(nil);
+  Expect((Row.CODE = 'X') and not Row.VALID, 'CODES: defaults of the domains');
+  { the euro sign is in WIN1252, outside ISO 8859-1 }
+  Row.CODE:= #$20AC'9';
+  Row.VALID:= True;
+  Expect(Service.Save(Row), 'CODES: saved');
+  var Copy: ImcCODES:= TmcCODES.Create(nil);
+  Copy.CODE:= #$20AC'9';
+  Expect(Service.Load(Copy) and Copy.VALID and (Copy.CODE = #$20AC'9'), 'CODES: loaded');
+  Row.CODE:= '';
+  Expect(not Service.Save(Row), 'CODES: an empty key is refused');
+end;
+
+procedure CheckLone;
+begin
+  var Service: IDataService<ImcLONE>:= TDataService_LONE_SERVER.Create(Storage, LogRef);
+  var Row: ImcLONE:= TmcLONE.Create(nil);
+  Row.ID:= High(Int64);
+  Expect(Service.Save(Row), 'LONE: saved');
+  Expect(Service.Save(Row), 'LONE: saved again');
+  Expect(Service.Load(Row) and (Row.ID = High(Int64)), 'LONE: loaded');
+end;
+
+procedure CheckLongNames;
+begin
+  var Service: IDataService<ILongRow>:= TLongService.Create(Storage, LogRef);
+  var Row: ILongRow:= TLongRow.Create(nil);
+  Row.ID:= 1;
+  Expect(Row.READS = 7, 'long names: default');
+  Row.READS:= 21;
+  Row.OWNER:= 'me';
+  Row.WRITES:= 'w';
+  Row.RESULT:= -1;
+  Row.TAG:= 5;
+  { a computed column is loaded and never saved }
+  Row.TOTAL:= 1000;
+  Expect(Service.Save(Row), 'long names: saved');
+  var Copy: ILongRow:= TLongRow.Create(nil);
+  Copy.ID:= 1;
+  Expect(Service.Load(Copy), 'long names: loaded');
+  Expect(Copy.TOTAL = 42, 'long names: the computed column has the value of the database');
+  Expect((Copy.READS = 21) and (Copy.OWNER = 'me') and (Copy.WRITES = 'w') and (Copy.RESULT = -1) and (Copy.TAG = 5) and (Copy.DATE_ = Row.DATE_) and
+    (Copy.TIME_ = Row.TIME_), 'long names: values');
+end;
+
+procedure CheckLinks;
+begin
+  var Service: IDataService<ImcLINKS>:= TDataService_LINKS_SERVER.Create(Storage, LogRef);
+  var Row: ImcLINKS:= TmcLINKS.Create(nil);
+  Row.LEFT_ID:= Low(Integer) + 1;
+  Row.RIGHT_ID:= 1;
+  Row.KIND:= 'a';
+  Row.RATE:= 0.1;
+  Expect(Service.Save(Row), 'LINKS: saved');
+  Row.KIND:= 'A';
+  Row.RATE:= 0.2;
+  Expect(Service.Save(Row), 'LINKS: saved with a key that differs in the case of a letter');
+  Row.KIND:= 'a';
+  Expect(Service.Load(Row) and (Row.RATE = 0.1), 'LINKS: loaded');
+end;
+
+procedure CheckKeys;
+begin
+  var Service: IDataService<ImcKEYS_OF_ALL_KINDS>:= TDataService_KEYS_OF_ALL_KINDS_SERVER.Create(Storage, LogRef);
+  var Row: ImcKEYS_OF_ALL_KINDS:= TmcKEYS_OF_ALL_KINDS.Create(nil);
+  var Moment: TSQLTimeStamp:= StrToSQLTimeStamp('2026-02-03 04:05:06');
+  Moment.Fractions:= 789;
+  var Zoned: TSQLTimeStampOffset:= NullSQLTimeStampOffset;
+  Zoned.Year:= 2026;
+  Zoned.Month:= 7;
+  Zoned.Day:= 1;
+  Zoned.Hour:= 12;
+  Zoned.TimeZoneHour:= 2;
+  for var Target: ImcKEYS_OF_ALL_KINDS in [Row, TmcKEYS_OF_ALL_KINDS.Create(nil) as ImcKEYS_OF_ALL_KINDS] do
+  begin
+    Target.ON_DAY:= EncodeDate(2026, 2, 3);
+    Target.AT_TIME:= EncodeTime(23, 59, 59, 999);
+    Target.AT_:= Moment;
+    Target.AT_ZONE:= Zoned;
+    Target.AMOUNT:= StrToBcd('-12.34', TFormatSettings.Invariant);
+    Target.RATE:= 0.1;
+    Target.IS_LAST:= True;
+    Target.GUID:= '0123456789ABCDEF';
+    if Target = Row then
+    begin
+      Row.NOTE:= 'found';
+      Expect(Service.Save(Row), 'keys of all types: saved');
+      Expect(Service.Save(Row), 'keys of all types: saved again');
+      Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM KEYS_OF_ALL_KINDS') = 1, 'keys of all types: one row');
+    end
+    else
+      Expect(Service.Load(Target) and (Target.NOTE = 'found'), 'keys of all types: loaded');
+  end;
+end;
+
+procedure CheckKeyless;
+begin
+  var Service: IDataService<ImcKEYLESS>:= TDataService_KEYLESS_SERVER.Create(Storage, LogRef);
+  var Row: ImcKEYLESS:= TmcKEYLESS.Create(nil);
+  Row.NAME:= 'x';
+  Row.VAL:= 3;
+  Expect(Service.Save(Row), 'no key: saved');
+  Expect(Connection.ExecSQLScalar('SELECT SUM(VAL) FROM KEYLESS') = 3, 'no key: stored');
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Create('en-US');
+    FormatSettings.ShortDateFormat:= 'yyyy-mm-dd';
+    FormatSettings.DateSeparator:= '-';
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckOrderLine;
+    CheckCodes;
+    CheckLone;
+    CheckLongNames;
+    CheckLinks;
+    CheckKeys;
+    CheckKeyless;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(Cases, ' checks, ', Failures, ' failed');
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

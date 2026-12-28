@@ -123,6 +123,11 @@ function FbLargestNumber(pType, pScale: Integer): string;
 /// <returns>True for 10.</returns>
 function FbIsSingle(pType: Integer): Boolean;
 
+/// <summary>2.11: whether the column is a DATE.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>True for 12.</returns>
+function FbIsDate(pType: Integer): Boolean;
+
 implementation
 
 uses
@@ -286,6 +291,11 @@ end;
 function FbIsSingle(pType: Integer): Boolean;
 begin
   Result := pType = FB_TYPE_FLOAT;
+end;
+
+function FbIsDate(pType: Integer): Boolean;
+begin
+  Result := pType = FB_TYPE_DATE;
 end;
 
 end.

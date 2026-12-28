@@ -45,7 +45,7 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnits, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
 /// <para>Returns: L.ToArray</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
@@ -216,19 +216,16 @@ const
   { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
   SUB_ADOPT_NAME = 'adopt-regions';
 
-{ 1.67 ORM167 (ORMGEN7): the dl:ok markers the DI units carry for the findings that are right to stay -- the client
-  unit keeps the name ORM3's CLIENT project lists it under (DIContainerConfig_Client in 'uDIContainerConfig_Client.PAS',
-  TableTools C_DIContainerName_Client), and RegisterDependenciesServer holds two registrations per table, so a large
-  repository passes method-too-long (body = header line to its end; line) }
-procedure MarkDIUnits(pServer, pClient: TStringList);
+{ 1.67 ORM167 (ORMGEN7): the dl:ok marker the server DI unit carries for the finding that is right to stay --
+  RegisterDependenciesServer holds two registrations per table, so a large repository passes method-too-long
+  (body = header line to its end; line). 2.11: the client unit has the name of its file and needs none (a unit
+  DIContainerConfig_Client in uDIContainerConfig_Client.PAS does not compile, E1038) }
+procedure MarkDIUnit(pServer: TStringList);
 const
-  REVIEWED = 'REVIEWED by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
+  REVIEWED = 'REVIEWED 2026-12-27 by the drag-lint ORM generator (gen-dataservice, 1.67 ORM167): ';
 var
   I, Header: Integer;
 begin
-  pClient[0]:= pClient[0].TrimRight + Format('  // dl:ok unit-name-matches-file@%s -- %sthe ORM3 CLIENT project lists the unit ' +
-    'as %s in ''%s%s%s''; renaming it would break that project', [TReviewMarkers.HashWindow(pClient.ToStringArray, 0), REVIEWED,
-    DI_UNIT_CLIENT, ORM_PAS_PREFIX, DI_UNIT_CLIENT, ORM_FILE_EXT]);
   Header:= -1;
   for I:= 0 to pServer.Count - 1 do
     if pServer[I].Trim = 'procedure RegisterDependenciesServer;' then
@@ -252,6 +249,7 @@ begin
   DIText.Add('                      '               );
   DIText.Add('interface             '               );
   DIText.Add('                      '               );
+  DIText.Add('/// <summary>Registers every data service, every data class and what they need in GlobalContainer, then builds it.</summary>');
   DIText.Add('procedure RegisterDependenciesServer;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
@@ -269,10 +267,11 @@ end;
 
 procedure GenerateDIClientObjectStart(DIText: TStringList);  // dl:ok param-name-prefix@5f3a -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
-  DIText.Add('unit ' + DI_UNIT_CLIENT + ';');
+  DIText.Add('unit ' + ORM_PAS_PREFIX + DI_UNIT_CLIENT + ';');
   DIText.Add('                      '               );
   DIText.Add('interface             '               );
   DIText.Add('                      '               );
+  DIText.Add('/// <summary>The place to register the client data services; each needs the pipe connection of its owner.</summary>');
   DIText.Add('procedure RegisterDependenciesClient;');
   DIText.Add('                      '               );
   DIText.Add('implementation        '               );
@@ -402,7 +401,7 @@ begin
     begin
       FinishServerDI(DIText, DIText2);
       FinishClientDI(DITextClient, DIText2Client);
-      MarkDIUnits(DIText, DITextClient);
+      MarkDIUnit(DIText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
     end;

@@ -621,7 +621,8 @@ const
   CLIENT_BASE_TAIL: TArray<string> = [
     'function TMicClientDataService<I>.Save(const pObj: I): Boolean;',
     'var',
-    '  Payload, Data: TBytes;',
+    '  Payload: TBytes;',
+    '  Data: TBytes;',
     '  Reply: TCommandID;',
     'begin',
     '  Result:= False;',
