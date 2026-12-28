@@ -28,6 +28,7 @@
 	.escaped-own
 	.escaped-own-chain
 	.escaped-own-escaped
+	.far-type
 	.function-in-record-constant
 	.function-in-table
 	.handled-class
@@ -50,6 +51,7 @@
 	.two-parameters
 	.type-of-implementation
 	.type-of-unused-unit
+	.type-used-last
 	.type-with-parameters
 	.type-without-parameters
 	.unit-cast
@@ -58,6 +60,7 @@
 	.unit-routine
 	.unit-type
 	.unit-type-member
+	.value-beside-far-type
 	.variable-of-two-scopes
 	.walk-certain
 	.walk-guess
