@@ -55,8 +55,8 @@ type
   /// Stateless; every method is a static class function and safe to
   /// call from any thread. Reads files, never writes them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPlatformDivergentCheck = class
@@ -80,7 +80,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ProjectSearchDirs, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.ScanFileTests, DRagLint.Lint.PlatformDivergent.CollectDivergences, DRagLint.Lint.PlatformDivergent.ComparedPlatforms, DRagLint.Lint.PlatformDivergent.MakeFinding, DRagLint.Lint.PlatformDivergent.TryReadDproj, DRagLint.Preprocess.Profile.DprojConfigNames, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+8 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 67 lines (full implementation)</para>

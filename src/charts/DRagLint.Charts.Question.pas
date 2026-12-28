@@ -36,8 +36,8 @@ type
   /// <summary>A question was refused, failed, or is not ported.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.MemberAccess.CanonicalMode (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas) (+60 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.MemberAccess, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers (+28 more)</para>
+  /// <para>Used by: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Charts.MemberAccess.CanonicalMode (DRagLint.Charts.MemberAccess.pas), DRagLint.Charts.Overload.PickOverload (DRagLint.Charts.Overload.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas) (+63 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.MemberAccess, DRagLint.Charts.Overload, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface (+31 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EChartsQuestion = class(Exception);
@@ -47,8 +47,8 @@ type
   /// The values Ask-Report and New-DiagramArtifact would hold after resolution:
   /// full index path, defaults applied. A value record; nothing in it is owned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.AnswerIndexLines (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) (+79 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers (+36 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.AnswerIndexLines (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.RegenerateText (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.ShownIndex (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) (+83 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers (+37 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TQuestionArgs = record
@@ -102,8 +102,8 @@ type
     /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Create (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.FarRows (DRagLint.Charts.Q.CrossesBoundary.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.Create (DRagLint.Charts.Q.FeedsFrom.pas), DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas) (+3 more)</para>
     /// <para>Returns: TPath.Combine(ChartsRoot, CLONE_SUBDIR)</para>
     /// <para>Reads: ChartsRoot</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.Dot"/>
+    /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.DotMissing"/>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.GuardedDb"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -114,14 +114,15 @@ type
     /// Called where the PS emitter's Invoke-DotRun resolves it: after the .dot text is built.
     /// ResolveGraphvizDot raises EChartsTool, naming every place looked, when no dot.exe is found.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+38 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+40 more)</para>
     /// <para>Calls: DRagLint.Charts.Tools.DragLintSettingsPath, DRagLint.Charts.Tools.ResolveGraphvizDot</para>
-    /// <para>Returns: DotExe; ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT)</para>
+    /// <para>Returns: DotExe; ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT); ''</para>
     /// <para>Reads: DotExe, ScriptDir, ChartsRoot</para>
-    /// <para>Touches: file system</para>
+    /// <para>Catches: EChartsToolAbsent (swallowed)</para>
     /// <seealso cref="DRagLint.Charts.Tools.DragLintSettingsPath"/>
     /// <seealso cref="DRagLint.Charts.Tools.ResolveGraphvizDot"/>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.CloneRoot"/>
+    /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.DotMissing"/>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.GuardedDb"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -134,13 +135,14 @@ type
     /// <exception cref="EChartsTool">A blank, missing, non-.sqlite or (without the override) non-clone path.</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+39 more)</para>
+    /// <para>Called from: DRagLint.Charts.Ask.WithQualifiedTargets (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+41 more)</para>
     /// <para>Calls: DRagLint.Charts.Question.TQuestionArgs.CloneRoot, DRagLint.Charts.Tools.CloneDb</para>
     /// <para>Returns: CloneDb(DbPath, CloneRoot, Note)</para>
     /// <para>Reads: DbPath</para>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.CloneRoot"/>
     /// <seealso cref="DRagLint.Charts.Tools.CloneDb"/>
     /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.Dot"/>
+    /// <seealso cref="DRagLint.Charts.Question.TQuestionArgs.DotMissing"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GuardedDb: string;
@@ -149,8 +151,8 @@ type
   /// <summary>One emitter count for meta.json's "emitter" object, already JSON-encoded.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+54 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.ControlFlow (+34 more)</para>
+  /// <para>Used by: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+55 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.ControlFlow (+35 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMetaField = record
@@ -164,7 +166,7 @@ type
     /// <returns>The field.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+45 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+46 more)</para>
     /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.IntToStr"/>
@@ -198,7 +200,7 @@ type
     /// <returns>The field.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassDiagram.Emit (DRagLint.Charts.Q.ClassDiagram.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResultFields (DRagLint.Charts.Q.Consumers.pas) (+28 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassDiagram.Emit (DRagLint.Charts.Q.ClassDiagram.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResultFields (DRagLint.Charts.Q.Consumers.pas) (+29 more)</para>
     /// <para>Calls: DRagLint.Charts.Question.PsJsonString</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
@@ -268,7 +270,7 @@ type
     /// Elements at six spaces one per line (PsJsonString), the closing bracket at four; '[]' when pValues is
     /// empty; a one-element array stays an array (measured 2026-10-17 under pwsh 7). Mirrors Obj's indentation.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.Cycles.Emit (DRagLint.Charts.Q.Cycles.pas), DRagLint.Charts.Q.MemberAccess.Emit (DRagLint.Charts.Q.MemberAccess.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ResultFields (DRagLint.Charts.Q.RoundTrip.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Q.Cycles.Emit (DRagLint.Charts.Q.Cycles.pas), DRagLint.Charts.Q.MemberAccess.Emit (DRagLint.Charts.Q.MemberAccess.pas), DRagLint.Charts.Q.Path.Emit (DRagLint.Charts.Q.Path.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ResultFields (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.WhoCalls.EmitTree (DRagLint.Charts.Q.WhoCalls.pas)</para>
     /// <para>Calls: DRagLint.Charts.Question.PsJsonString, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>
@@ -301,8 +303,8 @@ type
   /// <summary>One leaf -> full path pair of a text question's link table.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas), declaration (DRagLint.Charts.Question.pas), DRagLint.Charts.Ask.TAnchorLinker.Create (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Question</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas), declaration (DRagLint.Charts.Question.pas), DRagLint.Charts.Ask.TAnchorLinker.Create (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.KnowledgeMap.Emit (DRagLint.Charts.Q.KnowledgeMap.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Q.KnowledgeMap, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Question</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TAnchorPath = record
@@ -342,8 +344,8 @@ type
   /// <summary>What a ported chart emitter hands back (the PS emitter's result object).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.TextShellHtml (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Ask.TraceBody (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas) (+70 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap (+35 more)</para>
+  /// <para>Used by: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas) (+71 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap (+36 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TChartResult = record
@@ -402,7 +404,7 @@ type
   /// <remarks>
   /// Raises EChartsQuestion (or any exception) to refuse: the message is the answer.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Question.pas), DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.RunEmitter (DRagLint.Charts.Ask.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Question.pas), DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) (+2 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TChartEmitter = reference to function(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
@@ -413,7 +415,7 @@ type
 /// <param name="pDefaultCap">How many items the chart draws when the caller names no cap. The help states it.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ArchDelta.initialization (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.initialization (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.initialization (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.initialization (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.initialization (DRagLint.Charts.Q.ChangeImpact.pas) (+38 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.ArchDelta.initialization (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.initialization (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.initialization (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.initialization (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.initialization (DRagLint.Charts.Q.ChangeImpact.pas) (+39 more)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -446,10 +448,11 @@ function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Bool
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Describe (DRagLint.Charts.Producer.Delphi.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetKeys</para>
+/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.ToArray</para>
 /// <para>Returns: nil; GRegistry.Keys.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TKeyCollection.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PortedQuestionIds: TArray<string>;
@@ -460,7 +463,7 @@ function PortedQuestionIds: TArray<string>;
 /// without a registered emitter is an unknown id.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.FormatAskAnswer (DRagLint.Charts.AskVerb.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Charts.AskVerb.FormatAskAnswer (DRagLint.Charts.AskVerb.pas)</para>
 /// <para>Calls: DRagLint.Charts.Question.LiveV156Row, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.GetLength, System.SysUtils.TStringHelper.Substring/2</para>
 /// <seealso cref="DRagLint.Charts.Question.LiveV156Row"/>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -493,7 +496,7 @@ function QuestionIds: TArray<string>;
 /// unknown id.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
 /// <para>Calls: DRagLint.Charts.Question.LiveV156Row, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: pLeft (out), pRight (out)</para>
@@ -553,7 +556,7 @@ function QuestionDefaultDepth(const pId: string): Integer;
 /// or \u00XX; everything else verbatim (Newtonsoft StringEscapeHandling.Default).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.JsonPair (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Question.TMetaField.Obj (DRagLint.Charts.Question.pas), DRagLint.Charts.Question.TMetaField.Str (DRagLint.Charts.Question.pas), DRagLint.Charts.Question.TMetaField.StrList (DRagLint.Charts.Question.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.JsonPair (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.MetaJson (DRagLint.Charts.Ask.pas), DRagLint.Charts.Facts.JStr (DRagLint.Charts.Facts.pas), DRagLint.Charts.Question.TMetaField.Obj (DRagLint.Charts.Question.pas), DRagLint.Charts.Question.TMetaField.Str (DRagLint.Charts.Question.pas) (+2 more)</para>
 /// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="System.SysUtils.IntToHex"/>

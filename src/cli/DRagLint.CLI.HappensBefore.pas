@@ -34,7 +34,7 @@ const
 /// --json); every error goes to stderr and leaves stdout empty. Read-only: the index is never written.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.HappensBefore.Answer, DRagLint.CLI.HappensBefore.DbUsable, DRagLint.CLI.HappensBefore.ParseArgs, DRagLint.CLI.HappensBefore.Usage, DRagLint.CLI.HappensBefore.Validate, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Flush</para>
+/// <para>Calls: DRagLint.CLI.HappensBefore.Answer, DRagLint.CLI.HappensBefore.DbUsable, DRagLint.CLI.HappensBefore.ParseArgs, DRagLint.CLI.HappensBefore.Usage, DRagLint.CLI.HappensBefore.Validate, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.WriteUnknownOption, Flush</para>
 /// <para>Returns: EXIT_UNKNOWN_FLAG; EXIT_OK; EXIT_USAGE; Answer(Args, Options)</para>
 /// <seealso cref="DRagLint.CLI.HappensBefore.Answer"/>
 /// <seealso cref="DRagLint.CLI.HappensBefore.DbUsable"/>

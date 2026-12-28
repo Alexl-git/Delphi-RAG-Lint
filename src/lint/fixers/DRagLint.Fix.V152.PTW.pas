@@ -19,7 +19,7 @@ uses
 /// Set by the CLI around BuildAutofixEdits and cleared (nil) after it. The caller keeps ownership of the
 /// store. Not thread-safe; call from the run thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetPtwFixLibrary(const pLib: ISymbolStore);
@@ -28,7 +28,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions, DRagLint.Core.DelphiName
+  , DRagLint.Core.DelphiName
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NarrowParam

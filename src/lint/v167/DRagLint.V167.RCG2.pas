@@ -56,7 +56,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG2.DefaultOf, DRagLint.V167.RCG2.ParseDirective, DRagLint.V167.RCG2.RawBytes, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+6 more)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG2.DefaultOf, DRagLint.V167.RCG2.ParseDirective, DRagLint.V167.RCG2.RawBytes, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem (+6 more)</para>
     /// <para>Returns: nil; LOut.ToArray</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 56 lines (full implementation)</para>
     /// <para>Directives: static</para>
@@ -77,7 +77,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.IsLeaksTarget, DRagLint.V167.RCG2.RawBytes, DRagLint.V167.RCG2.TRcg2Checks.IsDebugGuarded, Integer, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+8 more)</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.IsLeaksTarget, DRagLint.V167.RCG2.RawBytes, DRagLint.V167.RCG2.TRcg2Checks.IsDebugGuarded, Integer, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent (+8 more)</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
@@ -98,15 +98,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile (DRagLint.V167.RCG2.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.HasLiteralLabel, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.Child, TreeSitter.TTSNodeHelper.ChildCount, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V167.RCG2.HasDefaultBefore, DRagLint.V167.RCG2.HasLiteralLabel, DRagLint.V167.RCG2.IsCharScanner, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext (+6 more)</para>
     /// <para>Returns: LOut.ToArray</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 34 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpCollect"/>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
+    /// <seealso cref="DRagLint.V167.RCG2.HasDefaultBefore"/>
     /// <seealso cref="DRagLint.V167.RCG2.HasLiteralLabel"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="DRagLint.V167.RCG2.IsCharScanner"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CaseWithoutElse(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
@@ -117,15 +117,15 @@ type
     /// Public so the lexer can be tested on text without a parse tree.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease (DRagLint.V167.RCG2.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V167.RCG2.ApplyConditional, DRagLint.V167.RCG2.EntryGuards, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim</para>
+    /// <para>Calls: Copy, DRagLint.V167.RCG2.ApplyConditional, DRagLint.V167.RCG2.EntryGuards, Pos, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Trim</para>
     /// <para>Returns: False</para>
     /// <para>Complexity: 19 (cyclomatic, outer body), 47 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCG2.ApplyConditional"/>
     /// <seealso cref="DRagLint.V167.RCG2.EntryGuards"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsDebugGuarded(const APrefix: string): Boolean; static;
@@ -163,7 +163,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse, DRagLint.V167.RCG2.TRcg2Checks.DirectiveNotRestored, DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease, DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse, DRagLint.V167.RCG2.TRcg2Checks.DirectiveNotRestored, DRagLint.V167.RCG2.TRcg2Checks.ReportLeaksInRelease, DRagLint.V167.RCG2.TV167RCG2Rules.CheckFile.Enabled, DRagLint.V260.IdAlias.CheckTypeAlias, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 23 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V167.RCG2.TRcg2Checks.CaseWithoutElse"/>

@@ -113,14 +113,13 @@ type
 /// GenerateNewServerObject / GenerateNewClientObject for _SERVER / _CLIENT. Reads files only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: AdoptRegionsText, DRagLint.FieldRepo.OrmAdopt.CheckedTables, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (+9 more)</para>
+/// <para>Calls: AdoptRegionsText, DRagLint.FieldRepo.OrmAdopt.CheckedTables, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One, DRagLint.FieldRepo.OrmGen.OrmJoinLines, DRagLint.FieldRepo.OrmGen.RefuseTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.FieldCount, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewClientObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewServerObject, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject (+10 more)</para>
 /// <para>Returns: VList.ToArray</para>
 /// <para>Catches: EOrmRegionError (swallowed)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmAdopt.CheckedTables"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions.One"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmJoinLines"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.RefuseTypeless"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.RefuseTable"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -144,7 +143,7 @@ function PlanAdoptRegions(pRepo: TFDConnection; const pCodeDir, pServerDir, pCli
 /// written').
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.RunOrmGenVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson, DRagLint.FieldRepo.OrmGen.OrmChangeDiff, DRagLint.FieldRepo.OrmGen.OrmSplitLines, DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson, DRagLint.FieldRepo.OrmRun.AddOrmRunJson, DRagLint.FieldRepo.OrmRun.AddOrmRunLine, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun, System.Classes.TStrings.Add, System.Classes.TStrings.GetCount (+9 more)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.OrmAdopt.AddAdoptJson, DRagLint.FieldRepo.OrmGen.OrmChangeDiff, DRagLint.FieldRepo.OrmGen.OrmSplitLines, DRagLint.FieldRepo.OrmPlanJson.OrmPlanJson, DRagLint.FieldRepo.OrmRun.AddOrmRunJson, DRagLint.FieldRepo.OrmRun.AddOrmRunLine, DRagLint.FieldRepo.OrmRun.ApplyOrmChangesRun, System.Classes.TStrings.Add, System.Classes.TStrings.GetCount (+10 more)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 65 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmAdopt.AddAdoptJson"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmChangeDiff"/>
@@ -802,7 +801,7 @@ begin
     for var VTable in CheckedTables(VGen, pTables) do
     begin
       var VIdent: string := OrmIdentifier(VTable);
-      VGen.LoadTable(VTable);  // dl:ok query-in-loop@9da8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+      VGen.LoadTable(VTable);
       if VGen.FieldCount = 0 then
       begin
         pSkipped.Add(VTable + ': no field row with FIELD_KIND = 1; units left unchanged');
@@ -814,7 +813,7 @@ begin
       begin
         VIntf.Clear;
         VImpl.Clear;
-        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);  // dl:ok query-in-loop@17a8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);
         One(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VIntf)]);
         One(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VImpl)]);
       end;
@@ -829,9 +828,9 @@ begin
           VGen.FatServices := VFat;
           VImpl.Clear;
           if VServer then
-            VGen.GenerateNewServerObject(VTable, VImpl)  // dl:ok query-in-loop@1439 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+            VGen.GenerateNewServerObject(VTable, VImpl)
           else
-            VGen.GenerateNewClientObject(VTable, VImpl);  // dl:ok query-in-loop@9066 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
+            VGen.GenerateNewClientObject(VTable, VImpl);
           VForms := VForms + [OrmJoinLines(VImpl)];
         end;
         VGen.FatServices := False;

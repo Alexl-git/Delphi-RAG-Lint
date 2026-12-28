@@ -19,7 +19,7 @@ type
   /// signatureHelp, diagnostics.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleCompletion (DRagLint.LSP.Server.pas) (+3 more)</para>
+  /// <para>Used by: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.BuildScopedDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.WithFullCheckMissing (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -119,7 +119,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByPrefix, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Completion.EnclosingTypeDescendsFrom, DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem, DRagLint.Query.CopyShadow.KeepSymbols, DRagLint.Query.CopyShadow.LoadShadow/1 (+9 more)</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 31 (cyclomatic, outer body), 158 lines (full implementation)</para>
+      /// <para>Complexity: 30 (cyclomatic, outer body), 157 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <para>Directives: overload</para>
@@ -141,7 +141,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleSignatureHelp (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Copy, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.LSP.Completion.TLspCompletion.EmptySigHelp, DRagLint.LSP.Completion.TLspCompletion.StripParamModifier, DRagLint.Resolver.TypeAt.TTypeAtResolver.Resolve/4, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0 (+11 more)</para>
-      /// <para>Complexity: 38 (cyclomatic, outer body), 195 lines (full implementation)</para>
+      /// <para>Complexity: 36 (cyclomatic, outer body), 193 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
@@ -163,7 +163,7 @@ type
       /// BuildDiagnostics(ALinter, AFile, AStore, Default(TTargetRuleGate)).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.LintOnWorker (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.BuildScopedDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: Default, DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4</para>
       /// <para>Overload 1 of 2</para>
       /// <para>Directives: overload</para>
@@ -189,19 +189,18 @@ type
       /// The 3-argument overload is this one with an inactive gate, so a
       /// run at the default target (37) publishes exactly what it did before.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Config.TLintConfig.Load, DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (+29 more)</para>
+      /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Server.TLSPServer.OwnFindings (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware, DRagLint.Diagnostics.AstChecks.TAstChecker.DropNonStringConcat, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.HouseStyle.THouseStyleFilter.Active (+48 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Overload 2 of 2</para>
-      /// <para>Complexity: 31 (cyclomatic, outer body), 290 lines (full implementation)</para>
-      /// <para>Owns returned: new (caller owns)</para>
+      /// <para>Complexity: 38 (cyclomatic, outer body), 341 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: overload</para>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.DbPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCompilerFindingsForFile"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
       /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSyntaxErrors"/>
-      /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildDiagnostics(const ALinter: TLinter; const AFile: string; const AStore: ISymbolStore;
@@ -258,14 +257,15 @@ type
       /// <remarks>
       /// Pure. Findings without a rule id are skipped.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2 (+6 more)</para>
+      /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.FullCheckMissing (DRagLint.LSP.Completion.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FullRulesLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.PublishDiagnostics (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField, DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONNumber.Create/1 (+9 more)</para>
       /// <para>Returns: nil; TJSONArray.Create</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 68 lines (full implementation)</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.Report"/>
       /// <seealso cref="DRagLint.Lint.RuleCatalog.IsRoutineMetricRule"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.DiagnosticsFromLintJson.IntField"/>
       /// <seealso cref="DRagLint.LSP.Completion.TLspCompletion.MapLintSeverityToLspSeverity"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function DiagnosticsFromLintJson(const AJson: string): TJSONArray;
@@ -285,16 +285,16 @@ type
       /// Pure function. Insertion must use TReviewMarkers.InsertInto().
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.MarkerHash.ExpectedHash, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.PathToFileUri, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+15 more)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Lint.MarkerHash.ExpectedHash, DRagLint.Lint.MarkerHash.FormFileRefusal, DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow, DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto, DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine, DRagLint.Lint.RuleCatalog.IsRoutineMetricRule, DRagLint.LSP.Completion.PathToFileUri, System.Classes.TStringList.Create/0 (+18 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
-      /// <para>Complexity: 23 (cyclomatic, outer body), 157 lines (full implementation)</para>
+      /// <para>Complexity: 23 (cyclomatic, outer body), 162 lines (full implementation)</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.Lint.MarkerHash.ExpectedHash"/>
+      /// <seealso cref="DRagLint.Lint.MarkerHash.FormFileRefusal"/>
       /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.HashWindow"/>
       /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.InsertInto"/>
-      /// <seealso cref="DRagLint.Lint.ReviewMarker.TReviewMarkers.Parse"/>
-      /// <seealso cref="DRagLint.Lint.RuleCatalog.DocCommentMarkerLine"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildCodeActions(const AFile: string; AStartLine, AStartCol, AEndLine, AEndCol: Integer;
@@ -365,14 +365,14 @@ type
       /// list is never offered; "Fix it" in the IDE and `lint --fix` remain for those.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0, System.Classes.TStringList.AddStrings, System.Classes.TStringList.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Lint.Autofix.BuildBufferFixEdits, DRagLint.Lint.FixTier.RuleFixTier, DRagLint.LSP.Completion.EditsHoldOn, DRagLint.LSP.Completion.FixableFindingOf, DRagLint.LSP.Completion.PathToFileUri, DRagLint.LSP.Completion.TLspCompletion.BuildFixActions.Pos0, System.Classes.TStringList.AddStrings, System.Classes.TStringList.Create/0, System.JSON.TJSONArray.AddElement (+7 more)</para>
       /// <para>Returns: TJSONArray.Create</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
       /// <seealso cref="DRagLint.Lint.Autofix.BuildBufferFixEdits"/>
+      /// <seealso cref="DRagLint.Lint.FixTier.RuleFixTier"/>
       /// <seealso cref="DRagLint.LSP.Completion.EditsHoldOn"/>
       /// <seealso cref="DRagLint.LSP.Completion.FixableFindingOf"/>
-      /// <seealso cref="DRagLint.LSP.Completion.PathToFileUri"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildFixActions(const AFile: string; AStartLine, AEndLine: Integer;
@@ -842,7 +842,7 @@ begin
     for `Foo.` and 'FI' for `Foo.FI`, and in both the character before it is the
     dot that makes this member completion. }
   I:= Length(SubLine);
-  while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I >= 1) and IsNameChar(SubLine[I]) do Dec(I);
   PrefixStr:= Copy(SubLine, I + 1, Length(SubLine) - I);
 
   // Skip whitespace to the left of the typed prefix.
@@ -858,7 +858,7 @@ begin
     // LhsEnd is now at the last char of the LHS expression.
     // Walk left while identifier chars or dot (Foo.Bar etc.).
     I:= LhsEnd;
-    while (I >= 1) and CharInSet(SubLine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+    while (I >= 1) and (IsNameChar(SubLine[I]) or (SubLine[I] = '.')) do Dec(I);
     LhsStr:= Copy(SubLine, I + 1, LhsEnd - I);
 
     if LhsStr = '' then Exit;
@@ -1012,7 +1012,7 @@ begin
   CalleeEnd:= OpenParenCol - 1;
   while (CalleeEnd >= 1) and CharInSet(LineText[CalleeEnd], [' ', #9]) do Dec(CalleeEnd);
   I:= CalleeEnd;
-  while (I >= 1) and CharInSet(LineText[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Dec(I);
+  while (I >= 1) and (IsNameChar(LineText[I]) or (LineText[I] = '.')) do Dec(I);
 
   if CalleeEnd < 1 then
   begin

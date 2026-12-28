@@ -50,7 +50,7 @@ type
   strict private
     FItems: TDictionary<string, string>;
   public
-    /// <summary>Creates an empty store.</summary>
+    /// <summary>Constructor: creates an empty store.</summary>
     constructor Create;
     /// <summary>Frees the entries.</summary>
     destructor Destroy; override;

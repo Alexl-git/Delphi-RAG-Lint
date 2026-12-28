@@ -299,8 +299,8 @@ type
     /// <returns>Lines ending in CRLF.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) ?, DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.CodesText, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.StateText, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked, System.Classes.TStringList.Create/0, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
+    /// <para>Called from: DRagLint.CLI.RepoAlter.RunRepoAlterToBytetag (DRagLint.CLI.RepoAlter.pas)</para>
+    /// <para>Calls: DRagLint.FieldRepo.EnumAlter.Add, DRagLint.FieldRepo.EnumAlter.CodesText, DRagLint.FieldRepo.EnumAlter.ColumnName, DRagLint.FieldRepo.EnumAlter.Joined, DRagLint.FieldRepo.EnumAlter.StateText, DRagLint.FieldRepo.EnumAlter.TEnumAlterPlan.UnselectedBlocked, System.Classes.TStringList.Create/0, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: Joined(VLines)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.FieldRepo.EnumAlter.Add"/>

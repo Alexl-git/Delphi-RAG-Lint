@@ -4,14 +4,15 @@ rule: dpr-declares-routine
 
 # dpr-declares-routine
 
-No other program and no unit test can use a routine that stands in the program file. In a unit it can be shared and tested, and the program file only starts the program.
+No other program and no unit test can use a routine that stands in the program file. In a unit it can be shared and tested, and the program file only starts the program. A console program is not reported: a small tool is its routines.
 
 ## Wrong
 
 ```pascal
 program Totals;
 
-{$APPTYPE CONSOLE}
+uses
+  System.SysUtils, Vcl.Dialogs;
 
 function WithTax(APrice: Integer): Integer;
 begin
@@ -19,7 +20,7 @@ begin
 end;
 
 begin
-  Writeln(WithTax(5));
+  ShowMessage(IntToStr(WithTax(5)));
 end.
 ```
 
@@ -45,12 +46,11 @@ end.
 ```pascal
 program Totals;
 
-{$APPTYPE CONSOLE}
-
 uses
+  System.SysUtils, Vcl.Dialogs,
   Taxes in 'Taxes.pas';
 
 begin
-  Writeln(WithTax(5));
+  ShowMessage(IntToStr(WithTax(5)));
 end.
 ```

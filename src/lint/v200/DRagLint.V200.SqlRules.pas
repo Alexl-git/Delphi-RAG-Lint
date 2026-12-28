@@ -27,8 +27,8 @@ type
   /// <remarks>
   /// Stateless; class methods only.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V200.SqlRules.TV200SqlRules.SqlFilesOf (DRagLint.V200.SqlRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckProject (DRagLint.V210.SchemaRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckSqlFile (DRagLint.V210.SchemaRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch, DRagLint.V210.SchemaRules</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V200.SqlRules.TV200SqlRules.SqlFilesOf (DRagLint.V200.SqlRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckProject (DRagLint.V210.SchemaRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckSqlFile (DRagLint.V210.SchemaRules.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.V151.Dispatch, DRagLint.V210.SchemaRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV200SqlRules = class
@@ -54,7 +54,7 @@ type
     /// <remarks>
     /// INSERT without a column list is reported once per table, at its first line: a data script repeats it.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V200.SqlRules.TV200SqlRules.CheckProject (DRagLint.V200.SqlRules.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.V200.SqlRules.TV200SqlRules.CheckProject (DRagLint.V200.SqlRules.pas)</para>
     /// <para>Calls: DRagLint.V200.SqlRules.CheckTexts, DRagLint.V200.SqlSource.ReadSqlFileText</para>
     /// <para>Returns: CheckTexts(AFile, [ReadSqlFileText(AFile)], True)</para>
     /// <para>Directives: static</para>
@@ -82,7 +82,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.V200.SqlShape  // dl:ok uses-global-census@337c -- RULESQL: the units of the SQL text rules travel together; the constant is their shared mark
   , DRagLint.V200.SqlSource

@@ -268,16 +268,16 @@ function UnwithPlanFile(const pStore, pLib: ISymbolStore; const pFile: string; p
 /// rebind-after, which a compile gate alone can never see. The real DB is not written: reindex after a good apply.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Unwith.RunUnwith (DRagLint.CLI.Unwith.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ParamStr, System.SysUtils.DeleteFile, System.SysUtils.Format/2</para>
+/// <para>Calls: Default, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.EngineExePath, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RollBack, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.LibraryArg, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.SysUtils.DeleteFile, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TUnwithApplyResult)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 87 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.EngineExePath"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RollBack"/>
-/// <seealso cref="DRagLint.Refactor.CompileGate.RunBounded"/>
-/// <seealso cref="DRagLint.Refactor.Unwith.CompareProof"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwithApplyOptions): TUnwithApplyResult;
@@ -298,16 +298,16 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// "after-proof-unavailable: ...", never an exception.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V151.Legacy.FixWith (DRagLint.Fix.V151.Legacy.pas)</para>
-/// <para>Calls: DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.CopySourceFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.RepointFileRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, ParamStr, System.SysUtils.DeleteFile, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Refactor.CompileGate.EngineExePath, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.CompileGate.RunBounded, DRagLint.Refactor.Unwith.CompareProof, DRagLint.Refactor.Unwith.CopyDbFor, DRagLint.Refactor.Unwith.CopySourceFor, DRagLint.Refactor.Unwith.DropUnwithLogs, DRagLint.Refactor.Unwith.LibraryArg, DRagLint.Refactor.Unwith.RepointFileRow, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.SysUtils.DeleteFile, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: False; pDetail = ''</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Mutates: pDetail (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.EngineExePath"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.RunBounded"/>
 /// <seealso cref="DRagLint.Refactor.Unwith.CompareProof"/>
-/// <seealso cref="DRagLint.Refactor.Unwith.CopyDbFor"/>
-/// <seealso cref="DRagLint.Refactor.Unwith.CopySourceFor"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb, pLibDb: string; out pDetail: string): Boolean;
@@ -459,7 +459,7 @@ begin
   inherited Destroy;
 end;
 
-procedure Refuse(const pKind, pDetail: string);
+procedure Refuse(const pKind, pDetail: string); noreturn;
 begin
   raise ERefuse.CreateKind(pKind, pDetail);
 end;
@@ -1438,7 +1438,7 @@ begin
             'and a regenerate restores the with -- change the generator, or move the code out of the region', [Row + 1, FGenRegion[Row]]));
       if W.HasError then Refuse(CUwParseError, 'the parser reports an error inside this with');
       Body:= W.ChildByField('body');
-      if Body.IsNull then Refuse(CUwParseError, 'a with with no body');
+      if Body.IsNull then Refuse(CUwParseError, 'a with statement with no body');
       Entities:= nil;
       for var I: Integer:= 0 to W.ChildCount - 1 do
       begin

@@ -13,12 +13,12 @@ implementation
 function NameOf(AKind: TKind): string;
 begin
   case AKind of
-    kiText: Result := 'text';
+    kiText: begin Result := 'text'; Exit; end;
     {$IFDEF UNICODE}
-    kiWide: Result := 'text';
+    kiWide: begin Result := 'text'; Exit; end;
     {$ENDIF}
-    kiDate: Result := 'moment';
-    kiTime: Result := 'moment'; // HIT
+    kiDate: begin Result := 'moment'; Exit; end;
+    kiTime: begin Result := 'moment'; Exit; end; // HIT
   else
     Result := '';
   end;

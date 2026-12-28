@@ -10,12 +10,12 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, main block (drag-lint.dpr)</para>
-/// <para>Calls: DRagLint.CLI.Common.EndCliRunState, DRagLint.CLI.ConsumerDbs.ResetConsumerNotes, DRagLint.CLI.RunCommand, DRagLint.CLI.StdoutReaderGone, DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear, DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts, DRagLint.Doc.Document.ReportSkippedCallers, DRagLint.Doc.Document.ResetExistingDocMemo, DRagLint.Doc.Facts.ClearDocFactsMemos, DRagLint.Doc.SharedFacts.ResetSharedFactsRunState, DRagLint.V151.DFMA.Support.ResetDfmaRunCaches, System.StrUtils.MatchText, Writeln</para>
-/// <seealso cref="DRagLint.CLI.Common.EndCliRunState"/>
-/// <seealso cref="DRagLint.CLI.ConsumerDbs.ResetConsumerNotes"/>
-/// <seealso cref="DRagLint.CLI.RunCommand"/>
-/// <seealso cref="DRagLint.CLI.StdoutReaderGone"/>
-/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
+/// <para>Calls: DRagLint.CLI.ClosedPipe.EndOnClosedPipe, DRagLint.CLI.ClosedPipe.StdoutReaderGone, DRagLint.CLI.RunAndCleanUp, Flush, System.StrUtils.MatchText</para>
+/// <para>Catches: TClosedPipe (swallowed)</para>
+/// <seealso cref="DRagLint.CLI.ClosedPipe.EndOnClosedPipe"/>
+/// <seealso cref="DRagLint.CLI.ClosedPipe.StdoutReaderGone"/>
+/// <seealso cref="DRagLint.CLI.RunAndCleanUp"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Run: Integer;
@@ -69,11 +69,8 @@ uses
   , System.JSON
   , System.StrUtils
   , System.DateUtils
-  , System.RegularExpressions
   , System.Generics.Collections
-  , System.Diagnostics { TStopwatch -- DRAGLINT_PROFILE per-phase lint-all timing }
   , System.SyncObjs { TEvent -- the resolve-stage heartbeat's interruptible wait }
-  , Data.DB
   , FireDAC.Phys.SQLite
   , FireDAC.Stan.Async
   , FireDAC.Stan.Def
@@ -86,16 +83,10 @@ uses
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
   { DRagLint.Core.Model moved to the INTERFACE uses (for DRAGLINT_VERSION); it
     must not be listed twice. }
-  , DRagLint.Core.Interfaces
   , DRagLint.Core.Indexer
   , DRagLint.Storage.SQLite  // dl:unit DRagLint.Storage.SQLite accepted -- casesensitivelookups, gfiletxgate belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Storage.IndexAge { EIndexTooOld: the sentence for an index of an older version }
   , DRagLint.Storage.FileMembership { DbContainsFile: membership probe for resolve-dbs --in; ConnectReadOnly: the raw reader open }  // dl:unit DRagLint.Storage.FileMembership accepted -- gdlonlyedgeshadow belong to the interface of that unit; this unit only reads or sets them there
-  , DRagLint.Parser.Delphi13
-  , DRagLint.Parser.DFM
-  , DRagLint.Parser.Sql
-  , DRagLint.Parser.Markdown
-  , DRagLint.Parser.TextDoc
   , DRagLint.Core.ControlChannel // dl:unit DRagLint.Core.ControlChannel accepted -- the wire constants travel with the pipe: the channel behind `stop-now`, and the lsp-only gate
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.CLI.Bookmarks { bookmarks-strip / bookmarks-restore (E-BOOKMARKS phase 2) }
@@ -120,7 +111,6 @@ uses
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
   , DRagLint.Report.CyclePlan
-  , DRagLint.Query.Callers { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai.Verbs { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
   , DRagLint.Core.ProtocolReg { RunProtocolVerbFromCommandLine: the `protocol` verb }
@@ -586,7 +576,11 @@ begin
   Candidate:= '';
   while Dir <> '' do
   begin
-    if TFile.Exists(TPath.Combine(Dir, '.drag-lint.json')) then begin Candidate:= TPath.Combine(Dir, '.drag-lint.json'); Break; end;
+    if TFile.Exists(TPath.Combine(Dir, '.drag-lint.json')) then
+    begin
+      Candidate:= TPath.Combine(Dir, '.drag-lint.json');
+      Break;
+    end;
     if SameText(Dir, ExtractFilePath(Dir.TrimRight(['\','/']))) then Break;
     Dir:= ExtractFilePath(Dir.TrimRight(['\','/']));
   end;
@@ -906,10 +900,22 @@ begin
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
   LoadConfigDefaults(Result);
-  if ParamCount = 0 then begin Result.ShowHelp:= True; Exit; end;
+  if ParamCount = 0 then
+  begin
+    Result.ShowHelp:= True;
+    Exit;
+  end;
   Result.Command:= ParamStr(1);
-  if IsHelpToken(Result.Command) then begin Result.ShowHelp:= True; Exit; end;
-  if Result.Command = '--version' then begin Result.ShowVersion:= True; Exit; end;
+  if IsHelpToken(Result.Command) then
+  begin
+    Result.ShowHelp:= True;
+    Exit;
+  end;
+  if Result.Command = '--version' then
+  begin
+    Result.ShowVersion:= True;
+    Exit;
+  end;
 
   // Optional subcommand: ParamStr(2) if it doesn't start with '--'.
   i:= 2;
@@ -923,7 +929,11 @@ begin
       SUBCOMMAND and never reach the loop below, so the help check there could
       not see it. The verbs with subcommands are the only ones that had this
       third failure shape. }
-    if (A <> '') and (not A.StartsWith('--')) and (not IsHelpToken(A)) then begin Result.SubCommand:= A; i:= 3; end;
+    if (A <> '') and (not A.StartsWith('--')) and (not IsHelpToken(A)) then
+    begin
+      Result.SubCommand:= A;
+      i:= 3;
+    end;
   end;
 
   while i <= ParamCount do
@@ -1020,8 +1030,16 @@ begin
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end  // dl:ok multiple-statements-per-line@09d8 -- REVIEWED 2026-12-25 INT28: one line per option, as the options around it
     else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
-    else if (A = '--names'     ) and (i < ParamCount) then begin Inc(i); Result.TypeNames:= ParamStr(i); end
-    else if (A = '--names-file') and (i < ParamCount) then begin Inc(i); Result.NamesFile:= ParamStr(i); end
+    else if (A = '--names'     ) and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.TypeNames:= ParamStr(i);
+    end
+    else if (A = '--names-file') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.NamesFile:= ParamStr(i);
+    end
     { NO `--unit` HANDLER HERE. There is exactly one, further down, and it routes
       by Result.Command (document/document-all -> DocUnit, query -> UnitName,
       otherwise -> GhostUnit).
@@ -1033,7 +1051,11 @@ begin
       and `document --unit` fell through to its usage banner and exit 2. That took
       out 66 battery tests -- the whole autodoc suite -- while every CONTENT
       assertion in them still passed, because the verb never ran at all. }
-    else if (A = '--qname') and (i < ParamCount) then begin Inc(i); Result.QName:= ParamStr(i); end
+    else if (A = '--qname') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.QName:= ParamStr(i);
+    end
     else if (A = '--of') and (i < ParamCount) then { v11 (M1): query ancestors --of }
     begin
       Inc(i);
@@ -1052,11 +1074,23 @@ begin
       SetLength(Result.ExcludeUnder, Length(Result.ExcludeUnder) + 1);
       Result.ExcludeUnder[High(Result.ExcludeUnder)]:= ParamStr(i);
     end
-    else if A = '--deep' then begin Result.Deep:= True; Result.DeepExplicit:= True; end
-    else if A = '--shallow' then begin Result.Deep:= False; Result.DeepExplicit:= True; end
+    else if A = '--deep' then
+    begin
+      Result.Deep:= True;
+      Result.DeepExplicit:= True;
+    end
+    else if A = '--shallow' then
+    begin
+      Result.Deep:= False;
+      Result.DeepExplicit:= True;
+    end
     else if A = '--no-preprocess' then Result.NoPreprocess:= True { PP-Task-9: revert index to raw all-branch parsing }
     else if (A = '--build-config') and (i < ParamCount) then begin Inc(i); Result.BuildConfig:= ParamStr(i); end  // dl:ok multiple-statements-per-line@902e -- REVIEWED 2026-10-26: the ParseArgs one-line value-flag arm shape shared by every sibling arm
-    else if (A = '--width') and (i < ParamCount) then begin Inc(i); Result.Width:= ParamStr(i); end
+    else if (A = '--width') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Width:= ParamStr(i);
+    end
     { 1.52 FUSCOPE: usages --scope / --group (before the generic --scope arm, which is doc forget's) }
     else if (A = '--scope') and (Result.Command = 'usages') and (i < ParamCount) then
     begin
@@ -1069,9 +1103,21 @@ begin
       Result.UsagesGroup:= ParamStr(i);
     end
     else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ProjectFileOf(NativePath(ParamStr(i))); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7e06 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
-    else if (A = '--rules-dir') and (i < ParamCount) then begin Inc(i); Result.RulesDir:= ParamStr(i); end
-    else if (A = '--category') and (i < ParamCount) then begin Inc(i); Result.RuleCategory:= ParamStr(i); end
-    else if (A = '--standard') and (i < ParamCount) then begin Inc(i); Result.RuleStandard:= ParamStr(i); end
+    else if (A = '--rules-dir') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RulesDir:= ParamStr(i);
+    end
+    else if (A = '--category') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RuleCategory:= ParamStr(i);
+    end
+    else if (A = '--standard') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RuleStandard:= ParamStr(i);
+    end
     else if A = '--labels' then Result.ShowLabels:= True
     else if A = '--disable' then { 2.4 LINTJSON24: as --enable -- a missing / empty value is the empty list }
     begin
@@ -1081,7 +1127,11 @@ begin
         Result.Disable:= ParamStr(i);
       end;
     end
-    else if (A = '--layers') and (i < ParamCount) then begin Inc(i); Result.LayersPath:= ParamStr(i); end
+    else if (A = '--layers') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.LayersPath:= ParamStr(i);
+    end
     else if A = '--json'    then Result.AsJson:= True
     else if A = '--full'    then Result.Full  := True // refresh-findings: force a full build
     // INBOX 2.3: re-parse every walked file even when path+mtime+sha are
@@ -1091,7 +1141,11 @@ begin
       in scope is new to the DB anyway, so the fingerprint gate has nothing left
       to skip -- setting it keeps the two from ever disagreeing about what was
       parsed this run. --recompile sets no behaviour: it names the default. }
-    else if A = '--rebuild'   then begin Result.Rebuild:= True; Result.ForceReparse:= True; end
+    else if A = '--rebuild'   then
+    begin
+      Result.Rebuild:= True;
+      Result.ForceReparse:= True;
+    end
     else if A = '--recompile' then Result.Recompile:= True
     // INBOX 2.10: exact name lookups are case-INSENSITIVE by default, because
     // Delphi identifiers are. This restores byte-exact matching for a caller who
@@ -1186,11 +1240,31 @@ begin
     end
     else if A = '--watch' then Result.Watch:= True
     else if A = '--open'  then Result.Open := True
-    else if (A = '--interval') and (i < ParamCount) then begin Inc(i); Result.Interval:= StrToIntDef(ParamStr(i), 5); end
-    else if (A = '--format') and (i < ParamCount) then begin Inc(i); Result.Format:= ParamStr(i); end
-    else if (A = '--fail-on') and (i < ParamCount) then begin Inc(i); Result.FailOn:= ParamStr(i); end
-    else if (A = '--baseline') and (i < ParamCount) then begin Inc(i); Result.Baseline:= ParamStr(i); end
-    else if (A = '--write-baseline') and (i < ParamCount) then begin Inc(i); Result.WriteBaseline:= ParamStr(i); end
+    else if (A = '--interval') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Interval:= StrToIntDef(ParamStr(i), 5);
+    end
+    else if (A = '--format') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Format:= ParamStr(i);
+    end
+    else if (A = '--fail-on') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FailOn:= ParamStr(i);
+    end
+    else if (A = '--baseline') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Baseline:= ParamStr(i);
+    end
+    else if (A = '--write-baseline') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.WriteBaseline:= ParamStr(i);
+    end
     else if (A = '--counterpart-db') and (i < ParamCount) then  { 1.69 SONAR-4: lint-all sent-not-handled }
     begin
       Inc(i);
@@ -1231,7 +1305,11 @@ begin
         Result.Enable:= ParamStr(i);
       end;
     end
-    else if (A = '--profile') and (i < ParamCount) then begin Inc(i); Result.Profile:= ParamStr(i); end
+    else if (A = '--profile') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Profile:= ParamStr(i);
+    end
     else if (A = '--taint-profile') and (i < ParamCount) then begin Inc(i); Result.TaintProfile:= ParamStr(i); end  // dl:ok multiple-statements-per-line@fc0e -- REVIEWED 2026-12-23 FPFIX24-5B: one flag of the ParseArgs chain, written as every sibling flag is; flag names are case-sensitive on purpose
     else if (A = '--target-compiler') and (i < ParamCount) then
     begin
@@ -1278,8 +1356,16 @@ begin
       Inc(i);
       Result.GraphLevel:= ParamStr(i);
     end
-    else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then begin Inc(i); Result.Output:= ParamStr(i); end
-    else if (A = '--output-dir') and (i < ParamCount) then begin Inc(i); Result.OutputDir:= ParamStr(i); end
+    else if ((A = '--output') or (A = '--out') or (A = '--report')) and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Output:= ParamStr(i);
+    end
+    else if (A = '--output-dir') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.OutputDir:= ParamStr(i);
+    end
     else if (A = '--render') and (i < ParamCount) then begin Inc(i); Result.RenderDir:= ParamStr(i); end  // dl:ok multiple-statements-per-line@01f8 -- REVIEWED 2026-12-12 FIX-INT1: one line per flag, the shape of every other row of this parser table
     else if A = '--include-external' then Result.IncludeExternal:= True
     else if A = '--all-sources'      then Result.AllSources     := True
@@ -1318,7 +1404,11 @@ begin
       for var P in Parts do
       begin
         var T:= Trim(P);
-        if T <> '' then begin SetLength(Result.OnlySections, Length(Result.OnlySections) + 1); Result.OnlySections[High(Result.OnlySections)]:= T; end;
+        if T <> '' then
+        begin
+          SetLength(Result.OnlySections, Length(Result.OnlySections) + 1);
+          Result.OnlySections[High(Result.OnlySections)]:= T;
+        end;
       end;
     end
     else if (A = '--exclude') and (i < ParamCount) then
@@ -1343,10 +1433,24 @@ begin
       Result.Jobs:= StrToIntDef(Result.JobsText, 0);
     end
     else if A = '--force32' then Result.Force32:= True
-    else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
+    else if (A = '--size-guard-mb') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0);
+      Result.SizeGuardMBSet:= True;
+    end
     else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table
-    else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
-    else if (A = '--connection') and (i < ParamCount) then begin Inc(i); Result.FbConnection:= ParamStr(i); end
+    else if (A = '--max-file-kb') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048);
+      Result.MaxFileKBSet:= True;
+    end
+    else if (A = '--connection') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FbConnection:= ParamStr(i);
+    end
     else if (A = '--limit') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1358,8 +1462,16 @@ begin
       Inc(i);
       Result.MaxRows:= StrToIntDef(ParamStr(i), 0);
     end
-    else if (A = '--name-like') and (i < ParamCount) then begin Inc(i); Result.NameLike:= ParamStr(i); end
-    else if (A = '--seconds') and (i < ParamCount) then begin Inc(i); Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0); end
+    else if (A = '--name-like') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.NameLike:= ParamStr(i);
+    end
+    else if (A = '--seconds') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0);
+    end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True
     else if (A = '--owner') and (i < ParamCount) then
@@ -1373,24 +1485,60 @@ begin
       Result.ExeDir   := ParamStr(i);
       Result.ExeDirSet:= True;
     end
-    else if (A = '--wait') and (i < ParamCount) then begin Inc(i); Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0); end
+    else if (A = '--wait') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0);
+    end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin
       Inc(i);
       Result.StallExitMin:= StrToIntDef(ParamStr(i), 0);
     end
     else if A = '--force' then Result.ForceKill:= True
-    else if (A = '--query') and (i < ParamCount) then begin Inc(i); Result.SqlQuery:= ParamStr(i); end
-    else if (A = '--timeout-ms') and (i < ParamCount) then begin Inc(i); Result.TimeoutMs:= StrToIntDef(ParamStr(i), 0); end
-    else if (A = '--term') and (i < ParamCount) then begin Inc(i); Result.Term:= ParamStr(i); end
+    else if (A = '--query') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.SqlQuery:= ParamStr(i);
+    end
+    else if (A = '--timeout-ms') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.TimeoutMs:= StrToIntDef(ParamStr(i), 0);
+    end
+    else if (A = '--term') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Term:= ParamStr(i);
+    end
     else if A = '--list'  then Result.WikiList := True
     else if A = '--check' then Result.WikiCheck:= True
-    else if (A = '--by') and (i < ParamCount) then begin Inc(i); Result.SortBy:= ParamStr(i); end
-    else if (A = '--doc-tag') and (i < ParamCount) then begin Inc(i); Result.DocTag:= ParamStr(i); end
-    else if (A = '--doc-contains') and (i < ParamCount) then begin Inc(i); Result.DocContains:= ParamStr(i); end
-    else if (A = '--decl-contains') and (i < ParamCount) then begin Inc(i); Result.DeclContains:= ParamStr(i); end
+    else if (A = '--by') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.SortBy:= ParamStr(i);
+    end
+    else if (A = '--doc-tag') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocTag:= ParamStr(i);
+    end
+    else if (A = '--doc-contains') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocContains:= ParamStr(i);
+    end
+    else if (A = '--decl-contains') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DeclContains:= ParamStr(i);
+    end
     else if (A = '--no-docs') then Result.NoDocs:= True
-    else if (A = '--kind') and (i < ParamCount) then begin Inc(i); Result.Kind:= ParamStr(i); end
+    else if (A = '--kind') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Kind:= ParamStr(i);
+    end
     else if (A = '--public') then Result.PublicOnly:= True
     else if (A = '--depth') and (i < ParamCount) then
     begin
@@ -1419,7 +1567,11 @@ begin
     else if A = '--full-surface'   then Result.FullSurface   := True
     else if A = '--all-visibility' then Result.AllVisibility := True
     else if A = '--coverage'       then Result.WiringCoverage:= True
-    else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
+    else if (A = '--context') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ContextLines:= StrToIntDef(ParamStr(i), 0);
+    end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--only-project' then Result.OnlyProject:= True // 2.7 FLOW28: flow leaves out what is outside the project
     else if (A = '--min-confidence') and (i < ParamCount) then // 2.8 FLOW28
@@ -1449,17 +1601,41 @@ begin
       Result.RegionFilter:= ParamStr(i);
     end
     // v14 (D5 T11): call-path / callgraph traversal flags.
-    else if (A = '--from') and (i < ParamCount) then begin Inc(i); Result.CallFrom:= ParamStr(i); end
-    else if (A = '--max-depth') and (i < ParamCount) then begin Inc(i); Result.MaxDepth:= StrToIntDef(ParamStr(i), 20); end
-    else if (A = '--direction') and (i < ParamCount) then begin Inc(i); Result.Direction:= ParamStr(i); end
+    else if (A = '--from') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CallFrom:= ParamStr(i);
+    end
+    else if (A = '--max-depth') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.MaxDepth:= StrToIntDef(ParamStr(i), 20);
+    end
+    else if (A = '--direction') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Direction:= ParamStr(i);
+    end
     else if A = '--no-to-persistent' then Result.ToPersistent:= False // proptree: climb past TPersistent/TObject
     else if A = '--refs-as-leaves' then Result.RefsAsLeaves:= True // proptree: TComponent-typed props are reference leaves
     else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: force read-only (no memoization)
-    else if (A = '--min-visibility') and (i < ParamCount) then begin Inc(i); Result.MinVisibility:= ParamStr(i); end // proptree/2: --min-visibility published|public
-    else if (A = '--surface') and (i < ParamCount) then begin Inc(i); Result.Surface:= ParamStr(i); end // convert-scaffold (Task 5): --surface dfm|pas
+    else if (A = '--min-visibility') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.MinVisibility:= ParamStr(i);
+    end // proptree/2: --min-visibility published|public
+    else if (A = '--surface') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Surface:= ParamStr(i);
+    end // convert-scaffold (Task 5): --surface dfm|pas
     else if A = '--only-used' then Result.OnlyUsed:= True // convert-scaffold
     else if A = '--all-paths' then Result.AllPaths:= True // convert-scaffold
-    else if (A = '--rules') and (i < ParamCount) then begin Inc(i); Result.RulesFile:= ParamStr(i); end // convert-validate: rules DSL file
+    else if (A = '--rules') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RulesFile:= ParamStr(i);
+    end // convert-validate: rules DSL file
     else if (A = '--append') then Result.AppendOut:= True // glyph-vacuum: merge into --output
     else if A = '--glyph-stitch' then Result.GlyphStitch:= True // convert-apply, convert-validate: realise G-links
     else if (A = '--castlib') and (i < ParamCount) then // convert-*: .castlib (class + enum casts)
@@ -1467,7 +1643,11 @@ begin
       Inc(i);
       Result.CastLibFile:= ParamStr(i);
     end
-    else if (A = '--from-block') and (i < ParamCount) then begin Inc(i); Result.FromBlockFile:= ParamStr(i); end // convert-reemit: F DFM object block file
+    else if (A = '--from-block') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FromBlockFile:= ParamStr(i);
+    end // convert-reemit: F DFM object block file
     else if A = '--no-reconcile-uses' then Result.NoReconcileUses:= True // convert-apply (C9): no uses reconciliation
     else if A = '--no-reindex' then Result.NoReindex:= True // convert-apply (C9): skip the post-apply project-DB refresh
     else if (A = '--progress') and (Result.Command = 'convert-apply') then Result.UnitProgress:= True // 1.33.0 G1: per-unit stderr lines
@@ -1498,18 +1678,38 @@ begin
           Result.Verb:= FirstToken;
           Result.BundleQName:= Trim(Copy(Result.Task, SpPos + 1, MaxInt));
         end
-        else begin Result.Verb:= 'modify'; Result.BundleQName:= Result.Task; end;
+        else
+        begin
+          Result.Verb:= 'modify';
+          Result.BundleQName:= Result.Task;
+        end;
       end
-      else begin Result.Verb:= 'modify'; Result.BundleQName:= Result.Task; end;
+      else
+      begin
+        Result.Verb:= 'modify';
+        Result.BundleQName:= Result.Task;
+      end;
     end // if
-    else if (A = '--max-callers') and (i < ParamCount) then begin Inc(i); Result.MaxCallers:= StrToIntDef(ParamStr(i), 5); end
+    else if (A = '--max-callers') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.MaxCallers:= StrToIntDef(ParamStr(i), 5);
+    end
     else if (A = '--max-body-tokens') and (i < ParamCount) then
     begin
       Inc(i);
       Result.MaxBodyTokens:= StrToIntDef(ParamStr(i), CONTEXT_BODY_TOKEN_CAP);
     end
-    else if (A = '--n') and (i < ParamCount) then begin Inc(i); Result.BenchN:= StrToIntDef(ParamStr(i), 20); end
-    else if (A = '--to') and (i < ParamCount) then begin Inc(i); Result.RenameTo:= ParamStr(i); end
+    else if (A = '--n') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.BenchN:= StrToIntDef(ParamStr(i), 20);
+    end
+    else if (A = '--to') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RenameTo:= ParamStr(i);
+    end
     else if A = '--no-backup' then Result.NoBackup:= True
     else if A = '--no-create' then Result.NoCreate:= True
     // 2.1 F01: refactor-preview/1 -- only the verbs that print it accept it (any other verb: unknown argument, exit 3)
@@ -1559,14 +1759,38 @@ begin
     // v0.69 D2a: rename --kind param positional args
     // Note: --kind  already parsed into Result.Kind   (line ~638)
     //       --file  already parsed into Result.InFile (line ~433)
-    else if (A = '--line') and (i < ParamCount) then begin Inc(i); Result.RefLine:= StrToIntDef(ParamStr(i), 0); end
-    else if (A = '--col' ) and (i < ParamCount) then begin Inc(i); Result.RefCol := StrToIntDef(ParamStr(i), 0); end
+    else if (A = '--line') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RefLine:= StrToIntDef(ParamStr(i), 0);
+    end
+    else if (A = '--col' ) and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.RefCol := StrToIntDef(ParamStr(i), 0);
+    end
     // v0.84: extract-method --from-line/--to-line (1-based, inclusive)
-    else if (A = '--from-line') and (i < ParamCount) then begin Inc(i); Result.FromLine:= StrToIntDef(ParamStr(i), 0); end
-    else if (A = '--to-line'  ) and (i < ParamCount) then begin Inc(i); Result.ToLine  := StrToIntDef(ParamStr(i), 0); end
+    else if (A = '--from-line') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FromLine:= StrToIntDef(ParamStr(i), 0);
+    end
+    else if (A = '--to-line'  ) and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ToLine  := StrToIntDef(ParamStr(i), 0);
+    end
     // AutoFix Chunk 1 (Task 3): single-finding fix targeting (lint --fix)
-    else if (A = '--fix-line') and (i < ParamCount) then begin Inc(i); Result.FixLine:= StrToIntDef(ParamStr(i), 0); end
-    else if (A = '--fix-rule') and (i < ParamCount) then begin Inc(i); Result.FixRule:= ParamStr(i); end
+    else if (A = '--fix-line') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FixLine:= StrToIntDef(ParamStr(i), 0);
+    end
+    else if (A = '--fix-rule') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.FixRule:= ParamStr(i);
+    end
     else if (A = '--class') and MatchText(Result.Command, ['extract-interface', 'extract-superclass']) and (i < ParamCount) then
     begin
       Inc(i);
@@ -1643,10 +1867,18 @@ begin
     end
     else if (A = '--widen-visibility') and (Result.Command = 'move-member') then Result.MmWiden:= True
     else if A = '--fix-naming' then Result.FixNaming:= True
-    else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
+    else if (A = '--stand-in-for') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.StandInFor:= ParamStr(i);
+    end
     else if A = '--project-rules' then Result.ProjectRules:= True
     else if A = '--include-private' then Result.IncludePrivate:= True
-    else if (A = '--target') and (i < ParamCount) then begin Inc(i); Result.Target:= ParamStr(i); end
+    else if (A = '--target') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Target:= ParamStr(i);
+    end
     else if A = '--uses' then Result.IfrUses:= True
     else if (A = '--signature') and (i < ParamCount) then
     begin
@@ -1671,7 +1903,11 @@ begin
       Inc(i);
       Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)];
     end
-    else if (A = '--shadow') and (i < ParamCount) then begin Inc(i); Result.Shadow:= ParamStr(i); end
+    else if (A = '--shadow') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.Shadow:= ParamStr(i);
+    end
     else if (A = '--in-place') and (Result.Command = 'ghost-check') then Result.GhostInPlace:= True
     else if A = '--resolve-uses'  then Result.ResolveUsesFlag:= True
     else if A = '--edges'         then Result.Edges          := True
@@ -1685,9 +1921,21 @@ begin
     else if A = '--fix'           then Result.Fix            := True
     else if A = '--remove-unused' then Result.RemoveUnused   := True
     else if A = '--with-dfm'      then Result.WithDfm        := True
-    else if (A = '--platform') and (i < ParamCount) then begin Inc(i); Result.CheckPlatform:= ParamStr(i); end
-    else if (A = '--framework') and (i < ParamCount) then begin Inc(i); Result.TestFramework:= ParamStr(i); end
-    else if (A = '--yadf-path') and (i < ParamCount) then begin Inc(i); Result.YadfPath:= ParamStr(i); end
+    else if (A = '--platform') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CheckPlatform:= ParamStr(i);
+    end
+    else if (A = '--framework') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.TestFramework:= ParamStr(i);
+    end
+    else if (A = '--yadf-path') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.YadfPath:= ParamStr(i);
+    end
     else if (A = '--unproved') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1726,15 +1974,27 @@ begin
         'must reach the engine as ONE argument: quote it (--reason "a, b, c"); in PowerShell pass it as a single array element.', [A]))
     else if (Result.Command = 'workspace') and (Result.SubCommand = 'add') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= ParamStr(i); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
-    else if (A = '--parent-pid') and (i < ParamCount) then begin Inc(i); Result.ParentPid:= Cardinal(StrToInt64Def(ParamStr(i), 0)); end
+    else if (A = '--parent-pid') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.ParentPid:= Cardinal(StrToInt64Def(ParamStr(i), 0));
+    end
     { v1.7 Task 1: LSP merge proxy. --delphi-lsp names the child to spawn and
       exists chiefly so the guard can substitute a stub server; without it the
       relay could only be tested against a real RAD Studio install, which is
       the one environment where a failure costs the owner their working day. }
     else if A = '--proxy' then Result.LspProxy:= True
     else if A = '--no-project-settings' then Result.LspNoProjectSettings:= True
-    else if (A = '--delphi-lsp') and (i < ParamCount) then begin Inc(i); Result.LspDelphiExe:= ParamStr(i); end
-    else if (A = '--trace') and (i < ParamCount) then begin Inc(i); Result.LspTraceFile:= ParamStr(i); end
+    else if (A = '--delphi-lsp') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.LspDelphiExe:= ParamStr(i);
+    end
+    else if (A = '--trace') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.LspTraceFile:= ParamStr(i);
+    end
     else if (A = '--delphi-lsp-bits') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1974,13 +2234,37 @@ begin
     // Task 5: create-enum-helper --methods <csv> / --tostring rtti|case.
     // Kept as raw strings here; DoCreateEnumHelper parses/validates them (usage
     // errors need access to Writeln/Exit, which the arg parser does not use).
-    else if (A = '--methods') and (i < ParamCount) then begin Inc(i); Result.EnumMethodsStr:= ParamStr(i); end
-    else if (A = '--tostring') and (i < ParamCount) then begin Inc(i); Result.EnumToString:= ParamStr(i); end
-    else if (A = '--base-dir') and (i < ParamCount) then begin Inc(i); Result.DocBaseDir:= ParamStr(i); end
-    else if (A = '--buffer') and (i < ParamCount) then begin Inc(i); Result.GhostBuffer:= ParamStr(i); end
-    else if (A = '--overlays') and (i < ParamCount) then begin Inc(i); Result.GhostOverlays:= ParamStr(i); end
+    else if (A = '--methods') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EnumMethodsStr:= ParamStr(i);
+    end
+    else if (A = '--tostring') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EnumToString:= ParamStr(i);
+    end
+    else if (A = '--base-dir') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocBaseDir:= ParamStr(i);
+    end
+    else if (A = '--buffer') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GhostBuffer:= ParamStr(i);
+    end
+    else if (A = '--overlays') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GhostOverlays:= ParamStr(i);
+    end
     // v0.57: text-constant search flags
-    else if (A = '--text') and (i < ParamCount) then begin Inc(i); Result.TextQuery:= ParamStr(i); end
+    else if (A = '--text') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.TextQuery:= ParamStr(i);
+    end
     else if (A = '--scm') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1997,7 +2281,11 @@ begin
       Result.ConceptQuery:= ParamStr(i);
     end
     { v156 CON-Q } else if (A = '--links') and (i < ParamCount) then Inc(i) { query --concept: DRagLint.Query.ConceptRepo reads the two values from ParamStr; this arm only keeps them from being taken as the path }
-    else if (A = '--source') and (i < ParamCount) then begin Inc(i); Result.TextSource:= ParamStr(i); end
+    else if (A = '--source') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.TextSource:= ParamStr(i);
+    end
     else if A = '--any-order' then Result.TextAnyOrder := True
     else if A = '--substring' then Result.TextSubstring:= True
     else if (A = '--near') and (i < ParamCount) then
@@ -2014,7 +2302,11 @@ begin
     else if A = '--near-boost' then Result.NearBoost:= True
     // PP-Task-3: dump-pp-eval flags. --expr is the expression; --define and
     // --numeric are repeatable and accumulate into TArrays (parsed in DoDumpPpEval).
-    else if (A = '--expr') and (i < ParamCount) then begin Inc(i); Result.PpExpr:= ParamStr(i); end
+    else if (A = '--expr') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PpExpr:= ParamStr(i);
+    end
     else if (A = '--define') and (i < ParamCount) then
     begin
       Inc(i);
@@ -2028,7 +2320,11 @@ begin
       Result.PpNumeric[High(Result.PpNumeric)]:= ParamStr(i);
     end
     // PP-Task-6: preprocess-file include handling mode (off | defines-only).
-    else if (A = '--include-mode') and (i < ParamCount) then begin Inc(i); Result.PpIncludeMode:= ParamStr(i); end
+    else if (A = '--include-mode') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PpIncludeMode:= ParamStr(i);
+    end
     // v1.2.1 port change #2: opt out of nearest-first include resolution.
     else if A = '--no-near-search' then Result.PpNoNearSearch:= True
     // v1.2.1 port change #5: opt into the dcc-tolerance pass.
@@ -2037,7 +2333,11 @@ begin
     // PP-Task-7: pp-profile define-profile resolver -- the project whose config
     // defines to resolve (--platform reuses CheckPlatform, --config reuses
     // WorkspaceConfig from the shared arg handlers above).
-    else if (A = '--dproj') and (i < ParamCount) then begin Inc(i); Result.PpDproj:= ParamStr(i); end
+    else if (A = '--dproj') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PpDproj:= ParamStr(i);
+    end
     // compare (charts step 1)
     else if (A = '--old') and (i < ParamCount) then
     begin
@@ -2177,25 +2477,6 @@ begin
   if H <> 0 then CloseHandle(H);
 end;
 
-/// <summary>Prints one `path:line:col  name[  [resolution]]` line per reference,
-///  each followed by its indented source lines when the row carries them (--context N).</summary>
-/// <param name="AStore">The store that owns ARefs.</param>
-/// <param name="ARefs">The rows to render.</param>
-/// <param name="ATally">Accumulates the resolution of every printed row.</param>
-/// <remarks>No total line: the caller prints ONE "N caller(s)" for the whole
-///  answer, where the old printer wrote one per database.</remarks>
-procedure PrintReferenceLines(const AStore: ISymbolStore; const ARefs: TArray<TReference>; var ATally: TResolutionTally);
-var
-  R: TReference;
-begin
-  for R in ARefs do
-  begin
-    Writeln(Format('%s:%d:%d  %s%s%s', [AStore.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.NameText, ResolutionSuffix(R.Resolution), LspSuffix(R.ResolvedBy)]));
-    if R.ContextText <> '' then Writeln('  ' + StringReplace(R.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
-    ATally.Add(R.Resolution);
-  end;
-end; // procedure
-
 // ADP2 T3 / v(ADP2 T9): LoadDocComplexityMin moved to DRagLint.Index.Manifest
 // (still reachable here unqualified via the existing `uses DRagLint.Index
 // .Manifest` below) so DRagLint.LSP.Server.HandleHover can call the SAME
@@ -2204,19 +2485,6 @@ end; // procedure
 // full rationale. Every call site in this file (DoDocumentQName/Unit/
 // Project/DoHover below) is unchanged: the identifier still resolves, now
 // via the import instead of a local declaration.
-
-// v0.45: serialise a TIndexManifest to a TJSONObject for the dry-run JSON view.
-// Delegates to TManifestIO.ToJson for the canonical manifest structure, then
-// adds the extra 'indexes.rootDir' field (richer than the saved file). Caller owns + frees.
-function ManifestToJson(const AManifest: TIndexManifest): TJSONObject;
-var
-  JIndexes: TJSONObject;
-begin
-  Result:= TManifestIO.ToJson(AManifest);
-  // Inject rootDir into indexes (dry-run view is intentionally richer than the saved file)
-  JIndexes:= Result.GetValue('indexes') as TJSONObject;
-  if JIndexes <> nil then JIndexes.AddPair('rootDir', AManifest.RootDir);
-end;
 
 { THE LSP LINT SETUP, shared by plain `lsp` (at startup) and `lsp --proxy` (lazily,
   on the merge worker, through TLspProxyOptions.PrepareLint) -- one routine, so the
@@ -2244,79 +2512,6 @@ begin
   if not AArgs.NoPreprocess then
     InstallPPUnitSource(ResolveIndexProfile(AArgs.ProjectPath, AArgs.CheckPlatform, ''), ADbPaths, [LintLibraryDb(AArgs)]);
 end;
-
-// v0.42: build ONE dictionary database in-process from a set of folders/files,
-// honouring the scan-hygiene filters (.scanignore, *BACKUP*, MS*.SQL) plus any
-// caller-supplied exclude roots (cross-dictionary dedup).
-function IndexDictionary(const ADbPath: string; const AFolders, AExcludeRoots: TArray<string>; const ADocs: TDocConfig; ADeep: Boolean; out AElapsedSec: Double): Boolean;
-var
-  Store  : ISymbolStore   ;
-  Indexer: IIndexer       ;
-  DParser: TDelphi13Parser;
-  F      : string         ;
-  Ex     : string         ;
-  T0     : TStopwatch     ;
-begin
-  Writeln('');
-  Writeln('=== Dictionary: ', ADbPath, '  (deep=', BoolToStr(ADeep, True), ') ===');
-  T0:= TStopwatch.StartNew;
-  Store:= TSQLiteSymbolStore.Create(ADbPath);
-  Store.Migrate;
-  { Each library/project ROOT is walked RECURSIVELY (soAllDirectories), so a
-    unit whose .pas lives in a subfolder that is NOT itself on the Library/
-    Browsing path -- only its DCU's folder is -- still gets indexed as long as
-    it sits anywhere beneath a listed root. }
-  DParser:= TDelphi13Parser.Create;
-  DParser.EmitUsageRefs:= ADeep; { v0.42: deep dictionaries get usage refs }
-  Indexer:= TIndexer.Create(Store, [DParser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], ADocs);
-  Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
-  for Ex in AExcludeRoots do Indexer.AddExcludeRoot(Ex);
-  Store.BeginFileBatch; { PR #10: see FILE BATCH in DRagLint.Storage.SQLite }
-  try
-    for F in AFolders do
-    begin
-      if TDirectory.Exists(F) then
-      begin
-        Writeln('  + ', F, '  (recursive, incl. subfolders)');
-        Indexer.IndexFolder(F, True);
-      end
-      else if TFile.Exists(F) then Indexer.IndexFile(F)
-      else Writeln('  (skip, not found) ', F);
-    end;
-    Indexer.Drain; { 1.71 PARWALK }
-  finally
-    Store.EndFileBatch;
-  end; // try
-  RunLinkStages('  ', Store, Indexer); { B-24: the one stage list (facts-inherited was missing here) }
-  { GUARDED, v0.86 -- see the long note at the DoIndex call site. This function's
-    only writer is the Indexer walk above: it does not clear, prune or evict, so
-    ParsedFiles alone is the whole precondition here.
-    IndexDictionary has no TArgs -- the dictionary builders (--scan-libraries)
-    are the LIBRARY side, and consulting a library from a library is not a shape
-    v21 supports. Default (no extra stores) = pre-v21 behaviour. }
-  { CallEdgesNeedRebuild: the third and last site that skips this pass on an
-    unchanged corpus -- see the DoIndex site for the argument. A dictionary build
-    can open a database whose edges were dropped just as the other two can. }
-  var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or Store.CallEdgesNeedRebuild;
-  if RanCalls then
-  begin
-    Stage('  ', 'calls', procedure begin Store.ResolveCallTargets; end); { v14 (D5): resolve call sites to target symbols }
-    Stage('  ', 'dispatch', procedure begin Store.ResolveDispatch; end); { 2026-10-26: overrides / implements / classref args }
-  end
-  else
-    Writeln('  stage: calls -- skipped, no file changed, so every call edge already holds.');
-  { Purity v2 -- same gate as the DoIndex site: after the edges, or when a
-    per-file reindex left NULL verdicts behind a skipped calls pass. }
-  if RanCalls or Store.PurityNeedsRun then
-    Stage('  ', 'purity', procedure begin RunPurityStage(Store); end)
-  else
-    Writeln('  stage: purity -- skipped, calls did not run and every routine already carries a verdict.');
-  { xj-5: concept-search table; incremental, backfills from existing rows (no re-parse). }
-  Stage('  ', 'search', procedure begin Store.BuildSymbolSearch; end);
-  AElapsedSec:= T0.Elapsed.TotalSeconds;
-  Writeln(Format('  Done. Files: %d, Symbols: %d, Refs: %d  [%.1fs]', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, AElapsedSec]));
-  Result:= True;
-end; // function
 
 /// <summary>PR #8 / x139: the CompilerVersion the PREPROCESSOR describes
 /// (VER&lt;N&gt;0, CompilerVersion, RTLVersion) for this run. First source that
@@ -2360,21 +2555,6 @@ begin
 end;
 
 { Does the project build DEBUG DCUs? Load-bearing for the compile path.
-
-  Micronite2027 sets <DCC_DebugDCUs>true, so its 1,465 prebuilt DCUs -- 49 of
-  them Spring*.dcu -- were compiled against <BDS>\lib\<Plat>\DEBUG. Put only the
-  RELEASE RTL on -U and dcc rejects every one of them as built against a
-  different RTL and recompiles from SOURCE, which is why having the project's
-  DCU dir first on -U changed nothing at all. }
-function ProjectUsesDebugDcus(const ADprojPath: string): Boolean;
-var
-  Content: string;
-begin
-  Result:= False;
-  if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
-  try Content:= TSourceFile.ReadAllText(ADprojPath); except Exit; end;  // dl:ok bare-except@d55c, try-except-swallowed@d55c -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
-  Result:= TRegEx.IsMatch(Content, '<DCC_DebugDCUs>\s*true\s*</DCC_DebugDCUs>', [roIgnoreCase]);
-end;
 
 { The `lsp --proxy` lazy DB resolver, built over a COPY of the parsed arguments.
 
@@ -2621,7 +2801,11 @@ begin
       else PrintHelp;
       Exit(0);
     end;
-    if Args.ShowVersion then begin Writeln('drag-lint ', VERSION); Exit(0); end;
+    if Args.ShowVersion then
+    begin
+      Writeln('drag-lint ', VERSION);
+      Exit(0);
+    end;
 
     { A .drag-lint.json DEFAULTS FILE THAT COULD NOT BE READ (1.20.4 Task 4):
       LoadConfigDefaults has warned and kept only the keys before the bad one.

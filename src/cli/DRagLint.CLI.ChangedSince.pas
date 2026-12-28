@@ -22,8 +22,8 @@ type
   /// <summary>One `lint-all --changed-since` request, as DRagLint.CLI.DoLintAll knows it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.StartFolder (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.ChangedSince</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.ChangedSince.StartFolder (DRagLint.CLI.ChangedSince.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.ChangedSince, [drag-lint]DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TChangedSinceRequest = record
@@ -46,9 +46,9 @@ type
 /// <remarks>
 /// Read-only; prints nothing. Runs `git rev-parse` or `hg log` once.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.CLI.ChangedSince.StartFolder, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.ResolveRevision, System.SysUtils.Format/2</para>
-/// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
+/// <para>Returns: True; FindWorkingCopy(Start, WorkingCopy, Why)</para>
 /// <para>Mutates: pRefusal (out)</para>
 /// <seealso cref="DRagLint.CLI.ChangedSince.StartFolder"/>
 /// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
@@ -76,7 +76,7 @@ function CheckChangedSince(const pRequest: TChangedSinceRequest; out pRefusal: s
 /// Read-only on the working copy; prints nothing. The diff is the working copy on disk against the
 /// revision, so the lines match what lint-all just scanned.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Copy, DRagLint.CLI.ChangedSince.StartFolder, DRagLint.CLI.ChangedSince.TNestedRepo.Keeps, DRagLint.CLI.ChangedSince.TNestedRepos.Create, DRagLint.CLI.ChangedSince.TNestedRepos.Note, DRagLint.CLI.ChangedSince.TNestedRepos.RepoOf, DRagLint.Query.Vcs.ChangedLinesSince, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.Files, DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy, DRagLint.Query.Vcs.IVcsChangedLines.IsChanged, DRagLint.Query.Vcs.IVcsChangedLines.RevisionId, DRagLint.Query.Vcs.VcsKindName, System.SysUtils.Format/2</para>
 /// <para>Returns: FindWorkingCopy(StartFolder(pRequest), WorkingCopy, Why)</para>
 /// <para>Mutates: pMessage (out), pFindings (var)</para>

@@ -27,14 +27,14 @@ const
 /// overloaded name never counts as open. A static-method hide is treated as an override (conservative).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA2.TV156OOA2Rules.CheckFile (DRagLint.V156.OOA2.pas)</para>
-/// <para>Calls: Copy, DRagLint.V156.OOA2.Support.DeclaredAbstract, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.OpenMethods, DRagLint.V156.OOA2.Support.ReadSource, DRagLint.V156.OOA2.Support.ReadSpots, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: Copy, DRagLint.V156.OOA2.Support.DeclaredAbstract, DRagLint.V156.OOA2.Support.IsBaseByDesign, DRagLint.V156.OOA2.Support.IsSharedText, DRagLint.V156.OOA2.Support.NewFinding, DRagLint.V156.OOA2.Support.OpenMethods, DRagLint.V156.OOA2.Support.ReadSource, DRagLint.V156.OOA2.Support.ReadSpots, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: nil; Found.ToArray</para>
 /// <para>SQL: reads SYMBOLS</para>
 /// <seealso cref="DRagLint.V156.OOA2.Support.DeclaredAbstract"/>
+/// <seealso cref="DRagLint.V156.OOA2.Support.IsBaseByDesign"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.IsSharedText"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.NewFinding"/>
 /// <seealso cref="DRagLint.V156.OOA2.Support.OpenMethods"/>
-/// <seealso cref="DRagLint.V156.OOA2.Support.ReadSource"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckAbstractNotOverridden(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -68,7 +68,7 @@ uses
   , System.Math
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Core.Interfaces
   , DRagLint.Storage.SQLite

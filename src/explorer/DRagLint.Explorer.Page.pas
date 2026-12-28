@@ -21,7 +21,7 @@ uses
 /// content policy allows inline style and script only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Explorer.Execute (DRagLint.CLI.Explorer.pas), DRagLint.Explorer.Wiki.TExplorerWiki.MapPage (DRagLint.Explorer.Wiki.pas)</para>
-/// <para>Calls: DRagLint.Explorer.Html.ExplorerPageData, DRagLint.Explorer.Html.ExplorerRoutineData, DRagLint.Explorer.Page.AddGuide, DRagLint.Explorer.Page.AddHeader, DRagLint.Explorer.Page.AddMaps, DRagLint.Explorer.Page.AddMarks, DRagLint.Explorer.Page.AddTour, DRagLint.Explorer.Script.ExplorerScript, DRagLint.Site.Html.HtmlEscape, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.Explorer.Html.ExplorerPageData, DRagLint.Explorer.Html.ExplorerRoutineData, DRagLint.Explorer.Page.AddGuide, DRagLint.Explorer.Page.AddHeader, DRagLint.Explorer.Page.AddMaps, DRagLint.Explorer.Page.AddMarks, DRagLint.Explorer.Page.AddTour, DRagLint.Explorer.Script.ExplorerScript, DRagLint.Site.Html.HtmlEscape, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Explorer.Html.ExplorerPageData"/>
 /// <seealso cref="DRagLint.Explorer.Html.ExplorerRoutineData"/>

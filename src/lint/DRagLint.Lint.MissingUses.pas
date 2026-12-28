@@ -95,8 +95,8 @@ type
   /// its store is re-indexed while the server lives.
   /// Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.MissingUses.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas) ?, DRagLint.Lint.MissingUses.TMissingUsesChecker.Check (DRagLint.Lint.MissingUses.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.MissingUses</para>
+  /// <para>Used by: declaration (DRagLint.Lint.MissingUses.pas) ?, DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze (DRagLint.Lint.MissingUses.pas) ?, DRagLint.Lint.MissingUses.TMissingUsesChecker.Check (DRagLint.Lint.MissingUses.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Lint.MissingUses</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMissingUsesMemo = class
@@ -109,7 +109,7 @@ type
     /// <summary>An empty memo, not yet bound to a store.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FUnits</para>
@@ -180,8 +180,8 @@ type
   /// writes a store. Not thread-safe across calls sharing a store only in the
   /// sense ISymbolStore itself is not.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.LSP.Completion</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMissingUsesChecker = class
@@ -202,14 +202,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.MissingUses.TMissingUsesChecker.Check (DRagLint.Lint.MissingUses.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: ContainsText, Copy, CyclePath, DeclaringUnit, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.ImplementationLine, DRagLint.Core.UsesInsert.TUsesText.IsUnitText, DRagLint.Core.UsesInsert.TUsesText.UsesEntries (+37 more)</para>
-    /// <para>Complexity: 39 (cyclomatic, outer body), 363 lines (full implementation)</para>
+    /// <para>Calls: AddAncestors, ContainsText, Copy, CyclePath, DeclaringUnit, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.ImplementationLine (+48 more)</para>
+    /// <para>Complexity: 57 (cyclomatic, outer body), 456 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
     /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ImplementationLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.IsUnitText"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.UsesEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Analyze(const AFile: string; const AFileStore: ISymbolStore; AFileId: Int64;
@@ -223,7 +223,7 @@ type
     /// <returns>The findings.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze"/>
@@ -245,9 +245,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.MissingUses.TMissingUsesChecker.Analyze.BuildFinding (DRagLint.Lint.MissingUses.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Lint.MissingUses.TMissingUsesChecker.CyclePath.UnitFid, LowerCase, SameText, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TQueue.Create/0, System.Generics.Collections.TQueue.Dequeue, System.Generics.Collections.TQueue.Enqueue</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Lint.MissingUses.TMissingUsesChecker.CyclePath.UnitFid, LowerCase, SameText, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TQueue.Create/0, System.Generics.Collections.TQueue.Dequeue, System.Generics.Collections.TQueue.Enqueue, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: ''; AFromUnit + ' -&gt; ' + string.Join(' -&gt; ', Chain)</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 68 lines (full implementation)</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 69 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
     /// <seealso cref="DRagLint.Lint.MissingUses.TMissingUsesChecker.CyclePath.UnitFid"/>
@@ -265,7 +265,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Math,
   System.IOUtils,
   DRagLint.Core.Encoding,

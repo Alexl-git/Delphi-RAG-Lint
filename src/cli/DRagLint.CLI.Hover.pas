@@ -20,9 +20,9 @@ uses
 /// naming the overload count and their lines. Pinned by DLTester DLT.T4as5.V166Gh27.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc (+15 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ManifestNoteDbs, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Doc.Facts.DocFactsBuildProfile (+15 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 36 (cyclomatic, outer body), 159 lines (full implementation)</para>
+/// <para>Complexity: 37 (cyclomatic, outer body), 161 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
@@ -53,7 +53,7 @@ uses
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, System.SysUtils, System.IOUtils,
   System.DateUtils, System.Generics.Collections, FireDAC.Stan.Async, FireDAC.DApt,
   DRagLint.Core.Interfaces, Vcl.Graphics, DRagLint.Hover.Renderer, DRagLint.Hover.Contrast,
-  DRagLint.Query.HoverModel, System.Diagnostics, System.RegularExpressions, DRagLint.Doc.Facts,
+  DRagLint.Query.HoverModel, System.Diagnostics, System.RegularExpressions, DRagLint.Core.NameRegEx, DRagLint.Doc.Facts,
   DRagLint.Doc.FromBase;
 
 // --- hover ------------------------------------------------------------------

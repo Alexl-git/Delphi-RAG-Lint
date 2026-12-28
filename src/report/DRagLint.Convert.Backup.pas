@@ -154,13 +154,13 @@ procedure AppendRecoveryBlock(const AFolder, AHeader: string; const AMappings: T
 /// must run AFTER the conversion write (it stamps the already-converted file).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.TextEdit.TTextFileFormat.Decode, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Decode"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <seealso cref="System.SysUtils.Format"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure PrependConvertComment(const APasPath, ATimestamp, ARulesFile: string;

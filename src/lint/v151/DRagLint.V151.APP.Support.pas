@@ -44,7 +44,7 @@ type
   /// <summary>One compiler directive `{$...}` found in the raw source.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.ProgramSrcHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.BuildBlocks (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Mask (DRagLint.V151.APP.Support.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.ProgramSrcHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.BuildBlocks (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.Mask (DRagLint.V151.APP.Support.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.V151.APP.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -72,7 +72,7 @@ type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.TAppSrc.BodyOf (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.TAppSrc.ParseRoutine (DRagLint.V151.APP.Support.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.V151.APP.Support, DRagLint.V152.APP2.Support</para>
+  /// <para>Used in units: DRagLint.V151.APP.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TAppRoutine = record
@@ -96,7 +96,7 @@ type
   /// comments, string literals and directives become spaces, line breaks are kept,
   /// so an offset in Masked is an offset in the raw text.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.APP.Support.pas) ?, DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas) (+16 more)</para>
+  /// <para>Used by: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogHits (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2Unit.Read (DRagLint.V152.APP2.Support.pas) (+18 more)</para>
   /// <para>Used in units: DRagLint.V151.APP, DRagLint.V151.APP.Support, DRagLint.V152.APP2.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -112,13 +112,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: CharInSet, Copy, DRagLint.V151.APP.Support.TAppSrc.Mask.Blank, DRagLint.V151.APP.Support.TAppSrc.Mask.TextBlockEnd, Odd, QuoteRun, System.Generics.Collections.TList.Add, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/2, System.SysUtils.TStringHelper.ToCharArray/0, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.V151.APP.Support.TAppSrc.Mask.Blank, DRagLint.V151.APP.Support.TAppSrc.Mask.TextBlockEnd, Odd, QuoteRun, System.Generics.Collections.TList.Add, System.SysUtils.Trim, System.SysUtils.TStringHelper.Create/1, System.SysUtils.TStringHelper.IndexOf/2, System.SysUtils.TStringHelper.ToCharArray/0, System.SysUtils.UpperCase/1</para>
     /// <para>Complexity: 32 (cyclomatic, outer body), 129 lines (full implementation)</para>
     /// <para>Reads: FRaw, FLineStarts, FDirs   Writes: FLineStarts, FMasked</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Mask.Blank"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Mask.TextBlockEnd"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.SysUtils.Trim"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.IndexOf"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Mask;
@@ -138,14 +139,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: Copy, Default, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.SysUtils.Trim</para>
+    /// <para>Calls: Copy, Default, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Trim</para>
     /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
     /// <para>Reads: FDirs, FBlocks   Writes: FBlocks</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <seealso cref="System.Generics.Collections.TList.Delete"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BuildBlocks;
@@ -185,6 +186,7 @@ type
     /// <para>Called from: DRagLint.V151.APP.Support.TAppSrc.IsRoutineStart (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.IsTypeBodyStart (DRagLint.V151.APP.Support.pas)</para>
     /// <para>Calls: System.SysUtils.CharInSet/2</para>
     /// <para>Reads: FMasked</para>
+    /// <para>Effect-free (proven)</para>
     /// <seealso cref="System.SysUtils.CharInSet"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
@@ -247,7 +249,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppSrc.FindRoutines (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.ParseRoutine (DRagLint.V151.APP.Support.pas)</para>
     /// <para>Calls: Copy, Default, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.TAppSrc.IsRoutineStart, DRagLint.V151.APP.Support.TAppSrc.IsTypeBodyStart, DRagLint.V151.APP.Support.TAppSrc.NextNonWs, DRagLint.V151.APP.Support.TAppSrc.ParseRoutine, DRagLint.V151.APP.Support.TAppSrc.SkipTypeBody, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetItem, System.SysUtils.CharInSet/2</para>
-    /// <para>Complexity: 28 (cyclomatic, outer body), 69 lines (full implementation)</para>
+    /// <para>Complexity: 27 (cyclomatic, outer body), 67 lines (full implementation)</para>
     /// <para>Reads: FToks, FMasked, FRoutines</para>
     /// <para>Recursive</para>
     /// <para>Mutates: AIdx (var)</para>
@@ -264,7 +266,7 @@ type
     /// <param name="ARaw">The source text as read from disk.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogHits (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2Unit.Read (DRagLint.V152.APP2.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.APP.Support.TAppSrc.BuildBlocks, DRagLint.V151.APP.Support.TAppSrc.BuildTokens, DRagLint.V151.APP.Support.TAppSrc.FindRoutines, DRagLint.V151.APP.Support.TAppSrc.Mask, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FRaw, FDirs, FToks, FRoutines, FBlocks</para>
@@ -284,7 +286,7 @@ type
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ColOf"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -293,14 +295,14 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: Lo + 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.ColOf (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.SectionLines (DRagLint.V152.APP2.Support.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.IsLeftOut (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppSrc.ColOf (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.MaskedDialogHits (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.SectionLines (DRagLint.V152.APP2.Support.pas) (+1 more)</para>
     /// <para>Reads: FLineStarts</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ColOf"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function LineOf(APos: Integer): Integer;
@@ -310,7 +312,7 @@ type
     /// FLineStarts[LineOf(APos) - 1] + 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.CheckProgram (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.WalkReach (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.MakeFinding (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.TApp2Unit.Read (DRagLint.V152.APP2.Support.pas)</para>
     /// <para>Calls: DRagLint.V151.APP.Support.TAppSrc.LineOf</para>
     /// <para>Reads: FLineStarts</para>
     /// <para>Effect-free (proven)</para>
@@ -328,11 +330,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.ProgramSrcHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FBlocks</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <!-- drag-lint:auto END -->
@@ -349,8 +351,8 @@ type
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ColOf"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BranchArch(const ABlock: TAppCondBlock; APos: Integer): TAppArch; static;
@@ -359,11 +361,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FDirs</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <!-- drag-lint:auto END -->
@@ -379,15 +381,15 @@ type
     /// ARoutine.BodyPos, ARoutine.BodyEnd - ARoutine.BodyPos).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.DialogRoutines (DRagLint.V152.APP2.Support.pas)</para>
+    /// <para>Called from: DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.TlsVerificationDisabled (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.WritelnInGuiApp (DRagLint.V151.APP.Support.pas)</para>
     /// <para>Calls: Copy</para>
     /// <para>Reads: FMasked</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildBlocks"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BuildTokens"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ColOf"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BodyOf(const ARoutine: TAppRoutine): string;
@@ -416,14 +418,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.LastDelimiter, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 55 lines (full implementation)</para>
+    /// <para>Calls: Copy, DRagLint.V151.APP.Support.IsIdentChar, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.StrUtils.StartsText, System.SysUtils.LastDelimiter, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
+    /// <para>Complexity: 15 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.IsIdentChar"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure TlsVerificationDisabled(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -441,14 +443,14 @@ type
     /// the path; without an index it stays silent (fail-closed).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, MakeFinding, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.LowerCase/1</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 64 lines (full implementation)</para>
+    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, MakeFinding, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.LowerCase/1</para>
+    /// <para>Complexity: 22 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Contains"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure UiCallInConsoleOrService(const ASrc: TAppSrc; const APath: string;
@@ -461,7 +463,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert.IsAssertWord, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem (+10 more)</para>
+    /// <para>Calls: Copy, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert.IsAssertWord, DRagLint.V151.APP.Support.TAppSrc.BodyOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.GetItem (+12 more)</para>
     /// <para>Complexity: 16 (cyclomatic, outer body), 85 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
@@ -496,13 +498,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: DRagLint.V151.APP.Support.MakeFinding, System.Generics.Collections.TList.Add</para>
+    /// <para>Calls: ContainsStr, ContainsText, Copy, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.DeclaredHere, DRagLint.V151.APP.Support.TAppChecks.WeakCipher.IsImport, EndsText, InBody, PosEx, StartsText, System.Generics.Collections.TList.Add</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.WeakCipher.DeclaredHere"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.WeakCipher.IsImport"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.AsmWithoutWin64Variant"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.ContractUnitDeclaresClass"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppChecks.DunitxTestWithoutAssert"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WeakCipher(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -513,14 +515,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BranchArch, DRagLint.V151.APP.Support.TAppSrc.Enclosing, DRagLint.V151.APP.Support.TAppSrc.HasX64Directive, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 36 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V151.APP.Support.IsLeftOut, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BranchArch, DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside, DRagLint.V151.APP.Support.TAppSrc.Enclosing, DRagLint.V151.APP.Support.TAppSrc.HasX64Directive, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 37 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.APP.Support.IsLeftOut"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BranchArch"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.ChoosesArchInside"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
-    /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.HasX64Directive"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure AsmWithoutWin64Variant(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
@@ -533,14 +535,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
-    /// <para>Calls: AProgramHasConsole, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 38 lines (full implementation)</para>
+    /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.IsLeftOut, DRagLint.V151.APP.Support.IsOwnRoutineAt, DRagLint.V151.APP.Support.MakeFinding, DRagLint.V151.APP.Support.TAppSrc.BodyOf, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Math.Max/2, System.Math.Min/2, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+    /// <para>Complexity: 27 (cyclomatic, outer body), 54 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.APP.Support.IsLeftOut"/>
+    /// <seealso cref="DRagLint.V151.APP.Support.IsOwnRoutineAt"/>
     /// <seealso cref="DRagLint.V151.APP.Support.MakeFinding"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.BodyOf"/>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure WritelnInGuiApp(const ASrc: TAppSrc; const APath: string; const AProgramHasConsole: TProgramConsoleProbe;
@@ -552,10 +554,11 @@ type
 /// <returns>The file text; '' when it cannot be read.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogLines (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
-/// <para>Returns: TFile.ReadAllText(APath); ''</para>
+/// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas), DRagLint.V152.APP2.Support.MaskedDialogHits (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas), DRagLint.V152.APP2.Support.TApp2Unit.Read (DRagLint.V152.APP2.Support.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1</para>
+/// <para>Returns: TSourceFile.ReadAllText(APath); ''</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadAppSource(const APath: string): string;
@@ -571,10 +574,9 @@ function ReadAppSource(const APath: string): string;
 /// does not count. A conditional {$APPTYPE CONSOLE} counts, a conditional {$APPTYPE GUI} does not (some build
 /// has a console), and AllocConsole / AttachConsole in the program source always counts.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ProgramConsoleProbe (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.ProgramConsoleProbe (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: ProgramSrcHasConsole(Src, Dproj, APlatform, AConfig)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.V151.APP.Support.ProgramSrcHasConsole"/>
 /// <seealso cref="DRagLint.V151.APP.Support.ReadAppSource"/>
 /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Create"/>
@@ -596,13 +598,13 @@ function ProjectHasConsole(const AProjectFile, APlatform, AConfig: string): Bool
 /// directives, never comments or strings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.APP.Support.ProjectHasConsole (DRagLint.V151.APP.Support.pas), DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService (DRagLint.V151.APP.Support.pas), DRagLint.V152.APP2.Support.TApp2CrossUnit.Run (DRagLint.V152.APP2.Support.pas)</para>
-/// <para>Calls: DRagLint.V151.APP.Support.DprojConsoleTarget, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem</para>
+/// <para>Calls: DRagLint.V151.APP.Support.DprojConsoleTarget, DRagLint.V151.APP.Support.TAppSrc.Enclosing, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
 /// <para>Returns: DprojConsoleTarget(ADproj, APlatform, AConfig); True; False</para>
 /// <seealso cref="DRagLint.V151.APP.Support.DprojConsoleTarget"/>
 /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Enclosing"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+/// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+/// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, AConfig: string): Boolean;
@@ -610,6 +612,7 @@ function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, ACon
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
@@ -690,12 +693,12 @@ end;
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '_']);
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function MakeFinding(const ASrc: TAppSrc; const APath, ARule, ASeverity, AMessage: string; AStart, AEnd: Integer): TLintFinding;

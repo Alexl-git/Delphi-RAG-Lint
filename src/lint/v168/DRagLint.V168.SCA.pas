@@ -107,7 +107,7 @@ function ScaParamNames(const AArgs: TTSNode): TArray<TTSNode>;
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Core.Encoding

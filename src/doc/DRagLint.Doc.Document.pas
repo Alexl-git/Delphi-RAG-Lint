@@ -39,15 +39,15 @@ type
   /// managed fence, so HasManagedBlock is False for it and a batch run would
   /// otherwise have silently STOPPED removing decayed blocks.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.Document.pas), DRagLint.CLI.DocActionWord (DRagLint.CLI.pas)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.Support.pas), declaration (DRagLint.Doc.Document.pas), DRagLint.CLI.Support.DocActionWord (DRagLint.CLI.Support.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocumentAction = (daCreated, daExtended, daUnchanged, daNotFound, daRemoved);
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.HasManagedBlock (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildFor/10 (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildFor/2 (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Doc.Document, DRagLint.Lint.DocRules</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas) ?, [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Batch.HasManagedBlock (DRagLint.Doc.Batch.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildFor/10 (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildFor/2 (DRagLint.Doc.Document.pas) ?, [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas) ?, [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocumentResult = record
@@ -65,8 +65,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Lint.DocRules</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), [drag-lint]DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Lint.DocRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocumenter = class
@@ -115,7 +115,7 @@ type
     /// iterating actual resolved rows (e.g. one per overload) should call
     /// BuildForSymbol directly instead (see its remarks).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.Doc.Document.TDocumenter.BuildFor/2 (DRagLint.Doc.Document.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas), DRagLint.Doc.Document.TDocumenter.BuildFor/2 (DRagLint.Doc.Document.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Doc.Document.TDocumenter.BuildForSymbol</para>
     /// <para>Returns: Default(TDocumentResult)</para>
     /// <para>Overload 1 of 2</para>
@@ -183,15 +183,15 @@ type
     /// ASym.QualifiedName.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas), DRagLint.Doc.Document.TDocumenter.BuildFor/10 (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc (DRagLint.Lint.DocRules.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.CommentLinesContain, DRagLint.Doc.Document.CommentLinesEqual, DRagLint.Doc.Document.CommentLinesIndentEqual, DRagLint.Doc.Document.CommentRunStartAbove, DRagLint.Doc.Document.DlMarkerRunStart, DRagLint.Doc.Document.ExtractSourceSpan, DRagLint.Doc.Document.FindDocRegionAbove (+38 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.CommentLinesContain, DRagLint.Doc.Document.CommentLinesEqual, DRagLint.Doc.Document.CommentLinesIndentEqual, DRagLint.Doc.Document.CommentRunStartAbove, DRagLint.Doc.Document.DlMarkerRunStart, DRagLint.Doc.Document.ExtractSourceSpan (+38 more)</para>
     /// <para>Returns: Default(TDocumentResult)</para>
-    /// <para>Complexity: 38 (cyclomatic, outer body), 611 lines (full implementation)</para>
+    /// <para>Complexity: 39 (cyclomatic, outer body), 620 lines (full implementation)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Doc.Document.CommentLinesContain"/>
     /// <seealso cref="DRagLint.Doc.Document.CommentLinesEqual"/>
-    /// <seealso cref="DRagLint.Doc.Document.CommentLinesIndentEqual"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function BuildForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;
@@ -213,7 +213,7 @@ type
     /// <returns>The parsed on-disk doc (Default/empty when AHasDoc is False).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Doc.Document.TDocumenter.ExistingDocForSymbol</para>
     /// <para>Returns: Default(TParsedDoc); ExistingDocForSymbol(AStore, ASym, AFound, AHasDoc)</para>
     /// <para>Mutates: ASym (out), AFound (out), AHasDoc (out)</para>
@@ -241,7 +241,7 @@ type
     /// convrules-editor, 2026-09-29). BuildForSymbol is the matching writer.
     /// Reads only; writes nothing.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.ExistingDocFor (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift (DRagLint.Lint.DocRules.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.ExistingDocFor (DRagLint.Doc.Document.pas), DRagLint.Lint.DocRules.TDocLintRules.DocDriftPart (DRagLint.Lint.DocRules.pas), DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift (DRagLint.Lint.DocRules.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Doc.Document.FindDocRegionAbove, DRagLint.Doc.Document.LoadExistingDocFile, DRagLint.Doc.Document.RegionGluedToCode, DRagLint.Doc.Document.SharesDeclLine, DRagLint.Parser.DocComments.TDocCommentParser.Dispatch, TDocCommentKind</para>
     /// <para>Returns: Default(TParsedDoc); TDocCommentParser.Dispatch(Region)</para>
     /// <para>Mutates: AFound (out), AHasDoc (out)</para>
@@ -275,7 +275,7 @@ function ExistingDocFileReads: string;
 /// <remarks>
 /// 1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas)</para>
 /// <para>Calls: System.SysUtils.FreeAndNil</para>
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
@@ -289,9 +289,10 @@ procedure ResetExistingDocMemo;
 /// finds nothing). It used to run ONLY at finalization, so an in-process host (DLTester) got the note at its own
 /// exit instead of in the Run's stderr. Not thread-safe against a Run in flight (one Run at a time).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas), DRagLint.Doc.Document.finalization (DRagLint.Doc.Document.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2, Writeln</para>
+/// <para>Called from: DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas), DRagLint.Doc.Document.finalization (DRagLint.Doc.Document.pas)</para>
+/// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2, Writeln</para>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportSkippedCallers;

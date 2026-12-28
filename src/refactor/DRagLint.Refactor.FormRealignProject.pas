@@ -741,7 +741,7 @@ function EnlargeForm(const pForm: TVisualForm; const pProp: string; pPixels: Int
 begin
   if pPixels = 0 then
     Exit(True);
-  for var I:= 0 to High(pPlan.Changes) do  // dl:ok index-loop-to-for-in@3937 -- REVIEWED 2026-12-28 FORMS311: the element is changed in the array
+  for var I:= 0 to High(pPlan.Changes) do
     if (pPlan.Changes[I].Key = '') and SameText(pPlan.Changes[I].Prop, pProp) then
     begin
       Inc(pPlan.Changes[I].NewValue, pPixels);

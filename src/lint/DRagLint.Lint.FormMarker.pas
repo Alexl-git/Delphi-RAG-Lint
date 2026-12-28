@@ -42,7 +42,7 @@ uses
   System.StrUtils,
   System.Math,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding,
   DRagLint.Core.FormText,
   DRagLint.Lint.ProjectChecks.Parse;

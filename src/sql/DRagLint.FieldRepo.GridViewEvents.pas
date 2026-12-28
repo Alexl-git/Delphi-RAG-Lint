@@ -28,8 +28,8 @@ type
   /// <summary>A view event DL reads and writes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.EventGen.KnownColumnEvents (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridColumnEvents.FindColumnEventType (DRagLint.FieldRepo.GridColumnEvents.pas), DRagLint.FieldRepo.GridViewEvents.FindViewEventType (DRagLint.FieldRepo.GridViewEvents.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridColumnEvents, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents</para>
+  /// <para>Used by: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.EventGen.KnownColumnEvents (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridColumnEvents.FindColumnEventType (DRagLint.FieldRepo.GridColumnEvents.pas), DRagLint.FieldRepo.GridViewEvents.FindViewEventType (DRagLint.FieldRepo.GridViewEvents.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridColumnEvents, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents, DRagLint.FieldRepo.ServerEvents</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrViewEventType = record
@@ -201,6 +201,7 @@ function ViewEventHandlerSuffix(const pEvent: string): string;
 /// <para>Calls: Default, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pType (out)</para>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): Boolean;
@@ -210,7 +211,7 @@ function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): B
 /// <returns>The names in order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDatasetEvent (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas) (+1 more)</para>
 /// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
@@ -239,8 +240,9 @@ function HasViewEvents(pConn: TFDConnection): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadViewEventRows (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridReadPlan.PlanGridViewEvents (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.HasViewEvents</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.Sql.WideBind.OpenWide</para>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadViewEvents(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrViewEvent>;
@@ -258,6 +260,7 @@ function LoadViewEvents(pConn: TFDConnection; const pFormName, pViewName: string
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.CellValues"/>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.IndexOfEvent"/>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.RowText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DiffViewEvents(const pRead: TArray<TFrViewEvent>; const pAssigned: TArray<string>;

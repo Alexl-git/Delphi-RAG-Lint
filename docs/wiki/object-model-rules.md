@@ -14,7 +14,7 @@ or `"enabled"` in the config.
 | `default-parameter` | ON | A parameter with a default value (style) |
 | `trivial-accessor` | ON | A getter that only returns a field, a setter that only assigns one, named by a property of the same class (non-virtual) |
 | `unneeded-forward-declaration` | OFF since 2.9 | `TFoo = class;` / `interface;` whose full declaration follows in the same type block with no mention of the name between them; since 2.8 also `forward` at a routine, see [[rtl-result-discarded]] |
-| `legacy-tlist` | ON | Items of a non-generic `TList` / `TObjectList` read through `T(L[i])`, `T(L.Items[i])`, `T(L.First)` or `as T` |
+| `legacy-tlist` | ON | Items of a non-generic `TList` / `TObjectList` read through `T(L[i])`, `T(L.Items[i])`, `T(L.First)` or `as T`; one finding per list and unit with the number of casts (2.11) |
 | `legacy-stack-queue` | OFF | `T(S.Pop)` / `Peek` / `Extract` on a non-generic stack or queue |
 
 `noreturn-returns` is not added: the compiler already reports W1080 for a noreturn routine that can return.

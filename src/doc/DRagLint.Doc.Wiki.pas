@@ -80,15 +80,15 @@ type
       /// can never disagree about which rows are candidates.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Doc.Wiki.TWikiParser.Walk (DRagLint.Doc.Wiki.pas), DRagLint.Hover.Renderer.WikiIndicatorLines (DRagLint.Hover.Renderer.pas)</para>
-      /// <para>Calls: Pos, System.SysUtils.LowerCase/1</para>
-      /// <para>Returns: (ARaw &lt;&gt; '') and (Pos(WIKI_MARK, LowerCase(ARaw)) &gt; 0)</para>
-      /// <para>Pure</para>
+      /// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
+      /// <para>Returns: (ARaw &lt;&gt; '') and (LowerCase(ARaw).Contains(WIKI_MARK))</para>
+      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
       /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.CompareRanked"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.ContainsWholeWord"/>
       /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.IsMarkupOnly"/>
-      /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.MatchScore"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function HasMarker(const ARaw: string): Boolean; static;

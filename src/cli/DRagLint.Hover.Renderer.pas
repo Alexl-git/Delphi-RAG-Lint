@@ -28,13 +28,12 @@ uses
 /// under the header, as the md card falls back to the signature.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.CLI.Hover.RenderHoverPlain (DRagLint.CLI.Hover.pas)</para>
-/// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, System.SysUtils.Trim, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 79 lines (full implementation)</para>
-/// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
-/// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.StripTopics"/>
+/// <para>Calls: DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverDocLines, DRagLint.Hover.Renderer.HoverHeaderName, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <seealso cref="DRagLint.Hover.Renderer.HasAnyParamDescription"/>
+/// <seealso cref="DRagLint.Hover.Renderer.HoverDocLines"/>
 /// <seealso cref="DRagLint.Hover.Renderer.HoverHeaderName"/>
-/// <seealso cref="DRagLint.Hover.Renderer.UnescapeJsonText"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderHoverPlain(const ASym: TSymbol; const ADoc: TParsedDoc; const ADeclaredType: string = ''): string;
@@ -68,13 +67,13 @@ function RenderHoverPlain(const ASym: TSymbol; const ADoc: TParsedDoc; const ADe
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.CLI.Hover.RenderHoverMarkdown (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.RenderSignatureParamsMarkdown, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.Doc.CoveredBy.HoverFact, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.RenderSignatureParamsMarkdown, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 142 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
+/// <seealso cref="DRagLint.Doc.CoveredBy.HoverFact"/>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
 /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.StripTopics"/>
-/// <seealso cref="DRagLint.Hover.Renderer.HasAnyParamDescription"/>
-/// <seealso cref="DRagLint.Hover.Renderer.HoverHeaderName"/>
-/// <seealso cref="DRagLint.Hover.Renderer.RenderSignatureParamsMarkdown"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderHoverMarkdown(const ASym: TSymbol; const ADoc: TParsedDoc; const AReturnRhs: TArray<string> = nil; const AFactLines: TArray<string> = nil;
@@ -85,7 +84,7 @@ function RenderHoverMarkdown(const ASym: TSymbol; const ADoc: TParsedDoc; const 
 /// <returns><!-- drag-lint:auto type -->string</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas) ?, DRagLint.CLI.Hover.RenderHoverJson (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas) ?</para>
+/// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas) ?, DRagLint.CLI.Hover.RenderHoverJson (DRagLint.CLI.Hover.pas)</para>
 /// <para>Calls: DRagLint.Core.Model.DocFormatToStr, DRagLint.Core.Model.JsonEscape, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
 /// <para>Overload 1 of 2</para>
 /// <para>Directives: overload</para>
@@ -122,8 +121,8 @@ function RenderSignatureParamsMarkdown(const ASignature: string): string;
   /// const/var/out modifier (if any), the parameter name, and its type text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.FlowChecks, DRagLint.Hover.Renderer, DRagLint.V154.ParamModes</para>
+  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.DeclaredOnlyReads (DRagLint.Diagnostics.DeadCodeChecks.pas), DRagLint.Diagnostics.FlowChecks.IsUntypedConst (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TakesArguments (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Hover.Renderer, DRagLint.Lint.FormatSettingsWrites, DRagLint.Lint.ReadNeverAssigned, DRagLint.V154.ParamModes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
 type
@@ -209,7 +208,7 @@ type
 /// <returns>One TParamPart per parameter name, in declaration order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TMethodArgModes.MethodMode (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.BuildHoverModel (DRagLint.Hover.Renderer.pas), DRagLint.V154.ParamModes.V154ParamsOf (DRagLint.V154.ParamModes.pas)</para>
+/// <para>Called from: DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.DeclaredOnlyReads (DRagLint.Diagnostics.DeadCodeChecks.pas), DRagLint.Diagnostics.FlowChecks.EveryMethodSets (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.MakeParamModeLookup (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.ModeOf (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check (DRagLint.Diagnostics.FlowChecks.pas) (+6 more)</para>
 /// <para>Calls: Copy, DRagLint.Hover.Renderer.LastTopLevelColon, DRagLint.Hover.Renderer.SplitTopLevel, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.StartsText, System.SysUtils.Trim</para>
 /// <para>Returns: Parts.ToArray</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 69 lines (full implementation)</para>
@@ -260,17 +259,18 @@ function BuildHoverModel(const ASym: TSymbol; const ADoc: TParsedDoc; const AUni
 /// <returns>A single-line JSON object string.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DRagLint.Core.Model.JsonEscape, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: DRagLint.Core.Model.JsonEscape, DRagLint.Doc.CoveredBy.HoverFact, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Pure</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 89 lines (full implementation)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
+/// <seealso cref="DRagLint.Doc.CoveredBy.HoverFact"/>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <seealso cref="System.SysUtils.IntToStr"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderHoverJson(const AModel: THoverModel; const AFactLines: TArray<string>): string; overload;
@@ -279,7 +279,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Generics.Collections
   , DRagLint.Doc.CoveredBy

@@ -1,6 +1,6 @@
 program ClaimsB;
 
-{$APPTYPE CONSOLE}
+{ no console program: one may declare its routines itself (dpr-declares-routine, 2.11) }
 
 uses
   System.SysUtils,

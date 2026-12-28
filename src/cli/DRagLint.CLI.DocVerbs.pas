@@ -110,7 +110,6 @@ uses
   , DRagLint.Lint.Linter
   , DRagLint.Lint.ExceptionUnitWriter { exceptions-sync: the managed block in the exceptions unit }
   , DRagLint.Project.OwnRoots
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.TextEdit
   , DRagLint.Doc.Facts
   , DRagLint.Doc.Document
@@ -585,7 +584,11 @@ begin
   end;
 
   if Length(AEdits) = 0 then Writeln(Format('stripped: 0 tags, 0 blocks%s (nothing to strip)', [ALocSuffix]))
-  else if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(AEdits)); Writeln(Format('stripped: %d tags, %d blocks%s -- pass --apply to write', [ATagsRemoved, ABlocksRemoved, ALocSuffix])); end
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun(AEdits));
+    Writeln(Format('stripped: %d tags, %d blocks%s -- pass --apply to write', [ATagsRemoved, ABlocksRemoved, ALocSuffix]));
+  end
   else Writeln(Format('stripped: %d tags, %d blocks%s%s', [ATagsRemoved, ABlocksRemoved, ALocSuffix, IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
   Result:= 0;
 end;
@@ -633,7 +636,11 @@ begin
       Res.Edits, Applied, ' in ' + AArgs.DocUnit));
   end;
 
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
@@ -647,7 +654,8 @@ begin
   // --stubs flips the facts-only default: on = keep pure all-TODO creates too.
   Opts.Stubs:= AArgs.DocStubs;
   Opts.IncludeSeeAlso:= AArgs.DocSeeAlso; // ADF T4: --seealso opts in <seealso> crefs.
-  Opts.IncludeSince:= AArgs.DocSince; Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
+  Opts.IncludeSince:= AArgs.DocSince;
+  Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
   Opts.ExtraStores:= OpenExtraStores(AArgs); // multi-db: other resolved --db's searched for callers.
   Opts.MaxReturnCases:= LoadDocMaxReturnCases; // Task 10: manifest docs.max_return_cases cap (default 20 on any load failure).
   Opts.MaxCallers:= LoadDocMaxCallers; // ADP1 T1: manifest docs.max_callers cap (default 5 on any load failure).
@@ -725,7 +733,11 @@ begin
   end;
 
   if Length(Res.Edits) = 0 then Writeln(Format('doc: %d public decl(s), nothing to document', [Res.DeclCount]))
-  else if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(Res.Edits)); Writeln(Format('doc: %d/%d decl(s), %d edit(s) -- pass --apply to write', [Res.DocCount, Res.DeclCount, Length(Res.Edits)])); end
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun(Res.Edits));
+    Writeln(Format('doc: %d/%d decl(s), %d edit(s) -- pass --apply to write', [Res.DocCount, Res.DeclCount, Length(Res.Edits)]));
+  end
   else Writeln(Format('doc: %d/%d decl(s) documented, %d edit(s) applied%s', [Res.DocCount, Res.DeclCount, Length(Res.Edits), IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
   // ADP1 T2: report the trivial-accessor skip count (0 = filter found nothing to
   // skip, or --include-accessors disabled it -- either way, nothing to print).
@@ -819,7 +831,11 @@ begin
   end;
 
   if Length(ARes.Edits) = 0 then Writeln(Format('doc: %d public decl(s), nothing to document', [ARes.DeclCount]))
-  else if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(ARes.Edits)); Writeln(Format('doc: %d/%d decl(s), %d edit(s) -- pass --apply to write', [ARes.DocCount, ARes.DeclCount, Length(ARes.Edits)])); end
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun(ARes.Edits));
+    Writeln(Format('doc: %d/%d decl(s), %d edit(s) -- pass --apply to write', [ARes.DocCount, ARes.DeclCount, Length(ARes.Edits)]));
+  end
   else Writeln(Format('doc: %d/%d decl(s) documented, %d edit(s) applied%s', [ARes.DocCount, ARes.DeclCount, Length(ARes.Edits), IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
   // ADP1 T2: report the trivial-accessor skip count (shared by document --project / document-all).
   if ARes.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [ARes.AccessorsSkipped]));
@@ -854,7 +870,11 @@ var
   Opts : TDocBatchOptions;
   Res  : TDocBatchResult ;
 begin
-  if not TFile.Exists(AArgs.ProjectPath) then begin Writeln(Format('Project file not found: %s', [AArgs.ProjectPath])); Exit(2); end;
+  if not TFile.Exists(AArgs.ProjectPath) then
+  begin
+    Writeln(Format('Project file not found: %s', [AArgs.ProjectPath]));
+    Exit(2);
+  end;
 
   // v(ADP3 T3d2 D7, folded-in minor 4): --strip's engine path never queries
   // the store here either -- TDocBatch.DocumentProject resolves its file
@@ -868,7 +888,11 @@ begin
   // specific extension, citing a --reindex interaction as the obstacle;
   // re-examined and that interaction does not exist -- the two are
   // independent, so the extension is safe and is applied here.)
-  if (not AArgs.DocStrip) and (not FileExists(AArgs.DbPath)) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if (not AArgs.DocStrip) and (not FileExists(AArgs.DbPath)) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
 
   // ADP1: Step 1 (if --reindex + --apply): reindex BEFORE document to ensure
   // --apply works on current line numbers. INCREMENTAL index auto-detects
@@ -906,7 +930,8 @@ begin
   Opts.Stubs:= AArgs.DocStubs;
   Opts.Strip:= AArgs.DocStrip; // v(ADP3 T2): --strip removes engine output instead.
   Opts.IncludeSeeAlso:= AArgs.DocSeeAlso; // ADF T4: --seealso opts in <seealso> crefs.
-  Opts.IncludeSince:= AArgs.DocSince; Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
+  Opts.IncludeSince:= AArgs.DocSince;
+  Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
   Opts.ExtraStores:= OpenExtraStores(AArgs); // multi-db: other resolved --db's searched for callers.
   Opts.MaxReturnCases:= LoadDocMaxReturnCases; // Task 10: manifest docs.max_return_cases cap (default 20 on any load failure).
   Opts.MaxCallers:= LoadDocMaxCallers; // ADP1 T1: manifest docs.max_callers cap (default 5 on any load failure).
@@ -967,7 +992,11 @@ begin
   Result:= CheckDocStripStubsConflict(AArgs); // v(ADP3 T2)
   if Result <> 0 then Exit;
 
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
@@ -981,7 +1010,8 @@ begin
   Opts.Stubs:= AArgs.DocStubs;
   Opts.Strip:= AArgs.DocStrip; // v(ADP3 T2): --strip removes engine output instead.
   Opts.IncludeSeeAlso:= AArgs.DocSeeAlso; // ADF T4: --seealso opts in <seealso> crefs.
-  Opts.IncludeSince:= AArgs.DocSince; Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
+  Opts.IncludeSince:= AArgs.DocSince;
+  Opts.BaseDir:= AArgs.DocBaseDir; // ADF T5: --since opts in the git <since> date.
   Opts.ExtraStores:= OpenExtraStores(AArgs); // multi-db: other resolved --db's searched for callers.
   Opts.MaxReturnCases:= LoadDocMaxReturnCases; // Task 10: manifest docs.max_return_cases cap (default 20 on any load failure).
   Opts.MaxCallers:= LoadDocMaxCallers; // ADP1 T1: manifest docs.max_callers cap (default 5 on any load failure).
@@ -1087,10 +1117,18 @@ var
   SymStartLines : TArray<Integer>  ;
 begin
   Syms:= AStore.FindSymbolsByQualifiedName(AArgs.QName);
-  if Length(Syms) = 0 then begin Writeln(Format('symbol not found: %s', [AArgs.QName])); Exit(1); end;
+  if Length(Syms) = 0 then
+  begin
+    Writeln(Format('symbol not found: %s', [AArgs.QName]));
+    Exit(1);
+  end;
 
   Path:= AStore.GetFilePath(Syms[0].FileId);
-  if (Path = '') or (not TFile.Exists(Path)) then begin Writeln(Format('symbol not found: %s', [AArgs.QName])); Exit(1); end;
+  if (Path = '') or (not TFile.Exists(Path)) then
+  begin
+    Writeln(Format('symbol not found: %s', [AArgs.QName]));
+    Exit(1);
+  end;
 
   // v(ADP3 T3j review round 1): every symbol's StartLine in Path, sorted
   // ascending -- byte-for-byte the same preparation TDocumenter.ExistingDocFor
@@ -1145,7 +1183,11 @@ begin
     // its edits twice is what corrupted live source.
     AlreadySeen:= False;
     for K:= 0 to High(SeenLo) do
-      if (SeenLo[K] = RegionLo) and (SeenHi[K] = RegionHi) then begin AlreadySeen:= True; Break; end;
+      if (SeenLo[K] = RegionLo) and (SeenHi[K] = RegionHi) then
+      begin
+        AlreadySeen:= True;
+        Break;
+      end;
     if AlreadySeen then Continue;
     SeenLo:= SeenLo + [RegionLo];
     SeenHi:= SeenHi + [RegionHi];
@@ -1326,7 +1368,11 @@ begin
     Writeln('ERROR: --only-stale is a batch refresh: use it with --unit, --project or document-all, not --qname.');
     Exit(2);
   end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
@@ -1356,7 +1402,11 @@ begin
       AArgs.DocSince, AArgs.DocBaseDir, OpenExtraStores(AArgs), LoadDocMaxReturnCases, LoadDocMaxCallers,
       LoadDocComplexityMin);
   end;
-  if Res.Action = DRagLint.Doc.Document.daNotFound then begin Writeln(Format('symbol not found: %s', [AArgs.QName])); Exit(1); end;
+  if Res.Action = DRagLint.Doc.Document.daNotFound then
+  begin
+    Writeln(Format('symbol not found: %s', [AArgs.QName]));
+    Exit(1);
+  end;
   { 152b DOCU: as DoDocumentUnit -- facts read from a callee file rewritten since indexing are refused. }
   var StaleQ: TArray<string>:= StaleFactSources(Store, Res.FilePath);
   if Length(StaleQ) > 0 then Exit(ReportStaleFactSources(StaleQ, AArgs.DbPath));
@@ -1434,7 +1484,11 @@ begin
 
   if Res.Refused <> '' then Writeln('doc: ' + Res.Refused) // E-DOC-REFUSE: unchanged on purpose, not "up to date"
   else if Res.Action = DRagLint.Doc.Document.daUnchanged then Writeln('doc: up to date (no change)')
-  else if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(Res.Edits)); Writeln(Format('doc: %d edit(s) -- pass --apply to write', [Length(Res.Edits)])); end
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun(Res.Edits));
+    Writeln(Format('doc: %d edit(s) -- pass --apply to write', [Length(Res.Edits)]));
+  end
   else Writeln(Format(
       'doc: %s -- %d edit(s) applied%s',
       // v(ADP3 T3k, register D1): the human sentence is built HERE, separately
@@ -1545,7 +1599,11 @@ begin
   if LibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + LibWhy);
 
   var Own: TOwnRoots:= TOwnRoots.Load(LintAnchorDir(AArgs, ProjectDb));
-  if Own.Error <> '' then begin EmitStatusLine(AArgs, 'ERROR: ' + Own.Error); Exit(2); end;
+  if Own.Error <> '' then
+  begin
+    EmitStatusLine(AArgs, 'ERROR: ' + Own.Error);
+    Exit(2);
+  end;
 
   { Same scope decisions as lint-all, in the same order: exclude_paths first,
     then ownership. A vendored tree's raise messages are not this project's
@@ -1792,15 +1850,31 @@ var
   Findings: TArray<TDocDriftFinding>  ;
   F       : TDocDriftFinding          ;
 begin
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint doc-drift --qname X --db PATH [--json]'); Exit(2); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint doc-drift --qname X --db PATH [--json]');
+    Exit(2);
+  end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2); // stale schema: 2 like every bad --db -- 1 is reserved for an EMPTY answer
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
   Doc:= DRagLint.Doc.Document.TDocumenter.ExistingDocFor(Store, AArgs.QName, Sym, Found, HasDoc);
-  if not Found then begin ReportNotFound(AArgs, Format('symbol not found: %s', [AArgs.QName])); Exit(1); end;
-  if not HasDoc then begin ReportNotFound(AArgs, Format('no doc-comment on: %s', [AArgs.QName])); Exit(1); end;
+  if not Found then
+  begin
+    ReportNotFound(AArgs, Format('symbol not found: %s', [AArgs.QName]));
+    Exit(1);
+  end;
+  if not HasDoc then
+  begin
+    ReportNotFound(AArgs, Format('no doc-comment on: %s', [AArgs.QName]));
+    Exit(1);
+  end;
 
   AttachDocDriftLibrary(AArgs);
   Findings:= TDocDrift.Analyze(Store, Sym, Doc);
@@ -2437,7 +2511,11 @@ begin
     out to be, because it asks the same question the reader will ask. }
   var RoundTripped: Boolean:= False;
   for M in TReviewMarkers.Parse(NewLine) do
-    if SameText(M.RuleId, AArgs.FixRule) then begin RoundTripped:= True; Break; end;
+    if SameText(M.RuleId, AArgs.FixRule) then
+    begin
+      RoundTripped:= True;
+      Break;
+    end;
   if not RoundTripped then
   begin
     Writeln(Format('Refusing to write: a dl:ok marker on %s:%d would not parse back ' +
@@ -2497,8 +2575,16 @@ var
   Got   : TSymbolFacts     ;
   Absent: TSymbolFacts     ;
 begin
-  if AArgs.DbPath = '' then begin Writeln('ERROR: doc-facts-selftest requires --db'); Exit(2); end;
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: doc-facts-selftest requires --db');
+    Exit(2);
+  end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
 
   Store:= TSQLiteSymbolStore.Create(AArgs.DbPath);
   Store.Migrate;

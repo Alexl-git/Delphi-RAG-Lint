@@ -115,6 +115,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.DelphiName,
   System.Math,
   System.SysUtils
@@ -156,7 +157,7 @@ end;
 
 function IsIdentChar(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(AChar);
 end;
 
 // The 1-based line ALine1 of APath from disk; '' when the file or line is missing.

@@ -24,8 +24,8 @@ type
   /// place that turns it on.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), [drag-lint]DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.AddDefines (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Facts</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.AddDefines (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas), [drag-lint]DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Project.Facts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectDefine = record
@@ -39,8 +39,8 @@ type
   /// <summary>One `&lt;Import&gt;` of the .dproj.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Facts.pas), DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Facts</para>
+  /// <para>Used by: declaration (DRagLint.Project.Facts.pas), DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Project.Facts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectImport = record
@@ -57,8 +57,8 @@ type
   /// config.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Facts.pas) ?, DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas) ?, DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas) ?, DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas) ?, DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Facts</para>
+  /// <para>Used by: declaration (DRagLint.Project.Facts.pas) ?, DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas) ?, DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas) ?, DRagLint.Project.Facts.ReadProjectFacts (DRagLint.Project.Facts.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Project.Facts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectFacts = record
@@ -89,8 +89,8 @@ type
   /// <summary>A build-time post-processor the report knows how to recognise.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Facts.pas), DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.KnownPostProcessors (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Facts</para>
+  /// <para>Used by: declaration (DRagLint.Project.Facts.pas), DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.Facts.ActivePostProcessors (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.KnownPostProcessors (DRagLint.Project.Facts.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Project.Facts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPostProcessor = record
@@ -124,17 +124,17 @@ type
 /// no macro and its Condition names an active group or none. Macros are never
 /// expanded; paths are reported as written.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind, DRagLint.Project.Facts.PostProcessorNotices (+11 more)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Preprocess.Profile.DprojEffectiveDefines, DRagLint.Preprocess.Profile.DprojGroupChain, DRagLint.Preprocess.Profile.PlatformBuiltins, DRagLint.Project.Facts.AddDefines, DRagLint.Project.Facts.AttrOf, DRagLint.Project.Facts.ConditionIsActive, DRagLint.Project.Facts.GroupBody, DRagLint.Project.Facts.ImportKind (+12 more)</para>
 /// <para>Returns: Default(TProjectFacts)</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 91 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojEffectiveDefines"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.DprojGroupChain"/>
 /// <seealso cref="DRagLint.Preprocess.Profile.PlatformBuiltins"/>
 /// <seealso cref="DRagLint.Project.Facts.AddDefines"/>
-/// <seealso cref="DRagLint.Project.Facts.AttrOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadProjectFacts(const ADprojPath, APlatform, AConfig: string): TProjectFacts;
@@ -145,7 +145,7 @@ function ReadProjectFacts(const ADprojPath, APlatform, AConfig: string): TProjec
 /// <returns>The matching entries of KnownPostProcessors, in table order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoProjectFacts (DRagLint.CLI.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoProjectFacts (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.Facts.PostProcessorNotices (DRagLint.Project.Facts.pas)</para>
 /// <para>Calls: DRagLint.Project.Facts.KnownPostProcessors, System.StrUtils.IndexText, System.StrUtils.StartsText</para>
 /// <seealso cref="DRagLint.Project.Facts.KnownPostProcessors"/>
 /// <seealso cref="System.StrUtils.IndexText"/>

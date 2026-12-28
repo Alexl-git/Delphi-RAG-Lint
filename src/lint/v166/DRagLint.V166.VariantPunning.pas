@@ -50,7 +50,7 @@ type
   /// <remarks>
   /// Stateless; class methods only. A method that has nothing to check returns nil.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V166.VariantPunning.GroupHasOverlap (DRagLint.V166.VariantPunning.pas), DRagLint.V166.VariantPunning.TVrpWalk.Scan (DRagLint.V166.VariantPunning.pas)</para>
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V166.VariantPunning.Overlays (DRagLint.V166.VariantPunning.pas)</para>
   /// <para>Used in units: DRagLint.V151.Dispatch, DRagLint.V166.VariantPunning</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -64,7 +64,7 @@ type
     /// a name step (disjoint anonymous records); False when either path is empty.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V166.VariantPunning.GroupHasOverlap (DRagLint.V166.VariantPunning.pas), DRagLint.V166.VariantPunning.TVrpWalk.Scan (DRagLint.V166.VariantPunning.pas)</para>
+    /// <para>Called from: DRagLint.V166.VariantPunning.Overlays (DRagLint.V166.VariantPunning.pas)</para>
     /// <para>Calls: DRagLint.V166.VariantPunning.IsBranchStep, System.Math.Min/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
@@ -170,7 +170,7 @@ implementation
 uses
   System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
