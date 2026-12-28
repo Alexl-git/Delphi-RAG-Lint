@@ -195,7 +195,7 @@ begin
     Query.Free;
   end;
   var Dialog:= pForm.Find(pDialog);
-  Result:= (Dialog <> nil) and TRegEx.IsMatch(Dialog.ClsName, 'Dialog$|Dlg$', [roIgnoreCase]);
+  Result:= (Dialog <> nil) and TRegEx.IsMatch(Dialog.ClsName, '(?:Open|Save|Colou?r|Font|Print|Printer|Page|File|Folder|Directory|Picture)\w*(?:Dialog|Dlg)$', [roIgnoreCase]);
 end;
 
 { The control or menu of the menu bar whose caption underlines the letter and that does something else; '' when there is none. }
