@@ -19,14 +19,14 @@ t170ai	3	359
 t2i1	3	325
 T4fs16	2	316
 t4fs8	2	314
-t170ag	2	311
+t170ag	3	311
 v171factspeed	1	304
 T4fs19	2	304
 t4fS10	2	289
 v280prec28a	1	288
-ps2508	2	265
+ps2508	3	265
 t5cs2	2	253
-t3s8	2	246
+t3s8	3	246
 t4fs3	2	245
 v290pszero29	alone	242
 dlbattery	2	234
@@ -43,7 +43,7 @@ v270lock27	1	186
 t4fs4	1	186
 v280examples28	1	185
 v280testprojects	1	184
-t3s7	1	178
+t3s7	3	178
 t4fs9	1	178
 hyg	1	176
 t5bs1	1	175
