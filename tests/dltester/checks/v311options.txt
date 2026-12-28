@@ -1,0 +1,31 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311OptionsModelTest.BadNumberIsRefused
+TDLTV311OptionsModelTest.BigGroupHasSubjects
+TDLTV311OptionsModelTest.GroupIsFoundByIdAndName
+TDLTV311OptionsModelTest.GroupLine
+TDLTV311OptionsModelTest.GroupsWithoutHitDisappear
+TDLTV311OptionsModelTest.NoChangeNothingApplied
+TDLTV311OptionsModelTest.OnlyShownRulesAreSwitched
+TDLTV311OptionsModelTest.OnlyTheChangeIsApplied
+@TDLTV311OptionsModelTest.Search
+	.asterisks
+	.few letters scattered in a title
+	.many letters are not looked for in a title
+	.nothing
+	.order of the hits
+	.scattered letters
+	.the other order
+	.two parts
+	.upper case
+@TDLTV311OptionsModelTest.Subject
+	.a key of a dictionary is no secret
+	.credential before form
+	.thread before exception
+	.whole words only
+TDLTV311OptionsPageTest.ListInAWindow
+TDLTV311OptionsStyleTest.CaseRuleKeepsItsUsualForm
+TDLTV311OptionsStyleTest.DefaultsAreSilentProfileReportsAll
+TDLTV311OptionsStyleTest.OneRuleComesBack
+TDLTV311OptionsStyleTest.ProfileIsTheTenRules
+TDLTV311OptionsStyleTest.ProjectKeepsItsOwnOff
