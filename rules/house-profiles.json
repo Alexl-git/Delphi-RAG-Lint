@@ -18,7 +18,7 @@
       }
     },
     "style": {
-      "_why": "The ten rules of pure style that were on by default until 2.10 and are off since 2.11: 28,592 of 69,937 findings on four older code bases, 220 read, all true, none worth a change in a program that runs. This profile switches them on again; every other rule keeps its default.",
+      "_why": "The ten rules of pure style that were on by default until 2.10 and are off since 2.11: 28,592 of 69,926 findings on four older code bases, 220 read, all true, none worth a change in a program that runs. This profile switches them on again; every other rule keeps its default.",
       "enabled": [
         "commented-out-code", "trailing-whitespace", "redundant-begin-end", "collapsible-if", "ifthen-to-if-expression", "manual-min-max",
         "field-name-prefix", "identifier-case-mismatch", "reserved-word-casing", "dfm-default-component-name"
