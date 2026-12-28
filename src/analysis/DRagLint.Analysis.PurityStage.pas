@@ -3467,7 +3467,7 @@ end;
 procedure TPurityRun.SeedOuterLocals(const ARoutine: TSymbol; const ALines: TArray<string>; ABody: TPointerBody);
 begin
   var Up: TSymbol:= SymbolById(ARoutine.ParentId);
-  if (Up.Id <= 0) or not (Up.Kind in ROUTINE_KINDS) then Exit;
+  if (Up.Id <= 0) or (Up.Kind not in ROUTINE_KINDS) then Exit;
   var Outer: TPointerBody:= BodyOf(Up, ALines);
   while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
   begin

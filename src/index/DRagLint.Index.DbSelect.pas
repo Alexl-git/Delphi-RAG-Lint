@@ -19,7 +19,6 @@ uses
   System.SysUtils
   , System.IOUtils
   , DRagLint.Index  .Manifest
-  , DRagLint.Index  .Plan
   , DRagLint.Project.Resolver
   ;
 
@@ -70,6 +69,10 @@ type
   end;
 
 implementation
+
+uses
+  DRagLint.Index.Plan;
+
 
 class function TDbSelect.Resolve(const AManifest: TIndexManifest; const APlatform: string; AResolver: TProjectResolver; ARequireExists: Boolean): TArray<string>;
 var
