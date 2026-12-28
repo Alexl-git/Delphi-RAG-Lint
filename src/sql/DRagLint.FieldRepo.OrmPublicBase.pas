@@ -12,14 +12,24 @@ const
   /// <summary>The base units the server data services need beside those of the row classes.</summary>
   ORM_PUBLIC_SERVICE_UNITS: array [0 .. 3] of string = ('CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage');
 
+  /// <summary>2.11: unit (and file stem) of the routines that check a number for its column and read a DECFLOAT; planned in every form
+  /// when a planned unit names it.</summary>
+  ORM_COLUMN_VALUES_UNIT = 'uMicColumnValues';
+
 /// <summary>The text of one public base unit.</summary>
-/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS.</param>
+/// <param name="pUnit">A name of ORM_PUBLIC_OBJECT_UNITS or ORM_PUBLIC_SERVICE_UNITS, or ORM_COLUMN_VALUES_UNIT.</param>
 /// <returns>The lines of the unit; nil for another name.</returns>
 function OrmPublicUnit(const pUnit: string): TArray<string>;
+
+/// <summary>A generated text as 2.10 wrote it: no number is checked for its column, a DECFLOAT is selected and read as it is.</summary>
+/// <param name="pText">Generated region bodies or members.</param>
+/// <returns>pText without FitBcd, FitSingle, FitDecFloat, DecFloatToBcd and the CAST of a DECFLOAT column.</returns>
+function OrmWithoutColumnValues(const pText: string): string;
 
 implementation
 
 uses
+  System.RegularExpressions,
   System.StrUtils;
 
 const
@@ -1071,9 +1081,202 @@ const
     '',
     'end.'];
 
+  { 2.11 ORM311 }
+  TEXT_MICCOLUMNVALUES: TArray<string> = [
+    'unit uMicColumnValues;',
+    '',
+    '{ Written by drag-lint (repo gen-orm / gen-dataservice / update-orm) when a generated unit uses it, and kept when it exists.',
+    '  FireDAC stores a number its column cannot hold as another one, without an error, and reads a DECFLOAT value Firebird writes with an',
+    '  exponent (1E-7) as digits that mean nothing. The generated Load and Save go through the functions here instead. }',
+    '',
+    'interface',
+    '',
+    'uses',
+    '  Data.DB,',
+    '  Data.FmtBcd,',
+    '  FireDAC.Comp.Client;',
+    '',
+    '/// <summary>A value as a NUMERIC, DECIMAL or INT128 column stores it.</summary>',
+    '/// <param name="pValue">The value.</param>',
+    '/// <param name="pColumn">The column the error names.</param>',
+    '/// <param name="pBits">Size of the integer Firebird keeps for the column: 16, 32, 64 or 128.</param>',
+    '/// <param name="pScale">The digits behind the point.</param>',
+    '/// <returns>pValue rounded to pScale digits, half away from zero, as Firebird rounds.</returns>',
+    '/// <exception cref="ERangeError">The rounded value does not fit into the column.</exception>',
+    'function FitBcd(const pValue: TBcd; const pColumn: string; pBits, pScale: Integer): TBcd;',
+    '',
+    '/// <summary>A value of a FLOAT column.</summary>',
+    '/// <param name="pValue">The value.</param>',
+    '/// <param name="pColumn">The column the error names.</param>',
+    '/// <returns>pValue.</returns>',
+    '/// <exception cref="ERangeError">pValue is a number larger than any FLOAT.</exception>',
+    'function FitSingle(pValue: Double; const pColumn: string): Double;',
+    '',
+    '/// <summary>A value as a DECFLOAT column stores it.</summary>',
+    '/// <param name="pValue">The value.</param>',
+    '/// <param name="pColumn">The column the error names.</param>',
+    '/// <param name="pDigits">The digits of the column: 16 or 34.</param>',
+    '/// <returns>pValue rounded to pDigits significant digits, half away from zero, as Firebird rounds.</returns>',
+    '/// <exception cref="ERangeError">The rounded value has more than 60 digits before or behind the point; FireDAC writes a longer text',
+    '/// behind the end of its buffer.</exception>',
+    'function FitDecFloat(const pValue: TBcd; const pColumn: string; pDigits: Integer): TBcd;',
+    '',
+    '/// <summary>The value of a DECFLOAT column that was selected as text.</summary>',
+    '/// <param name="pField">The field, CAST(.. AS VARCHAR(42)) in the query.</param>',
+    '/// <returns>The value; 0 when the column is NULL.</returns>',
+    '/// <exception cref="ERangeError">A TBcd cannot hold the value: more than 60 digits before or behind the point, NaN or infinity.</exception>',
+    'function DecFloatToBcd(pField: TField): TBcd;',
+    '',
+    '/// <summary>Clears the status object FireDAC keeps for the conversions of a Firebird connection. FireDAC does not do it itself: after',
+    '/// one value it could not convert every later statement of the connection fails with the same message.</summary>',
+    '/// <param name="pDataBase">The connection; one that is closed or no Firebird connection is left alone.</param>',
+    'procedure ClearClientError(pDataBase: TFDCustomConnection);',
+    '',
+    'implementation',
+    '',
+    'uses',
+    '  System.SysUtils,',
+    '  System.Math,',
+    '  FireDAC.Stan.Consts,',
+    '  FireDAC.Phys.IBCli,',
+    '  FireDAC.Phys.IBWrapper;',
+    '',
+    'const',
+    '  { FireDAC converts a TBcd in a buffer of 64 characters: sign, "0." and the end leave these }',
+    '  MAX_DIGITS = 60;',
+    '',
+    'type',
+    '  { reaches the function IStatus::init, which FireDAC declares as a plain pointer }',
+    '  TClientStatus = class(IStatus)',
+    '  public',
+    '    class procedure Clear(pStatus: IStatus); static;',
+    '  end;',
+    '',
+    'class procedure TClientStatus.Clear(pStatus: IStatus);',
+    'type',
+    '  TInit = procedure(pThis: IStatus); cdecl;',
+    'begin',
+    '  TInit(StatusVTable(pStatus.vTable).init)(pStatus);',
+    'end;',
+    '',
+    'procedure ClearClientError(pDataBase: TFDCustomConnection);',
+    'var',
+    '  Status: IStatus;',
+    'begin',
+    '  if not pDataBase.Connected or not SameText(pDataBase.ActualDriverID, S_FD_FBId) then',
+    '    Exit;',
+    '  Status:= TIBDatabase(pDataBase.CliObj).IStatus;',
+    '  { a client library before Firebird 4 has none }',
+    '  if Assigned(Status) then',
+    '    TClientStatus.Clear(Status);',
+    'end;',
+    '',
+    '{ the largest number of a column, as text; pNegative: its smallest one }',
+    'function Limit(pBits, pScale: Integer; pNegative: Boolean): TBcd;',
+    'var',
+    '  Digits: string;',
+    'begin',
+    '  case pBits of',
+    '    16: Digits:= ''3276'';',
+    '    32: Digits:= ''214748364'';',
+    '    64: Digits:= ''922337203685477580'';',
+    '  else',
+    '    Digits:= ''17014118346046923173168730371588410572'';',
+    '  end;',
+    '  Digits:= (Digits + (if pNegative then ''8'' else ''7'')).PadLeft(pScale + 1, ''0'');',
+    '  Digits:= Digits.Insert(Digits.Length - pScale, ''.'');',
+    '  Result:= StrToBcd((if pNegative then ''-'' else '''') + Digits, TFormatSettings.Invariant);',
+    'end;',
+    '',
+    'function FitBcd(const pValue: TBcd; const pColumn: string; pBits, pScale: Integer): TBcd;',
+    'begin',
+    '  Result:= if BcdScale(pValue) > pScale then BCDRoundTo(pValue, -pScale) else pValue;',
+    '  if (BcdCompare(Result, Limit(pBits, pScale, False)) > 0) or (BcdCompare(Result, Limit(pBits, pScale, True)) < 0) then',
+    '    raise ERangeError.CreateFmt(''%s: %s does not fit into the column (%d bits, %d digits behind the point)'',',
+    '      [pColumn, BcdToStr(pValue, TFormatSettings.Invariant), pBits, pScale]);',
+    'end;',
+    '',
+    'function FitSingle(pValue: Double; const pColumn: string): Double;',
+    'begin',
+    '  if not IsInfinite(pValue) and not IsNan(pValue) and (Abs(pValue) > MaxSingle) then',
+    '    raise ERangeError.CreateFmt(''%s: %s does not fit into a FLOAT column'', [pColumn, FloatToStr(pValue, TFormatSettings.Invariant)]);',
+    '  Result:= pValue;',
+    'end;',
+    '',
+    'function FitDecFloat(const pValue: TBcd; const pColumn: string; pDigits: Integer): TBcd;',
+    'var',
+    '  Digits: string;',
+    '  Point: Integer;',
+    'begin',
+    '  Result:= pValue;',
+    '  Digits:= BcdToStr(pValue, TFormatSettings.Invariant).TrimLeft([''-'', ''0'']);',
+    '  Point:= Digits.IndexOf(''.'');',
+    '  if Point < 0 then',
+    '    Point:= Digits.Length;',
+    '  { below 1: the zeros behind the point do not count }',
+    '  if Point = 0 then',
+    '    Point:= Digits.Substring(1).TrimLeft([''0'']).Length - Digits.Length + 1;',
+    '  if BcdScale(pValue) > pDigits - Point then',
+    '    Result:= BCDRoundTo(pValue, Point - pDigits);',
+    '  if (Point > MAX_DIGITS) or (BcdScale(Result) > MAX_DIGITS) then',
+    '    raise ERangeError.CreateFmt(''%s: %s does not fit into the column'', [pColumn, BcdToStr(pValue, TFormatSettings.Invariant)]);',
+    'end;',
+    '',
+    '{ the digits of a number without a point, the point stands behind digit pPoint }',
+    'function PlainNumber(const pDigits: string; pPoint: Integer): string;',
+    'begin',
+    '  if pPoint <= 0 then',
+    '    Exit(''0.'' + StringOfChar(''0'', -pPoint) + pDigits);',
+    '  if pPoint >= pDigits.Length then',
+    '    Exit(pDigits + StringOfChar(''0'', pPoint - pDigits.Length));',
+    '  Result:= pDigits.Insert(pPoint, ''.'');',
+    'end;',
+    '',
+    'function DecFloatToBcd(pField: TField): TBcd;',
+    'var',
+    '  Text: string;',
+    '  Digits: string;',
+    '  Point: Integer;',
+    '  Exponent: Integer;',
+    'begin',
+    '  if pField.IsNull then',
+    '    Exit(NullBcd);',
+    '  Text:= pField.AsString.Trim.ToUpper;',
+    '  Digits:= Text.TrimLeft([''-'', ''+'']);',
+    '  Exponent:= 0;',
+    '  Point:= Digits.IndexOf(''E'');',
+    '  if Point > 0 then',
+    '  begin',
+    '    Exponent:= Digits.Substring(Point + 1).ToInteger;',
+    '    Digits:= Digits.Substring(0, Point);',
+    '  end;',
+    '  Point:= Digits.IndexOf(''.'');',
+    '  if Point < 0 then',
+    '    Point:= Digits.Length;',
+    '  Inc(Point, Exponent);',
+    '  Digits:= Digits.Replace(''.'', '''');',
+    '  Dec(Point, Digits.Length - Digits.TrimLeft([''0'']).Length);',
+    '  Digits:= Digits.Trim([''0'']);',
+    '  if Digits = '''' then',
+    '    Exit(NullBcd);',
+    '  if (Point > MAX_DIGITS) or (Digits.Length - Point > MAX_DIGITS) or',
+    '    not TryStrToBcd((if Text.StartsWith(''-'') then ''-'' else '''') + PlainNumber(Digits, Point), Result, TFormatSettings.Invariant) then',
+    '    raise ERangeError.CreateFmt(''%s: %s does not fit into a TBcd'', [pField.FieldName, Text]);',
+    'end;',
+    '',
+    'end.'];
+
+function OrmWithoutColumnValues(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText, '\bFit(?:Bcd|Single|DecFloat)\((p?Obj\.[\w&]+), [^()]*\)', '$1');
+  Result:= TRegEx.Replace(Result, '\bDecFloatToBcd\((F?QRYLoad\.Fields\[\d+\])\)', '$1.AsBCD', [roIgnoreCase]);
+  Result:= TRegEx.Replace(Result, '\bCAST\(([^()]+) AS VARCHAR\(42\)\)', '$1');
+end;
+
 function OrmPublicUnit(const pUnit: string): TArray<string>;
 begin
-  case IndexText(pUnit, ['uMicStreamTypes', 'uMicBinaryStream', 'IuMicObject', 'uMicObjectBase', 'CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage']) of
+  case IndexText(pUnit, ['uMicStreamTypes', 'uMicBinaryStream', 'IuMicObject', 'uMicObjectBase', 'CommonExceptions', 'uMicFieldHelpers', 'iLoggingServiceP', 'uMicThreadStorage',
+    ORM_COLUMN_VALUES_UNIT]) of
     0: Result:= TEXT_MICSTREAMTYPES;
     1: Result:= TEXT_MICBINARYSTREAM;
     2: Result:= TEXT_MICOBJECT;
@@ -1082,6 +1285,7 @@ begin
     5: Result:= TEXT_MICFIELDHELPERS;
     6: Result:= TEXT_LOGGINGSERVICEP;
     7: Result:= TEXT_MICTHREADSTORAGE;
+    8: Result:= TEXT_MICCOLUMNVALUES;
   else
     Result:= nil;
   end;

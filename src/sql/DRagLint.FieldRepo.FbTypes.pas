@@ -102,6 +102,26 @@ function FbIsOctets(pType, pSubType: Integer; const pCharset: string): Boolean;
 /// <returns>True for 37; False for a CHAR / BINARY and for every other type.</returns>
 function FbIsVarying(pType: Integer): Boolean;
 
+/// <summary>2.11: whether the column is a DECFLOAT.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>True for 24 (DECFLOAT(16)) and 25 (DECFLOAT(34)).</returns>
+function FbIsDecFloat(pType: Integer): Boolean;
+
+/// <summary>2.11: the significant digits of a DECFLOAT column.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>16 or 34; 0 for another type.</returns>
+function FbDecFloatDigits(pType: Integer): Integer;
+
+/// <summary>2.11: the size of the integer that holds a whole number, NUMERIC or DECIMAL column.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>16, 32, 64 or 128; 0 for a type that is none of these.</returns>
+function FbIntegerBits(pType: Integer): Integer;
+
+/// <summary>2.11: whether the column is a FLOAT (REAL), which holds less than a Double.</summary>
+/// <param name="pType">RDB$FIELD_TYPE.</param>
+/// <returns>True for 10.</returns>
+function FbIsSingle(pType: Integer): Boolean;
+
 implementation
 
 uses
@@ -224,6 +244,43 @@ end;
 function FbIsVarying(pType: Integer): Boolean;
 begin
   Result := pType = FB_TYPE_VARCHAR;
+end;
+
+function FbIsDecFloat(pType: Integer): Boolean;
+begin
+  Result := FbDecFloatDigits(pType) > 0;
+end;
+
+function FbDecFloatDigits(pType: Integer): Integer;
+const
+  DIGITS_DEC16 = 16;
+  DIGITS_DEC34 = 34;
+begin
+  case pType of
+    FB_TYPE_DEC16: Result := DIGITS_DEC16;
+    FB_TYPE_DEC34: Result := DIGITS_DEC34;
+  else
+    Result := 0;
+  end;
+end;
+
+function FbIntegerBits(pType: Integer): Integer;
+const
+  BITS_PER_BYTE = 8;
+begin
+  case pType of
+    FB_TYPE_SHORT: Result := SizeOf(SmallInt) * BITS_PER_BYTE;
+    FB_TYPE_LONG: Result := SizeOf(Integer) * BITS_PER_BYTE;
+    FB_TYPE_INT64: Result := SizeOf(Int64) * BITS_PER_BYTE;
+    FB_TYPE_INT128: Result := 2 * SizeOf(Int64) * BITS_PER_BYTE;
+  else
+    Result := 0;
+  end;
+end;
+
+function FbIsSingle(pType: Integer): Boolean;
+begin
+  Result := pType = FB_TYPE_FLOAT;
 end;
 
 end.

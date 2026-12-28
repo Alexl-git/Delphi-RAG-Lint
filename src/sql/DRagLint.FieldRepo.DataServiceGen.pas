@@ -329,14 +329,18 @@ begin
   DITextClient.Add       ('end.'                                                                            );
 end;
 
-{ v160 ORMGEN3 item 7: where a base unit already is -- the first folder holding <unit>.PAS, else 'the index' when
-  the resolver places its class in a unit; '' = absent (plan it) }
+{ v160 ORMGEN3 item 7: where a base unit already is -- the first folder holding <unit>.PAS, else its file when the resolver places
+  its class in a unit ('the index' when it does not know the file); '' = absent (plan it) }
 function BaseUnitWhere(const pUnit, pClass: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver): string;
 begin
   for var D: string in pDirs do
     if (D <> '') and TFile.Exists(TPath.Combine(D, pUnit + ORM_FILE_EXT)) then
       Exit(TPath.Combine(D, pUnit + ORM_FILE_EXT));
-  Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
+  if not Assigned(pResolver) or (pResolver(pClass) = '') then
+    Exit('');
+  Result:= pResolver(ORM_UNIT_FILE_QUERY + pUnit);
+  if Result = '' then
+    Result:= 'the index';
 end;
 
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@5ded, data-clump@0574 -- REVIEWED 2026-12-26 SELFLZ29: grown to too-many-parameters 11, the reason stands; REVIEWED 2026-12-23 v250 ORMBINDTS25 (+ pTimeStampBind; 2.6 + pDomainBinds, 10 now; was v160 ORMGEN3): trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one; REVIEWED 2026-12-24 SELFLZ26: the entry points of the generator verbs share the trailing optional arguments of the command line
@@ -366,7 +370,7 @@ begin
   DITextClient:= TStringList.Create;
   DIText2Client:= TStringList.Create;
   try
-    CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm);
+    CheckOrmFormBase(pSearchDirs + [pServerDir, pClientDir], pForm, pResolver);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     Tables:= if Length(pTables) = 0 then Gen.TableNames else pTables;
     GenerateDIServerObjectStart(DIText);
@@ -429,6 +433,7 @@ begin
     end;
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pServerDir] + pSearchDirs, pResolver, L);
+    PlanColumnValuesUnit([pServerDir] + pSearchDirs, pResolver, L);
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -512,7 +517,7 @@ function UncheckedBase(const pOptions: TOrmVerbOptions): string;
 begin
   Result:= '';
   if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) or (SameText(pOptions.Sub, 'update-orm') and (ofoKeepOld not in pOptions.Form)) then
-    Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form);
+    Result:= OrmFormBaseUnchecked([pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir], pOptions.Form, pOptions.Resolver);
 end;
 
 procedure ReportPlan(const pOptions: TOrmVerbOptions; const pPlan: TArray<TOrmFileChange>;

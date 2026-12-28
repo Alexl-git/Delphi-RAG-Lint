@@ -474,6 +474,21 @@ begin
   end;
 end;
 
+{ 2.11: the source file of unit pName; '' when no store has it or the file is gone. The stores are asked in their order. }
+function UnitFileOf(const pStores: TArray<ISymbolStore>; const pName: string): string;
+begin
+  for var St: ISymbolStore in pStores do
+    for var S: TSymbol in St.FindSymbolsByExactName(pName) do
+    begin
+      if S.Kind <> skUnit then
+        Continue;
+      Result:= St.GetFilePath(S.FileId);
+      if TFile.Exists(Result) then
+        Exit(TPath.GetFullPath(Result));
+    end;
+  Result:= '';
+end;
+
 type
   { 2.6 ORMRESID26: the answers a resolver gave in this run; an interface, so it lives as long as the closure that holds it }
   IResolverAnswers = interface
@@ -520,6 +535,7 @@ end;
   units = '' (the generator's own table decides). nil when no DB is given or none opens.
   v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
   a compiler intrinsic (Integer) is System, never a library enum value of that name.
+  2.11: '@file:X' (ORM_UNIT_FILE_QUERY) = the file of unit X.
   2.6 ORMRESID26: '@units:X' (ORM_UNITS_QUERY) = every unit that declares X; each question reaches the index once. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
@@ -556,6 +572,8 @@ begin
         end;
         Exit;
       end;
+      if pSymbol.StartsWith(ORM_UNIT_FILE_QUERY, True) then
+        Exit(UnitFileOf(Stores, pSymbol.Substring(Length(ORM_UNIT_FILE_QUERY))));
       if pSymbol.StartsWith(ORM_UNITS_QUERY, True) then
       begin
         var Units: TArray<string>:= nil;
