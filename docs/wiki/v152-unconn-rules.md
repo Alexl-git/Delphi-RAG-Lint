@@ -24,7 +24,7 @@ stale, on a button that works it is unused, and a mark that names `command-does-
 round does not hold. A setting or a baseline that names `unconnected-control` does not cover the new rule.
 
 What no rule reports any more, measured on 25 sets of source: of 2141 findings that `unconnected-control` had, 1021 are still its
-own, 717 are findings of `command-does-nothing`, and 403 (326 different ones) are gone:
+own, 730 are findings of `command-does-nothing`, and 390 (316 different ones) are gone:
 
 | Why it is silent now | Different findings |
 |---|---|

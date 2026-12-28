@@ -1179,7 +1179,7 @@ begin
   for var ML: Integer:= F.StartLine to Hi do
   begin
     var M: TReviewMarker; { one mark of a line decides, as in Suppresses }
-    if TReviewMarkers.Find(AMarkLines[ML - 1], F.RuleId, M) and (M.Hash <> '') and
+    if FindMark(AMarkLines[ML - 1], F.RuleId, M) and (M.Hash <> '') and
        (MarkerVerdict(AMarkLines, F.RuleId, M.Hash, F.StartLine, F.Metric) <> mvStale) then Exit(M.Hash);
   end;
 end;
@@ -1194,7 +1194,7 @@ end;
 function MarkerReviews(const F: TLintFinding; const AFile: string; const AMarkLines: TArray<string>): Boolean;
 begin
   var Hi: Integer:= Max(F.EndLine, DocCommentMarkerLine(AMarkLines, F.StartLine));
-  if TReviewMarkers.Suppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
+  if MarkSuppresses(AMarkLines, F.RuleId, F.StartLine, Hi,
        VerifiedMarkerHash(F, AMarkLines, Hi)) then Exit(True);
   Result:= False;
   var ScopeFile: string:= F.ScopeFile;
@@ -1212,7 +1212,7 @@ begin
   var SLines: TArray<string>:= if SameText(ScopeFile, AFile) then AMarkLines else TLiveDocuments.ReadLines(ScopeFile);
   if ScopeLine > Length(SLines) then Exit;
   var SM: TReviewMarker;
-  if TReviewMarkers.Find(SLines[ScopeLine - 1], F.RuleId, SM) then
+  if FindMark(SLines[ScopeLine - 1], F.RuleId, SM) then
     Result:= (SM.Hash = '') or SameText(SM.Hash, TReviewMarkers.HashWindow(SLines, ScopeLine - 1));
 end;
 
@@ -1510,7 +1510,7 @@ begin
         PARTNER site (RelatedLine), verified against the partner's own window. }
       if Length(MarkLines) = 0 then MarkLines:= TLiveDocuments.ReadLines(AFile);
       var DiagMarkHi: Integer:= Max(F.EndLine, DocCommentMarkerLine(MarkLines, F.StartLine)); { H2: /// -> its declaration }
-      if TReviewMarkers.Suppresses(MarkLines, F.RuleId, F.StartLine, DiagMarkHi,
+      if MarkSuppresses(MarkLines, F.RuleId, F.StartLine, DiagMarkHi,
            VerifiedMarkerHash(F, MarkLines, DiagMarkHi)) then Continue; { v1511 Y4: verdict, not equality }
       if (F.RelatedLine > 0) and (F.RelatedFile <> '') then
       begin

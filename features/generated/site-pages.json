@@ -1656,8 +1656,8 @@
     "version": "2.9.0"
   },
   "features/v152-unconn-rules.md": {
-    "hash": "1321fedd34961c2f9246aa1e75fcd33764bbf51b6b57b2f49d2943dea9daba46",
-    "version": "2.9.0"
+    "hash": "d0df237b03042a2f196509a40e9521e03d7f01989419f2e061d4af6e119525b4",
+    "version": "2.10.0"
   },
   "features/v152-vsfix.md": {
     "hash": "df90af856acae308df29fbb2fca5ff0e92e1a42189a2014cf053344eb6a24562",
@@ -1960,7 +1960,7 @@
     "version": "2.9.0"
   },
   "features/v311-ui-faults.md": {
-    "hash": "4119aa71bb31e150d34e6cf5c1d08ceba73d1473a84a9b488e4504e441c4de1f",
+    "hash": "6f7ba2aeda679d29fe05c8da0687d82c71df0f81551c91d0a4bf920313df206d",
     "version": "2.10.0"
   },
   "features/v311-ui-guideline-rules.md": {

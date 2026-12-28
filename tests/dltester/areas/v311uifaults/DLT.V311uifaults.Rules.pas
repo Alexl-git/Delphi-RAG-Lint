@@ -84,7 +84,7 @@ type
   strict private
     FWork: string;
     function Counts(const pButton, pEdit, pClick, pConfig: string; const pWholeProject: Boolean): string;
-    function MarkOf(const pField, pRule: string): string;
+    class function MarkOf(const pField, pRule: string): string; static;
   public
     /// <summary>Work folder.</summary>
     [Setup]
@@ -109,7 +109,7 @@ type
     /// <summary>With command-does-nothing off in the settings the old mark is not called unused.</summary>
     [Test]
     procedure RuleOff_MarkIsKept;
-    /// <summary>The editor asks TReviewMarkers.Suppresses: the same answer, for `dl:ok` and for `drag-lint:ignore`.</summary>
+    /// <summary>The editor asks MarkSuppresses: the same answer, for `dl:ok` and for `drag-lint:ignore`.</summary>
     [Test]
     procedure EditorAgrees;
     /// <summary>A dialog saved outside the screen has one finding, the one of dfm-dialog-position; dfm-form-off-screen keeps a form the other
@@ -127,6 +127,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   DRagLint.Core.Model,
+  DRagLint.Lint.MarkerHash,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.Supersede,
   DLT.Engine,
@@ -311,7 +312,7 @@ begin
 end;
 
 { The hash looks at the code of the line, so the line without a comment gives it. }
-function TDLTV311OldMarkTest.MarkOf(const pField, pRule: string): string;
+class function TDLTV311OldMarkTest.MarkOf(const pField, pRule: string): string;
 begin
   if pRule = '' then
     Exit('');
@@ -367,10 +368,10 @@ procedure TDLTV311OldMarkTest.EditorAgrees;
 begin
   var Good:= TReviewMarkers.HashWindow([IDLE_FIELD], 0);
   var Marked: TArray<string>:= [IDLE_FIELD + MarkOf(IDLE_FIELD, OLD_RULE)];
-  Assert.IsTrue(TReviewMarkers.Suppresses(Marked, NEW_RULE, 1, 1, Good), 'dl:ok');
-  Assert.IsFalse(TReviewMarkers.Suppresses(Marked, 'hanging-handler', 1, 1, Good), 'another rule');
-  Assert.IsTrue(TReviewMarkers.Suppresses([IDLE_FIELD + ' // drag-lint:ignore ' + OLD_RULE], NEW_RULE, 1, 1, Good), 'ignore');
-  Assert.IsFalse(TReviewMarkers.Suppresses([NOTE_FIELD + ' // drag-lint:ignore ' + NEW_RULE], OLD_RULE, 1, 1, Good), 'not the other way');
+  Assert.IsTrue(MarkSuppresses(Marked, NEW_RULE, 1, 1, Good), 'dl:ok');
+  Assert.IsFalse(MarkSuppresses(Marked, 'hanging-handler', 1, 1, Good), 'another rule');
+  Assert.IsTrue(MarkSuppresses([IDLE_FIELD + ' // drag-lint:ignore ' + OLD_RULE], NEW_RULE, 1, 1, Good), 'ignore');
+  Assert.IsFalse(MarkSuppresses([NOTE_FIELD + ' // drag-lint:ignore ' + NEW_RULE], OLD_RULE, 1, 1, Good), 'not the other way');
 end;
 
 procedure TDLTV311OldMarkTest.OnePlaceOneFinding;
@@ -385,18 +386,19 @@ procedure TDLTV311OldMarkTest.OnePlaceOneFinding;
 
   function Left(const pLive: Boolean): string;
   begin
-    Result:= '';
+    var Places: TArray<string>:= nil;
     for var Finding in DropSupersededTwins([At(PLACE_RULE, 1), At(DIALOG_RULE, 1), At(PLACE_RULE, 2), At(NEW_RULE, 2)],
       function(pRule: string): Boolean
       begin
         Result:= pLive or (pRule <> DIALOG_RULE);
       end) do
-      Result:= Result + Format('%s:%d ', [Finding.RuleId, Finding.StartLine]);
+      Places:= Places + [Format('%s:%d', [Finding.RuleId, Finding.StartLine])];
+    Result:= string.Join(' ', Places);
   end;
 
 begin
-  Assert.AreEqual(Format('%s:1 %s:2 %s:2 ', [DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(True), 'both rules run');
-  Assert.AreEqual(Format('%s:1 %s:1 %s:2 %s:2 ', [PLACE_RULE, DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(False), 'only the place rule is kept');
+  Assert.AreEqual(Format('%s:1 %s:2 %s:2', [DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(True), 'both rules run');
+  Assert.AreEqual(Format('%s:1 %s:1 %s:2 %s:2', [PLACE_RULE, DIALOG_RULE, PLACE_RULE, NEW_RULE]), Left(False), 'only the place rule is kept');
 end;
 
 initialization

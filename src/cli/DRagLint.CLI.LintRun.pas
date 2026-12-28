@@ -991,7 +991,7 @@ var
     AWant  := '';
     SLines:= LinesOf(ASiteFile);
     if (ASiteLine < 1) or (ASiteLine > Length(SLines)) then Exit;
-    if not TReviewMarkers.Find(SLines[ASiteLine - 1], ARule, AMarker) then Exit;
+    if not FindMark(SLines[ASiteLine - 1], ARule, AMarker) then Exit;
     Accounted.AddOrSetValue(MarkerKey(ASiteFile, ASiteLine, AMarker.RuleId), True);
     AWant := TReviewMarkers.HashWindow(SLines, ASiteLine - 1);
     Result:= True;
@@ -1024,7 +1024,7 @@ begin
         { Legacy blanket directive, on its original naive scan. The predicate
           (and the dl:ok hash below) is shared with the LSP (TReviewMarkers.
           Suppresses), so the gutter and `lint` cannot disagree (C2). }
-        Suppressed:= TReviewMarkers.IgnoreDirectiveCovers(LineTxt, F.RuleId);
+        Suppressed:= IgnoredByDirective(LineTxt, F.RuleId);
 
         { The accountable form.
 
@@ -1057,7 +1057,7 @@ begin
           for var ML: Integer:= F.StartLine to MarkHi do
           begin
             if Suppressed then Break;
-            if TReviewMarkers.Find(Lines[ML - 1], F.RuleId, M) then
+            if FindMark(Lines[ML - 1], F.RuleId, M) then
             begin
               Accounted.AddOrSetValue(MarkerKey(F.FilePath, ML, M.RuleId), True);
               { Window, not line. Hashing LineTxt alone made every bare-except
@@ -4571,7 +4571,7 @@ begin
           if Trim(Tok) <> '' then Seen.AddOrSetValue(LowerCase(Trim(Tok)), True);
       end;
     end;
-    Result:= TReviewMarkers.WithDividedRules(Seen.Keys.ToArray);
+    Result:= WithDividedRules(Seen.Keys.ToArray);
   finally
     Seen.Free;
   end;

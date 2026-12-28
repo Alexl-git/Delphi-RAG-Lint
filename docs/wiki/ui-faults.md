@@ -11,7 +11,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 
 | Rule | Severity | Default | Reports in 25 sets of source | Read | Right |
 |---|---|---|---|---|---|
-| `command-does-nothing` | warning | ON | 610 | 55 | 48 |
+| `command-does-nothing` | warning | ON | 620 | 65 | 52 |
 | `dfm-default-caption` | hint | ON | 318 | 62 | 62 |
 | `input-text-not-checked` | hint | ON | 136 | 44 | 38 |
 | `message-box-in-loop` | hint | ON | 97 | 36 | 29 |

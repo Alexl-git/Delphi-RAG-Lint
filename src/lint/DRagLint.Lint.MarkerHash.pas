@@ -34,6 +34,9 @@ unit DRagLint.Lint.MarkerHash;
 
 interface
 
+uses
+  DRagLint.Lint.ReviewMarker;
+
 type
   /// <summary>The outcome of checking one `dl:ok` hash against a finding.</summary>
   /// <remarks>
@@ -144,6 +147,35 @@ function ExpectedHash(const ALines: TArray<string>; const ARuleId: string;
 function MarkerVerdict(const ALines: TArray<string>; const ARuleId, AMarkerHash: string;
   AStartLine, AMetric: Integer): TMarkerVerdict;
 
+/// <summary>The `dl:ok` mark of a line that decides about a finding: the one that names the rule, else one that names the rule the
+/// finding belonged to before that rule was divided (unconnected-control for command-does-nothing).</summary>
+/// <param name="ALineText">One source line.</param>
+/// <param name="ARuleId">The rule of the finding; upper and lower case are equal.</param>
+/// <param name="AMarker">The mark, with the name as it is written.</param>
+/// <returns>False when the line has no such mark.</returns>
+function FindMark(const ALineText, ARuleId: string; out AMarker: TReviewMarker): Boolean;
+
+/// <summary>TReviewMarkers.IgnoreDirectiveCovers, also for the name the rule had before it was divided.</summary>
+/// <param name="ALineText">One source line.</param>
+/// <param name="ARuleId">The rule of the finding.</param>
+/// <returns>True when `drag-lint:ignore` on the line covers the finding.</returns>
+function IgnoredByDirective(const ALineText, ARuleId: string): Boolean;
+
+/// <summary>TReviewMarkers.Suppresses, also for the name the rule had before it was divided. A mark with the present name decides
+/// alone.</summary>
+/// <param name="ALines">The lines of the file.</param>
+/// <param name="ARuleId">The rule of the finding.</param>
+/// <param name="AStartLine">First line of the finding, from 1.</param>
+/// <param name="AEndLine">Last line; a smaller or impossible value means AStartLine.</param>
+/// <param name="AExpectedHash">The hash a mark must carry.</param>
+/// <returns>True when a mark or a directive covers the finding.</returns>
+function MarkSuppresses(const ALines: TArray<string>; const ARuleId: string; AStartLine, AEndLine: Integer; const AExpectedHash: string): Boolean;
+
+/// <summary>The ids and, for each id a rule was divided from, the new rule: marks that name AIds can answer all of these.</summary>
+/// <param name="AIds">Rule ids that marks name.</param>
+/// <returns>AIds first, in their order.</returns>
+function WithDividedRules(const AIds: TArray<string>): TArray<string>;
+
 /// <summary>Why a review marker must not be written into this file; '' when it may be.</summary>
 /// <param name="AFile">The file that would get the marker.</param>
 /// <param name="ARuleId">The rule it would name.</param>
@@ -160,7 +192,6 @@ uses
   System.Math,
   System.Hash,
   System.Generics.Collections,
-  DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog;  // dl:ok circular-uses@cc45 -- implementation-section only, by design (v1511 Y4 HANDOVER): RuleCatalog.MarkerExpectedHash delegates to MarkerHash.ExpectedHash; MarkerHash.LegacyExpectedHash never calls back
 
 type
@@ -203,6 +234,74 @@ const
   LEGACY_LOWER_MIN_SPAN = 8;
   { A recount drop is proportional to the metric, and a short one: one eighth of it. }
   LEGACY_LOWER_SPAN_DIV = 8;
+
+type
+  { A rule that was divided: findings of OldId went to NewId. Marks written before keep their effect. }
+  TDividedRule = record
+    OldId: string;
+    NewId: string;
+  end;
+
+const
+  DIVIDED_RULES: array[0..0] of TDividedRule = (
+    (OldId: 'unconnected-control'; NewId: 'command-does-nothing')); { 2.11: buttons and menu items }
+
+{ The rule ARuleId was divided from; '' for every other rule. }
+function FormerRuleOf(const ARuleId: string): string;
+begin
+  Result:= '';
+  for var Divided in DIVIDED_RULES do
+    if SameText(Divided.NewId, ARuleId) then Exit(Divided.OldId);
+end;
+
+function FindMark(const ALineText, ARuleId: string; out AMarker: TReviewMarker): Boolean;
+begin
+  AMarker:= Default(TReviewMarker);
+  Result:= False;
+  var Former: string:= FormerRuleOf(ARuleId);
+  for var Marker in TReviewMarkers.Parse(ALineText) do
+  begin
+    if SameText(Marker.RuleId, ARuleId) then
+    begin
+      AMarker:= Marker;
+      Exit(True);
+    end;
+    if not Result and (Former <> '') and SameText(Marker.RuleId, Former) then
+    begin
+      AMarker:= Marker;
+      Result:= True;
+    end;
+  end;
+end;
+
+function IgnoredByDirective(const ALineText, ARuleId: string): Boolean;
+begin
+  Result:= TReviewMarkers.IgnoreDirectiveCovers(ALineText, ARuleId);
+  if Result then Exit;
+  var Former: string:= FormerRuleOf(ARuleId);
+  Result:= (Former <> '') and TReviewMarkers.IgnoreDirectiveCovers(ALineText, Former);
+end;
+
+function MarkSuppresses(const ALines: TArray<string>; const ARuleId: string; AStartLine, AEndLine: Integer; const AExpectedHash: string): Boolean;
+begin
+  Result:= TReviewMarkers.Suppresses(ALines, ARuleId, AStartLine, AEndLine, AExpectedHash);
+  var Former: string:= FormerRuleOf(ARuleId);
+  if Result or (Former = '') or (AStartLine < 1) or (AStartLine > Length(ALines)) then Exit;
+  var Last: Integer:= if (AEndLine > AStartLine) and (AEndLine <= Length(ALines)) then AEndLine else AStartLine;
+  for var Line: Integer:= AStartLine to Last do
+  begin
+    var Marker: TReviewMarker;
+    if FindMark(ALines[Line - 1], ARuleId, Marker) and SameText(Marker.RuleId, ARuleId) then Exit;
+  end;
+  Result:= TReviewMarkers.Suppresses(ALines, Former, AStartLine, AEndLine, AExpectedHash);
+end;
+
+function WithDividedRules(const AIds: TArray<string>): TArray<string>;
+begin
+  Result:= AIds;
+  for var Divided in DIVIDED_RULES do
+    if MatchText(Divided.OldId, AIds) and not MatchText(Divided.NewId, AIds) then Result:= Result + [Divided.NewId];
+end;
 
 function FormFileRefusal(const AFile, ARuleId: string): string;
 begin
