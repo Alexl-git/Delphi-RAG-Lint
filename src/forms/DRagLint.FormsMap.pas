@@ -3328,7 +3328,7 @@ end;
 /// APrimary and AExtras (this function never constructs/frees a store).
 /// FORMS-REACH-1: every row ends with the launch-proof cells (REACH_CSV_COLUMNS);
 /// AReach returns the proved / unproved counts and the --unproved list.</summary>
-function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@0bc0, cognitive-complexity@8cf0, too-many-locals@8da0 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
+function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; out AReach: TFormsReachResult; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@f45b, cognitive-complexity@b5eb, too-many-locals@d58b -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity; REVIEWED FORMS-REACH-1 2026-12-12: restamped after the launch-proof cells (36 locals, CC 55, cognitive 124); the proof decisions live in DRagLint.Report.FormsReach, only the per-row wiring is here
 var
   Nodes      : TList<TFormNode>              ;
   Sb         : TStringBuilder                ;
@@ -3466,10 +3466,10 @@ begin
               How:= if RootName <> '' then '(no path from ' + RootName + ')' else '(no root form detected)';
               // Best known way in, even though it does not connect to the root:
               // a form source with a control first, then any form source, then any.
-              for I:= 0 to Builder.Edges.Count - 1 do
-                if SameText(Builder.Edges[I].ToClass, N.FormClass) and ClassToNode.ContainsKey(Builder.Edges[I].FromClass) and (Length(Builder.Edges[I].Ways) > 0) then
+              for var Entry in Builder.Edges do
+                if SameText(Entry.ToClass, N.FormClass) and ClassToNode.ContainsKey(Entry.FromClass) and (Length(Entry.Ways) > 0) then
                 begin
-                  E      := Builder.Edges[I];
+                  E      := Entry;
                   HasEdge:= True;
                   Break;
                 end;

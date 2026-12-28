@@ -263,7 +263,7 @@ uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding,
   System.StrUtils,
-  System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils,
+  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.DateUtils,
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Index.CallSites, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
@@ -807,7 +807,7 @@ begin
       try
         JOut.AddPair('found', TJSONBool.Create(True));
         var JArr:= TJSONArray.Create;
-        for i:= 0 to QNames.Count - 1 do JArr.Add(QNames[i]);
+        for var Item in QNames do JArr.Add(Item);
         JOut.AddPair('path', JArr);
         JOut.AddPair('conditional', PathConditionsJson(Conditions));
         Writeln(JsonDocText(JOut));
