@@ -22,7 +22,7 @@ const
 /// <summary>Reports TFileStream.Create(F, fmOpenRead), TBufferedFileStream.Create and FileOpen without a share mode.</summary>
 /// <param name="AUnit">The unit being linted.</param>
 /// <param name="AOut">Receives the findings.</param>
-/// <remarks>Silent for a file the same routine wrote before under the same name.</remarks>
+/// <remarks>Silent for a file the same routine wrote before under the same name, and in test code.</remarks>
 procedure ScanReadLocksFile(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 
 /// <summary>Reports OpenKey(Key, False) of a local TRegistry that has write access and is only read.</summary>
@@ -37,6 +37,8 @@ uses
   System.SysUtils
   , System.StrUtils
   , TreeSitter
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.QueryShapes
   , DRagLint.V311.CallFacts
   ;
 
@@ -57,6 +59,7 @@ const
   P_ROOT = 'rootkey';
   P_ACCESS = 'access';
   M_OPEN = 'openkey';
+  ROOT_ITSELF: array[0..1] of string = ('''''', '''\''');
   VALUE_FALSE = 'false';
   VALUE_TRUE = 'true';
   FREE_CALL = 'freeandnil';
@@ -85,6 +88,8 @@ end;
 
 procedure ScanReadLocksFile(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
 begin
+  { a test reads its own data }
+  if IsTestCode(TAstParseCache.Get(AUnit.Ctx.Path).Src, AUnit.Ctx.Path) then Exit;
   for var LCall: TTSNode in NodesOf(AUnit.Root, V210_CALL) do
   begin
     var LArgs: TArray<TTSNode>:= V210Args(LCall);
@@ -166,6 +171,9 @@ begin
   for var LCall: TTSNode in NodesOf(AUse.Code, V210_CALL) do
   begin
     if (LCall.StartByte < AUse.FromByte) or (MemberOf(AUnit, AUse, LCall.ChildByField(V210_F_ENTITY)) <> M_OPEN) then Continue;
+    { the root key itself opens for everybody }
+    var LArgs: TArray<TTSNode>:= V210Args(LCall);
+    if (Length(LArgs) <> OPEN_ARGS) or MatchStr(AUnit.Text(LArgs[0]), ROOT_ITSELF) then Continue;
     var LRoot: string:= RootBefore(AUnit, AUse, LCall.StartByte);
     if MatchText(LRoot, ROOTS) then
       AOut.Add(AUnit.Finding(RULE_REGISTRY_READ, V210_WARNING, Format(MSG_REGISTRY, [LRoot]), LCall));
@@ -183,7 +191,7 @@ begin
     LUse.Code:= V210Routine(LAssign);
     LUse.FromByte:= LAssign.EndByte;
     var LTarget: TTSNode:= LAssign.ChildByField(V210_F_LHS);
-    var LIsLocal: Boolean:= (AUnit.LocalType(LUse.Variable, LAssign) <> '') or (LTarget.NodeType = VARIABLE_DEF);
+    var LIsLocal: Boolean:= (DeclaredType(AUnit, LUse.Variable, LAssign) <> '') or (LTarget.NodeType = VARIABLE_DEF);
     if (LUse.Variable <> '') and LIsLocal then CheckUse(AUnit, LUse, AOut);
   end;
   for var LWith: TTSNode in NodesOf(AUnit.Root, WITH_NODE) do

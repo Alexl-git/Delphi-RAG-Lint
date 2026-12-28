@@ -44,6 +44,13 @@ function NodesOf(const ANode: TTSNode; const AType: string): TArray<TTSNode>;
 /// <returns>False for a null node.</returns>
 function IsParameter(const AUnit: TV210Unit; const ARoutine: TTSNode; const AName: string): Boolean;
 
+/// <summary>The declared type of a local variable or parameter, read from the source.</summary>
+/// <param name="AUnit">The unit being linted; it needs no index.</param>
+/// <param name="AName">The name.</param>
+/// <param name="AAt">Where it is used; the innermost routine that declares it counts.</param>
+/// <returns>Lower case without blanks; an empty text for a field, a name without a written type and an unknown name.</returns>
+function DeclaredType(const AUnit: TV210Unit; const AName: string; const AAt: TTSNode): string;
+
 /// <summary>The expression inside a cast to a handle or integer type, and without brackets.</summary>
 /// <param name="AUnit">The unit being linted.</param>
 /// <param name="ANode">Any expression; may be null.</param>
@@ -67,6 +74,8 @@ uses
 
 const
   PARAMETER = 'declArg';
+  F_TYPE = 'type';
+  DECLARATIONS: array[0..3] of string = ('declVar', PARAMETER, VARIABLE_DEF, 'varDef');
   { the units a system routine may be qualified with, and the units its symbol may stand in }
   SYSTEM_UNITS: array[0..7] of string = ('windows', 'winapi.windows', 'sysutils', 'system.sysutils', 'system', 'tlhelp32', 'winapi.tlhelp32', 'winapi');
   SYSTEM_PLACES: array[0..5] of string = ('winapi.', 'windows.', 'system.', 'sysutils.', 'tlhelp32.', 'classes.');
@@ -129,6 +138,21 @@ begin
   for var LDecl: TTSNode in NodesOf(ARoutine, PARAMETER) do
     for var LPart: TTSNode in V210Children(LDecl) do
       if AUnit.Name(LPart) = AName then Exit(True);
+end;
+
+function DeclaredType(const AUnit: TV210Unit; const AName: string; const AAt: TTSNode): string;
+begin
+  Result:= '';
+  var LUp: TTSNode:= AAt.Parent;
+  while not LUp.IsNull do
+  begin
+    if LUp.NodeType = V210_ROUTINE then
+      for var LKind: string in DECLARATIONS do
+        for var LDecl: TTSNode in NodesOf(LUp, LKind) do
+          for var LPart: TTSNode in V210Children(LDecl) do
+            if (LPart.NodeType = V210_IDENT) and SameText(AUnit.Text(LPart), AName) then Exit(AUnit.Low(LDecl.ChildByField(F_TYPE)).Replace(' ', ''));
+    LUp:= LUp.Parent;
+  end;
 end;
 
 function WithoutCast(const AUnit: TV210Unit; const ANode: TTSNode): TTSNode;

@@ -40,7 +40,7 @@ begin
   ADecls.Add(V151Rule(RULE_READ_LOCKS_FILE, V210_BUG, V210_WARNING, 'A file is opened with fmOpenRead and no share mode: no other program can open it ' +
     'meanwhile, and the line fails when another program has it open'));
   ADecls.Add(V151Rule(RULE_PROCESS_HANDLES, 'resource-lifetime', V210_WARNING, 'CreateProcess returns a process and a thread handle, and the routine does not ' +
-    'close both'));
+    'close both', False));
   ADecls.Add(V151Rule(RULE_REGISTRY_READ, V210_BUG, V210_WARNING, 'A key of HKEY_LOCAL_MACHINE or HKEY_CLASSES_ROOT is opened for writing and only read: ' +
     'without administrator rights OpenKey fails'));
   ADecls.Add(V151Rule(RULE_HANDLE_TEST, V210_BUG, V210_WARNING, 'The result of a handle function is tested against the wrong value: CreateFile fails with ' +

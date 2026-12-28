@@ -1,0 +1,50 @@
+{
+  "id": "v311-system-call-rules",
+  "title": "Wrong use of Windows and RTL calls: seven rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.11.0",
+  "summary": "Reports a file opened without a share mode, a registry read that needs administrator rights, process handles nobody closes, and four tests that never succeed",
+  "intro": "Read this to see what the seven rules report, what keeps each of them silent, and what they found in real code.",
+  "help": {
+    "what": "Seven lint rules without an automatic fix. ON: file-read-locks-others, registry-read-needs-admin. OFF: process-handles-not-closed, handle-tested-wrongly, count-never-negative, indexof-skips-first, key-state-tested-wrongly. Each reads one file and runs in lint and in lint-all.",
+    "when": "The first two need no setting. Switch the others on for a check of old code or of code that calls Windows directly: they report seldom, and nearly every finding is a fault.",
+    "example": "drag-lint lint-all --db App.sqlite --rule file-read-locks-others,process-handles-not-closed,handle-tested-wrongly",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>[,<id>]` runs only the rules named. --db names the index; it tells a routine of the project from the Windows or RTL routine with the same name. --json prints the findings as JSON."
+  },
+  "wikiPage": "system-call-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule file-read-locks-others"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint Orders.pas --db <db> --rule process-handles-not-closed"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Where does the program lock a file that it only reads?",
+      "command": "drag-lint lint-all --db <db> --rule file-read-locks-others"
+    },
+    {
+      "ask": "Which settings can an ordinary user not read from the registry?",
+      "command": "drag-lint lint-all --db <db> --rule registry-read-needs-admin"
+    },
+    {
+      "ask": "Which calls of CreateProcess leave a handle open?",
+      "command": "drag-lint lint-all --db <db> --rule process-handles-not-closed"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.9.0",
+    "surfaceHash": "f79527290f90586d214f7fbf6f8dd0764019253ea463b059f76a397679815bc2"
+  }
+}

@@ -23,7 +23,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 
@@ -52,7 +52,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 

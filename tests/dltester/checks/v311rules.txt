@@ -9,3 +9,4 @@ TDLTV311SystemCallsTest.Messages
 TDLTV311SystemCallsTest.ProcessHandles
 TDLTV311SystemCallsTest.ReadLocksFile
 TDLTV311SystemCallsTest.RegistryRead
+TDLTV311SystemCallsTest.WithoutIndex

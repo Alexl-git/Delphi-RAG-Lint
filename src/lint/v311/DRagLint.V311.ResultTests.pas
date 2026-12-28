@@ -185,7 +185,7 @@ begin
       begin
         { an Integer that holds -1 is below 0: only = and <> are wrong for it. >= 0 and < 0 of an unsigned type are told by the compiler }
         var LIsOrder: Boolean:= MatchStr(ATest.Operation, [K_GT, K_LTE]);
-        var LType: string:= if LIsVariable then AUnit.LocalType(AUnit.Low(ATest.Left), ATest.Left) else UNSIGNED[0];
+        var LType: string:= if LIsVariable then DeclaredType(AUnit, AUnit.Low(ATest.Left), ATest.Left) else UNSIGNED[0];
         if MatchStr(ATest.Operation, [K_EQ, K_NEQ]) or (LIsOrder and MatchStr(LType, UNSIGNED)) then LMessage:= MSG_NOT_ZERO;
         var LText: string:= TextUpToCondition(AUnit, ANode, LFrom);
         if ContainsStr(LText, INVALID) or ContainsStr(LText.Replace(' ', ''), '=' + MINUS_ONE) or ContainsStr(LText.Replace(' ', ''), '>' + MINUS_ONE) then Exit;

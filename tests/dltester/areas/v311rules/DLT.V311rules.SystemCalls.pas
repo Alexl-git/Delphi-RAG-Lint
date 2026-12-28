@@ -28,7 +28,7 @@ type
     [TearDownFixture]
     procedure TearDownFixture;
     /// <summary>file-read-locks-others reports both stream classes and FileOpen; silent with a share mode, for writing, for a file the routine wrote
-    /// itself, and for a routine of the project that is called FileOpen.</summary>
+    /// itself, in test code, and for a routine of the project that is called FileOpen.</summary>
     [Test]
     procedure ReadLocksFile;
     /// <summary>registry-read-needs-admin reports a variable, a with block and only the machine key of two; silent for a key of the user, KEY_READ,
@@ -55,7 +55,10 @@ type
     /// <summary>The messages name the call, the open handles and the root key.</summary>
     [Test]
     procedure Messages;
-    /// <summary>A lint-all without --enable reports the three rules that are on and none of the four that are off.</summary>
+    /// <summary>The registry and process rules find the same lines in one file without an index: they read the types from the source.</summary>
+    [Test]
+    procedure WithoutIndex;
+    /// <summary>A lint-all without --enable reports the two rules that are on and none of the five that are off.</summary>
     [Test]
     procedure DefaultsOfTheRules;
   end;
@@ -81,8 +84,8 @@ const
   RULE_COUNT    = 'count-never-negative';
   RULE_INDEX    = 'indexof-skips-first';
   RULE_KEY      = 'key-state-tested-wrongly';
-  ON_RULES : array[0..2] of string = (RULE_FILE, RULE_REGISTRY, RULE_PROCESS);
-  OFF_RULES: array[0..3] of string = (RULE_HANDLE, RULE_COUNT, RULE_INDEX, RULE_KEY);
+  ON_RULES : array[0..1] of string = (RULE_FILE, RULE_REGISTRY);
+  OFF_RULES: array[0..4] of string = (RULE_PROCESS, RULE_HANDLE, RULE_COUNT, RULE_INDEX, RULE_KEY);
   MARK_HIT      = '// HIT';
   SHOWN_CHARS   = 200;
 
@@ -202,6 +205,20 @@ begin
   FindingLines(FAll, RULE_COUNT, Texts);
   Assert.Contains(Texts, 'FNames.Count is never below 0, so this comparison is always True.');
   Assert.Contains(Texts, 'Length(S) is never below 0, so this comparison is always False.');
+end;
+
+procedure TDLTV311SystemCallsTest.WithoutIndex;
+const
+  RULES: array[0..1] of string = (RULE_REGISTRY, RULE_PROCESS);
+  UNITS: array[0..1] of string = ('uRegistry', 'uProcess');
+begin
+  for var I: Integer:= 0 to High(RULES) do
+  begin
+    var Texts: string;
+    var Found: string:= TDLEngine.Run(['lint', TPath.Combine(FWork, 'src\' + UNITS[I] + '.pas'), '--rule', RULES[I], '--json', '--library-db', 'none', '--config',
+      TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut;
+    Assert.AreEqual(MarkedLines(UNITS[I]), FindingLines(Found, RULES[I], Texts), RULES[I]);
+  end;
 end;
 
 // positive-control: the other tests see the findings of the same project with the rules named

@@ -3,6 +3,7 @@ program SystemCalls;
 uses
   uOwn in 'uOwn.pas',
   uFiles in 'uFiles.pas',
+  uFileTest in 'uFileTest.pas',
   uFilesOwn in 'uFilesOwn.pas',
   uRegistry in 'uRegistry.pas',
   uProcess in 'uProcess.pas',

@@ -287,7 +287,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 
@@ -316,7 +316,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 
@@ -1325,6 +1325,58 @@ end;
 **Delphi 5**
 
 `strict private` came with Delphi 2005. In older versions write `private`.
+
+## process-handles-not-closed
+
+CreateProcess returns a process and a thread handle, and the routine does not close both
+
+CreateProcess gives back two handles, `hProcess` and `hThread`. Both stay open until they are closed, also when the started program has ended. A program that starts tools all day collects two for each start. Off by default: 11 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure RunConverter;
+var
+  Command: string;
+  Info: TStartupInfo;
+  Proc: TProcessInformation;
+begin
+  Command := '"' + ExtractFilePath(ParamStr(0)) + 'Convert.exe"';
+  FillChar(Info, SizeOf(Info), 0);
+  Info.cb := SizeOf(Info);
+  if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then
+  begin
+    WaitForSingleObject(Proc.hProcess, INFINITE);
+    CloseHandle(Proc.hProcess);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure RunConverter;
+var
+  Command: string;
+  Info: TStartupInfo;
+  Proc: TProcessInformation;
+begin
+  Command := '"' + ExtractFilePath(ParamStr(0)) + 'Convert.exe"';
+  FillChar(Info, SizeOf(Info), 0);
+  Info.cb := SizeOf(Info);
+  if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then
+  begin
+    CloseHandle(Proc.hThread);
+    try
+      WaitForSingleObject(Proc.hProcess, INFINITE);
+    finally
+      CloseHandle(Proc.hProcess);
+    end;
+  end;
+end;
+```
 
 ## raw-memory-leak
 

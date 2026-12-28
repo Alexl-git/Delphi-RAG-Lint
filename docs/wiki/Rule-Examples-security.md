@@ -1227,7 +1227,7 @@ Default: ON, warning. The code uses `System.SysUtils, System.IOUtils`.
 ```pascal
 function OpenDocument(const AName: string): THandle;
 begin
-  Result := FileOpen('docs\' + AName, fmOpenRead);
+  Result := FileOpen('docs\' + AName, fmOpenRead or fmShareDenyWrite);
 end;
 ```
 
@@ -1236,7 +1236,7 @@ end;
 ```pascal
 function OpenDocument(const AName: string): THandle;
 begin
-  Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead);
+  Result := FileOpen(TPath.Combine('docs', ExtractFileName(AName)), fmOpenRead or fmShareDenyWrite);
 end;
 ```
 

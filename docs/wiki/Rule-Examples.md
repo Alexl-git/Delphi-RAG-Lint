@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 824. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -45,6 +45,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`control-char`](Rule-Examples-bug-patterns-a-d#control-char) - Control character or invalid UTF-8 byte in the source text
 * [`control-flow-in-finally`](Rule-Examples-bug-patterns-a-d#control-flow-in-finally) - Exit/Break/Continue/Halt inside a finally block
 * [`copy-paste-assignment`](Rule-Examples-bug-patterns-a-d#copy-paste-assignment) - Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source's type (a record or class of the unit without ancestor) has no member of the left-hand name
+* [`count-never-negative`](Rule-Examples-bug-patterns-a-d#count-never-negative) - Count or Length compared so that the answer is always the same: it is never below 0
 * [`createprocess-readonly-commandline`](Rule-Examples-bug-patterns-a-d#createprocess-readonly-commandline) - CreateProcess with a read-only command line
 * [`createprocess-unquoted-path`](Rule-Examples-bug-patterns-a-d#createprocess-unquoted-path) - Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE-428)
 * [`criticalsection-not-released`](Rule-Examples-bug-patterns-a-d#criticalsection-not-released) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
@@ -112,6 +113,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`explicit-bitwise-not`](Rule-Examples-bug-patterns-e-m#explicit-bitwise-not) - not \<literal> is evaluated in the literal's own integer type (Integer / Cardinal / Int64), not in the type of the context -- write the type: not Byte($0F), not Cardinal($0F), or use a typed constant.
 * [`field-could-be-local`](Rule-Examples-bug-patterns-e-m#field-could-be-local) - Private field is used in one routine only and written before it is read: it could be a local variable
 * [`field-written-under-read-lock`](Rule-Examples-bug-patterns-e-m#field-written-under-read-lock) - A field of the class is written between BeginRead and EndRead of a read-write lock: the readers that share the lock race on it (CWE-362). Needs --db
+* [`file-read-locks-others`](Rule-Examples-bug-patterns-e-m#file-read-locks-others) - A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program has it open
 * [`filename-compare-case`](Rule-Examples-bug-patterns-e-m#filename-compare-case) - A file or path name is compared with = or \<>, which is case-sensitive although Windows file names are not (and the path form may differ by delimiter or relative parts). Compare with SameText (SameFileName where the unit is available) instead.
 * [`fillchar-args-swapped`](Rule-Examples-bug-patterns-e-m#fillchar-args-swapped) - FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the value says are filled, none for 0 (CWE-665). Write FillChar(Buf, SizeOf(Buf), 0).
 * [`first-char-address`](Rule-Examples-bug-patterns-e-m#first-char-address) - @S\[1] on a string fails for an empty string (range check error under {$R+}, garbage without). Use PChar(S) or Pointer(S) and guard the empty case.
@@ -136,6 +138,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`global-form-variable`](Rule-Examples-bug-patterns-e-m#global-form-variable) - Unit-level global variable of the form class type -- potential leak
 * [`global-formatsettings-modified`](Rule-Examples-bug-patterns-e-m#global-formatsettings-modified) - The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
 * [`guid-on-generic-interface`](Rule-Examples-bug-patterns-e-m#guid-on-generic-interface) - Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
+* [`handle-tested-wrongly`](Rule-Examples-bug-patterns-e-m#handle-tested-wrongly) - The result of a handle function is tested against the wrong value: CreateFile fails with INVALID\_HANDLE\_VALUE and not with 0, CreateMutex with 0 and not with INVALID\_HANDLE\_VALUE
 * [`handler-type-never-raised`](Rule-Examples-bug-patterns-e-m#handler-type-never-raised) - Exception handler for a project type that nothing raises or builds
 * [`hides-ancestor-virtual`](Rule-Examples-bug-patterns-e-m#hides-ancestor-virtual) - Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)
 * [`hides-rtl-name`](Rule-Examples-bug-patterns-e-m#hides-rtl-name) - Declaration named like a routine, type or constant of the System unit hides it
@@ -147,6 +150,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`index-before-bounds-check`](Rule-Examples-bug-patterns-e-m#index-before-bounds-check) - The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits left to right).
 * [`index-possibly-out-of-range`](Rule-Examples-bug-patterns-e-m#index-possibly-out-of-range) - Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
 * [`indexof-result-unchecked`](Rule-Examples-bug-patterns-e-m#indexof-result-unchecked) - IndexOf/Pos result used directly as an index -- it is -1 (0 for Pos) when the item is absent; store it and test it first.
+* [`indexof-skips-first`](Rule-Examples-bug-patterns-e-m#indexof-skips-first) - IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found
 * [`infinite-loop-no-exit`](Rule-Examples-bug-patterns-e-m#infinite-loop-no-exit) - Loop with a constant-true condition has no Exit/Break/raise -- it can never terminate
 * [`inherited-called-twice`](Rule-Examples-bug-patterns-e-m#inherited-called-twice) - The same inherited routine is called twice as a statement on one path of a method
 * [`inherited-form-handler-without-inherited`](Rule-Examples-bug-patterns-e-m#inherited-form-handler-without-inherited) - An inherited form re-declares an event handler of its ancestor form under the same name without calling inherited -- the ancestor's handler no longer runs
@@ -158,6 +162,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+* [`key-state-tested-wrongly`](Rule-Examples-bug-patterns-e-m#key-state-tested-wrongly) - GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
@@ -240,6 +245,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`record-key-compared-as-bytes`](Rule-Examples-bug-patterns-n-r#record-key-compared-as-bytes) - Dictionary with a record key and no comparer: strings and alignment holes are compared as bytes
 * [`recursive-delete-of-root-folder`](Rule-Examples-bug-patterns-n-r#recursive-delete-of-root-folder) - TDirectory.Delete(.., True) or DelTree on a shared root folder itself: the temp, home or documents folder, the current folder, the folder of the program, a drive root or a Windows folder (CWE-73). Reported only when the argument is such a folder, directly or through a local variable assigned once
 * [`regex-class-suspicious-range`](Rule-Examples-bug-patterns-n-r#regex-class-suspicious-range) - Regular-expression character-class range spans characters of different kinds (\[A-z], \[a-Z], \[+-.]) -- it silently matches punctuation too
+* [`registry-read-needs-admin`](Rule-Examples-bug-patterns-n-r#registry-read-needs-admin) - A key of HKEY\_LOCAL\_MACHINE or HKEY\_CLASSES\_ROOT is opened for writing and only read: without administrator rights OpenKey fails
 * [`repeated-else-if-condition`](Rule-Examples-bug-patterns-n-r#repeated-else-if-condition) - The same condition repeats in an if/else-if chain -- the later branch is unreachable
 * [`repeated-word`](Rule-Examples-bug-patterns-n-r#repeated-word) - A small word written twice in a row in a comment or a text: the the
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
@@ -728,6 +734,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`mismatched-alloc-free`](Rule-Examples-resource-lifetime#mismatched-alloc-free) - Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption
 * [`new-object-read-and-dropped`](Rule-Examples-resource-lifetime#new-object-read-and-dropped) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](Rule-Examples-resource-lifetime#ota-notifier-not-removed) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
+* [`process-handles-not-closed`](Rule-Examples-resource-lifetime#process-handles-not-closed) - CreateProcess returns a process and a thread handle, and the routine does not close both
 * [`raw-memory-leak`](Rule-Examples-resource-lifetime#raw-memory-leak) - GetMem or New without release
 * [`redundant-assigned-free`](Rule-Examples-resource-lifetime#redundant-assigned-free) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](Rule-Examples-resource-lifetime#stream-buffer-after-free) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent

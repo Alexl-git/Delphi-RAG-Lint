@@ -3,7 +3,7 @@ unit uRegistry;
 interface
 
 uses
-  Winapi.Windows, System.Win.Registry, System.SysUtils;
+  Winapi.Windows, System.Classes, System.Win.Registry, System.SysUtils;
 
 function Folder: string;
 
@@ -108,6 +108,21 @@ begin
     R.RootKey := HKEY_LOCAL_MACHINE;
     if R.OpenKey(KEY_NAME, False) then
       Result := R.ReadString('Folder');
+  finally
+    R.Free;
+  end;
+end;
+
+{ the root key itself opens for everybody }
+function Classes(AList: TStrings): Boolean;
+var
+  R: TRegistry;
+begin
+  R := TRegistry.Create;
+  try
+    R.RootKey := HKEY_CLASSES_ROOT;
+    Result := R.OpenKey('', False) and R.OpenKey('\', False);
+    if Result then R.GetKeyNames(AList);
   finally
     R.Free;
   end;

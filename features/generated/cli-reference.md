@@ -1979,6 +1979,7 @@ Described in:
 * [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
+* [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2140,6 +2141,7 @@ Described in:
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
+* [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 
 ### lint-project
 

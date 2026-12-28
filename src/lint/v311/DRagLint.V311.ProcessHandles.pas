@@ -16,7 +16,7 @@ const
   RULE_PROCESS_HANDLES = 'process-handles-not-closed';
 
 /// <summary>Reports CreateProcess calls whose process or thread handle is not closed.</summary>
-/// <param name="AUnit">The unit being linted; without an index the type of the record is unknown and nothing is reported.</param>
+/// <param name="AUnit">The unit being linted.</param>
 /// <param name="AOut">Receives the findings, one per call.</param>
 /// <remarks>Only a record in a local variable. Silent when a handle or the whole record is handed on.</remarks>
 procedure ScanProcessHandles(const AUnit: TV210Unit; const AOut: TList<TLintFinding>);
@@ -97,7 +97,7 @@ begin
     var LRoutine: TTSNode:= OuterRoutine(LCall);
     if (LArgs = nil) or LRoutine.IsNull then Continue;
     var LName: string:= AUnit.Name(LArgs[High(LArgs)]);
-    if (LName = '') or not MatchStr(AUnit.LocalType(LName, LCall), RECORDS) or IsParameter(AUnit, LRoutine, LName) then Continue;
+    if (LName = '') or not MatchStr(DeclaredType(AUnit, LName, LCall), RECORDS) or IsParameter(AUnit, LRoutine, LName) then Continue;
     if IsHandedOn(AUnit, LRoutine, LName) then Continue;
     var LOpen: TArray<string>:= nil;
     for var LHandle: string in HANDLES do
