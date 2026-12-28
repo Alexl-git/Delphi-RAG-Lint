@@ -7,6 +7,8 @@ scope: project
 
 The file is called "R&D.txt" and the label shows "RD.txt" with a line under the D.
 
+Off by default: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment.
+
 ## Wrong
 
 ```pascal Orders.Form.pas

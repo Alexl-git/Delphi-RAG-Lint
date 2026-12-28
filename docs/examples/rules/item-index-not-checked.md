@@ -7,6 +7,8 @@ scope: project
 
 The user presses Open before he has chosen a line and gets "List index out of bounds (-1)".
 
+Off by default: 14 findings in 25 sets of real source are too few to judge the rule (14 read, 11 right and worth a change).
+
 ## Wrong
 
 ```pascal Orders.Form.pas

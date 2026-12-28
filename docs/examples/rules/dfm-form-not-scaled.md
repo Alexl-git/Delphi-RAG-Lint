@@ -7,6 +7,8 @@ scope: project
 
 With large fonts in Windows all windows grow except this one: its texts no longer fit into its labels.
 
+Off by default: 136 findings in 25 sets of real source; 24 were read, all true, but only 14 worth a change.
+
 ## Wrong
 
 ```pascal Customers.Form.pas

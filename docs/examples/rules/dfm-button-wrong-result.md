@@ -7,6 +7,8 @@ scope: project
 
 The user presses Cancel, and the dialog answers OK: what he wanted to throw away is saved. It happens when a button is copied and only its text is changed.
 
+Off by default: no finding in 25 sets of real source, so there is nothing to judge the rule by.
+
 ## Wrong
 
 ```pascal Orders.Dialog.pas

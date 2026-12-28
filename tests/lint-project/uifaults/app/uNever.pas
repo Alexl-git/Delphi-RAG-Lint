@@ -16,6 +16,7 @@ type
     OkNoHandler: TButton; // hit command-does-nothing
     MainMenu: TMainMenu;
     HitItem: TMenuItem;
+    OkShortcut: TMenuItem;
     OkHeading: TMenuItem;
     OkOldLabel: TLabel;
     OkReadMe: TMemo;

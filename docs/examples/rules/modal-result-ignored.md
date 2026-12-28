@@ -7,6 +7,8 @@ scope: project
 
 The user presses Cancel, and the name is taken all the same.
 
+Off by default: 1 finding in 25 sets of real source is too few to judge the rule.
+
 ## Wrong
 
 ```pascal Ask.Form.pas

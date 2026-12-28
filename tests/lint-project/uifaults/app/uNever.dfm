@@ -80,6 +80,12 @@ object NeverForm: TNeverForm
       Enabled = False
       OnClick = OffClick
     end
+    object OkShortcut: TMenuItem
+      Caption = 'Next'
+      ShortCut = 117
+      Visible = False
+      OnClick = OffClick
+    end
     object OkHeading: TMenuItem
       Caption = 'Tools'
       Enabled = False

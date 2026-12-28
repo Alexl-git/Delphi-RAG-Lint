@@ -33,13 +33,15 @@ text or the result, or when the handler of the button sets `ModalResult`.
 ### command-does-nothing
 
 A button, a tool button or a menu item has no click event, no `Action`, no `ModalResult`, no submenu, and no line of code names it. The rule works for `lint`
-too. Silent for a form where no command works at all (a drawing of a form), for a hidden command and for a grey menu item, which is a heading.
+too. Silent for a form where no command works at all (a drawing of a form), for a hidden command and for a grey menu item, which is a heading. Silent also for a menu item that only
+keeps a check mark, and for a bar item that no bar shows.
 [`unconnected-control`](v152-unconn-rules) says the same of input controls; up to 2.10 it also reported the commands.
 
 ### dfm-control-never-on
 
 `Visible = False` or `Enabled = False` stands in the form file, and no code names the control. Silent when code walks through all controls of the form, when
-another form inherits from this one, and for a control that an heir hides: that is how an heir leaves a command out.
+another form inherits from this one, and for a control that an heir hides: that is how an heir leaves a command out. A hidden menu item with a shortcut
+still works, and a grey memo with a text is there to be read: both stay silent.
 
 ### dfm-default-caption
 

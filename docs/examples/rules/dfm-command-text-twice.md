@@ -7,6 +7,8 @@ scope: project
 
 Two buttons say Delete. One deletes a line, the other the whole order, and the user finds out by trying.
 
+Off by default: 22 findings in 25 sets of real source, 21 of them in one code base: too few to judge the rule.
+
 ## Wrong
 
 ```pascal Orders.Form.pas

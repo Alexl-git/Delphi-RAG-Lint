@@ -7,6 +7,8 @@ scope: project
 
 The programmer had two monitors and saved the form on the second one. On a computer with one monitor the window opens where nobody can see it, and a dialog then blocks the program.
 
+Off by default: 1 finding in 25 sets of real source is too few to judge the rule (read, right).
+
 ## Wrong
 
 ```pascal Orders.Form.pas

@@ -260,8 +260,11 @@ begin
   { a hidden label or panel without anything to use is a leftover that harms nobody }
   if IsHidden and not IsMenuItem and not (RoleOf(pObj) in [vrButton, vrCheck, vrEdit]) and not HasEvent(pObj) then
     Exit;
+  { the shortcut of a hidden menu item works all the same }
+  if IsMenuItem and not IsOff and pObj.Has('ShortCut') then
+    Exit;
   { a memo or an edit that is grey from the start and holds a text is there to be read }
-  if not IsHidden and (RoleOf(pObj) = vrEdit) and (pObj.Has('Lines.Strings') or (pObj.Text('Text') <> '')) and not HasEvent(pObj) then
+  if not IsHidden and (RoleOf(pObj) = vrEdit) and (pObj.Has('Lines.Strings') or (pObj.Text('Text') <> '')) then
     Exit;
   { a disabled label or panel is a decoration; the menu shows a disabled item without a handler as a heading }
   if not IsHidden and ((RoleOf(pObj) in [vrLabel, vrGraphic, vrPanel, vrGroup]) or IsBound(pObj)) then

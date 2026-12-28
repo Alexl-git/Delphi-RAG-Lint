@@ -1,7 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
-One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -157,10 +156,12 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`inherited-without-ancestor`](inherited-without-ancestor.md) - inherited in a method no ancestor declares
 * [`inherited-wrong-method`](inherited-wrong-method.md) - Override calls inherited of a different method
 * [`inline-declaration-captured-by-anonymous`](inline-declaration-captured-by-anonymous.md) - An inline var declared directly in a loop body and named inside a later anonymous method of that body that outlives the iteration (assigned, added to a collection, passed to a constructor, TThread.Queue / CreateAnonymousThread, TTask.Run or an \*Async routine): all closures share the one variable (verified on Delphi 13). A callback the callee runs at once is not reported
+* [`input-text-not-checked`](input-text-not-checked.md) - StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only
 * [`integer-division-to-float`](integer-division-to-float.md) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](interface-object-mixing-across-routines.md) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](invalid-regex-literal.md) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](io-in-frequent-ui-event.md) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+* [`item-index-not-checked`](item-index-not-checked.md) - Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
 * [`large-magic-number`](large-magic-number.md) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](length-zero-compare.md) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](local-time-as-instant.md) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
@@ -192,6 +193,8 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`missing-inherited-ctor`](missing-inherited-ctor.md) - Constructor without an inherited call
 * [`missing-inherited-dtor`](missing-inherited-dtor.md) - Destructor without an inherited call
 * [`mixed-and-or-without-brackets`](mixed-and-or-without-brackets.md) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+* [`modal-form-not-freed`](modal-form-not-freed.md) - A dialog is created with an owner, shown and not freed: every call leaves one more in memory; lint-all only
+* [`modal-result-ignored`](modal-result-ignored.md) - A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only
 * [`modal-window-in-synchronize`](modal-window-in-synchronize.md) - Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting calls and their threads stand still; lint-all only
 * [`money-as-float`](money-as-float.md) - Money amount held as floating point
 * [`multiple-loop-jumps`](multiple-loop-jumps.md) - A loop with more than one Break or Continue (Sonar S135)
@@ -381,6 +384,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`boolean-comparison-true`](boolean-comparison-true.md) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](boolean-result-returned-directly.md) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](case-same-branches.md) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
+* [`command-does-nothing`](command-does-nothing.md) - Button or menu item without a click event, Action, ModalResult or use in code: the user clicks and nothing happens
 * [`commented-out-code`](commented-out-code.md) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](dfm-component-unused.md) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](function-result-ignored.md) - Result of a same-unit function call is discarded
@@ -398,7 +402,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`redundant-not-not`](redundant-not-not.md) - Double negation 'not not X' -- simplify to X.
 * [`redundant-parentheses`](redundant-parentheses.md) - Redundant parentheses around a single term or nested parens
 * [`referenced-never-set`](referenced-never-set.md) - Private field is read but never assigned
-* [`unconnected-control`](unconnected-control.md) - Control with a default event that has no event, no Action, no binding and no code reference
+* [`unconnected-control`](unconnected-control.md) - Input control that has no event, no Action, no binding and no code reference
 * [`unneeded-forward-declaration`](unneeded-forward-declaration.md) - Forward declaration that is not needed
 * [`unused-label`](unused-label.md) - A label declared in a `label` section that no goto of the unit jumps to
 * [`unused-local`](unused-local.md) - Local variable is never used
@@ -879,33 +883,42 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## visual
 
+* [`ampersand-in-caption`](ampersand-in-caption.md) - A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
 * [`colour-fixed-in-code`](colour-fixed-in-code.md) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+* [`date-order-fixed-on-screen`](date-order-fixed-on-screen.md) - The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
 * [`devexpress-with-vcl-style`](devexpress-with-vcl-style.md) - A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 * [`dfm-accelerator-twice`](dfm-accelerator-twice.md) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-access-key-missing`](dfm-access-key-missing.md) - Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
 * [`dfm-button-heights`](dfm-button-heights.md) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
 * [`dfm-button-order`](dfm-button-order.md) - The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
+* [`dfm-button-wrong-result`](dfm-button-wrong-result.md) - A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
 * [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
 * [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 * [`dfm-colour-half-pair`](dfm-colour-half-pair.md) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 * [`dfm-colour-ignored-by-style`](dfm-colour-ignored-by-style.md) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
 * [`dfm-colour-pair-mixed`](dfm-colour-pair-mixed.md) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
+* [`dfm-command-text-twice`](dfm-command-text-twice.md) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+* [`dfm-control-never-on`](dfm-control-never-on.md) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
 * [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](dfm-controls-same-place.md) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+* [`dfm-default-caption`](dfm-default-caption.md) - The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
 * [`dfm-default-twice`](dfm-default-twice.md) - Two buttons of a form have Default = True: Enter presses only one of them; lint-all only
 * [`dfm-destructive-default`](dfm-destructive-default.md) - A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only
 * [`dfm-dialog-no-default`](dfm-dialog-no-default.md) - Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
 * [`dfm-dialog-no-escape`](dfm-dialog-no-escape.md) - Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
 * [`dfm-duplicate-tab-order`](dfm-duplicate-tab-order.md) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
 * [`dfm-font-too-small`](dfm-font-too-small.md) - The text of a control is smaller than 8 points; lint-all only
+* [`dfm-form-not-scaled`](dfm-form-not-scaled.md) - One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only
+* [`dfm-form-off-screen`](dfm-form-off-screen.md) - A form with Position = poDesigned was saved at a place outside the screen; lint-all only
 * [`dfm-icon-button-no-hint`](dfm-icon-button-no-hint.md) - A button shows a picture without a caption and has no hint; lint-all only
 * [`dfm-input-no-label`](dfm-input-no-label.md) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
-* [`dfm-skin-differs`](dfm-skin-differs.md) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-radio-none-selected`](dfm-radio-none-selected.md) - A radio group opens without a selected option, and no code selects one; lint-all only
+* [`dfm-resize-leaves-empty`](dfm-resize-leaves-empty.md) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
 * [`dfm-shortcut-ctrl-alt`](dfm-shortcut-ctrl-alt.md) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+* [`dfm-skin-differs`](dfm-skin-differs.md) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-submenu-ellipsis`](dfm-submenu-ellipsis.md) - A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
 * [`dfm-tab-order-not-visual`](dfm-tab-order-not-visual.md) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-tabstop-off`](dfm-tabstop-off.md) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
@@ -913,10 +926,11 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
-* [`paint-colour-half-pair`](paint-colour-half-pair.md) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
-* [`paint-colour-not-styled`](paint-colour-not-styled.md) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+* [`message-box-in-loop`](message-box-in-loop.md) - A message box in a loop: the user has to close one per pass; lint-all only
 * [`msg-destructive-default`](msg-destructive-default.md) - A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
 * [`msg-ok-cancel-question`](msg-ok-cancel-question.md) - A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
 * [`msg-question-buttons`](msg-question-buttons.md) - The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+* [`paint-colour-half-pair`](paint-colour-half-pair.md) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+* [`paint-colour-not-styled`](paint-colour-not-styled.md) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

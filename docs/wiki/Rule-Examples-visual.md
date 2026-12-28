@@ -2,6 +2,99 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## ampersand-in-caption
+
+A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
+
+The file is called "R&D.txt" and the label shows "RD.txt" with a line under the D.  Off by default: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    FileLabel: TLabel;
+  public
+    procedure ShowFile(const AFileName: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowFile(const AFileName: string);
+begin
+  FileLabel.Caption := ExtractFileName(AFileName);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object FileLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 13
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    FileLabel: TLabel;
+  public
+    procedure ShowFile(const AFileName: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowFile(const AFileName: string);
+begin
+  FileLabel.Caption := ExtractFileName(AFileName);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object FileLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 13
+    ShowAccelChar = False
+  end
+end
+```
+
 ## colour-fixed-in-code
 
 Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
@@ -39,6 +132,98 @@ begin
   NameEdit.Color:= clYellow;
   NameEdit.Font.Color:= clBlack;
 end;
+```
+
+## date-order-fixed-on-screen
+
+The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
+
+In London the user reads 03/04/2027 as the third of April. The program meant the fourth of March. The format ddddd is the short date of Windows.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    DateLabel: TLabel;
+  public
+    procedure ShowDate(ADate: TDateTime);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowDate(ADate: TDateTime);
+begin
+  DateLabel.Caption := FormatDateTime('mm/dd/yyyy', ADate);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object DateLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    DateLabel: TLabel;
+  public
+    procedure ShowDate(ADate: TDateTime);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowDate(ADate: TDateTime);
+begin
+  DateLabel.Caption := FormatDateTime('ddddd', ADate);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object DateLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+  end
+end
 ```
 
 ## devexpress-with-vcl-style
@@ -458,6 +643,114 @@ object RenameDialog: TRenameDialog
 end
 ```
 
+## dfm-button-wrong-result
+
+A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
+
+The user presses Cancel, and the dialog answers OK: what he wanted to throw away is saved. It happens when a button is copied and only its text is changed.  Off by default: no finding in 25 sets of real source, so there is nothing to judge the rule by.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Dialog;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderDialog = class(TForm)
+    CancelButton: TButton;
+    OkButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderDialog: TOrderDialog
+  BorderStyle = bsDialog
+  Caption = 'Order'
+  Position = poScreenCenter
+  object CancelButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 1
+  end
+  object OkButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Dialog;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderDialog = class(TForm)
+    CancelButton: TButton;
+    OkButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderDialog: TOrderDialog
+  BorderStyle = bsDialog
+  Caption = 'Order'
+  Position = poScreenCenter
+  object CancelButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+  end
+  object OkButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+end
+```
+
 ## dfm-caption-cut
 
 The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
@@ -819,6 +1112,245 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-command-text-twice
+
+Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+
+Two buttons say Delete. One deletes a line, the other the whole order, and the user finds out by trying.  Off by default: 22 findings in 25 sets of real source, 21 of them in one code base: too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderDeleteButton: TButton;
+    LineDeleteButton: TButton;
+    procedure OrderDeleteButtonClick(Sender: TObject);
+    procedure LineDeleteButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrderDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No order';
+end;
+
+procedure TOrderForm.LineDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No line';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderDeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    TabOrder = 0
+    OnClick = OrderDeleteButtonClick
+  end
+  object LineDeleteButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    TabOrder = 1
+    OnClick = LineDeleteButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderDeleteButton: TButton;
+    LineDeleteButton: TButton;
+    procedure OrderDeleteButtonClick(Sender: TObject);
+    procedure LineDeleteButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OrderDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No order';
+end;
+
+procedure TOrderForm.LineDeleteButtonClick(Sender: TObject);
+begin
+  Caption := 'No line';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderDeleteButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete order'
+    TabOrder = 0
+    OnClick = OrderDeleteButtonClick
+  end
+  object LineDeleteButton: TButton
+    Left = 88
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Delete line'
+    TabOrder = 1
+    OnClick = LineDeleteButtonClick
+  end
+end
+```
+
+## dfm-control-never-on
+
+A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
+
+The button is grey for ever. The user looks for the condition that turns it on, and there is none.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    PrintButton: TButton;
+    procedure PrintButtonClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(Sender: TObject);
+begin
+  Caption := 'Orders of today';
+end;
+
+procedure TOrderForm.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  OnShow = FormShow
+  object PrintButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    Enabled = False
+    OnClick = PrintButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    PrintButton: TButton;
+    procedure PrintButtonClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.FormShow(Sender: TObject);
+begin
+  Caption := 'Orders of today';
+  PrintButton.Enabled := True;
+end;
+
+procedure TOrderForm.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  OnShow = FormShow
+  object PrintButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    Enabled = False
+    OnClick = PrintButtonClick
+  end
+end
+```
+
 ## dfm-control-outside-parent
 
 A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
@@ -997,6 +1529,86 @@ object OrderForm: TOrderForm
     Height = 21
     TabOrder = 1
     OnChange = TownEditChange
+  end
+end
+```
+
+## dfm-default-caption
+
+The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
+
+The user reads "Label1" and takes the program for unfinished.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    Label1: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object Label1: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Label1'
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    Label1: TLabel;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object Label1: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+    Caption = 'Order number'
   end
 end
 ```
@@ -1352,6 +1964,360 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-form-not-scaled
+
+One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only
+
+With large fonts in Windows all windows grow except this one: its texts no longer fit into its labels.  Off by default: 136 findings in 25 sets of real source; 24 were read, all true, but only 14 worth a change.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Customers.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TCustomersForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCustomersForm.Reload;
+begin
+  Caption := 'Customers of today';
+end;
+
+end.
+```
+
+```dfm
+object CustomersForm: TCustomersForm
+  Caption = 'Customers'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Items.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TItemsForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TItemsForm.Reload;
+begin
+  Caption := 'Items of today';
+end;
+
+end.
+```
+
+```dfm
+object ItemsForm: TItemsForm
+  Caption = 'Items'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Invoices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TInvoicesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TInvoicesForm.Reload;
+begin
+  Caption := 'Invoices of today';
+end;
+
+end.
+```
+
+```dfm
+object InvoicesForm: TInvoicesForm
+  Caption = 'Invoices'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Notes.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TNotesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNotesForm.Reload;
+begin
+  Caption := 'Notes of today';
+end;
+
+end.
+```
+
+```dfm
+object NotesForm: TNotesForm
+  Caption = 'Notes'
+  Position = poScreenCenter
+  Scaled = False
+end
+```
+
+**Right**
+
+```pascal
+unit Customers.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TCustomersForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCustomersForm.Reload;
+begin
+  Caption := 'Customers of today';
+end;
+
+end.
+```
+
+```dfm
+object CustomersForm: TCustomersForm
+  Caption = 'Customers'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Items.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TItemsForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TItemsForm.Reload;
+begin
+  Caption := 'Items of today';
+end;
+
+end.
+```
+
+```dfm
+object ItemsForm: TItemsForm
+  Caption = 'Items'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Invoices.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TInvoicesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TInvoicesForm.Reload;
+begin
+  Caption := 'Invoices of today';
+end;
+
+end.
+```
+
+```dfm
+object InvoicesForm: TInvoicesForm
+  Caption = 'Invoices'
+  Position = poScreenCenter
+end
+```
+
+```pascal
+unit Notes.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TNotesForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNotesForm.Reload;
+begin
+  Caption := 'Notes of today';
+end;
+
+end.
+```
+
+```dfm
+object NotesForm: TNotesForm
+  Caption = 'Notes'
+  Position = poScreenCenter
+end
+```
+
+## dfm-form-off-screen
+
+A form with Position = poDesigned was saved at a place outside the screen; lint-all only
+
+The programmer had two monitors and saved the form on the second one. On a computer with one monitor the window opens where nobody can see it, and a dialog then blocks the program.  Off by default: 1 finding in 25 sets of real source is too few to judge the rule (read, right).
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.Reload;
+begin
+  Caption := 'Orders of today';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 2210
+  Top = 140
+  BorderStyle = bsDialog
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TOrderForm = class(TForm)
+    procedure Reload;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.Reload;
+begin
+  Caption := 'Orders of today';
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Left = 2210
+  Top = 140
+  BorderStyle = bsDialog
+  Caption = 'Orders'
+  Position = poScreenCenter
+  ClientHeight = 300
+  ClientWidth = 400
+end
+```
+
 ## dfm-icon-button-no-hint
 
 A button shows a picture without a caption and has no hint; lint-all only
@@ -1590,6 +2556,174 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-radio-none-selected
+
+A radio group opens without a selected option, and no code selects one; lint-all only
+
+The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+  end
+end
+```
+
+**Right**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    ItemIndex = 0
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+  end
+end
+```
+
+## dfm-resize-leaves-empty
+
+The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+
+The user makes the window larger to see more orders, and gets a grey area beside the same few lines.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.Grids;
+
+type
+  TOrderForm = class(TForm)
+    OrderGrid: TStringGrid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+  Position = poScreenCenter
+  object OrderGrid: TStringGrid
+    Left = 0
+    Top = 0
+    Width = 400
+    Height = 300
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.Grids;
+
+type
+  TOrderForm = class(TForm)
+    OrderGrid: TStringGrid;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+  Position = poScreenCenter
+  object OrderGrid: TStringGrid
+    Left = 0
+    Top = 0
+    Width = 400
+    Height = 300
+    Align = alClient
+  end
+end
+```
+
+## dfm-shortcut-ctrl-alt
+
+A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+
+Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (11 read, 11 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 49221
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 24645
+    end
+  end
+end
+```
+
 ## dfm-skin-differs
 
 A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
@@ -1641,91 +2775,6 @@ object OrderForm: TOrderForm
     Height = 21
     Caption = 'Save'
     OnClick = SaveButtonClick
-  end
-end
-```
-
-## dfm-radio-none-selected
-
-A radio group opens without a selected option, and no code selects one; lint-all only
-
-The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
-
-Default: OFF, hint.
-
-**Wrong**
-
-```dfm
-object PrintForm: TPrintForm
-  ClientHeight = 120
-  ClientWidth = 320
-  object PaperGroup: TRadioGroup
-    Left = 8
-    Top = 8
-    Width = 150
-    Height = 80
-    Caption = 'Paper'
-    Items.Strings = (
-      'Portrait'
-      'Landscape')
-  end
-end
-```
-
-**Right**
-
-```dfm
-object PrintForm: TPrintForm
-  ClientHeight = 120
-  ClientWidth = 320
-  object PaperGroup: TRadioGroup
-    Left = 8
-    Top = 8
-    Width = 150
-    Height = 80
-    Caption = 'Paper'
-    ItemIndex = 0
-    Items.Strings = (
-      'Portrait'
-      'Landscape')
-  end
-end
-```
-
-## dfm-shortcut-ctrl-alt
-
-A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
-
-Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (11 read, 11 right and worth a change).
-
-Default: OFF, hint.
-
-**Wrong**
-
-```dfm
-object OrderForm: TOrderForm
-  ClientHeight = 120
-  ClientWidth = 320
-  object MainMenu: TMainMenu
-    object ExportItem: TMenuItem
-      Caption = 'Export...'
-      ShortCut = 49221
-    end
-  end
-end
-```
-
-**Right**
-
-```dfm
-object OrderForm: TOrderForm
-  ClientHeight = 120
-  ClientWidth = 320
-  object MainMenu: TMainMenu
-    object ExportItem: TMenuItem
-      Caption = 'Export...'
-      ShortCut = 24645
-    end
   end
 end
 ```
@@ -2176,6 +3225,132 @@ object Search: TSearch
 end
 ```
 
+## message-box-in-loop
+
+A message box in a loop: the user has to close one per pass; lint-all only
+
+With 300 names without a value the user closes 300 boxes, one after the other, and cannot stop it.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure CheckNames(ANames: TStrings);
+var
+  I: Integer;
+begin
+  for I := 0 to ANames.Count - 1 do
+    if ANames[I] = '' then
+      ShowMessage('Line ' + IntToStr(I + 1) + ' has no name.');
+end;
+```
+
+**Right**
+
+```pascal
+procedure CheckNames(ANames: TStrings);
+var
+  I: Integer;
+  LFaults: TStringList;
+begin
+  LFaults := TStringList.Create;
+  try
+    for I := 0 to ANames.Count - 1 do
+      if ANames[I] = '' then
+        LFaults.Add('Line ' + IntToStr(I + 1) + ' has no name.');
+    if LFaults.Count > 0 then
+      ShowMessage(LFaults.Text);
+  finally
+    LFaults.Free;
+  end;
+end;
+```
+
+## msg-destructive-default
+
+A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
+
+Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 34 were read, 32 of them were right and worth a change.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
+begin
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Delete(AIndex);
+end;
+```
+
+**Right**
+
+```pascal
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
+begin
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes then
+    AOrders.Delete(AIndex);
+end;
+```
+
+## msg-ok-cancel-question
+
+A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
+
+A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 48 findings; 32 were read, 32 of them were right and worth a change.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure SortOrders(AOrders: TStringList);
+begin
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbOK, mbCancel], 0) = mrOk then
+    AOrders.Sort;
+end;
+```
+
+**Right**
+
+```pascal
+procedure SortOrders(AOrders: TStringList);
+begin
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Sort;
+end;
+```
+
+## msg-question-buttons
+
+The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+
+The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (10 read, 10 right and worth a change).
+
+Default: OFF, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
+begin
+  if MessageDlg('The list was changed.', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
+begin
+  if MessageDlg('The list was changed. Save it?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
+end;
+```
+
 ## paint-colour-half-pair
 
 An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
@@ -2337,90 +3512,6 @@ end.
     <DCCReference Include="Badges.pas"/>
   </ItemGroup>
 </Project>
-```
-
-## msg-destructive-default
-
-A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
-
-Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 34 were read, 32 of them were right and worth a change.
-
-Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
-
-**Wrong**
-
-```pascal
-procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
-begin
-  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0) = mrYes then
-    AOrders.Delete(AIndex);
-end;
-```
-
-**Right**
-
-```pascal
-procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
-begin
-  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes then
-    AOrders.Delete(AIndex);
-end;
-```
-
-## msg-ok-cancel-question
-
-A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
-
-A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 48 findings; 32 were read, 32 of them were right and worth a change.
-
-Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
-
-**Wrong**
-
-```pascal
-procedure SortOrders(AOrders: TStringList);
-begin
-  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbOK, mbCancel], 0) = mrOk then
-    AOrders.Sort;
-end;
-```
-
-**Right**
-
-```pascal
-procedure SortOrders(AOrders: TStringList);
-begin
-  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
-    AOrders.Sort;
-end;
-```
-
-## msg-question-buttons
-
-The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
-
-The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (10 read, 10 right and worth a change).
-
-Default: OFF, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
-
-**Wrong**
-
-```pascal
-procedure SaveOrders(AOrders: TStrings; const AFileName: string);
-begin
-  if MessageDlg('The list was changed.', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
-    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
-end;
-```
-
-**Right**
-
-```pascal
-procedure SaveOrders(AOrders: TStrings; const AFileName: string);
-begin
-  if MessageDlg('The list was changed. Save it?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
-    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
-end;
 ```
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

@@ -1934,7 +1934,7 @@ Described in:
 * [Array index possibly out of range lint rule (index-possibly-out-of-range)](../../docs/wiki/index-possibly-out-of-range.md)
 * [Per-rule time budget in the rule frame (rule-skipped-budget)](../../docs/wiki/rule-time-budget.md)
 * [parameter-type-too-wide: the autofix](../../docs/wiki/v152-ptw.md)
-* [Lint rules unconnected-control and hanging-handler](../../docs/wiki/v152-unconn-rules.md)
+* [Lint rules unconnected-control, command-does-nothing and hanging-handler](../../docs/wiki/v152-unconn-rules.md)
 * [Fast one-file lint on a large index](../../docs/wiki/one-file-lint-speed.md)
 * [Lint rules for form files: tab order, accelerators, shortcuts, actions, hints](../../docs/wiki/v154-dfm-form-rules.md)
 * [Lint rules for repeated, impossible and misleading expressions and source text](../../docs/wiki/v154-expr-rules.md)
@@ -2140,6 +2140,7 @@ Described in:
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
+* [Rules for faults the user of a form meets (fifteen rules)](../../docs/wiki/ui-faults.md)
 * [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
 
 ### lint-project

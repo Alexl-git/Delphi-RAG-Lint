@@ -7,6 +7,8 @@ scope: project
 
 The owner frees the dialog, but only when the program ends. After a day of work there are 200 hidden dialogs in memory, each with its window handles.
 
+Off by default: 1 finding in 25 sets of real source is too few to judge the rule.
+
 ## Wrong
 
 ```pascal Ask.Form.pas
