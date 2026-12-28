@@ -22,6 +22,8 @@ begin
     WriteLn('g');
   if not ((A > 0) or (B > 0)) then
     WriteLn('h');
+  if A not in [7] then
+    WriteLn('i');
 end;
 
 end.

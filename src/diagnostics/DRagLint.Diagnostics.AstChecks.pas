@@ -862,6 +862,8 @@ type
       /// 2.1 N10: `FreeAndNil(Result)` or `FreeAndNil(<var/out parameter>)` counts as the Result/parameter
       /// assignment above (the caller receives nil); an `on [E:] X do;` clause with no statement runs no
       /// code, so with an explanatory comment it is the documented deliberate swallow and is not reported.
+      /// 2.11: a call of a routine of the program whose name ends in Error or Dlg, the text of GetExceptMessage, and
+      /// Check / Fail of a unit test count as reporting.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddDeclaredNames, AddValueArgs, CollectAssignedNames, CollectHandlingAssignTargets, CollectOwnLocals, Copy, Default, Delete, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+26 more)</para>
@@ -11249,6 +11251,11 @@ var
       end;
       { 2.8 PREC28-B: RaiseStError(..), RaiseLastOSError, HandleError, the VCL idiom Error(SText): the name says what happens }
       if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise(?!d$)\w+|handle\w*error|error)$') and RunsHere(N, Use) then Exit(True);
+      { 2.11: SendError(..), InternalError(..), the text of GetExceptMessage, a dialog of the program (PumpDlg(..)), and the
+        Check(..) / Fail(..) of a test, which expects the exception. GetLastError and ClearError tell nobody. }
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^((?!get|clear|reset)\w*error|check(true|false|equals)?|fail|\w+dlg)$')
+        and RunsHere(N, Use) then Exit(True);
+      if (N.NodeType = 'identifier') and (T = 'getexceptmessage') then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
       if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) and RunsHere(N, Use) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it
