@@ -1152,6 +1152,7 @@
         <DCCReference Include="DRagLint.CLI.StartWatch.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.CmdArgs.pas"/>
         <DCCReference Include="DRagLint.CLI.UnitContext.pas"/>
+        <DCCReference Include="DRagLint.CLI.OldPrograms.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryReady.pas"/>
         <DCCReference Include="DRagLint.CLI.LibraryFresh.pas"/>
         <DCCReference Include="DRagLint.CLI.HelpText.pas"/>

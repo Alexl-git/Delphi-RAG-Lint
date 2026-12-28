@@ -30,6 +30,9 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - `--fix [--apply]`: repair every fixable finding across the project; a dry run without `--apply`. With `--json --output <file>`
   the list of repairs goes to the file (2.8; before, it went to the console and the file was not written).
 - `--shared-db <db>`: another project's index, repeatable; units both projects compile are judged with it too. See [shared-unit](shared-unit) for which projects are asked.
+- `--own-root <folder>` (2.10), repeatable: one more folder of the project's own code. A project with only a `.dpr` owns the folder of the `.dpr` and below and the folders of the units the `.dpr` names with a path; what only a search path finds is left out and counted; see [own filter](v154-own-filter).
+- `--profile legacy` (2.10): for old programs, without the rules of pure style; see [house profiles](house-profiles).
+- `--no-tips` (2.10): no advice line at the end of a text report with more than 1,000 findings.
 - `--companion-db <db>` (2.10), repeatable: the index of the test program, or of another project with the same units. `speculative-generality` stays silent for a type that has another heir there; see [smell rules](smell-rules-and-repair-time).
 - `--counterpart-db <db>`, `--dl-only`, `--no-budget`, `--lint-third-party`, `--no-preprocess`: see `drag-lint --help`.
 

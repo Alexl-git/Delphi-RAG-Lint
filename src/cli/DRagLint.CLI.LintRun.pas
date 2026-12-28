@@ -320,6 +320,7 @@ uses
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
   , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }  // dl:unit DRagLint.V280.FontFiles accepted -- the rule id belongs to the rule
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
+  , DRagLint.CLI.OldPrograms { 2.10 LEGACY300: a project with only a .dpr, the advice line }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
@@ -1830,6 +1831,7 @@ begin
   AddFlag('--target-compiler', AArgs.TargetCompiler);
   if AArgs.NoPreprocess then CommonArgs:= CommonArgs + ' --no-preprocess';
   if AArgs.LintThirdParty then CommonArgs:= CommonArgs + ' --lint-third-party';
+  for var OwnRoot: string in AArgs.OwnRoots do AddFlag('--own-root', ExpandFileName(OwnRoot));
   Seen:= [ExpandFileName(APrimaryDb)];
   for var Peer: string in Peers do
   begin
@@ -8478,6 +8480,14 @@ begin
       OwnProject:= TPath.Combine(Own.Anchor, ChangeFileExt(ExtractFileName(ProjectDb), OwnExt));
       if TFile.Exists(OwnProject) then Break;
     end;
+  { 2.10 LEGACY300: a project with only a .dpr reports the files in its folder and in the --own-root folders }
+  var ScopeRefusal: string:= ScopeOldProgram(AArgs, if TFile.Exists(OwnProject) then OwnProject else IndexedProjectFile(ProjectDb), Own, OwnSetup);
+  if ScopeRefusal <> '' then
+  begin
+    EmitStatusLine(AArgs, 'ERROR: ' + ScopeRefusal);
+    Exit(2);
+  end;
+  OwnSetup.Own:= Own;
   var OwnAsked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
   SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
@@ -8586,7 +8596,7 @@ begin
     SkipLines is built once (BuildSkippedThirdPartyLines) and reused below by
     the report-writing closure, so the console and the report file cannot
     say different things -- see Fix 1, 2026-08-11 review. }
-  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own);
+  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own) + LoneProgramNote(OwnSetup.LoneProgram, Own, SkippedThird, OwnFilter.KeptByName);
   for var SkLine: string in SkipLines do EmitNoteLine(AArgs, SkLine);
   for var OwnLine: string in OwnRootsDefaultNote(Own, OwnFilter.KeptOutside) do EmitNoteLine(AArgs, OwnLine);
   if OwnFilter.MalformedNote <> '' then EmitNoteLine(AArgs, OwnFilter.MalformedNote); { 1.54 OWNFILTER: a malformed declaration widened the report }
@@ -9694,6 +9704,7 @@ begin
           scrolling past the finding list. SkipLines is nil when nothing was
           skipped, so AppendLine emits nothing extra in the common case. }
         for var SkLine2: string in SkipLines do OL.AppendLine(SkLine2);
+        for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do OL.AppendLine(Tip); { 2.10 LEGACY300 }
         { The report is the answer to "did it actually cover my project?", so it
           names the files it scanned rather than only counting them. }
         OL.AppendLine('');
@@ -9714,6 +9725,7 @@ begin
       end;
       for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
       Writeln(Summary + Format(' -- report: %s', [OutPath]));
+      for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do Writeln(Tip);
     end,
     Store, { ADF Task 8: enables the store-backed doc-drift --fix path }
     FilePaths, { the scanned set -- what makes review-marker-unused able to see a

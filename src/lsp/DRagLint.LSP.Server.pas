@@ -8050,6 +8050,7 @@ begin
     the CLI's text, once per problem: on stderr and as a window/showMessage warning, the channel ContextNotice uses
     for a file's configuration faults. }
   var SettingsProblem: string:= TProjectSettings.LoadProblem(APath);
+  if SettingsProblem = '' then SettingsProblem:= TLspCompletion.ProfileProblem(APath); { 2.10: a profile name that does not exist }
   var SettingsKey: string:= 'settings|' + LowerCase(SettingsProblem);
   if (SettingsProblem <> '') and not FNoticed.ContainsKey(SettingsKey) then
   begin
