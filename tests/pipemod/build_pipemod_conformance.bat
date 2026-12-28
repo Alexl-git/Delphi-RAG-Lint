@@ -1,7 +1,7 @@
 @echo off
 REM Build the PIPEMOD conformance suite console (1.67 lane PIPEMOD-CONF) from THIS checkout. Arg 1: Win64 (default) or Win32.
 REM Output: bin\<Platform>\PipeModConformance.exe
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0..\..\build\rsvars64.bat"
 cd /D "%~dp0"
 set PM_DCC=dcc64
 set PM_OUT=Win64

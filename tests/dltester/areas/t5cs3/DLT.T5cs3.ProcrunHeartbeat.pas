@@ -171,7 +171,7 @@ begin
   FRec:= TS3Rec.Create(CHECKS);
   GS3Rec:= FRec;
   try
-    Cases;
+    S3Timed('procrun heartbeat', Cases);
   finally
     GS3Rec:= nil;
   end;

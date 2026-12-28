@@ -315,6 +315,7 @@ function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb, pLibDb: string
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.DirWalk,
   System.Classes, System.IOUtils, System.Math, System.StrUtils, System.Hash, System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -1888,7 +1889,7 @@ begin
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDb, False);
   var Fid:= Store.FindFileIdByPath(pFrom);
   Result:= Fid > 0;
-  if Result then (Store as TSQLiteSymbolStore).GetConnection.ExecSQL('UPDATE files SET path = :p WHERE id = :i', [pTo, Fid]);
+  if Result then ExecWide((Store as TSQLiteSymbolStore).GetConnection, 'UPDATE files SET path = :p WHERE id = :i', [pTo, Fid]);
   Store:= nil;
 end;
 

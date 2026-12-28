@@ -156,6 +156,7 @@ function LspTrendJson(const pProject: string; const pRows: TArray<TLspTrendRow>)
 implementation
 
 uses
+    DRagLint.Sql.WideBind,
     System.IOUtils
   , System.Math
   , System.JSON
@@ -289,7 +290,7 @@ end;
 function FileIdOf(pCache: TDictionary<string, Int64>; pQuery: TFDQuery; const pPath: string): Int64;
 begin
   if pCache.TryGetValue(LowerCase(pPath), Result) then Exit;
-  pQuery.ParamByName('p').AsString:= pPath;
+  BindText(pQuery.ParamByName('p'), pPath);
   pQuery.Open;
   try
     Result:= if pQuery.Eof then 0 else pQuery.Fields[0].AsLargeInt;
@@ -339,7 +340,7 @@ begin
   for var Lib: TFDConnection in pLibs do
   begin
     pQuery.Connection:= Lib;
-    QParam.AsString:= pQName;
+    BindText(QParam, pQName);
     pQuery.Open;
     try
       while not pQuery.Eof do
@@ -609,7 +610,7 @@ end;
 procedure RecordLspStats(const pConn: TFDCustomConnection; const pProject, pDlVersion: string; const pReport: TLspStatsReport);
 begin
   pConn.ExecSQL(DDL_TREND);
-  pConn.ExecSQL('INSERT OR REPLACE INTO lsp_stats_trend (project, dl_version, run_at, facts, used, stale, agree, gaps, conflicts, ' +
+  ExecWide(pConn, 'INSERT OR REPLACE INTO lsp_stats_trend (project, dl_version, run_at, facts, used, stale, agree, gaps, conflicts, ' +
     'gap_cast, gap_generic, gap_with, gap_inline_var, gap_chain, gap_intrinsic, gap_other) VALUES ' +
     '(:p, :v, :t, :f, :u, :s, :a, :g, :c, :k0, :k1, :k2, :k3, :k4, :k5, :k6)',
     [pProject, pDlVersion, FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now), pReport.Facts, pReport.Used, pReport.Stale, pReport.Agree,
@@ -628,7 +629,7 @@ begin
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT dl_version, run_at, facts, used, agree, gaps, conflicts, gap_cast, gap_generic, gap_with, gap_inline_var, ' +
       'gap_chain, gap_intrinsic, gap_other FROM lsp_stats_trend WHERE project = :p ORDER BY run_at, rowid';
-    Q.ParamByName('p').AsString:= pProject;
+    BindText(Q.ParamByName('p'), pProject);
     Q.Open;
     while not Q.Eof do
     begin

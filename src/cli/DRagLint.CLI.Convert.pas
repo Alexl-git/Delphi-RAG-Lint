@@ -274,7 +274,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  DRagLint.CLI.ConsumerDbs, DRagLint.CLI.ScaffoldUsed, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
   System.IOUtils, System.NetEncoding, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.Diagnostics, System.SyncObjs, System.Math, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param,
   FireDAC.DApt, TreeSitter, DRagLint.Core.Interfaces, DRagLint.Convert.PropTree, DRagLint.Convert.PropCache,
@@ -547,7 +547,7 @@ begin
   end;
   if not Found then
   begin
-    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), Format('class not found: %s', [AArgs.QName]));
+    ReportNotFoundFor(AArgs.AsJson or SameText(AArgs.Format, 'json'), NotFoundText(Dbs, AArgs.QName, '--qname'));
     Exit(1);
   end;
 
@@ -1156,6 +1156,22 @@ begin
   if Res.Ok then Exit(0) else Exit(1);
 end; // function
 
+{ a form file can set nothing below Parent, Canvas and the like; --all-paths lists those paths all the same }
+function SkipsRuntimeHops(const pArgs: TArgs; const pSurface: string): Boolean;
+begin
+  Result:= (pSurface = 'dfm') and not pArgs.AllPaths;
+end;
+
+{ '' when both classes were found }
+function MissingClassText(const pDbs: TArray<string>; const pArgs: TArgs; const pFrom, pTo: TPropTree): string;
+begin
+  Result:= '';
+  if pFrom.RootType = '' then
+    Result:= NotFoundText(pDbs, pArgs.CallFrom, '--from')
+  else if pTo.RootType = '' then
+    Result:= NotFoundText(pDbs, pArgs.RenameTo, '--to');
+end;
+
 function DoConvertScaffold(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@84d3 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs      : TArray<string>  ;
@@ -1322,7 +1338,7 @@ begin
   if not ExplicitDbsExist(AArgs, 'convert-scaffold') then Exit(2);
   if (AArgs.CallFrom = '') or (AArgs.RenameTo = '') then
   begin
-    Writeln('Usage: drag-lint convert-scaffold --from FromType --to ToType [--output FILE] [--surface dfm|pas] [--depth N] [--rules FILE] [--progress-interval S] --db PATH [--db ...]');
+    Writeln('Usage: drag-lint convert-scaffold --from FromType --to ToType [--output FILE] [--only-used [--project X.dproj]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules FILE] [--progress-interval S] --db PATH [--db ...]');
     Exit(2);
   end;
 
@@ -1344,9 +1360,11 @@ begin
 
   if not ResolveTreeDepth(AArgs, Depth) then Exit(2); // --depth > #depth > 5
   if not ResolveProgressInterval(AArgs, ProgMs) then Exit(2);
+  if AArgs.OnlyUsed then Exit(RunUsedScaffold(AArgs, Depth));
   Opts:= Default(TPropTreeOptions);
   Opts.Depth       := Depth;
   Opts.ToPersistent:= AArgs.ToPersistent;
+  Opts.SkipRuntimeHops:= SkipsRuntimeHops(AArgs, Surface);
   Opts.ProgressIntervalMs:= ProgMs;
   if ProgMs > 0 then Opts.OnProgress:= MakeProgressWriter('convert-scaffold');
 
@@ -1399,14 +1417,10 @@ begin
     Writeln('ERROR: no readable drag-lint index among --db path(s)');
     Exit(2);
   end;
-  if FromTree.RootType = '' then
+  var Missing:= MissingClassText(Dbs, AArgs, FromTree, ToTree);
+  if Missing <> '' then
   begin
-    Writeln(Format('class not found: %s', [AArgs.CallFrom]));
-    Exit(1);
-  end;
-  if ToTree.RootType   = '' then
-  begin
-    Writeln(Format('class not found: %s', [AArgs.RenameTo]));
+    Writeln(Missing);
     Exit(1);
   end;
 

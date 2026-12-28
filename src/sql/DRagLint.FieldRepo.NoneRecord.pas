@@ -80,6 +80,7 @@ function IsNoneKey(const pValue: string): Boolean;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.RegularExpressions;
 
@@ -214,7 +215,7 @@ begin
   var Q: TFDQuery:= TFDQuery.Create(nil);
   try
     Q.Connection:= pRepo;
-    Q.Open('SELECT META_KEY, META_VALUE FROM DL_META WHERE substr(META_KEY, 1, :L) = :P ORDER BY META_KEY',
+    OpenWide(Q, 'SELECT META_KEY, META_VALUE FROM DL_META WHERE substr(META_KEY, 1, :L) = :P ORDER BY META_KEY',
       [Length(NONE_RECORD_META_PREFIX), NONE_RECORD_META_PREFIX]);
     while not Q.Eof do
     begin
@@ -230,7 +231,7 @@ procedure SaveNoneRecords(pRepo: TFDConnection; const pRecords: TArray<TNoneReco
 begin
   for var Rec: TNoneRecord in pRecords do
   begin
-    pRepo.ExecSQL('DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);  // dl:ok query-in-loop@20c6 -- REVIEWED 2026-12-24 ORMNONE26: one SQLite delete per given record, a handful per run; each table name is its own parameter
+    ExecWide(pRepo, 'DELETE FROM DL_META WHERE upper(META_KEY) = upper(:K)', [NONE_RECORD_META_PREFIX + Rec.Table]);  // ORMNONE26: one SQLite delete per given record, a handful per run; each table name is its own parameter
     if not Rec.IsOff then
       SetRepoMeta(pRepo, NONE_RECORD_META_PREFIX + Rec.Table, Rec.Text);
   end;

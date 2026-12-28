@@ -54,6 +54,7 @@ function CollectDataModuleFormGlobal(const AStore: ISymbolStore; const ALibraryS
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.IOUtils
@@ -165,9 +166,9 @@ var
         'JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal JOIN files f ON f.id = p.file_id ' +
         'WHERE f.path = :dfm COLLATE NOCASE AND p.value_kind = ''ident'' AND UPPER(SUBSTR(p.value_text, 1, :n)) = :pfx ' +
         'ORDER BY p.start_line, p.start_col';
-      Q.ParamByName('dfm').AsString:= TPath.ChangeExtension(AUnitPath, DFM_EXT);
+      BindText(Q.ParamByName('dfm'), TPath.ChangeExtension(AUnitPath, DFM_EXT));
       Q.ParamByName('n').AsInteger:= Length(AFormVar) + 1;
-      Q.ParamByName('pfx').AsString:= UpperCase(AFormVar + '.');
+      BindText(Q.ParamByName('pfx'), UpperCase(AFormVar + '.'));
       Q.Open;
       var N: Integer:= 0;
       var First: string:= '';

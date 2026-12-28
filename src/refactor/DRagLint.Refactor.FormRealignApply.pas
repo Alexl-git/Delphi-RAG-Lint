@@ -37,143 +37,38 @@ function UndoRealign(const pJournal: string): TArray<string>;
 implementation
 
 uses
-  System.Generics.Collections,
-  System.Hash,
-  System.IOUtils,
-  System.JSON,
-  DRagLint.Core.Encoding, // TSourceFile
-  DRagLint.Core.JsonFile,
   DRagLint.Refactor.DfmValueEdit,
-  DRagLint.Visual.Model;
+  DRagLint.Refactor.FormProof,
+  DRagLint.Refactor.UndoJournal;
 
 const
   SCHEMA = 'form-realign-undo/1';
-  JSON_INDENT = 2;
-  RESOURCE_BYTE = $FF;
-  BINARY_START = 'TPF0';
 
-function HashOf(const pBytes: TBytes): string;
+function EditsOf(const pPlan: TRealignPlan): TArray<TDfmValueEdit>;
 begin
-  var Hash:= THashSHA2.Create;
-  Hash.Update(pBytes);
-  Result:= Hash.HashAsString;
-end;
-
-function IsBinary(const pBytes: TBytes): Boolean;
-begin
-  Result:= (Length(pBytes) > BINARY_START.Length) and
-    ((pBytes[0] = RESOURCE_BYTE) or (TEncoding.ANSI.GetString(pBytes, 0, BINARY_START.Length) = BINARY_START));
-end;
-
-{ '' when Delphi can turn the text into the form it puts into the program. }
-function WhyNotRead(const pText: TBytes): string;
-begin
-  Result:= '';
-  try
-    DfmTextToBinary(pText);
-  except
-    on E: Exception do
-      Result:= E.Message;
+  Result:= nil;
+  for var Change in pPlan.Changes do
+  begin
+    var Edit:= Default(TDfmValueEdit);
+    Edit.Line:= Change.Line;
+    Edit.Prop:= Change.Prop;
+    Edit.OldValue:= IntToStr(Change.OldValue);
+    Edit.NewValue:= IntToStr(Change.NewValue);
+    Edit.IsNumber:= True;
+    Result:= Result + [Edit];
   end;
 end;
 
 function RealignOutputs(const pPlans: TArray<TRealignPlan>): TArray<TDfmwOutput>;
 begin
   Result:= nil;
-  for var Plan in pPlans do
-  begin
-    if Plan.Changes = nil then
-      Continue;
-    var Edits: TArray<TDfmValueEdit>:= nil;
-    for var Change in Plan.Changes do
-    begin
-      var Edit: TDfmValueEdit;
-      Edit.Line:= Change.Line;
-      Edit.Prop:= Change.Prop;
-      Edit.OldValue:= IntToStr(Change.OldValue);
-      Edit.NewValue:= IntToStr(Change.NewValue);
-      Edit.IsNumber:= True;
-      Edits:= Edits + [Edit];
-    end;
-    var Output: TDfmwOutput;
-    Output.FileName:= Plan.Path;
-    try
-      Output.OldBytes:= TSourceFile.ReadAllBytes(Plan.Path);
-      Output.NewBytes:= EditDfmValues(Output.OldBytes, Edits);
-    except
-      on E: Exception do
-        Exception.RaiseOuterException(ERealignWrite.CreateFmt('%s: %s', [Plan.Path, E.Message]));
-    end;
-    if not IsBinary(Output.OldBytes) then
-    begin
-      var Why:= WhyNotRead(Output.NewBytes);
-      if Why <> '' then
-        raise ERealignWrite.CreateFmt('%s: Delphi cannot read the new form: %s', [Plan.Path, Why]);
-    end;
-    Result:= Result + [Output];
-  end;
-end;
-
-{ The first value that is not as planned; '' = all are. Every value of the file counts, not only the planned ones. }
-function Difference(const pPlan: TRealignPlan; const pBackup: string): string;
-begin
-  Result:= '';
-  var Planned:= TDictionary<string, string>.Create;
-  var Old: TVisualForm:= nil;
-  var New: TVisualForm:= nil;
   try
-    for var Change in pPlan.Changes do
-      Planned.Add(IntToStr(Change.Line) + '|' + LowerCase(Change.Prop), IntToStr(Change.NewValue));
-    Old:= TVisualForm.Read(pBackup, nil);
-    New:= TVisualForm.Read(pPlan.Path, nil);
-    if Old.Objects.Count <> New.Objects.Count then
-      Exit('the number of controls changed');
-    for var I:= 0 to Old.Objects.Count - 1 do
-    begin
-      var A:= Old.Objects[I];
-      var B:= New.Objects[I];
-      if (A.Key <> B.Key) or (A.Props.Count <> B.Props.Count) then
-        Exit(A.Key + ' is not the same control any more');
-      for var J:= 0 to A.Props.Count - 1 do
-      begin
-        var Expected: string;
-        if not Planned.TryGetValue(IntToStr(A.Props[J].Line) + '|' + LowerCase(A.Props[J].Name), Expected) then
-          Expected:= A.Props[J].Text;
-        if B.Props[J].Text <> Expected then
-          Exit(Format('%s.%s is %s and not %s', [A.Key, A.Props[J].Name, B.Props[J].Text, Expected]));
-      end;
-    end;
-  finally
-    New.Free;
-    Old.Free;
-    Planned.Free;
-  end;
-end;
-
-{ The outputs that put the old bytes back. }
-function Reversed(const pOutputs: TArray<TDfmwOutput>): TArray<TDfmwOutput>;
-begin
-  Result:= nil;
-  for var Output in pOutputs do
-  begin
-    var Back:= Output;
-    Back.OldBytes:= Output.NewBytes;
-    Back.NewBytes:= Output.OldBytes;
-    Result:= Result + [Back];
-  end;
-end;
-
-procedure WriteJournal(const pJournal: string; const pOutputs: TArray<TDfmwOutput>; const pBackups: TArray<string>);
-begin
-  var Root:= TJSONObject.Create;
-  try
-    var Files:= TJSONArray.Create;
-    Root.AddPair('schema', SCHEMA).AddPair('files', Files);
-    for var I:= 0 to High(pOutputs) do
-      Files.AddElement(TJSONObject.Create.AddPair('file', pOutputs[I].FileName).AddPair('backup', pBackups[I]).AddPair('sha256', HashOf(pOutputs[I].NewBytes)));
-    TFile.WriteAllBytes(pJournal, TEncoding.UTF8.GetBytes(JsonDocText(Root, JSON_INDENT)));
-  finally
-    Root.Free;
+    for var Plan in pPlans do
+      if Plan.Changes <> nil then
+        Result:= Result + [FormOutput(Plan.Path, EditsOf(Plan))];
+  except
+    on E: EFormProof do
+      Exception.RaiseOuterException(ERealignWrite.Create(E.Message));
   end;
 end;
 
@@ -183,12 +78,11 @@ begin
     for var Plan in pPlans do
       if (Plan.Changes <> nil) and SameText(Plan.Path, pOutputs[I].FileName) then
       begin
-        var Wrong:= Difference(Plan, pBackups[I]);
+        var Wrong:= FormDifference(Plan.Path, pBackups[I], EditsOf(Plan));
         if Wrong <> '' then
           raise ERealignWrite.CreateFmt('%s was not written as planned: %s', [Plan.Path, Wrong]);
       end;
 end;
-
 function ApplyRealign(const pPlans: TArray<TRealignPlan>; const pJournal: string): TArray<string>;
 begin
   var Outputs:= RealignOutputs(pPlans);
@@ -197,11 +91,11 @@ begin
   Result:= WriteOutputs(Outputs);
   try
     Prove(pPlans, Outputs, Result);
-    WriteJournal(pJournal, Outputs, Result);
+    WriteUndoJournal(pJournal, SCHEMA, Outputs, Result);
   except
     on E: Exception do
     begin
-      WriteOutputs(Reversed(Outputs));
+      WriteOutputs(ReversedOutputs(Outputs));
       Exception.RaiseOuterException(ERealignWrite.Create(E.Message + '; the files have their old bytes again'));
     end;
   end;
@@ -209,34 +103,12 @@ end;
 
 function UndoRealign(const pJournal: string): TArray<string>;
 begin
-  Result:= nil;
-  if not TFile.Exists(pJournal) then
-    raise ERealignWrite.Create('there is no run to take back: ' + pJournal + ' does not exist');
-  var Outputs: TArray<TDfmwOutput>:= nil;
-  var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllBytes(pJournal), 0);
   try
-    var Files: TJSONArray;
-    if (Root is not TJSONObject) or (Root.GetValue<string>('schema', '') <> SCHEMA) or not Root.TryGetValue<TJSONArray>('files', Files) then
-      raise ERealignWrite.Create(pJournal + ' is damaged');
-    for var Item in Files do
-    begin
-      var Output: TDfmwOutput;
-      Output.FileName:= Item.GetValue<string>('file', '');
-      var Backup:= Item.GetValue<string>('backup', '');
-      if not TFile.Exists(Output.FileName) or not TFile.Exists(Backup) then
-        raise ERealignWrite.CreateFmt('%s or its backup %s is not there any more', [Output.FileName, Backup]);
-      Output.OldBytes:= TSourceFile.ReadAllBytes(Output.FileName);
-      if HashOf(Output.OldBytes) <> Item.GetValue<string>('sha256', '') then
-        raise ERealignWrite.CreateFmt('%s was changed after the run; its old content is in %s', [Output.FileName, Backup]);
-      Output.NewBytes:= TSourceFile.ReadAllBytes(Backup);
-      Outputs:= Outputs + [Output];
-      Result:= Result + [Output.FileName];
-    end;
-  finally
-    Root.Free;
+    Result:= UndoFromJournal(pJournal, SCHEMA);
+  except
+    on E: EUndoJournal do
+      Exception.RaiseOuterException(ERealignWrite.Create(E.Message));
   end;
-  WriteOutputs(Outputs);
-  TFile.Delete(pJournal);
 end;
 
 end.

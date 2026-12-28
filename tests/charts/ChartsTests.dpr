@@ -138,6 +138,7 @@ uses
   , DRagLint.Charts.FormData in '..\..\src\charts\DRagLint.Charts.FormData.pas'
   , DRagLint.Charts.Q.FormDataMap in '..\..\src\charts\DRagLint.Charts.Q.FormDataMap.pas'
   , DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas'
+  , DRagLint.Sql.WideBind in '..\..\src\sql\DRagLint.Sql.WideBind.pas'
   , DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas'
   , DRagLint.FieldRepo.Locate in '..\..\src\sql\DRagLint.FieldRepo.Locate.pas'
   , DRagLint.FieldRepo.RelationGraph in '..\..\src\sql\DRagLint.FieldRepo.RelationGraph.pas'

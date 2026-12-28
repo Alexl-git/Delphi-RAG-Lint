@@ -468,6 +468,7 @@ procedure EmitExternalCallees(const AStore: ISymbolStore; AOracle: TLibraryOracl
 begin
   for var R: TReference in AStore.GetUnresolvedCallsFromSymbol(ASymbolId) + LibraryCallsWithoutParentheses(AStore, ASymbolId) do  // dl:ok multiple-loop-jumps@bc10 -- REVIEWED 2026-12-25 CTORCALL28: each Continue is one call that cannot be bound; the loop is unchanged, only its source is wider
   begin
+    if R.ExternalKind = EXTERNAL_KIND_TYPE then Continue; { a hard cast }
     var QName: string:= R.ExternalTarget;
     var Via  : string:= 'edge';
     if QName = '' then

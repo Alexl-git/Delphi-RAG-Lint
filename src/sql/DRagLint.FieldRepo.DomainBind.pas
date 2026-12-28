@@ -115,6 +115,7 @@ function DomainBindNotes(pRepo: TFDConnection; const pBinds: TArray<TOrmDomainBi
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.Variants,
@@ -338,7 +339,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= pRepo;
-    Q.Open('SELECT META_KEY, META_VALUE FROM DL_META WHERE substr(META_KEY, 1, :L) = :P ORDER BY META_KEY',
+    OpenWide(Q, 'SELECT META_KEY, META_VALUE FROM DL_META WHERE substr(META_KEY, 1, :L) = :P ORDER BY META_KEY',
       [Length(DOMAIN_BIND_META_PREFIX), DOMAIN_BIND_META_PREFIX]);
     while not Q.Eof do
     begin
@@ -381,7 +382,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= pRepo;
-    Q.Open(SQL_COLUMNS, [STORED_SUFFIX]);
+    OpenWide(Q, SQL_COLUMNS, [STORED_SUFFIX]);
     while not Q.Eof do
     begin
       Column.Table:= Q.Fields[DC_TABLE].AsString.TrimRight;
@@ -407,7 +408,7 @@ begin
       Exit(Column.Domain);
   Result:= '';
   if RepoSchemaVersion(pRepo) > REPO_SCHEMA_MIN_VERSION then
-    Result:= VarToStrDef(pRepo.ExecSQLScalar('SELECT MAX(DOMAIN_NAME) FROM DL_DOMAINS WHERE upper(DOMAIN_NAME) = upper(:D)', [pDomain]), '');
+    Result:= VarToStrDef(ScalarWide(pRepo, 'SELECT MAX(DOMAIN_NAME) FROM DL_DOMAINS WHERE upper(DOMAIN_NAME) = upper(:D)', [pDomain]), '');
 end;
 
 procedure CheckConverted(const pBind: TOrmDomainBind; const pColumn: TDomainColumn);

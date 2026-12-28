@@ -7,6 +7,9 @@ also: unused-parameter
 
 Assigning a variable to itself does nothing. The intended source is another name, usually the field or the parameter.
 
+`lint-all` also reports a property that gets its own field, or the field its own property, as in `with Dest as TBox do Width := FWidth`: both names mean
+`Dest`, and nothing is copied.
+
 ## Wrong
 
 ```pascal

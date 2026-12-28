@@ -196,6 +196,7 @@ function BuildWikiPages(const pTables: TArray<TWikiTable>; pPerField: Boolean): 
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
@@ -516,13 +517,13 @@ begin
     if pByName then
     begin
       VQuery.SQL.Text := SQL_HEAD + 'l.field_name = :f AND l.confidence = ''by-name-only''';
-      VQuery.ParamByName('f').AsString := pField;
+      BindText(VQuery.ParamByName('f'), pField);
     end
     else
     begin
       VQuery.SQL.Text := SQL_HEAD + 'l.table_name = :t AND l.field_name = :f AND l.confidence <> ''by-name-only''';
-      VQuery.ParamByName('t').AsString := pTable;
-      VQuery.ParamByName('f').AsString := pField;
+      BindText(VQuery.ParamByName('t'), pTable);
+      BindText(VQuery.ParamByName('f'), pField);
     end;
     VQuery.Open;
     while not VQuery.Eof do
@@ -562,8 +563,8 @@ begin
     VQuery.Connection := pProject;
     VQuery.SQL.Text := 'SELECT DISTINCT text FROM concept_texts WHERE table_name = :t AND field_name = :f '
       + 'AND text_kind IN (''display-label'', ''grid-caption'') ORDER BY text';
-    VQuery.ParamByName('t').AsString := pTable;
-    VQuery.ParamByName('f').AsString := pField;
+    BindText(VQuery.ParamByName('t'), pTable);
+    BindText(VQuery.ParamByName('f'), pField);
     VQuery.Open;
     while not VQuery.Eof do
     begin

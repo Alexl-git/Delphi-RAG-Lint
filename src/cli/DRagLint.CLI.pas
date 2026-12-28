@@ -43,10 +43,12 @@ uses
   , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
   , DRagLint.CLI.CoverageVerb { v210 N24: coverage verb: own flags, read-only }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
-  , DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
+  , DRagLint.CLI.ComponentReport { v311: component-report verb: own flags }
+, DRagLint.CLI.FontReport { v270 FONTS27: font-report verb: own flags }
   , DRagLint.CLI.RoutineHistory { v290 HISTORY29: routine-history verb: own flags }
   , DRagLint.CLI.CodeMap { 2.9: codemap verb: own flags }
   , DRagLint.CLI.FormRealign { 2.10 FORM-V14: form-realign verb: own flags }
+  , DRagLint.CLI.FormColours { 2.11 STYLE311: form-colours verb: own flags }
   , DRagLint.CLI.FontReplace { v280 FONTREPL28: font-replace verb: own flags }
   , DRagLint.CLI.FormCheck { v300 FORM-V12: form-check verb: own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
@@ -896,7 +898,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'font-report' { v270: DRagLint.CLI.FontReport }, 'component-report' { v311: DRagLint.CLI.ComponentReport }, 'codemap' { v290: DRagLint.CLI.CodeMap }, 'form-check' { v300: DRagLint.CLI.FormCheck }, 'form-realign' { v300: DRagLint.CLI.FormRealign }, 'form-colours' { v311: DRagLint.CLI.FormColours }, 'font-replace' { v280: DRagLint.CLI.FontReplace }, 'routine-history' { v290: DRagLint.CLI.RoutineHistory }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests }, 'doc-coverage' { DRagLint.CLI.DocCoverage }, 'code-list' { DRagLint.CLI.CodeList } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -1453,6 +1455,8 @@ begin
     else if A = '--no-write-back' then Result.NoWriteBack:= True // proptree: force read-only (no memoization)
     else if (A = '--min-visibility') and (i < ParamCount) then begin Inc(i); Result.MinVisibility:= ParamStr(i); end // proptree/2: --min-visibility published|public
     else if (A = '--surface') and (i < ParamCount) then begin Inc(i); Result.Surface:= ParamStr(i); end // convert-scaffold (Task 5): --surface dfm|pas
+    else if A = '--only-used' then Result.OnlyUsed:= True // convert-scaffold
+    else if A = '--all-paths' then Result.AllPaths:= True // convert-scaffold
     else if (A = '--rules') and (i < ParamCount) then begin Inc(i); Result.RulesFile:= ParamStr(i); end // convert-validate: rules DSL file
     else if (A = '--append') then Result.AppendOut:= True // glyph-vacuum: merge into --output
     else if A = '--glyph-stitch' then Result.GlyphStitch:= True // convert-apply, convert-validate: realise G-links
@@ -2829,8 +2833,10 @@ begin
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'font-report'       then Result:= RunFontReportVerb { v270 FONTS27 }
+  else if Args.Command = 'component-report'  then Result:= RunComponentReportVerb { v311 CENSUS311 }
     else if Args.Command = 'codemap'           then Result:= RunCodeMapVerb { v290 }
     else if Args.Command = 'form-realign'      then Result:= RunFormRealignVerb { v300 FORM-V14 }
+    else if Args.Command = 'form-colours'      then Result:= RunFormColoursVerb { v311 STYLE311 }
     else if Args.Command = 'font-replace'      then Result:= RunFontReplaceVerb { v280 FONTREPL28 }
     else if Args.Command = 'form-check'        then Result:= RunFormCheckVerb { v300 FORM-V12 }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }

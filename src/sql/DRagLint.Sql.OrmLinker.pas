@@ -300,8 +300,8 @@ begin
         QIns.Params.ParamByName('sid' ).DataType:= ftLargeint;
         QIns.Params.ParamByName('sdx' ).DataType:= ftInteger;
         QIns.Params.ParamByName('conf').DataType:= ftFloat;
-        QIns.Params.ParamByName('lk'  ).DataType:= ftString;
-        QIns.Params.ParamByName('ev'  ).DataType:= ftString;
+        QIns.Params.ParamByName('lk'  ).DataType:= ftWideString;
+        QIns.Params.ParamByName('ev'  ).DataType:= ftWideString;
         QIns.Params.ParamByName('ca'  ).DataType:= ftLargeint;
         QIns.Prepare;
 

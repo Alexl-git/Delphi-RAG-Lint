@@ -1,0 +1,60 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311CensusReportTest.ClassFilter
+TDLTV311CensusReportTest.CodeUses
+TDLTV311CensusReportTest.ComponentsAndForms
+TDLTV311CensusReportTest.CreatedInCode
+TDLTV311CensusReportTest.Events
+@TDLTV311CensusReportTest.FitStatus
+	.missing
+	.missing at this path
+	.other event
+	.other type
+	.public only
+	.same event
+	.sub-object
+	.the class writes the data
+	.written by the class itself
+	.written by the common ancestor
+TDLTV311CensusReportTest.FitTargetInTwoUnits
+TDLTV311CensusReportTest.FitWithoutLoss
+TDLTV311CensusReportTest.FolderOnly
+TDLTV311CensusReportTest.FromTheIndexAlone
+TDLTV311CensusReportTest.NamelessAndTraps
+TDLTV311CensusReportTest.OutputFile
+TDLTV311CensusReportTest.PlacesOnDemand
+@TDLTV311CensusReportTest.PropertyCount
+	.binary data
+	.changed in a descendant
+	.in every form
+	.once
+TDLTV311CensusReportTest.UnitsAndLibraries
+TDLTV311CensusReportTest.UnitsWithoutComponentOrType
+TDLTV311CensusReportTest.WithoutIndex
+@TDLTV311CensusReportTest.WrongCommandLine
+	.fit without class
+	.no such index
+	.nothing to read
+	.two groupings
+	.unknown flag
+TDLTV311CensusScaffoldTest.AllPathsOnDemand
+@TDLTV311CensusScaffoldTest.CandidatesAreNamed
+	.from
+	.to
+	.two units
+	.wrong unit
+TDLTV311CensusScaffoldTest.PropTreeNamesCandidates
+TDLTV311CensusScaffoldTest.RuntimeHopsAreNotWalked
+TDLTV311CensusScaffoldTest.UnknownClassStaysShort
+TDLTV311CensusScaffoldTest.UnusedIsLeftOut
+@TDLTV311CensusScaffoldTest.UsedLine
+	.at another path
+	.header
+	.nowhere
+	.only used in code
+	.other event
+	.other type
+	.same
+	.sub-object
+TDLTV311CensusScaffoldTest.UsedNeedsAProject
+TDLTV311CensusScaffoldTest.UsedTextIsValid

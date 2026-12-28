@@ -1,7 +1,7 @@
 @echo off
 REM Build the field repository editor, DevExpress grid build (the DEFAULT shipped build), Win64.
 REM DevExpress DCU folder: env DL_DEVEX_LIB (default: the RS37 Win64 folder under env DXVCL).
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 if "%DXVCL%"=="" set "DXVCL=C:\Program Files (x86)\DevExpress\VCL"
 if "%DL_DEVEX_LIB%"=="" set "DL_DEVEX_LIB=%DXVCL%\Library\RS37\Win64"
 echo DL_DEVEX_LIB=%DL_DEVEX_LIB%

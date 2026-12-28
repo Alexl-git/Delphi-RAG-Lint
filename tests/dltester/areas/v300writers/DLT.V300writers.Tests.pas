@@ -260,6 +260,7 @@ begin
         Jobs[High(Jobs)].Place:= epOther;
         if FORMS[F] = ekUtf16 then Jobs[High(Jobs)].Kind:= ekAnsi1251;
       end;
+      if C.Name.StartsWith('form-colours') and (FORMS[F] = ekUtf16) then Jobs[High(Jobs)].Kind:= ekAnsi1251;
       { YADF writes CRLF whatever the file had; the units of a recorded run were generated, with CRLF, by the step before }
       if MatchStr(C.Name, ['format', 'repo restore --run']) then Jobs[High(Jobs)].Eol:= elCrlf;
     end;

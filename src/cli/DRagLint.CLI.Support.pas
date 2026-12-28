@@ -2016,7 +2016,7 @@ begin
     (if Defines = '' then '' else '-D' + Defines + #13#10));
 
   RsVars:= TStudioEnv.RsvarsBat;
-  Cmd:= Format('cmd.exe /c "call "%s" && cd /d "%s" && %s "%s" 2>&1"', [RsVars, CfgDir, DccExe, CompileTarget]);
+  Cmd:= Format('cmd.exe /c "call "%s" && cd /d "%s" && %s "%s" 2>&1"', [RsVars, CfgDir, TStudioEnv.CompilerCommand(RsVars, DccExe), CompileTarget]);
   Result:= TCompileChecker.RunCommand(Cmd);
   RestoreLongDirs(Result.Findings, Shortened);
 end; // function

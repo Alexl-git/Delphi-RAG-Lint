@@ -95,6 +95,7 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
@@ -409,7 +410,7 @@ begin
     ConnectReadOnly(Conn, AArgs.DbPath);
     Q.Connection:= Conn;
     Q.Sql.Text:= UnitEdgeSql(AArgs.Name <> '');
-    if AArgs.Name <> '' then Q.ParamByName('root').AsString:= '%' + AArgs.Name + '%';
+    if AArgs.Name <> '' then BindText(Q.ParamByName('root'), '%' + AArgs.Name + '%');
     Q.Open;
     var FromPathField: TField:= Q.FieldByName('from_path');
     var ToPathField: TField:= Q.FieldByName('to_path');
@@ -554,7 +555,7 @@ begin
     Backed:= BackedPairs(Conn);
     Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
-    if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
+    if RootSubstr <> '' then BindText(Q.ParamByName('root'), '%' + RootSubstr + '%');
     Q.Open;
 
     if Format = 'graphml' then GraphMl:= TGraphMlWriter.Create

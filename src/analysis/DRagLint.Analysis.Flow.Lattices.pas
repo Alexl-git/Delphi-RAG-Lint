@@ -2323,6 +2323,22 @@ begin
     if (Result >= 0) and (Trim(AVars.Get(Result).TypeText) <> '') then Result := -1;
     Exit;
   end;
+  { 2.11: `PDWord(@Block[0])^ := V` writes into the storage of the local. A pointer, a dynamic array and an object field are read
+    first to find the place, so those stay reads. }
+  if (Lhs.NodeType = 'exprUnary') and (Lhs.ChildByField('operator').NodeType = 'kHat') and Assigned(AIsRecordMethodDef) then
+  begin
+    Cast := Lhs.ChildByField('operand');
+    if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
+    var Place: string := Trim(NodeStr(CastOperand(Cast), ASrc));
+    if not StartsText('@', Place) or Place.Contains('^') or Place.Contains('.') then Exit;
+    Result := LeftmostBaseVar(CastOperand(Cast), ASrc, AVars);
+    if Result < 0 then Exit;
+    var Held: string := Trim(AVars.Get(Result).TypeText);
+    var IsElsewhere: Boolean := IsPointerTypeText(Held) or StartsText('array of', Held) or StartsText('TArray<', Held)
+      or SameText(Held, 'TBytes') or EndsText('string', Held);
+    if Place.Contains('[') and IsElsewhere then Result := -1;
+    Exit;
+  end;
   if Cast.IsNull or (Cast.NodeType <> 'exprCall') then Exit;
   if Lhs.NodeType = 'exprDot' then
   begin
@@ -2396,6 +2412,8 @@ procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AP
       Ent := N.ChildByField('entity');
       ArgsN := N.ChildByField('args');
       CalleeNm := if (not Ent.IsNull) and (Ent.NodeType = 'identifier') then Trim(NodeStr(Ent, ASrc)) else '';
+      { 2.11: List.GetData(.., Body): a method is asked for as `.GetData`; a lookup that knows free routines only answers nothing }
+      if (not Ent.IsNull) and (Ent.NodeType = 'exprDot') then CalleeNm := '.' + Trim(NodeStr(Ent.ChildByField('rhs'), ASrc));
       { System.Assigned is declared `Assigned(var P)` -- an untyped var that only TESTS P. Answered pmVar by the
         intrinsic table, it would hide `P.Free; if Assigned(P) then P.Free;`, the classic double free. }
       if SameText(CalleeNm, 'Assigned') then CalleeNm := '';

@@ -33,6 +33,7 @@ function ReadRepoTable(pRepo: TFDConnection; const pTable: string): TFrRepoTable
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   Data.DB,
   FireDAC.Stan.Param,
@@ -144,7 +145,7 @@ begin
   try
     VQuery.Connection := pRepo;
     { the declared precision of a column is there since schema 8 }
-    VQuery.Open(Format(SQL_COLUMNS, [if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_REGEN
+    OpenWide(VQuery, Format(SQL_COLUMNS, [if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_REGEN
       then 'COALESCE("' + REPO_COL_FIELD_PRECISION + '", 0)' else '0']), [Result.TableName]);
     while not VQuery.Eof do
     begin

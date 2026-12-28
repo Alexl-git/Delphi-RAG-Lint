@@ -25,7 +25,9 @@ tests\dltester\battery\Win64\Debug\DLBattery.exe build   # the tester
 tests\dltester\battery\Win64\Debug\DLBattery.exe run --include selftest
 ```
 
-`tests\battery.bat <arguments>` does the second step and then starts the driver. A running `DLBattery.exe` cannot be
+`tests\battery.bat <arguments>` does the second step when a source of the driver changed (`DLBattery.exe is-current`, by content), and then starts the driver.
+With `DL_BUILD_GATE=<script.ps1>` every compile of the driver and of `build` goes through that script (`-Exe -Arguments -Dir`), for a machine where only
+one compiler may run at a time; a script that is not there is exit 2, never a compile beside the gate. A running `DLBattery.exe` cannot be
 rebuilt; start the exe itself while another battery of the same tree is running.
 
 ## Rules it keeps
@@ -35,6 +37,8 @@ rebuilt; start the exe itself while another battery of the same tree is running.
 * A test is counted once, from the result file, never from the summary line.
 * Two processes never build the same helper program at the same time (`DLT.T4e.BuiltExes`, one lock per program).
 * A category with a window test runs in a window station of its own.
+* A long category runs as several processes (`shard-plan.tsv`), the longest first. Each part gets the switch `--part 2/5`: it deals the fixtures (or, with
+  `test`, the tests) in turn, so every test is in exactly one part; the check list is compared with all parts together. A part without a test is exit 5.
 * The machine's load is an average over the interval, not a snapshot.
 * A check that disappears is red. `tests\dltester\checks\<category>.txt` names every check of a category; a listed check without a
   result is a `[FAIL] .. Lost` of its shard, a check in no list is named in a NOTE, and `dlbattery` compares all lists with the
@@ -50,7 +54,8 @@ Tests: category `dlbattery` (`tests\dltester\areas\dlbattery`).
 
 ## Data files
 
-`..\checks\*.txt` (the check names, see above), `battery-inputs.tsv` (prerequisites and optional inputs, checked before the first runner) and `shard-caps.tsv` (caps of named
+`..\checks\*.txt` (the check names, see above), `battery-inputs.tsv` (prerequisites and optional inputs, checked before the first runner), `shard-plan.tsv` (parts and order; its head
+explains the columns; `--plan-file` names another one) and `shard-caps.tsv` (caps of named
 slow shards) are described in `tests\dltester\README.md`, section "Battery prerequisites, inputs, shard caps and `--include`".
 ## Parity gate tooling (lane GATE-A, DTEST-PARITY plan section 2)
 

@@ -65,6 +65,7 @@ function NewCacheOriginTracer(const pIndexFile: string; const pIsTable: TFrTable
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.SysUtils,
   System.IOUtils,
@@ -324,7 +325,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FConn;
-    VQuery.Open(pSql, pParams);
+    OpenWide(VQuery, pSql, pParams);
     while not VQuery.Eof do
     begin
       VCell := nil;

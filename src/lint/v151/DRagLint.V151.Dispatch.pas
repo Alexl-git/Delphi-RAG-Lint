@@ -312,10 +312,17 @@ uses
   , DRagLint.V300.VisualOutside
   , DRagLint.V300.VisualOverlap
   , DRagLint.V300.VisualIdeas
+  , DRagLint.V311.FaultRules
+  , DRagLint.V311.MessageRules
+  , DRagLint.V311.UiRules
+  , DRagLint.V311.UiRulesB
+  , DRagLint.V311.WordingRules
   , DRagLint.V300.StyleCode
   , DRagLint.V300.VisualRun
   , DRagLint.V290.NewbRules
   , DRagLint.V300.OwnFaults
+  , DRagLint.V311.ScanRules
+  , DRagLint.V311.SystemCalls
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -532,11 +539,18 @@ begin
     // waitfor-synchronize-deadlock (project-wide, over resolved calls).
     Lane('NEWA29',   TV290NewaRules.Catalog, NoFileCheck, TV290NewaRules.CheckDfm, NoBytesCheck, TV290NewaRules.CheckProject),
     Lane('NEWB29',   TV290NewbRules.Catalog, TV290NewbRules.CheckFile, NoFileCheck, NoBytesCheck, TV290NewbRules.CheckProject),
+    Lane('SCANRULES', TV311ScanRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311ScanRules.CheckProject),
+    Lane('SYSCALLS', TV311SystemCallRules.Catalog, TV311SystemCallRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('OWNFAULT', TV300OwnFaultRules.Catalog, NoFileCheck, NoFileCheck, TV300OwnFaultRules.CheckRawBytes, TV300OwnFaultRules.CheckProject),
     Lane('VISUAL', TV300VisualCutRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualCutRules.CheckProject),
     Lane('VISUALOUTSIDE', TV300VisualOutsideRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOutsideRules.CheckProject),
     Lane('VISUALOVERLAP', TV300VisualOverlapRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualOverlapRules.CheckProject),
     Lane('VISUALIDEAS', TV300VisualIdeasRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV300VisualIdeasRules.CheckProject),
+    Lane('UIGUIDE', TV311UiRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRules.CheckProject),
+    Lane('UIGUIDE2', TV311UiRulesB.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311UiRulesB.CheckProject),
+    Lane('UIWORDING', TV311WordingRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311WordingRules.CheckProject),
+    Lane('UIFAULT', TV311FaultRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311FaultRules.CheckProject),
+    Lane('UIMESSAGE', TV311MessageRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV311MessageRules.CheckProject),
     Lane('STYLECODE', TV300StyleCodeRules.Catalog, TV300StyleCodeRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     Lane('CALLPATHS', TV270PathRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV270PathRules.CheckProject),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.

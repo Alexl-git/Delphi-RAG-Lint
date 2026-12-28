@@ -71,7 +71,7 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.IOUtils, System.Math, System.RegularExpressions,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.TextEdit, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Sql.WideBind;
 
 const
   CModePullUp   = 'pull-up';

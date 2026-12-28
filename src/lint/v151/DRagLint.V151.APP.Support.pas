@@ -612,6 +612,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.IOUtils
   , System.Math
   , System.StrUtils
@@ -1514,6 +1515,13 @@ begin
       M.Index + 1, M.Index + 1 + M.Length));
 end;
 
+{ 2.11: the line of character APos stands in a branch that this build leaves out: what it says never runs. }
+function IsLeftOut(const ASrc: TAppSrc; const APath: string; APos: Integer): Boolean;
+begin
+  var Line: Integer:= ASrc.LineOf(APos);
+  Result:= TAstParseCache.InactiveText(APath, Line, Line) <> '';
+end;
+
 class procedure TAppChecks.AsmWithoutWin64Variant(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>);
 var
   T: TAppTok;
@@ -1545,7 +1553,7 @@ begin
       Fire:= (Arch = aaX86) and (Blocks[Inner].ElsePos = 0) and not HasElse and not ASrc.HasX64Directive;
     end
     else
-      Fire:= not HasElse and not ASrc.HasX64Directive;
+      Fire:= not HasElse and not ASrc.HasX64Directive and not IsLeftOut(ASrc, APath, T.Pos);
     if Fire then
       AOut.Add(MakeFinding(ASrc, APath, RULE_ASM_NO_WIN64, 'warning',
         'This asm block has no 64-bit variant -- 32-bit assembler does not run on Win64; add a {$IFDEF CPUX64} version or a plain Pascal fallback.',
@@ -1621,7 +1629,7 @@ begin
     if Skip then Continue;
     for R in ASrc.Routines do
       if (R.BodyPos <= M.Index + 1) and (M.Index + 1 < R.BodyEnd) and TRegEx.IsMatch(ASrc.BodyOf(R), '\bIsConsole\b', [roIgnoreCase]) then Skip:= True;
-    if Skip then Continue;
+    if Skip or IsLeftOut(ASrc, APath, M.Groups[1].Index + 1) then Continue;
     if Assigned(AProgramHasConsole) and AProgramHasConsole() then Exit;
     AOut.Add(MakeFinding(ASrc, APath, RULE_WRITELN_GUI, 'warning',
       M.Groups[1].Value + ' writes to the console, but this program has no console (a GUI application) -- the call raises I/O error 105 or goes nowhere. Log to a file or the debugger instead.',

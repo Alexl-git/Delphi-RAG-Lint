@@ -16,13 +16,13 @@ PV-NOHANDLER exit 2	runtime	1
 PV-DEFAULT exit 0	runtime	1	
 PV-DRY exit 0	runtime	1	
 PV-WT (refused) exit 1	runtime	1	
-PV-WT (--force) exit 0 cmd="C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	runtime	1	
+PV-WT (--force) exit 0 cmd="C:\Users\someone\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	runtime	1	
 PV-REG (register) exit 0	runtime	1	
 PV-REG (default) URL:drag-lint protocol	runtime	1	
 PV-REG (URL Protocol)	runtime	1	
-PV-REG (command) "C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	runtime	1	
+PV-REG (command) "C:\Users\someone\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	runtime	1	
 PV-REG (status ours) exit 0	runtime	1	
-PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	runtime	1	
+PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\someone\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\someone\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	runtime	1	
 PV-LEGACY (status) exit 1	runtime	1	
 PV-LEGACY (dry over legacy) exit 0	runtime	1	
 PV-LEGACY (unregister) exit 0	runtime	1	

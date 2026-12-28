@@ -161,7 +161,8 @@ uses
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.ChangeSignature.Family, DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;  // dl:unit DRagLint.Storage.SQLite accepted -- the names of these constants belong to that unit
+  DRagLint.Refactor.RedundantCast, DRagLint.Sql.WideBind,
+  DRagLint.Storage.SQLite;  // dl:unit DRagLint.Storage.SQLite accepted -- the names of these constants belong to that unit
 
 const
   CRoutineKinds: array[0..4] of string = ('function', 'procedure', 'method', 'constructor', 'destructor');

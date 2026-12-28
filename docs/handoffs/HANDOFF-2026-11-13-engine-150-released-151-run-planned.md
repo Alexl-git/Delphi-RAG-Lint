@@ -17,7 +17,7 @@
 * Owner pages: C:\TEMP\DL-151-PLAN-AND-REFUSALS.html (plan/refusals/autofix/ETA), C:\TEMP\DL-151-QUESTIONS.html (Q1-Q10, each with a DEFAULT).
   Owner may answer ~15:00 or Sat evening; proceed on the DEFAULTS until then (Q1 A run all ~42 h, Q2 A re-parse staged for go, Q3 A split 11 partials, Q4 A ON only if FP-clean, Q5 A safe autofix only, Q6 A accept 3 refusals, Q7 A TT spec in a separate session, Q9 A non-destructive household only).
 * BASE CHANGED: plan says 0cb50cf9c; use main b7c801c47 (= 0cb50cf9c + CHANGELOG date). FRAME branches from it; rule lanes branch from the FRAME tip.
-* First actions: (1) read mode.json (C:\Users\alexanderl\.claude-dl\autonomy\mode.json), set mode "autonomous", phase "running"; (2) ListAgents (no other session on this repo/branch); (3) dispatch FRAME + PREP per PLAN.md, then wave 1; ETA line to the owner every 50 min (CronCreate one-shot, recurring false).
+* First actions: (1) read mode.json (%USERPROFILE%\.claude-dl\autonomy\mode.json), set mode "autonomous", phase "running"; (2) ListAgents (no other session on this repo/branch); (3) dispatch FRAME + PREP per PLAN.md, then wave 1; ETA line to the owner every 50 min (CronCreate one-shot, recurring false).
 
 ## Gotchas
 * mode.json: write it with node + forward slashes; a bash heredoc ate `\\` and made it invalid JSON (fixed 14:20).

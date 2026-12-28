@@ -176,6 +176,8 @@ type
     function Go(const pArgs: array of string; out pSecs: Double): TDLProcResult;
     function CheckInitRaw(const pQ: string; pSecs: Integer): string;
     procedure Timed(const pArgs: array of string; out pBest: Double; out pOut: string);
+    { FRec is the recorder of the group while it runs. }
+    procedure UnderLimit(const pName: string; const pGroup: TProc);
     procedure CappedHovers;
     procedure CappedCheckInit;
     procedure Verdicts;
@@ -230,6 +232,21 @@ begin
       pBest:= S;
       pOut:= R.StdOut;
     end;
+  end;
+end;
+
+procedure TRun.UnderLimit(const pName: string; const pGroup: TProc);
+begin
+  var Whole: TC4Rec:= FRec;
+  try
+    Whole.Timed(pName,
+      procedure(pRec: TC4Rec)
+      begin
+        FRec:= pRec;
+        pGroup();
+      end);
+  finally
+    FRec:= Whole;
   end;
 end;
 
@@ -428,16 +445,24 @@ end;
 
 procedure TRun.Go2;
 begin
-  // warm-up, untimed: the first open of a fresh copy pays the file cache / on-access scan
-  var S: Double;
-  Go(['query', '--name', 'GBeat', '--db', FDb], S);
-  var Txt: string;
-  Timed(['query', '--name', 'GBeat', '--db', FDb], FBase, Txt);
-  CappedHovers;
-  CappedCheckInit;
+  TDLProcess.AtNormalPriority(
+    procedure
+    begin
+      // warm-up, untimed: the first open of a fresh copy pays the file cache / on-access scan
+      var S: Double;
+      Go(['query', '--name', 'GBeat', '--db', FDb], S);
+      var Txt: string;
+      Timed(['query', '--name', 'GBeat', '--db', FDb], FBase, Txt);
+      UnderLimit('hover cap', CappedHovers);
+      UnderLimit('check-init cap', CappedCheckInit);
+    end);
   Verdicts;
   Profile;
-  HoverTotals;
+  TDLProcess.AtNormalPriority(
+    procedure
+    begin
+      UnderLimit('hover totals', HoverTotals);
+    end);
   Cache;
 end;
 

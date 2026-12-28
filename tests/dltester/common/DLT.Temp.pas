@@ -236,7 +236,7 @@ begin
   Result:= TGUID.NewGuid.ToString.Substring(GUID_TAG_START, GUID_TAG_LEN);
 end;
 
-/// <summary>The long form of an existing folder (C:\Users\ALEXAN~1 -> C:\Users\alexanderl);
+/// <summary>The long form of an existing folder (C:\Users\SOMEON~1 -> C:\Users\someone);
 /// creates it first. The engine canonicalises paths to long form, so a run root in 8.3 form
 /// would make every fixture path miss its own index rows.</summary>
 function LongPath(const pDir: string): string;
