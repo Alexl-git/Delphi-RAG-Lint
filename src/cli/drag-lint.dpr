@@ -484,6 +484,7 @@ uses
   DRagLint.Index.RepoCopy in '..\index\DRagLint.Index.RepoCopy.pas',
   DRagLint.Index.CallSites in '..\index\DRagLint.Index.CallSites.pas',
   DRagLint.Index.AncestorScope in '..\index\DRagLint.Index.AncestorScope.pas',
+  DRagLint.Index.OverloadChoice in '..\index\DRagLint.Index.OverloadChoice.pas',
   DRagLint.Index.AnonScopes in '..\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.LspEdges in '..\index\DRagLint.Index.LspEdges.pas',
   DRagLint.CLI.EdgeMode in 'DRagLint.CLI.EdgeMode.pas',
