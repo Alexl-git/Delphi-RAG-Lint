@@ -34,6 +34,7 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 * Of a text only the drawn letters count, 2 pixels or more both ways (3 before 2.11). The empty rows above and below the letters and the empty part of a fixed label do not.
 * Since 2.11 a data text (`TDBText` of fixed size) under a control with a window is reported by `dfm-label-overlap`: what it shows is not known, but its place is covered. A label
   under a data text that is not transparent is reported too.
+* Since 2.11 a line of a TBevel that goes through a text is reported. The inside of a bevel is empty, so a text inside its frame is fine.
 * Of a check box or radio button that lies below, only the box and its text count.
 * A strip of 2 pixels is not reported: there only the borders meet. The option `smallest_overlap` changes that; 1 reports every strip, 5 only the wider ones:
   `"params": {"dfm-control-overlap": {"smallest_overlap": 5}}` in the configuration.
