@@ -48,6 +48,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- `lint-all` no longer calls the review marker of a switched-off project rule unused.
+- `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
 - unconnected-control reports input controls only; buttons and menu items have the rule command-does-nothing. A dl:ok that names unconnected-control on a button or menu item still counts; a configuration or a baseline needs the new id.
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
