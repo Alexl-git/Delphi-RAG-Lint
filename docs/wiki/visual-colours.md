@@ -92,7 +92,7 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 | `dfm-text-low-contrast` | 205, of them 160 colour samples in DevExpress demos | 11 | all 205 | 183 (89 %); outside the DevExpress demos 42 of 45. 19 are styles that nothing uses, 3 are unclear. 24 of the 183 are white headings on the grey of Windows, 2.3 to 2.6 : 1: whoever accepts those counts 78 % |
 | `dfm-colour-fixed` | 353 forms (829 before the rule asked for a fitting system colour); counted before reports were left out | 19 | about 45 | nearly all; the others were reports, now left out, and a drawing area |
 | `dfm-colour-pair-mixed` | 45 forms | 6 | about 20 | all; the two text colours differ in high-contrast themes only |
-| `dfm-colour-ignored-by-style` | 18 forms | 2 | 18 | 18; fewer than 20, so OFF |
+| `dfm-colour-ignored-by-style` | 19 forms | 4 | 19 | 18; the other is a demo that registers style hooks which do paint the colour of the control, and the rule does not know such hooks. Fewer than 20, so OFF |
 | `dfm-skin-differs` | 22 forms | 1 | 22 | 22; one program only, so OFF |
 | `colour-fixed-in-code` | 212 routines, 128 of them in one program | 12 | about 70 | about 60; the others are highlighters, a lamp, a diagram, code of a style itself |
 | `paint-colour-half-pair` | 10 routines | 7 | 10 | 8; two handlers draw no text in that colour |
