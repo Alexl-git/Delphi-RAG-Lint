@@ -250,7 +250,7 @@ type
     function RawOf(const pFindings: TArray<TVisualFinding>; const pChange: string): TArray<TRawFinding>;
     procedure Describe(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; var pResult: TFormCheckForm);
     procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
-    procedure ReadPossible(const pForm: TVisualForm; const pLook: TVisualLook; var pResult: TFormCheckForm);
+
     procedure ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure Visit(const pForm: TVisualForm);
     procedure NameTheRest;
@@ -563,7 +563,7 @@ begin
     end));
 end;
 
-procedure TFormCheck.ReadPossible(const pForm: TVisualForm; const pLook: TVisualLook; var pResult: TFormCheckForm);
+procedure ReadPossible(const pForm: TVisualForm; const pLook: TVisualLook; var pResult: TFormCheckForm);
 begin
   for var Item in pLook.Possible do
   begin

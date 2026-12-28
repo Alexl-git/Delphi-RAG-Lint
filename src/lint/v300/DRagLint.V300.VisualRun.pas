@@ -514,7 +514,7 @@ begin
   Result:= pObj.Has(STYLE_FONT + 'Name') and pObj.Has(STYLE_FONT + 'Height');
 end;
 
-function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject; pGuess: Boolean): TVisualTextPlace;  // dl:ok too-many-exit-points@9607 -- REVIEWED 2026-12-27 FORM-V6: one guard clause per unknown, each with its reason
+function TVisualRun.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject; pGuess: Boolean): TVisualTextPlace;  // dl:ok too-many-exit-points@ee2a -- REVIEWED 2026-12-28 FORMS311: one guard clause per unknown, each with its reason
 
   function Unknown(const pWhy: string): TVisualTextPlace;
   begin

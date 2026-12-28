@@ -186,7 +186,7 @@ type
     Why: string;
   end;
 
-  TCheck = class(TInterfacedObject, IVisualCheck, IVisualLabelOverlaps)
+  TCheck = class(TInterfacedObject, IVisualCheck, IVisualLabelOverlaps)  // dl:ok high-response@a3f2 -- REVIEWED 2026-12-28 FORMS311: one check for three rules that share the reading of the items; findings and possible places take the same way
   strict private
     FRules: TArray<string>;
     FRun: TVisualRun; { not owned }
@@ -641,7 +641,8 @@ begin
     if (Child.Shown <> vsShown) or Child.Incomplete then
       Continue;
     var Item:= ItemOf(pForm, Child);
-    if not Item.Box.IsEmpty and (Item.HasText or Item.IsBox or (Item.Lines <> nil) or (Item.Maybe <> '') and not Item.IsLabel) then
+    var IsUnknown: Boolean:= (Item.Maybe <> '') and not Item.IsLabel;
+    if not Item.Box.IsEmpty and (Item.HasText or Item.IsBox or IsUnknown or (Item.Lines <> nil)) then
       Result:= Result + [Item];
   end;
 end;
@@ -738,14 +739,20 @@ function CanCover(const pOther, pText: TItem; pPossible: Boolean): Boolean;
 begin
   if (pOther.Obj = pText.Obj) or not IsAbove(pOther, pText) then
     Exit(False);
-  Result:= pOther.Windowed or pPossible and IsDrawnOnly(pOther) or (pOther.HasText and not pText.IsData and not (pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes)));
+  if pOther.Windowed or pPossible and IsDrawnOnly(pOther) then
+    Exit(True);
+  var ShowsThrough: Boolean:= pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes);
+  Result:= pOther.HasText and not pText.IsData and not ShowsThrough;
 end;
 
 { Does pOther hide a part of the text? }
 function Covers(const pOther, pText: TItem; pPossible: Boolean): Boolean;
 begin
-  Result:= CanCover(pOther, pText, pPossible) and not (pText.IsData and not IsWorthData(Shared(pText.Ink, pOther.Target))) and not (pOther.IsLabel and not pOther.HasText) and
-    SharesText(pText.Ink, pOther.Target) and not SamePlace(pText.Ink, pOther.Target);
+  if not CanCover(pOther, pText, pPossible) or (pOther.IsLabel and not pOther.HasText) then
+    Exit(False);
+  if pText.IsData and not IsWorthData(Shared(pText.Ink, pOther.Target)) then
+    Exit(False);
+  Result:= SharesText(pText.Ink, pOther.Target) and not SamePlace(pText.Ink, pOther.Target);
 end;
 
 { Every text with every control above it, in the order of the texts. }

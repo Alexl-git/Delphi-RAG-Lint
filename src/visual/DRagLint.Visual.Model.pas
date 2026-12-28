@@ -532,7 +532,7 @@ begin
     else if (Result <> nil) and (Row.Depth = pRows[pAt].Depth + 2) then
       case IndexText(Row.Name, ['Title.Caption', 'FieldName', 'Width', 'Visible', 'Title.Font.Name', 'Title.Font.Height', 'Title.Font.Style', 'Caption', 'Text', 'AutoSize', 'ImageIndex',
         'ImageName', 'Style']) of
-        0: Result[High(Result)].Caption:= Row.ValueText;
+        0, 7, 8: Result[High(Result)].Caption:= Row.ValueText;
         1: Result[High(Result)].FieldName:= Row.ValueText;
         2: Result[High(Result)].Width:= StrToIntDef(Row.ValueText, 0);
         3: Result[High(Result)].Visible:= not SameText(Row.ValueText, 'False');
@@ -543,8 +543,7 @@ begin
             Result[High(Result)].FontStyle:= Row.ValueText;
             Result[High(Result)].HasStyle:= True;
           end;
-        7, 8: Result[High(Result)].Caption:= Row.ValueText;
-        9..12: Result[High(Result)].IsSpecial:= not MatchText(Row.ValueText, ['', 'False', '-1', 'hsText']);
+        9..12: Result[High(Result)].IsSpecial:= Result[High(Result)].IsSpecial or not MatchText(Row.ValueText, ['', 'False', '-1', 'hsText']);
       end;
   end;
 end;
