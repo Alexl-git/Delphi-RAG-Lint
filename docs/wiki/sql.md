@@ -15,8 +15,8 @@ versions, so a query you keep may need a change after an update.
 ## Running it from the CLI
 
 ```
-drag-lint sql --query "SELECT ..." --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]
-drag-lint sql --in <q.sql>       --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]
+drag-lint sql --query "SELECT ..." --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]
+drag-lint sql --in <q.sql>       --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]
 ```
 
 Pass **either** `--query` or `--in`, not both.

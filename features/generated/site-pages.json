@@ -752,7 +752,7 @@
     "version": "2.7.0"
   },
   "features/index-db-schema.md": {
-    "hash": "7ab8d1f4c0264e1dc48983c4e370b2962fa47d95393979800584ac2ffb83b666",
+    "hash": "4157f3c077308783d697de43c09968d73782d63bb98b90723ff565dbf006cf5e",
     "version": "2.11.0"
   },
   "features/index-workers.md": {
@@ -996,8 +996,8 @@
     "version": "2.6.0"
   },
   "features/output-encoding.md": {
-    "hash": "882a8e071a7f41a2ce2a0f7d28bf166388ea60ae156d2b37569b44fc3e5b5db1",
-    "version": "2.8.0"
+    "hash": "08d09afe18687e4ba25883ce7f1aeaf60436520cfe07b2608dee1b23cb228db3",
+    "version": "2.11.0"
   },
   "features/own-rules.md": {
     "hash": "9137de7865ba6e4c30f677d7a81ea8571ae1cd716e1fea616f2ee3b85c21ce39",
@@ -1392,7 +1392,7 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "0a30c109577cd76c821a73e9adfacf3105aff94551914a17f83ba599af76ad32",
+    "hash": "644120ba0cd18490d7cec84616b82b3a46cfef651884c18b1a3b1e05ded29d77",
     "version": "2.11.0"
   },
   "features/stream-buffer-after-free.md": {
@@ -1616,7 +1616,7 @@
     "version": "2.8.0"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "d32dd202efec147182828061bf1ac025a45581d4a264e9e07f1298bd4ca7683a",
+    "hash": "36e8b96ed8aed6206f502a21e0d9b70ffa969000d1c1384f58419119551bb63f",
     "version": "2.11.0"
   },
   "features/v152-attrrules.md": {
