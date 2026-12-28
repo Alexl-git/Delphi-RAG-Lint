@@ -2752,9 +2752,9 @@ begin
   if M.Groups.Count > G_FRACTION then
     MSec:= StrToInt(Copy(M.Groups[G_FRACTION].Value.PadRight(MSEC_DIGITS, '0'), 1, MSEC_DIGITS));
   DateValue:= 0;
-  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then  // dl:ok argument-narrows@acb9 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
+  if HasDate and not TryEncodeDate(Num(G_YEAR), Num(G_MONTH), Num(G_DAY), DateValue) then
     Exit;
-  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then  // dl:ok argument-narrows@6568 -- REVIEWED 2026-12-23 SELFLZ25: the regex groups hold 1..4 digits and the fraction is cut to 3, so every value fits a Word; TryEncode refuses the out-of-range ones
+  if not TryEncodeTime(Num(G_HOUR), Num(G_MINUTE), Num(G_SECOND), MSec, TimeValue) then
     Exit;
   var DateText: string:= if DateValue = 0 then '' else Format('EncodeDate(%d, %d, %d)', [Num(G_YEAR), Num(G_MONTH), Num(G_DAY)]);
   var TimeText: string:= if TimeValue = 0 then '' else
@@ -7178,7 +7178,7 @@ var
 
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
-  function KeepsForeign(const pId, pOld, pNew, pShort: string): Boolean;
+  function KeepsForeign(const pId, pOld, pShort: string): Boolean;
   var
     Foreign: TOrmForeignRegion;
     Columns: TArray<string>;
@@ -7275,7 +7275,7 @@ begin
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body, Short) then
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Short) then
       begin
         AddDraft(Region.Id, OldBody, Body, {pKept=}True);
         Continue;
