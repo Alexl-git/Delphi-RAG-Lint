@@ -8010,6 +8010,11 @@ var
           if VarName = '' then Continue;
           P:= NameId.StartPoint;
           if IsDfmFormVariable(VarName, Trim(NodeStr(DVType))) then Continue;
+          { 2.11: the entry point of a DLL function, bound when the DLL is loaded: a declaration, not state }
+          if TRegEx.IsMatch(NodeStr(DV), '\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine])
+            or TRegEx.IsMatch(NodeStr(DVType), '\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine]) then Continue;
+          { a type that follows text the parser did not understand reads as a variable: it has no colon }
+          if not NodeStr(DV).Contains(':') then Continue;
           if WrittenOnlyInInitialization(VarName, Integer(P.Row) + 1) then Continue;
           var Writer: string:= SoleWriterRoutine(VarName, Integer(P.Row) + 1);
           F:= Default(TLintFinding);

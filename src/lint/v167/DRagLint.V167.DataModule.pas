@@ -293,6 +293,7 @@ end;
 
 procedure CheckUnused(pReport: TDataModuleReport; pOut: TList<TLintFinding>);
 begin
+  if pReport.UnitFileId <= 0 then Exit; { 2.11: the unit is not indexed (a C++ form): what its code names is not known }
   for var C: TDmComponent in pReport.UnusedComponents do
   begin
     var F: TLintFinding:= NewFinding(RULE_DM_COMPONENT_UNUSED, SEVERITY_HINT, pReport, C.DeclLine, Format('Component %s ' +

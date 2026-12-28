@@ -20,7 +20,7 @@ type
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
     [TestCase('reads of one variable', 'o31_reads,5')]
-    [TestCase('units, forms, packages, tables', 'o31_whole,13')]
+    [TestCase('units, forms, packages, tables', 'o31_whole,21')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>Five equal findings of one file are one printed line; four are four; JSON and the count keep all.</summary>
     [Test]
@@ -41,8 +41,9 @@ uses
   DLT.WorkDir;
 
 const
-  MARK_RX     = '// (HIT|OK) ([\w-]+)(?: :(.+))?$';
-  MARK_TEXT   = 3;  { group: the words the message must hold }
+  MARK_RX     = '// (HIT|OK) ([\w-]+)(?: @([\w.]+:\d+))?(?: :(.+))?$';
+  MARK_PLACE  = 3;  { group: the file and line of a mark that stands elsewhere }
+  MARK_TEXT   = 4;  { group: the words the message must hold }
   SHOWN_CHARS = 300;
 
 { Indexes the small library and APP below pWork; the answer is the project index, pLib gets the library index. }
@@ -63,7 +64,7 @@ begin
     var Src: string:= TPath.Combine(Work, 'src');
     TDirectory.Copy(TDLPaths.Repo('tests\lint-project\' + pFolder), Src);
     var Find: TRegEx:= TRegEx.Create(MARK_RX);
-    for var F: string in TDirectory.GetFiles(Src, '*.pas', TSearchOption.soAllDirectories) do
+    for var F: string in TDirectory.GetFiles(Src, '*.*', TSearchOption.soAllDirectories) do
       for var Line: string in TFile.ReadAllLines(F) do
       begin
         var M: TMatch:= Find.Match(Line);
@@ -78,14 +79,18 @@ begin
     try
       Assert.IsTrue(Doc is TJSONArray, 'lint-all --json parsed: ' + Json.Substring(0, SHOWN_CHARS));
       for var F: TJSONValue in TJSONArray(Doc) do
-        Found.AddOrSetValue(LowerCase(F.GetValue<string>('file_path', '')) + ':' + F.GetValue<Integer>('start_line', 0).ToString + ' '
-          + F.GetValue<string>('rule', ''), F.GetValue<string>('message', ''));
+      begin
+        var Place: string:= LowerCase(F.GetValue<string>('file_path', '')) + ':' + F.GetValue<Integer>('start_line', 0).ToString + ' '
+          + F.GetValue<string>('rule', '');
+        Found.AddOrSetValue(Place, F.GetValue<string>('message', ''));
+        Found.AddOrSetValue(TPath.GetFileName(Place), F.GetValue<string>('message', '')); { for a mark with @file:line }
+      end;
     finally
       Doc.Free;
     end;
     var Hits: Integer:= 0;
     var Wrong: TArray<string>:= nil;
-    for var F: string in TDirectory.GetFiles(Src, '*.pas', TSearchOption.soAllDirectories) do
+    for var F: string in TDirectory.GetFiles(Src, '*.*', TSearchOption.soAllDirectories) do
     begin
       var Text: TArray<string>:= TFile.ReadAllLines(F);
       for var I: Integer:= 0 to High(Text) do
@@ -95,8 +100,10 @@ begin
         var IsHit: Boolean:= M.Groups[1].Value = 'HIT';
         if IsHit then Inc(Hits);
         var Said: string:= '';
-        var There: Boolean:= Found.TryGetValue(LowerCase(F) + ':' + (I + 1).ToString + ' ' + M.Groups[2].Value, Said);
-        var Place: string:= TPath.GetFileName(F) + ':' + (I + 1).ToString + ' ' + M.Groups[2].Value;
+        var Spot: string:= LowerCase(F) + ':' + (I + 1).ToString;
+        if (M.Groups.Count > MARK_PLACE) and (M.Groups[MARK_PLACE].Value <> '') then Spot:= LowerCase(M.Groups[MARK_PLACE].Value);
+        var There: Boolean:= Found.TryGetValue(Spot + ' ' + M.Groups[2].Value, Said);
+        var Place: string:= Spot.Substring(Spot.LastIndexOf('\') + 1) + ' ' + M.Groups[2].Value;
         if There <> IsHit then Wrong:= Wrong + [(if IsHit then 'missing ' else 'false ') + Place]
         else if (M.Groups.Count > MARK_TEXT) and not Said.Contains(M.Groups[MARK_TEXT].Value) then Wrong:= Wrong + ['other words ' + Place + ': ' + Said];
       end;

@@ -252,6 +252,7 @@ uses
   System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
   DRagLint.Lint.PackagedUnits,
+  DRagLint.Lint.SchemaRules, { IndexRecordedProject }
   DRagLint.Diagnostics.OncePerCause, { FewNames }
   DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
@@ -1094,6 +1095,15 @@ begin
   Result:= CollectCycleEdgeInInclude(AStore, Groups);
 end;
 
+{ True for a unit that exists to pull others into the program: it names nothing itself (a list of all units of a library), or
+  Lazarus wrote it for a package. Every unit it lists would read as unused. }
+function OnlyCollectsUnits(const AStore: ISymbolStore; AFileId: Int64; const AUses: TArray<TUnitUse>): Boolean;
+begin
+  for var U: TUnitUse in AUses do
+    if SameText(U.UnitName, 'LazarusPackageIntf') then Exit(True);
+  Result:= Length(AStore.GetReferencesFromFile(AFileId)) = 0;
+end;
+
 { duplicate-unit-on-search-path (clippy-parity L11). Two indexed .pas files that
   share a unit stem (case-insensitive) are both on the search path: the compiler
   takes the first it finds and silently ignores the other.
@@ -1104,9 +1114,23 @@ end;
   which file a `uses` clause resolves to. So the DB really holds both rows and
   this pass can see the collision by grouping file paths on their stem.
   One finding per name (2.11: it was one per file), at the first file, naming the others; dotted unit names
-  keep their dots (Vcl.Forms is one stem). Guarded by
+  keep their dots (Vcl.Forms is one stem). In the index of a folder, copies that each lie beside a program of their own
+  (the Unit1 of every demo) are no conflict (2.11). Guarded by
   tests\autotest\run_duplicate_unit_on_search_path.ps1. }
 function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>;
+
+  { every folder of the list holds a program file: each copy is compiled by its own program }
+  function EachIsOfItsOwnProgram(const APaths: TList<string>): Boolean;
+  begin
+    for var P: string in APaths do
+    try
+      if Length(TDirectory.GetFiles(ExtractFilePath(P), '*.dpr')) = 0 then Exit(False);
+    except
+      on EInOutError do Exit(False); { a folder that cannot be listed proves nothing }
+    end;
+    Result:= True;
+  end;
+
 var
   Groups: TObjectDictionary<string, TList<string>>;
   Paths : TList<string>;
@@ -1120,6 +1144,7 @@ var
 begin
   Result:= nil;
   Groups:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  var OfFolder: Boolean:= IndexRecordedProject(AStore.DbPath) = ''; { an index of a project holds what one program compiles }
   try
     for FileId in AStore.GetAllFileIds do
     begin
@@ -1135,7 +1160,7 @@ begin
     end;
     for Pair in Groups do
     begin
-      if Pair.Value.Count < 2 then Continue;
+      if (Pair.Value.Count < 2) or (OfFolder and EachIsOfItsOwnProgram(Pair.Value)) then Continue;
       Pair.Value.Sort;
       P:= Pair.Value[0];
       begin
@@ -6076,7 +6101,7 @@ begin
          not (SameText(ExtractFileExt(Path), '.dpr') or SameText(ExtractFileExt(Path), '.dpk')) then
       begin
         UsesList:= AStore.GetUnitUsesForFile(Fid);
-        if Length(UsesList) > 0 then
+        if (Length(UsesList) > 0) and not OnlyCollectsUnits(AStore, Fid, UsesList) then
         begin
           { Build the set of unit stems referenced from this file.
             Mirror the uses-audit approach: map each ref's NameText via

@@ -163,6 +163,7 @@ uses
   , DRagLint.V151.CMP.Support
   , DRagLint.V167.RCG4.Support
   , DRagLint.V290.ActingComponents
+  , DRagLint.V167.DataModule { RULE_DM_COMPONENT_UNUSED }
   ;
 
 const
@@ -1079,6 +1080,9 @@ var
 begin
   LoadForm(AFileId, APath);
   if (FObjs.Count < 2) or (FObjs[0].Depth <> 0) then Exit;
+  { 2.11: the code of a C++ form is not read, so "named by no code" is not known; a data module has a rule of its own }
+  if not FileExists(ChangeFileExt(APath, '.pas')) then Exit;
+  if FCtx.Wants(RULE_DM_COMPONENT_UNUSED) and (FWalker.Descends(FRootClass, 'TDataModule', FUses) = tdYes) then Exit;
   { InControl[I]: an object between I and the root is a control -- I is a part of that control (a grid view,
     column or level, a layout item, a ribbon tab) and belongs to the control's domain, like the control itself }
   var InControl: TArray<Boolean>;

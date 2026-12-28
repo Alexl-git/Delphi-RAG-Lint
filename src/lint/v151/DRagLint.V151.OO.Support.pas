@@ -1101,8 +1101,17 @@ begin
 end;
 
 procedure TOOScan.CheckLegacy(const ARoot: TTSNode; AList, AStack: Boolean);
+type
+  { the casts of one list: one declaration with a type parameter repairs them all }
+  TListCasts = record
+    List : string;
+    First: TTSNode; { the argument of the first cast }
+    Place: TTSNode;
+    Count: Integer;
+  end;
 var
   Kinds: TDictionary<string, TOOKind>;
+  Lists: TList<TListCasts>;
 
   function KindOfType(const ATypeLow: string): TOOKind;
   begin
@@ -1150,8 +1159,20 @@ var
     var K: TOOKind;
     if not Kinds.TryGetValue(Src, K) then Exit;
     if (K = lkList) and AList and MatchStr(Member, LIST_ITEM_MEMBERS) then
-      Add(LEGACY_TLIST_RULE, 'hint', Format('Items of the non-generic list %s are read through a cast. Use '
-        + 'TList<T> or TObjectList<T> so the element type is checked by the compiler.', [Txt(AArg)]), AReport)
+    begin
+      var At: Integer:= 0;
+      while (At < Lists.Count) and (Lists[At].List <> Src) do Inc(At);
+      var Casts: TListCasts:= Default(TListCasts);
+      if At < Lists.Count then Casts:= Lists[At] else Lists.Add(Casts);
+      if (Casts.Count = 0) or (AReport.StartByte < Casts.Place.StartByte) then
+      begin
+        Casts.First:= AArg;
+        Casts.Place:= AReport;
+      end;
+      Casts.List:= Src;
+      Inc(Casts.Count);
+      Lists[At]:= Casts;
+    end
     else if (K = lkStack) and AStack and MatchStr(Member, STACK_ITEM_MEMBERS) then
       Add(LEGACY_STACK_QUEUE_RULE, 'hint', Format('Items of the non-generic stack or queue are read through a '
         + 'cast (%s). Use TStack<T>, TQueue<T> or their object variants.', [Txt(AArg)]), AReport);
@@ -1159,6 +1180,7 @@ var
 
 begin
   Kinds:= TDictionary<string, TOOKind>.Create;
+  Lists:= TList<TListCasts>.Create;
   var Decls:= TList<TTSNode>.Create;
   var Calls:= TList<TTSNode>.Create;
   var Bins := TList<TTSNode>.Create;
@@ -1188,10 +1210,15 @@ begin
     Gather(ARoot, 'exprBinary', Bins);
     for var B: TTSNode in Bins do
       if B.ChildByField('operator').NodeType = 'kAs' then Judge(B.ChildByField('lhs'), B);
+    for var Casts: TListCasts in Lists do
+      Add(LEGACY_TLIST_RULE, 'hint', Format('Items of the non-generic list %s are read through a cast. Use '
+        + 'TList<T> or TObjectList<T> so the element type is checked by the compiler.', [Txt(Casts.First)])
+        + (if Casts.Count > 1 then Format(' %d casts of this list stand in the unit.', [Casts.Count]) else ''), Casts.Place);
   finally
     Bins.Free;
     Calls.Free;
     Decls.Free;
+    Lists.Free;
     Kinds.Free;
   end;
 end;

@@ -72,11 +72,10 @@ function RunsFixedTimes(const AAssign: TTSNode; const ASource: TBytes): Boolean;
 /// <remarks>Asked for test code only, where the matching items are the failed checks of a message. Pure.</remarks>
 function CollectsOnlyMatches(const AAssign: TTSNode): Boolean;
 
-/// <summary>Whether a program file is a console test program by its own name and directive.</summary>
+/// <summary>Whether a program file is a console program by its own directive.</summary>
 /// <param name="ASource">UTF-8 bytes of the program file.</param>
-/// <returns>True when it has {$APPTYPE CONSOLE} and the word Test or Tests opens or ends its program name (`ParserTests`,
-/// `TestParser`, `parser_test`); `Contest` and `Latest` are other words.</returns>
-function IsConsoleTestProgram(const ASource: TBytes): Boolean;
+/// <returns>True when it has {$APPTYPE CONSOLE}: a tool or a test whose routines are the program.</returns>
+function IsConsoleProgram(const ASource: TBytes): Boolean;
 
 /// <summary>Whether the place a rule found has a known harmless form; the forms are named, one per rule that asks.</summary>
 /// <param name="AShape">Name of the form, see the remarks.</param>
@@ -648,13 +647,9 @@ begin
   end;
 end;
 
-function IsConsoleTestProgram(const ASource: TBytes): Boolean;
+function IsConsoleProgram(const ASource: TBytes): Boolean;
 begin
-  var Txt: string:= TEncoding.UTF8.GetString(ASource);
-  var Head: TMatch:= TRegEx.Match(Txt, '^\s*program\s+([\w.]+)\s*[;(]', [roIgnoreCase, roMultiLine]);
-  { case-sensitive on purpose: the capital or the underscore is what makes Test a word of the name }
-  Result:= Head.Success and TRegEx.IsMatch(Head.Groups[1].Value, '^[Tt]ests?(?![a-z])|(?<![A-Z])Tests?$|_tests?$')
-    and TRegEx.IsMatch(Txt, '\{\$APPTYPE\s+CONSOLE\s*\}', [roIgnoreCase]);
+  Result:= TRegEx.IsMatch(TEncoding.UTF8.GetString(ASource), '\{\$APPTYPE\s+CONSOLE\s*\}', [roIgnoreCase]);
 end;
 
 { ---- the named forms (2.8 PREC28-A) ---- }
