@@ -117,7 +117,8 @@ type
     [Test]
     [TestCase('a used unit has the name too', 'uses Shared;|2|a routine of that name too', '|')]
     [TestCase('no used unit has it', '|0|procedure Trimmed(A: Integer); overload;', '|')]
-    procedure Overload_RefusesTheNameOfAUsedUnit(const pUses: string; pExit: Integer; const pExpected: string);    /// <summary>The members of a scoped enum are written with its name.</summary>
+    procedure Overload_RefusesTheNameOfAUsedUnit(const pUses: string; pExit: Integer; const pExpected: string);
+    /// <summary>The members of a scoped enum are written with its name.</summary>
     [Test] procedure EnumHelper_QualifiesScopedMembers;
     /// <summary>The bodies of a helper for an enum of the implementation section stand below it.</summary>
     [Test] procedure EnumHelper_OfTheImplementationStandsBelow;
@@ -331,6 +332,13 @@ begin
     '    function Again(A: Integer): Integer; reintroduce; virtual;~  end;~implementation~function TBase.Again: Integer;~begin~  Result:= 0;~end;~' +
     'function TCalls.Quick(A: Integer): Integer;~begin~  Result:= A;~end;~function TCalls.Again(A: Integer): Integer;~begin~  Result:= A;~end;~end.~');
   ApplyIndexed(['create-overload', '--name', pName, '--signature', 'A, B: Integer', '--body-args', 'A', '--no-compile-gate'], 0, '    ' + pHeading + '~');
+end;
+
+procedure TDLV311StressTest.Overload_RefusesTheNameOfAUsedUnit(const pUses: string; pExit: Integer; const pExpected: string);
+begin
+  Put('Shared', 'unit Shared;~interface~procedure Trimmed(A: Integer); overload;~implementation~procedure Trimmed(A: Integer);~begin~end;~end.~');
+  Put('Hiding', 'unit Hiding;~interface~@~procedure Trimmed(A: Integer);~implementation~procedure Trimmed(A: Integer);~begin~end;~end.~'.Replace('@', pUses));
+  ApplyIndexed(['create-overload', '--name', 'Hiding.Trimmed', '--signature', 'A, B: Integer', '--body-args', 'A', '--no-compile-gate'], pExit, pExpected);
 end;
 
 procedure TDLV311StressTest.EnumHelper_QualifiesScopedMembers;

@@ -1902,7 +1902,7 @@ begin
 end;
 
 /// <summary>What of the enclosing routine the selection needs and a new routine cannot have; '' when nothing.</summary>
-function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@f37e -- guard clauses, each refusal exits with its own text
+function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@9fd0 -- guard clauses, each refusal exits with its own text
 const
   NO_NAME = '^\s*(?:packed\b|array\s*(?:\[|of\b)|set\s+of\b|record\b|class\b|file\b|reference\s+to\b|procedure\b|function\b|\^|\(|string\s*\[|[^<(]*\.\.)';
   OPEN_ARRAY = '^\s*array\s+of\b';
