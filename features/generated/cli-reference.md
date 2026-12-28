@@ -1414,7 +1414,7 @@ Described in:
 Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo.
 
 ```text
-drag-lint format-method --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a>-<b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]
+drag-lint format-method --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a-b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
