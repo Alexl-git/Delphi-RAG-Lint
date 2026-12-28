@@ -124,7 +124,7 @@ begin
   var Cold: TDLRunResult:= TDLEngine.RunInProc(['lint', Fixture, '--json', '--enable', 'assert-call'], FRulesDir);
   var Compiled: Integer:= TQueryRuleLoader.CompiledCacheCount;
   var Warm: TDLRunResult:= TDLEngine.RunInProc(['lint', Fixture, '--json', '--enable', 'assert-call'], FRulesDir);
-  TDUnitX.CurrentRunner.Log(TLogLevel.Information, Format('lint cold %d ms, warm %d ms, %d queries cached', [Cold.ElapsedMs, Warm.ElapsedMs, Compiled]));
+  System.Writeln(ErrOutput, 'DLT.Note: ' + Format('lint cold %d ms, warm %d ms, %d queries cached', [Cold.ElapsedMs, Warm.ElapsedMs, Compiled]));
   Assert.AreEqual(LINT_EXIT_FINDINGS, Cold.ExitCode, 'cold exit (findings -> 1); stderr=' + Cold.StdErr);
   Assert.AreEqual(Cold.ExitCode, Warm.ExitCode, 'warm exit = cold exit');
   Assert.IsTrue(Compiled >= MIN_REAL_RULES, Format('the real rules were cached (%d)', [Compiled]));
