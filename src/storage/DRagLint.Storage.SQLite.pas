@@ -20570,12 +20570,14 @@ end;
 
 { 2.11: the row FindReferenceAt answers, by a kept statement; a rule asks it for every call of a file. False: ask through FireDAC. }
 function RawReferenceAt(AConn: TFDConnection; var ACache: TObject; AFileId: Int64; ALine, ACol: Integer; out ARow: TReference): Boolean;
+const
+  COL_PARAM = 3;
 begin
   ARow:= Default(TReference);
   var St: TRawStatement:= RawStatement(AConn, ACache, 'SELECT * FROM refs WHERE file_id = ?1 AND start_line = ?2 AND end_line = ?2' +
     ' AND start_col <= ?3 AND end_col > ?3 ORDER BY end_col - start_col, symbol_id IS NULL, id LIMIT 1');
   var Rows: TArray<TReference>;
-  Result:= (St <> nil) and St.BindIntAt(1, AFileId) and St.BindIntAt(2, ALine) and St.BindIntAt(3, ACol) and St.RefRows(AFileId, Rows);
+  Result:= (St <> nil) and St.BindIntAt(1, AFileId) and St.BindIntAt(2, ALine) and St.BindIntAt(COL_PARAM, ACol) and St.RefRows(AFileId, Rows);
   if Rows = nil then Exit;
   ARow:= Rows[0];
   ARow.EnclosingSymbolId:= 0; { as the FireDAC way leaves it }

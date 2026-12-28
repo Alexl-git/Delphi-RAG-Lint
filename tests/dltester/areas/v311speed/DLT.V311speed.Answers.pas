@@ -22,7 +22,7 @@ type
     function LeakLines(const pUses, pText: string): string;
     procedure PutElevenKinds;
     function LintAll(const pMore: TArray<string>): TDLFindings;
-    function LinesAbout(const pFound: TDLFindings; const pRule: string): string;
+    class function LinesAbout(const pFound: TDLFindings; const pRule: string): string;
   public
     /// <summary>Makes the work folder and an empty lint configuration.</summary>
     [Setup] procedure Setup;
@@ -188,7 +188,7 @@ begin
 end;
 
 { The findings of pRule and the marker hints that name it ('' = all), one a line with place and message, in the order of the report. }
-function TDLTV311SpeedTest.LinesAbout(const pFound: TDLFindings; const pRule: string): string;
+class function TDLTV311SpeedTest.LinesAbout(const pFound: TDLFindings; const pRule: string): string;
 begin
   Result:= '';
   for var Item: TDLFinding in pFound.Items do

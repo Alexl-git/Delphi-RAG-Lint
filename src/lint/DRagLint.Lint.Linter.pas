@@ -1376,7 +1376,7 @@ end; // function
 function HoldsPasswordPair(const AText: string): Boolean;
 begin
   { asked for every text of every form file: the regex is made only for one that can match }
-  Result:= (Pos('=', AText) > 0) and TRegEx.IsMatch(AText, '(^|;)\s*(password|passwd|pwd)\s*=\s*[^;\s]', [roIgnoreCase]);
+  Result:= AText.Contains('=') and TRegEx.IsMatch(AText, '(^|;)\s*(password|passwd|pwd)\s*=\s*[^;\s]', [roIgnoreCase]);
 end;
 
 procedure CheckDfmCredentials(const ARoot: TTSNode; const ASource: TBytes; const AFilePath: string; AFindings: TList<TLintFinding>);

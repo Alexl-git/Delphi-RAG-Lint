@@ -361,9 +361,10 @@ constructor TObjectCare.CreateForSource(const ASource: string);
 begin
   Create(nil, nil, 0);
   var Code: string := CodeOnly(ASource);
+  var FileAndBlanks: TRegEx := TRegEx.Create('\s+in\b.*$|\s+', [roIgnoreCase, roSingleLine]);
   for var Clause: TMatch in TRegEx.Matches(Code, '\buses\b([^;]*);', OPTS) do
     for var Used: string in GroupText(Clause, 1).Split([',']) do
-      FUses := FUses + [TRegEx.Replace(Used, '\s+in\b.*$|\s+', '', [roIgnoreCase, roSingleLine])];
+      FUses := FUses + [FileAndBlanks.Replace(Used, '')];
   for var Decl: TMatch in TRegEx.Matches(Code, '(?<![.\w])(\w+)\s*(?:<[^<>=]*>)?\s*=', OPTS) do FOwnNames := FOwnNames + [Decl.Groups[1].Value];
   FHelpers := TRegEx.IsMatch(Code, '\bhelper\s+(?:\([^)]*\)\s*)?for\b', OPTS);
 end;

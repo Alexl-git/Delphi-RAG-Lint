@@ -270,7 +270,7 @@ begin
   Result.Count:= Length(Lines);
   Result.Lines:= nil;
   for I:= 0 to High(Lines) do
-    if ((Pos('(', Lines[I]) > 0) or (Pos('.', Lines[I]) > 0)) and not Trim(Lines[I]).StartsWith('//') and ARe.IsMatch(Lines[I]) then { every dialog call has one of the two }
+    if (Lines[I].Contains('(') or Lines[I].Contains('.')) and not Trim(Lines[I]).StartsWith('//') and ARe.IsMatch(Lines[I]) then { every dialog call has one of the two }
       Result.Lines:= Result.Lines + [I + 1];
   ACache.Add(APath, Result);
 end;
@@ -496,13 +496,15 @@ procedure AddInitUnits(const AProgram: TAppSrc; const AUnits: TApp2Units; const 
 var
   Closure: TList<string>;
   Name: string;
+  Held: TApp2Unit;
   Init: TApp2InitUnit;
 begin
   Closure:= ClosureOf(AProgram, AUnits);
   try
     for Name in Closure do
     begin
-      Init:= AUnits[Name].Init;
+      if not AUnits.TryGetValue(Name, Held) then Continue;
+      Init:= Held.Init;
       if (Init.InitLine = 0) or (IndexOfInit(AInits, Init.Path) >= 0) then Continue;
       Init.Runs:= ARuns;
       AInits.Add(Init);
@@ -736,7 +738,7 @@ end;
 
 function TReachMemo.LinesOf(const APath: string): TArray<string>;
 const
-  MOST_CHARS = 60000000;
+  MOST_CHARS = 60_000_000;
 begin
   if FLines.TryGetValue(APath, Result) then Exit;
   Result:= ReadLines(APath);
@@ -944,6 +946,8 @@ type
   strict private const
     FLAG       = Int64(1) shl 62;      // reached directly
     FIRST_BITS = 12;
+    KEY_BITS   = 64;
+    FREE_PART  = 4;                    // one place of four stays empty
     MIX        = UInt64($9E3779B97F4A7C15);
   strict private
     FKeys : TArray<Int64>;
@@ -975,14 +979,14 @@ type
   strict private const
     PIECE_BITS = 16;
     PIECE      = 1 shl PIECE_BITS;
-  strict private
+  var
     FPieces: TArray<TArray<TPacked>>;
     FCount : Integer;
-    function Get(AIndex: Integer): TReachStep;
+    function GetItems(AIndex: Integer): TReachStep;
   public
     procedure Add(const AStep: TReachStep);
     property Count: Integer read FCount;
-    property Items[AIndex: Integer]: TReachStep read Get; default;
+    property Items[AIndex: Integer]: TReachStep read GetItems; default;
   end;
 
 constructor TVisitSet.Create;
@@ -996,7 +1000,7 @@ end;
 function TVisitSet.PlaceOf(AKey: Int64): Integer;
 begin
 {$IFOPT Q+}{$DEFINE HAD_Q}{$Q-}{$ENDIF}
-  Result:= Integer((UInt64(AKey) * MIX) shr (64 - FBits));
+  Result:= Integer((UInt64(AKey) * MIX) shr (KEY_BITS - FBits));
 {$IFDEF HAD_Q}{$Q+}{$UNDEF HAD_Q}{$ENDIF}
   while (FKeys[Result] <> 0) and (FKeys[Result] and not FLAG <> AKey) do Result:= (Result + 1) and High(FKeys);
 end;
@@ -1024,7 +1028,7 @@ begin
   if FKeys[At] = 0 then
   begin
     Inc(FCount);
-    if FCount > Length(FKeys) div 4 * 3 then
+    if FCount > Length(FKeys) - Length(FKeys) div FREE_PART then
     begin
       Grow;
       At:= PlaceOf(AKey);
@@ -1047,7 +1051,7 @@ begin
   Inc(FCount);
 end;
 
-function TStepList.Get(AIndex: Integer): TReachStep;
+function TStepList.GetItems(AIndex: Integer): TReachStep;
 begin
   var Kept: ^TPacked:= @FPieces[AIndex shr PIECE_BITS][AIndex and (PIECE - 1)];
   Result.SymId   := Kept.SymId;
