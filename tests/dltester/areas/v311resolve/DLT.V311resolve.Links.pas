@@ -69,7 +69,13 @@ const
     'unit-name=UseQual 15 read Base Base namespace',
     'unit-type=UseQual 17 member-access TLibList Lib.Base.TLibList type',
     'unit-type-member=UseQual 17 call Create Lib.Base.TLibList.Create ',
-    'unit-name-shadowed=UseQual 24 read Base - '];
+    'unit-name-shadowed=UseQual 24 read Base - ',
+    { UseConst.pas: an element of an array of const is a TVarRec, and System is a unit of every file }
+    'const-element-member=UseConst 24 member-access VType UseConst.TVarRec.VType ',
+    'const-with-member=UseConst 23 read VInteger UseConst.TVarRec.VInteger ',
+    'const-with-local=UseConst 23 read Total UseConst.AddUp.Total ',
+    'system-unit-name=UseConst 24 read System System namespace',
+    'console-intrinsic=UseConst 24 call Writeln System.@intrinsic.Writeln intrinsic'];
   { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
   CT_TWINS: TArray<string> = [
     'alias-of-own-name=41 Signal 8',
@@ -89,7 +95,7 @@ begin
   AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
   AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
-    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' WHEN f.path LIKE ''%UseConst%'' THEN ''UseConst'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
     ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do

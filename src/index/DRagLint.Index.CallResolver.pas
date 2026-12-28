@@ -2629,7 +2629,7 @@ type
     /// <summary>2.11: whether a bare read is the name of a unit the file uses, or the first part of it, before a dot.</summary>
     /// <param name="ARef">A bare 'read' ref nothing else answered.</param>
     /// <param name="ALines">The source lines of its file.</param>
-    /// <returns>True for `Windows` in `Windows.TRect` when the file uses Winapi.Windows or Windows.</returns>
+    /// <returns>True for `Windows` in `Windows.TRect` when the file uses Winapi.Windows or Windows; every file uses System.</returns>
     function NamesUsedUnit(const ARef: TReference; ALines: TStringList): Boolean;
     /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
     /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
@@ -13367,13 +13367,14 @@ end;
 { X1: the ELEMENT type text of an array type text, or '' when ATypeText is not
   one this pass reads. `array[0..1] of T` / `packed array of T` / `array of T`
   / `TArray<T>` -> `T`. One subscript of a multi-dimensional `array[a, b] of T`
-  leaves `array[b] of T`. `array of const` answers ''. }
+  leaves `array[b] of T`. The elements of `array of const` are System.TVarRec (2.11). }
 function ArrayElementTypeText(const ATypeText: string): string;
 const
   TARRAY_OPEN = 'TArray<';
   KW_PACKED   = 'packed ';
   KW_ARRAY    = 'array';
   KW_OF       = 'of ';
+  OPEN_CONST_ELEMENT = 'TVarRec';
 var
   T    : string ;
   Rest : string ; // the index types after the first one
@@ -13411,7 +13412,7 @@ begin
   end;
   if not T.StartsWith(KW_OF, True) then Exit;
   Result:= Trim(Copy(T, Length(KW_OF) + 1, MaxInt));
-  if SameText(Result, 'const') then Result:= ''
+  if SameText(Result, 'const') then Result:= OPEN_CONST_ELEMENT
   else if Rest <> '' then Result:= 'array[' + Rest + '] of ' + Result;
 end;
 
@@ -20706,14 +20707,18 @@ end;
 
 const
   { 2.2 X4: compiler intrinsics written as `System.Name` that System.pas declares nowhere (compiler magic).
-    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it. }
-  SYSTEM_INTRINSICS: array[0..53] of string = (
-    'Abs', 'Addr', 'Assert', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement', 'AtomicExchange',
-    'AtomicIncrement', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose',
-    'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High', 'Inc',
-    'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd',
-    'Ord', 'Pi', 'Pred', 'ReturnAddress', 'Round', 'SetLength', 'SetString', 'SizeOf', 'Slice', 'Sqr', 'Str',
-    'Succ', 'Swap', 'Trunc', 'TypeHandle', 'TypeInfo', 'Val');
+    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it.
+    2.11: with the file, memory, console and variant routines the compiler knows. }
+  SYSTEM_INTRINSICS: array[0..89] of string = (
+    'Abs', 'Addr', 'Append', 'Assert', 'Assign', 'AssignFile', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement',
+    'AtomicExchange', 'AtomicIncrement', 'BlockRead', 'BlockWrite', 'Break', 'Chr', 'Close', 'CloseFile', 'Concat',
+    'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose', 'Eof', 'Eoln', 'Erase', 'Exclude', 'Exit', 'FilePos',
+    'FileSize', 'FillChar', 'Finalize', 'FreeMem', 'GetDir', 'GetMem', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi',
+    'High', 'Inc', 'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low',
+    'MulDivInt64', 'New', 'Odd', 'Ord', 'Pi', 'Pred', 'Ptr', 'Read', 'Readln', 'ReallocMem', 'Rename', 'Reset',
+    'ReturnAddress', 'Rewrite', 'Round', 'RunError', 'Seek', 'SeekEof', 'SeekEoln', 'SetLength', 'SetString',
+    'SetTextBuf', 'SizeOf', 'Slice', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'Truncate', 'TypeHandle', 'TypeInfo',
+    'TypeOf', 'Val', 'VarArrayRedim', 'VarCast', 'VarClear', 'VarCopy', 'Write', 'Writeln');
 
 function TCallResolver.BindCompilerName(const ACallRef: TReference; const ARcv: string;
   var AEdge: TCallEdge): Boolean;
@@ -21202,7 +21207,7 @@ begin
   if not TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt)).StartsWith('.')
      or NameNearerThanUnit(ARef, ARef.NameText) then Exit;
   var Lc: string:= LowerCase(ARef.NameText);
-  for var U: string in FileOwnUses(ARef.FileId) do
+  for var U: string in FileOwnUses(ARef.FileId) + ['system'] do
     if (U = Lc) or U.StartsWith(Lc + '.') or U.EndsWith('.' + Lc) then Exit(True);
 end;
 
