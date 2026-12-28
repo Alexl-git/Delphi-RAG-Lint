@@ -97,9 +97,9 @@ var
       var Args: TArray<TTextSpan>:= SplitTop(pSource, First + 1, Last - 1, ',');
       if Length(Args) < 2 then Continue;
       if SameText(Hit.Groups[1].Value, 'Open') and
-        TRegEx.IsMatch(Copy(pSource.Masked, pSource.Starts[pSource.LineOf(Hit.Index)], Hit.Index - pSource.Starts[pSource.LineOf(Hit.Index)]), OTHER_OPEN) then Continue;
+        TRegEx.IsMatch(Copy(pSource.Masked, pSource.Starts[pSource.LineOf(Hit.Index)], Hit.Index - pSource.Starts[pSource.LineOf(Hit.Index)]), OTHER_OPEN) then Continue;  // dl:ok regex-created-in-loop@ed4f -- a few hits per unit
       if Length(Args) = 2 then Add(Hit.Index)
-      else if TRegEx.IsMatch(Copy(pSource.Masked, Args[2].First, Args[2].Last - Args[2].First + 1), '(?i)\bft(?:String|FixedChar|Memo)\b') then Add(Hit.Index);
+      else if TRegEx.IsMatch(Copy(pSource.Masked, Args[2].First, Args[2].Last - Args[2].First + 1), '(?i)\bft(?:String|FixedChar|Memo)\b') then Add(Hit.Index);  // dl:ok regex-created-in-loop@fa60 -- a few hits per unit
     end;
   end;
 
@@ -109,7 +109,7 @@ begin
   AddAll(NARROW_TYPE);
   var Names: string:= '';
   for var Hit: TMatch in TRegEx.Matches(pSource.Masked, '(\w+)[ \t]*:[ \t]*(?:array[ \t]*\[[^\]]*\][ \t]*of[ \t]*)?TFDParam\b', [roIgnoreCase]) do
-    if not ContainsText('|' + Names + '|', '|' + Hit.Groups[1].Value + '|') then Names:= Names + IfThen(Names = '', '', '|') + Hit.Groups[1].Value;  // dl:ok concat-in-loop -- a few names per unit
+    if not ContainsText('|' + Names + '|', '|' + Hit.Groups[1].Value + '|') then Names:= Names + IfThen(Names = '', '', '|') + Hit.Groups[1].Value;
   if Names <> '' then AddAll('(?<![\w.])(?:' + Names + ')(?:\[[^\]]*\])?' + NARROW_MEMBER.Replace('|Text', ''));
   CheckCalls;
   Result:= Found;

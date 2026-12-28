@@ -108,8 +108,8 @@ begin
   try
     SetRepoMeta(Repo, 'k' + Text, Text);
     Assert.AreEqual(Text, GetRepoMeta(Repo, 'k' + Text));
-    Repo.ExecSQL('CREATE TABLE v(x VARCHAR(20))');
-    Repo.ExecSQL('INSERT INTO v VALUES (''' + Text + ''')');
+    Repo.ExecSQL('CREATE TABLE v(x VARCHAR(20))');  // dl:ok sql-table-without-primary-key@ed65 -- scratch table of the test
+    Repo.ExecSQL('INSERT INTO v VALUES (''' + Text + ''')');  // dl:ok sql-injection-concat@3681 -- a literal on purpose: the read side is tested alone
   finally
     Repo.Free;
   end;

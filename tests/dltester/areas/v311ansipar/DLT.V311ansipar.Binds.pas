@@ -56,7 +56,7 @@ begin
   FConn.Params.Values['Database']:= ':memory:';
   FConn.LoginPrompt:= False;
   FConn.Open;
-  FConn.ExecSQL('CREATE TABLE t(id INTEGER, x TEXT)');
+  FConn.ExecSQL('CREATE TABLE t(id INTEGER, x TEXT)');  // dl:ok sql-table-without-primary-key@a230 -- scratch table in memory
 end;
 
 procedure TDLV311BindsTest.TearDown;
@@ -71,7 +71,7 @@ begin
     Query.Connection:= FConn;
     for var Text: string in [LETTERS, StringOfChar(#$416, LONG_TEXT), ''] do
     begin
-      FConn.ExecSQL('DELETE FROM t');
+      FConn.ExecSQL('DELETE FROM t');  // dl:ok sql-update-delete-without-where@3916 -- empties the scratch table
       Assert.AreEqual(1, ExecWide(FConn, SQL_PUT, [1, Text]));
       Assert.AreEqual(1, ExecWide(Query, SQL_PUT, [2, Text]));
       Query.SQL.Text:= SQL_PUT;
