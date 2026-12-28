@@ -429,6 +429,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [font-replace](font-replace) | `font-replace` |  |
 | [form-colours](form-colours) | `form-colours` | experimental |
 | [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
+| [format-method](format-method) | `format-method` | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |
@@ -441,6 +442,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
+| [undo-change](undo-change) | `undo-change` | experimental |
 | [Unit Test Stub (symbol)](Unit-Test-Stub-symbol) | drag-lint > Generate & Export > Unit Test Stub (symbol)...; `generate-test` |  |
 | [unwith](unwith) | `unwith`; `lint`; drag-lint > Refactor > Remove with Statement...; Editor: drag-lint > Remove with Statement... |  |
 | [Uses & Deps Tab](Features) | drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes... |  |

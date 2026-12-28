@@ -27893,6 +27893,91 @@
       }
     },
     {
+      "id": "format-method",
+      "title": "format-method",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.12.0",
+      "summary": "Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo",
+      "intro": "Use this when you want one method tidy without a big change in the whole unit, also for old Delphi 5 code. The formatter (YADF2) comes with drag-lint; an installed YADF is not needed. It writes only when code and comments of the method are the same afterwards and a second run would change nothing; when it cannot format a method it says why in plain words.",
+      "help": {
+        "what": "`drag-lint format-method --in <U.pas> --line <n>` shows how the method at that line would look, before and after. With `--apply` it writes the method and nothing else: encoding, line ends and all other methods stay byte for byte. Your `yadf.ini` is used when there is one, otherwise settings that fit Delphi 5 code.",
+        "when": "Use it while you work on one method of an old unit and do not want a change in every other line of it. For a whole unit there is `drag-lint format`.",
+        "example": "```text\ndrag-lint format-method --in Orders.pas --line 120\ndrag-lint format-method --in Orders.pas --line 120 --apply\ndrag-lint undo-change --in Orders.pas\n```\n\nThe first command shows the difference and writes nothing. The second one writes the method, the third one takes it back.",
+        "flags": "`--line <n>`, `--qname <TClass.Method>` or `--range <a>-<b>` choose the method. `--apply` writes. `--ini <file>` or `--no-ini` choose the settings. `--json` is for programs."
+      },
+      "wikiPage": "format-method",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "format-method",
+          "usage": "drag-lint format-method --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a>-<b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]",
+          "flags": [
+            {
+              "name": "--in",
+              "arg": "<U.pas>",
+              "summary": "the unit; the file on disk is read, so save it first."
+            },
+            {
+              "name": "--line",
+              "arg": "<n>",
+              "summary": "a line inside the method."
+            },
+            {
+              "name": "--qname",
+              "arg": "<TClass.Method>",
+              "summary": "the method by name, without the unit; a routine without a class by its name alone."
+            },
+            {
+              "name": "--range",
+              "arg": "<a>-<b>",
+              "summary": "lines of one method; the whole method is formatted."
+            },
+            {
+              "name": "--file-name",
+              "arg": "<U.pas>",
+              "summary": "where the unit belongs when --in is a copy; the yadf.ini is looked for there."
+            },
+            {
+              "name": "--ini",
+              "arg": "<yadf.ini>",
+              "summary": "use these settings."
+            },
+            {
+              "name": "--no-ini",
+              "summary": "use the settings that come with drag-lint, not a yadf.ini or a YADF profile of yours."
+            },
+            {
+              "name": "--formatter",
+              "arg": "<YADF2.exe>",
+              "summary": "another copy of the method formatter; the normal one lies in the folder yadf2 beside drag-lint.exe."
+            },
+            {
+              "name": "--apply",
+              "summary": "write the method; without it the command is a preview and touches nothing."
+            },
+            {
+              "name": "--json",
+              "summary": "print the answer as JSON: result, reason, message, the lines, before and after."
+            }
+          ],
+          "helpOrder": 144,
+          "help": ["  drag-lint format-method      --in <U.pas> (--line <n> | --qname <TClass.Method> | --range <a>-<b>) [--ini <yadf.ini> | --no-ini] [--file-name <U.pas>] [--formatter <YADF2.exe>] [--apply] [--json]", "                               formats ONE method and leaves every other byte of the unit as it was; a preview unless --apply is given", "                               The formatter comes with drag-lint (folder yadf2, a program of its own under MPL-2.0); an installed YADF is not needed.", "                               Settings: the nearest yadf.ini, else the YADF profile of the user, else settings for Delphi 5 code (no inline var, no comment behind an end). --ini names a file, --no-ini takes the last ones.", "                               It writes only when the method has the same code and the same comments afterwards and a second run changes nothing. When it cannot format a method it says why.", "                               --file-name: where the unit belongs when --in is a copy. --formatter: another YADF2.exe.", "                               --json: schema format-method/1. The old unit is kept; take the change back with undo-change.", "                               Exit 0 = shown, written, or nothing to change; 1 = not formatted, or not written (the text says why); 2 = usage or no formatter; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I format only one method of a unit?",
+          "command": "drag-lint format-method --in <U.pas> --line <n>   (a preview; add --apply to write)"
+        },
+        {
+          "ask": "How do I format a method in Delphi 5?"
+        }
+      ]
+    },
+    {
       "id": "lint-fix-compile-gate",
       "title": "Lint --fix through the compile gate",
       "group": "refactoring",
@@ -29047,6 +29132,50 @@
         "build": "2.8.0",
         "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
       }
+    },
+    {
+      "id": "undo-change",
+      "title": "undo-change",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.12.0",
+      "summary": "Takes back the last change that format-method or lint --fix wrote to a file",
+      "intro": "Use this when a formatted method or a repair is not what you want. drag-lint keeps what the files had before each such write in your user profile. undo-change puts it back, all files of that change or none, and refuses when one of them was changed since. Call it again and the change before that comes back.",
+      "help": {
+        "what": "`drag-lint undo-change --in <U.pas>` gives the files of the last change their old bytes. It knows the changes of `format-method --apply` and `lint --fix --apply` (and `lint-all`), also when they ran with `--no-backup`.",
+        "when": "Use it right after a repair or a formatted method that you do not want to keep, before you edit the unit again.",
+        "example": "```text\ndrag-lint lint --in Orders.pas --fix --apply\ndrag-lint undo-change --in Orders.pas\n```\n\nThe first command repairs the unit, the second one takes the repair back and names every file it wrote.",
+        "flags": "`--in <U.pas>` is a file of the change. `--json` prints the answer for programs."
+      },
+      "wikiPage": "undo-change",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "undo-change",
+          "usage": "drag-lint undo-change --in <U.pas> [--json]",
+          "flags": [
+            {
+              "name": "--in",
+              "arg": "<U.pas>",
+              "summary": "a file of the change to take back."
+            },
+            {
+              "name": "--json",
+              "summary": "print the answer as JSON: result, message, files and the kept copy."
+            }
+          ],
+          "helpOrder": 145,
+          "help": ["  drag-lint undo-change        --in <U.pas> [--json]", "                               takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none", "                               Refused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.", "                               The copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.", "                               Exit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I undo a repair of lint --fix?",
+          "command": "drag-lint undo-change --in <U.pas>"
+        }
+      ]
     },
     {
       "id": "unit-test-stub-symbol",
@@ -37969,6 +38098,9 @@
         },
         {
           "ask": "How do I see the structure, usages, callers and findings of a unit without the IDE plugin?"
+        },
+        {
+          "ask": "How do I format one method in a window, with a preview and an undo?"
         },
         {
           "ask": "How do I open the DL Console at the cursor from an old Delphi, VS Code or Claude Code?"

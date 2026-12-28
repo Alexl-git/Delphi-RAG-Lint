@@ -1,7 +1,8 @@
 unit DLT.V312fmt.Verb;
 
-/// <summary>`format-method`: what it shows, what it refuses in plain words, and that a write changes the method and nothing else.</summary>
-/// <remarks>Every test has a folder of its own, also for the backups. The formatter is third_party\yadf2\bin64\YADF2.exe. Category v312fmt.</remarks>
+/// <summary>`format-method` and `undo-change`: what they show, what they refuse in plain words, that a write changes the method and nothing
+/// else, and that the last change of a file comes back, whichever command made it.</summary>
+/// <remarks>Every test has a folder of its own, also for the backups (%LOCALAPPDATA%). The formatter is third_party\yadf2\bin64\YADF2.exe. Category v312fmt.</remarks>
 
 interface
 
@@ -19,7 +20,11 @@ type
     FWork: string;
     FUnit: string;
     FOptions: TArray<string>;
+    FOldLocal: string;
     function Ran(const pMore: TArray<string>; pExit: Integer): string;
+    function Engine(const pArgs: TArray<string>; pExit: Integer): string;
+    function Undo(pExit: Integer = 0): string;
+    procedure Fix;
     function Answer(const pMore: TArray<string>; pExit: Integer = 0): TJSONObject;
     procedure Store(const pText: string);
     procedure Refused(const pMore: TArray<string>; const pReason, pWords: string);
@@ -39,10 +44,14 @@ type
     [TestCase('LineFeed', 'lf')]
     [TestCase('Utf8Mark', 'bom')]
     procedure KeepsEncodingAndLineEnds(const pKind: string);
-    /// <summary>Two writes have two backups with different names; two times --undo gives back first the one, then the other.</summary>
+    /// <summary>Two writes have two backups with different names; two times undo-change gives back first the one, then the other.</summary>
     [Test] procedure BackupsAndUndo;
-    /// <summary>--undo refuses a unit that was changed since, and names the backup. The unit keeps the change.</summary>
+    /// <summary>undo-change refuses a unit that was changed since, and names the backup. The unit keeps the change.</summary>
     [Test] procedure UndoRefusesAChangedUnit;
+    /// <summary>A repair of lint --fix --apply comes back too, also with --no-backup; with a format behind it, first the format, then the repair.</summary>
+    [Test] procedure UndoOfARepair;
+    /// <summary>One change of two files comes back as a whole; when one of them was changed since, none is written.</summary>
+    [Test] procedure UndoOfSeveralFiles;
     /// <summary>Without a yadf.ini: no comment behind the end of a long method, names and variable lists as written. A yadf.ini beside the unit wins.</summary>
     [Test] procedure Options;
     /// <summary>A copy of an editor buffer takes the yadf.ini of the unit it stands for.</summary>
@@ -61,6 +70,9 @@ implementation
 
 uses
   System.IOUtils,
+  Winapi.Windows,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.Refactor.LastChange,
   DLT.Engine,
   DLT.Paths,
   DLT.WorkDir;
@@ -68,7 +80,7 @@ uses
 const
   AREA = 'v312fmt';
   FORMATTER = 'third_party\yadf2\bin64\YADF2.exe';
-  BACKUP_FOLDER = 'backup';
+  LOCAL = 'LOCALAPPDATA';
   EOL = #13#10;
   ANSI_PAGE = 1252;
   LINE_A = '9';
@@ -80,7 +92,7 @@ const
   BETWEEN = '   ' + EOL + EOL;
   TAIL = EOL + EOL + ' end.' + EOL;
   SOURCE = HEAD + METHOD_A + BETWEEN + METHOD_B + TAIL;
-  PRETTY_A = 'procedure A;' + EOL + 'var' + EOL + '  I,J:Integer;' + EOL + 'begin' + EOL + '  if I = 1 then' + EOL + '    J := 2; // say' + EOL + 'end;';
+  PRETTY_A = 'procedure A;' + EOL + 'var' + EOL + '  I,J:Integer;' + EOL + 'begin' + EOL + '  if I = 1 then J := 2; // say' + EOL + 'end;';
   PRETTY_B = 'procedure B;' + EOL + 'begin' + EOL + '  A;' + EOL + 'end;';
 
 procedure TDLTV312FormatMethodTest.Setup;
@@ -89,11 +101,14 @@ begin
   FUnit:= TPath.Combine(FWork, 'Unit1.pas');
   { the YADF profile of whoever runs the tests stays out }
   FOptions:= ['--no-ini'];
+  FOldLocal:= GetEnvironmentVariable(LOCAL);
+  Win32Check(SetEnvironmentVariable(LOCAL, PChar(TPath.Combine(FWork, LOCAL))));
   Store(SOURCE);
 end;
 
 procedure TDLTV312FormatMethodTest.TearDown;
 begin
+  SetEnvironmentVariable(LOCAL, PChar(FOldLocal));
   TDLWorkDir.Drop(FWork);
 end;
 
@@ -102,13 +117,28 @@ begin
   TFile.WriteAllText(FUnit, pText, TEncoding.ASCII);
 end;
 
-function TDLTV312FormatMethodTest.Ran(const pMore: TArray<string>; pExit: Integer): string;
+function TDLTV312FormatMethodTest.Engine(const pArgs: TArray<string>; pExit: Integer): string;
 begin
-  var Args: TArray<string>:= ['format-method', '--in', FUnit, '--formatter', TDLPaths.Repo(FORMATTER), '--backup-dir', TPath.Combine(FWork, BACKUP_FOLDER)];
-  Args:= Args + FOptions + pMore;
-  var Run:= TDLEngine.Run(Args, FWork);
+  var Run:= TDLEngine.Run(pArgs, FWork);
   Assert.AreEqual(pExit, Run.ExitCode, Run.Both);
   Result:= Run.StdOut;
+end;
+
+function TDLTV312FormatMethodTest.Ran(const pMore: TArray<string>; pExit: Integer): string;
+begin
+  var Args: TArray<string>:= ['format-method', '--in', FUnit, '--formatter', TDLPaths.Repo(FORMATTER)];
+  Result:= Engine(Args + FOptions + pMore, pExit);
+end;
+
+function TDLTV312FormatMethodTest.Undo(pExit: Integer): string;
+begin
+  Result:= Engine(['undo-change', '--in', FUnit, '--json'], pExit);
+end;
+
+{ The repair of `;;` }
+procedure TDLTV312FormatMethodTest.Fix;
+begin
+  Engine(['lint', '--in', FUnit, '--fix', '--apply', '--no-backup'], 0);
 end;
 
 function TDLTV312FormatMethodTest.Answer(const pMore: TArray<string>; pExit: Integer): TJSONObject;
@@ -119,8 +149,8 @@ end;
 
 function TDLTV312FormatMethodTest.Backups: TArray<string>;
 begin
-  var Folder:= TPath.Combine(FWork, BACKUP_FOLDER);
-  Result:= if TDirectory.Exists(Folder) then TDirectory.GetFiles(Folder, '*.pas', TSearchOption.soAllDirectories) else nil;
+  var Folder:= TPath.Combine(FWork, LOCAL);
+  Result:= if TDirectory.Exists(Folder) then TDirectory.GetFiles(Folder, '*.bak', TSearchOption.soAllDirectories) else nil;
 end;
 
 procedure TDLTV312FormatMethodTest.PreviewWritesNothing;
@@ -184,15 +214,54 @@ begin
   Ran(['--qname', 'B', '--apply'], 0);
   Assert.AreEqual(HEAD + PRETTY_A + BETWEEN + PRETTY_B + TAIL, TFile.ReadAllText(FUnit));
   Assert.AreEqual<Integer>(2, Length(Backups), 'each write has a backup of its own');
-  Assert.Contains(Ran(['--undo'], 0), 'taken back');
+  Assert.Contains(Engine(['undo-change', '--in', FUnit], 0), 'taken back: ' + FUnit);
   Assert.AreEqual(AfterFirst, TFile.ReadAllText(FUnit));
-  Ran(['--line', LINE_B, '--apply'], 0);
-  Assert.AreEqual<Integer>(3, Length(Backups), 'a backup is never used again');
-  Ran(['--undo'], 0);
-  Ran(['--undo'], 0);
+  Store(AfterFirst + '// mine');
+  Ran(['--qname', 'B', '--apply'], 0);
+  Assert.AreEqual<Integer>(3, Length(Backups), 'another content has a backup of its own');
+  Undo;
+  Store(AfterFirst);
+  Undo;
   Assert.AreEqual(SOURCE, TFile.ReadAllText(FUnit));
-  Ran(['--undo'], 1);
+  Undo(1);
   Assert.AreEqual<Integer>(1, Length(TDirectory.GetFiles(FWork)), 'nothing is left beside the unit');
+end;
+
+procedure TDLTV312FormatMethodTest.UndoOfARepair;
+const
+  DOUBLE = 'if I=1 then J := 2;; // say';
+begin
+  var Old:= SOURCE.Replace('if I=1 then J := 2; // say', DOUBLE);
+  Store(Old);
+  Fix;
+  Assert.AreEqual(SOURCE, TFile.ReadAllText(FUnit), 'the repair was written');
+  Undo;
+  Assert.AreEqual(Old, TFile.ReadAllText(FUnit));
+  Fix;
+  Ran(['--line', LINE_A, '--apply'], 0);
+  Undo;
+  Assert.AreEqual(SOURCE, TFile.ReadAllText(FUnit), 'the format is taken back first');
+  Undo;
+  Assert.AreEqual(Old, TFile.ReadAllText(FUnit));
+end;
+
+procedure TDLTV312FormatMethodTest.UndoOfSeveralFiles;
+begin
+  var Other:= TPath.Combine(FWork, 'Unit2.pas');
+  TFile.WriteAllText(Other, 'old', TEncoding.ASCII);
+  var Before: TArray<TDfmwOutput>:= FilesBefore([FUnit, Other, FUnit.ToUpper, TPath.Combine(FWork, 'None.pas')]);
+  Assert.AreEqual<Integer>(2, Length(Before), 'a file counts once, and only when it is there');
+  Store('new');
+  TFile.WriteAllText(Other, 'new', TEncoding.ASCII);
+  RememberWhatChanged(Before);
+  Store('mine');
+  Undo(1);
+  Engine(['undo-change', '--in', Other], 1);
+  Assert.AreEqual('new', TFile.ReadAllText(Other), 'all or none');
+  Store('new');
+  Assert.Contains(Engine(['undo-change', '--in', Other], 0), FUnit);
+  Assert.AreEqual(SOURCE, TFile.ReadAllText(FUnit));
+  Assert.AreEqual('old', TFile.ReadAllText(Other));
 end;
 
 procedure TDLTV312FormatMethodTest.UndoRefusesAChangedUnit;
@@ -200,7 +269,7 @@ begin
   Ran(['--line', LINE_A, '--apply'], 0);
   var Changed:= TFile.ReadAllText(FUnit) + '// mine' + EOL;
   Store(Changed);
-  var Root:= Answer(['--undo'], 1);
+  var Root:= TJSONObject.ParseJSONValue(Undo(1)) as TJSONObject;
   try
     Assert.AreEqual('failed', Root.GetValue<string>('result'));
     Assert.Contains(Root.GetValue<string>('message'), Backups[0]);
@@ -296,7 +365,7 @@ begin
   finally
     TFile.SetAttributes(FUnit, [TFileAttribute.faNormal]);
   end;
-  Ran(['--undo'], 1);
+  Undo(1);
 end;
 
 procedure TDLTV312FormatMethodTest.Usage;
@@ -305,7 +374,8 @@ begin
   Ran(['--line', '0'], 2);
   Ran(['--line', '$ROW'], 2);
   Ran(['--line', LINE_A, '--qname', 'A'], 2);
-  Ran(['--undo', '--line', LINE_A], 2);
+  Engine(['undo-change'], 2);
+  Engine(['undo-change', '--in', FUnit, '--apply'], 3);
   Ran(['--line', LINE_A, '--nonsense'], 3);
   Assert.AreEqual(2, TDLEngine.Run(['format-method', '--in', TPath.Combine(FWork, 'None.pas'), '--line', LINE_A], FWork).ExitCode);
   var Missing:= TDLEngine.Run(['format-method', '--in', FUnit, '--line', LINE_A, '--formatter', TPath.Combine(FWork, 'none.exe')], FWork);

@@ -67,13 +67,14 @@ type
     mniSettings: TMenuItem;
     mniSource: TMenuItem;
     mniFormatMethod: TMenuItem;
-    mniUndoFormat: TMenuItem;
+    mniUndoChange: TMenuItem;
     /// <summary>Source > Format this method: shows the method of the Current file tab before and after formatting; writes nothing.</summary>
     /// <param name="Sender">The menu item.</param>
     procedure mniFormatMethodClick(Sender: TObject);
-    /// <summary>Source > Undo the last format: gives the unit of the Current file tab the text it had before the last written format.</summary>
+    /// <summary>Source > Undo the last change: takes back what drag-lint wrote last, a formatted method or a repair of lint --fix. The file is that of
+    /// the repair just run on the Commands tab, else the one of the Current file tab.</summary>
     /// <param name="Sender">The menu item.</param>
-    procedure mniUndoFormatClick(Sender: TObject);
+    procedure mniUndoChangeClick(Sender: TObject);
     /// <summary>Options > Settings: shows the Settings tab.</summary>
     /// <param name="Sender">The menu item.</param>
     procedure mniSettingsClick(Sender: TObject);
@@ -400,10 +401,16 @@ begin
   FFileTab.FormatMethod;
 end;
 
-procedure TDLConsoleForm.mniUndoFormatClick(Sender: TObject);
+procedure TDLConsoleForm.mniUndoChangeClick(Sender: TObject);
 begin
-  pcMain.ActivePage := tsFile;
-  FFileTab.UndoFormat;
+  var FileName: string := if pcMain.ActivePage = tsCommands then RepairedFile(FLastCommand) else '';
+  if FileName = '' then
+  begin
+    pcMain.ActivePage := tsFile;
+    FFileTab.UndoFormat;
+  end
+  else if not RunPanel.RunText('drag-lint undo-change --in ' + QuoteArg(FileName)) then
+    lblStatus.Caption := 'not run: a command is still running, or there is no engine';
 end;
 
 procedure TDLConsoleForm.mniSettingsClick(Sender: TObject);

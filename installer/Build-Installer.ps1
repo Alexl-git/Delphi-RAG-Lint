@@ -83,6 +83,8 @@ $need = @(
   "$repo\installer\licenses\THIRD-PARTY-NOTICES.txt", $Vsix, $WebView2Setup
 )
 . (Join-Path $repo 'build\PipeModLayout.ps1')
+$need += @('bin64\YADF2.exe', 'bin64\method-defaults.ini', 'bin64\tree-sitter.dll', 'bin64\tree-sitter-delphi13.dll', 'YADF2-source.zip', 'LICENSE-YADF2-MPL-2.0.txt' |
+  ForEach-Object { "$repo\third_party\yadf2\$_" })
 $need += @(Get-PipeModShipped | ForEach-Object { Join-Path $EngineDir $_.Rel })
 $missing = @($need | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
 if (-not (Test-Path -LiteralPath "$EngineDir\rules" -PathType Container)) { $missing += "$EngineDir\rules\" }
@@ -99,6 +101,8 @@ $binPe = @('drag-lint.exe','drag-lint-config.exe','drag-lint-switch.exe','drag-l
 $binPe += "$ToolsDir\dl-field-repo.exe", "$ToolsDir\dl-field-repo-std.exe", "$VcRedistDir\vcruntime140.dll"
 $vcMissing = @(Get-VcRuntimeNeeded $binPe)
 if ($vcMissing.Count) { throw ("C runtime DLL(s) needed in bin\ that drag-lint.iss does not ship: " + ($vcMissing -join ', ')) }
+$fmt2Missing = @(Get-VcRuntimeNeeded @('YADF2.exe', 'tree-sitter.dll', 'tree-sitter-delphi13.dll' | ForEach-Object { "$repo\third_party\yadf2\bin64\$_" }) | Where-Object { $_ -ne 'vcruntime140.dll' })
+if ($fmt2Missing.Count) { throw ("C runtime DLL(s) needed in bin\yadf2\ that drag-lint.iss does not ship: " + ($fmt2Missing -join ', ')) }
 $yadfMissing = @(Get-VcRuntimeNeeded @("$YadfDir\Win64\Release\EXE\YADF.exe", "$YadfDir\Win64\Release\EXE\YADFSetup.exe"))
 if ($yadfMissing.Count) { throw ("C runtime DLL(s) needed in yadf\ that drag-lint.iss does not ship: " + ($yadfMissing -join ', ')) }
 

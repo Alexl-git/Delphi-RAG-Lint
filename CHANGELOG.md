@@ -3,6 +3,16 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.12.0 -- unreleased
+
+### Format one method
+- `drag-lint format-method --in Orders.pas --line 120` shows how the method at that line would look; `--apply` writes it. Every other byte of the unit stays as it was. The formatter comes with drag-lint: an installed YADF is not needed, and it works on Delphi 5 code. When a method cannot be formatted it says why.
+- DL Console has a page for it: **Current file > Format method**, with the method before and after, **Apply** and **Undo**. An entry in the Tools menu of Delphi 5 and later opens it at the cursor (`--format-method`).
+- The formatter is a program of its own (YADF2, MPL-2.0) in the folder `yadf2`, with its licence and its source.
+
+### Take a repair back
+- `drag-lint undo-change --in Orders.pas` takes back the last change of `format-method --apply` or `lint --fix --apply`: every file of that change, or none. It refuses when a file was changed since. In DL Console: **Source > Undo the last change**.
+
 ## v2.11.0 -- unreleased
 
 ### Read this first

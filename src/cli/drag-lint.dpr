@@ -689,6 +689,8 @@ uses
   DRagLint.CLI.FormProject in 'DRagLint.CLI.FormProject.pas',
   DRagLint.CLI.FormColours in 'DRagLint.CLI.FormColours.pas',
   DRagLint.CLI.FormatMethod in 'DRagLint.CLI.FormatMethod.pas',
+  DRagLint.CLI.UndoChange in 'DRagLint.CLI.UndoChange.pas',
+  DRagLint.Refactor.LastChange in '..\refactor\DRagLint.Refactor.LastChange.pas',
   DRagLint.Refactor.FormProof in '..\refactor\DRagLint.Refactor.FormProof.pas',
   DRagLint.Refactor.UndoJournal in '..\refactor\DRagLint.Refactor.UndoJournal.pas',
   DRagLint.Refactor.ColourRepair in '..\refactor\DRagLint.Refactor.ColourRepair.pas',

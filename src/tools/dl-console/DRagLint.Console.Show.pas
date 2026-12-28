@@ -73,6 +73,11 @@ function WithFlag(const pArgs, pFlag, pValue: string): string;
 /// <returns>The first plain word after ask, or the value of --question; '' for another command.</returns>
 function AskQuestionOf(const pArgs: string): string;
 
+/// <summary>The file that a repair command wrote.</summary>
+/// <param name="pCommand">A command, with or without the leading drag-lint.</param>
+/// <returns>The file of <c>lint --fix --apply</c>, given with --in or as the first word; '' for every other command.</returns>
+function RepairedFile(const pCommand: string): string;
+
 /// <summary>The command line this program was started with, split by the rules every shell quotes for.</summary>
 /// <returns>Element 0 is the program, as with ParamStr.</returns>
 /// <remarks>ParamStr does not know a quote escaped with a backslash, so a command in --show that quotes a path with a blank was cut
@@ -236,6 +241,18 @@ begin
       Exit(if I < High(Parts) then Parts[I + 1] else '')
     else if SameText(FlagName(Parts[I]), pFlag) then  // dl:ok else-after-exit@a378 -- REVIEWED 2026-12-25 CONSOLE27: one statement per part; without the else the loop needs a block
       Exit(Parts[I].Substring(Length(pFlag) + 1));
+end;
+
+function RepairedFile(const pCommand: string): string;
+begin
+  Result := '';
+  var Args: string := ArgsFromCommandText(pCommand);
+  var Parts: TArray<string> := SplitArgs(Args);
+  if (Length(Parts) < 2) or not SameText(Parts[0], 'lint') or not HasFlag(Parts, '--fix') or not HasFlag(Parts, '--apply') then
+    Exit;
+  Result := FlagValue(Args, FLAG_IN);
+  if (Result = '') and (FlagName(Parts[1]) = '') then
+    Result := Parts[1];
 end;
 
 function WithFlag(const pArgs, pFlag, pValue: string): string;

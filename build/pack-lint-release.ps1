@@ -352,6 +352,14 @@ foreach ($plat in 'win64','win32') {
   try { $vcAdded = @(Add-VcRuntime -Stage $stg -Arch $arch -RedistDir $vcRedist) }
   catch { Write-Host "PACK FAILED: $_" -ForegroundColor Red; exit 1 }
   Write-Host ("  C runtime beside the {0} engine: {1}" -f $plat, ($vcAdded -join ', '))
+  # format-method (2.12): the method formatter is a program of its own (MPL-2.0) with parser DLLs of its own, so it has a folder
+  # of its own, with its licence texts and its source.
+  $fmt = Join-Path $stg 'yadf2'
+  New-Item -ItemType Directory -Path $fmt -Force | Out-Null
+  Copy-Item (Join-Path $repo ('third_party\yadf2\bin{0}\*' -f $plat.Substring(3))) $fmt
+  Copy-Item (Join-Path $repo 'third_party\yadf2\LICENSE-*.txt'), (Join-Path $repo 'third_party\yadf2\YADF2-source.zip') $fmt
+  try { [void](Add-VcRuntime -Stage $fmt -Arch $arch -RedistDir $vcRedist) }
+  catch { Write-Host "PACK FAILED: $_" -ForegroundColor Red; exit 1 }
   Copy-Item (Join-Path $repo "rules\*.scm") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\*.json") (Join-Path $stg "rules")
   Copy-Item (Join-Path $repo "rules\rule-examples.jsonl") (Join-Path $stg "rules")
@@ -464,7 +472,7 @@ foreach ($plat in 'win64','win32') {
       }
     }
     # data files of the payload (not exes: the registry check B reads the exe list above, so these are named apart)
-    foreach ($data in 'console-commands.json') {
+    foreach ($data in 'console-commands.json', 'yadf2/YADF2.exe', 'yadf2/method-defaults.ini', 'yadf2/vcruntime140.dll', 'yadf2/YADF2-source.zip', 'yadf2/LICENSE-YADF2-MPL-2.0.txt') {
       if ($names -notcontains "$root/$data") {
         Write-Host "PACK FAILED: $z does not contain $root/$data" -ForegroundColor Red
         exit 1

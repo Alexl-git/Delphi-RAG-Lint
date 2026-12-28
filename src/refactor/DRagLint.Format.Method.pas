@@ -2,7 +2,7 @@ unit DRagLint.Format.Method;
 
 { drag-lint 2.12, lane FMT312: formats one method of a unit. The work is done by YADF2.exe, a program of its own under the MPL-2.0 that lies
   in the folder yadf2 beside the engine; this unit is its client (docs\PROTOCOL.md there), turns its refusals into plain words, writes
-  the unit and takes a write back. No source of YADF2 is part of drag-lint. }
+  the unit. No source of YADF2 is part of drag-lint. }
 
 interface
 
@@ -80,38 +80,23 @@ function AskMethodFormat(const pRequest: TMethodFormatRequest): TMethodFormatAns
 /// <returns>What is wrong and what the user can do. An unknown id gives the text of the formatter.</returns>
 function RefusalInWords(const pReason, pDetail: string): string;
 
-/// <summary>The folder that keeps the backups when the user names none.</summary>
-/// <returns>`%LOCALAPPDATA%\drag-lint\format-method`; need not exist.</returns>
-function DefaultBackupFolder: string;
-
-/// <summary>Writes the new text into the unit.</summary>
+/// <summary>Writes the new text into the unit. DRagLint.Refactor.LastChange takes it back.</summary>
 /// <param name="pAnswer">An mfChange.</param>
-/// <param name="pBackupFolder">The folder of the backups.</param>
-/// <returns>The backup: the whole unit as it was. Its name is new every time.</returns>
+/// <returns>The backup: the whole unit as it was. Its name is new every time the content is.</returns>
 /// <exception cref="EFormatMethod">The unit was changed since the question, or cannot be written; it has its old bytes.</exception>
-function ApplyMethodFormat(const pAnswer: TMethodFormatAnswer; const pBackupFolder: string): string;
-
-/// <summary>Takes the last write to a unit back; called again, the one before it.</summary>
-/// <param name="pFileName">The unit.</param>
-/// <param name="pBackupFolder">The folder ApplyMethodFormat was given.</param>
-/// <returns>The backup whose bytes the unit has again.</returns>
-/// <exception cref="EFormatMethod">There is nothing to take back, or the unit was changed since. Nothing was written.</exception>
-function UndoMethodFormat(const pFileName, pBackupFolder: string): string;
+function ApplyMethodFormat(const pAnswer: TMethodFormatAnswer): string;
 
 implementation
 
 uses
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  System.Hash,
   System.IOUtils,
   Winapi.Windows,
-  DRagLint.Core.ContextDefaults,
   DRagLint.Core.Encoding,
   DRagLint.Core.JobObject,
   DRagLint.FieldRepo.DfmWrite,
-  DRagLint.Refactor.UndoJournal;
+  DRagLint.Refactor.LastChange;
 
 type
   TWords = record
@@ -123,11 +108,6 @@ const
   FORMATTER_FOLDER = 'yadf2';
   FORMATTER_FILE = 'YADF2.exe';
   DEFAULTS_FILE = 'method-defaults.ini';
-  BACKUP_FOLDER = 'format-method';
-  SCHEMA = 'format-method-undo/1';
-  JOURNAL_EXTENSION = '.json';
-  RUN_NAME = '%.6d';
-  UNIT_ID_LENGTH = 12;
   LINE_FEED = 10;
   TIMEOUT_MS = 180000; { 20,000 lines take about 20 s on a machine that is busy with other work }
   WAIT_AFTER_ANSWER_MS = 5000;
@@ -153,11 +133,6 @@ const
 function BundledMethodFormatter: string;
 begin
   Result:= TPath.Combine(TPath.Combine(ExtractFilePath(ParamStr(0)), FORMATTER_FOLDER), FORMATTER_FILE);
-end;
-
-function DefaultBackupFolder: string;
-begin
-  Result:= TPath.Combine(DragLintLocalDataDir, BACKUP_FOLDER);
 end;
 
 function RefusalInWords(const pReason, pDetail: string): string;
@@ -378,86 +353,28 @@ begin
   ReadAnswer(Answer, Result);
 end;
 
-{ ---------- write and take back ---------- }
+{ ---------- write ---------- }
 
-{ One folder per unit: the runs of a unit are numbered in it. }
-function RunsOf(const pFileName, pBackupFolder: string): string;
-begin
-  var Id:= THashSHA2.GetHashString(ExpandFileName(pFileName).ToLower).Substring(0, UNIT_ID_LENGTH);
-  Result:= TPath.Combine(pBackupFolder, ExtractFileName(pFileName) + '-' + Id);
-end;
-
-{ The numbers of the runs that can be taken back; the newest is the last. }
-function JournalsIn(const pFolder: string): TArray<string>;
-begin
-  Result:= if TDirectory.Exists(pFolder) then TDirectory.GetFiles(pFolder, '*' + JOURNAL_EXTENSION) else nil;
-  TArray.Sort<string>(Result, TIStringComparer.Ordinal);
-end;
-
-{ Creates the backup under a number no file has; CREATE_NEW never opens an existing one. }
-function NewBackup(const pFolder, pUnitName: string; const pBytes: TBytes): string;
-begin
-  TDirectory.CreateDirectory(pFolder);
-  var Number:= Length(TDirectory.GetFiles(pFolder, '*-' + pUnitName));
-  repeat
-    Inc(Number);
-    Result:= TPath.Combine(pFolder, Format(RUN_NAME, [Number]) + '-' + pUnitName);
-  until not TFile.Exists(Result);
-  var Handle:= CreateFile(PChar(Result), GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
-  if Handle = INVALID_HANDLE_VALUE then
-    raise EFormatMethod.CreateFmt('the backup %s cannot be written: %s', [Result, SysErrorMessage(GetLastError)]);
-  var Stream:= THandleStream.Create(Handle);
-  try
-    if pBytes <> nil then
-      Stream.WriteBuffer(pBytes[0], Length(pBytes));
-  finally
-    Stream.Free;
-    CloseHandle(Handle);
-  end;
-end;
-
-function JournalOf(const pBackup: string): string;
-begin
-  Result:= TPath.Combine(ExtractFilePath(pBackup), ExtractFileName(pBackup).Split(['-'])[0] + JOURNAL_EXTENSION);
-end;
-
-function ApplyMethodFormat(const pAnswer: TMethodFormatAnswer; const pBackupFolder: string): string;
+function ApplyMethodFormat(const pAnswer: TMethodFormatAnswer): string;
 begin
   var Output: TDfmwOutput;
-  Output.FileName:= pAnswer.FileName;
+  Output.FileName:= ExpandFileName(pAnswer.FileName);
   Output.OldBytes:= pAnswer.OldBytes;
   Output.NewBytes:= pAnswer.NewBytes;
   try
-    Result:= NewBackup(RunsOf(pAnswer.FileName, pBackupFolder), ExtractFileName(pAnswer.FileName), pAnswer.OldBytes);
-    { the journal first: a write without one could not be taken back }
-    WriteUndoJournal(JournalOf(Result), SCHEMA, [Output], [Result]);
+    { remembered first: a write that is not remembered could not be taken back }
+    var Change:= RememberChange([Output]);
+    Result:= Change.Backups[0];
     try
-      ReplaceOutputs([Output], [Result]);
+      ReplaceOutputs([Output], Change.Backups);
     except
-      TFile.Delete(JournalOf(Result));
+      ForgetChange(Change);
       raise;
     end;
   except
-    on E: EFormatMethod do
-      raise;
     on E: Exception do
       Exception.RaiseOuterException(EFormatMethod.Create('nothing was written: ' + E.Message));
   end;
-end;
-
-function UndoMethodFormat(const pFileName, pBackupFolder: string): string;
-begin
-  var Journals:= JournalsIn(RunsOf(pFileName, pBackupFolder));
-  if Journals = nil then
-    raise EFormatMethod.CreateFmt('there is no formatting of %s to take back', [pFileName]);
-  var Journal:= Journals[High(Journals)];
-  try
-    UndoFromJournal(Journal, SCHEMA, ubNone);
-  except
-    on E: Exception do
-      Exception.RaiseOuterException(EFormatMethod.Create(E.Message));
-  end;
-  Result:= TPath.ChangeExtension(Journal, '') + '-' + ExtractFileName(pFileName);
 end;
 
 end.

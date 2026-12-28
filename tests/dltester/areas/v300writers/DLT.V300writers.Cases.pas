@@ -140,6 +140,10 @@ begin
   Add('mcp rename_symbol', [TPair<string, string>.Create('BaseU.pas', BASE_PAS), TPair<string, string>.Create('CallU.pas', CALL_PAS), TPair<string, string>.Create('ask.jsonl', MCP_ASK)],
     [INDEX_DB, 'serve|--db|{D}\p.sqlite|<{D}\ask.jsonl']);
   Add('format', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], ['format|{D}\FmtU.pas|--yadf-path|' + YADF_EXE]);
+  { 2.12 FMT312: one method, and the last change taken back and written again }
+  var OneMethod: string:= 'format-method|--in|{D}\FmtU.pas|--line|9|--no-ini|--apply|--formatter|' + TPath.Combine(pRepo, 'third_party\yadf2\bin64\YADF2.exe');
+  Add('format-method', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], [OneMethod]);
+  Add('undo-change', [TPair<string, string>.Create('FmtU.pas', FORMAT_PAS)], [OneMethod, 'undo-change|--in|{D}\FmtU.pas', OneMethod]);
   var Classes: TFiles:= [];
   for var F: TPair<string, string> in FolderOf('lint-project\visualrealign\lib', ['System.Classes.pas', 'Vcl.Controls.pas', 'Vcl.Forms.pas', 'Vcl.StdCtrls.pas']) do
     Classes:= Classes + [TPair<string, string>.Create('lib\' + F.Key, F.Value)];

@@ -25,6 +25,8 @@ type
     [Test] procedure BodyOfADeclaration;
     /// <summary>A symbol of the index without its unit.</summary>
     [Test] procedure MethodName;
+    /// <summary>The file of a repair command; every other command has none.</summary>
+    [Test] procedure RepairCommands;
     /// <summary>What the page says for each kind of answer, also when there is none.</summary>
     [Test] procedure Answers;
   end;
@@ -55,6 +57,8 @@ type
     [Test] procedure Gui_MenuCommandAndRefusal;
     /// <summary>The file was changed after the preview: Apply writes nothing.</summary>
     [Test] procedure Gui_ApplyAfterAChange;
+    /// <summary>Source > Undo the last change after a repair of lint --fix on the Commands tab takes the repair back.</summary>
+    [Test] procedure Gui_UndoOfARepair;
     /// <summary>With an index: a method chosen in the structure list by its declaration.</summary>
     [Test] procedure Gui_MethodOfTheList;
   end;
@@ -67,6 +71,7 @@ uses
   DRagLint.Console.FileFacts,
   DRagLint.Console.FormatPage,
   DRagLint.Console.Handover,
+  DRagLint.Console.Show,
   DLT.Paths,
   DLT.Process,
   DLT.T4e.BuiltExes,
@@ -79,9 +84,12 @@ const
   APPLY = 'btnFormatApply';
   UNDO = 'btnFormatUndo';
   PREVIEW = 'Preview, nothing is written yet.';
+  REFUSED = 'Not formatted. There is no method with a body here.';
   MENU_SOURCE = 1;
   ITEM_FORMAT = 0;
   ITEM_UNDO = 1;
+  MENU_OPTIONS = 0;
+  ITEM_ASK = 0;
   LOCAL = 'LOCALAPPDATA';
   PROGRAM_PART = '"C:\drag lint\dl-console.exe" ';
   EOL = #13#10;
@@ -143,6 +151,15 @@ begin
   Assert.AreEqual('Send', MethodNameIn('Send', 'C:\d\uOrders.pas'));
 end;
 
+procedure TDLTV312FormatRequestTest.RepairCommands;
+begin
+  Assert.AreEqual('C:\a b\U.pas', RepairedFile('drag-lint lint --in "C:\a b\U.pas" --fix --apply'));
+  Assert.AreEqual('U.pas', RepairedFile('lint U.pas --db x.sqlite --fix --apply'));
+  Assert.AreEqual('', RepairedFile('lint U.pas --fix'), 'nothing was written');
+  Assert.AreEqual('', RepairedFile('lint-all --db x.sqlite --fix --apply'), 'many files');
+  Assert.AreEqual('', RepairedFile(''));
+end;
+
 procedure TDLTV312FormatRequestTest.Answers;
 begin
   var Answer: TDLMethodAnswer := MethodAnswerOf(0, 'note'#13#10'{"result":"change","applied":false,"line_start":3,"before":"a\nb","after":"c"}'#13#10);
@@ -190,7 +207,7 @@ end;
 
 procedure TDLTV312FormatConsoleTest.Start(const pMore: TArray<string>; const pCheck: TProc<TDLGuiApp>);
 begin
-  var Args: TArray<string> := ['--test-names', '--engine', FEngine, '--error-log-dir', 'C:\TEMP\claude\lanes\v312\FMT312\el', '--state', Scratch('state.json'), '--file', Scratch('uOrders.pas')] + pMore;
+  var Args: TArray<string> := ['--test-names', '--engine', FEngine, '--state', Scratch('state.json'), '--file', Scratch('uOrders.pas')] + pMore;
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
@@ -247,7 +264,7 @@ begin
       Says(pApp, 'Give a line inside a method');
       pApp.SetText('edtFileLine', '1');
       pApp.MenuClick(MENU_SOURCE, ITEM_FORMAT);
-      Says(pApp, 'Not formatted. There is no method with a body here.');
+      Says(pApp, REFUSED);
       Assert.IsFalse(pApp.Enabled(APPLY));
       Assert.IsTrue(pApp.WaitNoChildren);
       pApp.SetText('edtFileLine', SEND_LINE);
@@ -277,6 +294,31 @@ begin
     end);
 end;
 
+procedure TDLTV312FormatConsoleTest.Gui_UndoOfARepair;
+const
+  OUTPUT = 'memOutput';
+begin
+  var Broken: string := SEND.Replace('I := 2;', 'I := 2;;');
+  TFile.WriteAllText(Scratch('uOrders.pas'), HEAD + Broken + TAIL);
+  Start([],
+    procedure(pApp: TDLGuiApp)
+    begin
+      Assert.IsTrue(pApp.WaitText('edtFile', 'uOrders.pas'));
+      Assert.IsTrue(pApp.WaitNoChildren);
+      pApp.SelectPage('pcMain', 0);
+      pApp.MenuClick(MENU_OPTIONS, ITEM_ASK); { no question before a write }
+      pApp.SetText('edtCommand', Format('drag-lint lint --in "%s" --fix --apply', [Scratch('uOrders.pas')]));
+      pApp.Click('btnRun');
+      Assert.IsTrue(pApp.WaitText(OUTPUT, 'autofix: applied'), pApp.Text(OUTPUT));
+      { the end of the process is not enough: the window has to know it }
+      Assert.IsTrue(pApp.WaitText('lblStatus', 'exit 0'), pApp.Text('lblStatus'));
+      IsUnit(SEND);
+      pApp.MenuClick(MENU_SOURCE, ITEM_UNDO);
+      Assert.IsTrue(pApp.WaitText(OUTPUT, 'taken back: '), pApp.Text(OUTPUT));
+      IsUnit(Broken);
+    end);
+end;
+
 procedure TDLTV312FormatConsoleTest.Gui_MethodOfTheList;
 const
   SEND_ROW = 2;  { unit, class, method }
@@ -288,11 +330,14 @@ begin
     procedure(pApp: TDLGuiApp)
     begin
       Assert.IsTrue(pApp.WaitText('lblStatus', 'uOrders.pas: ready'), pApp.Text('lblStatus'));
-      Assert.IsTrue(pApp.ViewCount('lvFileStructure') > SEND_ROW);
+      Assert.IsTrue(pApp.ViewCount('lvFileStructure') > SEND_ROW, 'the structure is shown');
       pApp.Click('btnFileFormat');
       Says(pApp, PREVIEW);
       Assert.AreEqual(SEND_NEW, pApp.Text(AFTER));
-      Assert.IsTrue(pApp.WaitNoChildren);
+      { a refusal between the two, so that the second preview is not the first one }
+      pApp.SetText('edtFileLine', '1');
+      pApp.Click('btnFileFormat');
+      Says(pApp, REFUSED);
       { the line of the declaration, as the list gives it }
       pApp.SetText('edtFileLine', '5');
       pApp.Click('btnFileFormat');

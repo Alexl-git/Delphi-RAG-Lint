@@ -41,6 +41,12 @@ procedure WriteUndoJournal(const pJournal, pSchema: string; const pOutputs: TArr
 /// <exception cref="EDfmWriteError">A file is held by another program.</exception>
 function UndoFromJournal(const pJournal, pSchema: string; pBackup: TUndoBackup = ubBeside): TArray<string>;
 
+/// <summary>The backup of one file in a journal.</summary>
+/// <param name="pJournal">The file WriteUndoJournal wrote.</param>
+/// <param name="pFileName">The full path of the file, in any case.</param>
+/// <returns>The path of the backup; '' when the journal does not name the file, or cannot be read.</returns>
+function BackupInJournal(const pJournal, pFileName: string): string;
+
 implementation
 
 uses
@@ -81,6 +87,21 @@ begin
     for var I:= 0 to High(pOutputs) do
       Files.AddElement(TJSONObject.Create.AddPair('file', pOutputs[I].FileName).AddPair('backup', pBackups[I]).AddPair('sha256', HashOf(pOutputs[I].NewBytes)));
     TFile.WriteAllBytes(pJournal, TEncoding.UTF8.GetBytes(JsonDocText(Root, JSON_INDENT)));
+  finally
+    Root.Free;
+  end;
+end;
+
+function BackupInJournal(const pJournal, pFileName: string): string;
+begin
+  Result:= '';
+  var Root:= TJSONObject.ParseJSONValue(TFile.ReadAllBytes(pJournal), 0);
+  try
+    var Files: TJSONArray;
+    if (Root is TJSONObject) and Root.TryGetValue<TJSONArray>('files', Files) then
+      for var Item in Files do
+        if SameText(Item.GetValue<string>('file', ''), pFileName) then
+          Exit(Item.GetValue<string>('backup', ''));
   finally
     Root.Free;
   end;

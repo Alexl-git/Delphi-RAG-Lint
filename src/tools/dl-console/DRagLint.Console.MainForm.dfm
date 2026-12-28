@@ -151,9 +151,9 @@ object DLConsoleForm: TDLConsoleForm
         ShortCut = 16452
         OnClick = mniFormatMethodClick
       end
-      object mniUndoFormat: TMenuItem
-        Caption = '&Undo the last format'
-        OnClick = mniUndoFormatClick
+      object mniUndoChange: TMenuItem
+        Caption = '&Undo the last change'
+        OnClick = mniUndoChangeClick
       end
     end
   end

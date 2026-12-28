@@ -993,6 +993,8 @@
         <DCCReference Include="DRagLint.CLI.FormProject.pas"/>
         <DCCReference Include="DRagLint.CLI.FormColours.pas"/>
         <DCCReference Include="DRagLint.CLI.FormatMethod.pas"/>
+        <DCCReference Include="DRagLint.CLI.UndoChange.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.LastChange.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormProof.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.UndoJournal.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepair.pas"/>

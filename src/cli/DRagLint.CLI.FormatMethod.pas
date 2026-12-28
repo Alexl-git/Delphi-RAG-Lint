@@ -1,22 +1,22 @@
 unit DRagLint.CLI.FormatMethod;
 
-{ drag-lint 2.12, lane FMT312: the `format-method` verb. Shows how one method would look, writes it only with --apply and takes a write back
-  with --undo. DRagLint.Format.Method does the work. The accepted flags are in ONE table named FORMAT_METHOD_FLAG_NAMES, which the docs-sync
+{ drag-lint 2.12, lane FMT312: the `format-method` verb. Shows how one method would look, writes it only with --apply;
+  undo-change takes the write back. DRagLint.Format.Method does the work. The accepted flags are in ONE table named FORMAT_METHOD_FLAG_NAMES, which the docs-sync
   guard (check 9) reads. }
 
 interface
 
 type
   /// <summary>The flags `format-method` accepts.</summary>
-  TFormatMethodFlag = (ffIn, ffLine, ffQName, ffRange, ffFileName, ffIni, ffNoIni, ffApply, ffUndo, ffJson, ffBackupDir, ffFormatter, ffHelp, ffOutputEncoding);
+  TFormatMethodFlag = (ffIn, ffLine, ffQName, ffRange, ffFileName, ffIni, ffNoIni, ffApply, ffJson, ffFormatter, ffHelp, ffOutputEncoding);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
-  FORMAT_METHOD_FLAG_NAMES: array[TFormatMethodFlag] of string = ('--in', '--line', '--qname', '--range', '--file-name', '--ini', '--no-ini', '--apply', '--undo',
-    '--json', '--backup-dir', '--formatter', '--help', '--output-encoding');
+  FORMAT_METHOD_FLAG_NAMES: array[TFormatMethodFlag] of string = ('--in', '--line', '--qname', '--range', '--file-name', '--ini', '--no-ini', '--apply',
+    '--json', '--formatter', '--help', '--output-encoding');
 
 /// <summary>Runs the `format-method` verb from the process command line (ParamStr(2) onwards).</summary>
-/// <returns>0 = shown, written, taken back, or the method has its form already; 1 = the method cannot be formatted, or nothing was
+/// <returns>0 = shown, written, or the method has its form already; 1 = the method cannot be formatted, or nothing was
 /// written; 2 = usage error; 3 = unknown flag.</returns>
 function RunFormatMethodVerb: Integer;
 
@@ -45,29 +45,22 @@ const
   SCHEMA = 'format-method/1';
   RESULT_WORDS: array[TMethodFormatKind] of string = ('change', 'same', 'refused');
   RESULT_FAILED = 'failed';
-  RESULT_UNDONE = 'undone';
-  VALUE_FLAGS = [ffIn, ffLine, ffQName, ffRange, ffFileName, ffIni, ffBackupDir, ffFormatter, ffOutputEncoding];
+  VALUE_FLAGS = [ffIn, ffLine, ffQName, ffRange, ffFileName, ffIni, ffFormatter, ffOutputEncoding];
   SELECTORS = [ffLine, ffQName, ffRange];
-  USAGE_LINE = 'usage: drag-lint format-method --in <unit.pas> (--line <n> | --qname <TFoo.Bar> | --range <n>-<m> | --undo) [--apply] [--ini <yadf.ini> | --no-ini] ' +
-    '[--file-name <unit.pas>] [--backup-dir <folder>] [--formatter <YADF2.exe>] [--json]';
+  USAGE_LINE = 'usage: drag-lint format-method --in <unit.pas> (--line <n> | --qname <TFoo.Bar> | --range <n>-<m>) [--apply] [--ini <yadf.ini> | --no-ini] ' +
+    '[--file-name <unit.pas>] [--formatter <YADF2.exe>] [--json]';
 
 type
   TVerbArgs = record
     Values: array[TFormatMethodFlag] of string;
     Given: set of TFormatMethodFlag;
     function UnitFile: string;
-    function BackupFolder: string;
     function Request: TMethodFormatRequest;
   end;
 
 function TVerbArgs.UnitFile: string;
 begin
   Result:= ExpandFileName(Values[ffIn]);
-end;
-
-function TVerbArgs.BackupFolder: string;
-begin
-  Result:= if ffBackupDir in Given then ExpandFileName(Values[ffBackupDir]) else DefaultBackupFolder;
 end;
 
 function TVerbArgs.Request: TMethodFormatRequest;
@@ -150,8 +143,6 @@ begin
     Exit('there is no file ' + pArgs.UnitFile);
   if not IsPascalSource(pArgs.UnitFile) then
     Exit(pArgs.UnitFile + ' is no Pascal source (.pas, .dpr, .dpk, .inc, .pp, .lpr)');
-  if ffUndo in pArgs.Given then
-    Exit(if (SELECTORS + [ffApply]) * pArgs.Given = [] then '' else '--undo takes back the last write to the unit: it does not go with --apply, --line, --qname or --range');
   if CountOf(pArgs) <> 1 then
     Exit('say which method: one of --line, --qname and --range');
   if (ffLine in pArgs.Given) and (StrToIntDef(pArgs.Values[ffLine], 0) < 1) then
@@ -181,12 +172,12 @@ begin
   end;
 end;
 
-{ An answer without a method: a write taken back, or a failure. }
-function ShortJson(const pFile, pResult, pBackup, pMessage: string): string;
+{ An answer without a method. }
+function FailureJson(const pFile, pMessage: string): string;
 begin
   var Root:= TJSONObject.Create;
   try
-    Root.AddPair('schema', SCHEMA).AddPair('file', pFile).AddPair('result', pResult).AddPair('backup', pBackup).AddPair('message', pMessage);
+    Root.AddPair('schema', SCHEMA).AddPair('file', pFile).AddPair('result', RESULT_FAILED).AddPair('message', pMessage);
     Result:= JsonDocText(Root, JSON_INDENT) + sLineBreak;
   finally
     Root.Free;
@@ -201,31 +192,19 @@ begin
   if pAnswer.Kind = mfSame then
     Exit('nothing to change: ' + Place + sLineBreak);
   if pBackup <> '' then
-    Exit(Format('formatted: %s'#13#10'backup: %s'#13#10'Take it back with: drag-lint format-method --in "%s" --undo', [Place, pBackup, pAnswer.FileName]) + sLineBreak);
+    Exit(Format('formatted: %s'#13#10'backup: %s'#13#10'Take it back with: drag-lint undo-change --in "%s"', [Place, pBackup, pAnswer.FileName]) + sLineBreak);
   Result:= Place + sLineBreak + TYadfFormatter.SimpleDiff(pAnswer.Before, pAnswer.After, ExtractFileName(pAnswer.FileName)) + sLineBreak +
     'preview: nothing written (add --apply to write)' + sLineBreak;
-end;
-
-function TakeBack(const pArgs: TVerbArgs): string;
-begin
-  var Backup:= UndoMethodFormat(pArgs.UnitFile, pArgs.BackupFolder);
-  Result:= if ffJson in pArgs.Given then ShortJson(pArgs.UnitFile, RESULT_UNDONE, Backup, '')
-    else Format('taken back: %s is again as in %s', [pArgs.UnitFile, Backup]) + sLineBreak;
 end;
 
 function Execute(const pArgs: TVerbArgs): Integer;
 begin
   Result:= EXIT_OK;
   try
-    if ffUndo in pArgs.Given then
-    begin
-      Write(TakeBack(pArgs));
-      Exit;
-    end;
     var Answer:= AskMethodFormat(pArgs.Request);
     var Backup:= '';
     if (ffApply in pArgs.Given) and (Answer.Kind = mfChange) then
-      Backup:= ApplyMethodFormat(Answer, pArgs.BackupFolder);
+      Backup:= ApplyMethodFormat(Answer);
     Write(if ffJson in pArgs.Given then AnswerJson(Answer, Backup) else AnswerText(Answer, Backup));
     if Answer.Kind = mfRefused then
       Result:= EXIT_FAIL;
@@ -233,7 +212,7 @@ begin
     on E: Exception do
     begin
       if ffJson in pArgs.Given then
-        Write(ShortJson(pArgs.UnitFile, RESULT_FAILED, '', E.Message));
+        Write(FailureJson(pArgs.UnitFile, E.Message));
       Result:= Fail(E.Message, EXIT_FAIL);
     end;
   end;

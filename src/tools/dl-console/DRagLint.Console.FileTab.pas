@@ -118,7 +118,7 @@ type
     procedure ShowLines(const pLines: TArray<string>);
     /// <summary>Shows the method the tab stands at before and after formatting. Nothing is written; no index is needed.</summary>
     procedure FormatMethod;
-    /// <summary>Takes back the last format of a method in the current unit.</summary>
+    /// <summary>Takes back the last change drag-lint wrote to the current unit.</summary>
     procedure UndoFormat;
     /// <summary>Asks everything on screen again, after the index has changed.</summary>
     procedure Reload;

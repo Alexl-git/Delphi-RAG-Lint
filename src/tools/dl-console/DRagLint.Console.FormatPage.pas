@@ -26,7 +26,7 @@ type
     QName: string;
   end;
 
-  /// <summary>One answer of <c>format-method --json</c>.</summary>
+  /// <summary>One answer of <c>format-method --json</c> or <c>undo-change --json</c>.</summary>
   TDLMethodAnswer = record
     /// <summary>change, same, refused, failed or undone; '' when the engine gave no such answer.</summary>
     Outcome: string;
@@ -88,13 +88,13 @@ type
     procedure PreviewCurrent;
     /// <summary>Writes the form on screen into the file; does nothing without a preview.</summary>
     procedure Apply;
-    /// <summary>Takes back the last format of a method in the current unit.</summary>
+    /// <summary>Takes back the last change drag-lint wrote to the current unit: a formatted method, or a repair of lint --fix.</summary>
     procedure Undo;
     /// <summary>Names the method the tab stands at.</summary>
     property OnPlace: TFunc<TDLMethodPlace> read FOnPlace write FOnPlace;
   end;
 
-/// <summary>Reads an answer of <c>format-method --json</c>.</summary>
+/// <summary>Reads an answer of <c>format-method --json</c> or <c>undo-change --json</c>.</summary>
 /// <param name="pExit">The exit code of the engine.</param>
 /// <param name="pText">Its output; error lines around the JSON are skipped.</param>
 /// <returns>The answer; without JSON the output itself is the text to say.</returns>
@@ -125,6 +125,7 @@ const
   TITLE_H = 20;
   HALF = 2;
   VERB = 'format-method --in ';
+  UNDO_VERB = 'undo-change --in ';
   RESULT_CHANGE = 'change';
   RESULT_SAME = 'same';
   RESULT_REFUSED = 'refused';
@@ -132,7 +133,7 @@ const
   RESULT_UNDONE = 'undone';
   { reasons that are about the name, not about the method }
   NAME_REASONS: array[0..1] of string = ('ambiguous-qname', 'not-found');
-  HINT = 'Give a line inside a method, or choose the method in the list on the left. Then press Format this method.';
+  HOW_TO = 'Give a line inside a method, or choose the method in the list on the left. Then press Format this method.';
 
 type
   TPageButton = (pbShow, pbApply, pbUndo);
@@ -202,7 +203,7 @@ begin
   FPoll.Enabled := False;
   FPoll.OnTimer := Poll;
   BuildControls;
-  Say(HINT);
+  Say(HOW_TO);
   UpdateButtons;
 end;
 
@@ -367,12 +368,12 @@ begin
   UpdateButtons;
   if not TFile.Exists(pPlace.FileName) then
   begin
-    Say(if pPlace.FileName = '' then HINT else 'There is no file ' + pPlace.FileName);
+    Say(if pPlace.FileName = '' then HOW_TO else 'There is no file ' + pPlace.FileName);
     Exit;
   end;
   if (pPlace.Line < 1) and (pPlace.QName = '') then
   begin
-    Say(HINT);
+    Say(HOW_TO);
     Exit;
   end;
   FWritten := TFile.GetLastWriteTimeUtc(pPlace.FileName);
@@ -434,7 +435,7 @@ begin
   end;
   FHasPreview := False;
   Say('Taking back ...');
-  Ask(VERB + QuoteArg(FileName) + ' --undo',
+  Ask(UNDO_VERB + QuoteArg(FileName),
     procedure(pAnswer: TDLMethodAnswer)
     begin
       if pAnswer.Outcome <> RESULT_FAILED then

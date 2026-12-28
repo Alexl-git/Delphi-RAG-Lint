@@ -103,6 +103,13 @@ The **Current file** tab shows one unit and one place in it, the way the IDE plu
 | **Uses audit** | units this file uses but does not need, or could name in the implementation section |
 | **Findings** | the lint findings of this file |
 
+The page **Format method** (2.12) shows one method as it is and as it would look. Put the line into **Line** or click the method in the structure, then **Format
+this method** (Ctrl+D). **Apply** writes the method and no other byte of the file, **Undo** takes it back; a method that cannot be formatted is
+refused with the reason in plain words. See [format-method](format-method).
+
+**Source > Undo the last change** takes back what drag-lint wrote last to the unit: a formatted method, or a repair of `lint --fix --apply`
+that you ran on the **Commands** tab. It refuses when the file was changed since. See [undo-change](undo-change).
+
 Enter or a double click opens the line in your editor. Ctrl+C copies the selected row. **Chart** draws who calls the symbol and what it
 calls (*butterfly*) in the Charts tab. Everything comes from the index of the open project: reindex after you have changed the source.
 
@@ -127,6 +134,9 @@ an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --line
 IDE did not replace is named in the bottom line, and **Line** and **Column** show the place that was found, also from `--word` (2.11). A file that cannot be read is
 shown with the command line as it arrived (2.8). [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
 Delphi, VS Code and Claude Code.
+
+`dl-console --format-method --file <unit> --line <n>` opens the page **Format method** with the preview of the method at that line (2.12). It writes nothing until
+you press **Apply**. [format-method](format-method) shows the entry for the Tools menu of Delphi 5 and later.
 
 ## Open source lines in your editor
 

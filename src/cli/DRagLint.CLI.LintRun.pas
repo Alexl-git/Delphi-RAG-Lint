@@ -295,6 +295,8 @@ uses
   , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NamingFix
+  , DRagLint.FieldRepo.DfmWrite { TDfmwOutput }
+  , DRagLint.Refactor.LastChange { 2.12 FMT312: undo-change }
   , DRagLint.Refactor.MultiProjectRename { a naming fix on a unit several project DBs own (lint --fix) }
   , DRagLint.Doc.Facts
   , DRagLint.Doc.SharedFacts { TSharedFacts.ProjectTag / MigrateLegacyPure }
@@ -2790,6 +2792,26 @@ end;
 { 2.4 DLAUTOFIX24: the FixOwnerKey of every targeted finding an edit of AEdits belongs to -- an OWNED edit names
   its finding; an unowned one (naming, doc-drift, raise-bare-exception, the per-file fixers) is matched by
   (file, line) to the fixable findings, as the --json rows have always done. }
+{ 2.12 FMT312: the files a fix is about to rewrite, for undo-change. }
+function FilesOfEdits(const AEdits: TArray<TTextEdit>): TArray<TDfmwOutput>;
+begin
+  var Files: TArray<string>:= nil;
+  for var Edit: TTextEdit in AEdits do
+    Files:= Files + [Edit.FilePath];
+  Result:= FilesBefore(Files);
+end;
+
+{ The fix is written by now: a store that cannot be written costs the undo, not the fix. }
+procedure KeepForUndo(const ABefore: TArray<TDfmwOutput>);
+begin
+  try
+    RememberWhatChanged(ABefore);
+  except
+    on E: Exception do
+      Writeln(ErrOutput, 'drag-lint: note: undo-change will not know this fix: ', E.Message);
+  end;
+end;
+
 function FixEditedKeys(const AEdits: TArray<TTextEdit>; const ATargeted: TArray<TLintFinding>): TDictionary<string, Boolean>;
 begin
   Result:= TDictionary<string, Boolean>.Create;
@@ -4085,6 +4107,7 @@ begin
         end;
         if AArgs.Apply and (FixCount > 0) and not GateRefused then
         begin
+          var Before: TArray<TDfmwOutput>:= FilesOfEdits(Edits);
           if GateWrite then
           begin
             var GateTouched: Integer;
@@ -4097,6 +4120,7 @@ begin
             end;
           end
           else TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
+          KeepForUndo(Before);
         end;
         JArr:= TJSONArray.Create;
         try
@@ -4216,6 +4240,7 @@ begin
       var ApplySkipped: Integer;
       var Touched: Integer;
       var LeftOutEdits: Integer:= 0;
+      var Before: TArray<TDfmwOutput>:= FilesOfEdits(Edits);
       if GateWrite then
       begin
         ApplySkipped:= 0;
@@ -4235,6 +4260,7 @@ begin
           if MatchText(ExpandFileName(Ed.FilePath), FixWrite.LeftOut) then Inc(LeftOutEdits);
       end
       else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
+      KeepForUndo(Before);
       Writeln(FixTierSummaryLine(TierBook, Targeted, DeferredOwners, True, FixWrite, Edits));
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and
         one doc-drift finding emits a delete+insert PAIR, so `applied FixCount`
