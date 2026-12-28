@@ -166,6 +166,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   System.IOUtils
   , System.StrUtils
   ;
@@ -184,7 +185,7 @@ function V152FormObjectExemptList(const ACfg: TLintConfig): TArray<string>;
 begin
   Result:= ACfg.FormObjectExemptClasses;
   if not ACfg.FormObjectUseDefaultList then Exit;
-  var Path: string:= TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules\' + FORM_OBJECT_EXEMPT_FILE);
+  var Path: string:= RuleDataFile(FORM_OBJECT_EXEMPT_FILE);
   if TFile.Exists(Path) then Result:= Result + V152ParseExemptList(TSourceFile.ReadAllText(Path, TEncoding.ANSI));
 end;
 

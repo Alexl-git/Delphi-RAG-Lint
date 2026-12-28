@@ -378,6 +378,13 @@ dfm-accelerator-twice	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-text-low-contrast	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-colour-fixed	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
 dfm-mixed-fonts	tests\dltester\areas\v300formv13\DLT.V300formv13.Ideas.pas
+dfm-colour-half-pair	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-colour-pair-mixed	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-colour-ignored-by-style	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+dfm-skin-differs	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+colour-fixed-in-code	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+paint-colour-half-pair	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
+paint-colour-not-styled	tests\dltester\areas\v300style\DLT.V300style.Colours.pas
 modal-window-in-synchronize	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 non-ascii-literal-in-ansi-file	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas
 regex-compiled-per-call	tests\dltester\areas\v300rules\DLT.V300rules.OwnFaults.pas

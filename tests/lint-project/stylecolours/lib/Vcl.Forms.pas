@@ -1,0 +1,21 @@
+unit Vcl.Forms;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TScrollingWinControl = class(TWinControl)
+  end;
+  TCustomForm = class(TScrollingWinControl)
+  end;
+  TForm = class(TCustomForm)
+  published
+    property Caption;
+    property Font;
+  end;
+
+implementation
+
+end.

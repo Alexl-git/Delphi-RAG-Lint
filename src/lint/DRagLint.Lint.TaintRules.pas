@@ -610,7 +610,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, DRagLint.Core.TextBlocks,
+  DRagLint.Core.Encoding, DRagLint.Core.RuleFiles, DRagLint.Core.TextBlocks,
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.Math
@@ -1443,9 +1443,8 @@ end;
 class function TTaintRules.RulesWithoutCatalogue: TArray<string>;
 begin
   Result:= nil;
-  var Dir:= TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
   for var Name in [FILE_SOURCES, FILE_SINKS, FILE_PROPS] do
-    if not TFile.Exists(TPath.Combine(Dir, Name)) then
+    if not TFile.Exists(RuleDataFile(Name)) then
       Exit(TArray<string>.Create(TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT,
         TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL, TAINT_RULE_CRYPTO));
 end;
@@ -1470,15 +1469,16 @@ begin
   Result := TTaintConfig.Defaults;
   Disable:= nil;
   Missing:= '';
-  Dir:= if ARulesDir <> '' then ARulesDir else TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
   for Fn in TArray<string>.Create(FILE_SOURCES, FILE_SINKS, FILE_PROPS) do
   begin
-    if not TFile.Exists(TPath.Combine(Dir, Fn)) then
+    var Path: string:= RuleDataFile(Fn, ARulesDir);
+    if not TFile.Exists(Path) then
     begin
+      Dir:= TPath.GetDirectoryName(Path);
       Missing:= Missing + IfThen(Missing <> '', ', ') + Fn;
       Continue;
     end;
-    Obj:= ParseObject(TSourceFile.ReadSettings(TPath.Combine(Dir, Fn)), Fn);
+    Obj:= ParseObject(TSourceFile.ReadSettings(Path), Fn);
     try
       AppendEntries(Obj, Result, Disable, Fn);
     finally

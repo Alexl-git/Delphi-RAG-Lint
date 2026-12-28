@@ -117,4 +117,11 @@ object ContrastForm: TContrastForm
     Font.Name = 'Tahoma'
     ParentFont = False
   end
+  object OkWhiteBox: TEdit
+    Left = 8
+    Top = 260
+    Width = 80
+    Height = 21
+    Color = clWhite
+  end
 end

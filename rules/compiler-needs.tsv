@@ -166,6 +166,13 @@ dfm-text-cut	0	any
 dfm-accelerator-twice	0	any
 dfm-text-low-contrast	0	any
 dfm-colour-fixed	0	any
+dfm-colour-half-pair	0	any
+dfm-colour-pair-mixed	0	any
+dfm-colour-ignored-by-style	0	any
+dfm-skin-differs	0	any
+colour-fixed-in-code	0	any
+paint-colour-half-pair	0	any
+paint-colour-not-styled	0	any
 dfm-mixed-fonts	0	any
 di-build-missing	0	any
 di-captive-dependency	0	any

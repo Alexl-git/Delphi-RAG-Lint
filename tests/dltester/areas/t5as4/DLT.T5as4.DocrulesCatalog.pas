@@ -69,7 +69,7 @@ const
   CALL_RULES_290 = 3;  // NEWRULE29-A: results nobody uses, arguments that never differ, datasets saved open
   FLOW_RULES_290 = 2;  // FLOWPREC29: maybe-used-before-assignment, maybe-object-leak
   THREAD_FORM_RULES_290 = 3;  // form-unit-not-marked, form-mark-without-form-file; gettickcount-wraparound was a pattern file before
-  VISUAL_RULES_300 = 9;  // FORM-V8: dfm-control-outside-parent; FORM-V7: dfm-label-overlap, dfm-controls-same-place; FORM-V6: dfm-text-cut, dfm-caption-cut; FORM-V13: dfm-accelerator-twice, dfm-text-low-contrast, dfm-colour-fixed, dfm-mixed-fonts
+  VISUAL_RULES_300 = 16;  // STYLE300: four dfm-colour/skin rules, colour-fixed-in-code, two paint-colour rules; FORM-V8: dfm-control-outside-parent; FORM-V7: dfm-label-overlap, dfm-controls-same-place; FORM-V6: dfm-text-cut, dfm-caption-cut; FORM-V13: dfm-accelerator-twice, dfm-text-low-contrast, dfm-colour-fixed, dfm-mixed-fonts
   SYSTEM_CALL_RULES_311 = 7;  // RULES311: seven rules about calls of Windows and the RTL
   OWN_FAULT_RULES_300 = 6;  // RULES300: six rules from faults of our own
   EXPECTED_BUILTINS = 494 + 77 + 5 + 6 + 1 + 5 + 12 + 4 + FONT_RULES_280 + TAINT_RULES_290 + LOCAL_RULES_290 + PROOF_RULES_290 + DOC_EXAMPLE_RULES_290 + FACT_RULES_290 + CALL_RULES_290 + FLOW_RULES_290 + THREAD_FORM_RULES_290 + VISUAL_RULES_300 + OWN_FAULT_RULES_300 + SYSTEM_CALL_RULES_311;   // 2.8: +4 (main-thread-deadlock, rtl-result-discarded, dfm-tab-order-not-visual, start-value-lost-in-trygetvalue), 604 live
