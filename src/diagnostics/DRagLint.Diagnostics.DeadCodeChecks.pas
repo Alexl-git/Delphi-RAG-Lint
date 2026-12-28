@@ -648,6 +648,16 @@ var
     end;
   end;
 
+  { True when a directive ends right before ANode: with IFNDEF UNICODE, WideString, ENDIF in front of (X) the brackets
+    belong to a cast of another build. }
+  function FollowsDirective(const ANode: TTSNode): Boolean;
+  begin
+    var P: Integer:= Integer(ANode.StartByte) - 1;
+    if (P <= 0) or (P >= Length(PF.RawSrc)) or (PF.RawSrc[P] <> Ord('}')) then Exit(False);
+    while (P > 0) and (PF.RawSrc[P] <> Ord('{')) do Dec(P);
+    Result:= PF.RawSrc[P + 1] = Ord('$');
+  end;
+
   { True when the source right before ANode is a generic argument list
     `Ident<T, ...>` (nesting allowed), i.e. ANode is the argument list of a
     generic call such as `GetValue<string>('x')`. Inside a larger expression the
@@ -3179,7 +3189,7 @@ var
       if (PT <> 'defaultValue') and (PT <> 'arrInitializer') and  // dl:ok boolean-expression-complexity@0a15 -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
          (PT <> 'recInitializer') and (PT <> 'recInitializerField') and
          (PT <> 'declConst') and (PT <> 'constInline') and
-         (N.NamedChildCount >= 1) and (not FollowsGenericArgs(N)) then
+         (N.NamedChildCount >= 1) and (not FollowsGenericArgs(N)) and not FollowsDirective(N) then
       begin
         { 2.8 PREC28-B: a comment right after the bracket is a named child too; it is not the single term }
         var First: Integer:= 0;
