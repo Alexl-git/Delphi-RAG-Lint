@@ -1108,8 +1108,8 @@
     "version": "2.10.0"
   },
   "features/quick-start.md": {
-    "hash": "7b518d081531cf8347e741ce36a7795dcc2d5223e5f55a696fe52e7bdb800f33",
-    "version": "2.8.0"
+    "hash": "9208f37a31871e052eb7afaa94614e3ce7b284fb26c8cc8ec72d374d9979983d",
+    "version": "2.11.0"
   },
   "features/read-never-assigned.md": {
     "hash": "2bd93fe3406b40757271aae14fb7c1e15aa731cd6825835ae45754a8630f0c70",
@@ -1124,8 +1124,8 @@
     "version": "2.7.0"
   },
   "features/reconcile-project-members-dpr-dproj.md": {
-    "hash": "bc779baadb5ff83fc55090217cae87f0f13b152d71fb953defee339e94962ad4",
-    "version": "2.10.0"
+    "hash": "79aa46f474cd23fce606bab50d72fe6c0dc1f697fba840dced63e2a835d2d74c",
+    "version": "2.11.0"
   },
   "features/recover-buffer-compile-files.md": {
     "hash": "857a86a0fcf93d469b7a342f588afe22403b7d836ee1ceb01aa02eade692d74e",
@@ -1140,15 +1140,15 @@
     "version": "2.9.0"
   },
   "features/refactoring-overview.md": {
-    "hash": "7877a08a54d426758583aa0caf0c1c7f218cecb87b768e0d73afcc27c3dcc603",
-    "version": "2.10.0"
+    "hash": "99fd3c94bfc8a8edd8bb2fe590d727dc5ad35e39f58b6cdc2f696565d1943044",
+    "version": "2.11.0"
   },
   "features/register-project.md": {
     "hash": "1a5a5f5dd1ff7f99885bad6e3047e4d8dc8e16b306b86bfac555b177d9e655c6",
     "version": "2.7.0"
   },
   "features/rename-symbol.md": {
-    "hash": "f8b94e018aa01999540200a732374ae8803eed2944bbe9a117cd027ddc8c8899",
+    "hash": "86a6f5bc2f33d7af9ca13fcc068b2c160d2d72a4e4628fad37a7142f49df2b4a",
     "version": "2.11.0"
   },
   "features/repair-order.md": {
@@ -1628,8 +1628,8 @@
     "version": "2.8.0"
   },
   "features/v152-disable-rule.md": {
-    "hash": "fe2f13d4ded98d69b5c7f749e8945168b0d970149d3ac2d46ddee062093ccfa3",
-    "version": "2.9.0"
+    "hash": "b6b51e9702e4a6618ab379f6f5c722e85e39425a8c3074493d8fdd75db5b091a",
+    "version": "2.11.0"
   },
   "features/v152-docpol.md": {
     "hash": "1bd401bdfca183b30e0199a7b7bd439f155987c39a84a660b7a7fd6e2600b9b8",
