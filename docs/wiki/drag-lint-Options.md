@@ -20,6 +20,12 @@ As loaded by this dialog, the catalog has 875 rules, 166 of them fixable,
 ## Reaching it in the IDE
 drag-lint > drag-lint Options...
 
+The list of rules is at three places, and they are the same page:
+
+* RAD Studio: Tools > Options > Third Party > drag-lint > **Lint rules** (2.11)
+* RAD Studio: the tab **Lint Options** of the drag-lint panel
+* [DL Console](dl-console): Settings > **Lint rules** (2.11)
+
 ## What it needs
 Not documented as needing an index -- the feature map marks this row's
 Index column "n/a" and its Mechanism "in-process". It needs the rule
@@ -75,7 +81,7 @@ group "Inline Markers":
 * untick "Enable inline markers (gutter + underline)" to hide all of them.
 
 To silence one noisy rule instead of a whole severity, switch it off in
-drag-lint > drag-lint Options... (the rule catalog above) or review the line
+the page Lint rules (above) or review the line
 with a `dl:ok` marker.
 
 A value you saved earlier wins over the default. The default only applies to

@@ -364,7 +364,7 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "f33513a7c8120b3576d3b20c74da0ad31c944420af61a7c157c8ef3377bde379",
+    "hash": "3b5ce64af586980002cee393a43d03788b017c36d6fd8fdde78d9a3d856047c4",
     "version": "2.10.0"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -492,8 +492,8 @@
     "version": "2.4.0"
   },
   "features/explain.md": {
-    "hash": "d70c4892825e381fc5e752e83daa9526733bc5dc387624edf4b7cc8c1120e61f",
-    "version": "2.8.0"
+    "hash": "68f76364b38925360ad493f94ef355d066aff6ec75c64b2a0b4e48d1fb67727f",
+    "version": "2.10.0"
   },
   "features/explorer.md": {
     "hash": "71c155ef877a7658a0b4474717177b984087bd9c54f12fb77fc6260643e08dbb",
@@ -708,8 +708,8 @@
     "version": "2.6.0"
   },
   "features/house-style-profiles.md": {
-    "hash": "1f2f6bd8dd5ce8f623c096fe891c123a4a391ada2223179835fbd38b08401dfe",
-    "version": "2.9.0"
+    "hash": "686d4c627cc5c6a288d3f62a55238081abd5d78adaf3679e3f6acd71d086ff77",
+    "version": "2.10.0"
   },
   "features/hover-at-cursor.md": {
     "hash": "aafade542082e1dd02233f7f82490141be6746cdf56049547435a27b2e5cf0b4",
@@ -732,8 +732,8 @@
     "version": "2.7.0"
   },
   "features/identifier-case-mismatch.md": {
-    "hash": "ba4c8a21a175b9e0c09654cd9bfc95b42d6b1924fd325b0c17b73b2195583b43",
-    "version": "2.9.0"
+    "hash": "c43275a78351d867ff63dc58be57698751c0fc15fb9e38190aac0b6eefc7541b",
+    "version": "2.10.0"
   },
   "features/impact-blast-radius-symbol.md": {
     "hash": "c13e4bcc31fe7c5d0cb5205b1bb921259098f54d89a9656f96094a4ac74ea93a",
@@ -1680,8 +1680,8 @@
     "version": "2.7.0"
   },
   "features/v154-dfm-form-rules.md": {
-    "hash": "6f1d4beb2b8dc4bd3a648968b215e4d0c5b3d2dc3a2e8a7a0732cb89c0468635",
-    "version": "2.9.0"
+    "hash": "6542d079a2f0898c4ff3a9df4efe4975aae9cab132c3331c1fa3bdc0720e90e9",
+    "version": "2.10.0"
   },
   "features/v154-expr-rules.md": {
     "hash": "000e79adae1a026a9954882f90adf1a5135f5c7980da5b3ffe6a7c763379b2a1",
@@ -1736,8 +1736,8 @@
     "version": "2.8.0"
   },
   "features/v167-rc-f2.md": {
-    "hash": "77d775461b7054e94cb30294e711138fb85bfa0429d08fc643181f3dbdf17bc3",
-    "version": "2.8.0"
+    "hash": "67f955dc1590b48a42e2761a022e54826de474165236141b1ac1014c124ea624",
+    "version": "2.10.0"
   },
   "features/v167-rc-f3.md": {
     "hash": "e89cba32726d926413b23e309d85ac6d32b0f0ae5ca1e120bec20926d837d8c7",

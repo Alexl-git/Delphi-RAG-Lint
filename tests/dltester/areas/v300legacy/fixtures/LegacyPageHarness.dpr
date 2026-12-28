@@ -100,7 +100,7 @@ begin
         and (F.FChkUse.Left + F.FChkUse.Width <= F.FBtnReload.Left) and (F.FLblCounts.Width > 0));
     end;
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
   Writeln('FAILED: ', Failed);

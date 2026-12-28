@@ -1843,8 +1843,9 @@ advice is something you can paste rather than something you still have to invent
 Omit it and the rule's output
 is unchanged.
 
-Per-project lint rules (`drag-lint-lint.json`) are edited from the drag-lint
-dock's Lint Options tab, reachable via **Project Manager right-click a project >
+Per-project lint rules (`drag-lint-lint.json`) are edited on the page **Lint rules**: one
+list with groups and a search field, in Tools > Options > Third Party > drag-lint, in the
+settings of DL Console, and as the drag-lint dock's Lint Options tab, reachable via **Project Manager right-click a project >
 "drag-lint: Project Rules..."**. That tab now has a **naming-convention preset
 selector** (v0.97) -- pick *Embarcadero* (`AValue` params) or *House*
 (`pMyParam` / `FMyField` / `TMyClass`) to bulk-set the naming rules, or *Custom*

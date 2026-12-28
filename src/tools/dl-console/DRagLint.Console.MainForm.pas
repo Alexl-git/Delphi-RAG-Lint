@@ -173,6 +173,7 @@ uses
   DRagLint.Console.Ui,
   DRagLint.Report.FormCheckName,
   DRagLint.UI.Theme,
+  DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ThemeHook,
   DragLint.Plugin.HostContext;
 
@@ -434,6 +435,7 @@ var
 begin
   FEngine := LocateEngine(FEngineHint, TPath.GetDirectoryName(ParamStr(0)), Tried);
   RunPanel.Engine := FEngine;
+  UseEngine(FEngine);
   ConfigureTabs;
   if FEngine = '' then
     ProjectBar.EngineText := 'engine not found; tried: ' + string.Join('; ', Tried)

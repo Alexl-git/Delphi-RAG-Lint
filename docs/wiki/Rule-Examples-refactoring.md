@@ -71,7 +71,7 @@ Nested if without else can be collapsed into one condition: if A and B then ...
 
 Two ifs, one question. One condition is shorter and takes away a level of indentation.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -1164,7 +1164,7 @@ begin..end around a single statement; the brackets can be removed.
 
 The brackets around a single statement add two lines and no meaning.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
