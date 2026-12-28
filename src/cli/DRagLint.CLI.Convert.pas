@@ -1303,6 +1303,78 @@ begin
   end;
 end;
 
+{ Too many paths for a file to review: one level less, as often as it needs. }
+procedure LowerDepthToFit(const pCache: TPropMemberCache; const pArgs: TArgs; var pDepth: Integer; var pFrom, pTo: TPropTree);
+begin
+  while (pDepth > 1) and (Length(pFrom.Nodes) + Length(pTo.Nodes) > SCAFFOLD_MAX_PATHS) do
+  begin
+    Dec(pDepth);
+    pFrom:= pCache.BuildTree(pArgs.CallFrom, pDepth);
+    pTo:= pCache.BuildTree(pArgs.RenameTo, pDepth);
+  end;
+end;
+
+// Sorted copy of a tree's paths (case-insensitive). A Sorted TStringList with
+// CaseSensitive=False orders by CompareText -- no custom callback needed.
+function SortedPaths(const ATree: TPropTree): TArray<string>;
+var
+  L: TStringList;
+  N: TPropNode;
+begin
+  L:= TStringList.Create;
+  try
+    L.CaseSensitive := False;
+    L.Duplicates    := dupAccept;
+    L.Sorted        := True;
+    for N in ATree.Nodes do L.Add(N.Path);
+    Result:= L.ToStringArray;
+  finally
+    L.Free;
+  end;
+end;
+
+{ The rules of the target paths, then a note per source path without a counterpart. }
+procedure AddRules(const pLines: TStringList; const pFrom, pTo: TPropTree; const pSurface: string);
+var
+  Cands: TArray<string>;
+begin
+  var From:= TTreeLookup.Create(pFrom, nil);
+  // a From path whose only counterpart is a filtered-out To leaf is DROPPED, so only valid targets count
+  var Target:= TTreeLookup.Create(pTo, function(pNode: TPropNode): Boolean begin Result:= IsValidTarget(pNode, pSurface); end);
+  try
+    // (2) One rule per VALID-TARGET To path (sorted). A To path that fails
+    // IsValidTarget (read-only on either surface; wrong member_kind/visibility
+    // for the DFM surface) is skipped entirely -- no '#link', no '#default',
+    // no '#note' -- it is simply not part of this surface's assignable target
+    // set (Task 5).
+    for var TPath in SortedPaths(pTo) do
+    begin
+      var Node:= Target.NodeOf(TPath);
+      if not IsValidTarget(Node, pSurface) then Continue;
+      Cands:= From.Alike(LeafOf(TPath), Node.TypeName);
+      if Length(Cands) = 1 then
+        pLines.Add(Format('#link %s <- %s', [TPath, Cands[0]]))
+      else if Length(Cands) > 1 then
+      begin
+        pLines.Add(Format('#link %s <- ???', [TPath]));
+        pLines.Add('#note candidates: ' + String.Join(', ', Cands));
+      end
+      else
+        pLines.Add(Format('#default %s = ???', [TPath]));
+    end;
+
+    // (3) DROPPED note per From path with no compatible To target (sorted).
+    for var SrcPath in SortedPaths(pFrom) do
+    begin
+      if not Target.HasAlike(LeafOf(SrcPath), From.NodeOf(SrcPath).TypeName) then
+        pLines.Add(Format('#note DROPPED %s (no T target)', [SrcPath]));
+    end;
+  finally
+    Target.Free;
+    From.Free;
+  end;
+end;
+
 { '' when both classes were found }
 function MissingClassText(const pDbs: TArray<string>; const pArgs: TArgs; const pFrom, pTo: TPropTree): string;
 begin
@@ -1337,30 +1409,8 @@ var
     Result:= if D > 0 then Copy(AQName, 1, D - 1) else '';
   end;
 
-  // Sorted copy of a tree's paths (case-insensitive). A Sorted TStringList with
-  // CaseSensitive=False orders by CompareText -- no custom callback needed.
-  function SortedPaths(const ATree: TPropTree): TArray<string>;
-  var
-    L: TStringList;
-    N: TPropNode;
-  begin
-    L:= TStringList.Create;
-    try
-      L.CaseSensitive := False;
-      L.Duplicates    := dupAccept;
-      L.Sorted        := True;
-      for N in ATree.Nodes do L.Add(N.Path);
-      Result:= L.ToStringArray;
-    finally
-      L.Free;
-    end;
-  end;
-
 
 var
-  TPath   : string        ;
-  Cands   : TArray<string>;
-  SrcPath   : string        ;
   UFrom   : string        ;
   UTo     : string        ;
   Header  : string        ;
@@ -1430,14 +1480,7 @@ begin
     try
       CF:= TreeCache.BuildTree(AArgs.CallFrom, Depth);
       CT:= TreeCache.BuildTree(AArgs.RenameTo, Depth);
-      // Too many paths for a file to review: one level less, unless the user chose the depth or every path.
-      while Opts.FormPathsOnly and not AArgs.DepthGiven and (AArgs.RulesFile = '') and (Depth > 1)
-        and (Length(CF.Nodes) + Length(CT.Nodes) > SCAFFOLD_MAX_PATHS) do
-      begin
-        Dec(Depth);
-        CF:= TreeCache.BuildTree(AArgs.CallFrom, Depth);
-        CT:= TreeCache.BuildTree(AArgs.RenameTo, Depth);
-      end;
+      if Opts.FormPathsOnly and not AArgs.DepthGiven and (AArgs.RulesFile = '') then LowerDepthToFit(TreeCache, AArgs, Depth, CF, CT);
     finally
       TreeCache.Free;
     end;
@@ -1464,9 +1507,6 @@ begin
   end;
 
   Lines:= TStringList.Create;
-  var From:= TTreeLookup.Create(FromTree, nil);
-  // a From path whose only counterpart is a filtered-out To leaf is DROPPED, so only valid targets count
-  var Target:= TTreeLookup.Create(ToTree, function(pNode: TPropNode): Boolean begin Result:= IsValidTarget(pNode, Surface); end);
   try
     // (1) #convert header + best-guess uses-add (the qname unit prefixes).
     UFrom:= UnitOf(AArgs.CallFrom);
@@ -1480,33 +1520,7 @@ begin
     Lines.Add('#note scaffold: review every ??? -- concrete #link lines are inferred by leaf-name+type');
     Lines.AddStrings(NotListedNotes([FromTree, ToTree], Depth, WantedDepth, Opts.FormPathsOnly));
 
-    // (2) One rule per VALID-TARGET To path (sorted). A To path that fails
-    // IsValidTarget (read-only on either surface; wrong member_kind/visibility
-    // for the DFM surface) is skipped entirely -- no '#link', no '#default',
-    // no '#note' -- it is simply not part of this surface's assignable target
-    // set (Task 5).
-    for TPath in SortedPaths(ToTree) do
-    begin
-      var Node:= Target.NodeOf(TPath);
-      if not IsValidTarget(Node, Surface) then Continue;
-      Cands:= From.Alike(LeafOf(TPath), Node.TypeName);
-      if Length(Cands) = 1 then
-        Lines.Add(Format('#link %s <- %s', [TPath, Cands[0]]))
-      else if Length(Cands) > 1 then
-      begin
-        Lines.Add(Format('#link %s <- ???', [TPath]));
-        Lines.Add('#note candidates: ' + String.Join(', ', Cands));
-      end
-      else
-        Lines.Add(Format('#default %s = ???', [TPath]));
-    end;
-
-    // (3) DROPPED note per From path with no compatible To target (sorted).
-    for SrcPath in SortedPaths(FromTree) do
-    begin
-      if not Target.HasAlike(LeafOf(SrcPath), From.NodeOf(SrcPath).TypeName) then
-        Lines.Add(Format('#note DROPPED %s (no T target)', [SrcPath]));
-    end;
+    AddRules(Lines, FromTree, ToTree, Surface);
 
     // Line by line, never one string: a "#note candidates" line repeats every same-named source path, so the text
     // grows with the square of the trees.
@@ -1523,8 +1537,6 @@ begin
     else
       WriteStdoutDocument(Source); // CRLF-terminated per line; after every stderr byte (T2i)
   finally
-    Target.Free;
-    From.Free;
     Lines.Free;
   end;
 

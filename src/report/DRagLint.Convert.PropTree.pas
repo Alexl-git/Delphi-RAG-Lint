@@ -667,6 +667,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsComponentType(const ASym: TSymbol): Boolean;
+    function StaysReference(const pNode: TPropNode): Boolean;
   public
     /// <summary>Creates a resolver over one index.</summary>
     /// <param name="AStore">The open symbol store. Borrowed, not owned; the
@@ -2111,6 +2112,12 @@ begin
     if A.MatchesName('TComponent') then Exit(True); { alias AND its target }
 end;
 
+// By the options a component behind this property is a reference, not a part of its owner.
+function TPropMemberResolver.StaysReference(const pNode: TPropNode): Boolean;
+begin
+  Result:= FOpts.TreatRefsAsLeaves or (FOpts.FormPathsOnly and (pNode.IsWritable or not SameText(pNode.Visibility, 'published')));
+end;
+
 // One level of what used to be BuildPropTree's recursive Walk: the members of
 // AClass with their type, default, accessor, visibility and component-ness
 // decided exactly as the walk decided them, but with Path = the BARE member
@@ -2295,8 +2302,7 @@ begin
       // but not recursed into -- so the tree is not flooded by TComponent's whole
       // surface (.Components/.Owner/.Observers/...). Owned TPersistent sub-objects
       // (TFont, ...) are unaffected and still expand.
-      if (FOpts.TreatRefsAsLeaves or (FOpts.FormPathsOnly and (Node.IsWritable or not SameText(Node.Visibility, 'published'))))
-        and IsComponentType(TypeSym) then
+      if StaysReference(Node) and IsComponentType(TypeSym) then
       begin
         Node.Kind        := 'class';
         Node.IsClassTyped:= False;   // a reference; not recursed into

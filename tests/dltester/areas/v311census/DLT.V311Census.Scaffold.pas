@@ -173,19 +173,23 @@ const
   WIDTH = 30; { 30 * 30 * 30 paths of three names }
   NOTE = '#note not listed: paths longer than 2 names -- with depth 2 there are more than 20000 paths; --depth 5 lists them all the same';
 begin
-  var Text:= 'unit Wide;'#10'interface'#10'type'#10'  TPersistent = class'#10'  end;'#10;
-  for var Level:= 3 downto 1 do
-  begin
-    Text:= Text + Format('  TWide%d = class(TPersistent)'#10'  private'#10, [Level]);
-    var Kind:= if Level = 3 then 'Integer' else Format('TWide%d', [Level + 1]);
-    for var I:= 1 to WIDTH do
-      Text:= Text + Format('    F%d: %s;'#10, [I, Kind]);
-    Text:= Text + '  published'#10;
-    for var I:= 1 to WIDTH do
-      Text:= Text + Format('    property L%d_%d: %s read F%d write F%d;'#10, [Level, I, Kind, I, I]);
-    Text:= Text + '  end;'#10;
+  var Text:= TStringBuilder.Create('unit Wide;'#10'interface'#10'type'#10'  TPersistent = class'#10'  end;'#10);
+  try
+    for var Level:= 3 downto 1 do
+    begin
+      Text.AppendFormat('  TWide%d = class(TPersistent)'#10'  private'#10, [Level]);
+      var Kind:= if Level = 3 then 'Integer' else Format('TWide%d', [Level + 1]);
+      for var I:= 1 to WIDTH do
+        Text.AppendFormat('    F%d: %s;'#10, [I, Kind]);
+      Text.Append('  published'#10);
+      for var I:= 1 to WIDTH do
+        Text.AppendFormat('    property L%d_%d: %s read F%d write F%d;'#10, [Level, I, Kind, I, I]);
+      Text.Append('  end;'#10);
+    end;
+    FWork.Put('wide\Wide.pas', Text.Append('implementation'#10'end.'#10).ToString);
+  finally
+    Text.Free;
   end;
-  FWork.Put('wide\Wide.pas', Text + 'implementation'#10'end.'#10);
   FWork.Index(FWork.P('wide'), FWork.P('wide.sqlite'));
   var Line: TArray<string>:= ['convert-scaffold', '--from', 'Wide.TWide3', '--to', 'Wide.TWide1', '--db', FWork.P('wide.sqlite')];
   var Run: TC4Res:= FWork.Run(Line);

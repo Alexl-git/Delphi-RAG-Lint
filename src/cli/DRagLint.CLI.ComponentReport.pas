@@ -648,7 +648,7 @@ begin
   Data.Source:= pInput.Source;
   Data.Forms:= pInput.Forms;
   Data.Code:= pInput.Code;
-  if (Length(pArgs.Classes) > 0) and not (crfUnits in pArgs.Given) then
+  if (Length(pArgs.Classes) > 0) and (crfUnits not in pArgs.Given) then
     Data.Code.Units:= nil;
   Data.Classes:= pRows;
   Data.Target:= pArgs.Fit;

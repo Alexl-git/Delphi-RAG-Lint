@@ -100,8 +100,8 @@ type
     FText: TStringBuilder;
     class function Counted(pCount: Integer; const pOne, pMany: string): string;
     function ShortPath(const pPath: string): string;
-    function Link(const pFile: string; pLine: Integer; const pText: string): string;
-    function PlaceText(const pPlace: TCensusPlace): string;
+    class function Link(const pFile: string; pLine: Integer; const pText: string): string;
+    class function PlaceText(const pPlace: TCensusPlace): string;
     function Libraries: TArray<TLibraryRow>;
     procedure AddProps(const pTitle: string; const pRow: TCensusClass; pEvents: Boolean);
     procedure AddWhere(const pRow: TCensusClass);
@@ -147,13 +147,13 @@ begin
   Result:= if StartsText(FFolder, pPath) then pPath.Substring(FFolder.Length) else pPath;
 end;
 
-function TComponentPage.Link(const pFile: string; pLine: Integer; const pText: string): string;
+class function TComponentPage.Link(const pFile: string; pLine: Integer; const pText: string): string;
 begin
   Result:= Format('<a class="src" href="%s">%s:%d</a>', [RowHref(pFile, pLine), HtmlEscape(pText), pLine]);
 end;
 
 { The text of a link in the row of its file: the component, or what the code does. }
-function TComponentPage.PlaceText(const pPlace: TCensusPlace): string;
+class function TComponentPage.PlaceText(const pPlace: TCensusPlace): string;
 begin
   Result:= if pPlace.Component <> '' then pPlace.Component else pPlace.Kind;
   if pPlace.Handler <> '' then
