@@ -7,6 +7,7 @@ uses
 
 type
   TGreyForm = class(TForm)
+    OkWhiteList: TComboBox;
     HitWhite: TEdit;
     HitBlack: TLabel;
     ErrorLabel: TLabel;

@@ -80,6 +80,30 @@ type
     property Text: string read FText write FText;
   end;
 
+type
+  TCustomMemo = class(TCustomEdit)
+  end;
+  TMemo = class(TCustomMemo)
+  published
+    property Color;
+    property Font;
+  end;
+  TCustomListBox = class(TWinControl)
+  end;
+  TListBox = class(TCustomListBox)
+  published
+    property Color;
+    property Font;
+    property OnDrawItem: TNotifyEvent read FOnDrawItem write FOnDrawItem;
+  end;
+  TComboBoxStyle = (csDropDown, csSimple, csDropDownList, csOwnerDrawFixed);
+  TComboBox = class(TWinControl)
+  published
+    property Style: TComboBoxStyle read FStyle write FStyle default csDropDown;
+    property Color;
+    property Font;
+  end;
+
 implementation
 
 end.

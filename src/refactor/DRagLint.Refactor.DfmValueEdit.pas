@@ -1,6 +1,6 @@
 unit DRagLint.Refactor.DfmValueEdit;
 
-{ drag-lint 2.8 -- lane FONTREPL28: changes single string and integer values of a .dfm and no other byte.
+{ drag-lint 2.8 -- lane FONTREPL28: changes single string and integer values, since 2.11 also names, of a .dfm and no other byte.
 
   Text form: the bytes of the value are replaced; encoding, line ends and layout of the file stay. Binary form: the value is
   replaced inside the component stream, the resource header (when there is one) gets the new size. The stream is walked here
@@ -26,6 +26,8 @@ type
     NewValue: string;
     /// <summary>True for an integer property.</summary>
     IsNumber: Boolean;
+    /// <summary>True when the new value is a name such as clWindow; the old one is a name or a number, as the text form writes it.</summary>
+    IsWord: Boolean;
   end;
 
   /// <summary>The file cannot be changed as asked; the message says why, without the file name.</summary>
@@ -113,7 +115,7 @@ type
     procedure SkipBlanks(var pPos: Integer);
     function SkipSegment(var pPos: Integer): Boolean;
     function ValueStart(pLine: Integer; const pProp: string): Integer;
-    function ValueFinish(pStart: Integer; pIsNumber: Boolean): Integer;
+    function ValueFinish(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
   public
     constructor Create(const pBytes: TBytes);
     { how many lines before and with pLine set a property of this name; pLine = 0 counts the whole form }
@@ -188,12 +190,15 @@ begin
     Result:= Pos + 1;
 end;
 
-function TDfmText.ValueFinish(pStart: Integer; pIsNumber: Boolean): Integer;
+function TDfmText.ValueFinish(pStart: Integer; const pEdit: TDfmValueEdit): Integer;
 begin
   Result:= pStart;
-  if pIsNumber then
+  if pEdit.IsNumber or pEdit.IsWord then
   begin
-    while (At(Result) >= 0) and CharInSet(Char(At(Result)), ['-', '0'..'9']) do
+    var Allowed: TSysCharSet:= ['-', '0'..'9'];
+    if pEdit.IsWord then
+      Allowed:= Allowed + ['$', '_', '.', 'A'..'Z', 'a'..'z'];
+    while (At(Result) >= 0) and CharInSet(Char(At(Result)), Allowed) do
       Inc(Result);
     Exit;
   end;
@@ -229,12 +234,13 @@ begin
     if Patch.Start < 0 then
       RefuseValue(Edit, 'the property is not on that line');
     SkipBlanks(Patch.Start);
-    Patch.Finish:= ValueFinish(Patch.Start, Edit.IsNumber);
+    Patch.Finish:= ValueFinish(Patch.Start, Edit);
     var Slice:= TEncoding.UTF8.GetString(EnsureUtf8Bytes(Copy(FBytes, Patch.Start, Patch.Finish - Patch.Start)));
     var Old:= Slice;
-    if not Edit.IsNumber and not DecodeStringLiteral(Slice.Replace(#13, ' ').Replace(#10, ' '), Old) or (Old <> Edit.OldValue) then
+    var IsPlain: Boolean:= Edit.IsNumber or Edit.IsWord;
+    if not IsPlain and not DecodeStringLiteral(Slice.Replace(#13, ' ').Replace(#10, ' '), Old) or (Old <> Edit.OldValue) then
       RefuseValue(Edit, 'the value is not ' + QuotedStr(Edit.OldValue));
-    Patch.Bytes:= Ascii(if Edit.IsNumber then Edit.NewValue else DfmStringLiteral(Edit.NewValue).Trim);
+    Patch.Bytes:= Ascii(if IsPlain then Edit.NewValue else DfmStringLiteral(Edit.NewValue).Trim);
     Patches:= Patches + [Patch];
   end;
   Result:= Patched(FBytes, Patches);
@@ -410,7 +416,7 @@ begin
     end;
 end;
 
-{ A string or integer value as text; '' for every other kind. }
+{ A string, a name or an integer value as text; '' for every other kind. }
 function TDfmStream.Decoded(const pProp: TStreamProp): string;
 begin
   Result:= '';
@@ -420,9 +426,9 @@ begin
     vaInt8: Result:= IntToStr(Int8(FBytes[FPos]));
     vaInt16: Result:= IntToStr(PSmallInt(@FBytes[FPos])^);
     vaInt32: Result:= IntToStr(PInteger(@FBytes[FPos])^);
-    vaString, vaLString, vaUTF8String:
+    vaString, vaIdent, vaLString, vaUTF8String:
       begin
-        var Count:= if Kind = vaString then Integer(FBytes[Take(1)]) else ReadLength;
+        var Count:= if Kind in [vaString, vaIdent] then Integer(FBytes[Take(1)]) else ReadLength;
         Result:= if Kind = vaUTF8String then TEncoding.UTF8.GetString(FBytes, FPos, Count) else TEncoding.ANSI.GetString(FBytes, FPos, Count);
       end;
     vaWString:
@@ -443,6 +449,13 @@ begin
   Result:= TBytes.Create(Ord(vaWString), 0, 0, 0, 0);
   Move(Count, Result[1], SizeOf(Count));
   Result:= Result + TEncoding.Unicode.GetBytes(pValue);
+end;
+
+{ A name such as clWindow. }
+function StreamWord(const pValue: string): TBytes;
+begin
+  Result:= [Byte(Ord(vaIdent)), Byte(Length(pValue))];
+  Result:= Result + Ascii(pValue);
 end;
 
 function StreamNumber(const pValue: string): TBytes;
@@ -470,7 +483,8 @@ begin
     var Patch: TPatch;
     Patch.Start:= Prop.Start;
     Patch.Finish:= Prop.Finish;
-    Patch.Bytes:= if Edit.IsNumber then StreamNumber(Edit.NewValue) else StreamString(Edit.NewValue);
+    Patch.Bytes:= if Edit.IsNumber then StreamNumber(Edit.NewValue)
+      else if Edit.IsWord then StreamWord(Edit.NewValue) else StreamString(Edit.NewValue);
     Result:= Result + [Patch];
   end;
 end;

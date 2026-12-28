@@ -68,6 +68,13 @@ const
     '  object Button1: TButton'#13#10'    Left = 16'#13#10'    Top = 80'#13#10'    Hint = ''' + ENC_WORD + ' here'''#13#10'    Width = 60'#13#10'    Height = 25'#13#10'    Caption = ''A text that is cut off'''#13#10'  end'#13#10 +
     '  object Edit2: TEdit'#13#10'    Left = 16'#13#10'    Top = 140'#13#10'    Width = 121'#13#10'    Height = 23'#13#10'    Hint = ''behind ' + ENC_WORD + ''''#13#10'  end'#13#10'end'#13#10;
   REALIGN = 'form-realign|--db|{D}\p.sqlite|--library-db|{D}\lib.sqlite';
+  { a white field; code gives it the same white again }
+  WHITE_PAS = 'unit WhiteU; // ' + ENC_WORD + #13#10#13#10'interface'#13#10#13#10'uses'#13#10'  System.Classes, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls;'#13#10#13#10'type'#13#10'  TWhiteForm = class(TForm)'#13#10 +
+    '    Edit1: TEdit;'#13#10'    procedure Clear;'#13#10'  end;'#13#10#13#10'implementation'#13#10#13#10'{$R *.dfm}'#13#10#13#10'procedure TWhiteForm.Clear; // ' + ENC_WORD + #13#10'begin'#13#10 +
+    '  Edit1.Hint:= ''' + ENC_WORD + ' clWhite'';'#13#10'  Edit1.Color:= clWhite; // ' + ENC_WORD + #13#10'end;'#13#10#13#10'end.'#13#10;
+  WHITE_DFM = 'object WhiteForm: TWhiteForm'#13#10'  Caption = ''' + ENC_WORD + ' main'''#13#10'  ClientHeight = 200'#13#10'  ClientWidth = 400'#13#10 +
+    '  object Edit1: TEdit'#13#10'    Left = 16'#13#10'    Top = 16'#13#10'    Width = 121'#13#10'    Height = 23'#13#10'    Hint = ''' + ENC_WORD + ' before'''#13#10'    Color = clWhite'#13#10'    TabOrder = 0'#13#10'  end'#13#10'end'#13#10;
+  COLOURS = 'form-colours|--db|{D}\p.sqlite|--library-db|{D}\lib.sqlite';
   INDEX_DB = 'index|{D}|--db|{D}\p.sqlite|--library-db|none';
   FACTS = '{"schema": "dl-chart-facts/2", "question": "what-calls", "target": {"id": "n0", "qname": "BaseU.Target"}}';
   GEN_ORM = 'repo|gen-orm|--code-dir|{D}|--no-manifest|--no-backup' + REPO;
@@ -141,6 +148,10 @@ begin
   Add('form-realign', Cut, Known);
   { taken back, then written again: what --undo gave back is what the second run works on }
   Add('form-realign --undo', Cut, Known + [REALIGN + '|--undo', REALIGN + '|--apply']);
+  var White: TFiles:= Classes + [TPair<string, string>.Create('app\WhiteU.pas', WHITE_PAS), TPair<string, string>.Create('app\WhiteU.dfm', WHITE_DFM)];
+  Known[High(Known)]:= COLOURS + '|--code|--apply';
+  Add('form-colours', White, Known);
+  Add('form-colours --undo', White, Known + [COLOURS + '|--undo', COLOURS + '|--code|--apply']);
   Result:= Cases;
 end;
 

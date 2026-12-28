@@ -960,6 +960,12 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.FormRealignApply.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormRealignHtml.pas"/>
         <DCCReference Include="DRagLint.CLI.FormRealign.pas"/>
+        <DCCReference Include="DRagLint.CLI.FormProject.pas"/>
+        <DCCReference Include="DRagLint.CLI.FormColours.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.FormProof.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.UndoJournal.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepair.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepairApply.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
