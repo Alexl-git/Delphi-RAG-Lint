@@ -143,7 +143,6 @@ uses
   System.Generics.Defaults,
   System.JSON,
   System.Math,
-  System.StrUtils,
   System.SysUtils,
   DragLint.Plugin.ProcRun,
   DRagLint.Report.FormCheckName,
