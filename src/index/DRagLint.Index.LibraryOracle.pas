@@ -1762,13 +1762,22 @@ begin
   begin
     var Leaf: string:= Trim(Segs[High(Segs)]);
     var Prefix: string:= LowerCase(string.Join('.', Segs, 0, High(Segs)));
+    var Short: TArray<TLibCand>:= [];
     for var T: TLibCand in Cached(FTypes, Leaf, TYPE_KINDS, True) do
       if T.UnitStem = Prefix then
       begin
         C      := T;
         Pending:= '';
         Exit(Count(Finish(C.Name), AReason));
-      end;
+      end
+      else if T.UnitStem.EndsWith('.' + Prefix) and InUses(T.UnitStem, Visible) then Short:= Short + [T];
+    { 2.11: `Graphics.TBitmap.Create` -- the unit by its name without the unit scope. }
+    if Length(Short) = 1 then
+    begin
+      C      := Short[0];
+      Pending:= '';
+      Exit(Count(Finish(C.Name), AReason));
+    end;
   end;
   { D08: `TBytes.Create(1, 2)`, `TArray<Integer>.Create(1)` -- a dynamic array's constructor
     is a compiler intrinsic with no declaration: bind it to the synthetic built-in name. }

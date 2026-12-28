@@ -43,7 +43,7 @@ uses
 
 const
   FIXTURES  = 'tests\dltester\areas\v311resolve\fixtures\';
-  SHOWN_OUT = 3000;   { characters of the tool output in a failure message }
+  SHOWN_OUT = 5000;   { characters of the tool output in a failure message }
 
   { check id = file, line, kind and name of a reference, then what it is bound to }
   CT_NAMES: TArray<string> = [
@@ -63,7 +63,13 @@ const
     'escaped-library-chain=UseLoops 35 call Wait Lib.Loops.TLibLoops.Wait ',
     'escaped-own=UseLoops 30 call For UseLoops.TOwnLoops.&For ',
     'escaped-own-escaped=UseLoops 31 call &For UseLoops.TOwnLoops.&For ',
-    'escaped-own-chain=UseLoops 32 call Wait UseLoops.TOwnLoops.Wait '];
+    'escaped-own-chain=UseLoops 32 call Wait UseLoops.TOwnLoops.Wait ',
+    { UseQual.pas: a library type behind the name of its unit; in the last row a parameter has the name of the unit }
+    'unit-cast=UseQual 15 call TLibRect Lib.Base.TLibRect type',
+    'unit-name=UseQual 15 read Base Base namespace',
+    'unit-type=UseQual 17 member-access TLibList Lib.Base.TLibList type',
+    'unit-type-member=UseQual 17 call Create Lib.Base.TLibList.Create ',
+    'unit-name-shadowed=UseQual 24 read Base - '];
   { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
   CT_TWINS: TArray<string> = [
     'alias-of-own-name=41 Signal 8',
@@ -83,9 +89,9 @@ begin
   AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
   AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
-    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
     ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
-    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'') ORDER BY 1']).Out;
+    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);

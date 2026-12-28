@@ -409,6 +409,8 @@ type
     ProcValues: Int64;
     /// <summary>Bound to a library type named in an expression, `TStringList.Create` ('type').</summary>
     Types     : Int64;
+    /// <summary>The name of a used unit before a dot, `Windows.TRect` ('namespace').</summary>
+    UnitNames : Int64;
     /// <summary>Left unbound: qualified, under a with, declared by the project, not visible in
     /// exactly one used library unit, or not decidable as a call.</summary>
     Declined  : Int64;
@@ -2615,12 +2617,20 @@ type
     /// used unit outside the Embarcadero namespaces may declare it: one that no index holds, or one whose rows
     /// in the library index do (2.11).</remarks>
     function BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
-    /// <summary>2.11: binds `TRect(X)`, a bare call with one argument that names a library type: a hard cast.</summary>
-    /// <param name="ACallRef">A bare 'call' ref every project rung, the library and the intrinsics declined.</param>
+    /// <summary>2.11: binds a library type named by a call with one argument, a hard cast (`TRect(X)`, `Windows.TRect(X)`), or
+    /// behind the name of its unit (`Graphics.TBitmap`).</summary>
+    /// <param name="ACallRef">A 'call' or 'member-access' ref every project rung, the library and the intrinsics declined.</param>
+    /// <param name="ARcv">What stands before the name: '' or the name of a unit.</param>
     /// <param name="AEdge">ExternalTarget / ExternalKind are set and the receiver type is cleared when True.</param>
     /// <returns>True when bound: EXTERNAL_KIND_TYPE and the qualified name of the type.</returns>
-    /// <remarks>Declines when the project declares the name anywhere a bare name can reach, or a with target may own it.</remarks>
-    function BindLibraryCast(const ACallRef: TReference; var AEdge: TCallEdge): Boolean;
+    /// <remarks>Declines when the project declares a bare name anywhere it can reach, when a with target may own the name, and
+    /// when something nearer than the unit has the name of the unit.</remarks>
+    function BindLibraryTypeName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.11: whether a bare read is the name of a unit the file uses, or the first part of it, before a dot.</summary>
+    /// <param name="ARef">A bare 'read' ref nothing else answered.</param>
+    /// <param name="ALines">The source lines of its file.</param>
+    /// <returns>True for `Windows` in `Windows.TRect` when the file uses Winapi.Windows or Windows.</returns>
+    function NamesUsedUnit(const ARef: TReference; ALines: TStringList): Boolean;
     /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
     /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
     /// ELowLevel.FreeAndNil after System.SysUtils.</summary>
@@ -4931,6 +4941,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+    /// <summary>Whether something nearer than a unit has the name a dotted receiver starts with.</summary>
+     /// <param name="ARef">The reference behind the receiver.</param>
+     /// <param name="AReceiver">The receiver, spelled like a unit.</param>
+     /// <returns>True for a value of the routine, a member of the class, a visible unit-level value, or a with target that may own it.</returns>
+     function NameNearerThanUnit(const ARef: TReference; const AReceiver: string): Boolean;
     /// <summary>Rung 3d (D22): the unit-level var or const a UNIT-QUALIFIED
     /// member-access names -- `uStyles.SkipRefresh`, read or written.</summary>
     /// <param name="ARef">The member-access ref.</param>
@@ -16031,15 +16046,14 @@ begin
   end;
 end;
 
-function TCallResolver.UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+function TCallResolver.NameNearerThanUnit(const ARef: TReference; const AReceiver: string): Boolean;
 var
   First   : string         ;
-  Key     : string         ;
   ClassId : Int64          ;
   WithType: Int64          ;
   WithKind: TWithMemberKind;
 begin
-  Result:= 0;
+  Result:= True;
   { A nearer VALUE spelled like the unit's first segment is what the compiler
     reads -- a local of an unindexed type reaches here with TypeId = 0 all the
     same, and binding its member to the unit's declaration would be a wrong fact. }
@@ -16058,8 +16072,14 @@ begin
     the with scope left UNDECIDED, which is exactly the TypeId the unit rungs
     take, so without this test an untypable target's member spelled like a unit
     would be bound to that unit's declaration. }
-  if WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, First, WithType, WithKind) <> wvNone then Exit;
-  Key:= LowerCase(AReceiver);
+  Result:= WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, First, WithType, WithKind) <> wvNone;
+end;
+
+function TCallResolver.UnshadowedUnitFile(const ARef: TReference; const AReceiver: string): Int64;
+begin
+  Result:= 0;
+  if NameNearerThanUnit(ARef, AReceiver) then Exit;
+  var Key: string:= LowerCase(AReceiver);
   if not FUnitFileOf.TryGetValue(Key, Result) then
   begin
     Result:= UnitNameToFileId(AReceiver);
@@ -20029,7 +20049,8 @@ begin
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else if not BindCompilerName(ACallRef, Rcv, Result) { 2.2 X3 / X4: a namespace segment, a System intrinsic }
             and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) { 2.2 X6 (c): `Length(S)` }
-            and not ((Rcv = '') and ArgsKnown and (ArgCount = 1) and BindLibraryCast(ACallRef, Result)) then
+            and not (SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) and BindLibraryTypeName(ACallRef, Rcv, Result))
+            and not (SameText(ACallRef.Kind, 'member-access') and (Rcv <> '') and BindLibraryTypeName(ACallRef, Rcv, Result)) then
       KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     MarkLibraryMemberCall(ACallRef, Result);
@@ -20761,13 +20782,18 @@ begin
   Result:= True;
 end;
 
-function TCallResolver.BindLibraryCast(const ACallRef: TReference; var AEdge: TCallEdge): Boolean;
+function TCallResolver.BindLibraryTypeName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
 var
   WithType: Int64          ;
   WithKind: TWithMemberKind;
 begin
-  Result:= SameText(ACallRef.Kind, REF_KIND_CALL) and HasLibraryStore and not ProjectDeclaresBare(ACallRef, ACallRef.NameText)
-    and (WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone);
+  Result:= HasLibraryStore;
+  if not Result then Exit;
+  if ARcv = '' then
+    Result:= not ProjectDeclaresBare(ACallRef, ACallRef.NameText)
+      and (WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, ACallRef.NameText, WithType, WithKind) = wvNone)
+  else
+    Result:= IsDottedIdent(ARcv) and FOracle.NamesLibraryUnit(ARcv) and not NameNearerThanUnit(ACallRef, ARcv);
   if not Result then Exit;
   var Kind: string;
   var Target: string:= ResolveLibraryTypeUse(ACallRef, Kind);
@@ -21114,6 +21140,13 @@ begin
       Exit;
     end;
   end;
+  if (Result = '') and Open and (Rcv = '') and (Kind = Default(TSymbolKind)) and SameText(ARef.Kind, 'read') and NamesUsedUnit(ARef, Lines) then
+  begin
+    Result       := ARef.NameText;
+    AExternalKind:= EXTERNAL_KIND_NAMESPACE;
+    Inc(FLibReadStats.UnitNames);
+    Exit;
+  end;
   if Result = '' then
   begin
     Inc(FLibReadStats.Declined);
@@ -21161,6 +21194,16 @@ begin
   end
   else if AExternalKind = EXTERNAL_KIND_PARENLESS_CALL then Inc(FLibReadStats.Calls)
   else Inc(FLibReadStats.ProcValues);
+end;
+
+function TCallResolver.NamesUsedUnit(const ARef: TReference; ALines: TStringList): Boolean;
+begin
+  Result:= False;
+  if not TrimLeft(Copy(ALines[ARef.StartLine - 1], ARef.StartCol + Length(ARef.NameText), MaxInt)).StartsWith('.')
+     or NameNearerThanUnit(ARef, ARef.NameText) then Exit;
+  var Lc: string:= LowerCase(ARef.NameText);
+  for var U: string in FileOwnUses(ARef.FileId) do
+    if (U = Lc) or U.StartsWith(Lc + '.') or U.EndsWith('.' + Lc) then Exit(True);
 end;
 
 function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;

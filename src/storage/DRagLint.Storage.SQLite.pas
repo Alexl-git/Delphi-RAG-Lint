@@ -29662,11 +29662,11 @@ begin
        Resolver.ValueReadStats.Unreadable]));
     { 1.51.1 B02 / B04. The library-read stream. }
     ResolveLog(Format('calls      library-reads: %d of %d bare read(s) bound to a library declaration; ' +
-      'value %d, parenless-call %d, proc-value %d, type %d',
-      [Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types,
-       Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types +
+      'value %d, parenless-call %d, proc-value %d, type %d, unit name %d',
+      [Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types + Resolver.LibReadStats.UnitNames,
+       Resolver.LibReadStats.Values + Resolver.LibReadStats.Calls + Resolver.LibReadStats.ProcValues + Resolver.LibReadStats.Types + Resolver.LibReadStats.UnitNames +
        Resolver.LibReadStats.Declined,
-       Resolver.LibReadStats.Values, Resolver.LibReadStats.Calls, Resolver.LibReadStats.ProcValues, Resolver.LibReadStats.Types]));
+       Resolver.LibReadStats.Values, Resolver.LibReadStats.Calls, Resolver.LibReadStats.ProcValues, Resolver.LibReadStats.Types, Resolver.LibReadStats.UnitNames]));
     { B-31 (2026-10-23). The type_use stream, every decline by reason. }
     ResolveLog(Format('calls      type-uses: %d of %d type_use ref(s) bound; declined generic %d, qualified %d, ' +
       'unlisted %d, ambiguous %d, not-found %d, unreadable %d',
