@@ -3421,7 +3421,7 @@ begin
     Result := ['--qname', '--db', '--format'];
   if pName = 'sql' then
     Result := ['--query', '--in', '--db', '--format', '--json', '--limit',
-      '--timeout-ms', '--output'];
+      '--timeout-ms', '--output', '--max-rows'];
   if pName = 'stop-now' then
     Result := ['--db', '--exe-dir', '--wait', '--dry-run', '--force'];
   if pName = 'surface' then
