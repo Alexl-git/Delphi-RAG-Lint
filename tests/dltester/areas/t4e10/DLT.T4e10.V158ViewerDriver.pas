@@ -37,6 +37,8 @@ uses
   System.Classes,
   System.RegularExpressions,
   System.Generics.Collections,
+  DLB.Checks,
+  DLB.TestXml,
   DLT.OwnStation,
   DLT.Process,
   DLT.Paths,
@@ -354,15 +356,24 @@ begin
   end;
 end;
 
+{ The verdicts of the cases that ran in the second process; a case that is missing there stays unrecorded, and AssertCheck turns it red. }
+procedure TakeOver(pRec: TC4Rec; const pCases: TArray<TDLBTestCase>);
+begin
+  for var C: TDLBTestCase in pCases do
+    for var Id: string in Ids do
+      if TDLBChecks.Key(C.Name).EndsWith('.' + Id) then
+        pRec.Add(Id, C.Verdict <> tvFail, if C.Verdict = tvPass then '' else C.Text);
+end;
+
 procedure TDLT4e10V158ViewerDriverTest.SetupFixture;
 var
   Why: string;
 begin
   FRec:= TC4Rec.Create;
-  if TDLOwnStation.Lacks('a WebView2 page on the screen: the page here does not follow a new window size', Why) then
+  { a WebView2 page follows a new window size on a desktop of the interactive station only, also on a hidden one }
+  if TDLOwnStation.Lacks('a WebView2 page', Why) then
   begin
-    for var Id: string in Ids do
-      FRec.Add(Id, True, Why);
+    TakeOver(FRec, TDLOwnStation.OnHiddenDesktop(QualifiedClassName));
     Exit;
   end;
   var Fx: TT4e10Fx:= TT4e10Fx.Create('t4e10vdrv');
@@ -372,7 +383,7 @@ begin
   try
     try
       var Loader: string:= GetEnvironmentVariable('DRAGLINT_WEBVIEW2_LOADER');
-      { TEMPISO 1.70: ALEX10 has no Windows Performance Toolkit; the tree's own x64 loader (V160Viewhost's) stands in. }
+      { TEMPISO 1.70: the test machine has no Windows Performance Toolkit; the tree's own x64 loader (V160Viewhost's) stands in. }
       if Loader = '' then
         Loader:= if TFile.Exists(LOADER_DEFAULT) then LOADER_DEFAULT else TDLPaths.Repo(LOADER_REPO);
       for var Need: string in [TDLPaths.EngineExe, DOT_EXE, Loader] do

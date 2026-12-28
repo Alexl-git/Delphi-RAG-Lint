@@ -323,8 +323,8 @@ begin
   Writeln(ErrOutput, 'ERROR: doc apply REFUSED -- ' + AViolation);
   Writeln(ErrOutput, '  Every touched file was restored byte-for-byte; nothing was written.');
   Writeln(ErrOutput, '  `document` manages /// blocks only, so a change to any other line is a defect,');
-  Writeln(ErrOutput, '  not a formatting difference. Please report this with the unit that triggered it:');
-  Writeln(ErrOutput, '  docs\INBOX-document-apply-deletes-declarations.md');
+  Writeln(ErrOutput, '  not a formatting difference. Please report it with the unit that triggered it, at');
+  Writeln(ErrOutput, '  https://github.com/Alexl-git/Delphi-RAG-Lint/issues');
   Result:= 3;
 end;
 

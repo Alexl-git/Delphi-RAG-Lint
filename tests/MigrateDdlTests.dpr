@@ -59,6 +59,7 @@ uses
   DRagLint.Preprocess.Profile in '..\src\preprocess\DRagLint.Preprocess.Profile.pas',
   DRagLint.Preprocess.Tolerance in '..\src\preprocess\DRagLint.Preprocess.Tolerance.pas',
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Query.Callers in '..\src\query\DRagLint.Query.Callers.pas',
   DRagLint.Query.IdentWords in '..\src\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Storage.FastRows in '..\src\storage\DRagLint.Storage.FastRows.pas',

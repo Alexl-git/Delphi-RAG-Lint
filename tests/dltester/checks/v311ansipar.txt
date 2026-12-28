@@ -1,0 +1,43 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLV311AnsiGuardTest.Check_KnowsTheShapes
+	.AsString
+	.AsString, nested
+	.ExecSQL
+	.ExecSQL, an array
+	.ExecSQLScalar
+	.Open
+	.Open over two lines
+	.Value
+	.a field
+	.a narrow type
+	.a variable
+	.by number
+	.in a comment
+	.narrow types
+	.no arguments
+	.wide
+	.wide types
+TDLV311AnsiGuardTest.Sources_BindWide
+TDLV311BindsTest.FireDacAlone_LosesThem
+TDLV311BindsTest.Texts_Survive
+TDLV311BindsTest.Types_AreKept
+@TDLV311EngineTest.Names_AreFound
+	.ASCII
+	.Cyrillic
+	.Greek
+	.umlaut
+@TDLV311EngineTest.Paths_AreStored
+	.ASCII
+	.Cyrillic
+	.Greek
+	.umlaut
+@TDLV311StoresTest.FieldRepository_KeepsLetters
+	.Cyrillic
+	.Greek
+	.an emoji
+@TDLV311StoresTest.TypeFacts_KeepLetters
+	.Cyrillic
+	.Greek
+	.an emoji
+	.umlaut on a Russian machine

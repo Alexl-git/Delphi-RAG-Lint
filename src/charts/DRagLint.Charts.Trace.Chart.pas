@@ -426,6 +426,8 @@ const
   LANE_PIPE = 'PIPE';
   LANE_SERVER = 'SERVER';
   LANE_DATABASE = 'DATABASE';
+  { a program that talks to its database itself: one lane in place of client, pipe and server }
+  LANE_PROGRAM = 'PROGRAM';
   MIN_FOLD_ROWS = 3;
   ASCII_CR = 13;
   ASCII_LF = 10;
@@ -584,7 +586,7 @@ type
 
 function TraceChartLaneInk(const pLane: string): TArray<string>;
 begin
-  if pLane = LANE_CLIENT then
+  if (pLane = LANE_CLIENT) or (pLane = LANE_PROGRAM) then
     Result:= [LANE_INK_CLIENT[0], LANE_INK_CLIENT[1], LANE_INK_CLIENT[2]]
   else if pLane = LANE_PIPE then
     Result:= [LANE_INK_PIPE[0], LANE_INK_PIPE[1], LANE_INK_PIPE[2]]
@@ -775,6 +777,8 @@ begin
   for var Lane in pLanes do
     if Lane = Result then
       Known:= True;
+  if not Known and (Result = LANE_CLIENT) and TArray.Contains<string>(pLanes, LANE_PROGRAM) then
+    Exit(LANE_PROGRAM);
   if not Known then
     raise EChartsTrace.Create(PS_TRACE_ERR + 'step ' + Two(pItem.Number) + ' belongs in lane ' + Result
       + ', which the TIERS header (' + string.Join(' -> ', pLanes) + ') does not name (R19)');
@@ -1753,7 +1757,7 @@ begin
     begin
       var Cnt:= 0;
       for var N in FNodes do
-        if SameText(N.Lane, Ln) then
+        if SameText(N.Lane, Ln) or ((Ln = LANE_CLIENT) and (N.Lane = LANE_PROGRAM)) then
           Inc(Cnt);
       Counts.Add(IntToStr(Cnt));
     end;

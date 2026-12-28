@@ -75,6 +75,10 @@ object DeadForm: TDeadForm
         Caption = 'By size'
         RadioItem = True
       end
+      object HitByName: TMenuItem
+        Caption = 'By name'
+        RadioItem = True
+      end
       object HitPrint: TMenuItem
         Caption = 'Print'
       end

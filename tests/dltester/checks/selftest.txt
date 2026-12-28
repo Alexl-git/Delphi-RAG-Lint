@@ -40,6 +40,14 @@ TDLRunNameFilterE2E.CutOffNameSelectsNothing
 	.Name
 	.NameBesideAGoodOne
 	.TwoWordsAreNoCategory
+TDLUnderLoadCases.HoldDoubles
+TDLUnderLoadCases.LoadIsAPercentage
+@TDLUnderLoadCases.Measured
+	.a lasting red stays red
+	.green at once
+	.just below the line counts
+	.red on a free machine counts
+	.red on a full machine is measured again
 TDLZeroAreaCases.NoListedAreaRunsZeroTests
 TDLZeroAreaCases.NoListedAreaUnitLeavesAFixtureUnregistered
 TDLZeroAreaCases.PlantedEmptyAreaIsRed

@@ -108,6 +108,10 @@ type
     /// <summary>The process id of the child (for engine listings such as `shutdown --dry-run`).</summary>
     /// <returns>The pid.</returns>
     function Pid: Cardinal;
+    /// <summary>Whether the child has ended; it is left alone when not.</summary>
+    /// <param name="pWaitMs">How long to wait for it.</param>
+    /// <returns>True when it has ended.</returns>
+    function Ended(pWaitMs: Cardinal): Boolean;
     /// <summary>Waits for the child to end on its own.</summary>
     /// <param name="pTimeoutMs">The wait limit.</param>
     /// <returns>The exit code, or -1 when the child is still running at the limit (it is then killed).</returns>
@@ -348,6 +352,11 @@ end;
 function TT43Live.Pid: Cardinal;
 begin
   Result:= GetProcessId(FProc);
+end;
+
+function TT43Live.Ended(pWaitMs: Cardinal): Boolean;
+begin
+  Result:= WaitForSingleObject(FProc, pWaitMs) = WAIT_OBJECT_0;
 end;
 
 function TT43Live.WaitExit(pTimeoutMs: Cardinal): Integer;

@@ -113,6 +113,7 @@ function DfmBindingJson(const pBinding: TDfmBinding): TJSONObject;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils, System.IOUtils, System.StrUtils,
   FireDAC.Stan.Param;
 
@@ -137,7 +138,7 @@ begin
   try
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :t';
-    Q.ParamByName('t').AsString:= pTable;
+    BindText(Q.ParamByName('t'), pTable);
     Q.Open;
     Result:= not Q.Eof;
   finally

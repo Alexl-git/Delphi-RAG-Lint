@@ -6,7 +6,7 @@ REM                  engine's own release refreshes (pack-lint-release.ps1 passe
 REM Staging used to be unconditional, so every developer or agent build silently
 REM replaced the editor in dll-win64 (2026-10-05, job C6). The release pack does NOT
 REM need the copy -- it ships src\tools\convrules-editor\ConvRulesEditor.exe.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\src\tools\convrules-editor"
 REM VCL styles: dcc64 cannot compile a .rc (E2161), so build the .res first.
 brcc32 ConvRulesEditorStyles.rc -foConvRulesEditorStyles.res

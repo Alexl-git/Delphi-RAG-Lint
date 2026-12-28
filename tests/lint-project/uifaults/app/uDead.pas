@@ -19,6 +19,7 @@ type
     OkOpen: TMenuItem;
     OkLine: TMenuItem;
     OkBySize: TMenuItem;
+    HitByName: TMenuItem; // hit command-does-nothing
     HitPrint: TMenuItem; // hit command-does-nothing
     procedure OkAddClick(Sender: TObject);
   end;

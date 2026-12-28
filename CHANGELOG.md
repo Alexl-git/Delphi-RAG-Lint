@@ -5,6 +5,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.11.0 -- unreleased
 
+### Index
+- **Every index is built again, once:** 2.11 binds more names than 2.10 and stores paths outside the code page of the machine correctly. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
+- More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
+- `index --deep` does not read a unit again that was read with its bodies.
+
 ### Forms (Form Check)
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
 
@@ -14,10 +20,29 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
 - Five new rules about what a class promises, lint-all only. On: `event-never-fired` (no code calls the event) and `assign-misses-property` (`Assign`, `AssignTo`, `CopyFrom` or `Clone` leaves out a published property). Off: `property-replaces-owned-object`, `arguments-in-swapped-order` and `dataset-field-unknown`. See docs/wiki/class-contract-rules.md.
 - Nineteen new rules from the UI guidelines for Windows, lint-all only. On: `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `msg-ok-cancel-question` (a question with OK and Cancel), `msg-destructive-default` (Enter confirms a deletion). Off: `dfm-default-twice`, `dfm-destructive-default`, `dfm-button-order`, `dfm-button-heights`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt`, `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small`, `msg-question-buttons`, `devexpress-with-vcl-style`. The measured share of right findings of each rule stands in `drag-lint explain <id>`.
+- `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
+- One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
+- Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
 
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
 - The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.
+
+### Charts
+- A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
+- `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
+
+### Programs
+- On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
+- Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
+
+### Forms and conversion
+- New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only
+  in code, by library or unit; `--fit <class>` says before a conversion which used properties and events another class does not have (exit 1).
+- New: `convert-scaffold --only-used` writes rules only for what the forms and the code of the project use.
+- Changed: `convert-scaffold` no longer lists the properties below Parent, HostDockSite, Canvas and ActionLink for form files, because no form file
+  can set them; `--all-paths` lists them as before. `--surface pas` is unchanged.
+- Changed: `class not found` in convert-scaffold and proptree names the full names of the classes with that name.
 
 ## v2.10.0 -- 2026-12-28
 

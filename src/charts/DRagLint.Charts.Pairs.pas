@@ -152,6 +152,7 @@ function FindReportPair(const pPairs: TArray<TReportPair>; const pDb: string; ou
 /// <param name="pEngine">The engine executable.</param>
 /// <param name="pArgs">Its arguments, each quoted as needed.</param>
 /// <param name="pExit">Its exit code; -1 when it could not be started.</param>
+/// <param name="pAnyExit">True = read the answer also when the exit code is not zero (a refusal that says why in JSON).</param>
 /// <returns>nil on a non-zero exit, a timeout or no JSON; otherwise a document the caller frees.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -164,7 +165,7 @@ function FindReportPair(const pPairs: TArray<TReportPair>; const pDb: string; ou
 /// <seealso cref="DRagLint.Charts.Process.RunCapture"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function AskEngine(const pEngine: string; const pArgs: array of string; out pExit: Integer): TJSONValue;
+function AskEngine(const pEngine: string; const pArgs: array of string; out pExit: Integer; pAnyExit: Boolean = False): TJSONValue;
 
 /// <summary>The non-empty strings of a JSON array.</summary>
 /// <param name="pValue">Any JSON value, or nil.</param>
@@ -180,15 +181,15 @@ function AskEngine(const pEngine: string; const pArgs: array of string; out pExi
 /// </remarks>
 function JsonStrings(const pValue: TJSONValue): TArray<string>;
 
-/// <summary>The index that owns a project, as the engine's own `resolve-dbs --project` names it
-/// (the manifest section that claims the project file) -- Ask-Report's step 1, shared by the ask
-/// verb and the in-process producer so the two cannot resolve a project differently.</summary>
+/// <summary>The index of a project: the one the engine's own `resolve-dbs --project` names (the manifest section that claims the
+/// project file), else the index at the usual place beside the project (_D-RAG\[name].sqlite) when that file exists. Shared by the
+/// ask verb and the in-process producer so the two cannot resolve a project differently.</summary>
 /// <param name="pEngine">The engine executable asked.</param>
 /// <param name="pProject">The project file (.dproj / .dpr); a relative path resolves against the
 /// current directory.</param>
 /// <param name="pDb">Receives the index the engine names, or '' when it names none.</param>
-/// <param name="pWhy">Receives Ask-Report's refusal when the result is False ('project file not
-/// found: ...', or 'resolve-dbs --project ... found no index (exit n) -- ...'); '' otherwise.</param>
+/// <param name="pWhy">Receives the refusal when the result is False ('project file not found: ...', or 'no index for ...' with
+/// the command that builds one); '' otherwise.</param>
 /// <returns>True when the engine names an index. Whether that file exists is NOT tested: an index
 /// the manifest names may not have been built yet, and the caller words that refusal.</returns>
 /// <remarks>
@@ -205,6 +206,14 @@ function JsonStrings(const pValue: TJSONValue): TArray<string>;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveProjectIndex(const pEngine, pProject: string; out pDb, pWhy: string): Boolean;
+
+/// <summary>The index beside the project that holds a source file, for a file no manifest section covers.</summary>
+/// <param name="pFile">A .pas or .dfm; a relative path resolves against the current directory.</param>
+/// <returns>The one index in the nearest _D-RAG folder upwards that belongs to a project there and lists the file; '' when there is
+/// none or more than one.</returns>
+/// <remarks>Reads the indexes; writes nothing.</remarks>
+function IndexBesideUnit(const pFile: string): string;
+
 type
   /// <summary>What one question needs paired, and how its caller names its own flags.</summary>
   /// <remarks>
@@ -260,10 +269,11 @@ type
 /// from the pair that names pRequest.Db (Server and Sql from the pair, Other from its far side).</param>
 /// <exception cref="EReportPairStop">Code 2 -- a server or SQL index is needed and no pair names
 /// the project index (the file is missing, or has no entry); a server is needed and the project
-/// index is the pair's SERVER; or a path taken from the file is not one resolve-dbs lists.</exception>
+/// index is the pair's SERVER; or a path taken from the file is neither one resolve-dbs lists nor an index beside its project.</exception>
 /// <remarks>
 /// A crosses-boundary question with no pair keeps Other '' and does not refuse (the
-/// bundler draws one side and says so). Asks the engine only when a path came from the file.
+/// bundler draws one side and says so). A round-trip with no pair reads the project index for every part that was not given: a program
+/// without a server of its own is one index. Asks the engine only when a path came from the file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
 /// <para>Calls: DRagLint.Charts.Pairs.CheckConfigured, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.FindReportPair, DRagLint.Charts.Pairs.RefuseUnpaired, DRagLint.Charts.Pairs.SameIndexPath, System.SysUtils.Format/2</para>
@@ -280,11 +290,15 @@ procedure PairOtherIndexes(const pPairs: TReportPairs; const pRequest: TPairRequ
 implementation
 
 uses
-  System.IOUtils, DRagLint.Charts.Process, DRagLint.Charts.DocInsight, DRagLint.Charts.Tools;
+  System.IOUtils, DRagLint.Charts.Index, DRagLint.Charts.Process, DRagLint.Charts.DocInsight
+  , DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- the name of the index folder is one constant of the engine
+  , DRagLint.Charts.Tools  // dl:unit DRagLint.Charts.Tools accepted -- the variable that names the charts folder
+  ;
 
 const
   PAIRS_FILE_NAME = 'report-pairs.json';
   USER_PAIRS_REL = 'drag-lint\' + PAIRS_FILE_NAME;
+  ONE_INDEX_QUESTION = 'round-trip'; { answers from one index when nothing else is named }
   ENGINE_TIMEOUT_MS = 120000;
   EXIT_REFUSED = 1;
   EXIT_SETUP = 2;
@@ -300,10 +314,16 @@ begin
   Result:= (pA <> '') and (pB <> '') and SameText(ExpandFileName(pA), ExpandFileName(pB));
 end;
 
-function ResolveReportPairsFile(const pScriptPath: string): string;
+{ the user's own pairs file; '' without a user profile }
+function UserPairsFile: string;
 begin
   var AppData:= GetEnvironmentVariable('APPDATA');
-  var User:= if AppData <> '' then TPath.Combine(AppData, USER_PAIRS_REL) else '';
+  Result:= if AppData <> '' then TPath.Combine(AppData, USER_PAIRS_REL) else '';
+end;
+
+function ResolveReportPairsFile(const pScriptPath: string): string;
+begin
+  var User:= UserPairsFile;
   var Root, Scripts, Why: string;
   { 1: DRAGLINT_CHARTS_DIR, the explicit override }
   if (GetEnvironmentVariable(CHARTS_DIR_ENV_VAR) <> '') and ResolveChartsHome('', Root, Scripts, Why) then
@@ -377,7 +397,7 @@ begin
   Result:= nil;
 end;
 
-function AskEngine(const pEngine: string; const pArgs: array of string; out pExit: Integer): TJSONValue;
+function AskEngine(const pEngine: string; const pArgs: array of string; out pExit: Integer; pAnyExit: Boolean): TJSONValue;
 var
   Run: TProcessResult;
 begin
@@ -387,7 +407,7 @@ begin
   for var A in pArgs do Line:= Line + ' ' + QuoteArg(A);
   if not RunCapture(Line, '', ENGINE_TIMEOUT_MS, Run) then Exit;
   pExit:= Run.ExitCode;
-  if Run.TimedOut or (Run.ExitCode <> 0) then Exit;
+  if Run.TimedOut or ((Run.ExitCode <> 0) and not pAnyExit) then Exit;
   Result:= EngineJson(Run.StdOut);
 end;
 
@@ -397,6 +417,22 @@ begin
   if (pValue is not TJSONArray) then Exit;
   for var V in TJSONArray(pValue) do
     if (V is TJSONString) and (V.Value <> '') then Result:= Result + [V.Value];
+end;
+
+{ is pFile one of the files of the index pDb? }
+function HoldsFile(const pDb, pFile: string): Boolean;
+begin
+  var Index:= TChartsIndex.Create(pDb);
+  try
+    var Rows:= Index.Query('SELECT 1 AS n FROM files WHERE LOWER(path) = ''' + LowerCase(TChartsIndex.SqlText(pFile)) + ''' LIMIT 1');
+    try
+      Result:= Rows.Count > 0;
+    finally
+      Rows.Free;
+    end;
+  finally
+    Index.Free;
+  end;
 end;
 
 function ResolveProjectIndex(const pEngine, pProject: string; out pDb, pWhy: string): Boolean;
@@ -411,28 +447,71 @@ begin
     Exit(False);
   end;
   var Pj:= ExpandFileName(pProject);
-  var J:= AskEngine(pEngine, ['resolve-dbs', '--project', Pj, '--json'], Code);
+  var Beside:= '';
+  { a project outside the manifest answers with a non-zero exit code and still names the index beside the project }
+  var J:= AskEngine(pEngine, ['resolve-dbs', '--project', Pj, '--json'], Code, True);
   try
-    if J is TJSONObject then pDb:= TJSONObject(J).GetValue<string>('db', '');
+    if J is TJSONObject then
+    begin
+      pDb:= TJSONObject(J).GetValue<string>('db', '');
+      Beside:= TJSONObject(J).GetValue<string>('convention_db', '');
+    end;
   finally
     J.Free;
   end;
+  if (pDb = '') and (Beside <> '') and TFile.Exists(Beside) then pDb:= Beside;
   Result:= pDb <> '';
-  if not Result then
-    pWhy:= Format('resolve-dbs --project %s found no index (exit %d) -- the project is not in the engine''s index manifest', [Pj, Code]);
+  if Result then Exit;
+  pWhy:= Format('no index for %s (resolve-dbs --project, exit %d): no manifest section names the project', [Pj, Code]);
+  if Beside <> '' then
+    pWhy:= pWhy + Format(', and there is none beside it at %s -- build it: drag-lint index --project "%s" --db "%s"', [Beside, Pj, Beside]);
 end;
 
-{ No pair names the project index and a server or SQL index is needed: Ask-Report's two refusals. }
+{ <folder>\_D-RAG\<name>.sqlite with <name>.dproj or <name>.dpr in <folder>: the index of that project, in the manifest or not. }
+function IsBesideItsProject(const pDb: string): Boolean;
+begin
+  var Dir:= ExtractFileDir(pDb);
+  var Project:= TPath.Combine(ExtractFileDir(Dir), ChangeFileExt(ExtractFileName(pDb), ''));
+  Result:= SameText(ExtractFileName(Dir), DRAG_HOME_DIR) and TFile.Exists(pDb) and (TFile.Exists(Project + '.dproj') or TFile.Exists(Project + '.dpr'));
+end;
+
+function IndexBesideUnit(const pFile: string): string;
+begin
+  Result:= '';
+  var Dir:= ExtractFileDir(ExpandFileName(pFile));
+  while True do
+  begin
+    var Home: string:= TPath.Combine(Dir, DRAG_HOME_DIR);
+    if TDirectory.Exists(Home) then
+    begin
+      for var Db: string in TDirectory.GetFiles(Home, '*.sqlite') do
+        if IsBesideItsProject(Db) and HoldsFile(Db, ExpandFileName(pFile)) then
+        begin
+          if Result <> '' then Exit('');
+          Result:= Db;
+        end;
+      Exit;
+    end;
+    var Up:= ExtractFileDir(Dir);
+    if (Up = '') or SameText(Up, Dir) then Exit;
+    Dir:= Up;
+  end;
+end;
+
+{ No pair names the project index and a server or SQL index is needed. The place to write a pair is the user's own file, also when the pairs
+  were read from another one; what goes in is written out, no file of the program's own sources is named. }
 procedure RefuseUnpaired(const pPairs: TReportPairs; const pRequest: TPairRequest);
+const
+  PAIR_EXAMPLE = '{"pairs":[{"name":"Orders","client":"<client index>","server":"<server index>","sql":"<SQL-script index>"}]}';
 begin
   var Reads:= if pRequest.NeedServer then 'the SERVER index and ' else '';
-  var OrPass:= 'or pass ' + (if pRequest.NeedServer then pRequest.ServerFlag + ' and ' else '') + pRequest.SqlFlag;
-  if not pPairs.Found then
-    raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s also reads %sthe SQL-script index, and %s not found at %s, so no pairs are configured -- copy ' +
-      'charts\report-pairs.example.json to that path and fill in client, server and sql (each checked with resolve-dbs), %s',
-      [pRequest.Question, Reads, ExtractFileName(pPairs.FileName), pPairs.FileName, OrPass]));
-  raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s also reads %sthe SQL-script index, and %s has no entry for %s -- add one (client, server, sql; ' +
-    'check each with resolve-dbs), %s', [pRequest.Question, Reads, pPairs.FileName, pRequest.Db, OrPass]));
+  var Pass:= (if pRequest.NeedServer then pRequest.ServerFlag + ' and ' else '') + pRequest.SqlFlag;
+  var Root, Scripts, Why: string;
+  var Place:= pPairs.FileName;
+  if (UserPairsFile <> '') and ResolveChartsHome('', Root, Scripts, Why) and SameIndexPath(TPath.Combine(Root, PAIRS_FILE_NAME), Place) then
+    Place:= UserPairsFile;
+  raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s also reads %sthe SQL-script index, and no pair names them for %s -- pass %s, or write ' +
+    'the pair into %s: %s', [pRequest.Question, Reads, pRequest.Db, Pass, Place, PAIR_EXAMPLE]));
 end;
 
 { A pairing-file path must still be one the manifest configures. }
@@ -452,7 +531,7 @@ begin
     var Found:= False;
     for var K in Known do
       if SameIndexPath(K, F) then Found:= True;
-    if not Found then
+    if not Found and not IsBesideItsProject(ExpandFileName(F)) then
       raise EReportPairStop.CreateCode(EXIT_SETUP, Format('%s names %s, which the engine''s manifest no longer configures (resolve-dbs) -- fix the pair',
         [pPairs.FileName, F]));
   end;
@@ -468,6 +547,13 @@ begin
   if not (MissServer or MissSql or MissOther) then Exit;
   if not FindReportPair(pPairs.Pairs, pRequest.Db, Pair) then
   begin
+    if SameText(pRequest.Question, ONE_INDEX_QUESTION) then
+    begin
+      { a program without a server of its own is the ordinary case: the trace reads the one index for every part and says what it lacks }
+      if MissServer then pIndexes.Server:= pRequest.Db;
+      if MissSql then pIndexes.Sql:= pRequest.Db;
+      Exit;
+    end;
     if pRequest.NeedServer or pRequest.NeedSql then
       RefuseUnpaired(pPairs, pRequest);
     { crosses-boundary without a counterpart draws one side and says so (the bundler's own behaviour) }

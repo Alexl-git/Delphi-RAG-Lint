@@ -16,6 +16,7 @@ type
   TDLT2h1StudioRootGuardTest = class
   strict private
     FRec: TC4Rec;
+    procedure RecordCompiler;
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -37,6 +38,7 @@ uses
   System.Generics.Collections,
   System.Math,
   System.RegularExpressions,
+  Winapi.Windows,
   DLT.Paths;
 
 const
@@ -143,9 +145,59 @@ begin
   end;
 end;
 
+{ compile-check against a Studio that only says which compiler was started: bin\dcc64.bat and bin\msbuild.bat write a line, bin64\dcc64.exe is
+  some program that writes none. }
+procedure TDLT2h1StudioRootGuardTest.RecordCompiler;
+const
+  SWITCH = 'DCC_PreferredToolArchitecture';
+begin
+  var Fx: TC4Fx:= TC4Fx.Create('t2hcompiler');
+  try
+    var Studio: string:= Fx.P('studio');
+    var Said: string:= Fx.P('said.txt');
+    TDirectory.CreateDirectory(TPath.Combine(Studio, 'bin'));
+    TDirectory.CreateDirectory(TPath.Combine(Studio, 'bin64'));
+    TFile.WriteAllText(TPath.Combine(Studio, 'bin\rsvars.bat'), '@set PATH=' + Studio + '\bin;%PATH%'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Studio, 'bin\dcc64.bat'), '@echo bin> "' + Said + '"'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(Studio, 'bin\msbuild.bat'), '@echo arch=%' + SWITCH + '%.> "' + Said + '"'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(Fx.P('uOne.pas'), 'unit uOne;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
+    TFile.WriteAllText(Fx.P('One.dproj'), '<Project/>'#13#10, TEncoding.ASCII);
+    var Check: TFunc<string, string>:= function(pTarget: string): string
+      begin
+        System.SysUtils.DeleteFile(Said);
+        Fx.Run(['compile-check', Fx.P(pTarget)]);
+        Result:= if TFile.Exists(Said) then Trim(TFile.ReadAllText(Said)) else '';
+      end;
+    var OldBds: string:= GetEnvironmentVariable('BDS');
+    var OldSwitch: string:= GetEnvironmentVariable(SWITCH);
+    SetEnvironmentVariable('BDS', PChar(Studio));
+    SetEnvironmentVariable(SWITCH, nil);
+    try
+      var Seen: string:= Check('uOne.pas');
+      FRec.Add('no_bin64_unit', Seen = 'bin', 'without a compiler in bin64 the one of bin runs, said: ' + Seen);
+      Seen:= Check('One.dproj');
+      FRec.Add('no_bin64_project', Seen = 'arch=.', 'without a compiler in bin64 msbuild gets no choice, said: ' + Seen);
+      TFile.Copy(TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe'), TPath.Combine(Studio, 'bin64\dcc64.exe'));
+      Seen:= Check('uOne.pas');
+      FRec.Add('bin64_unit', Seen = '', 'the compiler of bin64 runs, not the one of bin, said: ' + Seen);
+      Seen:= Check('One.dproj');
+      FRec.Add('bin64_project', Seen = 'arch=x64.', 'msbuild is told to take bin64, said: ' + Seen);
+      SetEnvironmentVariable(SWITCH, 'x86');
+      Seen:= Check('One.dproj');
+      FRec.Add('bin64_user_choice', Seen = 'arch=x86.', 'a value of the user stays, said: ' + Seen);
+    finally
+      SetEnvironmentVariable('BDS', (if OldBds = '' then nil else PChar(OldBds)));
+      SetEnvironmentVariable(SWITCH, (if OldSwitch = '' then nil else PChar(OldSwitch)));
+    end;
+  finally
+    Fx.Free;
+  end;
+end;
+
 procedure TDLT2h1StudioRootGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
+  RecordCompiler;
   var Fx: TC4Fx:= TC4Fx.Create('t2hstudio');
   try
     var R: TC4Res:= Fx.Run(['selftest', 'studio-root']);
@@ -197,7 +249,8 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('H1StudioRootGuardCheck', ['selftest', 'one_literal', 'owner_unit', 'bds_control_env_read', 'bds_control_label', 'no_bds_reader', 'no_rsvars_namer']);
+  TC4Registry.Add('H1StudioRootGuardCheck', ['selftest', 'one_literal', 'owner_unit', 'bds_control_env_read', 'bds_control_label', 'no_bds_reader', 'no_rsvars_namer',
+    'no_bin64_unit', 'no_bin64_project', 'bin64_unit', 'bin64_project', 'bin64_user_choice']);
   TDUnitX.RegisterTestFixture(TDLT2h1StudioRootGuardTest);
 
 end.

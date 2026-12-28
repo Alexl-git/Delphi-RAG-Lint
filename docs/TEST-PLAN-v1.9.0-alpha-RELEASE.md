@@ -62,8 +62,8 @@ Copy these once; every command below uses them verbatim.
 | engine | `C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe` |
 | engine build script | `C:\Projects\Delphi-RAG-lint\build\build_draglint_win64.bat` |
 | VS Code engine refresh | the extension command **`drag-lint: Update Engine Copy Now`** (the old `tools\refresh-vscode-engine.ps1` targets the retired copy -- see 0.3) |
-| VS Code managed engine | `C:\Users\alexanderl\AppData\Roaming\Code\User\globalStorage\drag-lint.drag-lint\engine\drag-lint.exe` |
-| ~~VS Code private engine~~ | ~~`C:\Users\alexanderl\AppData\Local\drag-lint-vscode-engine\`~~ -- **RETIRED, still on disk, an orphan** |
+| VS Code managed engine | `%USERPROFILE%\AppData\Roaming\Code\User\globalStorage\drag-lint.drag-lint\engine\drag-lint.exe` |
+| ~~VS Code private engine~~ | ~~`%USERPROFILE%\AppData\Local\drag-lint-vscode-engine\`~~ -- **RETIRED, still on disk, an orphan** |
 | plugin BPL | `C:\Projects\Delphi-RAG-lint\third_party\dll-win32\dclDragLintWizard.bpl` |
 | engine config | `C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.json` |
 | plugin log | `%LOCALAPPDATA%\drag-lint\logs\drag-lint-plugin.log` (since 2026-10-13; was `%TEMP%`) |
@@ -99,7 +99,7 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
 
       **CHANGED 2026-09-01.** This step previously told you `dragLint.serverPath`
       was *set* to a hand-made copy at
-      `C:\Users\alexanderl\AppData\Local\drag-lint-vscode-engine\`, and to verify
+      `%USERPROFILE%\AppData\Local\drag-lint-vscode-engine\`, and to verify
       the LSP pointed there. **That is now backwards and would fail the step on
       correct behaviour.**
 
@@ -129,13 +129,13 @@ C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe resolve-dbs --pr
       ```
       Any `lsp --stdio` whose parent is `Code` must resolve under the extension's
       global storage --
-      `C:\Users\alexanderl\AppData\Roaming\Code\User\globalStorage\drag-lint.drag-lint\engine\drag-lint.exe`
+      `%USERPROFILE%\AppData\Roaming\Code\User\globalStorage\drag-lint.drag-lint\engine\drag-lint.exe`
       -- and **not** `C:\Projects\Delphi-RAG-lint\third_party\dll-win64`.
 
       > That folder is created on first activation, so its absence before you have
       > opened a Pascal file is normal, not a failure.
 
-      > **`C:\Users\alexanderl\AppData\Local\drag-lint-vscode-engine\` still
+      > **`%USERPROFILE%\AppData\Local\drag-lint-vscode-engine\` still
       > exists and is now an ORPHAN** -- the retired hand-made copy, left on disk.
       > It is no longer refreshed by anything. If you ever see the LSP running
       > from there, `serverPath` has been re-pinned. An engine that merely EXISTS

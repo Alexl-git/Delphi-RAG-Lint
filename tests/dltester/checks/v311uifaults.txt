@@ -1,5 +1,20 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV311OldMarkTest.ButtonMark
+	.NewName
+	.None
+	.OldName
+	.OtherRule
+@TDLTV311OldMarkTest.ConversionOnce
+	.BothOn
+	.BothOnMarked
+	.Default
+	.NewOff
+	.NewOffMarked
+TDLTV311OldMarkTest.EditorAgrees
+TDLTV311OldMarkTest.OldNameIsStillChecked
+TDLTV311OldMarkTest.OnePlaceOneFinding
+TDLTV311OldMarkTest.RuleOff_MarkIsKept
 @TDLTV311UiFaultsTest.CodeFindings
 	.Ampersand
 	.DateOrder

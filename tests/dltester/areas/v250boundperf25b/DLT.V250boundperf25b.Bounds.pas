@@ -46,7 +46,7 @@ uses
 const
   CRule = 'index-possibly-out-of-range';
   NO_LIBRARY = 'none';
-  { c80fb76a4 (BOUNDPERF25) needs 25 s for 200 blocks on ALEX10; 2 s with this change; the bound leaves room for a loaded machine }
+  { c80fb76a4 (BOUNDPERF25) needs 25 s for 200 blocks on the test machine; 2 s with this change; the bound leaves room for a loaded machine }
   CBoundMs = 6_000;
   CBlocks = 200;
   CStatements = 8;

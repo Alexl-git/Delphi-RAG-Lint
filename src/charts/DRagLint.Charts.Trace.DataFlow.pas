@@ -33,6 +33,8 @@ type
     FLane: string;
     FTitle: string;
     FRows: TList<TTraceItem>;
+    FAside: Boolean;
+    FWhen: string;
   public
     /// <summary>Constructor: an empty node.</summary>
     constructor Create;
@@ -48,6 +50,10 @@ type
     property Title: string read FTitle;
     /// <summary>The report rows drawn here, in report order; owned by the trace.</summary>
     property Rows: TList<TTraceItem> read FRows;
+    /// <summary>True for a box of a side branch: its steps run only under a condition, and the way comes back.</summary>
+    property Aside: Boolean read FAside;
+    /// <summary>The condition a side branch runs under, "only when ..."; '' for a box of the main line.</summary>
+    property When: string read FWhen;
   end;
 
   /// <summary>The direction an arrow belongs to: neither, the way there (WRITE), the way back (READ).</summary>
@@ -69,6 +75,10 @@ type
     Also: Boolean;
     /// <summary>The direction it belongs to.</summary>
     Way: TFlowWay;
+    /// <summary>True for an arrow into, inside or out of a side branch.</summary>
+    Aside: Boolean;
+    /// <summary>True for the arrow that leads from a side branch back to the main line.</summary>
+    Back: Boolean;
   end;
 
   /// <summary>The data-flow diagram of one trace.</summary>
@@ -91,6 +101,17 @@ type
     FPending: TArray<TTraceItem>;
     FWay: TFlowWay;
     FWayOf: TDictionary<Integer, TFlowWay>;
+    FAsideOf: TDictionary<Integer, Integer>;
+    FAside: Integer;
+    FAsideWhen: string;
+    FMainItem: TTraceItem;
+    FMainNode: TFlowNode;
+    FMainPending: TArray<TTraceItem>;
+    FReturns: TArray<TFlowEdge>;
+    procedure ReadAsides;
+    procedure EnterAside(pGroup: Integer);
+    procedure LeaveAside;
+    procedure CloseReturns(pItem: TTraceItem; pNode: TFlowNode);
     function NodeOf(const pKey, pKind, pLane, pTitle: string): TFlowNode;
     function Place(const pSection: string; pItem: TTraceItem): TFlowNode;
     procedure FlushPending(const pSection: string);
@@ -119,12 +140,11 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.StrUtils, System.Generics.Defaults,
-  System.Types, System.Math, DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart, DRagLint.Charts.BoxText, DRagLint.Charts.LaneLayout;  // dl:unit DRagLint.Charts.Trace.Chart accepted -- the names of these constants belong to that unit
+  System.SysUtils, System.Classes, System.StrUtils, System.RegularExpressions, System.Generics.Defaults,
+  System.Types, System.Math, DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart, DRagLint.Charts.BoxText, DRagLint.Charts.LaneLayout, DRagLint.Charts.Trace.Shim, DRagLint.Charts.Trace.Branches;  // dl:unit DRagLint.Charts.Trace.Chart accepted -- the names of these constants belong to that unit
 
 const
   /// Rows that only pass control: they carry no value, so they go on an edge.
-  CONTROL_VERBS: array[0..4] of string = ('CALLS', 'ROUTES', 'ATTACHES', 'OPENS', 'OMITS');
   SEC_ANCHOR = 'ANCHOR';
   SEC_DERIVED = 'DERIVED';
   SEC_WRITE = 'WRITE';
@@ -143,6 +163,10 @@ const
   CHILD_COND = 'cond';
   CHILD_FACET = 'facet';
   FACET_WITH = 'WITH';
+  KW_WHEN = 'WHEN';
+  ONLY_CHARS = 76;
+  TITLE_ASIDE = 'side branch: ';
+  RE_ASIDE = '^steps? (\d+)(?: to (\d+))?$';
   FIRES_PREFIX = 'FIRES ';
   SIZE_SMALL = 10;
   SIZE_NORMAL = 11;
@@ -199,10 +223,6 @@ end;
 
 { helpers }
 
-function IsControl(pItem: TTraceItem): Boolean;
-begin
-  Result:= (pItem.Kind <> ITEM_CROSSES) and (pItem.Kind <> ITEM_STOPS) and MatchStr(pItem.Text.Split([' '])[0], CONTROL_VERBS);
-end;
 
 function NumberOf(pItem: TTraceItem): string;
 begin
@@ -229,6 +249,19 @@ begin
   for var C in pItem.Children do
     if C.Kind = CHILD_COND then
       Inc(Result);
+end;
+
+{ the condition a step runs under, in short; '' when the report names none }
+function OnlyText(pItem: TTraceItem): string;
+begin
+  Result:= '';
+  { the step's own WHEN is the nearest condition }
+  for var C in pItem.Children do
+    if (C.Kind = CHILD_COND) and (C.Keyword = KW_WHEN) then
+      Exit('only when ' + TraceWord(C.Condition, ONLY_CHARS));
+  for var C in pItem.Children do
+    if (C.Kind = CHILD_FACET) and (C.Head = FACET_ONLY) then
+      Exit('only ' + TraceWord(C.Text, ONLY_CHARS));
 end;
 
 { the dot text of one diagram, piece by piece }
@@ -263,7 +296,7 @@ type
     destructor Destroy; override;
     procedure Add(const pAttr: string; const pCell: TFlowCell; pNumber: Integer);
     function RowAt(pNumber: Integer): Double;
-    function Html(const pInk, pFill: string; pWidth: Double): string;
+    function Html(const pInk, pFill: string; pWidth: Double; pDotted: Boolean = False): string;
     property Width: Double read FWidth;
     property Height: Double read FHeight;
   end;
@@ -331,12 +364,12 @@ begin
     Result:= SIZE_HEADER;
 end;
 
-function TFlowTable.Html(const pInk, pFill: string; pWidth: Double): string;
+function TFlowTable.Html(const pInk, pFill: string; pWidth: Double; pDotted: Boolean): string;
 begin
   var Rows: TArray<string>:= [];
   for var R in FRows do
     Rows:= Rows + [Format(R, [Round(pWidth - BORDER * 2)])];
-  Result:= '<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + pInk + '" BGCOLOR="' + pFill + '">' + string.Join('', Rows) + '</TABLE>';
+  Result:= '<TABLE' + (if pDotted then ' STYLE="dashed"' else '') + ' BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + pInk + '" BGCOLOR="' + pFill + '">' + string.Join('', Rows) + '</TABLE>';
 end;
 
 function HeadInk(pNode: TFlowNode): string;
@@ -348,13 +381,18 @@ function NodeTable(pNode: TFlowNode; pPaths: TDictionary<string, string>): TFlow
 begin
   Result:= TFlowTable.Create;
   try
-    Result.Add(' BGCOLOR="' + HeadInk(pNode) + '"', TFlowCell.Create([TChartSeg.Make(pNode.Title, '#FFFFFF', SIZE_HEADER, True)], CELL_WIDTH), 0);
+    Result.Add(' BGCOLOR="' + HeadInk(pNode) + '"', TFlowCell.Create([TChartSeg.Make(if pNode.Aside then TITLE_ASIDE + pNode.Title else pNode.Title, '#FFFFFF', SIZE_HEADER, True)], CELL_WIDTH), 0);
+    if pNode.When <> '' then
+      Result.Add('', TFlowCell.Create([TChartSeg.Make(pNode.When, INK_GUARD, SIZE_SMALL, True)], CELL_WIDTH), 0);
     for var I in pNode.Rows do
     begin
       var Segs:= [TChartSeg.Make(NumberOf(I) + ' ', INK_DIM, SIZE_SMALL, False), TChartSeg.Make(TraceChartItemHead(I), INK_TEXT, SIZE_NORMAL, False),
         TChartSeg.Make(' @' + I.Anchor, INK_DIM, SIZE_SMALL, False)];
       if CondCount(I) > 0 then
         Segs:= Segs + [TChartSeg.Make(Format(' (%d condition(s))', [CondCount(I)]), INK_GUARD, SIZE_SMALL, False)];
+      var Only:= OnlyText(I);
+      if Only <> '' then
+        Segs:= Segs + [TChartSeg.Make(' ' + Only, INK_GUARD, SIZE_SMALL, True)];
       for var C in I.Children do
         if (C.Kind = CHILD_FACET) and (C.Head = FACET_WITH) and (pNode.Kind = KIND_CROSSING) then
           Segs:= Segs + [TChartSeg.Make(' with ' + C.Text, INK_FACET, SIZE_SMALL, False)];
@@ -380,6 +418,12 @@ begin
     SIZE_SMALL, False)], HEADER_CHARS), 0);
 end;
 
+{ the line of a side branch: dotted, in the colour of its direction }
+function AsideStyle(pWay: TFlowWay): string;
+begin
+  Result:= 'style=dotted, penwidth=1.5, color="' + (if pWay = fwSave then INK_SAVE else if pWay = fwLoad then INK_LOAD else INK_START) + '"';
+end;
+
 { the line style of a direction, the same in the drawing and in the legend }
 function WayStyle(pWay: TFlowWay): string;
 begin
@@ -397,13 +441,13 @@ begin
   var Tips: TArray<string>:= [];
   for var I in pEdge.Via do
     Tips:= Tips + [Attr(FormatTraceChartTip(I, NumberOf(I)))];
-  Result:= '  ' + pEdge.FromNode.Id + ' -> ' + pEdge.ToNode.Id + ' [id="e' + IntToStr(pEdge.ToRow) + '"';
+  Result:= '  ' + pEdge.FromNode.Id + ' -> ' + pEdge.ToNode.Id + ' [id="' + (if pEdge.Back then 'b' + IntToStr(pEdge.FromRow) else 'e' + IntToStr(pEdge.ToRow)) + '"';
   if pEdge.Via <> nil then
   begin
     var Tip:= string.Join(DOT_NEWLINE, Tips);
     Result:= Result + ', label="' + ViaLabel(pEdge) + '", tooltip="' + Tip + '", labeltooltip="' + Tip + '"';
   end;
-  Result:= Result + ', ' + WayStyle(pEdge.Way) + pPlace + '];';
+  Result:= Result + ', ' + (if pEdge.Aside then AsideStyle(pEdge.Way) else WayStyle(pEdge.Way)) + pPlace + '];';
 end;
 
 type
@@ -534,7 +578,7 @@ begin
   FMarks.Add(FFlow.Nodes[0], MARK_START);
   for var Way in [fwSave, fwLoad] do
     for var E in FFlow.Edges do
-      if not E.Also and (E.Way = Way) then
+      if not E.Also and not E.Aside and (E.Way = Way) then
       begin
         FMarks.TryAdd(E.ToNode, if Way = fwSave then MARK_SAVE else MARK_LOAD);
         Break;
@@ -566,7 +610,7 @@ begin
       B.Width:= Max(B.Width, (MarkWidth(Mark) + MARK_PAD) * 2);
     end;
     for var E in FFlow.Edges do
-      if not E.Also and (E.ToNode = N) and (E.ToRow = Entry) then
+      if not E.Also and not E.Back and (E.ToNode = N) and (E.ToRow = Entry) then
         FBoxOf.TryGetValue(E.FromNode, B.After);
   end;
 end;
@@ -578,6 +622,12 @@ begin
     if E.Also and (E.ToRow = pToRow) then
       From:= From + [E.FromRow];
   Result:= FormatChartNumbers(From) + ' enter at ' + FormatChartNumbers([pToRow]);
+end;
+
+{ one arrow leads to a row; the one that comes back from a side branch is known by the row it leaves }
+function LinkKey(const pEdge: TFlowEdge): Integer;
+begin
+  Result:= if pEdge.Back then -pEdge.FromRow else pEdge.ToRow;
 end;
 
 procedure TFlowDrawing.AddLinks;
@@ -599,7 +649,7 @@ begin
     if E.Also then
       FAlsoLinks.Add(E.ToRow, L)
     else
-      FEdgeLinks.Add(E.ToRow, L);
+      FEdgeLinks.Add(LinkKey(E), L);
   end;
 end;
 
@@ -677,9 +727,12 @@ begin
     Y:= Y + LEGEND_STEP;
   end;
 
+  var Asides:= False;
   var Seen: set of TFlowWay:= [];
   for var E in FFlow.Edges do
-    if not E.Also then
+    if E.Aside then
+      Asides:= True
+    else if not E.Also then
       Include(Seen, E.Way);
   if fwSave in Seen then
     Line(WayStyle(fwSave), 'the way there: the value is saved, from the control to the database');
@@ -687,6 +740,8 @@ begin
     Line(WayStyle(fwLoad), 'the way back: the value is loaded, from the database to the control');
   if fwNone in Seen then
     Line(WayStyle(fwNone), 'what the control shows');
+  if Asides then
+    Line(AsideStyle(fwNone), 'a side branch: it runs only under the condition named, and comes back');
   if FAlsoLinks.Count > 0 then
     Line(ALSO_STYLE, 'where another route enters');
 end;
@@ -700,7 +755,7 @@ begin
     for var N in FFlow.Nodes do
       if SameText(N.Lane, FLanes[I]) then
         Body:= Body + ['    ' + N.Id + ' [label=<' + FTables[N].Html(HeadInk(N), if N.Kind = KIND_STOPS then STOPS_FILL else '#FFFFFF',
-          FBoxOf[N].Width) + '>];'];
+          FBoxOf[N].Width, N.Aside) + '>];'];
     if Body = nil then
       Continue;
     var F:= FLayout.Frames[I];
@@ -742,7 +797,7 @@ begin
   WriteMarks(pLines);
   for var E in FFlow.Edges do
     if not E.Also then
-      pLines.Add(FlowEdgeLine(E, LinkPlace(FEdgeLinks[E.ToRow])));
+      pLines.Add(FlowEdgeLine(E, LinkPlace(FEdgeLinks[LinkKey(E)])));
   var Done: TArray<Integer>:= [];
   for var E in FFlow.Edges do
   begin
@@ -764,12 +819,15 @@ begin
   FEdges:= TList<TFlowEdge>.Create;
   FByKey:= TDictionary<string, TFlowNode>.Create(TIStringComparer.Ordinal);
   FWayOf:= TDictionary<Integer, TFlowWay>.Create;
+  FAsideOf:= TDictionary<Integer, Integer>.Create;
   FLanes:= TraceChartLanes(pTrace);
+  ReadAsides;
   Walk;
 end;
 
 destructor TDataFlow.Destroy;
 begin
+  FAsideOf.Free;
   FWayOf.Free;
   FByKey.Free;
   FEdges.Free;
@@ -788,6 +846,71 @@ begin
   Result.FLane:= pLane;
   Result.FTitle:= pTitle;
   FByKey.Add(pKey, Result);
+end;
+
+{ the side branches the report names: step -> first step of its branch }
+procedure TDataFlow.ReadAsides;
+begin
+  for var S in FTrace.Sections do
+    for var I in S.Items do
+      for var C in I.Children do
+      begin
+        if (C.Kind <> CHILD_FACET) or (C.Head <> FACET_ASIDE) then
+          Continue;
+        var M:= TRegEx.Match(C.Text, RE_ASIDE);  // dl:ok regex-created-in-loop@6e56 -- once per side branch of one report
+        if not M.Success then
+          Continue;
+        var First:= StrToInt(M.Groups[1].Value);
+        var Last:= if M.Groups.Count > 2 then StrToIntDef(M.Groups[2].Value, First) else First;
+        for var N:= First to Last do
+          FAsideOf.AddOrSetValue(N, First);
+      end;
+end;
+
+{ the main line waits at its last box while a side branch is drawn }
+procedure TDataFlow.EnterAside(pGroup: Integer);
+begin
+  FAside:= pGroup;
+  FMainItem:= FLastItem;
+  FMainNode:= FLastNode;
+  FMainPending:= FPending;
+  FPending:= nil;
+end;
+
+{ the side branch ends: its last box waits for the next row of the main line, where the way back leads }
+procedure TDataFlow.LeaveAside;
+begin
+  if FAside = 0 then
+    Exit;
+  FAside:= 0;
+  if (FLastNode <> nil) and FLastNode.Aside then
+  begin
+    var E:= Default(TFlowEdge);
+    E.FromRow:= FLastItem.Number;
+    E.FromNode:= FLastNode;
+    E.Via:= FPending;
+    E.Way:= FWay;
+    E.Aside:= True;
+    E.Back:= True;
+    FReturns:= FReturns + [E];
+    FPending:= nil;
+  end;
+  FLastItem:= FMainItem;
+  FLastNode:= FMainNode;
+  FPending:= FMainPending + FPending;
+  FMainPending:= nil;
+end;
+
+procedure TDataFlow.CloseReturns(pItem: TTraceItem; pNode: TFlowNode);
+begin
+  for var R in FReturns do
+  begin
+    var E:= R;
+    E.ToRow:= pItem.Number;
+    E.ToNode:= pNode;
+    FEdges.Add(E);
+  end;
+  FReturns:= nil;
 end;
 
 { Draws pItem on its node and adds the edge from the row before it, with the control rows in between. }
@@ -813,9 +936,14 @@ begin
   else
   begin
     var Title:= if pItem.Routine <> '' then pItem.Routine else '(no routine named)';
-    var Joins:= (FPending = nil) and (FLastNode <> nil) and (FLastNode.Kind = KIND_CARD) and SameText(FLastNode.Lane, Lane)
-      and SameText(FLastNode.Title, Title);
+    var Joins:= (FPending = nil) and (FLastNode <> nil) and (FLastNode.Kind = KIND_CARD);
+    Joins:= Joins and (FLastNode.Aside = (FAside > 0)) and SameText(FLastNode.Lane, Lane) and SameText(FLastNode.Title, Title);
     Result:= if Joins then FLastNode else NodeOf(Own, KIND_CARD, Lane, Title);
+  end;
+  if (FAside > 0) and (Result.Rows.Count = 0) then
+  begin
+    Result.FAside:= True;
+    Result.FWhen:= FAsideWhen;
   end;
   Result.Rows.Add(pItem);
   FWayOf.AddOrSetValue(pItem.Number, FWay);
@@ -828,8 +956,11 @@ begin
     E.ToNode:= Result;
     E.Via:= FPending;
     E.Way:= FWay;
+    E.Aside:= FAside > 0;
     FEdges.Add(E);
   end;
+  if FAside = 0 then
+    CloseReturns(pItem, Result);
   FPending:= nil;
   FLastItem:= pItem;
   FLastNode:= Result;
@@ -838,6 +969,10 @@ end;
 { Control rows a direction ends with lead to no further node row: they are drawn, not lost. }
 procedure TDataFlow.FlushPending(const pSection: string);
 begin
+  LeaveAside;
+  { a direction that ends in a side branch: the way back leads to where it left }
+  if (FReturns <> nil) and (FPending = nil) and (FLastNode <> nil) then
+    CloseReturns(FLastItem, FLastNode);
   var Tail:= FPending;
   FPending:= nil;
   for var I in Tail do
@@ -866,9 +1001,21 @@ begin
     begin
       if Item.Number <= 0 then
         raise EChartsTrace.Create('data-flow view: a report row has no step number');
+      var Group: Integer;
+      if not FAsideOf.TryGetValue(Item.Number, Group) then
+        Group:= 0;
+      if Group <> FAside then
+      begin
+        LeaveAside;
+        if Group > 0 then
+        begin
+          EnterAside(Group);
+          FAsideWhen:= OnlyText(Item);
+        end;
+      end;
       if Sec.Name = SEC_ALSO then
         NodeOf(KIND_ALSO, KIND_ALSO, TraceChartLane(Sec.Name, Item, FLanes), 'other routes to the same data').Rows.Add(Item)
-      else if IsControl(Item) and (Sec.Name <> SEC_ANCHOR) and (Sec.Name <> SEC_DERIVED) then
+      else if IsControlStep(Item) and (Sec.Name <> SEC_ANCHOR) and (Sec.Name <> SEC_DERIVED) then
         FPending:= FPending + [Item]
       else
       begin

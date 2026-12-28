@@ -116,6 +116,7 @@ type
     [TestCase('NF14 a method of the class shadows the unit var: its own element type, which has no Bar', 'NF14,Bar,TInner')]
     [TestCase('NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)', 'NI1,Bar,TArray')]
     [TestCase('NI4 a member after the subscript: TInner, which has no Bar (1.70)', 'NI4,Bar,TInner')]
+    [TestCase('NF7 array of const: the element is a TVarRec, which has no such member', 'NF7,Bar,TVarRec')]
     procedure TextOnly(const pMarker, pName, pText: string);
     /// <summary>The call stays unbound: no edge and no receiver type text (a wrong receiver is worse than none).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
@@ -127,7 +128,6 @@ type
     [TestCase('NF4 a generic class, not an array', 'NF4,Bar')]
     [TestCase('NF5 array of array: the element is no plain type name', 'NF5,Bar')]
     [TestCase('NF6 a multi-dimensional array', 'NF6,Bar')]
-    [TestCase('NF7 array of const', 'NF7,Bar')]
     [TestCase('NF8 a with target declares the collection''s name', 'NF8,Bar')]
     [TestCase('NF9 a self reference, which must also terminate', 'NF9,Bar')]
     [TestCase('NF11 the element name means another type at the loop than at the alias', 'NF11,Bar')]

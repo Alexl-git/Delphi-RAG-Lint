@@ -99,6 +99,7 @@ procedure AddFormWarnings(var pEvents: TArray<TFrEventSide>; pForm: TFrFormCode)
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -290,7 +291,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FIndex;
-    VQuery.Open(SQL_ROUTINE, [pName]);
+    OpenWide(VQuery, SQL_ROUTINE, [pName]);
     while not VQuery.Eof do
     begin
       VPath := VQuery.Fields[0].AsString;

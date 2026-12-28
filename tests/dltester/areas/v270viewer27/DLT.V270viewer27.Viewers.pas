@@ -65,6 +65,7 @@ uses
   DLT.GuiDriver,
   DLT.GuiStop,
   DLT.Paths,
+  DLT.Process,
   DLT.T4e.BuiltExes,
   DLT.T4e10.Common,
   DLT.Temp,
@@ -539,7 +540,12 @@ begin
   TT4e10.SetEnv(ENV_VIEW_USER_DATA, TPath.Combine(FWork, 'priority'));
   TT4e10.SetEnv(TRACE_ENV, TPath.Combine(FWork, 'priority.log'));
   Desk := TT4e10Desktop.Create;
-  Viewer := TT4e10Bg.CreateOn(Desk.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'priority.txt'));
+  Viewer := nil;
+  TDLProcess.AtNormalPriority(
+    procedure
+    begin
+      Viewer := TT4e10Bg.CreateOn(Desk.Name, FExe, ['--bundle', FPage], FWork, TPath.Combine(FWork, 'priority.txt'));
+    end);
   try
     Trace := TPath.Combine(FWork, 'priority.log.' + Viewer.Pid.ToString);
     Assert.IsTrue(WaitFor(

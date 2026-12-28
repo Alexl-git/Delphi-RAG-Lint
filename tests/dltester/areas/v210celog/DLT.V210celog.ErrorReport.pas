@@ -31,6 +31,10 @@ type
     /// <summary>Positive control: the same run without <c>--test-raise</c> closes with exit code 0 and writes no
     /// report.</summary>
     [Test] procedure NoRaise_WritesNoReport;
+    /// <summary>Every program of the repository with EurekaLog names DRagLint.Core.EurekaLogStart directly before ExceptionLog7 and
+    /// DRagLint.Core.EurekaLogStarted directly behind it; without them EurekaLog 7.17 can hang the start for ever. Controls: a planted program without
+    /// them is found, and the scan sees the engine, the console, the viewer and this tester.</summary>
+    [Test] procedure EveryProgramWithEurekaLogStartsWithoutItsThread;
   end;
 
 implementation
@@ -38,6 +42,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
+  System.StrUtils,
   Winapi.Windows,
   DLT.Paths,
   DLT.Process,
@@ -74,12 +80,36 @@ begin
 end;
 
 procedure TDLTV210CelogErrorReportTest.SetupFixture;
-var
-  R: TDLProcResult;
 begin
   FExe := DlConsoleExe;
   { never launch an exe without its EurekaLog options: it shows a modal 'no options on board' box }
   Assert.IsTrue(HasEurekaLogData(FExe), 'no ' + EL_DATA_RES + ' resource (EurekaLog options) in ' + FExe + ': not launched');
+end;
+
+{ True = the program has no EurekaLog, or the two units stand around it. }
+function StartsSafely(const pSource: string): Boolean;
+begin
+  Result := not TRegEx.IsMatch(pSource, '(?m)^\s*ExceptionLog7\s*,') or
+    TRegEx.IsMatch(pSource, '(?m)^\s*DRagLint\.Core\.EurekaLogStart in [^\r\n]*\r?\n\s*ExceptionLog7\s*,\s*\r?\n\s*DRagLint\.Core\.EurekaLogStarted in ');
+end;
+
+procedure TDLTV210CelogErrorReportTest.EveryProgramWithEurekaLogStartsWithoutItsThread;
+begin
+  Assert.IsFalse(StartsSafely('uses'#13#10'  EMemLeaks,'#13#10'  ExceptionLog7,'#13#10'  Vcl.Forms;'), 'control: a program without the two units');
+  var Seen: TArray<string> := [];
+  for var Root: string in ['src', 'tests'] do
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Root), '*.dpr', TSearchOption.soAllDirectories) do
+    begin
+      if F.ToLower.Contains('\fixtures\') then
+        Continue;
+      var Source: string := TFile.ReadAllText(F, TEncoding.ANSI);
+      if not Source.Contains('ExceptionLog7') then
+        Continue;
+      Seen := Seen + [TPath.GetFileName(F)];
+      Assert.IsTrue(StartsSafely(Source), F + ' starts EurekaLog without DRagLint.Core.EurekaLogStart before and DRagLint.Core.EurekaLogStarted behind it');
+    end;
+  for var Name: string in ['drag-lint.dpr', 'dl-console.dpr', 'drag-lint-view.dpr', 'DLTester1.dpr'] do
+    Assert.IsTrue(MatchText(Name, Seen), 'control: the scan has not seen ' + Name + '; ' + string.Join(' ', Seen));
 end;
 
 function NewLogDir(const pTest: string): string;

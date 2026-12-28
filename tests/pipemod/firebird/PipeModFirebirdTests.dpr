@@ -50,6 +50,7 @@ uses
   DRagLint.FieldRepo.RegenProc in '..\..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
   DRagLint.FieldRepo.RegenPlan in '..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
   DRagLint.FieldRepo.RegenBuild in '..\..\..\src\sql\DRagLint.FieldRepo.RegenBuild.pas',
+  DRagLint.Sql.WideBind in '..\..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
   DRagLint.FieldRepo.RegenBuildFb in '..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
   DRagLint.PipeMod.RegenAdapter in '..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',

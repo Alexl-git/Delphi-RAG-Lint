@@ -1,7 +1,7 @@
 unit DLT.D2b3.DriftTypedecl;
 
 /// <summary>doc-drift param/return analysis does not run on a class type declaration (run_doc_drift_typedecl.ps1 twin).</summary>
-/// <remarks>Twin of tests\autotest\run_doc_drift_typedecl.ps1 (8 tests, same expectations). Category d2b3.</remarks>
+/// <remarks>Twin of tests\autotest\run_doc_drift_typedecl.ps1 (its 8 tests, same expectations, and a positive control). Category d2b3.</remarks>
 
 interface
 
@@ -20,6 +20,7 @@ type
     FDbExists: Boolean;
     FTX: TDLProcResult;
     FTY: TDLProcResult;
+    FControl: TDLProcResult;
     function BadDetail(const pOut: string): Boolean;
   public
     /// <summary>Stages the fixture, indexes it and runs doc-drift on both types.</summary>
@@ -32,6 +33,8 @@ type
     [Test] procedure DbBuilt;
     /// <summary>TX: doc-drift exits 0.</summary>
     [Test] procedure TxExitsZero;
+    /// <summary>POSITIVE CONTROL: the same command reports a routine whose parameter has no tag; without it a silent engine passed every check here.</summary>
+    [Test] procedure Control_RoutineIsReported;
     /// <summary>TX: no ddParamMissing finding at all.</summary>
     [Test] procedure TxNoParamMissing;
     /// <summary>TX: no finding mentions the ancestor names.</summary>
@@ -71,7 +74,13 @@ type
   public
     procedure DoIt;
   end;
+/// <summary>The control: its comment names a parameter it does not have.</summary>
+/// <param name="pOld">Gone.</param>
+procedure Drifted(pNew: Integer);
 implementation
+procedure Drifted(pNew: Integer);
+begin
+end;
 procedure TY.DoIt;
 begin
 end;
@@ -93,6 +102,7 @@ begin
   FDbExists:= TFile.Exists(Db);
   FTX:= TD1.Spawn(['doc-drift', '--qname', 'DriftTypeDecl.TX', '--db', Db, '--json'], FWork);
   FTY:= TD1.Spawn(['doc-drift', '--qname', 'DriftTypeDecl.TY', '--db', Db, '--json'], FWork);
+  FControl:= TD1.Spawn(['doc-drift', '--qname', 'DriftTypeDecl.Drifted', '--db', Db, '--json'], FWork);
 end;
 
 procedure TDLD2b3DriftTypedeclTest.TearDownFixture;
@@ -115,8 +125,15 @@ begin
   Assert.AreEqual(0, FTX.ExitCode, FTX.StdOut + FTX.StdErr);
 end;
 
+procedure TDLD2b3DriftTypedeclTest.Control_RoutineIsReported;
+begin
+  Assert.Contains(FControl.StdOut, '"kind":"ddParamMissing"');
+  Assert.Contains(FControl.StdOut, '"detail":"signature param \"pNew\"');
+end;
+
 procedure TDLD2b3DriftTypedeclTest.TxNoParamMissing;
 begin
+  Assert.Contains(FTX.StdOut, '"qname":"DriftTypeDecl.TX"', 'answered');
   Assert.IsFalse(TD1.M(FTX.StdOut + FTX.StdErr, '"kind":"ddParamMissing"'), FTX.StdOut);
 end;
 
@@ -132,6 +149,7 @@ end;
 
 procedure TDLD2b3DriftTypedeclTest.TyNoParamMissing;
 begin
+  Assert.Contains(FTY.StdOut, '"qname":"DriftTypeDecl.TY"', 'answered');
   Assert.IsFalse(TD1.M(FTY.StdOut + FTY.StdErr, '"kind":"ddParamMissing"'), FTY.StdOut);
 end;
 

@@ -390,7 +390,11 @@ begin
     var Db: string:= TT4fDb.Guard(Fx.P('vshover.sqlite'));
     TS2.Index(Fx, Fx.P('src'), Db);
     FRec.Add(ID_IDX, FileExists(Db));
-    Session(FRec, Fx, Db, Fx.P('src\uVsHover.pas'));
+    FRec.Timed('hover session',
+      procedure(pRec: TC4Rec)
+      begin
+        Session(pRec, Fx, Db, Fx.P('src\uVsHover.pas'));
+      end);
     SourcePins(FRec);
     NodeChecks(FRec, Fx, Fx.P('src\uVsHover.pas'));
   finally
