@@ -328,6 +328,7 @@ uses
   , DRagLint.Diagnostics.ParityExtChecks
   , DRagLint.Diagnostics.LifetimeShapeChecks // dl:unit DRagLint.Diagnostics.LifetimeShapeChecks accepted -- the three *_RULE ids name the gate list; they travel with TLifetimeShapeChecker, the checker this unit calls
   , DRagLint.Diagnostics.CloneChecks  // dl:unit DRagLint.Diagnostics.CloneChecks accepted -- duplicate_code_min_tokens belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.CLI.HeapMM { HeapMemoryManagerInstalled }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.CLI.IndexRules { 2.9 QRULE29 }
   , DRagLint.Lint.InReach { InReachBeginRun / InReachEndRun }
@@ -5638,6 +5639,15 @@ begin
   GNameStores:= GNameStores + [Asked];
 end;
 
+{ 2.12: the parse trees of a lint run in a heap of their own (TreeSitter.UseOwnHeapForTrees). Not in a program that runs the
+  engine in its own process, not when the process has its own memory manager for workers, not under DRAGLINT_TS_HEAP=0. }
+procedure GiveTreesTheirOwnHeap;
+begin
+  if IsInProcessHost or HeapMemoryManagerInstalled or (GetEnvironmentVariable('DRAGLINT_TS_HEAP') = '0') then Exit;
+  if not UseOwnHeapForTrees and (GetEnvironmentVariable('DRAGLINT_PROFILE') <> '') then
+    Writeln(ErrOutput, 'note: a file was parsed before the run began; the parse trees stay in the Delphi memory manager.');  // dl:ok writeln-in-source@9378 -- REVIEWED 2026-12-28 SPEED312: a line of the profile, on stderr as its other lines
+end;
+
 function DoLint(const AArgs: TArgs): Integer;
 var
   Linter      : DRagLint.Lint.Linter.TLinter;
@@ -5661,6 +5671,7 @@ var
     start reporting markers in files the run deliberately does not report on. }
   ScannedFiles: TArray<string>              ;
 begin
+  GiveTreesTheirOwnHeap;
   BeginSchemaReport;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
@@ -7806,6 +7817,8 @@ type
     /// <param name="AHeader">Run identification printed above the breakdown.</param>
     /// <param name="ATimer">Gets every phase too (--timings).</param>
     procedure Init(const AHeader: string; const ATimer: ILintPhaseTimer);
+    /// <summary>The phase in progress; empty when there is none or the profiler is not armed.</summary>
+    function Current: string;
     /// <summary>Closes the phase in progress (printing its cost) and opens AName.</summary>
     procedure Phase(const AName: string);
     /// <summary>Closes the last phase and prints the TOTAL line. Safe to call twice.</summary>
@@ -7823,6 +7836,11 @@ begin
   Writeln(ErrOutput, 'LINT PROFILE -- ' + AHeader);
   Flush(ErrOutput);
 end; // procedure
+
+function TLintPhaseProfiler.Current: string;
+begin
+  Result:= FOpen;
+end;
 
 procedure TLintPhaseProfiler.CloseOpenPhase;
 var
@@ -8355,13 +8373,12 @@ var
     what is running, which "100%" never did. 100% is emitted once, at the end,
     and means done. }
   procedure LintPhase(const AName: string);
-  const
-    KEPT_BETWEEN_PHASES_MB = 64; { of source: a small project is not parsed again in the next phase; the trees of a large library are 2 GB }
   var
     Pct: Integer;
   begin
+    var Before: string:= Prof.Current;
     Prof.Phase(AName);
-    TAstParseCache.ClearAbove(KEPT_BETWEEN_PHASES_MB);
+    PassIsOver(Before);
     if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
@@ -8374,6 +8391,7 @@ var
   end;
 
 begin
+  GiveTreesTheirOwnHeap;
   BeginSchemaReport;
   ResetTypedCounts;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read

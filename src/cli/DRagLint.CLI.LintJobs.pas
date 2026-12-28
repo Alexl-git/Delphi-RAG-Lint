@@ -89,6 +89,14 @@ const
   PHASE_PROJECT_RULES = 'project-rules';
   /// <summary>As PHASE_PROJECT_RULES.</summary>
   PHASE_TAINT = 'taint';
+  /// <summary>MB of source whose parse trees lint-all keeps from one project-wide pass to the next: a small project is not parsed
+  /// again, and the trees of a large library are 2 GB.</summary>
+  KEPT_BETWEEN_PHASES_MB = 64;
+
+/// <summary>Gives the parse trees back when there are more than KEPT_BETWEEN_PHASES_MB of source, and says under DRAGLINT_PROFILE how
+/// much memory this process holds then.</summary>
+/// <param name="AName">The pass that is over; empty: no line.</param>
+procedure PassIsOver(const AName: string);
 
 /// <summary>The feed of a scan in this process: every file in order.</summary>
 /// <param name="ACount">How many files; 0 when other processes have scanned them.</param>
@@ -159,6 +167,7 @@ uses
   DRagLint.CLI.Support,
   DRagLint.Core.ControlChannel,
   DRagLint.Core.DirWalk,
+  DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the hook of the shared reader; the scan process sets it once, as the run does
   DRagLint.Doc.Drift,
   DRagLint.Lint.DocRules,
@@ -282,6 +291,15 @@ begin
   if not GetProcessMemoryInfo(GetCurrentProcess, @Counters, SizeOf(Counters)) then Counters:= Default(TProcessMemoryCounters);
   APeak := Counters.PeakPagefileUsage;
   Result:= Counters.PagefileUsage;
+end;
+
+procedure PassIsOver(const AName: string);
+begin
+  TAstParseCache.ClearAbove(StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_KEPT_TREES_MB'), KEPT_BETWEEN_PHASES_MB));
+  if (AName = '') or (GetEnvironmentVariable('DRAGLINT_PROFILE') = '') then Exit;
+  var Peak: Int64;
+  var Now: Int64:= MemoryOfThisProcess(Peak);
+  Writeln(ErrOutput, Format('    memory after %s: private %d MB, most so far %d MB', [AName, Now div BYTES_PER_MB, Peak div BYTES_PER_MB]));  // dl:ok writeln-in-source@a49f -- REVIEWED 2026-12-28 SPEED312: a line of the profile, on stderr as its other lines
 end;
 
 { TLintWorker }
@@ -410,6 +428,7 @@ begin
     except
       on Exception do Undone:= True; { the parent does it itself, and there the rule guard names the error }
     end;
+    PassIsOver(FPlan.Phases[Phase]);
     var Item: TShardFile:= Closed(Phase, Found);
     Item.Undone:= Undone;
     FWriter.AddPhase(Item);
@@ -417,6 +436,7 @@ begin
     PlantedFault;
     Phase:= FBoard.TakePhase(Length(FPlan.Phases));
   end;
+  TAstParseCache.Clear; { 2.12: the files come next, and each of them is given back when it is done }
   FPhaseCpu:= CpuSecondsNow - Cpu;
 end;
 

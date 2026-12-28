@@ -702,6 +702,7 @@ uses
   DLT.Area.V311speed in 'areas\v311speed\DLT.Area.V311speed.pas',
   DLT.V311speed.Answers in 'areas\v311speed\DLT.V311speed.Answers.pas',
   DLT.Area.V312speed in 'areas\v312speed\DLT.Area.V312speed.pas',
+  DLT.V312speed.Memory in 'areas\v312speed\DLT.V312speed.Memory.pas',
   DLT.V312speed.Unchanged in 'areas\v312speed\DLT.V312speed.Unchanged.pas',
   DLT.Area.V300charts in 'areas\v300charts\DLT.Area.V300charts.pas',
   DLT.V300charts.Fixture in 'areas\v300charts\DLT.V300charts.Fixture.pas',
