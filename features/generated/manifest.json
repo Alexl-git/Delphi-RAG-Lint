@@ -13356,6 +13356,47 @@
       }
     },
     {
+      "id": "typed-text-in-sql",
+      "title": "Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.12.0",
+      "summary": "Finds typed text between quotes of an SQL or filter text, where a name like O'Brien breaks the statement, and shows the parameter to use",
+      "intro": "Read this to see which places the rule reports, how to write the parameter for your components, and how the rule stands beside the older SQL rules.",
+      "help": {
+        "what": "A security rule, off by default. It reports the text of an edit, a memo, a combo box or an input box that the program puts between quotes of an SQL text or a dataset filter. A name with an apostrophe ends the value there, and the statement fails. The message shows the parameter for the component: ParamByName for BDE and FireDAC, Parameters.ParamByName for ADO, QuotedStr for a filter. It needs no index and works with a project of Delphi 5.",
+        "when": "Use it on a program that searches or saves what a user types, above all on an old one that builds its SQL from strings.",
+        "example": "drag-lint lint CustomerForm.pas --rule typed-text-in-sql-literal",
+        "flags": "--rule runs only the rules named; --enable adds the rule to those that are on; --json for tools; `lint-all --db <db>` checks a whole project."
+      },
+      "wikiPage": "typed-text-in-sql",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Where does a name with an apostrophe break a search?",
+          "command": "drag-lint lint-all --db <db> --rule typed-text-in-sql-literal"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-28",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-28",
+        "by": "ENGINE",
+        "build": "2.11.0",
+        "surfaceHash": "c530cf394f0b75be08fd210699a80e8e1c1abeb476d945b79d79dd80891d1007"
+      }
+    },
+    {
       "id": "weak-tls-version",
       "title": "Lint rule: weak TLS version (weak-tls-version)",
       "group": "linting",
@@ -22604,7 +22645,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n875 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n876 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -22797,10 +22838,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "4b3489af13d8026ee6512b998c93d43aeb09c753babe616018426dab626a8f8a"
+        "build": "2.11.0",
+        "surfaceHash": "08c76e335de68b2a89a77d80509a51589d7eac1cfe7f09274b9e49fb8962a805"
       }
     },
     {
@@ -63208,6 +63249,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "type-name-suffix"
+      },
+      {
+        "id": "rule.typed-text-in-sql-literal",
+        "title": "typed-text-in-sql-literal",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The text of an edit control stands between quotes of an SQL or filter text: a name with an apostrophe (O'Brien) breaks the statement, and... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule typed-text-in-sql-literal"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "typed-text-in-sql-literal"
       },
       {
         "id": "rule.ui-access-in-thread",

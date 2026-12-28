@@ -628,7 +628,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..117] of TDefaultReason = (
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -682,7 +682,10 @@ const
     (Id: 'too-many-locals';
      Why: 'OFF since 2.9: 32 read in the source, 24 right; of the others 1 true but not worth a change'),
     (Id: 'taint-sql-injection';
-     Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside'),
+     Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside. ' +
+       'For the text of an edit control between quotes of an SQL or filter text there is typed-text-in-sql-literal'),
+    (Id: 'typed-text-in-sql-literal';
+     Why: 'OFF: 62 findings in 28 code bases, all read and right, but from the 9 routines of two programs only, and 20 independent cases are asked for; enable it for every program that puts typed text into SQL or a filter'),
     (Id: 'suboptimal-math';
      Why: 'OFF since 2.9: 28 read in the source, 7 right; of the others 21 true but not worth a change'),
     (Id: 'stream-read-result-ignored';

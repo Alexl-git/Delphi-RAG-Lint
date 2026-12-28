@@ -1965,6 +1965,7 @@ Described in:
 * [Text, message and nil-test rules: calls and tests that do nothing](../../docs/wiki/text-and-nil-rules.md)
 * [Thread safety rules](../../docs/wiki/thread-safety-rules.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
+* [Lint rule: typed text between quotes of an SQL text (typed-text-in-sql-literal)](../../docs/wiki/typed-text-in-sql.md)
 * [Missing unit in uses (unit-missing-from-uses)](../../docs/wiki/unit-missing-from-uses.md)
 * [unwith](../../docs/wiki/unwith.md)
 * [Application-level lint rules](../../docs/wiki/application-level-rules.md)

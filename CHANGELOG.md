@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.12.0 -- unreleased
+
+### SQL and filter texts
+- **New rule `typed-text-in-sql-literal`** (security, CWE-89, off by default): the text of an edit, memo, combo box or input box stands between quotes of an SQL text or a dataset filter. A name like O'Brien ends the value there and the statement fails. The message shows the parameter for BDE, ADO or FireDAC with your names in it, and `QuotedStr` for a filter. It needs no index and works with a project of Delphi 5. Where it reports a line, `sql-injection-concat`, `sql-injection-format` and `taint-sql-injection` stay silent.
+- **The taint rules follow the member of an object, not the whole object:** `FData.Connection.ConnectionString := X` no longer marks every other property of `FData` as text from outside.
+
 ## v2.11.0 -- unreleased
 
 ### Read this first
