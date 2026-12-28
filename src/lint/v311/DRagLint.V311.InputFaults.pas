@@ -40,7 +40,8 @@ type
     FText: string;
     FRoutine: TPasRoutine;
     procedure CheckRoutine(const pWants: TUiWanted);
-    procedure CheckConversion(const pCall: TTSNode);
+    function IsRawConversion(const pCall: TTSNode): Boolean;
+    procedure ReportConversions(const pCalls: TArray<TTSNode>);
     procedure CheckIndex(const pPlace, pIndex: TTSNode; const pList: string);
     procedure CheckCaption(const pAssign: TTSNode);
     procedure CheckDate(const pCall: TTSNode);
@@ -167,7 +168,14 @@ begin
     not MatchText(pControl.Text('Properties.DropDownListStyle'), ['lsFixedList', 'lsEditFixedList']);
 end;
 
-procedure TInputFaults.CheckConversion(const pCall: TTSNode);
+{ The text an input control holds, `Edit1` for Trim(Edit1.Text); no match for anything else. }
+function ControlInText(const pArgument: string): TMatch;
+begin
+  Result:= TRegEx.Match(pArgument, '^(?:Trim\s*\(\s*)?(?:Self\s*\.\s*)?(\w+)\s*\.\s*(?:Text|EditText)\s*\)?$', [roIgnoreCase]);
+end;
+
+{ StrToInt(Edit1.Text) where nothing keeps a letter away and nothing catches it. }
+function TInputFaults.IsRawConversion(const pCall: TTSNode): Boolean;
 const
   CONVERTS: array[0..8] of string = ('StrToInt', 'StrToInt64', 'StrToUInt', 'StrToFloat', 'StrToCurr', 'StrToDate', 'StrToTime', 'StrToDateTime', 'StrToBCD');
   FILTERS: array[0..5] of string = ('OnKeyPress', 'OnExit', 'OnChange', 'EditMask', 'OnValidate', 'Properties.OnValidate');
@@ -175,22 +183,45 @@ begin
   var Name:= FUnit.Text(V210Leaf(pCall));
   var Arguments:= V210Args(pCall);
   if not MatchText(Name, CONVERTS) or (Length(Arguments) = 0) then
-    Exit;
-  var Match:= TRegEx.Match(FUnit.Text(Arguments[0]), '^(?:Trim\s*\(\s*)?(?:Self\s*\.\s*)?(\w+)\s*\.\s*(?:Text|EditText)\s*\)?$', [roIgnoreCase]);
+    Exit(False);
+  var Match:= ControlInText(FUnit.Text(Arguments[0]));
   if not Match.Success then
-    Exit;
+    Exit(False);
   var Control:= ControlOf(Match.Groups[1].Value);
   if not IsReached(Control) or not TakesAnyText(Control) then
-    Exit;
+    Exit(False);
   for var Filter in FILTERS do
     if Control.Has(Filter) then
-      Exit;
+      Exit(False);
   var Id:= '\b' + Control.ObjName + '\b';
-  if UnitHas('\b(?:TryStrTo\w+|StrTo\w+Def|Val|\w*(?:Valid|IsNum|IsInt|IsFloat|IsDigit|IsDate|Check|Verify|Test)\w*)\s*\([^;]*' + Id) or
-    UnitHas(Id + '\s*\.\s*(?:NumbersOnly|ReadOnly|OnKeyPress|OnExit|OnChange)\s*:=') or IsInTryExcept(pCall) or CallersTry then
+  Result:= not (UnitHas('\b(?:TryStrTo\w+|StrTo\w+Def|Val|\w*(?:Valid|IsNum|IsInt|IsFloat|IsDigit|IsDate|Check|Verify|Test)\w*)\s*\([^;]*' + Id) or
+    UnitHas(Id + '\s*\.\s*(?:NumbersOnly|ReadOnly|OnKeyPress|OnExit|OnChange)\s*:=') or IsInTryExcept(pCall) or CallersTry);
+end;
+
+{ One finding for the routine, at its first conversion: they get one answer together, a check of the input before the work starts. }
+procedure TInputFaults.ReportConversions(const pCalls: TArray<TTSNode>);
+const
+  MOST_NAMES = 4;
+begin
+  if Length(pCalls) = 0 then
     Exit;
-  Report(RULE_INPUT_RAW, pCall, Format('%s(%s): the user types into %s, and a letter or an empty text raises EConvertError there. Use %s and say what is wrong, or catch it.',
-    [Name, FUnit.Text(Arguments[0]), Control.ObjName, if MatchText(Name, ['StrToBCD']) then 'TryStrToBCD' else 'Try' + Name]));
+  var Name:= FUnit.Text(V210Leaf(pCalls[0]));
+  var Argument:= FUnit.Text(V210Args(pCalls[0])[0]);
+  var Control:= ControlInText(Argument).Groups[1].Value;
+  var Others: TArray<string>:= nil;
+  for var Call in pCalls do
+  begin
+    var Other:= ControlInText(FUnit.Text(V210Args(Call)[0])).Groups[1].Value;
+    if not SameText(Other, Control) and not MatchText(Other, Others) then
+      Others:= Others + [Other];
+  end;
+  var Rest:= '';
+  if Length(Others) > MOST_NAMES then
+    Rest:= Format(' The same for %s and %d more in this routine.', [string.Join(', ', Copy(Others, 0, MOST_NAMES)), Length(Others) - MOST_NAMES])
+  else if Length(Others) > 0 then
+    Rest:= Format(' The same for %s in this routine.', [string.Join(', ', Others)]);
+  Report(RULE_INPUT_RAW, pCalls[0], Format('%s(%s): the user types into %s, and a letter or an empty text raises EConvertError there.%s Use %s and say what is wrong, or catch it.',
+    [Name, Argument, Control, Rest, 'Try' + Name]));
 end;
 
 { ---------- Items[ItemIndex] ---------- }
@@ -331,18 +362,20 @@ begin
   var Conversions:= pWants(RULE_INPUT_RAW);
   var Indexes:= pWants(RULE_INDEX_RAW);
   var Dates:= pWants(RULE_DATE_ORDER);
+  var Raw: TArray<TTSNode>:= nil;
   var Nodes:= TList<TTSNode>.Create;
   try
     V210Collect(FRoutine.Body, V210_CALL, Nodes);
     for var Call in Nodes do
     begin
-      if Conversions then
-        CheckConversion(Call);
+      if Conversions and IsRawConversion(Call) then
+        Raw:= Raw + [Call];
       if Dates then
         CheckDate(Call);
       if Indexes and SameText(FUnit.Text(V210Leaf(Call)), 'Delete') and (Length(V210Args(Call)) = 1) then
         CheckIndex(Call, V210Args(Call)[0], FUnit.Text(Call));
     end;
+    ReportConversions(Raw);
     if Indexes then
     begin
       Nodes.Clear;
