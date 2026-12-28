@@ -3192,9 +3192,10 @@ type
     /// <summary>2.12: ArgumentFact for what stands behind the last dot: an enumeration value, a constructor, a field,
     /// a property or a function of the type before it.</summary>
     /// <param name="AText">The whole designator.</param>
+    /// <param name="AForRoutine">As for ArgumentFact: a routine named without a call is then no value.</param>
     /// <param name="ADepth">Expressions already opened.</param>
     /// <returns>vkUnknown when the type before the dot or the member is not known, or overloads return different types.</returns>
-    function MemberFact(const AText: string; ADepth: Integer): TValueFact;
+    function MemberFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
     /// <summary>2.12: fills FSiteInstance: the type of the receiver of the current site with its type arguments.</summary>
     /// <returns>False when the type or an argument is not known.</returns>
     function SiteInstance: Boolean;
@@ -3203,6 +3204,20 @@ type
     /// <param name="AAt">Out: that class with its type arguments and the place they are written at.</param>
     /// <returns>False when the way up is not known.</returns>
     function InstanceAt(AOwnerId: Int64; out AAt: TOwnInstance): Boolean;
+    /// <summary>2.12: from an instance of a class to that of one of its ancestors.</summary>
+    /// <param name="AOwnerId">The ancestor, or the class itself.</param>
+    /// <param name="AAt">The instance; out: that of the ancestor.</param>
+    /// <returns>False when the way up is not known.</returns>
+    function ClimbTo(AOwnerId: Int64; var AAt: TOwnInstance): Boolean;
+    /// <summary>2.12: the fact of a type text whose type parameters have arguments.</summary>
+    /// <param name="AText">The text, `TArray<T>`.</param>
+    /// <param name="AParams">The names of the parameters.</param>
+    /// <param name="AAt">Their arguments and the place these are written at.</param>
+    /// <param name="AWritten">The fact of the text as it is written.</param>
+    /// <param name="AIsParam">The text is that of a parameter: `array of T` is an open array.</param>
+    /// <returns>AWritten when the text names another type at the place of the arguments.</returns>
+    function FactInInstance(const AText: string; const AParams: TArray<string>; const AAt: TOwnInstance;
+      const AWritten: TValueFact; AIsParam: Boolean): TValueFact;
     /// <summary>2.12: TypeFact for a parameter, with the type arguments of the call and of the receiver in place of the type
     /// parameters.</summary>
     /// <param name="ACand">The candidate.</param>
@@ -6768,7 +6783,6 @@ const
 function SplitTypeArgList(const AText: string): TArray<string>; forward;
 function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean; forward;
 function ReadMemberSegment(const ASeg: string; out AName: string; out AIsCall: Boolean): Boolean; forward;
-function InstanceText(const AAt: TOwnInstance; const AMember: TSymbol; out AFile, AScope: Int64): string; forward;
 function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
 function SplitGenericText(const ATypeText: string; out AHead: string; out AArgs: TArray<string>): Boolean; forward;
 function HeritageArgsUp(const ATypeArgs: string; const AParams, AArgs: TArray<string>; out AUp: TArray<string>;
@@ -14049,11 +14063,11 @@ begin
   Result.IsFunction:= SignatureReturnType(Routine.Signature) <> '';
 end;
 
-function TCallResolver.MemberFact(const AText: string; ADepth: Integer): TValueFact;
+function TCallResolver.MemberFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
 var
   Prefix, Last, Name: string;
   IsCall            : Boolean;
-  Decl, Member      : TSymbol;
+  Decl              : TSymbol;
   At                : TOwnInstance;
   AFile, AScope     : Int64;
 
@@ -14076,6 +14090,19 @@ var
     end;
   end;
 
+  { without a call and not for its result: `Thunks.Compare` }
+  function NamesRoutine(AOwner: Int64): Boolean;
+  begin
+    var Matches: TList<TSymbol>:= TList<TSymbol>.Create;
+    try
+      AddMethodsOnTypeChain(AOwner, Name, Matches);
+      Result:= AForRoutine and (Matches.Count > 0);
+      for var M: TSymbol in Matches do Result:= Result or not IsParenlessCallable(M);
+    finally
+      Matches.Free;
+    end;
+  end;
+
 begin
   Result:= Default(TValueFact);
   if not SplitLastSegment(AText, Prefix, Last) or not ReadMemberSegment(Last, Name, IsCall) then Exit;
@@ -14092,22 +14119,15 @@ begin
     OwnerId:= ActiveTypeHelper(FSiteRef, 'string');
   if OwnerId <= 0 then Exit;
   var Declared: string:= ChainMemberText(OwnerId, Name, IsCall, AFile, AScope, if IsCall then Copy(Last, Pos('(', Last), MaxInt) else '');
-  if Declared = '' then Exit;
-  var Params: TArray<string>:= GenericParamNames(SymbolById(OwnerId).GenericParams);
-  if not TypeTextNamesParam(Declared, Params) then Exit(TypeFact(Declared, AFile, AScope));
+  if (Declared = '') or not IsCall and NamesRoutine(OwnerId) then Exit;
+  var Written: TValueFact:= TypeFact(Declared, AFile, AScope);
+  var Holder : TSymbol   := SymbolById(AScope);
+  if Holder.Kind not in TYPE_KINDS then Holder:= SymbolById(Holder.ParentId);
+  var Params: TArray<string>:= GenericParamNames(Holder.GenericParams);
+  if not TypeTextNamesParam(Declared, Params) then Exit(Written);
   { `Box.ToArray` with Box: TBox<string> }
-  if ReadInstance(Prefix, At) and OwnInstanceMember(At, Name, Member) then
-  begin
-    Member.Signature:= Declared;
-    Declared:= InstanceText(At, Member, AFile, AScope);
-    if (Declared = '') and (Length(At.Args) = 1) and MatchText(Member.Signature, ['TArray<' + Params[0] + '>']) then
-    begin
-      Declared:= 'TArray<' + At.Args[0] + '>';
-      AFile   := At.ArgFile;
-      AScope  := At.ArgScope;
-    end;
-    if Declared <> '' then Result:= TypeFact(Declared, AFile, AScope);
-  end;
+  if ReadInstance(Prefix, At) and ClimbTo(Holder.Id, At) and (Length(At.Args) = Length(Params)) then
+    Result:= FactInInstance(Declared, Params, At, Written, False);
 end;
 
 function TCallResolver.DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points -- one per kind of designator, nearest declaration first
@@ -14187,7 +14207,7 @@ begin
     end;
   end;
   { the member says its type itself: the ladder below drops the argument of TArray<X> }
-  Result:= MemberFact(AText, ADepth);
+  Result:= MemberFact(AText, AForRoutine, ADepth);
   if Result.Kind <> vkUnknown then Exit;
   var Saved: TWithScopeStats:= FWith.Stats;
   var Id: Int64:= TypeReceiverCore(FSiteRef, AText, Txt);
@@ -14348,7 +14368,7 @@ begin
   end;
   if TRegEx.IsMatch(S, '^[\w.]+<[\w.,<> ]+>\.\w+(\(|$)') then
   begin
-    Result:= MemberFact(S, ADepth); { TList<string>.Create }
+    Result:= MemberFact(S, AForRoutine, ADepth); { TList<string>.Create }
     if Result.Kind <> vkUnknown then Exit;
   end;
   { `A < B` where no type arguments can be meant }
@@ -14488,6 +14508,14 @@ begin
 end;
 
 function TCallResolver.InstanceAt(AOwnerId: Int64; out AAt: TOwnInstance): Boolean;
+begin
+  AAt:= Default(TOwnInstance);
+  if not SiteInstance then Exit(False);
+  AAt   := FSiteInstance;
+  Result:= ClimbTo(AOwnerId, AAt);
+end;
+
+function TCallResolver.ClimbTo(AOwnerId: Int64; var AAt: TOwnInstance): Boolean;
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
 var
@@ -14495,9 +14523,6 @@ var
   Passed: Boolean;
 begin
   Result:= False;
-  AAt   := Default(TOwnInstance);
-  if not SiteInstance then Exit;
-  AAt:= FSiteInstance;
   for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
   begin
     if AAt.Owner.Id = AOwnerId then Exit(True);
@@ -14548,21 +14573,30 @@ begin
     Args:= At.Args;
   end;
   if Length(Args) <> Length(Params) then Exit;
+  At.Args:= Args;
+  Result := FactInInstance(Text, Params, At, Result, True);
+end;
+
+function TCallResolver.FactInInstance(const AText: string; const AParams: TArray<string>; const AAt: TOwnInstance;
+  const AWritten: TValueFact; AIsParam: Boolean): TValueFact;
+begin
+  Result:= AWritten;
+  var Text   : string := AText;
   var IsWhole: Boolean:= False;
-  for var I: Integer:= 0 to High(Params) do
+  for var I: Integer:= 0 to High(AParams) do
   begin
-    if SameText(Text, Params[I]) then
+    if SameText(Text, AParams[I]) then
     begin
-      Text   := Args[I];
+      Text   := AAt.Args[I];
       IsWhole:= True;
       Break;
     end;
     { marked, so that the argument of one parameter is not read as the next parameter }
-    Text:= TRegEx.Replace(Text, '(?<![\w.#])' + Params[I] + '(?![\w.#])', '#' + I.ToString + '#', [roIgnoreCase]);
+    Text:= TRegEx.Replace(Text, '(?<![\w.#])' + AParams[I] + '(?![\w.#])', '#' + I.ToString + '#', [roIgnoreCase]);
   end;
   if not IsWhole then
-    for var I: Integer:= 0 to High(Params) do Text:= Text.Replace('#' + I.ToString + '#', Args[I]);
-  var Given: TValueFact:= TypeFact(Text, At.ArgFile, At.ArgScope, not IsWhole);
+    for var I: Integer:= 0 to High(AParams) do Text:= Text.Replace('#' + I.ToString + '#', AAt.Args[I]);
+  var Given: TValueFact:= TypeFact(Text, AAt.ArgFile, AAt.ArgScope, AIsParam and not IsWhole);
   { the rest of the text was written elsewhere: it must name the same type here }
   if IsWhole or (Given.Kind = Result.Kind) and (Given.TypeId = Result.TypeId) then Result:= Given;
 end;
