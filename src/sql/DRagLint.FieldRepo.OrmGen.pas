@@ -7213,6 +7213,7 @@ end;
 
 function ChangeOf(const pFileName, pOldText, pNewText: string; pExists: Boolean): TOrmFileChange;
 begin
+  Result:= Default(TOrmFileChange); { FormKept: only the caller that updates an old form knows it }
   Result.FileName:= pFileName;
   Result.OldText:= pOldText;
   Result.NewText:= pNewText;
