@@ -277,14 +277,14 @@ var
   LMove: TMove;
   LDeclaring: THashSet<Int64>;
 
-  { The copy in the folder, else the last one added; each only when it declares something. ATarget when none does. }
-  function WantedCopy(const AUnit, AFolder: string; ATarget: Int64): Int64;
+  { The copy in the folder, else the last one added; first of those that declare something. }
+  function WantedCopy(const AUnit, AFolder: string): Int64;
   begin
     if FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) and LDeclaring.Contains(Result) then Exit;
     var LFiles: TList<Int64>:= FFiles[AUnit];
     for var I: Integer:= LFiles.Count - 1 downto 0 do
       if LDeclaring.Contains(LFiles[I]) then Exit(LFiles[I]);
-    if not FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) then Result:= ATarget;
+    if not FByFolder.TryGetValue(KeyOf(AUnit, AFolder), Result) then Result:= LFiles.Last;
   end;
 
 begin
@@ -302,7 +302,7 @@ begin
       var LUnit: string;
       if FCopied.TryGetValue(LTarget, LUnit) then
       begin
-        LMove.FileId:= WantedCopy(LUnit, ExtractFilePath(LQuery.Fields[2].AsString), LTarget);
+        LMove.FileId:= WantedCopy(LUnit, ExtractFilePath(LQuery.Fields[2].AsString));
         LMove.Row:= LQuery.Fields[0].AsLargeInt;
         if LMove.FileId <> LTarget then LMoves.Add(LMove);
       end;
