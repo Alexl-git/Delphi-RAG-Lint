@@ -37,6 +37,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `cleartext-credential-storage`: the key `Token` alone and `token_type` are left out; `access_token`, `Password`, `Secret` stay.
 - `dataset-edit-without-post`: `FDataLink.Edit` in a data-aware control is left out, the user posts that record.
 - `dfm-password-edit-unmasked`: `edPassportNo` is no password field.
+- `path-traversal`: only a part behind the first one can leave the folder; a literal, `IntToStr`, `FormatDateTime` and `ExtractFileName(..)` cannot.
+- `loop-index-exceeds-static-array`: `if (X >= 32) and (X <= 254) then` guards the access.
+- `unconditional-recursion`: `Decode(LStream)` with a local variable goes to the overload for streams.
+- `empty-loop-body`: a `;` on a line of its own behind `while PeekMessage(..) do` is there on purpose.
 - `effect-free-in-loop-invariant`: a local variable by the name of the function is no call of it.
 - `unused-label`: a branch in an ARM or PowerPC assembler block uses the label, and so does a jump in a conditional branch that this build leaves out.
 - `not-comparison-precedence`: silent for a `Boolean`, where `not A = B` and `not (A = B)` have the same value.

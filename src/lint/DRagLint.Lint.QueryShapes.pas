@@ -922,6 +922,8 @@ begin
   if Loop.IsNull or (Loop.NodeType <> 'while') then Exit(False);
   var Cond: string:= TextOf(Loop.ChildByField('condition'), ASource);
   if not (TRegEx.IsMatch(Cond, IDLE_CALL, [roIgnoreCase]) or TRegEx.IsMatch(Cond, WORK_VERB)) then Exit(False);
+  { a ';' on a line of its own was put there on purpose }
+  if TRegEx.IsMatch(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^[ \t]*\r?\n\s*;') then Exit(True);
   { `while Next(X) do ;` with the next line indented under it: the ';' cut the body off }
   var Next: TMatch:= TRegEx.Match(Slice(ASource, Integer(ADo.EndByte), Integer(ADo.EndByte) + LOOK_AHEAD), '^\s*(?:begin\s+end\s*)?;[^\r\n]*\r?\n(?:[ \t]*\r?\n)*([ \t]*)\S', [roIgnoreCase]);
   Result:= not (Next.Success and (Next.Groups[1].Length > Integer(Loop.StartPoint.Column)));

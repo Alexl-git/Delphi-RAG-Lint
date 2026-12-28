@@ -9414,6 +9414,18 @@ var
       and TRegEx.IsMatch(NodeStr(Lhs), '^''\s*(SELECT|WITH|INSERT|UPDATE|DELETE|MERGE|EXECUTE|EXEC)(\s|''$)', [roIgnoreCase]);
   end;
 
+  { 2.12: only a part behind the first one can leave the folder: a literal, a number, a date and the result of ExtractFileName
+    cannot, and the first part is the folder itself (ExtractFilePath(ParamStr(0)) + 'result.txt'). }
+  function CanLeaveFolder(const AConcat: TTSNode; AIsFirst: Boolean): Boolean;
+  const
+    HARMLESS = '^(?:(?:ExtractFileName|ExtractFileExt|IntToStr|IntToHex|FormatDateTime|TPath\.(?:GetFileName|GetExtension)\w*)\s*\(.*\)|PathDelim|TPath\.DirectorySeparatorChar)$';
+  begin
+    if AConcat.IsNull then Exit(False);
+    if AConcat.NodeType = 'exprBinary' then
+      Exit(CanLeaveFolder(AConcat.ChildByField('lhs'), AIsFirst) or CanLeaveFolder(AConcat.ChildByField('rhs'), False));
+    Result:= not AIsFirst and not AConcat.NodeType.StartsWith('literal') and not TRegEx.IsMatch(NodeStr(AConcat), HARMLESS, [roIgnoreCase, roSingleLine]);
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I, Idx     : Integer ;
@@ -9431,7 +9443,7 @@ var
         if A.NodeType = 'exprBinary' then
         begin
           Op:= A.ChildByField('operator');
-          if (not Op.IsNull) and (Op.NodeType = 'kAdd') and not IsSqlText(A) then
+          if (not Op.IsNull) and (Op.NodeType = 'kAdd') and not IsSqlText(A) and CanLeaveFolder(A, True) then
           begin
             P:= A.StartPoint;
             F:= Default(TLintFinding);

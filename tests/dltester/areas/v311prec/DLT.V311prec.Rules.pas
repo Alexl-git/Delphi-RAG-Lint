@@ -27,7 +27,7 @@ type
     [TestCase('with targets, results, counts of points, names, type info', 'p312_a,37')]
     [TestCase('a cast is a target', 'p312_cast,1')]
     [TestCase('two tests with a container each', 'p312_di,1')]
-    [TestCase('tokens of a parser, a passport, a data link, a variable by the name of a function', 'p312_b,4')]
+    [TestCase('tokens of a parser, a passport, a data link, a variable by the name of a function', 'p312_b,8')]
     [TestCase('a name in a branch this build leaves out', 'p312_branch,1')]
     [TestCase('names in IF directives and include files', 'p312_if,15')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);

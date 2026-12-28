@@ -135,7 +135,7 @@ type
     function StatementCallsSelf(const S: TTSNode; const AName: string; AIsFunc: Boolean; out AStop: Boolean): TTSNode;
     function TakesArguments(ACount: Integer): Boolean;
     procedure CountParameters(const AHeader: TTSNode);
-    function HandsOnNames(const AHit: TTSNode): Boolean;
+    function HandsOnNames(const AHit, AHeader: TTSNode): Boolean;
     function HasInnerNamed(const ANode: TTSNode; const AName: string): Boolean;
     procedure CheckProc(const N: TTSNode);
     procedure Visit(const N: TTSNode);
@@ -971,8 +971,9 @@ begin
 end;
 
 { 2.8 PREC28-B, a call of an overloaded name: `F(@A, @B)` and `F(PChar(S))` may go to the overload with as many
-  parameters. Only a call whose arguments are plain names, handed on as they are, is this routine. }
-function TCfRun.HandsOnNames(const AHit: TTSNode): Boolean;
+  parameters. Only a call whose arguments are parameters of this routine, handed on as they are, is this routine (2.12:
+  Decode(LStream) with a local stream goes to the overload for streams). }
+function TCfRun.HandsOnNames(const AHit, AHeader: TTSNode): Boolean;
 var
   Args: TTSNode;
   I   : Integer;
@@ -981,8 +982,10 @@ begin
   if AHit.NodeType <> 'exprCall' then Exit;
   Args:= AHit.ChildByField('args');
   if Args.IsNull then Exit;
+  var Declared: TArray<string>:= Txt(AHeader.ChildByField('args')).Split([' ', ',', ':', ';', '(', ')', #13, #10]);
   for I:= 0 to Args.NamedChildCount - 1 do
-    if not IsTrivia(Args.NamedChild(I)) and (Args.NamedChild(I).NodeType <> 'identifier') then Exit(False);
+    if not IsTrivia(Args.NamedChild(I)) and ((Args.NamedChild(I).NodeType <> 'identifier')
+      or not MatchText(Txt(Args.NamedChild(I)), Declared)) then Exit(False);
 end;
 
 { redundant-continue-exit (routine part) and unconditional-recursion. }
@@ -1012,7 +1015,7 @@ begin
     if StartsText('class operator', Trim(Txt(Header))) then Exit;
     CountParameters(Header);
     Hit:= ListCallsSelf(Body, Method, IsFunc);
-    if (not Hit.IsNull) and (HandsOnNames(Hit) or not FOverloads.ContainsKey(Method)) then
+    if (not Hit.IsNull) and (HandsOnNames(Hit, Header) or not FOverloads.ContainsKey(Method)) then
       EmitAt(Hit, 'unconditional-recursion',
         Format('"%s" calls itself on every path through its body -- the recursion has no base case', [Method]),
         'warning');
