@@ -85,4 +85,21 @@ object NeverForm: TNeverForm
       Enabled = False
     end
   end
+  object OkOldLabel: TLabel
+    Left = 8
+    Top = 200
+    Width = 60
+    Height = 13
+    Caption = 'Old'
+    Visible = False
+  end
+  object OkReadMe: TMemo
+    Left = 8
+    Top = 220
+    Width = 120
+    Height = 40
+    Enabled = False
+    Lines.Strings = (
+      'Read this first.')
+  end
 end

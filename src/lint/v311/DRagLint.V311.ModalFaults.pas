@@ -150,7 +150,8 @@ begin
   end
   else if TRegEx.IsMatch(Head, ':=\s*-?\d+\s*(?:down)?to\s*\d\s*do\b', [roIgnoreCase]) then
     Exit;
-  if LeavesLoop(pCall, Up) then
+  { the loop asks until the answer is good: the message says what was wrong with it }
+  if LeavesLoop(pCall, Up) or TRegEx.IsMatch(FUnit.Text(Up), '\b(?:InputQuery|InputBox|ShowModal)\b', [roIgnoreCase]) then
     Exit;
   FReport(RULE_MESSAGE_LOOP, FUnit.Path, NodeLine(pCall), NodeCol(FUnit.Path, pCall), Format('%s in a loop (line %d): the user has to close a box in every pass and cannot stop it. Collect the texts and show them once.',
     [Name, NodeLine(Up)]));

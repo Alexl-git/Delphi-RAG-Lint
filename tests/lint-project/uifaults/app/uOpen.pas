@@ -52,6 +52,7 @@ end;
 procedure ShowAll(const pNames: array of string);
 var
   I: Integer;
+  Text: string;
 begin
   for I := 0 to High(pNames) do
     if pNames[I] = '' then
@@ -65,6 +66,12 @@ begin
   for I := 0 to High(pNames) do
     if MessageDlg('Delete ' + pNames[I] + '?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
       Beep;
+  for I := 0 to High(pNames) do
+  begin
+    { the loop asks for each name }
+    if not InputQuery('Name', pNames[I], Text) then
+      ShowMessage('No name');
+  end;
   for I := 0 to High(pNames) do
     Beep;
   ShowMessage('Done');

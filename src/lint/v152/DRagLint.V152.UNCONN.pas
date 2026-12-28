@@ -190,12 +190,13 @@ begin
   Result:= False;
 end;
 
-/// Hidden, or an input control that is grey: nobody can use it, that is what dfm-control-never-on reports.
+/// Hidden, or an input control that is grey: nobody can use it, that is what dfm-control-never-on reports. A grey menu item without a
+/// handler is a heading.
 function IsSwitchedOff(const pNode: TDfmNode): Boolean;
 begin
   Result:= False;
   for var P: TDfmProp in pNode.Props do
-    if SameText(P.Value, 'False') and (SameText(P.Name, 'Visible') or (SameText(P.Name, 'Enabled') and not UcIsCommandClass(pNode.CompClass))) then Exit(True);
+    if SameText(P.Value, 'False') and (SameText(P.Name, 'Visible') or (SameText(P.Name, 'Enabled') and (not UcIsCommandClass(pNode.CompClass) or SameText(pNode.CompClass, 'TMenuItem')))) then Exit(True);
 end;
 
 /// True when a button or menu item of the form is wired: the form is more than a drawing.

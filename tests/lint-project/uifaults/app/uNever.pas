@@ -16,7 +16,9 @@ type
     OkNoHandler: TButton; // hit command-does-nothing
     MainMenu: TMainMenu;
     HitItem: TMenuItem;
-    OkHeading: TMenuItem; // hit command-does-nothing
+    OkHeading: TMenuItem;
+    OkOldLabel: TLabel;
+    OkReadMe: TMemo;
     procedure OffClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
   end;

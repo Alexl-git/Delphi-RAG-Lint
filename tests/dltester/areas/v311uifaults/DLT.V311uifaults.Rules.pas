@@ -33,8 +33,8 @@ type
     /// findings are the same without it.</summary>
     [Test]
     [TestCase('WrongResult', 'dfm-button-wrong-result|uResult.HitCancel uResult.HitKind', '|')]
-    [TestCase('NeverOn', 'dfm-control-never-on|uNever.HitHidden uNever.HitItem uNever.HitList uNever.HitOff uTexts.Label9', '|')]
-    [TestCase('DefaultCaption', 'dfm-default-caption|uTexts.Button1 uTexts.CheckBox1 uTexts.Edit1 uTexts.Form7 uTexts.Label1 uTexts.Memo1 uTexts.Panel1', '|')]
+    [TestCase('NeverOn', 'dfm-control-never-on|uNever.HitHidden uNever.HitItem uNever.HitList uNever.HitOff', '|')]
+    [TestCase('DefaultCaption', 'dfm-default-caption|uDead.Memo1 uTexts.Button1 uTexts.CheckBox1 uTexts.Edit1 uTexts.Form7 uTexts.Label1 uTexts.Memo1 uTexts.Panel1', '|')]
     [TestCase('TextTwice', 'dfm-command-text-twice|uTwice.HitSave uTwice.HitSecond', '|')]
     [TestCase('ResizeEmpty', 'dfm-resize-leaves-empty|uResize.HitGrid', '|')]
     [TestCase('OffScreen', 'dfm-form-off-screen|uPlace.HitPlace uPlaceTop.HitTop', '|')]
@@ -51,6 +51,7 @@ type
     [TestCase('ResultIgnored', 'modal-result-ignored')]
     [TestCase('DeadCommand', 'command-does-nothing')]
     [TestCase('DeadControl', 'unconnected-control')]
+    [TestCase('LocaleLeavesInput', 'locale-sensitive-conversion')]
     procedure CodeFindings(const pRule: string);
     /// <summary>Without a setting only the rules that are ON report, and each has a row in rules --json.</summary>
     [Test]
@@ -75,10 +76,10 @@ const
   LIBRARY_NAME = 'lib';
   SHOWN = 200;
   MARK = '// hit ';
-  ALL_RULES: array[0..15] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
+  ALL_RULES: array[0..16] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
     'dfm-resize-leaves-empty', 'dfm-form-off-screen', 'dfm-form-not-scaled', 'input-text-not-checked', 'item-index-not-checked', 'ampersand-in-caption',
     'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored', 'command-does-nothing',
-    'unconnected-control');
+    'unconnected-control', 'locale-sensitive-conversion');
   ON_RULES: TArray<string> = [];
 
 function TDLTV311UiFaultsTest.LintAll(const pEnable, pLibrary: Boolean): string;

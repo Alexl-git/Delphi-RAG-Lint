@@ -54,6 +54,15 @@ object TwiceForm: TTwiceForm
     TabOrder = 4
     OnClick = SaveClick
   end
+  object OkFar: TButton
+    Left = 310
+    Top = 10
+    Width = 75
+    Height = 25
+    Caption = 'Delete'
+    TabOrder = 5
+    OnClick = FarClick
+  end
   object MainMenu: TMainMenu
     Left = 300
     Top = 10

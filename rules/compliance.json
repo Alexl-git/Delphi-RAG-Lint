@@ -58,6 +58,7 @@
   "collection-modified-in-loop": {},
   "com-in-thread-without-coinitialize": {"cwe": ["CWE-665"]},
   "com-string-ownership": {"cwe": ["CWE-415", "CWE-401"]},
+  "command-does-nothing": {},
   "comment-in-form-file": {},
   "comment-names-missing-member": {},
   "commented-out-code": {"cwe": ["CWE-1085"], "misra": ["MISRA-C-2012-D4.4"]},

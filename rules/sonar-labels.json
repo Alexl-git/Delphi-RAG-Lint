@@ -58,6 +58,7 @@
   "collection-modified-in-loop": {"type": "reliability"},
   "com-in-thread-without-coinitialize": {"type": "reliability"},
   "com-string-ownership": {"type": "reliability"},
+  "command-does-nothing": {"type": "reliability"},
   "comment-in-form-file": {"type": "reliability"},
   "comment-names-missing-member": {"type": "maintainability"},
   "commented-out-code": {"type": "reliability"},

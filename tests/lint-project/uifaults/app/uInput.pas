@@ -26,9 +26,13 @@ type
   private
     FFileName: string;
     FCount: Integer;
+    FAmount: Double;
   end;
 
 implementation
+
+resourcestring
+  SLogFileName = 'Log file';
 
 {$R *.dfm}
 
@@ -55,6 +59,7 @@ procedure TInputForm.SafeButtonClick(Sender: TObject);
 begin
   try
     FCount := StrToInt(TriedEdit.Text);
+    FAmount := StrToFloat(Trim(TriedEdit.Text));
   except
     on EConvertError do
       FCount := 0;
@@ -70,6 +75,8 @@ begin
   PathLabel.Caption := ExtractFileName(FFileName); // hit ampersand-in-caption
   PlainLabel.Caption := ExtractFileName(FFileName);
   PathLabel.Caption := StringReplace(FFileName, '&', '&&', [rfReplaceAll]);
+  PathLabel.Caption := LoadResString(@SLogFileName);
+  PlainLabel.Caption := FloatToStr(FAmount); // hit locale-sensitive-conversion
   Item := TMenuItem.Create(Self);
   Item.Caption := FFileName; // hit ampersand-in-caption
   PathLabel.Caption := FormatDateTime('mm/dd/yyyy', Now); // hit date-order-fixed-on-screen

@@ -93,6 +93,8 @@ const
   MOST_SCALED = 4;
   { of the window something can still be seen and dragged }
   LEAST_SEEN = 40;
+  { between two buttons of one group }
+  WIDEST_GAP = 40;
   { the title bar }
   LEAST_TITLE = -12;
   { wider than one monitor that was usual when the form was saved }
@@ -208,6 +210,18 @@ begin
   Result:= (pObj.Text('Action') <> '') or pObj.Has('DataSource') or pObj.Has('DataField') or pObj.Has('DataBinding.DataField') or pObj.Has('DataBinding.DataSource');
 end;
 
+{ The control or something inside it starts code. }
+function HasEvent(const pObj: TVisualObject): Boolean;
+begin
+  for var Prop in pObj.Props do
+    if TRegEx.IsMatch(Prop.Name, '(?:^|\.)On[A-Z]') then
+      Exit(True);
+  for var Child in pObj.Children do
+    if HasEvent(Child) then
+      Exit(True);
+  Result:= False;
+end;
+
 { The form file writes inherited for it. The kind of the merged object is the one of the ancestor. }
 function TFormFaults.IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
@@ -226,6 +240,12 @@ begin
   var IsHidden: Boolean:= SameText(pObj.Text('Visible'), 'False');
   var IsOff: Boolean:= SameText(pObj.Text('Enabled'), 'False');
   if not (IsHidden or IsOff) or not (IsMenuItem or (RoleOf(pObj) in ROLES)) then
+    Exit;
+  { a hidden label or panel without anything to use is a leftover that harms nobody }
+  if IsHidden and not IsMenuItem and not (RoleOf(pObj) in [vrButton, vrCheck, vrEdit]) and not HasEvent(pObj) then
+    Exit;
+  { a memo or an edit that is grey from the start and holds a text is there to be read }
+  if not IsHidden and (RoleOf(pObj) = vrEdit) and (pObj.Has('Lines.Strings') or (pObj.Text('Text') <> '')) and not HasEvent(pObj) then
     Exit;
   { a disabled label or panel is a decoration; the menu shows a disabled item without a handler as a heading }
   if not IsHidden and ((RoleOf(pObj) in [vrLabel, vrGraphic, vrPanel, vrGroup]) or IsBound(pObj)) then
@@ -316,6 +336,20 @@ end;
 
 procedure TFormFaults.CheckTwice(const pForm: TVisualForm; const pParent: TVisualObject);
 
+  { code shows, hides or names the action: only one of the two may be there at a time }
+  function ActionChanges(const pObj: TVisualObject): Boolean;
+  begin
+    var Action:= pObj.Text('Action');
+    Result:= (Action <> '') and CodeHas(pForm, '\b' + TRegEx.Escape(Action) + '\s*\.\s*(?:Visible|Enabled|Caption)\s*:=');
+  end;
+
+  { side by side; a wider gap means that each belongs to a list or field of its own }
+  function AreClose(const pFirst, pSecond: TVisualObject): Boolean;
+  begin
+    Result:= not pFirst.Bounds.Known or not pSecond.Bounds.Known or (Max(pFirst.Bounds.Rect.Left, pSecond.Bounds.Rect.Left) -
+      Min(pFirst.Bounds.Rect.Right, pSecond.Bounds.Rect.Right) <= WIDEST_GAP);
+  end;
+
   function IsCommand(const pObj: TVisualObject): Boolean;
   begin
     Result:= (CommandOf(pObj) <> '') and not SameText(pObj.Text('Visible'), 'False') and not SameText(pObj.Text('Enabled'), 'False') and
@@ -345,10 +379,10 @@ begin
         Break;
       end;
       { buttons in different places belong to different fields: Browse beside each of them }
-      if (RoleOf(First) = vrButton) and (not InOneRow(First, Second) or not SameText(First.Text('Hint'), Second.Text('Hint'))) then
+      if (RoleOf(First) = vrButton) and (not InOneRow(First, Second) or not AreClose(First, Second) or not SameText(First.Text('Hint'), Second.Text('Hint'))) then
         Continue;
       if FCode.Sets(pForm, First, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or FCode.Sets(pForm, Second, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or
-        FCode.HandedOn(pForm, First) or FCode.HandedOn(pForm, Second) then
+        FCode.HandedOn(pForm, First) or FCode.HandedOn(pForm, Second) or ActionChanges(First) or ActionChanges(Second) then
         Continue;
       Twin:= First;
     end;
@@ -439,7 +473,7 @@ begin
   if (FScaledCount < LEAST_SCALED) or (FScaledCount < FUnscaled.Count * MOST_SCALED) then
     Exit;
   for var Form in FUnscaled do
-    FReport(RULE_NOT_SCALED, Form.Path, Form.Line, 1, Format('%s has Scaled = False, the other %d forms of the program do not: with large fonts it stays small and its texts can be cut.',
+    FReport(RULE_NOT_SCALED, Form.Path, Form.Line, 1, Format('%s has Scaled = False, the other %d forms of the program do not: with large fonts in Windows it stays small beside them.',
       [Form.Name, FScaledCount]));
 end;
 

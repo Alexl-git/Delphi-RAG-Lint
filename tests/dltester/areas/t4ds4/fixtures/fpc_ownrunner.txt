@@ -389,3 +389,4 @@ date-order-fixed-on-screen	tests\dltester\areas\v311uifaults\DLT.V311uifaults.Ru
 message-box-in-loop	tests\dltester\areas\v311uifaults\DLT.V311uifaults.Rules.pas
 modal-form-not-freed	tests\dltester\areas\v311uifaults\DLT.V311uifaults.Rules.pas
 modal-result-ignored	tests\dltester\areas\v311uifaults\DLT.V311uifaults.Rules.pas
+command-does-nothing	tests\dltester\areas\v311uifaults\DLT.V311uifaults.Rules.pas

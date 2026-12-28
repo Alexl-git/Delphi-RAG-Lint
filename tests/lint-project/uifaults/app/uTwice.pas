@@ -16,6 +16,8 @@ type
     OkBelow: TButton;
     OkDots: TButton;
     OkDotsToo: TButton;
+    OkFar: TButton;
+    procedure FarClick(Sender: TObject);
     procedure SaveClick(Sender: TObject);
     procedure OtherClick(Sender: TObject);
   end;
@@ -23,6 +25,10 @@ type
 implementation
 
 {$R *.dfm}
+
+procedure TTwiceForm.FarClick(Sender: TObject);
+begin
+end;
 
 procedure TTwiceForm.SaveClick(Sender: TObject);
 begin

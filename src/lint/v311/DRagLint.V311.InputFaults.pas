@@ -197,7 +197,8 @@ begin
   if not Match.Success then
     Exit;
   var Control:= ControlOf(Match.Groups[1].Value);
-  if not IsReached(Control) or (StrToIntDef(Control.Text('ItemIndex'), -1) >= 0) then
+  { ItemIndex of a grid column is its place among the columns }
+  if not IsReached(Control) or ContainsText(Control.ClsName, 'Column') or (StrToIntDef(Control.Text('ItemIndex'), -1) >= 0) then
     Exit;
   { only what an event starts: the caller of another routine can have looked }
   var Events:= EventsOf(FRoutine.Name);
@@ -236,7 +237,7 @@ procedure TInputFaults.CheckCaption(const pAssign: TTSNode);
 const
   FILE_TEXT = '\bExtractFile(?:Name|Path|Dir)\s*\(|\bExpandFileName\s*\(|\bMinimizeName\s*\(|(?<!'')\b\w*FileName\b(?!\s*\()';
   DATA_TEXT = '\b(?:FieldByName|FindField|FieldValues)\s*[(\[]\s*''[^'']*(?:NAME|TITLE|DESCR|COMPANY|CUSTOMER|SUBJECT|ADDRESS|CAPTION)[^'']*''\s*[)\]]';
-  ESCAPED = '&&|\bStringReplace\b|\bReplaceStr\b|\bReplaceText\b|\bEscape\w*\s*\(|\b\w*Amp(?:ersand)?\w*\s*\(|\bExeName\b|\bParamStr\s*\(\s*0';
+  ESCAPED = '&&|\bStringReplace\b|\bReplaceStr\b|\bReplaceText\b|\bEscape\w*\s*\(|\b\w*Amp(?:ersand)?\w*\s*\(|\bExeName\b|\bParamStr\s*\(\s*0|\bLoad(?:Res)?Str(?:ing)?\s*\(|\b\w*gettext\s*\(|\b_\s*\(';
   EATS: array[0..11] of string = ('TLabel', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup', 'TMenuItem', 'TcxLabel', 'TcxButton', 'TStaticText');
 begin
   var Target:= TRegEx.Match(FUnit.Text(pAssign.ChildByField(V210_F_LHS)), '^(?:Self\s*\.\s*)?(\w+)\s*\.\s*Caption$', [roIgnoreCase]);
