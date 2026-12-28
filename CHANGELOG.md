@@ -37,6 +37,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `cleartext-credential-storage`: the key `Token` alone and `token_type` are left out; `access_token`, `Password`, `Secret` stay.
 - `dataset-edit-without-post`: `FDataLink.Edit` in a data-aware control is left out, the user posts that record.
 - `dfm-password-edit-unmasked`: `edPassportNo` is no password field.
+- `cleartext-protocol`: `'ftp://'` with nothing behind it asks for the kind of a URL and is no transfer.
 - `path-traversal`: only a part behind the first one can leave the folder; a literal, `IntToStr`, `FormatDateTime` and `ExtractFileName(..)` cannot.
 - `loop-index-exceeds-static-array`: `if (X >= 32) and (X <= 254) then` guards the access.
 - `unconditional-recursion`: `Decode(LStream)` with a local variable goes to the overload for streams.

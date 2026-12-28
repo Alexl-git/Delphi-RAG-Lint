@@ -3,10 +3,10 @@
 ; component created (both send credentials and data in clear text). http:// and TLS-off
 ; are cleartext-transport; SMTP / POP3 / IMAP UseTLS := utNoTLSSupport is cleartext-transport.
 ; sftp:// and ftps:// are fine. Loopback is not transport.
-; (a) ftp:// or telnet:// literal as the first argument of any call
+; (a) ftp:// or telnet:// literal as the first argument of any call (2.12: with a name behind it; 'ftp://' alone asks for the kind of a URL)
 ((exprCall
    args: (exprArgs . (literalString) @url)) @warn
-  (#match? @url "(?i)^'(ftp|telnet)://")
+  (#match? @url "(?i)^'(ftp|telnet)://[^']")
   (#not-match? @url "(?i)localhost|127\\.|::1|0\\.0\\.0\\.0"))
 ; (a2) 2.10: the literal starts a longer text: Http.Get('ftp://host/' + Name)
 ((exprCall
