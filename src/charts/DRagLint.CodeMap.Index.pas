@@ -134,6 +134,8 @@ type
     function StartedBy(const pIds: TArray<Integer>): TObjectList<TFlowRoutine>;
     procedure TieStarts(const pOwner: TDictionary<Integer, Integer>);
     procedure AddStarted(var pFound: TArray<TCodeMapCandidate>; const pSubject: TCodeMapTarget; const pOwned: TArray<Integer>);
+    function HandledComponents(const pIds: TArray<Integer>): TArray<string>;
+    procedure AddStarters(var pFound: TArray<TCodeMapCandidate>; const pSubject: TCodeMapTarget; const pOwned: TDictionary<Integer, Boolean>);
     function ShortPath(const pPath: string): string;
     function RowsOf(const pWhere: string): TObjectList<TIndexRow>;
     function GroupsOf(const pRows: TObjectList<TIndexRow>): TArray<TCodeMapTarget>;
@@ -225,6 +227,10 @@ const
   OWNED_CTE = 'WITH RECURSIVE d(id) AS (SELECT id FROM symbols WHERE id IN (%s) UNION SELECT s.id FROM symbols s JOIN d ON s.parent_id = d.id) ';
   { Where an indirect edge starts: its routine, else (an event set in a form) the class that has the handler, else the routine
     around the line that hands it over. }
+  { what the source writes when a dataset or a timer runs its event handlers }
+  STARTING_NAMES: TArray<string> = ['Post', 'Open', 'Close', 'Edit', 'Append', 'Insert', 'Cancel', 'Delete', 'Refresh', 'AppendRecord',
+    'InsertRecord', 'First', 'Last', 'Next', 'Prior', 'MoveBy', 'GotoBookmark', 'Locate', 'FindKey', 'GotoKey', 'ExecSQL', 'ExecProc', 'Execute',
+    'Active', 'Enabled', 'Interval', 'ApplyUpdates'];
   INDIRECT_FROM = 'COALESCE(i.caller_symbol_id, CASE WHEN i.kind = ''dfm-event'' THEN (SELECT h.parent_id FROM symbols h WHERE h.id = i.target_symbol_id) ' +
     'ELSE (SELECT b.enclosing_symbol_id FROM refs b WHERE b.file_id = i.bind_file_id AND b.start_line = i.bind_line AND b.enclosing_symbol_id IS NOT NULL ' +
     'ORDER BY b.start_col LIMIT 1) END)';
@@ -771,6 +777,59 @@ begin
   end;
 end;
 
+{ The components that have an event handler among some symbols: from the form files and from `X.AfterPost:= Handler`. }
+function TCodeMapIndex.HandledComponents(const pIds: TArray<Integer>): TArray<string>;
+begin
+  Result:= nil;
+  var Rows: TObjectList<TIndexRow>:= FIndex.Query(Format('SELECT c.name AS name FROM symbols h JOIN string_literals l ON l.text = h.name AND l.kind = ''dfm-prop'' ' +
+    'JOIN symbols c ON c.id = l.symbol_id WHERE h.id IN (%0:s) AND h.kind IN (%1:s) ' +
+    'UNION SELECT w.receiver_text FROM refs r JOIN symbols h ON h.id = r.symbol_id JOIN refs w ON w.file_id = r.file_id AND w.start_line = r.start_line ' +
+    'WHERE r.symbol_id IN (%0:s) AND h.kind IN (%1:s) AND w.receiver_text IS NOT NULL AND (w.name_text LIKE ''On%%'' OR w.name_text LIKE ''After%%'' ' +
+    'OR w.name_text LIKE ''Before%%'')',
+    [IdList(pIds), TChartsIndex.SqlInList(ROUTINE_KINDS)]));
+  try
+    for var Row: TIndexRow in Rows do
+    begin
+      var Name: string:= Row.S('name');
+      Name:= UpperCase(Name.Substring(Name.LastIndexOf('.') + 1));
+      if (Name <> '') and not TArray.Contains<string>(Result, Name) then Result:= Result + [Name];
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ The routines whose Post, Open, Enabled:= True and so on run an event handler: those that name its component there, when `flow` agrees. }
+procedure TCodeMapIndex.AddStarters(var pFound: TArray<TCodeMapCandidate>; const pSubject: TCodeMapTarget; const pOwned: TDictionary<Integer, Boolean>);
+begin
+  var Names: TArray<string>:= HandledComponents(pOwned.Keys.ToArray);
+  if Names = nil then Exit;
+  var Sources: TArray<Integer>:= nil;
+  var Rows: TObjectList<TIndexRow>:= FIndex.Query('SELECT DISTINCT enclosing_symbol_id AS enc, receiver_text AS recv FROM refs WHERE name_text IN (' +
+    TChartsIndex.SqlInList(STARTING_NAMES) + ') AND receiver_text IS NOT NULL AND enclosing_symbol_id IS NOT NULL ORDER BY enclosing_symbol_id');
+  try
+    for var Row: TIndexRow in Rows do
+    begin
+      var Receiver: string:= Row.S('recv');
+      Receiver:= UpperCase(Receiver.Substring(Receiver.LastIndexOf('.') + 1));
+      if TArray.Contains<string>(Names, Receiver) and not pOwned.ContainsKey(Row.I('enc')) and not TArray.Contains<Integer>(Sources, Row.I('enc')) then
+        Sources:= Sources + [Row.I('enc')];
+    end;
+  finally
+    Rows.Free;
+  end;
+  if Sources = nil then Exit;
+  var Routines: TObjectList<TFlowRoutine>:= StartedBy(Sources);
+  try
+    for var Routine: TFlowRoutine in Routines do
+      for var Link: TFlowLink in Routine.Links do
+        if IsStart(Link) and pOwned.ContainsKey(Integer(Link.TargetId)) then // a symbol id, far below 2^31
+          AddCandidate(pFound, pSubject, Integer(Routine.Id), ROUTINE_KINDS, cmrStarts, Link.Confidence = fcHigh);
+  finally
+    Routines.Free;
+  end;
+end;
+
 { A node inside another one: only its nearest owner on the map is linked to it. }
 
 procedure TCodeMapIndex.TieOwners(const pSpots: TArray<TCodeMapSpot>; const pOwned: TArray<TArray<Integer>>; const pOwner: TDictionary<Integer, Integer>);
@@ -895,7 +954,7 @@ begin
       AddCandidate(Result, pSubject, Other, ROUTINE_KINDS + TYPE_KINDS + UNIT_KINDS, (if Row.S('edge') = '' then cmrCalls else cmrHands),
         Row.S('confidence') = CERTAIN);
     end;
-    if pOutgoing then AddStarted(Result, pSubject, Owned.Keys.ToArray);
+    if pOutgoing then AddStarted(Result, pSubject, Owned.Keys.ToArray) else AddStarters(Result, pSubject, Owned);
   finally
     Rows.Free;
     Owned.Free;

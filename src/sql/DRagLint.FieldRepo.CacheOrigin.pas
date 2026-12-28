@@ -112,6 +112,7 @@ function LoadOriginTables(pRepo: TFDConnection): TDictionary<string, string>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   Data.DB,
@@ -291,7 +292,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_LOAD, [pHome]);
+    OpenWide(VQuery, SQL_LOAD, [pHome]);
     while not VQuery.Eof do
     begin
       Result := Result + [OriginOfRow(VQuery, 0)];
@@ -306,7 +307,7 @@ procedure SaveCacheOrigins(pRepo: TFDConnection; const pHome: string; const pOri
 var
   VI: Integer;
 begin
-  pRepo.ExecSQL(SQL_DELETE, [pHome]);
+  ExecWide(pRepo, SQL_DELETE, [pHome]);
   for VI := 0 to High(pOrigins) do
     pRepo.ExecSQL(SQL_INSERT, [pHome, VI + 1, pOrigins[VI].Pattern, pOrigins[VI].SourceDataset, pOrigins[VI].SourceTables,  // dl:ok query-in-loop@b494 -- REVIEWED 2026-12-20 LOOKUPCACHE: one insert per place that fills one cache, a handful, in the transaction of the caller
       pOrigins[VI].SourceSql, pOrigins[VI].FillUnit, pOrigins[VI].FillRoutine, pOrigins[VI].Note],

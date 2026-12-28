@@ -37,6 +37,7 @@ uses
   DRagLint.FieldRepo.RegenProc in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
   DRagLint.FieldRepo.RegenProcFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProcFb.pas',
   DRagLint.FieldRepo.DbProvider in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
+  DRagLint.Sql.WideBind in '..\..\..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.DbProviderFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',
   DRagLint.FieldRepo.FbImport in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
   DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',

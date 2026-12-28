@@ -24,6 +24,7 @@ uses
   DRagLint.Preprocess.Types in '..\src\preprocess\DRagLint.Preprocess.Types.pas',
   DRagLint.Project.DefineProfile in '..\src\project\DRagLint.Project.DefineProfile.pas',
   DRagLint.Project.OwnRoots in '..\src\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Sql.WideBind in '..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.Storage.FileMembership in '..\src\storage\DRagLint.Storage.FileMembership.pas',
   DRagLint.Storage.IndexAge in '..\src\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.Schema in '..\src\storage\DRagLint.Storage.Schema.pas',

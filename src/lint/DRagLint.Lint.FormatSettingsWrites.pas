@@ -49,6 +49,7 @@ function CollectFormatSettingsNonAssignWrites(const AStore: ISymbolStore): TArra
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.StrUtils
   , System.Variants
@@ -110,7 +111,7 @@ end;
 { The signature of the routine the index resolved the call at (ALine, ACol) to; '' when it did not. }
 function ResolvedSignature(AConn: TFDCustomConnection; const AFile: string; ALine, ACol: Integer): string;
 begin
-  Result:= VarToStr(AConn.ExecSQLScalar('SELECT MAX(s.signature) FROM refs r JOIN files f ON f.id = r.file_id JOIN symbols s ON s.id = r.symbol_id ' +
+  Result:= VarToStr(ScalarWide(AConn, 'SELECT MAX(s.signature) FROM refs r JOIN files f ON f.id = r.file_id JOIN symbols s ON s.id = r.symbol_id ' +
     'WHERE f.path = :p AND r.kind = ''call'' AND r.start_line = :l AND r.start_col = :c', [AFile, ALine, ACol]));
 end;
 

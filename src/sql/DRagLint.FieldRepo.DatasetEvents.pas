@@ -81,6 +81,7 @@ procedure ApplyDatasetEventChange(pConn: TFDConnection; const pChange: TFrDatase
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   Data.DB,
   FireDAC.Stan.Param,
@@ -120,7 +121,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_ROWS, [pOwner]);
+    OpenWide(VQuery, SQL_ROWS, [pOwner]);
     VRow := Default(TFrDatasetEvent);
     while not VQuery.Eof do
     begin
@@ -223,7 +224,7 @@ var
   VRow: TFrDatasetEvent;
 begin
   VRow := pChange.Row;
-  pConn.ExecSQL(SQL_DELETE, [VRow.Owner, VRow.Event]);
+  ExecWide(pConn, SQL_DELETE, [VRow.Owner, VRow.Event]);
   pConn.ExecSQL(SQL_INSERT, [VRow.Owner, VRow.Event, VRow.Code, VRow.Fields, VRow.Note],
     [ftWideString, ftWideString, ftWideMemo, ftWideMemo, ftWideMemo]);
 end;

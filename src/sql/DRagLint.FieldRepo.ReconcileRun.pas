@@ -86,6 +86,7 @@ function ApplyReconcilePicks(pRepo: TFDConnection; const pRepoPath: string; cons
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.DateUtils,
@@ -412,7 +413,7 @@ begin
   if StartsText(RC_FIELD_PROPS_PREFIX, pPick.Row.Prop) then
   begin
     VName := pPick.Row.Prop.Substring(Length(RC_FIELD_PROPS_PREFIX));
-    VProps := VarToStrDef(pRepo.ExecSQLScalar('SELECT "FIELD_PROPS" FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T ' +
+    VProps := VarToStrDef(ScalarWide(pRepo, 'SELECT "FIELD_PROPS" FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T ' +
       'AND "FIELD_NAME" = :F', [pPick.Row.TableName, pPick.Row.FieldName]), '');
     VProps := RcMergeFieldProp(VProps, VName, pPick.Value, pPick.Remove);
     VQuery := Format(SQL_UPDATE_FIELD, [COL_FIELD_PROPS]);

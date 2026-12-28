@@ -8,7 +8,7 @@ REM             and measurements; the default (no argument) is unchanged. -NoSta
 setlocal
 set NOSTAGE=
 if /I "%~1"=="-NoStage" set NOSTAGE=1
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+set RSVARS="%~dp0rsvars64.bat"
 call %RSVARS%
 if errorlevel 1 exit /b 1
 

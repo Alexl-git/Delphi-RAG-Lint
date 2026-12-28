@@ -145,7 +145,7 @@ begin
     var Utf8: TEncoding:= TUTF8Encoding.Create(False);
     try
       TFile.WriteAllBytes(Fx.P('uCols.pas'), Utf8.GetBytes(PasText));
-      var DfmText: string:= 'object Form1: TForm1'#13#10'  Caption = ''' + C4 + C3 + C2 + ''''#13#10'  object Button1: TButton'#13#10'    Caption = ''' + C4 + ''' @@@'#13#10'  end'#13#10'end'#13#10;
+      var DfmText: string:= 'object Form1: TForm1'#13#10'  Caption = ''' + C4 + C3 + C2 + ''''#13#10'  object Button1: TEdit'#13#10'    Caption = ''' + C4 + ''' @@@'#13#10'  end'#13#10'end'#13#10;
       TFile.WriteAllBytes(Fx.P('uCols.dfm'), Utf8.GetBytes(DfmText));
       var Idx: string:= TT3.Go(Fx, ['index', Fx.Work, '--db', Fx.P('cols.sqlite')], True).Both;
       var PasF: TArray<TColFind>:= LintJ(Fx, 'uCols.pas', ['--full-rules']);

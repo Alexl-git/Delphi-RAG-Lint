@@ -1,7 +1,7 @@
 @echo off
 REM v1.62 SHUTDOWN-AV: build the teardown probe package, its runtime-package host and the JoinOrPin tests (Win32, like bds.exe) from THIS checkout.
 REM Usage: _build_teardown_tests_local.bat [outdir]
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\teardown"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

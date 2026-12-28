@@ -89,6 +89,7 @@ function PrimaryKey(pRepo: TFDConnection; const pTable: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Schema;
@@ -137,7 +138,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_FIELD_LEN, [pTable, pColumn]);
+    OpenWide(VQuery, SQL_FIELD_LEN, [pTable, pColumn]);
     if VQuery.Eof then
       Exit;
     if not VQuery.Fields[0].IsNull then
@@ -159,7 +160,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_PK, [pTable]);
+    OpenWide(VQuery, SQL_PK, [pTable]);
     while not VQuery.Eof do
     begin
       Result := Result + [VQuery.Fields[0].AsString];

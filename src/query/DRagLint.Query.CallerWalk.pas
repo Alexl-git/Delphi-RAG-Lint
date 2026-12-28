@@ -2,8 +2,8 @@ unit DRagLint.Query.CallerWalk;
 
 /// <summary>The walk UP the callers of a set of symbols, one hop at a time, and the DUnitX test methods of an index.</summary>
 /// <remarks>Shared by the `tested-by` chart and the callers view, so that both name the same tests. Reads call_edges and
-/// refs.enclosing_symbol_id only; an interface dispatch, an unresolved call and (2.11) a call that could mean several routines
-/// is not followed.</remarks>
+/// refs.enclosing_symbol_id only; an interface dispatch, an unresolved call or a call whose target the index is not sure of
+/// (confidence ambiguous) is not followed: what the walk names is proved.</remarks>
 
 interface
 
@@ -83,8 +83,8 @@ begin
         var Count:= Length(Frontier) - First;
         if Count > IDS_PER_QUERY then
           Count:= IDS_PER_QUERY;
-        Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges ce JOIN refs r ON r.id = ce.ref_id WHERE ce.confidence <> ''ambiguous'' AND ce.target_symbol_id IN (' +
-          IdList(Frontier, First, Count) + ') AND r.enclosing_symbol_id IS NOT NULL ORDER BY r.enclosing_symbol_id';
+        Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges ce JOIN refs r ON r.id = ce.ref_id WHERE ce.target_symbol_id IN (' +
+          IdList(Frontier, First, Count) + ') AND ce.confidence = ''certain'' AND r.enclosing_symbol_id IS NOT NULL ORDER BY r.enclosing_symbol_id';
         Q.Open;  // dl:ok query-in-loop@225d -- REVIEWED 2026-12-25 CALLVIEW28: a walk level by level: each query needs the ids that the one before it found
         while not Q.Eof do
         begin

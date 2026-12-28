@@ -100,8 +100,9 @@ begin
   var Dot: string:= TT17H3.DotText(FFx.P('m1'), ANY_DOT);
   Assert.Contains(Dot, FLOW_HEAD);
   Assert.Contains(Dot, 'TITLE="[01] BINDS edtStatus');
-  Assert.Contains(Dot, 'TITLE="[02] STOPS ');
-  Assert.Contains(Dot, 'n1 -> n2 [id="e2"');
+  Assert.Contains(Dot, 'TITLE="[02] SETS FJData.dsOrders.DataSet ');
+  Assert.Contains(Dot, 'STOPS no call of qryOrders.Open ');
+  Assert.Contains(Dot, 'n1 -> n2 [id=');
 end;
 
 procedure TDLTV169ChartsTailModeTest.M2_DefaultIsTheFullChart;
@@ -120,7 +121,7 @@ var
 begin
   Assert.AreEqual(0, Ask('m3a', '', Text), Text);
   Assert.AreEqual(0, Ask('m3b', DATA_FLOW, Text), Text);
-  Assert.Contains(TraceOf('m3a'), '[02] STOPS ');
+  Assert.Contains(TraceOf('m3a'), '[08] WRITES ORDERS.STATUS ');
   Assert.AreEqual(TraceOf('m3a'), TraceOf('m3b'), 'numbered rows');
 end;
 

@@ -130,6 +130,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.Character
   , System.IOUtils
   , DRagLint.Core.DirWalk
@@ -865,7 +866,8 @@ begin
             InExcluded:= CodeLocationOutsideDialog(Content, Parens) or DiagnosticAssignment(AssignTarget, Content);
             for var LItem in Parens do
               if ExcludedCallee(LItem, ProgErr) then InExcluded:= True;
-            if not InExcluded then
+            { 2.11: a branch that this build leaves out shows nobody a text }
+            if not InExcluded and (TAstParseCache.InactiveText(AFilePath, StartLine, StartLine) = '') then
             begin
               Snippet:= Copy(Content, 1, CSNIPPET_MAX);
               Pending.Add(MakeFinding('hardcoded-string', AFilePath, StartLine, StartCol,

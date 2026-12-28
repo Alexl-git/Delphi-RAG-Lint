@@ -41,6 +41,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Sql.WideBind in '..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.DbProvider in '..\..\src\sql\DRagLint.FieldRepo.DbProvider.pas',
   DRagLint.FieldRepo.DbProviderFb in '..\..\src\sql\DRagLint.FieldRepo.DbProviderFb.pas',

@@ -19,9 +19,11 @@ uses
   DLB.TestXml in 'DLB.TestXml.pas',
   DLB.Checks in 'DLB.Checks.pas',
   DLB.Engine in 'DLB.Engine.pas',
+  DLB.SelfCheck in 'DLB.SelfCheck.pas',
   DLB.Build in 'DLB.Build.pas',
   DLB.Programs in 'DLB.Programs.pas',
   DLB.Prepare in 'DLB.Prepare.pas',
+  DLB.Plan in 'DLB.Plan.pas',
   DLB.Tester in 'DLB.Tester.pas',
   DLB.Battery in 'DLB.Battery.pas',
   DLB.Cli in 'DLB.Cli.pas',
@@ -31,6 +33,8 @@ uses
   DLT.Parity.Core in '..\areas\parity\DLT.Parity.Core.pas',
   DLB.Parity in 'DLB.Parity.pas',
   DLT.UnitLists in '..\common\DLT.UnitLists.pas',
+  DLT.JobAtoms in '..\common\DLT.JobAtoms.pas',
+  DLT.Compiler in '..\common\DLT.Compiler.pas',
   DLT.Paths in '..\common\DLT.Paths.pas';
 
 const

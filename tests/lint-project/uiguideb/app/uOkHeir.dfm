@@ -1,0 +1,2 @@
+inherited OkHeir: TOkHeir
+end

@@ -65,4 +65,12 @@ object GreyForm: TGreyForm
     Font.Name = 'Tahoma'
     ParentFont = False
   end
+  object OkWhiteList: TComboBox
+    Left = 208
+    Top = 8
+    Width = 120
+    Height = 21
+    Style = csDropDownList
+    Color = clWhite
+  end
 end

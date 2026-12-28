@@ -1850,8 +1850,8 @@ begin
   finally
     Ev.Free;
   end;
-  if Length(Events) = 0 then
-    Exit;
+  if not TArray.Contains<string>(Events, ON_CALC_FIELDS) then
+    Events:= Events + [ON_CALC_FIELDS]; { the form file can wire it where no line of code does }
   var Wl:= FResolver.EventWiring(pDs, Events);
   TStable.Sort<TEventWiring>(Wl, function(const pA, pB: TEventWiring): Integer
     begin
@@ -1866,7 +1866,7 @@ begin
     Wi.Event:= W.Event;
     Wi.Line:= W.Line;
     Wi.Handler:= W.Handler;
-    Wi.WirePath:= pDs.FileName;
+    Wi.WirePath:= W.Path;
     Wi.H:= ReadHandler(W);
   end;
 end;

@@ -45,10 +45,10 @@ uses
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.Generics.Collections, System.Generics.Defaults,
   System.RegularExpressions,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.Source,
-  DRagLint.Charts.Sql, DRagLint.Charts.Chain, DRagLint.Charts.Tools, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Shim,
+  DRagLint.Charts.Sql, DRagLint.Charts.Chain, DRagLint.Charts.FormData, DRagLint.Charts.Tools, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Shim,
   DRagLint.Charts.Trace.Anchor, // dl:unit DRagLint.Charts.Trace.Anchor accepted -- RT_EVENTS, the write events, travel with the wiring reader and the anchor result this unit already uses
   DRagLint.Charts.Trace.Calc, // dl:unit DRagLint.Charts.Trace.Calc accepted -- CALC_KIND_CALCULATED travels with the calc decision (TCalcInfo) this unit reads
-  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow;
+  DRagLint.Charts.Trace.Walk, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow, DRagLint.Charts.Trace.Branches;
 
 const
   { Emit-RoundTrip.ps1:53 -BoundaryPattern, split on '|' into one LIKE per part (RT7) }
@@ -87,6 +87,11 @@ const
   NOTE_OTHER_WIRING = 'another wiring on the same dataset';
   NOTE_OTHER_ROUTE = 'another fill route';
   NOTE_FILL_CALL = 'the fill call carrying the table literal';
+  NOTE_LOADER = 'the routine that fills the dataset from a stream';
+  NOTE_NO_BOUNDARY = 'no process boundary: this program writes to the database itself';
+  TIERS_ONE_PROGRAM = 'program -> database';
+  { datasets that hold their rows in memory only: a Post does not reach a database }
+  MEMORY_DATASET_RX = '(?i)MemTable|MemData|MemoryTable|ClientDataSet|VirtualTable|VirtualData';
   NOTE_HANDLER_NAMED = 'handler named on the wiring line';
   NOTE_FROM_SERVER = 'server index';
   NOTE_FROM_CLIENT = 'client index';
@@ -168,6 +173,7 @@ type
     FWrite     : Integer;
     FRead      : Integer;
     FAlso      : Integer;
+    FOneIndex  : Boolean;
     procedure RemoveOutputs;
     procedure CheckSqlIndex;
     function Regenerate(const pFor: string): string;
@@ -179,6 +185,14 @@ type
     function BackStep(pXing: TTraceItem; pSrv: TServerHandling; const pNote: string): TTraceItem;
     class procedure PlaceServerItems(pSrv: TServerHandling; pSec: TTraceSection); static;
     procedure WalkWrite;
+    function IsDirectDataSet: Boolean;
+    function IsCached: Boolean;
+    function DataSetCalls(const pName: string): TArray<TTraceItem>;
+    function ColumnStep(const pVerb, pNote: string): TTraceItem;
+    function WriteWithoutBoundary(pClient: TObjectList<TTraceItem>): Boolean;
+    function ReadWithoutBoundary: Boolean;
+    function ClientData: TFunc<TTraceItem, Boolean>;
+    function ServerData(pAfter: TTraceItem; pSave: Boolean): TFunc<TTraceItem, Boolean>;
     procedure WriteThroughCrossing(pClient: TObjectList<TTraceItem>; pXi: Integer);
     procedure WalkRead(pRoutes: TObjectList<TFillRoute>);
     procedure ReadThroughRoute(pRoute: TFillRoute);
@@ -245,6 +259,7 @@ begin
   FCliDb:= pArgs.GuardedDb;
   FSrvDb:= CloneDb(pArgs.ServerDbPath, pArgs.CloneRoot, Note);
   FSqlDb:= CloneDb(pArgs.SqlDbPath, pArgs.CloneRoot, Note);
+  FOneIndex:= SameText(FSrvDb, FCliDb);
   FCli:= TChartsIndex.Create(FCliDb);
   FCliReader:= TSourceReader.Create(FCli);
   FSrv:= TChartsIndex.Create(FSrvDb);
@@ -297,15 +312,15 @@ end;
 { PS :88-89 }
 procedure TRoundTripRun.CheckSqlIndex;
 begin
-  if Length(FCatalog.TableSet.Names) = 0 then
+  if (Length(FCatalog.TableSet.Names) = 0) and not SameText(FSqlDb, FCliDb) then
     raise EChartsQuestion.CreateFmt('round-trip: %s is not a SQL index (0 sql_table symbols) -- -SqlDbPath takes the SQL-script clone', [FSqlDb]);
 end;
 
 { PS :105: the command that traces a target on these three indexes at this depth }
 function TRoundTripRun.Regenerate(const pFor: string): string;
 begin
-  Result:= Format('drag-lint ask round-trip --target "%s" --db "%s" --server-db "%s" --sql-db "%s" --depth %d',
-    [pFor, FCliDb, FSrvDb, FSqlDb, FDepth]);
+  Result:= Format('drag-lint ask round-trip --target "%s" --db "%s"%s%s --depth %d', [pFor, FCliDb,
+    if FOneIndex then '' else Format(' --server-db "%s"', [FSrvDb]), if SameText(FSqlDb, FCliDb) then '' else Format(' --sql-db "%s"', [FSqlDb]), FDepth]);
 end;
 
 { PS :93-99: each index's own last-indexed stamp, in the order the INDEX line names them }
@@ -343,7 +358,10 @@ begin
       end);
   var Title:= if HasCalc then Format(TITLE_CALCULATED, [FTarget]) else if FAnchor.Stop <> '' then Format(TITLE_CANNOT, [FTarget])
     else Format(TITLE_REACHES, [FName, FTarget]);
-  FTrace:= NewTrace(FName, Title, FTarget, Format('%s + %s + SQL', [FCliName, FSrvName]), AsOf, Regenerate(FTarget), TIERS);
+  var Indexes:= if FOneIndex then FCliName else Format('%s + %s', [FCliName, FSrvName]);
+  if not SameText(FSqlDb, FCliDb) then
+    Indexes:= Indexes + ' + SQL';
+  FTrace:= NewTrace(FName, Title, FTarget, Indexes, AsOf, Regenerate(FTarget), TIERS);
   FSecA:= AddTraceSection(FTrace, SEC_ANCHOR);
   var StopAnchor:= if (FAnchor.StopAnchor <> '') and not SameText(FAnchor.StopAnchor, UNKNOWN_ANCHOR) then FAnchor.StopAnchor
     else if FAnchor.Items.Count > 0 then FAnchor.Items.Last.Anchor else NO_ANCHOR;
@@ -449,6 +467,8 @@ begin
   FWiring:= FResolver.EventWiring(Ds);
   if Length(FWiring) = 0 then
   begin
+    if WriteWithoutBoundary(nil) then
+      Exit;
     FWStop:= NewTraceStep(KIND_STOPS, Format('no %s handler is wired on %s in %s', [string.Join('/', RT_EVENTS), Ds.Name, UnitNameOf(Ds.FileName)]),
       TraceAnchorText(Ds.FileName, Ds.Line), '', '', '', ASK_E3);
     FSecW.Items.Add(FWStop);
@@ -457,7 +477,7 @@ begin
     Exit;
   end;
   var W0:= FWiring[0];
-  FSecW.Items.Add(NewTraceStep(KIND_STEP, Format('FIRES %s.%s -> %s', [Ds.Name, W0.Event, W0.Handler]), TraceAnchorText(Ds.FileName, W0.Line),
+  FSecW.Items.Add(NewTraceStep(KIND_STEP, Format('FIRES %s.%s -> %s', [Ds.Name, W0.Event, W0.Handler]), TraceAnchorText(W0.Path, W0.Line),
     W0.Grade, W0.Routine, NOTE_HANDLER_NAMED, ASK_E3));
   var Visited:= TDictionary<Integer, Byte>.Create;
   var Client:= TObjectList<TTraceItem>.Create;
@@ -466,7 +486,7 @@ begin
     try
       { the handler runs ON the event -- the routine that wires it (Create) does not call it }
       var Entry:= NewTraceStep(KIND_STEP, 'CALLS ' + W0.HandlerShort, TraceAnchorText(W0.HandlerPath, W0.HandlerImpl), '', '',
-        Format('on %s.%s, wired at :%d in %s', [Ds.Name, W0.Event, W0.Line, W0.Routine]));
+        Format('on %s.%s, wired at :%d in %s', [Ds.Name, W0.Event, W0.Line, if W0.Routine <> '' then W0.Routine else 'the form file']));
       for var C in Sub.Conds do
         Entry.Children.Add(C);
       Disown(Sub.Conds);
@@ -484,7 +504,9 @@ begin
         Xi:= K;
         Break;
       end;
-    if Xi < 0 then
+    if (Xi < 0) and WriteWithoutBoundary(Client) then
+      { every step was taken over }
+    else if Xi < 0 then
     begin
       for var I in Client do
         FSecW.Items.Add(I);
@@ -505,24 +527,193 @@ begin
   { the other wirings converge on the same sender: ALSO }
   for var K:= 1 to High(FWiring) do
     FAlsoRows.Add(NewTraceStep(KIND_STEP, Format('FIRES %s.%s -> %s', [Ds.Name, FWiring[K].Event, FWiring[K].Handler]),
-      TraceAnchorText(Ds.FileName, FWiring[K].Line), FWiring[K].Grade, FWiring[K].Routine, NOTE_OTHER_WIRING, ASK_E3));
+      TraceAnchorText(FWiring[K].Path, FWiring[K].Line), FWiring[K].Grade, FWiring[K].Routine, NOTE_OTHER_WIRING, ASK_E3));
   { one OMITS disclosure per section, whichever routines the walk left them in }
   for var Sec in [FSecW, FSecS, FSecD, FSecR] do
     FWalker.MergeTraceOmits(Sec);
   FWrite:= FSecW.Items.Count + FSecS.Items.Count + FSecD.Items.Count + FSecR.Items.Count;
 end;
 
+{ ---- a program that talks to its database itself ---- }
+
+{ a query or table component writes its row to the database; a dataset in memory does not }
+function TRoundTripRun.IsDirectDataSet: Boolean;
+begin
+  Result:= not TRegEx.IsMatch(FAnchor.DataSet.TypeName, MEMORY_DATASET_RX);
+end;
+
+{ CachedUpdates is set, in the form file or by a line of code: a Post stays in memory until ApplyUpdates }
+function TRoundTripRun.IsCached: Boolean;
+begin
+  var Form: TFormDfm;
+  var Obj:= FResolver.DesignerOf(FAnchor.DataSet, Form);
+  Result:= (Obj <> nil) and SameText(Obj.Value('CachedUpdates'), 'True');
+  Form.Free;
+  if Result then
+    Exit;
+  var Rows:= FCli.Query(Format('SELECT start_line AS line FROM refs WHERE file_id = %d AND name_text = ''CachedUpdates'' AND receiver_text IN ' +
+    '(''%s'', ''Self.%1:s'')', [FAnchor.DataSet.Fid, TChartsIndex.SqlText(FAnchor.DataSet.Name)]));
+  try
+    for var R in Rows do
+      if TRegEx.IsMatch(FWalker.TraceSource(tsClient, FAnchor.DataSet.FileName).Stripped[R.I('line') - 1], '(?i)CachedUpdates\s*:=\s*True') then  // dl:ok regex-created-in-loop@c646 -- a dataset has one or two such lines
+        Exit(True);
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ where the program calls pName of the anchor dataset: in its own unit by its name, elsewhere through its owner (matched by name) }
+function TRoundTripRun.DataSetCalls(const pName: string): TArray<TTraceItem>;
+begin
+  Result:= [];
+  var Ds:= FAnchor.DataSet;
+  var Rows:= FCli.AllRows(Format('SELECT r.id AS rid, r.start_line AS line, r.file_id AS fid, r.receiver_text AS recv, f.path AS path, ' +
+    'e.qualified_name AS q FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id WHERE ' +
+    'r.kind IN (''call'', ''member-access'') AND r.name_text = ''%s'' AND ((r.file_id = %d AND r.receiver_text IN (''%s'', ''Self.%2:s'')) ' +
+    'OR (r.file_id <> %1:d AND r.receiver_text LIKE ''%%_.%2:s''))', [pName, Ds.Fid, TChartsIndex.SqlText(Ds.Name)]), 'r.start_line, r.id');
+  try
+    var Seen: TArray<string>:= [];
+    for var R in Rows do
+    begin
+      var At:= TraceAnchorText(R.S('path'), R.I('line'));
+      if TArray.Contains<string>(Seen, At) then
+        Continue;
+      Seen:= Seen + [At];
+      var Verb:= if SameText(pName, 'Open') then 'RUNS' else 'APPLIES';
+      Result:= Result + [NewTraceStep(KIND_STEP, Format('%s %s.%s', [Verb, R.S('recv'), pName]), At,
+        if R.I('fid') = Ds.Fid then '' else 'by name', if R.S('q') <> '' then ShortName(R.S('q'), UnitNameOf(R.S('path'))) else '')];
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ the column step of the DATABASE part, at the place where the anchor read the column }
+function TRoundTripRun.ColumnStep(const pVerb, pNote: string): TTraceItem;
+begin
+  Result:= NewTraceStep(KIND_STEP, pVerb + ' ' + FAnchor.TableColumn, FSecA.Items.Last.Anchor, 'inferred', '', pNote);
+end;
+
+{ The way there of a program that writes to the database itself: the handler's steps when there is a handler, then the write.
+  pClient: the walked steps, nil without a handler; they are taken over when the result is True. }
+function TRoundTripRun.WriteWithoutBoundary(pClient: TObjectList<TTraceItem>): Boolean;
+begin
+  var Ds:= FAnchor.DataSet;
+  var Applied: TTraceItem:= nil;
+  var Executed: TTraceItem:= nil;
+  if pClient <> nil then
+    for var I in pClient do
+      if (Applied = nil) and TRegEx.IsMatch(I.Text, '(?i)^APPLIES (\S+\.)?' + TRegEx.Escape(Ds.Name) + '\.ApplyUpdates\b') then
+        Applied:= I
+      else if (Executed = nil) and TRegEx.IsMatch(I.Text, '(?i)^RUNS \S+\.ExecSQL\b') then  // dl:ok regex-created-in-loop@3f81 -- the steps of one report
+        Executed:= I;
+  var Direct:= IsDirectDataSet;
+  Result:= Direct or (FOneIndex and ((Applied <> nil) or (Executed <> nil)));
+  if not Result then
+    Exit;
+  FTrace.Tiers:= TIERS_ONE_PROGRAM;
+  if pClient <> nil then
+  begin
+    FindSideBranches(pClient.ToArray, ClientData());
+    for var I in pClient do
+      FSecW.Items.Add(I);
+    Disown(pClient);
+  end
+  else
+    FSecW.Items.Add(NewTraceStep(KIND_STEP, Format('RUNS %s.Post', [Ds.Name]), TraceAnchorText(Ds.FileName, Ds.Line), '', '',
+      'no write handler is wired on it, a Post writes the row'));
+  FSecS.Note:= NOTE_NO_BOUNDARY;
+  FSecR.Note:= NOTE_NO_BOUNDARY;
+  if (Applied = nil) and Direct and IsCached then
+  begin
+    var Calls:= DataSetCalls('ApplyUpdates');
+    for var C in Calls do
+      FSecW.Items.Add(C);
+    if Length(Calls) = 0 then
+    begin
+      FWStop:= NewTraceStep(KIND_STOPS, Format('%s keeps its changes in memory (CachedUpdates) and no %0:s.ApplyUpdates was found in this index',
+        [Ds.Name]), TraceAnchorText(Ds.FileName, Ds.Line));
+      FSecW.Items.Add(FWStop);
+      AddNotWalked(FSecD, FWStop, DIR_WRITE);
+      Exit;
+    end;
+    Applied:= Calls[0];
+  end;
+  var How:= if Applied <> nil then Format('by %s at %s', [TRegEx.Replace(Applied.Text, '^APPLIES ', ''), Applied.Anchor])
+    else if Direct then Format('by the Post of %s itself', [Ds.Name])
+    else Format('by the statement run at %s', [Executed.Anchor]);
+  FSecD.Items.Add(ColumnStep('WRITES', How));
+end;
+
+{ the way back of such a program: the lines that open the dataset }
+function TRoundTripRun.ReadWithoutBoundary: Boolean;
+begin
+  Result:= IsDirectDataSet;
+  if not Result then
+    Exit;
+  var Ds:= FAnchor.DataSet;
+  var Opens:= DataSetCalls('Open');
+  for var O in Opens do
+    FSecRd.Items.Add(O);
+  if Length(Opens) = 0 then
+  begin
+    var Form: TFormDfm;
+    var Obj:= FResolver.DesignerOf(Ds, Form);
+    try
+      if (Obj <> nil) and SameText(Obj.Value('Active'), 'True') then
+        FSecRd.Items.Add(NewTraceStep(KIND_STEP, Format('LOADS %s', [Ds.Name]), TraceAnchorText(Form.Path, DfmPropertyLine(FCli, Form, Obj, 'Active')),
+          '', '', 'open in the form file (Active)'))
+      else
+      begin
+        FRStop:= NewTraceStep(KIND_STOPS, Format('no call of %s.Open was found in this index', [Ds.Name]), TraceAnchorText(Ds.FileName, Ds.Line));
+        FSecRd.Items.Add(FRStop);
+        Exit;
+      end;
+    finally
+      Form.Free;
+    end;
+  end;
+  var Back:= ColumnStep('READS', Format('by the query of %s', [Ds.Name]));
+  Back.Actor:= ACTOR_DATABASE;
+  FSecRd.Items.Add(Back);
+end;
+
+{ ---- which steps move the data of the request ---- }
+
+{ on the client: the crossing, the answer, and everything done to the traced dataset }
+function TRoundTripRun.ClientData: TFunc<TTraceItem, Boolean>;
+begin
+  var OfDataSet:= '(?i)^(SENDS|RECEIVES) rsp|^\w+ (Self\.)?' + TRegEx.Escape(FAnchor.DataSet.Name) + '\.|^RUNS (\S+\.)?ExecSQL\b';
+  Result:= function(pItem: TTraceItem): Boolean
+    begin
+      Result:= (pItem.Kind = KIND_CROSSES) or TRegEx.IsMatch(pItem.Text, OfDataSet);
+    end;
+end;
+
+{ on the server: the answer, the statement for the table, and for a save every statement and stream; pAfter: the step that runs the query }
+function TRoundTripRun.ServerData(pAfter: TTraceItem; pSave: Boolean): TFunc<TTraceItem, Boolean>;
+begin
+  var Moves:= '(?i)^SENDS rsp|^(READS|WRITES)\b.*\b' + TRegEx.Escape(FAnchor.Table) + '\b'
+    + (if pSave then '|^(APPLIES|DESERIALIZES|SERIALIZES) |^RUNS (\S+\.)?(ExecSQL|Execute)\b' else '');
+  Result:= function(pItem: TTraceItem): Boolean
+    begin
+      Result:= (pItem = pAfter) or TRegEx.IsMatch(pItem.Text, Moves);
+    end;
+end;
+
 { PS :192-214: the client items to the crossing, the server on its own index, the database, the response and the rest }
 procedure TRoundTripRun.WriteThroughCrossing(pClient: TObjectList<TTraceItem>; pXi: Integer);
 begin
+  FindSideBranches(pClient.ToArray, ClientData());
   var Xing:= pClient[pXi];
   for var K:= 0 to pXi do
     FSecW.Items.Add(pClient[K]);
   Disown(pClient, pXi + 1);
-  var Srv:= FWalker.ServerHandling(Xing.Command, FCtx, FDepth);
+  var Srv:= FWalker.ServerHandling(Xing.Command, FCtx, FDepth, Xing.Anchor);
   try
     if Srv.HasContract then
       Xing.Children.Add(NewTraceFacet(FACET_CONTRACT, Srv.ContractText, Srv.ContractAnchor, NOTE_FAR_SIDE));
+    FindSideBranches(Srv.Items.ToArray, ServerData(nil, True));
     PlaceServerItems(Srv, FSecS);
     { only below a server handler that was walked: a list holding just the server's STOPS has no statement to name }
     if Srv.Walked then
@@ -556,7 +747,9 @@ end;
 procedure TRoundTripRun.WalkRead(pRoutes: TObjectList<TFillRoute>);
 begin
   var Ds:= FAnchor.DataSet;
-  if pRoutes.Count = 0 then
+  if (pRoutes.Count = 0) and ReadWithoutBoundary then
+    { the program opens the dataset itself }
+  else if pRoutes.Count = 0 then
   begin
     FRStop:= NewTraceStep(KIND_STOPS, TraceStopText(Format('no bound call on a line naming ''%s'' beside %s in %s reaches a transport call ' +
       'carrying a protocol constant within %d call levels', [FAnchor.Table, Ds.Name, UnitNameOf(Ds.FileName), FDepth])),
@@ -572,7 +765,7 @@ procedure TRoundTripRun.ReadThroughRoute(pRoute: TFillRoute);
 begin
   var Ds:= FAnchor.DataSet;
   FSecRd.Items.Add(NewTraceStep(KIND_STEP, Format('LOADS %s VIA %s%s', [Ds.Name, pRoute.TargetShort, pRoute.Lits]),
-    TraceAnchorText(Ds.FileName, pRoute.Line), '', pRoute.Routine, NOTE_FILL_CALL));
+    TraceAnchorText(Ds.FileName, pRoute.Line), '', pRoute.Routine, if pRoute.Loader then NOTE_LOADER else NOTE_FILL_CALL));
   var Entry:= NewTraceStep(KIND_STEP, 'CALLS ' + pRoute.TargetShort + pRoute.Lits, TraceAnchorText(pRoute.TargetPath, pRoute.TargetImpl), '',
     pRoute.Routine, Format('from :%d', [pRoute.Line]));
   for var C in pRoute.Walk.Conds do
@@ -591,12 +784,13 @@ begin
         Xi:= K;
         Break;
       end;
+    FindSideBranches(Ri.ToArray, ClientData());
     var Xr:= Ri[Xi];
     for var K:= 0 to Xi do
       FSecRd.Items.Add(Ri[K]);
     Disown(Ri, Xi + 1);
     { the far side on the SERVER index, then its DATABASE facts, still on the SERVER index (AC-9) }
-    var Srv:= FWalker.ServerHandling(Xr.Command, pRoute.Ctx, FDepth);
+    var Srv:= FWalker.ServerHandling(Xr.Command, pRoute.Ctx, FDepth, Xr.Anchor);
     try
       if Srv.HasContract then
         Xr.Children.Add(NewTraceFacet(FACET_CONTRACT, Srv.ContractText, Srv.ContractAnchor, NOTE_FAR_SIDE));
@@ -610,6 +804,7 @@ begin
         if Db <> nil then
           for var I in Db.Items do
             I.Actor:= ACTOR_DATABASE;
+        FindSideBranches(Srv.Items.ToArray, ServerData(if Db <> nil then Db.After else nil, False));
         { the DATABASE steps stand right after the SERVER step that RUNS the query (the stop's After), in source order }
         var DbPlaced:= False;
         for var I in Srv.Items do
@@ -835,6 +1030,9 @@ begin
     TMetaField.Str('OnDbProof', Format('%d/%d', [FWalker.FilesCount(tsClient), FWalker.FilesCount(tsServer)])),
     TMetaField.Int('ClickTargets', pClickTargets), TMetaField.Int('Expected', pClickTargets),
     TMetaField.Bool('AllClickable', pAllClickable)];
+  var Conditional, Side, LeftOut: TArray<string>;
+  BranchLines(FTrace, Conditional, Side, LeftOut);
+  Result:= Result + [TMetaField.StrList('Conditional', Conditional), TMetaField.StrList('SideBranches', Side), TMetaField.StrList('LeftOut', LeftOut)];
 end;
 
 { the picture --mode asks for, drawn from the written bytes pText; pFields: the data-flow view's own counts, none for the full chart }
@@ -892,6 +1090,7 @@ begin
     end;
   end;
   WriteNotesAndTitle;
+  WriteBranchMarks(FTrace);
   var Text:= WriteFormA(FTrace);
   var TracePath:= TPath.Combine(FOutDir, FBase + TRACE_EXT);
   var Paths:= AnchorPathsOf(Text);
@@ -952,7 +1151,7 @@ begin
   { New-DiagramArtifact refuses before the PS emitter is reached }
   if (pArgs.ServerDbPath = '') or (pArgs.SqlDbPath = '') then
     raise EChartsQuestion.Create('round-trip needs -ServerDbPath (the SERVER clone) and -SqlDbPath (the SQL-script clone); ' +
-      '-DbPath is the CLIENT clone');
+      '-DbPath is the CLIENT clone; a program without a server of its own names the same index for all three');
   var Run:= TRoundTripRun.Create(pArgs, pOutDir);
   try
     Result:= Run.Emit;

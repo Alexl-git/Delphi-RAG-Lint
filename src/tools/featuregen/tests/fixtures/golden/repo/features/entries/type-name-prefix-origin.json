@@ -142,7 +142,7 @@
   "pitfalls": ["lint `<file>` is a strict SUBSET: project-wide rules can only fire in lint-all."],
   "lastVerified": {
     "date": "2026-10-17",
-    "by": "alexanderl",
+    "by": "ENGINE",
     "build": "1.31.4-alpha"
   }
 }

@@ -29,6 +29,7 @@ uses
   FireDAC.DApt,
   FireDAC.Comp.DataSet,
   FireDAC.Comp.Client,
+  DRagLint.Sql.WideBind in '..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.FieldUsage in '..\..\src\sql\DRagLint.FieldRepo.FieldUsage.pas';
 
 var

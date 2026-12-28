@@ -43,7 +43,7 @@ uses
 
 const
   CRule = 'index-possibly-out-of-range';
-  { main 1b1b81e96 needs 52-55 s for the 300-line routine on ALEX10 (median of 3: 54.8 s); BOUNDPERF25 12-14 s (12.9 s) }
+  { main 1b1b81e96 needs 52-55 s for the 300-line routine on the test machine (median of 3: 54.8 s); BOUNDPERF25 12-14 s (12.9 s) }
   CBoundMs = 30_000;
   CBigLines = 300;
   CMixed: TArray<string> = [

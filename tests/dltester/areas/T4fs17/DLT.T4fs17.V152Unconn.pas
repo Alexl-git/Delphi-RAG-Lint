@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.StrUtils,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -48,6 +49,7 @@ const
   HhTwins: array[0..5] of string = ('btnHhBoundClick', 'hhAssignedClick', 'hhCalledClick', 'edtHhExitExit', 'FormCreate', 'DoHhWork');
   RuleUc = 'unconnected-control';
   RuleHh = 'hanging-handler';
+  UcRules = RuleUc + ',command-does-nothing';  { 2.11: buttons and menu items have a rule of their own }
   CatalogIds: array[0..1] of string = (RuleUc, RuleHh);
   UcExact = 8;
   HhExact = 2;
@@ -73,7 +75,7 @@ function OfRule(const pFinds: TArray<TTwinFind>; const pRule: string): TArray<TT
 begin
   Result:= nil;
   for var F: TTwinFind in pFinds do
-    if SameText(F.Rule, pRule) then
+    if MatchText(F.Rule, pRule.Split([','])) then
       Result:= Result + [F];
 end;
 
@@ -130,7 +132,7 @@ begin
 
     // --- 2. single-unit fixtures (text evidence) ---
     var Uc: string:= TDLPaths.Repo('tests\lint\unconnected-control.pas');
-    var F: TArray<TTwinFind>:= Lint(Uc, RuleUc, ''); // dl:ok duplicate-code -- REVIEWED 2026-12-09 DTEST4F: the runner own uc and hh fixture blocks, transcribed 1:1
+    var F: TArray<TTwinFind>:= Lint(Uc, UcRules, ''); // dl:ok duplicate-code -- REVIEWED 2026-12-09 DTEST4F: the runner own uc and hh fixture blocks, transcribed 1:1
     for var N: string in UcHits do
       FRec.Add('uc hit ' + N, HasLine(F, LineOf(Uc, '^\s+' + N + '\s*:')));
     for var N: string in UcTwins do
@@ -151,7 +153,7 @@ begin
     FRec.Add('cross-unit index built', TFile.Exists(Db), Db);
     var Base: string:= Fx.P('XuBase.pas');
     var Child: string:= Fx.P('XuChild.pas');
-    var Fu: TArray<TTwinFind>:= Lint(Base, RuleUc, Db);
+    var Fu: TArray<TTwinFind>:= Lint(Base, UcRules, Db);
     var Fh: TArray<TTwinFind>:= Lint(Base, RuleHh, Db);
     FRec.Add('xu hit btnXuDead (index)', HasLine(Fu, LineOf(Base, '^\s+btnXuDead\s*:')));
     FRec.Add('xu hit btnXuHomonym (index, 1.68 G-69): XuOther uses ITS OWN btnXuHomonym, which no longer hides this one', HasLine(Fu, LineOf(Base, '^\s+btnXuHomonym\s*:')));
@@ -161,13 +163,13 @@ begin
     FRec.Add('xu xuChildBound silent: bound in XuChild.dfm (index)', not HasLine(Fh, LineOf(Base, '^procedure TXuBase\.xuChildBound\b')));
     FRec.Add('xu xuRemoteAssigned silent: assigned in XuUser (index)', not HasLine(Fh, LineOf(Base, '^procedure TXuBase\.xuRemoteAssigned\b')));
     FRec.Add('xu twin btnXuBoundClick silent (index)', not HasLine(Fh, LineOf(Base, '^procedure TXuBase\.btnXuBoundClick\b')));
-    var Fo: TArray<TTwinFind>:= Lint(Fx.P('XuOther.pas'), RuleUc, Db);
+    var Fo: TArray<TTwinFind>:= Lint(Fx.P('XuOther.pas'), UcRules, Db);
     FRec.Add('xu XuOther btnXuHomonym silent: its own code uses it (index)', Length(Fo) = 0, 'findings=' + IntToStr(Length(Fo)));
-    var Fc: TArray<TTwinFind>:= Lint(Child, RuleUc, Db);
+    var Fc: TArray<TTwinFind>:= Lint(Child, UcRules, Db);
     FRec.Add('xu child: inherited btnXuDead not reported again, btnXuChild bound', Length(Fc) = 0, 'findings=' + IntToStr(Length(Fc)));
 
     // --- 4. positive control: the same unit without the index ---
-    var Nu: TArray<TTwinFind>:= Lint(Base, RuleUc, '');
+    var Nu: TArray<TTwinFind>:= Lint(Base, UcRules, '');
     var Nh: TArray<TTwinFind>:= Lint(Base, RuleHh, '');
     FRec.Add('control: btnXuRemote fires without the index', HasLine(Nu, LineOf(Base, '^\s+btnXuRemote\s*:')));
     FRec.Add('control: xuChildBound fires without the index', HasLine(Nh, LineOf(Base, '^procedure TXuBase\.xuChildBound\b')));

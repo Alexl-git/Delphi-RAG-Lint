@@ -56,6 +56,7 @@ function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
@@ -98,7 +99,7 @@ begin
   try
     Q.Connection:= pRepo;
     Q.SQL.Text:= SQL_PK_COLUMNS;
-    Q.ParamByName('T').AsString:= pTable;
+    BindText(Q.ParamByName('T'), pTable);
     Q.Open;
     if Q.RecordCount = 1 then
       Result:= Trim(Q.Fields[0].AsString);

@@ -5,23 +5,30 @@ units: Vcl.Forms, Vcl.StdCtrls
 
 # unconnected-control
 
-A button without a handler or action does nothing when the user clicks it.
+The user ticks Whole words, and the search does not know it: no line of the program reads the box.
 
 ## Wrong
 
 ```pascal
 type
   TSearchForm = class(TForm)
-    FindButton: TButton;
+    WholeWordsBox: TCheckBox;
+  public
+    function FindOptions: string;
   end;
 
 {$R *.dfm}
+
+function TSearchForm.FindOptions: string;
+begin
+  Result := 'all';
+end;
 ```
 
 ```dfm
 object SearchForm: TSearchForm
-  object FindButton: TButton
-    Caption = 'Find'
+  object WholeWordsBox: TCheckBox
+    Caption = 'Whole words'
   end
 end
 ```
@@ -31,23 +38,25 @@ end
 ```pascal
 type
   TSearchForm = class(TForm)
-    FindButton: TButton;
-    procedure FindButtonClick(Sender: TObject);
+    WholeWordsBox: TCheckBox;
+  public
+    function FindOptions: string;
   end;
 
 {$R *.dfm}
 
-procedure TSearchForm.FindButtonClick(Sender: TObject);
+function TSearchForm.FindOptions: string;
 begin
-  Caption := 'searching';
+  Result := 'all';
+  if WholeWordsBox.Checked then
+    Result := 'whole words';
 end;
 ```
 
 ```dfm
 object SearchForm: TSearchForm
-  object FindButton: TButton
-    Caption = 'Find'
-    OnClick = FindButtonClick
+  object WholeWordsBox: TCheckBox
+    Caption = 'Whole words'
   end
 end
 ```

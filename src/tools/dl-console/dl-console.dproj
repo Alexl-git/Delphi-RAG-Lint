@@ -156,6 +156,8 @@
         </DCCReference>
         <DCCReference Include="..\..\common\DRagLint.UI.CmdHelp.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.DirWalk.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStart.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.EurekaLogStarted.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.JsonFile.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.StudioEnv.pas"/>

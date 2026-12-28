@@ -100,6 +100,7 @@ function UnboundPlacesOf(const pStore: ISymbolStore; const pName: string): Integ
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
@@ -129,7 +130,7 @@ end;
 
 function HasIndexTable(const pStore: ISymbolStore; const pName: string): Boolean;
 begin
-  var Found: Variant:= ConnectionOf(pStore).ExecSQLScalar('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n', [pName]);
+  var Found: Variant:= ScalarWide(ConnectionOf(pStore), 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n', [pName]);
   Result:= Found > 0;
 end;
 

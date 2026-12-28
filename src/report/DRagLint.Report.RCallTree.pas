@@ -29,6 +29,7 @@ type
     /// an access row without one. DotEdgeConfidence maps it to EXTRACTED / INFERRED + a score.</summary>
     Confidence: string;
     Callers : TArray<TRCallNode>;
+    CallRefs: TArray<Int64>;     // forward tree: refs.id of every call site in the parent that means this node; else empty
   end;
 
   /// <summary>Whole-tree totals.</summary>
@@ -234,9 +235,13 @@ var
         if E.TargetSymbolId <= 0 then Continue;
         if AOpts.CallsOnly and (E.EdgeKind <> '') then Continue;
         if SeenChild.ContainsKey(E.TargetSymbolId) then Continue; { dedup sibling edges }
+        var Sites: TArray<Int64> := [];
+        for var Other in Edges do
+          if (Other.TargetSymbolId = E.TargetSymbolId) and not (AOpts.CallsOnly and (Other.EdgeKind <> '')) then Sites := Sites + [Other.RefId];
         SeenChild.Add(E.TargetSymbolId, True);
         Kid := Expand(E.TargetSymbolId, ADepth - 1, ALevel + 1);
         Kid.Confidence := E.Confidence;
+        Kid.CallRefs := Sites;
         Kids.Add(Kid);
       end;
       Result.Callers := Kids.ToArray;

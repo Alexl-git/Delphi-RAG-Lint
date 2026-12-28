@@ -7,7 +7,7 @@ unit DLT.T4fs4.LspProxyNoticesGuard;
 /// -> one run for two opens, the notice names the failure and exit 3.</summary>
 /// <remarks>13 tests, 1:1 with the runner's Check lines (names kept). The marker is the TEST seam DRAGLINT_LSP_TEST_MARK_INCOMPLETE naming a
 /// FIXTURE db in the scratch folder; the re-index child is the seam DRAGLINT_LSP_REINDEX_EXE (a scratch .cmd that records its arguments),
-/// so no real DB is touched. Three live proxied sessions through DLT.LspProxy (piped, drained, job-scoped, 8 s bounded wait each, as the
+/// so no real DB is touched. Three live proxied sessions through DLT.LspProxy (piped, drained, job-scoped, each waits for its last notice, as the
 /// runner). The stub DelphiLSP is built once per tester run by DLT.LspProxy. Category t4fs4.</remarks>
 
 interface
@@ -61,7 +61,9 @@ const
   ID_OK5 = 'OK: showMessage "re-index in progress" exactly once';
   ID_FAIL1 = 'FAIL: exactly one run for two opens';
   ID_FAIL2 = 'FAIL: context notice names the failure and exit 3';
-  SESSION_WAIT_MS = 8000;
+  SESSION_WAIT_MS = 180000;
+  LOOK_MS = 250;
+  AFTER_MS = 4000;
   EXIT_WAIT_MS = 30000;
   INDEX_TIMEOUT_MS = 120000;
   NOTICE_PROGRESS = 're-index in progress';
@@ -107,10 +109,12 @@ type
     /// <summary>Indexes both fixture folders; True when both DBs exist.</summary>
     /// <returns>The verdict.</returns>
     function BuildIndexes: Boolean;
-    /// <summary>One live proxied session: pOpens didOpen frames, an 8 s bounded wait, then EOF.</summary>
+    procedure ReadFrames(const pOut: TBytes; var pSession: TNoticeSession);
+    /// <summary>One live proxied session: pOpens didOpen frames, the wait for the notices, AFTER_MS more for what must not come, then EOF.</summary>
     /// <param name="pOpens">How many didOpen frames to send.</param>
+    /// <param name="pDone">Whether these notices are all that is waited for.</param>
     /// <returns>What the client saw.</returns>
-    function Session(pOpens: Integer): TNoticeSession;
+    function Session(pOpens: Integer; const pDone: TFunc<TArray<string>, Boolean>): TNoticeSession;
     property Stub: string read FStub;
     property DbA: string read FDbA;
     property DbL: string read FDbL;
@@ -168,7 +172,29 @@ begin
   Result:= TFile.Exists(FDbA) and TFile.Exists(FDbL);
 end;
 
-function TNoticeCtx.Session(pOpens: Integer): TNoticeSession;
+{ What the client has got so far. }
+procedure TNoticeCtx.ReadFrames(const pOut: TBytes; var pSession: TNoticeSession);
+begin
+  pSession.Messages:= nil;
+  pSession.Notices:= nil;
+  for var F: TDLProxyFrame in TDLProxyWire.Split(pOut) do
+  begin
+    var V: TJSONValue:= TJSONObject.ParseJSONValue(F.Body);
+    try
+      if V is not TJSONObject then
+        Continue;
+      var Method: string:= TJSONObject(V).GetValue<string>('method', '');
+      if Method = 'window/showMessage' then
+        pSession.Messages:= pSession.Messages + [TJSONObject(V).GetValue<string>('params.message', '')]
+      else if (Method = 'draglint/context') and (TJSONObject(V).GetValue<string>('params.uri', '') = FUri) then
+        pSession.Notices:= pSession.Notices + [TJSONObject(V).GetValue<string>('params.notice', '')];
+    finally
+      V.Free;
+    end;
+  end;
+end;
+
+function TNoticeCtx.Session(pOpens: Integer; const pDone: TFunc<TArray<string>, Boolean>): TNoticeSession;
 begin
   Result:= Default(TNoticeSession);  // the caller may pass its own variable as Result: never inherit the last session's lists
   if not DeleteFile(FCalls) and (GetLastError <> ERROR_FILE_NOT_FOUND) then
@@ -181,24 +207,16 @@ begin
     for var N: Integer:= 1 to pOpens do
       S.Write(TDLProxyWire.Frame('{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":' + TDLProxyWire.JStr(FUri) +
         ',"languageId":"pascal","version":' + IntToStr(N) + ',"text":' + TDLProxyWire.JStr(FText) + '}}}'));
-    Sleep(SESSION_WAIT_MS);  // one bounded wait: the stub run takes ~2 s, then the watcher re-announces
+    { a fixed 8 s was over before the stub run ended on a full machine }
+    var Until_: UInt64:= GetTickCount64 + SESSION_WAIT_MS;
+    repeat
+      Sleep(LOOK_MS);
+      ReadFrames(S.OutBytes, Result);
+    until pDone(Result.Notices) or (GetTickCount64 > Until_);
+    Sleep(AFTER_MS);
     var Run: TDLProxyRun:= S.Finish(EXIT_WAIT_MS);
     Result.Err:= Run.ErrText;
-    for var F: TDLProxyFrame in TDLProxyWire.Split(Run.Out) do
-    begin
-      var V: TJSONValue:= TJSONObject.ParseJSONValue(F.Body);
-      try
-        if V is not TJSONObject then
-          Continue;
-        var Method: string:= TJSONObject(V).GetValue<string>('method', '');
-        if Method = 'window/showMessage' then
-          Result.Messages:= Result.Messages + [TJSONObject(V).GetValue<string>('params.message', '')]
-        else if (Method = 'draglint/context') and (TJSONObject(V).GetValue<string>('params.uri', '') = FUri) then
-          Result.Notices:= Result.Notices + [TJSONObject(V).GetValue<string>('params.notice', '')];
-      finally
-        V.Free;
-      end;
-    end;
+    ReadFrames(Run.Out, Result);
   finally
     S.Free;
   end;
@@ -235,13 +253,21 @@ begin
     FRec.Add(ID_SETUP_IDX, C.BuildIndexes);
     FRec.Add(ID_SAFETY, C.DbA.StartsWith(C.Work, True));
     // PC: no marker -> context forwarded, no run
-    var S: TNoticeSession:= C.Session(1);
+    var S: TNoticeSession:= C.Session(1,
+      function(pNotices: TArray<string>): Boolean
+      begin
+        Result:= (Length(pNotices) >= 1) and (NoticeAt(pNotices, High(pNotices)) = '');
+      end);
     FRec.Add(ID_PC1, Length(S.Notices) >= 1, 'frames=' + IntToStr(Length(S.Notices)));
     FRec.Add(ID_PC2, (Length(S.Notices) >= 1) and (NoticeAt(S.Notices, High(S.Notices)) = ''));
     FRec.Add(ID_PC3, Length(S.Calls) = 0, Joined(S.Calls));
     // OK: marked DB -> one background run, notice, then cleared
     C.Mark:= C.DbA;
-    S:= C.Session(2);
+    S:= C.Session(2,
+      function(pNotices: TArray<string>): Boolean
+      begin
+        Result:= (Length(pNotices) >= 2) and (NoticeAt(pNotices, High(pNotices)) = '');
+      end);
     FRec.Add(ID_OK1, Length(S.Calls) = 1, Joined(S.Calls));
     FRec.Add(ID_OK2, (Length(S.Calls) >= 1) and TRegEx.IsMatch(S.Calls[0], CALL_RX, [roIgnoreCase]), Joined(S.Calls));
     FRec.Add(ID_OK3, (Length(S.Notices) >= 1) and TRegEx.IsMatch(S.Notices[0], NOTICE_PROGRESS, [roIgnoreCase]), Joined(S.Notices));
@@ -249,7 +275,11 @@ begin
     FRec.Add(ID_OK5, Matching(S.Messages, NOTICE_PROGRESS) = 1, Joined(S.Messages));
     // FAIL: failing run -> notice with reason, never retried
     C.ReindexExe:= TPath.Combine(C.Work, 'cmd\fail.cmd');
-    S:= C.Session(2);
+    S:= C.Session(2,
+      function(pNotices: TArray<string>): Boolean
+      begin
+        Result:= TRegEx.IsMatch(NoticeAt(pNotices, High(pNotices)), NOTICE_FAILED, [roIgnoreCase]);
+      end);
     FRec.Add(ID_FAIL1, Length(S.Calls) = 1, Joined(S.Calls));
     FRec.Add(ID_FAIL2, (Length(S.Notices) >= 1) and TRegEx.IsMatch(NoticeAt(S.Notices, High(S.Notices)), NOTICE_FAILED, [roIgnoreCase]), Joined(S.Notices));
   finally

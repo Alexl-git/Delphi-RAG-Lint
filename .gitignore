@@ -225,3 +225,6 @@ src/tools/dl-console/dl-console.res
 third_party/dll-win64/drag-lint.json.tracked
 # staged by build\build_draglint_win64.bat from features\generated\ (the tracked copy)
 /third_party/dll-win64/console-commands.json
+# RAD Studio writes these beside the project and puts the user's folder into them
+/src/cli/drag-lint.delphilsp.json
+/src/delphi-plugin/dclDragLintWizard.delphilsp.json

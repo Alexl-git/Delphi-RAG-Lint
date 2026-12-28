@@ -467,6 +467,31 @@ drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [-
 
 Described in [compile-check](../../docs/wiki/compile-check.md).
 
+### component-report
+
+Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place.
+
+```text
+drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj\|x.dpr\|x.dpk>` | the project whose own forms and units are read; a .dpr needs no .dproj. |  |
+| `--root` | `<folder>` | read every form file below a folder instead of a project. |  |
+| `--db` | `<file.sqlite>` | the project index, and after it more indexes; without --project the form files are those the index names. |  |
+| `--library-db` | `<file.sqlite\|none>` | the library index for units, libraries and --fit; none = work without one. |  |
+| `--class` | `<A,B>` | only these classes, with all their properties. |  |
+| `--by-library` |  | group the classes by the library their unit belongs to. |  |
+| `--by-unit` |  | group the classes by their unit. |  |
+| `--units` |  | list the units of the uses clauses that give a unit no component and no type. |  |
+| `--places` |  | add every place: file, line, component and handler. |  |
+| `--fit` | `<class>` | check whether this class has the used properties and events of the classes given with --class. |  |
+| `--json` |  | print the result as JSON (schema component-report/1) for scripts and agents. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [component-report](../../docs/wiki/component-report.md).
+
 ### context
 
 Returns a compact context bundle for a symbol -- its doc comment, class surface (signatures), the target's own body, and a capped list of callers.
@@ -528,7 +553,7 @@ Described in:
 Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type.
 
 ```text
-drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --progress-interval S: see PROGRESS below)
+drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -536,6 +561,9 @@ drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--
 | `--from` | `<FromType>` | the start of the operation: the old name, the source symbol or the start point of a path, as the verb states. |  |
 | `--to` | `<ToType>` | the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states. |  |
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
+| `--only-used` |  | write rules only for the properties that the form files and the code of the project set or read. |  |
+| `--project` | `<x.dproj>` | the project --only-used reads (.dproj, .dpr or .dpk); default: the project of the first --db. |  |
+| `--all-paths` |  | for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set. |  |
 | `--surface` |  | which source to convert: dfm or pas. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
@@ -1311,6 +1339,30 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 
 Described in [Form Check](../../docs/wiki/form-check.md).
 
+### form-colours
+
+Turns fixed colours that are the colour of Windows for their role into its name, in forms and code, with a preview and an undo.
+
+```text
+drag-lint form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
+| `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
+| `--code` |  | look at statements in the units of the forms too; a form and its code change together. |  |
+| `--all` |  | list every fixed colour that stays, with its reason. |  |
+| `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
+| `--undo` |  | give the files of the last --apply their old bytes; refused when one was changed since. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [form-colours](../../docs/wiki/form-colours.md).
+
 ### form-realign
 
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.
@@ -1558,7 +1610,7 @@ Described in:
 Asks a running drag-lint Delphi IDE plugin not to respawn its drag-lint.exe child processes for a while -- and to drop the running one on its next request.
 
 ```text
-drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)
+drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1934,7 +1986,7 @@ Described in:
 * [Array index possibly out of range lint rule (index-possibly-out-of-range)](../../docs/wiki/index-possibly-out-of-range.md)
 * [Per-rule time budget in the rule frame (rule-skipped-budget)](../../docs/wiki/rule-time-budget.md)
 * [parameter-type-too-wide: the autofix](../../docs/wiki/v152-ptw.md)
-* [Lint rules unconnected-control and hanging-handler](../../docs/wiki/v152-unconn-rules.md)
+* [Lint rules unconnected-control, command-does-nothing and hanging-handler](../../docs/wiki/v152-unconn-rules.md)
 * [Fast one-file lint on a large index](../../docs/wiki/one-file-lint-speed.md)
 * [Lint rules for form files: tab order, accelerators, shortcuts, actions, hints](../../docs/wiki/v154-dfm-form-rules.md)
 * [Lint rules for repeated, impossible and misleading expressions and source text](../../docs/wiki/v154-expr-rules.md)
@@ -1979,6 +2031,7 @@ Described in:
 * [Names, parameters, calls and directives of one unit: seven rules (OFF)](../../docs/wiki/local-rules.md)
 * [Constructor order, callbacks, dataset loops and small shapes: six rules (OFF)](../../docs/wiki/proof-rules.md)
 * [Half-filled records, code page texts, comments in forms: six rules](../../docs/wiki/own-fault-rules.md)
+* [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -2142,6 +2195,11 @@ Described in:
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
+* [Forgotten events, incomplete Assign, replaced objects: five rules](../../docs/wiki/class-contract-rules.md)
+* [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
+* [Rules for faults the user of a form meets (fifteen rules)](../../docs/wiki/ui-faults.md)
+* [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
+* [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 
 ### lint-project
 
@@ -3750,7 +3808,7 @@ Described in [warm-rule-cache](../../docs/wiki/warm-rule-cache.md).
 Looks up the dl:wiki concept topics a team has written into their own doc comments, and routes a human phrase to the code that implements it.
 
 ```text
-drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)
+drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\Wiki-Blocks-Authoring.md beside the program)
 ```
 
 | Flag | Argument | Meaning | Default |

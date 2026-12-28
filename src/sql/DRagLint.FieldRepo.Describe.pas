@@ -55,6 +55,7 @@ function RunRepoDescribeVerb(const pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   Winapi.Windows,
   Data.DB,
   System.SysUtils,
@@ -244,7 +245,7 @@ begin
     VQuery.FormatOptions.StrsTrim := False;
     VQuery.SQL.Text := pSql;
     if pTable <> '' then
-      VQuery.ParamByName('t').AsString := pTable;
+      BindText(VQuery.ParamByName('t'), pTable);
     VQuery.Open;
     while not VQuery.Eof do
     begin
