@@ -77,10 +77,6 @@ function BuildListActionDialog(pOwner: TComponent; const pCaption, pAction: stri
 /// window (v0.49), so it is kept out of VCL styles.</remarks>
 function BuildSymbolSearchWindow(pPPI: Integer = 0): TSymbolSearchWindow;
 
-/// <summary>Gives the Symbol Search result list its four columns.</summary>
-/// <param name="pList">The list, already on its parent: the widths follow its resolution.</param>
-procedure AddSymbolColumns(pList: TListView);
-
 /// <summary>Puts a selector on the right end of an edit's line: the edit gets narrower, the box takes the room.</summary>
 /// <param name="pEdit">The edit, at its full width.</param>
 /// <param name="pBox">The selector, already on the same parent.</param>
@@ -291,6 +287,8 @@ begin
   Result:= Dlg;
 end;
 
+/// <summary>Gives the Symbol Search result list its four columns.</summary>
+/// <param name="pList">The list, already on its parent: the widths follow its resolution.</param>
 procedure AddSymbolColumns(pList: TListView);
 type
   TColumnSpec = record

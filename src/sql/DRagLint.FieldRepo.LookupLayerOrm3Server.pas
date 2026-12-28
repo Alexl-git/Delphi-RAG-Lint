@@ -755,7 +755,6 @@ type
 function RegisteredTables(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): TArray<TTableKey>;
 var
   Info: TArray<TLookupTableInfo>;
-  I: Integer;
   Name: string;
   List: TList<TTableKey>;
   Item: TTableKey;

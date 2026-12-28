@@ -336,25 +336,6 @@ procedure InvokeCompletionAuto;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeQuickFixUses (Sender: TObject);
-/// <summary><!-- drag-lint:auto sum -->Quick-fix for compiler hint H2443 ("inline
-/// function not expanded because unit U not in USES"): find the H2443 diagnostic on the
-/// caret line, pull the unit U out of its message, and add U to the implementation uses
-/// clause -- reusing the same undoable insertion as the undeclared-identifier quick-fix.
-/// Requires the caret to be on the flagged line and the H2443 finding to be cached
-/// (compile-check must have run -- e.g. after a save or Compile &amp; Diagnose).</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLExtractInlineHintUnit, DragLint.Plugin.Telemetry.DLT, ShowMessage, Supports</para>
-/// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
-/// <seealso cref="DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine"/>
-/// <seealso cref="DragLint.Plugin.Editor.DLAddUnitsToImplUses"/>
-/// <seealso cref="DragLint.Plugin.Editor.DLExtractInlineHintUnit"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeQuickFixInlineHintUses(Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -478,26 +459,6 @@ procedure RebuildActiveProjectIndex(const pWhy: string = '');
 /// </remarks>
 procedure ShowButterflyForQName(const AQName, ADb: string);
 { v0.26: compiler diagnostics }
-/// <summary><!-- drag-lint:auto sum -->v0.26: compiler diagnostics</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.RunCompileDiagnoseAsync</para>
-/// <seealso cref="DragLint.Plugin.Editor.GetActiveProjectFile"/>
-/// <seealso cref="DragLint.Plugin.Editor.RunCompileDiagnoseAsync"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeCompileDiagnose(Sender: TObject);
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.Editor.RunGhostCheckAsync</para>
-/// <seealso cref="DragLint.Plugin.Editor.RunGhostCheckAsync"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeGhostCheck     (Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -562,16 +523,6 @@ procedure InvokeImportLog(Sender: TObject);
 /// </remarks>
 procedure InvokeFormatYadf(Sender: TObject);
 { v0.30: structure form }
-/// <summary><!-- drag-lint:auto sum -->v0.30: structure form</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.StructureForm.ShowDragLintStructure</para>
-/// <seealso cref="DragLint.Plugin.StructureForm.ShowDragLintStructure"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeShowStructure(Sender: TObject);
 { v0.31: AST checks }
 /// <summary><!-- drag-lint:auto sum -->v0.31: AST checks</summary>
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
@@ -736,21 +687,6 @@ function DLLibraryDb: string;
 /// query ancestors, typeat). Never for a caller question: a library holds no caller of project code.
 /// Main thread only (reads the settings).</remarks>
 function DLExistingLibraryDb: string;
-
-/// <summary>Shows the drag-lint About / status window: versions, connection
-/// health, process footprint, which indexes are actually in use, and the
-/// actions moved off the Diagnostics submenu.</summary>
-/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
-/// <remarks>
-/// Menu entry point. Safe to call with no project open.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
-/// <para>Calls: DragLint.Plugin.AboutForm.ShowAboutDialog, ShowMessage</para>
-/// <para>Catches: Exception (dialog: ShowMessage)</para>
-/// <seealso cref="DragLint.Plugin.AboutForm.ShowAboutDialog"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure InvokeAbout(Sender: TObject);
 
 /// <summary>Saves all modified modules then shells out to drag-lint
 /// forms-csv for the active project and opens the resulting CSV in the
@@ -2976,6 +2912,19 @@ begin
 end; // procedure
 
 
+/// <summary>Shows the drag-lint About / status window: versions, connection
+/// health, process footprint, which indexes are actually in use, and the
+/// actions moved off the Diagnostics submenu.</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// Menu entry point. Safe to call with no project open.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.AboutForm.ShowAboutDialog, ShowMessage</para>
+/// <para>Catches: Exception (dialog: ShowMessage)</para>
+/// <seealso cref="DragLint.Plugin.AboutForm.ShowAboutDialog"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeAbout(Sender: TObject);
 begin
   { Item 3 of session 27 plugin plan: show the About / status window --
@@ -3786,6 +3735,16 @@ begin
   ).Start;
 end; // procedure
 
+/// <summary><!-- drag-lint:auto sum -->v0.26: compiler diagnostics</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.Editor.GetActiveProjectFile, DragLint.Plugin.Editor.RunCompileDiagnoseAsync</para>
+/// <seealso cref="DragLint.Plugin.Editor.GetActiveProjectFile"/>
+/// <seealso cref="DragLint.Plugin.Editor.RunCompileDiagnoseAsync"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeCompileDiagnose(Sender: TObject);
 begin
   RunCompileDiagnoseAsync(GetActiveProjectFile, True);
@@ -4106,44 +4065,6 @@ begin
     + 'the open file will refresh automatically once it completes.');
 end;
 
-{ v0.47: read the active editor's UNSAVED buffer (in-memory text) + its file path
-  so ghost-check can compile exactly what the user is typing. }
-function GetActiveBuffer(out APath, AText: string): Boolean;
-var
-  ES    : IOTAEditorServices        ;
-  Buf   : IOTAEditBuffer            ;
-  Reader: IOTAEditReader            ;
-  Pos   : Integer                   ;
-  Got   : Integer                   ;
-  Chunk : array[0..8191] of AnsiChar;
-  SB    : TStringBuilder            ;
-begin
-  Result:= False;
-  APath:= '';
-  AText:= '';
-  if not Supports(BorlandIDEServices, IOTAEditorServices, ES) then Exit;
-  Buf:= ES.TopBuffer;
-  if Buf = nil then Exit;
-  APath := Buf.FileName;
-  Reader:= Buf.CreateReader;
-  if Reader = nil then Exit;
-  SB:= TStringBuilder.Create;
-  try
-    Pos:= 0;
-    repeat
-      Got:= Reader.GetText(Pos, @Chunk[0], SizeOf(Chunk) - 1);
-      if Got <= 0 then Break;
-      Chunk[Got]:= #0;
-      SB.Append(string(AnsiString(Chunk)));
-      Inc(Pos, Got);
-    until False;
-    AText:= SB.ToString;
-    Result:= APath <> '';
-  finally
-    SB.Free;
-  end;
-end; // function
-
 { v0.48: read one source editor's full in-memory buffer via its reader (to EOF). }
 function ReadSourceEditorText(const ASrc: IOTASourceEditor): string;
 var
@@ -4297,6 +4218,14 @@ begin
   ).Start;
 end; // function
 
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.Editor.RunGhostCheckAsync</para>
+/// <seealso cref="DragLint.Plugin.Editor.RunGhostCheckAsync"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeGhostCheck(Sender: TObject);
 begin
   RunGhostCheckAsync(True);
@@ -4477,6 +4406,15 @@ begin
 end;
 
 { v0.30: show structure form }
+/// <summary><!-- drag-lint:auto sum -->v0.30: structure form</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.StructureForm.ShowDragLintStructure</para>
+/// <seealso cref="DragLint.Plugin.StructureForm.ShowDragLintStructure"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeShowStructure(Sender: TObject);
 begin
   ShowDragLintStructure;
@@ -5388,12 +5326,7 @@ end;
   open its text/CSV output in the IDE editor.
   ============================================================================ }
 
-function DLExe: string;
-begin
-  Result:= EngineExeOrEmpty;
-end;
-
-{ Like DLExe but prefers the Win64 build (..\dll-win64\drag-lint.exe) for heavy,
+{ The engine of the plugin: the Win64 build (..\dll-win64\drag-lint.exe) for heavy,
   long-running jobs (lint-all). The 32-bit IDE design package spawns drag-lint
   as a SEPARATE child process over a pipe, so the child's bitness is independent
   of the IDE; the Win64 exe is faster and does not OOM on large indexes, and it
@@ -5502,31 +5435,6 @@ end;
 function DLAskQName(out AQ: string): Boolean;
 begin
   Result:= DLAskQNameFrom(IdentifierAtCursor, AQ);
-end;
-
-{ 1.70 SAFEDELETE-PREFILL: the box opens with the QUALIFIED name of the identifier at the caret, so the engine finds it
-  (a bare name made Safe Delete answer "symbol not found"). One `query --name <id> --exact --json` off the main
-  thread (IDE-MAINTHREAD-CLI); ANext gets the qualified name when the name resolves to exactly one symbol, else the
-  bare identifier (ambiguous or unknown: the user edits it). }
-procedure DLQNamePrefillThen(const ADb: string; const ANext: TProc<string>);
-const
-  PREFILL_STALL_MS = 15000;
-begin
-  var Ident: string:= IdentifierAtCursor;
-  if (Ident = '') or (ADb = '') or not FileExists(ADb) then
-  begin
-    ANext(Ident);
-    Exit;
-  end;
-  var Next: TProc<string>:= ANext;
-  GEditorCommandRun.Start(Format('"%s" query --name "%s" --exact --json --db "%s"', [DLExe64, Ident, ADb]), PREFILL_STALL_MS,
-    procedure(AExitCode: Integer; const AOutput: string)
-    var
-      Q: string;
-    begin
-      Q:= ParseUniqueQName(AOutput);
-      Next(if Q <> '' then Q else Ident);
-    end);
 end;
 
 function DLUriToPath(const AUri: string): string;
@@ -6890,6 +6798,24 @@ end;
   undoable insertion as the undeclared-identifier quick-fix. Requires the caret to
   be on the flagged line and the H2443 finding to be cached (compile-check must
   have run -- e.g. after a save or Compile & Diagnose). }
+/// <summary><!-- drag-lint:auto sum -->Quick-fix for compiler hint H2443 ("inline
+/// function not expanded because unit U not in USES"): find the H2443 diagnostic on the
+/// caret line, pull the unit U out of its message, and add U to the implementation uses
+/// clause -- reusing the same undoable insertion as the undeclared-identifier quick-fix.
+/// Requires the caret to be on the flagged line and the H2443 finding to be cached
+/// (compile-check must have run -- e.g. after a save or Compile &amp; Diagnose).</summary>
+/// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
+/// <para>Calls: DragLint.Plugin.DiagnosticCache.Cache, DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine, DragLint.Plugin.Editor.DLAddUnitsToImplUses, DragLint.Plugin.Editor.DLExtractInlineHintUnit, DragLint.Plugin.Telemetry.DLT, ShowMessage, Supports</para>
+/// <seealso cref="DragLint.Plugin.DiagnosticCache.Cache"/>
+/// <seealso cref="DragLint.Plugin.DiagnosticCache.TDragLintDiagnosticCache.GetForLine"/>
+/// <seealso cref="DragLint.Plugin.Editor.DLAddUnitsToImplUses"/>
+/// <seealso cref="DragLint.Plugin.Editor.DLExtractInlineHintUnit"/>
+/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure InvokeQuickFixInlineHintUses(Sender: TObject);
 var
   ESS      : IOTAEditorServices         ;
@@ -6985,7 +6911,6 @@ procedure InvokeConvertFieldToProperty(Sender: TObject);
 var
   ESS   : IOTAEditorServices;
   EV    : IOTAEditView      ;
-  EPos  : IOTAEditPosition  ;
   Src   : string            ;
   FileName: string          ;
   Lines : TArray<string>    ;

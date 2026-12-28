@@ -1290,7 +1290,6 @@ var
   SB: TStringBuilder;
   I : Integer       ;
   L : TSurfaceLine  ;
-  C : TSliceChunk   ;
 begin
   SB:= TStringBuilder.Create;
   try

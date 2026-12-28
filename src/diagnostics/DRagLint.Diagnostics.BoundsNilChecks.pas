@@ -5945,7 +5945,7 @@ var
   begin
     Result:= False;
     Q:= N.Parent;
-    while (not Q.IsNull) and not (Q = F) do
+    while (not Q.IsNull) and not (Q = F) do  // dl:ok nonminimal-bool@42e1 -- TTSNode declares Equal but no NotEqual; <> does not compile
     begin
       if (Q.NodeType = 'while') or (Q.NodeType = 'repeat') or (Q.NodeType = 'for') or (Q.NodeType = 'foreach') then Exit(True);
       Q:= Q.Parent;
@@ -7842,7 +7842,7 @@ var
       for I:= 0 to N.NamedChildCount - 1 do
       begin
         C:= N.NamedChild(I);
-        if (C.NodeType = 'identifier') and not (C = Ty) and not (C = Dv) then Acc.Add(LowerCase(Txt(C)));
+        if (C.NodeType = 'identifier') and not (C = Ty) and not (C = Dv) then Acc.Add(LowerCase(Txt(C)));  // dl:ok nonminimal-bool@4f26 -- TTSNode declares Equal but no NotEqual; <> does not compile
       end;
       Exit;
     end;

@@ -409,7 +409,6 @@ var
   BottomY        : Integer                    ;
   WaveY          : Integer                    ;
   WaveX          : Integer                    ;
-  CY             : Integer                    ;
   SavedColor     : TColor                     ;
   SavedStyle     : TPenStyle                  ;
   SavedWidth     : Integer                    ;

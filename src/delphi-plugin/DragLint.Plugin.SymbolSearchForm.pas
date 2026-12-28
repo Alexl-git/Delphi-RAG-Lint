@@ -53,7 +53,6 @@ uses
 
 const
   SYMBOL_SEARCH_STALL_MS = 15000;
-  EMBEDDED_STATUS_H = 18;  { pixels at 96 dpi }
 
 type
   TSymbolItem = record

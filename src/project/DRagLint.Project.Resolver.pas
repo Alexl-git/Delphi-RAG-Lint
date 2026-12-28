@@ -1151,6 +1151,8 @@ begin
 end; // procedure
 
 procedure TProjectResolver.ReadDprUsesPaths(const ADprPath: string; AList: TList<string>);
+const
+  IN_QUOTE = ' in ''';
 var
   Content: string;
   BaseDir: string;
@@ -1168,9 +1170,9 @@ begin
   P:= 1;
   while True do
   begin
-    P:= Pos(' in ''', Content, P);
+    P:= Pos(IN_QUOTE, Content, P);
     if P = 0 then Break;
-    StartQ:= P + 4; // points to opening quote
+    StartQ:= P + Length(IN_QUOTE) - 1; // points to opening quote
     EndQ:= PosEx('''', Content, StartQ + 1);
     if EndQ = 0 then Break;
     Quoted:= Copy(Content, StartQ + 1, EndQ - StartQ - 1);
