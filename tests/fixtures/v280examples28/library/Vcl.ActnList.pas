@@ -8,6 +8,12 @@ uses
   System.Classes;
 
 type
+  TCustomActionList = class(TComponent)
+  end;
+
+  TActionList = class(TCustomActionList)
+  end;
+
   TAction = class(TComponent)
   private
     FCaption: string;

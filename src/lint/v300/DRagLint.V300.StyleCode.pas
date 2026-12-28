@@ -28,6 +28,28 @@ const
   RULE_PAINT_SYSTEM = 'paint-colour-not-styled';
 
 type
+  /// <summary>One statement that gives a control a colour.</summary>
+  TColourStatement = record
+    /// <summary>The object in lower case: edit1, self.edit1, tedit(sender); '' in a method that sets its own colour.</summary>
+    Owner: string;
+    /// <summary>True for Font.Color, False for Color.</summary>
+    IsText: Boolean;
+    /// <summary>The colour when it is a constant; '' for everything that is calculated.</summary>
+    Colour: string;
+    /// <summary>The value as written; '' when it is more than one name or number.</summary>
+    Token: string;
+    /// <summary>Which occurrence of Token in the text of the unit it is, from 1.</summary>
+    Ordinal: Integer;
+    /// <summary>Line of the value, 1-based.</summary>
+    Line: Integer;
+    /// <summary>The class of the method in lower case; '' for a routine without one.</summary>
+    OfClass: string;
+    /// <summary>The name of the routine in lower case.</summary>
+    Routine: string;
+    /// <summary>In a routine that paints or gets a canvas.</summary>
+    Paints: Boolean;
+  end;
+
   /// <summary>Entry points that TV151Dispatch calls.</summary>
   TV300StyleCodeRules = class
   public
@@ -38,6 +60,10 @@ type
     /// <param name="ACtx">The file being linted; without an index paint-colour-not-styled is silent.</param>
     /// <returns>The findings.</returns>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>The statements of a unit that set Color or Font.Color of an object.</summary>
+    /// <param name="ACtx">The unit; no rule has to be switched on.</param>
+    /// <returns>In reading order, those of a brush left out; nil for a unit that cannot be parsed.</returns>
+    class function StatementsOf(const ACtx: TV151FileCtx): TArray<TColourStatement>; static;
   end;
 
 implementation
@@ -49,6 +75,7 @@ uses
   System.RegularExpressions,
   Vcl.Graphics,
   TreeSitter,
+  DRagLint.Diagnostics.ParseCache,
   DRagLint.V210.Ast, // dl:unit DRagLint.V210.Ast accepted -- the names of syntax nodes and fields travel with the tree functions this unit calls
   DRagLint.V300.ColourPairs,
   DRagLint.V300.VisualColours,
@@ -74,6 +101,7 @@ const
   SETS_BACKGROUND = '\b(Brush\s*:=|Brush\.Assign|Brush\.Color\s*:=|SetBkColor|FillRect|Params\.Color\s*:=)';
   { a routine for paper or a picture }
   NOT_ON_SCREEN = '(print|report|preview|pdf|bitmap|metafile|excel|TQR|Tfrx|Tppx?)';
+  PAINTING = '(paint|draw|TCanvas|TcxCanvas)';
   ASKS_THE_STYLE = '\b(StyleServices|GetSystemColor|GetStyleColor|IsCustomStyleActive|TStyleManager|Painter|LookAndFeelPainter|Skin\w*)\b';
 
 type
@@ -101,7 +129,6 @@ type
     FOut: TList<TLintFinding>;
     FMeanings: TArray<string>;
     function ColourText(const pNode: TTSNode; out pIsNumber: Boolean): string;
-    function WritesIn(const pRoutine: TTSNode): TArray<TColourWrite>;
     function HasMeaning(const pName: string): Boolean;
     procedure CheckControls(const pWrites: TArray<TColourWrite>);
     procedure CheckHandler(const pRoutine: TTSNode; const pHeader, pBody: string; const pWrites: TArray<TColourWrite>);
@@ -109,6 +136,7 @@ type
   public
     constructor Create(const pUnit: TV210Unit; const pOut: TList<TLintFinding>);
     procedure Run;
+    function WritesIn(const pRoutine: TTSNode): TArray<TColourWrite>;
   end;
 
 var
@@ -358,7 +386,7 @@ begin
   if NotOnScreen.IsMatch(TPath.GetFileNameWithoutExtension(FUnit.Ctx.Path)) then
     Exit;
   var Dots:= TRegEx.Create('\s*\.\s*');
-  var Paints:= TRegEx.Create('(paint|draw|TCanvas|TcxCanvas)', [roIgnoreCase]);
+  var Paints:= TRegEx.Create(PAINTING, [roIgnoreCase]);
   var DevExpress:= TRegEx.Create('\bT[cd]x\w+', [roIgnoreCase]);
   var Styled:= (FUnit.Ctx.Wants(RULE_PAINT_SYSTEM) or FUnit.Ctx.Wants(RULE_COLOUR_CODE)) and IsStyled(FUnit.Ctx);
   var Routines:= TList<TTSNode>.Create;
@@ -419,6 +447,68 @@ begin
   for var Rule in [RULE_COLOUR_CODE, RULE_PAINT_HALF, RULE_PAINT_SYSTEM] do
     if ACtx.Wants(Rule) then
       Exit(V210Run(ACtx, Rule, [COLOUR_END], Scan));
+end;
+
+{ How often a word starts in the text up to and with a place. }
+function OrdinalAt(const pSource: TBytes; const pWord: string; pPlace: Integer): Integer;
+begin
+  Result:= 0;
+  var Before:= TEncoding.ANSI.GetString(pSource, 0, pPlace + Length(pWord));
+  var At:= Before.IndexOf(pWord);
+  while At >= 0 do
+  begin
+    Inc(Result);
+    At:= Before.IndexOf(pWord, At + 1);
+  end;
+end;
+
+class function TV300StyleCodeRules.StatementsOf(const ACtx: TV151FileCtx): TArray<TColourStatement>;
+begin
+  Result:= nil;
+  var Parsed:= TAstParseCache.Get(ACtx.Path);
+  if (Parsed.Tree = nil) or (Parsed.Src = nil) then
+    Exit;
+  var Source:= TV210Unit.Create(ACtx, Parsed.Src, Parsed.Tree.RootNode);
+  var Check:= TCodeCheck.Create(Source, nil);
+  var Routines:= TList<TTSNode>.Create;
+  try
+    var Paints:= TRegEx.Create(PAINTING, [roIgnoreCase]);
+    var Method:= TRegEx.Create('^\s*(?:class\s+)?(?:procedure|function|constructor|destructor)\s+(?:(?:\w+\.)*?(\w+)\.)?(\w+)\s*[(:;]', [roIgnoreCase]);
+    V210Collect(Source.Root, V210_ROUTINE, Routines);
+    for var Routine in Routines do
+    begin
+      var Whole:= Source.Text(Routine);
+      var Header:= Whole.Substring(0, Whole.Length - Source.Text(Routine.ChildByField(V210_F_BODY)).Length);
+      var OfClass:= Method.Match(Header);
+      for var Write in Check.WritesIn(Routine) do
+      begin
+        if Write.IsBrush then
+          Continue;
+        var One:= Default(TColourStatement);
+        One.Owner:= Write.Owner;
+        One.IsText:= Write.IsText;
+        One.Colour:= Write.Colour;
+        One.Paints:= Paints.IsMatch(Header);
+        if OfClass.Success then
+        begin
+          One.OfClass:= OfClass.Groups[1].Value.ToLower;
+          One.Routine:= OfClass.Groups[OfClass.Groups.Count - 1].Value.ToLower;
+        end;
+        var Value:= Write.Node.ChildByField(V210_F_RHS);
+        One.Line:= Value.StartPoint.row + 1;
+        if (Value.NodeType = V210_IDENT) or (Value.NodeType = 'literalNumber') then
+        begin
+          One.Token:= Source.Text(Value);
+          One.Ordinal:= OrdinalAt(Parsed.Src, One.Token, Value.StartByte);
+        end;
+        Result:= Result + [One];
+      end;
+    end;
+  finally
+    Routines.Free;
+    Check.Free;
+    Source.Free;
+  end;
 end;
 
 initialization

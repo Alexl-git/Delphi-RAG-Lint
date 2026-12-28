@@ -614,7 +614,23 @@ const
     MEASURE-168A (judged samples) and the lane's own default-state run of the seven LOOPZERO-DL flood rules (R12-R18).
     INBOX-151 (1.69 Q151-REST): rows 16 and 19, whose default the owner left to measurement (2026-12-04), with the
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
-  DEFAULT_REASONS: array[0..98] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..106] of TDefaultReason = (
+    (Id: 'ampersand-in-caption';
+     Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
+    (Id: 'dfm-button-wrong-result';
+     Why: 'OFF since 2.11: no finding in 25 sets of real source, so there is nothing to judge the rule by'),
+    (Id: 'dfm-command-text-twice';
+     Why: 'OFF since 2.11: 22 findings in 25 sets of real source, 21 of them in one code base: too few to judge the rule'),
+    (Id: 'dfm-form-not-scaled';
+     Why: 'OFF since 2.11: 136 findings in 25 sets of real source; 24 were read, all true, but only 14 worth a change'),
+    (Id: 'dfm-form-off-screen';
+     Why: 'OFF since 2.11: 1 finding in 25 sets of real source is too few to judge the rule (read, right)'),
+    (Id: 'item-index-not-checked';
+     Why: 'OFF since 2.11: 14 findings in 25 sets of real source are too few to judge the rule (14 read, 11 right and worth a change)'),
+    (Id: 'modal-form-not-freed';
+     Why: 'OFF since 2.11: 1 finding in 25 sets of real source is too few to judge the rule'),
+    (Id: 'modal-result-ignored';
+     Why: 'OFF since 2.11: 1 finding in 25 sets of real source is too few to judge the rule'),
     (Id: 'win64-pointer-cast';
      Why: 'OFF since 2.9: 27 read in the source, 15 right; of the others 2 wrong, 10 true but not worth a change'),
     (Id: 'unsafe-shellexecute';
@@ -626,7 +642,7 @@ const
     (Id: 'unneeded-forward-declaration';
      Why: 'OFF since 2.9: 31 read in the source, 19 right; of the others 1 wrong, 11 true but not worth a change'),
     (Id: 'unconnected-control';
-     Why: 'OFF since 2.9: 99 read in the source, 41 right; of the others 6 wrong, 52 true but not worth a change'),
+     Why: 'OFF since 2.9: 99 read in the source, 41 right; of the others 6 wrong, 52 true but not worth a change; its buttons and menu items have their own rule since 2.11, command-does-nothing'),
     (Id: 'type-name-prefix';
      Why: 'OFF since 2.9: 32 read in the source, 2 right; of the others 12 true but not worth a change'),
     (Id: 'too-many-locals';

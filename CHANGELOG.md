@@ -3,7 +3,23 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.10.0 -- unreleased
+## v2.11.0 -- unreleased
+
+### Forms (Form Check)
+- Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
+
+### Rules
+- Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
+- unconnected-control reports input controls only; buttons and menu items have the rule command-does-nothing. A dl:ok that names unconnected-control on a button or menu item still counts; a configuration or a baseline needs the new id.
+- Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
+- Five new rules about what a class promises, lint-all only. On: `event-never-fired` (no code calls the event) and `assign-misses-property` (`Assign`, `AssignTo`, `CopyFrom` or `Clone` leaves out a published property). Off: `property-replaces-owned-object`, `arguments-in-swapped-order` and `dataset-field-unknown`. See docs/wiki/class-contract-rules.md.
+- Nineteen new rules from the UI guidelines for Windows, lint-all only. On: `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `msg-ok-cancel-question` (a question with OK and Cancel), `msg-destructive-default` (Enter confirms a deletion). Off: `dfm-default-twice`, `dfm-destructive-default`, `dfm-button-order`, `dfm-button-heights`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt`, `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small`, `msg-question-buttons`, `devexpress-with-vcl-style`. The measured share of right findings of each rule stands in `drag-lint explain <id>`.
+
+### Colours
+- New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
+- The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.
+
+## v2.10.0 -- 2026-12-28
 
 ### Read this first
 - **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
@@ -43,7 +59,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Time limit of a rule
 - `lint`, `lint-all`: the time limit of a rule counts processor time, so a busy machine gives the same findings as an idle one. A rule that never ends is ended and named, and the rest of the report is complete.
 - **Changes that scripts will notice:** the count line of `lint`, `lint-all` and the MCP tool names the rules that failed or were stopped, and the files (`-- incomplete: ...`). The words "N rule call(s) failed" are gone, and "0 finding(s)" no longer stands alone when a rule did not run.
-- `allow` keeps no backup and refuses `--no-backup` (exit code 2); until 2.9.0 the flag was accepted and did nothing.
 - Editor: a file whose full check gave no answer in time says so at its top (`full-check-missing`).
 
 ### Old programs
@@ -65,7 +80,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Forms (Form Check)
 - New rules `dfm-text-cut` and `dfm-caption-cut` (category `visual`, off, lint-all only): the text of a label, button, check box, radio button or group box is larger than its control. The finding names the size of the text and of the room, the font and the cause.
-- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). The first two are on, the others are off.
+- Four more rules for forms, lint-all only: `dfm-accelerator-twice` (two controls with the same Alt key in different containers), `dfm-text-low-contrast` (a text close to the colour of its background), `dfm-colour-fixed` (colours that do not follow Windows) and `dfm-mixed-fonts` (several fonts on one form). `dfm-accelerator-twice` and `dfm-text-low-contrast` are on, the other two are off.
 - New rules `dfm-label-overlap` and `dfm-controls-same-place`; `dfm-control-overlap` is rebuilt: it reads the drawn text and what the classes are, reports narrow strips only, and runs in lint-all only. All off.
 - New rule `dfm-control-outside-parent` (on, lint-all only): a control reaches past the edge of its parent, or lies wholly outside it, on a side where a larger window cannot show the rest.
 - The Tab order and label accelerator form rules are now in the category `visual` (were in `bug-patterns`). Ids and defaults are unchanged.
@@ -105,6 +120,16 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo update-orm` keeps the line ends of a unit. In a unit with LF ends the rewritten regions got CRLF, sometimes with an empty line more; now every old line keeps its end and a new line takes the usual one of the unit.
 - Folders whose names have letters outside ASCII: the journal of `repo regen-build` and the manifest of a generator run keep the letters. Before, `--discard` refused such a target and `repo restore --run` called the units unchanged and undid nothing. Files of older versions are still read; where a letter is lost the message says so and nothing is deleted. `restore` also refuses an entry whose folder is gone.
 - `gen-orm` and `gen-dataservice` say when they could not check the base units for the binary form, because these are in none of the folders of the run (`unchecked_base_units` in `--json`).
+
+### Charts and questions
+- Charts drawn anew: main-sequence, hotspots, findings-map, cycles, implementors, architecture. Every chart says what it leaves out, and the documented defaults of `--cap` are the real ones.
+- `ask round-trip --mode data-flow` is drawn in lanes (client, pipe, server, database) with a start and the way there and back apart.
+- `ask` answers without Graphviz; only the picture is missing, and the answer says so.
+- `ask who-writes` counts `Inc`, `Dec` and arguments of `out` and `var` parameters.
+- `ask feeds-from` reaches the table a dataset names in the form file; code maps draw `triggers` links (what a `Post`, a posted message or a timer sets off).
+- `graph --format html` is a page to read; `graph --format dot` draws 60 units by default, `--node-limit N` changes it.
+- `facts.json` lists events only for the question that reads them.
+- RAD Studio: the chart window opens at about half the monitor and remembers its place.
 
 ### Language server
 - With `--full-rules` the server shows the findings of its own quick pass at once and replaces them when the full check is done. Before, the quick pass was made and thrown away.

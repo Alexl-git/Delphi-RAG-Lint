@@ -27,22 +27,17 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.JSON,
-  System.Generics.Collections,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
-  DRagLint.Core.Interfaces,
   DRagLint.Core.JsonFile,
-  DRagLint.Index.Manifest,
-  DRagLint.Project.OwnRoots,
   DRagLint.CLI.Common,
+  DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
-  DRagLint.CLI.Support,
   DRagLint.Refactor.FormRealign,  // dl:unit DRagLint.Refactor.FormRealign accepted -- the names of these constants belong to that unit
   DRagLint.Refactor.FormRealignApply,
   DRagLint.Refactor.FormRealignProject,
   DRagLint.Refactor.Preview,
-  DRagLint.Report.FormRealignHtml,
-  DRagLint.V151.Api;
+  DRagLint.Report.FormRealignHtml;
 
 const
   VERB_NAME = 'form-realign';
@@ -54,7 +49,6 @@ const
   JSON_INDENT = 2;
   SCHEMA = 'form-realign/1';
   JOURNAL_EXTENSION = '.form-realign-undo.json';
-  NO_LIBRARY = 'none';
   REFUSE_BLOCKED = 'plan-blocked';
   MAX_PIXELS = 32767;
   VALUE_FLAGS = [rfDb, rfProject, rfLibraryDb, rfForm, rfMaxWidth, rfMaxHeight, rfOutput, rfOutputEncoding];
@@ -65,7 +59,7 @@ type
   TRealignArgs = record
     Values: array[TFormRealignFlag] of string;
     Given: set of TFormRealignFlag;
-    DbPath: string;
+    Home: TFormProject;
     Limits: TRealignLimits;
     function Source: string;
     function Journal: string;
@@ -82,12 +76,12 @@ type
 
 function TRealignArgs.Source: string;
 begin
-  Result:= if rfProject in Given then ExpandFileName(Values[rfProject]) else DbPath;
+  Result:= Home.Source;
 end;
 
 function TRealignArgs.Journal: string;
 begin
-  Result:= DbPath + JOURNAL_EXTENSION;
+  Result:= Home.DbPath + JOURNAL_EXTENSION;
 end;
 
 function TRunResult.Findings: Integer;
@@ -171,37 +165,9 @@ begin
   pArgs.Limits.MaxClient[pAxis]:= Pixels;
 end;
 
-{ --db, else the index that owns the project. '' = found. }
-function DbProblem(var pArgs: TRealignArgs): string;
-begin
-  Result:= '';
-  if rfDb in pArgs.Given then
-    pArgs.DbPath:= ExpandFileName(pArgs.Values[rfDb])
-  else
-  begin
-    var Project:= ExpandFileName(pArgs.Values[rfProject]);
-    if not TFile.Exists(Project) then
-      Exit('project file not found: ' + Project);
-    var Manifest: TIndexManifest;
-    try
-      Manifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
-    except
-      on E: Exception do
-        Manifest:= Default(TIndexManifest); { no manifest: the _D-RAG folder of the project }
-    end;
-    var Claimants: TArray<string>;
-    if ResolveOwnProjectDb(Manifest, Project, pArgs.DbPath, Claimants) = pdmAmbiguous then
-      Exit(Format('%d indexes hold %s; name one with --db: %s', [Length(Claimants), Project, string.Join('; ', Claimants)]));
-  end;
-  if not TFile.Exists(pArgs.DbPath) then
-    Result:= Format('no index: %s. Build it with `drag-lint index --project <X.dproj>`', [pArgs.DbPath]);
-end;
-
 { '' when the flags fit together. }
 function ArgsProblem(var pArgs: TRealignArgs): string;  // dl:ok too-many-exit-points@a183 -- REVIEWED 2026-12-27 INT30: one guard with its own message per pair of options that exclude each other
 begin
-  if (rfDb in pArgs.Given) = (rfProject in pArgs.Given) then
-    Exit('give --project <x.dproj> or --db <file.sqlite>, one of them');
   if [rfApply, rfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');
   if ([rfJson, rfHtml] <= pArgs.Given) and (rfOutput not in pArgs.Given) then
@@ -215,53 +181,14 @@ begin
   Result:= ReadLimit(pArgs, rfMaxWidth, raAcross);
   if Result = '' then
     Result:= ReadLimit(pArgs, rfMaxHeight, raDown);
+  pArgs.Home.Db:= pArgs.Values[rfDb];
+  pArgs.Home.Project:= pArgs.Values[rfProject];
+  pArgs.Home.LibraryDb:= pArgs.Values[rfLibraryDb];
   if Result = '' then
-    Result:= DbProblem(pArgs);
+    Result:= pArgs.Home.Locate;
 end;
 
 { ---------- the run ---------- }
-
-{ The library index; nil with a warning, because without it the class of a control is often not known. }
-function OpenLibrary(const pArgs: TRealignArgs): ISymbolStore;
-begin
-  Result:= nil;
-  if SameText(pArgs.Values[rfLibraryDb], NO_LIBRARY) then
-    Exit;
-  var Path:= if rfLibraryDb in pArgs.Given then ExpandFileName(pArgs.Values[rfLibraryDb]) else ResolveLibraryDb(Default(TArgs));
-  var Why:= '';
-  if Path <> '' then
-    Result:= OpenLibraryStoreIfCurrent(Path, Why);
-  if Result = nil then
-    Writeln(ErrOutput, 'drag-lint: warning: no library index for this run, so many control classes are not known and their forms are not changed. ' +
-      'Name one with --library-db. ', Why);
-end;
-
-function MakePlans(const pArgs: TRealignArgs; const pStore: ISymbolStore): TArray<TRealignFormPlan>;
-begin
-  var Own:= TOwnRoots.Load(if rfProject in pArgs.Given then ExtractFilePath(pArgs.Source) else AnchorDirForDb(pArgs.DbPath));
-  if Own.Error <> '' then
-    raise ERealignWrite.Create(Own.Error);
-  var Ctx:= Default(TV151ProjectCtx);
-  Ctx.Store:= pStore;
-  Ctx.LibStore:= OpenLibrary(pArgs);
-  var Paths:= TList<string>.Create;
-  try
-    for var FileId in pStore.GetAllFileIds do
-    begin
-      var Path:= pStore.GetFilePath(FileId);
-      if SameText(ExtractFileExt(Path), '.pas') and TFile.Exists(Path) then
-        Paths.Add(Path);
-    end;
-    Ctx.FilePaths:= Paths.ToArray;
-  finally
-    Paths.Free;
-  end;
-  Result:= PlanProjectRealign(Ctx, pArgs.Limits, pArgs.Values[rfForm],
-    function(pPath: string): Boolean
-    begin
-      Result:= Own.IsOurs(pPath);
-    end);
-end;
 
 function OnlyPlans(const pForms: TArray<TRealignFormPlan>): TArray<TRealignPlan>;
 begin
@@ -413,7 +340,7 @@ begin
   Put(pArgs, Format('%s: %d form(s) have their old content again%s  %s%s', [VERB_NAME, Length(Files), sLineBreak, string.Join(sLineBreak + '  ', Files), sLineBreak]), 'taken back');
 end;
 
-function Execute(const pArgs: TRealignArgs): Integer;
+function Execute(var pArgs: TRealignArgs): Integer;
 begin
   Result:= EXIT_OK;
   try
@@ -422,12 +349,10 @@ begin
       TakeBack(pArgs);
       Exit;
     end;
-    var Opened: Boolean;
-    var Store:= OpenReadOnlyStore(pArgs.DbPath, Opened);
-    if not Opened then
+    if not pArgs.Home.Open then
       Exit(EXIT_USAGE);
     var Run:= Default(TRunResult);
-    Run.Plans:= MakePlans(pArgs, Store);
+    Run.Plans:= PlanProjectRealign(pArgs.Home.Ctx, pArgs.Limits, pArgs.Values[rfForm], pArgs.Home.OwnFiles());
     if (rfForm in pArgs.Given) and (Run.Plans = nil) then
       Writeln(ErrOutput, 'note: no form named ', pArgs.Values[rfForm], ' with a finding that can be looked at');
     if rfApply in pArgs.Given then

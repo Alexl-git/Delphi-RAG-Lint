@@ -30,13 +30,13 @@ type
     /// <summary>Removes the work folder.</summary>
     [TearDownFixture]
     procedure TearDownFixture;
-    /// <summary>dfm-colour-half-pair without a VCL style: a fixed background or a fixed dark text alone, a panel with texts of Windows on it, a grid column, a
+    /// <summary>dfm-colour-half-pair without a VCL style: a fixed background or a fixed dark text alone, a panel with texts of Windows on it (also a check box, which never shows its own colours), a grid column, a
     /// TcxStyle in a data module, an editor of DevExpress whose Font.Color does not count. Silent: a style for backgrounds only, a group box a skin draws, both set, a middle tone, a colour that code sets,
-    /// clRed, system colours only.</summary>
+    /// clRed, system colours only; a combo with csDropDownList and a grid with the default DrawingStyle, which do not show their Color.</summary>
     [Test]
     procedure HalfPair;
     /// <summary>dfm-colour-half-pair with a VCL style, as a dark style draws it: a panel without seClient, a label that is not transparent, an edit without seFont.
-    /// Silent: a memo without seClient, which then takes the text colour from its Font too, and a panel without both, a panel without a text of its own or of a control on it.</summary>
+    /// A combo without seClient too. Silent: a classic grid, which takes both from the style; a memo without seClient, which then takes the text colour from its Font too, and a panel without both, a panel without a text of its own or of a control on it.</summary>
     [Test]
     procedure HalfPairStyled;
     /// <summary>dfm-colour-ignored-by-style reports a real colour the style never shows; white is no loss. Silent without a VCL style, and for the font of a panel
@@ -203,20 +203,20 @@ end;
 procedure TDLTV300StyleTest.HalfPair;
 begin
   // positive-control: dfm-colour-half-pair
-  Assert.AreEqual('HitBack HitEditor HitGrid HitStyle HitStyleText HitSurface HitText', NamesIn(FApp, RULE_HALF));
+  Assert.AreEqual('HitBack HitCells HitChecks HitCombo HitEditor HitGrid HitStyle HitStyleText HitSurface HitText', NamesIn(FApp, RULE_HALF));
   Assert.Contains(MessageOf(FApp, RULE_HALF), 'GridForm: 1 colour(s)', 'the column with both colours does not count');
 end;
 
 procedure TDLTV300StyleTest.HalfPairStyled;
 begin
-  Assert.AreEqual('HitLabel HitNoFont HitPanel', NamesIn(FStyled, RULE_HALF));
+  Assert.AreEqual('HitCombo HitLabel HitNoFont HitPanel', NamesIn(FStyled, RULE_HALF));
   Assert.Contains(MessageOf(FStyled, RULE_HALF), '4 colour(s)', 'HitBox is the fourth, a message names three');
 end;
 
 procedure TDLTV300StyleTest.IgnoredByStyle;
 begin
   // positive-control: dfm-colour-ignored-by-style
-  Assert.AreEqual('LostColour', NamesIn(FStyled, RULE_IGNORED));
+  Assert.AreEqual('LostCells LostColour', NamesIn(FStyled, RULE_IGNORED));
   Assert.AreEqual('', NamesIn(FApp, RULE_IGNORED));
 end;
 

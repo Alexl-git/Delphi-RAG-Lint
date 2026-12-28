@@ -46,11 +46,11 @@ end                                    ParentBackground = False
 
 Set both colours, or neither.
 
-What a control takes from where differs. This is what the rules use, checked by drawing the controls under a dark style and by reading the VCL and DevExpress sources:
+What a control takes from where differs. This is what the rules use, checked by drawing 49 kinds of controls with every `StyleElements` without a style and with two dark styles, and counting their pixels, and by reading the VCL and DevExpress sources:
 
-* Without a VCL style `Color` and `Font.Color` are used as they stand.
+* Without a VCL style `Color` and `Font.Color` are used as they stand, with exceptions the theme of Windows makes: a combo box with `csDropDownList`, a check box, a radio button and a `TButton` show neither. A label with `Transparent = True` does not show its `Color`. A string grid, draw grid or DB grid with `DrawingStyle = gdsThemed`, the default, does not show its `Color`, only its `Font.Color`. The `Color` of a DB grid column is shown.
 * With a style both are ignored while `StyleElements` holds `seClient` and `seFont`, which is the default. A label with `Transparent = False` still shows its `Color`.
-* Without `seClient` a panel, tree view or list view shows its own `Color`, but the text keeps the colour of the style. An edit or memo then takes its text colour from `Font` too.
+* Without `seClient` a panel, combo box, tree view, list view, DB grid or themed string grid shows its own `Color`, but the text keeps the colour of the style. An edit, memo, list box or group box then takes its text colour from `Font` too. A string grid with `gdsClassic` or `gdsGradient` shows neither.
 * Without `seFont` the text keeps `Font.Color`, black by default, on the background of the style.
 * A DevExpress control or a `TcxStyle` takes the text colour of the skin unless `TextColor` is set. `Font.Color` does not count. A skin draws the inside of a group box itself.
 * A program has a VCL style when its project options name one, or when a unit of it calls `TStyleManager.TrySetStyle` or `SetStyle`.
@@ -98,5 +98,11 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 | `paint-colour-half-pair` | 10 routines | 7 | 10 | 8; two handlers draw no text in that colour |
 | `paint-colour-not-styled` | 8 routines | 1 | 8 | 8, all in one unit; so OFF |
 
+The table is from 2.10. Since 2.11 the rules leave out the colours of a button, a list combo and a themed grid, which nobody sees: on the same code 8 findings are gone, all 8 read, none of them was right.
+
 `dfm-colour-fixed`, `dfm-colour-pair-mixed` and `colour-fixed-in-code` stay OFF although they are right. Their advice is a system colour, and that follows Windows: it helps users with a
 high-contrast theme. A VCL style or a skin does not change system colours, so a program with a style gains nothing from it, and these rules are not switched on by one. Use them as a list of work.
+
+## Repair
+
+`drag-lint form-colours` changes the colours that are exactly those of Windows today, in forms and with `--code` in units, with a preview and an undo: [form-colours](form-colours).
