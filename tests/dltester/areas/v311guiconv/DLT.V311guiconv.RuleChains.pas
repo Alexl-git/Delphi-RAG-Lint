@@ -120,7 +120,7 @@ begin
 
   { the second command comes in while the dialog of the first is up }
   pEd.Menu('Conversion|Rule chains...');
-  if not Planted('once') then pEd.Menu('Conversion|Rule chains...');
+  var Again: Boolean:= not Planted('once') and pEd.Menu('Conversion|Rule chains...');
   Dialog:= pEd.WaitCaption(CAPTION, STEP_SEC);
   Sleep(ABSENT_SEC * 500);
   var Count: Integer:= 0;
@@ -130,7 +130,7 @@ begin
   Press(pEd, Dialog, 'Keep');
   var Line: string:= pEd.WaitStatus('NOT run', ABSENT_SEC * 5);
   Sleep(ABSENT_SEC * 300);
-  Check('double.refused', Match(Line, 'NOT run: it was clicked while the editor was busy \(Rule chains\)') and (Up(pEd) = 0), Line + ' ' + pEd.Forms);
+  Check('double.refused', Match(Line, 'NOT run: it was clicked while the editor was busy \(Rule chains\)') and (Up(pEd) = 0), Format('posted again=%s %s %s', [BoolToStr(Again, True), Line, pEd.Forms]));
   pEd.Idle;
 end;
 

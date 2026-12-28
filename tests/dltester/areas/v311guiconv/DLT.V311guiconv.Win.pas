@@ -125,6 +125,15 @@ type
     /// <param name="pList">The list box.</param>
     /// <returns>The count.</returns>
     class function ListCount(pList: HWND): Integer; static;
+    /// <summary>The box of a row in a check list: read from the memory of the program, since no message tells it.</summary>
+    /// <param name="pList">The check list.</param>
+    /// <param name="pIndex">0 = the first row.</param>
+    /// <returns>0 = off, 1 = on, 2 = grey, -1 = not readable.</returns>
+    class function CheckState(pList: HWND; pIndex: Integer): Integer; static;
+    /// <summary>Chooses a row of a list box and tells its form, as a click does.</summary>
+    /// <param name="pList">The list box.</param>
+    /// <param name="pIndex">0 = the first row.</param>
+    class procedure Pick(pList: HWND; pIndex: Integer); static;
     /// <summary>The lines of a combo box.</summary>
     /// <param name="pCombo">The combo box.</param>
     /// <returns>The lines.</returns>
@@ -525,6 +534,34 @@ begin
   Result:= Send(pList, LB_GETCOUNT, 0, 0);
 end;
 
+class function TGuiWin.CheckState(pList: HWND; pIndex: Integer): Integer;
+const
+  STATE_AT = 16; // TCheckListBoxDataWrapper.FState behind the class pointer and the data
+var
+  Got: NativeUInt;
+  Pid: DWORD;
+  State: Byte;
+begin
+  { a row without a wrapper was never checked }
+  var Data: NativeInt:= SendMessage(pList, LB_GETITEMDATA, pIndex, 0);
+  if Data = 0 then Exit(0);
+  Result:= -1;
+  if Data = LB_ERR then Exit;
+  GetWindowThreadProcessId(pList, Pid);
+  var Process: THandle:= OpenProcess(PROCESS_VM_READ, False, Pid);
+  if Process = 0 then Exit;
+  try
+    if ReadProcessMemory(Process, Pointer(Data + STATE_AT), @State, SizeOf(State), Got) then Result:= State;
+  finally
+    CloseHandle(Process);
+  end;
+end;
+
+class procedure TGuiWin.Pick(pList: HWND; pIndex: Integer);
+begin
+  SendMessage(pList, LB_SETCURSEL, pIndex, 0);
+  SendMessage(GetParent(pList), WM_COMMAND, MakeWParam(0, LBN_SELCHANGE), LPARAM(pList));
+end;
 class function TGuiWin.ComboTexts(pCombo: HWND): TArray<string>;
 begin
   Result:= LinesOf(pCombo, CB_GETCOUNT, CB_GETLBTEXTLEN, CB_GETLBTEXT);

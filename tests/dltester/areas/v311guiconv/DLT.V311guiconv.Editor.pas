@@ -463,11 +463,18 @@ begin
 end;
 
 function TGuiEditor.ShowTab(const pName: string): Boolean;
+const
+  AGAIN_MS = 2_000;
 begin
-  Result:= TGuiWin.ClickTab(FMain, pName) and Wait(STEP_SEC,
+  { a busy editor drops the click }
+  var Clicked: UInt64:= 0;
+  Result:= Wait(STEP_SEC,
     function: Boolean
     begin
-      Result:= TabUp(pName);
+      Result:= (Clicked <> 0) and TabUp(pName);
+      if Result or (GetTickCount64 - Clicked < AGAIN_MS) then Exit;
+      TGuiWin.ClickTab(FMain, pName);
+      Clicked:= GetTickCount64;
     end);
   Sleep(TAB_MS);
 end;

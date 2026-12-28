@@ -1,0 +1,8 @@
+# PowerShell scripts in a test folder, or with the name of a test, that may stay. Path or path pattern<TAB>reason.
+# Read by DLT.V311nops.NoNewScripts. A new test is written in Delphi (tests\dltester\README.md), never added here.
+src/tools/featuregen/tests/fixtures/golden/*	input of the featuregen golden test: a frozen copy of a repository, no script of it is run
+src/tools/convrules-editor/tests/fixtures/*/*.ps1	makes the captured answers beside it again; run by hand after a change of the answer format, checks nothing
+charts/src/Test-*.ps1	self tests of the PowerShell chart code; they go together with that code
+tools/grammar/run_tsblank_selfcheck.ps1	part of the grammar tool set (needs the grammar work trees); still to be ported
+sdk/pascal/tests/*.ps1	self test of the Pascal client library, needs a prepared engine and fixture databases; still to be ported
+sdk/pascal/lookup/tests/*.ps1	self test of the lookup unit of the client library; still to be ported

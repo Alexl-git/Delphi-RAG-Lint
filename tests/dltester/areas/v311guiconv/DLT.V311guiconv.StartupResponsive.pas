@@ -32,7 +32,6 @@ uses
   Winapi.Messages,
   Winapi.Windows,
   System.IOUtils,
-  System.Math,
   System.SysUtils,
   DLT.T2c4.Common,
   DLT.V311guiconv.Stage,
@@ -59,13 +58,14 @@ type
     Blocked: Integer; // the longest time in ms without any answer
     Calls: Integer;
     LibraryList: Boolean;
+    During: string; // the engine calls that ran in that time
     function Text: string;
   end;
 
 function TWatched.Text: string;
 begin
-  Result:= Format('settled=%s, longest time without an answer %d ms, engine calls %d, unit list of the library read=%s',
-    [BoolToStr(Settled, True), Blocked, Calls, BoolToStr(LibraryList, True)]);
+  Result:= Format('settled=%s, longest time without an answer %d ms, engine calls %d, unit list of the library read=%s, during: %s',
+    [BoolToStr(Settled, True), Blocked, Calls, BoolToStr(LibraryList, True), During]);
 end;
 
 function Watch(pEd: TGuiEditor; pSince: UInt64): TWatched;
@@ -74,11 +74,17 @@ begin
   var Longest: UInt64:= 0;
   var Answered: UInt64:= GetTickCount64;
   var Quiet: UInt64:= 0;
+  var From: UInt64:= 0;
   Result.Settled:= pEd.Wait(SLOW_SEC,
     function: Boolean
     begin
       var State: NativeInt:= TGuiWin.Ask(pEd.Main, 'ConvRulesEditor.Busy');
-      if State >= 0 then Answered:= GetTickCount64 else Longest:= Max(Longest, GetTickCount64 - Answered);
+      if State >= 0 then Answered:= GetTickCount64
+      else if GetTickCount64 - Answered > Longest then
+      begin
+        Longest:= GetTickCount64 - Answered;
+        From:= Answered;
+      end;
       if (State <> 1) or (TGuiWin.Ask(pEd.Main, 'ConvRulesEditor.MainMenuHandle') <= 0) or (pEd.Engines > 0) then Quiet:= 0
       else if Quiet = 0 then Quiet:= GetTickCount64;
       Result:= (Quiet <> 0) and (GetTickCount64 - Quiet >= STABLE_MS);
@@ -87,6 +93,7 @@ begin
   for var C: TEngineCall in TGuiStage.Calls(pSince) do
   begin
     Inc(Result.Calls);
+    if (C.Start < From + Longest) and (C.Finish > From) then Result.During:= Result.During + '[' + C.Args + '] ';
     if C.Args.Contains('kind=''unit''') and C.Args.Contains('library-Win') then Result.LibraryList:= True;
   end;
 end;

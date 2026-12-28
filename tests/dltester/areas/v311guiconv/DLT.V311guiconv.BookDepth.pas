@@ -134,6 +134,9 @@ begin
     var Box: HWND:= DepthBox(Ed.Main);
     var Classes: TWnds:= Ed.ClassBoxes;
     if Length(Classes) < 2 then Exit;
+    { a changed book: the editor asks before it leaves one }
+    TGuiWin.ChooseCombo(Box, DEPTH7_AT);
+    Ed.Idle;
     TGuiWin.SetText(Classes[0], 'Vcl.ExtCtrls.TBevel');
     TGuiWin.SetText(Classes[1], 'Vcl.ExtCtrls.TShape');
     Ed.Menu('Conversion|New Conversion');

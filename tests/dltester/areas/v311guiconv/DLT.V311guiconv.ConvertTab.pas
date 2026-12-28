@@ -46,6 +46,28 @@ type
     /// <param name="pPath">The unit.</param>
     /// <returns>'' = it is in the list, else what was missing.</returns>
     function Add(const pPath: string): string;
+    /// <summary>Adds a file and leaves the questions that follow to the caller.</summary>
+    /// <param name="pPath">Full path, or several in quotes.</param>
+    /// <returns>'' = the dialog took it; else what went wrong.</returns>
+    function Pick(const pPath: string): string;
+    /// <summary>Adds a file and answers the question that follows.</summary>
+    /// <param name="pPath">Full path, or several in quotes.</param>
+    /// <param name="pButton">Caption of the button.</param>
+    /// <returns>'' = added and answered; else what went wrong.</returns>
+    function PickAnswer(const pPath, pButton: string): string;
+    /// <summary>Takes every unit off the list.</summary>
+    procedure Clear;
+    /// <summary>A further button of the tab.</summary>
+    /// <param name="pCaption">Its caption.</param>
+    /// <returns>The button; 0 = none.</returns>
+    function Extra(const pCaption: string): HWND;
+    /// <summary>The files on the list, in order, without their folders.</summary>
+    /// <returns>Names joined by commas.</returns>
+    function Listed: string;
+    /// <summary>The row of a book in the list of books.</summary>
+    /// <param name="pName">File name.</param>
+    /// <returns>The state of its box as TGuiWin.CheckState tells it; -2 = not listed.</returns>
+    function BookState(const pName: string): Integer;
     /// <summary>Selects the first source unit and presses Delete.</summary>
     procedure DeleteFirst;
     /// <summary>Whether a status line is one of a running conversion.</summary>
@@ -181,6 +203,45 @@ begin
   if (Result = '') and not MatchText(pPath, TGuiWin.ListTexts(Sources)) then Result:= 'not in the list: ' + string.Join(' | ', TGuiWin.ListTexts(Sources));
 end;
 
+function TConvertTab.Pick(const pPath: string): string;
+begin
+  TGuiWin.Click(AddButton);
+  Result:= FEd.OpenFrom(pPath);
+end;
+
+function TConvertTab.PickAnswer(const pPath, pButton: string): string;
+begin
+  Result:= Pick(pPath);
+  if Result = '' then Result:= FEd.Answer(pButton);
+  FEd.Idle;
+end;
+
+procedure TConvertTab.Clear;
+begin
+  SendMessage(Sources, LB_SETSEL, 1, -1);
+  TGuiWin.Click(DeleteButton);
+  FEd.Idle;
+end;
+
+function TConvertTab.Extra(const pCaption: string): HWND;
+begin
+  Result:= TGuiWin.First(TGuiWin.Find(GetParent(GetParent(GetParent(ConvertButton))), 'TButton', pCaption));
+end;
+
+function TConvertTab.Listed: string;
+begin
+  var Names: TArray<string>:= TGuiWin.ListTexts(Sources);
+  for var I: Integer:= 0 to High(Names) do Names[I]:= ExtractFileName(Names[I]);
+  Result:= string.Join(',', Names);
+end;
+
+function TConvertTab.BookState(const pName: string): Integer;
+begin
+  Result:= -2;
+  var Names: TArray<string>:= TGuiWin.ListTexts(Books);
+  for var I: Integer:= 0 to High(Names) do
+    if Names[I].StartsWith(pName) then Result:= TGuiWin.CheckState(Books, I);
+end;
 procedure TConvertTab.DeleteFirst;
 begin
   SendMessage(Sources, LB_SETSEL, 1, 0);
@@ -190,7 +251,7 @@ end;
 
 class function TConvertTab.InProgress(const pLine: string): Boolean;
 begin
-  Result:= pLine.StartsWith('Converting ') or pLine.StartsWith('Unit ') or pLine.StartsWith('Final reindex (total ');
+  Result:= pLine.StartsWith('Converting ') or pLine.StartsWith('Unit ') or pLine.StartsWith('Book ') or pLine.StartsWith('All ') or pLine.StartsWith('Final reindex (total ');
 end;
 
 function TConvertTab.Outcome(const pBefore: string): string;

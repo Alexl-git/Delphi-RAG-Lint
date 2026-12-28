@@ -158,7 +158,7 @@ begin
     PostMessage(Edit, WM_CHAR, VK_RETURN, 0);
     Ed.WaitNewStatus(Before, if Planted('nodest') then ABSENT_SEC else STEP_SEC);
     Ed.Idle;
-    Check('dest.enter.commits', Ed.Status.StartsWith('Destination: Dest.dproj (Win64).'), Ed.Status);
+    Check('dest.enter.commits', Ed.Status.StartsWith('Destination: Dest.dproj (win64).'), Ed.Status);
 
     TGuiClip.SetText('uses Local, Forms, NoSuchUnitXyz;');
     var Line: string:= Paste(Ed, Button[0]);

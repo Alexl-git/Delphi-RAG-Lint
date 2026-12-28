@@ -8,6 +8,12 @@ interface
 implementation
 
 uses
+  DLT.V311guiconv.ConvertWhole,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
+  DLT.V311guiconv.ConvertEncoding,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
+  DLT.V311guiconv.InheritedOffer,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
+  DLT.V311guiconv.ConvertBatch,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
+  DLT.V311guiconv.QualifyFix,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
+  DLT.V311guiconv.ConvertRequest,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311guiconv.GlyphLink,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311guiconv.EngineWait,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration
   DLT.V311guiconv.RuleChains,  // dl:ok unused-unit-in-uses -- area manifest: linked for the fixture registration

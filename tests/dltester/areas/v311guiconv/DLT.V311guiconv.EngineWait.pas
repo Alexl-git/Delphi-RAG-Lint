@@ -146,6 +146,13 @@ begin
   for var F: string in TDirectory.GetFiles(pDir) do Result:= Result + Format('%s %s %d; ', [ExtractFileName(F), DateToISO8601(TFile.GetLastWriteTimeUtc(F)), TFile.GetSize(F)]);
 end;
 
+{ Whether the engine reads a class tree now. }
+function TreeRuns(pSince: UInt64): Boolean;
+begin
+  Result:= False;
+  for var C: TEngineCall in TGuiStage.Calls(pSince) do Result:= Result or ((C.Finish = 0) and C.Args.Contains('proptree'));
+end;
+
 procedure TV311GuiEngineWaitTest.SaveUnder(const pDb, pForm, pHow: string);
 begin
   TGuiStage.Slow('none', 0);
@@ -159,11 +166,19 @@ begin
     Ed.Idle;
     var Before: string:= Files(Dir);
     TGuiStage.Slow('proptree', SLOW_MS);
+    var Since: UInt64:= GetTickCount64;
     if not Planted('noload') then Ed.OpenClass('TcxButton');
-    var Window: HWND:= Ed.WaitCls(CLS_WAIT, STEP_SEC);
+    { a short call before the slow one can show a window of its own }
+    var Window: HWND:= 0;
+    Ed.Wait(STEP_SEC,
+      function: Boolean
+      begin
+        Window:= Ed.WaitCls(CLS_WAIT, 0);
+        Result:= (Window <> 0) and not IsWindowEnabled(Ed.Main) and TreeRuns(Since);
+      end);
     { a key goes to the window in front, and that is the progress window }
     var Issued: Boolean:= if ByKey then TGuiWin.CtrlKey(Window, 'S') else Ed.Menu('File|Save');
-    if not Check(Format('save.%s.under.progress', [pHow]), Issued and (Window <> 0) and not IsWindowEnabled(Ed.Main), Ed.Forms) then Exit;
+    if not Check(Format('save.%s.under.progress', [pHow]), Issued and (Window <> 0) and not IsWindowEnabled(Ed.Main), Format('issued=%s enabled=%s %s', [BoolToStr(Issued, True), BoolToStr(IsWindowEnabled(Ed.Main), True), Ed.Forms])) then Exit;
     var Opened: string:= '';
     Ed.Wait(ABSENT_SEC,
       function: Boolean

@@ -60,9 +60,10 @@ type
     /// <param name="pDir">An existing folder.</param>
     /// <param name="pPas">Text of FixUnit.pas.</param>
     /// <param name="pDfm">Text of FixUnit.dfm.</param>
+    /// <param name="pExtra">Names of more units, joined by commas; their files are in the folder already.</param>
     /// <returns>The index; the project is Fix.dproj in the folder.</returns>
     /// <exception cref="EInvalidOperation">The engine could not index it.</exception>
-    class function Project(const pDir, pPas, pDfm: string): string; static;
+    class function Project(const pDir, pPas, pDfm: string; const pExtra: string = ''): string; static;
     /// <summary>Indexes such a project again.</summary>
     /// <param name="pDir">Its folder.</param>
     /// <exception cref="EInvalidOperation">The engine could not index it.</exception>
@@ -223,11 +224,19 @@ begin
   RunEngine(['index', '--project', TPath.Combine(pDir, 'Fix.dproj'), '--db', TPath.Combine(pDir, '_D-RAG\Fix.sqlite')], 'index of the project under conversion');
 end;
 
-class function TGuiStage.Project(const pDir, pPas, pDfm: string): string;
+class function TGuiStage.Project(const pDir, pPas, pDfm: string; const pExtra: string): string;
 begin
   Dir;
   TDirectory.CreateDirectory(TPath.Combine(pDir, '_D-RAG'));
   for var Name: string in ['Fix.dproj', 'Fix.dpr'] do TFile.Copy(TDLPaths.Repo(FIXTURES + '\project\' + Name), TPath.Combine(pDir, Name));
+  if pExtra <> '' then
+  begin
+    var Dpr: string:= TPath.Combine(pDir, 'Fix.dpr');
+    var Lines: string:= '';
+    for var U: string in pExtra.Split([',']) do Lines:= Lines + Format('  %s in ''%0:s.pas'','#13#10, [U]);
+    var Text: string:= TFile.ReadAllText(Dpr);
+    TFile.WriteAllText(Dpr, Text.Insert(Text.IndexOf('  FixUnit in'), Lines), TEncoding.ASCII);
+  end;
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(pDir, 'FixUnit.pas'), pPas);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(pDir, 'FixUnit.dfm'), pDfm);
   Reindex(pDir);
