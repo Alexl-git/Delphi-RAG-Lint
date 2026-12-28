@@ -8,6 +8,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Format one method
 - `drag-lint format-method --in Orders.pas --line 120` shows how the method at that line would look; `--apply` writes it. Every other byte of the unit stays as it was. The formatter comes with drag-lint: an installed YADF is not needed, and it works on Delphi 5 code. When a method cannot be formatted it says why.
 - DL Console has a page for it: **Current file > Format method**, with the method before and after, **Apply** and **Undo**. An entry in the Tools menu of Delphi 5 and later opens it at the cursor (`--format-method`).
+- In RAD Studio: **drag-lint > Format This Method (Ctrl+Alt+O)**. It formats the text in the editor, saved or not; Ctrl+Z takes it back.
 - The formatter is a program of its own (YADF2, MPL-2.0) in the folder `yadf2`, with its licence and its source.
 
 ### Take a repair back

@@ -429,7 +429,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [font-replace](font-replace) | `font-replace` |  |
 | [form-colours](form-colours) | `form-colours` | experimental |
 | [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
-| [format-method](format-method) | `format-method` | experimental |
+| [format-method](format-method) | `format-method`; drag-lint > Format This Method (Ctrl+Alt+O); Editor: drag-lint > Format This Method (Ctrl+Alt+O) | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |

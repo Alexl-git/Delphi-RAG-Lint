@@ -14944,6 +14944,7 @@
       "wikiPage": "undo-change",
       "usage": "undo-change --in <U.pas> [--json]",
       "summary": "takes back the last change that format-method --apply or lint / lint-all --fix --apply wrote to this file: every file of that change, or none\nRefused when one of the files was changed since; the message names the copy of the old text. Call it again for the change before. A copy is never overwritten by a later one.\nThe copies are kept in %LOCALAPPDATA%\\drag-lint\\last-change. --json: schema undo-change/1.\nExit 0 = taken back; 1 = nothing written: no change is known, or a file was changed since; 2 = usage; 3 = unknown flag.",
+      "writes": true,
       "params": [
         {
           "name": "--in",
@@ -21128,6 +21129,14 @@
       "entry": "form-realign",
       "title": "form-realign",
       "about": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo"
+    },
+    {
+      "path": "drag-lint > Format This Method (Ctrl+Alt+O)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "format-method",
+      "title": "format-method",
+      "about": "Formats one method of a unit and leaves every other byte of the file as it was, with a preview and an undo"
     },
     {
       "path": "drag-lint > Format Whole Project with YADF...",

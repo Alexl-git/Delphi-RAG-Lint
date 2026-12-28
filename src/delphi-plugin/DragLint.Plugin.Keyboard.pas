@@ -53,6 +53,7 @@ uses
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.ThemeHook
+  , DragLint.Plugin.Cmd.FormatMethod
   ;
 
 { Forward decl: ExtractMethodKey (declared below, before InvokeExtractMethod's
@@ -80,6 +81,7 @@ type
       procedure SignatureKey   (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure DiagnosticsKey (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure RenameKey      (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
+      procedure FormatMethodKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
       procedure ExtractMethodKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure InlineInfoKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure FindUsagesKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
@@ -118,6 +120,8 @@ begin
   BindingServices.AddKeyBinding( [ShortCut(Ord('D'), [ssCtrl, ssAlt])], DiagnosticsKey , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('R'), [ssCtrl, ssAlt])], RenameKey      , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('M'), [ssCtrl, ssAlt])], ExtractMethodKey, nil);
+  { 2.12: format the method at the cursor }
+  BindingServices.AddKeyBinding( [ShortCut(Ord('O'), [ssCtrl, ssAlt])], FormatMethodKey, nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('I'), [ssCtrl, ssAlt])], InlineInfoKey  , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('F'), [ssCtrl, ssAlt])], FindUsagesKey  , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('T'), [ssCtrl, ssAlt])], SymbolSearchKey, nil);
@@ -180,6 +184,12 @@ procedure TDragLintKeyboardBinding.RenameKey(const Context: IOTAKeyContext; KeyC
 begin
   InvokeRename(nil);
   BindingResult:= krHandled;
+end;
+
+procedure TDragLintKeyboardBinding.FormatMethodKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
+begin
+  InvokeFormatMethod(nil);
+  pBindingResult:= krHandled;
 end;
 
 procedure TDragLintKeyboardBinding.ExtractMethodKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);

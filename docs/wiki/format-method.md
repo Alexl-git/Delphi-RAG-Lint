@@ -20,6 +20,12 @@ The file on disk is read, not the text in an editor: save it first.
 
 When the file was changed after the preview, **Apply** writes nothing and says so. When it was changed after the write, **Undo** refuses and names the copy of the old text.
 
+## In RAD Studio with the drag-lint plugin
+
+Put the cursor into a method and choose **drag-lint > Format This Method (Ctrl+Alt+O)**, or the same entry in the menu of the editor. The text in the editor is
+formatted, saved or not; the file on disk changes when you save. Ctrl+Z takes it back. When you typed something while the formatter was at work, nothing is
+changed and a message says so.
+
 ## From the Tools menu of Delphi 5 and every later Delphi
 
 1. **Tools > Configure Tools > Add**.

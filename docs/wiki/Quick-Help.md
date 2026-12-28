@@ -715,6 +715,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * drag-lint: Project Rules: host 'Project Manager' (the caption is verified, the host is declared)
 * extract-superclass: host 'Editor' (the caption is verified, the host is declared)
 * featuregen: procedure docs\wiki\featuregen.md
+* format-method: host 'Editor' (the caption is verified, the host is declared)
 * review-marker-remeasured hint: procedure docs\wiki\Review-Marker-Remeasured.md
 * unwith: host 'Editor' (the caption is verified, the host is declared)
 

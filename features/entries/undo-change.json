@@ -40,5 +40,11 @@
       "ask": "How do I undo a repair of lint --fix?",
       "command": "drag-lint undo-change --in <U.pas>"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-28",
+    "by": "ENGINE",
+    "build": "2.11.0",
+    "surfaceHash": "d067e261968274a39f2b794c25e293f660f0750d703b0f9c337590f958238438"
+  }
 }

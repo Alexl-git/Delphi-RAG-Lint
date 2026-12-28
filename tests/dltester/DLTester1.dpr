@@ -1710,6 +1710,8 @@ uses
   DLT.V311style.Repair in 'areas\v311style\DLT.V311style.Repair.pas',
   DLT.Area.V311style in 'areas\v311style\DLT.Area.V311style.pas',
   DRagLint.Console.FormatPage in '..\..\src\tools\dl-console\DRagLint.Console.FormatPage.pas',
+  DragLint.Plugin.MethodEdit in '..\..\src\delphi-plugin\DragLint.Plugin.MethodEdit.pas',
+  DLT.V312fmt.Plugin in 'areas\v312fmt\DLT.V312fmt.Plugin.pas',
   DLT.V312fmt.Console in 'areas\v312fmt\DLT.V312fmt.Console.pas',
   DLT.V312fmt.Verb in 'areas\v312fmt\DLT.V312fmt.Verb.pas',
   DLT.Area.V312fmt in 'areas\v312fmt\DLT.Area.V312fmt.pas',

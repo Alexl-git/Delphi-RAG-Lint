@@ -636,7 +636,7 @@
     "version": "2.11.0"
   },
   "features/format-method.md": {
-    "hash": "5591078d299929d674840853de2c2066c8879504ce1ecfe41de49be3600076e2",
+    "hash": "4200d60024d838822f0a5e6dcd8b62d974aa4b1a7a89a3f43bed82b5676c38da",
     "version": "2.11.0"
   },
   "features/format-whole-project-with-yadf.md": {
@@ -724,8 +724,8 @@
     "version": "2.7.0"
   },
   "features/ide-menu-reference.md": {
-    "hash": "138ec5300a54833710d182e61e60331fc267f802ffd16780df06292cecad5c0a",
-    "version": "2.7.0"
+    "hash": "8b87dd62e7be6242c5aafb996dcd16ba4a1c2ac9500e08c1caca8207434e6990",
+    "version": "2.11.0"
   },
   "features/ide-release.md": {
     "hash": "5caf9286ae629763d1817924ef60fd4aba156640428a15a9807f7cfc9d3f0d4a",
