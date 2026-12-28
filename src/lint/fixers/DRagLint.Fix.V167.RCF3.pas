@@ -42,7 +42,7 @@ uses
   , System.Math
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -89,7 +89,7 @@ end;
 { Lower-cased, trimmed, every blank run collapsed to one space. }
 function Collapse(const S: string): string;
 begin
-  Result:= LowerCase(Trim(TRegEx.Replace(S, '\s+', ' ')));
+  Result:= LowerCase(Trim(TNameRegEx.Replace(S, '\s+', ' ')));
 end;
 
 function RawOf(const AParsed: TParsedFile): TBytes;
@@ -142,7 +142,7 @@ begin
   begin
     if M.NodeType <> N_TYPE_DECL then Continue;
     var LName: string:= CmpLeaf(CmpText(ASrc, M.ChildByField(F_NAME)));
-    if (LName = '') or TRegEx.IsMatch(LFirstText, '\b' + TRegEx.Escape(LName) + '\b', [roIgnoreCase]) then Exit(False);
+    if (LName = '') or TNameRegEx.IsMatch(LFirstText, '\b' + TNameRegEx.Escape(LName) + '\b', [roIgnoreCase]) then Exit(False);
   end;
   Result:= True;
 end;
@@ -180,10 +180,10 @@ function FixEmptySection(const AFinding: TLintFinding; ALines: TStringList): TAr
 begin
   Result:= nil;
   if (AFinding.StartLine <> AFinding.EndLine) or not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
-  if not TRegEx.IsMatch(Collapse(ALines[AFinding.StartLine - 1]), RX_VISIBILITY) then Exit;
+  if not TNameRegEx.IsMatch(Collapse(ALines[AFinding.StartLine - 1]), RX_VISIBILITY) then Exit;
   var LNext: Integer:= AFinding.StartLine;
   while (LNext < ALines.Count) and (Trim(ALines[LNext]) = '') do Inc(LNext);
-  if (LNext >= ALines.Count) or not TRegEx.IsMatch(Trim(ALines[LNext]), RX_NEXT_SECTION, [roIgnoreCase]) then Exit;
+  if (LNext >= ALines.Count) or not TNameRegEx.IsMatch(Trim(ALines[LNext]), RX_NEXT_SECTION, [roIgnoreCase]) then Exit;
   Result:= [DeleteLine(AFinding, AFinding.StartLine)];
 end;
 
@@ -275,7 +275,7 @@ end;
 
 function UsesKeyOf(const AName: string): string;
 begin
-  Result:= TRegEx.Replace(AName, '\s+', '');
+  Result:= TNameRegEx.Replace(AName, '\s+', '');
 end;
 
 { Two adjacent slots of one uses group: no blank line between them and one namespace root (the rule's groups; a comment

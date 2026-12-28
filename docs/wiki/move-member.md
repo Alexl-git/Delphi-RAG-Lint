@@ -58,7 +58,7 @@ A refusal prints a stable code and one sentence naming the blocker.
 | `ambiguous-reference` | a reference of that name is unresolved, or resolved with less than certainty |
 | `caller-outside-index` | an edit would land outside the project's folders or in a file that is not on disk |
 | `stale-file` | a file the plan edits changed since it was indexed: reindex |
-| `unparsed-site` | a unit layout the planner cannot read with certainty (no implementation line, no final `end.`, a `uses` in an include, a reference written `Source.Name`) |
+| `unparsed-site` | a unit layout the planner cannot read with certainty (no implementation line, no final `end.`, a `uses` in an include, a reference written `Source.Name`), or a text that means something else in another unit: an `{$IFDEF X}` whose X the unit defines for itself, an `external` routine of its `{$L x.obj}` (2.11) |
 
 A call of **another** routine that has the same name and is written unit-qualified (`uOther.Clash(1)`) does not make the
 move ambiguous: the index binds it, and the move proceeds.

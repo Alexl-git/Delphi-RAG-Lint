@@ -2292,7 +2292,9 @@ end;
   `TFoo<T>` and `TFoo` compare equal. }
 function BareTypeName(const ANode: TTSNode; const ASource: TBytes): string;
 begin
-  Result:= TRegEx.Replace(NodeText(ANode, ASource), '<[^>]*>|\s', '');
+  Result:= NodeText(ANode, ASource);
+  for var C: Char in Result do
+    if CharInSet(C, [#0..' ', '<']) or (C > #127) then Exit(TRegEx.Replace(Result, '<[^>]*>|\s', ''));  { nearly all are one plain name }
 end;
 
 { True when ADecl (a declProc) carries a `virtual` or `override` directive. }

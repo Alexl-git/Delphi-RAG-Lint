@@ -81,6 +81,10 @@ type
     [Test] procedure FitTargetInTwoUnits;
     /// <summary>--output writes the file and makes its folder.</summary>
     [Test] procedure OutputFile;
+    /// <summary>--html: every class with its counts, each component a link to its line, plain ASCII, nothing fetched.</summary>
+    [Test] procedure HtmlPage;
+    /// <summary>--html with --fit: the result comes first, a property that does not fit has its places.</summary>
+    [Test] procedure HtmlFit;
     /// <summary>Exit codes of wrong command lines.</summary>
     /// <param name="pLine">The flags.</param>
     /// <param name="pCode">The exit code.</param>
@@ -88,6 +92,7 @@ type
     [TestCase('nothing to read', ';2', ';')]
     [TestCase('unknown flag', '--root . --clas X;3', ';')]
     [TestCase('fit without class', '--root . --fit X;2', ';')]
+    [TestCase('two formats', '--root . --json --html;2', ';')]
     [TestCase('two groupings', '--root . --by-unit --by-library;2', ';')]
     [TestCase('no such index', '--db nothing.sqlite;2', ';')]
     procedure WrongCommandLine(const pLine: string; pCode: Integer);
@@ -265,6 +270,35 @@ procedure TDLTV311CensusReportTest.OutputFile;
 begin
   Assert.AreEqual(0, Report(['--output', FWork.P('out\new\r.txt')]).Code);
   Assert.Contains(TFile.ReadAllText(FWork.P('out\new\r.txt')), 'TOldButton  4 in 3 form(s)');
+end;
+
+procedure TDLTV311CensusReportTest.HtmlPage;
+const
+  ASCII_LAST = 126;
+begin
+  Assert.AreEqual(0, Report(['--html', '--output', FWork.P('page.html')]).Code);
+  var Page: string:= TFile.ReadAllText(FWork.P('page.html'));
+  Assert.Contains(Page, '<b>TOldButton</b><span class="n">4 in 3 forms</span>');
+  Assert.Contains(Page, '>Panel1.Button2:16</a>');
+  Assert.Contains(Page, 'uMain.dfm&amp;line=16"');
+  Assert.Contains(Page, 'binary form, lines of its text');
+  Assert.Contains(Page, '<tr><td>GroupIndex</td><td class="num">4</td><td class="num">0</td><td class="num">0</td></tr>');
+  Assert.IsFalse(Page.Contains('src=') or Page.Contains('http:') or Page.Contains('https:'), 'nothing is fetched');
+  for var Sign in Page do
+    if Ord(Sign) > ASCII_LAST then
+      Assert.Fail('not ASCII: ' + Ord(Sign).ToString);
+  Assert.IsFalse(Page.Contains('data-v="fit"'), 'no --fit, no such view');
+  Assert.AreEqual(0, Report(['--html', '--places', '--output', FWork.P('places.html')]).Code);
+  Assert.Contains(TFile.ReadAllText(FWork.P('places.html')), 'uMain.dfm Button1 = Drop:13</a>');
+end;
+
+procedure TDLTV311CensusReportTest.HtmlFit;
+begin
+  Assert.AreEqual(1, Report(['--html', '--class', OLD_BUTTON, '--fit', 'NewCtl.TNewButton', '--output', FWork.P('fit.html')]).Code);
+  var Page: string:= TFile.ReadAllText(FWork.P('fit.html'));
+  Assert.Contains(Page, 'Can NewCtl.TNewButton take their place?');
+  Assert.Contains(Page, '<tr><td>Flat</td><td class="bad">NOT THERE</td>');
+  Assert.IsTrue(Page.IndexOf('id="fit"') < Page.IndexOf('id="classes"'), 'the result comes first');
 end;
 
 procedure TDLTV311CensusReportTest.WrongCommandLine(const pLine: string; pCode: Integer);

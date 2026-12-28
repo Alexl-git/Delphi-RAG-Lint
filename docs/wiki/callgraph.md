@@ -18,6 +18,17 @@ A routine that is only ASSIGNED or PASSED (`R.OnPage := HandlePage`, `R.Attach(H
 address edge (GitHub #24). The tree walks it by default in both directions; `--calls-only` leaves it out,
 so the tree shows what actually runs when the routine runs.
 
+## Calls under a condition (2.11)
+A call that runs only under a condition is marked: `CONDITIONAL only when FVerbose` behind the routine, `only_when` in the
+JSON (also in the answer of the MCP tool `call_tree`). A routine that is called at several places has a mark only when none of
+the calls always runs.
+
+```
+uStockStore.TStockStore.HandleTableLoad
+  uStockCache.AnswerFromCache
+  uStockStore.TStockStore.WriteAudit CONDITIONAL only when FVerbose, and 1 more, at uStockStore.pas:68
+```
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)... with the caret on a routine.
 

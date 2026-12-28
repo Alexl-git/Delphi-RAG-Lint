@@ -1227,9 +1227,9 @@ begin
   var Files: TArray<Int64>:= [ASym.FileId];
   if (ASym.ImplFileId > 0) and (ASym.ImplFileId <> ASym.FileId) then Files:= Files + [ASym.ImplFileId];
   var Unbound: Boolean:= False;
-  for var R: TReference in AStore.FindRefsNamingInFiles(Files, Names) do
+  for var R: TReference in AStore.FindRefsNamingInFiles(Files, Names, ASym.Id) do
   begin
-    if (R.EnclosingSymbolId <> ASym.Id) or (not MatchText(R.NameText, Names)) or
+    if (not MatchText(R.NameText, Names)) or
        not MatchText(R.Kind, [REF_KIND_CALL, 'member-access', 'read']) then Continue;
     if MatchText(R.ExternalTarget, Targets) then Exit(True);
     if R.ExternalTarget = '' then Unbound:= True;

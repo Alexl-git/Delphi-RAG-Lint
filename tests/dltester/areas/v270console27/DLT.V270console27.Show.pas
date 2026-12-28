@@ -97,8 +97,9 @@ end;
 procedure TDLTV270Console27ShowTest.RealVerbs_OnlyReviewedReadersRun;
 const
   { reviewed 2026-12-24: without a flag off the console's list none of them writes a source, a report or a setting; lint and lint-all may
-    refresh a stale index first; rule-check without a file only opens the tab Own rules }
-  REVIEWED: array[0..46] of string = ('flow', 'font-report', 'site', 'ambiguous-calls', 'ask', 'butterfly', 'call-path', 'callgraph', 'check-init', 'communities',
+    refresh a stale index first; rule-check without a file only opens the tab Own rules.
+    component-report 2026-12-28: opens its indexes read-only; its one writing flag, --output, is not on the list }
+  REVIEWED: array[0..47] of string = ('flow', 'font-report', 'component-report', 'site', 'ambiguous-calls', 'ask', 'butterfly', 'call-path', 'callgraph', 'check-init', 'communities',
     'context', 'coverage', 'cycles', 'deps-report', 'doc-drift', 'exception-facts', 'explain', 'find-callees', 'find-deadcode', 'find-unit',
     'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'lint', 'lint-all', 'lint-project', 'metrics', 'outline',
     'overview', 'query', 'report', 'resolve-dbs', 'reverse-calltree', 'schema', 'slice', 'sql', 'surface', 'todos', 'top', 'typeat',

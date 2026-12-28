@@ -5085,7 +5085,8 @@ var
   procedure AddArgWriteEchoes(const AOwningStore: ISymbolStore; const ASetter: TSymbol);
   begin
     var T0: Int64:= BTick;
-    AddEchoRows(AOwningStore, SetterArgWriteEchoes(AOwningStore, ASetter, NewUseDirections(AOwningStore)));
+    AddEchoRows(AOwningStore, SetterArgWriteEchoes(AOwningStore, ASetter, NewUseDirections(AOwningStore),
+      function(AFile: string): TArray<string> begin Result:= SourceLines(AFile); end));
     Inc(GBUsedIn, BTick - T0);
     Inc(GCUsedIn);
   end;

@@ -54,7 +54,7 @@ uses
 function TDLV220allowreasonReasonTest.Fresh(const pName: string): string;
 begin
   FFx.Put(pName + '.pas', TT45.Ln(['unit ' + pName + ';', 'interface', 'implementation', 'procedure P;', 'var X: Integer;', 'begin',
-    '  X:= 42;', 'end;', 'end.']));
+    '  try X:= 42; except end;', 'end;' { both rules have a finding on the line }, 'end.']));
   Result:= FFx.P(pName + '.pas');
 end;
 

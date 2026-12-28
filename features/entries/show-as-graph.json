@@ -49,7 +49,7 @@
       "type": "cli",
       "verb": "butterfly",
       "example": "drag-lint butterfly --qname <X> --depth 2 --render <folder> --db <db>",
-      "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+      "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
       "flags": [
         {
           "name": "--qname",
@@ -205,9 +205,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "8cb10d192a6107e3cb7a38369fed8780de27970458e731828c463cf0c278f62d"
+    "build": "2.11.0",
+    "surfaceHash": "8fa198c5a2622f7f824660c89b3682071de52d40769c262ce5d8ae8f6991ee5d"
   }
 }

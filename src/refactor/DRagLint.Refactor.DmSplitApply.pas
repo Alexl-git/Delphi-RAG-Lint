@@ -151,7 +151,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.Classes, System.IOUtils, System.Hash, System.Math, System.DateUtils, System.StrUtils, System.RegularExpressions,
+  System.Classes, System.IOUtils, System.Hash, System.Math, System.DateUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.FieldRepo.DfmWrite,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units;
@@ -320,7 +320,7 @@ begin
   Dec(I);
   while (I >= 1) and CharInSet(pMasked[I], [' ', #9, #13, #10]) do Dec(I);
   var Stop: Integer:= I;
-  while (I >= 1) and CharInSet(pMasked[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(I);
+  while (I >= 1) and IsNameChar(pMasked[I]) do Dec(I);
   Result:= Copy(pMasked, I + 1, Stop - I);
 end;
 
@@ -437,7 +437,7 @@ end;
 function TSplitBuilder.NamesModuleInUtf16(const pPath: string): Boolean;
 begin
   var Raw: TBytes:= TSourceFile.ReadAllBytes(pPath);
-  Result:= IsUtf16(Raw) and TRegEx.IsMatch(TSourceFile.DecodeText(Raw), '\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
+  Result:= IsUtf16(Raw) and TNameRegEx.IsMatch(TSourceFile.DecodeText(Raw), '\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
 end;
 
 function TSplitBuilder.SameAsIndexed(const pPath: string; const pBytes: TBytes): Boolean;
@@ -576,7 +576,7 @@ begin
   try
     var Vis: string:= '';
     var K: Integer:= 0;
-    var RxVis: TRegEx:= TRegEx.Create('^((strict\s+)?(private|protected|public|published))\b', [roIgnoreCase]);
+    var RxVis: TNameRegEx:= TNameRegEx.Create('^((strict\s+)?(private|protected|public|published))\b', [roIgnoreCase]);
     for var Line: Integer:= FClassStart + 1 to FClassEnd do
     begin
       if Line > High(Src.Starts) then Break;
@@ -635,9 +635,10 @@ end;
 
 procedure TSplitBuilder.CheckNames;
 begin
-  if not IsValidIdent(FOut.NewModule) then
+  var Fault: string:= DelphiNameFault(FOut.NewModule);
+  if Fault <> '' then
   begin
-    Refuse(DMSPLIT_REFUSE_NAME_TAKEN, FOut.NewModule, NO_LINE, 'not an identifier');
+    Refuse(DMSPLIT_REFUSE_NAME_TAKEN, FOut.NewModule, NO_LINE, Fault);
     Exit;
   end;
   for var P: string in [FNewUnitPath, FNewDfmPath] do
@@ -656,15 +657,15 @@ end;
 { every other unit of the project: refusals for what the plan cannot see; Orig.member -> New.member + uses }
 procedure TSplitBuilder.ScanProjectUnits;
 begin
-  var RxWith: TRegEx:= TRegEx.Create('\bwith\b(.*?)\bdo\b', [roIgnoreCase, roSingleLine]);
-  var RxNamesOrig: TRegEx:= TRegEx.Create('\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
-  var RxCast: TRegEx:= TRegEx.Create('\b' + FOrigClass + '\s*\(|\bas\s+' + FOrigClass + '\b', [roIgnoreCase]);
-  var RxFind: TRegEx:= TRegEx.Create('\bFindComponent\s*\(\s*', [roIgnoreCase]);
-  var RxLit: TRegEx:= TRegEx.Create('^''([^'']*)''');
-  var RxDot: TRegEx:= TRegEx.Create('\b(\w+)\s*\.\s*(\w+)\b');
-  var RxMember: TRegEx:= TRegEx.Create('\b' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]);
-  var RxUses: TRegEx:= TRegEx.Create('\buses\b([^;]*);', [roIgnoreCase]);
-  var RxEntry: TRegEx:= TRegEx.Create('(?<![\w.])' + FOrigUnit + '\b(\s+in\s+' + MASK_STRING + '+)?', [roIgnoreCase]);
+  var RxWith: TNameRegEx:= TNameRegEx.Create('\bwith\b(.*?)\bdo\b', [roIgnoreCase, roSingleLine]);
+  var RxNamesOrig: TNameRegEx:= TNameRegEx.Create('\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
+  var RxCast: TNameRegEx:= TNameRegEx.Create('\b' + FOrigClass + '\s*\(|\bas\s+' + FOrigClass + '\b', [roIgnoreCase]);
+  var RxFind: TNameRegEx:= TNameRegEx.Create('\bFindComponent\s*\(\s*', [roIgnoreCase]);
+  var RxLit: TNameRegEx:= TNameRegEx.Create('^''([^'']*)''');
+  var RxDot: TNameRegEx:= TNameRegEx.Create('\b(\w+)\s*\.\s*(\w+)\b');
+  var RxMember: TNameRegEx:= TNameRegEx.Create('\b' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]);
+  var RxUses: TNameRegEx:= TNameRegEx.Create('\buses\b([^;]*);', [roIgnoreCase]);
+  var RxEntry: TNameRegEx:= TNameRegEx.Create('(?<![\w.])' + FOrigUnit + '\b(\s+in\s+' + MASK_STRING + '+)?', [roIgnoreCase]);
   for var Path: string in FPaths do
   begin
     if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr']) or SameText(Path, FUnitPath) or not TFile.Exists(Path) then Continue;
@@ -687,7 +688,7 @@ begin
           Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(W.Index), 'a with statement names ' + FOrigVar +
             ': the members it reaches are not seen');
       { casts and typed variables }
-      var Typed: Boolean:= TRegEx.IsMatch(M, ':\s*' + FOrigClass + '\b', [roIgnoreCase]);
+      var Typed: Boolean:= TNameRegEx.IsMatch(M, ':\s*' + FOrigClass + '\b', [roIgnoreCase]);
       for var C: TMatch in RxCast.Matches(M) do
         if not SameText(ExtractFileExt(Path), '.dpr') then
           Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(C.Index), 'a cast to ' + FOrigClass + ': what it reaches is not seen');
@@ -777,7 +778,7 @@ begin
       var Src: TMaskedSource:= TMaskedSource.CreateFromText(Text);
       try
         var Count: Integer:= 0;
-        for var R: TMatch in TRegEx.Matches(Src.Masked, '(?<![\w.])' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]) do
+        for var R: TMatch in TNameRegEx.Matches(Src.Masked, '(?<![\w.])' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]) do
           if Has(FMoved, R.Groups[1].Value) then
           begin
             Doc.Replace(R.Index - 1, Length(FOrigVar), FOut.NewModule);
@@ -810,11 +811,11 @@ begin
   var Edits: TList<TOffsetEdit>:= TList<TOffsetEdit>.Create;
   try
     var M: string:= Src.Masked;
-    var BeginAt: TMatch:= TRegEx.Match(M, '\bbegin\b', [roIgnoreCase]);
+    var BeginAt: TMatch:= TNameRegEx.Match(M, '\bbegin\b', [roIgnoreCase]);
     var HeaderEnd: Integer:= if BeginAt.Success then BeginAt.Index else Length(M);
     var SeenClass: Boolean:= False;
-    var RxAfter: TRegEx:= TRegEx.Create('^\s*\.\s*(\w+)');
-    for var W: TMatch in TRegEx.Matches(M, '\b[A-Za-z_]\w*\b') do
+    var RxAfter: TNameRegEx:= TNameRegEx.Create('^\s*\.\s*(\w+)');
+    for var W: TMatch in TNameRegEx.Matches(M, '\b[A-Za-z_]\w*\b') do
     begin
       var Name: string:= W.Value;
       var Line: Integer:= Line0 + Src.LineOf(W.Index);
@@ -885,7 +886,7 @@ begin
     var Bodies: string:= '';
     var NeedsOrig: Boolean:= False;
     var LastVis: string:= '';
-    var RxAlone: TRegEx:= TRegEx.Create('^\w+\s*:\s*[\w.]+\s*;$');
+    var RxAlone: TNameRegEx:= TNameRegEx.Create('^\w+\s*:\s*[\w.]+\s*;$');
 
     for var Mem: TClassMember in FMembers do
     begin
@@ -923,7 +924,7 @@ begin
     if Refused then Exit;
 
     { code that stays must not name a moved member }
-    for var W: TMatch in TRegEx.Matches(Src.Masked, '\b[A-Za-z_]\w*\b') do
+    for var W: TMatch in TNameRegEx.Matches(Src.Masked, '\b[A-Za-z_]\w*\b') do
     begin
       var Line: Integer:= Src.LineOf(W.Index);
       if not InRange(Line, 0, High(Gone)) or Gone[Line] or InRange(Line, FClassStart, FClassEnd) or not Has(FMoved, W.Value) then
@@ -952,20 +953,20 @@ begin
     end;
 
     { the new unit }
-    var IntfAt: TMatch:= TRegEx.Match(Src.Masked, '\binterface\b', [roIgnoreCase]);
-    var ImplAt: TMatch:= TRegEx.Match(Src.Masked, '\bimplementation\b', [roIgnoreCase]);
+    var IntfAt: TMatch:= TNameRegEx.Match(Src.Masked, '\binterface\b', [roIgnoreCase]);
+    var ImplAt: TMatch:= TNameRegEx.Match(Src.Masked, '\bimplementation\b', [roIgnoreCase]);
     var IntfUses: string:= '';
-    var U: TMatch:= TRegEx.Match(Copy(Src.Masked, IntfAt.Index, ImplAt.Index - IntfAt.Index), '\buses\b([^;]*);', [roIgnoreCase]);
+    var U: TMatch:= TNameRegEx.Match(Copy(Src.Masked, IntfAt.Index, ImplAt.Index - IntfAt.Index), '\buses\b([^;]*);', [roIgnoreCase]);
     if U.Success then IntfUses:= Copy(Text, IntfAt.Index + U.Groups[1].Index - 1, U.Groups[1].Length);
     var ImplUses: string:= '';
     var Tail: string:= Copy(Src.Masked, ImplAt.Index, MaxInt);
-    var FirstDecl: TMatch:= TRegEx.Match(Tail, '\b(procedure|function|constructor|destructor|class|var|const|type|begin|initialization|end)\b', [roIgnoreCase]);
-    var IU: TMatch:= TRegEx.Match(Copy(Tail, 1, if FirstDecl.Success then FirstDecl.Index else MaxInt), '\buses\b([^;]*);', [roIgnoreCase]);
+    var FirstDecl: TMatch:= TNameRegEx.Match(Tail, '\b(procedure|function|constructor|destructor|class|var|const|type|begin|initialization|end)\b', [roIgnoreCase]);
+    var IU: TMatch:= TNameRegEx.Match(Copy(Tail, 1, if FirstDecl.Success then FirstDecl.Index else MaxInt), '\buses\b([^;]*);', [roIgnoreCase]);
     if IU.Success then ImplUses:= Trim(Copy(Text, ImplAt.Index + IU.Groups[1].Index - 1, IU.Groups[1].Length));
     if NeedsOrig then ImplUses:= if ImplUses = '' then FOrigUnit else FOrigUnit + ', ' + ImplUses;
-    var Ancestor: TMatch:= TRegEx.Match(Src.Masked, '\b' + FOrigClass + '\s*=\s*class\s*\(([^)]*)\)', [roIgnoreCase]);
+    var Ancestor: TMatch:= TNameRegEx.Match(Src.Masked, '\b' + FOrigClass + '\s*=\s*class\s*\(([^)]*)\)', [roIgnoreCase]);
     var Anc: string:= if Ancestor.Success then Trim(Copy(Text, Ancestor.Groups[1].Index, Ancestor.Groups[1].Length)) else DESIGN_CLASS;
-    var Group: TMatch:= TRegEx.Match(Text, '\{%CLASSGROUP[^}]*\}', [roIgnoreCase]);
+    var Group: TMatch:= TNameRegEx.Match(Text, '\{%CLASSGROUP[^}]*\}', [roIgnoreCase]);
 
     var N: TStringBuilder:= TStringBuilder.Create;
     try
@@ -1031,7 +1032,7 @@ begin
       { a block that stays must not name a moved one }
       var Src: TMaskedSource:= TMaskedSource.CreateFromText(Text);
       try
-        for var W: TMatch in TRegEx.Matches(Src.Masked, '(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)') do
+        for var W: TMatch in TNameRegEx.Matches(Src.Masked, '(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)') do
         begin
           var At: Integer:= W.Groups[1].Index - 1;
           var Inside: Boolean:= False;
@@ -1060,7 +1061,7 @@ begin
       Root:= Root + 'end' + Eol;
       NewDoc:= TDfmDocument.Create(TextBytes(Root), FNewDfmPath);
       var Placed: TArray<string>:= nil;
-      var RxLink: TRegEx:= TRegEx.Create('(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)');
+      var RxLink: TNameRegEx:= TNameRegEx.Create('(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)');
       for var S: TDfmwSubtree in Subs do
       begin
         var Sub: TDfmwSubtree:= S;
@@ -1118,7 +1119,7 @@ procedure TSplitBuilder.RegisterInProject;begin
   var Eol: string:= EolOf(Text);
   var Src: TMaskedSource:= TMaskedSource.CreateFromText(Text);
   try
-    if not TRegEx.IsMatch(Src.Masked, '\bCreateForm\s*\(\s*\w+\s*,\s*' + FOrigVar + '\s*\)', [roIgnoreCase]) then
+    if not TNameRegEx.IsMatch(Src.Masked, '\bCreateForm\s*\(\s*\w+\s*,\s*' + FOrigVar + '\s*\)', [roIgnoreCase]) then
     begin
       Refuse(DMSPLIT_REFUSE_NOT_AUTO_CREATED, Dpr, NO_LINE, FOrigVar + ' is not in the auto-create list');
       Exit;

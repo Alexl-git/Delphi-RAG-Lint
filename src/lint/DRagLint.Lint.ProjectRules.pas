@@ -1918,6 +1918,7 @@ var
   begin
     Result:= False;
     Sig:= LowerCase(Trim(Rows[AK].Signature));
+    if not Sig.EndsWith('.' + LowerCase(Rows[AK].Name)) then Exit; { 2.11: else each of many equal names asked for the file of every other }
     for Q:= AFrom to ATo - 1 do
     begin
       if Q = AK then Continue;
@@ -3878,6 +3879,8 @@ var
   FileIdOf : TDictionary<string, Int64>;
 
   function LinesOf(const APath: string): TArray<string>;
+  const
+    MOST_KEPT_FILES = 500;
   begin
     if not LineCache.TryGetValue(APath, Result) then
     begin
@@ -3893,6 +3896,7 @@ var
           fail, and the one it missed would abort the whole lint run. }
         Result:= nil;
       end;
+      if LineCache.Count >= MOST_KEPT_FILES then LineCache.Clear;
       LineCache.Add(APath, Result);
     end;
   end;
@@ -4196,6 +4200,7 @@ begin
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
     begin
+      TAstParseCache.ClearAbove;
       var SF: TSymbolFacts;
       if not Facts.TryGetValue(Sym.Id, SF) or (SF.EffectFree <> CEffectFreeProven) then Continue;
       { Value-returning, from the STORED row: the kind the extractor assigned
@@ -4399,6 +4404,7 @@ begin
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
     begin
+      TAstParseCache.ClearAbove;
       if (not QueryNamed(Sym.Name)) or (not ReturnsValue(Trim(Sym.Signature))) then Continue;
       var SF: TSymbolFacts;
       if not Facts.TryGetValue(Sym.Id, SF) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
@@ -4470,6 +4476,8 @@ var
   Seen     : TDictionary<string, Boolean>;
 
   function LinesOf(const APath: string): TArray<string>;
+  const
+    MOST_KEPT_FILES = 500;
   begin
     if not LineCache.TryGetValue(APath, Result) then
     begin
@@ -4478,6 +4486,7 @@ var
       except  // dl:ok bare-except@8ac3 -- deliberately bare, as in CollectDiscardedEffectFreeResult: one unreadable file must cost its own findings, never abort the lint run
         Result:= nil;
       end;
+      if LineCache.Count >= MOST_KEPT_FILES then LineCache.Clear;
       LineCache.Add(APath, Result);
     end;
   end;
@@ -5113,6 +5122,7 @@ var
   { Charges the time since the previous lap to AName and starts the next lap. }
   procedure Lap(const AName: string);
   begin
+    TAstParseCache.ClearAbove; { between two rules nobody holds a tree }
     if not Prof then Exit;
     var N: Int64:= TStopwatch.GetTimeStamp;
     LapNames:= LapNames + [AName];
@@ -5889,6 +5899,7 @@ begin
       { 1.42: same gate, same reason. }
       if DueOpt('effect-free-in-loop-invariant') then Findings.AddRange(CollectEffectFreeInLoopInvariant(AStore, AOnlyFileId));
     finally
+      TAstParseCache.ClearAbove;
       EndPurityFactsScope;
     end;
     Inc(TPurity, Tick - T0);

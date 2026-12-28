@@ -31,7 +31,8 @@ duplicate-file test is a legitimate MD5 use. Turn it on for a security review:
 
 **seeded-csprng** -- OpenSSL `RAND_seed` / `RAND_add` and DEC `RandomSeed(Buffer, Size)` whose
 first argument is a string literal (also through a `PAnsiChar('..')` cast); `X.Seed := <literal>`
-(LockBox `TRandomStream`); `X.SetSeed(<literal>)` / `Seed` / `AddSeed` / `Reseed`. A buffer
+(LockBox `TRandomStream`); `X.SetSeed(<literal>)` / `Seed` / `AddSeed` / `Reseed`. Since 2.11 `X` must be a random generator by its
+name (`Rng`, `FRandom`) or by its declared type (`TSecureRandom`); the seed of anything else (a hash, a replica set, a state record) is silent. A buffer
 variable, a seed parameter and the argument-less `RandomSeed` stay silent. A seed held in a
 `const` of the same unit (`const FIXED_SEED = 12345;` ... `lRng.Seed := FIXED_SEED`, or a string const) is
 resolved through the predicate `#value-match?` (1.70); a const that is not one literal

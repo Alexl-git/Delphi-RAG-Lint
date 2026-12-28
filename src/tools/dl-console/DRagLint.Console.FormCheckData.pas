@@ -5,6 +5,12 @@ unit DRagLint.Console.FormCheckData;
 
 interface
 
+const
+  /// <summary>The exit code of an engine that answered, but could not read every file. A refused command has it too, without an answer.</summary>
+  FILES_NOT_READ = 2;
+  /// <summary>What the engine says of each such file.</summary>
+  NOT_READ_MARK = 'this run did not read it';
+
 type
   /// <summary>A change to try, as the user filled it in. Nothing filled in = the forms as they are.</summary>
   TDLFormWhatIf = record
@@ -225,12 +231,13 @@ begin
       Exit(Line.Trim);
 end;
 
+
 { The JSON document in the output, or nil with the reason. The engine prints its warnings around it. }
 function DocumentOf(pExit: Integer; const pOutput: string; out pProblem: string): TJSONObject;
 begin
   Result := nil;
   pProblem := '';
-  if pExit = 0 then
+  if pExit in [0, FILES_NOT_READ] then
   begin
     var Start: Integer := JsonDocStart(pOutput);
     if Start > 0 then
@@ -292,6 +299,8 @@ begin
     Result.WhatIf := TextsOf(Doc, 'what_if');
     for var Path: string in TextsOf(Doc, 'not_read') do
       Result.Notes := Result.Notes + ['could not be read: ' + Path];
+    for var Path: string in TextsOf(Doc, 'partly_read') do
+      Result.Notes := Result.Notes + ['not read to its end: ' + Path];
     Result.Notes := Result.Notes + TextsOf(Doc, 'notes');
     var List: TJSONArray;
     if Doc.TryGetValue<TJSONArray>('forms', List) then

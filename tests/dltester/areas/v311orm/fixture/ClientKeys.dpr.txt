@@ -1,0 +1,108 @@
+program ClientKeys;
+
+{ The key text the _CLIENT units of names.sql send. No database. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, Data.FmtBcd, Data.SqlTimSt,
+  iLINKS, uLINKS, uLINKS_CLIENT, iKEYS_OF_ALL_KINDS, uKEYS_OF_ALL_KINDS, uKEYS_OF_ALL_KINDS_CLIENT;
+
+type
+  TLinksPeek = class(TDataService_LINKS_CLIENT);
+  TKeysPeek = class(TDataService_KEYS_OF_ALL_KINDS_CLIENT);
+
+var
+  Failures: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat);
+end;
+
+function Part(const pText, pName: string): string;
+begin
+  Result:= '';
+  for var Item: string in pText.Split(['|']) do
+    if Item.StartsWith(pName + '=') then
+      Exit(Item.Substring(Length(pName) + 1));
+end;
+
+procedure CheckKinds;
+const
+  THIRD: Double = 1 / 3;
+begin
+  var Row: ImcKEYS_OF_ALL_KINDS:= TmcKEYS_OF_ALL_KINDS.Create(nil);
+  Row.ON_DAY:= EncodeDate(2026, 3, 4);
+  Row.AT_TIME:= EncodeTime(5, 6, 7, 89);
+  var At: TSQLTimeStamp:= Default(TSQLTimeStamp);
+  At.Year:= 2026;
+  At.Month:= 3;
+  At.Day:= 4;
+  At.Hour:= 5;
+  At.Minute:= 6;
+  At.Second:= 7;
+  At.Fractions:= 123;
+  Row.AT_:= At;
+  var Zoned: TSQLTimeStampOffset:= Default(TSQLTimeStampOffset);
+  Zoned.Year:= 2026;
+  Zoned.Month:= 3;
+  Zoned.Day:= 4;
+  Zoned.Hour:= 5;
+  Zoned.Minute:= 6;
+  Zoned.Second:= 7;
+  Zoned.Fractions:= 45;
+  Zoned.TimeZoneHour:= -3;
+  Zoned.TimeZoneMinute:= 30;
+  Row.AT_ZONE:= Zoned;
+  Row.AMOUNT:= StrToBcd('1234567890123456.78', TFormatSettings.Invariant);
+  Row.RATE:= THIRD;
+  Row.IS_LAST:= True;
+  var Service: TKeysPeek:= TKeysPeek.Create(nil, nil);
+  try
+    { a setting of the computer changes nothing }
+    FormatSettings.TimeSeparator:= '.';
+    FormatSettings.DecimalSeparator:= ',';
+    var Text: string:= TEncoding.UTF8.GetString(Service.KeyPayload(Row));
+    Writeln(Text);
+    Expect(Part(Text, 'ON_DAY') = '2026-03-04', 'date');
+    Expect(Part(Text, 'AT_TIME') = '05:06:07.089', 'time');
+    Expect(Part(Text, 'AT_') = '2026-03-04 05:06:07.123', 'time stamp');
+    Expect(Part(Text, 'AT_ZONE') = '2026-03-04 05:06:07.045 -03:30', 'time stamp with a zone');
+    Expect(Part(Text, 'AMOUNT') = '1234567890123456.78', 'number');
+    Expect(StrToFloat(Part(Text, 'RATE'), TFormatSettings.Invariant) = THIRD, 'floating point');
+  finally
+    Service.Free;
+  end;
+end;
+
+procedure CheckBar;
+begin
+  var Row: ImcLINKS:= TmcLINKS.Create(nil);
+  Row.LEFT_ID:= 1;
+  Row.RIGHT_ID:= 2;
+  var Service: TLinksPeek:= TLinksPeek.Create(nil, nil);
+  try
+    Row.KIND:= 'x';
+    Expect(Service.KeyError(Row) = '', 'control: a letter');
+    Row.KIND:= '|';
+    Expect(Service.KeyError(Row).Contains('KIND'), 'the separator of the key text is refused');
+  finally
+    Service.Free;
+  end;
+end;
+
+begin
+  try
+    CheckKinds;
+    CheckBar;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

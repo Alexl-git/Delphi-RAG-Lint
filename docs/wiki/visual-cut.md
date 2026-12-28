@@ -11,8 +11,8 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 
 | Rule | Severity | Reports | Runs in |
 |---|---|---|---|
-| `dfm-text-cut` | hint | a label or static text is too small for its text | `lint-all` |
-| `dfm-caption-cut` | hint | a button, check box, radio button or group box is too small for its caption | `lint-all` |
+| `dfm-text-cut` | hint | a label or static text is too small for its text; an edit field or a data field is lower than a line of its font | `lint-all` |
+| `dfm-caption-cut` | hint | a button, check box, radio button or group box is too small for its caption, a column of a TDBGrid is too narrow for its title | `lint-all` |
 
 A finding says whether the size is fixed or comes from AutoSize, the size of the text and of the room, how many pixels or lines are lost, the font, and the cause:
 
@@ -30,6 +30,12 @@ The cause is the font size when the text fits with the font of the parent, a con
 * The text is measured and drawn in memory with the same Windows calls that the VCL uses. Only drawn pixels count, so a blank at the end or the empty part of a line is no loss. From
   two columns or two rows on, or half a line of several, the control is reported.
 * The room is the control without the margin of its class. The margins were measured on drawn controls.
+* Since 2.11 a TEdit, TMaskEdit, TDBEdit and TDBText are judged in height only: what the user or the data will put in is not known. An edit field that takes its height from its font
+  (`AutoSize` with a border) is never too low.
+* Since 2.11 a TBitBtn or TSpeedButton with a picture is judged: picture, distance (`Spacing`) and text stand in the button as one block.
+* Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit. A stored number is measured with digits; for other texts the message says when only letters below the line (g, j, p) are cut.
+* The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
+* A single lost row or column of pixels is not reported. The option `smallest_cut` (default 2) changes that: `"params": {"dfm-text-cut": {"smallest_cut": 4}}` in the configuration.
 * With WordWrap a TButton, a check box, a radio button and a TcxLabel break a word that is longer than the line. A TLabel, a TStaticText, a TBitBtn and a TcxButton do not:
   there the word is cut. Both were measured on 1620 drawn captions.
 * A control in an ancestor form is reported there, once. A form that gives it a larger font reports the texts which are cut only by that font, on the line of the font.
@@ -41,15 +47,18 @@ The computer that runs drag-lint measures. A font that is not installed there is
 
 What the form file does not tell stays unknown:
 
-* code sets the text, the font or the size, or hands the control to another routine;
-* the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all;
+* code sets the font or the size, names the control in a `with` statement, or hands it to another routine. When code sets the text, only the width stays unknown;
+* the text is only a place holder: the name of the control, a time of day, a binding in braces, no letter at all, words set apart by three or more blanks. Again only the width;
 * the class was not measured. That holds for a descendant of a measured class too, because it can draw in its own way. Measured are TLabel, TStaticText, TButton, TBitBtn,
-  TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox;
-* a button with a picture, turned text, a label that ends its text with three dots;
+  TCheckBox, TRadioButton, TGroupBox, TRadioGroup, TcxLabel, TcxButton, TcxCheckBox and TcxGroupBox, since 2.11 also TSpeedButton, TEdit, TMaskEdit, TDBEdit, TDBText and TDBGrid.
+  The grids of DevExpress and of other libraries were not measured;
+* a TcxButton with a picture, another button whose picture comes from an image list or from its `Kind`, turned text, a label that ends its text with three dots;
 * the project has a `TcxDefaultEditStyleController` that does not meet the conditions above, and the DevExpress control has no font of its own;
 * the form file cannot be read, for example a template with two forms.
 
-Without a library index the default of `AutoSize` is unknown, and most labels are not judged.
+Without a library index the usual controls of the VCL are judged as with one; before 2.11 most labels were not. Classes of other libraries need the index.
+
+[Form Check](form-check) counts the texts that it measured and names the reason for each one that it did not.
 
 ## Measured on real forms
 
@@ -60,6 +69,10 @@ drawn at its size and once more in a larger one, and the pixels were compared.
 |---|---|---|---|---|
 | `dfm-text-cut` | 65 | 19 | 11 | 60 of the first 60; in 2 of them a single row, which is hard to see |
 | `dfm-caption-cut` | 23 | 14 | 9 | 22 of the first 22 |
+
+Since 2.11 the rule also reads edits, data fields and grid titles. On the same sets that gave 27 more findings, all data texts (`TDBText`) that are lower than a line of their font; the
+15 that were read in the form files are right. No edit out of 4,673 and none of the 56 grid titles is too small in the font it was made with: these checks are of use after a change of
+the font (`--font-change`).
 
 The first runs reported wrong places too, among them descendants that draw in their own way, texts with a binding, and a centred TcxLabel; the list above is what these forms taught.
 The last two sets were read only after that: 7 findings, all 7 right. The drawing used the font that the rule had found, so it proves the measuring, not the choice of the font.

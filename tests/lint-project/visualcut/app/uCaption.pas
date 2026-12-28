@@ -6,6 +6,10 @@ uses
   Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.Buttons, cxCheckBox;
 
 type
+  { paints its caption itself, on several lines }
+  TOwnButton = class(TCustomSpeedButton)
+  end;
+
   TCaptionForm = class(TForm)
     OkFringe: TCheckBox;
     OkCxCheck: TcxCheckBox;
@@ -24,7 +28,8 @@ type
     OkGroup: TGroupBox;
     OkPicture: TButton;
     OkMenuButton: TButton;
-    OkNotMeasured: TSpeedButton;
+    HitSpeedButton: TSpeedButton;
+    OkNotMeasured: TOwnButton;
   end;
 
 var

@@ -281,6 +281,12 @@ begin
   Result:= NodeTextSansComments(ANode, ASource).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '');
 end;
 
+{ 2.11: the name of a declaration with its type parameters on one line, without comments: 'TPair<K, V: record>'. }
+function GenericNameText(const AName: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= string.Join(' ', NodeTextSansComments(AName, ASource).Split([' ', #9, #13, #10], TStringSplitOptions.ExcludeEmpty));
+end;
+
 function FindNamedChildOfType(const AParent: TTSNode; const AType: string): TTSNode;
 var
   i    : Integer;
@@ -2010,6 +2016,8 @@ end; // procedure
 
 // v0.40.4: walk a unit's interface or implementation section, looking for a
 // declUses child and emitting its entries under the appropriate section.
+procedure WalkSectionBody(const ANode: TTSNode; const AState: TWalkState; AOwnerIdx, AParentIdx: Integer; const AParentQName: string); forward;
+
 procedure WalkSection(const ASectionNode: TTSNode; const AState: TWalkState; ASection: TUnitUseSection);
 var
   i    : Integer;
@@ -2075,19 +2083,19 @@ begin
     Child:= ANode.NamedChild(i);
     if Child.NodeType      = 'interface' then AState.CurrentSection:= 'interface'
     else if Child.NodeType = 'implementation' then AState.CurrentSection:= 'implementation';
-    Walk(Child, AState, UnitIdx, UnitName);
+    { v0.41: the initialization / finalization sections are named unit-child markers (they carry no identifier of their
+      own), placed in the implementation section conceptually -- they run after it. 2.11: emitted before their body is
+      walked, because they own its variables. }
+    var IsInit: Boolean:= Child.NodeType = 'initialization';
+    if IsInit or (Child.NodeType = 'finalization') then
+    begin
+      AState.CurrentSection:= 'implementation';
+      WalkSectionBody(Child, AState, AState.Emit(if IsInit then skInitialization else skFinalization, Child.NodeType,
+        UnitName + '.' + Child.NodeType, UnitIdx, Child), UnitIdx, UnitName);
+    end
+    else Walk(Child, AState, UnitIdx, UnitName);
   end;
 
-  { v0.41: emit initialization / finalization sections as named unit-child
-    markers (they carry no identifier of their own).  Placed in the
-    implementation section conceptually -- they run after it. }
-  AState.CurrentSection:= 'implementation';
-  for i:= 0 to ANode.NamedChildCount - 1 do
-  begin
-    Child:= ANode.NamedChild(i);
-    if Child.NodeType      = 'initialization' then AState.Emit(skInitialization, 'initialization', UnitName + '.initialization', UnitIdx, Child)
-    else if Child.NodeType = 'finalization' then AState.Emit(skFinalization, 'finalization', UnitName + '.finalization', UnitIdx, Child);
-  end;
   AState.CurrentSection:= '';
 end; // procedure
 
@@ -2172,7 +2180,7 @@ begin
   begin
     Child:= ATypeNode.NamedChild(i);
     if Child.NodeType <> 'typeref' then Continue;
-    Raw:= NodeText(Child, ASource);
+    Raw:= NodeTextSansComments(Child, ASource);
     { collapse any internal whitespace (a wrapped generic arg list) to single
       spaces so the stored heritage is one clean line. }
     Clean:= '';
@@ -2351,7 +2359,7 @@ begin
   { v23: a generic header's name node is the WHOLE 'TBase<T: class>'; emit the
     BARE name and carry the parameter list separately (GenericParams). }
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   Kind:= if ClassNodeIsRecord(ClassNode) then skRecord else skClass;
@@ -2398,7 +2406,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { v151 EXT: the GUID clause, verbatim between its brackets (a quoted literal or a constant's
@@ -2586,7 +2594,7 @@ begin
   var NameNode:= Prev.ChildByField('name');
   if NameNode.IsNull then Exit;
   var TypeName, GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   var QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   Result:= AState.ClassOrRecordIndex(QName); { 1.65 EXT165-W2: was a backward scan of every symbol }
@@ -2705,7 +2713,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   { A parameter list can wrap across lines; collapse runs of whitespace so the
     stored signature is one readable line, as TypeTextOf already does for fields. }
@@ -2874,7 +2882,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   Target:= CollapseWhitespace(NodeText(TypeWrapNode, AState.Source));
   if Target = '' then Exit;
@@ -3389,7 +3397,7 @@ begin
   Result:= -1;   { emitted nothing, unless we reach the Emit below }
   NameNode:= ANode.ChildByField('name');
   if NameNode.IsNull then Exit;
-  var RawName: string:= NodeText(NameNode, AState.Source);
+  var RawName: string:= GenericNameText(NameNode, AState.Source);
   // A free implementation header is 'TFoo.DoBar' or 'TFoo<T>.DoBar<U>'. Take the
   // LAST dotted segment at depth 0 first, THEN split that segment's own list
   // (v23: a generic method is emitted under its BARE name + GenericParams).
@@ -4017,7 +4025,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       routine, like its locals above, so `O.Field` inside the lambda has a typed receiver and a rename
       of pA reaches it. Guard: DLTester DLT.T4bs5.ExtpRefs A1/A2. }
     if ANode.NodeType = 'lambda' then EmitRoutineParams(ANode, AState, ARoutineIdx, ARoutineQualifiedName);
-    if ANode.NodeType = 'constInline' then
+    if (ANode.NodeType = 'constInline') and (AState.Symbols[ARoutineIdx].Kind <> skProgram) then
       EmitInlineConst(ANode); // no Exit: its value can hold an anonymous method with declarations of its own
     if IsInlineDecl(ANode.NodeType) or (ANode.NodeType = 'declVar') then
     begin
@@ -4044,9 +4052,33 @@ begin
     for j:= 0 to Section.NamedChildCount - 1 do
       if Section.NamedChild(j).NodeType = 'declVar' then EmitDeclVar(Section.NamedChild(j), True);
   end;
+  if ADefProcNode.NodeType <> 'defProc' then
+  begin
+    WalkBodyForInlineDecls(ADefProcNode, 0); // 2.11: a section or a main block (WalkSectionBody) is its own body
+    Exit;
+  end;
   var Body:= ADefProcNode.ChildByField('body');
   if not Body.IsNull then WalkBodyForInlineDecls(Body, 0);
 end; // procedure
+
+{ 2.11: walks an initialization or finalization section or a program's main block. Its inline variables, handler variables
+  and the parameters and locals of its anonymous methods become symbols of AOwnerIdx (the section, the program), as a
+  routine's do; before, they had none, so nothing called on them was resolved. A program's inline constant stays without
+  one: it would be read as a constant of the whole program. The storage gives the references of a main block the program
+  as scope (ScopeMainBlock); their enclosing_symbol_id stays empty. }
+procedure WalkSectionBody(const ANode: TTSNode; const AState: TWalkState; AOwnerIdx, AParentIdx: Integer; const AParentQName: string);
+begin
+  EmitRoutineLocals(ANode, AState, AOwnerIdx, AState.Symbols[AOwnerIdx].QualifiedName);
+  var SavedRoutineIdx: Integer:= AState.CurrentRoutineIdx;
+  AState.CurrentRoutineIdx:= AOwnerIdx;
+  Inc(AState.RoutineDepth);
+  try
+    Walk(ANode, AState, AParentIdx, AParentQName);
+  finally
+    Dec(AState.RoutineDepth);
+    AState.CurrentRoutineIdx:= SavedRoutineIdx;
+  end;
+end;
 
 function IsResolveVerb(const AName: string): Boolean;
 begin
@@ -4928,7 +4960,10 @@ begin
         `requires` names packages, not units, and stays out. }
       else if (NodeType = 'package') and (SectChild.NodeType = 'declContains') then WalkUsesClause(SectChild, AState, uusPackage);
     end;
-    for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, ProgQName);
+    for i:= 0 to ANode.NamedChildCount - 1 do
+      if (ANode.NamedChild(i).NodeType = 'block') and (AParentSymbolIdx >= 0) then
+        WalkSectionBody(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentSymbolIdx, ProgQName)
+      else Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, ProgQName);
     Exit;
   end; // if
 

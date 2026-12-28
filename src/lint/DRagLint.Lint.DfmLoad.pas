@@ -136,6 +136,9 @@ type
     Known: Boolean;
     /// <summary>The ancestor the chain stops at; '' when Known.</summary>
     Missing: string;
+    /// <summary>For a descendant of TCustomTabControl: the class that gives its pages another place than the VCL does, with a TCMAdjustRect or an
+    /// AdjustClientRect of its own; '' when none does.</summary>
+    PagesPlacedBy: string;
     /// <summary>What the chain publishes, inherited properties included.</summary>
     PublishedProps: TArray<TDfmPublished>;
   end;
@@ -676,6 +679,8 @@ begin
       begin
         { `TFoo = class;` whose full declaration did not parse, and TObject children: neither is a component. }
         if (S.Kind <> skClass) or (Trim(S.Heritage) = '') then Continue;
+        { By the name alone: a class no other unit can name is not the one that is meant. }
+        if not UnitsCount and SameText(S.Section, SECTION_IMPLEMENTATION) then Continue;
         var Owner: TSymbol:= St.GetSymbolById(S.ParentId);
         if (Owner.Kind <> skUnit) or StartsText(FMX_SCOPE, Owner.Name) then Continue;
         Result:= Result + [NodeOf(St, S)];
@@ -821,7 +826,8 @@ end;
 { The candidates a name has at one place, nearest scope first: nested in the class itself, the own unit (the first of
   AUnits), the used units. A type nested in an ANCESTOR is only added to the winner: for TBitBtn.Style the compiler takes
   Vcl.Buttons.TButtonStyle, not TCustomButton.TButtonStyle (seen in the RTTI). All candidates of the winning scope are returned; which of two used units wins is not
-  decided here, so the caller treats a disagreement as unknown. A .dfm is a VCL form: an FMX unit is no candidate. }
+  decided here, so the caller treats a disagreement as unknown. A .dfm is a VCL form: an FMX unit is no candidate, nor is a type in the
+  implementation section of a used unit. }
 class function TDfmClasses.TypeCandidates(const AStore: ISymbolStore; const AQualifier, AName: string; const AUnits: TArray<string>;
   AScope: TClassNode): TArray<TSymbol>;
 const
@@ -854,7 +860,7 @@ begin
     for var I: Integer:= 0 to High(AUnits) do
       if TUsesText.SameUnit(AUnits[I], Owner.Name) then
       begin
-        if I = 0 then Own:= Own + [S] else Used:= Used + [S];
+        if I = 0 then Own:= Own + [S] else if not SameText(S.Section, SECTION_IMPLEMENTATION) then Used:= Used + [S];
         Break;
       end;
   end;
@@ -1352,6 +1358,8 @@ begin
 end;
 
 function TDfmClassChains.ChainOf(ANode: TClassNode): TDfmClassChain;
+const
+  TAB_ROOT = 'TCustomTabControl';
 begin
   if FChains.TryGetValue(ANode, Result) then Exit;
   Result:= Default(TDfmClassChain);
@@ -1361,6 +1369,8 @@ begin
   begin
     Result.Names:= Result.Names + [Step.Sym.Name];
     Result.Files:= Result.Files + [Step.Store.GetFilePath(Step.Sym.FileId)];
+    if (Result.PagesPlacedBy = '') and not MatchText(TAB_ROOT, Result.Names) and ((Step.Names.IndexOf('TCMAdjustRect') >= 0) or (Step.Names.IndexOf('AdjustClientRect') >= 0)) then
+      Result.PagesPlacedBy:= Step.Sym.Name;
     if Step.Broken then Result.Missing:= Trim(Step.Sym.Heritage.Split([','])[0]);
     Step:= Step.Parent;
   end;

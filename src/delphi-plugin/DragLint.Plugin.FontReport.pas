@@ -24,6 +24,8 @@ uses
 const
   /// <summary>The caption of the entry under drag-lint > Reports.</summary>
   FONT_REPORT_CAPTION = 'Fonts of the project';
+  /// <summary>The caption of the entry for the components under drag-lint > Reports.</summary>
+  COMPONENT_REPORT_CAPTION = 'Components of the project';
   /// <summary>The most characters Windows keeps of a font name.</summary>
   FONT_NAME_MAX = 31;
 
@@ -32,6 +34,8 @@ type
   TFontPageRequest = record
     /// <summary>The project file.</summary>
     Project: string;
+    /// <summary>True for the page that lists the component classes; the font fields are empty then.</summary>
+    Components: Boolean;
     /// <summary>The font to replace; '' for the page that lists the fonts.</summary>
     FromFont: string;
     /// <summary>The new font.</summary>
@@ -76,6 +80,7 @@ type
     FRequests: TDictionary<string, TFontPageRequest>;  { page in lower case -> what it shows }
     FAsking: Boolean;  { a dialog is open; the page in the window below still answers clicks }
     function EngineFound(out pExe: string): Boolean;
+    function ProjectFound(const pCaption: string; out pRequest: TFontPageRequest): Boolean;
     procedure Draw(const pVerb, pPage, pTitle: string; const pRequest: TFontPageRequest; pMode: TChartTabMode);
     procedure DrawPlaces(const pRequest: TFontPageRequest; pMode: TChartTabMode);
     function OpenFormsFault(const pExe, pProject: string; const pFiles: TArray<string>): string;
@@ -86,6 +91,8 @@ type
     destructor Destroy; override;
     /// <summary>Lists the fonts of the active project in a new tab.</summary>
     procedure ShowReport;
+    /// <summary>Lists the component classes on the forms of the active project in a new tab.</summary>
+    procedure ShowComponents;
     /// <summary>Asks for the new font, then shows the places in a new tab.</summary>
     /// <param name="pPage">The font-report page the click came from.</param>
     /// <param name="pFont">The font to replace.</param>
@@ -133,7 +140,7 @@ function FontPagePath(const pRequest: TFontPageRequest): string;  // dl:ok unuse
 
 /// <summary>The command line that writes a page.</summary>
 /// <param name="pExe">drag-lint.exe.</param>
-/// <param name="pRequest">font-report when it names no font, else font-replace.</param>
+/// <param name="pRequest">component-report for the components, font-report when it names no font, else font-replace.</param>
 /// <param name="pOutput">The file to write.</param>
 /// <returns>Every argument quoted where it needs it.</returns>
 function FontPageCmdLine(const pExe: string; const pRequest: TFontPageRequest; const pOutput: string): string;  // dl:ok unused-public-symbol@e1b0 -- REVIEWED 2026-12-25 FONTIDE29: public for the tests (area v290fontide29), which this index does not hold
@@ -183,9 +190,11 @@ uses
 const
   VERB_REPORT = 'font-report';
   VERB_REPLACE = 'font-replace';
+  VERB_COMPONENTS = 'component-report';
   WHAT_REPLACE = 'Replace Font';
   { the first version with both verbs }
   SINCE_VERSION = '2.8';
+  SINCE_COMPONENTS = '2.11';
   OUT_DIR = 'drag-lint-reports';
   PAGE_EXT = '.html';
   PART_EXT = '.tmp';
@@ -206,7 +215,7 @@ function FontPagePath(const pRequest: TFontPageRequest): string;
 begin
   Result:= TPath.Combine(TPath.Combine(TPath.GetTempPath, OUT_DIR), Format('ide-%s-%.8x',
     [TPath.GetFileNameWithoutExtension(pRequest.Project), THashFNV1a32.GetHashValue(pRequest.Project.ToLower)]));
-  Result:= TPath.Combine(Result, (if pRequest.FromFont = '' then 'fonts' else Format('font-replace-%.8x',
+  Result:= TPath.Combine(Result, (if pRequest.Components then 'components' else if pRequest.FromFont = '' then 'fonts' else Format('font-replace-%.8x',
     [THashFNV1a32.GetHashValue(pRequest.FromFont + #10 + pRequest.ToFont + #10 + pRequest.SizeMap)])) + PAGE_EXT);
 end;
 
@@ -221,7 +230,8 @@ function FontPageCmdLine(const pExe: string; const pRequest: TFontPageRequest; c
 begin
   { no conditional expression here: with array constructors in it dcc64 37.0 ends with F2084 }
   var Args: TArray<string>:= [VERB_REPORT, '--project', pRequest.Project];
-  if pRequest.FromFont <> '' then Args:= [VERB_REPLACE] + ReplaceArgs(pRequest);
+  if pRequest.Components then Args[0]:= VERB_COMPONENTS
+  else if pRequest.FromFont <> '' then Args:= [VERB_REPLACE] + ReplaceArgs(pRequest);
   Args:= Args + ['--html', '--output', pOutput];
   for var I:= 0 to High(Args) do Args[I]:= QuoteCmdArg(Args[I]);
   Result:= QuoteCmdArgAlways(pExe) + ' ' + string.Join(' ', Args);
@@ -300,7 +310,7 @@ begin
     procedure(pExit: Integer; const pOutput: string)
     begin
       if not FileExists(Part) then
-        IdeShowMessage(MSG_PREFIX + GraphFailureMessage(Verb, pExit, pOutput, SINCE_VERSION))
+        IdeShowMessage(MSG_PREFIX + GraphFailureMessage(Verb, pExit, pOutput, if Request.Components then SINCE_COMPONENTS else SINCE_VERSION))
       else if not MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then
         IdeShowMessage(MSG_PREFIX + 'the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError))
       else
@@ -344,16 +354,30 @@ begin
   Draw(VERB_REPLACE, FontPagePath(pRequest), Format('%s to %s', [pRequest.FromFont, pRequest.ToFont]), pRequest, pMode);
 end;
 
-procedure TFontPages.ShowReport;
+{ False without a project; the user is told. }
+function TFontPages.ProjectFound(const pCaption: string; out pRequest: TFontPageRequest): Boolean;
 begin
-  var Request: TFontPageRequest:= Default(TFontPageRequest);
-  Request.Project:= FHost.Project();
-  if Request.Project = '' then
-  begin
-    IdeShowMessage(MSG_PREFIX + FONT_REPORT_CAPTION + ' reads the files of the active project. Open a project first.');
-    Exit;
-  end;
-  Draw(VERB_REPORT, FontPagePath(Request), 'Fonts of ' + ExtractFileName(Request.Project), Request, ctmNew);
+  pRequest:= Default(TFontPageRequest);
+  pRequest.Project:= FHost.Project();
+  Result:= pRequest.Project <> '';
+  if not Result then IdeShowMessage(MSG_PREFIX + pCaption + ' reads the files of the active project. Open a project first.');
+end;
+
+procedure TFontPages.ShowReport;
+var
+  Request: TFontPageRequest;
+begin
+  if ProjectFound(FONT_REPORT_CAPTION, Request) then
+    Draw(VERB_REPORT, FontPagePath(Request), 'Fonts of ' + ExtractFileName(Request.Project), Request, ctmNew);
+end;
+
+procedure TFontPages.ShowComponents;
+var
+  Request: TFontPageRequest;
+begin
+  if not ProjectFound(COMPONENT_REPORT_CAPTION, Request) then Exit;
+  Request.Components:= True;
+  Draw(VERB_COMPONENTS, FontPagePath(Request), 'Components of ' + ExtractFileName(Request.Project), Request, ctmNew);
 end;
 
 procedure TFontPages.ChooseFont(const pPage, pFont: string);

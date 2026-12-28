@@ -85,7 +85,7 @@ implementation
 uses
   DRagLint.Core.Encoding,
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
-  System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, System.Win.Registry,
+  System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Win.Registry,
   DRagLint.Core.StudioEnv, DRagLint.Core.Model, DRagLint.Core.DirWalk;
 
 const
@@ -166,7 +166,7 @@ function ExpandMacros(const pText, pPlatform, pProjectDir: string): string;
 begin
   Result:= pText;
   var Studio:= ExcludeTrailingPathDelimiter(TStudioEnv.RootOrEmpty);
-  for var M: TMatch in TRegEx.Matches(pText, '\$\(([A-Za-z0-9_]+)\)') do
+  for var M: TMatch in TNameRegEx.Matches(pText, '\$\(([A-Za-z0-9_]+)\)') do
   begin
     var Name:= M.Groups[1].Value;
     var Value:= '';
@@ -197,7 +197,7 @@ end;
 function TagValues(const pText, pTag: string): TArray<string>;
 begin
   Result:= nil;
-  for var M: TMatch in TRegEx.Matches(pText, '<' + pTag + '>([^<]*)</' + pTag + '>', [roIgnoreCase]) do
+  for var M: TMatch in TNameRegEx.Matches(pText, '<' + pTag + '>([^<]*)</' + pTag + '>', [roIgnoreCase]) do
     Result:= Result + [M.Groups[1].Value];
 end;
 

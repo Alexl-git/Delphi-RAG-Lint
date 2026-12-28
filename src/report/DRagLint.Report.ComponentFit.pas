@@ -75,6 +75,8 @@ type
 const
   /// <summary>The names of the states in JSON.</summary>
   FIT_STATUS_NAMES: array[TFitStatus] of string = ('fits', 'missing', 'not-published', 'other-event', 'other-type', 'own-stream');
+  /// <summary>The states in words, for the text and the page.</summary>
+  FIT_STATUS_WORDS: array[TFitStatus] of string = ('fits', 'NOT THERE', 'NOT PUBLISHED', 'OTHER PARAMETERS', 'other type, check', 'written by the class itself, check');
 
 /// <summary>Compares the used properties of classes with a target class.</summary>
 /// <param name="pStores">Open indexes; the first that holds the target is used. Not owned.</param>

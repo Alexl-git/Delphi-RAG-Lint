@@ -303,7 +303,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FileTime,
   System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Hash,
-  System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math, Winapi.Windows,
+  System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName, System.Diagnostics, System.Math, Winapi.Windows,
   DRagLint.CLI.CycleNamesakes,  // 2.9 W42C: a unit name that fits several indexed files is refused
   DRagLint.CLI.CycleOwners,     // 2.9 W3-6: the other projects that hold a changed unit
   DRagLint.CLI.LibraryMarker,   // IsLibraryPendingNote: the note the verification does not compare
@@ -994,8 +994,8 @@ var
     for var I:= 0 to High(pView.IfaceNames) do
     begin
       if pView.CastAncestors[I] = '' then Continue;
-      var M:= TRegEx.Match(Text, '(?<![\w.)\]^])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+as\s+' +
-        TRegEx.Escape(pView.IfaceNames[I]) + '\b', [roIgnoreCase]);
+      var M:= TNameRegEx.Match(Text, '(?<![\w.)\]^])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+as\s+' +
+        TNameRegEx.Escape(pView.IfaceNames[I]) + '\b', [roIgnoreCase]);
       if not M.Success then Continue;
       var G:= M.Groups[1];
       var Fixed:= Copy(Text, 1, G.Index - 1) + pView.CastAncestors[I] + '(' + G.Value + ')' + Copy(Text, G.Index + G.Length, MaxInt);
@@ -1010,13 +1010,13 @@ var
   procedure RepairPointer(const pErr: TDccLine; const pPath: string; pFile: TRepairFile);
   begin
     if (pView.PtrType = '') or (pView.PtrTypeDecl = '') or not ContainsText(pErr.Message, 'Procedure') or
-       not TRegEx.IsMatch(pFile.Lines[pErr.Line - 1], '\b' + TRegEx.Escape(pView.PtrVar) + '\s*:=', [roIgnoreCase]) then Exit;
+       not TNameRegEx.IsMatch(pFile.Lines[pErr.Line - 1], '\b' + TNameRegEx.Escape(pView.PtrVar) + '\s*:=', [roIgnoreCase]) then Exit;
     for var P in PlanFiles(pView) do
     begin
       var T:= TreePathOf(pTreeDir, pProjectDir, P);
       if not TFile.Exists(T) then Continue;
       var D:= FileOf(T);
-      var I:= LineIndexOf(D.Lines, '^\s*' + TRegEx.Escape(pView.PtrType) + '\s*=', 0, D.Lines.Count);
+      var I:= LineIndexOf(D.Lines, '^\s*' + TNameRegEx.Escape(pView.PtrType) + '\s*=', 0, D.Lines.Count);
       if I < 0 then Continue;
       var Line:= D.Lines[I];
       var Want:= Copy(Line, 1, Length(Line) - Length(TrimLeft(Line))) + pView.PtrTypeDecl;
@@ -1034,7 +1034,7 @@ var
   var
     A: TUsesAdd;
   begin
-    var M:= TRegEx.Match(pErr.Message, '''([^'']+)''');
+    var M:= TNameRegEx.Match(pErr.Message, '''([^'']+)''');
     if not M.Success then Exit;
     var Leaf:= LeafOf(pView, M.Groups[1].Value);
     if Leaf = '' then Exit;
@@ -1132,7 +1132,7 @@ begin
   for var Raw in pText.Split([#10]) do
   begin
     var T:= TrimRight(Raw);
-    if (Trim(T) = '') or StartsStr('(loaded', T) or StartsStr('drag-lint: note:', T) or TRegEx.IsMatch(T, '^\s+resolver:') then Continue;
+    if (Trim(T) = '') or StartsStr('(loaded', T) or StartsStr('drag-lint: note:', T) or TNameRegEx.IsMatch(T, '^\s+resolver:') then Continue;
     Result:= Result + [T];
   end;
 end;
@@ -1148,9 +1148,9 @@ function SameCyclesOutput(const pPredicted, pActual: string): Boolean;
     var Slots : TArray<Integer>:= nil;
     for var I:= 0 to High(Lines) do
     begin
-      var M:= TRegEx.Match(Lines[I], '^(?<head>\s*\[\d+ units\]\s+)(?<units>.+?)(?<tag>\s{2,}\(.*)$');
+      var M:= TNameRegEx.Match(Lines[I], '^(?<head>\s*\[\d+ units\]\s+)(?<units>.+?)(?<tag>\s{2,}\(.*)$');
       if not M.Success then Continue;
-      var Units:= TRegEx.Split(M.Groups['units'].Value, '\s*<->\s*');
+      var Units:= TNameRegEx.Split(M.Groups['units'].Value, '\s*<->\s*');
       TArray.Sort<string>(Units);
       Lines[I]:= M.Groups['head'].Value + string.Join(' <-> ', Units) + M.Groups['tag'].Value;
       Groups:= Groups + [Lines[I]];
@@ -1170,9 +1170,9 @@ function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const p
   // pText without its copy-only group lines; the count / no-cycle / hint lines rebuilt for what is left.
   function WithoutCopyGroups(const pText: string): string;
   begin
-    var CountRe: TRegEx:= TRegEx.Create('^\d+ circular unit group\(s\) found( \(plus \d+ library-copy group\(s\)\))?:$');
-    var GroupRe: TRegEx:= TRegEx.Create('^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
-    var SepRe  : TRegEx:= TRegEx.Create('\s*<->\s*');
+    var CountRe: TNameRegEx:= TNameRegEx.Create('^\d+ circular unit group\(s\) found( \(plus \d+ library-copy group\(s\)\))?:$');
+    var GroupRe: TNameRegEx:= TNameRegEx.Create('^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
+    var SepRe  : TNameRegEx:= TNameRegEx.Create('\s*<->\s*');
     var Others: TArray<string>:= nil;
     var Groups: TArray<string>:= nil;
     for var L in CyclesLines(pText) do
@@ -1395,8 +1395,8 @@ begin
     for var I:= 0 to High(pView.IfaceNames) do
     begin
       if pView.CastAncestors[I] = '' then Continue;
-      var M:= TRegEx.Match(Result, '\b' + TRegEx.Escape(pView.CastAncestors[I]) + '\(([^()]*)\)(\s+as\s+' +
-        TRegEx.Escape(pView.IfaceNames[I]) + '\b)', [roIgnoreCase]);
+      var M:= TNameRegEx.Match(Result, '\b' + TNameRegEx.Escape(pView.CastAncestors[I]) + '\(([^()]*)\)(\s+as\s+' +
+        TNameRegEx.Escape(pView.IfaceNames[I]) + '\b)', [roIgnoreCase]);
       if M.Success then
         Result:= Copy(Result, 1, M.Index - 1) + M.Groups[1].Value + M.Groups[2].Value + Copy(Result, M.Index + M.Length, MaxInt);
     end;
@@ -1405,7 +1405,7 @@ begin
   begin
     Result:= StringReplace(pLine, '= function(', '= reference to function(', []);
     Result:= StringReplace(Result, '= procedure(', '= reference to procedure(', []);
-    Result:= TRegEx.Replace(Result, '\bconst\s+', '', [roIgnoreCase]);
+    Result:= TNameRegEx.Replace(Result, '\bconst\s+', '', [roIgnoreCase]);
   end;
 end;
 
@@ -1837,7 +1837,7 @@ begin
   Result:= '';
   for var Line in pErrors do
   begin
-    var M:= TRegEx.Match(Line, '\bF2047:? Circular unit reference to ''([^'']+)''');
+    var M:= TNameRegEx.Match(Line, '\bF2047:? Circular unit reference to ''([^'']+)''');
     if not M.Success then Exit('');
     if (Result <> '') and not SameText(Result, M.Groups[1].Value) then Exit('');
     Result:= M.Groups[1].Value;
@@ -1879,7 +1879,7 @@ begin
   var RunningExe:= ExpandFileName(ParamStr(0));
   for var E in pErrors do
   begin
-    var M:= TRegEx.Match(E, F2039_FILE);
+    var M:= TNameRegEx.Match(E, F2039_FILE);
     if not M.Success then Continue;
     var Target:= M.Groups[1].Value;
     if not TPath.IsPathRooted(Target) then
@@ -2219,14 +2219,14 @@ begin
     var Cur: TListedGroup:= Default(TListedGroup);
     for var Line in pText.Split([#10]) do
     begin
-      var H:= TRegEx.Match(Line, '^\s+\[\d+ units?\]\s+(.+?)\s{2,}\(');
+      var H:= TNameRegEx.Match(Line, '^\s+\[\d+ units?\]\s+(.+?)\s{2,}\(');
       if H.Success then
       begin
         if Length(Cur.Units) > 0 then FlushGroup(Cur, Edges, Groups);
         Cur.Units:= LowerCase(H.Groups[1].Value).Split([' <-> ']);
         Continue;
       end;
-      var E:= TRegEx.Match(Line, '^\s{' + IntToStr(CEdgeIndent) + '}(\S+) uses (\S+)\s+\[(interface|implementation)');
+      var E:= TNameRegEx.Match(Line, '^\s{' + IntToStr(CEdgeIndent) + '}(\S+) uses (\S+)\s+\[(interface|implementation)');
       if (Length(Cur.Units) > 0) and E.Success then
         Edges.Add(LowerCase(E.Groups[1].Value) + '>' + LowerCase(E.Groups[2].Value) + ':' + E.Groups[CEdgeSection].Value);
     end;

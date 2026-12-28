@@ -704,6 +704,7 @@ begin
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }
+  Opt.SaveFormNamed:= CommandLineValue('--save-form', '') <> '';
   case IndexText(CommandLineValue('--save-form', 'legacy'), ['legacy', 'current']) of
     SAVE_FORM_LEGACY: Opt.SaveForm:= osfLegacy;
     SAVE_FORM_CURRENT: Opt.SaveForm:= osfCurrent;

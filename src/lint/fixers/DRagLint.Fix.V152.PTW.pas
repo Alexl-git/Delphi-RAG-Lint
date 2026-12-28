@@ -28,7 +28,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Refactor.NarrowParam
@@ -51,7 +51,7 @@ end;
   routine the plan can narrow, which is what a finding without that wording asks for. }
 function ParamOf(const pMessage: string): string;
 begin
-  var M:= TRegEx.Match(pMessage, '^Parameter (\w+) of ');
+  var M:= TNameRegEx.Match(pMessage, '^Parameter (\w+) of ');
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
