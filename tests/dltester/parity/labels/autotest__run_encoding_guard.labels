@@ -1,0 +1,22 @@
+# autotest__run_encoding_guard	the names of its checks, from the script at 9c507c7d5 (the last commit that holds it)
+every deliberate-violation exemption names a file that exists	static+runtime	1	
+files scanned	static+runtime	1	
+no file has a lone LF	static+runtime	1	
+no stray C0 control byte (anything under 32 that is not TAB/CR/LF)	static+runtime	1	
+no bare CR (a CR not followed by LF)	static+runtime	1	
+no BOM in any source file	static+runtime	1	
+no byte >127 in any source file	static+runtime	1	
+.gitattributes present	static+runtime	1	
+.gitattributes still declares *.ps1 text eol=crlf	static+runtime	1	
+.gitattributes still declares *.pas text eol=crlf	static+runtime	1	
+.gitattributes still declares *.dpr text eol=crlf	static+runtime	1	
+.gitattributes still declares *.dpk text eol=crlf	static+runtime	1	
+.gitattributes still declares *.dfm text eol=crlf	static+runtime	1	
+.gitattributes still declares *.inc text eol=crlf	static+runtime	1	
+.gitattributes still declares *.bat text eol=crlf	static+runtime	1	
+.gitattributes still declares *.cmd text eol=crlf	static+runtime	1	
+.gitattributes still declares *.rules text eol=crlf	static+runtime	1	
+declared eol=crlf extensions parsed from .gitattributes	static+runtime	1	
+every declared eol=crlf extension is scanned or excluded with a reason	static+runtime	1	
+top-level directories holding scannable files enumerated	static+runtime	1	
+every directory holding scannable files is scanned or excluded with a reason	static+runtime	1	
