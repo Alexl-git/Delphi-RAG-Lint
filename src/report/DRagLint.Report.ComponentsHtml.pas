@@ -7,7 +7,7 @@ interface
 
 uses
   DRagLint.Report.ComponentCode,
-  DRagLint.Report.ComponentFit,
+  DRagLint.Report.ComponentFit, // dl:unit DRagLint.Report.ComponentFit accepted -- the names of the results travel with the check that gives them
   DRagLint.Report.Components,
   DRagLint.Report.ComponentTable;
 
