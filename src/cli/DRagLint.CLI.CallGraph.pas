@@ -302,8 +302,8 @@ begin
   for var K: Integer:= 0 to High(ANode.Callers) do
   begin
     var At: string;
-    if ACallees then ANode.Callers[K].Only:= AConditions.OnlyOfCalls(ANode.Callers[K].CallRefs, BareName(ANode.Callers[K].QName), At)
-    else ANode.Callers[K].Only:= AConditions.OnlyWhen(ANode.Callers[K].SiteFile, ANode.Callers[K].SiteLine, BareName(ANode.QName));
+    ANode.Callers[K].Only:= if ACallees then AConditions.OnlyOfCalls(ANode.Callers[K].CallRefs, BareName(ANode.Callers[K].QName), At)
+      else AConditions.OnlyWhen(ANode.Callers[K].SiteFile, ANode.Callers[K].SiteLine, BareName(ANode.QName));
     ReadTreeConditions(AConditions, ANode.Callers[K], ACallees);
   end;
 end;

@@ -951,8 +951,8 @@ begin
       Part.Txt:= R.S('txt');
       var IsForm:= SameText(R.S('kind'), KIND_FORM_PROP);
       var N:= High(Result);
-      if (N >= 0) and not IsForm and not Result[N].IsForm and (Result[N].Fid = R.I('fid')) and (Result[N].Sid = R.I('sid')) and
-        (Part.Line - Last <= 1) and not StartsSql.IsMatch(Part.Txt) then
+      var SameRoutine:= (N >= 0) and (Result[N].Fid = R.I('fid')) and (Result[N].Sid = R.I('sid')) and not (IsForm or Result[N].IsForm);
+      if SameRoutine and (Part.Line - Last <= 1) and not StartsSql.IsMatch(Part.Txt) then
       begin
         Result[N].Text:= Result[N].Text + ' ' + Part.Txt;
         Result[N].Parts:= Result[N].Parts + [Part];

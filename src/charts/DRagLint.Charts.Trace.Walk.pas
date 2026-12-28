@@ -2678,14 +2678,13 @@ begin
     Result:= Result or not IsControlStep(I);
 end;
 
-{ a call that only computes, in a unit of the RTL: counted, no step; pSub is freed then }
+{ a call that only computes, in a unit of the RTL: counted, no step }
 function TRoutineWalk.Folds(const pPath, pName: string; pSub: TWalkResult): Boolean;
 begin
   Result:= IsRtlUnit(pPath) and not HasDataStep(pSub);
   if not Result then
     Exit;
   FRes.Folded:= FRes.Folded + [pName];
-  pSub.Free;  // dl:ok free-of-parameter@0000 -- the walk result belongs to the step it was made for; a folded call has none
 end;
 
 procedure TRoutineWalk.ClassifyCalls(pLn: Integer; const pRs, pLits: TArray<TIndexRow>);
@@ -2712,7 +2711,10 @@ begin
       Continue;
     end;
     if Folds(C.S('tpath'), C.S('tname'), Sub) then
+    begin
+      Sub.Free;
       Continue;
+    end;
     var Tgt:= Default(TTraceWalker.TCallTarget);
     Tgt.Found:= True;
     Tgt.Id:= C.I('tid');
@@ -2737,7 +2739,10 @@ begin
       var I:= Impl[0];
       var Sub:= FWalker.WalkRoutine(FSide, I.I('id'), FDepth - 1, FVisited, FCtx);
       if Folds(I.S('path'), C.S('nm'), Sub) then
+      begin
+        Sub.Free;
         Continue;
+      end;
       var Tgt:= Default(TTraceWalker.TCallTarget);
       Tgt.Found:= True;
       Tgt.Id:= I.I('id');
