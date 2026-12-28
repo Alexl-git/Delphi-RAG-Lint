@@ -875,7 +875,8 @@
 #   2026-12-25 2.6.0 -> 2.7.0 (INT27, ONE bump, rides the 2.7.0 extractor re-parse): EXTR27 (fields of a generic record or class at the place that uses them, WITH over an alias of a record, effect-free verdicts: own memory, Inc and SetLength of a local, calls through array elements, absolute locals).
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: child names compared in place (speed), same edges and references.
-2.10.0|2467f9148952c8d47b08c53e2814ad956144e2f7c816811b8a7bf50a5682da54
+# 2.10.0 hash only: the slice of ParamModeAt reaches to the next routine, over a class that got one more method (IsIntrinsicWrite); no resolving code changed.
+2.10.0|6f985361e90205a1843e34d913221d08c1ac50fb5095ac907b190a75d82bd08f
 # superseded: 2.9.0|1411e1ba37fe6ba0f5bef77187e8a2f845aa1207769e1deac65aa34366dc958b
 #   2026-12-27 2.9.0 -> 2.10.0 (INT30, ONE bump for the 2.10 resolver group): R1 and R1b (inherited library members, routine-local types, properties without a type, values of the library and of lists, WITH over a library class, aliases in a heritage, class helpers), R6 (deep nesting).
 #   2026-12-26 (same unreleased 2.9.0, no bump): effects of ContainsKey caches, BoolToStr and string builders. Only the effect columns of symbol_facts change; references, call edges, reference types and receivers of six indexes are identical.
