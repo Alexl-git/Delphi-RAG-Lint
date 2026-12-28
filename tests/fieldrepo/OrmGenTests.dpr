@@ -197,6 +197,7 @@ uses
   DRagLint.Query.IdentWords in '..\..\src\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
+  DRagLint.Core.BackupFile in '..\..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.FieldRepo.AddColumn in '..\..\src\sql\DRagLint.FieldRepo.AddColumn.pas',
   DRagLint.FieldRepo.CacheOrigin in '..\..\src\sql\DRagLint.FieldRepo.CacheOrigin.pas',

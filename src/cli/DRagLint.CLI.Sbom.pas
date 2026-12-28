@@ -1532,7 +1532,7 @@ begin
   begin
     if LBadFlag <> '' then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, LError, CommandLineWantsJson, 'flag', LBadFlag);
+      WriteUnknownOption(LBadFlag);
       Result:= CExitUnknownFlag;
     end
     else

@@ -48,6 +48,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
+- `lint-all` no longer calls the review marker of a switched-off project rule unused.
+- `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
 - unconnected-control reports input controls only; buttons and menu items have the rule command-does-nothing. A dl:ok that names unconnected-control on a button or menu item still counts; a configuration or a baseline needs the new id.
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
@@ -56,12 +59,17 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
 - One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
+- `uses-movable-to-implementation` no longer calls a move only possible because of a member: `TextHeight` inside `with Canvas do` is found before a function
+  of that name in any unit. Such a move is sure again, and the fix makes it.
 - `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
 - All rules on very large projects need much less time and memory; the JSON report is written row by row.
 - `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
 - `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
 
 ### Refactoring
+- Backups never replace an older one: `Unit.pas.bak`, then `Unit.pas.2.bak`, `.3.bak`. This holds for every command that writes: rename and the other refactorings, `lint --fix`, `doc-forget`, the uses commands and `reconcile-project`.
+- A renamed parameter is renamed in `<param name>` and `<paramref name>` of its headings too.
+- `rules disable --scope line` refuses a line without the finding (exit code 1), as `allow` does.
 - Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
 - `extract-method` works in nested and generic types, records and helpers, and adds a private section when the type has none. A class or static method stays one. It refuses what the new routine could not see: own constants and types, nested routines, `inherited`, a bare `raise`, a selection inside an `{$IFDEF}`.
 - `rename --kind param` works from the heading in the class or the interface section, too, and changes the branches of `{$IFDEF}` that are not active. `--kind property` renames the lines `property X;` of derived classes with it. A unit and a routine of a linked `.obj` are refused clearly.
@@ -76,6 +84,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `form-colours` works without a library index: it knows the controls that come with Delphi by name, and names the classes it does not know. `--apply` with nothing to change says so.
 
 ### Charts
+- A call whose source changed after it was indexed says that its condition was not read.
+- `ask lands-where` doubts a `--server-db` that holds no server program.
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
 - `ask lands-where` and `ask crosses-boundary` answer for a program without a server from its one index. `ask feeds-from` and `ask lands-where` no longer stop when a table is in no SQL script.
@@ -95,6 +105,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
+- `export enums` counts the enumerations in its summary line; it always said 0.
+- An option that a command does not take is named in one plain sentence with the options of that command. Before, some commands ended with a FATAL line.
 - A reader that closes the output early (`| select -First 5`) gets one plain sentence instead of `FATAL: EInOutError: I/O error 232`; the exit code stays 3.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.

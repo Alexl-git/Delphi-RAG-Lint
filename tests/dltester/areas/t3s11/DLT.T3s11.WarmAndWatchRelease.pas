@@ -62,7 +62,7 @@ const
   NEXT_TICK_WAIT_S = 20;
   POLL_MS = 200;
   SETTLE_MS = 500;
-  STALE_SETTLE_MS = 3000;
+  LISTED_WAIT_S = 90;
   WATCH_SETTLE_MS = 300;
   WATCH_INTERVAL_S = '3';
   STOP_WAIT_S = '10';
@@ -114,6 +114,16 @@ begin
   Result:= (if M.Success then StrToInt(M.Groups[1].Value) else 0);
 end;
 
+/// <summary>Waits until the engine of a database is listed: on a full machine it needs more than a few seconds to start.</summary>
+function WaitListedPid(pFx: TC4Fx; const pDb: string; pRun: TBgRun; pSeconds: Integer): Integer;
+begin
+  var Deadline: TDateTime:= Now + pSeconds / SecsPerDay;
+  repeat
+    TThread.Sleep(SETTLE_MS);
+    Result:= ListedPid(pFx, pDb);
+  until (Result > 0) or pRun.Finished or (Now >= Deadline);
+end;
+
 /// <summary>Stands the engine of one database down and joins its run (the run is freed by the caller).</summary>
 procedure StandDown(pFx: TC4Fx; const pDb: string; pRun: TBgRun);
 begin
@@ -162,8 +172,7 @@ begin
     // K2: index stops a stale warm of the same database. Stand-in stale warm: a long-lived process of THIS engine image.
     Stale:= TBgRun.Create(TT3.Exe, ['index', Fx.P('p'), '--db', OtherDb, '--watch', '--interval', '60'], Fx.Work, HARD_LIMIT_MS);
     Stale.Start;
-    TThread.Sleep(STALE_SETTLE_MS);
-    var StalePid: Integer:= ListedPid(Fx, OtherDb);
+    var StalePid: Integer:= WaitListedPid(Fx, OtherDb, Stale, LISTED_WAIT_S);
     TFile.WriteAllText(Marker, IntToStr(StalePid), TEncoding.ASCII);
     FRec.Add(ID_W3, not Stale.Finished and (StalePid > 0), 'pid ' + IntToStr(StalePid) + ' ' + Stale.Error);
     var O5: TDLProcResult:= TT3.Go(Fx, ['index', '--project', Dpr, '--db', Db, '--rule-cache-warm', 'off']);

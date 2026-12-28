@@ -40,6 +40,7 @@ uses
   System.Hash,
   Winapi.Windows,
   Winapi.TlHelp32,
+  DLT.Compiler,
   DLT.T2c4.Common,
   DLT.T3s1.Common,
   DLT.Paths,
@@ -61,7 +62,7 @@ const
     'missing config -> exit 2', 'missing config -> ERROR: verify-index: on stderr, stdout empty',
     'missing DelphiLSP exe -> exit 2, stdout empty', 'config without settings -> exit 2', 'no --db and no --project -> exit 2',
     'DB bytes unchanged across all runs');
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = STUDIO_RSVARS;
   STUB_VARS: array[0..3] of string = ('DRAGLINT_STUB_PUBLISH_FILE', 'DRAGLINT_STUB_SCRIPT', 'DRAGLINT_STUB_LOG', 'DRAGLINT_STUB_LINGER');
   VERB_TIMEOUT_MS = 120000;
   ERR_PREFIX = 'ERROR: verify-index:';
@@ -211,7 +212,7 @@ begin
   var FixtureDir: string:= TDLPaths.Repo('tests\autotest\fixtures\lspproxy');
   TDirectory.CreateDirectory(pOutDir);
   var Bat: string:= TPath.Combine(pOutDir, 'build_stub.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + FixtureDir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + FixtureDir + '"'#13#10 +
     'dcc64 -CC -E"' + pOutDir + '" -N0"' + pOutDir + '" LspStubServer.dpr'#13#10, TEncoding.ASCII);
   TDLProcess.Run('cmd.exe', ['/c', Bat], pOutDir);
 end;

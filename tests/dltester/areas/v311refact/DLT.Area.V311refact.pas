@@ -11,6 +11,7 @@ uses
   DLT.V311refact.ParamHeading,
   DLT.V311refact.ExtractOwner,
   DLT.V311refact.Stress,
+  DLT.V311refact.Rework,
   DLT.V311refact.AllowNoFinding;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

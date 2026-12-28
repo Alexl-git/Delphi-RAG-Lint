@@ -498,6 +498,7 @@ uses
   DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, System.StrUtils
   , DRagLint.Refactor.TextEdit
+  , DRagLint.Refactor.DocParamName
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , System.Math
@@ -1382,11 +1383,32 @@ var
     end;
   end;
 
+  { The name of the parameter in the `///` block above a heading that has it. }
+  procedure AddDocEdits(const AArgsNode: TTSNode; AHeadingLine: Integer);
+  begin
+    if AArgsNode.IsNull then Exit;
+    var IsParam: Boolean:= False;
+    for var K: Integer:= 0 to AArgsNode.NamedChildCount - 1 do
+      for var Id: TTSNode in ArgNames(AArgsNode.NamedChild(K)) do IsParam:= IsParam or SameText(Trim(NStr(Id)), Target);
+    if not IsParam then Exit;
+    var Plain: string:= Target.TrimLeft(['&']);
+    for var Place: TPoint in DocParamPlaces(TEncoding.UTF8.GetString(Src).Replace(#13#10, #10).Split([#10]), AHeadingLine, Plain) do
+    begin
+      var Edit: TRenameEdit;
+      Edit.FilePath:= AFile;
+      Edit.Line    := Place.Y;
+      Edit.Col     := Place.X;
+      Edit.OldName := Plain;
+      Edit.NewName := ANewName.TrimLeft(['&']);
+      Edits.Add(Edit);
+    end;
+  end;
   { The parameter in the heading of a declProc, whose 'args' is a direct child field (no 'header' wrapper). }
   procedure ScanDeclArgs(const AProc: TTSNode);
   begin
     var AN: TTSNode:= AProc.ChildByField('args');
     if AN.IsNull then Exit;
+    AddDocEdits(AN, NLine(AProc));
     for var K: Integer:= 0 to AN.NamedChildCount - 1 do
       for var Id: TTSNode in ArgNames(AN.NamedChild(K)) do
         if SameText(Trim(NStr(Id)), Target) then AddEdit(Id)
@@ -1599,6 +1621,8 @@ begin
       Walk(OwnerProc);
       WalkConditionalText;
       SyncForwardHeaders(PF.Tree.RootNode);
+      var Header: TTSNode:= OwnerProc.ChildByField('header');
+      if not Header.IsNull then AddDocEdits(Header.ChildByField('args'), NLine(OwnerProc));
     end
     else if not Heading.IsNull then ScanDeclArgs(Heading) { an interface, an abstract or an external routine }
     else AddEdit(IdNode);

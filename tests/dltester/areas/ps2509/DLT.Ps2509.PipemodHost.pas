@@ -160,7 +160,7 @@ begin
   var R: TDLProcResult:= FKit.Run(['data', '--help']);
   FRec.Add('H-HELP.1', (R.ExitCode = 0) and Rx(R.StdOut, 'data export') and Rx(R.StdOut, 'data resume'), 'code=' + IntToStr(R.ExitCode));
   var R2: TDLProcResult:= FKit.Run(['data', 'modules', '--bogus']);
-  FRec.Add('H-HELP.2', (R2.ExitCode = EXIT_FLAG) and Rx(R2.StdErr, 'unknown-flag') and Rx(R2.StdErr, 'unknown flag for data: --bogus'), Detail(R2));  // dl:ok string-equality-comparison@c804 -- REVIEWED 2026-12-23 PS25-09: exact case-significant compare of a protocol / journal / JSON token or an empty check; SameText would accept a wrong-case token
+  FRec.Add('H-HELP.2', (R2.ExitCode = EXIT_FLAG) and Rx(R2.StdErr, 'unknown-flag') and Rx(R2.StdErr, 'unknown option --bogus for data'), Detail(R2));  // dl:ok string-equality-comparison@c804 -- REVIEWED 2026-12-23 PS25-09: exact case-significant compare of a protocol / journal / JSON token or an empty check; SameText would accept a wrong-case token
   var R3: TDLProcResult:= FKit.Run(['data', 'frobnicate']);
   FRec.Add('H-HELP.3', (R3.ExitCode = EXIT_USAGE) and Rx(R3.StdErr, 'unknown data sub-verb "frobnicate"'), 'code=' + IntToStr(R3.ExitCode));  // dl:ok string-equality-comparison@a17c -- REVIEWED 2026-12-23 PS25-09: exact case-significant compare of a protocol / journal / JSON token or an empty check; SameText would accept a wrong-case token
   var R4: TDLProcResult:= FKit.Run(['data', 'probe', '--kind', '..\..\evil']);

@@ -36,6 +36,7 @@ uses
   System.Classes,
   System.JSON,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4e.Dcc,  // dl:unit DLT.T4e.Dcc accepted
@@ -110,7 +111,7 @@ const
     'N3 not ASCII: refused, unchanged',
     'N4 neither --code-dir nor --in = 2');
 
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runner's own $rsvars (RAD Studio 37.0)
+  RSVARS = STUDIO_RSVARS;
   WANT = 'change=q3|total=7.5 vat=1.5 handy=7|text=<q3>|set=ABC|validate=negative|null=TRUE|calls=TRUE';
 
 type
@@ -335,7 +336,7 @@ function TH.Compile(const pDir, pDpr, pDcc: string): Boolean;
 begin
   var Cb: string:= TPath.Combine(pDir, 'c_' + pDcc + '.bat');
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'o_' + pDcc));
-  TFile.WriteAllText(Cb, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /D "' + pDir + '"'#13#10 +
+  TFile.WriteAllText(Cb, '@echo off'#13#10 + StudioCall + #13#10'cd /D "' + pDir + '"'#13#10 +
     pDcc + ' -B -NUo_' + pDcc + ' -Eo_' + pDcc + ' -NSSystem;Winapi;System.Win;Data;FireDAC ' + pDpr + #13#10'echo BUILD_EXITCODE=%errorlevel%'#13#10, TEncoding.ASCII);
   var R: TDLProcResult:= TT4eDcc.GatedRun('cmd.exe', ['/c', Cb], pDir, T4E_BUILD_TIMEOUT_MS);
   var T: string:= R.Both;

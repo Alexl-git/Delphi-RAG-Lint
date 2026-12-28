@@ -27,6 +27,16 @@ unit DRagLint.CLI.RuleScope;
 
 interface
 
+type
+  /// <summary>Says why no finding of a rule answers a marker on a line; '' when one does.</summary>
+  /// <param name="pFile">The file.</param>
+  /// <param name="pLine">1-based line of the finding, as the user gave it.</param>
+  /// <param name="pMarkLine">1-based line the marker goes to.</param>
+  /// <param name="pRuleId">The rule.</param>
+  /// <param name="pAnchor">The line the finding starts on; 0 when it is not known.</param>
+  /// <returns>The reason, for the user.</returns>
+  TLineJudge = reference to function(const pFile: string; pLine, pMarkLine: Integer; const pRuleId: string; out pAnchor: Integer): string;
+
 /// <summary>Runs `drag-lint rules disable|enable --rule &lt;id&gt; --scope line|unit|project
 /// [--in F --line N] --reason "..." [--project P] [--config C] [--json]`.</summary>
 /// <param name="pAction">'disable' or 'enable' (the positional after `rules`).</param>
@@ -39,8 +49,9 @@ interface
 /// <param name="pProject">--project value (.dproj): locates the project config, '' when absent.</param>
 /// <param name="pConfigPath">--config value: the project lint config to edit, '' when absent.</param>
 /// <param name="pJson">--json (or --format json): one JSON object on stdout instead of a text line.</param>
+/// <param name="pJudge">Asks lint whether the line has a finding of the rule; nil: disable --scope line does not ask.</param>
 /// <returns>Process exit code: 0 done, 1 nothing to do (already disabled / nothing to
-/// enable), 2 usage error or refused (unknown rule, missing flag, a line that cannot carry
+/// enable / the rule reports nothing on that line), 2 usage error or refused (unknown rule, missing flag, a line that cannot carry
 /// a marker, an unreadable config).</returns>
 /// <remarks>
 /// Line scope edits the source file in place, keeping its encoding and every other
@@ -59,7 +70,7 @@ interface
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Integer;
-  const pReason, pProject, pConfigPath: string; pJson: Boolean): Integer;
+  const pReason, pProject, pConfigPath: string; pJson: Boolean; const pJudge: TLineJudge = nil): Integer;
 
 /// <summary>The nearest drag-lint-lint.json walking up from pDir: in each folder, then in its _D-RAG.</summary>
 /// <param name="pDir">The folder to start in.</param>
@@ -130,6 +141,7 @@ type
     Project : string ;
     Config  : string ;
     Json    : Boolean;
+    Judge   : TLineJudge;
   end;
 
   { What a call did: the exit code, the file it wrote or would have written, a message. }
@@ -419,7 +431,7 @@ begin
 end;
 
 { The marker line for disable; '' + message when the line cannot carry a reviewable marker. }
-function MarkedLine(const pReq: TScopeRequest; const pLines: TArray<string>; pMarkLine: Integer;
+function MarkedLine(const pReq: TScopeRequest; const pLines: TArray<string>; pMarkLine, pAnchor: Integer;
   out pMessage: string): string;
 begin
   pMessage:= '';
@@ -433,7 +445,7 @@ begin
       [pReq.FileName, pReq.Line])
   else
   begin
-    var Hash: string:= ExpectedHash(pLines, pReq.RuleId, pReq.Line, 0);
+    var Hash: string:= ExpectedHash(pLines, pReq.RuleId, pAnchor, 0);
     Result:= TReviewMarkers.InsertInto(OldLine, pReq.RuleId, 'REVIEWED ' + Today + ': ' + pReq.Reason, Hash);
     for var Ch: Char in Result do
       if Ch > ASCII_LAST then pMessage:= 'the reason must be 7-bit ASCII (the source file stays ASCII).';
@@ -468,8 +480,17 @@ begin
   var NewLine : string;
   if pReq.Disable then
   begin
-    NewLine:= MarkedLine(pReq, Lines, MarkLine, Msg);
+    NewLine:= MarkedLine(pReq, Lines, MarkLine, pReq.Line, Msg);
     if Msg <> '' then Exit(Outcome(EXIT_USAGE, pReq.FileName, Msg));
+    { a marker that is there already is renewed whatever lint says now; a new one needs its finding }
+    if Assigned(pReq.Judge) and (TReviewMarkers.RemoveFrom(OldLine, pReq.RuleId) = OldLine) then
+    begin
+      var Anchor: Integer;
+      Msg:= pReq.Judge(pReq.FileName, pReq.Line, MarkLine, pReq.RuleId, Anchor);
+      if Msg <> '' then Exit(Outcome(EXIT_NOTHING, pReq.FileName, Msg));
+      { on a later line of the statement: the checker hashes the line the finding starts on }
+      if (Anchor > 0) and (Anchor < MarkLine) and (MarkLine = pReq.Line) then NewLine:= MarkedLine(pReq, Lines, MarkLine, Anchor, Msg);
+    end;
   end
   else NewLine:= TReviewMarkers.RemoveFrom(OldLine, pReq.RuleId);
   if NewLine = OldLine then
@@ -497,7 +518,14 @@ begin
   begin
     var Sites: TFormMarkerSites:= TFormMarkerSites.Create;
     try
-      if not Sites.Find(pReq.FileName, pReq.Line, Place.FileName, Place.Line) then Place:= pReq;
+      if not Sites.Find(pReq.FileName, pReq.Line, Place.FileName, Place.Line) then Place:= pReq
+      else if pReq.Disable and Assigned(pReq.Judge) then
+      begin
+        var Anchor: Integer;
+        var Msg: string:= pReq.Judge(pReq.FileName, pReq.Line, pReq.Line, pReq.RuleId, Anchor);
+        if Msg <> '' then Exit(Outcome(EXIT_NOTHING, pReq.FileName, Msg));
+        Place.Judge:= nil; { the finding stands in the form file, not on the line of the declaration }
+      end;
     finally
       Sites.Free;
     end;
@@ -546,7 +574,7 @@ begin
 end;
 
 function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Integer;  // dl:ok too-many-parameters@c2ad -- REVIEWED 2026-11-17 v152 FRAME: one positional per CLI flag keeps the CLI.pas dispatch a single line with no options builder there (FRAME contract, TT plan section 6 E1 shape)
-  const pReason, pProject, pConfigPath: string; pJson: Boolean): Integer;
+  const pReason, pProject, pConfigPath: string; pJson: Boolean; const pJudge: TLineJudge): Integer;
 var
   Req: TScopeRequest;
   Msg: string;
@@ -561,6 +589,7 @@ begin
   Req.Project := pProject;
   Req.Config  := pConfigPath;
   Req.Json    := pJson;
+  Req.Judge   := pJudge;
   Res:= if not Validate(Req, pAction, Msg) then Outcome(EXIT_USAGE, '', Msg)
         else if Req.Scope = SCOPE_LINE then RunLineScopeAtDeclaration(Req)
         else RunConfigScopeOrBusy(Req);

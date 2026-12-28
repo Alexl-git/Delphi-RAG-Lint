@@ -157,6 +157,7 @@ function RunInitVerbFromCommandLine: Integer;
 
 implementation
 uses
+  DRagLint.Core.CliError,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   DRagLint.Core.JsonFile,
@@ -826,7 +827,7 @@ begin
     var Flag:= ParamStr(I);
     var Which: TMcpConfigFlag;
     var Value:= '';
-    if not FindFlag(Flag, Which) then Result:= 'unknown flag: ' + Flag
+    if not FindFlag(Flag, Which) then Result:= UnknownOptionText(Flag, ParamStr(1))
     else if Which in VALUE_FLAGS then
     begin
       if I = ParamCount then Result:= Flag + ' needs a value'
@@ -939,7 +940,7 @@ begin
         else pReq.AppDataDir:= ParamStr(I);
       end;
     end
-    else Result:= 'unknown flag: ' + Flag;
+    else Result:= UnknownOptionText(Flag, ParamStr(1));
     Inc(I);
   end;
   if (Result = '') and (pReq.Project = '') then Result:= 'name the project: --project <file.dproj>';

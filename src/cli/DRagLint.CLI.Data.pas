@@ -708,7 +708,7 @@ begin
   begin
     if VBadFlag <> '' then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, VError, CommandLineWantsJson, 'flag', VBadFlag);
+      WriteUnknownOption(VBadFlag);
       Exit(EXIT_UNKNOWN_FLAG);
     end;
     Exit(Usage(VError));

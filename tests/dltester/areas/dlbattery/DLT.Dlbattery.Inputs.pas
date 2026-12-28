@@ -131,8 +131,8 @@ end;
 
 procedure TInputsTests.SkipForMissingInputClassified;
 begin
-  var Rows: TArray<TDLBInputRow>:= TDLBInputs.Parse(Row('input', 'Loader2019 copy', 'DL_PS2507_CYC_LOADER', 'D:\l', 'DL_PS2507_CYC_LOADER', '-'));
-  Assert.AreEqual('Loader2019 copy', TDLBInputs.SkipInput(Rows, 'TCycLoaderGate.Gate  DL_PS2507_CYC_LOADER not set'));
+  var Rows: TArray<TDLBInputRow>:= TDLBInputs.Parse(Row('input', 'big project copy', 'DL_BIG_PROJECT', 'D:\l', 'DL_BIG_PROJECT', '-'));
+  Assert.AreEqual('big project copy', TDLBInputs.SkipInput(Rows, 'TBigGate.Gate  DL_BIG_PROJECT not set'));
   Assert.AreEqual('', TDLBInputs.SkipInput(Rows, 'TLspProxy.N14  LspStubServer.exe not built'), 'control: another skip is not an input skip');
 end;
 
@@ -163,7 +163,7 @@ begin
     Assert.IsTrue(Names.Contains('|' + N + '|'), 'prereq row ' + N);
   Assert.AreEqual('GlyphDecodeCheck.exe (needs DevExpress)', TDLBInputs.SkipInput(Rows, 'SKIP: GlyphDecodeCheck.exe is not built (tests\battery.bat prepare)'), 'the skipped glyph checks are named');
   Assert.AreEqual('preprocessor oracle (tree-sitter-delphi13)', TDLBInputs.SkipInput(Rows, 'SKIP: preprocessor oracle not here -- not compared: node.exe not found'), 'the skipped comparisons with the oracle are named');
-  Assert.AreEqual(4, Markers, 'four optional inputs with env + marker (Loader2019, old tree-sitter-dfm.dll, CLIENT-Micronite2027, the oracle)');
+  Assert.AreEqual(3, Markers, 'three optional inputs with env + marker (old tree-sitter-dfm.dll, CLIENT-Micronite2027, the oracle)');
   var Caps: string:= TFile.ReadAllText(TPath.Combine(Dir, 'shard-caps.tsv'));
   Assert.AreEqual(30, TDLBInputs.ShardCapMin(Caps, 'parity', 15));
   Assert.AreEqual(30, TDLBInputs.ShardCapMin(Caps, 't5as5', 15));

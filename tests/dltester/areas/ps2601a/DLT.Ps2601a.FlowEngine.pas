@@ -36,6 +36,7 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.T2c4.Common,
   DLT.Paths,
   DLT.Process,
@@ -43,7 +44,7 @@ uses
 
 const
   METHOD_NAME = 'T1FlowEngineCheck';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = STUDIO_RSVARS;
   NAMESPACES = 'System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win';
   ID_BUILD = 'FlowEngineTests.dpr builds (dcc64 Win64)';
   ID_EXIT = 'FlowEngineTests.exe exits 0 and prints only listed checks';
@@ -72,7 +73,7 @@ begin
   // -U goes through a response file: absolute folders would pass the cmd.exe line limit in a deep worktree
   var Cfg: string:= TPath.Combine(pOutDir, 'flow.rsp');
   TDLWorkDir.WriteAsciiCrlf(Cfg, '-U"' + UnitSearchPath + '"'#13#10);
-  TDLWorkDir.WriteAsciiCrlf(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + TDLPaths.Repo('tests\flowengine') + '"'#13#10 +
+  TDLWorkDir.WriteAsciiCrlf(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + TDLPaths.Repo('tests\flowengine') + '"'#13#10 +
     'dcc64 -B -NU"' + pOutDir + '" -NS' + NAMESPACES + ' @"' + Cfg + '" -E"' + pOutDir + '" FlowEngineTests.dpr'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10);
   Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pOutDir).Both;
