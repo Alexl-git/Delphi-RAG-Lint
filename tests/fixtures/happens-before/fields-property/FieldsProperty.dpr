@@ -11,8 +11,10 @@ program FieldsProperty;
     TCondSet    the constructor writes `Name:= 'x'` but the setter assigns only sometimes: MAY (twin)
     TUnwritten  the property is declared with `write FNever` but nobody writes it: NEVER-SET (twin)
     TReadOnly   a read-only property over the field, only read: NEVER-SET (twin)
-    TSideHolder written only by `B.Side:= ..` where B's type is not resolved (`var B:= Map['a']`):
-                a soft writer, MAY (never NEVER-SET) }
+    TSideHolder written only by `B.Side:= ..` where B's type is the value type of the dictionary
+                (`var B:= Map['a']`; resolved since 2.11): a writer from outside, MAY
+    TLooseHolder written only by `C.Loose:= ..` where C's type is not resolved (`ToArray` is declared in a
+                library this index does not have): a soft writer, MAY (never NEVER-SET) }
 
 uses
   System.SysUtils,
@@ -21,6 +23,7 @@ uses
 
 var
   Map: TDictionary<string, TSideHolder>;
+  Loose: TDictionary<string, TLooseHolder>;
   Item: TItem;
   Named: TNamed;
 
@@ -43,4 +46,9 @@ begin
   var B:= Map['a'];
   B.Side:= 'x';
   B.Show;
+  Loose:= TDictionary<string, TLooseHolder>.Create;
+  Loose.Add('a', TLooseHolder.Create);
+  var C:= Loose.ToArray[0].Value;
+  C.Loose:= 'x';
+  C.Show;
 end.

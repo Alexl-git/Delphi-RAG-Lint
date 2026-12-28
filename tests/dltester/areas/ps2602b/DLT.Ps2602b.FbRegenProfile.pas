@@ -83,7 +83,7 @@ begin
   for var M: TMatch in TRegEx.Matches(pLog, '^PROFILE [^\r\n]*', [roMultiLine]) do
   begin
     Inc(Lines);
-    TDUnitX.CurrentRunner.Log(TLogLevel.Information, M.Value);
+    System.Writeln(ErrOutput, 'DLT.Note: ' + M.Value);
     if M.Value.Contains('FAILED') then
       Failed:= Failed + M.Value + ' ';  // dl:ok concat-in-loop@bccc -- REVIEWED 2026-12-24 PS26-02B: a few short items for a red check's text
   end;

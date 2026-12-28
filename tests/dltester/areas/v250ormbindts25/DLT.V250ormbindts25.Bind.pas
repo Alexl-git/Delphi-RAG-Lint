@@ -79,6 +79,7 @@ uses
   System.RegularExpressions,
   System.Win.Registry,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T4e.Dcc,
@@ -105,7 +106,7 @@ const
     'end.' + #13#10;
   PROGRAM_TEXT = 'program P25;' + #13#10 + #13#10 + '{$APPTYPE CONSOLE}' + #13#10 + #13#10 + 'uses' + #13#10 +
     '  uTSB25_SERVER;' + #13#10 + #13#10 + 'begin' + #13#10 + 'end.' + #13#10;
-  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@203b -- REVIEWED 2026-12-23 v250 ORMBINDTS25: the installed Delphi compiler, as in DLT.V240ormgen24.Templates; the test fails naming it when absent
+  DCC = STUDIO_DCC64;
   BDS_DIR = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@d71b -- REVIEWED 2026-12-23 v250 ORMBINDTS25: expands $(BDS) of the IDE library path
   ORM_BASE_DIR = 'C:\Projects\DB\ORM3\COMMON';  // dl:ok hardcoded-absolute-path@cdd4 -- REVIEWED 2026-12-23 v250 ORMBINDTS25: the ORM base units, READ only (dcu output goes to a work folder); the test fails naming it when absent
   LIB_KEY = 'Software\Embarcadero\BDS\37.0\Library\Win64';

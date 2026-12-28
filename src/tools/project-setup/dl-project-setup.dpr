@@ -12,6 +12,7 @@ uses
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   ProjectSetup.ContextJson in 'ProjectSetup.ContextJson.pas',
   ProjectSetup.MainForm in 'ProjectSetup.MainForm.pas',
+  DRagLint.Core.BackupFile in '..\..\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Core.ContextDefaults in '..\..\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Core.ControlChannel in '..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',

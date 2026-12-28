@@ -40,13 +40,14 @@ uses
   System.Generics.Collections,
   Winapi.Windows,
   Winapi.TlHelp32,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T4bs1.Common,
   DLT.T4bs1.CyclefixApply;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 LINTSWEEP24: the runner own default path (RAD Studio 37.0 / platform library), read-only; an env override exists where the runner had one
+  RSVARS = STUDIO_RSVARS;
   SRC_EXT: array[0..2] of string = ('.pas', '.dpr', '.dproj');
 
 var
@@ -129,7 +130,7 @@ function NewFakeRsvars(pFx: TC4Fx; const pTag, pProj: string; pAfter: Boolean; o
 begin
   pFlag:= pFx.P(pTag + '-after-started.flag');
   Result:= pFx.P(pTag + '-rsvars.bat');
-  var L: string:= '@echo off'#13#10'call "' + RSVARS + '"'#13#10;
+  var L: string:= '@echo off'#13#10 + StudioCall + #13#10;
   if pAfter then
     L:= L + 'if not exist "' + pProj + '\*.BCK*" goto :eof'#13#10;
   L:= L + 'echo.> "' + pFlag + '"'#13#10'"' + pFx.P(GParkName) + '" -n 300 127.0.0.1 > nul'#13#10;

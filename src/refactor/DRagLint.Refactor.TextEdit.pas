@@ -816,7 +816,7 @@ implementation
 
 uses
   System.Character, System.StrUtils, System.Math,
-  DRagLint.Core.Model, DRagLint.Core.Encoding;
+  DRagLint.Core.Model, DRagLint.Core.Encoding, DRagLint.Core.BackupFile;
 
 const
   MAX_ASCII = 127;
@@ -1944,7 +1944,7 @@ begin
       no backup, no rewrite, not counted. }
     if (not R.Exists) or (R.Applied = 0) then Continue;
     { The .bak waits until something changed; OldBytes holds the original. }
-    if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
+    if AWriteBackups then KeepBackup(R.Path, R.OldBytes);
     FailWriteForTests(Touched + 1, R.Path);
     TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText, R.Path));
     Inc(Touched);

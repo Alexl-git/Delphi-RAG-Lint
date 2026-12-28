@@ -57,6 +57,8 @@ type
     ExcludeCategories: TArray<string>;
     /// <summary>DLTester shards in flight.</summary>
     ShardJobs: Integer;
+    /// <summary>Engines or compilers one shard may start side by side; 0 = the processors divided by the shards.</summary>
+    Workers: Integer;
     /// <summary>Per-shard cap in minutes.</summary>
     ShardTimeoutMin: Integer;
     /// <summary>Tester exe base name.</summary>
@@ -294,6 +296,7 @@ begin
       else if A = '--no-build' then pOpts.NoBuild:= True
       else if A = '--exclude-categories' then pOpts.ExcludeCategories:= SplitPatterns([Value])
       else if A = '--shard-jobs' then pOpts.ShardJobs:= Max(1, IntValue)
+      else if A = '--workers' then pOpts.Workers:= Max(1, IntValue)
       else if A = '--shard-timeout-min' then pOpts.ShardTimeoutMin:= IntValue
       else if A = '--tester' then pOpts.Tester:= Value
       else if A = '--categories' then pOpts.Categories:= SplitPatterns([Value])
@@ -391,6 +394,7 @@ begin
   O.Quiet:= True;
   O.TimeoutMin:= FOpt.ShardTimeoutMin;
   O.ShardJobs:= FOpt.ShardJobs;
+  O.Workers:= FOpt.Workers;
   O.WorkDir:= TPath.Combine(FLogDir, 'dltester');
   var Before: Integer:= FTotal - 1;
   R:= TDLBTesterRun.Create(O);

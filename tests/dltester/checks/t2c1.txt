@@ -38,7 +38,7 @@ TDLT2cCommentFactsFixtureTest.F5NoDirectiveOrStringRows
 	.ff-compare-exit
 	.ff-old
 	.ff-old-binding
-	.ff-verbatim
+	.ff-same-refusal
 	.fixture
 	.index
 	.old

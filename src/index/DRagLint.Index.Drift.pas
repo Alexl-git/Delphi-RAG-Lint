@@ -112,13 +112,6 @@ end;
   Returns True the moment the first matching file is found.
   --------------------------------------------------------------------------- }
 
-/// <summary>Returns True if ADir (or any subdirectory) contains at least one
-/// indexable source file (.pas, .inc, or .dfm). Stops on the first hit --
-/// does not enumerate the whole tree.</summary>
-/// <remarks>Skips subdirectories named __history, .git, .hg, and Win32/Win64
-/// (common Delphi output dirs) to avoid traversing large non-source trees.</remarks>
-function DirHasSource(const ADir: string): Boolean; forward;
-
 function ShouldSkipDir(const ADirName: string): Boolean;
 var
   LN: string;
@@ -127,6 +120,11 @@ begin
   Result:= (LN = '__history') or (LN = '.git') or (LN = '.hg') or (LN = 'win32') or (LN = 'win64');
 end;
 
+/// <summary>Returns True if ADir (or any subdirectory) contains at least one
+/// indexable source file (.pas, .inc, or .dfm). Stops on the first hit --
+/// does not enumerate the whole tree.</summary>
+/// <remarks>Skips subdirectories named __history, .git, .hg, and Win32/Win64
+/// (common Delphi output dirs) to avoid traversing large non-source trees.</remarks>
 function DirHasSource(const ADir: string): Boolean;
 const
   SrcExts: array[0..2] of string = ('.pas', '.inc', '.dfm');
@@ -136,7 +134,6 @@ var
   F      : string        ;
   D      : string        ;
   Ext    : string        ;
-  I      : Integer       ;
   DName  : string        ;
 begin
   Result:= False;
@@ -151,8 +148,8 @@ begin
   for F in Files do
   begin
     Ext:= LowerCase(ExtractFileExt(F));
-    for I:= 0 to High(SrcExts) do
-      if Ext = SrcExts[I] then
+    for var Item in SrcExts do
+      if Ext = Item then
       begin
         Result:= True;
         Exit; { Early exit on first hit }

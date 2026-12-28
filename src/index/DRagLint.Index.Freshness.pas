@@ -56,7 +56,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DRagLint.Core.Model,
-  DRagLint.Core.FileTime,
   DRagLint.Core.Interfaces
   ;
 
@@ -204,6 +203,10 @@ procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArra
   out AListedFolders: Integer);
 
 implementation
+
+uses
+  DRagLint.Core.FileTime;
+
 
 const
   { A folder holding at least this many stamps is read by one listing (SweepStampStates). }

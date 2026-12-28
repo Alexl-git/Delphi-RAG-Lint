@@ -1,0 +1,96 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311tailsConsoleTest.Gui_AskedSymbolIsThePlace
+TDLTV311tailsConsoleTest.Gui_LineOnly
+TDLTV311tailsConsoleTest.Gui_NameDeclaredTwice
+TDLTV311tailsConsoleTest.Gui_Start_BareMacro
+TDLTV311tailsConsoleTest.Gui_Start_EmptyWord
+TDLTV311tailsConsoleTest.Gui_Start_LineAndColumn
+TDLTV311tailsConsoleTest.Gui_Start_Word
+@TDLTV311tailsIndexFilesTest.DeletedFiles_LeaveNoRow
+	.Incremental
+	.Rebuild
+@TDLTV311tailsIndexFilesTest.MissingFolder_IsMade
+	.Backslash
+	.Slash
+TDLTV311tailsIndexFilesTest.NothingChanged_ResolvesNothing
+TDLTV311tailsIndexFilesTest.OneFileChanged_IsResolved
+TDLTV311tailsIndexFilesTest.PublicField_NotInAPrivateSection
+@TDLTV311tailsIndexFilesTest.Text_FindsWhatHasNoWord
+	.AnyOrder
+	.Phrase
+	.Substring
+TDLTV311tailsOldLibraryTest.Dproj_OfAnotherPlatformGetsNone
+@TDLTV311tailsOldLibraryTest.EveryVerb_FindsTheLibrary
+	.Bdsproj
+	.Dpk
+	.Dpr
+TDLTV311tailsOldLibraryTest.FindUnit_SaysLibrary
+TDLTV311tailsOldLibraryTest.IndexAll_LeavesTheOldLibrary
+TDLTV311tailsOldLibraryTest.LintAll_DbOnly
+TDLTV311tailsOldLibraryTest.Message_NamesTheLine
+TDLTV311tailsOldLibraryTest.Message_NamesTheMissingFile
+TDLTV311tailsOldLibraryTest.Message_NamesTheMissingPlatforms
+TDLTV311tailsOldLibraryTest.NamedPlatform_GetsNone
+TDLTV311tailsOldLibraryTest.NewLibrary_IsForANewProject
+@TDLTV311tailsOldLibraryTest.NewLibrary_IsNotForAnOldProject
+	.DofFile
+	.Typed
+@TDLTV311tailsOldLibraryTest.TargetCompiler_ChoosesTheSection
+	.NewProject
+	.OldProject
+TDLTV311tailsPathsTest.ChartPlace_BelowThePluginKey
+TDLTV311tailsPathsTest.ChartPlace_OldKeyIsRead
+@TDLTV311tailsPathsTest.Index_MakesTheFolder
+	.Control
+	.Deep
+	.Mixed
+	.Slash
+TDLTV311tailsPathsTest.Query_EmptyFileIsNoOldIndex
+TDLTV311tailsRenewalTest.Hint_NamesTheOptions
+TDLTV311tailsRenewalTest.Index_DprAfterDproj
+TDLTV311tailsRenewalTest.Lint_ChangedDefinesReadAll
+TDLTV311tailsRenewalTest.Lint_LibraryGone
+@TDLTV311tailsRenewalTest.Lint_ReadsTheChangedFileOnly
+	.All
+	.Compiler
+	.Config
+	.Plain
+	.Platform
+	.Raw
+@TDLTV311tailsRenewalTest.Lint_RepeatsTheLibrary
+	.None
+	.NotNamed
+TDLTV311tailsRenewalTest.Lsp_ReindexNamesTheOptions
+TDLTV311tailsRenewalTest.Lsp_RepeatsTheLibrary
+TDLTV311tailsRenewalTest.Mark_RoundTripAndBadValue
+TDLTV311tailsRenewalTest.Mcp_ReindexReadsTheChangedFileOnly
+TDLTV311tailsRenewalTest.Mcp_RepeatsTheLibrary
+TDLTV311tailsRequestTest.LineOfName_Cases
+TDLTV311tailsRequestTest.Macro_IsNoNumber
+TDLTV311tailsRequestTest.Notice_ControlNone
+TDLTV311tailsRequestTest.Notice_EmptyWord
+TDLTV311tailsRequestTest.Notice_GoesWithTheMessage
+TDLTV311tailsRequestTest.Notice_Macro
+TDLTV311tailsRequestTest.Values_QuotesAndBlanks
+TDLTV311tailsSameFormNameTest.TwoAncestors
+TDLTV311tailsSameFormNameTest.TwoAncestors_UsedOneKnowsTheKey
+TDLTV311tailsSameFormNameTest.TwoForms
+TDLTV311tailsSameFormNameTest.TwoForms_OneIsShownModal
+TDLTV311tailsSameFormNameTest.TwoForms_OneIsTheMainForm
+TDLTV311tailsSameFormNameTest.TwoForms_OneUsesTheOther
+@TDLTV311tailsSmallFaultsTest.HubSurface_BaseOfTheHub
+	.Component
+	.Interfaced
+	.Object
+TDLTV311tailsSmallFaultsTest.HubSurface_ComponentInTheIndex
+TDLTV311tailsSmallFaultsTest.HubSurface_NoInterfaceUses
+@TDLTV311tailsSmallFaultsTest.LinkedComponent_WithoutLibrary
+	.Component
+	.NoComponent
+	.Unknown
+@TDLTV311tailsSmallFaultsTest.Sql_MaxRows
+	.Both
+	.Limit
+	.MaxRows
+	.None
