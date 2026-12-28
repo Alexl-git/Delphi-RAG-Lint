@@ -43,6 +43,7 @@ function RunAiCredentialVerbFromCommandLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.CliError,
   Winapi.Windows, System.StrUtils, DRagLint.Ai.Describe, DRagLint.Charts.Tools;
 
 const
@@ -88,7 +89,7 @@ begin
       Action:= A
     else
     begin
-      pErr('ai-credential: unexpected argument: ' + A);
+      pErr('ai-credential: ' + if A.StartsWith('-') then UnknownOptionText(A, 'ai-credential') else 'unexpected argument: ' + A);
       for var L in CredentialUsage do pErr(L);
       Exit(2);
     end;
@@ -191,7 +192,7 @@ begin
     else
     begin
       if (A <> DESCRIBE_FLAG_NAMES[2]) and (A <> DESCRIBE_FLAG_NAMES[3]) then
-        Writeln(ErrOutput, 'describe: unexpected argument: ' + A);
+        Writeln(ErrOutput, 'describe: ' + if A.StartsWith('-') then UnknownOptionText(A, 'describe') else 'unexpected argument: ' + A);
       Writeln(ErrOutput, 'Usage: drag-lint describe --bundle <folder> [--dry-run]');
       Writeln(ErrOutput, '  Writes a labelled AI description (description.ai.md, a box in index.html, meta.json) beside a chart bundle,');
       Writeln(ErrOutput, '  from its facts.json. Off by default: needs aiDescribe.enabled in settings.json. --dry-run prints what would be sent.');

@@ -10,7 +10,6 @@ unit DRagLint.FieldRepo.OrmUses;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections;
 
 const
@@ -61,7 +60,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    constructor Create;
+    constructor Create; reintroduce;
   end;
 
   /// <summary>One declaration the index returned for a bare name, as OrmPickUnit weighs it.</summary>
@@ -218,6 +217,7 @@ function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; 
 implementation
 
 uses
+  System.SysUtils,
   System.Math,
   System.StrUtils,
   System.Generics.Defaults,
@@ -578,8 +578,8 @@ begin
         Result:= pLeft.Key - pRight.Key;
       end));
     Result:= nil;
-    for I:= 0 to Order.Count - 1 do
-      Result:= Result + [Order[I].Value];
+    for var Item in Order do
+      Result:= Result + [Item.Value];
   finally
     Order.Free;
     Listed.Free;

@@ -17,9 +17,7 @@ unit DRagLint.Diagnostics.ParityExtChecks;
 interface
 
 uses
-  System.SysUtils
-  , System.StrUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Lint.Config
@@ -63,7 +61,9 @@ type
 implementation
 
 uses
-  System.Classes
+  System.StrUtils
+  , System.SysUtils
+  , System.Classes
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof

@@ -25,7 +25,6 @@ interface
 
 uses
   System.SysUtils,
-  System.Classes,
   System.JSON,
   Data.DB,
   DRagLint.PipeMod.Protocol,
@@ -340,6 +339,7 @@ function PmLoadedFbClient: string;
 implementation
 
 uses
+  System.Classes,
   Winapi.Windows,
   System.SyncObjs,
   System.Variants,

@@ -13,7 +13,6 @@ unit DRagLint.FieldRepo.EventSide;
 interface
 
 uses
-  System.SysUtils,
   System.JSON,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- the side rows are a table of that schema
@@ -196,6 +195,7 @@ function EventSideSchemaNote(pRepo: TFDConnection; const pPath: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   DRagLint.Core.RuleFiles, { RuleDataFile }

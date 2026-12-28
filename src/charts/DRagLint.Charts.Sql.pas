@@ -19,8 +19,7 @@ unit DRagLint.Charts.Sql;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , System.RegularExpressions
   , DRagLint.Charts.Index
   , DRagLint.Charts.Source
@@ -762,7 +761,8 @@ function SqlTableSymbolCount(pIndex: TChartsIndex): Integer;
 implementation
 
 uses
-  System.Classes
+  System.SysUtils
+  , System.Classes
   , System.Generics.Defaults
   ;
 

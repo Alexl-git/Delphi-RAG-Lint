@@ -7,6 +7,7 @@ Diagnostics.AstChecks | AddFromStore | 1 | harmless -- asked for the class whose
 Diagnostics.DeclParityChecks | TParityRun.ImplementsInterfaceMember | 1 | harmless -- takes only the class of the file itself
 Diagnostics.FlowChecks | TMethodArgModes.SymbolsOf | 1 | harmless -- several declarations of a type go to ScopedDeclaration, which judges each by the uses clause; the owner of a method is compared; the other callers ask SymbolsInSight
 Diagnostics.FlowChecks | Consider | 1 | harmless -- UnitRank judges each row by the uses clause, IsHiddenFrom by the section
+Diagnostics.ModernizeChecks | CallsRecordMethod | 1 | harmless -- a record method of the name anywhere keeps the loop quiet: a stranger can only withhold a finding
 Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
 Fix.Store | IsInstanceType | 1 | limit -- one class of the name in the project proves an instance; a record of that name in a library is not looked for, the comparison with ClassType then does not compile
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name

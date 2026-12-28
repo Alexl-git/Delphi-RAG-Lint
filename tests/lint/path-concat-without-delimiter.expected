@@ -6,3 +6,7 @@ path-concat-without-delimiter 15
 !path-concat-without-delimiter 29
 !path-concat-without-delimiter 31
 !path-concat-without-delimiter 40
+# 2.11: text of a message after the folder is no file name
+!path-concat-without-delimiter 43
+!path-concat-without-delimiter 48
+!path-concat-without-delimiter 49

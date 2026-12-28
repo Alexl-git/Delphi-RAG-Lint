@@ -213,7 +213,7 @@ var
   Error: string;
 begin
   Assert.IsFalse(ParseAskArgs(['deps', '--bogus'], A, Error));
-  Assert.AreEqual('unknown argument: --bogus', Error);
+  Assert.AreEqual('unknown option --bogus for ask', Error);
   Assert.IsFalse(ParseAskArgs(['deps', '--target'], A, Error));
   Assert.AreEqual('--target needs a value', Error);
   Assert.IsFalse(ParseAskArgs(['deps', '--cap', 'x'], A, Error));

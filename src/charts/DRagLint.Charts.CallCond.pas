@@ -5,6 +5,7 @@ unit DRagLint.Charts.CallCond;
 interface
 
 uses
+  System.JSON,
   System.Generics.Collections,
   DRagLint.Charts.Index,
   DRagLint.Charts.Source,
@@ -29,6 +30,20 @@ function StepCondText(const pE: TShimResult): string;
 /// <returns>`and 2 more, at A.pas:12, A.pas:9`; after three places `...`. The number is that of all.</returns>
 function MorePlaces(const pPlaces: TArray<string>): string;
 
+const
+  /// <summary>Begins the answer about a call whose source is not as the index read it.</summary>
+  CONDITION_NOT_READ = 'condition not read: ';
+
+/// <summary>The words that mark a call in a text answer.</summary>
+/// <param name="pOnly">The answer of TCallConditions.</param>
+/// <returns>`CONDITIONAL only when ...`, `CONDITION NOT READ: Unit.pas ...`, or '' for a call that always runs.</returns>
+function ConditionMark(const pOnly: string): string;
+/// <summary>Adds the condition of a call to a JSON object.</summary>
+/// <param name="pObj">The object of the call.</param>
+/// <param name="pOnly">The answer of TCallConditions; '' adds nothing.</param>
+/// <remarks>The key is only_when, or condition_not_read with the reason.</remarks>
+procedure AddCondition(pObj: TJSONObject; const pOnly: string);
+
 type
   /// <summary>Reads the conditions of calls from the sources of one index.</summary>
   /// <remarks>Reads what stands around the call and the early Exits before it in the same routine. Not thread-safe.</remarks>
@@ -50,6 +65,7 @@ type
       FBodies: TObjectDictionary<string, TBody>;
       FRaw: TDictionary<string, TArray<string>>;
     function BodyAt(const pPath: string; pLine: Integer): TBody;
+    function WhyNotRead(const pPath: string): string;
     class procedure ReadExits(pBody: TBody); static;
   public
     /// <summary>Creates the reader.</summary>
@@ -61,8 +77,8 @@ type
     /// <param name="pPath">The file of the call, as the index has it.</param>
     /// <param name="pLine">Its line, from 1.</param>
     /// <param name="pName">The name of the called routine, without its class.</param>
-    /// <returns>`only when FVerbose`, with `and N more, at Unit.pas:12` when there are several; '' for a call that always runs, a call outside a
-    /// routine, and a file that is not as the index read it.</returns>
+    /// <returns>`only when FVerbose`, with `and N more, at Unit.pas:12` when there are several; '' for a call that always runs and a call outside
+    /// a routine; CONDITION_NOT_READ and the reason for a file that is not as the index read it.</returns>
     function OnlyWhen(const pPath: string; pLine: Integer; const pName: string): string;
     /// <summary>The condition of a routine that is called at several places.</summary>
     /// <param name="pRefs">The refs.id of every call.</param>
@@ -249,9 +265,35 @@ begin
     Result:= Result + ', ...';
 end;
 
-function TCallConditions.OnlyWhen(const pPath: string; pLine: Integer; const pName: string): string;
+function ConditionMark(const pOnly: string): string;
+begin
+  if pOnly = '' then
+    Exit('');
+  Result:= if pOnly.StartsWith(CONDITION_NOT_READ) then CONDITION_NOT_READ.ToUpper + pOnly.Substring(Length(CONDITION_NOT_READ)) else 'CONDITIONAL ' + pOnly;
+end;
+
+procedure AddCondition(pObj: TJSONObject; const pOnly: string);
+begin
+  if pOnly.StartsWith(CONDITION_NOT_READ) then
+    pObj.AddPair('condition_not_read', pOnly.Substring(Length(CONDITION_NOT_READ)))
+  else if pOnly <> '' then
+    pObj.AddPair('only_when', pOnly);
+end;
+
+{ why the conditions in a file are not known; '' when it is as the index read it }
+function TCallConditions.WhyNotRead(const pPath: string): string;
 begin
   Result:= '';
+  if (pPath = '') or FReader.SourceFresh(pPath) then
+    Exit;
+  Result:= CONDITION_NOT_READ + ExtractFileName(pPath) + (if FileExists(FReader.ReadPath(pPath)) then ' changed after it was indexed' else ' is not there any more');
+end;
+
+function TCallConditions.OnlyWhen(const pPath: string; pLine: Integer; const pName: string): string;
+begin
+  Result:= WhyNotRead(pPath);
+  if Result <> '' then
+    Exit;
   var Body:= BodyAt(pPath, pLine);
   if (Body = nil) or (pLine > Length(Body.Stripped)) then
     Exit;

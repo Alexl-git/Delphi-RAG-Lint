@@ -18,7 +18,6 @@ unit DRagLint.Query.UsageScope;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
 
@@ -247,6 +246,7 @@ function WithoutLibraryDbs(const APaths: TArray<string>): TArray<string>;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,
   System.StrUtils,

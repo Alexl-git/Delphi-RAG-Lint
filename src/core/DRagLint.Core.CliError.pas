@@ -64,6 +64,32 @@ function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const p
 /// </remarks>
 procedure WriteCliError(const pReason, pMessage: string; pAsJson: Boolean; const pKey, pValue: string);
 
+type
+  /// <summary>The options a verb takes.</summary>
+  /// <param name="pVerb">The first word of the command line, e.g. font-report.</param>
+  /// <returns>--db, --json, ...; empty for a name that is no verb.</returns>
+  TVerbOptions = function(const pVerb: string): TArray<string>;
+
+/// <summary>Says where WriteUnknownOption finds the options of a verb.</summary>
+/// <param name="pOptions">The generated list of the registry (DRagLint.CLI.HelpText.VerbOptions).</param>
+procedure SetVerbOptions(pOptions: TVerbOptions);
+
+/// <summary>The sentence about an option the verb does not take.</summary>
+/// <param name="pFlag">The option as typed; a remark in brackets may follow it.</param>
+/// <param name="pVerb">The verb.</param>
+/// <returns>`unknown option --db for font-report`</returns>
+function UnknownOptionText(const pFlag, pVerb: string): string;
+
+/// <summary>Writes the line with the options of a verb to stderr.</summary>
+/// <param name="pVerb">The verb; nothing is written when no list is known for it.</param>
+procedure WriteOptionsOf(const pVerb: string);
+
+/// <summary>Reports an option the verb of this command line does not take.</summary>
+/// <param name="pFlag">The option as typed; a remark in brackets may follow it.</param>
+/// <remarks>stderr: `error[unknown-flag]: unknown option --db for font-report` and a line with the options of the verb; with --json one object with error,
+/// message, flag and options. The caller exits 3 (owner ruling A14).</remarks>
+procedure WriteUnknownOption(const pFlag: string);
+
 /// <summary>True when --json appears among the raw command-line tokens (ParseArgs may not have finished).</summary>
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
@@ -98,6 +124,25 @@ uses
 var
   GLastReason : string;
   GLastMessage: string;
+  GVerbOptions: TVerbOptions = nil;
+
+procedure SetVerbOptions(pOptions: TVerbOptions);
+begin
+  GVerbOptions:= pOptions;
+end;
+
+{ the option without the remark behind it }
+function FlagOf(const pFlag: string): string;
+begin
+  var Blank:= pFlag.IndexOf(' ');
+  Result:= if Blank < 0 then pFlag else pFlag.Substring(0, Blank);
+end;
+
+function UnknownOptionText(const pFlag, pVerb: string): string;
+begin
+  var Flag:= FlagOf(pFlag);
+  Result:= Format('unknown option %s for %s', [Flag, pVerb]) + pFlag.Substring(Length(Flag));
+end;
 
 procedure ClearLastCliError;
 begin
@@ -139,6 +184,43 @@ begin
   GLastReason := pReason;
   GLastMessage:= pMessage;
   Writeln(ErrOutput, CliErrorLine(pReason, pMessage, pAsJson, pKey, pValue));
+end;
+
+function OptionsOf(const pVerb: string): TArray<string>;
+begin
+  Result:= if Assigned(GVerbOptions) then GVerbOptions(pVerb) else nil;
+end;
+
+procedure WriteOptionsOf(const pVerb: string);
+begin
+  var Options:= OptionsOf(pVerb);
+  if Options <> nil then Writeln(ErrOutput, 'options of ', pVerb, ': ', string.Join(', ', Options));
+end;
+
+procedure WriteUnknownOption(const pFlag: string);
+begin
+  var Verb:= ParamStr(1);
+  var Text:= UnknownOptionText(pFlag, Verb);
+  if not CommandLineWantsJson then
+  begin
+    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Text, False, '', '');
+    WriteOptionsOf(Verb);
+    Exit;
+  end;
+  GLastReason := CLI_ERR_UNKNOWN_FLAG;
+  GLastMessage:= Text;
+  var O:= TJSONObject.Create;
+  try
+    O.AddPair('error', CLI_ERR_UNKNOWN_FLAG);
+    O.AddPair('message', Text);
+    O.AddPair('flag', FlagOf(pFlag));
+    var List:= TJSONArray.Create;
+    O.AddPair('options', List);
+    for var Option in OptionsOf(Verb) do List.Add(Option);
+    Writeln(ErrOutput, O.ToJSON);
+  finally
+    O.Free;
+  end;
 end;
 
 function CommandLineWantsJson: Boolean;

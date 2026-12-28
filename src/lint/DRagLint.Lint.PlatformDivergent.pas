@@ -40,7 +40,6 @@ unit DRagLint.Lint.PlatformDivergent;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
 
@@ -102,6 +101,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.StrUtils,

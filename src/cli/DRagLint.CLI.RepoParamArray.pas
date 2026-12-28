@@ -63,7 +63,6 @@ const
   EXIT_FAIL  = 1;
   EXIT_USAGE = 2;
   VERB       = 'repo gen-param-array';
-  DEFAULT_STEP = 20000;
   MSEC_PER_SEC = 1000;
   ST_APPLIED   = 'applied';
   ST_PLANNED   = 'planned';
@@ -659,13 +658,12 @@ var
   O: TGpaOptions;
   Units: TArray<TGpaUnit>;
   Gate: TGpaGate;
-  I: Integer;
 begin
   if not ReadOptions(pProject, pInFile, pJson, O) then Exit(EXIT_USAGE);
   Gate:= Default(TGpaGate);
   try
     Units:= CollectUnits(O);
-    for I:= 0 to High(Units) do
+    for var I:= 0 to High(Units) do
       if Units[I].Status = '' then AnalyseUnit(Units[I], O);
     if O.Apply then
     begin

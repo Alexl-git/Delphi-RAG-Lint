@@ -152,6 +152,9 @@
         <DCCReference Include="..\..\report\DRagLint.Report.FormCheckName.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheckData.pas"/>
         <DCCReference Include="DRagLint.Console.FormCheck.pas">
+            <Form>DLFormCheckPage</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <DCCReference Include="DRagLint.Console.Handover.pas"/>
         <DCCReference Include="DRagLint.Console.IndexWatch.pas"/>

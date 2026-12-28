@@ -3,8 +3,7 @@ unit DRagLint.Refactor.DeadCode;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
+  System.Classes
   , System  .Generics.Collections
   , DRagLint.Core    .Model
   , DRagLint.Core    .Interfaces
@@ -57,6 +56,9 @@ type
   end;
 
 implementation
+
+uses
+  System.SysUtils;
 
 class function TDeadCodeFinder.Find(const AStore: ISymbolStore; const AKind: string; AIncludePrivate: Boolean): TArray<TSymbol>;
 var

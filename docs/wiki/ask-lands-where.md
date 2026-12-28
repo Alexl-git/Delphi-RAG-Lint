@@ -38,6 +38,9 @@ read by its SQL texts instead, together with its client: the statements that wri
 line. The chart says so, and says what is missing: how a change gets from the client to these statements is not shown. For a
 form control [`round-trip`](round-trip-data-flow) shows that way.
 
+A server index with no SQL text and no server class at all gets a note before the result: `this index looks like no server program`.
+Most likely `--server-db` names another program.
+
 A dataset that `round-trip` can follow is followed here too, also with three indexes: one in a private field of the form, one
 that is filled over the pipe, one whose table is named by a constant.
 

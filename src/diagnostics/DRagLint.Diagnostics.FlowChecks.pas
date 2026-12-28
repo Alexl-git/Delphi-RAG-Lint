@@ -7652,29 +7652,13 @@ begin
     end;
 end;
 
-{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
-  needs no answer then. }
-function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
-begin
-  Result := False;
-  for var St: ISymbolStore in AStores do
-    if St <> nil then
-      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
-      begin
-        if not CanBeCallTarget(Sym.Kind) then Continue;
-        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
-        if AIndex > High(Parts) then Continue;
-        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
-        Result := True;
-      end;
-end;
-
 type
-  { 2.11: whether anybody declares a routine, for one file. The solver asks for the same names at every step, and each answer searched
-    the whole source: a tenth of the time of a save of a large unit. }
+  { 2.11: what is known of the routines called in one file. The solver asks for the same names at every step, and each answer searched
+    the whole source or both indexes: a tenth of the time of a save of a large unit. }
   IUndeclaredHere = interface
     ['{0B4B7E0C-93D7-4F0B-8E0D-3C6A2A5B9E41}']
-    function Has(const ACallee: string): Boolean;
+    function Has(const ACallee: string): Boolean;             { nobody declares it }
+    function SetsAlways(const AMethod: string; AIndex: Integer): Boolean; { EveryMethodSets }
   end;
 
   TUndeclaredHere = class(TInterfacedObject, IUndeclaredHere)
@@ -7684,11 +7668,13 @@ type
     FSrc   : TBytes;
     FSource: string; { FSrc as text, made for the first question }
     FKnown : TDictionary<string, Boolean>;
+    FSets  : TDictionary<string, Boolean>; { lower-case method#parameter }
     function Ask(const ACallee: string): Boolean;
   public
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
     destructor Destroy; override;
     function Has(const ACallee: string): Boolean;
+    function SetsAlways(const AMethod: string; AIndex: Integer): Boolean;
   end;
 
 constructor TUndeclaredHere.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
@@ -7699,10 +7685,12 @@ begin
   FFileId := AFileId;
   FSrc := ASrc;
   FKnown := TDictionary<string, Boolean>.Create;
+  FSets := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TUndeclaredHere.Destroy;
 begin
+  FSets.Free;
   FKnown.Free;
   inherited Destroy;
 end;
@@ -7723,6 +7711,31 @@ begin
   Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
 end;
 
+{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
+  needs no answer then. }
+function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
+begin
+  Result := False;
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+      begin
+        if not CanBeCallTarget(Sym.Kind) then Continue;
+        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
+        if AIndex > High(Parts) then Continue;
+        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
+        Result := True;
+      end;
+end;
+
+function TUndeclaredHere.SetsAlways(const AMethod: string; AIndex: Integer): Boolean;
+begin
+  var Key: string := LowerCase(AMethod) + '#' + AIndex.ToString;
+  if FSets.TryGetValue(Key, Result) then Exit;
+  Result := EveryMethodSets([FStore, FLibStore], AMethod, AIndex);
+  FSets.Add(Key, Result);
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
@@ -7737,7 +7750,7 @@ begin
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
-      if StartsStr('.', ACalleeName) then Exit(if EveryMethodSets([AStore, ALibStore], Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
+      if StartsStr('.', ACalleeName) then Exit(if Undeclared.SetsAlways(Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
       Result := AInner(ACalleeName, AIndex);
       if (Result = pmUnknown) and (AIndex >= 1) and (ACalleeName <> '') and Undeclared.Has(ACalleeName) then Result := pmVar;
     end;

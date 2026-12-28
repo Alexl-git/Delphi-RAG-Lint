@@ -70,7 +70,7 @@ const
   BDE_DLLPATH = 'DLLPATH';
   TABLE_EXT = '.db';
   CONN_DIRECTORY = 'directory';
-  CONN_PASSWORD = 'password'; // dl:ok hardcoded-credential@ed03 -- the NAME of the conn key, not a secret
+  CONN_PASSWORD = 'password'; // the NAME of the conn key, not a secret
   CONN_LANGDRIVER = 'langdriver';
   CONN_CODEPAGE = 'codepage';
   CONN_NETDIR = 'netdir';
@@ -129,7 +129,7 @@ type
     function Read(var pBuffer; pCount: Integer): Integer;
   end;
 
-  TParadoxDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@e68d, high-response@e68d -- REVIEWED 2026-12-05: IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
+  TParadoxDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@3ba3, high-response@3ba3 -- IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
   private
     FContext: IPipeModContext;
     FBdeKey: string;
@@ -378,14 +378,14 @@ begin
     FSession.PrivateDir := TPath.Combine(VWorkDir, PRIVATE_SUBDIR);
     FSession.NetFileDir := VNetDir;
     FSession.OnPassword := SessionPassword;
-    FSession.Open; // dl:ok dataset-open-without-close@5486 -- the session lives from Open to Close of the connection (Close frees it); the except below frees it on a failed open
+    FSession.Open; // the session lives from Open to Close of the connection (Close frees it); the except below frees it on a failed open
   except
     on E: Exception do
     begin
       FreeAndNil(FSession);
       DropOwnTmpDir;
-      raise EPipeModError.CreateCode(E_OPEN, 'paradox: the BDE session did not open (see native)')
-        .WithNative(E.Message);
+      Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, 'paradox: the BDE session did not open (see native)')
+        .WithNative(E.Message));
     end;
   end;
   if VPassword <> '' then
@@ -449,13 +449,13 @@ begin
     Result.ReadOnly := True;
     Result.Exclusive := False;
     try
-      Result.Open; // dl:ok dataset-open-without-close@f8d5 -- returns the OPEN table: every caller frees it in its finally; the outer except frees it on a failed open
+      Result.Open; // returns the OPEN table: every caller frees it in its finally; the outer except frees it on a failed open
     except
       on E: EPipeModError do
         raise;
       on E: Exception do
-        raise EPipeModError.CreateCode(E_OPEN, Format('paradox: cannot open table %s (see native)', [PmAscii(pTable)]))
-          .At(pTable, '', -1, -1).WithNative(E.Message);
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_OPEN, Format('paradox: cannot open table %s (see native)', [PmAscii(pTable)]))
+          .At(pTable, '', -1, -1).WithNative(E.Message));
     end;
   except
     Result.Free;
@@ -498,7 +498,7 @@ function TParadoxDriver.KeyOf(const pTable: TTable): TArray<string>;
 begin
   Result := nil;
   pTable.IndexDefs.Update;
-  for var i := 0 to pTable.IndexDefs.Count - 1 do
+  for var i := 0 to pTable.IndexDefs.Count - 1 do  // dl:ok index-loop-to-for-in@ec2f -- a for-in loop over a collection yields TCollectionItem and would need a cast
     if ixPrimary in pTable.IndexDefs[i].Options then
       Exit(pTable.IndexDefs[i].Fields.Split([';'], TStringSplitOptions.ExcludeEmpty));
 end;
@@ -651,7 +651,7 @@ begin
   VWanted := string.Join(';', pOrderBy);
   if SameText(VWanted, string.Join(';', KeyOf(pTable))) then
     Exit;
-  for var i := 0 to pTable.IndexDefs.Count - 1 do
+  for var i := 0 to pTable.IndexDefs.Count - 1 do  // dl:ok index-loop-to-for-in@ec2f -- a for-in loop over a collection yields TCollectionItem and would need a cast
     if SameText(pTable.IndexDefs[i].Fields, VWanted) and (ixDescending not in pTable.IndexDefs[i].Options) and
       (ixExpression not in pTable.IndexDefs[i].Options) then
     begin
@@ -764,7 +764,7 @@ var
   VCount: Integer;
   VStream: TStream;
   VBlob: IPipeModBlob;
-  VMoney, VBack: Double;
+  VMoney, VBack: Double;  // dl:ok money-as-float@4b9a -- the BDE hands a money field over as Double; the value goes to Currency at once and the way back is compared
   VCurrency: Currency;
   VMs: Int64;
 begin
@@ -898,9 +898,9 @@ begin
       on E: EPipeModError do
         raise;
       on E: Exception do
-        raise EPipeModError.CreateCode(E_INTERNAL, Format('paradox: %s.%s row %d: BDE refused the value (see native)',
+        Exception.RaiseOuterException(EPipeModError.CreateCode(E_INTERNAL, Format('paradox: %s.%s row %d: BDE refused the value (see native)',
           [PmAscii(FTableName), PmAscii(FColumns[i].Info.Name), FRow])).At(FTableName, FColumns[i].Info.Name, -1, FRow)
-          .WithNative(E.Message);
+          .WithNative(E.Message));
     end;
   Result := True;
 end;

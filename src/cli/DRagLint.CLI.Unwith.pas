@@ -7,7 +7,6 @@ unit DRagLint.CLI.Unwith;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Interfaces;
 
 type
@@ -69,6 +68,7 @@ function RunUnwith(const pOpts: TUnwithRunOptions; const pStore, pLib: ISymbolSt
 implementation
 
 uses
+  System.SysUtils,
   System.StrUtils, System.Generics.Collections, System.IOUtils, System.JSON,
   DRagLint.Diagnostics.ParseCache, DRagLint.Refactor.Unwith, DRagLint.Refactor.Preview;
 
@@ -240,12 +240,7 @@ begin
       end;
     end
     else if (pOpts.Line > 0) and (Refused > 0) then Result:= 1;
-    if not pOpts.Json then
-    begin
-      if not pOpts.Apply then
-        Writeln('unwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.');
-    end
-    else
+    if pOpts.Json then
     begin
       var J:= JsonOf(Applied, pOpts.Apply);
       try
@@ -253,6 +248,11 @@ begin
       finally
         J.Free;
       end;
+    end
+    else
+    begin
+      if not pOpts.Apply then
+        Writeln('unwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.');
     end;
   finally
     ByKind.Free;

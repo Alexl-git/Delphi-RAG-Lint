@@ -15,8 +15,7 @@ unit DRagLint.V152.ATLA.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   ;
 
@@ -166,6 +165,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils
   , System.JSON

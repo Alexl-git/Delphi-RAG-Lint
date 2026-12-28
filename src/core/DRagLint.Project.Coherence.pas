@@ -10,8 +10,7 @@ unit DRagLint.Project.Coherence;
 interface
 
 uses
-  System.SysUtils
-  , System.IOUtils
+  System.IOUtils
   , DRagLint.Core.Interfaces
   , DRagLint.Project.Members
   ;
@@ -129,6 +128,7 @@ function ProjectTagConflicts(const AStoredTag, AProjectFile: string): Boolean;
 
 implementation
 uses
+  System.SysUtils,
   DRagLint.Core.FileTime;
 
 
@@ -146,7 +146,7 @@ var
 begin
   Result:= Trim(AName);
   for I:= 1 to Length(Result) do
-    if Pos(Result[I], RESERVED) > 0 then Result[I]:= '_';
+    if RESERVED.Contains(Result[I]) then Result[I]:= '_';
 end; // function
 
 function ComputeCoherence(const AStore: ISymbolStore; const AMembers: TArray<TProjectMember>): TArray<TMemberCoherence>;

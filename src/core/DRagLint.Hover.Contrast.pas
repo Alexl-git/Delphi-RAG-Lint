@@ -86,7 +86,16 @@ var
 begin
   L1:= RelLuminance(AForeground);
   L2:= RelLuminance(ABackground);
-  if L1 >= L2 then begin Hi:= L1; Lo:= L2; end else begin Hi:= L2; Lo:= L1; end;
+  if L1 >= L2 then
+  begin
+    Hi:= L1;
+    Lo:= L2;
+  end
+  else
+  begin
+    Hi:= L2;
+    Lo:= L1;
+  end;
   Result:= (Hi + 0.05) / (Lo + 0.05);
 end;
 
@@ -103,7 +112,9 @@ begin
   if ContrastRatio(AForeground, ABackground) >= AMinRatio then Exit;
 
   SrcRGB:= ColorToRGB(AForeground);
-  R:= GetRValue(SrcRGB); G:= GetGValue(SrcRGB); B:= GetBValue(SrcRGB);
+  R:= GetRValue(SrcRGB);
+  G:= GetGValue(SrcRGB);
+  B:= GetBValue(SrcRGB);
   BgLum:= RelLuminance(ABackground);
   { push toward white on a dark bg, toward black on a light bg }
   Step:= if BgLum < CDarkBackgroundLum then CChannelStep else -CChannelStep;

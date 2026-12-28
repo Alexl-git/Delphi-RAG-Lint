@@ -341,15 +341,15 @@ var
 { Drops the entries whose thread has ended. Caller holds GQueueLock. }
 procedure PruneEndedThreads;
 var
-  I, N: Integer;
+  N: Integer;
 begin
   N:= 0;
-  for I:= 0 to High(GOwnedThreads) do
-    if WaitForSingleObject(GOwnedThreads[I].Handle, 0) = WAIT_OBJECT_0 then
-      CloseHandle(GOwnedThreads[I].Handle)
+  for var Item in GOwnedThreads do
+    if WaitForSingleObject(Item.Handle, 0) = WAIT_OBJECT_0 then
+      CloseHandle(Item.Handle)
     else
     begin
-      GOwnedThreads[N]:= GOwnedThreads[I];
+      GOwnedThreads[N]:= Item;
       Inc(N);
     end;
   SetLength(GOwnedThreads, N);

@@ -4,6 +4,13 @@ The codes follow grep: `1` is an answer (nothing found), not an error. An unknow
 `ask`, which reads its own command line and answers `2`. The area `v280ask28` of the test battery runs every row and
 compares it with this table.
 
+The message names the option and the verb, and lists what the verb takes (2.11):
+
+```text
+error[unknown-flag]: unknown option --db for font-report
+options of font-report: --project, --root, --places, --json, --html, --output
+```
+
 | verb | found | nothing found | `--db` not there | no `--db`, none resolves | wrong usage |
 |---|---|---|---|---|---|
 | `query --name` | 0 | 1 | 2 | 2 | 2 |

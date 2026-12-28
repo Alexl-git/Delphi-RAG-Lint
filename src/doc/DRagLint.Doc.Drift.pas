@@ -235,6 +235,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.FileTime, { SourceStampOf }
   DRagLint.Core.Encoding, System.Diagnostics, { TStopwatch -- FactsBuildTicks, see TDocDrift }
   System.IOUtils,
   System.Math, { Min -- ParamTagLine }
@@ -428,21 +429,15 @@ begin
   Result.Line   := ALine;
 end;
 
+function FileLinesCached(const AFilePath: string): TArray<string>; forward;
+
 // Reads the 1-based ALine of AFilePath, UNTRIMMED. '' on any error (missing
-// file, out-of-range line). Same tolerant ANSI-read idiom DocStub.ReadSourceLine
-// and Facts.ReadDeclLine use (both implementation-only in their units, so this
-// is a local copy rather than an added cross-unit export -- keeps the change
-// within this task's file set).
+// file, out-of-range line).
 function ReadDeclLineRaw(const AFilePath: string; ALine: Integer): string;
-var Lines: TArray<string>;
 begin
   Result:= '';
-  if (AFilePath = '') or (ALine <= 0) or (not TFile.Exists(AFilePath)) then Exit;
-  try
-    Lines:= ReadSourceFileLines(AFilePath);
-  except  // dl:ok bare-except@8f3b, try-except-swallowed@8f3b -- REVIEWED 2026-11-11 (152b INT2): tolerant probe by contract ('' on any error, see the header); an unreadable file means no declaration line to compare, never an error
-    Exit;
-  end;
+  if ALine <= 0 then Exit;
+  var Lines: TArray<string>:= FileLinesCached(AFilePath);
   if ALine <= Length(Lines) then Result:= Lines[ALine - 1];
 end;
 
@@ -489,25 +484,22 @@ end;
 threadvar
   GLinesPath : string;  // dl:ok threadvar-managed@a2ab -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
   GLinesSize : Int64;
-  GLinesStamp: Int64;
+  GLinesStamp: UInt64;
   GLines     : TArray<string>;  // dl:ok threadvar-managed@8f3d -- v167 LOOPZERO-DL: bounded per-thread line cache keyed by path+size+stamp (one file per thread); see the comment above the threadvar block
 
 function FileLinesCached(const AFilePath: string): TArray<string>;
-var
-  Size : Int64;
-  Stamp: Int64;
 begin
   Result:= nil;
-  if (AFilePath = '') or (not TFile.Exists(AFilePath)) then Exit;
+  if AFilePath = '' then Exit;
+  var Stamp: TSourceStamp:= SourceStampOf(AFilePath);
+  if not Stamp.Valid then Exit;
   try
-    Stamp:= Round(TFile.GetLastWriteTime(AFilePath) * MSecsPerDay);
-    Size := TFile.GetSize(AFilePath);
-    if (GLines = nil) or (GLinesPath <> AFilePath) or (GLinesSize <> Size) or (GLinesStamp <> Stamp) then
+    if (GLines = nil) or (GLinesPath <> AFilePath) or (GLinesSize <> Stamp.Size) or (GLinesStamp <> Stamp.Written) then
     begin
       GLines     := ReadSourceFileLines(AFilePath);
       GLinesPath := AFilePath;
-      GLinesSize := Size;
-      GLinesStamp:= Stamp;
+      GLinesSize := Stamp.Size;
+      GLinesStamp:= Stamp.Written;
     end;
     Result:= GLines;
   except  // fail safe by design: a locked, missing or undecodable file has no indent to measure and answers width 0, exactly as the pre-1.20.6 ReadDeclLineRaw swallowed every read error. Drift must never crash on a file it cannot read

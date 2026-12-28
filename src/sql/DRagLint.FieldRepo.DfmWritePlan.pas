@@ -179,7 +179,7 @@ type
 /// <param name="pDataset">Dataset component name (case-insensitive); '' = every dataset of every file.</param>
 /// <param name="pFields">Field selection of the one dataset: FIELD_NAMEs or `all`; nil = no field is added or
 /// removed. ExpandSelection adds what the selected fields depend on.</param>
-/// <param name="pBde"><!-- drag-lint:auto type -->TDfmwBdePolicy = dbpFull</param>
+/// <param name="pBde">The policy of each form and the further BDE classes.</param>
 /// <returns>The plan. Checked: property changes and added fields. Unchecked: removed fields, the grid and layout items bound
 /// to a removed field (the field's removal Requires them), new field-event handlers for code the repository holds (one of an
 /// added field Requires its insert), a new OnCalcFields handler for a dataset that has none and whose calculated fields the
@@ -199,35 +199,12 @@ type
 /// <remarks>
 /// Ids are 1-based in plan order: the same DFMs and repository always give the same ids and the same PlanId. A
 /// file given twice is planned once. A file that is open in the IDE is read from disk. An unknown field in pFields ends in
-/// the EFrSelectionError of ExpandSelection. pBde (the project's fieldrepo.bde) blocks, on a BDE dataset only (see
+/// the EFrSelectionError of ExpandSelection. The policy of a form (the project's fieldrepo.bde) blocks, on a BDE dataset only (see
 /// TDfmwBdePolicy), the field inserts, the field deletes, new event handlers, grid / layout item removals and new grid
-/// columns: `BDE dataset: read only (project policy)` or `BDE not allowed in this project`. pBde is the policy of EVERY
-/// form given; PlanDfmWriteWithRules takes one per form.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: Default, DRagLint.FieldRepo.DfmWritePlan.PlanDfmWriteWithRules</para>
-/// <para>Returns: PlanDfmWriteWithRules(pRepo, pFiles, pDataset, pFields, VRules)</para>
-/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.PlanDfmWriteWithRules"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
-  const pFields: TArray<string>; pBde: TDfmwBdePolicy = dbpFull): TDfmwPlan;
-
-/// <summary>PlanDfmWrite with a BDE policy per form and the BDE classes an index knows.</summary>
-/// <param name="pRepo">As PlanDfmWrite.</param>
-/// <param name="pFiles">As PlanDfmWrite.</param>
-/// <param name="pDataset">As PlanDfmWrite.</param>
-/// <param name="pFields">As PlanDfmWrite.</param>
-/// <param name="pBde">The policy of each form and the further BDE classes.</param>
-/// <returns>As PlanDfmWrite.</returns>
-/// <exception cref="EDfmWriteError">As PlanDfmWrite, with its other exceptions.</exception>
-/// <exception cref="EDfmReadError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute: no dataset %s in the DFM</exception>
-/// <exception cref="EDfmWriteSelection"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute: a field selection needs one form and one dataset</exception>
-/// <exception cref="ERepoError"><!-- drag-lint:auto exc -->the repository is schema 1: run repo migrate first</exception>
-/// <remarks>
-/// The policy of a form applies to the datasets of that form only: a run over two projects blocks in one and
+/// columns: `BDE dataset: read only (project policy)` or `BDE not allowed in this project`. It applies to the datasets of that form only: a run over two projects blocks in one and
 /// not in the other.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.FieldRepo.DfmWritePlan.PlanDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.Create/1</para>
 /// <para>Returns: VPlanner.Execute(pFiles, pDataset, pFields)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create"/>
@@ -244,8 +221,8 @@ function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string
 /// <param name="pFiles">DFM files.</param>
 /// <param name="pBde">The policies and the BDE classes.</param>
 /// <param name="pEvents">Which events get a handler, and whether a binary DFM is taken.</param>
-/// <returns>As PlanDfmWrite.</returns>
-/// <remarks>Passes on what PlanDfmWrite raises, and EDfmWriteError for a binary DFM whose text form does not give the same bytes
+/// <returns>As PlanDfmWriteWithRules.</returns>
+/// <remarks>Passes on what PlanDfmWriteWithRules raises, and EDfmWriteError for a binary DFM whose text form does not give the same bytes
 /// again.</remarks>
 function PlanDfmWriteEvents(pRepo: TFDConnection; const pFiles: TArray<string>; const pBde: TDfmwBdeRules;
   const pEvents: TDfmwEventRules): TDfmwPlan;
@@ -295,7 +272,7 @@ function BdePolicyOf(const pText: string): TDfmwBdePolicy;
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.RenderFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<TDfmwOutput>;  // dl:ok unused-public-symbol@ad3b -- REVIEWED 2026-11-23 DFMWFIX: the in-memory half for the open designer (plan 1.54 lane TT-OTA)
+function RenderDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>): TArray<TDfmwOutput>;  // the in-memory half for the open designer (plan 1.54 lane TT-OTA)
 
 /// <summary>Writes chosen changes, with a backup of every changed file beside it.</summary>
 /// <param name="pPlan">The plan.</param>
@@ -703,17 +680,15 @@ begin
 end;
 
 function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;
-var
-  VI: Integer;
 begin
   if pFieldType <> 0 then
     Exit(ClassOfColumn(pFieldType, pSubType, pScale));
   if SameText(pAsType, 'AsString') then
     Exit(if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING);
   Result := '';
-  for VI := 0 to High(ACCESSOR_CLASSES) do
-    if SameText(ACCESSOR_CLASSES[VI][0], pAsType) then
-      Result := ACCESSOR_CLASSES[VI][1];
+  for var i := 0 to High(ACCESSOR_CLASSES) do
+    if SameText(ACCESSOR_CLASSES[i][0], pAsType) then
+      Result := ACCESSOR_CLASSES[i][1];
 end;
 { True when the class is known and publishes the property. }
 function HasProp(const pClass, pProp: string): Boolean;
@@ -2528,13 +2503,11 @@ begin
 end;
 
 function EditorUnitOf(const pClass: string): string;
-var
-  VI: Integer;
 begin
   Result := '';
-  for VI := 0 to High(EDITOR_UNITS) do
-    if SameText(EDITOR_UNITS[VI][0], pClass) then
-      Exit(EDITOR_UNITS[VI][1]);
+  for var i := 0 to High(EDITOR_UNITS) do
+    if SameText(EDITOR_UNITS[i][0], pClass) then
+      Exit(EDITOR_UNITS[i][1]);
 end;
 
 { True when the form as it is loads the class: another item of the DFM has it, or the unit uses the unit that registers it. }
@@ -2974,20 +2947,6 @@ begin
   FPlan.Warnings := FWarnings.ToStringArray;
   FPlan.PlanId := PlanId;
   Result := FPlan;
-end;
-
-function PlanDfmWrite(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
-  const pFields: TArray<string>; pBde: TDfmwBdePolicy): TDfmwPlan;
-var
-  VRules: TDfmwBdeRules;
-begin
-  VRules := Default(TDfmwBdeRules);
-  VRules.PolicyOf :=
-    function(pFile: string): TDfmwBdePolicy
-    begin
-      Result := pBde;
-    end;
-  Result := PlanDfmWriteWithRules(pRepo, pFiles, pDataset, pFields, VRules);
 end;
 
 function PlanForms(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string; const pFields: TArray<string>;

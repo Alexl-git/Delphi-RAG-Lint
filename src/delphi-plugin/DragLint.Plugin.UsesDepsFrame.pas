@@ -716,13 +716,9 @@ type
   /// </remarks>
   TUsesDepsFrame = class(TForm)
     private
-      FTopPanel     : TPanel         ;
       FLblScope     : TLabel         ;
-      FBtnRefreshAll: TButton        ;
       FUnitSec      : TUsesDepsSection;
-      FSplitter     : TSplitter      ;
       FProjSec      : TUsesDepsSection;
-      FSplitter2    : TSplitter      ;
       FCycleSec     : TCircularUsesSection;
       FStatus       : TLabel         ;
       /// <remarks>
@@ -820,7 +816,6 @@ implementation
 uses
   System.JSON
   , System.Math
-  , ToolsAPI
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.Settings
   , DragLint.Plugin.DbResolver
@@ -831,7 +826,6 @@ uses
   , DragLint.Plugin.ModuleReload
   , Vcl.Dialogs    { MessageDlg: the Apply confirmation }
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
-  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;
@@ -858,8 +852,8 @@ const
   BTN_LEFT   =   4;  { left inset of the first button                    }
   STATUS_H   =  34;  { two lines of wrapped status text                  }
   SPLIT_H    =   4;
-  UNIT_BOX_H = 230;  { initial split; the user drags FSplitter from here }
-  PROJ_BOX_H = 170;  { project-members box; FSplitter2 sits below it      }
+  UNIT_BOX_H = 230;  { initial split; the user drags the splitter below it }
+  PROJ_BOX_H = 170;  { project-members box; a splitter sits below it      }
   FRAME_W    = 620;
   FRAME_H    = 720;
 
@@ -936,7 +930,7 @@ begin
   if AObj = nil then Exit;
   if not AObj.TryGetValue<TJSONArray>(AName, Arr) then Exit;
   SetLength(Result, Arr.Count);
-  for I:= 0 to Arr.Count - 1 do Result[I]:= Arr.Items[I].Value;
+  for I:= 0 to Arr.Count - 1 do Result[I]:= Arr[I].Value;
 end;
 
 { Resolve the unit, project and index. Returns a record with Ok=False and a
@@ -959,8 +953,16 @@ begin
       Exit;
     end;
   end;
-  if Result.Proj = '' then begin Result.Problem:= 'No active project -- open one first.'; Exit; end;
-  if Result.Db   = '' then begin Result.Problem:= 'No index (DB) resolved for this project.'; Exit; end;
+  if Result.Proj = '' then
+  begin
+    Result.Problem:= 'No active project -- open one first.';
+    Exit;
+  end;
+  if Result.Db   = '' then
+  begin
+    Result.Problem:= 'No index (DB) resolved for this project.';
+    Exit;
+  end;
   Result.Ok:= True;
 end;
 
@@ -1213,15 +1215,17 @@ end; // procedure
 function TUsesDepsSection.TickedNames: string;
 var
   Names: TArray<string>;
-  I    : Integer       ;
+  I, N : Integer       ;
 begin
-  SetLength(Names, 0);
+  SetLength(Names, FList.Items.Count);
+  N:= 0;
   for I:= 0 to FList.Items.Count - 1 do
     if (I < FRows.Count) and FRows[I].Actionable and FList.Checked[I] then
     begin
-      SetLength(Names, Length(Names) + 1);
-      Names[High(Names)]:= FRows[I].UnitName;
+      Names[N]:= FRows[I].UnitName;
+      Inc(N);
     end;
+  SetLength(Names, N);
   Result:= string.Join(',', Names);
 end;
 
@@ -1260,7 +1264,11 @@ begin
   FRows.Clear;
   Render;
   Scope:= ResolveScope;
-  if not Scope.Ok then begin Report(Scope.Problem); Exit; end;
+  if not Scope.Ok then
+  begin
+    Report(Scope.Problem);
+    Exit;
+  end;
   if (FVerb = uvUnitCleanup) and (Scope.Pas = '') then
   begin
     Report('Open a .pas unit to see its uses cleanup.');
@@ -1299,7 +1307,6 @@ procedure TUsesDepsSection.FillFromDryRun(const AOutput: string);
 var
   Doc     : TJSONObject;
   Arr     : TJSONArray ;
-  I       : Integer    ;
   It      : TJSONObject;
   Row     : TUsesDepsRow;
   Actions : Integer    ;
@@ -1320,10 +1327,10 @@ begin
     if FVerb = uvUnitCleanup then Doc.TryGetValue<TJSONArray>('items', Arr)
     else                          Doc.TryGetValue<TJSONArray>('missing', Arr);
     if Arr <> nil then
-      for I:= 0 to Arr.Count - 1 do
+      for var Item in Arr do
       begin
-        if not (Arr.Items[I] is TJSONObject) then Continue;
-        It := Arr.Items[I] as TJSONObject;
+        if (Item is not TJSONObject) then Continue;
+        It := Item as TJSONObject;
         Row:= Default(TUsesDepsRow);
         Row.UnitName:= It.GetValue<string>('unit', '');
         if FVerb = uvProjectMembers then
@@ -1391,9 +1398,17 @@ var
 begin
   if FApplying then Exit;
   Only:= TickedNames;
-  if Only = '' then begin Report('Nothing ticked in this section.'); Exit; end;
+  if Only = '' then
+  begin
+    Report('Nothing ticked in this section.');
+    Exit;
+  end;
   Scope:= ResolveScope;
-  if not Scope.Ok then begin Report(Scope.Problem); Exit; end;
+  if not Scope.Ok then
+  begin
+    Report(Scope.Problem);
+    Exit;
+  end;
   if not SaveAllModules('The apply rewrites files on disk.') then
   begin
     Report(NOT_RUN_UNSAVED);
@@ -1736,26 +1751,29 @@ begin
 end;
 
 procedure TUsesDepsFrame.BuildControls;
+var
+  BtnRefreshAll: TButton;
+  TopPanel: TPanel;
 begin
   Width := ScaleValue(FRAME_W);
   Height:= ScaleValue(FRAME_H);
 
   { --- scope strip ------------------------------------------------------- }
-  FTopPanel:= TPanel.Create(Self);
-  FTopPanel.Parent    := Self;
-  FTopPanel.Align     := alTop;
-  FTopPanel.Height    := BarHeight(FTopPanel);
-  FTopPanel.BevelOuter:= bvNone;
+  TopPanel:= TPanel.Create(Self);
+  TopPanel.Parent    := Self;
+  TopPanel.Align     := alTop;
+  TopPanel.Height    := BarHeight(TopPanel);
+  TopPanel.BevelOuter:= bvNone;
 
-  FBtnRefreshAll:= TButton.Create(Self);
-  FBtnRefreshAll.Parent := FTopPanel;
-  FBtnRefreshAll.Align  := alRight;
-  FBtnRefreshAll.Caption:= CAP_REFRESH_ALL;
-  FBtnRefreshAll.Width  := ButtonWidth(FBtnRefreshAll);
-  FBtnRefreshAll.OnClick:= HandleRefreshAll;
+  BtnRefreshAll:= TButton.Create(Self);
+  BtnRefreshAll.Parent := TopPanel;
+  BtnRefreshAll.Align  := alRight;
+  BtnRefreshAll.Caption:= CAP_REFRESH_ALL;
+  BtnRefreshAll.Width  := ButtonWidth(BtnRefreshAll);
+  BtnRefreshAll.OnClick:= HandleRefreshAll;
 
   FLblScope:= TLabel.Create(Self);
-  FLblScope.Parent  := FTopPanel;
+  FLblScope.Parent  := TopPanel;
   FLblScope.AlignWithMargins:= True;
   FLblScope.Margins.SetBounds(ScaleValue(BTN_LEFT), 0, ScaleValue(BTN_GAP), 0);
   FLblScope.Align   := alClient; { beside the button, never under it }
@@ -1780,23 +1798,23 @@ begin
   FUnitSec.Align := alTop;
   FUnitSec.Height:= ScaleValue(UNIT_BOX_H);
 
-  FSplitter:= TSplitter.Create(Self);
-  FSplitter.Parent:= Self;
-  FSplitter.Align := alTop;
-  FSplitter.Height:= ScaleValue(SPLIT_H);
-  FSplitter.Top   := FUnitSec.Top + FUnitSec.Height;
+  var Splitter: TSplitter:= TSplitter.Create(Self);
+  Splitter.Parent:= Self;
+  Splitter.Align := alTop;
+  Splitter.Height:= ScaleValue(SPLIT_H);
+  Splitter.Top   := FUnitSec.Top + FUnitSec.Height;
 
   FProjSec:= TUsesDepsSection.Create(Self, Self, uvProjectMembers,
     ' This project -- members used but not listed (reconcile-project) ', SetStatus);
   FProjSec.Align := alTop;
   FProjSec.Height:= ScaleValue(PROJ_BOX_H);
-  FProjSec.Top   := FSplitter.Top + FSplitter.Height;
+  FProjSec.Top   := Splitter.Top + Splitter.Height;
 
-  FSplitter2:= TSplitter.Create(Self);
-  FSplitter2.Parent:= Self;
-  FSplitter2.Align := alTop;
-  FSplitter2.Height:= ScaleValue(SPLIT_H);
-  FSplitter2.Top   := FProjSec.Top + FProjSec.Height;
+  var Splitter2: TSplitter:= TSplitter.Create(Self);
+  Splitter2.Parent:= Self;
+  Splitter2.Align := alTop;
+  Splitter2.Height:= ScaleValue(SPLIT_H);
+  Splitter2.Top   := FProjSec.Top + FProjSec.Height;
 
   FCycleSec:= TCircularUsesSection.Create(Self, Self,
     ' This project -- Circular uses (cycles --fix) ', SetStatus);

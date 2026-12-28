@@ -535,8 +535,8 @@ begin
   Result:= True;
   if pTryBody.IsNull then Exit;
   FirstByte:= High(UInt32);
-  for var B:= 0 to FCfg.Blocks.Count - 1 do
-    for var It in FCfg.Blocks[B].Items do
+  for var Elem in FCfg.Blocks do
+    for var It in Elem.Items do
       if (It.Node.StartByte >= pTryBody.StartByte) and (It.Node.EndByte <= pTryBody.EndByte)
         and (It.Node.StartByte < FirstByte) then FirstByte:= It.Node.StartByte;
   if FirstByte = High(UInt32) then Exit;  { empty try body: the finally sees the pre-try state already }
@@ -578,8 +578,8 @@ begin
   ApplyMarks(pMarks);
   var Body:= FCfg.RoutineNode.ChildByField('body');
   if Body.IsNull then Body:= FCfg.RoutineNode;
-  var InForce:= FInForce;
-  if InForce then ApplyClears(Body);
+  var WithClears:= FInForce;
+  if WithClears then ApplyClears(Body);
   Solve;
   var Finallys:= TList<TPair<TTSNode, TTSNode>>.Create;
   try
@@ -596,7 +596,7 @@ begin
         if PathTo(FCfg.Blocks[R.Block].Items[R.Item].Node, Site).InLambda then
           pState.Queries[Q].InClosure:= True;
         Done:= Done and StateBefore(R);
-        if InForce and QueryBlocked(R, Site) then Done:= False;
+        if WithClears and QueryBlocked(R, Site) then Done:= False;
       end;
       for var F in Finallys do
         if HbNodeContains(FSrc, F.Value, Site) then
