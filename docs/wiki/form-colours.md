@@ -55,6 +55,6 @@ The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`
 
 ## Measured on real code
 
-On copies of three sets of code (two component libraries with their demos, and samples of RAD Studio) every changed line was read together with the controls around it: 108 changes, 103 right, 4 not certain, 1 without use. The 4 were a white header around a logo and three labels with a red `Color`; both kinds now stay. `--undo` gave every file its old bytes. In 25 sets of code, with `--code`, 172 of 3948 fixed colours become a colour of Windows; most of the others are real colours.
+On copies of three sets of code (two component libraries with their demos, and samples of RAD Studio) every changed line was read together with the controls around it: 108 changes, 103 right, 4 not certain, 1 without use. The 4 were a white header around a logo and three labels with a red `Color`; both kinds now stay. `--undo` gave every file its old bytes. In 25 sets of code, with `--code`, 470 of 9165 fixed colours become a colour of Windows (298 of them in one program, not read one by one); the largest group of the others, 3660, are real colours.
 
 See also [Colours for light and dark](visual-colours).

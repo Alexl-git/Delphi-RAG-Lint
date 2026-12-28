@@ -98,7 +98,7 @@ are left out. `paint-colour-half-pair` looks at handlers such as `OnDrawItem` an
 | `paint-colour-half-pair` | 10 routines | 7 | 10 | 8; two handlers draw no text in that colour |
 | `paint-colour-not-styled` | 8 routines | 1 | 8 | 8, all in one unit; so OFF |
 
-The table is from 2.10. Since 2.11 the rules leave out the colours of a button, a list combo and a themed grid, which nobody sees: 8 findings fewer on the same code, all 8 read, none of them was right.
+The table is from 2.10. Since 2.11 the rules leave out the colours of a button, a list combo and a themed grid, which nobody sees: on the same code 8 findings are gone, all 8 read, none of them was right.
 
 `dfm-colour-fixed`, `dfm-colour-pair-mixed` and `colour-fixed-in-code` stay OFF although they are right. Their advice is a system colour, and that follows Windows: it helps users with a
 high-contrast theme. A VCL style or a skin does not change system colours, so a program with a style gains nothing from it, and these rules are not switched on by one. Use them as a list of work.
