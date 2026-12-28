@@ -20,16 +20,38 @@ As loaded by this dialog, the catalog has 818 rules, 166 of them fixable,
 ## Reaching it in the IDE
 drag-lint > drag-lint Options...
 
+The list of rules is at three places, and they are the same page:
+
+* RAD Studio: Tools > Options > Third Party > drag-lint > **Lint rules** (2.11)
+* RAD Studio: the tab **Lint Options** of the drag-lint panel
+* [DL Console](dl-console): Settings > **Lint rules** (2.11)
+
 ## What it needs
 Not documented as needing an index -- the feature map marks this row's
 Index column "n/a" and its Mechanism "in-process". It needs the rule
 catalog files that `rules --json` reads; it does not need a project
 database.
 
-## Example
-Illustrative only: opening drag-lint > drag-lint Options... shows the
-full 818-rule catalog, grouped by its 23 categories, with a toggle per
-rule and a marker for which of the 166 fixable rules have an auto-fix.
+## Example: the page Lint rules (2.11)
+![The page Lint rules after a search for method](https://raw.githubusercontent.com/Alexl-git/Delphi-RAG-Lint/main/docs/Images/lint-rules-page.png)
+
+One list holds all rules of the catalog, in groups. Each group line shows how many of its rules are on. The box
+in the group line switches the whole group; during a search it switches only the rules you see. A click on the
+arrow opens or closes a group.
+
+* **Search.** Type a part of the name or of the title. Blanks and `*` separate parts, and the parts are found in
+  this order: `string free` finds `*string*free*`. Rules with the connected text come first, then rules that have
+  the letters in this order somewhere in the name (`abc` finds `*a*b*c*`). When no name fits, up to four letters are
+  also looked for in the titles. The number of hits stands beside the field. **Esc** clears the search.
+* **Check all, Default only, Clear all** change every rule. During a search they change only the rules you see, and
+  they say so: "Check 14 shown".
+* **Only changed ones** shows the rules that differ from the default. Their names are bold.
+* **Beside the list:** what the selected rule reports, its default, an example, and its values, for example the
+  limit of `method-too-long`.
+* **Cancel** takes back every change that is not saved. **Save**, or Save of the Options dialog, writes
+  `drag-lint-lint.json`. When you changed nothing, the file is not written.
+* **Keys:** Down goes from the search to the list, Space switches a rule or a group, Right and Left open and close
+  a group. Text typed in the list goes to the search.
 
 ## When the settings file cannot be read, or somebody else changes it (2.8)
 This holds for every page that keeps values in a file: the Lint Options tab
@@ -75,7 +97,7 @@ group "Inline Markers":
 * untick "Enable inline markers (gutter + underline)" to hide all of them.
 
 To silence one noisy rule instead of a whole severity, switch it off in
-drag-lint > drag-lint Options... (the rule catalog above) or review the line
+the page Lint rules (above) or review the line
 with a `dl:ok` marker.
 
 A value you saved earlier wins over the default. The default only applies to

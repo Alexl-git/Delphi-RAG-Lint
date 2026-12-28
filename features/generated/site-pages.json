@@ -360,8 +360,8 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "0d1f2a386dafa2e5412c058c20a866d7bd36ee2baae4bcc8e0e8e8e906767486",
-    "version": "2.9.0"
+    "hash": "9da2f0173250505eefee223767cb4f7f65721f968246928576f728afdbbedb8c",
+    "version": "2.10.0"
   },
   "features/doc-comment-stub-symbol.md": {
     "hash": "3e4b3929da4e7619f2a15c1a729275958dfbb9446a2feb5e476b3ab02c4f8c0a",
@@ -428,7 +428,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "e2a5915edd51c670cbe4b667567e1092b7ecc7b9a35ca6fab5b6fa0a510f6126",
+    "hash": "60c643f4253fdc96b13804b899c81fe62eb7cf35fb33427b44b6dd510a93b69e",
     "version": "2.10.0"
   },
   "features/drag-lint-panel-dockable.md": {

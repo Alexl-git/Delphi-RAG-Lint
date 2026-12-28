@@ -9,8 +9,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Ten rules of pure style are off by default:** `commented-out-code`, `trailing-whitespace`, `redundant-begin-end`, `collapsible-if`, `ifthen-to-if-expression`, `manual-min-max`, `field-name-prefix`, `identifier-case-mismatch`, `reserved-word-casing`, `dfm-default-component-name`. They made 41 % of all findings on four older code bases (28,592 of 69,937). 220 were read: all are true, none was worth a change in a program that runs. `explain <rule>` shows the figures.
 - **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor, `--enable <rule>` or the list `"enabled"` for a single rule. What your project names under `"disabled"` stays off. `--fix` without a rule list no longer repairs these ten; add `--profile style` for that.
 - 818 rules in 23 categories, 466 on by default (2.10.0: 476). No rule was removed.
+- **The page Lint rules is one list with a search field** instead of more than 800 check boxes. See "Settings".
 - `identifier-case-mismatch` checks names from the index, beside locals and parameters, only when the run names it (`--rule`, `--enable`). The list `"enabled"` alone no longer starts this wider form.
 
+### Settings
+- **Lint rules:** all rules in one list with groups ("12 of 40 on"), a box for a whole group, a search that filters while you type, and the text and example of the selected rule beside it. **Check all**, **Default only** and **Clear all** change only the rules you see during a search. **Only changed ones** shows what differs from the default; **Cancel** takes everything back.
+- The page is now in Tools > Options > Third Party > drag-lint and in the settings of DL Console, too. Before, only the tab Lint Options of the drag-lint panel had it.
+- Settings stay valid. A Save without a change does not write the file.
+- DL Console: the settings pages ask the engine given with `--engine`; before, the one from the settings of the plugin.
 ## v2.10.0 -- unreleased
 ### Read this first
 - **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
