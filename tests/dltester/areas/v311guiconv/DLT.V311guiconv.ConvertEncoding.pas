@@ -14,6 +14,7 @@ uses
 type
   /// <summary>The encoding questions of a conversion: a book that fits ASCII is lowered first, and a unit that cannot hold a name of the rules is raised only when the user says so.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiConvertEncodingTest = class(TGuiFixture)
   strict private
     FEd: TGuiEditor;

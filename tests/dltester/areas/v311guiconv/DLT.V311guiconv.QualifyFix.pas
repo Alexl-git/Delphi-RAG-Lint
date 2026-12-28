@@ -14,6 +14,7 @@ uses
 type
   /// <summary>A rule with a bare class name is refused; the dialog Qualify #convert offers the full names or a #use line, writes the choice into the book, and the unit converts.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiQualifyFixTest = class(TGuiFixture)
   strict private
     FDir: string;

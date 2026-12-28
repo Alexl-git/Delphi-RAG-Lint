@@ -13,6 +13,7 @@ uses
 type
   /// <summary>Paste on the tab Unit Rules: used units from copied text and from copied files, each with its state in the destination project.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiUnitHarvestTest = class(TGuiFixture)
   strict private
     procedure HeldClipboard(pEd: TGuiEditor; pButton: HWND);

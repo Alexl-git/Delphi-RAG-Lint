@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The progress window of a slow engine call: Cancel ends the whole load, a fast load shows none, and a Save made under it is refused.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiEngineWaitTest = class(TGuiFixture)
   strict private
     procedure Reload(const pDb, pForm: string);

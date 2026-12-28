@@ -12,6 +12,7 @@ uses
 type
   /// <summary>Links with a picture expression: the menu item, the dialog, the greyed book of an engine without support, and both lines kept byte for byte.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiGlyphLinkTest = class(TGuiFixture)
   strict private
     procedure BadBook(pEd: TGuiEditor; const pBad: string);

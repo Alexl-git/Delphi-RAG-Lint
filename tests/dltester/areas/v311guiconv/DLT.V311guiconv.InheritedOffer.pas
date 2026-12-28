@@ -14,6 +14,7 @@ uses
 type
   /// <summary>Forms that inherit from forms: the editor offers the ancestor when a descendant is added, orders a run by ancestry, and refuses a chain it cannot see to its end.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiInheritedOfferTest = class(TGuiFixture)
   strict private
     FEd: TGuiEditor;

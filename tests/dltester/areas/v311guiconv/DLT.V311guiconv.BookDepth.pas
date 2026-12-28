@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The box for the depth of a rule book: it shows the line #depth, a pick writes one such line, a broken line shows no choice.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiBookDepthTest = class(TGuiFixture)
   strict private
     procedure Broken(const pDb, pName, pText: string);

@@ -20,6 +20,10 @@ uses
   DLB.TestXml,
   DLB.Tree;
 
+const
+  /// <summary>PowerShell 7: starts the script tests of tests\PS-KEEP.txt and the build gate (DL_BUILD_GATE), nothing else.</summary>
+  PWSH_EXE = 'pwsh.exe';
+
 type
   /// <summary>Command-line options.</summary>
   TDLBOptions = record
@@ -553,7 +557,7 @@ begin
     Exit(EXIT_REFUSED);
   end;
   FRepo:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(FRepo));
-  FPwsh:= TDLBChild.FindOnPath(if FOpt.Pwsh <> '' then FOpt.Pwsh else 'pwsh.exe');
+  FPwsh:= TDLBChild.FindOnPath(if FOpt.Pwsh <> '' then FOpt.Pwsh else PWSH_EXE);
   UseDevGraphviz;
   SetEnv('DRAGLINT_LAYOUT', 'v1');
   if not FOpt.List then

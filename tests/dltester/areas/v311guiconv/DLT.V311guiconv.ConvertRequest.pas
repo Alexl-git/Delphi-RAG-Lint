@@ -12,6 +12,7 @@ uses
 type
   /// <summary>What the IDE hands over for a conversion: the tab, the unit, the books and the scope are set from the request file, and a request that cannot work is refused in words.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiConvertRequestTest = class(TGuiFixture)
   strict private
     FDb: string;

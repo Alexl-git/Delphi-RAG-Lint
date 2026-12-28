@@ -26,6 +26,7 @@ type
 
   /// <summary>Two units go to the engine in one call; with the switch CONVRULES_BATCH=off there is one call per unit.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiConvertBatchTest = class(TGuiFixture)
   strict private
     function Convert(const pTag, pSwitch, pDb: string): TBatchRun;

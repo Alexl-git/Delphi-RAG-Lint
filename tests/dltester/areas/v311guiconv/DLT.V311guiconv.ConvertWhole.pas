@@ -14,6 +14,7 @@ uses
 type
   /// <summary>One conversion on the tab Convert from the first click to the report: a click or a command while the engine works is refused and named, a unit outside the project is refused, and the project can be indexed again.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiConvertWholeTest = class(TGuiFixture)
   strict private
     FEd: TGuiEditor;

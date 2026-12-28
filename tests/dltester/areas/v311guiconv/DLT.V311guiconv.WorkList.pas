@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The tab Work list: what a conversion left to do by hand, and a double-click that copies the place of a row.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiWorkListTest = class(TGuiFixture)
   strict private
     procedure Rows(pEd: TGuiEditor; const pPas: string);

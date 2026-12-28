@@ -12,6 +12,7 @@ uses
 type
   /// <summary>Rule chains: a book that converts A to B and B to C is marked and offered once on Save; Split and Merge write what they say; closing never asks.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiRuleChainsTest = class(TGuiFixture)
   strict private
     procedure CloseDirty(pEd: TGuiEditor);

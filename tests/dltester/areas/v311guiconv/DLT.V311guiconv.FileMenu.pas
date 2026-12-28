@@ -12,6 +12,7 @@ uses
 type
   /// <summary>File > New, Save, Save As and Exit: the question before changes are lost, and no command that runs under an open file dialog.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiFileMenuTest = class(TGuiFixture)
   strict private
     procedure SaveAs(pEd: TGuiEditor; const pSaved: string);

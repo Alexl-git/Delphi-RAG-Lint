@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The rules about units: derived from a new conversion, added, swapped for the selected row, from the popup menu, and nothing written on Cancel.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiUnitRulesTest = class(TGuiFixture)
   strict private
     procedure AddAndSwap(pEd: TGuiEditor);

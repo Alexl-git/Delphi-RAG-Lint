@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The text encoding of a rule book: found on Open, asked for before a character is lost, kept by Save As, UTF-16 with its mark.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiSaveEncodingTest = class(TGuiFixture)
   strict private
     procedure OtherFiles(pEd: TGuiEditor);

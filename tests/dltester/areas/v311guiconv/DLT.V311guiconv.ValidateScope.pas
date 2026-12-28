@@ -12,6 +12,7 @@ uses
 type
   /// <summary>Save checks the whole book for syntax and each changed block with its own pair of classes; a cancelled check is owed to the next Save.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiValidateScopeTest = class(TGuiFixture)
   strict private
     procedure CancelledSave(pEd: TGuiEditor; const pBook: string);

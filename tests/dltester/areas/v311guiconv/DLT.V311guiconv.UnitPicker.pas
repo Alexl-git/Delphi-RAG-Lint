@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The window that picks a unit: both lists, the name and the search filter, Enter, Esc and OK.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiUnitPickerTest = class(TGuiFixture)
   protected
     /// <summary>The steps of the driver.</summary>

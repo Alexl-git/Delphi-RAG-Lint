@@ -12,6 +12,7 @@ uses
 type
   /// <summary>A double-click on a class whose rule is in another book is an Open: it asks before unsaved changes are lost, and only then.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiOwningOpenTest = class(TGuiFixture)
   protected
     /// <summary>The steps of the driver.</summary>

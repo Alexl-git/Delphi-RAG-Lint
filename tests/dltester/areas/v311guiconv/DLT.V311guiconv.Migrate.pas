@@ -13,6 +13,7 @@ uses
 type
   /// <summary>The dialog Migrate for rows of the work list: it writes #migrate rules into the book that converted the row, and the next conversion follows them.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiMigrateTest = class(TGuiFixture)
   strict private
     procedure Again(pEd: TGuiEditor; const pDir, pBook: string);

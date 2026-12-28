@@ -12,6 +12,7 @@ uses
 type
   /// <summary>The main window answers within seconds while the engine works: at the start with a convert request, on the tab Unit Rules, and for the list of classes.</summary>
   [TestFixture]
+  [Category('v311guiconv')]
   TV311GuiStartupResponsiveTest = class(TGuiFixture)
   strict private
     procedure Classes(pEd: TGuiEditor);
