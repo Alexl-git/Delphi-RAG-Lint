@@ -50,7 +50,7 @@ type
   /// Codes: data 1 (NULL reads as data), calc 2, lookup 3, internal-calc 4, aggregate 5,
   /// graphical 10 (a grid column drawn by events; no data field).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfm.CountsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.CountsText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.CountsText (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmRead.DfmFieldKind (DRagLint.FieldRepo.DfmRead.pas) (+16 more)</para>
+  /// <para>Used by: DRagLint.CLI.RepoDfm.CountsJson (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.CountsText (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfm.TTotals.Add (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmRead.DfmFieldKind (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.EventSync.TEventSync.AddFieldless (DRagLint.FieldRepo.EventSync.pas) (+17 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrFieldKind = (frkData, frkCalc, frkLookup, frkInternalCalc, frkAggregate, frkGraphical);
@@ -58,8 +58,8 @@ type
   /// <summary>One `{{FIELD}}` macro found in a calc body.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroText (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds</para>
+  /// <para>Used by: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroText (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.OrmCalc</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrMacro = record
@@ -76,8 +76,8 @@ type
   /// <summary>An event whose code is a column of the field row (ruling R2).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Kinds.pas), DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmRead.ReadEvents (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.Handlers.AddRowBodies (DRagLint.FieldRepo.Handlers.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.Schema</para>
+  /// <para>Used by: DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmRead.ReadEvents (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventSide.DeriveEventSide (DRagLint.FieldRepo.EventSide.pas), DRagLint.FieldRepo.EventSide.StoredEvents.AddFieldRows (DRagLint.FieldRepo.EventSide.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventSide, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.Kinds, DRagLint.FieldRepo.Schema</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrEventColumn = record
@@ -224,7 +224,7 @@ function FrKindCodeKnown(const pCode: Variant): Boolean;
 /// <returns>1, 2, 3, 4, 5 or 10.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.NewRowBlock (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridModel.SaveUnboundEntry (DRagLint.FieldRepo.GridModel.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.PlanField (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LacksColumn (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridModel.SaveUnboundEntry (DRagLint.FieldRepo.GridModel.pas) (+2 more)</para>
 /// <para>Returns: CODE_CALC; CODE_LOOKUP; CODE_INTERNAL_CALC; CODE_AGGREGATE; CODE_GRAPHICAL; CODE_DATA</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -282,7 +282,7 @@ const
 /// <remarks>
 /// The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanExisting (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.RepoAlter.ArgsProblem (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanExisting (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas) (+3 more)</para>
 /// <para>Calls: System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: pTableName.StartsWith(FR_DATASET_HOME_PREFIX)</para>
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
@@ -296,7 +296,7 @@ function IsDatasetHome(const pTableName: string): Boolean;
 /// <returns>`@frmToolTrack.memTools`; never truncated (a caller blocks a name longer than the TABLE_NAME column).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddCacheLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.DatasetTargets (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDataset (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.FieldJourney.TFieldJourney.LoadEvents (DRagLint.Charts.Q.FieldJourney.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddCacheLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDatasetEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas) (+4 more)</para>
 /// <para>Returns: FR_DATASET_HOME_PREFIX + pFormName + '.' + pDataset</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -318,7 +318,7 @@ function BlankStringsAndComments(const pBody: string): string;
 /// Grammar: `{{` identifier `}}`, identifier = [A-Za-z_][A-Za-z0-9_$]*. There are no escapes:
 /// `{{{{` is an error, a literal `{{` in a string has to be rewritten.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Kinds.CalcDependencies (DRagLint.FieldRepo.Kinds.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.Check.BodyInputs (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TCalcOrder.Visit (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Kinds.CalcDependencies (DRagLint.FieldRepo.Kinds.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Kinds.ScanMacros</para>
 /// <para>Returns: ScanMacros(pBody, False, [])</para>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.ScanMacros"/>
@@ -374,7 +374,7 @@ function ParseMacrosWithAliases(const pBody: string; const pAliases: array of st
 /// comment is text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadSelection.OwnBody (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadSelection.OwnBody (DRagLint.FieldRepo.DfmReadSelection.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.InsertBlockReason (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.GridWrite.ProviderMacroBody (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.ExpandBody (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.OrmCalc.TFevTable.Expand (DRagLint.FieldRepo.OrmCalc.pas)</para>
 /// <para>Calls: Copy, DRagLint.FieldRepo.Kinds.BlankStringsAndComments, Pos, System.StrUtils.MatchText, System.SysUtils.TStringHelper.Contains/1</para>
 /// <seealso cref="DRagLint.FieldRepo.Kinds.BlankStringsAndComments"/>
 /// <seealso cref="System.StrUtils.MatchText"/>

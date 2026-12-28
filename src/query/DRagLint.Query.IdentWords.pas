@@ -38,7 +38,7 @@ function SplitIdentifierWords(const AName: string): string;
 /// <returns>True when every case passes.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestIdentWords (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestIdentWords (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: DRagLint.Query.IdentWords.SplitIdentifierWords, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: AFailure (out)</para>

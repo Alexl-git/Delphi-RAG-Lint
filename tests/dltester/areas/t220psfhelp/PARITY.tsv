@@ -7,8 +7,6 @@ autotest__run_encoding_guard_barecr_control	B: the offender is named	TDLT220psfh
 autotest__run_encoding_guard_barecr_control	C: trailing bare CR (last byte) -> the check FAILS	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
 autotest__run_encoding_guard_barecr_control	D: tracked offender, -Repo without a trailing backslash -> FAILS	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
 autotest__run_encoding_guard_barecr_control	E: the same tree given WITH a trailing backslash -> FAILS too	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
-autotest__run_encoding_guard_ps51_parity	P1 same verdict	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
-autotest__run_encoding_guard_ps51_parity	P2 same number of files scanned	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
 autotest__run_engine_companions_guard	B control: stale copy differs from source before the call	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
 autotest__run_engine_companions_guard	C decoy exe (not the build output) -> $false	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00
 autotest__run_engine_companions_guard	C decoy neighbours untouched	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	none	auto 1.00

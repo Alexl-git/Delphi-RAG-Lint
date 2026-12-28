@@ -12,15 +12,15 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.DocStub.pas), DRagLint.CLI.DoGenerateDocs (DRagLint.CLI.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.DocStub.pas), DRagLint.CLI.OtherVerbs.DoGenerateDocs (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocStubFormat = (dsfXmlDoc, dsfPasDoc);
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoGenerateDocs (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoGenerateDocs (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocStubGenerator = class
@@ -31,7 +31,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: ''; Sb.ToString.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoGenerateDocs (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoGenerateDocs (DRagLint.CLI.OtherVerbs.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.DocStub.ExtractParamList, DRagLint.Refactor.DocStub.ParseParamNames, DRagLint.Refactor.DocStub.ReadSourceLine, DRagLint.Refactor.DocStub.SignatureDeclaresReturn, DRagLint.Refactor.DocStub.SignatureHasReturn, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Pure</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 89 lines (full implementation)</para>
@@ -148,7 +148,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.MineParamTypes (DRagLint.Doc.Facts.pas), DRagLint.Refactor.DocStub.ParseParamNames (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.DocStub.ExtractPascalComments, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: Copy, DRagLint.Refactor.DocStub.ExtractPascalComments, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <para>Returns: Acc.ToArray</para>
 /// <para>Pure</para>
 /// <seealso cref="DRagLint.Refactor.DocStub.ExtractPascalComments"/>
@@ -196,10 +196,11 @@ function SignatureHasReturn(const ASig: string): Boolean;
 /// Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectDiscardedEffectFreeResult (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.DocStub.TDocStubGenerator.Generate (DRagLint.Refactor.DocStub.pas)</para>
-/// <para>Calls: Copy, System.SysUtils.Trim</para>
+/// <para>Calls: Copy, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: Copy(S, i, MaxInt).Contains(':')</para>
-/// <para>Pure</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureDeclaresReturn(const ASig: string): Boolean;

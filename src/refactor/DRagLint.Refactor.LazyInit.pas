@@ -15,8 +15,8 @@ type
   /// <summary>The flags of one `lazy-init` run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.LazyInit.pas) ?, DRagLint.CLI.DoLazyInit (DRagLint.CLI.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) ?, DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.LazyInit</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.LazyInit.pas) ?, DRagLint.CLI.OtherVerbs.DoLazyInit (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) ?, DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Refactor.LazyInit</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLazyInitOptions = record
@@ -74,16 +74,15 @@ type
 /// the application's start instead. Effects other units rely on without touching the globals (a registration, a print) move
 /// with the work: the plan lists every statement so the reader can see them.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLazyInit (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.InitSections.CollectHeavyInitialization, DRagLint.Project.OwnRoots.TOwnRoots.Load, DRagLint.Refactor.LazyInit.FindUnit, DRagLint.Refactor.LazyInit.PlanJson, DRagLint.Refactor.LazyInit.PlanSection, DRagLint.Refactor.LazyInit.PrintPlanText, DRagLint.Refactor.LazyInit.RunLazyInit.Fail, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource (+16 more)</para>
-/// <para>Returns: CExitOk; CExitRefused; if Gate.RollbackFailed then CExitError</para>
-/// <para>Complexity: 25 (cyclomatic, outer body), 91 lines (full implementation)</para>
-/// <para>Touches: file system</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoLazyInit (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Lint.InitSections.CollectHeavyInitialization, DRagLint.Project.OwnRoots.TOwnRoots.Load, DRagLint.Refactor.LazyInit.FindUnit, DRagLint.Refactor.LazyInit.PlanJson, DRagLint.Refactor.LazyInit.PlanSection, DRagLint.Refactor.LazyInit.PrintPlanText, DRagLint.Refactor.LazyInit.RunLazyInit.Fail, DRagLint.Refactor.Preview.EmitNoProjectPreview (+22 more)</para>
+/// <para>Returns: CExitOk; EmitPreview(P); CExitRefused; if Gate.RollbackFailed then CExitError</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 106 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="DRagLint.Lint.InitSections.CollectHeavyInitialization"/>
 /// <seealso cref="DRagLint.Project.OwnRoots.TOwnRoots.Load"/>
 /// <seealso cref="DRagLint.Refactor.LazyInit.FindUnit"/>
 /// <seealso cref="DRagLint.Refactor.LazyInit.PlanJson"/>
-/// <seealso cref="DRagLint.Refactor.LazyInit.PlanSection"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunLazyInit(const pStore: ISymbolStore; const pOpts: TLazyInitOptions): Integer;

@@ -84,7 +84,7 @@ type
 /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.LiteralText (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.Squeezed (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.SubjectOf (DRagLint.FieldRepo.EnumCand.pas) (+92 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.LiteralText (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.Squeezed (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.SubjectOf (DRagLint.FieldRepo.EnumCand.pas) (+125 more)</para>
 /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <para>Returns: ''; TEncoding.UTF8.GetString(ASrc, S, L)</para>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
@@ -101,7 +101,7 @@ function CmpText(const ASrc: TBytes; const ANode: TTSNode): string;
 /// <returns>The normalised text; '' for a null node.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.Low (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Low (DRagLint.V151.CMP.pas) (+64 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.Low (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Low (DRagLint.V151.CMP.pas) (+70 more)</para>
 /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: B.ToString</para>
 /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
@@ -117,8 +117,9 @@ function CmpLow(const ASrc: TBytes; const ANode: TTSNode): string;
 /// <returns>`TFoo` (case kept).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CallName (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaletteIcon (DRagLint.V151.CMP.pas) (+55 more)</para>
+/// <para>Called from: DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CallName (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaletteIcon (DRagLint.V151.CMP.pas) (+71 more)</para>
 /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.Trim</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
@@ -130,7 +131,7 @@ function CmpLeaf(const AName: string): string;
 /// <param name="AList">Receives the nodes in source order; owned by the caller.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.EnterRoutine (DRagLint.FieldRepo.EnumCand.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V168.SCA.FixParamNameMismatch (DRagLint.Fix.V168.SCA.pas), DRagLint.V151.CMP.Support.CmpCollect (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CheckDefaultOfProp (DRagLint.V151.CMP.pas) (+36 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.EnterRoutine (DRagLint.FieldRepo.EnumCand.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V168.SCA.FixParamNameMismatch (DRagLint.Fix.V168.SCA.pas), DRagLint.V151.CMP.Support.CmpCollect (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CheckDefaultOfProp (DRagLint.V151.CMP.pas) (+39 more)</para>
 /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Recursive</para>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -151,7 +152,7 @@ procedure CmpCollect(const ANode: TTSNode; const AType: string; AList: TList<TTS
 /// <returns>The finding (1-based lines and columns).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.TCmpRun.Emit (DRagLint.V151.CMP.pas), DRagLint.V163.SMELL.Support.TSmellRun.Emit (DRagLint.V163.SMELL.Support.pas), DRagLint.V164.Sonar.TSonarRun.CheckFormat (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas), DRagLint.V165.DivZeroFlow.ScanDivisions (DRagLint.V165.DivZeroFlow.pas) (+39 more)</para>
+/// <para>Called from: DRagLint.V151.CMP.TCmpRun.Emit (DRagLint.V151.CMP.pas), DRagLint.V163.SMELL.Support.TSmellRun.Emit (DRagLint.V163.SMELL.Support.pas), DRagLint.V164.Sonar.TSonarRun.CheckFormat (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas), DRagLint.V165.DivZeroFlow.ScanDivisions (DRagLint.V165.DivZeroFlow.pas) (+41 more)</para>
 /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: Default(TLintFinding)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -166,9 +167,10 @@ function CmpFinding(const AFile, ARule, ASeverity, AMessage: string; const AFrom
 /// <returns>False for a real number, a number outside Int64 or anything that is not an integer literal.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.FixedValue (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.HasFixedLiteral (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.LitKey (DRagLint.V151.CMP.pas) (+7 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.Query.Flow.Messages.TFlowMessages.TryLinks (DRagLint.Query.Flow.Messages.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.FixedValue (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.HasFixedLiteral (DRagLint.V151.CMP.pas) (+12 more)</para>
 /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TryStrToInt64</para>
-/// <para>Returns: TryStrToInt64(S, AValue)</para>
+/// <para>Returns: TryStrToInt64(S, AValue); Neg and (AValue = Low(Int64))</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
 /// <para>Mutates: AValue (out)</para>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.Trim"/>
@@ -182,9 +184,10 @@ function CmpIntLiteral(const AText: string; out AValue: Int64): Boolean;
 /// <remarks>
 /// Used when the index does not answer; never a reason to stay silent on its own.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.TCmpRun.IsKindOf (DRagLint.V151.CMP.pas)</para>
-/// <para>Calls: System.StrUtils.MatchStr</para>
-/// <para>Returns: MatchStr(ALeaf, KNOWN_NONVISUAL) or MatchStr(ALeaf, KNOWN_CONTROLS)</para>
+/// <para>Called from: DRagLint.Query.Flow.Messages.TFlowMessages.OwnerOfBare (DRagLint.Query.Flow.Messages.pas), DRagLint.V151.CMP.TCmpRun.IsKindOf (DRagLint.V151.CMP.pas)</para>
+/// <para>Calls: DRagLint.Visual.StandardClasses.StandardAncestor, System.StrUtils.MatchStr</para>
+/// <para>Returns: MatchStr(ALeaf, KNOWN_NONVISUAL) or MatchStr(ALeaf, KNOWN_CONTROLS) or (StandardAncestor(ALeaf) &lt;&gt; '')</para>
+/// <seealso cref="DRagLint.Visual.StandardClasses.StandardAncestor"/>
 /// <seealso cref="System.StrUtils.MatchStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -194,7 +197,7 @@ function CmpIsKnownComponent(const ALeaf: string): Boolean;
 /// <returns>Membership in the built-in list of VCL controls and forms.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.TCmpRun.IsKindOf (DRagLint.V151.CMP.pas)</para>
+/// <para>Called from: DRagLint.Query.Flow.Messages.TFlowMessages.OwnerOfBare (DRagLint.Query.Flow.Messages.pas), DRagLint.V151.CMP.TCmpRun.IsKindOf (DRagLint.V151.CMP.pas)</para>
 /// <para>Calls: System.StrUtils.MatchStr</para>
 /// <para>Returns: MatchStr(ALeaf, KNOWN_CONTROLS)</para>
 /// <seealso cref="System.StrUtils.MatchStr"/>
@@ -211,10 +214,11 @@ function CmpIsKnownControl(const ALeaf: string): Boolean;
 /// resource type. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.CMP.TCmpRun.ResourceNames (DRagLint.V151.CMP.pas)</para>
-/// <para>Calls: DRagLint.V151.CMP.Support.ResNamesOfBinary, DRagLint.V151.CMP.Support.ResNamesOfScript, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
-/// <para>Returns: nil; ResNamesOfBinary(TFile.ReadAllBytes(APath))</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.V151.CMP.Support.ResNamesOfBinary, DRagLint.V151.CMP.Support.ResNamesOfScript, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
+/// <para>Returns: nil; ResNamesOfBinary(TSourceFile.ReadAllBytes(APath))</para>
 /// <para>Catches: EEncodingError (swallowed); EFOpenError (swallowed); EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.V151.CMP.Support.ResNamesOfBinary"/>
 /// <seealso cref="DRagLint.V151.CMP.Support.ResNamesOfScript"/>
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>

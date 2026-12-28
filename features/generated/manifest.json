@@ -47998,7 +47998,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compil... (project-wide, warning)",
+        "summary": "A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compil... (project-wide, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {

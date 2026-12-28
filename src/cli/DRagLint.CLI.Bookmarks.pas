@@ -22,9 +22,9 @@ interface
 /// BEFORE any source, so an interrupted run can lose no anchor.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Bookmarks.EditToJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+15 more)</para>
+/// <para>Calls: DRagLint.CLI.Bookmarks.EditToJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Core.DirWalk.CreateFolderOf, DRagLint.Lint.Bookmarks.TBookmarks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem (+19 more)</para>
 /// <para>Returns: EXIT_USAGE; EXIT_NOT_FOUND; if Count &gt; 0 then 0</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 109 lines (full implementation)</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 110 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Bookmarks.EditToJson"/>
 /// <seealso cref="DRagLint.CLI.Bookmarks.Fail"/>
@@ -48,7 +48,7 @@ function RunBookmarksStrip(const pIn, pOut, pName: string; pApply, pJson: Boolea
 /// The sidecar is never deleted.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Lint.Bookmarks.TBookmarks.Restore, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create (+11 more)</para>
+/// <para>Calls: DRagLint.CLI.Bookmarks.EditFromJson, DRagLint.CLI.Bookmarks.Fail, DRagLint.CLI.Bookmarks.ReadRaw, DRagLint.CLI.Bookmarks.Sha256Of, DRagLint.CLI.Bookmarks.WriteRaw, DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Lint.Bookmarks.TBookmarks.Restore, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+11 more)</para>
 /// <para>Returns: EXIT_USAGE; EXIT_NOT_FOUND; if NUnplaced &gt; 0 then EXIT_UNPLACED</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 106 lines (full implementation)</para>
 /// <para>Touches: file system</para>

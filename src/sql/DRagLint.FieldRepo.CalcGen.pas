@@ -60,14 +60,13 @@ type
 /// Region rules: Handlers.PlanVolatileCalc.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoCalcGen.RunOptions (DRagLint.CLI.RepoCalcGen.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.CalcGen.BytesHash, DRagLint.FieldRepo.CalcGen.RenderCalcGenJson, DRagLint.FieldRepo.Handlers.PlanVolatileCalc, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Substring/2</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.FieldRepo.CalcGen.BytesHash, DRagLint.FieldRepo.CalcGen.RenderCalcGenJson, DRagLint.FieldRepo.Handlers.PlanVolatileCalc, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: Default(TCalcGenPlan)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.BytesHash"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcGen.RenderCalcGenJson"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.PlanVolatileCalc"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
-/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanCalcGen(pRepo: TFDConnection; const pDfm, pUnit, pDataset: string): TCalcGenPlan;

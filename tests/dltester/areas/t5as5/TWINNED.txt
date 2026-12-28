@@ -14,7 +14,7 @@ run_v151_FIX-OLD_fixers.ps1 -> DLT.T5as5.FixOldFixers (45 = 9 cases x 5; COMPILE
 run_baseline_tests.ps1 -> DLT.T5as5.BaselineTests (2 verdicts; COMPILES: gated dcc64 into TDLWorkDir)
 run_lookup_conformance_selftest.ps1 -> DLT.T5as5.LookupConformance (5 verdicts; COMPILES: gated dcc32 + dcc64 into TDLWorkDir)
 run_repodescribe_selftest.ps1 -> DLT.T5as5.RepoDescribe (9 verdicts, full form with -Golden and -CliEngine; COMPILES: gated dcc32 + dcc64)
-run_csv_module_smoke.ps1 -> DLT.T5as5.CsvModuleSmoke (17; COMPILES: gated msbuild with DCC_ExeOutput/DCC_DcuOutput in TDLWorkDir; stdio protocol via stdin/stdout files, Job Object timeout)
+run_csv_module_smoke.ps1 -> DLT.T5as5.CsvModuleSmoke (RETIRED 2.11 GUITEST311, outside tests\; 17 checks, 1:1; COMPILES: gated msbuild with DCC_ExeOutput/DCC_DcuOutput in TDLWorkDir; stdio protocol via stdin/stdout files, Job Object timeout)
 
 COMPILER GATE (S5 redesign 1): DLT.T5as5.Common T5S5.Gate -- before every compile wait in 60 s steps while C:\TEMP\claude\watchdog\HOLD or C:\TEMP\claude\lanes\HOLD exists or 3+ dcc32/dcc64/msbuild run; 30 min cap -> ET5Gate "compiler gate timeout". One compile per fixture ([SetupFixture]), output only under TDLWorkDir. Idea from DTEST4E DLT.T4e.Dcc (no code shared).
 FIXTURE DATA: the runners' here-strings live as data files in fx\*.txt (not .pas, so the lint index skips them).

@@ -264,17 +264,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.PlanDerivedFields (DRagLint.FieldRepo.DfmReadDerived.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Exception.CreateFmt</para>
+    /// <para>Calls: DRagLint.FieldRepo.Lineage.OpenQuery, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Exception.CreateFmt, System.SysUtils.Exception.RaiseOuterException</para>
     /// <para>constructor</para>
     /// <para>Reads: FConn   Writes: FCache, FConn</para>
-    /// <para>Catches: EDatabaseError (raises ELineageError)</para>
+    /// <para>Catches: EDatabaseError (swallowed)</para>
     /// <para>SQL: reads SQLITE_MASTER</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.OpenQuery"/>
     /// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
-    /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.Destroy"/>
+    /// <seealso cref="System.SysUtils.Exception.RaiseOuterException"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pIndexDb: string);
@@ -298,15 +298,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.ReadDataset (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.Lineage.TFieldLineageModel.FieldLineage (DRagLint.FieldRepo.Lineage.pas)</para>
-    /// <para>Calls: Default, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, DRagLint.FieldRepo.Lineage.TUnitReader.Create, DRagLint.FieldRepo.Lineage.TUnitReader.Run, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf, DRagLint.FieldRepo.Lineage.TUnitReader.Create, DRagLint.FieldRepo.Lineage.TUnitReader.Run, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ChangeFileExt, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
     /// <para>Returns: Default(TLineageUnit)</para>
     /// <para>Reads: FCache, FConn</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TFieldLineageModel.FileIdOf"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Create"/>
     /// <seealso cref="DRagLint.FieldRepo.Lineage.TUnitReader.Run"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadUnit(const pUnitPath: string): TLineageUnit;

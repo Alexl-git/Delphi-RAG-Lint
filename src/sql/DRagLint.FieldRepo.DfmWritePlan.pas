@@ -41,7 +41,7 @@ type
   /// insert, a field delete, a new event handler, a grid or layout item removal, and a new grid column (with it its
   /// handlers) of a view on the dataset. dbpNone: the project allows no BDE at all; the same five are refused.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.PolicyLookup (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.BdePolicyOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.PolicyLookup (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.SettingPolicy (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.BdePolicyOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+1 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwBdePolicy = (dbpFull, dbpReadOnly, dbpNone);
@@ -50,8 +50,8 @@ type
   /// <remarks>
   /// Each form has the policy of its own project: PolicyOf is asked once per DFM with its full path.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.PlanDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create (DRagLint.FieldRepo.DfmWritePlan.pas) ? (+1 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.BdeRulesOf (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoDfmWrite.DfmWriteBdeRules (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwBdeRules = record
@@ -88,8 +88,8 @@ type
   /// <summary>One change; parallel to the change set.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyKind (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanExistingColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas) (+18 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyItem (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.ApplyKind (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.NewItem (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanExistingColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas) (+21 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwItem = record
@@ -133,8 +133,8 @@ type
   /// <summary>A form to write: the bytes the plan was made from.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDeleted (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDeleted (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.CheckDfm (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.RenderBytes (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwFile = record
@@ -153,8 +153,8 @@ type
   /// <summary>A planned write.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.ChosenChanges (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfmWrite.DatasetsJson (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.CLI.RepoDfmWrite.DatasetsJson (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.DfmWritePlan.PlanForms (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfmWrite, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmwPlan = record
@@ -205,12 +205,9 @@ type
 /// not in the other.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfmWrite.RunOnRepo (DRagLint.CLI.RepoDfmWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.Create/1</para>
-/// <para>Returns: VPlanner.Execute(pFiles, pDataset, pFields)</para>
-/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute"/>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
-/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmWritePlan.PlanForms</para>
+/// <para>Returns: PlanForms(pRepo, pFiles, pDataset, pFields, pBde, Default(TDfmwEventRules))</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.PlanForms"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanDfmWriteWithRules(pRepo: TFDConnection; const pFiles: TArray<string>; const pDataset: string;
@@ -265,7 +262,7 @@ function BdePolicyOf(const pText: string): TDfmwBdePolicy;
 /// <remarks>
 /// No file is read or written: the applier for an open designer uses this too.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventSync.TEventSync.RenderTarget (DRagLint.FieldRepo.EventSync.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.CheckChosen, DRagLint.FieldRepo.DfmWritePlan.RenderFile</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.CheckChosen"/>
@@ -306,7 +303,7 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ClassOfRow (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn, System.SysUtils.SameText/2</para>
-/// <para>Returns: ClassOfColumn(pFieldType, pSubType, pScale); if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING; ''; ACCESSOR_CLASSES[VI][1]</para>
+/// <para>Returns: ClassOfColumn(pFieldType, pSubType, pScale); if SameText(pVarType, 'TStringList') then CLASS_MEMO else CLASS_STRING; ''; ACCESSOR_CLASSES[i][1]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWritePlan.ClassOfColumn"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->

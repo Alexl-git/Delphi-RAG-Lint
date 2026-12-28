@@ -36,8 +36,8 @@ type
   /// its cache. Never raises: an unreadable file answers '' for every symbol
   /// in it, and '' means UNKNOWN -- never "the clause is absent".
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.PropTree, DRagLint.Lint.InitSections</para>
+  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.QueryVerbs.QueryFindByDecl (DRagLint.CLI.QueryVerbs.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.QueryVerbs, DRagLint.Convert.PropTree, DRagLint.Lint.InitSections</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDeclTextReader = class
@@ -68,7 +68,7 @@ type
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
+    /// <para>Called from: DRagLint.CLI.QueryVerbs.QueryFindByDecl (DRagLint.CLI.QueryVerbs.pas), DRagLint.Convert.PropTree.TPropMemberResolver.Create (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization (DRagLint.Lint.InitSections.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FStore, FLines</para>
@@ -101,12 +101,13 @@ type
     /// clause is absent -- that conflation is what made a bare redeclaration
     /// ('property AutoSize;') report as having no default.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.QueryFindByDecl (DRagLint.CLI.pas), DRagLint.Convert.PropTree.TPropMemberResolver.DeclTextOf (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization.AccessorOf (DRagLint.Lint.InitSections.pas)</para>
-    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.LinesOf, System.SysUtils.Trim</para>
+    /// <para>Called from: DRagLint.CLI.QueryVerbs.QueryFindByDecl (DRagLint.CLI.QueryVerbs.pas), DRagLint.Convert.PropTree.TPropMemberResolver.DeclTextOf (DRagLint.Convert.PropTree.pas), DRagLint.Lint.InitSections.CollectHeavyInitialization.AccessorOf (DRagLint.Lint.InitSections.pas)</para>
+    /// <para>Calls: DRagLint.Core.DeclText.TDeclTextReader.LinesOf, System.SysUtils.Trim, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: ''; Trim(string.Join(' ', Span))</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.LinesOf"/>
     /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Create"/>
     /// <seealso cref="DRagLint.Core.DeclText.TDeclTextReader.Destroy"/>
     /// <!-- drag-lint:auto END -->

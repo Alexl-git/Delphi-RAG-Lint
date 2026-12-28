@@ -39,8 +39,8 @@ type
   /// <remarks>
   /// Stateless; class methods only. A method that has nothing to check returns nil.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V311.OwnedProperty.TOwnedRun.IsReported (DRagLint.V311.OwnedProperty.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch, DRagLint.V311.OwnedProperty</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV171RuleResRules = class

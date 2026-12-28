@@ -62,9 +62,9 @@ const
   E_ACUTE = #$E9;
   UNIT_LINES: array[0..43] of string = (
     'unit uBk;', '', 'interface', '', 'procedure P1;', 'procedure P2(const S: string);', '', 'implementation', '', 'uses SysUtils, Windows;', '',
-    'var', '  GCount: Integer;', '  GTotal: Integer;', '', 'procedure P1;', 'var', '  {~~~} Unused1: Integer;', '  Unused2: Integer;', '  L: TStringList;',
+    'var', '  GCount: Integer;', '  GTotal: Integer;', '', 'procedure P1;', 'var', '  {~~~} Unused1: Integer;', '  Unused2: Integer;', '  L, M: TStringList;',
     'begin', '  try', '  finally', '    {~~~} raise Exception.Create(''x'');', '  end;', '  try', '  finally', '    raise Exception.Create(''y'');', '  end;',
-    '  {~~~} with L do Clear;', '  with L do Clear;', '  {~~~} L.Free; L.Clear;', '  L.Free; L.Clear;', '  try {~~~} except end;', '  try except end;', 'end;', '',
+    '  {~~~} with L do Clear;', '  with M do Clear;', '  {~~~} L.Free; L.Clear;', '  L.Free; L.Clear;', '  try {~~~} except end;', '  try except end;', 'end;', '',
     'procedure P2(const S: string);', 'begin', '  {~~~} if S = '''' then Exit; Writeln(StrPas(PChar(S)));', '  if S = '''' then Exit; Writeln(StrPas(PChar(S)));',
     'end;', '', 'end.');  CASES: array[0..13] of TColCase = (
     (L: 18; R: 'unused-local'; S: 9; E: 16), (L: 19; R: 'unused-local'; S: 3; E: 10),

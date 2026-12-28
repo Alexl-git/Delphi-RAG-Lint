@@ -62,8 +62,8 @@ type
 /// Writes no file. The new errors, as `file(line): Error code: message` with the lines of the edited text, and one
 /// `verify-edits:` line go to standard error. Costs a start of DelphiLSP per call.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.VerifyEdit.PrintWriteReport, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TReport.ErrorCount, DRagLint.CLI.VerifyEdit.TVerifier.Create, DRagLint.CLI.VerifyEdit.TVerifier.VerifyWrite, Int64, System.SysUtils.Format/2</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyEdit.PrintWriteReport, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TReport.ErrorCount, DRagLint.CLI.VerifyEdit.TVerifier.Create, DRagLint.CLI.VerifyEdit.TVerifier.VerifyWrite, GetTickCount64, Int64, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TWriteCheck)</para>
 /// <seealso cref="DRagLint.CLI.VerifyEdit.PrintWriteReport"/>
 /// <seealso cref="DRagLint.CLI.VerifyEdit.ReadOptions"/>
@@ -83,7 +83,7 @@ function CheckBeforeWrite(const pArgs: TArgs; const pWrite: TPlannedWrite): TWri
 /// Read-only: sources, settings and index are never written. DelphiLSP ends with the verb.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.VerifyEdit.Answer, DRagLint.CLI.VerifyEdit.AnswerLines, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TVerifier.Create, System.SysUtils.FindCmdLineSwitch/3, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.VerifyEdit.Answer, DRagLint.CLI.VerifyEdit.AnswerLines, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TVerifier.Create, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: EXIT_UNCHECKED; if FromStdIn then AnswerLines(Verifier, Opts)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.VerifyEdit.Answer"/>

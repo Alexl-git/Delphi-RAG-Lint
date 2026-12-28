@@ -70,15 +70,15 @@ const
 /// branch is invisible to the refs but visible to the text fallback.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.SharedScope.NoteUndecidedSite, DRagLint.Lint.SharedScope.TSharedScope.Judge, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+36 more)</para>
+/// <para>Calls: CharInSet, CommentEnd, Copy, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.PackagedUnits.TPackagedUnits.Contains, DRagLint.Lint.PackagedUnits.TPackagedUnits.Create, DRagLint.Lint.SharedScope.NoteUndecidedSite (+48 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 331 lines (full implementation)</para>
+/// <para>Complexity: 22 (cyclomatic, outer body), 365 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
-/// <seealso cref="DRagLint.Lint.SharedScope.NoteUndecidedSite"/>
+/// <seealso cref="DRagLint.Lint.PackagedUnits.TPackagedUnits.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope = nil): TArray<TLintFinding>;
@@ -129,7 +129,7 @@ begin
   if (APath = '') or not TFile.Exists(APath) then Exit;
   try
     Buf:= TSourceFile.ReadAllBytes(APath); { LOCK28: waits for a held file and reports it }
-  except  // dl:ok try-except-swallowed@065c -- REVIEWED 2026-12-25 LOCK28: reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
+  except  // reported by TSourceFile; an unreadable file is not a TLB import, False keeps the rule running
     on EInOutError do Exit;   { locked / unreadable: not evidence of a TLB import }
   end;
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Min(Length(Buf), CTlbHeaderBytes)));

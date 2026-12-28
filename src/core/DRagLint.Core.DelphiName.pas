@@ -350,10 +350,12 @@ begin
   end;
 end;
 
-{ Whether the masked text can stand for the text: the pattern has no letter outside ASCII and does not ask for the mask itself. }
+{ Whether the masked text can stand for the text: the pattern has no letter outside ASCII and does not ask for the mask itself. A code
+  such as [^\x20-\x7E] asks for the very characters that the mask takes away. }
 function CanSearchMasked(const APattern: string): Boolean;
 begin
-  Result:= IsPlainText(APattern) and not APattern.Contains('^_') and not APattern.Contains('\p') and not APattern.Contains('\P');
+  Result:= IsPlainText(APattern) and not APattern.Contains('^_') and not APattern.Contains('\p') and not APattern.Contains('\P')
+    and not APattern.Contains('\x');
 end;
 { TNameRegEx }
 

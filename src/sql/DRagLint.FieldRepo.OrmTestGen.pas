@@ -59,13 +59,12 @@ uses
 /// save, update and delete the row of the key TOrmFixture&lt;T&gt;.Fill sets.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmTestGen.GenerateOrmBinTest, DRagLint.FieldRepo.OrmTestGen.GenerateServerTest, DRagLint.FieldRepo.OrmTestGen.ServerTestGap, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Replace/2</para>
-/// <para>Touches: file system</para>
+/// <para>Calls: DRagLint.FieldRepo.DomainBind.LoadDomainBinds, DRagLint.FieldRepo.DomainBind.MergeDomainBinds, DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.EscapeKeywords, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmGen.TOrmGenerator.SetDomainBinds (+8 more)</para>
+/// <seealso cref="DRagLint.FieldRepo.DomainBind.LoadDomainBinds"/>
+/// <seealso cref="DRagLint.FieldRepo.DomainBind.MergeDomainBinds"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmPlanFile"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmGen.RefuseTable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrmTests(pRepo: TFDConnection; const pTestsDir: string; const pTables: TArray<string>;

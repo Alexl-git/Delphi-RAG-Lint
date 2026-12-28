@@ -82,14 +82,14 @@ const
 /// silence.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CharInSet, Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.NoteUnboundWrite, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.ParentOf (+42 more)</para>
+/// <para>Calls: CategoryInReach, Copy, Default, DRagLint.Core.Encoding.TSourceFile.WasUnreadable, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt (+47 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 31 (cyclomatic, outer body), 361 lines (full implementation)</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 367 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.WasUnreadable"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
-/// <seealso cref="DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate"/>
-/// <seealso cref="DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectReadNeverAssigned(const AStore, ALibStore: ISymbolStore; const AShared: TSharedScope = nil): TArray<TLintFinding>;

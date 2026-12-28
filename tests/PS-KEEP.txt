@@ -1,4 +1,3 @@
 # tests\PS-KEEP.txt -- the .ps1 scripts under tests\ that stay (PLAN-260 PS26-12; owners and references checked by INTPS26, 2026-12-23).
 # Format: path<TAB>reason<TAB>owner<TAB>references (a bare number = line of C:\TEMP\claude\lanes\v171\LEDGER.md; the plans and PS-LANES-240.tsv are in the same folder).
 # Owner = the team that maintains the script under test, by the owner field of its feature entries (features\entries) or the folder it tests; no person is named in the ledger.
-tests\autotest\run_encoding_guard.ps1	encoding guard: owner ruling, stays PowerShell (PLAN-240 D5)	ENGINE	754, 825, 854; PLAN-240 DOCSYNCNAT24 row; PS-LANES-240.tsv KEEP row

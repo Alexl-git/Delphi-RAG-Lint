@@ -49,7 +49,7 @@ const
 /// dispatcher) is the common deliberate pattern and is not reported.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
-/// <para>Calls: Default, DRagLint.V156.DFMR.Support.IsEventBinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+7 more)</para>
+/// <para>Calls: Default, DRagLint.V156.DFMR.Support.IsEventBinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent (+7 more)</para>
 /// <para>Returns: Found.ToArray</para>
 /// <seealso cref="DRagLint.V156.DFMR.Support.IsEventBinding"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>

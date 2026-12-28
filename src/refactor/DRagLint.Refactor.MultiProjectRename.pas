@@ -63,8 +63,8 @@ type
   /// <summary>One index whose files table holds the file being renamed.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.StaleEvidence (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.TagMismatch (DRagLint.Refactor.MultiProjectRename.pas) ? (+3 more)</para>
-  /// <para>Used in units: DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.CycleOwners.OtherProjectsOf (DRagLint.CLI.CycleOwners.pas) ?, DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.OwnerOf (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.TagMismatch (DRagLint.Refactor.MultiProjectRename.pas) ? (+4 more)</para>
+  /// <para>Used in units: DRagLint.CLI.CycleOwners, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameOwner = record
@@ -83,8 +83,8 @@ type
   /// <summary>The result of probing every configured index for one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.BlockReason (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanMultiProjectRename (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.CycleOwners.OtherProjectsOf (DRagLint.CLI.CycleOwners.pas) ?, [drag-lint]DRagLint.CLI.LintRun.PlanMultiOwnerNaming (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.BlockReason (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanMultiProjectRename (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.CycleOwners, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOwnerDiscovery = record
@@ -134,8 +134,8 @@ type
   /// Value type. In TMultiRenamePlan.Owners it describes the owner
   /// (RefCount 0); in TTargetPlan.Owners it also counts that owner's edits.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.CLI.AddRenameJson (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RenameIndexText (DRagLint.CLI.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerReports (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.CLI.LintRun.AddRenameJson (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.EmitRenamePlan (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.RenameIndexText (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.OwnerReports (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOwnerReport = record
@@ -168,8 +168,9 @@ type
   /// <remarks>
   /// Value type; owns nothing.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.AddRenameJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.NamingGateAlsoProjects (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.UnplannedTarget (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas) ?, [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.CLI.LintRun.AddRenameJson (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.EmitRenamePlan (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.PlanMultiOwnerNaming (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ResolveFixTiers (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.UnfixedReason (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.GuardPlansAtWrite (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.NamingGateAlsoProjects (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanGlobal (DRagLint.Refactor.MultiProjectRename.pas),
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.UnplannedTarget (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.FieldRepo.EventSync, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTargetPlan = record
@@ -193,8 +194,8 @@ type
   /// <summary>A rename plan for the naming findings of ONE file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.EmitRenamePlan (DRagLint.CLI.pas) ?, DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas) ?, DRagLint.Refactor.MultiProjectRename.PlanMultiProjectRename (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.LintRun.EmitRenamePlan (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.PlanMultiOwnerNaming (DRagLint.CLI.LintRun.pas) ?, DRagLint.Refactor.MultiProjectRename.PlanMultiProjectRename (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMultiRenamePlan = record
@@ -210,8 +211,8 @@ type
   /// <summary>The rename RenameAcrossOwners widens.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.RenameReach (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.MCP.Server, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.OtherVerbs.RenameReach (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.MCP.Server, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameOwnersRequest = record
@@ -238,8 +239,8 @@ type
   /// <summary>What RenameAcrossOwners found.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.FinishRename (DRagLint.CLI.pas) ?, DRagLint.CLI.RenameReach (DRagLint.CLI.pas) ?, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.CLI.OtherVerbs.RenameReach (DRagLint.CLI.OtherVerbs.pas) ?, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameReach = record
@@ -278,7 +279,7 @@ type
 /// DB read-only, closing it before the next. Not thread-safe only in so far as
 /// ResolvePlan is not; touches no shared state of its own.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.CycleOwners.OtherProjectsOf (DRagLint.CLI.CycleOwners.pas), DRagLint.CLI.LintRun.PlanMultiOwnerNaming (DRagLint.CLI.LintRun.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: Default, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.OwnerOf, DRagLint.Refactor.MultiProjectRename.UnindexedGateProject, DRagLint.Storage.FileMembership.DbMembership, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Move, System.Generics.Collections.TList.ToArray, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TOwnerDiscovery)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 71 lines (full implementation)</para>
@@ -392,7 +393,7 @@ function RefreshOwner(const AOwner: TRenameOwner; const AReindex: TFunc<string, 
 /// is unverified.</para>
 /// Pinned by tests\dltester\areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas (twin of the retired run_multi_project_rename.ps1).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.PlanMultiOwnerNaming (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.PlanMultiOwnerNaming (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.MultiProjectRename.BlockReason, DRagLint.Refactor.MultiProjectRename.FindingKey, DRagLint.Refactor.MultiProjectRename.OpenOwners, DRagLint.Refactor.MultiProjectRename.PlanGlobal, DRagLint.Refactor.MultiProjectRename.PlanLocal, DRagLint.Refactor.MultiProjectRename.UnplannedTarget, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0</para>
 /// <para>Returns: Default(TMultiRenamePlan)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.BlockReason"/>
@@ -419,7 +420,7 @@ function PlanMultiProjectRename(const ADiscovery: TOwnerDiscovery;
 /// AOwners.Reindex does. A file no other index owns returns AProof unchanged but for the sort. Raises nothing of its own;
 /// a store that cannot be opened is a refusal. Pinned by tests\autotest\run_rename_multiproject_gate.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RenameReach (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.RenameReach (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: Default, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Refactor.MultiProjectRename.DbKey, DRagLint.Refactor.MultiProjectRename.FindRenameOwners, DRagLint.Refactor.MultiProjectRename.ProjectReason, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.Refuse, DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner, IntToStr, ProveRename (+16 more)</para>
 /// <para>Returns: Default(TRenameReach)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 136 lines (full implementation)</para>
@@ -447,7 +448,7 @@ function RenameAcrossOwners(const AOwners: TRenameOwnersRequest; const AProof: T
 /// Pure but for FileExists on a .dpr owner's .dproj. A library owner never reaches an applied plan (it drops
 /// the target), so none is listed. Pinned by tests\autotest\run_v1511_RENAME_t09_gate.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Refactor.MultiProjectRename.ProjectReason, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.FileExists, System.SysUtils.LowerCase/1</para>
 /// <para>Mutates: ANotes (out)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.ProjectReason"/>
@@ -467,10 +468,9 @@ function NamingGateAlsoProjects(const APlans: TArray<TTargetPlan>; const APrimar
 /// <remarks>
 /// Reads only the file system. The same rule `rename --apply` uses (DRagLint.CLI.RenameGateProject).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.NamingFixGateProject (DRagLint.CLI.pas), DRagLint.CLI.PlanOneFileIndex (DRagLint.CLI.pas), DRagLint.CLI.ProjectFilesOfStore (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.PlanOneFileIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.NamingFixGateProject (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RenewHint.ProjectFilesOfStore (DRagLint.CLI.RenewHint.pas), DRagLint.CLI.RenewHint.RenewIndexArgs (DRagLint.CLI.RenewHint.pas)</para>
 /// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.FileExists, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''; Candidate</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
@@ -486,7 +486,7 @@ function ProjectOfDb(const ADbPath: string): string;
 /// <remarks>
 /// Pure. The IDE plugin parses these words.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RenameIndexText (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.RenameIndexText (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Returns: 'fresh'; 'reindexed'; 'stale'; 'unverified'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -542,7 +542,7 @@ function MergeEdits(const AParts: TArray<TArray<TTextEdit>>; const APreferredPat
 /// Reads the files the edits name (via FindStaleEdit); writes
 /// nothing. Pinned by DLTester DLT.T3s4.RenameOwnersHarness checks AW1-AW4.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.GuardRenameWrites (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.GuardRenameWrites (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Refactor.MultiProjectRename.FindStaleEdit, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Mutates: AEdits (out), ANotes (out)</para>
 /// <seealso cref="DRagLint.Refactor.MultiProjectRename.FindStaleEdit"/>

@@ -2018,9 +2018,9 @@ begin
   Result:= '';
   if Trim(AMarkdown) = '' then Exit;
   Lines:= AMarkdown.Split([#13, #10], TStringSplitOptions.ExcludeEmpty);
-  for i:= 0 to High(Lines) do
+  for var Item in Lines do
   begin
-    L:= Trim(Lines[i]);
+    L:= Trim(Item);
     if (Length(L) >= 2) and (Copy(L, 1, 2) = '# ') then
     begin
       Result:= Trim(Copy(L, 3, MaxInt));
