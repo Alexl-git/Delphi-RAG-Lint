@@ -513,6 +513,12 @@ function MentionsUnit(const ALine, AName: string): Boolean;
 var
   P, E: Integer;
   Low : string ;
+
+  function GoesOnAt(AIndex: Integer): Boolean;
+  begin
+    Result:= (AIndex >= 1) and (AIndex <= Length(ALine)) and (IsNameChar(ALine[AIndex]) or (ALine[AIndex] = '.'));
+  end;
+
 begin
   Result:= False;
   Low:= LowerCase(ALine);
@@ -520,8 +526,7 @@ begin
   while P > 0 do
   begin
     E:= P + Length(AName);
-    if ((P = 1) or (not (IsNameChar(ALine[P - 1]) or (ALine[P - 1] = '.')))) and
-       ((E > Length(ALine)) or (not (IsNameChar(ALine[E]) or (ALine[E] = '.')))) then
+    if not GoesOnAt(P - 1) and not GoesOnAt(E) then
       Exit(True);
     P:= Pos(LowerCase(AName), Low, P + 1);
   end;

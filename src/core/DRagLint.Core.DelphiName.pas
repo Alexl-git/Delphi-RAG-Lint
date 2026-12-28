@@ -163,6 +163,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.Character,
   DRagLint.Core.Encoding;
@@ -288,14 +289,22 @@ const
   SIGN_MASK   = #1;  { counts to nothing }
   NEVER_FOUND = '\A(?!)';
 
-{ Whether every character is in ASCII. }
+{ Whether every character is in ASCII; four characters at a time, for it runs before every search. }
 function IsPlainText(const AText: string): Boolean;
+const
+  STEP      = SizeOf(UInt64) div SizeOf(Char);
+  WIDE_BITS = UInt64($FF80FF80FF80FF80); { the bits an ASCII character does not have }
 begin
-  for var Ch: Char in AText do
-    if Ch > MAX_ASCII then Exit(False);
+  var Block: PUInt64:= PUInt64(PChar(AText));
+  for var I: Integer:= 1 to Length(AText) div STEP do
+  begin
+    if Block^ and WIDE_BITS <> 0 then Exit(False);
+    Inc(Block);
+  end;
+  for var I: Integer:= Length(AText) - Length(AText) mod STEP + 1 to Length(AText) do
+    if AText[I] > MAX_ASCII then Exit(False);
   Result:= True;
 end;
-
 { PCRE counts letters and digits of every alphabet to a word, but no sign (a currency sign, a combining mark), which the compiler takes in a
   name. A sign that touches no name (a bullet or a copyright sign in a comment) makes no difference.
   AMasked: the text with an ASCII character for each other one. A pattern that is not found in it as it is written is not in the text. }
@@ -303,7 +312,7 @@ function KindOfText(const AText: string; out AMasked: string): TNameText;
 
   function InWord(AIndex: Integer): Boolean;
   begin
-    Result:= (AIndex >= 1) and (AIndex <= Length(AText)) and IsNameChar(AText[AIndex]);
+    Result:= InRange(AIndex, 1, Length(AText)) and IsNameChar(AText[AIndex]);
   end;
 
 begin

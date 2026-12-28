@@ -69,7 +69,6 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils

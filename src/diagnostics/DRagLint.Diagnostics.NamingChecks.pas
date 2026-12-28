@@ -283,7 +283,7 @@ begin
   if (S = '') or (S[1] <> '(') then Exit;
   S:= Copy(S, 2, MaxInt);
   P:= 1;
-  while (P <= Length(S)) and ((IsNameChar(S[P]) or (S[P] = '.'))) do Inc(P);
+  while (P <= Length(S)) and (IsNameChar(S[P]) or (S[P] = '.')) do Inc(P);
   Result:= Copy(S, 1, P - 1);
   if Result.Contains('.') then Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
 end;

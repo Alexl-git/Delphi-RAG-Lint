@@ -6,7 +6,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.IOUtils
-  , System.RegularExpressions, DRagLint.Core.NameRegEx
+  , System.RegularExpressions
   , System.Generics.Collections
   , System.DateUtils
   , System.Win.Registry
@@ -259,6 +259,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.StudioEnv;
 
   { TCompileChecker }

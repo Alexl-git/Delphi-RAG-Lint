@@ -7,7 +7,7 @@ uses
   , System.Classes
   , System.IOUtils
   , System.Generics.Collections
-  , System.RegularExpressions, DRagLint.Core.NameRegEx
+  , System.RegularExpressions
   , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
@@ -1181,6 +1181,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }

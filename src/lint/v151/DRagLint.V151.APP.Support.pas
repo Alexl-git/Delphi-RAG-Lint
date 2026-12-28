@@ -13,7 +13,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.Generics.Collections
-  , System.RegularExpressions, DRagLint.Core.NameRegEx
+  , System.RegularExpressions
   , DRagLint.Core.Model
   , DRagLint.V151.Api  // TProgramConsoleProbe
   ;
@@ -611,6 +611,7 @@ function ProgramSrcHasConsole(const ASrc: TAppSrc; const ADproj, APlatform, ACon
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache, { InactiveText }
   System.IOUtils

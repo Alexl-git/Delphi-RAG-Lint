@@ -14,7 +14,7 @@ uses
   System.Generics.Collections,
   System.Character,
   TreeSitter,
-  System.RegularExpressions, DRagLint.Core.NameRegEx,
+  System.RegularExpressions,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.Analysis.Flow.Lattices, { TParamModeLookup (2.5 USEAFTERFREE25: MakeParamModeLookup)}
@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Analysis.Cfg,

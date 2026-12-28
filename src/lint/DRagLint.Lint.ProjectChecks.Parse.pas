@@ -12,7 +12,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.IOUtils
-  , System.RegularExpressions, DRagLint.Core.NameRegEx
+  , System.RegularExpressions
   , System.Generics.Collections
   , System.StrUtils
   ;
@@ -232,6 +232,7 @@ function ResolveUsedUnit(const AUnitName: string;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks;
 

@@ -883,7 +883,7 @@ begin
     // word boundary on both sides: not part of a longer identifier
     // (MyResult, Result2, ResultSet, ...).
     PrevOk:= (P = 1) or not IsNameChar(Low[P - 1]);
-    NextOk:= (P + 6 > Length(Low)) or not IsNameChar(Low[P + 6]);  // dl:ok magic-literal@36bb -- REVIEWED 2026-11-22 SLZ-S02: magic-literal 6 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+    NextOk:= (P + 6 > Length(Low)) or not IsNameChar(Low[P + 6]);  // dl:ok magic-literal@52db -- REVIEWED 2026-11-22 SLZ-S02: magic-literal 6 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
     if PrevOk and NextOk then
     begin
       // require ':=' immediately (tolerating spaces) after this 'result'.
