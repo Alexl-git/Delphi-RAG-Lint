@@ -124,7 +124,7 @@ begin
   FDb:= TPath.Combine(FWork, 'App.sqlite');
   FIndexExit:= TDLEngine.Run(['index', '--project', Dpr, '--db', FDb], FWork).ExitCode;
   FLintDb:= TT2c.Fired(TDLEngine.Run(['lint', FPas, '--db', FDb], FWork).StdOut, 'concat-in-loop');
-  FLintAll:= TT2c.Fired(TDLEngine.Run(['lint-all', '--db', FDb, '--rule', 'concat-in-loop'], FWork).StdOut, 'concat-in-loop');
+  FLintAll:= TT2c.Fired(TDLEngine.Run(['lint-all', '--db', FDb, '--json', '--rule', 'concat-in-loop'], FWork).StdOut, 'concat-in-loop');
   FNoStore:= TT2c.Fired(TDLEngine.Run(['lint', FPas], FWork).StdOut, 'concat-in-loop');
 
   var ParDir: string:= TPath.Combine(FWork, 'parity');
