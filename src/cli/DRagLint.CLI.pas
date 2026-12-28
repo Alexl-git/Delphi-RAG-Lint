@@ -3,7 +3,7 @@ unit DRagLint.CLI;
 interface
 
 /// <summary>Runs the command line and returns the process exit code. A run that
-/// would exit 0 exits 3 (FATAL EInOutError on stderr) when its stdout pipe was
+/// would exit 0 exits 3 (one plain sentence on stderr) when its stdout pipe was
 /// closed by the reader before the end, even if no write reported the failure;
 /// lsp and serve excepted (stdout is their transport).</summary>
 /// <returns><!-- drag-lint:auto -->Integer -- Observed: RunCommand(Command); EXIT_FATAL.</returns>
@@ -23,7 +23,7 @@ function Run: Integer;
 implementation
 
 uses
-  DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
+  DRagLint.CLI.ClosedPipe, DRagLint.Core.CmdArgs, DRagLint.CLI.JsonGuard   { 2.8 JSON28: under --json stdout is one document },
   DRagLint.CLI.JsonAnswers { 2.8 JSON28: --json aliases },
   DRagLint.CLI.DbArg { 2.8 ASK28: a --db that is not there },
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- context_body_token_cap, draglint_description, draglint_extractor_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
@@ -3158,10 +3158,8 @@ begin
   except
     on E: Exception do
     begin
-      { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30, PR #4 review).
-        `lint x.pas | head` with findings would otherwise exit 0, and a pipefail/CI
-        step would read a truncated run as a clean one. A reader that stops early
-        gets a nonzero exit by design. Pinned by DLTester DLT.T4as1.ClosedPipeKeepsExit3. }
+      { A reader that stops early (`| head`) is no fault of the engine: one sentence, nothing in the fatal log. The exit code stays 3, see EXIT_CLOSED_PIPE. }
+      if IsClosedPipe(E) then Exit(EndOnClosedPipe);
       { ErrOutput, NOT stdout. For `lsp` and `serve` stdout IS the JSON-RPC
         transport -- both branches above say so in as many words -- so the bare
         Writeln that used to be here injected the ONE line explaining the death
@@ -3230,28 +3228,7 @@ begin
   end; // try
 end; // function
 
-{ True when stdout is a pipe whose reader has closed it. Flushes Output first
-  (a failed flush is itself the answer), then probes with a ZERO-byte
-  WriteFile: on an open pipe it succeeds, on a closed one it fails with
-  ERROR_NO_DATA (232). A file or console stdout is never "closed". }
-function StdoutReaderGone: Boolean;
-var
-  Written: DWORD;
-  Probe: Byte;
-begin
-  try
-    Flush(Output);
-  except
-    on EInOutError do Exit(True);
-  end;
-  if GetFileType(TTextRec(Output).Handle) <> FILE_TYPE_PIPE then Exit(False);
-  Probe:= 0;
-  Result:= not WriteFile(TTextRec(Output).Handle, Probe, 0, Written, nil);
-end;
-
 function Run: Integer;
-const
-  EXIT_FATAL = 3; // the code of every top-level FATAL (dpr handler)
 var
   Command: string;
   Watch: IInterface;
@@ -3281,19 +3258,14 @@ begin
     Result:= EndReadWatch(Result); { 2.7 LOCK27: last, it may write to a stdout whose reader is gone }
     Result:= EndJsonGuard(Result); { 2.8 JSON28: after it -- the outer hold }
   end;
-  { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
-    no write FAILED: Windows can report a pending WriteFile on the pipe as fully
+  { A closed stdout pipe ends with 3 (owner ruling 2026-10-30), also when no write FAILED: Windows can report a pending WriteFile on the pipe as fully
     written although its reader closed the pipe meanwhile (v151: `rules` wrote
     16384 + 12174 bytes, the second "succeeded" after the reader read 64 chars
     and closed; 5671 bytes in its place fail with 109). With nothing written
     after it, no EInOutError ever fired and a truncated run exited 0. lsp and
     serve own stdout as their transport; a client that hangs up is their
     normal end, not a truncated run. }
-  if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then
-  begin
-    Writeln(ErrOutput, 'FATAL: EInOutError: I/O error ', ERROR_NO_DATA, ' (stdout was closed by its reader before the run ended)');
-    Result:= EXIT_FATAL;
-  end;
+  if (Result = 0) and not MatchText(Command, ['lsp', 'serve']) and StdoutReaderGone then Result:= EndOnClosedPipe;
 end;
 
 end.

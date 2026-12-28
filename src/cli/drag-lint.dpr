@@ -1166,6 +1166,7 @@ uses
   DRagLint.CLI.CallGraph in 'DRagLint.CLI.CallGraph.pas',
   DRagLint.CLI.Flow in 'DRagLint.CLI.Flow.pas',
   DRagLint.CLI.PathConditions in 'DRagLint.CLI.PathConditions.pas',
+  DRagLint.CLI.ClosedPipe in 'DRagLint.CLI.ClosedPipe.pas',
   DRagLint.CLI.GroupQuery in 'DRagLint.CLI.GroupQuery.pas',
   DRagLint.CLI.Wiring in 'DRagLint.CLI.Wiring.pas',
   DRagLint.CLI.Format in 'DRagLint.CLI.Format.pas',

@@ -51,6 +51,30 @@ type
     [TestCase('Dot', 'dot*[label="only when pCommand is cmdTableLoad"]', '*')]
     [TestCase('Json', 'json*"only_when": "only when pCommand is cmdTableLoad"', '*')]
     procedure TheCallTreePicturesNameTheCondition(const pFormat, pText: string);
+    /// <summary>`butterfly` marks the calls under a condition in both wings, in every format.</summary>
+    [Test]
+    [TestCase('TextCallers', 'text*uPipeServer.DispatchCommand [uPipeServer.pas:20] CONDITIONAL only when pCommand is cmdTableLoad', '*')]
+    [TestCase('TextCallees', 'text*uStockStore.TStockStore.WriteAudit CONDITIONAL only when FVerbose, and 1 more', '*')]
+    [TestCase('MermaidCallers', 'mermaid*uPipeServer_DispatchCommand -->|"only when pCommand is cmdTableLoad"', '*')]
+    [TestCase('MermaidCallees', 'mermaid*|"only when FVerbose, and 1 more', '*')]
+    [TestCase('DotCallers', 'dot*[label="only when pCommand is cmdTableLoad"]', '*')]
+    [TestCase('DotCallees', 'dot*[label="only when FVerbose, and 1 more', '*')]
+    [TestCase('JsonCallers', 'json*"only_when": "only when pCommand is cmdTableLoad"', '*')]
+    [TestCase('JsonCallees', 'json*"only_when": "only when FVerbose, and 1 more', '*')]
+    procedure TheButterflyNamesTheCondition(const pFormat, pText: string);
+    /// <summary>`callgraph` marks the calls under a condition, down and up, as text and as JSON; a call that always runs has no mark.</summary>
+    [Test]
+    [TestCase('Callees', 'callees|TStockStore.HandleTableLoad|uStockStore.TStockStore.WriteAudit CONDITIONAL only when FVerbose, and 1 more|uStockCache.AnswerFromCache CONDITIONAL', '|')]
+    [TestCase('Callers', 'callers|ReadValue|uStockStore.TStockStore.HandleTableLoad (cycle) CONDITIONAL only when not (AnswerFromCache(|uStockCache.AnswerFromCache CONDITIONAL', '|')]
+    [TestCase('CalleesJson', 'callees|TStockStore.HandleTableLoad|"only_when": "only when FVerbose, and 1 more|"only_when": ""|--json', '|')]
+    [TestCase('CallersJson', 'callers|ReadValue|"only_when": "only when not (AnswerFromCache(|"only_when": ""|--json', '|')]
+    procedure TheCallGraphNamesTheCondition(const pDirection, pRoutine, pMarked, pUnmarked, pFormat: string);
+    /// <summary>The MCP tool `shortest_path` gives the list `conditional` of `call-path --json`, with and without `run_time`, and an empty list for a path
+    /// that always runs.</summary>
+    [Test]
+    [TestCase('Calls', '')]
+    [TestCase('RunTime', 'run_time')]
+    procedure ShortestPathNamesTheCondition(const pOption: string);
   end;
 
 implementation
@@ -61,6 +85,9 @@ uses
   FireDAC.Comp.Client,
   FireDAC.Stan.Def,  // dl:ok unused-unit-in-uses -- registers FireDAC's definition classes
   FireDAC.Phys.SQLite,  // dl:ok unused-unit-in-uses -- registers the SQLite driver
+  DLT.Paths,
+  DLT.T4f.Common,
+  DLT.T4fs7.Common,
   DRagLint.Query.CallerWalk;
 
 const
@@ -167,6 +194,39 @@ begin
   if pFormat = 'json' then
     More:= ['--json'];
   Assert.Contains(Tree('ReadValue', More), pText);
+end;
+
+procedure TDLV311chartCallersTest.TheButterflyNamesTheCondition(const pFormat, pText: string);
+begin
+  Assert.Contains(FFx.Run(['butterfly', '--qname', 'TStockStore.HandleTableLoad', '--format', pFormat, '--db', FFx.At('bserver.sqlite')]), pText);
+end;
+
+procedure TDLV311chartCallersTest.TheCallGraphNamesTheCondition(const pDirection, pRoutine, pMarked, pUnmarked, pFormat: string);
+begin
+  var Args: TArray<string>:= ['callgraph', '--qname', pRoutine, '--direction', pDirection, '--depth', '2', '--db', FFx.At('bserver.sqlite')];
+  if pFormat <> '' then
+    Args:= Args + [pFormat];
+  var T: string:= FFx.Run(Args);
+  Assert.Contains(T, pMarked);
+  Assert.DoesNotContain(T, pUnmarked);
+  Assert.Contains(T, 'uStockCache.AnswerFromCache');
+end;
+
+procedure TDLV311chartCallersTest.ShortestPathNamesTheCondition(const pOption: string);
+const
+  FIRST = 2;
+  SECOND = 3;
+begin
+  var More: string:= if pOption = '' then '' else Format(',"%s":true', [pOption]);
+  var R: TT4fRpcResult:= TT4fRpc.McpSession(TDLPaths.EngineExe, FFx.Work, FFx.At('bserver.sqlite'), [TT4s7.InitLine,
+    TT4s7.CallLine(FIRST, 'shortest_path', '{"from":"HandleTableLoad","to":"RefillCache"' + More + '}'),
+    TT4s7.CallLine(SECOND, 'shortest_path', '{"from":"HandleTableLoad","to":"AnswerFromCache"' + More + '}')], []);
+  try
+    Assert.Contains(TT4s7.ToolText(R, FIRST), '"conditional":[{"from":"uStockCache.AnswerFromCache","to":"uStockCache.RefillCache","at":"uStockCache.pas:50","only_when":"only when not (');
+    Assert.Contains(TT4s7.ToolText(R, SECOND), '"conditional":[]');
+  finally
+    R.Free;
+  end;
 end;
 
 initialization

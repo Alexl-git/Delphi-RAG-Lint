@@ -34,6 +34,7 @@ uses
   System.IOUtils,
   System.JSON,
   Winapi.Windows,
+  DRagLint.CLI.ClosedPipe,
   DRagLint.Core.CliError;
 
 const
@@ -229,7 +230,8 @@ begin
   except
     on E: EInOutError do
     begin
-      Writeln(ErrOutput, 'FATAL: EInOutError: ', E.Message, ' (stdout was closed by its reader before the run ended)');
+      if IsClosedPipe(E) then Exit(EndOnClosedPipe);
+      Writeln(ErrOutput, 'FATAL: EInOutError: ', E.Message, ' (the answer could not be written to stdout)');
       Result:= EXIT_FATAL;
     end;
   end;
