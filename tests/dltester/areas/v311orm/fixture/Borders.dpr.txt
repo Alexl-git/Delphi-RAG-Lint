@@ -1,0 +1,678 @@
+program Borders;
+
+{ The border values of every column type of borders.sql: through the stream of the row, through the component stream, saved and loaded.
+  A value the column cannot hold must be refused, never stored as another one.
+  Borders.exe <fbclient.dll> <database file> <borders.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.TypInfo, System.Rtti, System.DateUtils, Data.FmtBcd, Data.SqlTimSt, Vcl.Graphics,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iNUMS, uNUMS, uNUMS_SERVER, iTEXTS, uTEXTS, uTEXTS_SERVER, iTIMES, uTIMES, uTIMES_SERVER, iRAWS, uRAWS, uRAWS_SERVER;
+
+type
+  TMake = reference to function: TComponent;
+  TFill = reference to procedure(const pRow: TComponent);
+  TStore = reference to function(const pRow: TComponent): Boolean;
+
+  { what a table needs: a new row, its service }
+  TTable = record
+    Name: string;
+    Make: TMake;
+    Dirty: TFill;
+    Save: TStore;
+    Load: TStore;
+  end;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+  Cases: Integer;
+  Key: Integer;
+
+procedure Report(const pStep, pProblem: string);
+begin
+  Inc(Cases);
+  if pProblem = '' then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pStep, ': ', pProblem);
+end;
+
+function Hex(const pBytes: TBytes): string;
+begin
+  Result:= Length(pBytes).ToString + ':';
+  for var B: Byte in pBytes do
+    Result:= Result + B.ToHexString(2);
+end;
+
+{ characters outside ASCII by their number, so the output does not depend on the code page of the console }
+function Shown(const pText: string): string;
+begin
+  Result:= '';
+  for var C: Char in Copy(pText, 1, 60) do
+    Result:= Result + (if (C >= ' ') and (C <= '~') then string(C) else '#' + Ord(C).ToHexString(4));
+  Result:= Format('%d<%s>', [Length(pText), Result]);
+end;
+
+function PictureText(pPicture: TPicture): string;
+begin
+  if (pPicture = nil) or (pPicture.Graphic = nil) or pPicture.Graphic.Empty then
+    Exit('none');
+  Result:= Format('%s %dx%d', [pPicture.Graphic.ClassName, pPicture.Width, pPicture.Height]);
+  if pPicture.Graphic is TBitmap then
+    for var Y: Integer:= 0 to pPicture.Height - 1 do
+      for var X: Integer:= 0 to pPicture.Width - 1 do
+        Result:= Result + ' ' + Integer(pPicture.Bitmap.Canvas.Pixels[X, Y]).ToHexString;
+end;
+
+function StreamText(pStream: TMemoryStream): string;
+var
+  Bytes: TBytes;
+begin
+  SetLength(Bytes, pStream.Size);
+  if Bytes <> nil then
+    Move(pStream.Memory^, Bytes[0], Length(Bytes));
+  Result:= Hex(Bytes);
+end;
+
+{ the exact value of a column as text }
+function ValueText(pRow: TObject; pProp: TRttiProperty): string;
+begin
+  var V: TValue:= pProp.GetValue(pRow);
+  if V.TypeInfo = TypeInfo(TBcd) then
+    Exit(BcdToStr(V.AsType<TBcd>, TFormatSettings.Invariant));
+  if V.TypeInfo = TypeInfo(TBytes) then
+    Exit(Hex(V.AsType<TBytes>));
+  if V.TypeInfo = TypeInfo(TSQLTimeStamp) then
+  begin
+    var S: TSQLTimeStamp:= V.AsType<TSQLTimeStamp>;
+    Exit(Format('%d-%d-%d %d:%d:%d.%d', [S.Year, S.Month, S.Day, S.Hour, S.Minute, S.Second, S.Fractions]));
+  end;
+  if V.TypeInfo = TypeInfo(TSQLTimeStampOffset) then
+  begin
+    var S: TSQLTimeStampOffset:= V.AsType<TSQLTimeStampOffset>;
+    Exit(Format('%d-%d-%d %d:%d:%d.%d %d:%d', [S.Year, S.Month, S.Day, S.Hour, S.Minute, S.Second, S.Fractions, S.TimeZoneHour, S.TimeZoneMinute]));
+  end;
+  case V.Kind of
+    { bit for bit: -0 and 0 and the last digit count }
+    tkFloat:
+      begin
+        var D: Double:= V.AsExtended;
+        Exit(FloatToStr(D, TFormatSettings.Invariant) + ' $' + PInt64(@D)^.ToHexString);
+      end;
+    tkClass:
+      begin
+        var O: TObject:= V.AsObject;
+        if O is TStrings then
+          Exit(TStrings(O).Text);
+        if O is TPicture then
+          Exit(PictureText(TPicture(O)));
+        if O is TMemoryStream then
+          Exit(StreamText(TMemoryStream(O)));
+        Exit(if O = nil then 'nil' else O.ClassName);
+      end;
+  end;
+  Result:= V.ToString;
+end;
+
+{ '' = all columns equal; pFixed: CHAR columns come back filled with blanks }
+function Differences(pExpected, pFound: TComponent; pFixed: Boolean): string;
+var
+  Context: TRttiContext;
+begin
+  Result:= '';
+  Context:= TRttiContext.Create;
+  var Count: Integer:= 0;
+  for var Prop: TRttiProperty in Context.GetType(pExpected.ClassType).GetProperties do
+  begin
+    if not SameText(Prop.Parent.Name, pExpected.ClassName) or not Prop.IsReadable then
+      Continue;
+    Inc(Count);
+    var A: string:= ValueText(pExpected, Prop);
+    var B: string:= ValueText(pFound, Prop);
+    if pFixed and (SameText(Prop.Name, 'ONE') or SameText(Prop.Name, 'TEN') or SameText(Prop.Name, 'WINFIXED')) then
+    begin
+      A:= A.TrimRight([' ']);
+      B:= B.TrimRight([' ']);
+    end;
+    if A <> B then
+      Result:= Result + Format(' [%s %s became %s]', [Prop.Name, Shown(A), Shown(B)]);
+  end;
+  if Count = 0 then
+    Result:= 'no column compared';
+end;
+
+function ThroughStream(const pTable: TTable; pRow: TComponent): string;
+var
+  Stream: TMemoryStream;
+  Outcome: TMicStreamResult;
+begin
+  var Target: TComponent:= pTable.Make();
+  pTable.Dirty(Target);
+  Stream:= TMemoryStream.Create;
+  try
+    Outcome:= (pRow as IMicObject).WriteTo(Stream);
+    if not Outcome.Ok then
+      Exit('WriteTo: ' + Outcome.Msg);
+    Stream.Position:= 0;
+    Outcome:= (Target as IMicObject).ReadFrom(Stream);
+    if not Outcome.Ok then
+      Exit('ReadFrom: ' + Outcome.Msg);
+    Result:= Differences(pRow, Target, False);
+    if Stream.Position <> Stream.Size then
+      Result:= Result + ' [bytes left over]';
+  finally
+    Stream.Free;
+  end;
+end;
+
+function ThroughComponent(const pTable: TTable; pRow: TComponent): string;
+var
+  Stream: TMemoryStream;
+begin
+  { a column with its default is not in the stream (as in a form file), so it is read into a new row }
+  var Target: TComponent:= pTable.Make();
+  Stream:= TMemoryStream.Create;
+  try
+    Stream.WriteComponent(pRow);
+    Stream.Position:= 0;
+    Stream.ReadComponent(Target);
+    Result:= Differences(pRow, Target, False);
+  finally
+    Stream.Free;
+  end;
+end;
+
+{ pSql: a condition the stored row must meet, so a value that is changed on the way in and back on the way out is found too }
+procedure Check(const pTable: TTable; const pName: string; const pFill: TFill; const pSql: string = '');
+begin
+  var Step: string:= pTable.Name + ' ' + pName;
+  try
+    Inc(Key);
+    var Row: TComponent:= pTable.Make();
+    pFill(Row);
+    SetOrdProp(Row, 'ID', Key);
+    Report(Step + ', stream', ThroughStream(pTable, Row));
+    Report(Step + ', component', ThroughComponent(pTable, Row));
+    if not pTable.Save(Row) then
+    begin
+      Report(Step + ', saved', Log.TakeLastError);
+      Exit;
+    end;
+    if pSql <> '' then
+      Report(Step + ', stored', if Connection.ExecSQLScalar(Format('SELECT COUNT(*) FROM %s WHERE ID = %d AND %s', [pTable.Name, Key, pSql])) = 1 then ''
+        else 'the row does not meet ' + pSql);
+    var Loaded: TComponent:= pTable.Make();
+    pTable.Dirty(Loaded);
+    SetOrdProp(Loaded, 'ID', Key);
+    Report(Step + ', loaded', if pTable.Load(Loaded) then Differences(Row, Loaded, True) else 'Load: ' + Log.TakeLastError);
+  except
+    on E: Exception do
+      Report(Step, E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+{ a value the column cannot hold: Save returns False or raises, and no row is stored }
+procedure RefuseOne(const pTable: TTable; const pName: string; const pFill: TFill);
+begin
+  var Step: string:= pTable.Name + ' ' + pName + ', refused';
+  Inc(Key);
+  var Row: TComponent:= pTable.Make();
+  try
+    pFill(Row);
+    SetOrdProp(Row, 'ID', Key);
+    if not pTable.Save(Row) then
+    begin
+      Report(Step, if Log.TakeLastError = '' then 'no reason given' else '');
+      Exit;
+    end;
+  except
+    on E: Exception do
+    begin
+      Report(Step, 'raised instead of False: ' + E.ClassName + ': ' + E.Message);
+      Exit;
+    end;
+  end;
+  var Loaded: TComponent:= pTable.Make();
+  SetOrdProp(Loaded, 'ID', Key);
+  pTable.Load(Loaded);
+  Report(Step, 'stored without an error:' + Differences(Row, Loaded, True));
+end;
+
+{ a refusal leaves the connection usable }
+procedure Refuse(const pTable: TTable; const pName: string; const pFill: TFill);
+begin
+  RefuseOne(pTable, pName, pFill);
+  Check(pTable, 'after ' + pName, pTable.Dirty);
+end;
+
+function Bcd(const pText: string): TBcd;
+begin
+  Result:= StrToBcd(pText, TFormatSettings.Invariant);
+end;
+
+function Pattern(pSize, pSeed: Integer): TBytes;
+begin
+  SetLength(Result, pSize);
+  for var I: Integer:= 0 to pSize - 1 do
+    Result[I]:= Byte(I * 7 + I div 256 + pSeed);
+end;
+
+function Stamp(pYear, pMonth, pDay, pHour, pMinute, pSecond, pFraction: Integer): TSQLTimeStamp;
+begin
+  Result:= Default(TSQLTimeStamp);
+  Result.Year:= pYear;
+  Result.Month:= pMonth;
+  Result.Day:= pDay;
+  Result.Hour:= pHour;
+  Result.Minute:= pMinute;
+  Result.Second:= pSecond;
+  Result.Fractions:= pFraction;
+end;
+
+function Zoned(const pStamp: TSQLTimeStamp; pHour, pMinute: Integer): TSQLTimeStampOffset;
+begin
+  Result:= Default(TSQLTimeStampOffset);
+  Result.Year:= pStamp.Year;
+  Result.Month:= pStamp.Month;
+  Result.Day:= pStamp.Day;
+  Result.Hour:= pStamp.Hour;
+  Result.Minute:= pStamp.Minute;
+  Result.Second:= pStamp.Second;
+  Result.Fractions:= pStamp.Fractions;
+  Result.TimeZoneHour:= pHour;
+  Result.TimeZoneMinute:= pMinute;
+end;
+
+{ the four tables; a row keeps one reference, so that a call of a service does not free it }
+function Nums: TTable;
+begin
+  Result.Name:= 'NUMS';
+  Result.Make:= function: TComponent begin Result:= TmcNUMS.Create(nil); (TmcNUMS(Result) as ImcNUMS)._AddRef; end;
+  Result.Dirty:= procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.SMALL:= 11; R.INT32:= 12; R.BIG:= 13; R.HUGE:= Bcd('14'); R.N42:= Bcd('1.5'); R.N92:= Bcd('1.6'); R.N182:= Bcd('1.7');
+      R.N1818:= Bcd('0.8'); R.N3838:= Bcd('0.9'); R.D380:= Bcd('20'); R.FLT:= 2.5; R.DBL:= 3.5; R.DF16:= Bcd('4.5'); R.DF34:= Bcd('5.5');
+      R.FLAG:= True;
+    end;
+  Result.Save:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcNUMS>:= TDataService_NUMS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Save(TmcNUMS(pRow));
+    end;
+  Result.Load:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcNUMS>:= TDataService_NUMS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Load(TmcNUMS(pRow));
+    end;
+end;
+
+function Texts: TTable;
+begin
+  Result.Name:= 'TEXTS';
+  Result.Make:= function: TComponent begin Result:= TmcTEXTS.Create(nil); (TmcTEXTS(Result) as ImcTEXTS)._AddRef; end;
+  Result.Dirty:= procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= 'x'; R.TEN:= 'xx'; R.SHORT:= 'y'; R.LONGEST:= 'yy'; R.WINTEXT:= 'w'; R.WINFIXED:= 'wf'; R.CYRTEXT:= 'c'; R.LATIN:= 'l';
+      R.PLAIN:= 'p'; R.MEMO.Text:= 'memo'; R.WINMEMO.Text:= 'winmemo';
+    end;
+  Result.Save:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcTEXTS>:= TDataService_TEXTS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Save(TmcTEXTS(pRow));
+    end;
+  Result.Load:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcTEXTS>:= TDataService_TEXTS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Load(TmcTEXTS(pRow));
+    end;
+end;
+
+function Times: TTable;
+begin
+  Result.Name:= 'TIMES';
+  Result.Make:= function: TComponent begin Result:= TmcTIMES.Create(nil); (TmcTIMES(Result) as ImcTIMES)._AddRef; end;
+  Result.Dirty:= procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(2001, 2, 3); R.AT_TIME:= EncodeTime(4, 5, 6, 0); R.AT_ZONE:= EncodeTime(7, 8, 9, 0);
+      R.STAMP:= Stamp(2002, 3, 4, 5, 6, 7, 0); R.STAMP_ZONE:= Zoned(Stamp(2003, 4, 5, 6, 7, 8, 0), 1, 0);
+    end;
+  Result.Save:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcTIMES>:= TDataService_TIMES_SERVER.Create(Storage, LogRef);
+      Result:= Service.Save(TmcTIMES(pRow));
+    end;
+  Result.Load:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcTIMES>:= TDataService_TIMES_SERVER.Create(Storage, LogRef);
+      Result:= Service.Load(TmcTIMES(pRow));
+    end;
+end;
+
+procedure PutBytes(pStream: TMemoryStream; const pBytes: TBytes);
+begin
+  pStream.Size:= 0;
+  if pBytes <> nil then
+    pStream.WriteBuffer(pBytes[0], Length(pBytes));
+  pStream.Position:= 0;
+end;
+
+procedure PutPicture(pPicture: TPicture; pWidth, pHeight: Integer);
+begin
+  var Image: TBitmap:= TBitmap.Create;
+  try
+    Image.PixelFormat:= pf24bit;
+    Image.SetSize(pWidth, pHeight);
+    Image.Canvas.Pixels[0, 0]:= $00336699;
+    Image.Canvas.Pixels[pWidth - 1, pHeight - 1]:= $00FFFFFE;
+    pPicture.Assign(Image);
+  finally
+    Image.Free;
+  end;
+end;
+
+function Raws: TTable;
+begin
+  Result.Name:= 'RAWS';
+  Result.Make:= function: TComponent begin Result:= TmcRAWS.Create(nil); (TmcRAWS(Result) as ImcRAWS)._AddRef; end;
+  Result.Dirty:= procedure(const pRow: TComponent)
+    begin
+      var R: TmcRAWS:= TmcRAWS(pRow);
+      R.ONE:= 99; R.EIGHT:= Pattern(8, 90); R.SEAL:= Pattern(5, 91); R.MANY:= Pattern(50, 92); PutBytes(R.FILE_DATA, Pattern(60, 93));
+      PutPicture(R.PICTURE, 2, 1);
+    end;
+  Result.Save:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcRAWS>:= TDataService_RAWS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Save(TmcRAWS(pRow));
+    end;
+  Result.Load:= function(const pRow: TComponent): Boolean
+    begin
+      var Service: IDataService<ImcRAWS>:= TDataService_RAWS_SERVER.Create(Storage, LogRef);
+      Result:= Service.Load(TmcRAWS(pRow));
+    end;
+end;
+
+procedure CheckNums;
+begin
+  Check(Nums, 'untouched', procedure(const pRow: TComponent) begin end);
+  Check(Nums, 'zero', procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.SMALL:= 0; R.INT32:= 0; R.BIG:= 0; R.FLT:= 0; R.DBL:= 0; R.FLAG:= False;
+      R.HUGE:= Bcd('0'); R.N42:= Bcd('0'); R.D380:= Bcd('0'); R.DF16:= Bcd('0'); R.DF34:= Bcd('0');
+    end, 'SMALL = 0 AND DBL = 0 AND FLAG = FALSE');
+  Check(Nums, 'largest', procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.SMALL:= High(SmallInt); R.INT32:= High(Integer); R.BIG:= High(Int64); R.HUGE:= Bcd('170141183460469231731687303715884105727');
+      R.N42:= Bcd('327.67'); R.N92:= Bcd('21474836.47'); R.N182:= Bcd('92233720368547758.07'); R.N1818:= Bcd('9.223372036854775807');
+      R.N3838:= Bcd('1.70141183460469231731687303715884105727'); R.D380:= Bcd('99999999999999999999999999999999999999');
+      R.FLT:= 3.4028234663852886e38; R.DBL:= 1.7976931348623157e308; R.DF16:= Bcd('9999999999999999'); R.DF34:= Bcd('9999999999999999999999999999999999');
+      R.FLAG:= True;
+    end, 'SMALL = 32767 AND INT32 = 2147483647 AND BIG = 9223372036854775807 AND HUGE = 170141183460469231731687303715884105727 AND N42 = 327.67 ' +
+    'AND N92 = 21474836.47 AND N182 = 92233720368547758.07 AND N1818 = 9.223372036854775807 AND D380 = 99999999999999999999999999999999999999 AND FLAG = TRUE');
+  Check(Nums, 'smallest', procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.SMALL:= Low(SmallInt); R.INT32:= Low(Integer); R.BIG:= Low(Int64); R.HUGE:= Bcd('-170141183460469231731687303715884105728');
+      R.N42:= Bcd('-327.68'); R.N92:= Bcd('-21474836.48'); R.N182:= Bcd('-92233720368547758.08'); R.N1818:= Bcd('-9.223372036854775808');
+      R.N3838:= Bcd('-1.70141183460469231731687303715884105728'); R.D380:= Bcd('-99999999999999999999999999999999999999');
+      R.FLT:= -3.4028234663852886e38; R.DBL:= -1.7976931348623157e308; R.DF16:= Bcd('-9999999999999999'); R.DF34:= Bcd('-9999999999999999999999999999999999');
+    end, 'SMALL = -32768 AND INT32 = -2147483648 AND BIG = -9223372036854775807 - 1 AND N42 = -327.68 AND N182 = -92233720368547758.08');
+  Check(Nums, 'next to zero', procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.SMALL:= -1; R.INT32:= -1; R.BIG:= -1; R.HUGE:= Bcd('-1'); R.N42:= Bcd('-0.01'); R.N92:= Bcd('0.01'); R.N182:= Bcd('-0.01');
+      R.N1818:= Bcd('0.000000000000000001'); R.N3838:= Bcd('0.00000000000000000000000000000000000001'); R.D380:= Bcd('-1');
+      R.FLT:= 1.1754943508222875e-38; R.DBL:= 2.2250738585072014e-308; R.DF16:= Bcd('0.000000000000001'); R.DF34:= Bcd('-0.00000000000000000000000000000001');
+    end, 'SMALL = -1 AND HUGE = -1 AND N42 = -0.01 AND N1818 = 0.000000000000000001 AND N3838 = 0.00000000000000000000000000000000000001');
+  Check(Nums, 'fractions', procedure(const pRow: TComponent)
+    begin
+      var R: TmcNUMS:= TmcNUMS(pRow);
+      R.N42:= Bcd('0.10'); R.N92:= Bcd('1234567.89'); R.N182:= Bcd('9007199254740993.01'); R.N1818:= Bcd('0.123456789012345678');
+      R.N3838:= Bcd('0.12345678901234567890123456789012345678'); R.D380:= Bcd('12345678901234567890123456789012345678'); R.FLT:= 0.5; R.DBL:= 0.1;
+      R.DF16:= Bcd('1.234567890123456'); R.DF34:= Bcd('1.234567890123456789012345678901234'); R.BIG:= 9007199254740993;
+    end, 'N182 = 9007199254740993.01 AND N1818 = 0.123456789012345678 AND N3838 = 0.12345678901234567890123456789012345678 AND BIG = 9007199254740993');
+  Refuse(Nums, 'SMALLINT + 1', procedure(const pRow: TComponent) begin TmcNUMS(pRow).SMALL:= High(SmallInt) + 1; end);
+  Refuse(Nums, 'SMALLINT - 1', procedure(const pRow: TComponent) begin TmcNUMS(pRow).SMALL:= Low(SmallInt) - 1; end);
+  Refuse(Nums, 'INT128 + 1', procedure(const pRow: TComponent) begin TmcNUMS(pRow).HUGE:= Bcd('170141183460469231731687303715884105728'); end);
+  Refuse(Nums, 'NUMERIC(4,2) too large', procedure(const pRow: TComponent) begin TmcNUMS(pRow).N42:= Bcd('327.68'); end);
+  Refuse(Nums, 'NUMERIC(9,2) too large', procedure(const pRow: TComponent) begin TmcNUMS(pRow).N92:= Bcd('21474836.48'); end);
+  Refuse(Nums, 'NUMERIC(18,2) too large', procedure(const pRow: TComponent) begin TmcNUMS(pRow).N182:= Bcd('92233720368547758.08'); end);
+  Refuse(Nums, 'FLOAT too large', procedure(const pRow: TComponent) begin TmcNUMS(pRow).FLT:= 1e39; end);
+end;
+
+{ a number written by SQL, as another program may have stored it: Load gives pWant, '' = Load must fail }
+procedure CheckStored(const pColumn, pSql, pWant: string);
+begin
+  Inc(Key);
+  var Step: string:= Format('NUMS %s = %s', [pColumn, pSql]);
+  Connection.ExecSQL(Format('INSERT INTO NUMS (ID, %s) VALUES (%d, %s)', [pColumn, Key, pSql]));
+  var Table: TTable:= Nums;
+  var Row: TComponent:= Table.Make();
+  Table.Dirty(Row);
+  SetOrdProp(Row, 'ID', Key);
+  var Found: string:= 'Load failed';
+  if Table.Load(Row) then
+  begin
+    var Context: TRttiContext:= TRttiContext.Create;
+    Found:= ValueText(Row, Context.GetType(Row.ClassType).GetProperty(pColumn));
+  end;
+  Report(Step, if Found = (if pWant = '' then 'Load failed' else pWant) then '' else Found);
+end;
+
+{ a number with more digits behind the point than the column has is rounded as Firebird rounds it }
+procedure CheckRounded(const pValue, pWant: string);
+begin
+  Inc(Key);
+  var Table: TTable:= Nums;
+  var Row: TComponent:= Table.Make();
+  TmcNUMS(Row).N42:= Bcd(pValue);
+  TmcNUMS(Row).N1818:= Bcd(pValue + '0000000000000000004');
+  SetOrdProp(Row, 'ID', Key);
+  Report('NUMS rounded ' + pValue, if not Table.Save(Row) then Log.TakeLastError else
+    if Connection.ExecSQLScalar(Format('SELECT COUNT(*) FROM NUMS WHERE ID = %d AND N42 = %s AND N42 = CAST(%s AS NUMERIC(4,2)) AND N1818 = %s', [Key, pWant, pValue, pValue])) = 1 then '' else 'not ' + pWant);
+end;
+
+procedure CheckForeignNumbers;
+begin
+  CheckStored('DF16', '1E-7', '0.0000001');
+  CheckStored('DF16', '-2.5E-10', '-0.00000000025');
+  CheckStored('DF16', '1E+3', '1000');
+  CheckStored('DF16', '0E-8', '0');
+  CheckStored('DF16', '12.50', '12.5');
+  CheckStored('DF16', 'NULL', '0');
+  CheckStored('DF34', '1.234567890123456789012345678901234E+40', '12345678901234567890123456789012340000000');
+  CheckStored('DF34', '1.5E-59', '0.' + StringOfChar('0', 58) + '15');
+  CheckStored('DF34', '9.9E+59', '99' + StringOfChar('0', 58));
+  CheckStored('DF34', '1E-61', '');
+  CheckStored('DF34', '1E-6000', '');
+  CheckStored('DF34', '-1E+6000', '');
+  CheckStored('HUGE', '-170141183460469231731687303715884105728', '-170141183460469231731687303715884105728');
+  CheckRounded('1.234', '1.23');
+  CheckRounded('1.235', '1.24');
+  CheckRounded('-1.235', '-1.24');
+  CheckRounded('-1.2349', '-1.23');
+  Refuse(Nums, 'NUMERIC(4,2) rounds above', procedure(const pRow: TComponent) begin TmcNUMS(pRow).N42:= Bcd('327.675'); end);
+end;
+
+const
+  CYRILLIC = #$0416#$0443#$043A;
+  MIXED = CYRILLIC + ' '#$20AC' '#$4E2D#$6587' '#$D83D#$DCE6;
+  LETTERS = #$00C4#$00F6#$00DF#$00E9;
+
+{ every character from pFrom to pTo that TEncoding pCodePage has }
+function CodePageText(pCodePage: Integer): string;
+var
+  Bytes: TBytes;
+begin
+  Bytes:= Pattern(0, 0);
+  for var B: Integer:= $C0 to $EF do
+    Bytes:= Bytes + [Byte(B)];
+  var Encoding: TEncoding:= TEncoding.GetEncoding(pCodePage);
+  try
+    Result:= Encoding.GetString(Bytes);
+  finally
+    Encoding.Free;
+  end;
+end;
+
+procedure CheckTexts;
+begin
+  Check(Texts, 'untouched', procedure(const pRow: TComponent) begin end);
+  Check(Texts, 'empty', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= ''; R.TEN:= ''; R.SHORT:= ''; R.LONGEST:= ''; R.WINTEXT:= ''; R.WINFIXED:= ''; R.CYRTEXT:= ''; R.LATIN:= ''; R.PLAIN:= '';
+      R.MEMO.Clear; R.WINMEMO.Clear;
+    end);
+  Check(Texts, 'blanks', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.SHORT:= ' '; R.LONGEST:= '  two before and two behind  '; R.WINTEXT:= ' '; R.CYRTEXT:= 'x '; R.LATIN:= #9'tab'#9; R.PLAIN:= 'line'#13#10'line'#10'line';
+      R.MEMO.Text:= '  a  '#13#10'  '#13#10; R.WINMEMO.Text:= #13#10#13#10;
+    end, 'SHORT = '' '' AND CHAR_LENGTH(SHORT) = 1 AND CHAR_LENGTH(LONGEST) = 29');
+  Check(Texts, 'quotes', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= ''''; R.TEN:= '''''"";:a&!'; R.LONGEST:= 'O''Neil "x" ; -- :p &m !v {n} \ %s'; R.MEMO.Text:= 'O''Neil :p &m'; R.PLAIN:= ':ID';
+    end, 'PLAIN = '':ID''');
+  Check(Texts, 'longest', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= 'Z'; R.TEN:= '0123456789'; R.SHORT:= 'Z'; R.LONGEST:= StringOfChar('L', 8191); R.WINTEXT:= StringOfChar('W', 50); R.WINFIXED:= '12345';
+      R.CYRTEXT:= StringOfChar('C', 50); R.LATIN:= StringOfChar('L', 50); R.PLAIN:= StringOfChar('P', 50);
+      R.MEMO.Text:= StringOfChar('m', 2000000); R.WINMEMO.Text:= StringOfChar('w', 70000);
+    end, 'CHAR_LENGTH(LONGEST) = 8191 AND CHAR_LENGTH(PLAIN) = 50');
+  Check(Texts, 'longest, foreign', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= #$4E2D; R.TEN:= StringOfChar(#$4E2D, 10); R.SHORT:= #$20AC; R.LONGEST:= StringOfChar(#$4E2D, 8191); R.WINTEXT:= StringOfChar(#$20AC, 50);
+      R.WINFIXED:= StringOfChar(#$00DF, 5); R.CYRTEXT:= StringOfChar(#$0416, 50); R.LATIN:= StringOfChar(#$00FF, 50);
+      R.MEMO.Text:= StringOfChar(#$4E2D, 70000); R.WINMEMO.Text:= StringOfChar(#$20AC, 70000);
+    end, 'CHAR_LENGTH(LONGEST) = 8191 AND CHAR_LENGTH(TEN) = 10 AND CHAR_LENGTH(CYRTEXT) = 50');
+  Check(Texts, 'pairs', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      { one character, two UTF-16 units }
+      R.ONE:= #$D83D#$DCE6; R.SHORT:= #$D83D#$DCE6; R.TEN:= #$D83D#$DCE6#$D83D#$DCE6; R.LONGEST:= MIXED; R.MEMO.Text:= MIXED + sLineBreak + MIXED;
+    end, 'CHAR_LENGTH(SHORT) = 1');
+  Check(Texts, 'code pages', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.WINTEXT:= CodePageText(1252); R.CYRTEXT:= CodePageText(1251); R.LATIN:= CodePageText(28591); R.WINMEMO.Text:= LETTERS + #$20AC; R.WINFIXED:= LETTERS;
+    end, 'CYRTEXT STARTING WITH _UTF8 x''D090D091''');
+  Refuse(Texts, 'CHAR(1) two', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).ONE:= 'AB'; end);
+  Refuse(Texts, 'VARCHAR(1) two', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).SHORT:= 'AB'; end);
+  Refuse(Texts, 'VARCHAR(8191) one more', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).LONGEST:= StringOfChar('L', 8192); end);
+  Refuse(Texts, 'WIN1252 one more', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).WINTEXT:= StringOfChar('L', 51); end);
+  Refuse(Texts, 'WIN1252 Cyrillic', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).WINTEXT:= CYRILLIC; end);
+  Refuse(Texts, 'ASCII sharp s', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).PLAIN:= LETTERS; end);
+  Refuse(Texts, 'WIN1252 memo Cyrillic', procedure(const pRow: TComponent) begin TmcTEXTS(pRow).WINMEMO.Text:= CYRILLIC; end);
+end;
+
+procedure CheckTimes;
+begin
+  Check(Times, 'untouched', procedure(const pRow: TComponent) begin end);
+  Check(Times, 'first', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(1, 1, 1); R.AT_TIME:= 0; R.AT_ZONE:= 0; R.STAMP:= Stamp(1, 1, 1, 0, 0, 0, 0); R.STAMP_ZONE:= Zoned(Stamp(1, 1, 2, 0, 0, 0, 0), 0, 0);
+    end, 'DAY_ON = DATE ''0001-01-01'' AND STAMP = TIMESTAMP ''0001-01-01 00:00''');
+  Check(Times, 'last', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(9999, 12, 31); R.AT_TIME:= EncodeTime(23, 59, 59, 999); R.AT_ZONE:= EncodeTime(23, 59, 59, 999);
+      R.STAMP:= Stamp(9999, 12, 31, 23, 59, 59, 999); R.STAMP_ZONE:= Zoned(Stamp(9999, 12, 30, 23, 59, 59, 999), 14, 0);
+    end, 'DAY_ON = DATE ''9999-12-31'' AND AT_TIME = TIME ''23:59:59.999'' AND STAMP = TIMESTAMP ''9999-12-31 23:59:59.999''');
+  Check(Times, 'day zero', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(1899, 12, 30); R.STAMP:= Stamp(1899, 12, 30, 0, 0, 0, 0); R.STAMP_ZONE:= Zoned(Stamp(1899, 12, 30, 0, 0, 0, 0), 0, 0);
+    end, 'DAY_ON = DATE ''1899-12-30'' AND STAMP = TIMESTAMP ''1899-12-30 00:00''');
+  Check(Times, 'before day zero', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(1899, 12, 29); R.STAMP:= Stamp(1899, 12, 29, 18, 30, 15, 250); R.STAMP_ZONE:= Zoned(Stamp(1850, 7, 4, 18, 30, 15, 250), -5, 30);
+    end, 'DAY_ON = DATE ''1899-12-29'' AND STAMP = TIMESTAMP ''1899-12-29 18:30:15.250''');
+  Check(Times, 'leap day, zone below UTC', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTIMES:= TmcTIMES(pRow);
+      R.DAY_ON:= EncodeDate(2000, 2, 29); R.AT_TIME:= EncodeTime(0, 0, 0, 1); R.AT_ZONE:= EncodeTime(12, 0, 0, 1); R.STAMP:= Stamp(2000, 2, 29, 12, 0, 0, 1);
+      R.STAMP_ZONE:= Zoned(Stamp(2000, 2, 29, 23, 59, 59, 1), -5, 30);
+    end, 'AT_TIME = TIME ''00:00:00.001'' AND STAMP = TIMESTAMP ''2000-02-29 12:00:00.001'' AND STAMP_ZONE = TIMESTAMP ''2000-02-29 23:59:59.001 -05:30''');
+  Check(Times, 'zone above UTC', procedure(const pRow: TComponent)
+    begin
+      TmcTIMES(pRow).STAMP_ZONE:= Zoned(Stamp(2026, 3, 29, 2, 30, 0, 0), 5, 45);
+    end, 'STAMP_ZONE = TIMESTAMP ''2026-03-29 02:30:00 +05:45''');
+  Refuse(Times, '30 February', procedure(const pRow: TComponent) begin TmcTIMES(pRow).STAMP:= Stamp(2026, 2, 30, 0, 0, 0, 0); end);
+end;
+
+procedure CheckRaws;
+begin
+  Check(Raws, 'untouched but the fixed one', procedure(const pRow: TComponent) begin TmcRAWS(pRow).EIGHT:= Pattern(8, 0); end);
+  Check(Raws, 'zero bytes', procedure(const pRow: TComponent)
+    begin
+      var R: TmcRAWS:= TmcRAWS(pRow);
+      R.ONE:= 0; R.EIGHT:= TBytes.Create(0, 0, 0, 0, 0, 0, 0, 0); R.SEAL:= TBytes.Create(0); R.MANY:= TBytes.Create(0, 0); PutBytes(R.FILE_DATA, TBytes.Create(0));
+      PutPicture(R.PICTURE, 1, 1);
+    end, 'EIGHT = x''0000000000000000'' AND OCTET_LENGTH(SEAL) = 1 AND OCTET_LENGTH(MANY) = 2 AND OCTET_LENGTH(FILE_DATA) = 1');
+  Check(Raws, 'longest', procedure(const pRow: TComponent)
+    begin
+      var R: TmcRAWS:= TmcRAWS(pRow);
+      R.ONE:= 255; R.EIGHT:= TBytes.Create(255, 254, 128, 127, 32, 10, 13, 0); R.SEAL:= Pattern(8, 200); R.MANY:= Pattern(32000, 3);
+      PutBytes(R.FILE_DATA, Pattern(5000000, 4)); PutPicture(R.PICTURE, 640, 3);
+    end, 'OCTET_LENGTH(MANY) = 32000 AND OCTET_LENGTH(FILE_DATA) = 5000000 AND EIGHT = x''FFFE807F200A0D00''');
+  Check(Raws, 'blank at the end', procedure(const pRow: TComponent)
+    begin
+      var R: TmcRAWS:= TmcRAWS(pRow);
+      R.ONE:= 32; R.EIGHT:= TBytes.Create(1, 2, 3, 4, 5, 32, 32, 32); R.SEAL:= TBytes.Create(32, 32); R.MANY:= TBytes.Create(65, 32, 0, 32);
+    end, 'OCTET_LENGTH(SEAL) = 2 AND OCTET_LENGTH(MANY) = 4');
+  Refuse(Raws, 'BINARY(8) nine', procedure(const pRow: TComponent) begin TmcRAWS(pRow).EIGHT:= Pattern(9, 1); end);
+  Refuse(Raws, 'VARBINARY(8) nine', procedure(const pRow: TComponent) begin TmcRAWS(pRow).EIGHT:= Pattern(8, 0); TmcRAWS(pRow).SEAL:= Pattern(9, 1); end);
+end;
+
+begin
+  try
+    { a decimal comma and another date order must not matter }
+    FormatSettings:= TFormatSettings.Create('de-DE');
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    Connection.ExecSQL('SET BIND OF DECFLOAT TO DECFLOAT');
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckNums;
+    CheckForeignNumbers;
+    CheckTexts;
+    CheckTimes;
+    CheckRaws;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Report('program', E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(Cases, ' checks, ', Failures, ' failed');
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.
