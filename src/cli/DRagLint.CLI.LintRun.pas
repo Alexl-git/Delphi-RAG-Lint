@@ -623,6 +623,20 @@ begin
     end;
 end;
 
+function FixRuleRefused(const AArgs: TArgs): Boolean;
+begin
+  if AArgs.FixRule = '' then Exit(False);
+  if AArgs.FixRule.Contains(',') then
+  begin
+    Writeln(ErrOutput, Format('ERROR: %0:s: --fix-rule takes one rule, not the list "%1:s". For several rules: %0:s ... --rule %1:s --fix', [AArgs.Command, AArgs.FixRule]));
+    Exit(True);
+  end;
+  for var RI: TRuleInfo in DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog(AArgs.RulesDir, '') do
+    if SameText(RI.Id, AArgs.FixRule) then Exit(False);
+  Writeln(ErrOutput, Format('ERROR: %s: --fix-rule: unknown rule "%s". "drag-lint rules" lists all of them.', [AArgs.Command, AArgs.FixRule]));
+  Result:= True;
+end;
+
 function LintRuleArgAnswered(const AArgs: TArgs; AProjectOnly: Boolean; out AExit: Integer): Boolean;
 const
   PROJECT_LEVEL_RULES: array[0..1] of string = ('unit-not-in-dpr', UNIT_NOT_IN_LIBRARY_RULE_ID);
@@ -3156,8 +3170,11 @@ begin
     if ContainsText(pFinding.Message, '"' + Id + '"') then Exit(True);
 end;
 
+const
+  CAPTURE_ALL = '*';
+
 var
-  GCaptureRule: string; { FindingsOfRule: the rule whose findings FinalizeAndOutput hands over; '' = no such run }
+  GCaptureRule: string; { FindingsOfRule: the rule (CAPTURE_ALL: every one) whose findings FinalizeAndOutput hands over; '' = no such run }
   GCaptured   : TRuleFindings;
 
 function FindingsOfRule(const AArgs: TArgs; const AFile, ARule: string): TRuleFindings;
@@ -3184,6 +3201,43 @@ begin
   Result:= GCaptured;
   { the rules of a form file run in lint-all only }
   if (Length(Result.Findings) = 0) and MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Result.Judged:= False;
+end;
+
+{ The unit of a form file, '' when AFile is none or has none. }
+function UnitOfFormFile(const AFile: string): string;
+begin
+  Result:= '';
+  if not MatchText(ExtractFileExt(AFile), ['.dfm', '.fmx']) then Exit;
+  var UnitFile: string:= ChangeFileExt(AFile, '.pas');
+  if TFile.Exists(UnitFile) then Result:= UnitFile;
+end;
+
+{ The rules of a form run with its unit: what they report for the form file itself, without AKnown (found in the form file already). }
+function FormFindingsOfUnit(const AArgs: TArgs; const AForm, AUnit: string; const AKnown: TArray<TLintFinding>): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var Run: TArgs:= AArgs;
+  Run.Path:= AUnit;
+  Run.InFile:= '';
+  Run.Quiet:= True;
+  Run.VerifyEdits:= False;
+  Run.CompileGate:= False;
+  GCaptured:= Default(TRuleFindings);
+  var Outer: string:= GCaptureRule;
+  GCaptureRule:= CAPTURE_ALL;
+  try
+    if DoLint(Run) <> 0 then Exit;
+  finally
+    GCaptureRule:= Outer;
+  end;
+  for var F: TLintFinding in GCaptured.Findings do
+    if SameText(ExpandFileName(F.FilePath), ExpandFileName(AForm)) then
+    begin
+      var Known: Boolean:= False;
+      for var K: TLintFinding in AKnown do
+        Known:= Known or ((K.StartLine = F.StartLine) and (K.StartCol = F.StartCol) and SameText(K.RuleId, F.RuleId));
+      if not Known then Result:= Result + [F];
+    end;
 end;
 
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
@@ -3272,7 +3326,7 @@ begin
   begin
     GCaptured.Findings:= nil;
     for F in AFindings do
-      if SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
+      if (GCaptureRule = CAPTURE_ALL) or SameText(F.RuleId, GCaptureRule) then GCaptured.Findings:= GCaptured.Findings + [F];
     GCaptured.Judged:= not MatchText(GCaptureRule, AUnjudgedRules);
     Exit(0);
   end;
@@ -5777,7 +5831,7 @@ begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
   BeginIndexRules;
-  if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if FixRuleRefused(AArgs) or not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.ChangedSince <> '' then
   begin
     Writeln(ErrOutput, 'ERROR: lint: --changed-since is a flag of lint-all; lint reports the whole file. Nothing was answered.');
@@ -7066,6 +7120,11 @@ begin
       if (Pos(EffPath, Findings[SiI].Message) > 0) then
         Findings[SiI].Message:= StringReplace(Findings[SiI].Message, EffPath, StandInLogical, [rfReplaceAll]);
     end;
+
+  var FormUnit: string:= if StandInLogical = '' then UnitOfFormFile(EffPath) else '';
+  if (FormUnit <> '') and AArgs.Fix then
+    Writeln(ErrOutput, 'drag-lint: note: the rules of a form run with its unit; to repair their findings: lint ', FormUnit, ' --fix')
+  else if FormUnit <> '' then Findings:= Findings + FormFindingsOfUnit(AArgs, EffPath, FormUnit, Findings);
 
   { See the argument's comment below for why a stand-in run withholds this. }
   var MarkerScanSet: TArray<string>:= ScannedFiles;
@@ -8519,7 +8578,7 @@ begin
   var BudgetScope: IInterface:= RuleBudgetExplicitOnlyScope;  // dl:ok write-only-local@5450 -- REVIEWED 2026-12-23 NONDET25: scope guard, released at the end of the routine to restore the budget mode; never meant to be read
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
-  if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
+  if FixRuleRefused(AArgs) or RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
   BeginIndexRules;
   { wave 148 RO: an unknown --rule id was a silent empty report here (lint and lint-project already refuse it). }
   if AArgs.Rule <> '' then

@@ -1879,6 +1879,13 @@ function OpenGateStandDown(const pVerb, pDb: string): Boolean;
 begin
   Result:= False;
   if (GStandDown <> nil) or not ControlChannelEnabledFor(pVerb) then Exit;
+  if BatchChannel <> nil then { lint-all listens already, and a process has one pipe: the build waits on that channel }
+  begin
+    GStandDown  := BatchChannel;
+    GCancelTaken:= False;
+    GProgressDb := ExpandFileName(pDb);
+    Exit(True);
+  end;
   var Ctl:= TControlChannel.Create([ExpandFileName(pDb)], DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, pVerb);
   var Err: string;
   if Ctl.Start(Err) then
@@ -1897,6 +1904,7 @@ begin
   if GStandDown = nil then Exit;
   var Ctl:= GStandDown;
   GStandDown:= nil;
+  if Ctl = BatchChannel then Exit; { the batch run closes it }
   Ctl.StandDownComplete;
   Ctl.Free;
 end;

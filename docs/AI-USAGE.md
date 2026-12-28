@@ -1923,7 +1923,7 @@ each with `"fixable": true`; the NAMING fixes (const-casing, type-name-prefix, .
 
 - **One finding:** `lint --in F --fix --fix-line L --fix-rule R --json [--apply]`
   (omit `--apply` to preview; `--json` reports `fixable`/`applied`/`preview`/`risky`, and
-  `declined` + `decline_reason` when an atomic fix group was refused whole -- see below).
+  `declined` + `decline_reason` when an atomic fix group was refused whole -- see below). `--fix-rule` takes ONE known rule: a list or an unknown id is exit 2 (2.12).
 - **Whole unit / project:** `lint --in F --fix --apply` / `lint-all --fix --apply`.
 - **Constant tables (2.0):** a `case` whose every arm only stores one constant or named value, or is `Exit(<value>)`, counts as one decision against the `cyclomatic-complexity` threshold; the reported number and the `Complexity:` fact still count every arm.
 - **Generated units and `ide_required_units` (1.62):** a unit carrying a generator `DB-RAD` region marker with `hash=` is exempt from `cyclomatic-complexity`, `cognitive-complexity`, `god-class`, `duplicate-code`, `unit-too-large` and `method-too-long` (every other rule still runs). The config key `ide_required_units` (unit-name prefixes, default `cx`, `dx`; a given list replaces the default) names the units `unused-unit-in-uses` never reports when the sibling `.dfm` instantiates a `Tcx` / `Tdx` component.

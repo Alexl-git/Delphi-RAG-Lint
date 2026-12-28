@@ -718,6 +718,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function StandDownRequested: Boolean;
+      /// <summary>Whether the request was taken, by whoever asked StandDownRequested; changes nothing.</summary>
+      /// <returns>True once the host is committed to exiting.</returns>
+      function WasTaken: Boolean;
       /// <summary>Host hook: the host is about to block in its stdin read.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -816,6 +819,10 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BatchChannelOpen(const ACommand: string; const ADbs: TArray<string>; const AVersion, AExtractor: string; ASilent: Boolean = False): Boolean;
+
+/// <summary>The channel BatchChannelOpen opened, for a step of the run that waits on it by itself (a gated build).</summary>
+/// <returns>nil when none is open. The batch run owns it: do not free it.</returns>
+function BatchChannel: TControlChannel;
 
 /// <summary>True once a maintenance stand-down request has been taken by this batch run.</summary>
 /// <returns>True when the run must stop at its next safe point; sticky once true.</returns>
@@ -1019,10 +1026,15 @@ begin
   FreeAndNil(GBatchChannel);
 end;
 
+function BatchChannel: TControlChannel;
+begin
+  Result:= GBatchChannel;
+end;
+
 function BatchStandDownTaken: Boolean;
 begin
   if GBatchChannel = nil then Exit(False);
-  if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested;
+  if not GBatchTaken then GBatchTaken:= GBatchChannel.StandDownRequested or GBatchChannel.WasTaken;
   Result:= GBatchTaken;
 end;
 
@@ -1043,7 +1055,7 @@ end;
 procedure BatchChannelClose;
 begin
   if GBatchChannel = nil then Exit;
-  if GBatchTaken then GBatchChannel.StandDownComplete;
+  if GBatchTaken or GBatchChannel.WasTaken then GBatchChannel.StandDownComplete;
   FreeAndNil(GBatchChannel);
 end;
 
@@ -1795,6 +1807,11 @@ end;
 function TControlChannel.StandDownRequested: Boolean;
 begin
   Result:= InterlockedCompareExchange(FState, ST_TAKEN, ST_REQUESTED) = ST_REQUESTED;
+end;
+
+function TControlChannel.WasTaken: Boolean;
+begin
+  Result:= InterlockedCompareExchange(FState, ST_TAKEN, ST_TAKEN) = ST_TAKEN;
 end;
 
 procedure TControlChannel.EnterRead;

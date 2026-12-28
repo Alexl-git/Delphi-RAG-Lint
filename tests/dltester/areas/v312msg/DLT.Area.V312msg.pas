@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V312msg.BadDlls,
   DLT.V312msg.Starved,
+  DLT.V312msg.LintArgs,
   DLT.V312msg.LooseFile,
   DLT.V312msg.Answers;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 

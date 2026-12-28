@@ -1242,6 +1242,7 @@ uses
   DLT.Area.V312msg in 'areas\v312msg\DLT.Area.V312msg.pas',
   DLT.V312msg.BadDlls in 'areas\v312msg\DLT.V312msg.BadDlls.pas',
   DLT.V312msg.Starved in 'areas\v312msg\DLT.V312msg.Starved.pas',
+  DLT.V312msg.LintArgs in 'areas\v312msg\DLT.V312msg.LintArgs.pas',
   DLT.V312msg.LooseFile in 'areas\v312msg\DLT.V312msg.LooseFile.pas',
   DLT.V312msg.Answers in 'areas\v312msg\DLT.V312msg.Answers.pas',
   DLT.Area.V311tails in 'areas\v311tails\DLT.Area.V311tails.pas',

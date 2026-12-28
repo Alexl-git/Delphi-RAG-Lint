@@ -122,12 +122,14 @@ end;
 
 procedure TDLTV312msgLooseFileTest.Fix_ThatBreaksTheUnitIsNotWritten;
 begin
-  PutUnit('', '  {$I uLoose.inc}');
-  FFx.Put('uLoose.inc', '  ' + VARIABLE + ' := N; N := ' + VARIABLE + ' + 1;' + NL);
+  { the unit has an InRange of its own, with one parameter: the call that manual-inrange writes does not compile }
+  FFx.Put(NAME, 'unit uLoose;' + NL + 'interface' + NL + 'function InRange(N: Integer): Boolean;' + NL + 'procedure Go(var N: Integer);' + NL + 'implementation' + NL +
+    'uses System.Math;' + NL + 'function InRange(N: Integer): Boolean;' + NL + 'begin' + NL + '  Result := N > 0;' + NL + 'end;' + NL + 'procedure Go(var N: Integer);' + NL +
+    'begin' + NL + '  if (N >= 1) and (N <= 9) then N := 0;' + NL + 'end;' + NL + 'end.' + NL);
   var Before: string:= FFx.Text(NAME);
-  var R: TC4Res:= Fix([]);
+  var R: TC4Res:= Fix(['--enable', 'manual-inrange']);
   Assert.AreEqual(1, R.Code, R.Out);
-  Assert.Contains(R.Out, 'E2003', R.Out);
+  Assert.Contains(R.Out, 'E2034', R.Out);
   Assert.Contains(R.Out, 'Nothing was written', R.Out);
   Assert.AreEqual(Before, FFx.Text(NAME), 'the file');
 end;
