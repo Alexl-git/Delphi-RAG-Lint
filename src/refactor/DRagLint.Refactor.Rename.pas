@@ -422,24 +422,6 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsIdentAt(const ALine, AName: string; ACol: Integer): Boolean;
-/// <summary>Column of AName after the declaration keyword run (`class function`, `property`, ...) that starts at ACol.</summary>
-/// <param name="ALine">The decoded line.</param>
-/// <param name="AName">The identifier.</param>
-/// <param name="ACol">1-based character column of the run.</param>
-/// <returns>The name's column; 0 when ACol starts no such run or AName does not follow it on the line.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.Rename.SnapEditsToToken (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.TProver.AddDeclTokens (DRagLint.Refactor.RenameProof.pas)</para>
-/// <para>Calls: Copy, DRagLint.Refactor.Rename.IsIdentAt, DRagLint.Refactor.Rename.IsIdentChar, System.Math.InRange/3, System.StrUtils.MatchText, System.SysUtils.CharInSet/2</para>
-/// <para>Returns: 0</para>
-/// <seealso cref="DRagLint.Refactor.Rename.IsIdentAt"/>
-/// <seealso cref="DRagLint.Refactor.Rename.IsIdentChar"/>
-/// <seealso cref="System.Math.InRange"/>
-/// <seealso cref="System.StrUtils.MatchText"/>
-/// <seealso cref="System.SysUtils.CharInSet"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function NameAfterDeclKeywords(const ALine, AName: string; ACol: Integer): Integer;
 /// <summary>Moves the place of a declaration onto the name it declares.</summary>
 /// <param name="ALines">The decoded lines of the file.</param>
 /// <param name="AName">The identifier.</param>
