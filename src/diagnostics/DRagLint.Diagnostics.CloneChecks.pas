@@ -84,7 +84,8 @@ type
     /// <param name="AMinTokens">Minimum clone length in normalized tokens.</param>
     /// <returns>Pairs, distinct duplicated lines and files with duplication; all 0 when nothing is cloned.</returns>
     /// <remarks>
-    /// Same engine and thresholds as CheckProject, so the count agrees with the duplicate-code findings. Not thread-safe.
+    /// Same engine and thresholds as CheckProject. Blocks shared by two files of the same name (copies of one unit) are counted
+    /// here, while duplicate-code leaves them to duplicate-unit-on-search-path. Not thread-safe.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
     /// <para>Calls: Default, DRagLint.Diagnostics.CloneChecks.RunEngine, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys</para>
@@ -353,6 +354,8 @@ var
       AStats.AddOrSetValue(-Int64(Seen.Count), True);
     end;
 
+    { 2.11: two copies of one unit: duplicate-unit-on-search-path says it once for the whole file }
+    if (Anchor.FileI <> Other.FileI) and SameText(ExtractFileName(AFiles[Anchor.FileI]), ExtractFileName(AFiles[Other.FileI])) then Exit;
     F := Default(TLintFinding);
     F.RuleId    := 'duplicate-code';
     F.Severity  := 'info';

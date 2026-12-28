@@ -251,6 +251,8 @@ uses
   System.Math,
   System.RegularExpressions, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
+  DRagLint.Lint.PackagedUnits,
+  DRagLint.Diagnostics.OncePerCause, { FewNames }
   DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.SwitchGroups,
@@ -1101,7 +1103,7 @@ end;
   directory index admits both, and FindUnitFile's first-file-wins only decides
   which file a `uses` clause resolves to. So the DB really holds both rows and
   this pass can see the collision by grouping file paths on their stem.
-  One finding per file in a group, naming the other file(s); dotted unit names
+  One finding per name (2.11: it was one per file), at the first file, naming the others; dotted unit names
   keep their dots (Vcl.Forms is one stem). Guarded by
   tests\autotest\run_duplicate_unit_on_search_path.ps1. }
 function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -1134,7 +1136,8 @@ begin
     for Pair in Groups do
     begin
       if Pair.Value.Count < 2 then Continue;
-      for P in Pair.Value do
+      Pair.Value.Sort;
+      P:= Pair.Value[0];
       begin
         Other:= TList<string>.Create;
         try
@@ -1148,8 +1151,8 @@ begin
           F.StartCol := 1;
           F.EndLine  := 1;
           F.EndCol   := 1;
-          F.Message  := Format('Unit %s also exists as %s -- two files with the same unit name are on the search path; the compiler uses the first one it finds',
-            [ChangeFileExt(ExtractFileName(P), ''), string.Join(', ', Other.ToArray)]);
+          F.Message  := Format('Unit %s also exists as %s -- the files have the same unit name; the compiler uses the one it finds first on the search path',
+            [ChangeFileExt(ExtractFileName(P), ''), FewNames(Other.ToArray)]);
           Result:= Result + [F];
         finally
           Other.Free;
@@ -4985,6 +4988,7 @@ class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: 
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
   const AIdeRequiredUnits: TArray<string>; const ACounterpartStore: ISymbolStore): TArray<TLintFinding>;
 var
+  Packaged      : TPackagedUnits           ; { 2.11: units a .dpk of the index publishes }
   Shared        : TSharedScope             ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
   Findings      : TList<TLintFinding>         ;
   FileIds       : TArray<Int64>               ;
@@ -5763,6 +5767,7 @@ begin
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
+  Packaged   := TPackagedUnits.Create(AStore);
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
   Certainty  := TUsesCertainty.Create(AStore, ALibraryStore, Shared); { 2.5 UNUSEDXPROJ25: judges shared hosts per project }
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
@@ -6361,7 +6366,7 @@ begin
             nothing in the index references or calls -- likely dead public API.
             Restricted to unit-level routines (not class methods) so DFM-wired
             event handlers and virtual/override methods are not false positives. }
-          if RefSetsKnown and WantRule('unused-public-symbol') and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if RefSetsKnown and WantRule('unused-public-symbol') and not Packaged.Contains(AStore.GetFilePath(Sym.FileId)) and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);
@@ -6524,6 +6529,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Shared     .Free;
+    Packaged   .Free;
     RefdNames  .Free;
     RefdIds    .Free;
     UnitIndexed.Free;

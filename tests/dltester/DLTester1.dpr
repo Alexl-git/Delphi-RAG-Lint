@@ -1552,6 +1552,8 @@ uses
   DLT.V300r7.Variants in 'areas\v300r7\DLT.V300r7.Variants.pas',
   DLT.Area.V311prec in 'areas\v311prec\DLT.Area.V311prec.pas',
   DLT.V311prec.Rules in 'areas\v311prec\DLT.V311prec.Rules.pas',
+  DLT.Area.V311open in 'areas\v311open\DLT.Area.V311open.pas',
+  DLT.V311open.Report in 'areas\v311open\DLT.V311open.Report.pas',
   DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
   DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',

@@ -131,6 +131,7 @@ uses
   , System.Math
   , System.RegularExpressions
   , System.Generics.Collections
+  , DRagLint.Lint.DeclBody { WithoutComments }
   ;
 
 const
@@ -1017,6 +1018,18 @@ begin
     and TRegEx.IsMatch(Txt, '\b' + TRegEx.Escape(Asked.Groups[1].Value) + '\b[^:;()]*:\s*(ShortString\b|String\s*\[)', [roIgnoreCase]);
 end;
 
+{ Whether the unit is written in the Delphi 13 way: `not in` or `is not` stands in it, or an if expression after `:=`.
+  A unit without them may have to compile with an older Delphi, where `not (A in S)` is the only spelling. }
+function UsesDelphi13Operators(const ASource: TBytes): Boolean;
+const
+  NEW_OPERATORS = '[\w)\]]\s+(not\s+in|is\s+not)\b|:=\s*if\b';
+begin
+  var Text: string:= TEncoding.UTF8.GetString(ASource);
+  if not TRegEx.IsMatch(Text, NEW_OPERATORS, [roIgnoreCase]) then Exit(False);
+  Text:= TRegEx.Replace(WithoutComments(Text), '''[^''\r\n]*''', '''''');
+  Result:= TRegEx.IsMatch(Text, NEW_OPERATORS, [roIgnoreCase]);
+end;
+
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@09cf -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 12, the reason stands; REVIEWED 2026-12-25: a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
@@ -1033,6 +1046,7 @@ begin
   if AShape = 'tls-switched-on' then Exit(SwitchesTlsOn(ANode, ASource));
   if AShape = 'clears-stored-password' then Exit(ClearsStoredPassword(ANode, ASource));
   if AShape = 'short-text' then Exit(BoundIsShortText(ANode, ASource, AOther));
+  if AShape = 'older-delphi' then Exit(not UsesDelphi13Operators(ASource));
   Result:= False;
 end;
 

@@ -93,6 +93,8 @@ uses
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Lint.SharedUnit
+  , DRagLint.Lint.PackagedUnits
+  , DRagLint.Diagnostics.OncePerCause { FewNames }
   ;
 
 const
@@ -105,6 +107,8 @@ const
   IMPL_KINDS: array[0..2] of string = ('class', 'record', 'interface');
   { free routines checked in the implementation section only, when the interface does not declare them (1.51 WID-PROJ) }
   ROUTINE_KINDS: array[0..1] of string = ('function', 'procedure');
+  { 2.11: this many constants of one interface that nothing names are a table kept whole (messages, codes of an API): one finding }
+  TABLE_OF_CONSTS = 5;
   { an unreadable file counts as this many mentions of every suspect: an unopened file is not evidence of absence }
   UNREADABLE_HITS = 1000;
 
@@ -189,6 +193,8 @@ var
   TextHits  : TObjectDictionary<string, TDictionary<Int64, Integer>>; { suspect lower name -> file id -> whole-word count }
   SiblingHits: TObjectDictionary<Pointer, TObjectDictionary<string, TDictionary<Int64, Integer>>>; { sibling store -> the same counts over its own files }
   Findings  : TList<TLintFinding>;
+  Packaged  : TPackagedUnits;
+  Tables    : TObjectDictionary<Int64, TList<TSymbol>>; { file id -> its interface constants that nothing names }
 
   procedure AddCandidates(const AKind: string; const ASection: string);
   begin
@@ -414,6 +420,27 @@ var
     Findings.Add(Fd);
   end;
 
+  { One finding for a table of constants, else one for each. }
+  procedure ReportConsts(const AConsts: TList<TSymbol>);
+  begin
+    if AConsts.Count < TABLE_OF_CONSTS then
+    begin
+      for var C: TSymbol in AConsts do Report(C);
+      Exit;
+    end;
+    var Names: TArray<string>:= nil;
+    var First: TSymbol:= AConsts[0];
+    for var C: TSymbol in AConsts do
+    begin
+      Names:= Names + [C.Name];
+      if C.StartLine < First.StartLine then First:= C;
+    end;
+    var Fd: TLintFinding:= TLintFinding.AtSymbol(UNUSED_GLOBAL_RULE, AStore.GetFilePath(First.FileId), First, 'hint');
+    Fd.Message:= Format('%d constants of this unit (interface section) are never named in the project: %s. Remove what is left over; ' +
+      'a table that is kept whole can stay.', [AConsts.Count, FewNames(Names)]);
+    Findings.Add(Fd);
+  end;
+
 begin
   Result:= nil;
   if AStore = nil then Exit;
@@ -426,6 +453,8 @@ begin
   TextHits := TObjectDictionary<string, TDictionary<Int64, Integer>>.Create([doOwnsValues]);
   SiblingHits:= TObjectDictionary<Pointer, TObjectDictionary<string, TDictionary<Int64, Integer>>>.Create([doOwnsValues]);
   Findings := TList<TLintFinding>.Create;
+  Packaged := TPackagedUnits.Create(AStore);
+  Tables   := TObjectDictionary<Int64, TList<TSymbol>>.Create([doOwnsValues]);
   try
     for var U in AStore.FindSymbolsByKind(KIND_UNIT, False, MaxInt) do UnitIds.AddOrSetValue(U.Id, True);
     for var K in BOTH_KINDS do
@@ -467,6 +496,7 @@ begin
         if SameText(C.Section, SECTION_INTF) then
         begin
           var Path: string:= AStore.GetFilePath(C.FileId);
+          if Packaged.Contains(Path) then Continue; { 2.11: published by a package, for programs this index does not hold }
           if AShared = nil then
           begin
             if (Path <> '') and (Length(TSharedUnit.ProjectsOf(Path)) > 1) then Continue;
@@ -489,8 +519,14 @@ begin
             if Verdict in [svUsedElsewhere, svUndecided] then Continue;
           end;
         end;
-        Report(C);
+        if (KindOf[C.Id] = 'const') and SameText(C.Section, SECTION_INTF) then
+        begin
+          if not Tables.ContainsKey(C.FileId) then Tables.Add(C.FileId, TList<TSymbol>.Create);
+          Tables[C.FileId].Add(C);
+        end
+        else Report(C);
       end;
+      for var Table: TList<TSymbol> in Tables.Values do ReportConsts(Table);
     finally
       SibRefs.Free;
       TlbOf.Free;
@@ -499,6 +535,8 @@ begin
     TLintFinding.SortByLocation(Findings);
     Result:= Findings.ToArray;
   finally
+    Tables.Free;
+    Packaged.Free;
     Findings.Free;
     SiblingHits.Free;
     TextHits.Free;

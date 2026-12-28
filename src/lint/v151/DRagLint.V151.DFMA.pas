@@ -151,6 +151,7 @@ uses
   , DRagLint.V151.DFMA.Support
   , DRagLint.V152.DEFAULTS
   , DRagLint.V151.Dfm.Common
+  , DRagLint.Diagnostics.OncePerCause
   ;
 
 const
@@ -956,50 +957,67 @@ begin
 end;
 
 function CheckForeignFormAccess(const ACtx: TV151FileCtx; const AUnit: TPasUnit): TArray<TLintFinding>;  // dl:ok too-many-exit-points@a517 -- REVIEWED 2026-11-14 v151 DFM-A: one guard clause per rule precondition; splitting scatters them
+type
+  { every control of one form that the unit reaches; the finding stands at the first }
+  TReach = record
+    Finding : TLintFinding;
+    Form    : TForeignForm;
+    Controls: TArray<string>;
+  end;
 var
-  Hits: TList<TLintFinding>;
+  Reaches: TList<TReach>;
 begin
   Result:= nil;
   var Forms: TArray<TForeignForm>:= ForeignForms(ACtx, AUnit);
   if Length(Forms) = 0 then Exit;
-  Hits:= TList<TLintFinding>.Create;
+  Reaches:= TList<TReach>.Create;
   try
     for var R in AUnit.Routines do
     begin
       if R.Body.IsNull then Continue;
       var Rt: TPasRoutine:= R;
-      var Seen: TList<string>:= TList<string>.Create;
-      try
-        WalkNodes(R.Body, True,
-          function(const N: TTSNode): Boolean
-          begin
-            Result:= True;
-            if N.NodeType <> 'exprDot' then Exit;
-            var L: TTSNode:= N.ChildByField('lhs');
-            if L.NodeType <> 'identifier' then Exit;
-            var VName: string:= AUnit.Text(L);
-            var Member: string:= AUnit.Text(N.ChildByField('rhs'));
-            if Rt.HasLocal(VName) or OwnClassHasField(AUnit, Rt, VName) or (AUnit.VarIndex(VName) >= 0) then Exit;
-            for var FF in Forms do
-              if SameText(FF.VarName, VName) and (IndexText(Member, FF.Fields) >= 0) then
+      WalkNodes(R.Body, True,
+        function(const N: TTSNode): Boolean
+        begin
+          Result:= True;
+          if N.NodeType <> 'exprDot' then Exit;
+          var L: TTSNode:= N.ChildByField('lhs');
+          if L.NodeType <> 'identifier' then Exit;
+          var VName: string:= AUnit.Text(L);
+          var Member: string:= AUnit.Text(N.ChildByField('rhs'));
+          if Rt.HasLocal(VName) or OwnClassHasField(AUnit, Rt, VName) or (AUnit.VarIndex(VName) >= 0) then Exit;
+          for var FF in Forms do
+            if SameText(FF.VarName, VName) and (IndexText(Member, FF.Fields) >= 0) then
+            begin
+              var At: Integer:= 0;
+              while (At < Reaches.Count) and not SameText(Reaches[At].Form.VarName, VName) do Inc(At);
+              var Reach: TReach:= Default(TReach);
+              if At < Reaches.Count then Reach:= Reaches[At]
+              else
               begin
-                var Key: string:= LowerCase(VName + '.' + Member);
-                if Seen.Contains(Key) then Exit;
-                Seen.Add(Key);
-                Hits.Add(MakeFinding(RULE_FOREIGN_FORM_ACCESS, ACtx.Path, NodeLine(N), NodeCol(ACtx.Path, N), SEV_HINT,
-                  Format('%s.%s reaches the control %s of form %s (unit %s) through its global variable -- this unit now '
-                    + 'depends on that form''s layout. Give %s a method or property for what is needed.',
-                    [VName, Member, Member, FF.ClassName, FF.UnitName, FF.ClassName])));
-                Exit;
+                Reach.Finding:= MakeFinding(RULE_FOREIGN_FORM_ACCESS, ACtx.Path, NodeLine(N), NodeCol(ACtx.Path, N), SEV_HINT, '');
+                Reach.Form:= FF;
+                Reaches.Add(Reach);
               end;
-          end);
-      finally
-        Seen.Free;
-      end;
+              if IndexText(Member, Reach.Controls) < 0 then Reach.Controls:= Reach.Controls + [Member];
+              Reaches[At]:= Reach;
+              Exit;
+            end;
+        end);
     end;
-    Result:= Hits.ToArray;
+    { 2.11: one finding per form, whatever the number of its controls and routines: a method of the form repairs them together }
+    for var Reach: TReach in Reaches do
+    begin
+      var F: TLintFinding:= Reach.Finding;
+      var Many: Integer:= Length(Reach.Controls);
+      F.Message:= Format('%s.%s reaches the control %s of form %s (unit %s) through its global variable -- this unit now '
+        + 'depends on that form''s layout. Give %s a method or property for what is needed.',
+        [Reach.Form.VarName, Reach.Controls[0], Reach.Controls[0], Reach.Form.ClassName, Reach.Form.UnitName, Reach.Form.ClassName])
+        + (if Many > 1 then Format(' %d controls of the form are used here: %s.', [Many, FewNames(Reach.Controls)]) else '');
+      Result:= Result + [F];
+    end;
   finally
-    Hits.Free;
+    Reaches.Free;
   end;
 end;
 

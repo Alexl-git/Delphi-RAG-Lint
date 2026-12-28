@@ -224,6 +224,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.MissingUses.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedEnumValue.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UnusedGlobal.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.PackagedUnits.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DataModuleFormGlobal.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ParamTooWide.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.InReach.pas"/>
@@ -370,6 +371,7 @@
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.EnumOrdinalCast.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.DisallowedChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ModernizeChecks.pas"/>
+        <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OncePerCause.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.OwnershipChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.BoundsNilChecks.pas"/>
         <DCCReference Include="..\diagnostics\DRagLint.Diagnostics.ExceptionThreadChecks.pas"/>
