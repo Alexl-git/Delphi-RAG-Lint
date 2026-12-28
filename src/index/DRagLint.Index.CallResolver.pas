@@ -7701,6 +7701,11 @@ var
               Picked.Delete(I);
               Break;
             end;
+      { 2.12: a class and a generic of its name are two types: the text says which one it names }
+      if not AGenericHead then
+        for var I: Integer:= Picked.Count - 1 downto 0 do
+          if Length(GenericParamNames(Picked[I].GenericParams)) <> GenericArgCount(ATypeText) then Picked.Delete(I);
+      if Picked.Count = 1 then Exit(Picked[0].Id);
       var Units: TArray<string>:= [];
       for var S: TSymbol in Picked do
       begin
@@ -13499,20 +13504,37 @@ begin
 end;
 
 function TCallResolver.DerefPointerAlias(ATypeId: Int64): Int64;
+const
+  MAX_ALIAS_HOPS = 6; // PNode = TBase<T>.PNode = TNodes<T>.PRoot = PNode = ^TNode, TNode = TItem<T>
+
+  { 2.12: the type a name that stands for another one names: a generic declaration, a type inside a generic class
+    (`TNodes<T>.PNode`), or the target of an alias whose ancestor row found none. 0: AAlias is its own answer. }
+  function TargetOf(const AAlias: TSymbol; const ASig: string): Int64;
+  begin
+    Result:= GenericAliasDecl(AAlias);
+    if Result > 0 then Exit;
+    if ASig.Contains('>.') then Exit(ResolveTypeNameToSymbol(ASig, AAlias.FileId));
+    if not IsValidIdent(ASig, True) or (AncestorsOf(AAlias.Id) <> nil) and AncestorsOf(AAlias.Id)[0].Resolved then Exit;
+    Result:= ResolveTypeNameInScope(ASig, AAlias.FileId, AAlias.ParentId);
+  end;
+
 begin
   Result:= ATypeId;
   if ATypeId <= 0 then Exit;
-  var S: TSymbol:= SymbolById(ATypeId);
-  var Sig: string:= Trim(S.Signature);
-  if S.Kind <> skTypeAlias then Exit;
-  if not Sig.StartsWith('^') then
+  var Dereferenced: Boolean:= False; { one implicit dereference: a pointer to a pointer has no members }
+  for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
   begin
-    Result:= GenericAliasDecl(S);
-    if Result <= 0 then Result:= ATypeId;
-    Exit;
+    var S  : TSymbol:= SymbolById(Result);
+    var Sig: string := Trim(S.Signature);
+    if S.Kind <> skTypeAlias then Exit;
+    var IsPointer: Boolean:= Sig.StartsWith('^');
+    if IsPointer and Dereferenced then Exit;
+    { 2.12: the pointee is looked up where the pointer type stands: `PNode = ^TNode` inside a class is its TNode }
+    var Next: Int64:= if IsPointer then ResolveTypeNameInScope(Copy(Sig, 2, MaxInt), S.FileId, S.ParentId) else TargetOf(S, Sig);
+    if (Next <= 0) or (Next = Result) then Exit;
+    Dereferenced:= Dereferenced or IsPointer;
+    Result      := Next;
   end;
-  var Pointee: Int64:= ResolveTypeNameToSymbol(Copy(Sig, 2, MaxInt), S.FileId);
-  if Pointee > 0 then Result:= Pointee;
 end;
 
 function TCallResolver.GenericAliasDecl(const AAlias: TSymbol): Int64;
@@ -14944,6 +14966,12 @@ var
     end;
   end;
 
+  { 2.12: the type a cast names: `PNode(P)` in a method of a class that declares PNode inside is that one. }
+  function CastTypeInScope(const AText: string): Int64;
+  begin
+    Result:= ResolveTypeNameInScope(AText, ACallRef.FileId, ACallRef.EnclosingSymbolId);
+  end;
+
   { 2.2 X8: `Base<Args>(..)` names a TYPE: a project generic of the name, else a name that reads as a type
     (CastHeadReadsAsType) and is no project routine or value -- a generic FUNCTION call `Make<T>(X)` is no cast. }
   function GenericCastNamesType(const ASite: TReference; const ABase, AArgs: string): Boolean;
@@ -15056,7 +15084,7 @@ begin
     end
     else if not SameText(NormalizeTypeLeaf(CastBase), 'TArray') then
     begin
-      Result    := ResolveTypeNameToSymbol(CastBase + CastArgs, ACallRef.FileId);
+      Result    := CastTypeInScope(CastBase + CastArgs);
       AText.Text:= NormalizeTypeLeaf(CastBase);
       if Result = 0 then AText.Args:= CastArgs;
       Exit;
@@ -15068,7 +15096,7 @@ begin
   var ChainHandled: Boolean;
   if TryParseCastTarget(AReceiverExpr, CastType) then
   begin
-    Result:= ResolveTypeNameToSymbol(CastType, ACallRef.FileId);
+    Result:= CastTypeInScope(CastType);
     if Result = 0 then Result:= OwnImplTypeAt(CastType, ACallRef.FileId, ACallRef.StartLine);
     AText.Text:= if Result > 0 then NormalizeTypeLeaf(CastType) else '';
     if (Result = 0) and AReceiverExpr.StartsWith(CastType + '(', True) and IsIdentChain([CastType]) then
