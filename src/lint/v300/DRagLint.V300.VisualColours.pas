@@ -29,7 +29,7 @@ type
   TColourNames = TArray<string>;
 
   /// <summary>A colour and the place where the form stores it.</summary>
-  TColourSource = record
+  TColourOrigin = record
     /// <summary>As written.</summary>
     Name: string;
     /// <summary>The control that stores it; nil for a default of the VCL.</summary>
@@ -39,16 +39,16 @@ type
     /// <summary>A default of the VCL.</summary>
     /// <param name="pName">The colour.</param>
     /// <returns>Without a control.</returns>
-    class function Default(const pName: string): TColourSource; static;
+    class function Default(const pName: string): TColourOrigin; static;
     /// <summary>A stored colour.</summary>
     /// <param name="pObj">The control.</param>
     /// <param name="pProp">The property, which must be there.</param>
     /// <returns>Its value and place.</returns>
-    class function Stored(const pObj: TVisualObject; const pProp: string): TColourSource; static;
+    class function Stored(const pObj: TVisualObject; const pProp: string): TColourOrigin; static;
   end;
 
   /// <summary>The colours a place can have; nil = not known.</summary>
-  TColourSources = TArray<TColourSource>;
+  TColourOrigins = TArray<TColourOrigin>;
 
   /// <summary>The writes of a project that change a control before the user sees it.</summary>
   /// <remarks>Reads the index in Create. Not thread-safe.</remarks>
@@ -113,11 +113,11 @@ function BehindText(const pObj: TVisualObject): TColourNames;
 /// <summary>The same as TextColourOf, with the place it comes from.</summary>
 /// <param name="pObj">The control.</param>
 /// <returns>Name is '' when a style controller, a skin or a missing form decides it.</returns>
-function TextSourceOf(const pObj: TVisualObject): TColourSource;
+function TextSourceOf(const pObj: TVisualObject): TColourOrigin;
 /// <summary>The same as BehindText, with the places the colours come from.</summary>
 /// <param name="pObj">The control.</param>
 /// <returns>nil when that is not known.</returns>
-function BehindSources(const pObj: TVisualObject): TColourSources;
+function BehindSources(const pObj: TVisualObject): TColourOrigins;
 /// <summary>Does a picture, a shape or a control nobody knows lie where the control is?</summary>
 /// <param name="pObj">The control.</param>
 /// <returns>False for an edit: it covers what lies there.</returns>
@@ -346,14 +346,14 @@ begin
   Result:= (pObj.Facts.Publishes(CX_CONTROLLER) = vaYes) or pObj.Has('Style.Color') or pObj.Has('Style.TextColor') or pObj.Has('Style.Font.Color');
 end;
 
-class function TColourSource.Default(const pName: string): TColourSource;
+class function TColourOrigin.Default(const pName: string): TColourOrigin;
 begin
   Result.Name:= pName;
   Result.Obj:= nil;
   Result.Prop:= '';
 end;
 
-class function TColourSource.Stored(const pObj: TVisualObject; const pProp: string): TColourSource;
+class function TColourOrigin.Stored(const pObj: TVisualObject; const pProp: string): TColourOrigin;
 begin
   Result.Name:= pObj.Text(pProp);
   Result.Obj:= pObj;
@@ -361,18 +361,18 @@ begin
 end;
 
 { The colour of a text as written; '' when a style controller, a skin or a missing form decides it. }
-function TextSourceOf(const pObj: TVisualObject): TColourSource;
+function TextSourceOf(const pObj: TVisualObject): TColourOrigin;
 begin
   if IsCx(pObj) then
-    Exit(TColourSource.Stored(pObj, if pObj.Has('Style.TextColor') then 'Style.TextColor' else 'Style.Font.Color'));
-  Result:= TColourSource.Default('clWindowText');
+    Exit(TColourOrigin.Stored(pObj, if pObj.Has('Style.TextColor') then 'Style.TextColor' else 'Style.Font.Color'));
+  Result:= TColourOrigin.Default('clWindowText');
   var Up:= pObj;
   while Up <> nil do
   begin
     if Up.Incomplete then
-      Exit(TColourSource.Default(''));
+      Exit(TColourOrigin.Default(''));
     if Up.Has('Font.Color') then
-      Exit(TColourSource.Stored(Up, 'Font.Color'));
+      Exit(TColourOrigin.Stored(Up, 'Font.Color'));
     Up:= Up.Parent;
   end;
 end;
@@ -383,14 +383,14 @@ begin
 end;
 
 { Both sets; nil when one of them is not known. }
-function Either(const pFirst, pSecond: TColourSources): TColourSources;
+function Either(const pFirst, pSecond: TColourOrigins): TColourOrigins;
 begin
   Result:= if (pFirst = nil) or (pSecond = nil) then nil else pFirst + pSecond;
 end;
 
 { The colours the area inside a container can have; nil when that is not known. With a theme a panel shows the background of its parent
   unless ParentBackground is False, without one its own colour. }
-function SurfaceOf(const pObj: TVisualObject): TColourSources;
+function SurfaceOf(const pObj: TVisualObject): TColourOrigins;
 begin
   if (pObj = nil) or pObj.Incomplete or pObj.Has('OnPaint') then
     Exit(nil);
@@ -398,26 +398,26 @@ begin
   begin
     Result:= nil;
     if pObj.Has('Color') then
-      Result:= [TColourSource.Stored(pObj, 'Color')]
+      Result:= [TColourOrigin.Stored(pObj, 'Color')]
     else if pObj.Facts.Role = vrForm then
-      Result:= [TColourSource.Default('clBtnFace')];
+      Result:= [TColourOrigin.Default('clBtnFace')];
     Exit;
   end;
   if (pObj.Facts.Role <> vrForm) and not MatchText(pObj.ClsName, PLAIN_CONTAINERS) then
     Exit(nil);
   if pObj.Has('Color') and SameText(pObj.Text('ParentBackground'), 'False') then
-    Exit(TColourSources.Create(TColourSource.Stored(pObj, 'Color')));
+    Exit(TColourOrigins.Create(TColourOrigin.Stored(pObj, 'Color')));
   Result:= SurfaceOf(pObj.Parent);
   if pObj.Has('Color') then
-    Result:= Either(Result, TColourSources.Create(TColourSource.Stored(pObj, 'Color')))
+    Result:= Either(Result, TColourOrigins.Create(TColourOrigin.Stored(pObj, 'Color')))
   else if SameText(pObj.ClsName, 'TTabSheet') then
-    Result:= TColourSources.Create(TColourSource.Default('clBtnFace'), TColourSource.Default('clWindow'))
+    Result:= TColourOrigins.Create(TColourOrigin.Default('clBtnFace'), TColourOrigin.Default('clWindow'))
   else if SameText(pObj.ClsName, 'TPanel') and not SameText(pObj.Text('ParentColor'), 'True') then
-    Result:= Either(Result, TColourSources.Create(TColourSource.Default('clBtnFace')));
+    Result:= Either(Result, TColourOrigins.Create(TColourOrigin.Default('clBtnFace')));
 end;
 
 { The colours that can lie behind the text of a control; nil when that is not known. }
-function BehindSources(const pObj: TVisualObject): TColourSources;
+function BehindSources(const pObj: TVisualObject): TColourOrigins;
 begin
   var Name:= if IsCx(pObj) then 'Style.Color' else 'Color';
   if pObj.Facts.Role = vrPanel then
@@ -425,16 +425,16 @@ begin
   if pObj.Facts.Role = vrEdit then
   begin
     if pObj.Has(Name) then
-      Result:= [TColourSource.Stored(pObj, Name)]
+      Result:= [TColourOrigin.Stored(pObj, Name)]
     else if SameText(pObj.Text('ParentColor'), 'True') then
       Result:= SurfaceOf(pObj.Parent)
     else
-      Result:= [TColourSource.Default('clWindow')];
+      Result:= [TColourOrigin.Default('clWindow')];
     Exit;
   end;
   if not pObj.Has(Name) or SameText(pObj.Text('Transparent'), 'True') then
     Exit(SurfaceOf(pObj.Parent));
-  Result:= TColourSources.Create(TColourSource.Stored(pObj, Name));
+  Result:= TColourOrigins.Create(TColourOrigin.Stored(pObj, Name));
   if not SameText(pObj.Text('Transparent'), 'False') then
     Result:= Either(Result, SurfaceOf(pObj.Parent));
 end;

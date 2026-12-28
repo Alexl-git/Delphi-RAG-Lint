@@ -30,10 +30,9 @@ uses
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the unknown-flag text every verb uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
-  DRagLint.CLI.Common,
   DRagLint.CLI.FormProject,
   DRagLint.CLI.HelpText,
-  DRagLint.Refactor.ColourRepair,
+  DRagLint.Refactor.ColourRepair, // dl:unit DRagLint.Refactor.ColourRepair accepted -- the names of the reasons belong to the plan
   DRagLint.Refactor.ColourRepairApply,
   DRagLint.Refactor.Preview;
 
@@ -157,11 +156,7 @@ end;
 
 function ItemText(const pItem: TColourItem): string;
 begin
-  Result:= Format('  line %d  %s.%s: %s', [pItem.Line, pItem.Control, pItem.Prop, pItem.OldValue]);
-  if pItem.Changes then
-    Result:= Result + ' -> ' + pItem.NewValue
-  else
-    Result:= Result + '  STAYS: ' + pItem.Sentence;
+  Result:= Format('  line %d  %s.%s: %s', [pItem.Line, pItem.Control, pItem.Prop, pItem.OldValue]) + if pItem.Changes then ' -> ' + pItem.NewValue else '  STAYS: ' + pItem.Sentence;
 end;
 
 { Every change; what stays as numbers, one line each with --all. }

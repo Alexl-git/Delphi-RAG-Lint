@@ -144,7 +144,7 @@ type
     Compared: TArray<string>;
   end;
 
-  TPlanner = class
+  TPlanner = class  // dl:ok high-response@8062 -- one planner per run: the steps share its nodes and pairs, a split would only pass them around
   strict private
     FCtx: TV151ProjectCtx;
     FScope: TColourScope;
@@ -163,7 +163,7 @@ type
     function HasMeaning(const pName: string): Boolean;
     function NodeOf(const pObj: TVisualObject; const pProp: TVisualProp): TNode;
     function CodeNode(const pObj: TVisualObject; const pUnit: string; const pStatement: TColourStatement): TNode;
-    function SideOf(const pSource: TColourSource): TSide;
+    function SideOf(const pSource: TColourOrigin): TSide;
     function CodeSides(const pForm: TVisualForm; const pObj: TVisualObject; pHalf: TShownColour): TArray<TSide>;
     function ReadCodeSides(const pForm: TVisualForm; const pObj: TVisualObject; pHalf: TShownColour): TArray<TSide>;
     function HasFixedColour(const pForm: TVisualForm): Boolean;
@@ -401,7 +401,7 @@ begin
   Result.Listed:= FScope.Code and FixedColour(pStatement.Colour) and IsAsked(pUnit);
 end;
 
-function TPlanner.SideOf(const pSource: TColourSource): TSide;
+function TPlanner.SideOf(const pSource: TColourOrigin): TSide;
 begin
   Result:= TSide.Make(pSource.Name);
   var Prop: TVisualProp;
@@ -410,7 +410,7 @@ begin
 end;
 
 { Is the object of a statement this control? }
-function IsOwner(const pStatement: TColourStatement; const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+function IsOwner(const pStatement: TColourStatement; const pObj: TVisualObject): Boolean;
 begin
   var Owner:= pStatement.Owner;
   if Owner.StartsWith(SELF_PREFIX) then
@@ -476,14 +476,16 @@ begin
   Result:= nil;
   if FChanges.ChangedAnotherWay(pForm, pObj) then
     Exit(OneSide(TSide.Make('')));
+  var UsesGraphics:= TRegEx.Create('\bGraphics\b', [roIgnoreCase]);
   for var CodeUnit in UnitsBeside(pForm, pObj) do
   begin
     var Code:= FChanges.CodeOf(CodeUnit);
+    var KnowsNames: Boolean:= UsesGraphics.IsMatch(Code);
     for var Statement in ColoursOf(CodeUnit).Statements do
     begin
       if Statement.IsText <> (pHalf = scText) then
         Continue;
-      if not IsOwner(Statement, pForm, pObj) then
+      if not IsOwner(Statement, pObj) then
       begin
         if not Statement.Paints and MayBe(Statement.Owner, Code, pForm, pObj) then
           Result:= Result + [TSide.Make('')];
@@ -506,7 +508,7 @@ begin
         Continue
       else if Statement.Token = '' then
         Node.Refuse(coCode, 'the value is not written as one name or number')
-      else if not TRegEx.IsMatch(Code, '\bGraphics\b', [roIgnoreCase]) then
+      else if not KnowsNames then
         Node.Refuse(coCode, 'the unit does not use Vcl.Graphics, where the names of the colours are');
     end;
   end;
@@ -596,9 +598,10 @@ end;
 function ReadsMoreThanCompare(const pCode: string; const pRead: TRegEx): Boolean;
 begin
   Result:= False;
+  var Comparison:= TRegEx.Create('^\s*(?:=|<>)\s*(\w+)');
   for var Match in pRead.Matches(pCode) do
   begin
-    var Behind:= TRegEx.Match(pCode.Substring(Match.Index + Match.Length - 1, 60), '^\s*(?:=|<>)\s*(\w+)');
+    var Behind:= Comparison.Match(pCode.Substring(Match.Index + Match.Length - 1, 60));
     var Value: TColor;
     if not (Behind.Success and FixedColour(Behind.Groups[1].Value, Value) and not IsGrey(Value)) then
       Exit(True);
@@ -617,7 +620,7 @@ begin
     begin
       var Statement:= Default(TColourStatement);
       Statement.Owner:= Owner;
-      if IsOwner(Statement, pForm, pObj) or MayBe(Owner, Code, pForm, pObj) then
+      if IsOwner(Statement, pObj) or MayBe(Owner, Code, pForm, pObj) then
         pNode.Refuse(coCodeReads, ExtractFileName(CodeUnit) + ' compares or splits the colour, and clWindow is another value than clWhite');
     end;
   end;

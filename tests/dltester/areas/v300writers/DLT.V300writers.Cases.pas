@@ -149,9 +149,11 @@ begin
   { taken back, then written again: what --undo gave back is what the second run works on }
   Add('form-realign --undo', Cut, Known + [REALIGN + '|--undo', REALIGN + '|--apply']);
   var White: TFiles:= Classes + [TPair<string, string>.Create('app\WhiteU.pas', WHITE_PAS), TPair<string, string>.Create('app\WhiteU.dfm', WHITE_DFM)];
-  Known[High(Known)]:= COLOURS + '|--code|--apply';
-  Add('form-colours', White, Known);
-  Add('form-colours --undo', White, Known + [COLOURS + '|--undo', COLOURS + '|--code|--apply']);
+  { a slice of its own: the cases above keep theirs }
+  var Coloured: TArray<string>:= Copy(Known, 0, High(Known)) + [COLOURS + '|--code|--apply'];
+  Add('form-colours', White, Coloured);
+  { a unit that is newer than the index is not changed }
+  Add('form-colours --undo', White, Coloured + [COLOURS + '|--undo', Known[1], COLOURS + '|--code|--apply']);
   Result:= Cases;
 end;
 

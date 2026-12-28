@@ -375,12 +375,14 @@ begin
     Exit;
   var Shown:= OwnColoursShown(pObj, False);
   { black, white and grey have a system colour that looks the same: dfm-colour-fixed names it }
-  if (scBack in Shown) and FixedColour(BackName) and SystemColour(TextName) and not CarriesBoth(Back) and (SystemColourFor(Back, False, True) = '') and IsOwn(pForm, pObj, COLOUR) then
+  var BackStays: Boolean:= (scBack in Shown) and FixedColour(BackName) and not CarriesBoth(Back) and (SystemColourFor(Back, False, True) = '');
+  if BackStays and SystemColour(TextName) and IsOwn(pForm, pObj, COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, COLOUR), Format('%s: the background stays %s, the text colour comes from Windows', [NameOf(pObj), BackName]));
     Exit(True);
   end;
-  if (scText in Shown) and (SystemColour(BackName) or (scBack not in Shown)) and FixedColour(TextName) and not ReadsOnBoth(Text) and (SystemColourFor(Text, True, True) = '') and IsOwn(pForm, pObj, FONT_COLOUR) then
+  var TextStays: Boolean:= (scText in Shown) and FixedColour(TextName) and not ReadsOnBoth(Text) and (SystemColourFor(Text, True, True) = '');
+  if TextStays and (SystemColour(BackName) or (scBack not in Shown)) and IsOwn(pForm, pObj, FONT_COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, FONT_COLOUR), Format('%s: the text stays %s, the background comes from Windows', [NameOf(pObj), TextName]));
     Result:= True;

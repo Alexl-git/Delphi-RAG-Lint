@@ -620,7 +620,7 @@
     "version": "2.9.0"
   },
   "features/form-colours.md": {
-    "hash": "24d752838ea095c7a6e04869ef9f9eb03717cd4e117645218f152e4665df096d",
+    "hash": "bdabfd97016b4c4df78fd6e1d0913abb3f348949154b090e483f36ae605d08ec",
     "version": "2.10.0"
   },
   "features/form-no-ui-path.md": {
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-colours.md": {
-    "hash": "8b98c83d707458a48b2bc1854a640789187aa6710dd0258579af9e21c2513f90",
+    "hash": "d06c5f3ff4dff7ce42fecbce34586054b68a48b5c6656da66718324e1a78582a",
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {

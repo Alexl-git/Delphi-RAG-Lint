@@ -32,7 +32,7 @@ function ApplyColours(const pItems: TArray<TColourItem>; const pJournal: string)
 /// <param name="pJournal">The file ApplyColours wrote; it is removed afterwards.</param>
 /// <returns>The files.</returns>
 /// <exception cref="EColourWrite">There is no such run, a backup is missing, or a file was changed since. Nothing was written.</exception>
-function UndoColours(const pJournal: string): TArray<string>;
+function UndoColours(const pJournal: string): TArray<string>;  // dl:ok doc-drift@e610 -- raised with Exception.RaiseOuterException, which the rule does not see
 
 implementation
 
@@ -100,13 +100,13 @@ end;
 function PlaceOf(const pText, pWord: string; pOrdinal: Integer; out pLine: Integer): Integer;
 begin
   Result:= 0;
+  pLine:= 1;
   for var I:= 1 to pOrdinal do
   begin
     Result:= Pos(pWord, pText, Result + 1);
     if Result = 0 then
       Exit;
   end;
-  pLine:= 1;
   for var I:= 1 to Result - 1 do
     if (pText[I] = LINE_FEED) or ((pText[I] = CARRIAGE_RETURN) and (pText[I + 1] <> LINE_FEED)) then
       Inc(pLine);

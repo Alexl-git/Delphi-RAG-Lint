@@ -46,7 +46,6 @@ uses
   System.Generics.Collections,
   System.IOUtils,
   System.StrUtils,
-  DRagLint.Core.Interfaces,
   DRagLint.CLI.Common,
   DRagLint.CLI.Support,
   DRagLint.Index.Manifest,
