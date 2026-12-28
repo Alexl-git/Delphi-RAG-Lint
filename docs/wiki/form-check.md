@@ -85,6 +85,11 @@ missing or wrong.
 
 Delphi itself cannot load a form in UTF-16. It is checked here, but no command writes it: save it as ANSI or UTF-8 first.
 
+## A font that is not on this PC
+
+When a form, or the change you try, names a font that is not installed here, the first line of the answer says so (`warning:` in the text, `missing_fonts` in the JSON). Windows then draws another font,
+and sizes and cut-off texts of these controls are not reliable. Install the font before you change the form: [Fonts too small to read](font-sizes).
+
 ## Controls that were not judged
 
 No finding does not always mean that a control is in order. Some controls the rules would look at, but cannot judge: the font is not installed on this computer, code sets the size, the class draws in its

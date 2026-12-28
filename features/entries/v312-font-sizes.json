@@ -1,0 +1,35 @@
+{
+  "id": "v312-font-sizes",
+  "title": "Fonts too small to read or not on this PC (four rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.12.0",
+  "summary": "Draws the letters of each font in its size and says which are too small to read, which sizes a bitmap font does not have, and which fonts are missing on this PC",
+  "intro": "Read this when texts look small on another screen, when a form looks different on the PC of a colleague, or when your team wants to agree on its fonts. It shows why 8 points of Calibri are smaller than 8 points of Tahoma.",
+  "help": {
+    "what": "Four lint rules in the category visual, all off. font-too-small-to-read measures the small letters and compares them with Tahoma 8. font-size-not-in-font names sizes a bitmap font does not have. font-not-made-for-size names heading fonts in small sizes, caption fonts in large ones and light fonts whose strokes turn grey. font-not-on-this-pc names fonts that are not installed here and what Windows draws instead.",
+    "when": "Use them before a release, after a change of the font, and when several developers work on the same forms. Leave font-not-on-this-pc off on a build server: its result depends on the PC. Form Check runs all four.",
+    "example": "drag-lint lint-all --db App.sqlite --enable font-too-small-to-read,font-size-not-in-font",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. A library index is not needed. --json prints the findings as JSON."
+  },
+  "wikiPage": "font-sizes",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable font-too-small-to-read,font-size-not-in-font"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which texts of my forms are too small to read?",
+      "command": "drag-lint lint-all --db <db> --rule font-too-small-to-read"
+    },
+    {
+      "ask": "Which fonts of my forms are missing on this PC?",
+      "command": "drag-lint lint-all --db <db> --rule font-not-on-this-pc"
+    }
+  ]
+}

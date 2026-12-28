@@ -67,7 +67,7 @@ const
   { names whose use in a unit can be a font check }
   CHECK_NAMES: TArray<string> = ['fonts', 'fontexists', 'fontexist', 'isfontinstalled', 'fontinstalled', 'fontisinstalled',
     'isfontavailable', 'fontavailable', 'fontisavailable'];
-  ELSE_SHOWN = 'Windows shows another font where it is missing, and texts can be wider or cut off.';
+  ELSE_SHOWN = 'Other developers and customers may not have it: Windows then shows another font, and texts can be wider or cut off.';
   REPAIR = ' Check Screen.Fonts first, or choose another font: drag-lint font-replace changes it in the whole project.';
   MSG_WINDOWS_11 = 'Font ''%s'' is new in Windows 11; Microsoft does not list it for Windows 10. ' + ELSE_SHOWN + REPAIR +
     ' If all PCs have Windows 11: "lowest_windows": 11.';

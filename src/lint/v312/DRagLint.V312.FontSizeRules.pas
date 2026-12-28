@@ -66,6 +66,7 @@ uses
   DRagLint.V300.VisualRun,
   DRagLint.V312.LoadedFonts,
   DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.MissingFonts,
   DRagLint.Visual.Model,
   DRagLint.Visual.TextPlace;
 
@@ -99,17 +100,20 @@ const
   MSG_SMALL_CODE = 'The code gives %s the font %s in %s pt: its small letters are %d pixels high at 96 dpi, those of Tahoma 8 are %d.%s';
   MSG_BETTER = ' %s %d pt gives %d.';
   MSG_TRY = ' What then no longer fits: drag-lint form-check "%s" --font-change "%s:%d=%s:%d".';
-  MSG_OTHER = ' Take a font with larger letters: this one does not reach them up to %d pt.';
+  MSG_OTHER = ' Take a font with larger letters: this one does not reach them in any size up to %d pt.';
+  MSG_ONE_PIXEL = ' Font.Height is %d at 96 dpi; %d pt is %d.';
   MSG_TABLE = ' (Numbers from the table of drag-lint: the font is not on this PC or is a bitmap font.)';
   MSG_NOT_IN_FONT = '%s %s pt in %d control(s) (%s): this bitmap font has only %s pt. %s Take one of its sizes, or a font with outlines such as %s, ' +
     'which has every size.';
   MSG_DRAWS = 'Windows draws its letters of %d pt.';
   MSG_COARSE = 'Windows enlarges smaller letters, so their edges are coarse.';
   MSG_THIN = '%s %s pt in %d control(s) (%s): its strokes are %s pixel wide at 96 dpi, so the letters turn pale grey. Take the regular font, or a larger size.';
-  MSG_HEADING = '%s %s pt in %d control(s) (%s): this font is made for headings, its letters stand close and its strokes are fine. Take %s for texts below %s pt.';
+  MSG_HEADING = '%s %s pt in %d control(s) (%s): this font is made for headings: its letters stand close and its strokes are fine. Take %s for texts below %s pt.';
   MSG_CAPTION = '%s %s pt in %d control(s) (%s): this font is made for small texts and looks wide and coarse at this size. Take %s from %s pt on.';
-  MSG_NOT_HERE = 'The font %s is not on this PC%s. %d place(s) in %d form(s): %s. Windows draws %s instead, so you do not see the form as others do: sizes and ' +
-    'cut-off texts are not reliable here. Install the font before you change and save such a form, or AutoSize and scaling store sizes of the wrong font.%s';
+  MSG_NOT_HERE = 'The font %s is not on this PC%s. %d place(s) in %d form(s) or unit(s): %s. Windows draws %s instead, so you do not see the form as others do: sizes and ' +
+    'cut-off texts are not reliable here, and AutoSize or scaling can store them when you save such a form. %s%s';
+  MSG_INSTALL = 'Install the font first.';
+  MSG_SIMILAR = 'This PC has %s: is that the font you mean?';
   MSG_KNOWN = ' Known of this font: at %s pt its small letters are %d pixels high%s.';
 
 type
@@ -121,17 +125,17 @@ type
     Count: Integer;
     Controls: string;
     Capitals: Boolean; { only capitals and digits so far }
-    function Points: Integer;
+    Bold: Boolean; { all of them; bold strokes are thick enough at every size }
+    function Points: Integer; { as Font.Size shows them }
   end;
 
   { One font that is not here. }
   TAbsent = record
-    Font: string;
+    First: TMissingFont;
     Path: string;
-    Line: Integer;
-    Pixels: Integer;
+    Pixels: Integer; { at 96 dpi }
     Places: Integer;
-    Forms: TArray<string>;
+    Where: TArray<string>; { forms and units }
   end;
 
   TCheck = class
@@ -153,12 +157,14 @@ type
     function UseOf(const pForm: TVisualForm; const pObj: TVisualObject; pPixelsPerInch: Integer; pFormFontSet: Boolean; out pUse: TUse): Boolean;
     procedure CheckForm(const pForm: TVisualForm);
     procedure CheckUse(const pForm: TVisualForm; const pUse: TUse);
-    function Advice(const pFont: string; pPoints: Integer; const pForm: string): string;
+    function Advice(const pFont: string; pPixels: Integer; const pForm: string): string;
     procedure CheckSmall(const pForm: TVisualForm; const pUse: TUse);
     procedure CheckBitmap(const pForm: TVisualForm; const pUse: TUse);
     procedure CheckMade(const pForm: TVisualForm; const pUse: TUse);
     procedure CheckCode(const pForm: TVisualForm);
+    procedure CountAbsent(const pPlace: TMissingFont; const pPath, pWhere: string; pPixels: Integer);
     procedure NoteAbsent(const pForm: TVisualForm);
+    procedure NoteAbsentInCode;
     procedure AddAbsent;
   public
     constructor Create(const pCtx: TV151ProjectCtx);
@@ -196,6 +202,21 @@ begin
   for var Letter in pCaption do
     if Letter.IsLower then
       Exit(False);
+end;
+
+{ An arrow, a dot, a degree sign: something to see, not to read. }
+function IsSign(const pCaption: string): Boolean;
+begin
+  Result:= pCaption.Trim <> '';
+  for var Letter in pCaption do
+    if Letter.IsLetterOrDigit then
+      Exit(False);
+end;
+
+{ The height at 96 dpi. A form saved at another setting goes by its points: 13 pixels at 120 dpi are 8 points, which are 11 pixels, not 10. }
+function StandardPixels(pPixels, pPixelsPerInch: Integer): Integer;
+begin
+  Result:= if pPixelsPerInch = FONT_STANDARD_PIXELS then pPixels else PixelsOfPoints(MulDiv(pPixels, POINTS_PER_INCH, pPixelsPerInch), FONT_STANDARD_PIXELS);
 end;
 
 function HasOwnFont(const pObj: TVisualObject): Boolean;
@@ -328,11 +349,12 @@ begin
       Exit;
     pUse.Line:= pObj.Line;
   end;
-  if IsSmallOnPurpose(pObj) or (FRun.ChangesInCode(pForm, pObj, [ccFont, ccWith]) <> []) then
+  if IsSmallOnPurpose(pObj) or IsSign(pObj.Text('Caption')) or (FRun.ChangesInCode(pForm, pObj, [ccFont, ccWith]) <> []) then
     Exit;
   pUse.Font:= Font.Font.Name;
-  pUse.Pixels:= MulDiv(-Font.Font.Height, FONT_STANDARD_PIXELS, pPixelsPerInch);
+  pUse.Pixels:= StandardPixels(-Font.Font.Height, pPixelsPerInch);
   pUse.Capitals:= OnlyCapitals(pObj.Text('Caption'));
+  pUse.Bold:= Font.Font.Bold;
   pUse.Count:= 1;
   pUse.Controls:= pObj.Key;
   Result:= True;
@@ -346,7 +368,7 @@ begin
     NoteAbsent(pForm);
   if not (FCtx.Wants(RULE_FONT_TOO_SMALL) or FCtx.Wants(RULE_FONT_SIZE_MISSING) or FCtx.Wants(RULE_FONT_WRONG_SIZE)) or not pForm.PixelsPerInch.Known then
     Exit;
-  var Uses_:= TList<TUse>.Create;
+  var Found:= TList<TUse>.Create;
   try
     var FormFontSet:= FormFontSetInCode(pForm);
     for var Obj in pForm.Objects do
@@ -355,26 +377,27 @@ begin
       if not UseOf(pForm, Obj, pForm.PixelsPerInch.Value, FormFontSet, Use) then
         Continue;
       var At:= 0;
-      while (At < Uses_.Count) and not (SameText(Uses_[At].Font, Use.Font) and (Uses_[At].Pixels = Use.Pixels)) do
+      while (At < Found.Count) and not (SameText(Found[At].Font, Use.Font) and (Found[At].Pixels = Use.Pixels)) do
         Inc(At);
-      if At = Uses_.Count then
+      if At = Found.Count then
       begin
-        Uses_.Add(Use);
+        Found.Add(Use);
         Continue;
       end;
-      var Known:= Uses_[At];
+      var Known:= Found[At];
       Inc(Known.Count);
       Known.Capitals:= Known.Capitals and Use.Capitals;
+      Known.Bold:= Known.Bold and Use.Bold;
       if Known.Count <= NAMED_CONTROLS then
         Known.Controls:= Known.Controls + ', ' + Use.Controls
       else if Known.Count = NAMED_CONTROLS + 1 then
         Known.Controls:= Known.Controls + ' ...';
-      Uses_[At]:= Known;
+      Found[At]:= Known;
     end;
-    for var Use in Uses_ do
+    for var Use in Found do
       CheckUse(pForm, Use);
   finally
-    Uses_.Free;
+    Found.Free;
   end;
   if FCtx.Wants(RULE_FONT_TOO_SMALL) then
     CheckCode(pForm);
@@ -391,14 +414,17 @@ begin
 end;
 
 { What to do, and how to see what the larger font does to the form. }
-function TCheck.Advice(const pFont: string; pPoints: Integer; const pForm: string): string;
+function TCheck.Advice(const pFont: string; pPixels: Integer; const pForm: string): string;
 begin
+  var Shown:= MulDiv(pPixels, POINTS_PER_INCH, FONT_STANDARD_PIXELS);
   var Better:= FMeter.ReadablePoints(pFont);
   if Better = 0 then
     Exit(Format(MSG_OTHER, [FONT_LARGEST_ADVICE]));
   Result:= Format(MSG_BETTER, [pFont, Better, FMeter.Measure(pFont, PixelsOfPoints(Better, FONT_STANDARD_PIXELS)).SmallLetter]);
-  if pForm <> '' then
-    Result:= Result + Format(MSG_TRY, [ExtractFileName(pForm), pFont, pPoints, pFont, Better]);
+  if Better = Shown then { 10 pixels are 7.5 points, which Font.Size shows as 8 }
+    Result:= Result + Format(MSG_ONE_PIXEL, [-pPixels, Better, -PixelsOfPoints(Better, FONT_STANDARD_PIXELS)])
+  else if pForm <> '' then
+    Result:= Result + Format(MSG_TRY, [ExtractFileName(pForm), pFont, Shown, pFont, Better]);
 end;
 
 procedure TCheck.CheckSmall(const pForm: TVisualForm; const pUse: TUse);
@@ -411,7 +437,7 @@ begin
   if Height >= Least then
     Exit;
   Add(RULE_FONT_TOO_SMALL, pForm.Path, pUse.Line, Format(MSG_SMALL, [pUse.Font, PointsText(pUse.Pixels), pUse.Count, pUse.Controls,
-    if pUse.Capitals then 'capitals' else 'small letters', Height, Least, Advice(pUse.Font, pUse.Points, pForm.Path)]) +
+    if pUse.Capitals then 'capitals' else 'small letters', Height, Least, Advice(pUse.Font, pUse.Pixels, pForm.Path)]) +
     (if Size.Numbers = fnTable then MSG_TABLE else ''));
 end;
 
@@ -457,13 +483,13 @@ begin
   var Least:= if Traits.MostPoints > 0 then Traits.LeastPoints else if Heading <> '' then HEADING_POINTS else 0;
   var Most:= if Traits.MostPoints > 0 then Traits.MostPoints else if Caption <> '' then CAPTION_POINTS else 0;
   var Family:= if (Heading <> '') or (Caption <> '') then pUse.Font.Replace(Heading + Caption, 'Text') else 'another font';
-  if Points < Least then
+  if (Points < Least) and not pUse.Bold then
     Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_HEADING, [pUse.Font, Text, pUse.Count, pUse.Controls, Family,
       FormatFloat('0.#', Least, TFormatSettings.Invariant)]))
   else if (Most > 0) and (Points >= Most) then
     Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_CAPTION, [pUse.Font, Text, pUse.Count, pUse.Controls, Family,
       FormatFloat('0.#', Most, TFormatSettings.Invariant)]))
-  else if ContainsText(pUse.Font, 'Light') and (Traits.Stem > 0) and (Traits.Stem * pUse.Pixels < THIN_STROKE) then
+  else if ContainsText(pUse.Font, 'Light') and not pUse.Bold and (Traits.Stem > 0) and (Traits.Stem * pUse.Pixels < THIN_STROKE) then
     Add(RULE_FONT_WRONG_SIZE, pForm.Path, pUse.Line, Format(MSG_THIN, [pUse.Font, Text, pUse.Count, pUse.Controls,
       FormatFloat('0.0', Traits.Stem * pUse.Pixels / THOUSAND, TFormatSettings.Invariant)]));
 end;
@@ -506,43 +532,58 @@ begin
     var Capitals:= OnlyCapitals(Obj.Text('Caption')) and (FRun.ChangesInCode(pForm, Obj, [ccText]) = []);
     if (Size.Numbers <> fnNone) and (Size.SmallLetter < FONT_COMPARED_SMALL) and not (Capitals and (Size.Capital >= FONT_COMPARED_CAPITAL)) then
       Add(RULE_FONT_TOO_SMALL, Code.Path, Place.Line, Format(MSG_SMALL_CODE, [Place.Component, Font, PointsText(Pixels), Size.SmallLetter, FONT_COMPARED_SMALL,
-        Advice(Font, 0, '')]) + (if Size.Numbers = fnTable then MSG_TABLE else ''));
+        Advice(Font, Pixels, '')]) + (if Size.Numbers = fnTable then MSG_TABLE else ''));
   end;
 end;
 
 { ---------- not on this PC ---------- }
 
-{ Every font name a form file writes itself, on any property that ends in FontName or Font.Name. }
-procedure TCheck.NoteAbsent(const pForm: TVisualForm);
+procedure TCheck.CountAbsent(const pPlace: TMissingFont; const pPath, pWhere: string; pPixels: Integer);
 begin
-  for var Obj in pForm.Objects do
-    for var Prop in Obj.Props do
-    begin
-      if not SameText(Prop.Path, pForm.Path) or not (EndsText('Font.Name', Prop.Name) or EndsText('FontName', Prop.Name)) or (Prop.Text = '') or
-        (LookAtFont(FHere, Prop.Text).State <> fstMissing) then
-        Continue;
-      var At:= 0;
-      while (At < FAbsent.Count) and not SameText(FAbsent[At].Font, Prop.Text) do
-        Inc(At);
-      if At = FAbsent.Count then
-      begin
-        var Made:= Default(TAbsent);
-        Made.Font:= Prop.Text;
-        Made.Path:= pForm.Path;
-        Made.Line:= Prop.Line;
-        Made.Pixels:= StrToIntDef(Obj.Text(Prop.Name.Substring(0, Prop.Name.Length - Length('Name')) + 'Height'), 0);
-        if (Made.Pixels < 0) and pForm.PixelsPerInch.Known then
-          Made.Pixels:= MulDiv(-Made.Pixels, FONT_STANDARD_PIXELS, pForm.PixelsPerInch.Value);
-        FAbsent.Add(Made);
-      end;
-      var Known:= FAbsent[At];
-      Inc(Known.Places);
-      if not MatchText(pForm.Root.ObjName, Known.Forms) then
-        Known.Forms:= Known.Forms + [pForm.Root.ObjName];
-      FAbsent[At]:= Known;
-    end;
+  var At:= 0;
+  while (At < FAbsent.Count) and not SameText(FAbsent[At].First.Font, pPlace.Font) do
+    Inc(At);
+  if At = FAbsent.Count then
+  begin
+    var Made:= Default(TAbsent);
+    Made.First:= pPlace;
+    Made.Path:= pPath;
+    Made.Pixels:= pPixels;
+    FAbsent.Add(Made);
+  end;
+  var Known:= FAbsent[At];
+  Inc(Known.Places);
+  if not MatchText(pWhere, Known.Where) then
+    Known.Where:= Known.Where + [pWhere];
+  FAbsent[At]:= Known;
 end;
 
+procedure TCheck.NoteAbsent(const pForm: TVisualForm);
+begin
+  for var Place in MissingFontsOf(pForm, FHere) do
+    CountAbsent(Place, pForm.Path, pForm.Root.ObjName, if (Place.Height < 0) and pForm.PixelsPerInch.Known then StandardPixels(-Place.Height, pForm.PixelsPerInch.Value) else 0);
+end;
+
+{ `Label1.Font.Name:= 'X'`; not where the unit asks Windows for the font first. }
+procedure TCheck.NoteAbsentInCode;
+begin
+  for var CodeUnit in FUnits do
+  begin
+    var Checked:= CodeUnit.CheckedFonts(FConstants);
+    for var Name in CodeUnit.FontPlaces(FConstants) do
+    begin
+      var Place:= Default(TMissingFont);
+      Place.Font:= Name.Font.TrimLeft(['@']);
+      if (Name.Kind <> fckNamed) or (Place.Font = '') or IsGarbledFontName(Place.Font) or MatchText(Name.Font, Checked) then
+        Continue;
+      var Here:= LookAtFont(FHere, Place.Font);
+      Place.DrawnWith:= Here.DrawnWith;
+      Place.Line:= Name.Line;
+      if Here.State = fstMissing then
+        CountAbsent(Place, CodeUnit.Path, ChangeFileExt(ExtractFileName(CodeUnit.Path), ''), 0);
+    end;
+  end;
+end;
 procedure TCheck.AddAbsent;
 begin
   if FAbsent.Count = 0 then
@@ -550,17 +591,19 @@ begin
   var Loaded:= LoadedFontNames(FIndex);
   for var Font in FAbsent do
   begin
-    var Forms:= string.Join(', ', Copy(Font.Forms, 0, NAMED_CONTROLS)) + (if Length(Font.Forms) > NAMED_CONTROLS then ' ...' else '');
-    var Drawn:= LookAtFont(FHere, Font.Font).DrawnWith;
-    var Size:= FMeter.Measure(Font.Font, Font.Pixels);
+    var Forms:= string.Join(', ', Copy(Font.Where, 0, NAMED_CONTROLS)) + (if Length(Font.Where) > NAMED_CONTROLS then ' ...' else '');
+    var Drawn:= Font.First.DrawnWith;
+    var Size:= FMeter.Measure(Font.First.Font, Font.Pixels);
+    var Similar:= SimilarFont(Font.First.Font);
     var Known:= '';
     if Size.Numbers <> fnNone then
     begin
       var Instead:= FMeter.Measure(Drawn, Font.Pixels);
       Known:= Format(MSG_KNOWN, [PointsText(Font.Pixels), Size.SmallLetter, if Instead.Numbers = fnNone then '' else Format(', those of %s %d', [Drawn, Instead.SmallLetter])]);
     end;
-    Add(RULE_FONT_NOT_HERE, Font.Path, Font.Line, Format(MSG_NOT_HERE, [Font.Font, if MatchText(Font.Font, Loaded) then ', the program loads it itself' else '',
-      Font.Places, Length(Font.Forms), Forms, if Drawn = '' then 'another font' else Drawn, Known]));
+    Add(RULE_FONT_NOT_HERE, Font.Path, Font.First.Line, Format(MSG_NOT_HERE, [Font.First.Font, if MatchText(Font.First.Font, Loaded) then ', the program loads it itself' else '',
+      Font.Places, Length(Font.Where), Forms, if Drawn = '' then 'another font' else Drawn,
+      if Similar = '' then MSG_INSTALL else Format(MSG_SIMILAR, [Similar]), Known]));
   end;
 end;
 
@@ -568,6 +611,8 @@ function TCheck.Run: TArray<TLintFinding>;
 begin
   ReadCode;
   FRun.ForEach(CheckForm);
+  if FCtx.Wants(RULE_FONT_NOT_HERE) then
+    NoteAbsentInCode;
   AddAbsent;
   Result:= FFindings.ToArray;
 end;

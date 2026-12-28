@@ -32,6 +32,11 @@ type
 /// <returns>The answer. The one place that decides it: font-report, Form Check and the lint rule use it.</returns>
 function LookAtFont(const pLookup: TFontLookup; const pName: string): TFontOnThisPC;
 
+/// <summary>Finds an installed font whose name goes on where another name stops, or differs only in case and spaces.</summary>
+/// <param name="pName">The name of a font that is not here, such as Segoe UI Variable.</param>
+/// <returns>The shortest such name (Segoe UI Variable Text), '' when there is none.</returns>
+function SimilarFont(const pName: string): string;
+
 /// <summary>Reads the installed fonts once and answers from that list.</summary>
 /// <returns>The lookup. It compares names without case, on the 31 characters Windows keeps of a font name.</returns>
 function InstalledFontLookup: TFontLookup;
@@ -47,6 +52,9 @@ uses
   ;
 
 const
+  { the name the VCL replaces with its own font before it asks Windows (Vcl.Graphics) }
+  VCL_DEFAULT = 'Default';
+  VCL_DEFAULT_FONT = 'Tahoma';
   SUBSTITUTES_KEY = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontSubstitutes';
 
 type
@@ -125,6 +133,12 @@ begin
   Result:= Default(TFontOnThisPC);
   var Name:= pName.TrimLeft(['@']);
   var Unused: string;
+  if SameText(Name, VCL_DEFAULT) then
+  begin
+    Result.State:= fstAlias;
+    Result.DrawnWith:= VCL_DEFAULT_FONT;
+    Exit;
+  end;
   if not Assigned(pLookup) or pLookup(Name, Result.DrawnWith) then
     Exit;
   Result.State:= if (Result.DrawnWith <> '') and pLookup(Result.DrawnWith, Unused) then fstAlias else fstMissing;
@@ -136,6 +150,33 @@ function OnFont(var pFont: TLogFont; var pMetric: TTextMetric; pType: Integer; p
 begin
   TNameSet(pNames).AddOrSetValue(FaceKey(pFont.lfFaceName), True);
   Result:= 1;
+end;
+
+function OnName(var pFont: TLogFont; var pMetric: TTextMetric; pType: Integer; pNames: LPARAM): Integer; stdcall;
+begin
+  TStringList(pNames).Add(pFont.lfFaceName);
+  Result:= 1;
+end;
+
+function SimilarFont(const pName: string): string;
+begin
+  Result:= '';
+  var Key:= FontKey(pName);
+  if Key = '' then
+    Exit;
+  var Names:= TStringList.Create(dupIgnore, True, False);
+  var DC:= CreateCompatibleDC(0);
+  try
+    var Wanted:= Default(TLogFont);
+    Wanted.lfCharSet:= DEFAULT_CHARSET;
+    EnumFontFamiliesEx(DC, Wanted, @OnName, LPARAM(Names), 0);
+    for var Name in Names do
+      if FontKey(Name).StartsWith(Key) and ((Result = '') or (Name.Length < Result.Length)) then
+        Result:= Name;
+  finally
+    DeleteDC(DC);
+    Names.Free;
+  end;
 end;
 
 constructor TInstalledFonts.Create;

@@ -462,8 +462,9 @@ end;
 
 function TFontMeter.ReadablePoints(const pFont: string): Integer;
 begin
+  var Sizes:= BitmapSizes(pFont);
   for var Points:= FONT_TABLE_FIRST to FONT_LARGEST_ADVICE do
-    if Measure(pFont, PixelsOfPoints(Points, FONT_STANDARD_PIXELS)).SmallLetter >= FONT_COMPARED_SMALL then
+    if ((Sizes = nil) or TArray.Contains<Integer>(Sizes, Points)) and (Measure(pFont, PixelsOfPoints(Points, FONT_STANDARD_PIXELS)).SmallLetter >= FONT_COMPARED_SMALL) then
       Exit(Points);
   Result:= 0;
 end;

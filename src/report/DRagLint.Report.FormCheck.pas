@@ -157,6 +157,9 @@ type
     Texts: TFormCheckTexts;
     /// <summary>What else lint-all said: a rule that did not run, a finding that is on no form.</summary>
     Notes: TArray<string>;
+    /// <summary>Fonts of the forms, or of the change, that are not on this PC, one sentence each. Every text in them was measured with another
+    /// font, so this belongs at the top of the answer.</summary>
+    MissingFonts: TArray<string>;
     /// <summary>The changes that were tried; nil in a check of the forms as they are.</summary>
     WhatIf: TArray<string>;
     /// <summary>The number of findings on all forms.</summary>
@@ -185,15 +188,19 @@ uses
   DRagLint.Lint.Config,
   DRagLint.Lint.RuleCatalog,
   DRagLint.Report.FindingsSource,
+  DRagLint.Report.Fonts,
+  DRagLint.Report.FontsInstalled,
   DRagLint.V151.Api,
   DRagLint.V300.VisualChecks,
   DRagLint.V300.VisualCut,  // dl:unit DRagLint.V300.VisualCut accepted -- the names of the rules belong to that unit
   DRagLint.V300.VisualRun,
-  DRagLint.Visual.ClassFacts;
+  DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.MissingFonts;
 
 const
   FORM_EXTENSION = '.dfm';
   UNIT_EXTENSION = '.pas';
+  FONT_MISSING = 'the font %s is not on this PC, Windows draws %s instead: sizes and cut-off texts of controls in this font are not reliable here';
 
 type
   { A finding as lint-all or a check wrote it. }
@@ -212,6 +219,7 @@ type
     FChecks: TArray<IVisualCheck>;
     FSeverity: TDictionary<string, string>; { by rule }
     FRaw: TObjectDictionary<string, TList<TRawFinding>>; { by form file, lower case }
+    FFonts: TFontLookup;
     FReasons: TDictionary<string, Integer>; { texts not measured, by reason }
     procedure CountTexts(const pLook: TVisualLook);
     procedure SortReasons;
@@ -227,6 +235,8 @@ type
     procedure TryChanges(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure ReadNotJudged(const pForm: TVisualForm; var pResult: TFormCheckForm);
     procedure Visit(const pForm: TVisualForm);
+    procedure AddMissing(const pFont, pDrawnWith: string);
+    procedure NoteChangedFonts;
     procedure NameTheRest;
   public
     constructor Create(const pOptions: TFormCheckOptions);
@@ -564,9 +574,27 @@ begin
   end;
 end;
 
+procedure TFormCheck.AddMissing(const pFont, pDrawnWith: string);
+begin
+  var Line:= Format(FONT_MISSING, [pFont, if pDrawnWith = '' then 'another font' else pDrawnWith]);
+  if not MatchStr(Line, FReport.MissingFonts) then
+    FReport.MissingFonts:= FReport.MissingFonts + [Line];
+end;
+
+{ The font to try can be missing as well. }
+procedure TFormCheck.NoteChangedFonts;
+begin
+  for var Change in FOptions.Changes do
+    if Change.Kind = vcFont then
+    begin
+      var Here:= LookAtFont(FFonts, Change.ToFont);
+      if Here.State = fstMissing then
+        AddMissing(Change.ToFont, Here.DrawnWith);
+    end;
+end;
+
 procedure TFormCheck.Visit(const pForm: TVisualForm);
 begin
-
   if not IsAsked(pForm.Path, pForm.Root.ObjName) then
     Exit;
   var Form: TFormCheckForm:= Default(TFormCheckForm);
@@ -588,6 +616,8 @@ begin
     if pForm.RootKind <> rkDataModule then
       ReadNotJudged(pForm, Form);
   end;
+  for var Place in MissingFontsOf(pForm, FFonts) do
+    AddMissing(Place.Font, Place.DrawnWith);
   FReport.Forms:= FReport.Forms + [Form];
 end;
 
@@ -611,6 +641,8 @@ begin
   FHold:= TVisualSharing.Take(MakeContext);
   FRun:= FHold.Run;
   FReport.WhatIf:= FOptions.ChangeTexts;
+  FFonts:= InstalledFontLookup();
+  NoteChangedFonts;
   if FOptions.Changes = nil then
     ReadFindings;
   FChecks:= AllVisualChecks(FRun);

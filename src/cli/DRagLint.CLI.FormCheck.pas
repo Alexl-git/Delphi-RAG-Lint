@@ -304,6 +304,7 @@ begin
     Root.AddPair('schema', SCHEMA).AddPair('db', pReport.DbPath).AddPair('findings', TJSONNumber.Create(pReport.FindingCount));
     if pReport.WhatIf <> nil then
       Root.AddPair('what_if', TextsJson(pReport.WhatIf)).AddPair('new_findings', TJSONNumber.Create(pReport.NewCount));
+    Root.AddPair('missing_fonts', TextsJson(pReport.MissingFonts));
     if pReport.WhatIf = nil then
       Root.AddPair('texts', CountsJson(pReport.Texts));
     var Rules:= TJSONArray.Create;
@@ -333,6 +334,8 @@ function ReportText(const pReport: TFormCheckReport): string;
 begin
   var Text:= TStringBuilder.Create;
   try
+    for var Font in pReport.MissingFonts do
+      Text.Append('warning: ').AppendLine(Font);
     for var Form in pReport.Forms do
     begin
       if (Form.Findings = nil) and (Form.Gone = nil) and (Form.NotJudged = nil) then

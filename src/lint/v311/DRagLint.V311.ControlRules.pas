@@ -24,6 +24,8 @@ const
   RULE_TARGET_SMALL = 'dfm-target-too-small';
   /// <summary>Rule id: a text that is hard to read.</summary>
   RULE_FONT_SMALL = 'dfm-font-too-small';
+  { measures the letters of the same texts (DRagLint.V312.FontSizeRules); when both run, one finding is enough }
+  RULE_FONT_MEASURED = 'font-too-small-to-read';
   /// <summary>Rule id: controls the keyboard does not reach.</summary>
   RULE_TABSTOP_OFF = 'dfm-tabstop-off';
 
@@ -104,7 +106,7 @@ begin
     if Sizes then
       CheckSize(pForm, Obj);
   end;
-  if pWants(RULE_FONT_SMALL) and (pForm.RootKind <> rkDataModule) then
+  if pWants(RULE_FONT_SMALL) and not pWants(RULE_FONT_MEASURED) and (pForm.RootKind <> rkDataModule) then
     CheckFonts(pForm);
   if pWants(RULE_TABSTOP_OFF) and (pForm.RootKind <> rkDataModule) then
     CheckTabStops(pForm);

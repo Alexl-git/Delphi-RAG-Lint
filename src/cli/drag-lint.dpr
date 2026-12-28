@@ -700,6 +700,7 @@ uses
   DRagLint.Visual.Model in '..\visual\DRagLint.Visual.Model.pas',
   DRagLint.Visual.Text in '..\visual\DRagLint.Visual.Text.pas',
   DRagLint.Visual.TextPlace in '..\visual\DRagLint.Visual.TextPlace.pas',
+  DRagLint.Visual.MissingFonts in '..\visual\DRagLint.Visual.MissingFonts.pas',
   DRagLint.Visual.StandardClasses in '..\visual\DRagLint.Visual.StandardClasses.pas',
   DRagLint.Visual.FieldText in '..\visual\DRagLint.Visual.FieldText.pas',
   DRagLint.Visual.WindowSize in '..\visual\DRagLint.Visual.WindowSize.pas',

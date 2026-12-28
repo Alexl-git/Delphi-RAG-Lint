@@ -44,6 +44,9 @@ In `drag-lint-lint.json` (see [lint-config](lint-config)), at the top level:
 | `office_installed` | `true`: every PC has Office. Silences `font-needs-office`, and optional fonts Office has too |
 | `allowed_fonts` | fonts and font files you use on purpose, for example because your setup installs them. A `*` at the end is any rest |
 
+`allowed_fonts` is also the list a team agrees on: every developer has the same fonts, and a font outside the list is reported on each PC and on the build server, whether it is
+installed there or not. `drag-lint font-report --allowed-fonts drag-lint-lint.json` writes it once. An example with two developers: [fonts too small to read, and fonts that are not on this PC](font-sizes).
+
 A company with Windows 11 and Office everywhere sets the first two and hears only about optional fonts Office does not have and about
 fonts in no list.
 
