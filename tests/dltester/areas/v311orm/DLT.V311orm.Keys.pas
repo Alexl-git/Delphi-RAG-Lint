@@ -119,15 +119,21 @@ begin
 end;
 
 procedure TDLV311OrmKeys.ColumnCanBeLeftOut;
+const
+  KINDS = 'SELECT CAST(FIELD_KIND AS TEXT) FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''PLAIN_TIME'' AND FIELD_NAME = ''ID''';
 begin
   FRig.NewRepository(REPO, ZONE_SCRIPT);
   Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), 'UPDATE DL_FIELDS_INFO SET FIELD_KIND = NULL WHERE FIELD_NAME = ''OPENS'' AND TABLE_NAME = ''OPENING'''));
   FRig.Generate(REPO, UNITS);
   Assert.Contains(FRig.Fx.Text(UNITS + '\uOPENING_SERVER.PAS'), 'NAME');
   Assert.DoesNotContain(FRig.Fx.Text(UNITS + '\uOPENING_SERVER.PAS'), 'OPENS');
-  { and what the message says: the next refresh-schema brings the column back }
-  FRig.Verb(REPO, ['refresh-schema', '--ddl', FRig.Fx.P(ZONE_SCRIPT), '--apply']);
-  FRig.Verb(REPO, ['gen-orm', '--code-dir', FRig.Fx.P(UNITS), '--base-units', 'on', '--table', 'OPENING', '--no-manifest', '--no-backup', '--apply'], 1);
+  { the next refresh-schema keeps the decision and says so; a row that never had the facts of the schema gets its kind }
+  Assert.AreEqual(0, TT4.Exec(FRig.Fx.P(REPO), 'UPDATE DL_FIELDS_INFO SET FIELD_KIND = NULL, FIELD_TYPE = NULL WHERE TABLE_NAME = ''PLAIN_TIME'' AND FIELD_NAME = ''ID'''));
+  var Output: string:=   FRig.Verb(REPO, ['refresh-schema', '--ddl', FRig.Fx.P(ZONE_SCRIPT), '--apply']).Both;
+  Assert.Contains(Output, 'OPENING.OPENS: FIELD_KIND is NULL and stays so');
+  FRig.Verb(REPO, ['gen-orm', '--code-dir', FRig.Fx.P(UNITS), '--base-units', 'on', '--table', 'OPENING', '--no-manifest', '--no-backup', '--apply']);
+  Assert.DoesNotContain(FRig.Fx.Text(UNITS + '\uOPENING.PAS'), 'OPENS');
+  Assert.AreEqual('1', TT4.One(FRig.Fx, FRig.Fx.P(REPO), KINDS), 'control');
 end;
 
 initialization

@@ -36,6 +36,10 @@ type
     /// <summary>With hand code in the regions the old form stays, and the output says what that means.</summary>
     [Test]
     procedure KeptOldFormIsNamed;
+    /// <summary>An old unit update-orm does not change is named once, with the reason: a copy, a class without a table. A unit of a table that
+    /// --table leaves out is not.</summary>
+    [Test]
+    procedure OtherOldUnitsAreNamed;
   end;
 
 implementation
@@ -128,6 +132,22 @@ begin
   Assert.Contains(Output, 'TmcALLKINDS.Assign ' + SELF_COPY);
   Assert.Contains(Output, 'TmcALLKINDS.AssignTo ' + SELF_COPY);
   Assert.AreEqual(2, TRegEx.Matches(FRig.Fx.Text(CLASS_UNIT), HAND_LINE.Trim).Count);
+end;
+
+procedure TDLV311OrmCopies.OtherOldUnitsAreNamed;
+const
+  MARK = 'the object is copied onto itself';
+begin
+  MakeOld;
+  var Old: string:= FRig.Fx.Text(CLASS_UNIT);
+  FRig.Fx.Put(UNITS + '\uALLKINDS - Copy.PAS', Old);
+  FRig.Fx.Put(UNITS + '\uNO_TABLE.PAS', Old.Replace('ALLKINDS', 'NO_TABLE'));
+  FRig.Fx.Put(UNITS + '\uOTHER.PAS', Old.Replace('ALLKINDS', 'OTHER'));
+  var Output: string:= FRig.Verb(REPO, ['update-orm', '--code-dir', FRig.Fx.P(UNITS), '--table', 'ALLKINDS', '--no-manifest', '--no-backup', '--apply']).Both;
+  Assert.AreEqual(2, TRegEx.Matches(Output, MARK).Count, Output);
+  Assert.IsTrue(TRegEx.IsMatch(Output, 'uALLKINDS - Copy\.PAS\(\d+\): TmcALLKINDS\.Assign and TmcALLKINDS\.AssignTo: ' + MARK + '.*it looks like a copy'), Output);
+  Assert.IsTrue(TRegEx.IsMatch(Output, 'uNO_TABLE\.PAS\(\d+\): .*' + MARK + '.*the repository has no table NO_TABLE'), Output);
+  Assert.AreEqual(Old, FRig.Fx.Text(UNITS + '\uALLKINDS - Copy.PAS'));
 end;
 
 initialization

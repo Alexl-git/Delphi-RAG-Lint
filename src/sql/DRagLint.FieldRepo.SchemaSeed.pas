@@ -1118,7 +1118,7 @@ begin
 end;
 
 { The 14 schema-derived DL_FIELDS_INFO values of one column, from what the source says plus what the row holds now
-  (a stored DEFAULTVAL and an enum VAR_TYPE are hand-kept and survive). }
+  (a stored DEFAULTVAL, an enum VAR_TYPE and a FIELD_KIND set to NULL are hand-kept and survive). }
 function TSeedRun.ComputeValues(const pIn: TColumnIn; const pOld: TArray<Variant>; pEnumVar: Boolean;
   const pEnumType: string): TArray<Variant>;
 var
@@ -1141,7 +1141,11 @@ begin
   Result[COL_FIELD_SIZE] := pIn.FbLen;
   Result[COL_STRING_SIZE] := pIn.CharLen;
   Result[COL_NULL_FLAG] := pIn.NullFlag;
-  Result[COL_FIELD_KIND] := FIELD_KIND_COLUMN;
+  { 2.11: a row of the schema always has both, so somebody took the kind away to leave the column out of the units; that stays }
+  if VarIsNull(pOld[COL_FIELD_KIND]) and not VarIsNull(pOld[COL_FIELD_TYPE]) then
+    FWarnings.Add(Format('%s.%s: FIELD_KIND is NULL and stays so: the generated units leave the column out (1 brings it back)', [pIn.Table, pIn.Field]))
+  else
+    Result[COL_FIELD_KIND] := FIELD_KIND_COLUMN;
   Result[COL_FIELD_TYPE] := pIn.FbType;
   Result[COL_FIELD_SUBTYPE] := pIn.FbSub;
   Result[COL_FIELD_LENGTH] := pIn.FbLen;

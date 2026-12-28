@@ -7541,6 +7541,8 @@ var
   HandScan: TOrmHandCodeScan;
   { 2.7 ORMBIN27: every table and unit of the run }
   AllTables, AllFiles: TArray<string>;
+  { 2.11: the tables of the run, the skipped ones too, and those of the repository }
+  RunIdents, RepoIdents: TArray<string>;
   { 2.10: the row class unit of table T, which says in which stream form its units are }
   ClassText: string;
 
@@ -7734,6 +7736,7 @@ begin
     begin
       Gen.LoadTable(T);
       Ident:= OrmIdentifier(T);
+      RunIdents:= RunIdents + [Ident];
       ClassText:= '';
       var ClassFile: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
       if (ofoKeepOld in pForm) and TFile.Exists(ClassFile) then
@@ -7767,6 +7770,9 @@ begin
     for var Dir: string in [pCodeDir, pServerDir, pClientDir] do
       HandScan.AddFolder(Dir);
     HandScan.Run(pSkipped);
+    for var Name: string in Gen.TableNames do
+      RepoIdents:= RepoIdents + [OrmIdentifier(Name)];
+    OrmListOtherSelfCopies([pCodeDir, pServerDir, pClientDir], AllFiles, RepoIdents, RunIdents, pSkipped);
     { 2.7 ORMBIN27: the shared base units follow the form too; whoever calls Writer / Reader is named }
     if [ofoBinaryServices, ofoKeepOld] * pForm = [ofoBinaryServices] then
     begin
@@ -8139,7 +8145,7 @@ const
 begin
   var Cols: TArray<string>:= ColumnsWhere(pRepo, pTable, Format('FIELD_TYPE = %d', [FB_TIME_TZ]));
   Result:= if Cols = nil then '' else Format('column %s is a TIME WITH TIME ZONE, and FireDAC reads and stores such a value without its zone; ' +
-    'make it a TIMESTAMP WITH TIME ZONE or a TIME, or leave it out of the units (FIELD_KIND of its repository row = NULL; refresh-schema and an import set it to 1 again)', [Cols[0]]);
+    'make it a TIMESTAMP WITH TIME ZONE or a TIME, or leave it out of the units (FIELD_KIND of its repository row = NULL)', [Cols[0]]);
 end;
 
 function RefuseTable(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;

@@ -149,6 +149,8 @@ begin
   Import(Result, ['--apply']);  // dl:ok function-result-ignored@d729 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
   var Conn: TFDConnection:= OpenRepo(Result);
   try
+    { 2.11: gen-orm refuses a table with a TIME WITH TIME ZONE column (28); without a FIELD_KIND it leaves the column out, also after an import }
+    Conn.ExecSQL('UPDATE DL_FIELDS_INFO SET FIELD_KIND = NULL WHERE FIELD_TYPE = 28');
     Conn.ExecSQL('INSERT INTO DL_DOMAINS (DOMAIN_NAME, FIELD_TYPE, FIELD_SUBTYPE, FIELD_LENGTH, FIELD_SCALE, FIELD_PRECISION, ' +
       'NULL_FLAG) VALUES (:D, ' + pType + ', 0, 0, 0)', [pDomain]);
     Conn.ExecSQL('UPDATE DL_FIELDS_INFO SET DOMAIN_NAME = :D WHERE TABLE_NAME = ''FIELDMETA'' AND FIELD_NAME = :F', [pDomain, pField]);
@@ -169,25 +171,12 @@ begin
   end;
 end;
 
-{ 2.11: gen-orm refuses a table with a TIME WITH TIME ZONE column (28); without a FIELD_KIND it leaves the column out }
-procedure SetZoneTimeKind(const pRepo, pKind: string);
-begin
-  var Conn: TFDConnection:= OpenRepo(pRepo);
-  try
-    Conn.ExecSQL('UPDATE DL_FIELDS_INFO SET FIELD_KIND = ' + pKind + ' WHERE FIELD_TYPE = 28');
-  finally
-    Conn.Free;
-  end;
-end;
-
 { the class unit gen-orm writes into a new folder }
 function TDLV260IntOrmImport.GeneratedClass(const pRepo: string; const pMore: TArray<string>): string;
 begin
   var Dir: string:= TDLTemp.NewTestDir(AREA, 'orm');
-  SetZoneTimeKind(pRepo, 'NULL');
   Run(['repo', 'gen-orm', '--repo', pRepo, '--code-dir', Dir, '--table', 'FIELDMETA', '--apply', '--no-backup', '--no-manifest'] + pMore,  // dl:ok function-result-ignored@1844 -- REVIEWED 2026-12-24 SELFLZ26: the result is for the other callers; this check reads the files or the sink afterwards
     'gen-orm');
-  SetZoneTimeKind(pRepo, '1');
   Result:= TFile.ReadAllText(TPath.Combine(Dir, 'uFIELDMETA.PAS'));
 end;
 
