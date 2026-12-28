@@ -18,7 +18,7 @@ unit ExportForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
 
 type
   TExportForm = class(TForm)
@@ -55,8 +55,6 @@ object ExportForm: TExportForm
     OnClick = ExportButtonClick
   end
   object SaveDialog: TSaveDialog
-    Left = 200
-    Top = 8
   end
 end
 ```
@@ -69,7 +67,7 @@ unit ExportForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
 
 type
   TExportForm = class(TForm)
@@ -106,8 +104,6 @@ object ExportForm: TExportForm
     OnClick = ExportButtonClick
   end
   object SaveDialog: TSaveDialog
-    Left = 200
-    Top = 8
   end
 end
 ```

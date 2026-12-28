@@ -5,7 +5,7 @@ unit Vcl.Forms;
 interface
 
 uses
-  System.Classes, Vcl.Controls;
+  System.Classes, Vcl.Controls, Vcl.Menus;
 
 type
   TPosition = (poDesigned, poDefault, poDefaultPosOnly, poDefaultSizeOnly, poScreenCenter, poDesktopCenter, poMainFormCenter, poOwnerFormCenter);
@@ -14,6 +14,7 @@ type
   private
     FClientHeight: Integer;
     FClientWidth: Integer;
+    FMenu: TMainMenu;
     FOnCreate: TNotifyEvent;
     FPosition: TPosition;
   public
@@ -22,6 +23,7 @@ type
   published
     property ClientHeight: Integer read FClientHeight write FClientHeight;
     property ClientWidth: Integer read FClientWidth write FClientWidth;
+    property Menu: TMainMenu read FMenu write FMenu;
     property OnCreate: TNotifyEvent read FOnCreate write FOnCreate;
     property Position: TPosition read FPosition write FPosition default poDesigned;
   end;

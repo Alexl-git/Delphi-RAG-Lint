@@ -18,6 +18,7 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object FilterAction: TAction
       Caption = 'Filter'
@@ -44,6 +45,7 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object FilterAction: TAction
       Caption = 'Filter'

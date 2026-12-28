@@ -18,7 +18,7 @@ unit NameForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
 
 type
   TNameForm = class(TForm)
@@ -96,7 +96,7 @@ unit NameForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
 
 type
   TNameForm = class(TForm)
