@@ -17,7 +17,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Math
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -33,14 +33,14 @@ function UnitHasFormClass(ALines: TStringList): Boolean;
 begin
   Result:= False;
   for var I: Integer:= 0 to ALines.Count - 1 do
-    if TRegEx.IsMatch(ALines[I], RX_FORM_CLASS, [roIgnoreCase]) then Exit(True);
+    if TNameRegEx.IsMatch(ALines[I], RX_FORM_CLASS, [roIgnoreCase]) then Exit(True);
 end;
 
 function FixSetFocusInFormCreate(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 begin
   Result:= nil;
   if not InRange(AFinding.StartLine, 1, ALines.Count) then Exit;
-  var LMatch: TMatch:= TRegEx.Match(ALines[AFinding.StartLine - 1], RX_CALL, [roIgnoreCase]);
+  var LMatch: TMatch:= TNameRegEx.Match(ALines[AFinding.StartLine - 1], RX_CALL, [roIgnoreCase]);
   if (not LMatch.Success) or SameText(LMatch.Groups[3].Value, 'Self') or not UnitHasFormClass(ALines) then Exit;
   var LOld: string:= LMatch.Groups[2].Value;
   var E: TTextEdit:= Default(TTextEdit);

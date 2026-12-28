@@ -26200,7 +26200,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)",
           "flags": [
             {
               "name": "--fix-line",
@@ -26274,7 +26274,7 @@
         "what": "`drag-lint allow <file> --fix-line <L> --fix-rule <id>` records a `dl:ok` review of exactly one lint finding by writing a marker comment on that line: the rule id, a short hash of the finding and a reason. It is a dry run that prints the edit unless you add `--apply`. In the IDE the same call sits behind `drag-lint > Refactor > Allow a Finding on This Line...`.",
         "when": "Use it when a finding is a deliberate, reviewed exception and you want the review to live in the source next to the code, where the next reader and the next lint run see it. Run lint first to get the line and rule id; use `review-marker-stale` later to find markers whose finding is gone.",
         "example": "```text\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\"\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\" --apply\n```\n\nThe first line prints the marker it would add, the second writes it. Running lint on the file again no longer reports that finding.",
-        "flags": "`--fix-line` and `--fix-rule` are required and name one finding. `<file>` may be a form file (`.dfm`, `.fmx`): a form holds no comment, so the marker is written on the field of the control in the form's unit, or on the line of the form class. `--apply` writes; without it nothing changes. `--reason \"<text>\"` must be quoted as one argument (an unquoted a, b or a PowerShell array arrives as several arguments and only the first is kept). `--rules-dir`, `--config`, `--profile`, `--enable` and `--disable` select the same rule set the finding came from; `--stand-in-for <realpath>` applies the marker to a copy as if it were the real file."
+        "flags": "`--fix-line` and `--fix-rule` are required and name one finding. A line where that rule reports nothing is refused with exit 1, nothing is written, and the lines that have the finding are named. `<file>` may be a form file (`.dfm`, `.fmx`): a form holds no comment, so the marker is written on the field of the control in the form's unit, or on the line of the form class. `--apply` writes; without it nothing changes. `--reason \"<text>\"` must be quoted as one argument (an unquoted a, b or a PowerShell array arrives as several arguments and only the first is kept). `--rules-dir`, `--config`, `--profile`, `--enable` and `--disable` select the same rule set the finding came from; `--stand-in-for <realpath>` applies the marker to a copy as if it were the real file."
       },
       "wikiPage": "allow",
       "surfaces": [
@@ -26286,7 +26286,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)",
           "flags": [
             {
               "name": "--fix-line",
@@ -26328,7 +26328,7 @@
             }
           ],
           "helpOrder": 19,
-          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)"]
+          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)"]
         }
       ],
       "audience": "both",
@@ -27232,7 +27232,7 @@
           "type": "cli",
           "verb": "extract-method",
           "example": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> --apply",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
           "flags": [
             {
               "name": "--apply"
@@ -27305,14 +27305,14 @@
         "what": "`drag-lint extract-method --in <file> --from-line <L1> --to-line <L2> --name <N>` pulls a run of statements out of a routine into a new method and leaves a call in its place. Without --apply it is a dry run; --json or --preview-json print the edit set without writing. In the IDE it is drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M).",
         "when": "Use it when a routine is too long and you want the move done without hand-fixing variables and parameters. A refusal (exit 2) names the reason on stderr, for example a selection that returns from the routine.",
         "example": "```text\ndrag-lint extract-method --in src\\core\\DRagLint.Core.ControlChannel.pas --from-line 2065 --to-line 2066 --name InitLocks --db _D-RAG\\drag-lint.sqlite\nREFUSED: selection is not inside a single routine\n```\n\nRun on the DL source (2.3.0): the lines chosen here lie in the initialization section, so the selection is refused, exit 2. Pick lines inside one routine to get the new method and the replaced lines; add `--project <X.dproj> --apply` to build and write (not run). Exit 0 on a preview or an applied change, 1 when no edit is computed, 2 when the selection is refused.",
-        "flags": "--in, --from-line, --to-line and --name are required; --apply writes, otherwise it previews; --json and --preview-json print the edits; --no-backup skips the .bak; --project `<X.dproj>` with --platform, --rsvars and --build-timeout drives the compile gate; --no-compile-gate skips it."
+        "flags": "--in, --from-line, --to-line and --name are required; --db `<index>` lets it refuse a heading with a type that only the implementation section sees; --apply writes, otherwise it previews; --json and --preview-json print the edits; --no-backup skips the .bak; --project `<X.dproj>` with --platform, --rsvars and --build-timeout drives the compile gate; --no-compile-gate skips it."
       },
       "wikiPage": "extract-method",
       "surfaces": [
         {
           "type": "cli",
           "verb": "extract-method",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
           "flags": [
             {
               "name": "--preview-json",
@@ -27337,6 +27337,11 @@
               "name": "--name",
               "arg": "<N>",
               "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
+            },
+            {
+              "name": "--db",
+              "arg": "<db>",
+              "summary": "the index of the project: tells which unit declares a type of the new heading; optional."
             },
             {
               "name": "--project",
@@ -27376,7 +27381,7 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method"]
+          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method"]
         },
         {
           "type": "ide-menu",
@@ -28917,7 +28922,7 @@
             }
           ],
           "helpOrder": 59,
-          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
         }
       ],
       "audience": "both",

@@ -24,6 +24,7 @@ uses
   , TreeSitter
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Core.Interfaces { ISymbolStore }
   , DRagLint.Refactor.TextEdit
   ;
 
@@ -172,6 +173,7 @@ type
     /// <param name="ANewName">Name for the new method/procedure.</param>
     /// <param name="ARefuse">Set to a non-empty, specific reason when the
     /// extraction is refused; '' on success.</param>
+    /// <param name="AStore">The index, when there is one: it tells which unit declares a type of the new heading.</param>
     /// <returns>nil when refused (ARefuse non-empty); a non-empty edit array
     /// when the extraction succeeds (ARefuse = '').</returns>
     /// <remarks>
@@ -192,7 +194,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AFile: string; AFromLine, AToLine: Integer;
-      const ANewName: string; out ARefuse: string): TArray<TTextEdit>;
+      const ANewName: string; out ARefuse: string; const AStore: ISymbolStore = nil): TArray<TTextEdit>;
 
     /// <summary>Human-readable preview of the edit set, matching the other
     /// refactorings' dry-run rendering (delegates to TTextEditApplier).</summary>
@@ -291,14 +293,23 @@ type
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   DRagLint.Core.DirWalk,
   DRagLint.Analysis.Liveness,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
+  DRagLint.Refactor.UnitDirectives,
+  System.RegularExpressions,
+  System.Classes,
+  System.StrUtils,
   System.IOUtils
   ;
+
+const
+  RESULT_NAME = 'Result';
+  CComment = 'comment';
 
 { ---------------------------------------------------------------------------
   Helpers
@@ -520,6 +531,12 @@ begin
   if DotPos <= 0 then Exit; { free routine: bare name, no qualifier }
   AOwnerClass:= Copy(FullName, 1, DotPos - 1);
   Result:= True;
+end;
+
+/// <summary>The `begin` or the `end` of a statement block.</summary>
+function IsBlockWord(const ANode: TTSNode): Boolean;
+begin
+  Result:= (ANode.NodeType = 'kBegin') or (ANode.NodeType = 'kEnd');
 end;
 
 /// <summary>True if ANode's own subtree (not descending into a nested
@@ -760,18 +777,22 @@ begin
   for I:= 0 to TargetList.NamedChildCount - 1 do
   begin
     Ch:= TargetList.NamedChild(I);
-    if (FirstIdx < 0) and (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then
+    { a comment is a child too, and the statement beside it is the one that counts }
+    if ((FirstIdx < 0) or (TargetList.NamedChild(FirstIdx).NodeType = CComment)) and (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then
       FirstIdx:= I;
-    if (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then
-    begin
+    if ((LastIdx < 0) or (TargetList.NamedChild(LastIdx).NodeType = CComment)) and (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then
       LastIdx:= I;
-      Break;
-    end;
   end;
 
   if (FirstIdx < 0) or (LastIdx < 0) then
   begin
     ARefuse:= 'selection must be whole statements';
+    Exit;
+  end;
+  { `begin` and `end` are children of their block too: a selection from the `begin` line on takes half of the block }
+  if IsBlockWord(TargetList.NamedChild(FirstIdx)) or IsBlockWord(TargetList.NamedChild(LastIdx)) then
+  begin
+    ARefuse:= 'selection must be whole statements (it has the begin or the end of the block they stand in)';
     Exit;
   end;
 
@@ -787,6 +808,7 @@ begin
   for I:= 0 to TargetList.NamedChildCount - 1 do
   begin
     Ch:= TargetList.NamedChild(I);
+    if Ch.NodeType = CComment then Continue;
     if (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then Inc(CountFrom);
     if (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then Inc(CountTo);
   end;
@@ -968,6 +990,25 @@ begin
   end;
 end;
 
+/// <summary>The control variables, in small letters, of the `for` loops around the run.</summary>
+procedure CollectLoopVars(const ANode: TTSNode; const ASel: TExtractSelection; const ASrc: TBytes; AVarNames: TStringList);
+begin
+  if ANode.IsNull or (NLine(ANode) > ASel.StartLine) or (NEndLine(ANode) < ASel.EndLine) then Exit;
+  if (ANode.NodeType = 'for') or (ANode.NodeType = 'foreach') then
+  begin
+    var Head: TTSNode:= ANode.ChildByField(if ANode.NodeType = 'for' then 'start' else 'iterator');
+    var Name: TMatch:= TNameRegEx.Match(NStr(Head, ASrc), '^\s*(?:var\s+)?&?(\w+)', [roIgnoreCase]);
+    if Name.Success then AVarNames.Add(LowerCase(Name.Groups[1].Value));
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectLoopVars(ANode.NamedChild(I), ASel, ASrc, AVarNames);
+end;
+
+/// <summary>Whether the run stands inside ANode, an `if` or a loop around it: a probe of the whole statement would read the run too.</summary>
+function HoldsRun(const ANode: TTSNode; const ASel: TExtractSelection): Boolean;
+begin
+  Result:= (NLine(ANode) < ASel.StartLine) and (NEndLine(ANode) >= ASel.EndLine);
+end;
+
 /// <summary>True when AIdx (a var-table index) is referenced -- read OR
 /// written, whole-var or partial -- anywhere in ANode's subtree OUTSIDE the
 /// run's own span (ASel). Used to verify an Internal candidate is genuinely
@@ -1010,7 +1051,7 @@ begin
     or (ANode.NodeType = 'foreach') or (ANode.NodeType = 'repeat') or (ANode.NodeType = 'try')
     or (ANode.NodeType = 'with') or (ANode.NodeType = 'raise') then
   begin
-    if not ItemInRunSpan(ANode, ASel) then
+    if not (ItemInRunSpan(ANode, ASel) or HoldsRun(ANode, ASel)) then
     begin
       Reads:= TList<Integer>.Create;
       CallDefs:= TList<Integer>.Create;
@@ -1050,6 +1091,7 @@ var
   CutCompound: Boolean;
   I, Idx: Integer;
   Defs, Inputs, Internals, Outputs: TList<Integer>;
+  LoopVars: TStringList;
   MustDef: TArray<Boolean>;
   LiveOut: TArray<Boolean>;
   V: TRoutineVar;
@@ -1077,6 +1119,7 @@ var
       begin
         Ix:= LItem;  // dl:ok index-possibly-out-of-range@b5d6 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: Ix is a routine-variable index returned by CollectReadsAndCallDefs and AMust is the MustDef array sized to the same variable table (SetLength(MustDef, AVars.Count)), so every Ix is in range
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
+        if (AVars.Get(Ix).Kind = vkParamConst) or LoopVars.Contains(AVars.Get(Ix).Name) then Continue; { the compiler lets no call change these }
         if Defs.IndexOf(Ix) < 0 then Defs.Add(Ix);
         AMust[Ix]:= True;
       end;
@@ -1296,7 +1339,9 @@ begin
   Inputs:= TList<Integer>.Create;
   Internals:= TList<Integer>.Create;
   Outputs:= TList<Integer>.Create;
+  LoopVars:= TStringList.Create;
   try
+    CollectLoopVars(RoutineBodyList(ASel.Proc), ASel, ASrc, LoopVars);
     SetLength(MustDef, AVars.Count);
     for I:= 0 to AVars.Count - 1 do MustDef[I]:= False;
 
@@ -1378,6 +1423,7 @@ begin
     Inputs.Free;
     Internals.Free;
     Outputs.Free;
+    LoopVars.Free;
   end;
 end;
 
@@ -1385,64 +1431,74 @@ end;
   Task 4 synthesis helpers
   --------------------------------------------------------------------------- }
 
-/// <summary>The `declClass` node of the class named AClassName (case-
-/// insensitive), searched over every `declType` in ATree, or a null node when
-/// no such class is declared. Mirrors DRagLint.Parser.Delphi13's
-/// TryWalkClassOrRecord: a `declType` carries the class name as its child
-/// field 'name' and wraps the class body under child field 'type' ->
-/// `declClass` (FindNamedChildOfType-equivalent scan for the first descendant
-/// of kind 'declClass').</summary>
-function FindDeclClass(const ARoot: TTSNode; const AClassName: string; const ASrc: TBytes): TTSNode;
-var
-  Found: TTSNode;
+/// <summary>The class, record or helper that AOwner names, or a null node when none is declared here.</summary>
+/// <param name="AOwner">The owner as an implementation header writes it: `TOuter.TInner`, `TBag&lt;T&gt;`.</param>
+/// <remarks>A part of the path is looked for inside the type before it only, so two nested types of one name are told apart;
+/// type parameters are not compared.</remarks>
+function FindDeclClass(const ARoot: TTSNode; const AOwner: string; const ASrc: TBytes): TTSNode;
 
-  function FirstDeclClass(const N: TTSNode): TTSNode;
-  var I: Integer; R: TTSNode;
+  { `<...>` taken out, also a nested one. }
+  function WithoutTypeParams(const AText: string): string;
+  const
+    CInnerTypeParams = '<[^<>]*>';
+  begin
+    Result:= AText;
+    while TNameRegEx.IsMatch(Result, CInnerTypeParams) do Result:= TNameRegEx.Replace(Result, CInnerTypeParams, '');
+    Result:= Trim(Result);
+  end;
+
+  function BodyIn(const N: TTSNode): TTSNode;
   begin
     Result:= Default(TTSNode);
-    if N.IsNull then Exit;
-    if N.NodeType = 'declClass' then Exit(N);
-    for I:= 0 to N.NamedChildCount - 1 do
+    if N.IsNull or (N.NodeType = 'declClass') or (N.NodeType = 'declHelper') then Exit(N);
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
     begin
-      R:= FirstDeclClass(N.NamedChild(I));
-      if not R.IsNull then Exit(R);
+      Result:= BodyIn(N.NamedChild(I));
+      if not Result.IsNull then Exit;
     end;
   end;
 
-  procedure Walk(const N: TTSNode);
-  var I: Integer; NameN, TypeN, ClassN: TTSNode;
+  { The body of the type AName declared under N; a type of another name is not entered. }
+  function TypeIn(const N: TTSNode; const AName: string): TTSNode;
   begin
-    if N.IsNull or (not Found.IsNull) then Exit;
+    Result:= Default(TTSNode);
+    if N.IsNull then Exit;
     if N.NodeType = 'declType' then
     begin
-      NameN:= N.ChildByField('name');
-      if (not NameN.IsNull) and SameText(Trim(NStr(NameN, ASrc)), AClassName) then
-      begin
-        TypeN:= N.ChildByField('type');
-        if not TypeN.IsNull then
-        begin
-          ClassN:= FirstDeclClass(TypeN);
-          if (not ClassN.IsNull) and (ClassN.NodeType = 'declClass') then
-          begin
-            Found:= ClassN;
-            Exit;
-          end;
-        end;
-      end;
+      var NameN: TTSNode:= N.ChildByField('name');
+      if (not NameN.IsNull) and SameText(WithoutTypeParams(NStr(NameN, ASrc)), AName) then Result:= BodyIn(N.ChildByField('type'));
+      Exit;
     end;
-    for I:= 0 to N.NamedChildCount - 1 do
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
     begin
-      Walk(N.NamedChild(I));
-      if not Found.IsNull then Exit;
+      Result:= TypeIn(N.NamedChild(I), AName);
+      if not Result.IsNull then Exit;
     end;
   end;
 
 begin
-  Found:= Default(TTSNode);
-  Walk(ARoot);
-  Result:= Found;
+  Result:= ARoot;
+  for var Part: string in WithoutTypeParams(AOwner).Split(['.']) do Result:= TypeIn(Result, Trim(Part));
 end;
 
+/// <summary>Line of the `end` of ADeclClass when a private section can be put before it, or -1: the `end` shares its line,
+/// or the record has a variant part, which has to stay last.</summary>
+function EndLineForNewSection(const ADeclClass: TTSNode; const ASrc: TBytes): Integer;
+
+  function HasVariantPart(const N: TTSNode): Boolean;
+  begin
+    if N.NodeType = 'declVariant' then Exit(True);
+    Result:= False;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if HasVariantPart(N.NamedChild(I)) then Exit(True);
+  end;
+
+begin
+  Result:= -1;
+  if ADeclClass.IsNull or HasVariantPart(ADeclClass) then Exit;
+  var Text: TArray<string>:= NStr(ADeclClass, ASrc).Split([#10]);
+  if (Length(Text) > 1) and SameText(Trim(Text[High(Text)]), 'end') then Result:= NEndLine(ADeclClass);
+end;
 /// <summary>1-based end line of the FIRST `private` (or `strict private`)
 /// `declSection` of ADeclClass -- the line after which a new method
 /// declaration should be inserted -- or -1 when the class has no private
@@ -1466,7 +1522,7 @@ begin
       else if Kw.NodeType = 'kStrict' then { keep scanning; strict private still counts }
       else Break; { past the visibility keyword(s), into members }
     end;
-    if IsPrivate then Exit(NEndLine(Sec));
+    if IsPrivate then Result:= NEndLine(Sec); { the last one: the types and constants of the class stand above it }
   end;
 end;
 
@@ -1750,8 +1806,180 @@ begin
   end;
 end;
 
+/// <summary>The lower-case names in ANode; the member after a dot is left out.</summary>
+procedure CollectNames(const ANode: TTSNode; const ASrc: TBytes; AFromByte, AToByte: Integer; ANames: TDictionary<string, Boolean>);
+begin
+  if ANode.IsNull or (Integer(ANode.EndByte) <= AFromByte) or (Integer(ANode.StartByte) >= AToByte) then Exit;
+  if (ANode.NodeType = 'identifier') and (Integer(ANode.StartByte) >= AFromByte) then
+    ANames.AddOrSetValue(LowerCase(WithoutNameEscape(NStr(ANode, ASrc))), True);
+  var Last: Integer:= ANode.NamedChildCount - 1;
+  if (ANode.NodeType = 'exprDot') or (ANode.NodeType = 'genericDot') then Dec(Last);
+  for var I: Integer:= 0 to Last do CollectNames(ANode.NamedChild(I), ASrc, AFromByte, AToByte, ANames);
+end;
+
+/// <summary>Whether the bytes AFromByte..AToByte hold an `inherited`.</summary>
+function HoldsInherited(const ANode: TTSNode; AFromByte, AToByte: Integer): Boolean;
+begin
+  if ANode.IsNull or (Integer(ANode.EndByte) <= AFromByte) or (Integer(ANode.StartByte) >= AToByte) then Exit(False);
+  if (ANode.NodeType = 'kInherited') or ((ANode.NodeType = 'inherited') and (Integer(ANode.StartByte) >= AFromByte)) then Exit(True);
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do
+    if HoldsInherited(ANode.Child(I), AFromByte, AToByte) then Exit(True);
+  Result:= False;
+end;
+
+/// <summary>Whether the bytes AFromByte..AToByte hold a `raise;` whose exception handler stands outside them.</summary>
+function HoldsBareRaise(const ANode: TTSNode; AFromByte, AToByte: Integer): Boolean;
+begin
+  if ANode.IsNull or (Integer(ANode.EndByte) <= AFromByte) or (Integer(ANode.StartByte) >= AToByte) then Exit(False);
+  var Whole: Boolean:= Integer(ANode.StartByte) >= AFromByte;
+  if Whole and (ANode.NodeType = 'raise') then Exit(ANode.NamedChildCount <= 1); { the word itself is a child }
+  var HasHandler: Boolean:= False;
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do HasHandler:= HasHandler or (Whole and (ANode.Child(I).NodeType = 'kExcept'));
+  if HasHandler then Exit(False);
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do
+    if HoldsBareRaise(ANode.Child(I), AFromByte, AToByte) then Exit(True);
+  Result:= False;
+end;
+
+/// <summary>The names of the constants, types and routines that AProc declares for itself.</summary>
+procedure CollectOwnNames(const AProc: TTSNode; const ASrc: TBytes; ANames: TDictionary<string, Boolean>);
+begin
+  for var I: Integer:= 0 to AProc.NamedChildCount - 1 do
+  begin
+    var Part: TTSNode:= AProc.NamedChild(I);
+    if Part.NodeType = 'defProc' then
+      ANames.AddOrSetValue(LowerCase(NStr(Part.ChildByField('header').ChildByField('name'), ASrc)), True)
+    else if (Part.NodeType = 'declConsts') or (Part.NodeType = 'declTypes') then
+      for var J: Integer:= 0 to Part.NamedChildCount - 1 do
+      begin
+        var NameN: TTSNode:= Part.NamedChild(J).ChildByField('name');
+        if not NameN.IsNull then ANames.AddOrSetValue(LowerCase(NStr(NameN, ASrc)), True);
+      end;
+  end;
+end;
+
+/// <summary>The inline variables that ANode declares outside a nested routine or an anonymous method: name and place.</summary>
+procedure CollectInlineNames(const ANode: TTSNode; const ASrc: TBytes; ANames: TList<TPair<string, Integer>>);
+begin
+  if ANode.IsNull or (ANode.NodeType = 'lambda') then Exit;
+  if (ANode.NodeType = 'varDef') or (ANode.NodeType = 'varAssignDef') then
+    for var J: Integer:= 0 to ANode.NamedChildCount - 1 do
+      if ANode.NamedChild(J).NodeType = 'identifier' then
+      begin
+        ANames.Add(TPair<string, Integer>.Create(LowerCase(NStr(ANode.NamedChild(J), ASrc)), Integer(ANode.NamedChild(J).StartByte)));
+        Break;
+      end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if ANode.NamedChild(I).NodeType <> 'defProc' then CollectInlineNames(ANode.NamedChild(I), ASrc, ANames);
+end;
+
+/// <summary>Whether the type class or record ADeclClass declares AProc `static`; a class method of a record or a helper always is.</summary>
+function IsStaticMethod(const AProc, ADeclClass: TTSNode; const ASrc: TBytes): Boolean;
+const
+  DIRECTIVE = '(?:\s*(?:overload|inline|cdecl|stdcall|register|pascal|safecall|winapi)\s*;)*';
+begin
+  var Text: string:= NStr(ADeclClass, ASrc);
+  if TNameRegEx.IsMatch(Text, '^\s*(?:packed\s+)?(?:record\b|class\s+helper\b)', [roIgnoreCase]) then Exit(True);
+  var FullName: string:= NStr(AProc.ChildByField('header').ChildByField('name'), ASrc);
+  var Name: string:= FullName.Substring(FullName.LastIndexOf('.') + 1).Trim;
+  Result:= TNameRegEx.IsMatch(Text, '\bclass\s+(?:function|procedure)\s+' + TNameRegEx.Escape(Name) + '\b\s*(?:\([^)]*\))?[^;]*;' +
+    DIRECTIVE + '\s*static\b', [roIgnoreCase]);
+end;
+
+/// <summary>Whether the text opens a conditional that it does not close, or has a branch of one that is open above it.</summary>
+function CutsConditional(const AText: string): Boolean;
+begin
+  var Depth: Integer:= 0;
+  for var Hit: TMatch in TNameRegEx.Matches(AText, '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ELSE|ELSEIF|ENDIF|IFEND)\b', [roIgnoreCase]) do
+    if MatchText(Hit.Groups[1].Value, ['ENDIF', 'IFEND']) then
+    begin
+      Dec(Depth);
+      if Depth < 0 then Exit(True);
+    end
+    else if not StartsText('ELSE', Hit.Groups[1].Value) then Inc(Depth)
+    else if Depth = 0 then Exit(True);
+  Result:= Depth <> 0;
+end;
+
+/// <summary>What of the enclosing routine the selection needs and a new routine cannot have; '' when nothing.</summary>
+function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@9fd0 -- guard clauses, each refusal exits with its own text
+const
+  NO_NAME = '^\s*(?:packed\b|array\s*(?:\[|of\b)|set\s+of\b|record\b|class\b|file\b|reference\s+to\b|procedure\b|function\b|\^|\(|string\s*\[|[^<(]*\.\.)';
+  OPEN_ARRAY = '^\s*array\s+of\b';
+begin
+  Result:= '';
+  if TNameRegEx.IsMatch(NStr(ASel.Proc.ChildByField('header'), ASrc), '^[^(:;]*>\s*(?:[(:;]|$)') then
+    Exit('the routine has type parameters of its own, and a new routine would not know them');
+  var FirstByte: Integer:= ByteOfLineStart(ASrc, ASel.StartLine);
+  var LastByte: Integer:= ByteOfLineEnd(ASrc, ASel.EndLine);
+  if CutsConditional(TEncoding.UTF8.GetString(ASrc, FirstByte, LastByte - FirstByte)) then
+    Exit('the selection has one part of a conditional ({$IFDEF} .. {$ENDIF}) and not the other');
+  if OpenConditionals(TEncoding.UTF8.GetString(ASrc, ASel.Proc.StartByte, FirstByte - Integer(ASel.Proc.StartByte))) > 0 then
+    Exit('the selection stands inside a conditional ({$IFDEF} .. {$ENDIF}), and the new routine would stand outside it');
+  var Values: TArray<Integer>:= ACV.Inputs;
+  if ACV.OutputIdx >= 0 then Values:= Values + [ACV.OutputIdx];
+  for var Idx: Integer in Values do
+  begin
+    var V: TRoutineVar:= AVars.Get(Idx);
+    if SameText(V.Display, RESULT_NAME) and ((Idx <> ACV.OutputIdx) or ACV.OutputIsInput) then
+      Exit('the selection reads Result, and a new routine has a Result of its own');
+    var OpenParam: Boolean:= (V.Kind <> vkLocal) and (Idx <> ACV.OutputIdx) and TNameRegEx.IsMatch(V.TypeText, OPEN_ARRAY, [roIgnoreCase]);
+    if not OpenParam and TNameRegEx.IsMatch(V.TypeText, NO_NAME, [roIgnoreCase]) then
+      Exit(Format('the type of "%s" has no name (%s), so no parameter or result can have it', [V.Display, V.TypeText]));
+  end;
+  var Used: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Later: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Own: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var Inlines: TList<TPair<string, Integer>>:= TList<TPair<string, Integer>>.Create;
+  try
+    CollectNames(ASel.Proc, ASrc, FirstByte, LastByte, Used);
+    if HoldsBareRaise(ASel.Proc, FirstByte, LastByte) then
+      Exit('the selection has a "raise;" of the exception handler around it');
+    if HoldsInherited(ASel.Proc, FirstByte, LastByte) then
+      Exit('the selection calls inherited, and in a new method that is another call');
+    if NStr(ASel.Proc.ChildByField('header'), ASrc).TrimLeft.StartsWith('constructor', True) then
+      for var Hit: TMatch in TNameRegEx.Matches(NStr(ADeclClass, ASrc) + ' constructor Create', '\bconstructor\s+(\w+)', [roIgnoreCase]) do
+        if Used.ContainsKey(LowerCase(Hit.Groups[1].Value)) then
+          Exit(Format('the selection calls the constructor %s on the object itself, which only a constructor can do', [Hit.Groups[1].Value]));
+    for var Idx: Integer in Values + ACV.Internals do
+      for var Word: TMatch in TNameRegEx.Matches(AVars.Get(Idx).TypeText, '\w+', []) do Used.AddOrSetValue(LowerCase(Word.Value), True);
+    CollectOwnNames(ASel.Proc, ASrc, Own);
+    for var Name: string in Own.Keys do
+      if Used.ContainsKey(Name) then
+        Exit(Format('the selection uses "%s", which the routine declares for itself', [Name]));
+    var CutCompound: Boolean:= False;
+    var List: TTSNode:= LocateStatementList(RoutineBodyList(ASel.Proc), ASel.StartLine, CutCompound);
+    CollectNames(List, ASrc, LastByte, Integer(List.EndByte), Later);
+    CollectInlineNames(RoutineBodyList(ASel.Proc), ASrc, Inlines);
+    for var Item: TPair<string, Integer> in Inlines do
+      if InRange(Item.Value, FirstByte, LastByte) then
+      begin
+        if Later.ContainsKey(Item.Key) then
+          Exit(Format('the selection declares the variable "%s", and the lines below it use it', [Item.Key]));
+      end
+      else if (Item.Value < FirstByte) and Used.ContainsKey(Item.Key) and (AVars.IndexOf(Item.Key) < 0) then
+        Exit(Format('the selection uses the inline variable "%s" of the routine', [Item.Key]));
+  finally
+    Inlines.Free;
+    Own.Free;
+    Later.Free;
+    Used.Free;
+  end;
+end;
+
+{ A type in the heading of the new method that the interface section does not see; '' when there is none. }
+function HeadingFault(const AStore: ISymbolStore; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;
+begin
+  var Source: string:= TEncoding.UTF8.GetString(ASrc);
+  if TNameRegEx.IsMatch(BlankedCode(TEncoding.UTF8.GetString(ASrc, 0, ADeclClass.StartByte)), '^\s*implementation\b', [roIgnoreCase, roMultiLine]) then Exit('');
+  var Types: TArray<string>:= nil;
+  for var Idx: Integer in ACV.Inputs do Types:= Types + [AVars.Get(Idx).TypeText];
+  if ACV.OutputIdx >= 0 then Types:= Types + [AVars.Get(ACV.OutputIdx).TypeText];
+  Result:= HiddenInInterface(AStore, Source, Types);
+end;
+
 class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@bc7c, too-many-exit-points@bef0 -- REVIEWED 2026-12-27 INT29: now too-many-locals 27, more branches of the same kind, the reason stands; too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
-  const ANewName: string; out ARefuse: string): TArray<TTextEdit>;
+  const ANewName: string; out ARefuse: string; const AStore: ISymbolStore): TArray<TTextEdit>;
 var
   Sel     : TExtractSelection;
   PF      : TParsedFile;
@@ -1776,6 +2004,7 @@ var
   CRLF    : string;
   DeclClass  : TTSNode;
   PrivEndLine: Integer;
+  NewSection : Boolean;
   ImplInsertLine: Integer;
   BodyLine : Integer;
   V        : TRoutineVar;
@@ -1804,6 +2033,8 @@ begin
     ARefuse:= Format('"%s" is a reserved word', [ANewName]);
     Exit;
   end;
+  ARefuse:= DelphiNameFault(ANewName);
+  if ARefuse <> '' then Exit;
 
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then begin ARefuse:= 'could not parse file';
@@ -1837,9 +2068,11 @@ begin
         Exit;
       end;
       PrivEndLine:= PrivateSectionEndLine(DeclClass);
+      NewSection := PrivEndLine < 0;
+      if NewSection then PrivEndLine:= EndLineForNewSection(DeclClass, Src) - 1;
       if PrivEndLine < 0 then
       begin
-        ARefuse:= Format('class "%s" has no private section to hold the new method declaration', [Sel.OwnerClass]);
+        ARefuse:= Format('"%s" has no private section, and none can be added at its end, to hold the new method declaration', [Sel.OwnerClass]);
         Exit;
       end;
     end
@@ -1847,11 +2080,25 @@ begin
     begin
       DeclClass:= Default(TTSNode);  // dl:ok overwrite-before-read@7df8 -- defensive reset of the node before the branch that fills it; kept for readability -- SLZ-S10 2026-11-22
       PrivEndLine:= -1;
+      NewSection := False;
       if UnitHasFreeRoutineNamed(PF.Tree.RootNode, ANewName, Src) then
       begin
         ARefuse:= Format('a symbol named "%s" already exists in the same scope', [ANewName]);
         Exit;
       end;
+    end;
+
+    var FirstByte: Integer:= ByteOfLineStart(Src, Sel.StartLine);
+    var LastByte: Integer:= ByteOfLineEnd(Src, Sel.EndLine);
+    ARefuse:= RoutineScopeFault(Sel, DeclClass, Vars, CV, Src);
+    if (ARefuse = '') and Sel.IsMethod then ARefuse:= HeadingFault(AStore, DeclClass, Vars, CV, Src);
+    if ARefuse <> '' then Exit;
+    var ClassWord: string:= '';
+    var StaticWord: string:= '';
+    if Sel.IsMethod and NStr(Sel.Proc.ChildByField('header'), Src).TrimLeft.StartsWith('class', True) then
+    begin
+      ClassWord:= 'class ';
+      if IsStaticMethod(Sel.Proc, DeclClass, Src) then StaticWord:= ' static;';
     end;
 
     { ----- signature shape ----- }
@@ -1868,8 +2115,9 @@ begin
     { The new method's locals = the classified Internals, PLUS the output var
       when it is a local (not also an input): an in+out var is a value
       parameter (assignable in Delphi), so it needs no local declaration. }
-    for I:= 0 to High(CV.Internals) do Locals.Add(CV.Internals[I]);
-    if IsFunc and (not CV.OutputIsInput) then Locals.Add(CV.OutputIdx);
+    for var Internal: Integer in CV.Internals do
+      if not InRange(Vars.Get(Internal).ScopeStart, FirstByte, LastByte) then Locals.Add(Internal); { an inline one brings its declaration along }
+    if IsFunc and (not CV.OutputIsInput) and not SameText(OutName, RESULT_NAME) then Locals.Add(CV.OutputIdx);
 
     { ----- signature header text ----- SigBody is the unqualified declaration
       (used verbatim in the class private section); SigHead is the
@@ -1881,11 +2129,11 @@ begin
     if IsFunc then SigBody:= SigBody + ': ' + OutType;
     SigBody:= SigBody + ';';
 
-    SigHead:= if IsFunc then 'function ' else 'procedure ';
+    SigHead:= ClassWord + (if IsFunc then 'function ' else 'procedure ');
     if Sel.IsMethod then SigHead:= SigHead + Sel.OwnerClass + '.';
     SigHead:= SigHead + SigBody;
 
-    SigBody:= if IsFunc then 'function ' + SigBody else 'procedure ' + SigBody;
+    SigBody:= ClassWord + (if IsFunc then 'function ' else 'procedure ') + SigBody + StaticWord;
 
     { ----- body lines (verbatim source of the run) ----- }
     SrcText:= TEncoding.UTF8.GetString(Src); { the parsed bytes are UTF-8 whatever the file is }
@@ -1902,7 +2150,7 @@ begin
     for BodyLine:= Sel.StartLine to Sel.EndLine do
       if InRange(BodyLine, 1, Length(Lines)) then
         ProcText:= ProcText + Lines[BodyLine - 1] + CRLF;
-    if IsFunc then ProcText:= ProcText + '  Result := ' + OutName + ';' + CRLF;
+    if IsFunc and not SameText(OutName, RESULT_NAME) then ProcText:= ProcText + '  Result := ' + OutName + ';' + CRLF;
     ProcText:= ProcText + 'end;';
 
     { ----- call site text (replaces the run) ----- }
@@ -1961,7 +2209,7 @@ begin
       E.FilePath:= AFile;
       E.Kind:= tekInsertLines;
       E.Line:= PrivEndLine;
-      E.Text:= '    ' + SigBody;
+      E.Text:= (if NewSection then '  private' + CRLF else '') + '    ' + SigBody;
       Edits.Add(E);
     end;
 

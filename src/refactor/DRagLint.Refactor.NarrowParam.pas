@@ -242,7 +242,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
+  DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
@@ -354,8 +354,8 @@ end;
 function HeritageList(const pHeritage: string): TArray<string>;
 begin
   Result:= nil;
-  for var P in pHeritage.Split([',']) do
-    if Trim(P) <> '' then Result:= Result + [Leaf(TRegEx.Replace(P, '<.*$', ''))];
+  for var P in HeritageTypes(pHeritage) do
+    if Trim(P) <> '' then Result:= Result + [Leaf(TNameRegEx.Replace(P, '<.*$', ''))];
 end;
 
 { ---- the planner ------------------------------------------------------------------------------------ }
@@ -624,7 +624,7 @@ begin
     pVerdict:= Verdict('no-body', 'abstract, external or implemented elsewhere: no body shows what is used');
     Exit;
   end;
-  if pR.IsVirtual or TRegEx.IsMatch(pR.Directives, '\b(virtual|override|dynamic|abstract|message|reintroduce)\b', [roIgnoreCase]) then
+  if pR.IsVirtual or TNameRegEx.IsMatch(pR.Directives, '\b(virtual|override|dynamic|abstract|message|reintroduce)\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('virtual-routine', 'the signature is shared with the overriding and overridden methods');
     Exit;
@@ -718,7 +718,7 @@ begin
     pVerdict:= Verdict('routine-as-value', Format('%d unbound reference(s) to the name %s may take it as a value', [Stray, pR.Name]));
     Exit;
   end;
-  if TRegEx.IsMatch(pR.Signature, '\b(var|out)\s+[^;:]*\b' + pParam.Name + '\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(pR.Signature, '\b(var|out)\s+[^;:]*\b' + pParam.Name + '\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('by-reference', 'a var or out parameter must have the argument''s exact type');
     Exit;
@@ -740,7 +740,7 @@ begin
   var Stop:= pSource.LineEnd(pR.ImplEnd);
   var Body:= Copy(pSource.Masked, From, Stop - From);
   { past the header: the parameter's own declaration is not a use }
-  var Begins:= TRegEx.Match(Body, '\b(var|const|type|label|begin|asm)\b', [roIgnoreCase]);
+  var Begins:= TNameRegEx.Match(Body, '\b(var|const|type|label|begin|asm)\b', [roIgnoreCase]);
   if not Begins.Success then
   begin
     pVerdict:= Verdict('no-body', 'the body could not be read');
@@ -752,17 +752,17 @@ begin
     { `const` or `var` inside the parameter list: start after the list }
     BodyFrom:= ParenClose + 1;
   var Code:= Copy(Body, BodyFrom, MaxInt);
-  if TRegEx.IsMatch(Code, '\basm\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\basm\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('asm-body', 'an asm block uses names the index does not type');
     Exit;
   end;
-  if TRegEx.IsMatch(Code, '\bwith\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\bwith\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('with-body', 'inside a with a bare name may be a member of the parameter');
     Exit;
   end;
-  for var M in TRegEx.Matches(Code, '\b' + pParam.Name + '\b', [roIgnoreCase]) do
+  for var M in TNameRegEx.Matches(Code, '\b' + pParam.Name + '\b', [roIgnoreCase]) do
   begin
     var Abs:= From + BodyFrom - 1 + M.Index - 1;
     var LineNo:= pSource.LineOf(Abs);
@@ -770,7 +770,7 @@ begin
     var Right:= Copy(Code, M.Index + M.Length, MaxInt);
     var Prev:= TrimRight(Left);
     if EndsStr('.', Prev) then Continue; { receiver.pP: another name }
-    var Member:= TRegEx.Match(Right, '^\s*\.\s*([A-Za-z_&][A-Za-z0-9_]*)\s*(:=)?', [roNone]);
+    var Member:= TNameRegEx.Match(Right, '^\s*\.\s*([A-Za-z_&][A-Za-z0-9_]*)\s*(:=)?', [roNone]);
     if Member.Success then
     begin
       var MemberName:= Member.Groups[1].Value;
@@ -785,8 +785,8 @@ begin
       if not pMembers.Contains(MemberName) then pMembers.Add(MemberName);
       Continue;
     end;
-    if TRegEx.IsMatch(Right, CNilRight, [roIgnoreCase]) or TRegEx.IsMatch(Prev, CNilLeft, [roIgnoreCase]) or
-      (TRegEx.IsMatch(Prev, '\bAssigned\s*\($', [roIgnoreCase]) and TRegEx.IsMatch(Right, '^\s*\)', [roNone])) then
+    if TNameRegEx.IsMatch(Right, CNilRight, [roIgnoreCase]) or TNameRegEx.IsMatch(Prev, CNilLeft, [roIgnoreCase]) or
+      (TNameRegEx.IsMatch(Prev, '\bAssigned\s*\($', [roIgnoreCase]) and TNameRegEx.IsMatch(Right, '^\s*\)', [roNone])) then
     begin
       if EndsStr('@', Prev) then
       begin
@@ -817,7 +817,7 @@ begin
       begin
         var Path:= Q.FieldByName('path').AsString;  // dl:ok field-by-name-in-loop@9da5 -- a few thousand rows at most; column names beat positions (magic-literal) here
         if TFile.Exists(Path) then
-          for var M in TRegEx.Matches(ReadSourceFileText(Path), '\b(?:read|write)\s+([A-Za-z_][A-Za-z0-9_]*)', [roIgnoreCase]) do
+          for var M in TNameRegEx.Matches(ReadSourceFileText(Path), '\b(?:read|write)\s+([A-Za-z_][A-Za-z0-9_]*)', [roIgnoreCase]) do
             FAccessors.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
         Q.Next;
       end;
@@ -911,7 +911,7 @@ var
   V: TVerdict;
 begin
   if TakeStandDown then raise ECompileGateCancelled.Create('cancelled'); // B25: shutdown / Cancel stops the plan
-  if not TRegEx.IsMatch(pParam.TypeText, '^[A-Za-z_&][A-Za-z0-9_.]*$') then Exit; { not a plain type name: no candidate }
+  if not TNameRegEx.IsMatch(pParam.TypeText, '^[A-Za-z_&][A-Za-z0-9_.]*$') then Exit; { not a plain type name: no candidate }
   var Named:= ClassesNamed(Leaf(pParam.TypeText));
   if Length(Named) = 0 then Exit; { not a class: scalars, records and interfaces are not candidates }
   if not MatchText(ExtractFileExt(pR.Path), ['.pas', '.dpr', '.dpk']) then
@@ -1053,10 +1053,10 @@ begin
       Exit;
     end;
     { the headers: `p: T` written alone }
-    var Pattern:= '\b' + pParam.Name + '\s*:\s*' + TRegEx.Escape(pParam.TypeText) + '\b';
+    var Pattern:= '\b' + pParam.Name + '\s*:\s*' + TNameRegEx.Escape(pParam.TypeText) + '\b';
     var DeclFrom:= Src.OffsetOf(pR.StartLine, 1);
     var DeclText:= Copy(Src.Masked, DeclFrom, Src.LineEnd(pR.EndLine) - DeclFrom);
-    var DeclHit:= TRegEx.Match(DeclText, Pattern, [roIgnoreCase]);
+    var DeclHit:= TNameRegEx.Match(DeclText, Pattern, [roIgnoreCase]);
     var Before: Integer;
     if not DeclHit.Success or (LastCodeChar(Src.Masked, DeclFrom + DeclHit.Index - 1, Before) = ',') then
     begin
@@ -1187,7 +1187,7 @@ procedure RetypeHeaders(var pText: string; const pSite: TNarrowSite; const pStor
       var From:= Src.OffsetOf(pStartLine, 1);
       var Span:= Copy(Src.Masked, From, Src.LineEnd(pEndLine) - From);
       { an implementation header may drop its parameter list: only the part up to the first ; after the list counts }
-      var M:= TRegEx.Match(Span, '\b' + pSite.Param + '\s*:\s*(' + TRegEx.Escape(pSite.FromType) + ')\b', [roIgnoreCase]);
+      var M:= TNameRegEx.Match(Span, '\b' + pSite.Param + '\s*:\s*(' + TNameRegEx.Escape(pSite.FromType) + ')\b', [roIgnoreCase]);
       if not M.Success then
       begin
         if pRequired then raise EInOutError.CreateFmt('the header of %s no longer declares %s: %s', [pSite.Routine, pSite.Param, pSite.FromType]);

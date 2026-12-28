@@ -21,7 +21,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -68,7 +68,7 @@ begin
     var LChild: TTSNode:= ANode.NamedChild(I);
     var LKind: string:= LChild.NodeType;
     if (LKind = 'with') or (LKind = 'asm') then Result:= False
-    else if LKind = 'defProc' then Result:= not TRegEx.IsMatch(CmpText(ASrc, LChild), '\b' + ALowOld + '\b', [roIgnoreCase])
+    else if LKind = 'defProc' then Result:= not TNameRegEx.IsMatch(CmpText(ASrc, LChild), '\b' + ALowOld + '\b', [roIgnoreCase])
     else if LKind = 'identifier' then Result:= NoteIdentifier(ASrc, LChild, ALowOld, ALowNew, AUses)
     else Result:= Scan(ASrc, LChild, ALowOld, ALowNew, AUses);
     if not Result then Exit;
@@ -78,7 +78,7 @@ end;
 function FixParamNameMismatch(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 begin
   Result:= nil;
-  var LNames: TMatch:= TRegEx.Match(AFinding.Message, RX_NAMES);
+  var LNames: TMatch:= TNameRegEx.Match(AFinding.Message, RX_NAMES);
   if not LNames.Success then Exit;
   var LOld: string:= LNames.Groups[1].Value;
   var LNew: string:= LNames.Groups[2].Value;

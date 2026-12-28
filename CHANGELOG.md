@@ -46,6 +46,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - All rules on very large projects need much less time and memory; the JSON report is written row by row.
 - `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
 
+### Refactoring
+- Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
+- `extract-method` works in nested and generic types, records and helpers, and adds a private section when the type has none. A class or static method stays one. It refuses what the new routine could not see: own constants and types, nested routines, `inherited`, a bare `raise`, a selection inside an `{$IFDEF}`.
+- `rename --kind param` works from the heading in the class or the interface section, too, and changes the branches of `{$IFDEF}` that are not active. `--kind property` renames the lines `property X;` of derived classes with it. A unit and a routine of a linked `.obj` are refused clearly.
+- `allow` refuses a line where the rule reports nothing: exit code 1, nothing written, the lines that have the finding are named. For a statement over several lines it records the right hash. On a form file it cannot judge the line; it writes and says so.
+- `create-overload` puts `overload;` where the compiler accepts it and refuses a routine that hides one of a used unit. `create-enum-helper` works for scoped enums and for enums of the implementation section.
+- `move-member` knows `Controls` and `Vcl.Controls` as one unit. Moving out of a class with thousands of members took up to 29 minutes, now seconds.
+- Refactorings accept and find every name the compiler accepts, also with letters outside ASCII.
+
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
 - The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.

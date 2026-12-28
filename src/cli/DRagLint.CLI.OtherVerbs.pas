@@ -432,6 +432,7 @@ function DoPrReport(const AArgs: TArgs): Integer;
 implementation
 
 uses
+  DRagLint.Core.DelphiName,
   DRagLint.CLI.JsonAnswers { 2.8 JSON28 },
   DRagLint.Core.ReparseEstimate,
   DRagLint.Core.Model  // dl:unit DRagLint.Core.Model accepted -- drag_home_dir, draglint_description, draglint_extractor_version, draglint_resolver_version, draglint_version belong to the interface of that unit; this unit only reads or sets them there
@@ -3041,7 +3042,15 @@ begin
     Writeln(ErrOutput, 'ERROR: extract-method needs --file <F> --from-line <L1> --to-line <L2> --name <N>');
     Exit(2);
   end;
-  Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse);
+  var Store: ISymbolStore:= nil; { optional: it tells which unit declares a type of the new heading }
+  if (AArgs.DbPath <> '') and TFile.Exists(AArgs.DbPath) then
+  begin
+    var Opened: Boolean;
+    Store:= OpenReadOnlyStore(AArgs.DbPath, Opened);
+    if not Opened then Store:= nil;
+  end;
+  Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse, Store);
+  Store:= nil; { closed before the compile gate builds }
   { 2.1 F01: --preview-json -- the plan the applier / gate would write, or the refusal }
   if AArgs.PreviewJson then
   begin
@@ -3573,6 +3582,7 @@ begin
       if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then
         Exit(if AArgs.PreviewJson then EmitRefusedPreview('rename', AArgs.RenameTo, 'reserved-word', Format('"%s" is a reserved word', [AArgs.RenameTo]))
           else RenameTextRefusal(Format('ERROR: "%s" is a reserved word', [AArgs.RenameTo])));
+      if not IsDelphiName(AArgs.RenameTo) then Exit(RenameRefusal(AArgs, AArgs.RenameTo, 'not-a-name', DelphiNameFault(AArgs.RenameTo)));
       var LocalStore: ISymbolStore:= nil;
       if (AArgs.DbPath <> '') and FileExists(AArgs.DbPath) then
       begin
@@ -3667,6 +3677,7 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk); { READ-ONLY (D24): edits source, never the index }
   if not RoOk then Exit(2);
+  if not IsDelphiName(AArgs.RenameTo, True) then Exit(RenameRefusal(AArgs, AArgs.QName, 'not-a-name', DelphiNameFault(AArgs.RenameTo, True)));
   { stopgap until 1.22 emits include refs: refuse instead of a partial rename }
   var IncReason: string:= TRenameRefactoring.IncludeUseReason(Store, AArgs.QName);
   if IncReason <> '' then Exit(RenameRefusal(AArgs, AArgs.QName, 'include-file-use', IncReason));

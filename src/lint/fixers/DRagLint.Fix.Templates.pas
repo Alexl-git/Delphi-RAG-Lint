@@ -46,6 +46,7 @@ function BuildSidecarFixEdits(const AFinding: TLintFinding; ALines: TStringList)
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.RegularExpressions
   , DRagLint.Lint.Autofix
@@ -70,7 +71,7 @@ begin
   Open:= Pos('(', AText);
   if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
   for I:= 1 to Open - 1 do
-    if not (CharInSet(AText[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then Exit;
+    if not (IsNameChar(AText[I]) or (AText[I] = '.')) then Exit;
   Depth:= 0;
   for I:= Open to Length(AText) do
   begin
@@ -120,9 +121,9 @@ begin
   while (P >= 1) and (ALine[P] = ' ') do Dec(P);
   if P < 1 then Exit(True);
   if CharInSet(ALine[P], [')', ']', '^', '@', '''']) then Exit(False);
-  if not CharInSet(ALine[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(True);
+  if not IsNameChar(ALine[P]) then Exit(True);
   Q:= P;
-  while (Q > 1) and CharInSet(ALine[Q - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(Q);
+  while (Q > 1) and IsNameChar(ALine[Q - 1]) do Dec(Q);
   Result:= GROUPING_WORDS.Contains('|' + LowerCase(Copy(ALine, Q, P - Q + 1)) + '|');
 end;
 { True when the span [AStart, AEnd) of ALine sits exactly inside a grouping pair of its own. }
