@@ -339,13 +339,13 @@ begin
   if (Result.Kind = fkLevel) and (Result.Level = 0) and (AArg.Kind = vkAnsiString) and (AArg.Key <> AParam.Key) then Result:= AtLevel(1);
   if (AArg.Kind in [vkCharLit]) and (AParam.Kind = vkUntyped) then Result:= FIT_DOUBT;
   { a single value for an open array of its type }
-  if (AParam.Kind = vkOpenArray) and not (AArg.Kind in [vkStringLit, vkCharLit])
-     and not (AParam.ElementKind in [vkInt, vkClass, vkRoot, vkInterface, vkPointer, vkBoolean] + FLOAT_KINDS) then
+  if (AParam.Kind = vkOpenArray) and (AArg.Kind not in [vkStringLit, vkCharLit])
+     and (AParam.ElementKind not in [vkInt, vkClass, vkRoot, vkInterface, vkPointer, vkBoolean] + FLOAT_KINDS) then
     Result:= if (AArg.Kind = vkString) and (AParam.ElementKind = vkString) then AtLevel(1) else FIT_DOUBT;
 end;
 
 { Whole numbers. The own type first, then a single value as an array of its type, then the types that hold it, the smaller the better. }
-function IntegerFit(const AArg, AParam: TValueFact): TArgumentFit;
+function IntegerFit(const AArg, AParam: TValueFact): TArgumentFit; // dl:ok cyclomatic-complexity@2c10, too-many-exit-points@c28a -- one line per rule of the compiler, as measured; a split would tear the order apart
 const
   LEVEL_HOLDS   = 2;
   LEVEL_FLOAT   = 20;
@@ -354,6 +354,7 @@ const
   INTEGER_INDEX = 4;
   INT64_INDEX   = 6;
   UINT64_INDEX  = 7;
+  WIDE_EXTENDED = 3;    { the place of Extended for a value of more than 32 bits }
 begin
   var IsWide: Boolean:= (AArg.High > High(Cardinal)) or (AArg.Low < Low(Integer));
   if AParam.Kind = vkInt then
@@ -385,8 +386,9 @@ begin
     then ByOrder(AParam.Kind, [[], [vkUntyped], [vkVariant], [vkExtended], [vkDouble, vkDateTime, vkCurrency], [vkSingle]])
     else ByOrder(AParam.Kind, [[], [vkSingle], [vkDouble, vkDateTime, vkCurrency], [vkExtended], [vkUntyped], [vkVariant]]);
   if Result.Kind = fkLevel then Result:= AtLevel(Result.Level div LEVEL_STEP + LEVEL_FLOAT);
-  if AParam.Kind = vkCurrency then Result:= BesideFloats(if IsWide then LEVEL_FLOAT + 3 else LEVEL_FLOAT + 1);
+  if AParam.Kind = vkCurrency then Result:= BesideFloats(if IsWide then LEVEL_FLOAT + WIDE_EXTENDED else LEVEL_FLOAT + 1);
 end;
+
 function FloatFit(const AArg, AParam: TValueFact): TArgumentFit;
 begin
   case AArg.Kind of
@@ -416,7 +418,7 @@ begin
   Result:= -1;
 end;
 
-function RoutineFit(const AArg, AParam: TValueFact): TArgumentFit;
+function RoutineFit(const AArg, AParam: TValueFact): TArgumentFit; // dl:ok too-many-exit-points@ab4b -- one line per rule of the compiler, as measured; a split would tear the order apart
 begin
   if AParam.Kind = vkUntyped then Exit(FIT_DOUBT);
   if AArg.Kind in ROUTINE_TYPES then
@@ -427,10 +429,10 @@ begin
       if Same = 1 then Exit(AtLevel(0));
       Exit(FIT_DOUBT);
     end;
-    if not (AParam.Kind in [vkReference]) then Exit(if AParam.Kind in ROUTINE_TYPES then FIT_NEVER else FIT_DOUBT);
+    if AParam.Kind <> vkReference then Exit(if AParam.Kind in ROUTINE_TYPES then FIT_NEVER else FIT_DOUBT);
   end;
   { a function without its arguments may be called: its result is the argument then }
-  if not (AParam.Kind in ROUTINE_TYPES) then Exit(if AArg.IsFunction and (AArg.Kind <> vkAnonymous) then FIT_DOUBT else FIT_NEVER);
+  if AParam.Kind not in ROUTINE_TYPES then Exit(if AArg.IsFunction and (AArg.Kind <> vkAnonymous) then FIT_DOUBT else FIT_NEVER);
   var Same: Integer:= SameParams(AArg, AParam);
   if Same = 0 then Exit(FIT_NEVER);
   case AArg.Kind of
@@ -443,9 +445,11 @@ begin
 end;
 
 { A list in brackets: a set or an array. Two of them are never told apart by the level alone unless the compiler does. }
-function ListFit(const AArg, AParam: TValueFact): TArgumentFit;
+function ListFit(const AArg, AParam: TValueFact): TArgumentFit; // dl:ok cyclomatic-complexity@c7c0, too-many-exit-points@78c4 -- one line per rule of the compiler, as measured; a split would tear the order apart
+const
+  LEVEL_THIRD = 3; { behind an open array and a dynamic array of the type }
 begin
-  if not (AParam.Kind in ARRAY_KINDS + [vkSet, vkUntyped, vkVariant]) then Exit(FIT_NEVER);
+  if AParam.Kind not in ARRAY_KINDS + [vkSet, vkUntyped, vkVariant] then Exit(FIT_NEVER);
   if AParam.Kind in [vkUntyped, vkVariant] then Exit(FIT_DOUBT);
   if (AArg.Kind = vkEmptyList) or (AArg.ElementKind = vkUnknown) then Exit(FIT_DOUBT);
   Result:= FIT_DOUBT;
@@ -453,18 +457,18 @@ begin
     vkString, vkStringLit:
       begin
         if AParam.Kind = vkSet then Exit(FIT_NEVER);
-        if (AParam.Kind <> vkOpenConst) and not (AParam.ElementKind in STRING_KINDS + [vkUnknown, vkVariant, vkPChar, vkRecord]) then Exit(FIT_NEVER);
+        if (AParam.Kind <> vkOpenConst) and (AParam.ElementKind not in STRING_KINDS + [vkUnknown, vkVariant, vkPChar, vkRecord]) then Exit(FIT_NEVER);
         if AParam.ElementKind = vkString then Result:= AtLevel(if AParam.Kind = vkOpenArray then 1 else 2);
-        if AParam.Kind = vkOpenConst then Result:= AtLevel(if AArg.ElementKind = vkString then 3 else 1);
+        if AParam.Kind = vkOpenConst then Result:= AtLevel(if AArg.ElementKind = vkString then LEVEL_THIRD else 1);
       end;
     vkCharLit, vkChar:
       begin
         if AParam.Kind = vkSet then Exit(if AParam.ElementKind in [vkUnknown, vkChar, vkAnsiChar] then FIT_DOUBT else FIT_NEVER);
         if (AParam.Kind <> vkOpenConst)
-           and not (AParam.ElementKind in STRING_KINDS + [vkUnknown, vkVariant, vkPChar, vkRecord, vkChar, vkAnsiChar]) then Exit(FIT_NEVER);
+           and (AParam.ElementKind not in STRING_KINDS + [vkUnknown, vkVariant, vkPChar, vkRecord, vkChar, vkAnsiChar]) then Exit(FIT_NEVER);
         if (AParam.Kind = vkOpenArray) and (AParam.ElementKind = vkChar) then Result:= AtLevel(1)
         else if (AParam.Kind = vkOpenConst) or (AParam.Kind = vkOpenArray) and (AParam.ElementKind = vkString) then Result:= AtLevel(2)
-        else if AParam.ElementKind = vkString then Result:= AtLevel(3);
+        else if AParam.ElementKind = vkString then Result:= AtLevel(LEVEL_THIRD);
       end;
     vkEnum:
       begin
@@ -478,10 +482,12 @@ begin
 end;
 
 function ArrayFit(const AArg, AParam: TValueFact): TArgumentFit;
+const
+  LEVEL_VARIANT = 3; { behind an array, a Pointer and an untyped parameter }
 begin
   case AParam.Kind of
     vkUntyped: Result:= AtLevel(2);
-    vkVariant: Result:= if AArg.Kind = vkDynArray then AtLevel(3) else FIT_NEVER;
+    vkVariant: Result:= if AArg.Kind = vkDynArray then AtLevel(LEVEL_VARIANT) else FIT_NEVER;
     vkPointer: Result:= if AArg.Kind = vkDynArray then AtLevel(1) else FIT_NEVER; { with an open array it is E2251 }
     vkOpenArray:
       if (AArg.ElementKey = '') or (AParam.ElementKey = '') or AParam.IsGeneric then Result:= FIT_DOUBT
@@ -498,7 +504,7 @@ begin
     if AParam.Kind in [vkString, vkPChar] then Result:= FIT_NEVER;
 end;
 
-function InstanceFit(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit;
+function InstanceFit(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit; // dl:ok cyclomatic-complexity@af0c -- one line per rule of the compiler, as measured; a split would tear the order apart
 begin
   Result:= FIT_NEVER;
   case AArg.Kind of
@@ -594,27 +600,28 @@ function TypeParamFit(const AArg: TValueFact): TArgumentFit;
   end;
 
 const
-  ARRAY_LEVEL  = 1; { an open array of the type, a Pointer for a dynamic array }
-  STRING_LEVEL = 2; { string, for a character literal }
+  ARRAY_LEVEL   = 1; { an open array of the type, a Pointer for a dynamic array }
+  STRING_LEVEL  = 2; { string, for a character literal }
+  VARIANT_LEVEL = 5; { Variant, for a character literal }
+  UNTYPED_LEVEL = 6; { an untyped parameter, for a Pointer }
 begin
   case AArg.Kind of
     vkClass, vkRoot, vkInterface, vkRootInterface: Result:= Behind(LEVEL_OTHER - 1, LEVEL_OTHER + (if AArg.Kind in [vkClass, vkRoot] then 1 else 0));
     vkString, vkAnsiString, vkWideString, vkRawString, vkBoolean, vkEnum, vkSet, vkRecord, vkSingle, vkDouble, vkExtended, vkCurrency, vkDateTime:
       Result:= Behind(0, 1);
-    vkCharLit: Result:= Behind(STRING_LEVEL, STRING_LEVEL + 3);
-    vkChar: Result:= Behind(ARRAY_LEVEL, ARRAY_LEVEL + 1);
-    vkInt, vkDynArray: Result:= Behind(ARRAY_LEVEL, ARRAY_LEVEL + 1);
-    vkPointer: Result:= Behind(0, 6);
+    vkCharLit: Result:= Behind(STRING_LEVEL, VARIANT_LEVEL);
+    vkChar, vkInt, vkDynArray: Result:= Behind(ARRAY_LEVEL, ARRAY_LEVEL + 1);
+    vkPointer: Result:= Behind(0, UNTYPED_LEVEL);
     vkTypedPointer: Result:= Behind(0, 2);
   else Result:= FIT_DOUBT;
   end;
 end;
 
-function FitOf(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit;
+function FitOf(const AArg, AParam: TValueFact; ADistance: Integer): TArgumentFit; // dl:ok cyclomatic-complexity@dc19, too-many-exit-points@676a -- one line per rule of the compiler, as measured; a split would tear the order apart
 begin
   if AParam.Kind = vkTypeParam then
     { with a constraint it may refuse what is no class }
-    Exit(if AParam.ByRef or AParam.Converts and not (AArg.Kind in [vkClass, vkRoot]) then FIT_DOUBT else TypeParamFit(AArg));
+    Exit(if AParam.ByRef or AParam.Converts and (AArg.Kind not in [vkClass, vkRoot]) then FIT_DOUBT else TypeParamFit(AArg));
   if (AArg.Kind in OPEN_KINDS) or (AParam.Kind in OPEN_KINDS) then
     Exit(if (AArg.Kind = AParam.Kind) and (AArg.TypeId = 0) and (AParam.TypeId = 0) and (AArg.Key <> '') and (AArg.Key = AParam.Key) then AtLevel(0)
       else FIT_DOUBT);

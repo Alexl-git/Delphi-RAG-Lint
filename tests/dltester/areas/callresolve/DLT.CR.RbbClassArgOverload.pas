@@ -1,8 +1,8 @@
 unit DLT.CR.RbbClassArgOverload;
 
 /// <summary>Same-arity overloads that differ only by a CLASS / CLASS-REFERENCE parameter type are told
-/// apart by the declared type of a plain-identifier argument; no exact match, an expression argument or
-/// a derived type leaves the tie ambiguous.</summary>
+/// apart by the declared type of a plain-identifier argument or of its ancestor; an argument of unknown
+/// type leaves the tie ambiguous.</summary>
 /// <remarks>Twin of tests\callresolve\run_rbb_class_arg_overload.ps1 (7 checks -> 7 tests, same
 /// expectations; source in tests\callresolve\fixtures\rbbclass). Category callresolve.</remarks>
 
@@ -36,8 +36,8 @@ type
     [Test] procedure InstanceParamBindsTObjectOverload;
     /// <summary>DriveInstanceExpr stays ambiguous (an expression, not a plain identifier).</summary>
     [Test] procedure ExpressionStaysAmbiguous;
-    /// <summary>DriveDerived stays ambiguous (TThing matches neither type exactly).</summary>
-    [Test] procedure DerivedStaysAmbiguous;
+    /// <summary>DriveDerived binds FindInfo(TObject): an instance of TThing is no TClass.</summary>
+    [Test] procedure DerivedBindsTObjectOverload;
     /// <summary>DriveComponent stays ambiguous (TComponent matches neither TObject nor TPersistent exactly).</summary>
     [Test] procedure ComponentStaysAmbiguous;
     /// <summary>DriveBothExact binds Show(TPersistent), certain (exact wins over the TObject overload).</summary>
@@ -118,9 +118,9 @@ begin
   StaysAmbiguous('DriveInstanceExpr', 'FindInfo');
 end;
 
-procedure TDLCrRbbClassArgOverloadTest.DerivedStaysAmbiguous;
+procedure TDLCrRbbClassArgOverloadTest.DerivedBindsTObjectOverload;
 begin
-  StaysAmbiguous('DriveDerived', 'FindInfo');
+  CertainTo('DriveDerived', 'FindInfo', 'Instance: TObject');
 end;
 
 procedure TDLCrRbbClassArgOverloadTest.ComponentStaysAmbiguous;

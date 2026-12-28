@@ -9856,7 +9856,7 @@ end;
 function FitsTypeArgs(const ACand: TSymbol; ATypeArgs: Integer): Boolean;
 begin
   Result:= True;
-  if (ATypeArgs < 0) or not (ACand.Kind in METHOD_KINDS) then Exit;
+  if (ATypeArgs < 0) or (ACand.Kind not in METHOD_KINDS) then Exit;
   var Params: TArray<string>:= GenericParamNames(ACand.GenericParams);
   if ATypeArgs > 0 then Exit(Length(Params) = ATypeArgs);
   for var P: string in Params do
@@ -13850,7 +13850,7 @@ begin
   Result.IsGeneric:= Result.IsGeneric or ANamed.IsGeneric;
 end;
 
-function TCallResolver.TypeFact(const AText: string; AFile, AScope: Int64; AIsParam: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points -- one per form a type can be written in
+function TCallResolver.TypeFact(const AText: string; AFile, AScope: Int64; AIsParam: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points@5081 -- one per form a type can be written in
 
   procedure TakeElement(const AElement: string);
   begin
@@ -13941,11 +13941,11 @@ begin
   if Lt > 0 then
   begin
     Result.IsGeneric:= True;
-    if not (Result.Kind in [vkDynArray]) then Result.Key:= Key;
+    if Result.Kind <> vkDynArray then Result.Key:= Key;
   end;
 end;
 
-function TCallResolver.ConstantFact(const AName: string; out AFound: Boolean): TValueFact;  // dl:ok too-many-exit-points -- each is one place a constant can stand or one doubt
+function TCallResolver.ConstantFact(const AName: string; out AFound: Boolean): TValueFact;
 var
   Consts : TList<TSymbol>;
   Values : TList<TEnumValueDecl>;
@@ -14039,7 +14039,7 @@ begin
   if not IsValidIdent(AText, True) then Exit;
   var Dot   : Integer:= AText.LastIndexOf('.');
   var Name  : string := Copy(AText, Dot + 2, MaxInt);
-  var Target: Int64  := 0;
+  var Target: Int64;
   if Dot > 0 then Target:= LookupMethodOnType(TypeReceiver(FSiteRef, Copy(AText, 1, Dot)), Name, 0, False, Conf)
   else
   begin
@@ -14066,7 +14066,7 @@ begin
   Result.IsFunction:= SignatureReturnType(Routine.Signature) <> '';
 end;
 
-function TCallResolver.MemberFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
+function TCallResolver.MemberFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact; // dl:ok too-many-exit-points@2aac -- each is one doubt about the member
 var
   Prefix, Last, Name: string;
   IsCall            : Boolean;
@@ -14133,7 +14133,7 @@ begin
     Result:= FactInInstance(Declared, Params, At, Written, False);
 end;
 
-function TCallResolver.DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points -- one per kind of designator, nearest declaration first
+function TCallResolver.DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact; // dl:ok too-many-exit-points@0caf, cyclomatic-complexity@55d1 -- one per kind of designator, nearest declaration first
 var
   Txt     : TRcvTypeText;
   Decl    : TSymbol;
@@ -14142,6 +14142,53 @@ var
   Declined: Boolean;
   IsFixed : Boolean;
   ClassId : Int64;
+  Cast    : TValueFact;
+
+  { A call of a routine of the compiler; False when Head is none. }
+  function OfBuiltinCall: Boolean;
+  begin
+    Result:= True;
+    if SameText(Head, 'TypeInfo') then DesignatorFact.Kind:= vkTypeInfo
+    else if MatchText(Head, ['Length', 'High', 'SizeOf']) then Exit { ArgumentFact reads them as numbers }
+    else if MatchText(Head, ['Assigned', 'Odd']) then DesignatorFact:= TypeFact('Boolean', 0, 0)
+    else if BuiltinFact(LowerCase(Head), Cast) then DesignatorFact:= Cast
+    else if SameText(Head, 'Chr') then DesignatorFact:= TypeFact('Char', 0, 0)
+    else if SameText(Head, 'Default') then DesignatorFact:= TypeFact(Inner, FSiteRef.FileId, FSiteRef.EnclosingSymbolId)
+    else if MatchText(Head, ['Copy', 'Succ', 'Pred', 'UpCase']) then
+    begin
+      var Parts: TArray<string>:= ListParts(Inner);
+      if Parts = nil then Exit;
+      var Same: TValueFact:= ArgumentFact(Parts[0], False, ADepth + 1);
+      if Same.Kind in [vkString, vkAnsiString, vkWideString, vkInt, vkChar, vkEnum, vkDynArray] then DesignatorFact:= Same;
+    end
+    else if SameText(Head, 'Ord') then
+      case ArgumentFact(Inner, False, ADepth + 1).Kind of
+        vkChar, vkCharLit: DesignatorFact:= TypeFact('Word', 0, 0);
+        vkEnum           : DesignatorFact:= TypeFact('Integer', 0, 0);
+      end
+    else Result:= False;
+  end;
+
+  { An element of a text or of an array of a built-in type. }
+  function OfElement: Boolean;
+  begin
+    Result:= False;
+    var Mark: string;
+    var Open: Integer:= AText.LastIndexOf('[') + 1;
+    if (Open <= 1) or (TopLevelMark(Copy(AText, Open + 1, Length(AText) - Open - 1), [']', '['], Mark) > 0) then Exit;
+    var Whole: TValueFact:= ArgumentFact(Copy(AText, 1, Open - 1), False, ADepth + 1);
+    Result:= True;
+    case Whole.Kind of
+      vkString, vkWideString: DesignatorFact:= TypeFact('Char', 0, 0);
+      vkAnsiString: DesignatorFact:= TypeFact('AnsiChar', 0, 0);
+      vkDynArray, vkOpenArray, vkStaticArray:
+        begin
+          Result:= BuiltinFact(Whole.ElementKey, Cast);
+          if Result then DesignatorFact:= Cast;
+        end;
+    else Result:= False;
+    end;
+  end;
 begin
   Result:= Default(TValueFact);
   if SameText(AText, 'Self') then
@@ -14170,45 +14217,8 @@ begin
     Result:= RoutineFact(AText);
     if Result.Kind <> vkUnknown then Exit;
   end;
-  if SplitCallText(AText, Head, Inner) and not Head.Contains('.') then
-  begin
-    if SameText(Head, 'TypeInfo') then
-    begin
-      Result.Kind:= vkTypeInfo;
-      Exit;
-    end;
-    if MatchText(Head, ['Length', 'High', 'SizeOf']) then Exit; { ArgumentFact reads them as numbers }
-    if MatchText(Head, ['Assigned', 'Odd']) or BuiltinFact(LowerCase(Head), Result) then
-      Exit(if Result.Kind = vkUnknown then TypeFact('Boolean', 0, 0) else Result);
-    if SameText(Head, 'Chr') then Exit(TypeFact('Char', 0, 0));
-    if SameText(Head, 'Default') then Exit(TypeFact(Inner, FSiteRef.FileId, FSiteRef.EnclosingSymbolId));
-    if MatchText(Head, ['Copy', 'Succ', 'Pred', 'UpCase']) then
-    begin
-      var Parts: TArray<string>:= ListParts(Inner);
-      if Parts <> nil then Result:= ArgumentFact(Parts[0], False, ADepth + 1);
-      Exit(if Result.Kind in [vkString, vkAnsiString, vkWideString, vkInt, vkChar, vkEnum, vkDynArray] then Result else Default(TValueFact));
-    end;
-    if SameText(Head, 'Ord') then
-    begin
-      var Kind: TValueKind:= ArgumentFact(Inner, False, ADepth + 1).Kind;
-      if Kind in [vkChar, vkCharLit] then Exit(TypeFact('Word', 0, 0));
-      if Kind = vkEnum then Exit(TypeFact('Integer', 0, 0));
-      Exit;
-    end;
-  end;
-  { an element of a text }
-  if AText.EndsWith(']') then
-  begin
-    var Mark: string;
-    var Open: Integer:= AText.LastIndexOf('[') + 1;
-    if (Open > 1) and (TopLevelMark(Copy(AText, Open + 1, Length(AText) - Open - 1), [']', '['], Mark) = 0) then
-    begin
-      var Whole: TValueFact:= ArgumentFact(Copy(AText, 1, Open - 1), False, ADepth + 1);
-      if Whole.Kind in [vkString, vkWideString] then Exit(TypeFact('Char', 0, 0));
-      if Whole.Kind = vkAnsiString then Exit(TypeFact('AnsiChar', 0, 0));
-      if (Whole.Kind in [vkDynArray, vkOpenArray, vkStaticArray]) and BuiltinFact(Whole.ElementKey, Result) then Exit;
-    end;
-  end;
+  if SplitCallText(AText, Head, Inner) and not Head.Contains('.') and OfBuiltinCall then Exit;
+  if AText.EndsWith(']') and OfElement then Exit;
   { the member says its type itself: the ladder below drops the argument of TArray<X> }
   Result:= MemberFact(AText, AForRoutine, ADepth);
   if Result.Kind <> vkUnknown then Exit;
@@ -14228,7 +14238,7 @@ begin
      and SameText(NormalizeTypeLeaf(AText), Txt.Text) then Result.Kind:= vkClassRef;
 end;
 
-function TCallResolver.ArgumentFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points -- one per form of an expression
+function TCallResolver.ArgumentFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact; // dl:ok too-many-exit-points@d719, cyclomatic-complexity@d363 -- one per form of an expression
 const
   COMPARISONS: array[0..5] of string = ('=', '<>', '<=', '>=', 'in', 'is');
   TEXT_KINDS = [vkString, vkStringLit, vkCharLit, vkChar];
@@ -14396,7 +14406,7 @@ begin
     if SameText(Chain[I].QName, Wanted) or (AParam.Kind = vkRootInterface) and (Chain[I].Kind = skInterface) then Exit(I + 1);
 end;
 
-function TCallResolver.TypeDistance(const AArg, AParam: TValueFact): Integer;
+function TCallResolver.TypeDistance(const AArg, AParam: TValueFact): Integer; // dl:ok too-many-exit-points@dd65 -- one per pair of type families
 const
   FAMILIES = [vkClass, vkInterface, vkRoot, vkRootInterface, vkClassRef];
 begin
@@ -14656,7 +14666,7 @@ var
     Result:= False;
     for var C: Integer:= 0 to High(Params) do
       for var I: Integer:= 0 to AArgCount - 1 do
-        Result:= Result or (Params[C][I].Kind = vkOpenArray) and (Fits[C][I].Kind = fkLevel) and not (Args[I].Kind in [vkDynArray, vkStaticArray, vkOpenArray, vkList, vkEmptyList]);
+        Result:= Result or (Params[C][I].Kind = vkOpenArray) and (Fits[C][I].Kind = fkLevel) and (Args[I].Kind not in [vkDynArray, vkStaticArray, vkOpenArray, vkList, vkEmptyList]);
   end;
 
   { A parameter that each candidate writes alike decides nothing. }
@@ -14664,8 +14674,12 @@ var
   begin
     Result:= True;
     for var C: Integer:= 1 to High(Params) do
-      Result:= Result and (Params[C][AArg].Kind = Params[0][AArg].Kind) and (Params[C][AArg].TypeId = Params[0][AArg].TypeId)
-        and (Texts[C][AArg] = Texts[0][AArg]) and ((Params[0][AArg].Key <> '') or (AFit[C].ParentId = AFit[0].ParentId));
+    begin
+      var SameFact: Boolean:= (Params[C][AArg].Kind = Params[0][AArg].Kind) and (Params[C][AArg].TypeId = Params[0][AArg].TypeId);
+      { a text without a key means the same only at one place }
+      var SameWord: Boolean:= (Texts[C][AArg] = Texts[0][AArg]) and ((Params[0][AArg].Key <> '') or (AFit[C].ParentId = AFit[0].ParentId));
+      Result:= Result and SameFact and SameWord;
+    end;
   end;
 
 begin
@@ -15658,7 +15672,7 @@ var
   { The type the LAST segment ASeg yields as a member of AOwner. Item 4: AStepText
     is the member's declared type text / the method's return type text; AFound
     False when the owner's chain has no such member (an inherited library one). }
-  function ChainStep(AOwner: Int64; const ASegment: string; out AStepText: string): Int64;
+  function ChainStep(AOwner: Int64; const ASegment: string; out AStepText: string): Int64; // dl:ok too-many-exit-points@4ec1 -- each is one kind of member or one doubt
   var
     P   : Integer;
     Conf: string ;

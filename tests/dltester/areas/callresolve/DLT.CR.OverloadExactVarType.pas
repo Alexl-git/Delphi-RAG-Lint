@@ -1,8 +1,8 @@
 unit DLT.CR.OverloadExactVarType;
 
 /// <summary>A same-arity overload set is decided by the EXACT declared type of a plain-identifier argument,
-/// also for built-in family types (string, Integer, Int64, Double, Boolean, Byte); no exact match
-/// (ShortString, a type alias, an expression) leaves the site ambiguous.</summary>
+/// also for built-in family types (string, Integer, Int64, Double, Boolean, Byte), by the base type of an
+/// alias and by the type of a sum; a ShortString leaves the site ambiguous.</summary>
 /// <remarks>Twin of tests\callresolve\run_overload_exact_var_type.ps1 (15 checks -> 15 tests, same
 /// expectations; sources in tests\callresolve\fixtures\ovlexact). Category callresolve.</remarks>
 
@@ -54,10 +54,10 @@ type
     [Test] procedure ReadInt64;
     /// <summary>NegShort stays ambiguous (ShortString has no exact overload).</summary>
     [Test] procedure ShortStringStaysAmbiguous;
-    /// <summary>NegAlias stays ambiguous (a distinct type alias has no exact overload).</summary>
-    [Test] procedure AliasStaysAmbiguous;
-    /// <summary>NegExpr stays ambiguous (an expression argument has no declared type).</summary>
-    [Test] procedure ExpressionStaysAmbiguous;
+    /// <summary>NegAlias binds the Integer overload (`type Integer`, confirmed by dcc32 and dcc64).</summary>
+    [Test] procedure AliasBindsItsBaseType;
+    /// <summary>NegExpr binds the Integer overload (Integer + 1 is an Integer).</summary>
+    [Test] procedure IntegerSumBindsInteger;
   end;
 
 implementation
@@ -180,14 +180,14 @@ begin
   StaysAmbiguous('NegShort');
 end;
 
-procedure TDLCrOverloadExactVarTypeTest.AliasStaysAmbiguous;
+procedure TDLCrOverloadExactVarTypeTest.AliasBindsItsBaseType;
 begin
-  StaysAmbiguous('NegAlias');
+  CertainTo('NegAlias', 'Integer');
 end;
 
-procedure TDLCrOverloadExactVarTypeTest.ExpressionStaysAmbiguous;
+procedure TDLCrOverloadExactVarTypeTest.IntegerSumBindsInteger;
 begin
-  StaysAmbiguous('NegExpr');
+  CertainTo('NegExpr', 'Integer');
 end;
 
 initialization
