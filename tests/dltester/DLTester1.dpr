@@ -1573,6 +1573,8 @@ uses
   DLT.V290resolve29.WithCompiler in 'areas\v290resolve29\DLT.V290resolve29.WithCompiler.pas',
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
   DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
+  DLT.Area.V311scan in 'areas\v311scan\DLT.Area.V311scan.pas',
+  DLT.V311scan.Rules in 'areas\v311scan\DLT.V311scan.Rules.pas',
   DLT.Area.V300rules in 'areas\v300rules\DLT.Area.V300rules.pas',
   DLT.V300rules.OwnFaults in 'areas\v300rules\DLT.V300rules.OwnFaults.pas',
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',

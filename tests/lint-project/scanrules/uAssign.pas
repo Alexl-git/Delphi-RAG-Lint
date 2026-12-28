@@ -1,0 +1,101 @@
+unit uAssign;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TFontData = class(TPersistent)
+  private
+    FName: string;
+    FSize: Integer;
+    FColor: Integer;
+    FAngle: Integer;
+    FUsed: Integer;
+    FNote: string;
+    FTag: Integer;
+    FOnChange: TNotifyEvent;
+  public
+    procedure Assign(Source: TPersistent); override;
+    procedure Draw;
+    property Name: string read FName write FName;
+    property Size: Integer read FSize write FSize;
+    property Color: Integer read FColor write FColor;
+    property Angle: Integer read FAngle write FAngle;
+    { a state: Draw counts it }
+    property Used: Integer read FUsed write FUsed;
+    { the comment in Assign names it }
+    property Note: string read FNote write FNote;
+    property Tag: Integer read FTag write FTag;
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
+  end;
+
+  TFull = class(TPersistent)
+  private
+    FLeft: Integer;
+    FTop: Integer;
+    FWide: Integer;
+    FHigh: Integer;
+    procedure CopyRest(ASource: TFull);
+  public
+    procedure Assign(Source: TPersistent); override;
+    property Left: Integer read FLeft write FLeft;
+    property Top: Integer read FTop write FTop;
+    property Wide: Integer read FWide write FWide;
+    property High: Integer read FHigh write FHigh;
+  end;
+
+  { copies one of five: it is no copy routine of the whole class }
+  TPart = class(TPersistent)
+  private
+    FOne: Integer;
+    FTwo: Integer;
+    FThree: Integer;
+    FFour: Integer;
+    FFive: Integer;
+  public
+    procedure Assign(Source: TPersistent); override;
+    property One: Integer read FOne write FOne;
+    property Two: Integer read FTwo write FTwo;
+    property Three: Integer read FThree write FThree;
+    property Four: Integer read FFour write FFour;
+    property Five: Integer read FFive write FFive;
+  end;
+
+implementation
+
+procedure TFontData.Assign(Source: TPersistent); // HIT
+begin
+  { Note belongs to the original only }
+  FName := TFontData(Source).Name;
+  Size := TFontData(Source).Size;
+  FColor := TFontData(Source).FColor;
+end;
+
+procedure TFontData.Draw;
+begin
+  FUsed := FUsed + 1;
+  if Assigned(FOnChange) then
+    FOnChange(Self);
+end;
+
+procedure TFull.CopyRest(ASource: TFull);
+begin
+  FHigh := ASource.FHigh;
+end;
+
+procedure TFull.Assign(Source: TPersistent);
+begin
+  FLeft := TFull(Source).FLeft;
+  FTop := TFull(Source).FTop;
+  FWide := TFull(Source).FWide;
+  CopyRest(TFull(Source));
+end;
+
+procedure TPart.Assign(Source: TPersistent);
+begin
+  FOne := TPart(Source).FOne;
+end;
+
+end.
