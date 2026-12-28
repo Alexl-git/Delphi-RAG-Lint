@@ -61,6 +61,8 @@ type
     [Test] procedure Refusals;
     /// <summary>A method that has its form already is no refusal and no write.</summary>
     [Test] procedure NothingToChange;
+    /// <summary>An else stands under its if, an until under its repeat, also below `for .. do` and `with .. do`; the second run changes nothing.</summary>
+    [Test] procedure WordsStandTogether;
     /// <summary>A write-protected unit keeps its bytes, and no run is remembered.</summary>
     [Test] procedure ReadOnlyUnit;
     /// <summary>Wrong command lines, and a formatter that is not there.</summary>
@@ -353,6 +355,26 @@ begin
     Root.Free;
   end;
   Assert.AreEqual<Integer>(0, Length(Backups));
+end;
+
+procedure TDLTV312FormatMethodTest.WordsStandTogether;
+const
+  UGLY = 'procedure C;'#13#10'begin'#13#10'for I := 0 to 9 do'#13#10'with F do'#13#10'if A then'#13#10'begin'#13#10'D;'#13#10'end'#13#10'else'#13#10'begin'#13#10'E;'#13#10'end;'#13#10
+    + 'if A then'#13#10'repeat'#13#10'D;'#13#10'until E;'#13#10'end;';
+  WANTED = 'procedure C;'#13#10'begin'#13#10'  for I := 0 to 9 do'#13#10'    with F do'#13#10'      if A then'#13#10'      begin'#13#10'        D;'#13#10'      end'#13#10
+    + '      else'#13#10'      begin'#13#10'        E;'#13#10'      end;'#13#10'  if A then'#13#10'    repeat'#13#10'      D;'#13#10'    until E;'#13#10'end;';
+begin
+  Store(HEAD + UGLY + TAIL);
+  for var Expected in ['change', 'same'] do
+  begin
+    var Root:= Answer(['--qname', 'C', '--apply']);
+    try
+      Assert.AreEqual(Expected, Root.GetValue<string>('result'));
+    finally
+      Root.Free;
+    end;
+    Assert.AreEqual(HEAD + WANTED + TAIL, TFile.ReadAllText(FUnit));
+  end;
 end;
 
 procedure TDLTV312FormatMethodTest.ReadOnlyUnit;
