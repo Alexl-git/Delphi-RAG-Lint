@@ -1100,6 +1100,7 @@ uses
   DRagLint.CLI.ConsumerDbs in 'DRagLint.CLI.ConsumerDbs.pas',
   DRagLint.CLI.ReindexProgress in 'DRagLint.CLI.ReindexProgress.pas',
   DRagLint.CLI.StaleReindex in 'DRagLint.CLI.StaleReindex.pas',
+  DRagLint.CLI.RuleWatch in 'DRagLint.CLI.RuleWatch.pas',
   DRagLint.CLI.Unreadable in 'DRagLint.CLI.Unreadable.pas',
   DRagLint.CLI.JsonGuard in 'DRagLint.CLI.JsonGuard.pas',
   DRagLint.CLI.DbArg in 'DRagLint.CLI.DbArg.pas',

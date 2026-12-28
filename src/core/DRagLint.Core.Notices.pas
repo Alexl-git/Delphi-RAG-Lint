@@ -48,6 +48,8 @@ const
   NOTICE_INDEX_RULE_LIMITED = 'index-rule-limited';
   /// <summary>The project has rules of its own and the user has not allowed them on this machine, so they did not run.</summary>
   NOTICE_INDEX_RULES_NOT_ALLOWED = 'index-rules-not-allowed';
+  /// <summary>The editor shows the findings of the quick check only: the full check of the file did not answer (2.10).</summary>
+  NOTICE_FULL_CHECK_MISSING = 'full-check-missing';
 
 /// <summary>Is this rule id a run notice rather than a finding rule?</summary>
 /// <param name="pRuleId">The "rule" member of a finding or note row; matched case-insensitively.</param>
@@ -92,7 +94,7 @@ begin
   Result:= IndexText(pRuleId, [NOTICE_RULE_SKIPPED_BUDGET, NOTICE_THIRD_PARTY_SKIPPED, NOTICE_OWN_ROOTS_MALFORMED, NOTICE_LINT_EDGES,
     NOTICE_LIBRARY_RULES_NOT_RUN, NOTICE_SHARED_WITHHELD, NOTICE_OTHER_INDEXES, NOTICE_STALE_INDEX, NOTICE_PROGRAM_FILE_RULES_NOT_RUN,
     NOTICE_MISSING_INDEXED_FILES, NOTICE_UNREADABLE_FILES, NOTICE_RULE_SKIPPED_ERROR, NOTICE_INDEX_RULE_FAILED, NOTICE_INDEX_RULE_LIMITED,
-    NOTICE_INDEX_RULES_NOT_ALLOWED, NOTICE_LINT_TIMINGS]) >= 0;
+    NOTICE_INDEX_RULES_NOT_ALLOWED, NOTICE_FULL_CHECK_MISSING, NOTICE_LINT_TIMINGS]) >= 0;
 end;
 
 function PartitionNotices(const pFindings: TArray<TLintFinding>; out pNotices: TArray<TLintFinding>): TArray<TLintFinding>;

@@ -2674,7 +2674,7 @@ begin
       try
         for var F: TLintFinding in ASurv do
           Text.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
-        Text.Append(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix);
+        Text.Append(Format('%d finding(s)', [Length(ASurv)]) + RuleSkipSummarySuffix);
         EmitFindingsDoc(AArgs, Text.ToString);
       finally
         Text.Free;
@@ -8228,7 +8228,6 @@ begin
     budget the lint config gives explicitly applies here (else the coarse 60 s ceiling); the guard restores the mode
     when lint-all returns, so a long-running host keeps the lint default (try/finally by interface release) }
   var BudgetScope: IInterface:= RuleBudgetExplicitOnlyScope;  // dl:ok write-only-local@5450 -- REVIEWED 2026-12-23 NONDET25: scope guard, released at the end of the routine to restore the budget mode; never meant to be read
-  RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
@@ -9609,8 +9608,7 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix { 1.71 DOCFIX }
-        + RuleTimeSummarySuffix; { 2.8 }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix; { 1.71 DOCFIX, 2.8 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -9742,7 +9740,7 @@ begin
   { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
     away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
   { 2.8: always on stderr; stdout has the summary line, which says "incomplete" }
-  if RuleBudgetSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine);
+  if RuleTimeSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleTimeSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin

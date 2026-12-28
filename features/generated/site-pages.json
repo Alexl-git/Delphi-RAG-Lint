@@ -748,7 +748,7 @@
     "version": "2.9.0"
   },
   "features/index-workers.md": {
-    "hash": "cbd022b3f3940767e36a6c431c3d2db36db1d8b446186f1850f3155d7037fed9",
+    "hash": "1dc54dc3aa125f345bc502ac02a374b58dc5fefdd9f7f8b680c3732550c0010a",
     "version": "2.9.0"
   },
   "features/index.md": {
@@ -804,7 +804,7 @@
     "version": "2.4.0"
   },
   "features/lint-all.md": {
-    "hash": "cf582ef57b4de8b5ee4291b1d6fd666fbb849025580fb7ce07eb5ab4a4f3022b",
+    "hash": "535f060306c03a5f27fc02c694df2ea757fc57d624fea5a01aece0d5f257f00b",
     "version": "2.9.0"
   },
   "features/lint-buffer-unsaved.md": {
@@ -892,7 +892,7 @@
     "version": "2.9.0"
   },
   "features/lsp.md": {
-    "hash": "4571bc2bae035e8d8bfac5aa6692515b348d187afb44d3eedb137c59f9ed619e",
+    "hash": "88de0416a16704900079dba143b1b900721575260680f7aac2a3d3b5f4a408c1",
     "version": "2.9.0"
   },
   "features/maintenance.md": {
@@ -992,8 +992,8 @@
     "version": "2.8.0"
   },
   "features/own-rules.md": {
-    "hash": "fc64e882a486f60423ccd2ddb2ee0d77aaa3b2a1110722a3e6937fa58e9c7689",
-    "version": "2.8.0"
+    "hash": "9137de7865ba6e4c30f677d7a81ea8571ae1cd716e1fea616f2ee3b85c21ce39",
+    "version": "2.9.0"
   },
   "features/parameter-type-too-wide.md": {
     "hash": "9f1d95c5a01375b941b62a79cf52b49ec00097a48a48f2345811ea5d099d9201",
@@ -1644,8 +1644,8 @@
     "version": "2.8.0"
   },
   "features/v152-per-rule-budget.md": {
-    "hash": "ce1fba8207f8dd43aa0132458c775678f79aa409d93410d91be8a28998e2c9c4",
-    "version": "2.8.0"
+    "hash": "b61ef7f988f2b35bd321b1986df897f8fc418c2eefde86f78d1900fa97e69875",
+    "version": "2.9.0"
   },
   "features/v152-proj2.md": {
     "hash": "3c5afe9f4d573067d9345d16ca794be49af3f45dc0e638b2c36b9a84ad0d2e81",
@@ -1832,7 +1832,7 @@
     "version": "2.8.0"
   },
   "features/v240-run-notices.md": {
-    "hash": "c9290589c531dc82f0283dae2289acdc58e3bcbcb50247464fff81f00f7a657a",
+    "hash": "3496de0b749079fcc831f92730e84583968c38ad9a3373b1ad32aa1f2cde9f9f",
     "version": "2.9.0"
   },
   "features/v240-stale-index-reindex.md": {

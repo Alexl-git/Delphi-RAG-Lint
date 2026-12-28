@@ -274,6 +274,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function DiagnosticsFromLintJson(const AJson: string): TJSONArray;
+      /// <summary>The diagnostic at the top of a file whose full check did not answer (2.10).</summary>
+      /// <returns>A new object; the caller owns it. Its code is DRagLint.Core.Notices.NOTICE_FULL_CHECK_MISSING.</returns>
+      class function FullCheckMissing: TJSONObject; static;
       /// <summary>Code actions for diagnostics on AFile in the given range. Returns
       /// a JSON array of CodeAction objects with edits to insert reviewed-markers.</summary>
       /// <param name="AFile">Path to the source file.</param>
@@ -1367,7 +1370,7 @@ begin
         if KeepRule(IndexRule.Id) then IndexIds:= IndexIds + [IndexRule.Id];
       if Length(IndexIds) > 0 then Findings:= Findings + TRuleGuard.Call(['index rules'], AFile, function: TArray<TLintFinding>
         begin
-          var IndexRun: TIndexRuleRun:= TIndexRuleRun.Create(AStore.DbPath, INDEX_RULES_LSP_MS);
+          var IndexRun: TIndexRuleRun:= TIndexRuleRun.Create(AStore.DbPath, INDEX_RULES_LSP_MS, {pWallTime=}True);
           try
             Result:= IndexRun.Findings(function(ARuleId: string): Boolean begin Result:= MatchText(ARuleId, IndexIds); end, ExpandFileName(AFile));
           finally
@@ -1589,6 +1592,16 @@ begin
   end; // if
 end; // function
 
+class function TLspCompletion.FullCheckMissing: TJSONObject;
+begin
+  var Rows: TJSONArray:= DiagnosticsFromLintJson('[{"rule":"' + NOTICE_FULL_CHECK_MISSING + '","severity":"info","message":' +
+    '"Incomplete: the full check of this file did not answer, so only the findings of the quick check are shown. Save again, or run drag-lint lint on the file."}]');
+  try
+    Result:= Rows.Remove(0) as TJSONObject;
+  finally
+    Rows.Free;
+  end;
+end;
 class function TLspCompletion.DiagnosticsFromLintJson(const AJson: string): TJSONArray;
 var
   Root    : TJSONValue;

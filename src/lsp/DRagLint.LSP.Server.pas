@@ -8018,7 +8018,11 @@ begin
     else if FFullRulesSuperseded then
       Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save, result discarded: ', APath)
     else
+    begin
       Writeln(ErrOutput, 'drag-lint lsp: full-rules fallback to the subset (stalled, failed run or invalid JSON): ', APath);
+      Own.AddElement(TLspCompletion.FullCheckMissing);
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+    end;
     Writeln(ErrOutput, Format('drag-lint lsp: full-rules %s %d ms %d findings', [APath, GetTickCount64 - Started, Own.Count]));
   finally
     Own.Free;

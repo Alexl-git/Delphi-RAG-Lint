@@ -10,3 +10,8 @@
 	.A the report is the one of --jobs 1
 TDLTV300r8OwnFirstTest.FullRules_OwnFindingsFirst
 TDLTV300r8OwnFirstTest.Plain_PublishesOnce
+TDLTV300r8RuleTimeTest.BusyMachine_SameFindings
+TDLTV300r8RuleTimeTest.RuleThatWaitsForEver_IsEnded
+TDLTV300r8RuleTimeTest.RuleThatWorksForEver_IsEnded
+TDLTV300r8RuleTimeTest.ScanProcess_RuleThatWaitsForEver_IsEnded
+TDLTV300r8RuleTimeTest.SlowRule_IsNamedWithItsFile

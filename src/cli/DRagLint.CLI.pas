@@ -107,6 +107,7 @@ uses
   , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
+  , DRagLint.CLI.RuleWatch
   , DRagLint.CLI.WriteFlags { 2.10: IgnoredWriteFlag }
     , DRagLint.Core.RuleFiles { 2.10: UseRulesFolder }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
@@ -179,7 +180,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..143] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..146] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -218,7 +219,7 @@ const
     (Name: 'DRAGLINT_INDEX_TEST_FAIL_FILE';           Purpose: 'test hook: index fails on the named file'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_FAIL';         Purpose: 'test hook: an index extraction worker fails on the file with this leaf name'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_JITTER';       Purpose: 'test hook: index extraction workers wait up to this many ms per file (0 = off), so they finish out of walk order'),
-    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers)'),
+    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers); more than 1 makes the resolve pass slower'),
     (Name: 'DRAGLINT_INDIRECT_LOG';                   Purpose: 'index: 1 prints the indirect-call edges counters line to stdout'),
     (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch: unset or v2 = layout v2 (the default since 2.1: manifest in %APPDATA%\drag-lint, logs and library in %LOCALAPPDATA%\drag-lint); v1 or any other value = the flat layout beside the exe'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
@@ -298,7 +299,10 @@ const
     (Name: 'DRAGLINT_TEST_CC_STAMP_ONLY';             Purpose: 'test hook: a stored closure scan is validated by the unit stamp only, not its include files (an unsound key)'),
     (Name: 'DRAGLINT_TEST_PURITY_SEEDS_ONLY';         Purpose: 'test hook: 1 = a scoped purity run does not follow its seeds to their callers (an unsound scope)'),
     (Name: 'DRAGLINT_TEST_RESOLVE_DELAY_MS';          Purpose: 'test hook: delay in the resolve pass'),
-    (Name: 'DRAGLINT_TEST_RULE_SLEEP_MS';              Purpose: 'test hook: ''<rule-id>=<ms>'' sleeps that long the first time a lane asks for the rule in a file'),
+    (Name: 'DRAGLINT_RULES_LEFT_OUT';                  Purpose: 'lint, lint-all: set by a run for the one it starts again: the rules that never came back, with their files'),
+    (Name: 'DRAGLINT_TEST_RULE_STANDSTILL_MS';         Purpose: 'test hook: milliseconds after which a rule counts as standing still'),
+    (Name: 'DRAGLINT_TEST_RULE_WORK_MS';               Purpose: 'test hook: ''<rule-id>=<ms>'' the rule uses that much processor time the first time it starts on a file'),
+    (Name: 'DRAGLINT_TEST_RULE_SLEEP_MS';              Purpose: 'test hook: ''<rule-id>=<ms>'' the rule waits that long, without processor time, the first time it starts on a file'),
     (Name: 'DRAGLINT_TEST_SECTION_RAISE';             Purpose: 'test hook: 1 = an index --all section raises right after its database opens'),
     (Name: 'DRAGLINT_TEST_SECTION_RELEASE_GRACE_MS';  Purpose: 'test hook: replaces the 120 s a failed section may take to close its database before the process exits'),
     (Name: 'DRAGLINT_TEST_SECTION_RELEASE_HANG_MS';   Purpose: 'test hook: a failed section sleeps this long before it closes its database (a close that hangs)'),
@@ -2542,7 +2546,7 @@ begin
 end;
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
-function RunCommand(var pCommand: string): Integer;
+function RunCommand(var pCommand: string; out pWatch: IInterface): Integer;
 const
   SELFTEST_SCHEMA_DB_ARG = 3; // ParamStr index of the DB path after --selftest-schema <sub>
 var
@@ -2585,6 +2589,7 @@ begin
     pCommand:= Args.Command;
     if DbArgRefused(Args.Command) then Exit(2); { 2.8 ASK28 }
     BeginReadWatch(Args); { 2.7 LOCK27; Run ends it }
+    pWatch:= WatchRules(Args); { 2.10: a rule that never ends }
     if not ApplyPreprocessCompilerVersion(Args) then Exit(2);
     SetRunTargetCompilerArg(Args.TargetCompiler);
     { 1.70 CFGISOLATE: settings.studio of the engine's own manifest names the library Studio. }
@@ -3229,13 +3234,15 @@ const
   EXIT_FATAL = 3; // the code of every top-level FATAL (dpr handler)
 var
   Command: string;
+  Watch: IInterface;
 begin
   Command:= '';
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
     DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try
-    Result:= RunCommand(Command);
+    Result:= RunCommand(Command, Watch);
   finally
+    Watch:= nil; { 2.10: the last rule is done }
     { 1.66 INPROC: what a CLI process drops at its exit, an in-process host (DLTester, the IDE /
       MCP hosts) must drop here, or the next Run inherits it: the index locks this run still
       holds, the once-per-run notes, the parse-tree cache (keyed by path alone: a file a

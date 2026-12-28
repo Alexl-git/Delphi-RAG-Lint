@@ -90,7 +90,7 @@ and 2 when the rule did not answer. Run it after the index is brought up to date
 | `message` | no | the text of a finding; `{column}` stands for a column of the row. Without it: the title |
 | `category` | no | the group in `drag-lint rules`; without it `own` |
 | `enabled` | no | `false`: the rule runs only when it is asked for (`--rule`, `--enable`, or `enabled` in the lint configuration). Without it: on |
-| `timeout_ms` | no | the time limit of the query, 10 to 10000; without it 5000 |
+| `timeout_ms` | no | the time limit of the query in ms of processor time (2.10; in the editor wall time), 10 to 10000; without it 5000 |
 | `max_rows` | no | how many rows are reported, 1 to 10000; without it 1000 |
 | `needs` | no | `{"tables": ["refs"], "schema": 30}`: with an index that lacks a table, or has a lower schema, the rule is not run and the run says so |
 | `description`, `example` | no | notes for people |

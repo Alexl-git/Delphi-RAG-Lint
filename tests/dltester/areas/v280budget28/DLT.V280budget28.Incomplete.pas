@@ -3,7 +3,7 @@ unit DLT.V280budget28.Incomplete;
 /// <summary>2.8 BUDGET28: a rule that ran over its time budget on a file is named in every output: the count line says
 /// "incomplete", stderr names the rule, --json has a row with skipped_rules and incomplete, SARIF a notification and the
 /// property incomplete, and a run that would exit 0 exits 2, as after a rule that failed.</summary>
-/// <remarks>The rule writeln-in-gui-app is slowed down with the environment variable DRAGLINT_TEST_RULE_SLEEP_MS, so the result
+/// <remarks>The rule writeln-in-gui-app is slowed down with the environment variable DRAGLINT_TEST_RULE_WORK_MS, so the result
 /// does not depend on the machine. Before 2.8 `lint --rule writeln-in-gui-app` said "0 finding(s)" and nothing else.
 /// Category v280budget28.</remarks>
 
@@ -67,10 +67,10 @@ const
   SLOW_RULE  = 'writeln-in-gui-app';
   OTHER_RULE = 'weak-cipher';
   NOTE_RULE  = 'rule-skipped-budget';
-  SEAM_VAR   = 'DRAGLINT_TEST_RULE_SLEEP_MS';
+  SEAM_VAR   = 'DRAGLINT_TEST_RULE_WORK_MS';
   SLOW_MS    = '=900';    // three times the budget of the config
-  SUFFIX     = ' -- incomplete: 1 rule(s) not finished in time on 1 file(s): ' + SLOW_RULE;
-  STDERR_END = 'rule budget: 1 skip(s) on 1 file(s): ' + SLOW_RULE + ' (1 file)';
+  SUFFIX     = ' -- incomplete: 1 rule(s) not finished in time on 1 file(s): ' + SLOW_RULE + ' (BudgetFixture.pas)';
+  STDERR_END = 'rule budget: 1 skip(s) on 1 file(s): ' + SLOW_RULE + ' (1 file: BudgetFixture.pas)';
   EXIT_FINDINGS   = 1;
   EXIT_INCOMPLETE = 2;
   UNIT_NAME  = 'BudgetFixture.pas';

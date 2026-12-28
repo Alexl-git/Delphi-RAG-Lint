@@ -1,7 +1,7 @@
 unit DLT.T3s6.V152Budget;
 
 /// <summary>Twin of run_v152_BUDGET.ps1 (1.52 D9): the per-rule runtime budget of the lint frame (B1 baseline, B2 overrunning rule skipped with ONE note and the other rule kept, B3 budget 0, B4 DRAGLINT_NO_BUDGET, B5 under budget, B6 the catalog row, B7 --no-budget, B8 lint-all summary line), the TScan fixture findings pinned from the pre-change engine (T1) and the near-parse-limit warning of the index walker (P1-P3).</summary>
-/// <remarks>24 runner checks -> 24 tests, 1:1 (the runner prints the id of a check as free text with a count in it for B2 "exactly one note"; the twin keeps the id and puts the count in the failure detail). The test seam DRAGLINT_TEST_RULE_SLEEP_MS and DRAGLINT_NO_BUDGET are set in this process around ONE spawned engine call and cleared in a finally (an empty value is "unset", as the runner's $env: assignment). The 1900 / 1000 / 2100 KB units of P1-P3 are written into the scratch folder. Category t3s6.</remarks>
+/// <remarks>24 runner checks -> 24 tests, 1:1 (the runner prints the id of a check as free text with a count in it for B2 "exactly one note"; the twin keeps the id and puts the count in the failure detail). The test seam DRAGLINT_TEST_RULE_WORK_MS and DRAGLINT_NO_BUDGET are set in this process around ONE spawned engine call and cleared in a finally (an empty value is "unset", as the runner's $env: assignment). The 1900 / 1000 / 2100 KB units of P1-P3 are written into the scratch folder. Category t3s6.</remarks>
 
 interface
 
@@ -48,13 +48,13 @@ const
 function RunSeam(pFx: TC4Fx; const pArgs: array of string; const pSleep, pNoBudget: string): TDLProcResult;
 begin
   if pSleep <> '' then
-    SetEnvironmentVariable('DRAGLINT_TEST_RULE_SLEEP_MS', PChar(pSleep));
+    SetEnvironmentVariable('DRAGLINT_TEST_RULE_WORK_MS', PChar(pSleep));
   if pNoBudget <> '' then
     SetEnvironmentVariable('DRAGLINT_NO_BUDGET', PChar(pNoBudget));
   try
     Result:= TT3.Go(pFx, pArgs);
   finally
-    SetEnvironmentVariable('DRAGLINT_TEST_RULE_SLEEP_MS', nil);
+    SetEnvironmentVariable('DRAGLINT_TEST_RULE_WORK_MS', nil);
     SetEnvironmentVariable('DRAGLINT_NO_BUDGET', nil);
   end;
 end;

@@ -23,6 +23,7 @@ type
   TDLV240Meta24NoticesTest = class
   strict private
     FFx: TC4Fx;
+    FMode: string; { how the tester starts the engine; put back after each test }
     function NoticeRules: TArray<string>;
     function Json(const pArgs: array of string): string;
     function RulesIn(const pJsonArray: string): TArray<string>;
@@ -40,7 +41,7 @@ type
     /// <summary>lint-edges: lint-all --dl-only --json has no notice rule in the array; the notices file holds the lint-edges
     /// row with kind notice and its "edges" object; positive control: --notices-in-findings puts the row back.</summary>
     [Test] procedure N1_LintEdgesLeavesTheArray;
-    /// <summary>rule-skipped-budget (a 1 ms budget over a big routine): its row is no finding: marked kind notice in the array
+    /// <summary>rule-skipped-budget (one rule over its budget): its row is no finding: marked kind notice in the array
     /// (2.8: the array is incomplete without it), and the notices file holds one per skipped file; positive control as N1.</summary>
     [Test] procedure N2_RuleSkippedBudgetLeavesTheArray;
     /// <summary>third-party-skipped (a vendor folder the project compiles): out of the array, in the notices file with its
@@ -73,6 +74,7 @@ type
 implementation
 
 uses
+  Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -82,7 +84,11 @@ const
   LF = #13#10;
   DB = '_D-RAG\M.sqlite';
   NOTICES = 'notices.json';
-  BUDGET_CFG = '{ "rule_time_budget_ms": 1 }';
+  BUDGET_CFG = '{ "rule_time_budget_ms": 300 }';
+  { 2.10: the budget is processor time, which Windows counts in steps of 16 ms: a budget of 1 ms was a matter of luck in a small file }
+  WORK_ENV  = 'DRAGLINT_TEST_RULE_WORK_MS';
+  WORK_RULE = 'writeln-in-gui-app=400';
+  MODE_ENV  = 'DLTESTER_ENGINE_MODE'; { the engine reads WORK_ENV when it starts, so these tests start the program }
   GEN_CALLS = 1500;
   STALE_SHIFT_S = 30; { seconds the edited unit's mtime moves on, so the index reads stale }
   CYCLE_PREFIX = 'Circular unit dependency among';
@@ -92,11 +98,14 @@ const
 procedure TDLV240Meta24NoticesTest.Setup;
 begin
   FFx:= TC4Fx.Create('v240-meta24');
+  FMode:= GetEnvironmentVariable(MODE_ENV);
   TDirectory.CreateDirectory(FFx.P('_D-RAG'));
 end;
 
 procedure TDLV240Meta24NoticesTest.TearDown;
 begin
+  SetEnvironmentVariable(WORK_ENV, nil);
+  SetEnvironmentVariable(MODE_ENV, if FMode = '' then nil else PChar(FMode));
   FreeAndNil(FFx);
 end;
 
@@ -165,7 +174,7 @@ begin
   end;
 end;
 
-{ A routine far over a 1 ms budget (the v169budget2 recipe, shrunk): some rule is skipped, so a rule-skipped-budget row is made. }
+{ One rule works longer than its budget on every file, so each file has a rule-skipped-budget row. }
 procedure TDLV240Meta24NoticesTest.PutBudgetProject;
 begin
   var Src: TStringBuilder:= TStringBuilder.Create;
@@ -180,6 +189,8 @@ begin
   end;
   FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  GenBig in ''GenBig.pas'';' + LF + 'begin' + LF + '  Big(1);' + LF + 'end.' + LF);
   FFx.Put('cfg.json', BUDGET_CFG);
+  SetEnvironmentVariable(WORK_ENV, WORK_RULE);
+  SetEnvironmentVariable(MODE_ENV, 'exe');
   Assert.AreEqual(0, FFx.Run(['index', '--project', FFx.P('M.dpr'), '--db', FFx.P(DB), '--library-db', 'none']).Code, 'index');
 end;
 
@@ -255,7 +266,7 @@ begin
   for var R: string in RulesIn(Doc) do
     if R = 'rule-skipped-budget' then Inc(Rows);
   Assert.AreEqual(Skips, Rows, 'one row per skipped file in both shapes');
-  Assert.IsTrue(Skips > 0, 'control: the 1 ms budget really skipped a rule (else this test proves nothing)');
+  Assert.IsTrue(Skips > 0, 'control: the budget really skipped a rule (else this test proves nothing)');
 end;
 
 procedure TDLV240Meta24NoticesTest.N3_ThirdPartySkippedLeavesTheArray;

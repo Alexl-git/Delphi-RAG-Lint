@@ -1162,6 +1162,7 @@
         <DCCReference Include="DRagLint.CLI.ConsumerDbs.pas"/>
         <DCCReference Include="DRagLint.CLI.ReindexProgress.pas"/>
         <DCCReference Include="DRagLint.CLI.StaleReindex.pas"/>
+        <DCCReference Include="DRagLint.CLI.RuleWatch.pas"/>
         <DCCReference Include="DRagLint.CLI.Unreadable.pas"/>
         <DCCReference Include="DRagLint.CLI.JsonGuard.pas"/>
         <DCCReference Include="DRagLint.CLI.DbArg.pas"/>
