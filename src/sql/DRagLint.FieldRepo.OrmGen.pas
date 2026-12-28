@@ -7185,7 +7185,8 @@ var
   begin
     Columns:= nil;
     for var Field in FFieldList do
-      Columns:= Columns + [Field.FIELD_NAME];
+      { 2.11: the units write FIB_VERSION for the column FIB$VERSION }
+      Columns:= Columns + [Field.FIELD_NAME, OrmIdentifier(Field.FIELD_NAME)];
     Foreign.Id:= pId;
     var Generated: TArray<string>:= nil;
     { 2.11: with and without begin .. end around one statement; up to 2.10 no number was checked for its column.
@@ -7683,7 +7684,10 @@ var
     { 2.7 ORMINIT27: a kept region 3, or a set left whole, may leave fields without a value }
     var ClassUnit: string:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
     if MatchText(ClassUnit, SetFiles) then
+    begin
       OrmListInitializeGaps(ClassUnit, FinalText(ClassUnit), Ident, KnownRegionIds, pSkipped);
+      OrmListSelfCopies(ClassUnit, FinalText(ClassUnit), Ident, pSkipped);
+    end;
   end;
 
   { 2.7 ORMBIN27: uMicClientDataService and uMicServerDataService have no region; only the stream code and MStreams change }
@@ -8135,7 +8139,7 @@ const
 begin
   var Cols: TArray<string>:= ColumnsWhere(pRepo, pTable, Format('FIELD_TYPE = %d', [FB_TIME_TZ]));
   Result:= if Cols = nil then '' else Format('column %s is a TIME WITH TIME ZONE, and FireDAC reads and stores such a value without its zone; ' +
-    'make it a TIMESTAMP WITH TIME ZONE or a TIME, or leave it out of the units (FIELD_KIND of its repository row = NULL; seed-fb and refresh-schema set it to 1 again)', [Cols[0]]);
+    'make it a TIMESTAMP WITH TIME ZONE or a TIME, or leave it out of the units (FIELD_KIND of its repository row = NULL; refresh-schema and an import set it to 1 again)', [Cols[0]]);
 end;
 
 function RefuseTable(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;

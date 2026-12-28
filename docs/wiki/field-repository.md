@@ -223,7 +223,9 @@ class column it does not own (`TPicture`) is copied by reference. `Assign(const 
 skipped, a nil `Value` raises as before); a stream source keeps its Position and the copy ends at Position 0. Only the
 property setters still share an object. Order for existing
 units: `update-orm`, build, then `upgrade-orm-headers`; commit both. `update-orm` on a unit that has not been upgraded yet
-still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. A table with a column named `SOURCE` / `DEST`
+still compiles: it only rewrites the regions, and the regions are valid under the old headers and under `AssignI`. Since 2.11 a unit whose
+old Assign or AssignTo stays (hand code in the region, a refused table) is named in the output: `TmcX.Assign copies the object onto itself, ...`;
+and a column with a dollar sign in its name no longer makes `update-orm` take the old form for hand code. A table with a column named `SOURCE` / `DEST`
 needs `upgrade-orm-headers` first (`update-orm` skips such a unit and says so).
 
 **AssignI is now an overload of Assign (1.54).** `i<T>.PAS` declares `procedure Assign(const IValue: Imc<T>);` and
@@ -365,7 +367,7 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
   repository must hold the constraints of the database (`seed-fb`, `refresh-schema`).
 - **`TIME WITH TIME ZONE` is refused** by `gen-orm`, `gen-dataservice`, `update-orm` and `gen-orm-tests`: FireDAC reads and stores
   such a value without its zone. Make the column a `TIMESTAMP WITH TIME ZONE` or a `TIME`, or leave it out of the units: set
-  `FIELD_KIND` of its row in `DL_FIELDS_INFO` to NULL (`seed-fb`, `refresh-schema` and an import set it to 1 again). The other tables of the run are written; units that exist are left unchanged.
+  `FIELD_KIND` of its row in `DL_FIELDS_INFO` to NULL (`refresh-schema` and an import set it to 1 again). The other tables of the run are written; units that exist are left unchanged.
 - **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
   A time stamp has its milliseconds and its offset, a floating-point number all its digits. A text key with `|`, the separator of the key
   text, is refused with a message, because the server would read a shorter key and find another row. `KeyPayload` of a `_CLIENT`

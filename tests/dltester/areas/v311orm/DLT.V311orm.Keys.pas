@@ -125,8 +125,8 @@ begin
   FRig.Generate(REPO, UNITS);
   Assert.Contains(FRig.Fx.Text(UNITS + '\uOPENING_SERVER.PAS'), 'NAME');
   Assert.DoesNotContain(FRig.Fx.Text(UNITS + '\uOPENING_SERVER.PAS'), 'OPENS');
-  { and what the message says about seeding again }
-  FRig.Verb(REPO, ['seed-fb', '--ddl', FRig.Fx.P(ZONE_SCRIPT), '--apply']);
+  { and what the message says: the next refresh-schema brings the column back }
+  FRig.Verb(REPO, ['refresh-schema', '--ddl', FRig.Fx.P(ZONE_SCRIPT), '--apply']);
   FRig.Verb(REPO, ['gen-orm', '--code-dir', FRig.Fx.P(UNITS), '--base-units', 'on', '--table', 'OPENING', '--no-manifest', '--no-backup', '--apply'], 1);
 end;
 
