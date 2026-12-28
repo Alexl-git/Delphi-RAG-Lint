@@ -48,24 +48,16 @@ type
   end;
 
 const
-  UI_RULES: array[0..16] of TUiRule = (
+  UI_RULES: array[0..8] of TUiRule = (
     (Id: RULE_DOTS; Title: 'A caption ends in two or four dots instead of an ellipsis; lint-all only'; IsOn: False),
     (Id: RULE_NO_ELLIPSIS; Title: 'A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only'; IsOn: False),
-    (Id: RULE_PUNCTUATION; Title: 'The caption of a button, menu item or tab ends in a full stop or colon; lint-all only'; IsOn: False),
-    (Id: RULE_ALT_LETTER; Title: 'A shortcut Alt and a letter or digit takes the key away from menus and underlined letters; lint-all only'; IsOn: False),
+    (Id: RULE_ALT_LETTER; Title: 'A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only'; IsOn: False),
     (Id: RULE_KNOWN_KEY; Title: 'A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only'; IsOn: False),
-    (Id: RULE_MENU_LONG; Title: 'A menu has more than 25 items on one level, or a menu bar more than 10; lint-all only'; IsOn: False),
-    (Id: RULE_MENU_DEEP; Title: 'A menu has three or more levels below the menu bar; lint-all only'; IsOn: False),
     (Id: RULE_HINT_LONG; Title: 'A hint has more than 25 words; lint-all only'; IsOn: False),
     (Id: RULE_RADIO_COUNT; Title: 'A single radio button, or more than seven in one group; lint-all only'; IsOn: False),
     (Id: RULE_POSITION; Title: 'A dialog opens at a fixed point of the screen instead of over its owner; lint-all only'; IsOn: False),
-    (Id: RULE_TOPMOST; Title: 'A dialog stays on top of all other programs; lint-all only'; IsOn: False),
-    (Id: RULE_NO_CLOSE; Title: 'A dialog has no close box in its title bar; lint-all only'; IsOn: False),
     (Id: RULE_TOO_BIG; Title: 'A window of fixed size does not fit on a screen of 1366 x 768; lint-all only'; IsOn: False),
-    (Id: RULE_GROUP_NESTED; Title: 'A group box lies in another group box; lint-all only'; IsOn: False),
-    (Id: RULE_TABS_NESTED; Title: 'Tabs lie on a page of other tabs; lint-all only'; IsOn: False),
-    (Id: RULE_TABS_SINGLE; Title: 'A page control has a single tab, and no code adds another; lint-all only'; IsOn: False),
-    (Id: RULE_CRAMPED; Title: 'Controls are less than 5 pixels apart without touching: one finding per form; lint-all only'; IsOn: False));
+    (Id: RULE_TABS_SINGLE; Title: 'A page control has a single tab, and no code adds another; lint-all only'; IsOn: False));
 
 type
   TUiCheckB = class

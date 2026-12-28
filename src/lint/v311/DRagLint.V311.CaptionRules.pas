@@ -1,11 +1,11 @@
 unit DRagLint.V311.CaptionRules;
 
 { drag-lint 2.11, rules from public UI guidelines, texts and keys of commands: dfm-ellipsis-dots, dfm-command-no-ellipsis,
-  dfm-caption-punctuation, dfm-shortcut-alt-letter, dfm-shortcut-known-key, dfm-menu-too-long, dfm-menu-too-deep, dfm-hint-too-long,
-  dfm-radio-count.
+  dfm-shortcut-alt-letter, dfm-shortcut-known-key, dfm-hint-too-long, dfm-radio-count.
 
   Sources: https://learn.microsoft.com/en-us/windows/win32/uxguide/cmd-menus, .../text-ui, .../inter-keyboard, .../ctrl-radio-buttons,
-  .../ctrl-tooltips-and-infotips. }
+  .../ctrl-tooltips-and-infotips. That a shortcut runs before the control with the focus sees the key was read in Vcl.Controls
+  (TWinControl.CNKeyDown) and Vcl.Forms (TCustomForm.IsShortCut), that a hint is hidden after 2.5 seconds in Vcl.Forms (DefHintHidePause). }
 
 interface
 
@@ -19,16 +19,10 @@ const
   RULE_DOTS = 'dfm-ellipsis-dots';
   /// <summary>Rule id: a command asks for a file and does not say so.</summary>
   RULE_NO_ELLIPSIS = 'dfm-command-no-ellipsis';
-  /// <summary>Rule id: a full stop or colon on a button, tab or menu item.</summary>
-  RULE_PUNCTUATION = 'dfm-caption-punctuation';
   /// <summary>Rule id: a shortcut that belongs to the menus.</summary>
   RULE_ALT_LETTER = 'dfm-shortcut-alt-letter';
   /// <summary>Rule id: Ctrl+C does something else.</summary>
   RULE_KNOWN_KEY = 'dfm-shortcut-known-key';
-  /// <summary>Rule id: a menu with too many items.</summary>
-  RULE_MENU_LONG = 'dfm-menu-too-long';
-  /// <summary>Rule id: a menu with too many levels.</summary>
-  RULE_MENU_DEEP = 'dfm-menu-too-deep';
   /// <summary>Rule id: a hint nobody reads.</summary>
   RULE_HINT_LONG = 'dfm-hint-too-long';
   /// <summary>Rule id: one option, or more than fit.</summary>
@@ -41,9 +35,10 @@ type
   strict private
     FCode: TFormCode; { not owned }
     FReport: TUiReport;
+    { the program sets how long hints stay }
+    FHintsStay: Boolean;
     procedure CheckCommand(const pForm: TVisualForm; const pObj: TVisualObject; const pWants: TUiWanted);
     procedure CheckShortCut(const pForm: TVisualForm; const pObj: TVisualObject; const pWants: TUiWanted);
-    procedure CheckMenu(const pForm: TVisualForm; const pMenu: TVisualObject; const pWants: TUiWanted);
     procedure CheckHint(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure CheckRadios(const pForm: TVisualForm; const pObj: TVisualObject);
     function AsksForFile(const pForm: TVisualForm; const pObj: TVisualObject; out pDialog: string): Boolean;
@@ -73,12 +68,8 @@ const
   scCtrl = $4000;
   scAlt = $8000;
   KEY_MASK = $FF;
-  MOST_ON_BAR = 10;
-  MOST_IN_MENU = 25;
-  MOST_LEVELS = 3;
   MOST_WORDS = 25;
   MOST_OPTIONS = 7;
-  SHORT_WORD = 4;
   SHOWN_CHARS = 60;
   SEPARATOR = '-';
 
@@ -106,6 +97,14 @@ begin
   inherited Create;
   FCode:= pCode;
   FReport:= pReport;
+  if not FCode.Index.Ready then
+    Exit;
+  var Query:= FCode.Index.Open('SELECT 1 FROM refs WHERE name_text = ''HintHidePause'' COLLATE NOCASE LIMIT 1', []);
+  try
+    FHintsStay:= not Query.Eof;
+  finally
+    Query.Free;
+  end;
 end;
 
 function Short(const pText: string): string;
@@ -132,7 +131,7 @@ end;
 
 procedure TCaptionRules.CheckForm(const pForm: TVisualForm; const pWants: TUiWanted);
 begin
-  var Hints:= pWants(RULE_HINT_LONG);
+  var Hints:= pWants(RULE_HINT_LONG) and not FHintsStay;
   var Radios:= pWants(RULE_RADIO_COUNT);
   for var Obj in pForm.Objects do
   begin
@@ -140,8 +139,6 @@ begin
       Continue;
     CheckCommand(pForm, Obj, pWants);
     CheckShortCut(pForm, Obj, pWants);
-    if MatchText(Obj.ClsName, ['TMainMenu', 'TPopupMenu']) then
-      CheckMenu(pForm, Obj, pWants);
     if Hints then
       CheckHint(pForm, Obj);
     if Radios then
@@ -163,15 +160,6 @@ begin
       [pObj.Key, Short(Caption), Length(Caption) - Length(Caption.TrimRight(['.']))]));
     Exit;
   end;
-  if pWants(RULE_PUNCTUATION) then
-  begin
-    var Last:= TRegEx.Match(Caption, '(\w+)\s*([.:])$');
-    { `etc.`, `No.`: the word is shortened; a check box may label the edit behind it }
-    if Last.Success and ((Last.Groups[2].Value = ':') and (pObj.Facts.Role <> vrCheck) or
-      (Last.Groups[2].Value = '.') and (Length(Last.Groups[1].Value) > SHORT_WORD)) then
-      FReport(RULE_PUNCTUATION, pForm, pObj.Line, Format('%s ("%s") ends in "%s": the text of a command or tab is a label, not a sentence.',
-        [pObj.Key, Short(Caption), Last.Groups[2].Value]));
-  end;
   var Dialog: string;
   if IsCommand and pWants(RULE_NO_ELLIPSIS) and not Caption.EndsWith('.') and not Caption.EndsWith(#$2026) and TRegEx.IsMatch(Caption, '[A-Za-z]{2}') and
     (pObj.Children.Count = 0) and not FCode.Sets(pForm, pObj, ['caption']) and AsksForFile(pForm, pObj, Dialog) then
@@ -183,7 +171,7 @@ end;
 function TCaptionRules.AsksForFile(const pForm: TVisualForm; const pObj: TVisualObject; out pDialog: string): Boolean;
 const
   SQL_HANDLER = 'SELECT f.path, s.impl_start_line, s.impl_end_line FROM symbols s JOIN files f ON f.id = s.file_id ' +
-    'JOIN symbols c ON c.id = s.parent_id WHERE s.name = :p0 COLLATE NOCASE AND c.name = :p1 COLLATE NOCASE AND s.impl_start_line > 0 LIMIT 1';
+    'JOIN symbols c ON c.id = s.parent_id WHERE s.name = :p0 COLLATE NOCASE AND c.name = :p1 COLLATE NOCASE AND s.impl_start_line > 0';
   ASKS = '\bbegin\s+(?:if\s+)?(?:\(?\s*not\s+)?\(?\s*(\w+)\s*\.\s*Execute\b';
 begin
   Result:= False;
@@ -193,6 +181,9 @@ begin
     Exit;
   var Query:= FCode.Index.Open(SQL_HANDLER, [Handler, pForm.Root.ClsName]);
   try
+    { several forms of an index can have the same class name: the handler is in the unit of this form or of an ancestor }
+    while not Query.Eof and not MatchText(Query.Fields[0].AsString, FCode.UnitsOf(pForm)) do
+      Query.Next;
     if Query.Eof then
       Exit;
     var Match:= TRegEx.Match(FCode.Index.TextOf(Query.Fields[0].AsString).CodeOf(Query.Fields[1].AsInteger, Query.Fields[2].AsInteger), ASKS, [roIgnoreCase]);
@@ -206,6 +197,20 @@ begin
   Result:= (Dialog <> nil) and TRegEx.IsMatch(Dialog.ClsName, 'Dialog$|Dlg$', [roIgnoreCase]);
 end;
 
+{ The control or menu of the menu bar whose caption underlines the letter and that does something else; '' when there is none. }
+function UnderlinedFor(const pForm: TVisualForm; const pCommand: TVisualObject; pLetter: Char): string;
+begin
+  Result:= '';
+  for var Obj in pForm.Objects do
+  begin
+    var OnBar: Boolean:= IsMenuItem(Obj) and (Obj.Parent <> nil) and SameText(Obj.Parent.ClsName, 'TMainMenu');
+    if (Obj <> pCommand) and ((Obj.Shown = vsShown) or OnBar) and not IsHidden(Obj) and ContainsText(Obj.Text('Caption').Replace('&&', ''), '&' + pLetter) then
+      if not SameText(Short(Obj.Text('Caption')), Short(pCommand.Text('Caption'))) and not SameText(Obj.Text('Action'), pCommand.ObjName) and
+        ((Obj.Text('OnClick') = '') or not SameText(Obj.Text('OnClick'), pCommand.Text(if IsAction(pCommand) then 'OnExecute' else 'OnClick'))) then
+        Exit(Format('%s ("%s")', [Obj.Key, Short(Obj.Text('Caption'))]));
+  end;
+end;
+
 procedure TCaptionRules.CheckShortCut(const pForm: TVisualForm; const pObj: TVisualObject; const pWants: TUiWanted);
 begin
   var Key:= StrToIntDef(pObj.Text('ShortCut'), 0);
@@ -215,52 +220,16 @@ begin
   var Letter:= Char(Key and KEY_MASK);
   var Caption:= pObj.Text('Caption');
   if (Modifiers = scAlt) and CharInSet(Letter, ['0'..'9', 'A'..'Z']) and pWants(RULE_ALT_LETTER) then
-    FReport(RULE_ALT_LETTER, pForm, pObj.Line, Format('%s has the shortcut %s: Alt and a letter open a menu or go to a control with that underlined letter.', [pObj.Key, ShortCutName(Key)]));
+  begin
+    var Other:= UnderlinedFor(pForm, pObj, Letter);
+    if Other <> '' then
+      FReport(RULE_ALT_LETTER, pForm, pObj.Line, Format('%s has the shortcut %s, so %s cannot be reached with its underlined letter.', [pObj.Key, ShortCutName(Key), Other]));
+  end;
   if (Modifiers <> scCtrl) or not pWants(RULE_KNOWN_KEY) or not TRegEx.IsMatch(Caption, '[A-Za-z]{3}') then
     Exit;
   for var Known in KNOWN_KEYS do
     if (Known.Key = Letter) and not TRegEx.IsMatch(Caption.Replace('&', '') + ' ' + pObj.ObjName + ' ' + pObj.ClsName, Known.Words, [roIgnoreCase]) then
       FReport(RULE_KNOWN_KEY, pForm, pObj.Line, Format('%s ("%s") has the shortcut %s, which means %s in other programs.', [pObj.Key, Short(Caption), ShortCutName(Key), Known.What]));
-end;
-
-{ The levels below an item: 0 without children. }
-function DepthOf(const pItem: TVisualObject): Integer;
-begin
-  Result:= 0;
-  for var Child in pItem.Children do
-    if IsMenuItem(Child) and not IsHidden(Child) then
-    begin
-      var Below:= DepthOf(Child) + 1;
-      if Below > Result then
-        Result:= Below;
-    end;
-end;
-
-procedure TCaptionRules.CheckMenu(const pForm: TVisualForm; const pMenu: TVisualObject; const pWants: TUiWanted);
-
-  procedure CheckLevel(const pItem: TVisualObject; pMost: Integer; const pWhat: string);
-  begin
-    var Count:= 0;
-    for var Child in pItem.Children do
-      if IsMenuItem(Child) and not IsHidden(Child) then
-      begin
-        if Child.Text('Caption') <> SEPARATOR then
-          Inc(Count);
-        CheckLevel(Child, MOST_IN_MENU, 'menu');
-      end;
-    if Count > pMost then
-      FReport(RULE_MENU_LONG, pForm, pItem.Line, Format('The %s %s has %d items on one level, more than %d.', [pWhat, pItem.Key, Count, pMost]));
-  end;
-
-begin
-  var IsMain:= SameText(pMenu.ClsName, 'TMainMenu');
-  if pWants(RULE_MENU_LONG) then
-    CheckLevel(pMenu, if IsMain then MOST_ON_BAR else MOST_IN_MENU, if IsMain then 'menu bar' else 'popup menu');
-  if not pWants(RULE_MENU_DEEP) then
-    Exit;
-  for var Item in pMenu.Children do
-    if IsMain and not IsHidden(Item) and (DepthOf(Item) >= MOST_LEVELS) then
-      FReport(RULE_MENU_DEEP, pForm, Item.Line, Format('The menu %s ("%s") has %d levels below the menu bar.', [Item.Key, Short(Item.Text('Caption')), DepthOf(Item)]))
 end;
 
 procedure TCaptionRules.CheckHint(const pForm: TVisualForm; const pObj: TVisualObject);
@@ -271,7 +240,7 @@ begin
     Hint:= Hint.Substring(0, Bar);
   var Count:= TRegEx.Matches(Hint, '\S+').Count;
   if Count > MOST_WORDS then
-    FReport(RULE_HINT_LONG, pForm, pObj.Line, Format('The hint of %s has %d words ("%s"): it disappears before it is read.', [pObj.Key, Count, Short(Hint)]));
+    FReport(RULE_HINT_LONG, pForm, pObj.Line, Format('The hint of %s has %d words ("%s"), and the VCL hides a hint after 2.5 seconds.', [pObj.Key, Count, Short(Hint)]));
 end;
 
 { How many strings a list of strings has in the form file; -1 when the index does not hold it. }
