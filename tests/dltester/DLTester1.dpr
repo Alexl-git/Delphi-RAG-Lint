@@ -53,6 +53,7 @@ uses
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
+  DLT.Compiler in 'common\DLT.Compiler.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }

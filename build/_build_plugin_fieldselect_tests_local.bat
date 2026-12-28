@@ -2,7 +2,7 @@
 REM Build the field-selection tests of the IDE plugin (TT-DIALOG, Win64) from THIS checkout: the console runner of the
 REM model and the form smoke test.
 REM Usage: _build_plugin_fieldselect_tests_local.bat [outdir]
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\plugin\fieldselect"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

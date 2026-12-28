@@ -418,7 +418,7 @@ function EngineExePath: string;
 /// 1.66 TAILS166-I: DLTester points TEMP/TMP at <run root>\tmp and writes fixtures to the sibling
 /// <run root>\work; with the run root under %LOCALAPPDATA%\Temp no root matched and every seam (the B23
 /// no-project lift among them) stayed off. Existing paths and roots are compared by their LONG spelling,
-/// so an 8.3 %TEMP% (C:\Users\ALEXAN~1\...) matches a long-spelled path and the other way round.
+/// so an 8.3 %TEMP% (C:\Users\SOMEON~1\...) matches a long-spelled path and the other way round.
 /// Every caller still needs its own seam variable; this only widens WHERE a seam may act.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.FixEditsUnderTestSeam (DRagLint.CLI.pas) (+6 more)</para>
@@ -1104,6 +1104,7 @@ begin
       [MsBuildPlatform(pPlatform), OutputDirProps, Project, Log]),
     { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
     Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [Log])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
+  TStudioEnv.PreferCompiler64(BuildEnvBat);
   var Watch:= TStopwatch.StartNew;
   var Limit:= BuildTimeoutMs(Project);
   RunBounded(pWhat, 'cmd.exe /c ""' + Bat + '""', '', Limit, Result.TimedOut);
