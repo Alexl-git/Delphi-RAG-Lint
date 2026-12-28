@@ -10,7 +10,7 @@ Answered in-process by the engine (`drag-lint ask`) (see [Charts and the IDE](Ch
 drag-lint ask hotspots --target project --db <project.sqlite>
 ```
 
-`--cap N` bounds the units drawn (default 60); the largest units are kept. The numbers of every drawn unit are also written as `hotspots_metrics.csv` (unit, lines, body_loc, cyclomatic, cyclomatic_max, hottest_routine, hottest_cyclomatic) beside the diagram.
+`--cap N` bounds the units drawn (default 60); the largest units are kept, and the line below the map says how many others there are. The numbers of every drawn unit are also written as `hotspots_metrics.csv` (unit, lines, body_loc, cyclomatic, cyclomatic_max, hottest_routine, hottest_cyclomatic) beside the diagram.
 
 ## You select
 

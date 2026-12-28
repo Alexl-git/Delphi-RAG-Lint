@@ -67,7 +67,8 @@ after the first), then the text -- the whole trace for `round-trip`, otherwise a
 `CHART` line with the counts, `TARGET <name> @File.pas:line` for the chart's own
 selection and one `<name> @File.pas:line` row per result.
 
-Exit codes: 0 answered; 1 the question was refused (the reason is on stderr);
+Exit codes: 0 answered (also without Graphviz: a `NOTE` line then says that only the
+picture is missing); 1 the question was refused (the reason is on stderr);
 2 setup -- usage, or the indexes could not be resolved (stderr says what to pass
 or edit); 3 an index is stale -- stderr names it and prints the incremental
 reindex command (`index --project '<p>' --db '<db>'` or `index --all --only <Section>`). It never indexes anything itself. Every refusal line on stderr

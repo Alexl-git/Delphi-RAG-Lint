@@ -224,7 +224,7 @@ end.
 
 S := S + X inside a loop is O(n^2) -- each '+' allocates a new string. Accumulate with TStringList or use string.Join.
 
-Every + may copy the whole text once more. With a hundred lines nobody notices, with a hundred thousand the program stands still.
+Every + may copy the whole text once more. With a hundred lines nobody notices, with a hundred thousand the program stands still.  The rule means text only. An append to a dynamic array (`Rows := Rows + More`) copies too, but `TStringBuilder` is no answer there, so arrays are not reported (2.10). An array type that is declared in another unit is known only with an index.
 
 Default: OFF, info. The code uses `System.SysUtils, System.Classes`.
 

@@ -447,6 +447,7 @@ end;
 
 function TTableRelations.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LocateRepository;
   for var A in ALL_TARGETS do
     if SameText(FTarget, A) then
@@ -536,6 +537,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(TABLE_RELATIONS_ID, Emit);
+  RegisterChartQuestion(TABLE_RELATIONS_ID, Emit, DEFAULT_CAP);
 
 end.

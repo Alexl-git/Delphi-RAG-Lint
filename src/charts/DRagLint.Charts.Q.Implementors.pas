@@ -14,13 +14,29 @@ const
 implementation
 
 uses
-  System.SysUtils, System.RegularExpressions,
+  System.SysUtils, System.StrUtils, System.RegularExpressions,
   DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Charts.Question, DRagLint.Charts.Dot, DRagLint.Charts.Text,
   DRagLint.Query.Implementors;
 
+{ The use sites of the first pCap routines, all sites of each: an arrow has a true count or is not drawn. }
+function SitesOfFirst(const pSites: TArray<TImplSite>; pCap: Integer): TArray<TImplSite>;
+begin
+  Result:= nil;
+  var Routines: TArray<string>:= nil;
+  for var Site in pSites do
+  begin
+    if not MatchStr(Site.Enclosing, Routines) then
+    begin
+      if Length(Routines) >= pCap then Continue;
+      Routines:= Routines + [Site.Enclosing];
+    end;
+    Result:= Result + [Site];
+  end;
+end;
+
 /// <summary>Answers `implementors` for pArgs.Target: interface, interface member, class or class method.</summary>
-/// <param name="pArgs">The question arguments; Target is the symbol, Cap bounds the listed sites.</param>
+/// <param name="pArgs">The question arguments; Target is the symbol, Cap bounds the routines drawn that use it.</param>
 /// <param name="pOutDir">Where the layout files are written.</param>
 /// <returns>The chart result: LeftCount = implementors, RightCount = sites.</returns>
 /// <exception cref="EChartsQuestion">The target matches no reportable symbol, or several.</exception>
@@ -31,7 +47,7 @@ begin
   var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pArgs.GuardedDb, True);
   var Opts:= TImplementorsOptions.Defaults;
   Opts.WithUses:= True;
-  if pArgs.Cap > 0 then Opts.MaxSites:= pArgs.Cap;
+  Opts.MaxSites:= 0; { all: the cap counts routines }
   var Report: TImplementorsReport;
   try
     Report:= BuildImplementorsReport(Store, pArgs.Target, Opts);
@@ -39,6 +55,7 @@ begin
     on E: EImplementorsTarget do
       Exception.RaiseOuterException(EChartsQuestion.Create(E.Message));
   end;
+  if pArgs.Cap > 0 then Report.Sites:= SitesOfFirst(Report.Sites, pArgs.Cap);
   var Msgs: TArray<string>;
   var Base:= TRegEx.Replace(Report.TargetQName, '[^A-Za-z0-9]', '_') + '_implementors';
   { RowHref is already XML-escaped, as the HTML-like label's TD HREF needs. }

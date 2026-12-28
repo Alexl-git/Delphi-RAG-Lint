@@ -9,7 +9,7 @@ unit DRagLint.Charts.Q.ContainerMap;
 
   Facts (all present since index schema 8, the ones the 1.64 DI rules B1-B4 read; nothing new is
   extracted):
-    di_bindings              one row per fluent RegisterType<T>.Implements<I> chain (interface, impl, lifetime, line)
+    di_bindings              one row per RegisterType<T>.Implements<I> or RegisterType<I, T> chain (interface, impl, lifetime, line)
     refs kind di-resolve     one row per Resolve<I> / TryResolve<I> site, name_text = I as written,
                              enclosing_symbol_id = the routine that holds it
     refs kind di-unresolved  a registration call the extractor could not bind (RegisterInstance<I>,
@@ -689,6 +689,7 @@ end;
 
 function TContainerMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   LoadRegistrations;
   LoadSites;
   LoadUnbound;
@@ -733,6 +734,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(CONTAINER_MAP_ID, Emit);
+  RegisterChartQuestion(CONTAINER_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

@@ -500,7 +500,7 @@ procedure TDLV290W41PluginTest.AReindexWaitsForAnotherIndexRun;
 const
   WAIT_MS = 180000;
   STEP_MS = 20;
-  ENGINE = '@echo off'#13#10'echo x>> "%0:s"'#13#10'for /f %%%%a in (''find /c "x" ^< "%0:s"'') do if %%%%a LSS 3 goto busy'#13#10 +
+  ENGINE = '@echo off'#13#10'echo x>> "%0:s"'#13#10'for /f %%%%a in (''%%%%SystemRoot%%%%\System32\find.exe /c "x" ^< "%0:s"'') do if %%%%a LSS 3 goto busy'#13#10 +
     'echo ok'#13#10'exit /b 0'#13#10':busy'#13#10'echo ERROR: index: another index run is writing C:\p\X.sqlite'#13#10'exit /b 2'#13#10;
 var
   Ended: Integer;

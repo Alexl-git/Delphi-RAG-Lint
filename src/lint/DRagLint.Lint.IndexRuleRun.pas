@@ -40,6 +40,7 @@ type
     FFunctions: TStoppableSqlFunctions;
     FExpired  : TFunc<Boolean>; { asks the guard of the running rule; nil between two rules }
     FDbPath: string;
+    FWallTime: Boolean;
     FStore : TSQLiteSymbolStore;
     FTables: TDictionary<string, Boolean>; { tables and views of the index, lower case }
     FFiles : TDictionary<string, string>;  { lower-case path -> the path as the index has it }
@@ -50,7 +51,8 @@ type
   public
     /// <summary>Prepares a run; the index is opened by the first rule.</summary>
     /// <param name="pDbPath">The index, read only.</param>
-    constructor Create(const pDbPath: string);
+    /// <param name="pWallTime">False: the limits are processor time, so a busy machine gives the same findings. True: wall time, for an editor that waits.</param>
+    constructor Create(const pDbPath: string; pWallTime: Boolean = False);
     destructor Destroy; override;
     /// <summary>Runs one rule.</summary>
     /// <param name="pRule">The rule; one with a Problem is not run and fails with it.</param>
@@ -112,14 +114,14 @@ type
     function AllowsFunction(const pName: string): Boolean; override;
     function AllowsRead(const pTable, pColumn: string): Boolean; override;
   public
-    constructor Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>);
+    constructor Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>; pCpuTime: Boolean);
     function TimeIsUp: Boolean;
   end;
 
-constructor TIndexRuleGuard.Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>);
+constructor TIndexRuleGuard.Create(pConnection: TFDConnection; pTimeoutMs: Integer; pTables: TDictionary<string, Boolean>; pCpuTime: Boolean);
 begin
   FKnown:= pTables; { before the hooks are set }
-  inherited Create(pConnection, pTimeoutMs);
+  inherited Create(pConnection, pTimeoutMs, pCpuTime);
 end;
 
 function TIndexRuleGuard.TimeIsUp: Boolean;
@@ -189,9 +191,10 @@ begin
   if TryStrToInt64(pField.AsString, Number) and (Number > 0) and (Number <= MaxInt) then Result:= Integer(Number);
 end;
 
-constructor TIndexRuleRunner.Create(const pDbPath: string);
+constructor TIndexRuleRunner.Create(const pDbPath: string; pWallTime: Boolean);
 begin
   inherited Create;
+  FWallTime:= pWallTime;
   FDbPath:= pDbPath;
   FTables:= TDictionary<string, Boolean>.Create;
   FFiles := TDictionary<string, string>.Create;
@@ -347,7 +350,7 @@ begin
 
   Result:= Default(TIndexRuleResult);
   var Limit: Integer:= Min(pRule.TimeoutMs, pBudgetMs);
-  var Guard: TIndexRuleGuard:= TIndexRuleGuard.Create(FStore.GetConnection, Limit, FTables);
+  var Guard: TIndexRuleGuard:= TIndexRuleGuard.Create(FStore.GetConnection, Limit, FTables, not FWallTime);
   try
     TSQLiteDatabase(FStore.GetConnection.CliObj).ProgressNOpers:= PROGRESS_STEPS;
     FExpired:= Guard.TimeIsUp;
@@ -356,8 +359,8 @@ begin
     except
       on E: Exception do
       begin
-        if Guard.TimedOut then Result:= Ended(irsFailed, Format('stopped after %d ms: the time limit of a rule ("timeout_ms", at most %d)',
-          [Limit, TIndexRuleFile.MAX_TIMEOUT_MS]))
+        if Guard.TimedOut then Result:= Ended(irsFailed, Format('stopped after %d ms%s: the time limit of a rule ("timeout_ms", at most %d)',
+          [Limit, if FWallTime then '' else ' of processor time', TIndexRuleFile.MAX_TIMEOUT_MS]))
         else if Guard.Denied then Result:= Ended(irsFailed, 'refused: ' + Guard.Explain)
         else if E is EIndexTooOld then Result:= Ended(irsFailed, 'the query is wrong for this index: ' + EIndexTooOld(E).SqlError) { a name the index does not have }
         else if TRuleGuard.MustPass(E, '') then raise

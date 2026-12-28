@@ -13,7 +13,10 @@ uses
   , System.Classes
   , System.StrUtils
   , DRagLint.FieldRepo.ParamArray in '..\..\src\sql\DRagLint.FieldRepo.ParamArray.pas'
-  , DRagLint.FieldRepo.ParamArray.Prepare in '..\..\src\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas';
+  , DRagLint.FieldRepo.ParamArray.Prepare in '..\..\src\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas',
+  DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
+  DRagLint.FieldRepo.HandlersRegions in '..\..\src\sql\DRagLint.FieldRepo.HandlersRegions.pas';
 
 const
   GOLDEN: array[0..46] of string = (

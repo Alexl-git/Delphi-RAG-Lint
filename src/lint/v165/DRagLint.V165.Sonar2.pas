@@ -213,6 +213,7 @@ const
   SECRET_PATTERN = '\b(?:(?:AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}' +
     '|xox[baprs]-[A-Za-z0-9-]{10,}|[sr]k_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35})\b' +
     '|-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----';
+  SHORTEST_SECRET = 15;  { xoxb- and ten characters: no form of SECRET_PATTERN is shorter }
   HANDLER_PATTERN = '^on\s+(?:([A-Za-z_]\w*)\s*:\s*)?((?:[A-Za-z_]\w*\.)*Exception)\s+do\b(.*)$';
   HANDLED_NAME_PARTS: array[0..13] of string = ('log', 'trace', 'report', 'debug', 'error', 'warn', 'handleexception',
     'showexception', 'messagedlg', 'showmessage', 'messagebox', 'eureka', 'madexcept', 'outputdebugstring');
@@ -239,6 +240,7 @@ end;
 class function TSonar2Checks.IsSecretShaped(const AValue: string): Boolean;
 begin
   Result:= False;
+  if Length(AValue) < SHORTEST_SECRET then Exit;
   var LMatch: TMatch:= TRegEx.Match(AValue, SECRET_PATTERN);
   if not LMatch.Success then Exit;
   if ContainsText(AValue, 'EXAMPLE') or HasRepeatedRun(LMatch.Value, MIN_REPEAT_RUN) then Exit;

@@ -177,7 +177,7 @@ type
     function AddHop(const pTitle, pGrade: string; const pRows: TArray<TDotRow>; const pBorder, pFill, pHdr: string;
       pSide: Boolean = False): string;
     class function RoutineShort(const pRoutine, pFile: string): string; static;
-    procedure AddTableHop(const pTable, pFile: string; pLine: Integer; const pTip, pNote, pCandNote: string);
+    procedure AddTableHop(const pTable, pFile: string; pLine: Integer; const pTip, pNote, pCandNote: string; const pGrade: string = G_INFERRED);
     procedure AddRePointHops(const pRp: TRePointTable);
     function Outcome(const pKey: string): Integer;
     function RePointCount(const pKey: string): Integer;
@@ -341,7 +341,7 @@ begin
 end;
 
 { Add-TableHop: the TABLE hop and its column row -- the chain's table or the one beside a re-pointed dataset }
-procedure TFeedsFromChart.AddTableHop(const pTable, pFile: string; pLine: Integer; const pTip, pNote, pCandNote: string);
+procedure TFeedsFromChart.AddTableHop(const pTable, pFile: string; pLine: Integer; const pTip, pNote, pCandNote, pGrade: string);
 var
   Title: string;
 begin
@@ -376,7 +376,7 @@ begin
     Rows:= Rows + [NoteRow('the control binds no column itself')];
     Title:= pTable;
   end;
-  AddHop(Title, G_INFERRED, Rows, DB_BORDER, DB_FILL, DB_HDR);
+  AddHop(Title, pGrade, Rows, DB_BORDER, DB_FILL, DB_HDR);
 end;
 
 { Add-RePointHops: the hops Get-RePointChain walked, each graded as the round-trip grades it }
@@ -758,10 +758,13 @@ begin
         Break;
       end;
     var N:= 0;
+    var InForm:= False;
     for var S in FChain.DataSetSites do
       if not SameText(S.Kind, K_DFM) then
-        Inc(N);
-    var Note:= Format('in %s; %d DataSet site(s) in the unit scanned', [Rtn, N]) + (if pHop.Reason <> '' then '; ' + pHop.Reason else '');
+        Inc(N)
+      else if (S.Line = pHop.Line) and SameText(S.Path, pHop.Path) then
+        InForm:= True;
+    var Note:= if InForm then 'set in the DFM' else Format('in %s; %d DataSet site(s) in the unit scanned', [Rtn, N]) + (if pHop.Reason <> '' then '; ' + pHop.Reason else '');
     AddHop('dataset', pHop.Grade, [NewRow(pHop.Caption, pHop.Path, pHop.Line, Tip, Note)], SET_BORDER, SET_FILL, SET_HDR);
   end
   else if SameText(FChain.Grade, DFM_DATASET) then
@@ -776,6 +779,13 @@ end;
 procedure TFeedsFromChart.DrawTableHop(const pHop: TChainHop);
 begin
   var Ch:= FChain;
+  if (Ch.ResolvedTable <> '') and not Ch.RhsType.Present then
+  begin
+    { the dataset is a component of the form: its own properties name the table }
+    AddTableHop(Ch.ResolvedTable, pHop.Path, pHop.Line, Format('named in the form file -- %s:%d', [FileNameOf(pHop.Path), pHop.Line]),
+      if SameText(pHop.Grade, G_CERTAIN) then pHop.Reason else '[inferred] ' + pHop.Reason, '', pHop.Grade);
+    Exit;
+  end;
   if Ch.ResolvedTable <> '' then
   begin
     var CandNote:= if SameText(Ch.Grade, 'by-columns') then Format('candidates: %s -- tie broken by %d bound column(s)',
@@ -986,6 +996,7 @@ end;
 
 function TFeedsFromChart.Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   { ---- 0. the SQL index role (a swapped pair must not render) ---- }
   if Length(FCatalog.TableSet.Names) = 0 then
     raise EChartsQuestion.CreateFmt('feeds-from: %s is not a SQL index (0 sql_table symbols) -- -SqlDbPath takes the SQL-script clone, ' +
@@ -1023,7 +1034,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
   { New-DiagramArtifact refuses before the PS emitter is reached }
   if pArgs.SqlDbPath = '' then
-    raise EChartsQuestion.Create('feeds-from needs -SqlDbPath: the SQL-script index clone (charts\scratch\db\SQL-drag-lint-sql.sqlite)');
+    raise EChartsQuestion.Create('feeds-from needs -SqlDbPath: the index of the .SQL scripts');
   var Chart:= TFeedsFromChart.Create(pArgs);
   try
     Result:= Chart.Emit(pArgs, pOutDir);

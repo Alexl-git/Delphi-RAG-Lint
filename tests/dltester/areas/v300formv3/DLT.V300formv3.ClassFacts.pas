@@ -67,6 +67,8 @@ type
     [TestCase('redeclared', 'TToolBar,Align,alTop')]
     [TestCase('constant', 'TOvcSimpleField,WordWrap,False')]
     [TestCase('nodefault', 'TOvcSimpleField,Align,')]
+    [TestCase('constant of a unit no index has', 'TLostDefault,WordWrap,')]
+    [TestCase('constant that only an unused unit has', 'TIncDefault,WordWrap,True')]
     [TestCase('no clause', 'TLabel,Caption,')]
     [TestCase('sub-object', 'TcxLabel,Properties.WordWrap,False')]
     procedure DefaultValue(const pClass, pName, pValue: string);
@@ -76,6 +78,15 @@ type
     [Test] procedure MissingAncestor_IsNamed;
     /// <summary>Two classes of one name: the uses clause of the form decides; without a form the class is opaque.</summary>
     [Test] procedure Namesakes;
+    /// <summary>The form uses a unit that no index has, and only a stranger declares a class of that name: the class is not known. With every used
+    /// unit in an index the one class of the name is taken, as TReader does with a registered class.</summary>
+    [Test] procedure Stranger_IsNotTaken;
+    /// <summary>An ancestor named as an alias in a unit of the same folder: an alias in its implementation part does not count, and with an alias
+    /// and a class of the name in two used units the ancestor is not known.</summary>
+    [Test] procedure AliasBeside_OfAnotherUnit;
+    /// <summary>A control of an ancestor form has the class that the unit of the ancestor form means, also when the unit of the heir uses another class
+    /// of that name.</summary>
+    [Test] procedure HeirKeepsTheClassOfTheAncestor;
     /// <summary>A wrong row raises, names the class, and leaves the table as it was.</summary>
     /// <param name="pRow">The row.</param>
     [Test]
@@ -92,13 +103,16 @@ implementation
 uses
   System.SysUtils,
   System.TypInfo,
+  DRagLint.Report.FormTree,
   DRagLint.Storage.SQLite,
   DRagLint.Visual.ClassFacts,
+  DRagLint.Visual.Merge,
   DLT.Paths;
 
 const
   PRODUCT_TABLE = 'rules\visual-classes.json';
   FORM_FILE = 'proj\MainForm.dfm';
+  HEIR_FILE = 'proj\HeirForm.dfm';
 
 function UnitText(const pName, pUses, pTypes: string): string;
 begin
@@ -157,13 +171,33 @@ begin
     '  TJvBox = class(TJvCustomControl)'#10'  end;'));
   FFx.Put('lib\TwinA.pas', UnitText('TwinA', 'Vcl.Controls, Vcl.ExtCtrls', 'type'#10'  TTwin = class(TCustomPanel)'#10'  end;'));
   FFx.Put('lib\TwinB.pas', UnitText('TwinB', 'Vcl.Controls', 'type'#10'  TTwin = class(TGraphicControl)'#10'  end;'));
+  { strangers of the name of a constant; OvcSF uses neither unit }
+  FFx.Put('lib\Zed.pas', UnitText('Zed', '', 'const'#10'  DEF_WRAP = True;'#10'  LOST_WRAP = True;'#10'  INC_WRAP = True;'));
+  FFx.Put('lib\LostDef.pas', UnitText('LostDef', 'Vcl.Controls, Gone',
+    'type'#10'  TLostDefault = class(TCustomControl)'#10'  published'#10'    property WordWrap default LOST_WRAP;'#10'  end;'));
+  FFx.Put('lib\IncDef.pas', UnitText('IncDef', 'Vcl.Controls',
+    'type'#10'  TIncDefault = class(TCustomControl)'#10'  published'#10'    property WordWrap default INC_WRAP;'#10'  end;'));
+  FFx.Put('lib\MixReal.pas', UnitText('MixReal', 'Vcl.Controls', 'type'#10'  TMixBase = class(TGraphicControl)'#10'  end;'));
+  FFx.Put('lib\mix\PrivAlias.pas', 'unit PrivAlias;'#10'interface'#10'uses Vcl.Controls;'#10'implementation'#10'type'#10'  TMixBase = TWinControl;'#10'end.'#10);
+  FFx.Put('lib\mix\PubAlias.pas', UnitText('PubAlias', 'Vcl.Controls', 'type'#10'  TMixBase = TWinControl;'));
+  FFx.Put('lib\mix\MixBox.pas', UnitText('MixBox', 'PrivAlias, MixReal', 'type'#10'  TMixBox = class(TMixBase)'#10'  end;'));
+  FFx.Put('lib\mix\MixPub.pas', UnitText('MixPub', 'PubAlias, MixReal', 'type'#10'  TMixPub = class(TMixBase)'#10'  end;'));
   FFx.Put('lib\Orphan.pas', UnitText('Orphan', 'Gone', 'type'#10'  TOrphan = class(TGoneBase)'#10'  end;'));
 
   FFx.Put('proj\MyCtl.pas', UnitText('MyCtl', 'RzLabel', 'type'#10'  TMyLabel = class(TRzLabel)'#10'  end;'));
   FFx.Put('proj\MainForm.pas', UnitText('MainForm',
-    'Vcl.Controls, Vcl.StdCtrls, Vcl.ExtCtrls, RzLabel, cxEdit, cxLabel, OvcSF, JvLabel, TwinB, Orphan, MyCtl',
+    'Vcl.Controls, Vcl.StdCtrls, Vcl.ExtCtrls, RzLabel, cxEdit, cxLabel, OvcSF, JvLabel, TwinB, Orphan, MyCtl, LostDef, IncDef, MixBox, MixPub',
     'type'#10'  TMain = class(TWinControl)'#10'    Label1: TLabel;'#10'  end;'));
   FFx.Put(FORM_FILE, 'object Main: TMain'#10'  Left = 0'#10'  object Label1: TLabel'#10'    Left = 8'#10'  end'#10'end'#10);
+  FFx.Put('proj\Stranger.pas', UnitText('Stranger', 'Vcl.Controls', 'type'#10'  TGoneBox = class(TGraphicControl)'#10'  end;'));
+  FFx.Put('proj\LostForm.pas', UnitText('LostForm', 'Vcl.Controls, Gone', 'type'#10'  TLost = class(TWinControl)'#10'    Box: TGoneBox;'#10'  end;'));
+  FFx.Put('proj\LostForm.dfm', 'object Lost: TLost'#10'  object Box: TGoneBox'#10'  end'#10'end'#10);
+  FFx.Put('proj\OpenForm.pas', UnitText('OpenForm', 'Vcl.Controls', 'type'#10'  TOpen = class(TWinControl)'#10'  end;'));
+  FFx.Put('proj\OpenForm.dfm', 'object Open: TOpen'#10'  object Box: TGoneBox'#10'  end'#10'end'#10);
+  FFx.Put('proj\BaseForm.pas', UnitText('BaseForm', 'Vcl.Controls, TwinA', 'type'#10'  TBase = class(TWinControl)'#10'    Twin1: TTwin;'#10'  end;'));
+  FFx.Put('proj\BaseForm.dfm', 'object Base: TBase'#10'  object Twin1: TTwin'#10'    Left = 1'#10'  end'#10'end'#10);
+  FFx.Put('proj\HeirForm.pas', UnitText('HeirForm', 'Vcl.Controls, BaseForm, TwinB', 'type'#10'  THeir = class(TBase)'#10'  end;'));
+  FFx.Put(HEIR_FILE, 'inherited Heir: THeir'#10'  inherited Twin1: TTwin'#10'    Left = 2'#10'  end'#10'end'#10);
   Assert.AreEqual(0, FFx.Index(FFx.P('lib'), FFx.P('lib.sqlite')).Code, 'library indexed');
   Assert.AreEqual(0, FFx.Index(FFx.P('proj'), FFx.P('proj.sqlite')).Code, 'project indexed');
   FLib  := TSQLiteSymbolStore.Create(FFx.P('lib.sqlite'), True);
@@ -270,6 +304,38 @@ begin
   Facts:= Reader('').FactsOf('TTwin', '');
   Assert.AreEqual(Ord(vrUnknown), Ord(Facts.Role), Facts.Why);
   Assert.Contains(Facts.Why, '2 classes');
+end;
+
+procedure TDLV300ClassFactsTest.Stranger_IsNotTaken;
+begin
+  var Facts: TVisualClassFacts:= Reader('').FactsOf('TGoneBox', FFx.P('proj\LostForm.dfm'));
+  Assert.AreEqual(Ord(vrUnknown), Ord(Facts.Role), 'Stranger is not used: ' + Facts.Why);
+  Facts:= Reader('').FactsOf('TGoneBox', FFx.P('proj\OpenForm.dfm'));
+  Assert.AreEqual(Ord(vrGraphic), Ord(Facts.Role), 'every used unit is indexed: ' + Facts.Why);
+end;
+
+procedure TDLV300ClassFactsTest.AliasBeside_OfAnotherUnit;
+begin
+  var Facts: TVisualClassFacts:= Reader('').FactsOf('TMixBox', FFx.P(FORM_FILE));
+  Assert.AreEqual(Ord(vaNo), Ord(Facts.Windowed), 'the alias stands in an implementation part: ' + Facts.Why);
+  Facts:= Reader('').FactsOf('TMixPub', FFx.P(FORM_FILE));
+  Assert.AreNotEqual(Ord(vaYes), Ord(Facts.Windowed), 'the class of the unit used last is meant: ' + Facts.Why);
+end;
+
+procedure TDLV300ClassFactsTest.HeirKeepsTheClassOfTheAncestor;
+begin
+  var Tree: TFormTree:= TFormTree.Create([FFx.P('proj\BaseForm.dfm'), FFx.P('proj\BaseForm.pas'), FFx.P(HEIR_FILE), FFx.P('proj\HeirForm.pas')]);
+  var Merge: TVisualMerge:= nil;
+  var Form: TVisualForm:= nil;
+  try
+    Merge:= TVisualMerge.Create(Tree, Reader(''));
+    Form:= Merge.Read(FFx.P(HEIR_FILE));
+    Assert.AreEqual(Ord(vrPanel), Ord(Form.Find('Twin1').Facts.Role), 'BaseForm uses TwinA: ' + Form.Find('Twin1').Facts.Why);
+  finally
+    Form.Free;
+    Merge.Free;
+    Tree.Free;
+  end;
 end;
 
 procedure TDLV300ClassFactsTest.WrongRow_Raises(const pRow: string);

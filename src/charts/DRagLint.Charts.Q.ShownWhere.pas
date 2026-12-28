@@ -113,6 +113,7 @@ var
   Rows: TObjectList<TIndexRow>;
   Found: Boolean;
 begin
+  Result:= Default(TChartResult);
   var Column:= pArgs.Target;
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   try

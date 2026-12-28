@@ -126,6 +126,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Dot: string;
+    /// <summary>Why there is no dot.exe to draw with.</summary>
+    /// <returns>'' when there is one; else the places searched and how to name one.</returns>
+    function DotMissing: string;
     /// <summary>The index path through the clone guard (Get-CloneDb), as the PS emitters open it.</summary>
     /// <returns>The full path.</returns>
     /// <exception cref="EChartsTool">A blank, missing, non-.sqlite or (without the override) non-clone path.</exception>
@@ -402,6 +405,7 @@ type
 /// <summary>Registers a ported chart emitter; called from a Q unit's initialization.</summary>
 /// <param name="pId">The question id (lower case).</param>
 /// <param name="pEmitter">The emitter.</param>
+/// <param name="pDefaultCap">How many items the chart draws when the caller names no cap. The help states it.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.ArchDelta.initialization (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.initialization (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.initialization (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.initialization (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.ChangeImpact.initialization (DRagLint.Charts.Q.ChangeImpact.pas) (+38 more)</para>
@@ -410,7 +414,12 @@ type
 /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter);
+procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter; pDefaultCap: Integer = DEFAULT_CAP);
+
+/// <summary>The cap of a question when the caller gives none.</summary>
+/// <param name="pId">The question id, in any case.</param>
+/// <returns>What its unit registered; DEFAULT_CAP for an unknown id.</returns>
+function QuestionDefaultCap(const pId: string): Integer;
 
 /// <summary>Finds the ported emitter of a question.</summary>
 /// <param name="pId">The question id; compared case-insensitively.</param>
@@ -680,6 +689,7 @@ const
 
 var
   GRegistry: TDictionary<string, TChartEmitter>;
+  GCaps: TDictionary<string, Integer>;
 
 function TQuestionArgs.CloneRoot: string;
 begin
@@ -691,7 +701,20 @@ begin
   if DotExe <> '' then
     Exit(DotExe);
   var Scripts:= if ScriptDir <> '' then ScriptDir else TPath.Combine(ChartsRoot, SCRIPTS_SUBDIR);
-  Result:= ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
+  try
+    Result:= ResolveGraphvizDot('', DragLintSettingsPath, ChartsRoot, Scripts, SHARED_DOT_DEFAULT);
+  except
+    on EChartsToolAbsent do
+      Result:= ''; { the answer is text: DotLayout then writes the dot text only, and the answer says what is missing }
+  end;
+end;
+
+function TQuestionArgs.DotMissing: string;
+begin
+  if Dot <> '' then
+    Exit('');
+  Result:= 'Graphviz (dot.exe) was not found, so only the picture is missing; the text answer is complete. '
+    + 'Install Graphviz, or set ' + DOT_ENV_VAR + ' or the key "dot" in settings.json';
 end;
 
 function TQuestionArgs.GuardedDb: string;
@@ -819,11 +842,21 @@ begin
   end;
 end;
 
-procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter);
+procedure RegisterChartQuestion(const pId: string; const pEmitter: TChartEmitter; pDefaultCap: Integer);
 begin
   if GRegistry = nil then
+  begin
     GRegistry:= TDictionary<string, TChartEmitter>.Create(TIStringComparer.Ordinal);
+    GCaps:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  end;
   GRegistry.AddOrSetValue(pId, pEmitter);
+  GCaps.AddOrSetValue(pId, pDefaultCap);
+end;
+
+function QuestionDefaultCap(const pId: string): Integer;
+begin
+  if (GCaps = nil) or not GCaps.TryGetValue(pId, Result) then
+    Result:= DEFAULT_CAP;
 end;
 
 function FindChartQuestion(const pId: string; out pEmitter: TChartEmitter): Boolean;
@@ -922,6 +955,7 @@ end;
 initialization
 
 finalization
+  GCaps.Free;
   GRegistry.Free;
 
 end.

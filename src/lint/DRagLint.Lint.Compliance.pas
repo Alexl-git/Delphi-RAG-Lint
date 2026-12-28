@@ -269,6 +269,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   System.IOUtils, System.JSON, System.RegularExpressions;
 
 const
@@ -359,7 +360,7 @@ var
   Ids : TArray<string>;
   El  : TJSONValue;
 begin
-  Path:= TPath.Combine(ADir, 'sonar-labels.json');
+  Path:= RuleDataFile('sonar-labels.json', ADir);
   if not TFile.Exists(Path) then Exit;
   Root:= TJSONObject.ParseJSONValue(TSourceFile.ReadSettings(Path));
   try
@@ -424,7 +425,7 @@ begin
   Result:= TComplianceTable.Create;
   try
     Dir:= if ARulesDir <> '' then ARulesDir else TPath.Combine(TPath.GetDirectoryName(ParamStr(0)), 'rules');
-    Path:= TPath.Combine(Dir, 'compliance.json');
+    Path:= RuleDataFile('compliance.json', Dir);
     Result.LoadOwasp(Dir);
     if not TFile.Exists(Path) then
     begin

@@ -83,7 +83,8 @@ begin
     Row.Cells[2].Text:= if U.SingleOwner then 'yes' else '';
     Rows:= Rows + [Row];
   end;
-  Result:= GridDot(BASE_NAME, 'unit', COLUMNS, Rows);
+  var More:= Length(pReport.Units) - pShown;
+  Result:= GridDot(BASE_NAME, 'unit', COLUMNS, Rows, if More > 0 then Format('%d more unit(s) not drawn (--cap %d); %s.json has every unit', [More, pShown, BASE_NAME]) else '');
 end;
 
 { UTF-8 without a mark: a name can hold every letter }
@@ -112,6 +113,8 @@ begin
   try
     var Msgs: TArray<string>;
     Result.Layout:= DotLayout(pArgs.Dot, ChartText(Report, Shown), pOutDir, BASE_NAME, Msgs);
+    if Result.Layout.Svg = '' then
+      Result.ChartError:= pArgs.DotMissing;
   except
     on E: EChartsTool do
       Result.ChartError:= ShownError(Report, E.Message); { the text is the answer; the chart is an extra }

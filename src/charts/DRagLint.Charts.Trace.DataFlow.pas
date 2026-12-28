@@ -12,6 +12,9 @@ unit DRagLint.Charts.Trace.DataFlow;
   ANCHOR, DERIVED and ALSO rows are always node rows. Consecutive rows of one routine share a card; a process boundary
   and a database column are ONE node each, however often the report comes back to them.
 
+  Every node and every arrow has a fixed place (DRagLint.Charts.LaneLayout): the start and the way there (WRITE) above,
+  the way back (READ) below, each in its own line style, with a mark where it starts and a legend.
+
   An edge runs from one report row to the next node row of the same direction; WRITE and READ both start at the
   dataset that ends the ANCHOR's client rows. An ALSO row gets a dotted edge to the place it enters the traced path,
   when the report holds a row with the same target. *)
@@ -47,6 +50,9 @@ type
     property Rows: TList<TTraceItem> read FRows;
   end;
 
+  /// <summary>The direction an arrow belongs to: neither, the way there (WRITE), the way back (READ).</summary>
+  TFlowWay = (fwNone, fwSave, fwLoad);
+
   /// <summary>One edge of the data-flow diagram.</summary>
   TFlowEdge = record
     /// <summary>The report row the edge leaves.</summary>
@@ -61,6 +67,8 @@ type
     Via: TArray<TTraceItem>;
     /// <summary>True for an ALSO route.</summary>
     Also: Boolean;
+    /// <summary>The direction it belongs to.</summary>
+    Way: TFlowWay;
   end;
 
   /// <summary>The data-flow diagram of one trace.</summary>
@@ -81,6 +89,8 @@ type
     FLastItem: TTraceItem;
     FLastNode: TFlowNode;
     FPending: TArray<TTraceItem>;
+    FWay: TFlowWay;
+    FWayOf: TDictionary<Integer, TFlowWay>;
     function NodeOf(const pKey, pKind, pLane, pTitle: string): TFlowNode;
     function Place(const pSection: string; pItem: TTraceItem): TFlowNode;
     procedure FlushPending(const pSection: string);
@@ -110,7 +120,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.StrUtils, System.Generics.Defaults,
-  DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart;
+  System.Types, System.Math, DRagLint.Charts.Text, DRagLint.Charts.Trace.Chart, DRagLint.Charts.BoxText, DRagLint.Charts.LaneLayout;  // dl:unit DRagLint.Charts.Trace.Chart accepted -- the names of these constants belong to that unit
 
 const
   /// Rows that only pass control: they carry no value, so they go on an edge.
@@ -138,7 +148,33 @@ const
   SIZE_NORMAL = 11;
   SIZE_HEADER = 12;
   SIZE_TITLE = 13;
-  CELL_WIDTH = 52;
+  CELL_WIDTH = 44;
+  /// The line width of the page header, in characters.
+  HEADER_CHARS = 64;
+  /// The colours of the start, the way there and the way back.
+  INK_START = '#5B6674';
+  INK_SAVE = '#C2410C';
+  INK_LOAD = '#1D4ED8';
+  ALSO_STYLE = 'style=dotted, arrowhead=open, color="#6B7684"';
+  MARK_START = 'START';
+  MARK_SAVE = 'SAVE starts here';
+  MARK_LOAD = 'LOAD starts here';
+  MARK_HEIGHT = 15;
+  MARK_PAD = 5;
+  LINE_HEIGHT = 1.1;    // Graphviz sets the lines of a cell at the font size
+  WIDTH_SLACK = 1.03;   // the renderer rounds every letter
+  CELL_PAD = 3;
+  BORDER = 1;
+  HALF = 0.5;
+  EDGE_ROOM = 8;
+  HEADER_GAP = 40;
+  HEAD_LENGTH = 7;
+  BEND = 6;
+  POINTS_PER_INCH = 72;
+  LANE_FONT = 13;
+  LEGEND_STEP = 18;
+  LEGEND_LINE = 40;
+  LEGEND_PAD = 8;
   INK_BORDER = 0;
   INK_FILL = 1;
   INK_HEAD = 2;
@@ -208,56 +244,155 @@ begin
     Result:= ' HREF="' + RowHref(Full, Line) + '"' + Result;
 end;
 
-function NodeHtml(pNode: TFlowNode; pPaths: TDictionary<string, string>): string;
+type
+  { one cell of a box: its text and the room it needs }
+  TFlowCell = record
+    Html: string;
+    Width, Height: Double;
+    constructor Create(const pSegs: TArray<TChartSeg>; pChars: Integer);
+  end;
+
+  { a box as HTML with the places of its rows }
+  TFlowTable = class
+  strict private
+    FRows: TArray<string>;
+    FWidth, FHeight: Double;
+    FRowAt: TDictionary<Integer, Double>;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Add(const pAttr: string; const pCell: TFlowCell; pNumber: Integer);
+    function RowAt(pNumber: Integer): Double;
+    function Html(const pInk, pFill: string; pWidth: Double): string;
+    property Width: Double read FWidth;
+    property Height: Double read FHeight;
+  end;
+
+constructor TFlowCell.Create(const pSegs: TArray<TChartSeg>; pChars: Integer);
 begin
-  var Ink:= TraceChartLaneInk(pNode.Lane);
-  var Head:= if pNode.Kind = KIND_STOPS then INK_FAIL else if pNode.Kind = KIND_ALSO then INK_ALSO else Ink[INK_HEAD];
-  var Fill:= if pNode.Kind = KIND_STOPS then STOPS_FILL else '#FFFFFF';
-  var Sb:= TStringBuilder.Create;
+  Html:= ChartCellHtml(pSegs, pChars);
+  Width:= 0;
+  Height:= 0;
+  var Texts: TArray<string>:= [];
+  for var S in pSegs do
+    Texts:= Texts + [S.Text];
+  var Breaks:= ChartBreaks(string.Join('', Texts), pChars);
+  var Line: Double:= 0;
+  var Size:= 0;
+  var Pos:= 0;
+  for var S in pSegs do
+    for var C in S.Text do
+    begin
+      if TArray.Contains<Integer>(Breaks, Pos) then
+      begin
+        Width:= Max(Width, Line);
+        Height:= Height + Size * LINE_HEIGHT;
+        Line:= 0;
+        Size:= 0;
+      end
+      else
+      begin
+        Line:= Line + SegoeWidth(C, S.Size, S.Bold);
+        Size:= Max(Size, S.Size);
+      end;
+      Inc(Pos);
+    end;
+  Width:= Ceil(Max(Width, Line) * WIDTH_SLACK + CELL_PAD * 2);
+  Height:= Ceil(Height + Size * LINE_HEIGHT + CELL_PAD * 2);
+end;
+
+constructor TFlowTable.Create;
+begin
+  inherited Create;
+  FRowAt:= TDictionary<Integer, Double>.Create;
+  FHeight:= BORDER * 2;
+end;
+
+destructor TFlowTable.Destroy;
+begin
+  FRowAt.Free;
+  inherited;
+end;
+
+procedure TFlowTable.Add(const pAttr: string; const pCell: TFlowCell; pNumber: Integer);
+begin
+  FRows:= FRows + [Format('<TR><TD ALIGN="LEFT" BALIGN="LEFT" WIDTH="%%d" HEIGHT="%d"', [Round(pCell.Height)]) + pAttr.Replace('%', '%%') + '>'
+    + pCell.Html.Replace('%', '%%') + '</TD></TR>'];
+  if pNumber > 0 then
+    FRowAt.AddOrSetValue(pNumber, FHeight - BORDER + pCell.Height * HALF);
+  FWidth:= Max(FWidth, pCell.Width + BORDER * 2);
+  FHeight:= FHeight + pCell.Height;
+end;
+
+{ The middle of the row of a report step; of the heading for a step this box only stands for. }
+function TFlowTable.RowAt(pNumber: Integer): Double;
+begin
+  if not FRowAt.TryGetValue(pNumber, Result) then
+    Result:= SIZE_HEADER;
+end;
+
+function TFlowTable.Html(const pInk, pFill: string; pWidth: Double): string;
+begin
+  var Rows: TArray<string>:= [];
+  for var R in FRows do
+    Rows:= Rows + [Format(R, [Round(pWidth - BORDER * 2)])];
+  Result:= '<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + pInk + '" BGCOLOR="' + pFill + '">' + string.Join('', Rows) + '</TABLE>';
+end;
+
+function HeadInk(pNode: TFlowNode): string;
+begin
+  Result:= if pNode.Kind = KIND_STOPS then INK_FAIL else if pNode.Kind = KIND_ALSO then INK_ALSO else TraceChartLaneInk(pNode.Lane)[INK_HEAD];
+end;
+
+function NodeTable(pNode: TFlowNode; pPaths: TDictionary<string, string>): TFlowTable;
+begin
+  Result:= TFlowTable.Create;
   try
-    Sb.Append('<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + Head + '" BGCOLOR="' + Fill + '">');
-    Sb.Append('<TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="' + Head + '">'
-      + ChartCellHtml([TChartSeg.Make(pNode.Title, '#FFFFFF', SIZE_HEADER, True)], CELL_WIDTH) + '</TD></TR>');
+    Result.Add(' BGCOLOR="' + HeadInk(pNode) + '"', TFlowCell.Create([TChartSeg.Make(pNode.Title, '#FFFFFF', SIZE_HEADER, True)], CELL_WIDTH), 0);
     for var I in pNode.Rows do
     begin
-      var Words:= TraceChartItemHead(I);
-      var Segs:= [TChartSeg.Make(NumberOf(I) + ' ', INK_DIM, SIZE_SMALL, False), TChartSeg.Make(Words, INK_TEXT, SIZE_NORMAL, False),
+      var Segs:= [TChartSeg.Make(NumberOf(I) + ' ', INK_DIM, SIZE_SMALL, False), TChartSeg.Make(TraceChartItemHead(I), INK_TEXT, SIZE_NORMAL, False),
         TChartSeg.Make(' @' + I.Anchor, INK_DIM, SIZE_SMALL, False)];
       if CondCount(I) > 0 then
         Segs:= Segs + [TChartSeg.Make(Format(' (%d condition(s))', [CondCount(I)]), INK_GUARD, SIZE_SMALL, False)];
       for var C in I.Children do
         if (C.Kind = CHILD_FACET) and (C.Head = FACET_WITH) and (pNode.Kind = KIND_CROSSING) then
           Segs:= Segs + [TChartSeg.Make(' with ' + C.Text, INK_FACET, SIZE_SMALL, False)];
-      Sb.Append('<TR><TD ALIGN="LEFT" BALIGN="LEFT"' + HrefAttr(pPaths, I) + '>' + ChartCellHtml(Segs, CELL_WIDTH) + '</TD></TR>');
+      Result.Add(HrefAttr(pPaths, I), TFlowCell.Create(Segs, CELL_WIDTH), I.Number);
     end;
-    Sb.Append('</TABLE>');
-    Result:= Sb.ToString;
-  finally
-    Sb.Free;
+  except
+    Result.Free;
+    raise;
   end;
 end;
 
-function HeaderHtml(pFlow: TDataFlow; pTrace: TTrace): string;
-
-  function Row(const pText, pInk: string; pSize: Integer; pBold: Boolean): string;
-  begin
-    Result:= '<TR><TD ALIGN="LEFT" BALIGN="LEFT">' + ChartCellHtml([TChartSeg.Make(pText, pInk, pSize, pBold)]) + '</TD></TR>';
-  end;
-
+function HeaderTable(pFlow: TDataFlow; pTrace: TTrace): TFlowTable;
 begin
   var OnNodes:= 0;
   for var N in pFlow.Nodes do
     Inc(OnNodes, N.Rows.Count);
-  Result:= '<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="' + HEADER_FILL + '" BGCOLOR="#FFFFFF">'
-    + Row('DATA FLOW ' + pTrace.Name, INK_TEXT, SIZE_TITLE, True)
-    + Row(pTrace.Title, INK_TEXT, SIZE_NORMAL, False)
-    + Row(Format('All %d report rows: %d in boxes, %d that only pass control named on the arrows ("via")', [OnNodes + pFlow.RowsOnEdges,
-        OnNodes, pFlow.RowsOnEdges]), INK_DIM, SIZE_SMALL, False)
-    + Row('Conditions and contracts are in trace.dlgraph and in the full chart (no --mode)', INK_DIM, SIZE_SMALL, False)
-    + '</TABLE>';
+  Result:= TFlowTable.Create;
+  Result.Add('', TFlowCell.Create([TChartSeg.Make('DATA FLOW ' + pTrace.Name, INK_TEXT, SIZE_TITLE, True)], HEADER_CHARS), 0);
+  Result.Add('', TFlowCell.Create([TChartSeg.Make(pTrace.Title, INK_TEXT, SIZE_NORMAL, False)], HEADER_CHARS), 0);
+  Result.Add('', TFlowCell.Create([TChartSeg.Make(Format('All %d report rows: %d in boxes, %d that only pass control named on the arrows ("via")',
+    [OnNodes + pFlow.RowsOnEdges, OnNodes, pFlow.RowsOnEdges]), INK_DIM, SIZE_SMALL, False)], HEADER_CHARS), 0);
+  Result.Add('', TFlowCell.Create([TChartSeg.Make('Conditions and contracts are in trace.dlgraph and in the full chart (no --mode)', INK_DIM,
+    SIZE_SMALL, False)], HEADER_CHARS), 0);
 end;
 
-function FlowEdgeLine(const pEdge: TFlowEdge; const pLanes: TArray<string>): string;
+{ the line style of a direction, the same in the drawing and in the legend }
+function WayStyle(pWay: TFlowWay): string;
+begin
+  Result:= if pWay = fwNone then 'color="' + INK_START + '"' else if pWay = fwSave then 'penwidth=2, color="' + INK_SAVE + '"'
+    else 'penwidth=2, style=dashed, color="' + INK_LOAD + '"';
+end;
+
+function ViaLabel(const pEdge: TFlowEdge): string;
+begin
+  Result:= if pEdge.Via = nil then '' else 'via ' + NumbersOf(pEdge.Via);
+end;
+
+function FlowEdgeLine(const pEdge: TFlowEdge; const pPlace: string): string;
 begin
   var Tips: TArray<string>:= [];
   for var I in pEdge.Via do
@@ -266,34 +401,356 @@ begin
   if pEdge.Via <> nil then
   begin
     var Tip:= string.Join(DOT_NEWLINE, Tips);
-    Result:= Result + ', label="via ' + NumbersOf(pEdge.Via) + '", tooltip="' + Tip + '", labeltooltip="' + Tip + '"';
+    Result:= Result + ', label="' + ViaLabel(pEdge) + '", tooltip="' + Tip + '", labeltooltip="' + Tip + '"';
   end;
-  if (pEdge.FromNode.Kind = KIND_CROSSING) or (pEdge.ToNode.Kind = KIND_CROSSING) then
-    Result:= Result + ', penwidth=2.2, color="' + LANE_INK_PIPE[INK_BORDER] + '"';
-  if IndexText(pEdge.ToNode.Lane, pLanes) < IndexText(pEdge.FromNode.Lane, pLanes) then
-    Result:= Result + ', constraint=false';
-  Result:= Result + '];';
+  Result:= Result + ', ' + WayStyle(pEdge.Way) + pPlace + '];';
 end;
 
-{ one dotted line per entry point, however many routes use it }
-function AlsoEdgeLines(pEdges: TList<TFlowEdge>): TArray<string>;
+type
+  { the drawing: the diagram's nodes and edges with their places }
+  TFlowDrawing = class
+  strict private
+    FFlow: TDataFlow;
+    FTrace: TTrace;
+    FLanes: TArray<string>;
+    FWayOf: TDictionary<Integer, TFlowWay>;
+    FHeader: TFlowTable;
+    FLayout: TLaneLayout;
+    FTables: TObjectDictionary<TFlowNode, TFlowTable>;
+    FBoxOf: TDictionary<TFlowNode, TLaneBox>;
+    FMarks: TDictionary<TFlowNode, string>;
+    FEdgeLinks: TDictionary<Integer, TLaneLink>;
+    FAlsoLinks: TDictionary<Integer, TLaneLink>;
+    FHeight: Double;
+    FHasSave, FAlsoHigh: Boolean;
+    function BandOf(pNode: TFlowNode): Integer;
+    function WayOf(pItem: TTraceItem): TFlowWay;
+    function AlsoLabel(pToRow: Integer): string;
+    function EntryRow(pNode: TFlowNode): Integer;
+    function Ordered: TArray<TFlowNode>;
+    procedure MarkStarts;
+    procedure AddBoxes;
+    procedure AddLinks;
+    function At(pX, pY: Double): string;
+    function PathAttr(const pPath: TArray<TPointF>): string;
+    function LinkPlace(pLink: TLaneLink): string;
+    function Fixed(const pId: string; pX, pY, pWidth, pHeight: Double): string;
+    procedure WriteLegend(pLines: TStrings; pLeft: Double);
+    procedure WriteLanes(pLines: TStrings);
+    procedure WriteMarks(pLines: TStrings);
+  public
+    constructor Create(pFlow: TDataFlow; pTrace: TTrace; const pLanes: TArray<string>; pWayOf: TDictionary<Integer, TFlowWay>;
+      pPaths: TDictionary<string, string>; pAlsoHigh: Boolean);
+    destructor Destroy; override;
+    property Height: Double read FHeight;
+    procedure Write(pLines: TStrings);
+  end;
+
+constructor TFlowDrawing.Create(pFlow: TDataFlow; pTrace: TTrace; const pLanes: TArray<string>; pWayOf: TDictionary<Integer, TFlowWay>;
+  pPaths: TDictionary<string, string>; pAlsoHigh: Boolean);
 begin
-  Result:= [];
-  var Done:= TDictionary<Integer, Boolean>.Create;
-  try
-    for var E in pEdges do
+  inherited Create;
+  FAlsoHigh:= pAlsoHigh;
+  for var Way in pWayOf.Values do
+    FHasSave:= FHasSave or (Way = fwSave);
+  FFlow:= pFlow;
+  FTrace:= pTrace;
+  FLanes:= pLanes;
+  FWayOf:= pWayOf;
+  FHeader:= HeaderTable(pFlow, pTrace);
+  FLayout:= TLaneLayout.Create(Length(pLanes), FHeader.Height + HEADER_GAP);
+  FTables:= TObjectDictionary<TFlowNode, TFlowTable>.Create([doOwnsValues]);
+  FBoxOf:= TDictionary<TFlowNode, TLaneBox>.Create;
+  FMarks:= TDictionary<TFlowNode, string>.Create;
+  FEdgeLinks:= TDictionary<Integer, TLaneLink>.Create;
+  FAlsoLinks:= TDictionary<Integer, TLaneLink>.Create;
+  for var N in pFlow.Nodes do
+    FTables.Add(N, NodeTable(N, pPaths));
+  MarkStarts;
+  AddBoxes;
+  AddLinks;
+  FLayout.Run;
+  FHeight:= FLayout.Bottom + EDGE_ROOM;
+end;
+
+destructor TFlowDrawing.Destroy;
+begin
+  FAlsoLinks.Free;
+  FEdgeLinks.Free;
+  FMarks.Free;
+  FBoxOf.Free;
+  FTables.Free;
+  FLayout.Free;
+  FHeader.Free;
+  inherited;
+end;
+
+function TFlowDrawing.WayOf(pItem: TTraceItem): TFlowWay;
+begin
+  if not FWayOf.TryGetValue(pItem.Number, Result) then
+    Result:= fwNone;
+end;
+
+{ The row that decides where a box stands: its first; for a column the last one of the way there, so that it stands
+  where the way there ends and the way back begins. }
+function TFlowDrawing.EntryRow(pNode: TFlowNode): Integer;
+begin
+  Result:= pNode.Rows[0].Number;
+  if pNode.Kind = KIND_COLUMN then
+    for var I in pNode.Rows do
+      if WayOf(I) = fwSave then
+        Result:= I.Number;
+end;
+
+{ 0 = the start and the way there, 1 = the way back. The other routes stand at the end of either. }
+function TFlowDrawing.BandOf(pNode: TFlowNode): Integer;
+begin
+  if pNode.Kind = KIND_ALSO then
+    Exit(if FAlsoHigh then 0 else 1);
+  var Way:= fwNone;
+  FWayOf.TryGetValue(EntryRow(pNode), Way);
+  Result:= if FHasSave and (Way = fwLoad) then 1 else 0;
+end;
+
+{ The boxes from top to bottom: by band, then as the report reaches them, the other routes last. }
+function TFlowDrawing.Ordered: TArray<TFlowNode>;
+begin
+  Result:= FFlow.Nodes.ToArray;
+  TArray.Sort<TFlowNode>(Result, TComparer<TFlowNode>.Construct(
+    function(const A, B: TFlowNode): Integer
     begin
-      if not E.Also or not Done.TryAdd(E.ToRow, True) then
-        Continue;
-      var From: TArray<Integer>:= [];
-      for var Other in pEdges do
-        if Other.Also and (Other.ToRow = E.ToRow) then
-          From:= From + [Other.FromRow];
-      Result:= Result + [Format('  %s -> %s [style=dotted, arrowhead=open, color="%s", constraint=false, label="%s enter at %s"];',
-        [E.FromNode.Id, E.ToNode.Id, INK_ALSO, FormatChartNumbers(From), FormatChartNumbers([E.ToRow])])];
+      Result:= BandOf(A) - BandOf(B);
+      if Result = 0 then
+        Result:= Ord(A.Kind = KIND_ALSO) - Ord(B.Kind = KIND_ALSO);
+      if Result = 0 then
+        Result:= EntryRow(A) - EntryRow(B);
+    end));
+end;
+
+procedure TFlowDrawing.MarkStarts;
+begin
+  if FFlow.Nodes.Count = 0 then
+    Exit;
+  FMarks.Add(FFlow.Nodes[0], MARK_START);
+  for var Way in [fwSave, fwLoad] do
+    for var E in FFlow.Edges do
+      if not E.Also and (E.Way = Way) then
+      begin
+        FMarks.TryAdd(E.ToNode, if Way = fwSave then MARK_SAVE else MARK_LOAD);
+        Break;
+      end;
+end;
+
+function MarkWidth(const pMark: string): Double;
+begin
+  Result:= Ceil(SegoeWidth(pMark, SIZE_SMALL, True)) + MARK_PAD * 2;
+end;
+
+procedure TFlowDrawing.AddBoxes;
+begin
+  for var N in Ordered do
+  begin
+    var Entry:= EntryRow(N);
+    var B:= TLaneBox.Create;
+    FLayout.Boxes.Add(B);
+    FBoxOf.Add(N, B);
+    B.Lane:= IndexText(N.Lane, FLanes);
+    B.Band:= BandOf(N);
+    B.Width:= FTables[N].Width;
+    B.Height:= FTables[N].Height;
+    var Mark: string;
+    if FMarks.TryGetValue(N, Mark) then
+    begin
+      B.HeadRoom:= MARK_HEIGHT + MARK_PAD;
+      { the arrow from the box above comes in beside the mark }
+      B.Width:= Max(B.Width, (MarkWidth(Mark) + MARK_PAD) * 2);
     end;
-  finally
-    Done.Free;
+    for var E in FFlow.Edges do
+      if not E.Also and (E.ToNode = N) and (E.ToRow = Entry) then
+        FBoxOf.TryGetValue(E.FromNode, B.After);
+  end;
+end;
+
+function TFlowDrawing.AlsoLabel(pToRow: Integer): string;
+begin
+  var From: TArray<Integer>:= [];
+  for var E in FFlow.Edges do
+    if E.Also and (E.ToRow = pToRow) then
+      From:= From + [E.FromRow];
+  Result:= FormatChartNumbers(From) + ' enter at ' + FormatChartNumbers([pToRow]);
+end;
+
+procedure TFlowDrawing.AddLinks;
+begin
+  for var E in FFlow.Edges do
+  begin
+    { one dotted line per entry point, however many routes use it }
+    if E.Also and FAlsoLinks.ContainsKey(E.ToRow) then
+      Continue;
+    var L:= TLaneLink.Create;
+    FLayout.Links.Add(L);
+    L.FromBox:= FBoxOf[E.FromNode];
+    L.ToBox:= FBoxOf[E.ToNode];
+    L.FromAt:= FTables[E.FromNode].RowAt(E.FromRow);
+    L.ToAt:= FTables[E.ToNode].RowAt(E.ToRow);
+    L.LabelAtStart:= E.Also;
+    var Text:= if E.Also then AlsoLabel(E.ToRow) else ViaLabel(E);
+    L.LabelWidth:= Ceil(SegoeWidth(Text, SIZE_SMALL, False));
+    if E.Also then
+      FAlsoLinks.Add(E.ToRow, L)
+    else
+      FEdgeLinks.Add(E.ToRow, L);
+  end;
+end;
+
+{ ---- the places as dot attributes: Graphviz counts y upwards ---- }
+
+function Num(pValue: Double): string;
+begin
+  Result:= FormatFloat('0.##', pValue, TFormatSettings.Invariant);
+end;
+
+function TFlowDrawing.At(pX, pY: Double): string;
+begin
+  Result:= Num(pX) + ',' + Num(FHeight - pY);
+end;
+
+{ The corners as one curve: straight pieces with a small bend at every corner. }
+function TFlowDrawing.PathAttr(const pPath: TArray<TPointF>): string;
+
+  function Toward(const pFrom, pTo: TPointF; pBy: Double): TPointF;
+  begin
+    var Len:= pFrom.Distance(pTo);
+    Result:= if Len = 0 then pFrom else PointF(pFrom.X + (pTo.X - pFrom.X) * pBy / Len, pFrom.Y + (pTo.Y - pFrom.Y) * pBy / Len);
+  end;
+
+begin
+  var Tip:= pPath[High(pPath)];
+  Result:= 'e,' + At(Tip.X, Tip.Y) + ' ' + At(pPath[0].X, pPath[0].Y);
+  var From:= pPath[0];
+  for var I:= 1 to High(pPath) do
+  begin
+    var Corner:= pPath[I];
+    if I = High(pPath) then
+    begin
+      var Stop:= Toward(Corner, From, HEAD_LENGTH);
+      Result:= Result + ' ' + At(From.X, From.Y) + ' ' + At(Stop.X, Stop.Y) + ' ' + At(Stop.X, Stop.Y);
+      Break;
+    end;
+    var Round_:= Min(BEND, Min(From.Distance(Corner), Corner.Distance(pPath[I + 1]) * HALF));
+    var Before:= Toward(Corner, From, Round_);
+    var Behind:= Toward(Corner, pPath[I + 1], Round_);
+    Result:= Result + ' ' + At(From.X, From.Y) + ' ' + At(Before.X, Before.Y) + ' ' + At(Before.X, Before.Y)
+      + ' ' + At(Corner.X, Corner.Y) + ' ' + At(Corner.X, Corner.Y) + ' ' + At(Behind.X, Behind.Y);
+    From:= Behind;
+  end;
+end;
+
+function TFlowDrawing.LinkPlace(pLink: TLaneLink): string;
+begin
+  Result:= ', pos="' + PathAttr(pLink.Path) + '"';
+  if pLink.LabelWidth > 0 then
+    Result:= Result + ', lp="' + At(pLink.LabelAt.X, pLink.LabelAt.Y) + '"';
+end;
+
+{ The place of a node, as a line of its own: left, top, size in points. }
+function TFlowDrawing.Fixed(const pId: string; pX, pY, pWidth, pHeight: Double): string;
+begin
+  Result:= '  ' + pId + ' [pos="' + At(pX + pWidth * HALF, pY + pHeight * HALF) + '", width=' + Num(pWidth / POINTS_PER_INCH) + ', height='
+    + Num(pHeight / POINTS_PER_INCH) + '];';
+end;
+
+procedure TFlowDrawing.WriteLegend(pLines: TStrings; pLeft: Double);
+begin
+  var Y: Double:= EDGE_ROOM + LEGEND_STEP * HALF;
+  var Count:= 0;
+
+  var Line:= procedure(const pStyle, pText: string)
+  begin
+    Inc(Count);
+    var Id:= 'lg' + IntToStr(Count);
+    pLines.Add(Format('  %sa [label="", shape=point, style=invis, width=0.01, pos="%s"];', [Id, At(pLeft, Y)]));
+    pLines.Add(Format('  %sb [label="", shape=point, style=invis, width=0.01, pos="%s"];', [Id, At(pLeft + LEGEND_LINE, Y)]));
+    pLines.Add(Format('  %sa -> %sb [%s, pos="%s"];', [Id, Id, pStyle, PathAttr([PointF(pLeft, Y), PointF(pLeft + LEGEND_LINE, Y)])]));
+    pLines.Add(Format('  %st [label="%s", fontsize=%d, fontcolor="%s"];', [Id, pText, SIZE_NORMAL, INK_TEXT]));
+    pLines.Add(Fixed(Id + 't', pLeft + LEGEND_LINE + LEGEND_PAD, Y - LEGEND_STEP * HALF, SegoeWidth(pText, SIZE_NORMAL, False), LEGEND_STEP));
+    Y:= Y + LEGEND_STEP;
+  end;
+
+  var Seen: set of TFlowWay:= [];
+  for var E in FFlow.Edges do
+    if not E.Also then
+      Include(Seen, E.Way);
+  if fwSave in Seen then
+    Line(WayStyle(fwSave), 'the way there: the value is saved, from the control to the database');
+  if fwLoad in Seen then
+    Line(WayStyle(fwLoad), 'the way back: the value is loaded, from the database to the control');
+  if fwNone in Seen then
+    Line(WayStyle(fwNone), 'what the control shows');
+  if FAlsoLinks.Count > 0 then
+    Line(ALSO_STYLE, 'where another route enters');
+end;
+
+procedure TFlowDrawing.WriteLanes(pLines: TStrings);
+begin
+  for var I:= 0 to High(FLanes) do
+  begin
+    var Ink:= TraceChartLaneInk(FLanes[I]);
+    var Body: TArray<string>:= [];
+    for var N in FFlow.Nodes do
+      if SameText(N.Lane, FLanes[I]) then
+        Body:= Body + ['    ' + N.Id + ' [label=<' + FTables[N].Html(HeadInk(N), if N.Kind = KIND_STOPS then STOPS_FILL else '#FFFFFF',
+          FBoxOf[N].Width) + '>];'];
+    if Body = nil then
+      Continue;
+    var F:= FLayout.Frames[I];
+    pLines.Add('  subgraph cluster_lane_' + LowerCase(FLanes[I]) + ' {');
+    pLines.Add('    label=<<B>' + FLanes[I] + '</B>>; labeljust=l; fontcolor="' + Ink[INK_HEAD] + '"; style="rounded,filled"; color="'
+      + Ink[INK_BORDER] + '"; fillcolor="' + Ink[INK_FILL] + '"; penwidth=1.5; bb="' + At(F.Left, FLayout.Bottom) + ',' + At(F.Left + F.Width, FLayout.Top)
+      + '"; lp="' + At(F.Left + MARK_PAD * 2 + SegoeWidth(FLanes[I], LANE_FONT, True) * HALF, FLayout.Top + LANE_FONT) + '";');
+    pLines.AddStrings(Body);
+    pLines.Add('  }');
+  end;
+  for var N in FFlow.Nodes do
+  begin
+    var B:= FBoxOf[N];
+    pLines.Add(Fixed(N.Id, B.X, B.Y, B.Width, B.Height));
+  end;
+end;
+
+procedure TFlowDrawing.WriteMarks(pLines: TStrings);
+begin
+  for var N in FFlow.Nodes do
+  begin
+    var Mark: string;
+    if not FMarks.TryGetValue(N, Mark) then
+      Continue;
+    var Ink:= if Mark = MARK_START then HEADER_FILL else if Mark = MARK_SAVE then INK_SAVE else INK_LOAD;
+    pLines.Add(Format('  go_%s [label=<<B>%s</B>>, shape=box, style="rounded,filled", margin=0, fixedsize=true, fontsize=%d, fontcolor="#FFFFFF", '
+      + 'color="%s", fillcolor="%s"];', [N.Id, Mark, SIZE_SMALL, Ink, Ink]));
+    var B:= FBoxOf[N];
+    pLines.Add(Fixed('go_' + N.Id, B.X, B.Y - MARK_HEIGHT - BORDER * 2, MarkWidth(Mark), MARK_HEIGHT));
+  end;
+end;
+
+procedure TFlowDrawing.Write(pLines: TStrings);
+begin
+  pLines.Add('  hdr [label=<' + FHeader.Html(HEADER_FILL, '#FFFFFF', FHeader.Width) + '>, tooltip="' + Attr('REGENERATE ' + FTrace.Regenerate) + '"];');
+  pLines.Add(Fixed('hdr', EDGE_ROOM, EDGE_ROOM, FHeader.Width, FHeader.Height));
+  WriteLegend(pLines, EDGE_ROOM + FHeader.Width + LEGEND_PAD * 2);
+  WriteLanes(pLines);
+  WriteMarks(pLines);
+  for var E in FFlow.Edges do
+    if not E.Also then
+      pLines.Add(FlowEdgeLine(E, LinkPlace(FEdgeLinks[E.ToRow])));
+  var Done: TArray<Integer>:= [];
+  for var E in FFlow.Edges do
+  begin
+    if not E.Also or TArray.Contains<Integer>(Done, E.ToRow) then
+      Continue;
+    Done:= Done + [E.ToRow];
+    pLines.Add(Format('  %s -> %s [%s, label="%s"', [E.FromNode.Id, E.ToNode.Id, ALSO_STYLE, AlsoLabel(E.ToRow)])
+      + LinkPlace(FAlsoLinks[E.ToRow]) + '];');
   end;
 end;
 
@@ -306,12 +763,14 @@ begin
   FNodes:= TObjectList<TFlowNode>.Create(True);
   FEdges:= TList<TFlowEdge>.Create;
   FByKey:= TDictionary<string, TFlowNode>.Create(TIStringComparer.Ordinal);
+  FWayOf:= TDictionary<Integer, TFlowWay>.Create;
   FLanes:= TraceChartLanes(pTrace);
   Walk;
 end;
 
 destructor TDataFlow.Destroy;
 begin
+  FWayOf.Free;
   FByKey.Free;
   FEdges.Free;
   FNodes.Free;
@@ -359,6 +818,7 @@ begin
     Result:= if Joins then FLastNode else NodeOf(Own, KIND_CARD, Lane, Title);
   end;
   Result.Rows.Add(pItem);
+  FWayOf.AddOrSetValue(pItem.Number, FWay);
   if (FLastNode <> nil) and ((FLastNode <> Result) or (FPending <> nil)) then
   begin
     var E:= Default(TFlowEdge);
@@ -367,6 +827,7 @@ begin
     E.FromNode:= FLastNode;
     E.ToNode:= Result;
     E.Via:= FPending;
+    E.Way:= FWay;
     FEdges.Add(E);
   end;
   FPending:= nil;
@@ -398,6 +859,8 @@ begin
       FLastItem:= Start;
       FLastNode:= StartNode;
     end;
+    if NewDirection then
+      FWay:= if Sec.Name = SEC_WRITE then fwSave else fwLoad;
     Section:= Sec.Name;
     for var Item in Sec.Items do
     begin
@@ -473,37 +936,29 @@ end;
 function TDataFlow.Dot(pAnchorPaths: TDictionary<string, string>): string;
 begin
   var Lines:= TStringList.Create;
+  var Drawing: TFlowDrawing:= nil;
   try
     Lines.LineBreak:= #13#10;
     Lines.Add('digraph dataflow {');
-    Lines.Add('  graph [rankdir=TB, fontname="Segoe UI", bgcolor="#FFFFFF", nodesep=0.35, ranksep=0.4, newrank=true, pad=0.3];');
+    { nop2: every place is given here, Graphviz only draws }
+    Lines.Add('  graph [layout=nop2, fontname="Segoe UI", fontsize=' + IntToStr(LANE_FONT) + ', bgcolor="#FFFFFF", pad=0.1];');
     Lines.Add('  node [shape=plain, fontname="Segoe UI", fontsize=12];');
-    Lines.Add('  edge [fontname="Segoe UI", fontsize=10, color="#5B6674", fontcolor="#5B6674", arrowsize=0.7];');
-    Lines.Add('  hdr [label=<' + HeaderHtml(Self, FTrace) + '>, tooltip="' + Attr('REGENERATE ' + FTrace.Regenerate) + '"];');
-    for var Lane in FLanes do
+    Lines.Add('  edge [fontname="Segoe UI", fontsize=10, color="#5B6674", fontcolor="#3D4753", arrowsize=0.7];');
+    { the box of the other routes stands where the picture stays lower }
+    Drawing:= TFlowDrawing.Create(Self, FTrace, FLanes, FWayOf, pAnchorPaths, True);
+    var Other:= TFlowDrawing.Create(Self, FTrace, FLanes, FWayOf, pAnchorPaths, False);
+    if Other.Height < Drawing.Height then
     begin
-      var Ink:= TraceChartLaneInk(Lane);
-      var Body: TArray<string>:= [];
-      for var N in FNodes do
-        if SameText(N.Lane, Lane) then
-          Body:= Body + ['    ' + N.Id + ' [label=<' + NodeHtml(N, pAnchorPaths) + '>];'];
-      if Body = nil then
-        Continue;
-      Lines.Add('  subgraph cluster_lane_' + LowerCase(Lane) + ' {');
-      Lines.Add('    label=<<B>' + Lane + '</B>>; labeljust=l; fontcolor="' + Ink[INK_HEAD] + '"; style="rounded,filled"; color="'
-        + Ink[INK_BORDER] + '"; fillcolor="' + Ink[INK_FILL] + '"; penwidth=1.5; margin=12;');
-      Lines.AddStrings(Body);
-      Lines.Add('  }');
+      var Higher:= Drawing;
+      Drawing:= Other;
+      Other:= Higher;
     end;
-    for var E in FEdges do
-      if not E.Also then
-        Lines.Add(FlowEdgeLine(E, FLanes));
-    Lines.AddStrings(AlsoEdgeLines(FEdges));
-    if FNodes.Count > 0 then
-      Lines.Add('  hdr -> ' + FNodes[0].Id + ' [style=invis];');
+    Other.Free;
+    Drawing.Write(Lines);
     Lines.Add('}');
     Result:= Lines.Text;
   finally
+    Drawing.Free;
     Lines.Free;
   end;
 end;

@@ -275,38 +275,85 @@ begin
       if W = D then Exit(True);
 end;
 
+{ True for a name of ASCII letters, digits and underscores only. }
+function IsPlainWord(const AName: string): Boolean;
+begin
+  for var C: Char in AName do
+    if not CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) then Exit(False);
+  Result:= AName <> '';
+end;
+
+{ Puts the words of ALower that are keys of ANames into AFound, in one pass over the text. A word is what
+  \b...\b finds: a run of ASCII letters, digits and underscores. ALower is in lower case. }
+procedure AddNamedWords(const ALower: string; const ANames, AFound: TDictionary<string, Int64>);
+var
+  Id: Int64;
+begin
+  var I: Integer:= 1;
+  while I <= Length(ALower) do
+  begin
+    var First: Integer:= I;
+    while (I <= Length(ALower)) and CharInSet(ALower[I], ['a'..'z', '0'..'9', '_']) do Inc(I);
+    if I = First then Inc(I)
+    else
+    begin
+      var W: string:= Copy(ALower, First, I - First);
+      if ANames.TryGetValue(W, Id) then AFound.AddOrSetValue(W, Id);
+    end;
+  end;
+end;
+
 { 1.52 TAILS-ENG2 (FPM2 MsgToString / TRACE_CODESITE): the lowercased names of ANames that another
   indexed file of AStore spells on a line the preprocessor BLANKS (an inactive conditional branch the
   index never parsed). Such a reference is a caller in another build configuration: the member is
   treated as used elsewhere. ANames maps a name to the file id that declares it (its own file is
-  skipped). A file is read and preprocessed only when its raw text holds one of the names. }
+  skipped). A file is preprocessed only when its raw text holds one of the names. The text is read word by word,
+  once: a search per name and line took minutes on sources with much inactive code. }
 function NamesInInactiveBranches(const AStore: ISymbolStore; const ANames: TDictionary<string, Int64>): TDictionary<string, Boolean>;
 begin
   Result:= TDictionary<string, Boolean>.Create;
   if ANames.Count = 0 then Exit;
-  for var FileId: Int64 in AStore.GetAllFileIds do
-  begin
-    var Path: string:= AStore.GetFilePath(FileId);
-    if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr', '.dpk', '.inc']) then Continue;
-    var Raw: TBytes;
-    try
-      Raw:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path));
-    except  // dl:ok try-except-swallowed@59fd -- an unreadable file names nothing; the finding stands as before
-      on Exception do Continue;
+  var Odd: TArray<string>:= nil; { names that are no plain word, such as a generic method }
+  for var N: string in ANames.Keys do
+    if not IsPlainWord(N) then Odd:= Odd + [N];
+  var Want: TDictionary<string, Int64>:= TDictionary<string, Int64>.Create;
+  var Hit : TDictionary<string, Int64>:= TDictionary<string, Int64>.Create;
+  try
+    for var FileId: Int64 in AStore.GetAllFileIds do
+    begin
+      var Path: string:= AStore.GetFilePath(FileId);
+      if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr', '.dpk', '.inc']) then Continue;
+      var Raw: TBytes;
+      try
+        Raw:= EnsureUtf8Bytes(TSourceFile.ReadAllBytes(Path));
+      except  // dl:ok try-except-swallowed@59fd -- an unreadable file names nothing; the finding stands as before
+        on Exception do Continue;
+      end;
+      var RawText: string:= TEncoding.UTF8.GetString(Raw);
+      var Lower: string:= LowerCase(RawText);
+      Want.Clear;
+      AddNamedWords(Lower, ANames, Want);
+      for var N: string in Odd do
+        if Lower.Contains(N) then Want.AddOrSetValue(N, ANames[N]);
+      for var N: string in Want.Keys.ToArray do
+        if (Want[N] = FileId) or Result.ContainsKey(N) then Want.Remove(N);
+      if Want.Count = 0 then Continue;
+      var PpLines : TArray<string>:= TEncoding.UTF8.GetString(TAstParseCache.ApplyPreprocess(Raw, Path)).Split([#10]);
+      var RawLines: TArray<string>:= RawText.Split([#10]);
+      if Length(PpLines) <> Length(RawLines) then Continue;
+      for var I: Integer:= 0 to High(RawLines) do
+        if (Trim(PpLines[I]) = '') and (Trim(RawLines[I]) <> '') then
+        begin
+          AddNamedWords(LowerCase(RawLines[I]), Want, Hit);
+          for var N: string in Odd do
+            if Want.ContainsKey(N) and TRegEx.IsMatch(RawLines[I], '\b' + N + '\b', [roIgnoreCase]) then Result.AddOrSetValue(N, True);
+        end;
+      for var N: string in Hit.Keys do Result.AddOrSetValue(N, True);
+      Hit.Clear;
     end;
-    var RawText: string:= TEncoding.UTF8.GetString(Raw);
-    var Lower: string:= LowerCase(RawText);
-    var Want: TArray<string>:= nil;
-    for var N: string in ANames.Keys do
-      if (ANames[N] <> FileId) and not Result.ContainsKey(N) and Lower.Contains(N) then Want:= Want + [N];
-    if Want = nil then Continue;
-    var PpLines : TArray<string>:= TEncoding.UTF8.GetString(TAstParseCache.ApplyPreprocess(Raw, Path)).Split([#10]);
-    var RawLines: TArray<string>:= RawText.Split([#10]);
-    if Length(PpLines) <> Length(RawLines) then Continue;
-    for var I: Integer:= 0 to High(RawLines) do
-      if (Trim(PpLines[I]) = '') and (Trim(RawLines[I]) <> '') then
-        for var N: string in Want do
-          if TRegEx.IsMatch(RawLines[I], '\b' + N + '\b', [roIgnoreCase]) then Result.AddOrSetValue(N, True);
+  finally
+    Hit.Free;
+    Want.Free;
   end;
 end;
 

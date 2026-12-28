@@ -18,7 +18,7 @@ uses
   DRagLint.Core.Interfaces,
   DRagLint.Report.FormPicture,
   DRagLint.Visual.Model,
-  DRagLint.Visual.Simulate;
+  DRagLint.Visual.Simulate;  // dl:unit DRagLint.Visual.Simulate accepted -- the names of these constants belong to that unit
 
 const
   /// <summary>TFormCheckFinding.Change: the change makes the finding.</summary>

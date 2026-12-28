@@ -64,7 +64,7 @@ type
     /// <summary>Number of rows.</summary>
     /// <returns>The count.</returns>
     function Count: Integer;
-    /// <summary>The table of the product beside the running program.</summary>
+    /// <summary>The table of the rules folder (--rules-dir, else beside the running program).</summary>
     /// <returns>The path; the file may be missing.</returns>
     class function DefaultPath: string; static;
   end;
@@ -102,7 +102,8 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.RuleFiles;
 
 type
   TBaseRole = record
@@ -111,7 +112,7 @@ type
   end;
 
 const
-  TABLE_FILE = 'rules\visual-classes.json';
+  TABLE_FILE = 'visual-classes.json';
   WINDOWED_ROOT = 'TWinControl';
   GRAPHIC_ROOT = 'TGraphicControl';
   CONTROL_ROOT = 'TControl';
@@ -187,7 +188,7 @@ end;
 
 class function TVisualClassTable.DefaultPath: string;
 begin
-  Result:= ExtractFilePath(ParamStr(0)) + TABLE_FILE;
+  Result:= RuleDataFile(TABLE_FILE);
 end;
 
 { [left, top, right, bottom], whole numbers. }
