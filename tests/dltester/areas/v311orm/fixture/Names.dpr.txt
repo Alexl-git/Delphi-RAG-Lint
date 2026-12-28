@@ -40,7 +40,10 @@ procedure CheckOrderLine;
 begin
   var Service: IDataService<ImcOrder_Line>:= TDataService_Order_Line_SERVER.Create(Storage, LogRef);
   var Row: ImcOrder_Line:= TmcOrder_Line.Create(nil);
-  Row.&Type:= -7;
+  { a whole number as key is above 0 by the rule of the generator }
+  Row.&Type:= 0;
+  Expect(not Service.Save(Row) and (Log.TakeLastError <> ''), 'Order Line: key 0 is refused with a reason');
+  Row.&Type:= High(Integer);
   Row.&End:= 32767;
   Row.&Begin:= 'it''s "so"';
   Row.Unit_Price:= StrToBcd('-0.0001', TFormatSettings.Invariant);
@@ -50,7 +53,7 @@ begin
   Expect(Service.Save(Row), 'Order Line: saved again');
   Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM "Order Line"') = 1, 'Order Line: one row');
   var Copy: ImcOrder_Line:= TmcOrder_Line.Create(nil);
-  Copy.&Type:= -7;
+  Copy.&Type:= High(Integer);
   Copy.&End:= 32767;
   Expect(Service.Load(Copy), 'Order Line: loaded');
   Expect((Copy.&Begin = 'second') and (BcdToStr(Copy.Unit_Price, TFormatSettings.Invariant) = '-0.0001') and
@@ -109,7 +112,7 @@ procedure CheckLinks;
 begin
   var Service: IDataService<ImcLINKS>:= TDataService_LINKS_SERVER.Create(Storage, LogRef);
   var Row: ImcLINKS:= TmcLINKS.Create(nil);
-  Row.LEFT_ID:= Low(Integer) + 1;
+  Row.LEFT_ID:= High(Integer);
   Row.RIGHT_ID:= 1;
   Row.KIND:= 'a';
   Row.RATE:= 0.1;

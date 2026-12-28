@@ -1981,7 +1981,7 @@ const
     ('TMemoryStream', 'System.Classes'), ('TFiler', 'System.Classes'),
     ('NullBcd', 'Data.FmtBcd'));
   { 2.11: the routines of uMicColumnValues }
-  COLUMN_VALUE_ROUTINES: array [0 .. 5] of string = ('FitBcd', 'FitSingle', 'FitDec16', 'FitDec34', 'DecFloatToBcd', 'ClearClientError');
+  COLUMN_VALUE_ROUTINES: array [0 .. 6] of string = ('FitBcd', 'FitSingle', 'FitDec16', 'FitDec34', 'CheckAnsi', 'DecFloatToBcd', 'ClearClientError');
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -4647,13 +4647,13 @@ end;
 { The line before a SMALLINT parameter is set: FireDAC cuts a number .Value gives it to 16 bits without an error, so Save would
   store another number and Load read another row. System.Error raises ERangeError and needs no uses entry (a thin unit does
   not use System.SysUtils). 2.6 ORMSAVE26: the same for text in OCTETS, where FireDAC stores '?' or a similar letter for a
-  character the ANSI code page does not have. No line for a column of another type. }
+  character the ANSI code page does not have (since 2.11 CheckAnsi, which names the column). No line for a column of another type. }
 procedure AddRangeCheck(pCode: TStringList; pField: TOrmField; const pIndent, pName: string);
 begin
   if SameText(pField.FIELD_AS_TYPE, 'AsInteger') and (ParamAccessor(pField) = 'Value') then
     pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]))
   else if pField.IsOctetsText then
-    pCode.Add(Format('%0:sif string(AnsiString(Obj.%1:s)) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
+    pCode.Add(Format('%0:sCheckAnsi(Obj.%1:s, ''%1:s'');', [pIndent, pName]));
 end;
 
 { 2.6 ORMSAVE26: the statement that binds a TBytes column. The project's SetBytes makes the parameter ftBytes and fills it up to

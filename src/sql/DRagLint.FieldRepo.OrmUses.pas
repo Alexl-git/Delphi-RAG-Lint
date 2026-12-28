@@ -308,7 +308,7 @@ const
     TMicClientDataService): a generated unit names them unqualified, they are never a unit's symbol -- without this
     the index found Log in FMX.Types and listed it (measured on the fixture, v159 ORMGEN2) }
   BASE_MEMBERS: array [0 .. 60] of string = ('Log', 'DeleteByKey', 'RequestNextID', 'KeyError', 'KeyPayload', 'KeyText',
-    'CheckKeys', 'NextID', 'Load', 'Save', 'Ready', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
+    'CheckKeys', 'NextID', 'Load', 'Save', 'Connected', 'Finish', 'Failed', 'Send', 'ReportReply', 'ReadReply', 'ObjectPayload',
     'FQryLoad', 'FQrySave', 'FCmdNextID', 'ThreadStorage', 'GetThreadStorage', 'SetThreadStorage', 'Modified', 'FModified',
     'GetModified', 'SetModified', 'Initialize', 'Reader', 'Writer', 'Assign', 'AssignTo', 'PrepareLoadSql', 'PrepareSaveSql',
     'LoadKeys', 'ReadRow', 'SaveKeys', 'WriteParams',

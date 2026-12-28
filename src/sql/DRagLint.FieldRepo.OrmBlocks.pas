@@ -80,12 +80,14 @@ begin
   FCode:= CodeOnly(pText);
   FEdits:= TList<TEdit>.Create;
   { a word behind a point or an ampersand is a name }
-  for var M: TMatch in TRegEx.Matches(FCode, '(?<![\w.&])[A-Za-z_]\w*|[;:()\[\]]') do
+  var Found: TMatchCollection:= TRegEx.Matches(FCode, '(?<![\w.&])[A-Za-z_]\w*|[;:()\[\]]');
+  SetLength(FWords, Found.Count);
+  for var I: Integer:= 0 to High(FWords) do
   begin
-    Item.Text:= M.Value.ToLower;
-    Item.First:= M.Index;
-    Item.Last:= M.Index + M.Length;
-    FWords:= FWords + [Item];
+    Item.Text:= Found[I].Value.ToLower;
+    Item.First:= Found[I].Index;
+    Item.Last:= Found[I].Index + Found[I].Length;
+    FWords[I]:= Item;
   end;
 end;
 
