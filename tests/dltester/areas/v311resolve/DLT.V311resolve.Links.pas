@@ -49,6 +49,9 @@ const
 
   { check id = file, line, kind and name of a reference, then what it is bound to }
   CT_NAMES: TArray<string> = [
+    'value-beside-far-type=UseHook 14 read LibHook Lib.Hook.LibHook value',
+    'type-used-last=UseHookRef 14 read LibHook Lib.HookRef.LibHook type',
+    'far-type=FarHook 8 type_use LibHook Lib.HookRef.LibHook type',
     'intrinsic-in-library-class=UseNames 23 call Assigned System.@intrinsic.Assigned intrinsic',
     'intrinsic-in-library-class-2=UseNames 23 call Inc System.@intrinsic.Inc intrinsic',
     'class-name-read=UseNames 24 read TLibList Lib.Base.TLibList type',
@@ -160,7 +163,7 @@ begin
     'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(f.path, ''-'') || '']'' AS r ' +
     'FROM refs r LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN files f ON f.id = s.file_id WHERE r.kind = ''call'' ' +
     'UNION ALL SELECT ''['' || u.unit_name || '' '' || COALESCE(f.path, ''-'') || '']'' FROM unit_uses u LEFT JOIN files f ON f.id = u.target_file_id']).Out;
-  Answer:= Answer.Replace(AFx.P(''), '');
+  Answer:= Answer.Replace(IncludeTrailingPathDelimiter(AFx.P('')), '');
   for var Row: string in CT_ROOT do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);

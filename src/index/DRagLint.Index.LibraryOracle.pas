@@ -1151,6 +1151,7 @@ begin
       C.QName   := S.QualifiedName;
       C.Name    := S.Name;
       C.UnitStem:= UnitStemOf(Si, S.FileId);
+      C.SeenIn  := [C.UnitStem];
       C.FileId  := S.FileId;
       C.Kind    := S.Kind;
       C.Sig     := S.Signature;
@@ -1764,13 +1765,13 @@ begin
     var Prefix: string:= LowerCase(string.Join('.', Segs, 0, High(Segs)));
     var Short: TArray<TLibCand>:= [];
     for var T: TLibCand in Cached(FTypes, Leaf, TYPE_KINDS, True) do
-      if T.UnitStem = Prefix then
+      if InUnit(T, Prefix, True) then
       begin
         C      := T;
         Pending:= '';
         Exit(Count(Finish(C.Name), AReason));
       end
-      else if T.UnitStem.EndsWith('.' + Prefix) and Reaches(T.UnitStem, Visible) then Short:= Short + [T];
+      else if InUnit(T, Prefix) and Seen(T, Visible) then Short:= Short + [T];
     { 2.11: `Graphics.TBitmap.Create` -- the unit by its name without the unit scope. }
     if Length(Short) = 1 then
     begin
@@ -1867,12 +1868,20 @@ var
       end;
   end;
 
+  { 2.11: the types that hide a value or routine of the name. Where the file's own uses reach one of ANamed, a type only
+    another file uses hides nothing (ExceptionClass of System beside the class reference of a test unit). }
+  function Hidden(const ATypes, ANamed: TArray<TLibCand>): Boolean;
+  begin
+    var Own: TArray<string>:= AOwnUses + ['system', 'sysinit'];
+    Result:= Length(VisibleOf(ATypes, if (AOwnUses <> nil) and (Length(VisibleOf(ANamed, Own)) > 0) then Own else Visible)) > 0;
+  end;
+
   function Decide(const ATypes, ANamed: TArray<TLibCand>; out AHit: TLibCand): Integer;
   begin
     Result:= 0;
     AHit  := Default(TLibCand);
     { A visible TYPE of the name: the name stands for the type, which is not bound here. }
-    if Length(VisibleOf(ATypes, Visible)) > 0 then Exit;
+    if Hidden(ATypes, ANamed) then Exit;
     if AOwnUses <> nil then Result:= CountVisible(ANamed, AOwnUses + ['system', 'sysinit'], AHit);
     if Result = 0 then Result:= CountVisible(ANamed, Visible, AHit);
   end;
@@ -1887,7 +1896,7 @@ begin
     (150-RB2-c) this tier only decides when SiteUses is unknown or names none of the units. }
   { 1.69 150-RB2-c: with the site's uses known, the unit used last wins over every spelling -- unless
     a visible library TYPE of the name makes it a type reference. }
-  if (Length(VisibleOf(Types, Visible)) = 0) and (LastUsedOfSite(Named, ACand) = 1) then Exit(1);
+  if not Hidden(Types, Named) and (LastUsedOfSite(Named, ACand) = 1) then Exit(1);
   var ExactTypes: TArray<TLibCand>:= SpelledAs(Types, AName);
   var ExactNamed: TArray<TLibCand>:= SpelledAs(Named, AName);
   var ExactCount: Integer:= Length(ExactTypes) + Length(ExactNamed);
@@ -1950,8 +1959,8 @@ var
     var UnitLc: string:= LowerCase(AUnit);
     for var K: TLibCand in AAll do
     begin
-      if K.ClassRef or not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
-      if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
+      if K.ClassRef or not Seen(K, Visible, True) then Continue;
+      if (UnitLc <> '') and not InUnit(K, UnitLc) then Continue;
       var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
       { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
       if SameText(Decl.Section, 'implementation') then Continue;
