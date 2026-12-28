@@ -233,7 +233,6 @@ uses
   Winapi.Windows
   , System.Classes
   , System.JSON
-  , System.IOUtils
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.Telemetry
   , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }

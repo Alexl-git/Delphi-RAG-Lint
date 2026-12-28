@@ -154,7 +154,6 @@ uses
   , Vcl.ImgList
   , Vcl.Menus
   , Vcl.ExtCtrls
-  , Vcl.Dialogs    { ShowMessage: Show as Graph on an empty Call Graph tab (1.69) }
   , DesignIntf
   , { TEditState / TEditAction }
     ToolsAPI
@@ -166,16 +165,13 @@ uses
   , { TEMP debug telemetry }
     DragLint.Plugin.UsagesForm
   , DragLint.Plugin.SearchForm
-  , DragLint.Plugin.GraphWindow
   , DragLint.Plugin.EditViewNotifier
   , { v0.47: ForceGutterRepaint }
     DragLint.Plugin.Settings
-  , DragLint.Plugin.JobQueue
   , DragLint.Plugin.StatusBar
   , DragLint.Plugin.LintOptionsFrame
   , DragLint.Plugin.LiveDiagnostics { RequestRelint after a save of the rules }
   , DragLint.Plugin.UsesDepsFrame
-  , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.HelpLine
   , DragLint.Plugin.HelpIndex   { DLHelpIdForDockTab }
   , DragLint.Plugin.Help        { DLOpenHelp / DLSharedHelpIndex }

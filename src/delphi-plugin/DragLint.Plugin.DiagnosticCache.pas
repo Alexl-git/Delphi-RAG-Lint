@@ -8,7 +8,6 @@ uses
   , System.JSON
   , System.Generics.Collections
   , System.SyncObjs
-  , DragLint.Plugin.Telemetry
   ; { TEMP debug telemetry }
 
 type
@@ -264,6 +263,9 @@ function IsDragLintLintSource(const pSource: string): Boolean; // dl:ok unused-p
 function DragLintRuleOf(const pDiags: TArray<TDragLintDiagnostic>): string;
 
 implementation
+
+uses
+  DragLint.Plugin.Telemetry;
 
 function IsDragLintLintSource(const pSource: string): Boolean;
 begin

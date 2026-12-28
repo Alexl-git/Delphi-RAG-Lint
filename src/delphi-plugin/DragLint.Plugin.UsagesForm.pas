@@ -451,7 +451,7 @@ begin
 
   Txt:= Node.Text;
   Term:= FSymbolName;
-  if Pos(LowerCase(Term), LowerCase(Txt)) = 0 then Exit; { nothing to mark }
+  if not LowerCase(Txt).Contains(LowerCase(Term)) then Exit; { nothing to mark }
 
   Cv:= Sender.Canvas;
   R:= Node.DisplayRect(True);

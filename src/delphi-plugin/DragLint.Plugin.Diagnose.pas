@@ -987,7 +987,7 @@ try
   end;
 
   if not TFile.Exists(LibPath) then Sev:= dsBad
-  else if Pos('manifest ', LibWhy) = 1 then Sev:= dsOk
+  else if LibWhy.StartsWith('manifest ') then Sev:= dsOk
   else Sev:= dsBad; { a fallback IS the defect, not a lesser mode }
 
 Dbs:= nil;
@@ -1059,7 +1059,7 @@ begin
     <projname> predates that move and resolves to a file that no longer exists,
     so project-DB resolution quietly falls through to the manifest or the
     ancestor walk. }
-  if not Settings.DbPathTemplate.Contains('<projname>') then Sev:= dsWarn else Sev:= dsOk;
+  if Settings.DbPathTemplate.Contains('<projname>') then Sev:= dsOk else Sev:= dsWarn;
   if Sev = dsWarn then
   begin
     Add(Result, Line('DB path template', Settings.DbPathTemplate, Sev, dfDbTemplate));

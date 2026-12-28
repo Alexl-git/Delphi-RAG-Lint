@@ -889,7 +889,7 @@ begin
       begin
         if K = CListCap then Break;
         S:= APreview.Unindexed[K];
-        if Pos(CDbSuffix, S) > 0 then S:= Copy(S, 1, Pos(CDbSuffix, S) - 1);
+        if S.Contains(CDbSuffix) then S:= Copy(S, 1, Pos(CDbSuffix, S) - 1);
         Names:= Names + [S];
       end;
       SB.Append('Not checked (no index): ').Append(string.Join(', ', Names));

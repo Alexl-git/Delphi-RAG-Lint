@@ -57,7 +57,6 @@ implementation
 uses
   DragLint.Plugin.Telemetry,
   System.SysUtils
-  , System.Classes
   , System.JSON
   , Winapi.Windows
   , Vcl.Graphics
@@ -227,11 +226,7 @@ begin
       Output:= '';
       ExitCode:= -1;
       try
-        if not FileExists(ResolvedExe) then
-        begin
-          Block:= FormatErrorBlock(ResolvedExe, 'exe not found at resolved path');
-        end
-        else
+        if FileExists(ResolvedExe) then
         begin
           Cmd:= '"' + ResolvedExe + '" info --json';
           try
@@ -279,6 +274,10 @@ begin
               JVal.Free;
             end;
           end;
+        end
+        else
+        begin
+          Block:= FormatErrorBlock(ResolvedExe, 'exe not found at resolved path');
         end;
       except
         on E: Exception do

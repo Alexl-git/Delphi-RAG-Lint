@@ -32,22 +32,6 @@ function ShowSymbolSearch(const AExePath, ADbPath: string): string;
 { v0.42: build the symbol-search UI embedded in a dock-panel tab (non-modal).
   Double-click / Enter opens the symbol's source instead of returning a result.
   ADbArgs is a pre-built ' --db "x" --db "y"' string (multi-DB). }
-/// <summary><!-- drag-lint:auto sum -->v0.42: build the symbol-search UI embedded in a
-/// dock-panel tab (non-modal). Double-click / Enter opens the symbol's source instead of
-/// returning a result. ADbArgs is a pre-built ' --db "x" --db "y"' string (multi-DB).</summary>
-/// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
-/// <param name="AParent"><!-- drag-lint:auto type -->TWinControl</param>
-/// <param name="AExePath"><!-- drag-lint:auto type -->const string</param>
-/// <param name="ADbArgs"><!-- drag-lint:auto type -->const string</param>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Calls: DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create</para>
-/// <para>UI thread only -- touches AParent</para>
-/// <seealso cref="DragLint.Plugin.SymbolSearchForm.TSymbolSearchHandler.Create"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure CreateEmbeddedSymbolSearch(AOwner: TComponent; AParent: TWinControl; const AExePath, ADbArgs: string);
-
 implementation
 
 uses
@@ -379,43 +363,5 @@ begin
   end; // try
 end; // function
 
-{ ---- CreateEmbeddedSymbolSearch (dock tab) ---- }
-
-procedure CreateEmbeddedSymbolSearch(AOwner: TComponent; AParent: TWinControl; const AExePath, ADbArgs: string);
-var
-  Edit     : TEdit               ;
-  List     : TListView           ;
-  LblStatus: TLabel              ;
-  Handler  : TSymbolSearchHandler;
-begin
-  Edit:= TEdit.Create(AOwner);
-  Edit.Parent  := AParent;
-  Edit.Align   := alTop;
-  Edit.TextHint:= 'Type symbol name...';
-
-  LblStatus:= TLabel.Create(AOwner);
-  LblStatus.Parent  := AParent;
-  LblStatus.Align   := alBottom;
-  LblStatus.Layout  := tlCenter;
-  LblStatus.Caption := 'Type to search...';
-  LblStatus.AutoSize:= False;
-  LblStatus.Height  := LblStatus.ScaleValue(EMBEDDED_STATUS_H);
-
-  List:= TListView.Create(AOwner);
-  List.Parent       := AParent;
-  List.Align        := alClient;
-  List.ViewStyle    := vsReport;
-  List.ReadOnly     := True;
-  List.HideSelection:= False;
-  List.RowSelect    := True;
-
-  AddSymbolColumns(List);
-
-  { Owner = AOwner so the handler lives as long as the dock frame. FForm = nil
-    (no modal host); double-click opens the source via OpenSourceAt. }
-  Handler:= TSymbolSearchHandler.Create(AOwner, nil, Edit, List, LblStatus, AExePath, '');
-  Handler.FDbArgs  := ADbArgs;
-  Handler.FEmbedded:= True;
-end; // procedure
 
 end.

@@ -917,12 +917,7 @@ begin
         conditions were silent, so "the fan-out never fired" was
         indistinguishable from "the poll never looked" -- and that is exactly
         the question a failed T1 asks. }
-      if not IsAnalysableFile(PollFile) then
-      begin
-        if GHeartbeat mod 20 = 0 then
-          LiveLog(Format('poll: SKIP -- [%s] is not ours to analyse (need a .pas outside the RAD Studio install)', [PollFile]));
-      end
-      else
+      if IsAnalysableFile(PollFile) then
       begin
         var HashNow: Cardinal:= CheapHash(Snap);
         if not SameText(PollFile, FLastHashFile) then
@@ -961,9 +956,7 @@ begin
         end;
         if FanFired then
         begin
-          if not Assigned(GFanOutHook) then
-            LiveLog('fanout: interface change settled but no hook is assigned -- skipped')
-          else
+          if Assigned(GFanOutHook) then
           begin
             LiveLog(Format('fanout: interface change settled -> launch gen %d for %s',
                            [FanGen, ExtractFileName(PollFile)]));
@@ -986,8 +979,15 @@ begin
               FFanOut.UndoLaunch;
               LiveLog('fanout: the hook declined to start -- launch taken back, will retry');
             end;
-          end;
+          end
+          else
+            LiveLog('fanout: interface change settled but no hook is assigned -- skipped');
         end;
+      end
+      else
+      begin
+        if GHeartbeat mod 20 = 0 then
+          LiveLog(Format('poll: SKIP -- [%s] is not ours to analyse (need a .pas outside the RAD Studio install)', [PollFile]));
       end; // if
     end; // if
 
@@ -1274,8 +1274,8 @@ begin
 end;
 
 initialization
-  GLintProcLock:= TObject.Create;
-  GLiveCandidatesLock:= TObject.Create;
+  GLintProcLock:= TObject.Create;  // dl:ok global-set-in-initialization-never-freed@d622 -- not freed on purpose: a lint thread may still take the lock after this finalization, see the note there
+  GLiveCandidatesLock:= TObject.Create;  // dl:ok global-set-in-initialization-never-freed@5c2c -- not freed on purpose: a lint thread may still take the lock after this finalization, see the note there
   GLiveCandidates:= TDictionary<string, TArray<string>>.Create;
 
 finalization

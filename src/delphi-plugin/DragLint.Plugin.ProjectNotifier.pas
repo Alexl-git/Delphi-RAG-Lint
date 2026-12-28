@@ -5,8 +5,6 @@ interface
 uses
   System.SysUtils
   , ToolsAPI
-  , DragLint.Plugin   .Settings
-  , DragLint.Plugin   .DbResolver
   ;
 
 type
@@ -37,7 +35,6 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SpawnIndexer(const AExePath, AProjFile, ADbPath: string); static;
-      /// <param name="ACfgExePath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: EngineExeOrEmpty.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -99,7 +96,9 @@ procedure UnregisterProjectNotifier;
 implementation
 
 uses
-  Winapi.Windows
+  DragLint.Plugin.DbResolver
+  , DragLint.Plugin.Settings
+  , Winapi.Windows
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
   , DragLint.Plugin.Editor

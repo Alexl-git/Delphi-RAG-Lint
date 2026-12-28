@@ -17,8 +17,6 @@ uses
   , Vcl.ComCtrls
   , System.Generics.Collections   { GBars -- the live strips a note reaches }
   , DragLint.Plugin.JobQueue
-  , DRagLint.Core.EngineHold      { EngineIsHeld -- announced from the tick below }
-  , DragLint.Plugin.QueueText     { DLQueueLines -- the pure task-line formatter }
   ;
 
 type
@@ -230,7 +228,9 @@ procedure SetDragLintNote(const AText: string);
 implementation
 
 uses
-  DragLint.Plugin.ProcRun { ProcRunBeatText -- 1.40: the running engine child's own status }
+  DragLint.Plugin.QueueText { DLQueueLines -- the pure task-line formatter }
+  , DRagLint.Core.EngineHold { EngineIsHeld -- announced from the tick below }
+  , DragLint.Plugin.ProcRun { ProcRunBeatText -- 1.40: the running engine child's own status }
   , DragLint.Plugin.HoverNote { DLStripTexts / DLStripLayout -- what the row says and where }
   , Vcl.Graphics
   , System.Math

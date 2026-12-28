@@ -44,7 +44,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.Classes
   , Winapi.Windows
   , Vcl.ExtCtrls
   , ToolsAPI

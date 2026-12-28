@@ -214,7 +214,7 @@ begin
        but SPECIFIC text: it cannot match another class's Create. }
   if Trim(AClassQual) <> '' then
     for I:= 0 to High(ANameRows) do
-      if Pos(AClassQual, ANameRows[I].CodeText) > 0 then
+      if ANameRows[I].CodeText.Contains(AClassQual) then
         AppendUnique(Acc, ANameRows[I]);
   if Length(Acc) > 0 then
   begin

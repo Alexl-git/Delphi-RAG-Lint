@@ -224,7 +224,7 @@ implementation
 
 uses
   Winapi.Windows, System.Win.Registry, System.Net.HttpClient,
-  System.Net.URLClient, System.JSON, System.Math, System.StrUtils;
+  System.JSON, System.Math, System.StrUtils;
 
 function NormalizeVersionText(const AText: string): string;
 var

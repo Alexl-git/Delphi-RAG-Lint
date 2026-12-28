@@ -74,11 +74,6 @@ type
   TJobPreRun = TProc;                  { UI thread, before the process starts }
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas)</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas), DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne (DragLint.Plugin.JobQueue.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

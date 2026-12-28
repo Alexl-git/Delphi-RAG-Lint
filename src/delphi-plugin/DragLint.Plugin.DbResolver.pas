@@ -36,7 +36,6 @@ uses
   , System.IOUtils
   , System.JSON
   , ToolsAPI
-  , DragLint.Plugin.Telemetry
   , { TEMP debug telemetry }
     DragLint.Plugin.Settings
   , DRagLint.Index.Manifest
@@ -96,25 +95,6 @@ function ManifestDbForProject(const AProjectFile: string; out ADb: string;
   AActiveProjectFile active -- the active project's section DB first, then the
   folder-matched DB (see DRagLint.Index.Manifest.ResolveReadDbs for why BOTH).
   Empty when the manifest is missing/unreadable or nothing matches. }
-/// <param name="AActiveProjectFile"><!-- drag-lint:auto type -->const string</param>
-/// <param name="AEditorFile"><!-- drag-lint:auto type -->const string</param>
-/// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil;
-/// ResolveReadDbs(Manifest, AActiveProjectFile, AEditorFile).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto -->v(project-scoped): the ordered DB list a READER should open for
-/// AEditorFile with AActiveProjectFile active -- the active project's section DB first, then the
-/// folder-matched DB (see DRagLint.Index.Manifest.ResolveReadDbs for why BOTH). Empty when the
-/// manifest is missing/unreadable or nothing matches.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas)</para>
-/// <para>Calls: DRagLint.Index.Manifest.ResolveReadDbs, DragLint.Plugin.DbResolver.TryLoadManifest, DragLint.Plugin.Telemetry.DLT, ExtractFileName, Format</para>
-/// <seealso cref="DRagLint.Index.Manifest.ResolveReadDbs"/>
-/// <seealso cref="DragLint.Plugin.DbResolver.TryLoadManifest"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ManifestReadDbs(const AActiveProjectFile, AEditorFile: string): TArray<string>;
-
 { The manifest this BPL actually reads. Exposed for DIAGNOSTICS: when a project
   resolves to no section, the manifest path is half the answer -- in a design-time
   package GetModuleName(HInstance) is the BPL's OWN directory, so this is the
@@ -406,6 +386,7 @@ procedure PublishLibraryDefaults;
 implementation
 
 uses
+  DragLint.Plugin.Telemetry,
   DRagLint.Core.Encoding,
   DragLint.Plugin.IndexJob
   , DRagLint.Core.ContextDefaults
@@ -478,6 +459,23 @@ begin
                           [ExtractFileName(AProjectFile), Ord(Result), ADb, Length(AClaimants)]));
 end; // function
 
+/// <param name="AActiveProjectFile"><!-- drag-lint:auto type -->const string</param>
+/// <param name="AEditorFile"><!-- drag-lint:auto type -->const string</param>
+/// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: nil;
+/// ResolveReadDbs(Manifest, AActiveProjectFile, AEditorFile).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto -->v(project-scoped): the ordered DB list a READER should open for
+/// AEditorFile with AActiveProjectFile active -- the active project's section DB first, then the
+/// folder-matched DB (see DRagLint.Index.Manifest.ResolveReadDbs for why BOTH). Empty when the
+/// manifest is missing/unreadable or nothing matches.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.DbResolver.ResolveActiveIndexDbs (DragLint.Plugin.DbResolver.pas)</para>
+/// <para>Calls: DRagLint.Index.Manifest.ResolveReadDbs, DragLint.Plugin.DbResolver.TryLoadManifest, DragLint.Plugin.Telemetry.DLT, ExtractFileName, Format</para>
+/// <seealso cref="DRagLint.Index.Manifest.ResolveReadDbs"/>
+/// <seealso cref="DragLint.Plugin.DbResolver.TryLoadManifest"/>
+/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ManifestReadDbs(const AActiveProjectFile, AEditorFile: string): TArray<string>;
 var
   Manifest: TIndexManifest;
@@ -664,13 +662,6 @@ begin
     end;
   AReason:= 'NO library index found -- neither the manifest nor any BPL-relative candidate exists';
   Result:= Dir + 'drag-lint-library.sqlite'; { legacy default even if absent }
-end;
-
-function GetLibraryDbPath: string;
-var
-  Ignored: string;
-begin
-  Result:= GetLibraryDbPathEx(Ignored);
 end;
 
 { Implementation of the interface-declared GetActivePlatformForLibrary. Still

@@ -221,7 +221,11 @@ var
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if (Root is not TJSONArray) then begin Root.Free; Exit; end;
+  if Root is not TJSONArray then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
@@ -253,7 +257,11 @@ var
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if (Root is not TJSONArray) then begin Root.Free; Exit; end;
+  if Root is not TJSONArray then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
@@ -322,7 +330,11 @@ var
 begin
   SetLength(Result, 0);
   Root:= TJSONObject.ParseJSONValue(AJson);
-  if (Root is not TJSONObject) then begin Root.Free; Exit; end;
+  if Root is not TJSONObject then
+  begin
+    Root.Free;
+    Exit;
+  end;
   List:= TList<TSearchRow>.Create;
   try
     Obj:= TJSONObject(Root);

@@ -31,7 +31,6 @@ uses
   , System.Classes
   , System.Generics.Collections
   , ToolsAPI
-  , DragLint.Plugin.Settings
   ;
 
 type
@@ -213,7 +212,8 @@ var
 implementation
 
 uses
-  Winapi.Windows
+  DragLint.Plugin.Settings
+  , Winapi.Windows
   , DragLint.Plugin.ExeResolver
   , { PLAN-lint-tree P4: tier 1 goes through the QUEUE, not a direct process spawn, so
       it is coalesced across a Save All and deferred while ide-release holds

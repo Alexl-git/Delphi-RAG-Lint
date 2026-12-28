@@ -566,7 +566,7 @@ procedure TDragLintAboutForm.RenderContent;
     Rule.Left     := ScaleValue(MARGIN);
     Rule.Top      := FNextTop;
     Rule.Width    := ScaleValue(RULE_W);
-    Rule.Height   := 1;
+    Rule.Height   := 1;  // dl:ok control-fixed-bounds@146e -- a separator line is one pixel at every scale
     Rule.Pen.Color:= ThemedColor(clBtnShadow);
     Inc(FNextTop, ScaleValue(INDENT));
 

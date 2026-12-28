@@ -117,12 +117,6 @@ type
     property Texts: TArray<TGpdText> read FTexts;
   end;
 
-/// <summary>Applies hunks to the lines of an object.</summary>
-/// <param name="pBefore">The lines as the DFM has them.</param>
-/// <param name="pHunks">The hunks to apply; they never overlap.</param>
-/// <returns>The lines after: in From order, an insertion before a replacement at the same line, else id order.</returns>
-function ComposeGpdHunks(const pBefore: TArray<string>; const pHunks: TArray<TGpdHunk>): TArray<string>;
-
 implementation
 
 uses
@@ -163,6 +157,10 @@ begin
       Result := Result + [pArray[VI].Value];
 end;
 
+/// <summary>Applies hunks to the lines of an object.</summary>
+/// <param name="pBefore">The lines as the DFM has them.</param>
+/// <param name="pHunks">The hunks to apply; they never overlap.</param>
+/// <returns>The lines after: in From order, an insertion before a replacement at the same line, else id order.</returns>
 function ComposeGpdHunks(const pBefore: TArray<string>; const pHunks: TArray<TGpdHunk>): TArray<string>;
 var
   VSorted: TArray<TGpdHunk>;

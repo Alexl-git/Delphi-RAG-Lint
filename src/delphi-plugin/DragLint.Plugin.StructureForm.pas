@@ -131,7 +131,6 @@ uses
   , System.IOUtils
   , System.JSON
   , System.Generics.Collections
-  , System.Generics.Defaults
   , Vcl.ComCtrls
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
@@ -173,7 +172,6 @@ uses
   , DragLint.Plugin.ModuleReload
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
-  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.TreeSelection
   , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code

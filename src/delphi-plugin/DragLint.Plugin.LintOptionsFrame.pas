@@ -321,8 +321,7 @@ const
   EDGE    = 4;    { around and between them }
   BTN_W   = 60;
   { Combo of the naming presets: these two, the saved ones by name, Custom always last (CustomIndex). }
-  PRESET_EMBARCADERO = 0;
-  PRESET_HOUSE        = 1;
+  PRESET_HOUSE = 1; { 0 = Embarcadero }
 
   { Reserved built-in preset combo labels; also the collision-check names in
     SavePresetClick. Single source of truth so the label text never drifts
@@ -339,7 +338,7 @@ const
 
   { Parallel to the 8-field bundle: param_prefix, field_prefix,
     class_prefix, exception_prefix, interface_prefix, pointer_prefix,
-    method_case, local_case. Index by PRESET_EMBARCADERO / PRESET_HOUSE. }
+    method_case, local_case. Index 0 = Embarcadero, PRESET_HOUSE. }
   NAMING_PRESET_BUNDLES: array[0..1] of array[0..7] of string = (
     ( 'A', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase' ), { Embarcadero (A...) }
     ( 'p', 'F', 'T', 'E', 'I', 'P', 'PascalCase', 'PascalCase' )  { House (p...) }
@@ -1473,7 +1472,7 @@ begin
   FCboPreset.Items.BeginUpdate;
   try
     FCboPreset.Items.Clear;
-    FCboPreset.Items.Add(PRESET_LABEL_EMBARCADERO); { PRESET_EMBARCADERO = 0 }
+    FCboPreset.Items.Add(PRESET_LABEL_EMBARCADERO); { index 0 }
     FCboPreset.Items.Add(PRESET_LABEL_HOUSE);       { PRESET_HOUSE = 1 }
     for var Saved: TNamingPreset in FSavedPresets do FCboPreset.Items.Add(Saved.Name); { from 2 on }
     FCboPreset.Items.Add(PRESET_LABEL_CUSTOM);      { always LAST -- see CustomIndex }

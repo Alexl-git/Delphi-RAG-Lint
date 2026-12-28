@@ -579,6 +579,7 @@ type
     public
       /// <summary><!-- drag-lint:auto sum -->---- TDragLintHoverForm ----</summary>
       /// <param name="AOwner"><!-- drag-lint:auto type -->TComponent</param>
+      /// <param name="pPPI">Screen resolution the form is laid out for; 0 = that of the screen.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DragLint.Plugin.HoverForm.ShowDragLintHover/7 (DragLint.Plugin.HoverForm.pas), DragLint.Plugin.HoverForm.ShowDragLintHover/8 (DragLint.Plugin.HoverForm.pas)</para>
@@ -1077,15 +1078,6 @@ begin
   FreeAndNil(FCallerPaths);
   inherited;
   Action:= caFree;
-end;
-
-function GetIdeMainHwnd: HWND;
-var
-  Svcs: IOTAServices;
-begin
-  Result:= 0;
-  if Supports(BorlandIDEServices, IOTAServices, Svcs) then Result:= Svcs.GetParentHandle;
-  if (Result = 0) and (Application <> nil) and (Application.MainForm <> nil) then Result:= Application.MainForm.Handle;
 end;
 
 procedure TDragLintHoverForm.HandleWatchTick(Sender: TObject);

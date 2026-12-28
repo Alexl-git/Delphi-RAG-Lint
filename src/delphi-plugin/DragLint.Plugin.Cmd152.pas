@@ -254,7 +254,6 @@ uses
   System.StrUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  Vcl.Dialogs,
   DragLint.Plugin.ThemeHook;
 
 const

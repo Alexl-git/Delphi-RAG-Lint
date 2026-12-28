@@ -826,7 +826,6 @@ uses
   , DragLint.Plugin.ModuleReload
   , Vcl.Dialogs    { MessageDlg: the Apply confirmation }
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
-  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   , DragLint.Plugin.ThemeHook
   , DragLint.Plugin.WindowFit // dl:unit DragLint.Plugin.WindowFit accepted -- the measures of every window built in code
   ;

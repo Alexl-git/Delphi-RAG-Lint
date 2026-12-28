@@ -217,7 +217,7 @@ begin
     NameThreadForDebugging('drag-lint open-source pipe');
     while not Terminated do
     begin
-      Pipe:= CreateNamedPipe( OPEN_SOURCE_PIPE_NAME, PIPE_ACCESS_INBOUND, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or PIPE_REJECT_REMOTE_CLIENTS, PIPE_UNLIMITED_INSTANCES, 0, MAX_MSG, 0, nil);
+      Pipe:= CreateNamedPipe( OPEN_SOURCE_PIPE_NAME, PIPE_ACCESS_INBOUND, PIPE_TYPE_BYTE or PIPE_READMODE_BYTE or PIPE_WAIT or PIPE_REJECT_REMOTE_CLIENTS, PIPE_UNLIMITED_INSTANCES, 0, MAX_MSG, 0, nil);  // dl:ok named-pipe-default-security@cba5 -- other users must not write to this pipe: the default descriptor is wanted, remote clients are refused
       if Pipe = INVALID_HANDLE_VALUE then
       begin
         { transient failure -- back off briefly, re-check Terminated }

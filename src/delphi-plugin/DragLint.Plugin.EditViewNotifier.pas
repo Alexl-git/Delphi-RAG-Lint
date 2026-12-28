@@ -9,7 +9,6 @@ uses
   , Winapi.Windows
   , Vcl.Graphics
   , Vcl.Forms
-  , Vcl.Controls
   , Vcl.ExtCtrls
   , DockForm
   , ToolsAPI
