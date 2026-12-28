@@ -122,6 +122,18 @@ begin
   Expect(Service.Save(Row), 'LINKS: saved with a key that differs in the case of a letter');
   Row.KIND:= 'a';
   Expect(Service.Load(Row) and (Row.RATE = 0.1), 'LINKS: loaded');
+  { keys the ANSI code page does not have: as a question mark both would be one row }
+  Row.KIND:= #$0416;
+  Row.RATE:= 0.3;
+  Expect(Service.Save(Row), 'LINKS: saved with a Cyrillic key');
+  Row.KIND:= #$0391;
+  Row.RATE:= 0.4;
+  Expect(Service.Save(Row), 'LINKS: saved with a Greek key');
+  Row.KIND:= #$0416;
+  Expect(Service.Load(Row) and (Row.RATE = 0.3), 'LINKS: loaded with a Cyrillic key');
+  Row.KIND:= #$0391;
+  Expect(Service.Load(Row) and (Row.RATE = 0.4), 'LINKS: loaded with a Greek key');
+  Expect(Connection.ExecSQLScalar('SELECT COUNT(*) FROM LINKS WHERE KIND IN (_UTF8 x''D096'', _UTF8 x''CE91'')') = 2, 'LINKS: both keys stored');
 end;
 
 procedure CheckKeys;

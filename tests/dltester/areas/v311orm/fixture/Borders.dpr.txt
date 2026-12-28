@@ -533,6 +533,7 @@ end;
 
 const
   CYRILLIC = #$0416#$0443#$043A;
+  GREEK = #$0391#$03B8#$03AE#$03BD#$03B1;
   MIXED = CYRILLIC + ' '#$20AC' '#$4E2D#$6587' '#$D83D#$DCE6;
   LETTERS = #$00C4#$00F6#$00DF#$00E9;
 
@@ -552,8 +553,31 @@ begin
   end;
 end;
 
+{ control: what a generated unit does not do. A parameter that gets its text before Prepare is an ANSI one: the letters are lost or refused }
+procedure CheckUnprepared;
+begin
+  var Query: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= Connection;
+    var Kept: Boolean:= False;
+    try
+      Query.SQL.Text:= 'SELECT CASE WHEN CAST(:V AS VARCHAR(20) CHARACTER SET UTF8) = _UTF8 x''D096CE91'' THEN 1 ELSE 0 END FROM RDB$DATABASE';
+      Query.Params[0].AsString:= #$0416#$0391;
+      Query.Open;
+      Kept:= Query.Fields[0].AsInteger = 1;
+    except
+      on E: Exception do
+        Writeln('  control: ', E.ClassName);
+    end;
+    Report('control: AsString before Prepare', if Kept then 'the letters were kept' else '');
+  finally
+    Query.Free;
+  end;
+end;
+
 procedure CheckTexts;
 begin
+  CheckUnprepared;
   Check(Texts, 'untouched', procedure(const pRow: TComponent) begin end);
   Check(Texts, 'empty', procedure(const pRow: TComponent)
     begin
@@ -586,6 +610,11 @@ begin
       R.WINFIXED:= StringOfChar(#$00DF, 5); R.CYRTEXT:= StringOfChar(#$0416, 50); R.LATIN:= StringOfChar(#$00FF, 50);
       R.MEMO.Text:= StringOfChar(#$4E2D, 70000); R.WINMEMO.Text:= StringOfChar(#$20AC, 70000);
     end, 'CHAR_LENGTH(LONGEST) = 8191 AND CHAR_LENGTH(TEN) = 10 AND CHAR_LENGTH(CYRTEXT) = 50');
+  Check(Texts, 'Cyrillic and Greek', procedure(const pRow: TComponent)
+    begin
+      var R: TmcTEXTS:= TmcTEXTS(pRow);
+      R.ONE:= #$0416; R.SHORT:= #$0391; R.TEN:= CYRILLIC + GREEK; R.LONGEST:= CYRILLIC + ' ' + GREEK; R.MEMO.Text:= CYRILLIC + sLineBreak + GREEK;
+    end, 'ONE = _UTF8 x''D096'' AND SHORT = _UTF8 x''CE91'' AND LONGEST = _UTF8 x''D096D183D0BA20CE91CEB8CEAECEBDCEB1''');
   Check(Texts, 'pairs', procedure(const pRow: TComponent)
     begin
       var R: TmcTEXTS:= TmcTEXTS(pRow);

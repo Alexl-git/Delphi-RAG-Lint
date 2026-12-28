@@ -359,6 +359,9 @@ the output says `not checked:` and names it (`unchecked_base_units` in `--json`)
 - **A table without a key** is saved with `INSERT INTO`; there is no row to update.
 - **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
 - **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
+- **Letters of every alphabet are kept**, as values and in keys, when the connection has `CharacterSet=UTF8`; the generated units need
+  that setting. With another character set the driver refuses to save a text BLOB (FireDAC -338).
+
 A region edited by hand is kept and named; the next `update-orm` rewrites the others where their text changed.
 
 ### `begin` and `end` around one statement: `--begin-end on` (2.11)

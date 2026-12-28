@@ -25,8 +25,12 @@ type
     [TestCase('current', 'current')]
     procedure BordersAreKept(const pSaveForm: string);
     /// <summary>Tables and columns with reserved words, blanks and 63 characters as names, a computed column, keys of every type, a table
-    /// without a key.</summary>
-    [Test] procedure NamesAndKeysWork;
+    /// without a key, letters of two other alphabets as keys.</summary>
+    /// <param name="pSaveForm">As in BordersAreKept.</param>
+    [Test]
+    [TestCase('legacy', 'legacy')]
+    [TestCase('current', 'current')]
+    procedure NamesAndKeysWork(const pSaveForm: string);
   end;
 
 implementation
@@ -52,7 +56,7 @@ begin
       Rig.Fx.Put(UNITS + '\' + BIND_UNIT + '.pas', Rig.Fx.Text(BIND_UNIT + '.pas'));
       Rig.Verb(REPO, ['update-orm', '--code-dir', Rig.Fx.P(UNITS), '--server-dir', Rig.Fx.P(UNITS), '--save-form', pSaveForm, '--timestamp-bind',
         BIND_UNIT + '.BindTimeStamp', '--no-backup', '--no-manifest', '--apply']);
-      Assert.Contains(Rig.Fx.Text(UNITS + '\uNUMS_SERVER.PAS'), '.AsFloat:=', 'the legacy form is there');
+      Assert.Contains(Rig.Fx.Text(UNITS + (if pProgram = 'Borders' then '\uNUMS_SERVER.PAS' else '\uLINKS_SERVER.PAS')), '.AsFloat:=', 'the legacy form is there');
     end;
     Assert.AreEqual('', Copy(CompileProgram(Rig.Fx, WIN64_BITS, pProgram, Rig.Fx.P(UNITS), 'out'), 1, SHOWN_LEN));
     Assert.Contains(StartOnFirebird(Rig.Fx, 'out', pProgram, pScript), 'ALL OK');
@@ -66,9 +70,9 @@ begin
   RunProgram('Borders', 'borders.sql', pSaveForm);
 end;
 
-procedure TDLV311OrmValues.NamesAndKeysWork;
+procedure TDLV311OrmValues.NamesAndKeysWork(const pSaveForm: string);
 begin
-  RunProgram('Names', 'names.sql', 'current');
+  RunProgram('Names', 'names.sql', pSaveForm);
 end;
 
 initialization
