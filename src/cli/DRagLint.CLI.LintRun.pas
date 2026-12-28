@@ -8868,8 +8868,9 @@ begin
         PCtx.KeptInFullRun:= OwnKept;
         PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
         PCtx.CounterpartStore:= Counterpart;  { 1.69 SONAR-4 (G-71): sent-not-handled; nil without --counterpart-db }
-        for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
-          if DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr') then Result:= Result + [PF];
+        if V151Wanted then  { both callers ask it too; here it holds for any caller }
+          for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
+            if DprRootsKnown or not SameText(PF.RuleId, 'unit-not-in-dpr') then Result:= Result + [PF];
       finally
         V151SibKeep .Free;
         V151SibOwned.Free;
