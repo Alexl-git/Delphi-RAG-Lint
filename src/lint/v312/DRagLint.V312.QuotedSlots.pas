@@ -8,6 +8,7 @@ interface
 
 uses
   System.Generics.Collections,
+  System.RegularExpressions,
   TreeSitter,
   DRagLint.V151.DFMA.Support;
 
@@ -40,6 +41,7 @@ type
       FConsts: TDictionary<string, TTSNode>; { a null node: declared twice, not followed }
       FParts: TList<TPart>;
       FWritten: string;
+      FValueStart, FListStart, FListWord, FColumn: TRegEx;
     procedure CollectConsts(const pNode: TTSNode);
     procedure AddText(const pText: string);
     procedure AddValue(const pNode: TTSNode);
@@ -69,8 +71,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
-  System.RegularExpressions,
   DRagLint.V154.SqlText,
   DRagLint.V210.Ast;
 
@@ -99,6 +99,10 @@ begin
   FUnit:= pUnit;
   FConsts:= TDictionary<string, TTSNode>.Create;
   FParts:= TList<TPart>.Create;
+  FValueStart:= TRegEx.Create(BEFORE_VALUE, [roIgnoreCase]);
+  FListStart:= TRegEx.Create(BEFORE_LIST);
+  FListWord:= TRegEx.Create(LIST_WORD, [roIgnoreCase]);
+  FColumn:= TRegEx.Create(COLUMN_NAME, [roIgnoreCase]);
 end;
 
 destructor TQuotedSlots.Destroy;
@@ -252,7 +256,7 @@ begin
         Continue;
       var Slot:= Default(TQuotedSlot);
       Slot.Node:= Part.Node;
-      var Name:= TRegEx.Match(Before, COLUMN_NAME, [roIgnoreCase]);
+      var Name:= FColumn.Match(Before);
       if Name.Success then
         Slot.Column:= Name.Groups[1].Value;
       Slot.Before:= Inside;
@@ -267,8 +271,7 @@ begin
         begin
           Open:= C;
           Inside:= '';
-          Counts:= TRegEx.IsMatch(Before, BEFORE_VALUE, [roIgnoreCase]) or (TRegEx.IsMatch(Before, BEFORE_LIST, [roIgnoreCase]) and
-            ((C = APOSTROPHE) or TRegEx.IsMatch(Before, LIST_WORD, [roIgnoreCase])));
+          Counts:= FValueStart.IsMatch(Before) or (FListStart.IsMatch(Before) and ((C = APOSTROPHE) or FListWord.IsMatch(Before)));
         end
         else
           Before:= Before + C;
@@ -299,9 +302,10 @@ begin
   end;
   FParts.Clear;
   Expand(pNode, 0);
-  FWritten:= '';
+  var Pieces: TArray<string>:= nil;
   for var Part in FParts do
-    FWritten:= FWritten + (if Part.IsText then Part.Text else COMPUTED);
+    Pieces:= Pieces + [if Part.IsText then Part.Text else COMPUTED];
+  FWritten:= string.Join('', Pieces);
   Result:= SlotsOfParts;
 end;
 

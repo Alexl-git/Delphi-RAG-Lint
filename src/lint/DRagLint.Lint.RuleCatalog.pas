@@ -685,7 +685,7 @@ const
      Why: 'OFF since 2.9: 20 read in the source, 3 right; among the others are table names that come from the database catalogue; enable it for a program that takes text from outside. ' +
        'For the text of an edit control between quotes of an SQL or filter text there is typed-text-in-sql-literal'),
     (Id: 'typed-text-in-sql-literal';
-     Why: 'OFF: 62 findings in 28 code bases, all read and right, but from the 9 routines of two programs only, and 20 independent cases are asked for; enable it for every program that puts typed text into SQL or a filter'),
+     Why: 'OFF: 62 findings in 28 code bases, all read and right, but from 8 routines of two programs only, and 20 independent cases are asked for; enable it for every program that puts typed text into SQL or a filter'),
     (Id: 'suboptimal-math';
      Why: 'OFF since 2.9: 28 read in the source, 7 right; of the others 21 true but not worth a change'),
     (Id: 'stream-read-result-ignored';

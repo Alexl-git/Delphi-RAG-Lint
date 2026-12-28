@@ -50,6 +50,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.RegularExpressions;
 
@@ -85,7 +86,9 @@ end;
 
 function CharAt(const pLines: TArray<string>; pLine, pCol: Integer): Char;
 begin
-  Result:= if (pLine >= 1) and (pLine <= Length(pLines)) and (pCol >= 1) and (pCol <= Length(pLines[pLine - 1])) then pLines[pLine - 1][pCol] else #0;
+  Result:= #0;
+  if InRange(pLine, 1, Length(pLines)) and InRange(pCol, 1, Length(pLines[pLine - 1])) then
+    Result:= pLines[pLine - 1][pCol];
 end;
 
 { From an opening bracket to the place after the one that closes it. }
@@ -115,8 +118,11 @@ end;
 function NameAt(const pLines: TArray<string>; pLine, pCol: Integer): string;
 begin
   Result:= '';
-  while CharInSet(CharAt(pLines, pLine, pCol + Length(Result)), ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
-    Result:= Result + CharAt(pLines, pLine, pCol + Length(Result));
+  var Last:= pCol;
+  while CharInSet(CharAt(pLines, pLine, Last), ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
+    Inc(Last);
+  if Last > pCol then
+    Result:= Copy(pLines[pLine - 1], pCol, Last - pCol);
 end;
 
 function MembersAfter(const pLines: TArray<string>; pLine, pCol: Integer; const pName: string): TArray<TMemberStep>;
@@ -179,16 +185,14 @@ end;
 function AccessorOf(const pLines: TArray<string>; pLine: Integer; pWrite: Boolean): string;
 begin
   Result:= '';
-  var Text:= '';
-  for var I:= pLine to pLine + MAX_LINES do
+  var Parts: TArray<string>:= nil;
+  for var I:= Max(pLine, 1) to Min(pLine + MAX_LINES, Length(pLines)) do
   begin
-    if (I < 1) or (I > Length(pLines)) then
-      Break;
-    Text:= Text + TRegEx.Replace(pLines[I - 1], '//.*$', '') + ' ';
-    if Text.Contains(';') then
+    Parts:= Parts + [pLines[I - 1].Split(['//'])[0]];
+    if pLines[I - 1].Contains(';') then
       Break;
   end;
-  var Match:= TRegEx.Match(Text, if pWrite then '\bwrite\s+(\w+)\s*(?:;|\w)' else '\bread\s+(\w+)\s*(?:;|\w)', [roIgnoreCase]);
+  var Match:= TRegEx.Match(string.Join(' ', Parts), if pWrite then '\bwrite\s+(\w+)\s*(?:;|\w)' else '\bread\s+(\w+)\s*(?:;|\w)', [roIgnoreCase]);
   if Match.Success then
     Result:= LowerCase(Match.Groups[1].Value);
 end;
@@ -197,14 +201,13 @@ function PlacesInStatement(const pLines: TArray<string>; pLine: Integer; const p
 begin
   Result:= nil;
   var Start:= 0;
-  for var I:= pLine to pLine + MAX_LINES do
+  var Name:= TRegEx.Create('(?<![\w.])' + pName + '\b', [roIgnoreCase]);
+  for var I:= Max(pLine, 1) to Min(pLine + MAX_LINES, Length(pLines)) do
   begin
-    if (I < 1) or (I > Length(pLines)) then
-      Break;
     var Text:= pLines[I - 1];
     if I = pLine then
       Start:= Pos(':=', Text);
-    for var Match in TRegEx.Matches(Text, '(?<![\w.])' + pName + '\b', [roIgnoreCase]) do
+    for var Match in Name.Matches(Text) do
       if (I > pLine) or (Match.Index > Start) then
       begin
         var Place:= Default(TMemberStep);

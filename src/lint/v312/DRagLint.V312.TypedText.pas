@@ -34,7 +34,6 @@ type
       FFormRead: Boolean;
       FAssigns: TObjectDictionary<Cardinal, TList<TTSNode>>; { per routine body, in source order }
       FCalls: TObjectDictionary<Cardinal, TList<TTSNode>>;
-    function NodesOf(const pKeep: TObjectDictionary<Cardinal, TList<TTSNode>>; const pRoutine: TPasRoutine; const pType: string): TList<TTSNode>;
     function Squeezed(const pNode: TTSNode): string;
     function IsClassTyped(const pClass: string; const pUnit: TPasUnit): Boolean;
     function LetsType(const pForm: TDfmDoc; const pName, pClass: string; const pUnit: TPasUnit): Boolean;
@@ -75,14 +74,8 @@ type
     /// <param name="pName">The name.</param>
     /// <param name="pRoutine">The routine.</param>
     /// <returns>True also for Result.</returns>
-    function IsLocal(const pName: string; const pRoutine: TPasRoutine): Boolean;
+    class function IsLocal(const pName: string; const pRoutine: TPasRoutine): Boolean; static;
   end;
-
-/// <summary>The parameters of a routine in order.</summary>
-/// <param name="pUnit">The unit.</param>
-/// <param name="pRoutine">The routine.</param>
-/// <returns>Lower-case names; nil when there are none.</returns>
-function ParameterNames(const pUnit: TPasUnit; const pRoutine: TPasRoutine): TArray<string>;
 
 implementation
 
@@ -97,6 +90,7 @@ const
   MAX_STEPS = 2;
   INPUT_BOX = 'InputBox';
   INPUT_QUERY = 'InputQuery';
+  INPUT_QUERY_ARGS = 3;
   { classes that let the user type any text; an own class is asked for its ancestors }
   TYPED: array[0..41] of string = ('TEdit', 'TLabeledEdit', 'TButtonedEdit', 'TMaskEdit', 'TMemo', 'TRichEdit', 'TComboBox', 'TComboBoxEx',
     'TcxTextEdit', 'TcxMaskEdit', 'TcxMemo', 'TcxButtonEdit', 'TcxComboBox', 'TcxMRUEdit', 'TcxHyperLinkEdit', 'TcxLookupComboBox', 'TcxExtLookupComboBox',
@@ -115,6 +109,7 @@ const
   QUOTE_LITERAL = '(?:''''''''|#39|''"''|QuotedStr|Chr\s*\(\s*39)';
   TEXT_OF_CONTROL = '^(?:self\.)?(?:(\w+)\.)?(\w+)\.(?:text|edittext|editingtext|editingvalue|editvalue|seltext|lines\.text)$';
 
+{ The parameters of a routine in order, lower case. }
 function ParameterNames(const pUnit: TPasUnit; const pRoutine: TPasRoutine): TArray<string>;
 begin
   Result:= nil;
@@ -125,9 +120,10 @@ begin
   var List:= TRegEx.Match(Text, '^[^(;:]*\(([^)]*)\)');
   if not List.Success then
     Exit;
+  var OneName:= TRegEx.Create('^\s*(?:(?:const|var|out|in)\s+)?(\w+)\s*$', [roIgnoreCase]);
   for var Group in List.Groups[1].Value.Split([';']) do
     for var Name in Group.Split([':'])[0].Split([',']) do
-      Result:= Result + [LowerCase(TRegEx.Replace(Name, '^\s*(?:(?:const|var|out|in)\s+)?(\w+)\s*$', '$1', [roIgnoreCase]))];
+      Result:= Result + [LowerCase(OneName.Replace(Name, '$1'))];
 end;
 
 constructor TTypedText.Create(const pCtx: TV151FileCtx; const pUnit: TPasUnit);
@@ -146,7 +142,7 @@ begin
   inherited;
 end;
 
-function TTypedText.NodesOf(const pKeep: TObjectDictionary<Cardinal, TList<TTSNode>>; const pRoutine: TPasRoutine; const pType: string): TList<TTSNode>;
+function NodesOf(const pKeep: TObjectDictionary<Cardinal, TList<TTSNode>>; const pRoutine: TPasRoutine; const pType: string): TList<TTSNode>;
 begin
   if pKeep.TryGetValue(pRoutine.Body.StartByte, Result) then
     Exit;
@@ -165,7 +161,7 @@ begin
   Result:= NodesOf(FCalls, pRoutine, V210_CALL);
 end;
 
-function TTypedText.IsLocal(const pName: string; const pRoutine: TPasRoutine): Boolean;
+class function TTypedText.IsLocal(const pName: string; const pRoutine: TPasRoutine): Boolean;
 begin
   Result:= SameText(pName, 'Result') or pRoutine.HasLocal(pName);
 end;
@@ -185,9 +181,10 @@ begin
     Exit(False);
   Result:= False;
   var IsWhole, IsForeign: Boolean;
+  var IsNotFree:= TRegEx.Create(NOT_FREE, [roIgnoreCase]);
   for var Ancestor in ClassChain(pClass, pUnit, FCtx.Store, FCtx.LibStore, IsWhole, IsForeign) do
   begin
-    if TRegEx.IsMatch(Ancestor, NOT_FREE, [roIgnoreCase]) then
+    if IsNotFree.IsMatch(Ancestor) then
       Exit(False);
     if MatchStr(Ancestor, ANCESTORS) or MatchText(Ancestor, TYPED) then
       Exit(True);
@@ -200,9 +197,10 @@ begin
   Result:= False;
   if pHandler = '' then
     Exit;
+  var LooksAtChars:= TRegEx.Create('\[\s*''|' + QUOTE_LITERAL + '|\bCharInSet\b', [roIgnoreCase]);
   for var Routine in FUnit.Routines do
     if SameText(Routine.Name, pHandler) and not Routine.Body.IsNull then
-      Exit(TRegEx.IsMatch(FUnit.Text(Routine.Body), '\[\s*''|' + QUOTE_LITERAL + '|\bCharInSet\b', [roIgnoreCase]));
+      Exit(LooksAtChars.IsMatch(FUnit.Text(Routine.Body)));
 end;
 
 function TTypedText.LetsType(const pForm: TDfmDoc; const pName, pClass: string; const pUnit: TPasUnit): Boolean;
@@ -340,12 +338,14 @@ begin
     if Call.StartByte >= pAt.StartByte then
       Break;
     var Arguments:= V210Args(Call);
-    if SameText(FUnit.Text(V210Leaf(Call)), INPUT_QUERY) and (Length(Arguments) = 3) and SameText(FUnit.Text(Arguments[2]), pName) then
+    if SameText(FUnit.Text(V210Leaf(Call)), INPUT_QUERY) and (Length(Arguments) = INPUT_QUERY_ARGS) and SameText(FUnit.Text(Arguments[2]), pName) then
     begin
       Result.Source:= INPUT_QUERY;
       Asked:= Call.StartByte;
     end;
   end;
+  var Cleans:= TRegEx.Create(QUOTE_LITERAL + '|\bStrTo\w+\s*\(', [roIgnoreCase]);
+  var OwnName:= TRegEx.Create('\b' + pName + '\b', [roIgnoreCase]);
   for var Assign in Assigns(pRoutine) do
   begin
     if Assign.EndByte >= pAt.StartByte then
@@ -355,7 +355,7 @@ begin
     var Value:= Assign.ChildByField(V210_F_RHS);
     var Text:= FUnit.Text(Value);
     { S := QuotedStr(S), S := StringReplace(S, '''', '''''', ..) }
-    if TRegEx.IsMatch(Text, QUOTE_LITERAL + '|\bStrTo\w+\s*\(', [roIgnoreCase]) then
+    if Cleans.IsMatch(Text) then
     begin
       Result:= Default(TTypedOrigin);
       Continue;
@@ -363,7 +363,7 @@ begin
     var Origin:= OriginOf(Value, pRoutine, pDepth + 1);
     if Origin.Source <> '' then
       Result:= Origin
-    else if RunsBefore(Assign, pAt) and not TRegEx.IsMatch(Text, '\b' + pName + '\b', [roIgnoreCase]) then
+    else if RunsBefore(Assign, pAt) and not OwnName.IsMatch(Text) then
       Result:= Default(TTypedOrigin);
   end;
 end;
@@ -378,12 +378,13 @@ begin
     IsField:= FUnit.Classes[At].FieldIndex(pName) >= 0;
   if not IsField and (FUnit.VarIndex(pName) < 0) then
     Exit;
+  var OwnSelf:= TRegEx.Create('^\s*Self\s*\.\s*', [roIgnoreCase]);
   for var Routine in FUnit.Routines do
   begin
     if Routine.Body.IsNull or Routine.HasLocal(pName) or (IsField and not SameText(Routine.OwnerClass, pRoutine.OwnerClass)) then
       Continue;
     for var Assign in Assigns(Routine) do
-      if SameText(TRegEx.Replace(FUnit.Text(Assign.ChildByField(V210_F_LHS)), '^\s*Self\s*\.\s*', '', [roIgnoreCase]), pName) then
+      if SameText(OwnSelf.Replace(FUnit.Text(Assign.ChildByField(V210_F_LHS)), ''), pName) then
       begin
         Result:= OriginOf(Assign.ChildByField(V210_F_RHS), Routine, pDepth + 1);
         if Result.Source <> '' then

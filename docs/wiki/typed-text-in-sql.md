@@ -59,4 +59,4 @@ One place gives one message. When `typed-text-in-sql-literal` is on and reports 
 
 ## How often it was right
 
-28 code bases gave 62 findings. All were read, and all are right: an apostrophe in the field raises an error. They come from 9 routines of two programs, and several are copies of the same place in another version. That is too few to switch the rule on for everybody.
+28 code bases gave 62 findings. All were read, and all are right: an apostrophe in the field raises an error. They come from 8 routines of two programs, and several are copies of the same place in another version. That is too few to switch the rule on for everybody.

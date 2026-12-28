@@ -926,6 +926,7 @@ type
     FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
     FGlobalWrites: TDictionary<string, TArray<TDataFlowRow>>;
     FResolvedAt  : TDictionary<string, TResolved>;
+    FMemberWrites: TDictionary<string, TPair<string, TArray<TDataFlowRow>>>; { 2.12 SQL312: WritersOfMember per place of the read }
     { READ169-ALIAS (G-66 slice 2): object sensitivity from the 1.69 alias facts. FInstRecv: 'routine|line|col' of a
       call on a FRESH instance -> 'routine|set'; FInstCalls: 'routine|set|line|col' of every call / allocation on that
       instance; FInstDone: routines loaded. }
@@ -1047,6 +1048,7 @@ type
                          const AWriters: TArray<TDataFlowRow>): string;
     function  StorageOf(AStore: Integer; AFileId: Int64; const AStep: TMemberStep; AWrite: Boolean): string;
     function  MemberReached(AStore: Integer; const AWrite: TDataFlowRow; AReadFile: Int64; const ARead: TArray<TMemberStep>): Boolean;
+    function  MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
     function  WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
@@ -1663,6 +1665,7 @@ begin
   FLines       := FCache.Lines;
   FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
   FQuoteFns    := TDictionary<string, Boolean>.Create;
+  FMemberWrites:= TDictionary<string, TPair<string, TArray<TDataFlowRow>>>.Create;
   FGuardFns    := TDictionary<string, Boolean>.Create;
   FSqlGuards   := TDictionary<string, TArray<TSqlGuard>>.Create;
   FFolderRx   := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
@@ -1723,6 +1726,7 @@ begin
   FSiteMemo.Free;
   FArgSites.Free;
   FFolderTests.Free;
+  FMemberWrites.Free;
   FQuoteFns.Free;
   FGuardFns.Free;
   FSqlGuards.Free;
@@ -4766,6 +4770,22 @@ begin
   if Length(Result) = Length(AWriters) then AReadPath:= '';
 end;
 
+{ 2.12 SQL312: WritersOfMember, once for each place of a read: a walk comes back to the same read many times. }
+function TTaintWalker.MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
+begin
+  AReadPath:= '';
+  if AWriters = nil then Exit(nil);
+  var Key: string:= Format('%d|%d|%d|%d|%d|%d|%s|%s', [AStore, ARead.FileId, ARead.SrcLine, ARead.SrcCol, ARead.DstLine, ARead.OwnerId, ARead.SrcKind, ARead.SrcName]);
+  var Known: TPair<string, TArray<TDataFlowRow>>;
+  if not FMemberWrites.TryGetValue(Key, Known) then
+  begin
+    Known.Value:= WritersOfMember(AStore, AWriters, ARead, Known.Key);
+    FMemberWrites.Add(Key, Known);
+  end;
+  AReadPath:= Known.Key;
+  Result:= Known.Value;
+end;
+
 { A src 'field' row read inside X: every writer of that field in the owner, its ancestors and
   descendants (object-insensitive by design); X's own earlier write per call site (WriterSummary). }
 function TTaintWalker.FieldSummary(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;
@@ -4797,7 +4817,7 @@ begin
         if C.Kind = skClass then Owners:= Owners + [C.Id];
   end;
   var ReadPath: string;
-  Writers:= WritersOfMember(AStore, FieldWritersOf(AStore, Owners, ARow.SrcName), ARow, ReadPath);
+  Writers:= MemberWriters(AStore, FieldWritersOf(AStore, Owners, ARow.SrcName), ARow, ReadPath);
   Key:= WritersKey(Format('%s|field|%d|%d|%s%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
@@ -4859,7 +4879,7 @@ var
   Q      : Integer;
 begin
   var ReadPath: string;
-  Writers:= WritersOfMember(AStore, GlobalWritersOf(AStore, ARow.SrcName), ARow, ReadPath);
+  Writers:= MemberWriters(AStore, GlobalWritersOf(AStore, ARow.SrcName), ARow, ReadPath);
   Key:= WritersKey(Format('%s|global|%d|%s%s', [CatKey, AStore, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
