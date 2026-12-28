@@ -72,6 +72,8 @@ type
     [TestCase('a reserved word', 'begin')]
     [TestCase('a dotted name', 'A.B')]
     procedure NoNameIsRefused(const pName: string);
+    /// <summary>ename --kind symbol of a unit says that it renames no files, not that the index is old.</summary>
+    [Test] procedure UnitIsRefusedWithTheReason;
   end;
 
 implementation
@@ -188,6 +190,16 @@ begin
   var Answer: string:= EditsFrom('procedure TPlain.One(|Alpha: Integer);', pName, ExitCode);
   Assert.AreEqual(2, ExitCode, Answer);
   Assert.Contains(Answer, pName);
+end;
+
+procedure TDLV311ParamHeadingTest.UnitIsRefusedWithTheReason;
+begin
+  var Db: string:= TPath.Combine(FWork, 'h.sqlite');
+  var Run: TDLRunResult:= TDLEngine.Run(['index', FWork, '--db', Db], FWork);
+  Assert.AreEqual(0, Run.ExitCode, Run.Both);
+  Run:= TDLEngine.Run(['rename', '--kind', 'symbol', '--name', 'Heads', '--to', NEW_NAME, '--db', Db, '--apply'], FWork);
+  Assert.AreEqual(2, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.Both, 'rename does not rename files');
 end;
 
 initialization

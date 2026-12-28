@@ -349,7 +349,7 @@ end;
 function HeritageList(const pHeritage: string): TArray<string>;
 begin
   Result:= nil;
-  for var P in pHeritage.Split([',']) do
+  for var P in HeritageTypes(pHeritage) do
     if Trim(P) <> '' then Result:= Result + [Leaf(TNameRegEx.Replace(P, '<.*$', ''))];
 end;
 

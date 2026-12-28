@@ -294,8 +294,7 @@ end;
 function HeritageList(const pHeritage: string): TArray<string>;
 begin
   Result:= nil;
-  for var P in pHeritage.Split([',']) do
-    if Trim(P) <> '' then Result:= Result + [Leaf(P)];
+  for var P in HeritageTypes(pHeritage) do Result:= Result + [Leaf(P)];
 end;
 
 function NameBasedGuid(const pSeed: string): string;

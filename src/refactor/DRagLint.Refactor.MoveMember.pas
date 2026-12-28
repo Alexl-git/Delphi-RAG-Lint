@@ -808,7 +808,8 @@ begin
       var U:= UnitText(N.FileId);
       var Have:= '';
       for var R in U.UsesRows do
-        if SameText(R.UnitName, N.UnitName) and ((Have = '') or (R.Section <> CImpl)) then Have:= R.Section;
+        if (if N.UnitFileId = 0 then SameLibraryUnit(R.UnitName, N.UnitName) else SameText(R.UnitName, N.UnitName)) and
+          ((Have = '') or (R.Section <> CImpl)) then Have:= R.Section;
       if Have = '' then Kept.Add(N)
       else if (N.Section = CIntf) and (Have = CImpl) then
         Refuse(mmrUnparsedSite, '%s uses %s in its implementation section; the move needs it in the interface',

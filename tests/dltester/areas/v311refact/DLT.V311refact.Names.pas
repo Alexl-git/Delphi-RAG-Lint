@@ -52,6 +52,8 @@ type
     procedure IsDelphiName_AsTheCompiler(const pText: string; pIsName: Boolean);
     /// <summary>A dotted name needs a name in each part.</summary>
     [Test] procedure IsDelphiName_WithDots;
+    /// <summary>A comma between type arguments does not part two entries of a heritage list.</summary>
+    [Test] procedure HeritageTypes_KeepTypeArguments;
     /// <summary>TNameRegEx: a letter outside ASCII belongs to the name, a plain text is searched as TRegEx does.</summary>
     [Test] procedure NameRegEx_KnowsLetters;
     /// <summary>No refactoring has a check of its own: neither TRegEx nor a set of ASCII letters nor IsValidIdent.</summary>
@@ -137,6 +139,12 @@ begin
   Assert.IsFalse(IsDelphiName('Vcl..Forms', True));
   Assert.IsFalse(IsDelphiName('Vcl.end', True));
   Assert.AreEqual('"end" is not a name: a reserved word; "&" before it makes it one', DelphiNameFault('Vcl.end', True));
+end;
+
+procedure TDLV311NamesTest.HeritageTypes_KeepTypeArguments;
+begin
+  Assert.AreEqual('TBase<A, B<C, D>>|IFoo|X.IBar<Integer, string>', string.Join('|', HeritageTypes(' TBase<A, B<C, D>> ,IFoo, X.IBar<Integer, string>')));
+  Assert.AreEqual<Integer>(0, Length(HeritageTypes('')));
 end;
 
 procedure TDLV311NamesTest.NameRegEx_KnowsLetters;

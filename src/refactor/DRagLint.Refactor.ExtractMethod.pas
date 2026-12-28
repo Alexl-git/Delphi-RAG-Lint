@@ -523,6 +523,12 @@ begin
   Result:= True;
 end;
 
+/// <summary>The `begin` or the `end` of a statement block.</summary>
+function IsBlockWord(const ANode: TTSNode): Boolean;
+begin
+  Result:= (ANode.NodeType = 'kBegin') or (ANode.NodeType = 'kEnd');
+end;
+
 /// <summary>True if ANode's own subtree (not descending into a nested
 /// defProc) contains a 'goto', 'label', or 'declLabels' node. Extract
 /// Method refuses on any such shape even when TCfg.Skipped already covers
@@ -773,6 +779,12 @@ begin
   if (FirstIdx < 0) or (LastIdx < 0) then
   begin
     ARefuse:= 'selection must be whole statements';
+    Exit;
+  end;
+  { `begin` and `end` are children of their block too: a selection from the `begin` line on takes half of the block }
+  if IsBlockWord(TargetList.NamedChild(FirstIdx)) or IsBlockWord(TargetList.NamedChild(LastIdx)) then
+  begin
+    ARefuse:= 'selection must be whole statements (it has the begin or the end of the block they stand in)';
     Exit;
   end;
 

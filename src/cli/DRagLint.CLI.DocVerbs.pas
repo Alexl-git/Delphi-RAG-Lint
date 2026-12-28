@@ -2085,9 +2085,12 @@ begin
 end;
 
 { 2.11 REFACT311: a marker where the rule reports nothing suppresses nothing and reads as a review. '' when lint has a finding of
-  the rule that a marker on AMarkLine answers, else why not. A rule that a run over one file cannot judge is said on stderr and passes. }
-function NoFindingReason(const AArgs: TArgs; const AFile: string; AMarkLine: Integer): string;
+  the rule that a marker on AMarkLine answers, else why not. A rule that a run over one file cannot judge is said on stderr and passes.
+  AAnchor: the line that finding starts on, 0 when there is none; the hash of a marker belongs to that line, also when the marker
+  stands on a later line of the statement. }
+function NoFindingReason(const AArgs: TArgs; const AFile: string; AMarkLine: Integer; out AAnchor: Integer): string;
 begin
+  AAnchor:= 0;
   var Run: TRuleFindings:= FindingsOfRule(AArgs, AFile, AArgs.FixRule);
   var Lines: TArray<string>:= MarkerLinesOf(AFile);
   var Elsewhere: TArray<string>:= nil;
@@ -2098,11 +2101,12 @@ begin
     var Last: Integer:= Max(F.EndLine, F.StartLine);
     if (F.StartLine >= 1) and (F.StartLine <= Length(Lines)) then
       Last:= Max(Last, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine(Lines, F.StartLine));
-    if (AMarkLine >= F.StartLine) and (AMarkLine <= Last) then Exit('');
+    if (AMarkLine >= F.StartLine) and (AMarkLine <= Last) then AAnchor:= Max(AAnchor, F.StartLine);
     var Shown: string:= IntToStr(F.StartLine);
     if not MatchStr(Shown, Elsewhere) then Elsewhere:= Elsewhere + [Shown];
   end;
   Result:= '';
+  if AAnchor > 0 then Exit;
   if not Run.Judged then
   begin
     Writeln(ErrOutput, Format('drag-lint: note: not checked whether "%s" is reported at %s:%d: a run over one file cannot judge this rule here. ' +
@@ -2115,9 +2119,9 @@ begin
 end;
 
 { Writes the refusal of a line without a finding. True when there is one to refuse. }
-function RefusedWithoutFinding(const AArgs: TArgs; const AFile: string; AMarkLine: Integer): Boolean;
+function RefusedWithoutFinding(const AArgs: TArgs; const AFile: string; AMarkLine: Integer; out AAnchor: Integer): Boolean;
 begin
-  var Reason: string:= NoFindingReason(AArgs, AFile, AMarkLine);
+  var Reason: string:= NoFindingReason(AArgs, AFile, AMarkLine, AAnchor);
   Result:= Reason <> '';
   if Result then
     Writeln(Format('Refusing to write: lint reports no "%s" at %s:%d, so a marker there would suppress nothing. %s',
@@ -2142,7 +2146,8 @@ begin
   finally
     Sites.Free;
   end;
-  if RefusedWithoutFinding(AArgs, AArgs.Target, AArgs.FixLine) then Exit(1);
+  var Anchor: Integer;
+  if RefusedWithoutFinding(AArgs, AArgs.Target, AArgs.FixLine, Anchor) then Exit(1);
   Writeln(Format('note: a form file holds no comment; the marker for %s:%d goes on the declaration in %s, line %d.',
     [AArgs.Target, AArgs.FixLine, Place.Target, Place.FixLine]));
   Result:= AllowLine(Place, True);
@@ -2361,7 +2366,10 @@ begin
   begin
     var HasMarker: Boolean:= False;
     for M in TReviewMarkers.Parse(OldLine) do HasMarker:= HasMarker or SameText(M.RuleId, AArgs.FixRule);
-    if not HasMarker and RefusedWithoutFinding(AArgs, AArgs.Target, MarkLine) then Exit(1);
+    var Anchor: Integer:= 0;
+    if not HasMarker and RefusedWithoutFinding(AArgs, AArgs.Target, MarkLine, Anchor) then Exit(1);
+    { on a later line of the statement: the checker hashes the line the finding starts on }
+    if (Anchor > 0) and (Anchor < MarkLine) and (MarkLine = AArgs.FixLine) then WinHash:= TReviewMarkers.HashWindow(WinLines, Anchor - 1);
   end;
 
   { 1.52 INT14: `--reason "<text>"` REPLACES the entry's reason, stamp included:

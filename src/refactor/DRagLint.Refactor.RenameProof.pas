@@ -497,6 +497,8 @@ type
     procedure AddDelegates(const pIface: TSymRow; pWork: TQueue<TSymRow>);
     function SpecifierHeadType(const pTok: TTok; const pRow: TRefRow): Int64;
     function LeavesIntoLibrary(const pRow: TRefRow): Boolean;
+    function IsRepublished(const pProp: TSymRow): Boolean;
+    procedure AddRepublished(const pProp: TSymRow; pWork: TQueue<TSymRow>);
     procedure BuildGroup;
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
@@ -505,6 +507,7 @@ type
     procedure TakeVerdict(const pTok: TTok; pVerdict: TChainVerdict; const pKind, pWhy: string);
     procedure ClassifyNoRef(const pTok: TTok);
     procedure ClassifyUnbound(const pTok: TTok; const pRow: TRefRow);
+    function StandsBeforeDeclaration(const pTok: TTok; pSymbol: Int64): Boolean;
     procedure ClassifyOldToken(const pTok: TTok; pDecls: TDeclMap);
     procedure CheckBareSite(const pTok: TTok; const pRef: TRefRow);
     procedure ClassifyNewToken(const pTok: TTok; pDecls: TDeclMap);
@@ -1631,6 +1634,63 @@ begin
     Props.Free;
   end;
 end;
+{ `property X;` without a type: it raises the visibility of the property X of an ancestor, or adds specifiers to it; no property of its own. }
+function TProver.IsRepublished(const pProp: TSymRow): Boolean;
+begin
+  if not SameText(pProp.Kind, CKindProperty) then Exit(False);
+  var Text: TArray<string>:= ReadSourceFileLines(FStore.GetFilePath(pProp.FileId));
+  var Decl: string:= string.Join(' ', Copy(Text, pProp.Line - 1, Max(pProp.EndLine - pProp.Line, 0) + 1));
+  Result:= TNameRegEx.IsMatch(Decl, '\bproperty\s+&?' + TNameRegEx.Escape(FOld) + '\b(?!\s*[:\[])', [roIgnoreCase]);
+end;
+
+{ 2.11 REFACT311: a property and every `property X;` that republishes it have one name. The one it republishes is looked for above it,
+  the republishing ones below it; both join the group. }
+procedure TProver.AddRepublished(const pProp: TSymRow; pWork: TQueue<TSymRow>);
+
+  procedure Join(pId: Int64);
+  begin
+    if FGroup.ContainsKey(pId) then Exit;
+    var Row: TSymRow:= SymRow(pId);
+    FGroup.Add(pId, Row);
+    pWork.Enqueue(Row);
+  end;
+
+const
+  CBelow = 'WITH RECURSIVE kin(id) AS (SELECT :i UNION SELECT a.symbol_id FROM type_ancestors a JOIN kin ON a.ancestor_symbol_id = kin.id) ' +
+    'SELECT s.id FROM symbols s JOIN kin ON kin.id = s.parent_id WHERE s.kind = ''property'' AND s.name = :n COLLATE NOCASE';
+  CAbove = 'WITH RECURSIVE kin(id, up) AS (SELECT :i, 0 UNION SELECT a.ancestor_symbol_id, kin.up + 1 FROM type_ancestors a JOIN kin ON a.symbol_id = kin.id ' +
+    'WHERE a.ancestor_symbol_id > 0 AND kin.up < 64) SELECT s.id FROM symbols s JOIN kin ON kin.id = s.parent_id ' +
+    'WHERE kin.up > 0 AND s.kind = ''property'' AND s.name = :n COLLATE NOCASE ORDER BY kin.up LIMIT 1';
+begin
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    if IsRepublished(pProp) then
+    begin
+      Q.SQL.Text:= CAbove;
+      Q.ParamByName('i').AsLargeInt:= pProp.ParentId;
+      Q.ParamByName('n').AsWideString:= FOld;
+      Q.Open;
+      if Q.Eof then
+        Refuse(CRefuseRedeclaredProperty, FStore.GetFilePath(pProp.FileId), pProp.Line, 0,
+          Format('%s republishes a property of a class that this index does not hold; that name cannot be changed here', [pProp.QName]))
+      else Join(Q.Fields[0].AsLargeInt);
+    end;
+    Q.Close;
+    Q.SQL.Text:= CBelow;
+    Q.ParamByName('i').AsLargeInt:= pProp.ParentId;
+    Q.ParamByName('n').AsWideString:= FOld;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      if not FGroup.ContainsKey(Q.Fields[0].AsLargeInt) and IsRepublished(SymRow(Q.Fields[0].AsLargeInt)) then Join(Q.Fields[0].AsLargeInt);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 procedure TProver.BuildGroup;
 begin
   var Work:= TQueue<TSymRow>.Create;
@@ -1676,6 +1736,7 @@ begin
         Q.Next;
       end;
       if SameText(SymRow(S.ParentId).Kind, CKindInterface) then AddDelegates(SymRow(S.ParentId), Work);
+      if SameText(S.Kind, CKindProperty) then AddRepublished(S, Work);
       if HasWord(S.Directives, CDirOverride) and not HasBase then
         Refuse(CRefuseOverrideOfLibrary, FStore.GetFilePath(S.FileId), S.Line, 0,
           Format('%s overrides a method the index does not hold; its base cannot be renamed', [S.QName]));
@@ -2238,6 +2299,15 @@ begin
   end;
 end;
 
+{ 2.11 REFACT311: a name has to be declared before its use, so a bare token above the declaration of a routine, constant or variable of
+  the unit is another symbol (`Delete` of System above a `Delete` of the unit) although the index binds the two. }
+function TProver.StandsBeforeDeclaration(const pTok: TTok; pSymbol: Int64): Boolean;
+begin
+  var Decl: TSymRow:= SymRow(pSymbol);
+  Result:= not pTok.Qualified and (Decl.FileId = pTok.FileId) and (Decl.Line > pTok.Line) and
+    MatchText(Decl.Kind, ['procedure', 'function', 'const', 'var']) and not IsClassKind(SymRow(Decl.ParentId).Kind);
+end;
+
 procedure TProver.ClassifyOldToken(const pTok: TTok; pDecls: TDeclMap);
 var
   Rows: TList<TRefRow>;
@@ -2280,7 +2350,7 @@ begin
     else if R.SymbolId > 0 then
     begin
       if (R.Confidence <> '') and not SameText(R.Confidence, CCertain) then LowConf:= True;
-      if FGroup.ContainsKey(R.SymbolId) then
+      if FGroup.ContainsKey(R.SymbolId) and not StandsBeforeDeclaration(pTok, R.SymbolId) then
       begin
         ToTarget:= True;
         BoundRow:= R;

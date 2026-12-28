@@ -639,7 +639,7 @@ end;
 procedure TSigPlanner.WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
 begin
   if (pHeritage = '') or (pDepth > CMaxHeritageDepth) then Exit;
-  var Entries:= pHeritage.Split([',']);
+  var Entries:= HeritageTypes(pHeritage);
   for var I:= 0 to High(Entries) do
   begin
     var E:= Trim(Entries[I]);

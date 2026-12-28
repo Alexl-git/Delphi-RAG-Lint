@@ -35,6 +35,17 @@ function IsReservedDelphiWord(const AName: string): Boolean;
 /// <returns>The name as the index has it.</returns>
 /// <remarks>Thread-safe.</remarks>
 function WithoutNameEscape(const AName: string): string;
+/// <summary>The types of a heritage list, trimmed; a comma between type arguments does not part two of them.</summary>
+/// <param name="AHeritage">`TBase, IFoo&lt;Integer, string&gt;`</param>
+/// <returns>An empty array for an empty list.</returns>
+function HeritageTypes(const AHeritage: string): TArray<string>;
+
+/// <summary>Whether two entries of a uses clause can name one unit of the library: `Controls` and `Vcl.Controls`.</summary>
+/// <param name="AOne">One entry.</param>
+/// <param name="AOther">The other one.</param>
+/// <returns>True for equal names, and when one name is the last part of the other: the project adds the unit scope.</returns>
+/// <remarks>Do not ask it about units of the project, where `Forms` and `My.Forms` are two units.</remarks>
+function SameLibraryUnit(const AOne, AOther: string): Boolean;
 
 type
   /// <summary>TRegEx for text of the source: \w, \b, A-Za-z_ and A-Za-z0-9_ know the letters of every alphabet.</summary>
@@ -147,6 +158,32 @@ const
     'var','while','with','xor');
 begin
   Result:= MatchText(AName, RESERVED);
+end;
+
+function SameLibraryUnit(const AOne, AOther: string): Boolean;
+begin
+  Result:= SameText(AOne, AOther) or ((Pos('.', AOne) = 0) and EndsText('.' + AOne, AOther)) or ((Pos('.', AOther) = 0) and EndsText('.' + AOther, AOne));
+end;
+
+function HeritageTypes(const AHeritage: string): TArray<string>;
+begin
+  Result:= nil;
+  var Depth: Integer:= 0;
+  var From: Integer:= 1;
+  for var I: Integer:= 1 to Length(AHeritage) + 1 do
+  begin
+    var Ends: Boolean:= I > Length(AHeritage);
+    if not Ends then
+    begin
+      if AHeritage[I] = '<' then Inc(Depth);
+      if AHeritage[I] = '>' then Dec(Depth);
+      Ends:= (AHeritage[I] = ',') and (Depth <= 0);
+    end;
+    if not Ends then Continue;
+    var Part: string:= Trim(Copy(AHeritage, From, I - From));
+    if Part <> '' then Result:= Result + [Part];
+    From:= I + 1;
+  end;
 end;
 
 function WithoutNameEscape(const AName: string): string;

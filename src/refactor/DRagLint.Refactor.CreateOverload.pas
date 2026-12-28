@@ -668,7 +668,7 @@ begin
     if SameText(Q.Fields[0].AsString, 'published') then
       Refuse(corPublishedMethod, '%s (%s) is published; RTTI and .dfm streaming find it by name and a published ' +
         'method cannot be overloaded', [FReq.Target, Where]);
-    var Ancestor:= if FTarget.ParentHeritage = '' then '' else Trim(FTarget.ParentHeritage.Split([','])[0]);
+    var Ancestor:= if FTarget.ParentHeritage = '' then '' else HeritageTypes(FTarget.ParentHeritage)[0];
     if (Q.Fields[1].AsInteger = 0) and (Ancestor <> '') and not SameText(Ancestor, 'TObject') then
       Refuse(corPublishedMethod, '%s (%s) sits in the unlabelled first section of a class derived from %s, which is ' +
         'published when an ancestor is compiled with $M+; label the section public first', [FReq.Target, Where, Ancestor]);
@@ -720,7 +720,7 @@ end;
 procedure TOverloadPlanner.WalkHeritage(pConn: TFDConnection; const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
 begin
   if (pDepth > CMaxHeritageDepth) or (pHeritage = '') then Exit;
-  for var Raw in pHeritage.Split([',']) do
+  for var Raw in HeritageTypes(pHeritage) do
   begin
     var Name:= Trim(Raw);
     var Lt:= Pos('<', Name);

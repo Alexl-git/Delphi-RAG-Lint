@@ -329,8 +329,11 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
   DRagLint.Core.Model,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.DelphiName,
+  DRagLint.Refactor.RedundantCast { TMaskedSource };
 
 { Reads the 1-based AStartLine..AEndLine (inclusive) span of AFilePath, joined
   with a single space between lines, so a multi-line enum declaration (real
@@ -687,6 +690,22 @@ begin
   end;
 end;
 
+{ The line above the first routine after AFrom, or above the end of the unit: a word of the list at the start of a line, no comment
+  open there. The comment lines on top of the routine stay with it. }
+function LineAboveFirstRoutine(const ALines: TStringList; AFrom: Integer): Integer;
+begin
+  var Text: TMaskedSource:= TMaskedSource.CreateFromText(ALines.Text);
+  try
+    var Code: TArray<string>:= Text.Masked.Replace(#13#10, #10).Split([#10]);
+    Result:= AFrom;
+    while (Result < ALines.Count) and
+      not TNameRegEx.IsMatch(Code[Result], '^(class\s+)?(procedure|function|constructor|destructor|operator|initialization|finalization|begin|end\s*\.)(?!\w)', [roIgnoreCase]) do Inc(Result);
+    while (Result > AFrom) and ALines[Result - 1].TrimLeft.StartsWith('//') do Dec(Result);
+  finally
+    Text.Free;
+  end;
+end;
+
 { Prefixes AIndent onto every line of ABlock (CRLF- or LF-joined, as produced
   by Generate's TStringBuilder text), so the spliced decl block lines up
   under `type` at the same indentation as the enum it follows. }
@@ -915,6 +934,22 @@ begin
       line; UsesPrefix (set above) is a fresh 'uses System.TypInfo;' block
       prepended only when the unit had no implementation uses clause to
       extend instead. }
+    { 2.11 REFACT311: an enum of the implementation section is declared below that place; its bodies go above the first routine after it. }
+    if Res.EnumEndLine > BodiesLine then
+    begin
+      if UsesPrefix <> '' then
+      begin
+        UsesEdit:= Default(TTextEdit);
+        UsesEdit.FilePath:= Res.EnumFilePath;
+        UsesEdit.Kind    := tekInsertLines;
+        UsesEdit.Line    := BodiesLine;
+        UsesEdit.Text    := UsesPrefix.TrimRight;
+        Edits:= Edits + [UsesEdit];
+        UsesPrefix:= '';
+      end;
+      BodiesLine:= LineAboveFirstRoutine(Lines, Res.EnumEndLine);
+    end;
+
     BodiesEdit:= Default(TTextEdit);
     BodiesEdit.FilePath:= Res.EnumFilePath;
     BodiesEdit.Kind    := tekInsertLines;
