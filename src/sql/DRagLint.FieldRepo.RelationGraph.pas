@@ -57,8 +57,10 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoPaths.RunPaths (DRagLint.CLI.RepoPaths.pas), DRagLint.FieldRepo.DfmReadDerived.TDerivedPlanner.Place (DRagLint.FieldRepo.DfmReadDerived.pas), DRagLint.FieldRepo.RelationGraph.ComparePaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
+    /// <para>Calls: System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: string.Join(REPO_PATH_SEPARATOR, VNames)</para>
     /// <para>Reads: Steps</para>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationPath.Tables"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -151,14 +153,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.FindPaths (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Stats (DRagLint.FieldRepo.RelationGraph.pas), DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk (DRagLint.FieldRepo.RelationGraph.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Delete, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TList.ToArray, System.SysUtils.UpperCase/1</para>
     /// <para>Reads: FEdges</para>
     /// <para>Recursive</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Walk(const pNode, pTarget: string; pDepth: Integer; pVisited: TDictionary<string, Boolean>;
@@ -169,12 +171,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose (DRagLint.FieldRepo.RelationGraph.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2, System.SysUtils.UpperCase/1</para>
     /// <para>Reads: FEdges</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <seealso cref="System.SysUtils.SameText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -279,7 +281,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas)</para>
-    /// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: Default, DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent (+11 more)</para>
     /// <para>Returns: Default(TFrReachStats)</para>
     /// <para>Reads: FEdges</para>
     /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Walk"/>
@@ -295,14 +297,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RepoPaths.RunStats (DRagLint.CLI.RepoPaths.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues</para>
+    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.ToArray</para>
     /// <para>Returns: FTables.Values.ToArray</para>
     /// <para>Reads: FTables</para>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.ToArray"/>
     /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
     /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Choose"/>
-    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Tables: TArray<string>;
@@ -312,13 +314,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LoadRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LoadCrossTable (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
-    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
+    /// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
     /// <para>Reads: FEdges</para>
     /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
-    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
-    /// <seealso cref="System.SysUtils.CompareText"/>
-    /// <seealso cref="DRagLint.FieldRepo.RelationGraph.TFrRelationGraph.AddRelation"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Relations: TArray<TFrRelation>;

@@ -73,7 +73,7 @@ const
 /// 1.9.0 -- is the pair DLTester DLT.T4fs8.IndexNeverDowngrades plants.
 /// Pure; no allocation beyond the split.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts (DRagLint.Analysis.V163Facts.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.ResolverRefusal (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.Analysis.V163Facts.TV163FactReader.HasV163Facts (DRagLint.Analysis.V163Facts.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ConvertApply.ResolverRefusal (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.IndexRun.RefuseIfEngineOlderThanDb (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LibraryReady.ClassifyLibraryStamps (DRagLint.CLI.LibraryReady.pas) (+5 more)</para>
 /// <para>Calls: Copy, DRagLint.Core.Versions.CompareDottedVersions.LimbAt, DRagLint.Core.Versions.CompareDottedVersions.Split, Pos, StrToIntDef, System.SysUtils.CompareStr/2, Trim</para>
 /// <para>Returns: CompareStr(SA, SB)</para>
 /// <para>Pure</para>

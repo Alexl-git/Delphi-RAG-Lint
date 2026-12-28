@@ -103,9 +103,9 @@ function ParseFibConsumerMode(const pText: string): TFibConsumerMode;
 /// connection.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFibConsumer.Generate (DRagLint.CLI.RepoFibConsumer.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule, DRagLint.FieldRepo.ConstGen.CountConstRows, DRagLint.FieldRepo.ConstGen.GenRepoConstUnit, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.FibConsumer.ConstFinder, DRagLint.FieldRepo.FibConsumer.DfmLocator, DRagLint.FieldRepo.FibConsumer.FibConsumerStem, DRagLint.FieldRepo.FibConsumer.ResolveFibTable, DRagLint.FieldRepo.FibConsumer.Splice, System.SysUtils.Exception.Create/1</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule, DRagLint.FieldRepo.ConstGen.CountConstRows, DRagLint.FieldRepo.ConstGen.GenRepoConstUnit, DRagLint.FieldRepo.ConstGen.IsPasIdent, DRagLint.FieldRepo.FibConsumer.ConstFinder, DRagLint.FieldRepo.FibConsumer.DfmLocator, DRagLint.FieldRepo.FibConsumer.FibConsumerStem, DRagLint.FieldRepo.FibConsumer.ResolveFibTable, DRagLint.FieldRepo.FibConsumer.Splice, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException</para>
 /// <para>Returns: Default(TFibConsumerSource)</para>
-/// <para>Catches: EConstGenError (raises EFibConsumerError)</para>
+/// <para>Catches: EConstGenError (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.ConstDataModule.GenRepoDataModule"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.CountConstRows"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstGen.GenRepoConstUnit"/>

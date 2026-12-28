@@ -108,8 +108,8 @@ type
   /// still reports its extent so a caller can say WHICH comment it declined,
   /// and so Task 9's strip round-trip has the range to delete.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.Harvest.pas), DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas), DRagLint.Doc.Harvest.HarvestScan (DRagLint.Doc.Harvest.pas), DRagLint.Doc.Harvest.HarvestText (DRagLint.Doc.Harvest.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Facts, DRagLint.Doc.Harvest</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Doc.Harvest.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestHarvest (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Harvest.HarvestScan (DRagLint.Doc.Harvest.pas), [drag-lint]DRagLint.Doc.Harvest.HarvestText (DRagLint.Doc.Harvest.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Harvest</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   THarvestResult = record
@@ -133,7 +133,7 @@ type
 /// <returns>The verdict and the accumulated block. Never raises.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestHarvest (DRagLint.CLI.OtherVerbs.pas), DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: DRagLint.Doc.Harvest.ContainsEndSemi, DRagLint.Doc.Harvest.ContainsWord, DRagLint.Doc.Harvest.IsDlMarkerLine, DRagLint.Doc.Harvest.IsEndStop, DRagLint.Doc.Harvest.IsSeparatorOnly, DRagLint.Doc.Harvest.LexedLines, DRagLint.Doc.Harvest.SeparatorShare, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Complexity: 44 (cyclomatic, outer body), 165 lines (full implementation)</para>
 /// <para>Pure</para>
@@ -141,6 +141,7 @@ type
 /// <seealso cref="DRagLint.Doc.Harvest.ContainsWord"/>
 /// <seealso cref="DRagLint.Doc.Harvest.IsDlMarkerLine"/>
 /// <seealso cref="DRagLint.Doc.Harvest.IsEndStop"/>
+/// <seealso cref="DRagLint.Doc.Harvest.IsSeparatorOnly"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarvestResult;
@@ -167,7 +168,7 @@ function HarvestScan(const ASrcLines: TArray<string>; ADeclLine: Integer): THarv
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.HarvestInterfaceComment (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: Copy, DRagLint.Doc.Harvest.CollapseSpaces, DRagLint.Doc.Harvest.SeparatorShare, DRagLint.Doc.Harvest.StripMarkers, DRagLint.Doc.Regions.EscXml, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
-/// <para>Complexity: 25 (cyclomatic, outer body), 107 lines (full implementation)</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 106 lines (full implementation)</para>
 /// <para>Mutates: ASummary (out), ARemarks (out)</para>
 /// <seealso cref="DRagLint.Doc.Harvest.CollapseSpaces"/>
 /// <seealso cref="DRagLint.Doc.Harvest.SeparatorShare"/>
@@ -187,7 +188,7 @@ procedure HarvestText(const AResult: THarvestResult; out ASummary, ARemarks: str
 /// 'COMMENTEDCODE'; 'TRAILER'; 'EMPTY'; 'NONASCII'; 'NESTEDBRACE'; 'UNKNOWN'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoSelfTestHarvest (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestHarvest (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -221,7 +222,7 @@ function IsDlMarkerLine(const ALine: string): Boolean;
 /// every doc reader and writer OUTSIDE the extractor asks this first (INBOX-orm3-server-153
 /// item 1: the banner was deleted and rewritten as a summary).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), DRagLint.CLI.DocCodeSkeleton (DRagLint.CLI.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.ScanDocRegions.HasBanner (DRagLint.Doc.Document.pas), DRagLint.Doc.Harvest.EndPastBanners (DRagLint.Doc.Harvest.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.ApplyDocEditsGuarded (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.Support.DocCodeSkeleton (DRagLint.CLI.Support.pas), DRagLint.Doc.Document.ScanDocRegions (DRagLint.Doc.Document.pas), DRagLint.Doc.Document.ScanDocRegions.HasBanner (DRagLint.Doc.Document.pas), DRagLint.Doc.Harvest.EndPastBanners (DRagLint.Doc.Harvest.pas) (+2 more)</para>
 /// <para>Calls: System.SysUtils.TrimLeft, System.SysUtils.TStringHelper.StartsWith/1</para>
 /// <seealso cref="System.SysUtils.TrimLeft"/>
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>

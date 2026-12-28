@@ -13,8 +13,8 @@ type
   /// <summary>One {$REGION 'id'} ... {$ENDREGION} pair.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.CLI.DoOutline (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), [drag-lint]DRagLint.Query.Regions.EnclosingRoutine (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegions (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegionsInFile (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.FieldRepo.OrmAdopt, DRagLint.Query.Regions</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoOutline (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas) ?, [drag-lint]DRagLint.Query.Regions.EnclosingRoutine (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegions (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.FindRegionsInFile (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas), [drag-lint]DRagLint.Site.GuideLinks.RegionText (DRagLint.Site.GuideLinks.pas) ?, [drag-lint]DRagLint.Site.GuideLinks.TGuideNames.TryRegion (DRagLint.Site.GuideLinks.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.QueryVerbs, [drag-lint]DRagLint.FieldRepo.OrmAdopt, [drag-lint]DRagLint.Query.Regions, [drag-lint]DRagLint.Site.GuideLinks</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRegionSpan = record
@@ -34,11 +34,12 @@ type
 /// {$ENDREGION} is ignored. A directive on a // comment line is ignored.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoOutline (DRagLint.CLI.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Query.Regions.FindRegions, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetDefault, Writeln</para>
-/// <para>Returns: nil; FindRegions(TFile.ReadAllText(AFileName, TEncoding.Default))</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoOutline (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas), DRagLint.Site.GuideLinks.TGuideNames.TryRegion (DRagLint.Site.GuideLinks.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Query.Regions.FindRegions, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetDefault, Writeln</para>
+/// <para>Returns: nil; FindRegions(TSourceFile.ReadAllText(AFileName, TEncoding.Default))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Query.Regions.FindRegions"/>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetDefault"/>
@@ -50,8 +51,8 @@ type
   /// <summary>1.65 ORMQ165 (T13): one indexed symbol that lies inside a region.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Regions.pas), DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.Regions</para>
+  /// <para>Used by: declaration (DRagLint.Query.Regions.pas), DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas), DRagLint.Query.Regions.SymbolsInRegion (DRagLint.Query.Regions.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.QueryVerbs, DRagLint.Query.Regions</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRegionSymbol = record
@@ -74,7 +75,7 @@ type
 /// the rest joined by single spaces; '' for ''.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas), DRagLint.Query.Regions.RegionIdMatches (DRagLint.Query.Regions.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas), DRagLint.Query.Regions.RegionIdMatches (DRagLint.Query.Regions.pas), DRagLint.Site.GuideLinks.TGuideNames.TryRegion (DRagLint.Site.GuideLinks.pas)</para>
 /// <para>Calls: System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
@@ -91,7 +92,7 @@ function RegionKey(const AId: string): string;
 /// <returns>True when the region is selected.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: DRagLint.Query.Regions.RegionKey, MatchesMask, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: SameText(AId, APattern) or SameText(RegionKey(AId), RegionKey(APattern))</para>
 /// <seealso cref="DRagLint.Query.Regions.RegionKey"/>
@@ -109,7 +110,7 @@ function RegionIdMatches(const AId, APattern: string): Boolean;
 /// <returns>True when the file is selected.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.ScmFind.FilesOf (DRagLint.CLI.ScmFind.pas), DRagLint.CLI.ScmFind.FilesOfIndexes (DRagLint.CLI.ScmFind.pas)</para>
 /// <para>Calls: MatchesMask, System.StrUtils.MatchText, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: SameText(P, ExpandFileName(F)) or SameText(P, F) or P.ToLower.EndsWith('\' + F.ToLower)</para>
 /// <seealso cref="System.StrUtils.MatchText"/>
@@ -133,7 +134,7 @@ function RegionFileMatches(const APath, AFilter: string): Boolean;
 /// Region spans come from the file on disk and symbol lines from the index, so a file edited since
 /// its last index can misplace symbols; callers warn on a newer file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: DRagLint.Core.Model.TSymbolKindHelper.ToText, System.Generics.Collections.TArray.Sort/1, System.Math.InRange/3, System.SysUtils.CompareText/2</para>
 /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
@@ -152,7 +153,7 @@ function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSym
 /// <remarks>
 /// Pure function.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryRegions (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryRegions (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Returns: ''; S.QualifiedName</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->

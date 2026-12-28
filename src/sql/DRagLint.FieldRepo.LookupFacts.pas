@@ -391,12 +391,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.EventHandlers (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldDeclaration (DRagLint.FieldRepo.LookupFacts.pas), DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.FieldOfComponent (DRagLint.FieldRepo.LookupFacts.pas) (+9 more)</para>
-    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn, System.Classes.TStrings.SetTextStr</para>
+    /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn, DRagLint.Sql.WideBind.BindParam, System.Classes.TStrings.SetTextStr</para>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
+    /// <seealso cref="DRagLint.Sql.WideBind.BindParam"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Create"/>
-    /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Destroy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Rows(const pSql: string; const pArgs: array of Variant): TArray<TArray<Variant>>;
@@ -507,7 +507,6 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex</para>
     /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.IndexNote</para>
-    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.CodeDatasets"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Conn"/>
@@ -525,7 +524,6 @@ type
     /// <para>Reads: FModulesRead, FModules   Writes: FModulesRead, FModules</para>
     /// <para>Owns returned: borrowed</para>
     /// <para>SQL: reads DATA_FLOWS, DFM_OBJECTS, FILES, REFS, SYMBOLS</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.ModuleKind"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>
@@ -608,7 +606,6 @@ type
     /// <para>Calls: DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex, DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows, DRagLint.FieldRepo.LookupFacts.VarStr, System.SysUtils.ExpandFileName</para>
     /// <para>Implements: DRagLint.FieldRepo.LookupFacts.ILookupFacts.EventHandlers</para>
     /// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, FILES</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.DfmRootClass"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.HasIndex"/>
     /// <seealso cref="DRagLint.FieldRepo.LookupFacts.TIndexLookupFacts.Rows"/>

@@ -71,8 +71,8 @@ type
   /// Stateless; every method is a static class function and safe to
   /// call from any thread. Reads files, never writes them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.PlatformDivergent</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Report.CodeLists.TCodeListReader.ReadConditionals (DRagLint.Report.CodeLists.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Lint.PlatformDivergent, DRagLint.Report.CodeLists</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIfdefUndefinedCheck = class
@@ -86,6 +86,7 @@ type
     /// <returns>Lowercased symbol names, in first-seen order.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Report.CodeLists.TCodeListReader.ReadConditionals (DRagLint.Report.CodeLists.pas)</para>
     /// <para>Calls: DRagLint.Lint.IfdefUndefined.CollectDprojDefines, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: Order.ToArray</para>
     /// <para>Directives: static</para>
@@ -108,7 +109,7 @@ type
     /// in DCC_Define -- and return False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas)</para>
+    /// <para>Called from: DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.CheckFiles (DRagLint.Lint.IfdefUndefined.pas), DRagLint.Lint.PlatformDivergent.CollectDivergences (DRagLint.Lint.PlatformDivergent.pas), DRagLint.Report.CodeLists.TCodeListReader.ReadConditionals (DRagLint.Report.CodeLists.pas)</para>
     /// <para>Calls: DRagLint.Lint.IfdefUndefined.InList, DRagLint.Lint.IfdefUndefined.IsVersionSymbol, DRagLint.Preprocess.Profile.KnownPlatforms, DRagLint.Preprocess.Profile.PlatformBuiltins, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
     /// <para>Directives: static</para>
@@ -143,9 +144,10 @@ type
     /// edit distance 2, the nearest defined symbol.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: Default, DRagLint.Lint.IfdefUndefined.CollectDprojDefines, DRagLint.Lint.IfdefUndefined.DprojSearchDirs, DRagLint.Lint.IfdefUndefined.NearestSymbol, DRagLint.Lint.IfdefUndefined.ScanFile, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0 (+11 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: Default, DRagLint.Lint.IfdefUndefined.CollectDprojDefines, DRagLint.Lint.IfdefUndefined.DprojSearchDirs, DRagLint.Lint.IfdefUndefined.NearestSymbol, DRagLint.Lint.IfdefUndefined.ScanFile, DRagLint.Lint.IfdefUndefined.TIfdefUndefinedCheck.IsCompilerPredefined, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0 (+17 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 100 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.CollectDprojDefines"/>
@@ -203,15 +205,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.PlatformDivergent.TPlatformDivergentCheck.CheckFiles (DRagLint.Lint.PlatformDivergent.pas)</para>
-    /// <para>Calls: DRagLint.Lint.IfdefUndefined.ScanFile, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+    /// <para>Calls: DRagLint.Lint.IfdefUndefined.ScanFile, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: ScanFile(AFilePath, ASearchDirs, Sets, Tests, AStore)</para>
     /// <para>Mutates: ATests (out), ALocalSymbols (out)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.IfdefUndefined.ScanFile"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
-    /// <seealso cref="System.Generics.Collections.TList.Create"/>
-    /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ScanFileTests(const AFilePath: string; const ASearchDirs: TArray<string>;

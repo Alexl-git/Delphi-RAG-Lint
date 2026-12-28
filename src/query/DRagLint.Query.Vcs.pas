@@ -23,7 +23,7 @@ type
   /// <summary>The version control tool a working copy belongs to.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas), declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.DecodeBytes (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.FirstLine (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.PrepareEnvironment (DRagLint.Query.Vcs.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas), declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.DecodeBytes (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.FirstLine (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.PrepareEnvironment (DRagLint.Query.Vcs.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TVcsKind = (vkNone, vkGit, vkHg);
@@ -31,8 +31,8 @@ type
   /// <summary>One working copy: the tool and the folder that holds its .git or .hg.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Create (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas) (+14 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.CLI.ChangedSince, DRagLint.CLI.TeamExport, DRagLint.Explorer.Overlay, DRagLint.Query.Vcs</para>
+  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) ?, DRagLint.CLI.ChangedSince.TNestedRepo.Create (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas) ?, DRagLint.Report.ChangeHistory.TChangeHistory.CopyOf (DRagLint.Report.ChangeHistory.pas) (+42 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.CLI.ChangedSince, DRagLint.CLI.CoverageVerb, DRagLint.CLI.DocCoverage, DRagLint.CLI.PrReport, DRagLint.CLI.TeamExport, DRagLint.Doc.GitSince, DRagLint.Explorer.Overlay, DRagLint.Query.Vcs, DRagLint.Query.VcsLines, DRagLint.Report.ChangeHistory, DRagLint.Report.KnowledgeHistory, DRagLint.Report.RoutineHistoryStore</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TVcsWorkingCopy = record
@@ -79,8 +79,8 @@ type
   /// Reference-counted; holds no handle and no process. Not thread-safe to build, safe to read from
   /// several threads once returned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas), declaration (DRagLint.Query.Vcs.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Create (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.CLI.ChangedSince, DRagLint.CLI.TeamExport, DRagLint.Query.Vcs</para>
+  /// <para>Used by: declaration (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Create (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.CoverageVerb.StaleChangedFiles (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.CoverageVerb.UnitItems (DRagLint.CLI.CoverageVerb.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.CLI.ChangedSince, DRagLint.CLI.CoverageVerb, DRagLint.CLI.DocCoverage, DRagLint.CLI.PrReport, DRagLint.CLI.TeamExport, DRagLint.Query.Vcs</para>
   /// <para>Implemented by: TVcsChangedLines</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -110,7 +110,7 @@ type
     /// <returns>A copy of the list; empty when nothing changed.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas)</para>
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.CoverageVerb.UnitItems (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.PrReport.MeasureNewCoverage (DRagLint.CLI.PrReport.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas)</para>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.IsChanged"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
@@ -125,7 +125,7 @@ type
     /// <returns>True when the path is under the root.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.DocCoverage.OnChangedLines (DRagLint.CLI.DocCoverage.pas)</para>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.IsChanged"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
@@ -143,7 +143,7 @@ type
     /// unchanged span, an unchanged file and a file outside the working copy.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Keeps (DRagLint.CLI.ChangedSince.pas)</para>
+    /// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Keeps (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.CoverageVerb.StaleChangedFiles (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.CoverageVerb.UnitItems (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.DocCoverage.OnChangedLines (DRagLint.CLI.DocCoverage.pas) (+2 more)</para>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Files"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.InWorkingCopy"/>
     /// <seealso cref="DRagLint.Query.Vcs.IVcsChangedLines.Revision"/>
@@ -159,7 +159,7 @@ type
 /// <returns>'git', 'hg', or 'none'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Note (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.PickRevisionId (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadDiff.Refuse (DRagLint.Query.Vcs.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Note (DRagLint.CLI.ChangedSince.pas), DRagLint.Query.Vcs.PickRevisionId (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadDiff.Refuse (DRagLint.Query.Vcs.pas) (+9 more)</para>
 /// <para>Returns: 'git'; 'hg'; 'none'</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -177,7 +177,7 @@ function VcsKindName(pKind: TVcsKind): string;
 /// <remarks>
 /// Reads the file system only; starts no process.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.IndexRoot (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepos.Find (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.CoverageVerb.ReadChanged (DRagLint.CLI.CoverageVerb.pas) (+9 more)</para>
 /// <para>Calls: System.SysUtils.DirectoryExists, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.FileExists, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 34 lines (full implementation)</para>
@@ -202,7 +202,7 @@ function FindWorkingCopy(const pStartFolder: string; out pCopy: TVcsWorkingCopy;
 /// <remarks>
 /// Runs one `git rev-parse` or `hg log`; read-only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas), DRagLint.Query.Vcs.ChangedLinesSince (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadCommitLog (DRagLint.Query.Vcs.pas)</para>
+/// <para>Called from: DRagLint.CLI.ChangedSince.CheckChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas), DRagLint.Query.Vcs.ChangedLinesSince (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadLogWith (DRagLint.Query.Vcs.pas), DRagLint.Report.RoutineHistoryStore.TRoutineHistoryStore.RootOf (DRagLint.Report.RoutineHistoryStore.pas)</para>
 /// <para>Calls: DRagLint.Query.Vcs.IsPassableRevision, DRagLint.Query.Vcs.PickRevisionId, DRagLint.Query.Vcs.PrepareEnvironment, DRagLint.Query.Vcs.RunTool, DRagLint.Query.Vcs.VcsKindName, System.SysUtils.Format/2</para>
 /// <para>Returns: False; PickRevisionId(pCopy, pRevision, Output, ExitCode, pRevisionId, pRefusal)</para>
 /// <para>Mutates: pRevisionId (out), pRefusal (out)</para>
@@ -228,7 +228,7 @@ function ResolveRevision(const pCopy: TVcsWorkingCopy; const pRevision: string; 
 /// Runs the tool three times (revision, diff, files not tracked yet); read-only on the working copy
 /// and its repository. Sets GIT_OPTIONAL_LOCKS / HGPLAIN in this process's environment.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Create (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.TeamExport.AskRepository (DRagLint.CLI.TeamExport.pas)</para>
+/// <para>Called from: DRagLint.CLI.ChangedSince.KeepFindingsChangedSince (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.ChangedSince.TNestedRepo.Create (DRagLint.CLI.ChangedSince.pas), DRagLint.CLI.CoverageVerb.ReadChanged (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.DocCoverage.OnChangedLines (DRagLint.CLI.DocCoverage.pas), DRagLint.CLI.PrReport.ChangedFlags (DRagLint.CLI.PrReport.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Query.Vcs.ReadDiff, DRagLint.Query.Vcs.ReadUntracked, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, DRagLint.Query.Vcs.TVcsChangedLines.Create, System.SysUtils.Format/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pChanged (out)</para>
@@ -271,7 +271,7 @@ type
   /// plus an addition).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas) ?, DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.ReadTwoPaths (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.WithRenames (DRagLint.Query.Vcs.pas) ?</para>
   /// <para>Used in units: DRagLint.Query.Vcs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -287,8 +287,8 @@ type
   /// <summary>One non-merge commit and the files it touched.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) ?, DRagLint.Explorer.Overlay.AddChanges (DRagLint.Explorer.Overlay.pas) ?, DRagLint.Query.Vcs.ReadCommitLog (DRagLint.Query.Vcs.pas) ?, DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.Explorer.Overlay, DRagLint.Query.Vcs</para>
+  /// <para>Used by: declaration (DRagLint.Query.Vcs.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) ?, DRagLint.Explorer.Overlay.AddChanges (DRagLint.Explorer.Overlay.pas) ?, DRagLint.Query.Vcs.ReadLogText (DRagLint.Query.Vcs.pas), DRagLint.Query.Vcs.TakeAuthor (DRagLint.Query.Vcs.pas) ? (+8 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.ChangeCoupling, DRagLint.Explorer.Overlay, DRagLint.Query.Vcs, DRagLint.Report.ChangeHistory, DRagLint.Report.KnowledgeHistory</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TVcsCommit = record
@@ -316,16 +316,10 @@ type
 /// <remarks>
 /// Runs the tool once (twice for a revision); read-only. Renames are never detected by similarity.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Explorer.Overlay.AddChanges (DRagLint.Explorer.Overlay.pas)</para>
-/// <para>Calls: DRagLint.Query.Vcs.DecodeBytes, DRagLint.Query.Vcs.IsIsoDay, DRagLint.Query.Vcs.ReadLogText, DRagLint.Query.Vcs.ResolveRevision, DRagLint.Query.Vcs.RunFor, System.SysUtils.Format/2</para>
-/// <para>Returns: False; ReadLogText(pCopy, DecodeBytes(Output, 0, Length(Output), pCopy.Kind), pCommits, pRefusal)</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 26 lines (full implementation)</para>
-/// <para>Mutates: pCommits (out), pRefusal (out)</para>
-/// <seealso cref="DRagLint.Query.Vcs.DecodeBytes"/>
-/// <seealso cref="DRagLint.Query.Vcs.IsIsoDay"/>
-/// <seealso cref="DRagLint.Query.Vcs.ReadLogText"/>
-/// <seealso cref="DRagLint.Query.Vcs.ResolveRevision"/>
-/// <seealso cref="DRagLint.Query.Vcs.RunFor"/>
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Explorer.Overlay.AddChanges (DRagLint.Explorer.Overlay.pas), DRagLint.Report.ChangeHistory.TChangeHistory.ReadCopy (DRagLint.Report.ChangeHistory.pas)</para>
+/// <para>Calls: DRagLint.Query.Vcs.ReadLogWith</para>
+/// <para>Returns: ReadLogWith(pCopy, pSince, GIT_LOG, HG_LOG, pCommits, pRefusal)</para>
+/// <seealso cref="DRagLint.Query.Vcs.ReadLogWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadCommitLog(const pCopy: TVcsWorkingCopy; const pSince: string; out pCommits: TArray<TVcsCommit>;

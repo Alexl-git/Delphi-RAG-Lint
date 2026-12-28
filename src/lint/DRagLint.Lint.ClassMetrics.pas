@@ -30,8 +30,8 @@ type
   /// Stateless; project-wide -- invoke from the lint-all store path only
   /// (not lint-project or the per-file LSP). Reads the store read-only; never raises.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TClassMetrics = class
@@ -59,10 +59,10 @@ type
     /// Project-wide relations; `lint-all` passes AOnlyFileId = 0, `lint &lt;file&gt;` passes
     /// the file. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: ARuleKept, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, Connected, Copy, Default, DelegateBaseField, DelegationField (+51 more)</para>
-    /// <para>Returns: Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
-    /// <para>Complexity: 33 (cyclomatic, outer body), 1233 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
+    /// <para>Calls: Ancestors, ARuleKept, CallsWithoutParenthesesInFile, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, CompareValue, Copy, CreatesIt (+74 more)</para>
+    /// <para>Returns: TFileProcs.Create; Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
+    /// <para>Complexity: 44 (cyclomatic, outer body), 1453 lines (full implementation)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildInventory"/>
@@ -299,16 +299,15 @@ var
 function SplitHeritage(const AHeritage: string): TArray<string>;
 var
   Parts: TArray<string>;
-  I    : Integer       ;
 begin
   Result:= nil;
   if Trim(AHeritage) = '' then Exit;
   Parts:= AHeritage.Split([',']);
-  for I:= 0 to High(Parts) do
-    if Trim(Parts[I]) <> '' then Result:= Result + [Trim(Parts[I])];
+  for var Item in Parts do
+    if Trim(Item) <> '' then Result:= Result + [Trim(Item)];
 end;
 
-class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@01d6, routine-nesting-depth@2f46 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 43, the reason stands; REVIEWED 2026-12-21 SPECGEN23: re-measured 34 after the nested IsFormShapedClass leaf-form guard (2 loops, 2 ifs); REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: design-level finding on a routine whose cyclomatic-complexity deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: 22 nested rule routines of one pass over the same class table; same deferral
+class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@74d8, routine-nesting-depth@2f46 -- SELFLZ29: grown to cyclomatic-complexity 43, the reason stands SPECGEN23: re-measured 34 after the nested IsFormShapedClass leaf-form guard (2 loops, 2 ifs) SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain) v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands v169 INT-ROLL9: design-level finding on a routine whose cyclomatic-complexity deferral stands v169 INT-ROLL9: 22 nested rule routines of one pass over the same class table; same deferral
   const ARuleId: string; const AOnlyFileId: Int64;
   const ARuleKept: TFunc<string, Boolean>): TArray<TLintFinding>;
 var

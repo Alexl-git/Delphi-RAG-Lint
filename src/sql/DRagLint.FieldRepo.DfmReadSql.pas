@@ -154,7 +154,7 @@ function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.SqlFieldColumn/6 (DRagLint.FieldRepo.DfmReadSql.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.AddTable, DRagLint.FieldRepo.DfmReadSql.FromTables, DRagLint.FieldRepo.DfmReadSql.OriginColumn, DRagLint.FieldRepo.DfmReadSql.TableOfQualifier, DRagLint.FieldRepo.DfmReadSql.UniqueHolder, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.UpperCase/1</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmReadSql.AddTable, DRagLint.FieldRepo.DfmReadSql.FromTables, DRagLint.FieldRepo.DfmReadSql.OriginColumn, DRagLint.FieldRepo.DfmReadSql.TableOfQualifier, DRagLint.FieldRepo.DfmReadSql.UniqueHolder, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Join/2, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: False; True; pTable &lt;&gt; ''</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Complexity: 25 (cyclomatic, outer body), 69 lines (full implementation)</para>

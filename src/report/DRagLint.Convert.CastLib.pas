@@ -183,9 +183,10 @@ function LoadCastLib(const APath: string): TArray<TCastDef>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.ConvertApply.DoConvertApply (DRagLint.CLI.ConvertApply.pas), DRagLint.Convert.CastLib.LoadCastLib (DRagLint.Convert.CastLib.pas)</para>
-/// <para>Calls: Default, DRagLint.Convert.CastLib.ParseCastLibText</para>
+/// <para>Calls: Default, DRagLint.Convert.CastLib.ParseCastLibText, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Convert.CastLib.ParseCastLibText"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseCastLib(const APath: string): TCastLib;

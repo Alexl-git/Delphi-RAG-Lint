@@ -28,7 +28,7 @@ type
   /// usProject = the name in this project; usGroup = the name in the project
   /// group; usEverywhere = the name in every indexed database.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.CLI.DoUsages (DRagLint.CLI.pas) ?, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas) ?, DRagLint.Query.UsageScope.TryParseUsageScope (DRagLint.Query.UsageScope.pas), DRagLint.Query.UsageScope.UsageScopeChoices (DRagLint.Query.UsageScope.pas) (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas) ?, DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas) ?, DRagLint.Query.UsageScope.TryParseUsageScope (DRagLint.Query.UsageScope.pas), DRagLint.Query.UsageScope.UsageScopeChoices (DRagLint.Query.UsageScope.pas) (+7 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsageScope = (usSymbol, usProject, usGroup, usEverywhere);
@@ -40,8 +40,8 @@ type
   /// declaration of that store) or QName is a library target the store records
   /// as refs.external_target (no declaration in a project index).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.CLI.DoUsages (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.UsageScope.BindUsageAt (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Query.UsageScope.BoundUsageRefs (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.Query.UsageScope.DeclBinding (DRagLint.Query.UsageScope.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Server, DRagLint.MCP.Server, DRagLint.Query.UsageScope</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Query.CallView.BindingAt (DRagLint.Query.CallView.pas), [drag-lint]DRagLint.Query.CallView.BindingOf (DRagLint.Query.CallView.pas), [drag-lint]DRagLint.Query.UsageScope.BindUsageAt (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Query.UsageScope.BoundUsageRefs (DRagLint.Query.UsageScope.pas) ?, [drag-lint]DRagLint.Query.UsageScope.DeclBinding (DRagLint.Query.UsageScope.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.QueryVerbs, [drag-lint]DRagLint.LSP.Server, [drag-lint]DRagLint.MCP.Server, [drag-lint]DRagLint.Query.CallView, [drag-lint]DRagLint.Query.UsageScope</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsageBinding = record
@@ -76,7 +76,7 @@ const
 /// <returns>True when AText names a scope. '' is not a scope (False).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: True; False</para>
 /// <para>Mutates: AScope (out)</para>
@@ -90,7 +90,7 @@ function TryParseUsageScope(const AText: string; out AScope: TUsageScope): Boole
 /// <returns>The four words, '|'-separated, in enum order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.LSP.Server.TLSPServer.ApplyUsageSettings (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -111,10 +111,10 @@ function UsageScopeChoices: string;
 /// Uses the index's own binding (refs.symbol_id), the same one the
 /// symbol-scope filter reads, so the cursor's symbol and its usage set agree.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.UsageScope.DeclBinding</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), DRagLint.Query.CallView.BindingAt (DRagLint.Query.CallView.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.UsageScope.DeclBinding, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TUsageBinding); DeclBinding(AIdent, D)</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 30 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 30 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByNameAnyCase"/>
@@ -132,10 +132,11 @@ function BindUsageAt(const AStore: ISymbolStore; const AFile, AIdent: string; AL
 /// <returns>The identifier, or '' when the file, line or column has none.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, System.SysUtils.CharInSet/2</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), DRagLint.Query.GroupCallers.TGroupAsker.ReadPlace (DRagLint.Query.GroupCallers.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt, System.SysUtils.CharInSet/2</para>
 /// <para>Returns: ''; TTypeAtResolver.ExtractTokenAt(Text, Col, PrecedingDot, Lhs)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
 /// <seealso cref="DRagLint.Resolver.TypeAt.TTypeAtResolver.ExtractTokenAt"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
@@ -150,7 +151,7 @@ function IdentifierAtFilePosition(const AFile: string; ALine1, ACol1: Integer): 
 /// declaration -- unbound and other same-named rows are left out.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.LSP.Server.TLSPServer.AddBoundReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas), DRagLint.Query.CallView.AddForeignCallers (DRagLint.Query.CallView.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Query.Callers.UsageRefsForName, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: nil; UsageRefsForName(AStore, QName, ADecls)</para>
 /// <para>Mutates: ADecls (out)</para>
@@ -178,17 +179,17 @@ function BoundUsageRefs(const AStore: ISymbolStore; const ABinding: TUsageBindin
 /// platform; ANote names those nobody has built. Case-insensitive duplicates are dropped.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Query.UsageScope.AddUnique, DRagLint.Query.UsageScope.GroupMemberDb, DRagLint.Query.UsageScope.GroupProjectFiles, DRagLint.Query.UsageScope.UsageScopeExcludesLibraries, DRagLint.Query.UsageScope.WithoutLibraryDbs, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.GetCurrentDir</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.LSP.Server.TLSPServer.ExtraScopeStores (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.UsagesText (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: Default, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.ProjectGroup.GroupProjectFiles, DRagLint.Index.ProjectGroup.ResolveProjectGroup, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Query.UsageScope.AddMissingIndex, DRagLint.Query.UsageScope.AddUnfinishedIndexes, DRagLint.Query.UsageScope.AddUnique, DRagLint.Query.UsageScope.GroupMemberDb, DRagLint.Query.UsageScope.UsageScopeExcludesLibraries, DRagLint.Query.UsageScope.WithoutLibraryDbs, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.GetCurrentDir</para>
 /// <para>Returns: nil</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: ANote (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Index.DbSelect.TDbSelect.Resolve"/>
 /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
+/// <seealso cref="DRagLint.Index.ProjectGroup.GroupProjectFiles"/>
+/// <seealso cref="DRagLint.Index.ProjectGroup.ResolveProjectGroup"/>
 /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
-/// <seealso cref="DRagLint.Query.UsageScope.AddUnique"/>
-/// <seealso cref="DRagLint.Query.UsageScope.GroupMemberDb"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function UsageScopeDbs(AScope: TUsageScope; const AProjectDbs: TArray<string>;
@@ -235,7 +236,7 @@ function UsageScopeExcludesLibraries(AScope: TUsageScope): Boolean;
 /// (a library asked alone is still answered) or none is.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas)</para>
 /// <para>Calls: DRagLint.Query.UsageScope.IsLibraryDbPath</para>
 /// <seealso cref="DRagLint.Query.UsageScope.IsLibraryDbPath"/>
 /// <!-- drag-lint:auto END -->

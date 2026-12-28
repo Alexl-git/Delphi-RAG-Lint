@@ -158,7 +158,9 @@ type
 /// Shared with the fixer (DRagLint.Fix.V167.RCF1), which re-checks it before rewriting.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V167.RCF1.FixPascalStyleResult (DRagLint.Fix.V167.RCF1.pas), DRagLint.V167.RCF1.TRcf1Run.CheckRoutine (DRagLint.V167.RCF1.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: TRegEx.IsMatch(AText, RX_X_OFF, [roIgnoreCase])</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ExtendedSyntaxSwitchedOff(const AText: string): Boolean;

@@ -36,7 +36,7 @@ uses
 /// line to stderr. Reads a chart's two SVG files (never writes); thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas)</para>
-/// <para>Calls: DRagLint.Charts.Render.AddBodyLines, DRagLint.Charts.Render.HasBody, DRagLint.Charts.Render.OutputWarnings, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+/// <para>Calls: DRagLint.Charts.Render.AddBodyLines, DRagLint.Charts.Render.HasBody, DRagLint.Charts.Render.OutputWarnings, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: string.Join(CRLF, Lines.ToArray) + CRLF</para>
 /// <seealso cref="DRagLint.Charts.Render.AddBodyLines"/>
 /// <seealso cref="DRagLint.Charts.Render.HasBody"/>

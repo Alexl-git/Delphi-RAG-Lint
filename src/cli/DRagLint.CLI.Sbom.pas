@@ -49,13 +49,13 @@ interface
 /// errors go to stderr. Read-only for every index.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Sbom.Execute, DRagLint.CLI.Sbom.ParseSbomArgs, DRagLint.CLI.Sbom.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr</para>
+/// <para>Calls: DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.CLI.Sbom.Execute, DRagLint.CLI.Sbom.ParseSbomArgs, DRagLint.CLI.Sbom.Usage, DRagLint.Core.CliError.WriteUnknownOption, DRagLint.Core.CmdArgs.ParamCount, DRagLint.Core.CmdArgs.ParamStr</para>
 /// <para>Returns: CExitUnknownFlag; Usage(LError); CExitOk; if LOpts.Project = '' then Usage('give --project &lt;x.dproj&gt;')</para>
 /// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
 /// <seealso cref="DRagLint.CLI.Sbom.Execute"/>
 /// <seealso cref="DRagLint.CLI.Sbom.ParseSbomArgs"/>
 /// <seealso cref="DRagLint.CLI.Sbom.Usage"/>
-/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteUnknownOption"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunSbomVerb: Integer;

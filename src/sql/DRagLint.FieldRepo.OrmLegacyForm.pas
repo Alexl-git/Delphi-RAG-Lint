@@ -147,12 +147,13 @@ function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLe
 /// are never returned. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions.KeepsForeign (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.FormTokens, DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf, DRagLint.FieldRepo.OrmLegacyForm.LineKey, DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, DRagLint.FieldRepo.OrmLegacyForm.TokenPiece, DRagLint.FieldRepo.OrmLegacyForm.WithoutAutoDoc, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue (+8 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmLegacyForm.FormTokens, DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf, DRagLint.FieldRepo.OrmLegacyForm.LineKey, DRagLint.FieldRepo.OrmLegacyForm.OctetsReadKey, DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm, DRagLint.FieldRepo.OrmLegacyForm.ParamLineKey, DRagLint.FieldRepo.OrmLegacyForm.SetBytesAsValue, DRagLint.FieldRepo.OrmLegacyForm.TokenPiece, DRagLint.FieldRepo.OrmLegacyForm.WithoutAutoDoc, System.Generics.Collections.TDictionary.AddOrSetValue (+13 more)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.FormTokens"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineFormsOf"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.LineKey"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.OctetsReadKey"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.OrmLegacyCompareForm"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmLegacyForm.TokenPiece"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;

@@ -38,7 +38,7 @@ type
   /// <summary>The answer to one chart question.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
   /// <para>Used in units: DRagLint.Charts.Ask</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -62,15 +62,13 @@ type
 /// pArgs.AllowLiveDb is set: the clone-guard override is a process environment variable.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.AnswerIndexLines, DRagLint.Charts.Ask.BundleSlug, DRagLint.Charts.Ask.DotAnswerRows, DRagLint.Charts.Ask.IsEmptyDir, DRagLint.Charts.Ask.LastSegments, DRagLint.Charts.Ask.MetaJson, DRagLint.Charts.Ask.MoveOver, DRagLint.Charts.Ask.RegenerateText, DRagLint.Charts.Ask.ReportCommandText, DRagLint.Charts.Ask.RunEmitter (+21 more)</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 76 lines (full implementation)</para>
-/// <para>Catches: Exception (re-raise)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Charts.Ask.AnswerIndexLines"/>
-/// <seealso cref="DRagLint.Charts.Ask.BundleSlug"/>
-/// <seealso cref="DRagLint.Charts.Ask.DotAnswerRows"/>
-/// <seealso cref="DRagLint.Charts.Ask.IsEmptyDir"/>
-/// <seealso cref="DRagLint.Charts.Ask.LastSegments"/>
+/// <para>Calls: DRagLint.Charts.Ask.DrawAnswer, DRagLint.Charts.Ask.WithLiveDb, DRagLint.Charts.Ask.WithQualifiedTargets, DRagLint.Charts.Question.FindChartQuestion, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Returns: DrawAnswer(Final, Emitter)</para>
+/// <seealso cref="DRagLint.Charts.Ask.DrawAnswer"/>
+/// <seealso cref="DRagLint.Charts.Ask.WithLiveDb"/>
+/// <seealso cref="DRagLint.Charts.Ask.WithQualifiedTargets"/>
+/// <seealso cref="DRagLint.Charts.Question.FindChartQuestion"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
@@ -80,7 +78,7 @@ function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
 /// <returns>pTarget with every character outside A-Z a-z 0-9 replaced by '_'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
 /// <para>Returns: TRegEx.Replace(pTarget, RE_SLUG, '_')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -97,14 +95,14 @@ function BundleSlug(const pTarget: string): string;
 /// PowerShell style of 1.55 and earlier ('-Target "t" -SurfaceCap 40') is still read by
 /// ParseCommandLine and names the same question.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Ask.ReportCommandText.Keep, DRagLint.Charts.ReportHeader.BuildCommandLine, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, System.SysUtils.ExpandFileName</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: Default, DRagLint.Charts.Ask.ReportCommandText.Keep, DRagLint.Charts.Ask.ShownLeaver, DRagLint.Charts.ReportHeader.BuildCommandLine, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: 'COMMAND ' + BuildCommandLine(Shown)</para>
 /// <seealso cref="DRagLint.Charts.Ask.ReportCommandText.Keep"/>
+/// <seealso cref="DRagLint.Charts.Ask.ShownLeaver"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.BuildCommandLine"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Get"/>
 /// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Has"/>
-/// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReportCommandText(const pCmd: TReportCommand): string;
@@ -116,14 +114,14 @@ function ReportCommandText(const pCmd: TReportCommand): string;
 /// counterpart (only when given), --surface-cap, --control and --to, each per the script's lists.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 24 lines (full implementation)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: DRagLint.Charts.Ask.InList, DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Ask.ShownIndex, DRagLint.Charts.Ask.ShownLeaver, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, DRagLint.Charts.ReportHeader.TReportCommand.Get, DRagLint.Charts.ReportHeader.TReportCommand.Has, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 30 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Ask.InList"/>
 /// <seealso cref="DRagLint.Charts.Ask.ReadsCounterpart"/>
+/// <seealso cref="DRagLint.Charts.Ask.ShownIndex"/>
+/// <seealso cref="DRagLint.Charts.Ask.ShownLeaver"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsServerIndex"/>
-/// <seealso cref="DRagLint.Charts.Question.QuestionReadsSqlIndex"/>
-/// <seealso cref="DRagLint.Charts.ReportHeader.TReportCommand.Get"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RegenerateText(const pArgs: TQuestionArgs): string;
@@ -134,11 +132,13 @@ function RegenerateText(const pArgs: TQuestionArgs): string;
 /// question that reads them, then 'INDEX &lt;counterpart&gt; (counterpart)' when given.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: DRagLint.Charts.Ask.ReadsCounterpart, DRagLint.Charts.Ask.ShownIndex, DRagLint.Charts.Question.QuestionReadsServerIndex, DRagLint.Charts.Question.QuestionReadsSqlIndex, System.SysUtils.SameText/2</para>
 /// <seealso cref="DRagLint.Charts.Ask.ReadsCounterpart"/>
+/// <seealso cref="DRagLint.Charts.Ask.ShownIndex"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsServerIndex"/>
 /// <seealso cref="DRagLint.Charts.Question.QuestionReadsSqlIndex"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function AnswerIndexLines(const pArgs: TQuestionArgs): TArray<string>;
@@ -152,8 +152,8 @@ function AnswerIndexLines(const pArgs: TQuestionArgs): TArray<string>;
 /// <returns>'  TARGET ...' lines, then the result rows, then '  ... &lt;not shown&gt;' lines.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Ask.CapHow, DRagLint.Charts.Ask.HtmlDecode, DRagLint.Charts.Ask.Scrub, DRagLint.Charts.Ask.TrimWs, DRagLint.Charts.Ask.UnescapeDataString, DRagLint.Charts.Text.FileNameOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add (+6 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
+/// <para>Calls: Copy, DRagLint.Charts.Ask.CapHow, DRagLint.Charts.Ask.HtmlDecode, DRagLint.Charts.Ask.Scrub, DRagLint.Charts.Ask.TrimWs, DRagLint.Charts.Ask.UnescapeDataString, DRagLint.Charts.Text.FileNameOf, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0 (+6 more)</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Ask.CapHow"/>
 /// <seealso cref="DRagLint.Charts.Ask.HtmlDecode"/>

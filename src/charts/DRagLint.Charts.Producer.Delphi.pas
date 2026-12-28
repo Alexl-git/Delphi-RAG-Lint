@@ -119,10 +119,10 @@ type
     /// <remarks>
     /// Never raises.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: Default, DRagLint.Charts.Ask.AskChartQuestion, DRagLint.Charts.Producer.Delphi.Fail, DRagLint.Charts.Producer.Delphi.Freshness, DRagLint.Charts.Producer.Delphi.InIndexList, DRagLint.Charts.Producer.Delphi.NumArg, DRagLint.Charts.Producer.Delphi.PairedIndexes, DRagLint.Charts.Producer.Delphi.ProjectIndex, DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess, DRagLint.Charts.Producer.Delphi.TDelphiProducer.Refuse (+9 more)</para>
-    /// <para>Returns: Refuse(EXIT_SETUP, Format('unknown question ''%s'' -- one of: %s', [pCommand.Question, string.Join(', ', PortedQuestionIds)])); Fail(E.Code, E.Message); Fail(EXIT_SETUP, Setup); Fail(PRODUCER_EXIT_STALE, 'stale index -- the answer would be short or wrong. Reindex incrementally, then ask again:' + StaleLines); Default(TProduceResult); Fail(ASK_EXIT_REFUSED, E.Message); Fail(EXIT_SETUP, E.Message); Fail(ASK_EXIT_REFUSED, Format('the in-process answer failed (%s: %s)', [E.ClassName, E.Message]))</para>
+    /// <para>Calls: Default, DRagLint.Charts.Ask.AskChartQuestion, DRagLint.Charts.Producer.Delphi.Fail, DRagLint.Charts.Producer.Delphi.Freshness, DRagLint.Charts.Producer.Delphi.InIndexList, DRagLint.Charts.Producer.Delphi.NumArg, DRagLint.Charts.Producer.Delphi.PairedIndexes, DRagLint.Charts.Producer.Delphi.ProjectIndex, DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess, DRagLint.Charts.Producer.Delphi.TDelphiProducer.Refuse (+11 more)</para>
+    /// <para>Returns: Refuse(EXIT_SETUP, Format('unknown question ''%s'' -- one of: %s', [pCommand.Question, string.Join(', ', PortedQuestionIds)])); Fail(E.Code, E.Message); Fail(EXIT_SETUP, Setup); Fail(PRODUCER_EXIT_STALE, 'stale index -- the answer would be short or wrong. Reindex incrementally, then ask again:' + StaleLines); Default(TProduceResult); Fail(ASK_EXIT_REFUSED, E.Message)</para>
     /// <para>Implements: DRagLint.Charts.Producer.IReportProducer.Produce</para>
-    /// <para>Complexity: 18 (cyclomatic, outer body), 95 lines (full implementation)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 96 lines (full implementation)</para>
     /// <para>Reads: FOutRoot, FAllowLiveDb   Writes: FLast</para>
     /// <para>Catches: EChartsIndex (swallowed); EChartsQuestion (swallowed); EChartsTool (swallowed); EReportPairStop (swallowed); Exception (swallowed)</para>
     /// <para>Touches: file system</para>
@@ -139,15 +139,15 @@ type
     /// 'Delphi in-process failed (&lt;class&gt;: &lt;message&gt;)'; before any call, the registered ids.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Charts.Question.PortedQuestionIds</para>
+    /// <para>Calls: DRagLint.Charts.Question.PortedQuestionIds, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: if FLast &lt;&gt; '' then FLast</para>
     /// <para>Implements: DRagLint.Charts.Producer.IReportProducer.Describe</para>
     /// <para>Reads: FLast</para>
     /// <seealso cref="DRagLint.Charts.Question.PortedQuestionIds"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <seealso cref="DRagLint.Charts.Producer.Delphi.TDelphiProducer.AnswersInProcess"/>
     /// <seealso cref="DRagLint.Charts.Producer.Delphi.TDelphiProducer.Create"/>
     /// <seealso cref="DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce"/>
-    /// <seealso cref="DRagLint.Charts.Producer.Delphi.TDelphiProducer.Refuse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Describe: string;

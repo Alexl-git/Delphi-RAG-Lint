@@ -50,7 +50,7 @@ interface
 /// Truncates sub-second precision downwards, which is what
 /// `SecondsBetween` does on the writer's side and what the stored stamps show.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.VerifyEdit.UnitsTheIndexMissed (DRagLint.CLI.VerifyEdit.pas), DRagLint.Core.FileTime.FileMTimeUnix (DRagLint.Core.FileTime.pas)</para>
+/// <para>Called from: DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.VerifyEdit.UnitsTheIndexMissed (DRagLint.CLI.VerifyEdit.pas), DRagLint.Core.FileTime.FileMTimeUnix (DRagLint.Core.FileTime.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.EditedSinceIndexed (DRagLint.Lint.UsesAudit.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeAndSize</para>
 /// <para>Returns: TryGetFileMTimeAndSize(APath, AMTimeUnix, Size)</para>
 /// <seealso cref="DRagLint.Core.FileTime.TryGetFileMTimeAndSize"/>
@@ -67,7 +67,7 @@ function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolea
 /// v170 FIXDOC: the freshness sweep compares the recorded size too, because a rewrite in the same second
 /// the index stamped the file keeps the unix-second mtime.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.FileTime.TryGetFileMTimeUnix (DRagLint.Core.FileTime.pas), DRagLint.Index.Freshness.StampState (DRagLint.Index.Freshness.pas)</para>
+/// <para>Called from: DRagLint.Core.FileTime.TryGetFileMTimeUnix (DRagLint.Core.FileTime.pas), DRagLint.Doc.GitSince.THgDays.DayOf (DRagLint.Doc.GitSince.pas), DRagLint.Index.Freshness.StampState (DRagLint.Index.Freshness.pas), DRagLint.Report.RoutineHistory.THoverStore.LineOf (DRagLint.Report.RoutineHistory.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFile, GetFileAttributesEx, Int64, PChar</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pMTimeUnix (out), pSize (out)</para>
@@ -92,7 +92,7 @@ function TryGetFileMTimeAndSize(const pPath: string; out pMTimeUnix, pSize: Int6
 /// TryGetFileMTimeUnix. Never raises for a missing or unreadable folder.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Index.Freshness.SweepStampStates (DRagLint.Index.Freshness.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFileEx, FindNextFile, Int64, PChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues (+12 more)</para>
+/// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFileEx, FindNextFile, Int64, PChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues (+15 more)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 70 lines (full implementation)</para>
 /// <para>Mutates: pFound (out), pMTimes (out), pSizes (out)</para>
 /// <seealso cref="DRagLint.Core.FileTime.FileTimeToUnix"/>
@@ -113,7 +113,7 @@ function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integ
 /// every stamp written by the indexer and every `Z` log line was +1 h (lane 140-cli DST;
 /// pinned by DLTester DLT.T4cs3.IndexUtcStamps). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas), DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas), DRagLint.Core.UsageLog.RecordUsage (DRagLint.Core.UsageLog.pas), DRagLint.Project.ContextFile.SaveProjectContext (DRagLint.Project.ContextFile.pas)</para>
 /// <para>Calls: GetSystemTime, System.SysUtils.SystemTimeToDateTime</para>
 /// <para>Returns: SystemTimeToDateTime(ST)</para>
 /// <seealso cref="System.SysUtils.SystemTimeToDateTime"/>
@@ -129,7 +129,7 @@ function NowUtc: TDateTime;
 /// RTL's Now printed started HH:MM one hour ahead of the real clock for the whole day (1.41 DST-LOGSTAMP;
 /// pinned by DLTester DLT.T4fs6.Cli141Followups). Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.Stage (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas) (+1 more)</para>
 /// <para>Calls: GetSystemTime, System.SysUtils.Now, System.SysUtils.SystemTimeToDateTime, SystemTimeToTzSpecificLocalTime</para>
 /// <para>Returns: if SystemTimeToTzSpecificLocalTime(nil, UtcST, LocalST) then SystemTimeToDateTime(LocalST)</para>
 /// <seealso cref="System.SysUtils.Now"/>
@@ -143,7 +143,7 @@ function NowLocal: TDateTime;
 /// <remarks>
 /// Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CommitIndexerFingerprint (DRagLint.CLI.pas), DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.OpenInObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas), DRagLint.CLI.RefreshProjectFindingsCore (DRagLint.CLI.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.CLI.Export.DoImportLog (DRagLint.CLI.Export.pas), DRagLint.CLI.Export.OpenInObsidian (DRagLint.CLI.Export.pas), DRagLint.CLI.IndexRun.CommitIndexerFingerprint (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.FinishLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.RefreshProjectFindingsCore (DRagLint.CLI.IndexRun.pas) (+8 more)</para>
 /// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, GetSystemTimeAsFileTime</para>
 /// <para>Returns: FileTimeToUnix(Stamp)</para>
 /// <seealso cref="DRagLint.Core.FileTime.FileTimeToUnix"/>
@@ -160,7 +160,7 @@ function NowUnixUtc: Int64;
 /// TDateTime, which is ambiguous for the repeated hour at DST end (stored +3600 s). This reads the
 /// UTC FILETIME and never touches a time zone.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.FileStampIsCurrent (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.FileStampIsCurrent (DRagLint.Convert.Apply.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas), DRagLint.FormsMap.LoadDfmPropsView (DRagLint.FormsMap.pas) (+13 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.FileStampIsCurrent (DRagLint.CLI.CycleFix.pas), DRagLint.Convert.Apply.FileStampIsCurrent (DRagLint.Convert.Apply.pas), DRagLint.Core.Indexer.TIndexer.AdmitFile (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RereadEditedFiles (DRagLint.Core.Indexer.pas), DRagLint.FormsMap.Dfm.TFormDfmTree.LoadFromIndexOrFile (DRagLint.FormsMap.Dfm.pas) (+12 more)</para>
 /// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeUnix, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.Core.FileTime.TryGetFileMTimeUnix"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
@@ -186,7 +186,7 @@ function FileMTimeUnix(const APath: string): Int64;
 /// in DRagLint.Analysis.PurityStage (resolver surface), because it decides only WHEN the stage
 /// runs whole, never what it writes.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RunPurityStage (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.RunPurityStage (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Calls: DRagLint.Core.FileTime.LibraryDbStamp.FileStamp, DRagLint.Core.FileTime.LibraryDbStamp.WalStamp, FileExists, FindClose, FindFirst, Format, FormatDateTime, IntToStr, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(pLibPath) + '|' + FileStamp(pLibPath) + '|' + WalStamp(pLibPath + '-wal')</para>
 /// <para>Catches: EStreamError (swallowed)</para>

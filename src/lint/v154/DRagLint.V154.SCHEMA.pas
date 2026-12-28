@@ -49,8 +49,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Lint.SchemaRules.RunLocalNaming, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckFieldUse, DRagLint.V154.SCHEMA.Support.CheckUnit, DRagLint.V154.SCHEMA.Support.FactsOf, DRagLint.V154.SCHEMA.Support.MayUseFields, DRagLint.V154.SqlText.TSqlTextScan.Create</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 22 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Lint.SchemaRules.RunLocalNaming, DRagLint.Lint.SchemaRules.SchemaRepositoryOf, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V154.SCHEMA.Support.CheckFieldUse, DRagLint.V154.SCHEMA.Support.CheckUnit, DRagLint.V154.SCHEMA.Support.FactsOf, DRagLint.V154.SCHEMA.Support.MayUseFields, DRagLint.V154.SCHEMA.WantsFieldRules, DRagLint.V154.SqlText.TSqlTextScan.Create</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.SchemaRules.RunLocalNaming"/>
     /// <seealso cref="DRagLint.Lint.SchemaRules.SchemaRepositoryOf"/>

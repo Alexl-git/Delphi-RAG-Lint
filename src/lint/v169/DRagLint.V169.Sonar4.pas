@@ -44,8 +44,8 @@ type
   /// <remarks>
   /// Stateless; class methods only. Thread-safe as long as the stores passed in are.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V169.Sonar4.TV169Sonar4Rules.CheckProject (DRagLint.V169.Sonar4.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V169.Sonar4</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.V169.Sonar4.TV169Sonar4Rules.CheckProject (DRagLint.V169.Sonar4.pas), DRagLint.V210.SecretFiles.TV210SecretFilesRules.CheckProject (DRagLint.V210.SecretFiles.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.V169.Sonar4, DRagLint.V210.SecretFiles</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSonar4Checks = class

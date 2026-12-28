@@ -17,7 +17,9 @@ uses
 /// It uses DLLookupLayerIntf (DL_LOOKUP_LAYER_UNIT), which PlanLookupLayer writes beside it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: string.Join(EOL, CLIENT_UNIT_LINES) + EOL</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function Orm3LookupClientUnit(const pOptions: TLookupLayerOptions): string;

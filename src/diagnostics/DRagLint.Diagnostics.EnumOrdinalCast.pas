@@ -46,8 +46,8 @@ type
   /// Stateless; thread-safe as far as TAstParseCache is. Called from
   /// DoLint and DoLintAll behind LintRuleWants(rule, ['enum-ordinal-cast']).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TEnumOrdinalCastChecker = class
@@ -65,8 +65,8 @@ type
     /// <remarks>
     /// Never raises on an unparsable file (empty result).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: BareLower, CaseHasLiteralLabel, CaseSelector, Copy, CountImplicitOrdinals, DeclTextOf, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Diagnostics.EnumOrdinalCast.TEnumOrdinalCastChecker.Check.CollectDecls, DRagLint.Diagnostics.EnumOrdinalCast.TEnumOrdinalCastChecker.Check.Visit (+29 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: BareLower, CaseHasLiteralLabel, CaseSelector, Copy, CountImplicitOrdinals, DeclTextOf, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Diagnostics.EnumOrdinalCast.TEnumOrdinalCastChecker.Check.CollectDecls, DRagLint.Diagnostics.EnumOrdinalCast.TEnumOrdinalCastChecker.Check.Visit (+30 more)</para>
     /// <para>Returns: nil; Findings.ToArray</para>
     /// <para>Catches: EEncodingError (swallowed); EInOutError (swallowed); EStreamError (swallowed)</para>
     /// <para>Directives: static</para>
@@ -223,7 +223,7 @@ var
     Result:= '';
     try
       Lines:= TSourceFile.ReadAllLines(AStore.GetFilePath(AEnum.FileId), TEncoding.ANSI);
-    except  // dl:ok try-except-swallowed@57ce -- an unreadable declaring file only means the pin cannot be proven: the enum counts as unpinned
+    except  // an unreadable declaring file only means the pin cannot be proven: the enum counts as unpinned
       on EInOutError do Exit;
       on EStreamError do Exit;
       on EEncodingError do Exit;

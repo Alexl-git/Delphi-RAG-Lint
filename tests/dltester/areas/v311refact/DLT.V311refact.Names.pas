@@ -160,6 +160,8 @@ begin
   var Both: TNameRegEx:= TNameRegEx.Create(PATTERN);
   Assert.AreEqual('Kaese', Both.Match(PLAIN).Value);
   Assert.AreEqual('K'#$00E4'se', Both.Match(WIDE).Value, 'one instance, both kinds of text');
+  Assert.IsTrue(TNameRegEx.IsMatch('MS '#$30B4#$30B7, '[^\x20-\x7E]'), 'a pattern that asks for characters outside ASCII');
+  Assert.IsTrue(TNameRegEx.IsMatch('Open'#$2026, '[.\x{2026}]\z'), 'a sign by its code, right after a name');
 end;
 
 { The first line of a source that checks names on its own; '' when there is none. }

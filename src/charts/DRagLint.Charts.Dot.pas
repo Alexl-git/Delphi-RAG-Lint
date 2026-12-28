@@ -30,8 +30,8 @@ type
   /// <summary>dot.exe failed, could not be given a usable path, or a cluster row is empty.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Dot</para>
+  /// <para>Used by: DRagLint.Charts.Dot.AddRowCluster (DRagLint.Charts.Dot.pas), DRagLint.Charts.Dot.DotRun (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.KnowledgeMap.Emit (DRagLint.Charts.Q.KnowledgeMap.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.KnowledgeMap</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EChartsDot = class(Exception);
@@ -41,7 +41,7 @@ type
   /// A row with a blank Href is a NOTE row: no HREF, no TITLE, no line, but it keeps
   /// its port. Line is TEXT because the PS prints `:$($r.Line)` -- a $null line prints ':'.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Dot.NoteRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas) (+55 more)</para>
+  /// <para>Used by: DRagLint.Charts.Dot.NoteRow (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas) (+56 more)</para>
   /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassSurface, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.ContainerMap, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles, DRagLint.Charts.Q.DataModuleMap, DRagLint.Charts.Q.Effects (+17 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -65,7 +65,7 @@ type
     /// <returns>The row.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.FactRow (DRagLint.Charts.Q.ContainerMap.pas) (+21 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.NewRow (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.FactRow (DRagLint.Charts.Q.ContainerMap.pas) (+22 more)</para>
     /// <para>Calls: System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.IntToStr"/>
@@ -117,7 +117,7 @@ type
   /// <summary>The files one dot layout run wrote, and the anchor count of its SVG.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Dot.pas) ?, declaration (DRagLint.Charts.Question.pas) ?, DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Dot.pas) ?, declaration (DRagLint.Charts.Question.pas) ?, DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) ?</para>
   /// <para>Used in units: DRagLint.Charts.Dot, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Question, DRagLint.CLI.GraphRender</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -142,7 +142,7 @@ type
 /// <remarks>
 /// Port of New-NoteRow (Emit-Common.ps1:780).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.AddCluster (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddNotes (DRagLint.Charts.Q.ContainerMap.pas) (+29 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.AddCluster (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.ContainerMap.TContainerMap.AddNotes (DRagLint.Charts.Q.ContainerMap.pas) (+30 more)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TDotRow)</para>
 /// <para>Effect-free (proven)</para>
@@ -160,7 +160,7 @@ function NoteRow(const pText: string): TDotRow;
 /// Port of Add-DisclosureRow (Emit-Common.ps1:771). PS trap closed: blank is
 /// IsNullOrWhiteSpace (Char.IsWhiteSpace), not Delphi Trim.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Architecture.FocusTable (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.FocusLabel (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas) (+18 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Architecture.FocusTable (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.FocusLabel (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.CrossesBoundary.Emit (DRagLint.Charts.Q.CrossesBoundary.pas) (+19 more)</para>
 /// <para>Calls: DRagLint.Charts.Dot.IsBlank, DRagLint.Charts.Text.XmlText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringHelper.Replace/2</para>
 /// <seealso cref="DRagLint.Charts.Dot.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Text.XmlText"/>
@@ -216,8 +216,9 @@ function AddRowCluster(pSb: TStringBuilder; const pCid, pNid, pTitle, pSubtitle:
 /// dot itself from the caller's $Dot; here the caller resolves it and passes the path.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.DotMessages, DRagLint.Charts.Dot.Quoted, DRagLint.Charts.Process.RunCapture, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.FileExists, System.SysUtils.SysErrorMessage</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotMessages, DRagLint.Charts.Dot.Quoted, DRagLint.Charts.Process.RunCapture, GetLastError, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.FileExists, System.SysUtils.SysErrorMessage, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: DotMessages(Run)</para>
+/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.DotMessages"/>
 /// <seealso cref="DRagLint.Charts.Dot.Quoted"/>
 /// <seealso cref="DRagLint.Charts.Process.RunCapture"/>
@@ -254,16 +255,17 @@ function FittingBaseName(const pOutDir, pBase: string): string;  // dl:ok unused
 /// that was drawn. A layout no candidate narrows, and every layout up to the budget, keeps its bytes. Every dot.exe
 /// run here goes through the persistent font cache (UseDotFontCache, called first; same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) (+39 more)</para>
-/// <para>Calls: DRagLint.Charts.Dot.DotRun, DRagLint.Charts.Dot.FlippedRankDir, DRagLint.Charts.Dot.IsTopDown, DRagLint.Charts.Dot.MeasureLayout, DRagLint.Charts.Dot.Skew, DRagLint.Charts.Dot.StaggeredFanOuts, DRagLint.Charts.Dot.SvgSize, DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Charts.Dot.WithGraphAttr, System.Math.Ceil/1, System.Math.Min/2, System.SysUtils.ForceDirectories, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Replace/2</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 55 lines (full implementation)</para>
+/// <para>Called from: DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas) (+40 more)</para>
+/// <para>Calls: Default, DRagLint.Charts.Dot.DotRun, DRagLint.Charts.Dot.FittingBaseName, DRagLint.Charts.Dot.FlippedRankDir, DRagLint.Charts.Dot.IsTopDown, DRagLint.Charts.Dot.MeasureLayout, DRagLint.Charts.Dot.Skew, DRagLint.Charts.Dot.StaggeredFanOuts, DRagLint.Charts.Dot.SvgSize, DRagLint.Charts.Dot.UseDotFontCache (+8 more)</para>
+/// <para>Returns: Default(TDotLayout)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 69 lines (full implementation)</para>
 /// <para>Mutates: pMessages (out)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.DotRun"/>
+/// <seealso cref="DRagLint.Charts.Dot.FittingBaseName"/>
 /// <seealso cref="DRagLint.Charts.Dot.FlippedRankDir"/>
 /// <seealso cref="DRagLint.Charts.Dot.IsTopDown"/>
 /// <seealso cref="DRagLint.Charts.Dot.MeasureLayout"/>
-/// <seealso cref="DRagLint.Charts.Dot.Skew"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
@@ -283,7 +285,7 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.WithMinlen, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: DRagLint.Charts.Dot.WithMinlen, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: pDot; string.Join(#10, Lines)</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 93 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Dot.WithMinlen"/>
@@ -330,7 +332,6 @@ function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: str
 /// <para>Called from: DRagLint.Charts.Dot.DotLayout (DRagLint.Charts.Dot.pas), DRagLint.Site.Chart.RenderSiteCharts (DRagLint.Site.Chart.pas)</para>
 /// <para>Calls: DRagLint.Charts.Dot.DotFontConfigText, DRagLint.Charts.Dot.DotShipsFontconfig, DRagLint.Charts.Dot.SystemFontDirs, DRagLint.Charts.Dot.WriteFontConf, PChar, SetEnvironmentVariable, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2</para>
 /// <para>Returns: True; False</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.DotFontConfigText"/>
 /// <seealso cref="DRagLint.Charts.Dot.DotShipsFontconfig"/>
 /// <seealso cref="DRagLint.Charts.Dot.SystemFontDirs"/>

@@ -62,14 +62,14 @@ const
 /// and its type may be reported -- the documented false-positive shape.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile, DRagLint.Lint.UnusedEnumValue.DeclaredTypeName, DRagLint.Lint.UnusedEnumValue.IsOrdinalFiller, Format, SameText, System.Generics.Collections.TDictionary.Add (+13 more)</para>
+/// <para>Calls: DeclaredTypeName, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.UnusedEnumValue.ArrayIndexText, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.EnumOfSignature, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.NameRangeMembers, DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report (+39 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 143 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 315 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Model.TLintFinding.SortByLocation"/>
-/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.Report"/>
-/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.ScanFile"/>
+/// <seealso cref="DRagLint.Lint.UnusedEnumValue.ArrayIndexText"/>
+/// <seealso cref="DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding>;
@@ -83,8 +83,9 @@ function CollectUnusedEnumValue(const AStore: ISymbolStore): TArray<TLintFinding
 /// Shared by unused-enum-value and enum-ordinal-persisted (DUPCODE-LEGACY, 1.41):
 /// both match a typed symbol to an enum type by this name. Pure string function.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue (DRagLint.Lint.UnusedEnumValue.pas)</para>
+/// <para>Called from: DRagLint.Lint.EnumOrdinalPersisted.CollectEnumOrdinalPersisted (DRagLint.Lint.EnumOrdinalPersisted.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.BindSetTypes (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.CollectUnusedEnumValue.EnumOfSignature (DRagLint.Lint.UnusedEnumValue.pas), DRagLint.Lint.UnusedEnumValue.SetElementName (DRagLint.Lint.UnusedEnumValue.pas)</para>
 /// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2, System.SysUtils.LastDelimiter, System.SysUtils.TrimLeft</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.TrimLeft"/>

@@ -331,7 +331,7 @@ begin
       TFile.WriteAllText(Tmp, Root.ToJSON, TEncoding.UTF8);
       System.SysUtils.DeleteFile(pCacheFile);  // an absent entry is the normal case; the move below reports a real failure
       TFile.Move(Tmp, pCacheFile);  // two gate runs racing: the later rename wins; either entry is valid for its own fingerprint
-    except  // dl:ok try-except-swallowed@065c -- REVIEWED 2026-12-21 best effort by contract: a cache that cannot be written is only a later miss, the gate still builds
+    except  // a cache that cannot be written is only a later miss, the gate still builds
       on EInOutError do Exit;
     end;
   finally

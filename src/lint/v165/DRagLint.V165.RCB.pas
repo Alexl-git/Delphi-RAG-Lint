@@ -88,6 +88,7 @@ type
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckDfm"/>
     /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckFile"/>
+    /// <seealso cref="DRagLint.V165.RCB.TV165RCBRules.CheckRawBytes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -98,7 +99,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCB.TRcbChecks.Check, DRagLint.V165.RCB.TV165RCBRules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
-    /// <para>Returns: nil; TRcbChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, ACtx.Store, ACtx.LibStore, LCfg, LCtor)</para>
+    /// <para>Returns: nil; TRcbChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, ACtx.Store, ACtx.LibStore, ACtx.FileId, LCfg, LCtor)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V165.RCB.TRcbChecks.Check"/>

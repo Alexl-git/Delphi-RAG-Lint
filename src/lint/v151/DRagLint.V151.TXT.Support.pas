@@ -38,8 +38,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Returns: (Length(ABytes) &gt;= 4) and (ABytes[0] = $54) and (ABytes[1] = $50)</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.IsBinaryForm</para>
+/// <para>Returns: IsBinaryForm(ABytes)</para>
+/// <seealso cref="DRagLint.V151.TXT.Support.IsBinaryForm"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TxtIsBinaryDfm(const ABytes: TBytes): Boolean;
@@ -53,13 +54,13 @@ function TxtIsBinaryDfm(const ABytes: TBytes): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.DecodeAt, DRagLint.V151.TXT.Support.IsBidi, DRagLint.V151.TXT.Support.IsControl, DRagLint.V151.TXT.Support.IsInvisible, DRagLint.V151.TXT.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
-/// <para>Complexity: 19 (cyclomatic, outer body), 59 lines (full implementation)</para>
+/// <para>Calls: DRagLint.V151.TXT.Support.DecodeAt, DRagLint.V151.TXT.Support.IsBidi, DRagLint.V151.TXT.Support.IsBinaryForm, DRagLint.V151.TXT.Support.IsControl, DRagLint.V151.TXT.Support.IsHalfOfLetter, DRagLint.V151.TXT.Support.IsInvisible, DRagLint.V151.TXT.Support.MakeFinding, System.Generics.Collections.TList.Add, System.SysUtils.Format/2</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 60 lines (full implementation)</para>
 /// <seealso cref="DRagLint.V151.TXT.Support.DecodeAt"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsBidi"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.IsBinaryForm"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.IsControl"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.IsInvisible"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.IsHalfOfLetter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TxtScanChars(const AUtf8: TBytes; AHadUtf8Bom: Boolean; const AFilePath: string;
@@ -87,13 +88,13 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: Copy, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.StartsSqlWord, DRagLint.V151.TXT.Support.TodoContinuesProse (+10 more)</para>
-/// <para>Complexity: 109 (cyclomatic, outer body), 225 lines (full implementation)</para>
+/// <para>Calls: Copy, DRagLint.Diagnostics.ParseCache.TAstParseCache.InactiveText, DRagLint.V151.TXT.Support.CodeLocationOutsideDialog, DRagLint.V151.TXT.Support.DiagnosticAssignment, DRagLint.V151.TXT.Support.ExcludedCallee, DRagLint.V151.TXT.Support.FlushStatement, DRagLint.V151.TXT.Support.HardstrUnitExempt, DRagLint.V151.TXT.Support.IsHumanText, DRagLint.V151.TXT.Support.IsIdChar, DRagLint.V151.TXT.Support.IsIdStart (+14 more)</para>
+/// <para>Complexity: 115 (cyclomatic, outer body), 230 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.InactiveText"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.CodeLocationOutsideDialog"/>
+/// <seealso cref="DRagLint.V151.TXT.Support.DiagnosticAssignment"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.ExcludedCallee"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.FlushStatement"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.IsHumanText"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.IsIdChar"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 /// <param name="AMessageExceptions">2.3 owner ruling: the hardcoded-string.message-exceptions rule param, a comma list of exception classes whose text is shown to users; a raise of one stays FLAGGED even when it descends from a programmer-error class. Empty by default.</param>
@@ -113,14 +114,14 @@ procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Bo
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
-/// <para>Calls: DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, System.Generics.Collections.TList.Add, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.V151.TXT.Support.FindTemplate, DRagLint.V151.TXT.Support.HeaderOptionIsText, DRagLint.V151.TXT.Support.HeaderOptionPath, DRagLint.V151.TXT.Support.MakeFinding, DRagLint.V151.TXT.Support.SplitTrimmedLines, System.Generics.Collections.TList.Add, System.SysUtils.ExtractFileName, System.SysUtils.Format/2</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.FindTemplate"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionIsText"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.HeaderOptionPath"/>
 /// <seealso cref="DRagLint.V151.TXT.Support.MakeFinding"/>
-/// <seealso cref="DRagLint.V151.TXT.Support.SplitTrimmedLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: string; AOut: TList<TLintFinding>);

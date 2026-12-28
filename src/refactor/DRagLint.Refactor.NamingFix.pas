@@ -95,8 +95,8 @@ type
   /// Status and, for type-name-prefix only (its prefix follows the resolved symbol's
   /// kind), Candidates.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.MultiProjectRename.FindTarget (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.ShadowReason (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.NamingFix.BuildNamingTargets (DRagLint.Refactor.NamingFix.pas) (+8 more)</para>
-  /// <para>Used in units: DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.CLI.LintRun.FixPossibleCommand (DRagLint.CLI.LintRun.pas) ?, DRagLint.Refactor.MultiProjectRename.FindTarget (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.ShadowReason (DRagLint.Refactor.MultiProjectRename.pas) ?, DRagLint.Refactor.NamingFix.BuildNamingTargets (DRagLint.Refactor.NamingFix.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TNamingTarget = record
@@ -129,7 +129,7 @@ type
 /// DLTester DLT.T2g1.NamingAutofix, DLTester DLT.T2g1.NamingPrefixAutofix, DLTester DLT.T2c2.ConstCasingWordFix
 /// and DLTester DLT.T2g1.NamingFixStalePosition.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FixPossibleCommand (DRagLint.CLI.LintRun.pas), DRagLint.Refactor.MultiProjectRename.OpenOwners (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.NamingFix.DeclaredInFile, DRagLint.Refactor.NamingFix.NamingCandidates, DRagLint.Refactor.NamingFix.ReadIdentifierAt, DRagLint.Refactor.NamingFix.ResolveAccessor, DRagLint.Refactor.NamingFix.ResolveSymbolAt, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 70 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>
@@ -195,15 +195,15 @@ function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget
 /// by run_autofix_apply_accounting.ps1 and the naming autofix suites.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+14 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos (+19 more)</para>
 /// <para>Returns: nil; Edits.ToArray</para>
 /// <para>Complexity: 26 (cyclomatic, outer body), 223 lines (full implementation)</para>
 /// <para>Mutates: ASkipped (out), ARefusal (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FindingLine"/>
-/// <seealso cref="DRagLint.Refactor.NamingFix.LocalFieldPrefixReason"/>
-/// <seealso cref="DRagLint.Refactor.NamingFix.ParamContractReason"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
@@ -276,7 +276,7 @@ function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<I
 /// tsReady target FreeCandidates, then BuildTargetEdits with the FIRST free
 /// candidate; a tsStalePosition target increments AStaleCount.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Refactor.NamingFix.BuildNamingTargets, DRagLint.Refactor.NamingFix.BuildTargetEdits, DRagLint.Refactor.NamingFix.FreeCandidates, System.SysUtils.SameText/2</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Catches: Exception (empty)</para>
@@ -299,7 +299,7 @@ function BuildNamingFixEdits(const AStore: ISymbolStore; const ALibraries: TArra
 /// <returns>The text of the span, or '' when the file or span is not there.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.NamingFixIdentifier (DRagLint.CLI.pas), DRagLint.Refactor.NamingFix.BuildNamingTargets (DRagLint.Refactor.NamingFix.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.NamingFixIdentifier (DRagLint.CLI.LintRun.pas), DRagLint.Refactor.NamingFix.BuildNamingTargets (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Copy, DRagLint.Refactor.NamingFix.FindingLine, System.Math.Min/2</para>
 /// <para>Returns: ''; Copy(LnText, CharCol, Len)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FindingLine"/>
