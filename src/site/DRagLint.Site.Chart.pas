@@ -103,7 +103,7 @@ function SiteChartDot(const pChart: TSiteChart): string;
 /// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, System.Math.Min/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimRight/0, System.Threading.TThreadPool.Create/0, System.Threading.TThreadPool.SetMaxWorkerThreads, System.Threading.TThreadPool.SetMinWorkerThreads</para>
+/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, System.Math.Min/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Replace/2 (+6 more)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.UseDotFontCache"/>
 /// <seealso cref="DRagLint.Site.Chart.RunBatch"/>

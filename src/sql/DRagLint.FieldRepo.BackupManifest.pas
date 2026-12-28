@@ -100,13 +100,13 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.EntriesOf (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas), DRagLint.CLI.RepoRegen.SwapRuleHolds (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.BackupManifest.AddToBackupManifest (DRagLint.FieldRepo.BackupManifest.pas), DRagLint.FieldRepo.BackupManifest.PurgeBackups (DRagLint.FieldRepo.BackupManifest.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.BackupManifest.Malformed, DRagLint.FieldRepo.BackupManifest.ReadEntry, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, TJSONArray, TJSONObject</para>
+/// <para>Calls: DRagLint.FieldRepo.BackupManifest.Malformed, DRagLint.FieldRepo.BackupManifest.ReadEntry, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, System.SysUtils.Exception.CreateFmt, TJSONArray, TJSONObject</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.Malformed"/>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadEntry"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadBackupManifest(const pManifest: string): TArray<TFrBackupEntry>;

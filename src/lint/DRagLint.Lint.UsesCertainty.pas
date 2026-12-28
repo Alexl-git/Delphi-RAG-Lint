@@ -741,7 +741,7 @@ begin
   Result:= (Length(Hits) > 0) and (Hits[0].Kind in MEMBER_KINDS);
 end;
 
-function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
+function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@e1c6 -- INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
   Result:= AFinding;

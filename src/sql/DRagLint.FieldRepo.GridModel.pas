@@ -251,10 +251,11 @@ function FrUnboundKindFromName(const pText: string): TFrUnboundKind;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridModel.SaveGridView (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridReadPlan.CellsOf (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.IsEventPart, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.IsEventPart, System.SysUtils.Exception.CreateFmt, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: string.Join(sLineBreak, VLines)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.IsEventPart"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
@@ -286,10 +287,11 @@ function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.MergedView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.ReadColumn, DRagLint.FieldRepo.GridModel.RequireGridSchema, System.Classes.TStrings.SetTextStr</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.ReadColumn, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.Sql.WideBind.BindText, System.Classes.TStrings.SetTextStr</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.HasPlacement"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.ReadColumn"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
+/// <seealso cref="DRagLint.Sql.WideBind.BindText"/>
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -308,7 +310,7 @@ function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: strin
 /// cells are written too: ROW_INDEX / COL_INDEX only for a column with a ContainerName, else NULL.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewColumns, DRagLint.FieldRepo.GridModel.EncodeColumnEvents, DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.GridModel.WritePlacement, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewColumns, DRagLint.FieldRepo.GridModel.EncodeColumnEvents, DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridModel.HasPlacement, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.GridModel.WritePlacement, DRagLint.Sql.WideBind.ExecWide/3, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.CheckViewColumns"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.EncodeColumnEvents"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrViewClassName"/>
@@ -327,9 +329,10 @@ procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanView (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.RequireGridSchema</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindFromName, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.Sql.WideBind.OpenWide</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindFromName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TArray<TFrUnboundEntry>;
@@ -345,7 +348,7 @@ function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TAr
 /// appends the row (repository order = rowid order).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindName, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.Kinds.FrKindCodeKnown, DRagLint.FieldRepo.Kinds.FrKindFromCode, DRagLint.FieldRepo.Kinds.FrKindToCode, System.SysUtils.Exception.CreateFmt, System.Variants.VarIsEmpty, System.Variants.VarIsNull</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.FrUnboundKindName, DRagLint.FieldRepo.GridModel.RequireGridSchema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.FieldRepo.Kinds.FrKindCodeKnown, DRagLint.FieldRepo.Kinds.FrKindFromCode, DRagLint.FieldRepo.Kinds.FrKindToCode, DRagLint.Sql.WideBind.ScalarWide, System.SysUtils.Exception.CreateFmt, System.Variants.VarIsEmpty, System.Variants.VarIsNull</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrUnboundKindName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.RequireGridSchema"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.TextOrNull"/>
@@ -380,9 +383,10 @@ function FrBandContainerName(pBandIndex: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.MergedContainers (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanContainers (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridWrite.LoadGridWriteContainers (DRagLint.FieldRepo.GridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.ReadContainer, DRagLint.FieldRepo.GridModel.RequireSlice2Schema, System.Classes.TStrings.SetTextStr</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.ReadContainer, DRagLint.FieldRepo.GridModel.RequireSlice2Schema, DRagLint.Sql.WideBind.BindText, System.Classes.TStrings.SetTextStr</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.ReadContainer"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.RequireSlice2Schema"/>
+/// <seealso cref="DRagLint.Sql.WideBind.BindText"/>
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -399,11 +403,12 @@ function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: st
 /// Rows of other views are not touched. An empty pContainers deletes the view's rows.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.ApplyGridRead (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewContainers, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireSlice2Schema, DRagLint.FieldRepo.GridModel.TextOrNull</para>
+/// <para>Calls: DRagLint.FieldRepo.GridModel.CheckViewContainers, DRagLint.FieldRepo.GridModel.IntOrNull, DRagLint.FieldRepo.GridModel.RequireSlice2Schema, DRagLint.FieldRepo.GridModel.TextOrNull, DRagLint.Sql.WideBind.ExecWide/3</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.CheckViewContainers"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.IntOrNull"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.RequireSlice2Schema"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.TextOrNull"/>
+/// <seealso cref="DRagLint.Sql.WideBind.ExecWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: string;

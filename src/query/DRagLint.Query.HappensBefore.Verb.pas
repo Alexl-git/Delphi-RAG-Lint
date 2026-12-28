@@ -337,11 +337,12 @@ function HbvAnswerJson(const pAnswer: THbvAnswer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.HappensBefore.Answer (DRagLint.CLI.HappensBefore.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Verb.SiteText, DRagLint.Query.HappensBefore.Verb.WriteEventNotes, System.SysUtils.Format/2, Writeln</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Verb.SiteText, DRagLint.Query.HappensBefore.Verb.WriteEventNotes, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2, Writeln</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 19 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Verb.SiteText"/>
 /// <seealso cref="DRagLint.Query.HappensBefore.Verb.WriteEventNotes"/>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteHbvAnswer(const pAnswer: THbvAnswer);

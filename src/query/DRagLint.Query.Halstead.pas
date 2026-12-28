@@ -75,7 +75,6 @@ type
     /// <para>Called from: DRagLint.Query.Metrics.TMetricsLoader.LoadHalstead (DRagLint.Query.Metrics.pas)</para>
     /// <para>Calls: DRagLint.Query.Halstead.THalsteadCounts.Difficulty, DRagLint.Query.Halstead.THalsteadCounts.Volume</para>
     /// <para>Returns: Difficulty * Volume</para>
-    /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Difficulty"/>
     /// <seealso cref="DRagLint.Query.Halstead.THalsteadCounts.Volume"/>
     /// <!-- drag-lint:auto END -->

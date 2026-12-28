@@ -66,9 +66,10 @@ function SchemaInfo(pRepo: TFDConnection): TSchemaInfo;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanWidthAndSize (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.SizeOfRow (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.Lint.SchemaRules.TSchemaScan.CharLength (DRagLint.Lint.SchemaRules.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2, DRagLint.Sql.WideBind.OpenWide</para>
 /// <para>Returns: CHAR_LENGTH_UNKNOWN; VQuery.Fields[0].AsInteger; VQuery.Fields[1].AsInteger</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ColumnCharLength(pRepo: TFDConnection; const pTable, pColumn: string): Integer;
@@ -80,8 +81,9 @@ function ColumnCharLength(pRepo: TFDConnection; const pTable, pColumn: string): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.LookupKeyColumn (DRagLint.FieldRepo.DfmWritePlan.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2</para>
+/// <para>Calls: DRagLint.FieldRepo.SchemaFacts.IsV2, DRagLint.Sql.WideBind.OpenWide</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.IsV2"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PrimaryKey(pRepo: TFDConnection; const pTable: string): TArray<string>;

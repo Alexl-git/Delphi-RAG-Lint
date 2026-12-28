@@ -12,7 +12,7 @@ uses
 /// <returns>A stateless dialect.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.CountTable (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.RegenProcFb.Declaration (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenProcFb.ReadShellStatements (DRagLint.FieldRepo.RegenProcFb.pas), DRagLint.FieldRepo.RegenSql.InlineType (DRagLint.FieldRepo.RegenSql.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.AddColumn.TFrNewColumn.TypeText (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.CountTable (DRagLint.FieldRepo.FbBackup.pas), DRagLint.FieldRepo.OrmReadBack.TOrmReader.ChangeProperty (DRagLint.FieldRepo.OrmReadBack.pas), DRagLint.FieldRepo.RegenProcFb.Declaration (DRagLint.FieldRepo.RegenProcFb.pas) (+2 more)</para>
 /// <para>Returns: TFrFirebirdDialect.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <!-- drag-lint:auto END -->

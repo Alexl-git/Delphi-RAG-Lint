@@ -17,8 +17,8 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Context.Bundler.CapTypeBodies (DRagLint.Context.Bundler.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Context.Bundler, DRagLint.MCP.Server</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoBenchContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.Context.Bundler.CapTypeBodies (DRagLint.Context.Bundler.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Context.Bundler, DRagLint.MCP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TContextBundler = class
@@ -57,9 +57,9 @@ type
       /// <returns><!-- drag-lint:auto type -->TContextBundle</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoBenchContext (DRagLint.CLI.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoBenchContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.CallersOfTarget, DRagLint.Context.Bundler.CapTypeBodies, DRagLint.Context.Bundler.ChunkHeaderLine, DRagLint.Context.Bundler.CollectLibraryCalls, DRagLint.Context.Bundler.DistinctCallSites, DRagLint.Context.Bundler.DropCappedMemberDocs, DRagLint.Context.Bundler.HeaderLeafName, DRagLint.Context.Bundler.OwnerIsClassKind (+28 more)</para>
-      /// <para>Complexity: 46 (cyclomatic, outer body), 362 lines (full implementation)</para>
+      /// <para>Complexity: 44 (cyclomatic, outer body), 359 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Context.Bundler.CallersOfTarget"/>
       /// <seealso cref="DRagLint.Context.Bundler.CapTypeBodies"/>
@@ -89,9 +89,9 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.CapOmittedNote, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.TStringBuilder.AppendLine/0, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
-      /// <para>Complexity: 33 (cyclomatic, outer body), 175 lines (full implementation)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas)</para>
+      /// <para>Calls: DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.CapOmittedNote, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.TStringBuilder.AppendLine/0, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
+      /// <para>Complexity: 31 (cyclomatic, outer body), 174 lines (full implementation)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Context.Bundler.OmittedMethodCount"/>
       /// <seealso cref="DRagLint.Core.Model.CapOmittedNote"/>
@@ -105,10 +105,10 @@ type
       /// <returns><!-- drag-lint:auto type -->string</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.JsonEscape, DRagLint.Query.Callers.TResolutionTally.Add, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.OmittedMethodCount, DRagLint.Core.Model.JsonEscape, DRagLint.Query.Callers.TResolutionTally.Add, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
-      /// <para>Complexity: 16 (cyclomatic, outer body), 133 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 137 lines (full implementation)</para>
       /// <seealso cref="DRagLint.Context.Bundler.OmittedMethodCount"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.Add"/>
@@ -121,7 +121,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoContext (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoContext (DRagLint.CLI.OtherVerbs.pas)</para>
       /// <para>Pure</para>
       /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/0, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <seealso cref="System.SysUtils.Format"/>

@@ -129,9 +129,9 @@ type
   /// <summary>What the proof decided about every occurrence.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.CLI.DoRename (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinishRename (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.RenameReach (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas) ?, [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveRename (DRagLint.Refactor.RenameProof.pas),
-  /// [drag-lint]DRagLint.Refactor.RenameProof.RenamePlanJson (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.RenderRenamePlan (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.TProver.Run (DRagLint.Refactor.RenameProof.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Fix.V151.Legacy, DRagLint.LSP.Feature.Rename, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix, DRagLint.Refactor.RenameProof</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.RenameReach (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas) ?, [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas) ?, [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas) ?, [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas),
+  /// [drag-lint]DRagLint.Refactor.RenameProof.ProveRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.RenamePlanJson (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.RenderRenamePlan (DRagLint.Refactor.RenameProof.pas) ?, [drag-lint]DRagLint.Refactor.RenameProof.TProver.Run (DRagLint.Refactor.RenameProof.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Fix.V151.Legacy, [drag-lint]DRagLint.LSP.Feature.Rename, [drag-lint]DRagLint.Refactor.MultiProjectRename, [drag-lint]DRagLint.Refactor.NamingFix, [drag-lint]DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameProof = record
@@ -154,8 +154,8 @@ type
   /// <summary>How `rename --apply` builds.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.RenameProof.pas) ?, DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.MCP.Server, DRagLint.Refactor.RenameProof</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.RenameProof.pas) ?, DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.MCP.Server, DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameGateOptions = record
@@ -195,7 +195,7 @@ type
 /// in any indexed source file that is the component's name, or ends in `.Name`, refuses as CRefuseNameInString
 /// (`FindComponent('Name')` compiles either way and finds nothing after the rename); a comment never refuses.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.TakeOwner (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.RenameProof.TProver.Create, DRagLint.Refactor.RenameProof.TProver.Run</para>
 /// <para>Returns: Default(TRenameProof); Prover.Run</para>
 /// <seealso cref="DRagLint.Refactor.RenameProof.TProver.Create"/>
@@ -219,16 +219,16 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// names two different locals, Found = True, no edit and one CRefuseColumnAmbiguous refusal.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.SysUtils.ExpandFileName, System.SysUtils.Format/2</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
+/// <para>Calls: AddRefusal, Default, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan, DRagLint.Refactor.RenameProof.ProofOf, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.SysUtils.ExpandFileName, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TRenameProof); ProofOf(Edits, Refusals)</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 126 lines (full implementation)</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 134 lines (full implementation)</para>
 /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
 /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan"/>
 /// <seealso cref="DRagLint.Refactor.RenameProof.ProofOf"/>
 /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection"/>
 /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TArray.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
@@ -239,7 +239,7 @@ function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine
 /// <returns>The line; the place is left out when there is none.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.RenameProof.RenderRenamePlan (DRagLint.Refactor.RenameProof.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.RenameProof.RenderRenamePlan (DRagLint.Refactor.RenameProof.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: Format('%srefused [%s]: %s', [Place, pRefusal.Kind, pRefusal.Why])</para>
 /// <seealso cref="System.SysUtils.Format"/>
@@ -254,8 +254,8 @@ function RefusalLine(const pRefusal: TRenameRefusal): string;
 /// <returns>The plan, several lines.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Refactor.RenameProof.RefusalLine, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: DRagLint.Refactor.RenameProof.RefusalLine, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="DRagLint.Refactor.RenameProof.RefusalLine"/>
 /// <seealso cref="System.SysUtils.Format"/>
@@ -273,7 +273,7 @@ function RenderRenamePlan(const pProof: TRenameProof; const pQName, pNewName: st
 /// <returns>The document.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: O.ToJSON</para>
 /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
@@ -292,7 +292,7 @@ function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: stri
 /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->via DRagLint.Refactor.CompileGate.ApplyGated: nothing staged for %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RenameProof.RenameGateFiles, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Now, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(Req)</para>
 /// <para>Catches: EInOutError (swallowed); Exception (swallowed)</para>
@@ -317,8 +317,8 @@ function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenam
 /// <remarks>
 /// Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.ExpandFileName</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas)</para>
+/// <para>Calls: Default, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, DRagLint.Refactor.TextEdit.TTextFileFormat.Encode, DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.ExpandFileName</para>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.Encode"/>
 /// <seealso cref="DRagLint.Refactor.TextEdit.TTextFileFormat.ReadFile"/>
@@ -333,7 +333,7 @@ function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
 /// <returns>True when the caller may write without the gate.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: GetEnvironmentVariable(CSeamVar) = '1'</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp"/>

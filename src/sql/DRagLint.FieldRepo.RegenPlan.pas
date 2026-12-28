@@ -38,7 +38,7 @@ type
   /// <summary>Raised for an unusable selection or plan directory.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.CheckSelection (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.WriteRegenPlan (DRagLint.FieldRepo.RegenPlan.pas)</para>
+  /// <para>Used by: DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenBuildFb.TBuild.Run (DRagLint.FieldRepo.RegenBuildFb.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.CheckSelection (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.WriteRegenPlan (DRagLint.FieldRepo.RegenPlan.pas)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenBuildFb, DRagLint.FieldRepo.RegenPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -97,7 +97,7 @@ type
   /// <summary>Everything the planner reads.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Create (DRagLint.FieldRepo.RegenPlan.pas) ? (+5 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas), DRagLint.FieldRepo.RegenPlan.TPlanner.Create (DRagLint.FieldRepo.RegenPlan.pas) ? (+6 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -130,7 +130,7 @@ type
   /// <summary>One file of the plan directory.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.FindPlanFile (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.MakeFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.ProceduralFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas) ? (+5 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.FindPlanFile (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.MakeFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.ProceduralFile (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.SqlFile (DRagLint.FieldRepo.RegenPlan.pas) ? (+6 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.RegenPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -184,7 +184,7 @@ type
   /// <summary>A regeneration plan.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenPlan.BuildLoads (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Run (DRagLint.FieldRepo.RegenPlan.pas) (+5 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenPlan.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.FieldRepo.RegenPlan.TPlanner.Run (DRagLint.FieldRepo.RegenPlan.pas) (+6 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen, DRagLint.FieldRepo.RegenPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -239,14 +239,14 @@ function Utf8StatementsOf(const pFile: string; const pStatements: TArray<string>
 /// NULL column without default. An unselected change keeps the source shape. External tables are left out (reported).
 /// A FOREIGN KEY whose referenced table or key is not in the target is left out (reported).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenPlan.BuildLoads, DRagLint.FieldRepo.RegenPlan.CommentStatementsOf, DRagLint.FieldRepo.RegenPlan.ComputedOf, DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind, DRagLint.FieldRepo.RegenPlan.DomainStatementsOf, DRagLint.FieldRepo.RegenPlan.IndexStatementsOf, DRagLint.FieldRepo.RegenPlan.LoadJson, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, DRagLint.FieldRepo.RegenPlan.PlanJson (+15 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoDdl (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenDdl.ByteLiteralModel, DRagLint.FieldRepo.RegenDdl.NoneRecordStatements, DRagLint.FieldRepo.RegenPlan.BuildLoads, DRagLint.FieldRepo.RegenPlan.CommentStatementsOf, DRagLint.FieldRepo.RegenPlan.ComputedOf, DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind, DRagLint.FieldRepo.RegenPlan.DomainStatementsOf, DRagLint.FieldRepo.RegenPlan.IndexStatementsOf, DRagLint.FieldRepo.RegenPlan.LoadJson, DRagLint.FieldRepo.RegenPlan.MakeFile (+20 more)</para>
 /// <para>Returns: VPlanner.Run</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenDdl.ByteLiteralModel"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenDdl.NoneRecordStatements"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.BuildLoads"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.CommentStatementsOf"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.ComputedOf"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenPlan.ConstraintsOfKind"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenPlan.DomainStatementsOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
@@ -278,13 +278,12 @@ function SchemaFactsText(const pModel: TFbSchemaModel): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenPlan.BuildRegenPlan (DRagLint.FieldRepo.RegenPlan.pas), DRagLint.FieldRepo.RegenPlan.CheckPlanDir (DRagLint.FieldRepo.RegenPlan.pas)</para>
-/// <para>Calls: Copy, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
+/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.ScriptBytes, System.Generics.Collections.TArray.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: LowerCase(VHash.HashAsString)</para>
+/// <seealso cref="DRagLint.Core.OutputEncoding.ScriptBytes"/>
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <seealso cref="System.SysUtils.CompareStr"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
@@ -310,11 +309,11 @@ function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgP
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetBytes/1</para>
+/// <para>Calls: DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.OutputEncoding.ScriptBytes, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
+/// <seealso cref="DRagLint.Core.OutputEncoding.ScriptBytes"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
@@ -327,15 +326,14 @@ procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenBuild.ReadPlanDir (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuildFb.DiscardRegenTarget (DRagLint.FieldRepo.RegenBuildFb.pas), DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, Pos, System.StrUtils.PosEx, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1</para>
+/// <para>Calls: Copy, DRagLint.Core.OutputEncoding.TextOfScript, DRagLint.FieldRepo.RegenPlan.MakeFile, DRagLint.FieldRepo.RegenPlan.PlanHashOf, Pos, System.StrUtils.PosEx</para>
 /// <para>Returns: False; (pHash &lt;&gt; '') and (PlanHashOf(VFiles) = pHash)</para>
 /// <para>Mutates: pHash (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.OutputEncoding.TextOfScript"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.MakeFile"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenPlan.PlanHashOf"/>
 /// <seealso cref="System.StrUtils.PosEx"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckPlanDir(const pDir: string; out pHash: string): Boolean;

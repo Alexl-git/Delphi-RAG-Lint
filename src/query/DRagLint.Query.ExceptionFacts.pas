@@ -43,7 +43,7 @@ type
 /// <returns>The sites, by routine, line and column.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionFacts (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoExceptionFacts (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: DRagLint.Query.ExceptionFacts.FactsWhere, DRagLint.Query.ExceptionFacts.RoutineWhere</para>
 /// <para>Returns: FactsWhere(pDbPath, RoutineWhere(pRoutine), pTypeName)</para>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.FactsWhere"/>
@@ -99,7 +99,7 @@ function ExceptionFactsOfFile(const pDbPath, pFilePath: string): TArray<TExcepti
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ExceptionFactLines (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+/// <para>Calls: DRagLint.Query.ExceptionFacts.IsRaiseAction, DRagLint.Query.ExceptionFacts.TypeKey, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: if Parts.Count = 0 then ''</para>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.IsRaiseAction"/>
 /// <seealso cref="DRagLint.Query.ExceptionFacts.TypeKey"/>
@@ -132,7 +132,7 @@ function ExceptionLensTitle(const pFacts: TArray<TExceptionFact>): string;
 /// <returns>The JSON text.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionFacts (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoExceptionFacts (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
 /// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: Root.ToJSON</para>
 /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
@@ -148,7 +148,7 @@ function ExceptionFactsJson(const pFacts: TArray<TExceptionFact>): string;
 /// <param name="pFacts">The rows to print.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExceptionFacts (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoExceptionFacts (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2, Writeln</para>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->

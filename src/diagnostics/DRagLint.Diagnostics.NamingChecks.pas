@@ -42,8 +42,8 @@ type
   /// sub-check of type-name-prefix.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TNamingChecker = class
@@ -88,14 +88,15 @@ type
     /// unit-name-matches-file fires when the unit name differs from the file
     /// base name (case-insensitive); program/library roots are skipped.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+65 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: ChangeFileExt, CharInSet, ClassHeritageText, ClassifyClassOrigin, CollectFieldNames, ConstFamilyPrefix, Copy, Default, Delete, DRagLint.Diagnostics.NamingChecks.ConfusableFindings (+78 more)</para>
     /// <para>Returns: nil; Deduped.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.ConfusableFindings"/>
+    /// <seealso cref="DRagLint.Diagnostics.NamingChecks.IsTypeLibraryImport"/>
+    /// <seealso cref="DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.DropConstFamilies"/>
+    /// <seealso cref="DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.DropHouseLocals"/>
     /// <seealso cref="DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check.Visit"/>
-    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ANaming: TNamingConfig;

@@ -25,12 +25,12 @@ type
 /// what the index gave.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
-/// <para>Calls: DRagLint.Explorer.Readme.FoldersFrom, DRagLint.Explorer.Readme.ParseReadme, DRagLint.Explorer.Readme.ReadmeIn, DRagLint.Explorer.Readme.TextOf, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileDir</para>
+/// <para>Calls: DRagLint.Explorer.Readme.FoldersFrom, DRagLint.Explorer.Readme.ParseReadme, DRagLint.Explorer.Readme.ReadmeFileText, DRagLint.Explorer.Readme.ReadmeIn, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileDir</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Explorer.Readme.FoldersFrom"/>
 /// <seealso cref="DRagLint.Explorer.Readme.ParseReadme"/>
+/// <seealso cref="DRagLint.Explorer.Readme.ReadmeFileText"/>
 /// <seealso cref="DRagLint.Explorer.Readme.ReadmeIn"/>
-/// <seealso cref="DRagLint.Explorer.Readme.TextOf"/>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

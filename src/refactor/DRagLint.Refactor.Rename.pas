@@ -15,10 +15,11 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.MCP.Server.pas), [drag-lint]declaration (DRagLint.Refactor.Rename.pas), [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.CLI.CountDistinctFiles (DRagLint.CLI.pas), [drag-lint]DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), [drag-lint]DRagLint.LSP.Feature.Rename.BuildWorkspaceEdit (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatRenameEditsAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas),
-  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.Rename.CompareEdits (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.SnapEditsToToken (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.Apply (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.Build (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.EditOf (DRagLint.Refactor.Rename.pas),
-  /// [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.RenderDryRun (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.StaleEditReason (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.RenameGateFiles (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.RenameUngatedSeam (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.AddEdit (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.Create (DRagLint.Refactor.RenameProof.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Fix.V151.Legacy, DRagLint.LSP.Feature.Rename, DRagLint.MCP.Server, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix, DRagLint.Refactor.Rename, DRagLint.Refactor.RenameProof</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.MCP.Server.pas), [drag-lint]declaration (DRagLint.Refactor.Rename.pas), [drag-lint]declaration (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.CLI.OtherVerbs.CountDistinctFiles (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Fix.V151.Legacy.FixLocalShadowsField (DRagLint.Fix.V151.Legacy.pas), [drag-lint]DRagLint.LSP.Feature.Rename.BuildWorkspaceEdit (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.FormatRenameEditsAsJson (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners (DRagLint.Refactor.MultiProjectRename.pas),
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.RenameAcrossOwners.AddEdits (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.Rename.CompareEdits (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.SnapEditsToToken (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.Apply (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.Build (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.AddDocEdits (DRagLint.Refactor.Rename.pas),
+  /// [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.EditOf (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.WalkConditionalText (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.RenderDryRun (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.Rename.TRenameRefactoring.StaleEditReason (DRagLint.Refactor.Rename.pas), [drag-lint]DRagLint.Refactor.RenameProof.ApplyRenameGated (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProofOf (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.RenameGateFiles (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.RenameUngatedSeam (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.AddEdit (DRagLint.Refactor.RenameProof.pas),
+  /// [drag-lint]DRagLint.Refactor.RenameProof.TProver.Create (DRagLint.Refactor.RenameProof.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Fix.V151.Legacy, [drag-lint]DRagLint.LSP.Feature.Rename, [drag-lint]DRagLint.MCP.Server, [drag-lint]DRagLint.Refactor.MultiProjectRename, [drag-lint]DRagLint.Refactor.NamingFix, [drag-lint]DRagLint.Refactor.Rename, [drag-lint]DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameEdit = record
@@ -36,9 +37,9 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoRename (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinishRename (DRagLint.CLI.pas), [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.FreeCandidates (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.LocalFieldPrefixReason (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.CheckDfmNames (DRagLint.Refactor.RenameProof.pas),
-  /// [drag-lint]DRagLint.Refactor.RenameProof.TProver.CheckNewNameDeclarations (DRagLint.Refactor.RenameProof.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Feature.Rename, DRagLint.MCP.Server, DRagLint.Refactor.ExtractMethod, DRagLint.Refactor.MultiProjectRename, DRagLint.Refactor.NamingFix, DRagLint.Refactor.RenameProof</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), [drag-lint]DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), [drag-lint]DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.FreeCandidates (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.NamingFix.LocalFieldPrefixReason (DRagLint.Refactor.NamingFix.pas), [drag-lint]DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas),
+  /// [drag-lint]DRagLint.Refactor.RenameProof.TProver.CheckDfmNames (DRagLint.Refactor.RenameProof.pas), [drag-lint]DRagLint.Refactor.RenameProof.TProver.CheckNewNameDeclarations (DRagLint.Refactor.RenameProof.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.LSP.Feature.Rename, [drag-lint]DRagLint.MCP.Server, [drag-lint]DRagLint.Refactor.ExtractMethod, [drag-lint]DRagLint.Refactor.MultiProjectRename, [drag-lint]DRagLint.Refactor.NamingFix, [drag-lint]DRagLint.Refactor.RenameProof</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRenameRefactoring = class
@@ -67,7 +68,7 @@ type
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.NamingFix.BuildTargetEdits (DRagLint.Refactor.NamingFix.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Model.IsBareInheritedSite, DRagLint.Core.Model.IsForInImplicitSite/4, DRagLint.Refactor.Rename.CompareEdits, DRagLint.Refactor.Rename.DecodedLines, DRagLint.Refactor.Rename.DfmBindingBelongsTo, DRagLint.Refactor.Rename.FindIdentFrom (+22 more)</para>
       /// <para>Complexity: 26 (cyclomatic, outer body), 177 lines (full implementation)</para>
       /// <para>Touches: file system</para>
@@ -98,16 +99,16 @@ type
       /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Refactor.Rename.DecodedLines, DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/2, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.GetEnumerator (+8 more)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.Rename.DecodedLines, DRagLint.Refactor.TextEdit.TTextEditApplier.Apply/2, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/1 (+11 more)</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 83 lines (full implementation)</para>
       /// <para>Catches: Exception (empty); Exception (re-raise)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Refactor.Rename.DecodedLines"/>
       /// <seealso cref="DRagLint.Refactor.TextEdit.TTextEditApplier.Apply"/>
       /// <seealso cref="System.Classes.TStrings.Get"/>
       /// <seealso cref="System.Classes.TStrings.GetCount"/>
-      /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Apply(const AEdits: TArray<TRenameEdit>; AWriteBackups: Boolean) : Integer            ; // returns files touched
@@ -115,7 +116,7 @@ type
       /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas)</para>
       /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Pure</para>
       /// <seealso cref="System.SysUtils.Format"/>
@@ -132,14 +133,14 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), DRagLint.Refactor.NamingFix.LocalFieldPrefixReason (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason (DRagLint.Refactor.Rename.pas)</para>
-      /// <para>Calls: System.SysUtils.CompareStr/2, System.SysUtils.LowerCase/1</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.Refactor.ExtractMethod.TExtractMethodRefactoring.Build (DRagLint.Refactor.ExtractMethod.pas), DRagLint.Refactor.NamingFix.LocalFieldPrefixReason (DRagLint.Refactor.NamingFix.pas), DRagLint.Refactor.Rename.TRenameRefactoring.ConflictReason (DRagLint.Refactor.Rename.pas)</para>
+      /// <para>Calls: DRagLint.Core.DelphiName.IsReservedDelphiWord</para>
       /// <para>Pure</para>
-      /// <seealso cref="System.SysUtils.CompareStr"/>
-      /// <seealso cref="System.SysUtils.LowerCase"/>
+      /// <seealso cref="DRagLint.Core.DelphiName.IsReservedDelphiWord"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.Apply"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BinaryDfmReason"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.Build"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IsReservedWord(const AName: string): Boolean;
@@ -154,14 +155,14 @@ type
       /// same scope', [ANewName]).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.FreeCandidates (DRagLint.Refactor.NamingFix.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Refactor.Rename.TRenameRefactoring.IsReservedWord, System.SysUtils.Format/2</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.FreeCandidates (DRagLint.Refactor.NamingFix.pas)</para>
+      /// <para>Calls: DRagLint.Core.DelphiName.DelphiNameFault, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Refactor.Rename.TRenameRefactoring.IsReservedWord, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Core.DelphiName.DelphiNameFault"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.IsReservedWord"/>
       /// <seealso cref="System.SysUtils.Format"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.Apply"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ConflictReason(const AStore: ISymbolStore; const AQName, ANewName: string): string;
@@ -184,14 +185,15 @@ type
       /// a uses entry naming the short name (a unit_uses row with origin_path) is
       /// named too, even when the index keeps no files row for that .inc.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.RenameProof.TProver.CheckNewNameDeclarations (DRagLint.Refactor.RenameProof.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.Core.Interfaces.ISymbolStore.FindUsersOfUnit, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.Rename.IdentOccursIn, DRagLint.Refactor.Rename.IsDeclaredInRoutine, DRagLint.Refactor.Rename.LastDotSegment, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+8 more)</para>
-      /// <para>Returns: ''</para>
-      /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileText"/>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.RenameProof.TProver.CheckNewNameDeclarations (DRagLint.Refactor.RenameProof.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TryReadSourceBytes, DRagLint.Core.Interfaces.ISymbolStore.FindUsersOfUnit, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Refactor.Rename.IdentOccursIn, DRagLint.Refactor.Rename.IsDeclaredInRoutine, DRagLint.Refactor.Rename.LastDotSegment, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0 (+12 more)</para>
+      /// <para>Returns: ''; Format('the include file %s cannot be read, so a use of "%s" in it cannot be ruled out.', [Stamp.Path, ShortName])</para>
+      /// <para>Complexity: 10 (cyclomatic, outer body), 38 lines (full implementation)</para>
+      /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TryReadSourceBytes"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUsersOfUnit"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileStamps"/>
       /// <seealso cref="DRagLint.Core.Model.TUnitUse.FromInclude"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.IdentOccursIn"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IncludeUseReason(const AStore: ISymbolStore; const AQName: string): string;
@@ -214,15 +216,14 @@ type
       /// name, too). Binary = the file starts with the resource header byte $FF or
       /// with the 'TPF0' signature.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.Rename.FindIdentFrom, DRagLint.Refactor.Rename.IsBinaryDfm, DRagLint.Refactor.Rename.IsDeclaredInRoutine, DRagLint.Refactor.Rename.LastDotSegment, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
-      /// <para>Returns: ''</para>
-      /// <para>Touches: file system</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.Rename.BinaryDfmText, DRagLint.Refactor.Rename.FindIdentFrom, DRagLint.Refactor.Rename.IsBinaryDfm, DRagLint.Refactor.Rename.IsDeclaredInRoutine, DRagLint.Refactor.Rename.LastDotSegment, System.SysUtils.ChangeFileExt, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+      /// <para>Returns: ''; BinaryDfmText(DfmPath, ShortName)</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.BinaryDfmText"/>
       /// <seealso cref="DRagLint.Refactor.Rename.FindIdentFrom"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.IsBinaryDfm"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.IsDeclaredInRoutine"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BinaryDfmReason(const AStore: ISymbolStore; const AQName: string): string;
@@ -246,15 +247,14 @@ type
       /// Reads the files; does not write.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.RenameProof.TProver.CheckDfmNames (DRagLint.Refactor.RenameProof.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Refactor.Rename.ClassDescendsFrom, DRagLint.Refactor.Rename.FindIdentFrom, DRagLint.Refactor.Rename.IdentOccursIn, DRagLint.Refactor.Rename.IsBinaryDfm (+14 more)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Refactor.Rename.ClassDescendsFrom, DRagLint.Refactor.Rename.FindIdentFrom, DRagLint.Refactor.Rename.IdentOccursIn (+15 more)</para>
       /// <para>Returns: nil; Notes.ToArray</para>
       /// <para>Complexity: 12 (cyclomatic, outer body), 53 lines (full implementation)</para>
-      /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function SkippedDfmNotes(const AStore: ISymbolStore; const AQName: string): TArray<string>;
@@ -299,7 +299,7 @@ type
       /// Reads the store only. Guard:
       /// DLTester DLT.T3s4.RenameQnameLocalHints.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Refactor.Rename.LastDotSegment, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.Sort/1, System.SysUtils.CompareStr/2, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
       /// <para>Complexity: 16 (cyclomatic, outer body), 47 lines (full implementation)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
@@ -325,14 +325,14 @@ type
       /// disk (other line, or other column on its line) is stale, not retargeted.
       /// Reads each file once.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoRename (DRagLint.CLI.pas), DRagLint.CLI.FinishRename (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Refactor.Rename.DecodedLines, DRagLint.Refactor.Rename.IsIdentAt, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.Format/2</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.FinishRename (DRagLint.CLI.OtherVerbs.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.Rename.BinaryDfmText, DRagLint.Refactor.Rename.DecodedLines, DRagLint.Refactor.Rename.IsBinaryDfm, DRagLint.Refactor.Rename.IsIdentAt, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TObjectDictionary.Create/2, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
       /// <para>Returns: ''</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.BinaryDfmText"/>
       /// <seealso cref="DRagLint.Refactor.Rename.DecodedLines"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.IsBinaryDfm"/>
       /// <seealso cref="DRagLint.Refactor.Rename.IsIdentAt"/>
-      /// <seealso cref="System.Classes.TStrings.Get"/>
-      /// <seealso cref="System.Classes.TStrings.GetCount"/>
-      /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function StaleEditReason(const AEdits: TArray<TRenameEdit>): string;
@@ -393,15 +393,15 @@ type
       /// Every returned Col is a character column, as StaleEditReason and Apply expect.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.ProveLocalRename (DRagLint.Refactor.RenameProof.pas)</para>
-      /// <para>Calls: AddEdit, ArgsSig, Copy, Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.DeclaresHere, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.EnclosingProc, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.FindIdentAt, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.NStr, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.SyncForwardHeaders (+31 more)</para>
-      /// <para>Returns: nil; Final.ToArray</para>
-      /// <para>Complexity: 14 (cyclomatic, outer body), 377 lines (full implementation)</para>
+      /// <para>Calls: ArgNames, ArgsSig, BlankedCode, CharInSet, Copy, Default, DocParamPlaces, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.AddDocEdits, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.AddEdit (+44 more)</para>
+      /// <para>Returns: Default(TTSNode); Exact; Any; nil; Final.ToArray</para>
+      /// <para>Complexity: 20 (cyclomatic, outer body), 574 lines (full implementation)</para>
       /// <para>Mutates: AWithSites (out), ANewNameSites (out), AColumnNote (out)</para>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.AddDocEdits"/>
+      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.AddEdit"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.DeclaresHere"/>
       /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.EnclosingProc"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.FindIdentAt"/>
-      /// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocalScan.NStr"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function BuildLocalScan(const AFile: string; ALine, ACol: Integer; const ANewName: string; AColumn: TRenameColumn;
@@ -448,8 +448,9 @@ function NameAfterDeclKeywords(const ALine, AName: string; ACol: Integer): Integ
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.Rename.IdentOccursIn (DRagLint.Refactor.Rename.pas), DRagLint.Refactor.RenameProof.TProver.CheckNameInStrings (DRagLint.Refactor.RenameProof.pas), DRagLint.Refactor.RenameProof.TProver.ScanFile (DRagLint.Refactor.RenameProof.pas)</para>
-/// <para>Calls: Copy, Pos, System.SysUtils.CharInSet/2</para>
+/// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, Pos, System.SysUtils.CharInSet/2</para>
 /// <para>Effect-free (proven)</para>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

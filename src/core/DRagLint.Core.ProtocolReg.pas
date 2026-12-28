@@ -32,7 +32,7 @@ type
   /// <summary>What HKCU\Software\Classes\draglint currently holds.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.ReadProtocolStatus (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.StatusJson (DRagLint.Core.ProtocolReg.pas)</para>
+  /// <para>Used by: DRagLint.Core.ProtocolReg.ReadProtocolStatus (DRagLint.Core.ProtocolReg.pas), DRagLint.Core.ProtocolReg.StatusJson (DRagLint.Core.ProtocolReg.pas)</para>
   /// <para>Used in units: DRagLint.Core.ProtocolReg</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -55,15 +55,14 @@ type
 /// error ('--handler needs a value').
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.Emit, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RegisterProtocol, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.StatusJson, DRagLint.Core.ProtocolReg.UnregisterProtocol, DRagLint.Core.ProtocolReg.UnsafeTestRoot, DRagLint.Core.ProtocolReg.UsageError, ParamStr, System.SysUtils.ExtractFileDir, System.SysUtils.TStringHelper.ToLower/0, Writeln</para>
+/// <para>Calls: DRagLint.Core.CliError.UnknownOptionText, DRagLint.Core.ProtocolReg.Emit, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RegisterProtocol, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.StatusJson, DRagLint.Core.ProtocolReg.UnregisterProtocol, DRagLint.Core.ProtocolReg.UnsafeTestRoot, DRagLint.Core.ProtocolReg.UsageError, ParamCount, ParamStr, System.SysUtils.ExtractFileDir, System.SysUtils.TStringHelper.ToLower/0, Writeln</para>
 /// <para>Returns: UsageError('unknown sub-verb "' + ParamStr(2) + '"'); RegisterProtocol(Handler, Force, DryRun, Report); UnregisterProtocol(Force, DryRun, Report); if Status.Kind = pcOurs then EXIT_OK</para>
 /// <para>Complexity: 20 (cyclomatic, outer body), 49 lines (full implementation)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.CliError.UnknownOptionText"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.Emit"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.ReadProtocolStatus"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.RegisterProtocol"/>
 /// <seealso cref="DRagLint.Core.ProtocolReg.ShownCommand"/>
-/// <seealso cref="DRagLint.Core.ProtocolReg.StatusJson"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunProtocolVerbFromCommandLine: Integer;

@@ -16,7 +16,7 @@ type
   /// OCTETS text, a type code without a kind).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.V154.SCHEMA.Support.AccessorClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassGroup (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.V154.SCHEMA.Support.AccessorClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.ClassGroup (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V220.TypedRules2.AccessorGroup (DRagLint.V220.TypedRules2.pas) (+4 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaGroup = (scgUnknown, scgText, scgMemo, scgNumber, scgDateTime, scgBoolean, scgBinary);
@@ -24,8 +24,8 @@ type
   /// <summary>One column of the field repository.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.SchemaFactsEx.FactOf (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.FindColumn (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas) ? (+12 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA.Support</para>
+  /// <para>Used by: DRagLint.FieldRepo.SchemaFactsEx.FactOf (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.FindColumn (DRagLint.FieldRepo.SchemaFactsEx.pas), DRagLint.V154.SCHEMA.Support.ClassClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.FieldClash (DRagLint.V154.SCHEMA.Support.pas) ?, DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas) ? (+22 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA.Support, DRagLint.V220.TypedRules2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaColumn = record
@@ -60,8 +60,8 @@ type
   /// <remarks>
   /// Immutable, so it may be shared between threads.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.Excepted (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.UnknownInSql (DRagLint.V154.SCHEMA.Support.pas) (+13 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support</para>
+  /// <para>Used by: declaration (DRagLint.V154.SCHEMA.Support.pas), DRagLint.CLI.RepoOrigins.ReadOrigins (DRagLint.CLI.RepoOrigins.pas), DRagLint.V154.SCHEMA.Support.Excepted (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.FactsOf (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas) (+23 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoOrigins, DRagLint.FieldRepo.SchemaFactsEx, DRagLint.V154.SCHEMA, DRagLint.V154.SCHEMA.Support, DRagLint.V220.TypedRules2</para>
   /// <para>Implemented by: TSchemaFacts</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -75,7 +75,7 @@ type
     /// <returns>False also for a table whose rows hold no type facts (entered by hand or from forms only).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.MissingInSql (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.CLI.RepoOrigins.ReadOrigins (DRagLint.CLI.RepoOrigins.pas), DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckTypedSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas) (+3 more)</para>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsOf"/>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Excepted"/>
@@ -91,7 +91,7 @@ type
     /// <returns>True when the repository has a row for it, calculated and lookup rows included.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V154.SCHEMA.Support.CheckFormField (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckTypedSites (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.CheckUse (DRagLint.V154.SCHEMA.Support.pas), DRagLint.V154.SCHEMA.Support.IsUnknown (DRagLint.V154.SCHEMA.Support.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsNamed"/>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.ColumnsOf"/>
     /// <seealso cref="DRagLint.FieldRepo.SchemaFactsEx.ISchemaFacts.Excepted"/>
@@ -145,7 +145,7 @@ type
 /// <returns>The facts, or nil when no schema read was ever applied (SchemaFacts.HasSchema).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoOrigins.ReadOrigins (DRagLint.CLI.RepoOrigins.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFactsEx.TSchemaFacts.Create</para>
 /// <para>Returns: nil; TSchemaFacts.Create(pRepo)</para>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>

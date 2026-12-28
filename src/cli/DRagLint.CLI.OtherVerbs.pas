@@ -1297,7 +1297,7 @@ begin
     { Test seam (run_warm_and_watch_release): keep the warm alive long enough to
       be asked. Inert unless the variable names a positive number of ms. }
     var HoldMs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_TEST_WARM_HOLD_MS'), 0);
-    if HoldMs > 0 then Sleep(HoldMs);  // dl:ok sleep-in-vcl@58cc -- REVIEWED 2026-10-30: console CLI test hook, off unless the env var is set
+    if HoldMs > 0 then Sleep(HoldMs);  // console CLI test hook, off unless the env var is set
     WarmRuleCache(AArgs.DbPath, RuleCacheLibraryDb(AArgs));
   finally
     Quit.SetEvent;
@@ -5416,8 +5416,8 @@ function DoSelfTestGlob: Integer;
     if AActual <> AExpected then
     begin
       Writeln('GLOB-FAIL: ', ADesc);
-      Halt(1);
-    end; // dl:ok halt-in-library@d10b -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+      Halt(1);  // self-test verb: Halt(1) on the first failed check is the contract  // dl:ok halt-in-library@cd8b
+    end;
   end;
 
 begin
@@ -5452,8 +5452,8 @@ var
     if AActual <> AExpected then
     begin
       Writeln('IGNORE-FAIL: ', ADesc, ' (expected=', BoolToStr(AExpected, True), ' got=', BoolToStr(AActual, True), ')');
-      Halt(1);
-    end; // dl:ok halt-in-library@85ee -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+      Halt(1);  // self-test verb: Halt(1) on the first failed check is the contract  // dl:ok halt-in-library@cd8b
+    end;
   end;
 
 begin
@@ -5461,8 +5461,8 @@ begin
   if ProjDir = '' then
   begin
     Writeln('IGNORE-FAIL: --dir <proj> required');
-    Halt (1 );
-  end; // dl:ok halt-in-library@a660 -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+    Halt (1 );  // self-test verb: Halt(1) on the first failed check is the contract  // dl:ok halt-in-library@cd8b
+  end;
   SubDir:= TPath.Combine(ProjDir, 'sub');
 
   Stack:= TIgnoreStack.Create;

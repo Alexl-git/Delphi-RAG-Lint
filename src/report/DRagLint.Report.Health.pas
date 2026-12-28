@@ -218,7 +218,7 @@ type
   /// <remarks>
   /// Every list is sorted deterministically (see AnalyzeHealth); not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.AnalyzeHealth (DRagLint.Report.Health.pas), DRagLint.Report.Health.CollectSurprises (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.HealthToJson (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.HealthToText (DRagLint.Report.Health.pas) ? (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.AnalyzeHealth (DRagLint.Report.Health.pas), DRagLint.Report.Health.CollectSurprises (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.CommunityLabel (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.CrossCount (DRagLint.Report.Health.pas) ? (+9 more)</para>
   /// <para>Used in units: DRagLint.Report.Health, DRagLint.Report.HealthStore</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

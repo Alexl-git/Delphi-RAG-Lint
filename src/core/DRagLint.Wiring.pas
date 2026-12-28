@@ -72,8 +72,9 @@ function FormEventHandlers(const AStore: ISymbolStore; const AQName: string): TA
 /// DLTester DLT.T4as5.V166Gh23).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.ResolvedImpactLevels (DRagLint.CLI.Wiring.pas), DRagLint.Wiring.ImpactLevelsForQName (DRagLint.Wiring.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.FreeAndNil, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.SetItem, System.Generics.Collections.TDictionary.TValueCollection.GetEnumerator, System.Generics.Collections.TDictionary.TValueEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TValueEnumerator.MoveNext, System.SysUtils.FreeAndNil, System.SysUtils.IntToStr/1, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: Length(Frontier) &gt; 0</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Mutates: ALevels (out)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>

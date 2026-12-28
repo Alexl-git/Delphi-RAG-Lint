@@ -15,10 +15,9 @@ uses
 /// <returns>The sibling manifest path, or '' when ACfgPath is not in such a folder.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyReconcileToLibrary (DRagLint.CLI.pas), DRagLint.CLI.MigrateDbs.MirrorPairedManifest (DRagLint.CLI.MigrateDbs.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.ApplyReconcileToLibrary (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.MigrateDbs.MirrorPairedManifest (DRagLint.CLI.MigrateDbs.pas)</para>
 /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <para>Returns: ''; TPath.Combine(TPath.Combine(ParentDir, Sibling), ExtractFileName(ACfgPath))</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <seealso cref="System.SysUtils.ExtractFileDir"/>

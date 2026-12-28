@@ -210,7 +210,7 @@ function CrossImpactToJson(const pReport: TCrossImpactReport): TJSONObject;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.CrossImpact.HasNothing, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.WriteSectionText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.Query.CrossImpact.HasNothing, DRagLint.Query.CrossImpact.TCrossImpactReport.Complete, DRagLint.Query.CrossImpact.WriteSectionText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Query.CrossImpact.HasNothing"/>
 /// <seealso cref="DRagLint.Query.CrossImpact.TCrossImpactReport.Complete"/>

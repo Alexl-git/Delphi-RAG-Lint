@@ -97,7 +97,7 @@ function CodeNames(const AText: string): TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: DRagLint.Core.Model.JsonEscape, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.Core.Model.JsonEscape, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: '"text_nodes":[' + NJson + '],"text_edges":[' + string.Join(',', Parts.ToArray) + ']'</para>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>

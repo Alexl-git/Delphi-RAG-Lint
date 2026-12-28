@@ -13,8 +13,8 @@ type
   /// <summary>Raised by the --select file parser (unknown id, blocked change named explicitly, bad line).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.CheckPlanLine (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.CheckPlanLine (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.ChangeSet.SelectChanges (DRagLint.FieldRepo.ChangeSet.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <para>Used by: DRagLint.CLI.RepoDfmWrite.CheckPlanLine (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoEventGen.ChosenIds (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoGridCopy.CheckPlanLine (DRagLint.CLI.RepoGridCopy.pas), DRagLint.CLI.RepoGridWrite.ChosenIds (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.ChangeSet.SelectChanges (DRagLint.FieldRepo.ChangeSet.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoCalcGen, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventGen, DRagLint.CLI.RepoEventSync, DRagLint.CLI.RepoGridCopy, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoOrmRead, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.GridReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EFrChangeSetError = class(Exception);
@@ -24,7 +24,7 @@ type
   /// fcoAddColumn = a row for a column no database has yet (2.9 FEV29-D): written like an insert, never checked and never
   /// taken by `all`; `repo ddl` and `repo alter-table` carry it out.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+20 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+23 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrChangeOp = (fcoInsert, fcoUpdate, fcoDelete, fcoAddColumn);
@@ -40,8 +40,8 @@ type
   /// <summary>One proposed change.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.ChangeSet.FindChange (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+64 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.DfmReadPlan (+6 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.ChangeSet.FindChange (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+80 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoAlter, DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventSync, DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.AlterApply, DRagLint.FieldRepo.CalcGen (+11 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrChange = record
@@ -66,8 +66,8 @@ type
   /// <summary>A direction plus its changes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan (DRagLint.FieldRepo.SchemaSeed.pas) (+22 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridCopy, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas) ?, DRagLint.CLI.RepoDfmWrite.ChosenPlanChanges (DRagLint.CLI.RepoDfmWrite.pas) ?, DRagLint.FieldRepo.Alter.TFrAlterPlan.ChangeSet (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan (DRagLint.FieldRepo.SchemaSeed.pas) (+33 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.CLI.RepoDfmWrite, DRagLint.CLI.RepoEventSync, DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.Alter, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.ChangeSet, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan (+8 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrChangeSet = record
@@ -97,7 +97,7 @@ function FrDirectionName(pDirection: TFrDirection): string;
 /// (U = not checked and not blocked). Non-ASCII, control characters and backslash in values are escaped.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintText (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterReport.RenderAlterText (DRagLint.FieldRepo.AlterReport.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintText (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoEventSync.PrintRow (DRagLint.CLI.RepoEventSync.pas), DRagLint.CLI.RepoEventSync.PrintText (DRagLint.CLI.RepoEventSync.pas), DRagLint.CLI.RepoGridRead.PrintText (DRagLint.CLI.RepoGridRead.pas) (+7 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.EscapeValue, DRagLint.FieldRepo.ChangeSet.FrDirectionName, DRagLint.FieldRepo.ChangeSet.UncheckedCount, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.EscapeValue"/>
@@ -113,7 +113,7 @@ function RenderChangeSetText(const pSet: TFrChangeSet): TArray<string>;
 /// <returns>`{"direction","count","blocked","changes":[{"id","op","target","prop","old","new","checked","blocked"}]}`.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfm.PrintJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintJson (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanId (DRagLint.FieldRepo.DfmWritePlan.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfm.PrintJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.PrintJson (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoEventSync.PrintJson (DRagLint.CLI.RepoEventSync.pas), DRagLint.CLI.RepoGridRead.PrintJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoImportFields.PlanOnRepo (DRagLint.CLI.RepoImportFields.pas) (+7 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.ChangeSet.BlockedCount, DRagLint.FieldRepo.ChangeSet.FrDirectionName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.BlockedCount"/>
@@ -135,9 +135,9 @@ function RenderChangeSetJson(const pSet: TFrChangeSet): string;
 /// <remarks>
 /// A blocked change is never selected by `all`. Without `--apply` the caller writes nothing anyway.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.ChosenChanges (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.AlterApply.SelectAlterIds (DRagLint.FieldRepo.AlterApply.pas), DRagLint.FieldRepo.CalcGen.SelectCalcGen (DRagLint.FieldRepo.CalcGen.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfm.ChosenChanges (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfmWrite.ChosenPlanChanges (DRagLint.CLI.RepoDfmWrite.pas), DRagLint.CLI.RepoImportFields.ChosenChanges (DRagLint.CLI.RepoImportFields.pas), DRagLint.CLI.RepoOrmRead.ReadUnits (DRagLint.CLI.RepoOrmRead.pas), DRagLint.CLI.RepoSchema.ChosenChanges (DRagLint.CLI.RepoSchema.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.ChangeSet.FindChange, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.IndexOf, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 37 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 37 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.FindChange"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
@@ -153,10 +153,10 @@ function SelectChanges(const pSet: TFrChangeSet; const pLines: TArray<string>): 
 /// value `replacing nothing with &lt;new&gt; in &lt;target&gt; &lt;prop&gt;`; an empty new value is `nothing` too.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.ApplyDfmRead (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.EscapeValue</para>
-/// <para>Returns: 'replacing ' + EscapeValue(pChange.OldValue) + ' with ' + EscapeValue(pChange.NewValue)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.ApplyDfmRead (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.ApplyDfmWrite (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventSync.TEventSync.Apply (DRagLint.FieldRepo.EventSync.pas), DRagLint.FieldRepo.OrmReadBack.ApplyOrmRead (DRagLint.FieldRepo.OrmReadBack.pas), DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.ChangeSet.EscapeValue, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.EscapeValue"/>
+/// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyLogLine(const pChange: TFrChange): string;

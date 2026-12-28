@@ -152,9 +152,8 @@ function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<T
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ConstDataModule.UnitText (DRagLint.FieldRepo.ConstDataModule.pas), DRagLint.FieldRepo.ConstGen.GenRepoConstUnit (DRagLint.FieldRepo.ConstGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ConstGen.IsPrintAscii, DRagLint.FieldRepo.ConstMark.ConstMarkHeader, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.FieldRepo.ConstMark.ConstMarkHeader, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: VSb.ToString</para>
-/// <seealso cref="DRagLint.FieldRepo.ConstGen.IsPrintAscii"/>
 /// <seealso cref="DRagLint.FieldRepo.ConstMark.ConstMarkHeader"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
