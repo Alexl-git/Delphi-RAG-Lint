@@ -27,7 +27,18 @@ interface
 /// <returns>False on the default path (one worker) and when the switch was refused.</returns>
 function HeapMemoryManagerInstalled: Boolean;
 
+/// <summary>Whether an address lies in the block [AStart, AEnd). Every block that is freed or grows is asked, also blocks of the process heap, which
+/// Windows may put below the pool.</summary>
+/// <param name="AAddress">Address of a memory block.</param>
+/// <param name="AStart">First address of the pool; 0 with AEnd = 0: there is no pool.</param>
+/// <param name="AEnd">First address behind the pool.</param>
+/// <returns>False below AStart and from AEnd on.</returns>
+/// <remarks>Compares only: a difference of two addresses would wrap below the pool and end the program with runtime error 215.</remarks>
+function AddressWithin(AAddress, AStart, AEnd: NativeUInt): Boolean; inline;
+
 implementation
+
+{$OVERFLOWCHECKS ON} { also in a program built without them, so that a test of the borders sees a wrap }
 
 uses
   Winapi.Windows;
@@ -69,6 +80,7 @@ var
   GInstalled: Boolean;
 {$IFDEF WIN64}
   GPool     : NativeUInt;       { 0: no pool, everything goes to the heap }
+  GPoolEnd  : NativeUInt;       { first address behind it; 0: no pool }
   GChunks   : Integer;          { taken so far; may pass CHUNK_COUNT }
   GClassOf  : array[0..CHUNK_COUNT - 1] of Byte;
   GBatches  : array[0..CLASS_LAST] of PFreeBlock;
@@ -82,10 +94,15 @@ begin
   Result:= GInstalled;
 end;
 
+function AddressWithin(AAddress, AStart, AEnd: NativeUInt): Boolean;
+begin
+  Result:= (AAddress >= AStart) and (AAddress < AEnd);
+end;
+
 {$IFDEF WIN64}
 function InPool(P: Pointer): Boolean; inline;
 begin
-  Result:= (GPool <> 0) and (NativeUInt(P) - GPool < POOL_BYTES);  { an address below the pool wraps to a large number }
+  Result:= AddressWithin(NativeUInt(P), GPool, GPoolEnd);
 end;
 
 function ClassOf(P: Pointer): Integer; inline;
@@ -314,6 +331,7 @@ begin
   if GHeap = 0 then Exit;
 {$IFDEF WIN64}
   GPool:= NativeUInt(VirtualAlloc(nil, POOL_BYTES, MEM_RESERVE, PAGE_READWRITE));
+  if GPool <> 0 then GPoolEnd:= GPool + POOL_BYTES;
 {$ENDIF}
   MM.GetMem                   := HeapGetMem;
   MM.FreeMem                  := HeapFreeMem;
