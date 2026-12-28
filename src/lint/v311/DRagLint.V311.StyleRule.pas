@@ -48,6 +48,7 @@ uses
   System.StrUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DRagLint.Core.Encoding,
   DRagLint.V311.MessageText;
 
 const
@@ -90,7 +91,7 @@ begin
   if not TFile.Exists(pProgram) then
     Exit;
   var Folder:= ExtractFileDir(pProgram);
-  for var Match in TRegEx.Matches(TFile.ReadAllText(pProgram), '\bin\s+''([^''\r\n]+\.pas)''', [roIgnoreCase]) do
+  for var Match in TRegEx.Matches(TSourceFile.TextOrSkip(pProgram), '\bin\s+''([^''\r\n]+\.pas)''', [roIgnoreCase]) do
     Result:= Result + [TPath.GetFullPath(TPath.Combine(Folder, Match.Groups[1].Value)).ToLower];
 end;
 
