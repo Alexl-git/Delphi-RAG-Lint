@@ -177,7 +177,7 @@ begin
       FRec.Add('no_bin64_unit', Seen = 'bin', 'without a compiler in bin64 the one of bin runs, said: ' + Seen);
       Seen:= Check('One.dproj');
       FRec.Add('no_bin64_project', Seen = 'arch=.', 'without a compiler in bin64 msbuild gets no choice, said: ' + Seen);
-      TFile.Copy(TPath.Combine(TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32'), 'hostname.exe'), TPath.Combine(Studio, 'bin64\dcc64.exe'));
+      TFile.Copy(TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe'), TPath.Combine(Studio, 'bin64\dcc64.exe'));
       Seen:= Check('uOne.pas');
       FRec.Add('bin64_unit', Seen = '', 'the compiler of bin64 runs, not the one of bin, said: ' + Seen);
       Seen:= Check('One.dproj');
