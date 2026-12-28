@@ -167,7 +167,7 @@ end;
 
 function TTypedSqlCheck.GoalInRoutine(const pName: string; pAfter: Cardinal; const pRoutine: TPasRoutine; const pWritten: string; pHops: Integer; out pTarget: string): TGoal;
   { the name stands in the text as a part of its own, not as the argument of another call }
-  function Holds(const pNode: TTSNode): Boolean;
+  function Holds(const pNode: TTSNode): Boolean;  // dl:ok too-many-exit-points@b4fc -- SQL312: guard clauses, one per form of the expression
   begin
     var Node:= V210Unwrap(pNode);
     if Node.IsNull then

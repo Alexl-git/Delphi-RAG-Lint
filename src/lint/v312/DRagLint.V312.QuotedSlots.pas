@@ -157,7 +157,7 @@ begin
     Expand(Arguments[0], pDepth + 1);
     for var Part in FParts do
       if Part.IsText then
-        Pattern:= Pattern + Part.Text
+        Pattern:= Pattern + Part.Text  // dl:ok concat-in-loop@79db -- SQL312: a short text of one statement, a few passes
       else
         Exit;
   finally
@@ -189,7 +189,7 @@ begin
   Result:= True;
 end;
 
-procedure TQuotedSlots.Expand(const pNode: TTSNode; pDepth: Integer);
+procedure TQuotedSlots.Expand(const pNode: TTSNode; pDepth: Integer);  // dl:ok too-many-exit-points@9224 -- SQL312: guard clauses, one per form of the expression
 begin
   var Node:= V210Unwrap(pNode);
   if Node.IsNull then
@@ -249,7 +249,7 @@ begin
     begin
       if Open = #0 then
       begin
-        Before:= Before + COMPUTED;
+        Before:= Before + COMPUTED;  // dl:ok concat-in-loop@e4d7 -- SQL312: a short text of one statement, a few passes
         Continue;
       end;
       if not Counts then
@@ -274,7 +274,7 @@ begin
           Counts:= FValueStart.IsMatch(Before) or (FListStart.IsMatch(Before) and ((C = APOSTROPHE) or FListWord.IsMatch(Before)));
         end
         else
-          Before:= Before + C;
+          Before:= Before + C;  // dl:ok concat-in-loop@0a20 -- SQL312: a short text of one statement, a few passes
       end
       else if C = Open then
       begin
@@ -283,10 +283,10 @@ begin
         Result:= Result + Waiting;
         Waiting:= nil;
         Open:= #0;
-        Before:= Before + ' ';
+        Before:= Before + ' ';  // dl:ok concat-in-loop@8c0e -- SQL312: a short text of one statement, a few passes
       end
       else
-        Inside:= Inside + C;
+        Inside:= Inside + C;  // dl:ok concat-in-loop@e082 -- SQL312: a short text of one statement, a few passes
   end;
 end;
 

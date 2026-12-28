@@ -1048,8 +1048,8 @@ type
                          const AWriters: TArray<TDataFlowRow>): string;
     function  StorageOf(AStore: Integer; AFileId: Int64; const AStep: TMemberStep; AWrite: Boolean): string;
     function  MemberReached(AStore: Integer; const AWrite: TDataFlowRow; AReadFile: Int64; const ARead: TArray<TMemberStep>): Boolean;
-    function  MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
-    function  WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
+    function  MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out ALeft: string): TArray<TDataFlowRow>;
+    function  WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out ALeft: string): TArray<TDataFlowRow>;
     function  Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
     function  Implementations(AStore: Integer; const T: TSymbol): TArray<TSymbol>;
     function  BaseMethods(const X: TSymbol): TArray<TSymbol>;
@@ -4733,10 +4733,11 @@ begin
 end;
 
 { 2.12 SQL312: the flow rows mark the whole object for `Obj.Prop := X`. The writers whose member can reach the member this row reads;
-  AReadPath tells two reads with a different answer apart ('' = every writer counts). }
-function TTaintWalker.WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
+  ALeft names them for the memo key ('' = every writer counts): the answer depends on them and on nothing else of the read. A key
+  with the names of the read members would split one answer into hundreds, and the walk through cycles would not end. }
+function TTaintWalker.WritersOfMember(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out ALeft: string): TArray<TDataFlowRow>;
 begin
-  AReadPath:= '';
+  ALeft:= '';
   if AWriters = nil then Exit(nil);
   var Lines: TArray<string>:= LinesOf(AStore, ARead.FileId);
   { a global read carries no position: every place of the name in the statement }
@@ -4755,25 +4756,25 @@ begin
     var Steps: TArray<TMemberStep>:= MembersAfter(Lines, P.Line, P.Col, ARead.SrcName);
     if Steps = nil then Exit(AWriters);
     Reads:= Reads + [Steps];
-    for var Step: TMemberStep in Steps do AReadPath:= AReadPath + '.' + Step.Name + (if Step.IsCall then '()' else '');
-    AReadPath:= AReadPath + ';';
   end;
   if Reads = nil then Exit(AWriters);
   Result:= nil;
-  for var W: TDataFlowRow in AWriters do
+  var Left: TArray<string>:= nil;
+  for var I: Integer:= 0 to High(AWriters) do
     for var Steps: TArray<TMemberStep> in Reads do
-      if MemberReached(AStore, W, ARead.FileId, Steps) then
+      if MemberReached(AStore, AWriters[I], ARead.FileId, Steps) then
       begin
-        Result:= Result + [W];
+        Result:= Result + [AWriters[I]];
+        Left  := Left + [I.ToString];
         Break;
       end;
-  if Length(Result) = Length(AWriters) then AReadPath:= '';
+  if Length(Result) < Length(AWriters) then ALeft:= '|of ' + string.Join(',', Left);
 end;
 
 { 2.12 SQL312: WritersOfMember, once for each place of a read: a walk comes back to the same read many times. }
-function TTaintWalker.MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out AReadPath: string): TArray<TDataFlowRow>;
+function TTaintWalker.MemberWriters(AStore: Integer; const AWriters: TArray<TDataFlowRow>; const ARead: TDataFlowRow; out ALeft: string): TArray<TDataFlowRow>;
 begin
-  AReadPath:= '';
+  ALeft:= '';
   if AWriters = nil then Exit(nil);
   var Key: string:= Format('%d|%d|%d|%d|%d|%d|%s|%s', [AStore, ARead.FileId, ARead.SrcLine, ARead.SrcCol, ARead.DstLine, ARead.OwnerId, ARead.SrcKind, ARead.SrcName]);
   var Known: TPair<string, TArray<TDataFlowRow>>;
@@ -4782,7 +4783,7 @@ begin
     Known.Value:= WritersOfMember(AStore, AWriters, ARead, Known.Key);
     FMemberWrites.Add(Key, Known);
   end;
-  AReadPath:= Known.Key;
+  ALeft:= Known.Key;
   Result:= Known.Value;
 end;
 
@@ -4816,9 +4817,10 @@ begin
       for C in SymbolsNamed(AStore, LastSeg(Dn)) do
         if C.Kind = skClass then Owners:= Owners + [C.Id];
   end;
-  var ReadPath: string;
-  Writers:= MemberWriters(AStore, FieldWritersOf(AStore, Owners, ARow.SrcName), ARow, ReadPath);
-  Key:= WritersKey(Format('%s|field|%d|%d|%s%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
+  var Left: string;
+  Writers:= MemberWriters(AStore, FieldWritersOf(AStore, Owners, ARow.SrcName), ARow, Left);
+  if Writers = nil then Exit(Default(TSummary));
+  Key:= WritersKey(Format('%s|field|%d|%d|%s%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName), Left]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     for W in Writers do
@@ -4878,9 +4880,10 @@ var
   Sub    : TSummary;
   Q      : Integer;
 begin
-  var ReadPath: string;
-  Writers:= MemberWriters(AStore, GlobalWritersOf(AStore, ARow.SrcName), ARow, ReadPath);
-  Key:= WritersKey(Format('%s|global|%d|%s%s', [CatKey, AStore, LowerCase(ARow.SrcName), ReadPath]), X, ARow, Writers);
+  var Left: string;
+  Writers:= MemberWriters(AStore, GlobalWritersOf(AStore, ARow.SrcName), ARow, Left);
+  if Writers = nil then Exit(Default(TSummary));
+  Key:= WritersKey(Format('%s|global|%d|%s%s', [CatKey, AStore, LowerCase(ARow.SrcName), Left]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;

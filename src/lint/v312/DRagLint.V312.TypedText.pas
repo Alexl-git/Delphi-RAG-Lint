@@ -420,7 +420,7 @@ begin
       end;
 end;
 
-function TTypedText.OriginOf(const pNode: TTSNode; const pRoutine: TPasRoutine; pDepth: Integer): TTypedOrigin;
+function TTypedText.OriginOf(const pNode: TTSNode; const pRoutine: TPasRoutine; pDepth: Integer): TTypedOrigin;  // dl:ok too-many-exit-points@4049 -- SQL312: guard clauses, one per form of the expression
 begin
   Result:= Default(TTypedOrigin);
   var Node:= V210Unwrap(pNode);
