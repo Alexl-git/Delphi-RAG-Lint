@@ -708,8 +708,9 @@ type
     /// <summary>2.11: whether one entry of a uses list names a library unit, by its full name or through a unit scope.</summary>
     /// <param name="AStem">The unit, lower case.</param>
     /// <param name="AUses">The uses, lower case.</param>
-    /// <returns>InUses and ScopeVisible.</returns>
-    /// <remarks>`Forms` means Vcl.Forms and not FMX.Forms where the unit scopes of the project are not known.</remarks>
+    /// <returns>InUses, and for a unit of FMX also ScopeVisible.</returns>
+    /// <remarks>`Forms` means Vcl.Forms and not FMX.Forms where the project names no scope FMX. The other scopes are not asked: a folder
+    /// index knows the scopes of some of its projects only.</remarks>
     function Reaches(const AStem: string; const AUses: TArray<string>): Boolean;
   end;
 
@@ -777,6 +778,8 @@ const
   WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias, skClassRef];
   /// <summary>The kinds a unit-level routine lookup accepts.</summary>
   ROUTINE_KINDS: TOracleKindSet = [skProcedure, skFunction];
+  /// <summary>2.11: the unit scope a project must name before a short unit name means one of its units.</summary>
+  FMX_SCOPE = 'fmx.';
   /// <summary>Decline reason: the type name means more than one library type.</summary>
   R_AMBIGUOUS = 'ambiguous-type';
   /// <summary>Decline reason: no library type of the name.</summary>
@@ -1164,7 +1167,7 @@ begin
   end;
   Hits:= 0;
   for var C: TLibCand in ACands do
-    if Reaches(C.UnitStem, AUses) then
+    if InUses(C.UnitStem, AUses) and ScopeVisible(C.UnitStem, AUses) then
     begin
       Inc(Hits);
       ACand:= C;
@@ -1211,12 +1214,10 @@ end;
 
 function TLibraryOracleLookup.Reaches(const AStem: string; const AUses: TArray<string>): Boolean;
 begin
-  Result:= InUses(AStem, AUses) and ScopeVisible(AStem, AUses);
+  Result:= InUses(AStem, AUses) and (not AStem.StartsWith(FMX_SCOPE) or ScopeVisible(AStem, AUses));
 end;
 
 function TLibraryOracleLookup.ScopeVisible(const AStem: string; const AUses: TArray<string>): Boolean;
-const
-  FMX_SCOPE = 'fmx.';
 begin
   if (FNamespaces = nil) and not AStem.StartsWith(FMX_SCOPE) then Exit(True);
   for var U: string in AUses do

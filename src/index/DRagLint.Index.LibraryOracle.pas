@@ -1170,7 +1170,7 @@ begin
   for var H: TLibCand in HelperCands(ALeaf) do
   begin
     var InOwnCopy: Boolean:= (H.Store = FOverlay) and (OwnUnit = H.UnitStem);
-    if Reaches(H.UnitStem, AVisible) and (InOwnCopy or not H.ImplOnly) then
+    if InUses(H.UnitStem, AVisible) and ScopeVisible(H.UnitStem, AVisible) and (InOwnCopy or not H.ImplOnly) then
       Result:= Result + [H];
   end;
 end;
@@ -1950,7 +1950,7 @@ var
     var UnitLc: string:= LowerCase(AUnit);
     for var K: TLibCand in AAll do
     begin
-      if K.ClassRef or not Reaches(K.UnitStem, Visible) then Continue;
+      if K.ClassRef or not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
       if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
       var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
       { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }

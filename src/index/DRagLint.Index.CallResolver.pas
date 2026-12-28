@@ -20644,7 +20644,20 @@ begin
     project type here. When the project's own rungs could not answer a member of it, the oracle answers
     from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
     TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
-  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
+  var Asked: TRcvTypeText:= AText;
+  if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then
+  begin
+    { 2.11: the text may be an alias of this index (`TRows = TObjectList<TRow>`), which the library does not know }
+    var Alias: TSymbol:= SymbolById(ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId));
+    if (Alias.Kind = skTypeAlias) and not FCopyFiles.ContainsKey(Alias.FileId) and IsPlainTypeRef(Trim(Alias.Signature)) then
+    begin
+      Asked.Text    := Trim(Alias.Signature);
+      Asked.Args    := '';
+      Asked.DeclFile:= Alias.FileId;
+      Asked.DeclLine:= Alias.StartLine;
+    end;
+    ProjId:= 0;
+  end;
   { 2.3 XRES23H: the receiver IS a type name the project declares too, taken as the project's type although the
     site's scope names the LIBRARY's (the unit used last, LibraryTypeInScope) -- the library type answers, a visible
     library helper of it first (ORM3 CLIENT Blueprint4 `TArray.Add<T>`, ArrayHelper.TArrayHelper). }
@@ -20687,25 +20700,25 @@ begin
       interface uses, then the implementation uses written before the declaration, in source order. }
     var PfDecl: Int64:= ProfBegin(cpsDeclUses); { 151 PF: was a GetUnitUsesForFile read per ref }
     var DeclUses: TArray<string>:= [];
-    if AText.DeclFile > 0 then
+    if Asked.DeclFile > 0 then
     begin
       var Impl: TArray<string>:= [];
       DeclUses:= ['system', 'sysinit'];
       var FileUses: TArray<TUnitUse>;
-      if not FDeclFileUses.TryGetValue(AText.DeclFile, FileUses) then
+      if not FDeclFileUses.TryGetValue(Asked.DeclFile, FileUses) then
       begin
-        FileUses:= FStore.GetUnitUsesForFile(AText.DeclFile);
-        FDeclFileUses.Add(AText.DeclFile, FileUses);
+        FileUses:= FStore.GetUnitUsesForFile(Asked.DeclFile);
+        FDeclFileUses.Add(Asked.DeclFile, FileUses);
       end;
       for var U: TUnitUse in FileUses do
         if U.Section <> uusImplementation then DeclUses:= DeclUses + [LowerCase(U.UnitName)]
-        else if (U.OriginPath = '') and (U.StartLine < AText.DeclLine) then Impl:= Impl + [LowerCase(U.UnitName)];
+        else if (U.OriginPath = '') and (U.StartLine < Asked.DeclLine) then Impl:= Impl + [LowerCase(U.UnitName)];
       DeclUses:= DeclUses + Impl;
     end;
     ProfEnd(cpsDeclUses, PfDecl);
     FOracle.DeclUses:= DeclUses;
     try
-      Exit(InHelperScope(FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind,
+      Exit(InHelperScope(FOracle.Bind(Asked.Text + Asked.Args, Asked.Pending, ACallRef.NameText, Kind,
         FileUsesUnits(ACallRef.FileId), Reason)));
     finally
       FOracle.DeclUses:= nil;
