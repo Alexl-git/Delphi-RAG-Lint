@@ -135,8 +135,10 @@ uses
 , System.Generics.Collections
 , System.Generics.Defaults
 , System.RegularExpressions
+, FireDAC.Comp.Client
 , DRagLint.Core.Encoding
 , DRagLint.Report.Deps
+, DRagLint.Storage.SQLite
   ;
 
 const
@@ -153,6 +155,8 @@ const
   UNIT_SCOPES: array[0..5] of string = ('', 'Vcl.', 'System.', 'Winapi.', 'Data.', 'Bde.');
   { folders that say nothing about the library; also D5, Delphi7, 37.0, Win32 }
   PLAIN_FOLDER = '^(sources?|src|lib(rary|s)?|packages?|pas|units?|run-?time|design(-?time)?|vcl|common|components?|win(32|64)|(d|delphi|bds|rad ?studio) ?[\d. ]+|[\d.]+)$';
+  SQL_HAS_MODE = 'SELECT COUNT(*) FROM pragma_table_info(''refs'') WHERE name = ''access_mode''';
+  SQL_SET_REFS = 'SELECT id FROM refs WHERE kind = ''' + REF_MEMBER + ''' AND access_mode IN (''write'', ''readwrite'', ''var'')';
   OWNER_ARGUMENT = '^\s*\(\s*(Self|nil|Application|\w*Owner|(frm|Form)\w*)\s*\)';
 
 type
@@ -184,6 +188,7 @@ type
     FOnForm: TDictionary<string, TArray<string>>;    { form file -> the component classes in it }
     FCreates: TList<TComponentCreate>;
     FUses: TList<TComponentCodeUse>;
+    FSetRefs: TDictionary<Int64, Boolean>;           { references that set their member, by id }
     FUnknownSets: Integer;
     FHasProject: Boolean;
     function IsOwn(const pPath: string): Boolean;
@@ -193,6 +198,7 @@ type
     function StateOf(const pName: string): TComponentState;
     function WantedIn(const pType: string; out pClass, pRest: string): Boolean;
     procedure FindCreates;
+    procedure ReadSetRefs;
     procedure ReadUses(const pPath: string; const pRefs: TArray<TReference>);
     procedure ReadTargets(const pRefs: TArray<TReference>);
     procedure ReadUnits(pFileId: Int64; const pPath: string; const pRefs: TArray<TReference>; const pOnForm: TArray<string>);
@@ -265,11 +271,13 @@ begin
   FOnForm:= TDictionary<string, TArray<string>>.Create;
   FCreates:= TList<TComponentCreate>.Create;
   FUses:= TList<TComponentCodeUse>.Create;
+  FSetRefs:= TDictionary<Int64, Boolean>.Create;
 end;
 
 destructor TCodeReader.Destroy;
 begin
   FUses.Free;
+  FSetRefs.Free;
   FCreates.Free;
   FOnForm.Free;
   FDeclaring.Free;
@@ -444,6 +452,28 @@ begin
   end;
 end;
 
+{ GetReferencesFromFile leaves the access mode out, and the index writer reads through it too; so it is asked for here }
+procedure TCodeReader.ReadSetRefs;
+begin
+  var Query:= TFDQuery.Create(nil);
+  try
+    Query.Connection:= (FStores[0] as TSQLiteSymbolStore).GetConnection;
+    Query.Open(SQL_HAS_MODE);
+    if Query.Fields[0].AsInteger = 0 then
+      Exit;
+    Query.Close;
+    Query.FetchOptions.Unidirectional:= True;
+    Query.Open(SQL_SET_REFS);
+    while not Query.Eof do
+    begin
+      FSetRefs.AddOrSetValue(Query.Fields[0].AsLargeInt, True);
+      Query.Next;
+    end;
+  finally
+    Query.Free;
+  end;
+end;
+
 procedure TCodeReader.ReadUses(const pPath: string; const pRefs: TArray<TReference>);
 
   { `Items[3]` gives Items }
@@ -472,7 +502,7 @@ begin
       if (Ref.Kind <> REF_MEMBER) or Calls.ContainsKey(Int64(Ref.StartLine) shl 32 or Ref.StartCol) then
         Continue;
       var Use:= Default(TComponentCodeUse);
-      Use.IsSet:= MatchText(Ref.AccessMode, ['write', 'readwrite', 'var']);
+      Use.IsSet:= FSetRefs.ContainsKey(Ref.Id);
       var Path:= Ref.NameText;
       var Receiver:= Ref.ReceiverText;
       var TypeName:= Ref.ReceiverTypeText;
@@ -684,7 +714,10 @@ begin
   for var Name in FFollow.Keys do
     FWanted.AddOrSetValue(Name, True);
   if FHasProject then
+  begin
     FindCreates;
+    ReadSetRefs;
+  end;
   { a form created in code is a form, not a component of one }
   for var Form in pForms.Forms do
     for var I:= FCreates.Count - 1 downto 0 do

@@ -32,6 +32,7 @@ code of the project use:
 | `#link Options.GroupIndex <- GroupIndex` | the target has one property with this name and type at another path |
 | `#link Kind <- ???` and `#note CHECK Kind: ...` | the type, or the parameters of the event, differ: decide |
 | `#note DROPPED Flat (no T target; used in 11 component(s), ...)` | the target has nothing for it |
+| `#note DROPPED Style (not published in T; used in 20 component(s), ...)` | the target has it, but a form file cannot set it |
 
 Leave out `--db` when the project index and the library index are where drag-lint finds them. See what is used, and where, with
 [component-report](component-report).

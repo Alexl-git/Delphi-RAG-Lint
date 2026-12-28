@@ -75,7 +75,7 @@ looks up each property and event that the forms and the code use:
 
 | State | Meaning | Counts as not fitting |
 |---|---|---|
-| fits | the class has it, published, with the same type | |
+| fits | the class has it, published, with the same type; also a value that an ancestor of both classes writes itself | |
 | NOT THERE | the class does not have it | yes |
 | NOT PUBLISHED | it exists, but a form file cannot set it | yes |
 | OTHER PARAMETERS | an event whose handler needs other parameters | yes |

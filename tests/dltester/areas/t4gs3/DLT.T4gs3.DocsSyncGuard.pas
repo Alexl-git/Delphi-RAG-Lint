@@ -98,7 +98,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..27] of TSelfParsing = (
+  SELF_PARSING: array[0..28] of TSelfParsing = (
     (Verb: 'routine-history'; Rel: 'src\cli\DRagLint.CLI.RoutineHistory.pas'; ConstName: 'ROUTINE_HISTORY_FLAG_NAMES'; TypeName: 'TRoutineHistoryFlag'; MinCount: 7),
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
@@ -108,6 +108,7 @@ const
     (Verb: 'metrics'; Rel: 'src\cli\DRagLint.CLI.Metrics.pas'; ConstName: 'METRICS_FLAG_NAMES'; TypeName: 'TMetricsFlag'; MinCount: 6),
     (Verb: 'sbom'; Rel: 'src\cli\DRagLint.CLI.Sbom.pas'; ConstName: 'SBOM_FLAG_NAMES'; TypeName: 'TSbomFlag'; MinCount: 6),
     (Verb: 'map-report'; Rel: 'src\cli\DRagLint.CLI.MapReport.pas'; ConstName: 'MAP_REPORT_FLAG_NAMES'; TypeName: 'TMapReportFlag'; MinCount: 4),
+    (Verb: 'component-report'; Rel: 'src\cli\DRagLint.CLI.ComponentReport.pas'; ConstName: 'COMPONENT_REPORT_FLAG_NAMES'; TypeName: 'TComponentReportFlag'; MinCount: 12),
     (Verb: 'font-report'; Rel: 'src\cli\DRagLint.CLI.FontReport.pas'; ConstName: 'FONT_REPORT_FLAG_NAMES'; TypeName: 'TFontReportFlag'; MinCount: 6),
     (Verb: 'codemap'; Rel: 'src\cli\DRagLint.CLI.CodeMap.pas'; ConstName: 'CODE_MAP_FLAG_NAMES'; TypeName: 'TCodeMapFlag'; MinCount: 10),
     (Verb: 'form-check'; Rel: 'src\cli\DRagLint.CLI.FormCheck.pas'; ConstName: 'FORM_CHECK_FLAG_NAMES'; TypeName: 'TFormCheckFlag'; MinCount: 6),
