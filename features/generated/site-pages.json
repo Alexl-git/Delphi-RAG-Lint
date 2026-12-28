@@ -1288,8 +1288,8 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "e8be05aa7782b4ac285e989522c76966bef1e94b85dd504d54beae2345e37e4c",
-    "version": "2.9.0"
+    "hash": "80287be5706428c7a57a4fa40b1b4d86baa1cb0a9b6d5f2f338efcf4bb7b6af4",
+    "version": "2.10.0"
   },
   "features/safe-delete.md": {
     "hash": "9db8259eadb6cfba8c33fa39ab82cd6674906cbd3f6e06d857b04fdaaba8e0b3",
@@ -1940,16 +1940,16 @@
     "version": "2.9.0"
   },
   "features/v300-visual-colours.md": {
-    "hash": "b6f91fcbbf065e22f940c5eb7477f36a0911f6d3033424a9f2eb79dba62202d6",
-    "version": "2.9.0"
+    "hash": "a750bcade1607715f6b2056a09448093c239b68f99a9b3e02a435c2142e8dad6",
+    "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
     "hash": "f51abd5916d2cdbe6b7d4b66bf4be11096f7e50a16fc76ee8332aacdbba71390",
     "version": "2.9.0"
   },
   "features/v300-visual-ideas.md": {
-    "hash": "38b5f04ce46f66037336f13e340c559d68166dbcb8ac6054055e2d5fa329a39a",
-    "version": "2.9.0"
+    "hash": "ca245d10b98dea7ed1b4893806c8ce58b2524386182f79352c5fe20794be81c7",
+    "version": "2.10.0"
   },
   "features/v300-visual-outside.md": {
     "hash": "09bc26b1bf7d39a44b23010159ebff2fdd2aa3ff147080244a2e042f6f02121b",
