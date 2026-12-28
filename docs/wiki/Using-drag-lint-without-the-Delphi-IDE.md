@@ -16,18 +16,21 @@ files are read. The console sees that the index has changed and offers **Refresh
 1. In Delphi choose **Tools > Configure Tools > Add**.
 2. **Title**: `drag-lint: show this place`.
 3. **Program**: the full path of `dl-console.exe`.
-4. **Parameters**: `--file $EDNAME --word "$CURTOKEN"`, with no quotes around `$EDNAME`. If the **Macros** list of your version has `$ROW` and `$COL`, add
-   `--line $ROW --column $COL`.
+4. **Parameters**: `--file $EDNAME --line $ROW --column $COL`, with no quotes anywhere: Delphi 5 does not replace a macro that stands in
+   quotes.
 5. Put the cursor on a name in the editor and choose the new entry in the **Tools** menu.
 
 The console finds the project of the file, opens the **Current file** tab and shows the structure of the unit, and for the name at the
 cursor its usages, callers and callees, the units the file uses and its lint findings. Choose the entry again on another name: the open
 window shows it, no second one starts.
 
-What we checked, and what we did not: `$EDNAME` and `$CURTOKEN` are described for the old Tools menu
-[here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). The parameter line above was tried in Delphi 5 and works there. A project folder with
-blanks in its path has **not** been tried in Delphi 5 yet. We found `$ROW` and `$COL` only in the documentation of later versions, so look at
-the **Macros** list. Save the file first: the console reads the disk, not the editor.
+What we checked, and what we did not: a user tried the parameter line above in Delphi 5; the line and the column arrive and the routine at
+the cursor is found. It was **not** tried in Delphi 6 and 7: look whether `$ROW` and `$COL` are in the **Macros** list there. A project folder
+with blanks in its path has **not** been tried in Delphi 5 yet. Save the file first: the console reads the disk, not the editor.
+
+If your entry still says `--word "$CURTOKEN"` (our advice up to 2.10), change it: in Delphi 5 no word arrives. Since 2.11 the bottom line of the
+console says so: `The IDE sent no word (macro not replaced: remove the quotes)`. It says the same of a file, a line or a column. **Line** and
+**Column** always show the place the console works with, also when it found that place by a name.
 
 Since 2.8 the console also accepts what comes out of other quotes: a path in doubled quotes, a path with blanks and no quotes, one quote too
 many, a short 8.3 name, and an empty word. If it still cannot read the file, the **Current file** tab shows the file it looked for, the command

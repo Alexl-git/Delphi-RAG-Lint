@@ -551,7 +551,7 @@ begin
   if Request.FileName <> '' then
   begin
     pcMain.ActivePage := tsFile;
-    FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word);
+    FFileTab.ShowAt(Request.FileName, Request.Line, Request.Column, Request.Word, Request.Notice);
     if Request.Received <> '' then
       FFileTab.ShowLines(UnreadableFileLines(Request));
   end;
@@ -723,7 +723,7 @@ begin
   else if Plan.View = svFile then
   begin
     pcMain.ActivePage := tsFile;
-    FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '');
+    FFileTab.ShowAt(TPath.GetFullPath(FlagValue(Plan.Args, '--in')), 0, 0, '', '');
   end
   else if Plan.View = svPage then
   begin

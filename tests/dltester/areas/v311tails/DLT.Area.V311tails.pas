@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.V311tails.Renewal,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V311tails.Console,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V311tails.Paths;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

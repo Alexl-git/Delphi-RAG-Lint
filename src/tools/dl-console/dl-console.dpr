@@ -148,7 +148,7 @@ begin
     '  --open-with <cmd> editor for a double-clicked row, e.g. "code -g {file}:{line}"' + sLineBreak +
     '  --view-host <exe> the chart viewer' + sLineBreak +
     '  --file <unit>     start at a place of another editor, with --word <name> or --line <n> [--column <n>].' + sLineBreak +
-    '                    In Delphi 5, Tools > Configure Tools, Parameters: ' + TOOLS_MENU_PARAMETERS;
+    '                    In Delphi 5 to 7, Tools > Configure Tools, Parameters (no quotes): ' + TOOLS_MENU_PARAMETERS;
   var Code: Integer;
   var Text: string;
   if EvaluateCmdLine(Spec, Copy(StartParams, 1), Text, Code) then { StartParams: repaired, so a cut path is no unknown switch }
