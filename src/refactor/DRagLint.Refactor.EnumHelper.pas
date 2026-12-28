@@ -335,8 +335,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
   DRagLint.Core.DelphiName,
-  DRagLint.Refactor.UnitDirectives,
-  DRagLint.Refactor.RedundantCast { TMaskedSource };
+  DRagLint.Refactor.UnitDirectives;
 
 { Reads the 1-based AStartLine..AEndLine (inclusive) span of AFilePath, joined
   with a single space between lines, so a multi-line enum declaration (real
@@ -697,16 +696,11 @@ end;
   open there. The comment lines on top of the routine stay with it. }
 function LineAboveFirstRoutine(const ALines: TStringList; AFrom: Integer): Integer;
 begin
-  var Text: TMaskedSource:= TMaskedSource.CreateFromText(ALines.Text);
-  try
-    var Code: TArray<string>:= Text.Masked.Replace(#13#10, #10).Split([#10]);
-    Result:= AFrom;
-    while (Result < ALines.Count) and
-      not TNameRegEx.IsMatch(Code[Result], '^(class\s+)?(procedure|function|constructor|destructor|operator|initialization|finalization|begin|end\s*\.)(?!\w)', [roIgnoreCase]) do Inc(Result);
-    while (Result > AFrom) and ALines[Result - 1].TrimLeft.StartsWith('//') do Dec(Result);
-  finally
-    Text.Free;
-  end;
+  var Code: TArray<string>:= BlankedCode(ALines.Text).Replace(#13#10, #10).Split([#10]);
+  Result:= AFrom;
+  while (Result < ALines.Count) and
+    not TNameRegEx.IsMatch(Code[Result], '^(class\s+)?(procedure|function|constructor|destructor|operator|initialization|finalization|begin|end\s*\.)(?!\w)', [roIgnoreCase]) do Inc(Result);
+  while (Result > AFrom) and ALines[Result - 1].TrimLeft.StartsWith('//') do Dec(Result);
 end;
 
 { Prefixes AIndent onto every line of ABlock (CRLF- or LF-joined, as produced

@@ -40,6 +40,12 @@ function WithoutNameEscape(const AName: string): string;
 /// <returns>An empty array for an empty list.</returns>
 function HeritageTypes(const AHeritage: string): TArray<string>;
 
+/// <summary>A source text with blanks for its comments, compiler directives and string literals.</summary>
+/// <param name="AText">The text.</param>
+/// <returns>A text of the same length with the same line breaks, so that every other character keeps its place.</returns>
+/// <remarks>A `'''` literal over several lines is not known as one; its lines count as code.</remarks>
+function BlankedCode(const AText: string): string;
+
 /// <summary>Whether two entries of a uses clause can name one unit of the library: `Controls` and `Vcl.Controls`.</summary>
 /// <param name="AOne">One entry.</param>
 /// <param name="AOther">The other one.</param>
@@ -158,6 +164,14 @@ const
     'var','while','with','xor');
 begin
   Result:= MatchText(AName, RESERVED);
+end;
+
+function BlankedCode(const AText: string): string;
+begin
+  Result:= AText;
+  for var Hit: TMatch in TRegEx.Matches(AText, '\{[^}]*\}|\(\*[\s\S]*?\*\)|//[^\r\n]*|''[^''\r\n]*''') do
+    for var I: Integer:= Hit.Index to Hit.Index + Hit.Length - 1 do
+      if not CharInSet(Result[I], [#10, #13]) then Result[I]:= ' ';
 end;
 
 function SameLibraryUnit(const AOne, AOther: string): Boolean;

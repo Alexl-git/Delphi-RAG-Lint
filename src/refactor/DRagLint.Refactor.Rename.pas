@@ -503,7 +503,6 @@ uses
   , System.Math
   , System.Types
   , System.RegularExpressions
-  , DRagLint.Refactor.RedundantCast { TMaskedSource }
   ;
 
 // ---------------------------------------------------------------------------
@@ -1269,20 +1268,27 @@ var
   { 2.11 REFACT311: the tree holds one branch of a conditional; the compiler may take another one. A name there that the tree does not
     have is found in the text, comments and strings left out. }
   procedure WalkConditionalText;
+  const
+    CDirective = '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ENDIF|IFEND)\b';
   begin
-    var Text: TMaskedSource:= TMaskedSource.CreateFromText(TEncoding.UTF8.GetString(Src));
+    var Text: TArray<string>:= TEncoding.UTF8.GetString(Src).Replace(#13#10, #10).Split([#10]);
+    var Code: TArray<string>:= BlankedCode(string.Join(#10, Text)).Split([#10]);
     var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
     var Hidden: TList<TPoint>:= TList<TPoint>.Create;
     try
       NoteSeen(OwnerProc, Seen, Hidden);
-      for var L: Integer:= NLine(OwnerProc) to Min(Integer(OwnerProc.EndPoint.Row) + 1, High(Text.CondAt)) do
+      var Depth: Integer:= 0;
+      for var L: Integer:= NLine(OwnerProc) to Min(Integer(OwnerProc.EndPoint.Row) + 1, Length(Text)) do
       begin
-        if not Text.CondAt[L] then Continue;
-        var Inside: Boolean:= False;
-        for var Range: TPoint in Hidden do Inside:= Inside or InRange(L, Range.X, Range.Y);
-        if Inside then Continue;
-        var Code: string:= Copy(Text.Masked, Text.Starts[L], Text.LineEnd(L) - Text.Starts[L]);
-        for var Hit: TMatch in TNameRegEx.Matches(Code, '(?<![\w.&])&?(\w+)', []) do
+        var InConditional: Boolean:= Depth > 0;
+        for var Mark: TMatch in TNameRegEx.Matches(Text[L - 1], CDirective, [roIgnoreCase]) do
+        begin
+          InConditional:= True;
+          if MatchText(Mark.Groups[1].Value, ['ENDIF', 'IFEND']) then Dec(Depth) else Inc(Depth);
+        end;
+        for var Range: TPoint in Hidden do InConditional:= InConditional and not InRange(L, Range.X, Range.Y);
+        if not InConditional then Continue;
+        for var Hit: TMatch in TNameRegEx.Matches(Code[L - 1], '(?<![\w.&])&?(\w+)', []) do
         begin
           var Col: Integer:= Hit.Groups[1].Index;
           var IsTarget: Boolean:= SameText(Hit.Groups[1].Value, Target);
@@ -1300,7 +1306,6 @@ var
     finally
       Hidden.Free;
       Seen.Free;
-      Text.Free;
     end;
   end;
 
