@@ -3,7 +3,7 @@ unit uSelf;
 interface
 
 uses
-  System.Classes;
+  System.Classes, uSelfOther;
 
 type
   TNote = class(TPersistent)
@@ -18,11 +18,34 @@ type
     procedure Assign(Source: TPersistent); override;
     procedure Give(ADest: TPersistent);
     procedure CopyRight(ASource: TNote);
+    procedure Pick;
     procedure Refresh;
     procedure Other(AOther: TNote);
     property Text: string read FText write FText;
     property Size: Integer read FSize write FSize;
     property Mark: Integer read GetMark write SetMark;
+  end;
+
+  { its FSize is its own secret }
+  TClosed = class
+  strict private
+    FSize: Integer;
+  public
+    property Size: Integer read FSize write FSize;
+  end;
+
+  { a descendant can give another Level; the Result of a function is no property }
+  TOpenLevel = class
+  private
+    FLevel: Integer;
+    FResult: Integer;
+  protected
+    function GetLevel: Integer; virtual;
+  public
+    procedure Keep;
+    function Work: Integer;
+    property Level: Integer read GetLevel;
+    property Result: Integer read FResult;
   end;
 
   { its Text is no Text of TNote }
@@ -34,6 +57,21 @@ type
   end;
 
 implementation
+
+function TOpenLevel.GetLevel: Integer;
+begin
+  Result := FLevel;
+end;
+
+procedure TOpenLevel.Keep;
+begin
+  FLevel := Level;
+end;
+
+function TOpenLevel.Work: Integer;
+begin
+  Result := FResult;
+end;
 
 constructor TNote.Create(Size: Integer);
 begin
@@ -87,11 +125,32 @@ begin
   Shown.Free;
 end;
 
+{ the fields of the other classes cannot be seen here: FText and FSize are those of this note }
+procedure TNote.Pick;
+var
+  Closed: TClosed;
+  Picker: TPicker;
+begin
+  Picker := TPicker.Create;
+  with Picker do
+  begin
+    Text := FText;
+    Size := FSize;
+  end;
+  Picker.Free;
+  Closed := TClosed.Create;
+  with Closed do
+    Size := FSize;
+  Closed.Free;
+end;
+
 procedure TNote.Refresh;
 begin
   { runs the setter on purpose }
   Mark := FMark;
   Text := FText; // SELF
+  FSize := Size; // SELF
+  FMark := FMark; // SELF
 end;
 
 procedure TNote.Other(AOther: TNote);

@@ -43,9 +43,12 @@ type
     [Test]
     procedure SwappedArguments;
     /// <summary>self-assignment reports a property and its field of one object: once per with statement, and outside one when no setter runs; silent for a
-    /// parameter of that name, Self in front, two objects, another property of that name, and a setter called on purpose.</summary>
+    /// parameter of that name, Self in front, two objects, another property of that name, a field that cannot be seen there, and a setter called on purpose.</summary>
     [Test]
     procedure SelfAssignment;
+    /// <summary>--fix deletes `FMark := FMark` and keeps the assignment between a property and its field: there the right value is missing.</summary>
+    [Test]
+    procedure SelfAssignmentFix;
     /// <summary>dataset-field-unknown reports a name the form does not list; silent for FindField, a dataset without fields and one that gets fields in code.</summary>
     [Test]
     procedure UnknownField;
@@ -174,6 +177,22 @@ begin
   var Messages: string:= CheckUnit(RULE_SELF, 'uSelf', '// SELF');
   Assert.Contains(Messages, 'FText := Text copies nothing (and 2 more like it in this statement): inside `with Source as TNote`');
   Assert.Contains(Messages, 'Text := FText changes nothing: FText is the field behind the property Text');
+end;
+
+procedure TDLTV311ScanRulesTest.SelfAssignmentFix;
+begin
+  var Work: string:= TPath.Combine(FWork, 'fix');
+  TDirectory.Copy(TDLPaths.Repo(FIXTURE), Work);
+  var Db: string:= TPath.Combine(FWork, 'fix.sqlite');
+  TDLEngine.Run(['index', Work, '--db', Db], FWork);
+  TDLEngine.Run(['lint-all', '--quiet', '--db', Db, '--library-db', 'none', '--config', TPath.Combine(FWork, 'empty.json'), '--rules-dir', TDLPaths.Repo('rules'),
+    '--fix', '--apply', '--no-compile-gate'], FWork);
+  var Text: string:= TFile.ReadAllText(TPath.Combine(Work, 'uSelf.pas'));
+  // positive-control: the plain self-assignment goes
+  Assert.DoesNotContain(Text, 'FMark := FMark; // SELF', 'the fix ran');
+  Assert.Contains(Text, 'FSize := Size; // SELF');
+  Assert.Contains(Text, 'Text := FText; // SELF');
+  Assert.Contains(Text, 'FText := Text; // SELF');
 end;
 
 procedure TDLTV311ScanRulesTest.UnknownField;

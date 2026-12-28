@@ -17,7 +17,7 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 | `arguments-in-swapped-order` | warning | OFF | two arguments carry the names of each other's parameters |
 | `dataset-field-unknown` | warning | OFF | `FieldByName` asks for a field that the form file does not give the dataset |
 
-All five run in `lint-all` only. One file does not hold the answer.
+All five run in `lint-all` only. One file does not hold the answer. The same index gives an older rule, `self-assignment`, more findings; see below.
 
 ## property-replaces-owned-object
 
@@ -62,7 +62,7 @@ other methods of the class write. That is a state and not a setting. Silent also
 `CopyData(Target, Source)` for `procedure CopyData(const ASource, ATarget: string)`. Both parameters have the same type, so the compiler cannot help. A leading
 `A`, `P`, `L` or `F` does not count.
 
-Silent for names that are only an order, such as `Left` and `Right`, `First` and `Second` or `Width` and `Height`, and in a routine that also calls the same
+Silent when one of the two names says nothing (`X`, `N`, `Head2`), for names that are only an order, such as `Left` and `Right`, `First` and `Second` or `Width` and `Height`, and in a routine that also calls the same
 routine the straight way. The rule is off, because the arguments are sometimes turned round on purpose.
 
 ## dataset-field-unknown
@@ -72,6 +72,30 @@ A dataset with fields from the Fields Editor has these fields and no others. `Fi
 
 Silent for `FindField`, which answers `nil`; for a dataset without such fields; when code adds or clears fields of the dataset; when the options of the
 dataset let it create the missing ones; for a form that inherits from another form; and when two forms of the project have the same name.
+
+## self-assignment: a property and its own field
+
+`self-assignment` reports `X := X`. In `lint-all` it also reports two different names for the same thing:
+
+```pascal
+procedure TNote.AssignTo(Dest: TPersistent);
+begin
+  with Dest as TNote do
+    Text := FText;      // both names mean Dest: nothing is copied
+end;
+```
+
+Whoever wrote this wanted the `FText` of the note itself. Inside `with` the compiler looks into `Dest` first and finds both names there. The program
+compiles, runs and copies nothing. Write `Text := Self.FText`, or better leave `with` out. One finding stands for all such assignments of a `with`
+statement and says how many there are.
+
+The same without `with`: `FCode := Code` in a constructor whose parameter is called `ACode`. The value of the parameter is lost.
+
+Silent for `Caption := FCaption` outside `with` when `Caption` has a setter, because people write that to run the setter; when the field is private in
+another unit, because then the compiler does not see it and takes the field of the class itself; when the getter does more than return the field or can be
+overridden; and when the type of the `with` object is not known.
+
+`--fix` deletes `X := X`, but not these assignments. The right value is missing there, and only you know it.
 
 ## What we measured
 
@@ -84,6 +108,7 @@ one library count once.
 | `assign-misses-property` | 55 | 45 | 45 | 43 | ON |
 | `property-replaces-owned-object` | 889 | 466 | 40, drawn at random | 40 describe the code correctly; nobody assigns a foreign object | OFF |
 | `arguments-in-swapped-order` | 15 | 15 | 15 | 1 | OFF |
+@SELF@
 | `dataset-field-unknown` | 6 | 3 | 3 | 3, all in one program | OFF |
 
 Twelve of the 20 events come from one of the code bases. The conditions of `assign-misses-property` were chosen after we had read these findings, so expect
