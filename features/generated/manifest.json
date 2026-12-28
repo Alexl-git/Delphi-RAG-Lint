@@ -5931,7 +5931,7 @@
         {
           "type": "cli",
           "verb": "wiki",
-          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)",
+          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
           "flags": [
             {
               "name": "--term"
@@ -5951,7 +5951,7 @@
             }
           ],
           "helpOrder": 54,
-          "help": ["  drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)"]
+          "help": ["  drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)"]
         }
       ],
       "audience": "both",
@@ -24864,7 +24864,7 @@
         {
           "type": "cli",
           "verb": "wiki",
-          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)",
+          "usage": "drag-lint wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>] (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
           "flags": [
             {
               "name": "--term",
@@ -36506,9 +36506,9 @@
       "summary": "Draw where an edited field goes, client to server to column and back: ask round-trip --mode data-flow",
       "intro": "Read this when the full round-trip chart is too large to follow. The same report is drawn with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing.",
       "help": {
-        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
+        "what": "`drag-lint ask round-trip --target <Form>.<Control> --mode data-flow` draws the round-trip trace of an edited field (client to server to column and back) with only the steps that hold or move the value; the steps that just pass control are named on the arrows, so no step is missing. The boxes stand in the lanes client, pipe, server and database; START marks the control, the way there (SAVE) and the way back (LOAD) are drawn in two kinds of line with a legend (2.10). A step that runs only under a condition says `only when ...`, a side branch has a dashed frame, and what the literal keys of the request rule out is left out with one note (2.11). `--mode full` (the default) draws every step; the text answer is the same in both modes.",
         "when": "Use it when the full round-trip chart is too large to follow and you want the data path alone.",
-        "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. It reads the CLIENT, SERVER and SQL-script indexes of the application: with no entry for the project in `charts\\report-pairs.json` it stops with `ask-report: round-trip also reads the SERVER index and the SQL-script index ... add one` (exit 2; not run further here, drag-lint has no such pair).",
+        "example": "```text\ndrag-lint ask round-trip --target TOrderForm.edQty --mode data-flow --project App.dproj --out-root charts\n```\n\nwrites the data-flow diagram of where an edit of `edQty` goes and where it comes back from, beside the text answer. A program that talks to the database itself needs only its own index; a client with a server also needs the server index (`--server-db`, or a pair in `report-pairs.json`).",
         "flags": "`--target <Form>.<Control>` the control to trace; `--mode full|data-flow` the picture; `--project`, `--db` and the related index options (`--server-db`, `--sql-db`, `--counterpart-db`) say which indexes to read; `--depth N` and `--cap N` bound the trace; `--out-root <folder>` where charts are written; `--allow-stale` accepts an old index."
       },
       "wikiPage": "round-trip-data-flow",
@@ -38667,7 +38667,7 @@
         {
           "type": "cli",
           "verb": "ide-release",
-          "usage": "drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
+          "usage": "drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
           "flags": [
             {
               "name": "--seconds",
@@ -38697,7 +38697,7 @@
             }
           ],
           "helpOrder": 52,
-          "help": ["  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)"]
+          "help": ["  drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]   (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)"]
         }
       ],
       "audience": "both",

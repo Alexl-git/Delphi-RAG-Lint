@@ -240,7 +240,7 @@ begin
     { Do NOT let this read as "the file is free now". It is not, yet. }
     Writeln('The IDE plugin will not respawn its engine while the hold lasts, and');
     Writeln('stops its LSP child on its next request.');
-    Writeln('This verb kills nothing -- build\stage-engine.ps1 does that. Clear early with:');
+    Writeln('This verb kills nothing: drag-lint shutdown --all --wait 30 stops the engines that run. Clear early with:');
     Writeln(if AArgs.HoldOwner = '' then '  drag-lint ide-release --resume' else '  drag-lint ide-release --resume --owner ' + Owner);
     Writeln('sentinel: ' + EngineHoldFilePath);
   end;

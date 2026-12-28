@@ -1111,6 +1111,9 @@ uses
   DRagLint.Charts.Q.ValueFlow in '..\charts\DRagLint.Charts.Q.ValueFlow.pas', { v156 FB-1 }
   DRagLint.Charts.Trace.FormA in '..\charts\DRagLint.Charts.Trace.FormA.pas',
   DRagLint.Charts.Trace.Shim in '..\charts\DRagLint.Charts.Trace.Shim.pas',
+  DRagLint.Charts.Trace.Payload in '..\charts\DRagLint.Charts.Trace.Payload.pas',
+  DRagLint.Charts.CallCond in '..\charts\DRagLint.Charts.CallCond.pas',
+  DRagLint.Charts.Trace.Branches in '..\charts\DRagLint.Charts.Trace.Branches.pas',
   DRagLint.Charts.Trace.Anchor in '..\charts\DRagLint.Charts.Trace.Anchor.pas',
   DRagLint.Charts.Trace.Calc in '..\charts\DRagLint.Charts.Trace.Calc.pas',
   DRagLint.Charts.Trace.Walk in '..\charts\DRagLint.Charts.Trace.Walk.pas',

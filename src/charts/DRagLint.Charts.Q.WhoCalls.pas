@@ -68,7 +68,7 @@ uses
   System.RegularExpressions, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Report.RCallTree, DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text,
   DRagLint.Charts.Dot, DRagLint.Charts.PsSort, DRagLint.Report.DotGraph,
-  DRagLint.Charts.Overload; { 2.8 ASK28: Name(types) / Name@line }
+  DRagLint.Charts.CallCond, DRagLint.Charts.Trace.Shim, DRagLint.Charts.Overload; { 2.8 ASK28: Name(types) / Name@line }
 
 const
   CALLER_BORDER = '#3B5BDB';
@@ -81,6 +81,7 @@ const
   FOCUS_FILL = '#E2F1EF';
   FOCUS_HDR = '#0F766E';
   ROW_INK = '#1F2933';
+  ONLY_CHARS = 60;
   LINE_INK = '#8A94A6';
   FOCUS_INK = '#0B3F39';
   FONT_MONO = 'Consolas';
@@ -97,6 +98,9 @@ type
   TCallRow = record
     Idx, Line, Level, Parent: Integer;
     QName, Site, FilePath: string;
+    { "only when ..." for a call that stands under a condition; a callee: when all its calls do }
+    Only: string;
+    CallRefs: TArray<Int64>;
     Cycle: Boolean;
     /// <summary>1.69 CHART-CONF: the index confidence word of the edge to the parent row (TRCallNode.Confidence).</summary>
     Confidence: string;
@@ -250,6 +254,7 @@ begin
     R.Level:= pLevel;
     R.Cycle:= K.Cycle;
     R.Confidence:= K.Confidence;
+    R.CallRefs:= K.CallRefs;
     R.Parent:= pParent;
     pRows.Add(R);
     if not K.Cycle then
@@ -319,6 +324,63 @@ begin
   pSb.AppendLine('  }');
 end;
 
+{ Where a routine is called: the condition of the first call, '' as soon as one call has none. pAt: the place of that first call. }
+function OnlyOfCalls(pIndex: TChartsIndex; pConds: TCallConditions; const pRefs: TArray<Int64>; const pName: string; out pAt: string): string;
+begin
+  Result:= '';
+  pAt:= '';
+  var Ids: TArray<string>:= [];
+  for var Id in pRefs do
+    Ids:= Ids + [IntToStr(Id)];
+  if Ids = nil then
+    Exit;
+  var Rows:= pIndex.Query('SELECT f.path AS path, r.start_line AS line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.id IN (' +
+    string.Join(',', Ids) + ') ORDER BY r.start_line, r.start_col');
+  try
+    for var Row in Rows do
+    begin
+      var Only:= pConds.OnlyWhen(Row.S('path'), Row.I('line'), pName);
+      if Only = '' then
+        Exit('');
+      if Result <> '' then
+        Continue;
+      Result:= Only;
+      pAt:= Format('%s:%d', [FileNameOf(Row.S('path')), Row.I('line')]);
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ Fills Only of every row and lists the rows that have one. }
+function ReadConditions(pIndex: TChartsIndex; pRows: TList<TCallRow>; const pRoot: string; pCallees: Boolean): TArray<string>;
+begin
+  Result:= [];
+  var Conds:= TCallConditions.Create(pIndex);
+  try
+    for var K:= 0 to pRows.Count - 1 do
+    begin
+      var R:= pRows[K];
+      var Called:= if pCallees then R.QName else if R.Parent < 0 then pRoot else pRows[R.Parent].QName;
+      Called:= Called.Substring(Called.LastIndexOf('.') + 1);
+      var At:= Format('%s:%d', [FileNameOf(R.FilePath), R.Line]);
+      R.Only:= if pCallees then OnlyOfCalls(pIndex, Conds, R.CallRefs, Called, At) else Conds.OnlyWhen(R.FilePath, R.Line, Called);
+      pRows[K]:= R;
+      if R.Only <> '' then
+        Result:= Result + [Format('%s @%s -- %s', [R.QName, At, R.Only])];
+    end;
+  finally
+    Conds.Free;
+  end;
+end;
+
+{ the small text of a row }
+function SmallText(const pRow: TCallRow): string;
+begin
+  Result:= if pRow.Cycle then 'cycle' else '';
+  if pRow.Only <> '' then
+    Result:= Result + (if Result <> '' then ', ' else '') + TraceWord(pRow.Only, ONLY_CHARS);
+end;
 /// <summary>Answers who-calls or what-it-calls for pArgs.Target (Emit-WhoCalls.ps1 -Direction
 /// callers / callees).</summary>
 /// <param name="pArgs">The question; Target is a routine, Depth the levels walked.</param>
@@ -378,6 +440,7 @@ begin
     if Rows.Count = 0 then
       raise EChartsQuestion.CreateFmt('%s has 0 callers in call_edges (node_count %d). If it is an event handler ' +
         'the caller is the DFM -- ask event-wiring instead.', [pArgs.Target, NodeCount]);
+    var Conditions:= ReadConditions(Index, Rows, Tree.Root.QName, pCallees);
     var Cycles:= 0;
     var MaxDepth:= 0;
     for var R in Rows do
@@ -449,7 +512,7 @@ begin
         var Cells: TArray<TDotRow>:= [];
         for var R in G.Rows do
           Cells:= Cells + [TDotRow.Anchored(ShortName(R.QName, G.UnitName), R.Line, RowHref(R.FilePath, R.Line),
-            Format('%s  --  %s:%d', [R.QName, FileNameOf(R.FilePath), R.Line]), if R.Cycle then 'cycle' else '')];
+            Format('%s  --  %s:%d', [R.QName, FileNameOf(R.FilePath), R.Line]) + (if R.Only <> '' then ' -- ' + R.Only else ''), SmallText(R))];
         var Ports:= AddRowCluster(Sb, Format('cluster_d%d_%d', [G.Level, NodeId]), 'n' + IntToStr(NodeId), G.UnitName,
           'depth ' + IntToStr(G.Level), Cells, Style);
         for var K:= 0 to G.Rows.Count - 1 do
@@ -497,7 +560,8 @@ begin
       TMetaField.Bool('Truncated', Tree.Summary.Truncated), TMetaField.Int('Clusters', Clusters),
       NameMatchesField, NameOnlyField,
       TMetaField.Bool('NameRendered', False), TMetaField.Int('ClickTargets', Result.Layout.Anchors),
-      TMetaField.Int('Expected', Expected), TMetaField.Bool('AllClickable', Result.AllClickable)];
+      TMetaField.Int('Expected', Expected), TMetaField.Bool('AllClickable', Result.AllClickable), TMetaField.StrList('Conditional', Conditions)];
+    Result.Conditions:= Conditions;
   finally
     Groups.Free;
     Rows.Free;

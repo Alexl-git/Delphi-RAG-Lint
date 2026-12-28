@@ -1346,6 +1346,9 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ValueFlow.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.FormA.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Shim.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Payload.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.CallCond.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Trace.Branches.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Anchor.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Calc.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Trace.Walk.pas"/>
