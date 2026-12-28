@@ -32,7 +32,8 @@ control -> datasource (DFM) -> dataset (DFM, or a code assignment -- every assig
 
 ## Read it carefully
 
-* **The table hop is `[inferred]`.** It comes from table-name literals in the view-model's unit, tie-broken on the columns the controls are bound to. Every other hop is read from DFM or code.
+* **The table hop is `[inferred]` when it comes from code.** Then it is read from table-name literals in the view-model's unit, tie-broken on the columns the controls are bound to. Every other hop is read from DFM or code.
+* **A dataset that names its table in the form file needs no view-model** (2.10). `SQL`, `CommandText` or `TableName` of the dataset gives the table: `[certain]` when it names one table, `[inferred]` when the bound columns decide between several.
 * **A broken chain says so; it never guesses.** It ends in "chain stops here: <reason>" instead of inventing a table.
 * **Interface-typed view-models stop the chain**, because the concrete type behind the interface is not known statically.
 * **Dangling designer datasources.** A datasource that points at a data module not in the project is shown `[dangling]`; if code re-points it at run time, that is shown as `[re-pointed at routine:line]`.

@@ -93,20 +93,19 @@ begin
   Assert.AreEqual(0, Integer(Ran.ExitCode), Ran.Both);
 end;
 
-function OpenConsole(const pProject: string; const pMore: TArray<string>): TDLGuiApp;
+function ConsoleArguments(const pProject: string; const pMore: TArray<string>): TArray<string>;
 begin
   var Folder:= TPath.GetDirectoryName(pProject);
-  var Arguments: TArray<string>:= ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(Folder, 'state.json'), '--project', pProject,
+  Result:= ['--test-names', '--engine', TDLPaths.EngineExe, '--state', TPath.Combine(Folder, 'state.json'), '--project', pProject,
     '--open-log', TPath.Combine(Folder, 'open.log')];
-  Result:= TDLGuiApp.Create(DlConsoleExe, Arguments + pMore);
-  try
-    Assert.IsTrue(Result.WaitText('lblStatus', 'project opened'), Result.Text('lblStatus'));
-    Result.SelectPage('pcMain', FORM_PAGE);
-    Assert.IsTrue(Result.WaitShown('btnFormCheck'), 'the page');
-  except
-    Result.Free;
-    raise;
-  end;
+  Result:= Result + pMore;
+end;
+
+procedure AwaitFormPage(const pApp: TDLGuiApp);
+begin
+  Assert.IsTrue(pApp.WaitText('lblStatus', 'project opened'), pApp.Text('lblStatus'));
+  pApp.SelectPage('pcMain', FORM_PAGE);
+  Assert.IsTrue(pApp.WaitShown('btnFormCheck'), 'the page');
 end;
 
 function WaitStatus(const pApp: TDLGuiApp; const pPart: string): Boolean;
@@ -142,8 +141,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App:= OpenConsole(Project, ['--theme', pTheme, '--view-host', TPath.Combine(FWork, NO_VIEWER)]);
+      var App:= TDLGuiApp.Create(DlConsoleExe, ConsoleArguments(Project, ['--theme', pTheme, '--view-host', TPath.Combine(FWork, NO_VIEWER)]));
       try
+        AwaitFormPage(App);
         Assert.IsFalse(App.Enabled('btnFormRepair'), 'nothing to write before a preview');
         App.Click('btnFormCheck');
         Assert.IsTrue(WaitStatus(App, Format('%d finding(s) in %d form(s)', [All, Forms])), App.Text('lblStatus'));
@@ -182,8 +182,9 @@ begin
     TDLGuiApp.OnOwnDesktop(
       procedure
       begin
-        var App:= OpenConsole(Project, ['--view-host', View]);
+        var App:= TDLGuiApp.Create(DlConsoleExe, ConsoleArguments(Project, ['--view-host', View]));
         try
+          AwaitFormPage(App);
           App.Click('btnFormCheck');
           Assert.IsTrue(WaitStatus(App, 'finding(s) in'), App.Text('lblStatus'));
           Assert.IsTrue(WaitFor(function: Boolean begin Result:= TFile.Exists(TPath.Combine(Browser, 'EBWebView\DevToolsActivePort')); end), 'the viewer has started');
@@ -211,8 +212,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App:= OpenConsole(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]);
+      var App:= TDLGuiApp.Create(DlConsoleExe, ConsoleArguments(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]));
       try
+        AwaitFormPage(App);
         Assert.IsTrue(App.WaitNoChildren, 'the questions at the start have ended');
         Assert.IsFalse(App.Enabled('btnFormCancel'), 'nothing runs');
         App.Click('btnFormCheck');
@@ -246,8 +248,9 @@ begin
     procedure
     begin
       var Before:= FormsIn(FWork);
-      var App:= OpenConsole(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]);
+      var App:= TDLGuiApp.Create(DlConsoleExe, ConsoleArguments(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]));
       try
+        AwaitFormPage(App);
         App.Click('btnFormPreview');
         Assert.IsTrue(WaitStatus(App, 'preview, nothing written'), App.Text('lblStatus'));
         App.ClickAsync('btnFormRepair');
@@ -289,8 +292,9 @@ begin
   TDLGuiApp.OnOwnDesktop(
     procedure
     begin
-      var App:= OpenConsole(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]);
+      var App:= TDLGuiApp.Create(DlConsoleExe, ConsoleArguments(Project, ['--view-host', TPath.Combine(FWork, NO_VIEWER)]));
       try
+        AwaitFormPage(App);
         App.Click('btnFormPreview');
         Assert.IsTrue(WaitStatus(App, 'preview, nothing written'), App.Text('lblStatus'));
         TFile.SetLastWriteTimeUtc(TPath.Combine(FWork, 'app\uMoves.dfm'), Now + 1);

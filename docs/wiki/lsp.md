@@ -72,7 +72,8 @@ and keeps the store's compiler findings. The subset is published at once, while
 the full check runs (2.10); the complete finding set then replaces it. **OFF by default for the bare server** (it costs one `lint` run per save, measured 2.2-3.0 s on a 36-finding plugin unit on a busy machine). The VS Code extension runs the server with it ON; switch it off with the setting `dragLint.fullRules` = `false`.
 The measured cost is written to stderr on every save:
 `drag-lint lsp: full-rules <file> <ms> ms <n> findings`. On a timeout, a failed
-run or invalid JSON the server falls back to the subset and says so on stderr.
+run or invalid JSON the server falls back to the subset, says so on stderr and puts the notice
+`full-check-missing` at the top of the file (2.10), so the shorter list does not look complete.
 A **platform-library unit** (one whose covering index is a `library-*.sqlite`,
 e.g. an RTL file opened from the IDE) gets neither the project rules nor the
 flow rules (`used-before-assignment`, `write-only-local`, ...) nor the type-aware

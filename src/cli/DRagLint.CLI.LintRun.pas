@@ -283,7 +283,7 @@ uses
   , DRagLint.Doc.SharedFacts { TSharedFacts.ProjectTag / MigrateLegacyPure }
   , DRagLint.Refactor.ExtractMethod
   , DRagLint.CLI.Unwith
-  , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }
+  , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }  // dl:unit DRagLint.CLI.FixWrite accepted -- the names of these constants belong to that unit
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.NamingChecks
@@ -320,6 +320,7 @@ uses
   , DRagLint.V210.SchemaRules { 2.1: and to the SQL query, procedure and table rules }
   , DRagLint.V280.FontFiles { 2.8: font-file-shipped reports in setup scripts, which no project file names }  // dl:unit DRagLint.V280.FontFiles accepted -- the rule id belongs to the rule
   , DRagLint.V210.SecretFiles { 2.1 N41: and to the plain-text secret scan by key name }
+  , DRagLint.CLI.OldPrograms { 2.10 LEGACY300: a project with only a .dpr, the advice line }
   , DRagLint.Core.LintBudget { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
@@ -1830,6 +1831,7 @@ begin
   AddFlag('--target-compiler', AArgs.TargetCompiler);
   if AArgs.NoPreprocess then CommonArgs:= CommonArgs + ' --no-preprocess';
   if AArgs.LintThirdParty then CommonArgs:= CommonArgs + ' --lint-third-party';
+  for var OwnRoot: string in AArgs.OwnRoots do AddFlag('--own-root', ExpandFileName(OwnRoot));
   Seen:= [ExpandFileName(APrimaryDb)];
   for var Peer: string in Peers do
   begin
@@ -2674,7 +2676,7 @@ begin
       try
         for var F: TLintFinding in ASurv do
           Text.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
-        Text.Append(Format('%d finding(s)', [Length(ASurv)]) + RuleTimeSummarySuffix);
+        Text.Append(Format('%d finding(s)', [Length(ASurv)]) + RuleSkipSummarySuffix);
         EmitFindingsDoc(AArgs, Text.ToString);
       finally
         Text.Free;
@@ -8228,7 +8230,6 @@ begin
     budget the lint config gives explicitly applies here (else the coarse 60 s ceiling); the guard restores the mode
     when lint-all returns, so a long-running host keeps the lint default (try/finally by interface release) }
   var BudgetScope: IInterface:= RuleBudgetExplicitOnlyScope;  // dl:ok write-only-local@5450 -- REVIEWED 2026-12-23 NONDET25: scope guard, released at the end of the routine to restore the budget mode; never meant to be read
-  RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
   if RefuseCompileGateWithoutFix(AArgs, 'lint-all') then Exit(2);
@@ -8479,6 +8480,14 @@ begin
       OwnProject:= TPath.Combine(Own.Anchor, ChangeFileExt(ExtractFileName(ProjectDb), OwnExt));
       if TFile.Exists(OwnProject) then Break;
     end;
+  { 2.10 LEGACY300: a project with only a .dpr reports the files in its folder and in the --own-root folders }
+  var ScopeRefusal: string:= ScopeOldProgram(AArgs, if TFile.Exists(OwnProject) then OwnProject else IndexedProjectFile(ProjectDb), Own, OwnSetup);
+  if ScopeRefusal <> '' then
+  begin
+    EmitStatusLine(AArgs, 'ERROR: ' + ScopeRefusal);
+    Exit(2);
+  end;
+  OwnSetup.Own:= Own;
   var OwnAsked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
   SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
@@ -8587,7 +8596,7 @@ begin
     SkipLines is built once (BuildSkippedThirdPartyLines) and reused below by
     the report-writing closure, so the console and the report file cannot
     say different things -- see Fix 1, 2026-08-11 review. }
-  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own);
+  var SkipLines: TArray<string>:= BuildSkippedThirdPartyLines(SkippedThird, Own) + LoneProgramNote(OwnSetup.LoneProgram, Own, SkippedThird, OwnFilter.KeptByName);
   for var SkLine: string in SkipLines do EmitNoteLine(AArgs, SkLine);
   for var OwnLine: string in OwnRootsDefaultNote(Own, OwnFilter.KeptOutside) do EmitNoteLine(AArgs, OwnLine);
   if OwnFilter.MalformedNote <> '' then EmitNoteLine(AArgs, OwnFilter.MalformedNote); { 1.54 OWNFILTER: a malformed declaration widened the report }
@@ -9609,8 +9618,7 @@ begin
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
         + LibNotRun.SummarySuffix { 1.70 LIBWARN }
         + (if Length(ProgNotRun.Ids) > 0 then Format(' -- %d program-file rule(s) not run (no .dpr)', [Length(ProgNotRun.Ids)]) else '') { 2.5 DPRLESSRULES25 }
-        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix { 1.71 DOCFIX }
-        + RuleTimeSummarySuffix; { 2.8 }
+        + Withheld.SummarySuffix + UnreadableSummarySuffix + RuleSkipSummarySuffix; { 1.71 DOCFIX, 2.8 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).
@@ -9696,6 +9704,7 @@ begin
           scrolling past the finding list. SkipLines is nil when nothing was
           skipped, so AppendLine emits nothing extra in the common case. }
         for var SkLine2: string in SkipLines do OL.AppendLine(SkLine2);
+        for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do OL.AppendLine(Tip); { 2.10 LEGACY300 }
         { The report is the answer to "did it actually cover my project?", so it
           names the files it scanned rather than only counting them. }
         OL.AppendLine('');
@@ -9716,6 +9725,7 @@ begin
       end;
       for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
       Writeln(Summary + Format(' -- report: %s', [OutPath]));
+      for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do Writeln(Tip);
     end,
     Store, { ADF Task 8: enables the store-backed doc-drift --fix path }
     FilePaths, { the scanned set -- what makes review-marker-unused able to see a
@@ -9742,7 +9752,7 @@ begin
   { v169 DFMFLAKY: a machine-readable run gets the line on stderr -- with --rule the per-file note is narrowed
     away too, and a budget skip then dropped findings without a trace (M2022: 568 or 756 on one index) }
   { 2.8: always on stderr; stdout has the summary line, which says "incomplete" }
-  if RuleBudgetSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleBudgetSummaryLine);
+  if RuleTimeSummaryLine <> '' then Writeln(ErrOutput, 'lint-all: ' + RuleTimeSummaryLine);
   { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
   if RepairSurv <> nil then
   begin

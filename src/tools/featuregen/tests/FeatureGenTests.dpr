@@ -4764,6 +4764,9 @@ begin
     RunGoldenEngineStub;
     Exit;
   end;
+  { two checks leave a program running for a while: it must not hold the output file of this one }
+  SetHandleInformation(GetStdHandle(STD_OUTPUT_HANDLE), HANDLE_FLAG_INHERIT, 0);
+  SetHandleInformation(GetStdHandle(STD_ERROR_HANDLE), HANDLE_FLAG_INHERIT, 0);
   SCRATCH := TPath.Combine(TPath.GetTempPath, 'featuregen-tests-' + IntToStr(GetCurrentProcessId));
   ForceDirectories(SCRATCH);
   try

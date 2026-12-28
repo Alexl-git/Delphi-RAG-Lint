@@ -20,13 +20,23 @@ object StyleData: TStyleData
   end
   object Sheet: TcxGridTableViewStyleSheet
     Styles.Background = OkBackground
-    Styles.Indicator = OkBackground
+    Styles.Indicator = OkIndicator
     Styles.ContentEven = HitStyle
     Styles.BandBackground = HitStyle
   end
   object OkStyleRed: TcxStyle
     AssignedValues = [svTextColor]
     TextColor = clRed
+  end
+  object OkIndicator: TcxStyle
+    AssignedValues = [svColor, svTextColor]
+    Color = clAqua
+    TextColor = clTeal
+  end
+  object OkHidden: TcxStyle
+    AssignedValues = [svColor, svTextColor]
+    Color = clWhite
+    TextColor = clWhite
   end
   object LowStyle: TcxStyle
     AssignedValues = [svColor, svTextColor]

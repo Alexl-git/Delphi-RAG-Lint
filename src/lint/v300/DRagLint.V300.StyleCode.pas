@@ -126,7 +126,7 @@ begin
     for var Id in pCtx.Store.GetAllFileIds do
       if pCtx.Store.GetFilePath(Id).EndsWith('.dpr', True) then
         Paths:= Paths + [pCtx.Store.GetFilePath(Id)];
-    GPrograms.Programs:= TStylePrograms.Create('', Paths);
+    GPrograms.Programs:= TStylePrograms.Create('', Paths, pCtx.Store);
     GPrograms.Generation:= V151RunGeneration;
     GPrograms.Store:= Pointer(pCtx.Store);
   end;

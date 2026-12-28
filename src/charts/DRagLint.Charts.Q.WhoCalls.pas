@@ -331,6 +331,7 @@ end;
 /// <exception cref="EChartsIndex">The focus is not in the index (SymbolLocation).</exception>
 function EmitTree(const pArgs: TQuestionArgs; const pOutDir: string; pCallees: Boolean): TChartResult;
 begin
+  Result:= Default(TChartResult);
   { ---- 0. what the direction changes ---- }
   var Question:= if pCallees then WHAT_IT_CALLS_ID else WHO_CALLS_ID;
   var Direction:= if pCallees then 'callees' else 'callers';

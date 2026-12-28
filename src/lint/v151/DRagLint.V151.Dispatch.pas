@@ -775,7 +775,7 @@ begin
   var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(
     RuleBudgetConfiguredMs(ACtx.Cfg.RuleTimeBudgetMs, ACtx.Cfg.RuleTimeBudgetSet)),
     SourceSizeOf(ACtx.Path) + SourceSizeOf(ACtx.DfmPath));
-  RuleBudgetBeginFile(BudgetMs);
+  RuleBudgetBeginFile(BudgetMs, ACtx.Path);
   try
     for var E: TLaneEntry in GLanes do
     begin
@@ -853,6 +853,14 @@ begin
   Result:= V151Narrow(Result, ACtx.NarrowRule);
 end;
 
+{ An earlier try of this run stood still in the project-wide part of the lane: it is named and not run again. }
+function LeftOut(const ALane: string): Boolean;
+begin
+  var Said: string;
+  Result:= RuleIsLeftOut([RULE_BUDGET_LANE_PREFIX + ALane], '', Said);
+  if Result then NoteRulesOverBudget([RULE_BUDGET_LANE_PREFIX + ALane], '', Said);
+end;
+
 class function TV151Dispatch.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
@@ -861,14 +869,16 @@ begin
   try
     for var E: TLaneEntry in GLanes do
     begin
-      if not ProjectLaneWanted(E, ACtx) then Continue;
+      if not ProjectLaneWanted(E, ACtx) or LeftOut(E.Name) then Continue;
       var T0: Int64:= LaneStamp;
+      var Before: TRuleWatchMark:= RuleWatchEnter([RULE_BUDGET_LANE_PREFIX + E.Name], '');
       try
         Result:= Result + E.OnProj(ACtx);
       except
         on X: Exception do Result:= Result + RetryLane(E, '', X, function(AId: string): TArray<TLintFinding>
           begin Result:= E.OnProj(OnlyProjectRule(ACtx, AId)); end);
       end;
+      RuleWatchRestore(Before);
       ChargeLane(GProjCost, E.Name, T0);
     end;
   finally

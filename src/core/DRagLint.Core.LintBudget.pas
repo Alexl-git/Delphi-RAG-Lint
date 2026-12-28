@@ -19,15 +19,22 @@ unit DRagLint.Core.LintBudget;
   (PLAN 1.52 D9, lane BUDGET). The frame (DRagLint.V151.Dispatch) opens a
   budget for each file, wraps every lane call in RuleBudgetBeginCall /
   RuleBudgetEndCall, and every TV151FileCtx.Wants(<rule>) reports the rule the
-  lane is about to compute through RuleBudgetEnter. Wall time between two such
-  marks is charged to the rule last entered (time before the first Wants of a
+  lane is about to compute through RuleBudgetEnter. The PROCESSOR time of the
+  thread between two such marks (2.10; until 2.9 the wall time, so a busy machine
+  lost findings) is charged to the rule last entered (time before the first Wants of a
   call is charged to the lane, key 'lane:<NAME>'). A rule whose time on the
   file passes the budget is SKIPPED for the rest of that file: Wants answers
   False for it, the frame drops its findings for the file, and the file gets
   one rule-skipped-budget note. A running rule is never interrupted (there is
   no safe pre-emption in-process): the skip takes effect when the rule hands
   control back. State is per thread (threadvar), so parallel lint-all workers
-  do not share a clock; the run-wide summary is guarded by a lock.
+  do not share a clock. DRagLint.Lint.RuleGuard keeps the list of all skips of a run.
+
+  4. A rule that never hands control back (2.10). RuleWatchArm marks the thread of
+  the run; every rule that starts there leaves a mark (RuleWatchEnter). Another
+  thread asks RuleWatchOverdue; when a mark stands still too long it ends the
+  process and does the run again with that rule left out on that file
+  (DRagLint.CLI.RuleWatch, and the pool of lint-all --jobs).
 
   3. The near-parse-limit warning of the index walker (IsNearParseLimit).
 
@@ -45,6 +52,10 @@ const
 
   /// <summary>Exit code of a lint run whose answer is not complete (a rule failed, a file was locked) and that has no finding.</summary>
   LINT_EXIT_INCOMPLETE = 2;
+  /// <summary>Exit code of a scan process of lint-all --jobs that ended itself because a rule stood still.</summary>
+  LINT_EXIT_STANDSTILL = 7;
+  /// <summary>A run is not tried again when more rules than this stood still in it.</summary>
+  MAX_STANDSTILLS = 8;
   /// <summary>Rule id of the note a file gets when a rule overran its budget there.</summary>
   RULE_SKIPPED_BUDGET_ID = 'rule-skipped-budget';
   /// <summary>Catalog title of RULE_SKIPPED_BUDGET_ID.</summary>
@@ -55,9 +66,26 @@ const
   /// <summary>Environment switch: any non-empty value other than '0' turns the budget
   /// off for the whole process (same effect as the CLI's --no-budget).</summary>
   ENV_RULE_BUDGET_OFF = 'DRAGLINT_NO_BUDGET';
-  /// <summary>Test seam: '&lt;rule-id&gt;=&lt;ms&gt;' sleeps that long the first time a
-  /// lane asks for the rule in a file (tests\autotest\run_v152_BUDGET.ps1).</summary>
+  /// <summary>Test seam: '&lt;rule-id&gt;=&lt;ms&gt;' WAITS that long, without processor time, the first time the rule
+  /// starts on a file: a machine that is busy with something else.</summary>
   ENV_RULE_BUDGET_TEST_SLEEP = 'DRAGLINT_TEST_RULE_SLEEP_MS';
+  /// <summary>Test seam: '&lt;rule-id&gt;=&lt;ms&gt;' WORKS until the thread has used that much processor time, the first time
+  /// the rule starts on a file: a slow rule.</summary>
+  ENV_RULE_BUDGET_TEST_WORK = 'DRAGLINT_TEST_RULE_WORK_MS';
+  /// <summary>Test seam: milliseconds that replace the three limits of a standstill below.</summary>
+  ENV_RULE_TEST_STANDSTILL = 'DRAGLINT_TEST_RULE_STANDSTILL_MS';
+  /// <summary>The rules this process leaves out because an earlier try stood still in them; the parent sets it.</summary>
+  ENV_RULES_LEFT_OUT = 'DRAGLINT_RULES_LEFT_OUT';
+  /// <summary>A rule that has not come back after this many times its budget is ended; its findings were lost at the budget already.</summary>
+  STANDSTILL_BUDGETS = 10;
+  /// <summary>Units of ThreadCpuTicks in a millisecond.</summary>
+  CPU_TICKS_PER_MS = 10_000;
+  /// <summary>... but not before it has used this much processor time.</summary>
+  STANDSTILL_CPU_MS = 60_000;
+  /// <summary>Wall time after which one rule on one file counts as standing still: 30 minutes.</summary>
+  STANDSTILL_FILE_MS = 30 * 60_000;
+  /// <summary>The same for a rule over the whole project: 2 hours.</summary>
+  STANDSTILL_PROJECT_MS = 120 * 60_000;
   /// <summary>v164: the budget grows by one base budget per this many KB of the file (see RuleBudgetScaledMs).</summary>
   RULE_BUDGET_SCALE_STEP_KB = 256;
   /// <summary>2.5 NONDET25: lint-all's per-rule, per-file ceiling when the lint config gives no budget, in ms. 30x the
@@ -80,8 +108,10 @@ type
   TRuleBudgetSkip = record
     /// <summary>Rule id, or RULE_BUDGET_LANE_PREFIX + lane name.</summary>
     RuleId   : string;
-    /// <summary>Wall time charged to it on the file when the overrun was seen, in ms.</summary>
+    /// <summary>Processor time charged to it on the file when the overrun was seen, in ms.</summary>
     ElapsedMs: Int64;
+    /// <summary>How long it ran before it was ended, for a rule that never came back; empty for one that did.</summary>
+    Stopped: string;
   end;
 
 /// <summary>Tells whether an index path names a platform-library index.</summary>
@@ -157,9 +187,8 @@ procedure SetRuleBudgetDisabled(pDisabled: Boolean);
 /// applies; without one the coarse LINT_ALL_RULE_CEILING_MS does. False = the default applies when the config gives
 /// none (lint).</param>
 /// <remarks>
-/// A wall-clock budget makes the result depend on how busy the machine is: on a loaded box a rule overran 2 s on
-/// one file and its findings were swapped for a rule-skipped-budget note, so the same engine, DB and sources gave
-/// 13513 or 13514 findings. A batch run (lint-all) must be a function of its inputs, so it sets this; an explicit
+/// Processor time still differs a little between two machines and two runs, and a rule near a tight budget could fall
+/// on either side. A batch run (lint-all) must be a function of its inputs, so it sets this; an explicit
 /// config value is an input and still applies. Set once before linting starts; lint-all takes it through
 /// RuleBudgetExplicitOnlyScope so a long-running host gets the default back.
 /// </remarks>
@@ -214,7 +243,8 @@ function RuleBudgetEffectiveMs(pConfigMs: Integer): Integer;
 function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 
 /// <summary>Opens the budget of one file on the calling thread.</summary>
-/// <param name="pBudgetMs">Per-rule budget in ms; 0 or less = off (no rule is skipped).</param>
+/// <param name="pBudgetMs">Per-rule budget in ms of processor time; 0 or less = off (no rule is skipped).</param>
+/// <param name="pFile">The source file, for the rules an earlier try of this run stood still in; empty = none are left out.</param>
 /// <remarks>
 /// Discards a budget the thread left open. With the budget off and no test seam
 /// in the environment no state is created, so every other call is a no-op that costs a
@@ -227,7 +257,7 @@ function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure RuleBudgetBeginFile(pBudgetMs: Integer);
+procedure RuleBudgetBeginFile(pBudgetMs: Integer; const pFile: string = '');
 
 /// <summary>Starts one lane call of the frame (charges time to 'lane:' + pLane until
 /// the lane asks for a rule).</summary>
@@ -315,56 +345,88 @@ function RuleBudgetEndFile: TArray<TRuleBudgetSkip>;
 /// </remarks>
 function RuleBudgetNoteMessage(const pSkips: TArray<TRuleBudgetSkip>; pBudgetMs: Integer): string;
 
-/// <summary>The run-wide summary of skipped rules (for lint-all's summary).</summary>
-/// <returns>'' when no rule was skipped in this process since the last reset; else one line
-/// 'rule budget: N skip(s) on M file(s): rule-a (k files), ...', rules sorted by id.</returns>
-/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.GetItem</exception>
-/// <remarks>
-/// Thread-safe.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.SysUtils.Format/2</para>
-/// <para>Returns: Format('rule budget: %d skip(s) on %d file(s): %s', [GSummarySkips, GSummaryFiles, string.Join(', ', Parts)])</para>
-/// <seealso cref="System.Generics.Collections.TArray.Sort"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function RuleBudgetSummaryLine: string;
-
-/// <summary>Clears the run-wide summary (a long-lived process between runs).</summary>
-/// <remarks>
-/// Thread-safe.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-/// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
-/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure RuleBudgetResetSummary;
-
 type
-  /// <summary>The run-wide summary as numbers: the scan processes of lint-all --jobs hand theirs to the parent.</summary>
-  TRuleBudgetTally = record
-    /// <summary>Files on which a rule overran.</summary>
-    Files: Integer;
-    /// <summary>The rules that overran, sorted.</summary>
-    RuleIds: TArray<string>;
-    /// <summary>On how many files each did; as long as RuleIds.</summary>
-    Counts: TArray<Integer>;
+  /// <summary>One or more rules that never came back.</summary>
+  TRuleStandstill = record
+    /// <summary>The rules of the gate, or one rule or lane key.</summary>
+    Rules: TArray<string>;
+    /// <summary>The source file; empty for a rule over the whole project.</summary>
+    FilePath: string;
+    /// <summary>How long it ran, such as 'after 60 s of processor time'.</summary>
+    After: string;
+    /// <summary>For one line of an environment variable or a file.</summary>
+    /// <returns>Three fields.</returns>
+    function Pack: string;
+    /// <summary>Reads what Pack wrote.</summary>
+    /// <param name="pText">The line.</param>
+    /// <param name="pFound">The record.</param>
+    /// <returns>False when it is no such line.</returns>
+    class function Unpack(const pText: string; out pFound: TRuleStandstill): Boolean; static;
   end;
 
-/// <summary>The summary so far.</summary>
-/// <returns>Zero files when no rule overran.</returns>
-/// <remarks>Thread-safe.</remarks>
-function RuleBudgetTally: TRuleBudgetTally;
+  /// <summary>What a watched thread is doing: the value RuleWatchEnter gives back and RuleWatchRestore takes.</summary>
+  TRuleWatchMark = record
+    /// <summary>The rules that run; empty = nothing is watched.</summary>
+    Rules: TArray<string>;
+    /// <summary>What is left out when Rules are left out already; '' = nothing.</summary>
+    Lane: string;
+    /// <summary>The source file; empty for the whole project.</summary>
+    FilePath: string;
+    /// <summary>Limit in ms of processor time; 0 = none.</summary>
+    CpuLimitMs: Int64;
+    /// <summary>Processor time of the thread at the start, in units of 100 ns.</summary>
+    CpuStart: Int64;
+    /// <summary>GetTickCount64 at the start.</summary>
+    Started: UInt64;
+  end;
 
-/// <summary>Adds the summary of another process.</summary>
-/// <param name="pTally">What its RuleBudgetTally answered.</param>
-/// <remarks>Thread-safe.</remarks>
-procedure AddRuleBudgetTally(const pTally: TRuleBudgetTally);
+/// <summary>Processor time a thread has used, in the program and in Windows for it.</summary>
+/// <param name="pThread">The thread; 0 = the calling one.</param>
+/// <returns>Units of 100 ns; 0 when Windows does not say.</returns>
+/// <remarks>Windows counts in steps of about 16 ms. Any thread.</remarks>
+function ThreadCpuTicks(pThread: THandle = 0): Int64;
 
+/// <summary>From now on the rules of the calling thread leave a mark for RuleWatchOverdue.</summary>
+/// <remarks>One thread of the process. Pair with RuleWatchDisarm on the same thread.</remarks>
+procedure RuleWatchArm;
+
+/// <summary>Ends the watch.</summary>
+procedure RuleWatchDisarm;
+
+/// <summary>Says which rules start now. Costs nothing on a thread that is not watched.</summary>
+/// <param name="pRules">The rules; nil = something that is not watched.</param>
+/// <param name="pFile">The source file; empty for the whole project.</param>
+/// <param name="pBudgetMs">The budget of a rule that has one, else 0: then only the wall time counts.</param>
+/// <param name="pLane">What to leave out when leaving out the rules did not help.</param>
+/// <returns>What ran before, for RuleWatchRestore.</returns>
+function RuleWatchEnter(const pRules: TArray<string>; const pFile: string; pBudgetMs: Integer = 0; const pLane: string = ''): TRuleWatchMark;
+
+/// <summary>The rules have come back.</summary>
+/// <param name="pBefore">What RuleWatchEnter gave.</param>
+procedure RuleWatchRestore(const pBefore: TRuleWatchMark);
+
+/// <summary>Does the watched thread stand still in a rule?</summary>
+/// <param name="pFound">Which one, on which file.</param>
+/// <returns>True when it has used STANDSTILL_BUDGETS times its budget and STANDSTILL_CPU_MS of processor time, or when it is there longer than STANDSTILL_FILE_MS (STANDSTILL_PROJECT_MS).</returns>
+/// <remarks>For another thread than the watched one.</remarks>
+function RuleWatchOverdue(out pFound: TRuleStandstill): Boolean;
+
+/// <summary>Leaves the rules out on the file for the rest of this process and in every process it starts.</summary>
+/// <param name="pFound">What stood still.</param>
+/// <returns>How many are left out now.</returns>
+/// <remarks>Any thread. The names go to the children through ENV_RULES_LEFT_OUT.</remarks>
+function LeaveRuleOut(const pFound: TRuleStandstill): Integer;
+
+/// <summary>Did an earlier try of this run stand still in these rules on this file?</summary>
+/// <param name="pRules">The rules of a gate, as they are given to it.</param>
+/// <param name="pFile">The source file; empty for the whole project.</param>
+/// <param name="pMessage">The sentence for the user.</param>
+/// <returns>True: do not run them.</returns>
+function RuleIsLeftOut(const pRules: array of string; const pFile: string; out pMessage: string): Boolean;
+
+/// <summary>The test seams ENV_RULE_BUDGET_TEST_SLEEP and ENV_RULE_BUDGET_TEST_WORK for a rule outside the frame.</summary>
+/// <param name="pRules">The rules that start.</param>
+procedure RuleTestDelay(const pRules: array of string);
 /// <summary>Is a unit of this size within PARSE_LIMIT_WARN_PERCENT below the parse limit?</summary>
 /// <param name="pSizeBytes">File size in bytes.</param>
 /// <param name="pLimitKB">The index walker's parse limit in KB; 0 or less = unlimited.</param>
@@ -399,10 +461,11 @@ function ParseLimitWarning(const pPath: string; pSizeBytes: Int64; pLimitKB: Int
 implementation
 
 uses
-  System.SysUtils
+  Winapi.Windows
+  , System.SysUtils
   , System.Math
   , System.Classes
-  , System.Diagnostics
+  , System.StrUtils
   , System.SyncObjs
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -410,6 +473,10 @@ uses
 
 const
   MS_PER_SECOND  = 1000;
+  PACK_FIELD     = '|'; { no file name and no rule id holds one of these two }
+  PACK_ENTRY     = '>';
+  PACK_FIELDS    = 3;
+  SPIN_ROUNDS    = 1000;
   BYTES_PER_KB   = 1024;
   PERCENT_WHOLE  = 100;
 
@@ -419,21 +486,25 @@ type
   strict private
     FBudgetTicks: Int64;                       // 0 = off (only the test seam is live)
     FCurrent    : string;                      // key the running slice is charged to, '' = none
-    FMark       : Int64;                       // TStopwatch timestamp the slice started at
+    FMark       : Int64;                       // ThreadCpuTicks when the slice started
     FSpent      : TDictionary<string, Int64>;  // key -> ticks charged on this file
     FSkipped    : TDictionary<string, Boolean>;
     FSkips      : TList<TRuleBudgetSkip>;
-    FSleepRule  : string;
-    FSleepMs    : Integer;
-    FSlept      : Boolean;
+    FDelayed    : Boolean;                     // the test seam has done its work on this file
+    FBudgetMs   : Integer;
+    FFile       : string;
+    FLane       : string;                      // the lane key of the call
+    FBefore     : TRuleWatchMark;              // what the watch saw before the call
     procedure CloseSlice;
+    procedure LeaveOut;
   public
-    constructor Create(pBudgetMs: Integer; const pSleepRule: string; pSleepMs: Integer);
+    constructor Create(pBudgetMs: Integer; const pFile: string);
     destructor Destroy; override;
+    procedure BeginCall(const pLane: string);
     procedure Switch(const pKey: string);
     procedure EndCall;
     function IsSkipped(const pKey: string): Boolean;
-    function SleepFor(const pRuleId: string): Integer;
+    procedure Delay(const pRuleId: string);
     function Skips: TArray<TRuleBudgetSkip>;
   end;
 
@@ -443,10 +514,13 @@ threadvar
 var
   GDisabled    : Boolean;
   GExplicitOnly: Boolean;
-  GSummaryLock: TCriticalSection;
-  GSummaryRules: TDictionary<string, Integer>;  // rule -> files it was skipped on
-  GSummaryFiles: Integer;
-  GSummarySkips: Integer;
+  GLock        : TCriticalSection;       { guards what follows }
+  GLeftOut     : TArray<TRuleStandstill>;
+  GMark        : TRuleWatchMark;
+  GWatched     : THandle;                { the watched thread, 0 = none }
+  GWatchedId   : DWORD;
+  GStandstill  : Int64;                  { the test seam, 0 = the constants }
+  GSeams       : array[Boolean] of TPair<string, Integer>; { rule and ms; True = work, False = wait }
 
 function IsLibraryIndexPath(const pDbPath: string): Boolean;
 begin
@@ -473,15 +547,30 @@ end; // function
 
 { TRuleBudgetClock }
 
-constructor TRuleBudgetClock.Create(pBudgetMs: Integer; const pSleepRule: string; pSleepMs: Integer);
+constructor TRuleBudgetClock.Create(pBudgetMs: Integer; const pFile: string);
 begin
   inherited Create;
-  FBudgetTicks:= if pBudgetMs > 0 then (Int64(pBudgetMs) * TStopwatch.Frequency) div MS_PER_SECOND else 0;
+  FBudgetMs   := Max(0, pBudgetMs);
+  FBudgetTicks:= Int64(FBudgetMs) * CPU_TICKS_PER_MS;
+  FFile       := pFile;
   FSpent  := TDictionary<string, Int64>.Create(TIStringComparer.Ordinal);
   FSkipped:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
   FSkips  := TList<TRuleBudgetSkip>.Create;
-  FSleepRule:= pSleepRule;
-  FSleepMs  := pSleepMs;
+  if pFile <> '' then LeaveOut;
+end;
+
+{ The rules an earlier try of the run stood still in on this file count as skipped from the start. }
+procedure TRuleBudgetClock.LeaveOut;
+begin
+  for var Left: TRuleStandstill in GLeftOut do
+    if SameText(Left.FilePath, FFile) and (Length(Left.Rules) = 1) and not FSkipped.ContainsKey(Left.Rules[0]) then
+    begin
+      FSkipped.Add(Left.Rules[0], True);
+      var Skip: TRuleBudgetSkip:= Default(TRuleBudgetSkip);
+      Skip.RuleId := Left.Rules[0];
+      Skip.Stopped:= Left.After;
+      FSkips.Add(Skip);
+    end;
 end;
 
 destructor TRuleBudgetClock.Destroy;
@@ -492,12 +581,18 @@ begin
   inherited Destroy;
 end;
 
+procedure TRuleBudgetClock.BeginCall(const pLane: string);
+begin
+  FBefore:= RuleWatchEnter(nil, FFile);
+  FLane  := pLane;
+  Switch(pLane);
+end;
 procedure TRuleBudgetClock.CloseSlice;
 var
   Total: Int64;
 begin
   if FCurrent = '' then Exit;
-  var Stamp: Int64:= TStopwatch.GetTimeStamp;
+  var Stamp: Int64:= ThreadCpuTicks;
   if not FSpent.TryGetValue(FCurrent, Total) then Total:= 0;
   Total:= Total + (Stamp - FMark);
   FSpent.AddOrSetValue(FCurrent, Total);
@@ -505,9 +600,9 @@ begin
   if (FBudgetTicks > 0) and (Total > FBudgetTicks) and not FSkipped.ContainsKey(FCurrent) then
   begin
     FSkipped.Add(FCurrent, True);
-    var S: TRuleBudgetSkip;
+    var S: TRuleBudgetSkip:= Default(TRuleBudgetSkip);
     S.RuleId   := FCurrent;
-    S.ElapsedMs:= (Total * MS_PER_SECOND) div TStopwatch.Frequency;
+    S.ElapsedMs:= Total div CPU_TICKS_PER_MS;
     FSkips.Add(S);
   end;
 end;
@@ -515,14 +610,16 @@ end;
 procedure TRuleBudgetClock.Switch(const pKey: string);
 begin
   if pKey = FCurrent then Exit;
-  CloseSlice;
+  if FCurrent = '' then FMark:= ThreadCpuTicks
+  else CloseSlice;
   FCurrent:= pKey;
-  FMark   := TStopwatch.GetTimeStamp;
+  if FBudgetMs > 0 then RuleWatchEnter([pKey], FFile, FBudgetMs, FLane); { a budget that is off is off for the watch too }
 end;
 
 procedure TRuleBudgetClock.EndCall;
 begin
   CloseSlice;
+  if FCurrent <> '' then RuleWatchRestore(FBefore);
   FCurrent:= '';
 end;
 
@@ -531,14 +628,12 @@ begin
   Result:= FSkipped.ContainsKey(pKey);
 end;
 
-function TRuleBudgetClock.SleepFor(const pRuleId: string): Integer;
+procedure TRuleBudgetClock.Delay(const pRuleId: string);
 begin
-  Result:= 0;
-  if FSlept or (FSleepRule = '') or not SameText(pRuleId, FSleepRule) then Exit;
-  FSlept:= True;
-  Result:= FSleepMs;
+  if FDelayed or not (SameText(pRuleId, GSeams[False].Key) or SameText(pRuleId, GSeams[True].Key)) then Exit;
+  FDelayed:= True;
+  RuleTestDelay([pRuleId]);
 end;
-
 function TRuleBudgetClock.Skips: TArray<TRuleBudgetSkip>;
 begin
   Result:= FSkips.ToArray;
@@ -596,19 +691,172 @@ begin
   Result:= pConfigMs;
 end;
 
-{ Parses ENV_RULE_BUDGET_TEST_SLEEP ('<rule>=<ms>'); False when unset or malformed. }
-function TestSleepSeam(out pRule: string; out pMs: Integer): Boolean;
+{ '<rule>=<ms>' of a test seam; an empty rule when the variable is not set or is something else. }
+function SeamOf(const pVariable: string): TPair<string, Integer>;
 begin
-  pRule:= '';
-  pMs  := 0;
-  var Raw: string:= Trim(GetEnvironmentVariable(ENV_RULE_BUDGET_TEST_SLEEP));
-  var Eq: Integer:= Pos('=', Raw);
-  if Eq <= 1 then Exit(False);
-  pRule:= Trim(Copy(Raw, 1, Eq - 1));
-  pMs  := StrToIntDef(Trim(Copy(Raw, Eq + 1, MaxInt)), 0);
-  Result:= pMs > 0;
+  Result:= Default(TPair<string, Integer>);
+  var Parts: TArray<string>:= GetEnvironmentVariable(pVariable).Split(['=']);
+  if Length(Parts) = 2 then Result:= TPair<string, Integer>.Create(Trim(Parts[0]), StrToIntDef(Trim(Parts[1]), 0));
 end;
 
+procedure RuleTestDelay(const pRules: array of string);
+begin
+  if (GSeams[False].Key <> '') and MatchText(GSeams[False].Key, pRules) then TThread.Sleep(GSeams[False].Value);
+  if (GSeams[True].Key = '') or not MatchText(GSeams[True].Key, pRules) then Exit;
+  var Stop: Int64:= ThreadCpuTicks + Int64(GSeams[True].Value) * CPU_TICKS_PER_MS;
+  while ThreadCpuTicks < Stop do TThread.SpinWait(SPIN_ROUNDS);
+end;
+
+{ ---- the watch ------------------------------------------------------------------------------- }
+
+function ThreadCpuTicks(pThread: THandle): Int64;
+var
+  Born, Ended, Kernel, User: TFileTime;
+begin
+  if pThread = 0 then pThread:= GetCurrentThread;
+  Result:= if GetThreadTimes(pThread, Born, Ended, Kernel, User) then Int64(Kernel) + Int64(User) else 0;
+end;
+
+{ How long is a standstill in this run: the test seam or the constant. }
+function StandstillMs(pDefaultMs: Int64): Int64;
+begin
+  Result:= if GStandstill > 0 then GStandstill else pDefaultMs;
+end;
+
+procedure RuleWatchArm;
+begin
+  GMark:= Default(TRuleWatchMark);
+  if not DuplicateHandle(GetCurrentProcess, GetCurrentThread, GetCurrentProcess, @GWatched, 0, False, DUPLICATE_SAME_ACCESS) then GWatched:= 0;
+  GWatchedId:= if GWatched = 0 then 0 else GetCurrentThreadId;
+end;
+
+procedure RuleWatchDisarm;
+begin
+  GLock.Enter;
+  try
+    GWatchedId:= 0;
+    GMark:= Default(TRuleWatchMark);
+    if GWatched <> 0 then CloseHandle(GWatched);
+    GWatched:= 0;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+procedure SetMark(const pMark: TRuleWatchMark; out pBefore: TRuleWatchMark);
+begin
+  GLock.Enter;
+  try
+    pBefore:= GMark;
+    GMark  := pMark;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+function RuleWatchEnter(const pRules: TArray<string>; const pFile: string; pBudgetMs: Integer; const pLane: string): TRuleWatchMark;
+begin
+  if GWatchedId <> GetCurrentThreadId then Exit(Default(TRuleWatchMark));
+  var Mark: TRuleWatchMark:= Default(TRuleWatchMark);
+  Mark.Rules     := pRules;
+  Mark.Lane      := pLane;
+  Mark.FilePath  := pFile;
+  Mark.CpuLimitMs:= if pBudgetMs > 0 then Max(Int64(pBudgetMs) * STANDSTILL_BUDGETS, StandstillMs(STANDSTILL_CPU_MS)) else 0;
+  Mark.CpuStart  := ThreadCpuTicks;
+  Mark.Started   := GetTickCount64;
+  SetMark(Mark, Result);
+end;
+
+procedure RuleWatchRestore(const pBefore: TRuleWatchMark);
+begin
+  if GWatchedId <> GetCurrentThreadId then Exit;
+  var Ended: TRuleWatchMark;
+  SetMark(pBefore, Ended);
+end;
+
+function RuleWatchOverdue(out pFound: TRuleStandstill): Boolean;
+begin
+  pFound:= Default(TRuleStandstill);
+  Result:= False;
+  GLock.Enter;
+  try
+    if (GWatched = 0) or (GMark.Rules = nil) then Exit;
+    var CpuMs : Int64:= (ThreadCpuTicks(GWatched) - GMark.CpuStart) div CPU_TICKS_PER_MS;
+    var WallMs: Int64:= GetTickCount64 - GMark.Started;
+    if (GMark.CpuLimitMs > 0) and (CpuMs >= GMark.CpuLimitMs) then pFound.After:= Format('after %d s of processor time', [CpuMs div MS_PER_SECOND])
+    else if WallMs >= StandstillMs(if GMark.FilePath = '' then STANDSTILL_PROJECT_MS else STANDSTILL_FILE_MS) then
+      pFound.After:= Format('after %d s', [WallMs div MS_PER_SECOND])
+    else Exit;
+    pFound.Rules   := GMark.Rules;
+    pFound.FilePath:= GMark.FilePath;
+    var Lane: string:= GMark.Lane;
+    var Said: string;
+    if (Lane <> '') and RuleIsLeftOut(pFound.Rules, pFound.FilePath, Said) then pFound.Rules:= [Lane];
+    Result:= True;
+  finally
+    GLock.Leave;
+  end;
+end;
+
+function TRuleStandstill.Pack: string;
+begin
+  Result:= string.Join(',', Rules) + PACK_FIELD + FilePath + PACK_FIELD + After;
+end;
+
+class function TRuleStandstill.Unpack(const pText: string; out pFound: TRuleStandstill): Boolean;
+begin
+  pFound:= Default(TRuleStandstill);
+  var Parts: TArray<string>:= pText.Trim.Split([PACK_FIELD]);
+  Result:= (Length(Parts) = PACK_FIELDS) and (Parts[0] <> '');
+  if not Result then Exit;
+  pFound.Rules   := Parts[0].Split([',']);
+  pFound.FilePath:= Parts[1];
+  pFound.After   := Parts[2];
+end;
+
+function LeaveRuleOut(const pFound: TRuleStandstill): Integer;
+begin
+  GLock.Enter;
+  try
+    GLeftOut:= GLeftOut + [pFound];
+    var Texts: TArray<string>:= nil;
+    for var Left: TRuleStandstill in GLeftOut do Texts:= Texts + [Left.Pack];
+    SetEnvironmentVariable(ENV_RULES_LEFT_OUT, PChar(string.Join(PACK_ENTRY, Texts)));
+    Result:= Length(GLeftOut);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+{ '%s did not end' and so on: one wording for the note of a file and for the list of the run. }
+function StoppedText(const pRules, pAfter: string; pProject: Boolean): string;
+begin
+  Result:= Format('%s did not end on %s: ended %s and left out', [pRules, if pProject then 'the project' else 'this file', pAfter]);
+end;
+
+function RuleIsLeftOut(const pRules: array of string; const pFile: string; out pMessage: string): Boolean;
+begin
+  pMessage:= '';
+  Result:= False;
+  if GLeftOut = nil then Exit;
+  for var Left: TRuleStandstill in GLeftOut do
+  begin
+    Result:= SameText(Left.FilePath, pFile) and (Length(Left.Rules) = Length(pRules));
+    for var I: Integer:= 0 to High(pRules) do Result:= Result and SameText(Left.Rules[I], pRules[I]);
+    if not Result then Continue;
+    pMessage:= StoppedText(string.Join(', ', Left.Rules), Left.After, pFile = '');
+    Exit;
+  end;
+end;
+
+procedure ReadLeftOut;
+begin
+  var Found: TRuleStandstill;
+  for var Text: string in GetEnvironmentVariable(ENV_RULES_LEFT_OUT).Split([PACK_ENTRY]) do
+    if TRuleStandstill.Unpack(Text, Found) then GLeftOut:= GLeftOut + [Found];
+end;
+
+{ ---- the budget of a file -------------------------------------------------------------------- }
 function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 begin
   Result:= pBudgetMs;
@@ -617,15 +865,11 @@ begin
   Result:= pBudgetMs * Integer(Min(Steps + 1, RULE_BUDGET_SCALE_MAX));
 end;
 
-procedure RuleBudgetBeginFile(pBudgetMs: Integer);
-var
-  SleepRule: string;
-  SleepMs  : Integer;
+procedure RuleBudgetBeginFile(pBudgetMs: Integer; const pFile: string);
 begin
   FreeAndNil(GClock);
-  var Seam: Boolean:= TestSleepSeam(SleepRule, SleepMs);
-  if (pBudgetMs <= 0) and not Seam then Exit;
-  GClock:= TRuleBudgetClock.Create(pBudgetMs, SleepRule, SleepMs);
+  if (pBudgetMs <= 0) and (GLeftOut = nil) and (GSeams[False].Key + GSeams[True].Key = '') then Exit;
+  GClock:= TRuleBudgetClock.Create(pBudgetMs, pFile);
 end;
 
 function RuleBudgetBeginCall(const pLane: string): Boolean;
@@ -633,7 +877,7 @@ begin
   if GClock = nil then Exit(True);
   var Key: string:= RULE_BUDGET_LANE_PREFIX + pLane;
   if GClock.IsSkipped(Key) then Exit(False);
-  GClock.Switch(Key);
+  GClock.BeginCall(Key);
   Result:= True;
 end;
 
@@ -641,11 +885,10 @@ function RuleBudgetEnter(const pRuleId: string): Boolean;
 begin
   if GClock = nil then Exit(True);
   GClock.Switch(pRuleId);
-  var Ms: Integer:= GClock.SleepFor(pRuleId);
-  if Ms > 0 then TThread.Sleep(Ms);
-  Result:= not GClock.IsSkipped(pRuleId);
+  if GClock.IsSkipped(pRuleId) then Exit(False);
+  GClock.Delay(pRuleId);
+  Result:= True;
 end;
-
 procedure RuleBudgetEndCall;
 begin
   if GClock <> nil then GClock.EndCall;
@@ -666,89 +909,21 @@ begin
   finally
     FreeAndNil(GClock);
   end;
-  if Length(Result) = 0 then Exit;
-  GSummaryLock.Enter;
-  try
-    Inc(GSummaryFiles);
-    for var S: TRuleBudgetSkip in Result do
-    begin
-      var N: Integer;
-      if not GSummaryRules.TryGetValue(S.RuleId, N) then N:= 0;
-      GSummaryRules.AddOrSetValue(S.RuleId, N + 1);
-      Inc(GSummarySkips);
-    end;
-  finally
-    GSummaryLock.Leave;
-  end;
 end;
 
 function RuleBudgetNoteMessage(const pSkips: TArray<TRuleBudgetSkip>; pBudgetMs: Integer): string;
 begin
   var Parts: TArray<string>:= nil;
-  for var S: TRuleBudgetSkip in pSkips do Parts:= Parts + [Format('%s (%d ms)', [S.RuleId, S.ElapsedMs])];
-  Result:= Format('%s exceeded the per-rule time budget of %d ms on this file and %s skipped for it; ' +
-    'raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings',
-    [string.Join(', ', Parts), pBudgetMs, if Length(pSkips) = 1 then 'was' else 'were']);
+  var Ended: TArray<string>:= nil;
+  for var S: TRuleBudgetSkip in pSkips do
+    if S.Stopped <> '' then Ended:= Ended + [StoppedText(S.RuleId, S.Stopped, {pProject=}False)]
+    else Parts:= Parts + [Format('%s (%d ms)', [S.RuleId, S.ElapsedMs])];
+  if Parts <> nil then
+    Ended:= [Format('%s exceeded the per-rule time budget of %d ms of processor time on this file and %s skipped for it; ' +
+      'raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings',
+      [string.Join(', ', Parts), pBudgetMs, if Length(Parts) = 1 then 'was' else 'were'])] + Ended;
+  Result:= string.Join('; ', Ended);
 end;
-
-function RuleBudgetSummaryLine: string;
-begin
-  GSummaryLock.Enter;
-  try
-    if GSummarySkips = 0 then Exit('');
-    var Keys: TArray<string>:= GSummaryRules.Keys.ToArray;
-    TArray.Sort<string>(Keys);
-    var Parts: TArray<string>:= nil;
-    for var K: string in Keys do Parts:= Parts + [Format('%s (%d file%s)', [K, GSummaryRules[K], if GSummaryRules[K] = 1 then '' else 's'])];
-    Result:= Format('rule budget: %d skip(s) on %d file(s): %s', [GSummarySkips, GSummaryFiles, string.Join(', ', Parts)]);
-  finally
-    GSummaryLock.Leave;
-  end;
-end;
-
-procedure RuleBudgetResetSummary;
-begin
-  GSummaryLock.Enter;
-  try
-    GSummaryRules.Clear;
-    GSummaryFiles:= 0;
-    GSummarySkips:= 0;
-  finally
-    GSummaryLock.Leave;
-  end;
-end;
-
-function RuleBudgetTally: TRuleBudgetTally;
-begin
-  GSummaryLock.Enter;
-  try
-    Result.Files  := GSummaryFiles;
-    Result.RuleIds:= GSummaryRules.Keys.ToArray;
-    TArray.Sort<string>(Result.RuleIds);
-    SetLength(Result.Counts, Length(Result.RuleIds));
-    for var I: Integer:= 0 to High(Result.RuleIds) do Result.Counts[I]:= GSummaryRules[Result.RuleIds[I]];
-  finally
-    GSummaryLock.Leave;
-  end;
-end;
-
-procedure AddRuleBudgetTally(const pTally: TRuleBudgetTally);
-begin
-  GSummaryLock.Enter;
-  try
-    Inc(GSummaryFiles, pTally.Files);
-    for var I: Integer:= 0 to High(pTally.RuleIds) do
-    begin
-      var Known: Integer;
-      if not GSummaryRules.TryGetValue(pTally.RuleIds[I], Known) then Known:= 0;
-      GSummaryRules.AddOrSetValue(pTally.RuleIds[I], Known + pTally.Counts[I]);
-      Inc(GSummarySkips, pTally.Counts[I]);
-    end;
-  finally
-    GSummaryLock.Leave;
-  end;
-end;
-
 { parse limit }
 
 function IsNearParseLimit(pSizeBytes: Int64; pLimitKB: Integer): Boolean;
@@ -765,11 +940,13 @@ begin
 end;
 
 initialization
-  GSummaryLock := TCriticalSection.Create;
-  GSummaryRules:= TDictionary<string, Integer>.Create(TIStringComparer.Ordinal);
+  GLock:= TCriticalSection.Create;
+  GSeams[False]:= SeamOf(ENV_RULE_BUDGET_TEST_SLEEP);
+  GSeams[True] := SeamOf(ENV_RULE_BUDGET_TEST_WORK);
+  GStandstill  := StrToInt64Def(GetEnvironmentVariable(ENV_RULE_TEST_STANDSTILL), 0);
+  ReadLeftOut;
 
 finalization
-  GSummaryRules.Free;
-  GSummaryLock.Free;
+  GLock.Free;
 
 end.

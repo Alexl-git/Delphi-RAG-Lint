@@ -2014,6 +2014,8 @@ drag-lint lint-all --db <db> [--library-db <library.sqlite>] [--rule doc-cref-un
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
 | `--output` | `<report.txt>` |  |  |
 | `--quiet` |  | suppress per-file progress lines written to stderr |  |
+| `--no-tips` |  | no line with advice at the end of a text report with more than 1,000 findings (2.10) |  |
+| `--own-root` | `<folder>` | repeatable (2.10): one more folder that holds the project's own code; for a project with only a .dpr: a folder that only a search path names |  |
 | `--shared-db` | `<db>` |  |  |
 | `--companion-db` | `<db>` | repeatable (2.10): the index of the test program or another project with the same units; speculative-generality is not reported for a type with another heir there. |  |
 | `--taint-profile` | `strict\|desktop` | the taint source profile (2.4); desktop trusts the command line, environment, own registry / INI and dialog file names; strict is the default. |  |

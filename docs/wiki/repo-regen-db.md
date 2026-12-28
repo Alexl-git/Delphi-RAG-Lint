@@ -228,7 +228,9 @@ schema changed; a target that exists, is the source, names a server / share / re
 CreateDatabase / DropDatabase; seed tables without `--seed-dir`; ARRAY columns (the repository has no dimensions);
 a SQL dialect 1 database.
 
-Journal (`<plan>\journal.txt`): START, DROPPED, CREATED, STEP, LOAD, PSQL, BUILT, VERIFIED / FAILED, DISCARDED. A failed
+Journal (`<plan>\journal.txt`, UTF-8 since 2.10; before, letters outside ASCII became `?`, and `--discard` of a target with such
+a name in an old journal is refused with that reason: delete the file by hand): START, DROPPED, CREATED, STEP, LOAD, PSQL, BUILT, VERIFIED / FAILED, DISCARDED. The Firebird driver takes no
+path with letters outside the code page of Windows: such a target ends with `FAILED create`, and no file is made. A failed
 build leaves the target with `RDB$DESCRIPTION` = `"drag-lint regen-build INCOMPLETE plan <hash>"`; `--discard` deletes a
 target only when the journal says this plan created it and nothing discarded it since -- never a built and verified
 one.

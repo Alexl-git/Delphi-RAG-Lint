@@ -11,7 +11,6 @@ interface
 uses
   System.Classes,
   System.SysUtils,
-  DRagLint.Core.LintBudget,
   DRagLint.Core.Model,
   DRagLint.Lint.Linter,
   DRagLint.Lint.RuleGuard,
@@ -114,8 +113,6 @@ type
     TypedRan: Boolean;
     /// <summary>The line about the field repository is written.</summary>
     SchemaSaid: Boolean;
-    /// <summary>Rules left out by the time budget.</summary>
-    Budget: TRuleBudgetTally;
   end;
 
   /// <summary>Everything one process handed back.</summary>
@@ -499,9 +496,6 @@ begin
   FStream.PutInt(ATotals.Typed.Missing);
   FStream.PutBool(ATotals.TypedRan);
   FStream.PutBool(ATotals.SchemaSaid);
-  FStream.PutInt(ATotals.Budget.Files);
-  PutTexts(FStream, ATotals.Budget.RuleIds);
-  for var Count: Integer in ATotals.Budget.Counts do FStream.PutInt(Count);
   FStream.PutInt(END_MARK);
   FreeAndNil(FStream);
 end;
@@ -589,10 +583,6 @@ begin
   Result.Typed.Missing:= AStream.GetInt;
   Result.TypedRan     := AStream.GetBool;
   Result.SchemaSaid   := AStream.GetBool;
-  Result.Budget.Files  := AStream.GetInt;
-  Result.Budget.RuleIds:= GetTexts(AStream);
-  SetLength(Result.Budget.Counts, Length(Result.Budget.RuleIds));
-  for var I: Integer:= 0 to High(Result.Budget.Counts) do Result.Budget.Counts[I]:= AStream.GetInt;
 end;
 
 { Runs ARead on the file; a stream that ends early is an EScanShard. }
