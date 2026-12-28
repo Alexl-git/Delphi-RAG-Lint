@@ -26,6 +26,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
 
+### Forms and conversion
+- New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only
+  in code, by library or unit; `--fit <class>` says before a conversion which used properties and events another class does not have (exit 1).
+- New: `convert-scaffold --only-used` writes rules only for what the forms and the code of the project use.
+- Changed: `convert-scaffold` no longer lists the properties below Parent, HostDockSite, Canvas and ActionLink for form files, because no form file
+  can set them; `--all-paths` lists them as before. `--surface pas` is unchanged.
+- Changed: `class not found` in convert-scaffold and proptree names the full names of the classes with that name.
+
 ## v2.10.0 -- 2026-12-28
 
 ### Read this first
