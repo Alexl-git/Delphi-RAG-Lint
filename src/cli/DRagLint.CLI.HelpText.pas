@@ -3061,7 +3061,8 @@ begin
     Result := ['--project', '--db', '--format'];
   if pName = 'component-report' then
     Result := ['--project', '--root', '--db', '--library-db', '--class', '--by-library',
-      '--by-unit', '--units', '--places', '--fit', '--json', '--output'];
+      '--by-unit', '--units', '--places', '--fit', '--json', '--html',
+      '--output'];
   if pName = 'context' then
     Result := ['--dl-only', '--task', '--db', '--format', '--no-docs', '--full-surface',
       '--max-callers', '--max-body-tokens', '--context', '--library-db'];
@@ -3153,9 +3154,9 @@ begin
       '--platform', '--rsvars', '--build-timeout', '--no-compile', '--library-db', '--format',
       '--json', '--reparent-interfaced'];
   if pName = 'extract-method' then
-    Result := ['--preview-json', '--in', '--from-line', '--to-line', '--name', '--project',
-      '--platform', '--rsvars', '--build-timeout', '--json', '--apply', '--no-backup',
-      '--no-compile-gate'];
+    Result := ['--preview-json', '--in', '--from-line', '--to-line', '--name', '--db',
+      '--project', '--platform', '--rsvars', '--build-timeout', '--json', '--apply',
+      '--no-backup', '--no-compile-gate'];
   if pName = 'extract-superclass' then
     Result := ['--class', '--name', '--members', '--plan', '--preview-json', '--apply',
       '--project', '--db', '--base-unit', '--no-backup', '--no-compile-gate', '--platform',
