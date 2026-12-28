@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 863. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -168,6 +168,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`interface-object-mixing-across-routines`](interface-object-mixing-across-routines.md) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](invalid-regex-literal.md) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](io-in-frequent-ui-event.md) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+* [`item-index-not-checked`](item-index-not-checked.md) - Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
 * [`key-state-tested-wrongly`](key-state-tested-wrongly.md) - GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
 * [`large-magic-number`](large-magic-number.md) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](length-zero-compare.md) - Length(s) compared to 0 -- use s = '' / s \<> ''
@@ -894,7 +895,10 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 
 ## visual
 
+* [`ampersand-in-caption`](ampersand-in-caption.md) - A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
 * [`colour-fixed-in-code`](colour-fixed-in-code.md) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+* [`date-order-fixed-on-screen`](date-order-fixed-on-screen.md) - The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
+* [`devexpress-with-vcl-style`](devexpress-with-vcl-style.md) - A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 * [`dfm-accelerator-twice`](dfm-accelerator-twice.md) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-access-key-missing`](dfm-access-key-missing.md) - Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
 * [`dfm-button-heights`](dfm-button-heights.md) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
@@ -925,7 +929,11 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-input-no-label`](dfm-input-no-label.md) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](dfm-label-overlap.md) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](dfm-mixed-fonts.md) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-radio-none-selected`](dfm-radio-none-selected.md) - A radio group opens without a selected option, and no code selects one; lint-all only
+* [`dfm-resize-leaves-empty`](dfm-resize-leaves-empty.md) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+* [`dfm-shortcut-ctrl-alt`](dfm-shortcut-ctrl-alt.md) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
 * [`dfm-skin-differs`](dfm-skin-differs.md) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
+* [`dfm-submenu-ellipsis`](dfm-submenu-ellipsis.md) - A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
 * [`dfm-tab-order-not-visual`](dfm-tab-order-not-visual.md) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-tabs-single`](dfm-tabs-single.md) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](dfm-tabstop-off.md) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
@@ -934,6 +942,10 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](dfm-window-too-big.md) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+* [`message-box-in-loop`](message-box-in-loop.md) - A message box in a loop: the user has to close one per pass; lint-all only
+* [`msg-destructive-default`](msg-destructive-default.md) - A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
+* [`msg-ok-cancel-question`](msg-ok-cancel-question.md) - A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
+* [`msg-question-buttons`](msg-question-buttons.md) - The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
 * [`paint-colour-half-pair`](paint-colour-half-pair.md) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
 * [`paint-colour-not-styled`](paint-colour-not-styled.md) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 

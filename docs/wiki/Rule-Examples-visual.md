@@ -2,6 +2,99 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## ampersand-in-caption
+
+A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
+
+The file is called "R&D.txt" and the label shows "RD.txt" with a line under the D.  Off by default: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    FileLabel: TLabel;
+  public
+    procedure ShowFile(const AFileName: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowFile(const AFileName: string);
+begin
+  FileLabel.Caption := ExtractFileName(AFileName);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object FileLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 13
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    FileLabel: TLabel;
+  public
+    procedure ShowFile(const AFileName: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowFile(const AFileName: string);
+begin
+  FileLabel.Caption := ExtractFileName(AFileName);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object FileLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 13
+    ShowAccelChar = False
+  end
+end
+```
+
 ## colour-fixed-in-code
 
 Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
@@ -39,6 +132,219 @@ begin
   NameEdit.Color:= clYellow;
   NameEdit.Font.Color:= clBlack;
 end;
+```
+
+## date-order-fixed-on-screen
+
+The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
+
+In London the user reads 03/04/2027 as the third of April. The program meant the fourth of March. The format ddddd is the short date of Windows.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    DateLabel: TLabel;
+  public
+    procedure ShowDate(ADate: TDateTime);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowDate(ADate: TDateTime);
+begin
+  DateLabel.Caption := FormatDateTime('mm/dd/yyyy', ADate);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object DateLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    DateLabel: TLabel;
+  public
+    procedure ShowDate(ADate: TDateTime);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowDate(ADate: TDateTime);
+begin
+  DateLabel.Caption := FormatDateTime('ddddd', ADate);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object DateLabel: TLabel
+    Left = 8
+    Top = 8
+    Width = 60
+    Height = 13
+  end
+end
+```
+
+## devexpress-with-vcl-style
+
+A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
+
+The buttons are drawn by the skin engine of DevExpress, everything else by the VCL style. Colours and borders do not match, and DevExpress says that the two are not compatible (docs.devexpress.com/VCL/405027).  Off by default: 4 findings in 24 sets of real source are too few to judge the rule (3 read, 3 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Orders;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  OrderMain in 'OrderMain.pas' {OrderMain};
+
+begin
+  TStyleManager.TrySetStyle('Carbon');
+  Application.Run;
+end.
+```
+
+```pascal
+unit OrderMain;
+
+interface
+
+uses
+  Vcl.Forms, cxButtons;
+
+type
+  TOrderMain = class(TForm)
+    PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderMain: TOrderMain
+  ClientHeight = 120
+  ClientWidth = 320
+  object PrintButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    OnClick = PrintButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+program Orders;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  OrderMain in 'OrderMain.pas' {OrderMain};
+
+begin
+  Application.Run;
+end.
+```
+
+```pascal
+unit OrderMain;
+
+interface
+
+uses
+  Vcl.Forms, cxButtons;
+
+type
+  TOrderMain = class(TForm)
+    PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
+
+end.
+```
+
+```dfm
+object OrderMain: TOrderMain
+  ClientHeight = 120
+  ClientWidth = 320
+  object PrintButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Print'
+    OnClick = PrintButtonClick
+  end
+end
 ```
 
 ## dfm-accelerator-twice
@@ -2752,6 +3058,194 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-radio-none-selected
+
+A radio group opens without a selected option, and no code selects one; lint-all only
+
+The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (4 read, 3 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+    OnClick = PaperGroupClick
+  end
+end
+```
+
+**Right**
+
+```dfm
+object PrintForm: TPrintForm
+  ClientHeight = 120
+  ClientWidth = 320
+  object PaperGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 150
+    Height = 80
+    Caption = 'Paper'
+    ItemIndex = 0
+    Items.Strings = (
+      'Portrait'
+      'Landscape')
+    OnClick = PaperGroupClick
+  end
+end
+```
+
+## dfm-resize-leaves-empty
+
+The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+
+The user makes the window larger to see more orders, and gets a grey area beside the same few lines.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.Grids;
+
+type
+  TOrderForm = class(TForm)
+    OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+  Position = poScreenCenter
+  object OrderGrid: TStringGrid
+    Left = 0
+    Top = 0
+    Width = 400
+    Height = 300
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.Grids;
+
+type
+  TOrderForm = class(TForm)
+    OrderGrid: TStringGrid;
+  public
+    procedure ShowOrders(ACount: Integer);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.ShowOrders(ACount: Integer);
+begin
+  OrderGrid.RowCount := ACount + 1;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  ClientHeight = 300
+  ClientWidth = 400
+  Position = poScreenCenter
+  object OrderGrid: TStringGrid
+    Left = 0
+    Top = 0
+    Width = 400
+    Height = 300
+    Align = alClient
+  end
+end
+```
+
+## dfm-shortcut-ctrl-alt
+
+A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+
+Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (13 read, 13 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Menu = MainMenu
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 49221
+      OnClick = ExportItemClick
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Menu = MainMenu
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      ShortCut = 24645
+      OnClick = ExportItemClick
+    end
+  end
+end
+```
+
 ## dfm-skin-differs
 
 A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
@@ -2803,6 +3297,52 @@ object OrderForm: TOrderForm
     Height = 21
     Caption = 'Save'
     OnClick = SaveButtonClick
+  end
+end
+```
+
+## dfm-submenu-ellipsis
+
+A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
+
+Dots behind a menu text promise a window that asks for more. This item opens a submenu, and the arrow says that already.  Off by default: 2 findings in 24 sets of real source are too few to judge the rule (2 read, 2 right and worth a change).
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Menu = MainMenu
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export...'
+      object PdfItem: TMenuItem
+        Caption = 'PDF'
+        OnClick = PdfItemClick
+      end
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Menu = MainMenu
+  object MainMenu: TMainMenu
+    object ExportItem: TMenuItem
+      Caption = 'Export'
+      object PdfItem: TMenuItem
+        Caption = 'PDF'
+        OnClick = PdfItemClick
+      end
+    end
   end
 end
 ```
@@ -3296,167 +3836,130 @@ object Search: TSearch
 end
 ```
 
-## paint-colour-half-pair
+## message-box-in-loop
 
-An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+A message box in a loop: the user has to close one per pass; lint-all only
 
-With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
+With 300 names without a value the user closes 300 boxes, one after the other, and cannot stop it.
 
-Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, Vcl.Dialogs`.
 
 **Wrong**
 
 ```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure CheckNames(ANames: TStrings);
+var
+  I: Integer;
 begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+  for I := 0 to ANames.Count - 1 do
+    if ANames[I] = '' then
+      ShowMessage('Line ' + IntToStr(I + 1) + ' has no name.');
 end;
 ```
 
 **Right**
 
 ```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+procedure CheckNames(ANames: TStrings);
+var
+  I: Integer;
+  LFaults: TStringList;
 begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.Font.Color:= clBlack;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+  LFaults := TStringList.Create;
+  try
+    for I := 0 to ANames.Count - 1 do
+      if ANames[I] = '' then
+        LFaults.Add('Line ' + IntToStr(I + 1) + ' has no name.');
+    if LFaults.Count > 0 then
+      ShowMessage(LFaults.Text);
+  finally
+    LFaults.Free;
+  end;
 end;
 ```
 
-## paint-colour-not-styled
+## msg-destructive-default
 
-A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
 
-clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
+Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 56 were read, 53 of them were right and worth a change.
 
-Default: OFF, hint.
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 
 **Wrong**
 
 ```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
 begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
-```
-
-```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
-begin
-  Canvas.Brush.Color:= clWindow;
-  Canvas.FillRect(ClientRect);
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Delete(AIndex);
 end;
-
-end.
-```
-
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
 ```
 
 **Right**
 
 ```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
+procedure DeleteOrder(AOrders: TStrings; AIndex: Integer);
 begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
+  if MessageDlg('Delete the order?', mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes then
+    AOrders.Delete(AIndex);
+end;
 ```
+
+## msg-ok-cancel-question
+
+A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
+
+A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 44 findings; 44 were read, 42 of them were right and worth a change.
+
+Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
 
 ```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
+procedure SortOrders(AOrders: TStringList);
 begin
-  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
-  Canvas.FillRect(ClientRect);
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbOK, mbCancel], 0) = mrOk then
+    AOrders.Sort;
 end;
-
-end.
 ```
 
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
+**Right**
+
+```pascal
+procedure SortOrders(AOrders: TStringList);
+begin
+  if MessageDlg('Sort the orders by number?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.Sort;
+end;
+```
+
+## msg-question-buttons
+
+The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+
+The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 12 findings in 24 sets of real source are too few to judge the rule (12 read, 12 right and worth a change).
+
+Default: OFF, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
+
+**Wrong**
+
+```pascal
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
+begin
+  if MessageDlg('The list was changed.', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
+end;
+```
+
+**Right**
+
+```pascal
+procedure SaveOrders(AOrders: TStrings; const AFileName: string);
+begin
+  if MessageDlg('The list was changed. Save it?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    AOrders.SaveToFile(AFileName, TEncoding.UTF8);
+end;
 ```
 
 ## paint-colour-half-pair

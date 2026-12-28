@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 863. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -166,6 +166,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+* [`item-index-not-checked`](Rule-Examples-bug-patterns-e-m#item-index-not-checked) - Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
 * [`key-state-tested-wrongly`](Rule-Examples-bug-patterns-e-m#key-state-tested-wrongly) - GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
@@ -892,7 +893,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 
 ## visual
 
+* [`ampersand-in-caption`](Rule-Examples-visual#ampersand-in-caption) - A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
 * [`colour-fixed-in-code`](Rule-Examples-visual#colour-fixed-in-code) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+* [`date-order-fixed-on-screen`](Rule-Examples-visual#date-order-fixed-on-screen) - The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
+* [`devexpress-with-vcl-style`](Rule-Examples-visual#devexpress-with-vcl-style) - A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-access-key-missing`](Rule-Examples-visual#dfm-access-key-missing) - Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
 * [`dfm-button-heights`](Rule-Examples-visual#dfm-button-heights) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
@@ -923,7 +927,11 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 * [`dfm-input-no-label`](Rule-Examples-visual#dfm-input-no-label) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-radio-none-selected`](Rule-Examples-visual#dfm-radio-none-selected) - A radio group opens without a selected option, and no code selects one; lint-all only
+* [`dfm-resize-leaves-empty`](Rule-Examples-visual#dfm-resize-leaves-empty) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+* [`dfm-shortcut-ctrl-alt`](Rule-Examples-visual#dfm-shortcut-ctrl-alt) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
 * [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
+* [`dfm-submenu-ellipsis`](Rule-Examples-visual#dfm-submenu-ellipsis) - A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-tabs-single`](Rule-Examples-visual#dfm-tabs-single) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](Rule-Examples-visual#dfm-tabstop-off) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
@@ -932,6 +940,10 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 851. A 
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](Rule-Examples-visual#dfm-window-too-big) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+* [`message-box-in-loop`](Rule-Examples-visual#message-box-in-loop) - A message box in a loop: the user has to close one per pass; lint-all only
+* [`msg-destructive-default`](Rule-Examples-visual#msg-destructive-default) - A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
+* [`msg-ok-cancel-question`](Rule-Examples-visual#msg-ok-cancel-question) - A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
+* [`msg-question-buttons`](Rule-Examples-visual#msg-question-buttons) - The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
 * [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
 * [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
