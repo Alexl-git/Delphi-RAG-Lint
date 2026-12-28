@@ -37,12 +37,14 @@ type
     class function RowPoint(pList: HWND; pIndex: Integer): TPoint; static;
     class procedure MouseClicks(pWnd: HWND; pX, pY: Integer; pDouble: Boolean); static;
   public
+    /// <summary>Name of the fixture that runs, such as FileMenu; it stands before the colon of a fault meant for it alone.</summary>
+    class var Fixture: string;
     /// <summary>Whether a fault is planted, so that checks are seen red.</summary>
     /// <param name="pName">Name of the fault.</param>
-    /// <returns>True when DLTESTER_PLANT_GUI holds the name.</returns>
+    /// <returns>True when DLTESTER_PLANT_GUI holds the name, or fixture:name of the fixture that runs. Known to every fixture: nomain, nomenu, deaf (clicks and keys are lost), blind (contents cannot be read).</returns>
     class function Planted(const pName: string): Boolean; static;
     /// <summary>Whether any fault is planted.</summary>
-    /// <returns>True when DLTESTER_PLANT_GUI is set.</returns>
+    /// <returns>True when DLTESTER_PLANT_GUI holds a fault for every fixture or for the one that runs.</returns>
     class function AnyPlanted: Boolean; static;
     /// <summary>The shown top-level windows of a process.</summary>
     /// <param name="pPid">Process id.</param>
@@ -334,12 +336,15 @@ end;
 
 class function TGuiWin.Planted(const pName: string): Boolean;
 begin
-  Result:= MatchText(pName, GetEnvironmentVariable(PLANT_VAR).Split([',']));
+  var Faults: TArray<string>:= GetEnvironmentVariable(PLANT_VAR).Split([',']);
+  Result:= MatchText(pName, Faults) or MatchText(Fixture + ':' + pName, Faults);
 end;
 
 class function TGuiWin.AnyPlanted: Boolean;
 begin
-  Result:= GetEnvironmentVariable(PLANT_VAR) <> '';
+  Result:= False;
+  for var Fault: string in GetEnvironmentVariable(PLANT_VAR).Split([',']) do
+    Result:= Result or ((Fault <> '') and not Fault.Contains(':')) or Fault.StartsWith(Fixture + ':', True);
 end;
 
 class function TGuiWin.Tops(pPid: DWORD): TWnds;
@@ -383,6 +388,7 @@ end;
 
 class function TGuiWin.Txt(pWnd: HWND): string;
 begin
+  if Planted('blind') and MatchText(Cls(pWnd), ['TStatusBar', 'TMemo', 'TEdit', 'TComboBox', 'TRichEdit']) then Exit('');
   Result:= ReadText(pWnd);
   for var I: Integer:= 1 to READS do
   begin
@@ -472,7 +478,7 @@ end;
 
 class procedure TGuiWin.Click(pButton: HWND);
 begin
-  if pButton <> 0 then PostMessage(pButton, BM_CLICK, 0, 0);
+  if (pButton <> 0) and not Planted('deaf') then PostMessage(pButton, BM_CLICK, 0, 0);
 end;
 
 class procedure TGuiWin.SetText(pWnd: HWND; const pText: string);
@@ -482,6 +488,7 @@ end;
 
 class procedure TGuiWin.Key(pWnd: HWND; pKey: Word);
 begin
+  if Planted('deaf') then Exit;
   PostMessage(pWnd, WM_KEYDOWN, pKey, 0);
   PostMessage(pWnd, WM_KEYUP, pKey, 0);
 end;
@@ -526,12 +533,12 @@ end;
 
 class function TGuiWin.ListTexts(pList: HWND): TArray<string>;
 begin
-  Result:= LinesOf(pList, LB_GETCOUNT, LB_GETTEXTLEN, LB_GETTEXT);
+  Result:= if Planted('blind') then nil else LinesOf(pList, LB_GETCOUNT, LB_GETTEXTLEN, LB_GETTEXT);
 end;
 
 class function TGuiWin.ListCount(pList: HWND): Integer;
 begin
-  Result:= Send(pList, LB_GETCOUNT, 0, 0);
+  Result:= if Planted('blind') then 0 else Send(pList, LB_GETCOUNT, 0, 0);
 end;
 
 class function TGuiWin.CheckState(pList: HWND; pIndex: Integer): Integer;
@@ -590,7 +597,7 @@ var
   Remote: TRemote;
 begin
   Result:= nil;
-  if pList = 0 then Exit;
+  if (pList = 0) or Planted('blind') then Exit;
   Remote.Open(pList);
   try
     for var I: Integer:= 0 to RowCount(pList) - 1 do

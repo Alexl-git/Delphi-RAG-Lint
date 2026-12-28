@@ -78,23 +78,43 @@ begin
     if (TGuiWin.Cls(H) = CLS_DIALOG) and (TGuiWin.Find(H, 'Edit') <> nil) then Inc(Result);
 end;
 
-{ Adds the unit with slow engine calls and waits for the window of the engine; 0 = it did not come. }
+{ The window of the engine, once it is up and holds the editor; 0 = it did not come. }
+function Holding(pEd: TGuiEditor): HWND;
+begin
+  Result:= pEd.WaitCls(CLS_WAIT, STEP_SEC);
+  pEd.Wait(ABSENT_SEC,
+    function: Boolean
+    begin
+      Result:= not IsWindowEnabled(pEd.Main);
+    end);
+end;
+
+{ Adds the unit with slow engine calls. }
 function TV311GuiConvertWholeTest.AddSlowly(const pUnit: string): HWND;
 begin
   if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
   FTab.Pick(pUnit);
-  Result:= FEd.WaitCls(CLS_WAIT, STEP_SEC);
+  Result:= Holding(FEd);
 end;
 
 procedure TV311GuiConvertWholeTest.LostClick(const pUnit: string);
 begin
   { Windows drops a click on a window that is switched off and tells its form; the mouse stands on the button }
   var Window: HWND:= AddSlowly(pUnit);
+  { the mouse of a hidden desktop cannot be moved, so the editor is moved until its button lies under the mouse }
+  var Mouse: TPoint;
+  var Known: Boolean:= GetCursorPos(Mouse);
+  var Why: DWORD:= GetLastError;
   var R: TRect:= TGuiWin.Rect(FTab.ConvertButton);
-  SetCursorPos(R.CenterPoint.X, R.CenterPoint.Y);
-  var Before: TPoint;
-  var Known: Boolean:= GetCursorPos(Before) and R.Contains(Before);
-  Check('n1.click.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main) and Known, Format('window=%x mouse on the button=%s error=%d', [Window, BoolToStr(Known, True), GetLastError]));
+  var Whole: TRect:= TGuiWin.Rect(FEd.Main);
+  if Known then SetWindowPos(FEd.Main, 0, Whole.Left + Mouse.X - R.CenterPoint.X, Whole.Top + Mouse.Y - R.CenterPoint.Y, 0, 0, SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_ASYNCWINDOWPOS);
+  Known:= Known and FEd.Wait(ABSENT_SEC,
+    function: Boolean
+    begin
+      Result:= TGuiWin.Rect(FTab.ConvertButton).Contains(Mouse);
+    end);
+  Check('n1.click.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main) and Known,
+    Format('window=%x mouse on the button=%s mouse=%d,%d error=%d', [Window, BoolToStr(Known, True), Mouse.X, Mouse.Y, Why]));
   if (Window <> 0) and not Planted('noclick') then
     while FEd.WaitCls(CLS_WAIT, 1) <> 0 do
     begin
@@ -122,7 +142,7 @@ begin
   Check('add.reentrant.not.nested', OpenDialogs(FEd) = 1, Format('dialogs: %d', [OpenDialogs(FEd)]));
   if not Planted('fast') then TGuiStage.Slow('any', CALL_MS);
   FEd.OpenFrom(pUnit);
-  var Window: HWND:= FEd.WaitCls(CLS_WAIT, STEP_SEC);
+  var Window: HWND:= Holding(FEd);
   if not Check('n7.posted.under.progress', (Window <> 0) and not IsWindowEnabled(FEd.Main), FEd.Forms) then Exit;
   if not Planted('nopost') then
   begin

@@ -55,7 +55,6 @@
 	.C: trailing bare CR (last byte) -> the check FAILS
 	.D: tracked offender, -Repo without a trailing backslash -> FAILS
 	.E: the same tree given WITH a trailing backslash -> FAILS too
-@TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck
 	.P1 same verdict
 	.P2 same number of files scanned
 @TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck

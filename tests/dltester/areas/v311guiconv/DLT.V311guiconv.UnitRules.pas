@@ -40,6 +40,7 @@ uses
   DLT.V311guiconv.Win;
 
 const
+  KEY_MS = 300;
   CHECKS: array[0..42] of string = (
     'main.window', 'menubar.items', 'toolbar.gone', 'pickers.found', 'invoke.new-conversion', 'derive.unuse.from.unit', 'derive.use.to.unit',
     'derive.convert.present.once', 'derive.units.above.convert', 'derive.grid.loaded.new.block', 'invoke.derive', 'derive.button.idempotent',
@@ -204,6 +205,7 @@ begin
     var Items: TArray<string>:= TGuiWin.PopupItems(Menu);
     Check('popup.swap.caption', (Items <> nil) and (Items[0] = 'Swap Vcl.CheckLst with...'), string.Join(' | ', Items));
     TGuiWin.Key(Menu, VK_DOWN);
+    Sleep(KEY_MS); // the menu takes its keys one at a time
     TGuiWin.Key(Menu, VK_RETURN);
     var Why: string:= Replace(pEd, 'Vcl.CheckLst', 'NewUnitY');
     Check('popup.swap.picker', Why = '', Why);

@@ -219,7 +219,7 @@ type
       restyle: 134 of drag-lint's own 2,765 findings sat in it, 95 of them
       method-pascalcase on C bindings (ts_query_cursor_new), where "fixing" the
       name would diverge from upstream and make every future sync a conflict.
-      tests\autotest\run_encoding_guard.ps1 already exempts the same directory
+      the byte guard (DLT.V311nops.Bytes) already exempts the same directory
       for the same stated reason; lint did not, and the two should agree. }
     FExcludePaths: TArray<string> ;
     FStrNames    : TArray<string> ; // parallel arrays: string option name -> value (INBOX-151 #18)

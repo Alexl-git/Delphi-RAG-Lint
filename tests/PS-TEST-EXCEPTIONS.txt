@@ -4,5 +4,5 @@ src/tools/featuregen/tests/fixtures/golden/*	input of the featuregen golden test
 src/tools/convrules-editor/tests/fixtures/*/*.ps1	makes the captured answers beside it again; run by hand after a change of the answer format, checks nothing
 charts/src/Test-*.ps1	self tests of the PowerShell chart code; they go together with that code
 tools/grammar/run_tsblank_selfcheck.ps1	part of the grammar tool set (needs the grammar work trees); still to be ported
-sdk/pascal/tests/*.ps1	self test of the Pascal client library, needs a prepared engine and fixture databases; still to be ported
-sdk/pascal/lookup/tests/*.ps1	self test of the lookup unit of the client library; still to be ported
+sdk/pascal/tests/*.ps1	started by hand from the documents of the client library; its Delphi test is DLT.T5as5.RepoDescribe (9 verdicts), so it can go with those documents
+sdk/pascal/lookup/tests/*.ps1	started by hand from the documents of the client library; its Delphi test is DLT.T5as5.LookupConformance (5 verdicts), so it can go with those documents

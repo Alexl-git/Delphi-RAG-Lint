@@ -73,19 +73,19 @@ begin
   try
     if not Check('main.window', Ed.Main <> 0) then Exit;
     Ed.Idle;
-    var Pick: TWnds:= TGuiWin.Find(Ed.Main, 'TButton', 'Pick...');
+    var Pick: TWnds:= TGuiWin.Find(Ed.Main, 'TButton', if Planted('nobutton') then 'Pick!' else 'Pick...');
     if not Check('main.has.pick.button', Length(Pick) = 1, Format('found=%d', [Length(Pick)])) then Exit;
     { the box just left of the button }
     var Box: HWND:= 0;
-    for var H: HWND in TGuiWin.ByLeft(TGuiWin.Find(Ed.Main, 'TComboBox')) do
+    for var H: HWND in TGuiWin.ByLeft(TGuiWin.Find(Ed.Main, if Planted('nocombo') then 'TNoBox' else 'TComboBox')) do
       if (Abs(TGuiWin.Rect(H).Top - TGuiWin.Rect(Pick[0]).Top) < ROW_PX) and (TGuiWin.Rect(H).Left < TGuiWin.Rect(Pick[0]).Left) then Box:= H;
     Check('main.from-unit.combo', Box <> 0);
 
-    TGuiWin.Click(Pick[0]);
+    if not Planted('noopen') then TGuiWin.Click(Pick[0]);
     var Picker: HWND:= Ed.WaitCaption(PICKER_CAPTION, STEP_SEC);
     if not Check('picker.opens', Picker <> 0, Ed.Forms) then Exit;
     var Edits: TWnds:= TGuiWin.ByTop(TGuiWin.Find(Picker, 'TEdit'));
-    var Lists: TWnds:= TGuiWin.ByLeft(TGuiWin.Find(Picker, 'TListBox'));
+    var Lists: TWnds:= TGuiWin.ByLeft(TGuiWin.Find(Picker, if Planted('nolists') then 'TNoBox' else 'TListBox'));
     if not Check('picker.controls', (Length(Edits) = 2) and (Length(Lists) = 2), Format('edits=%d lists=%d', [Length(Edits), Length(Lists)])) then Exit;
     var Prj: HWND:= Lists[0];
     var Lib: HWND:= Lists[1];
@@ -94,7 +94,7 @@ begin
     Check('picker.project.loaded', (AllPrj > 0) and TGuiWin.ListTexts(Prj)[0].StartsWith('FixU'), Format('project=%d', [AllPrj])); // a virtual list hands another process the first four letters only
     Check('picker.library.loaded', AllLib = TGuiStage.LibraryUnits, Format('library=%d, units in it=%d', [AllLib, TGuiStage.LibraryUnits]));
 
-    TGuiWin.SetText(Edits[0], 'Grid');
+    if not Planted('nofilter') then TGuiWin.SetText(Edits[0], 'Grid');
     var ByName: Integer:= Settled(Lib,
       function(pN: Integer): Boolean
       begin
@@ -103,7 +103,7 @@ begin
     Check('filter.name.narrows.library', InRange(ByName, 2, AllLib - 1), Format('library=%d of %d', [ByName, AllLib]));
     Check('filter.name.narrows.project', TGuiWin.ListCount(Prj) < AllPrj, Format('project=%d of %d', [TGuiWin.ListCount(Prj), AllPrj]));
 
-    TGuiWin.SetText(Edits[1], 'cx*');
+    if not Planted('nosearch') then TGuiWin.SetText(Edits[1], 'cx*');
     var Both: Integer:= Settled(Lib,
       function(pN: Integer): Boolean
       begin
@@ -111,7 +111,7 @@ begin
       end);
     Check('filter.search.narrows.further', InRange(Both, 1, ByName - 1), Format('library=%d (was %d)', [Both, ByName]));
 
-    TGuiWin.SetText(Edits[1], '[cx');
+    TGuiWin.SetText(Edits[1], if Planted('goodsearch') then 'cx*' else '[cx');
     var Bad: Integer:= Settled(Lib,
       function(pN: Integer): Boolean
       begin
@@ -120,7 +120,7 @@ begin
     Check('filter.search.invalid.ignored', Bad = ByName, Format('library=%d (name only=%d)', [Bad, ByName]));
 
     TGuiWin.SetText(Edits[1], '');
-    TGuiWin.SetText(Edits[0], 'System.SysUtils');
+    TGuiWin.SetText(Edits[0], if Planted('otherunit') then 'No.Such.Unit' else 'System.SysUtils');
     var Exact: Integer:= Settled(Lib,
       function(pN: Integer): Boolean
       begin
@@ -128,7 +128,7 @@ begin
       end);
     Check('filter.exact.visible', Exact >= 1, Format('library=%d', [Exact]));
     SendMessage(Lib, LB_SETCURSEL, 0, 0);
-    TGuiWin.Key(Lib, VK_RETURN);
+    if not Planted('noenter') then TGuiWin.Key(Lib, VK_RETURN);
     Check('accept.list.enter.closes', Ed.WaitGone(Picker, STEP_SEC));
     Ed.Idle;
     Check('accept.list.enter.result', TGuiWin.Txt(Box) = 'System.SysUtils', 'box=' + TGuiWin.Txt(Box));
@@ -140,17 +140,18 @@ begin
     TGuiWin.Click(Pick[0]);
     Picker:= Ed.WaitCaption(PICKER_CAPTION, STEP_SEC);
     var Took: Double:= (GetTickCount64 - Clicked) / MSecsPerSec;
-    Check('reopen.cached.fast', (Picker <> 0) and (Took < CACHED_SEC) and (TGuiStage.Calls(Clicked) = nil),
+    Check('reopen.cached.fast', (Picker <> 0) and (Took < CACHED_SEC) and (TGuiStage.Calls(if Planted('nocache') then 0 else Clicked) = nil),
       Format('%.1f s, engine calls: %d', [Took, Length(TGuiStage.Calls(Clicked))]));
     TGuiStage.Slow('none', 0);
+    if Planted('noprefill') then TGuiWin.SetText(NameBox(Picker), '');
     Check('reopen.prefilled', TGuiWin.Txt(NameBox(Picker)) = Before, 'edit=' + TGuiWin.Txt(NameBox(Picker)));
     TGuiWin.SetText(NameBox(Picker), 'SHOULD.NOT.LAND');
-    TGuiWin.Key(NameBox(Picker), VK_ESCAPE);
+    if Planted('land') then TGuiWin.Click(TGuiWin.Button(Picker, 'OK')) else if not Planted('noesc') then TGuiWin.Key(NameBox(Picker), VK_ESCAPE);
     Check('cancel.esc.closes', Ed.WaitGone(Picker, STEP_SEC));
     Ed.Idle;
     Check('cancel.esc.unchanged', TGuiWin.Txt(Box) = Before, 'box=' + TGuiWin.Txt(Box));
 
-    TGuiWin.Click(Pick[0]);
+    if not Planted('nook') then TGuiWin.Click(Pick[0]);
     var Why: string:= Ed.PickTyped(PICKER_CAPTION, 'NotIndexed.Unit');
     Check('accept.ok.closes', Why = '', Why);
     Ed.Idle;

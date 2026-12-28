@@ -2767,7 +2767,7 @@ the index then looks complete and answers confidently with fewer results.
 ##### Encoding
 
 `.pas`, `.dpr`, `.dfm`, `.bat`, `.ps1`: strict 7-bit ASCII, CRLF, no BOM. The
-Write/Edit tools emit LF -- normalise after editing or `run_encoding_guard.ps1`
+Write/Edit tools emit LF -- normalise after editing or `tests\battery.bat run --run DLT.V311nops.Encoding`
 will fail.
 
 ##### Backing out working-tree changes: STASH, never `checkout --`, and CLEAN UP

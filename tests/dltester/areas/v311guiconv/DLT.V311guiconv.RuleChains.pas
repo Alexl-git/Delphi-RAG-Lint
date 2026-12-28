@@ -120,8 +120,8 @@ begin
 
   { the second command comes in while the dialog of the first is up }
   pEd.Menu('Conversion|Rule chains...');
-  var Again: Boolean:= not Planted('once') and pEd.Menu('Conversion|Rule chains...');
   Dialog:= pEd.WaitCaption(CAPTION, STEP_SEC);
+  var Again: Boolean:= not Planted('once') and pEd.Menu('Conversion|Rule chains...');
   Sleep(ABSENT_SEC * 500);
   var Count: Integer:= 0;
   for var H: HWND in TGuiWin.Tops(pEd.Pid) do

@@ -677,7 +677,7 @@ begin
     if not MatchText(C, Known) then Bad:= Bad + ['--exclude-categories matches nothing: ' + C];
   if Bad = nil then Exit;
   for var L: string in Bad do Say('  ERROR: ' + L);
-  Say('         Runner patterns match the repo-relative path, e.g. tests/autotest/run_encoding_guard.ps1; nothing was run.');
+  Say('         Runner patterns match the repo-relative path, e.g. tests/autotest/run_name.ps1; nothing was run.');
   Result:= DLB_EXIT_NO_MATCH;
 end;
 

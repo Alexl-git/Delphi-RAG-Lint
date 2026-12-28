@@ -138,7 +138,8 @@ begin
   Put('rules\Fix.rules', '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10);
   var Req: string:= P('req.json');
   TFile.WriteAllText(Req, Request(Dir, Db, P('rules')), TEncoding.ASCII);
-  TGuiStage.Slow('any*sqlite', LOAD_MS);
+  { the library is the index that takes long; the small project index answers at once }
+  TGuiStage.Slow('any*library-Win', LOAD_MS);
   var Since: UInt64:= GetTickCount64;
   var Ed: TGuiEditor:= TGuiEditor.Create(['--convert-request', Req, '--form', TPath.Combine(Dir, 'FixUnit.pas'), '--project-db', Db]);
   try

@@ -680,6 +680,7 @@ end;
 
 procedure TGuiFixture.RunDriver;
 begin
+  TGuiWin.Fixture:= ClassName.Replace('TV311Gui', '').Replace('Test', '');
   FOks:= TDictionary<string, Boolean>.Create;
   FDetails:= TDictionary<string, string>.Create;
   if TDLGuiStop.ShortOfAtoms(FSkip) then Exit;
