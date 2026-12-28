@@ -44,6 +44,12 @@ type
     [Test] procedure UsedNeedsAProject;
     /// <summary>By default nothing below Parent and Canvas; the property itself and published sub-objects stay.</summary>
     [Test] procedure RuntimeHopsAreNotWalked;
+    /// <summary>By default nothing below a property that refers to another component; a note names these properties.</summary>
+    [Test] procedure ReferencesAreNotWalked;
+    /// <summary>A component that is a part of its owner (published, read only) is walked into.</summary>
+    [Test] procedure OwnedComponentIsWalked;
+    /// <summary>A list that the depth cuts says so.</summary>
+    [Test] procedure DepthLimitIsNamed;
     /// <summary>--all-paths and --surface pas give the whole walk.</summary>
     [Test] procedure AllPathsOnDemand;
     /// <summary>A name without its unit is answered with the full names, exit code unchanged.</summary>
@@ -136,8 +142,31 @@ begin
   Assert.Contains(Run.Out, '#link Options.GroupIndex <- GroupIndex');
 end;
 
+procedure TDLTV311CensusScaffoldTest.ReferencesAreNotWalked;
+begin
+  var Run: TC4Res:= Scaffold(OLD_CLASS, NEW_CLASS, []);
+  Assert.IsFalse(Run.Out.Contains('Popup.'), Run.Out);
+  Assert.Contains(Run.Out, '#link Popup <- Popup');
+  Assert.Contains(Run.Out, '#note not listed: what is below Popup');
+end;
+
+procedure TDLTV311CensusScaffoldTest.OwnedComponentIsWalked;
+begin
+  Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, []).Out, '#link SubLabel.SubText <- SubLabel.SubText');
+end;
+
+procedure TDLTV311CensusScaffoldTest.DepthLimitIsNamed;
+const
+  NOTE = '#note not listed: paths longer than';
+begin
+  Assert.Contains(Scaffold('MiniBase.TCanvas', NEW_CLASS, ['--depth', '1', '--all-paths']).Out, NOTE);
+  Assert.IsFalse(Scaffold(OLD_CLASS, NEW_CLASS, []).Out.Contains(NOTE));
+end;
+
 procedure TDLTV311CensusScaffoldTest.AllPathsOnDemand;
 begin
+  Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, ['--all-paths']).Out, 'Popup.Tag');
+  Assert.IsFalse(Scaffold(OLD_CLASS, NEW_CLASS, ['--all-paths']).Out.Contains('#note not listed: what is below'));
   Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, ['--all-paths']).Out, 'Canvas.CanvasFont');
   Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, ['--surface', 'pas']).Out, 'Canvas.CanvasFont');
 end;

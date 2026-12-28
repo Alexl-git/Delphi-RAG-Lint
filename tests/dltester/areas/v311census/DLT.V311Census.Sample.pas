@@ -35,15 +35,17 @@ uses
   DUnitX.TestFramework;
 
 const
-  { the ancestors of both buttons; Parent leads to other components }
+  { the ancestors of both buttons; Parent and Popup lead to other components, SubLabel is a part of the button }
   BASE_UNIT = 'unit MiniBase;'#10'interface'#10'type'#10'  TPersistent = class'#10'  end;'#10'  TComponent = class(TPersistent)'#10'  end;'#10 +
     '  TNotifyEvent = procedure(Sender: TObject) of object;'#10 +
     '  TFont = class(TPersistent)'#10'  private'#10'    FColor: Integer;'#10'  published'#10'    property Color: Integer read FColor write FColor;'#10'  end;'#10 +
     '  TGlyph = class(TPersistent)'#10'  end;'#10 +
     '  TCanvas = class(TPersistent)'#10'  private'#10'    FFont: TFont;'#10'  published'#10'    property CanvasFont: TFont read FFont write FFont;'#10'  end;'#10 +
-    '  TMiniCtl = class(TComponent)'#10'  private'#10'    FParent: TMiniCtl;'#10'    FCanvas: TCanvas;'#10'    FFont: TFont;'#10'    FTag: Integer;'#10'  public'#10 +
+    '  TSubLabel = class(TComponent)'#10'  private'#10'    FText: string;'#10'  published'#10'    property SubText: string read FText write FText;'#10'  end;'#10 +
+    '  TMiniCtl = class(TComponent)'#10'  private'#10'    FSub: TSubLabel;'#10'    FParent: TMiniCtl;'#10'    FCanvas: TCanvas;'#10'    FFont: TFont;'#10'    FTag: Integer;'#10'  public'#10 +
     '    constructor Create(AOwner: TComponent);'#10 +
     '    property Parent: TMiniCtl read FParent write FParent;'#10'    property IsControl: Integer read FTag write FTag;'#10'    property Canvas: TCanvas read FCanvas write FCanvas;'#10'  published'#10 +
+    '    property Popup: TMiniCtl read FParent write FParent;'#10'    property SubLabel: TSubLabel read FSub;'#10 +
     '    property Font: TFont read FFont write FFont;'#10'    property Tag: Integer read FTag write FTag;'#10'  end;'#10 +
     'const'#10'  MiniVersion = 3;'#10'implementation'#10'constructor TMiniCtl.Create(AOwner: TComponent);'#10'begin'#10'end;'#10'end.'#10;
   OLD_UNIT = 'unit OldCtl;'#10'interface'#10'uses MiniBase;'#10'type'#10'  TOldKind = (okA, okB);'#10 +

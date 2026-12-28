@@ -183,6 +183,14 @@ type
     /// still expand. Default False (unchanged legacy behavior); the proptree verb
     /// sets it from --refs-as-leaves.</summary>
     TreatRefsAsLeaves: Boolean;
+    /// <summary>When True, a property that refers to another component (PopupMenu, Action, Images) is a
+    /// REFERENCE leaf as with TreatRefsAsLeaves; a component that is a part of its owner, as
+    /// TLabeledEdit.EditLabel, is still walked into. The part is told by its declaration: published and
+    /// without a write accessor -- a form file holds such a component inline. Default False;
+    /// convert-scaffold sets it for form files unless --all-paths is given.</summary>
+    /// <remarks>A published component property that can be written and still owns its component is a leaf too;
+    /// convert-scaffold names every leaf in a note.</remarks>
+    OwnedObjectsOnly: Boolean;
     /// <summary>When True, Parent, HostDockSite, Canvas and ActionLink are listed but not
     /// walked into, unless the class publishes them: a form file sets nothing below them, and
     /// their trees are other components, up to the form itself. Default False;
@@ -2292,7 +2300,8 @@ begin
       // but not recursed into -- so the tree is not flooded by TComponent's whole
       // surface (.Components/.Owner/.Observers/...). Owned TPersistent sub-objects
       // (TFont, ...) are unaffected and still expand.
-      if FOpts.TreatRefsAsLeaves and IsComponentType(TypeSym) then
+      if (FOpts.TreatRefsAsLeaves or (FOpts.OwnedObjectsOnly and (Node.IsWritable or not SameText(Node.Visibility, 'published'))))
+        and IsComponentType(TypeSym) then
       begin
         Node.Kind        := 'class';
         Node.IsClassTyped:= False;   // a reference; not recursed into

@@ -1162,6 +1162,29 @@ begin
   Result:= (pSurface = 'dfm') and not pArgs.AllPaths;
 end;
 
+{ What the trees leave out: the paths below references to other components, and those longer than the depth. }
+function NotListedNotes(const pTrees: TArray<TPropTree>; pDepth: Integer): TArray<string>;
+begin
+  Result:= nil;
+  var Names:= TStringList.Create(dupIgnore, True, False);
+  try
+    var Cut:= False;
+    for var Tree in pTrees do
+    begin
+      Cut:= Cut or Tree.Truncated;
+      for var Node in Tree.Nodes do
+        if (Node.Kind = 'class') and not Node.IsClassTyped and (Node.MemberKind = 'property') and SameText(Node.Visibility, 'published') then
+          Names.Add(Node.Path.Substring(Node.Path.LastIndexOf('.') + 1));
+    end;
+    if Names.Count > 0 then
+      Result:= [Format('#note not listed: what is below %s -- these properties refer to other components; --all-paths lists it', [string.Join(', ', Names.ToStringArray)])];
+    if Cut then
+      Result:= Result + [Format('#note not listed: paths longer than %d names; --depth %d goes one further', [pDepth + 1, pDepth + 1])];
+  finally
+    Names.Free;
+  end;
+end;
+
 { '' when both classes were found }
 function MissingClassText(const pDbs: TArray<string>; const pArgs: TArgs; const pFrom, pTo: TPropTree): string;
 begin
@@ -1364,7 +1387,8 @@ begin
   Opts:= Default(TPropTreeOptions);
   Opts.Depth       := Depth;
   Opts.ToPersistent:= AArgs.ToPersistent;
-  Opts.SkipRuntimeHops:= SkipsRuntimeHops(AArgs, Surface);
+  Opts.SkipRuntimeHops := SkipsRuntimeHops(AArgs, Surface);
+  Opts.OwnedObjectsOnly:= Opts.SkipRuntimeHops;
   Opts.ProgressIntervalMs:= ProgMs;
   if ProgMs > 0 then Opts.OnProgress:= MakeProgressWriter('convert-scaffold');
 
@@ -1436,6 +1460,7 @@ begin
       Header:= Header + ', ' + UFrom;
     Lines.Add(Header);
     Lines.Add('#note scaffold: review every ??? -- concrete #link lines are inferred by leaf-name+type');
+    Lines.AddStrings(NotListedNotes([FromTree, ToTree], Depth));
 
     // (2) One rule per VALID-TARGET To path (sorted). A To path that fails
     // IsValidTarget (read-only on either surface; wrong member_kind/visibility
