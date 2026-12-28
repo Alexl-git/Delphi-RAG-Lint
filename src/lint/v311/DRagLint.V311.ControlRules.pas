@@ -1,7 +1,7 @@
 unit DRagLint.V311.ControlRules;
 
 { drag-lint 2.11, rules from public UI guidelines, single controls and menu items: dfm-shortcut-ctrl-alt, dfm-submenu-ellipsis,
-  dfm-radio-none-selected, dfm-target-too-small, dfm-font-too-small.
+  dfm-radio-none-selected, dfm-target-too-small, dfm-font-too-small, dfm-tabstop-off.
 
   Sources: https://learn.microsoft.com/en-us/windows/win32/uxguide/inter-keyboard, .../cmd-menus, .../ctrl-radio-buttons, .../vis-layout,
   .../vis-fonts. }
@@ -24,6 +24,8 @@ const
   RULE_TARGET_SMALL = 'dfm-target-too-small';
   /// <summary>Rule id: a text that is hard to read.</summary>
   RULE_FONT_SMALL = 'dfm-font-too-small';
+  /// <summary>Rule id: controls the keyboard does not reach.</summary>
+  RULE_TABSTOP_OFF = 'dfm-tabstop-off';
 
 type
   /// <summary>The checks of single controls.</summary>
@@ -38,6 +40,7 @@ type
     procedure CheckRadioButtons(const pForm: TVisualForm; const pParent: TVisualObject);
     procedure CheckSize(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure CheckFonts(const pForm: TVisualForm);
+    procedure CheckTabStops(const pForm: TVisualForm);
   public
     /// <summary>Makes the checks.</summary>
     /// <param name="pCode">The code of the project; not owned.</param>
@@ -56,6 +59,7 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   DRagLint.V154.DFM.Support,
+  DRagLint.V311.FormButtons,
   DRagLint.Visual.TextPlace;
 
 const
@@ -102,6 +106,8 @@ begin
   end;
   if pWants(RULE_FONT_SMALL) and (pForm.RootKind <> rkDataModule) then
     CheckFonts(pForm);
+  if pWants(RULE_TABSTOP_OFF) and (pForm.RootKind <> rkDataModule) then
+    CheckTabStops(pForm);
 end;
 
 procedure TControlRules.CheckShortCut(const pForm: TVisualForm; const pObj: TVisualObject);
@@ -203,7 +209,39 @@ begin
       Names:= Names + [Format('%s %d', [Obj.Key, Points])];
   end;
   if Count > 0 then
-    FReport(RULE_FONT_SMALL, pForm, Line, Format('%d controls of %s have a text below 8 points, too small to read with ease: %s.', [Count, pForm.Root.ObjName, string.Join(', ', Names)]));
+    FReport(RULE_FONT_SMALL, pForm, Line, Format('%d control(s) of %s have a text below 8 points, too small to read with ease: %s.', [Count, pForm.Root.ObjName, string.Join(', ', Names)]));
+end;
+
+{ An Alt key, a shortcut, Enter, Esc or code that sets the focus also reach a control. A radio button is reached from its neighbour. }
+procedure TControlRules.CheckTabStops(const pForm: TVisualForm);
+begin
+  var Reached: TArray<string>:= [pForm.Root.Text('ActiveControl')];
+  for var Obj in pForm.Objects do
+    if Obj.Has('FocusControl') and (AcceleratorOf(Obj.Text('Caption')) <> #0) then
+      Reached:= Reached + [Obj.Text('FocusControl')];
+  var Names: TArray<string>:= nil;
+  var Line:= 0;
+  var Count:= 0;
+  for var Obj in pForm.Objects do
+  begin
+    if not SameText(Obj.Text('TabStop'), 'False') or (Obj.Shown <> vsShown) or not SameText(Obj.Path, pForm.Path) or SameText(Obj.Text('Enabled'), 'False') then
+      Continue;
+    if not ((Obj.Facts.Role in [vrEdit, vrCheck]) or IsDialogButton(Obj)) or ContainsText(Obj.ClsName, 'Radio') or MatchText(Obj.ObjName, Reached) or
+      SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or IsDefaultButton(Obj) or IsCancelButton(Obj) then
+      Continue;
+    var Caption: string;
+    if not CaptionOf(pForm, Obj, Caption) or (AcceleratorOf(Caption) <> #0) or (Obj.Text('Action') <> '') then
+      Continue;
+    if FCode.Sets(pForm, Obj, ['tabstop', 'setfocus', 'readonly', 'enabled']) or FCode.HandedOn(pForm, Obj) or FCode.Mentions(pForm, TRegEx.Create('\bActiveControl\s*:=\s*' + Obj.ObjName + '\b', [roIgnoreCase])) then
+      Continue;
+    Inc(Count);
+    if Line = 0 then
+      Line:= Obj.Line;
+    if Length(Names) < NAMED_CONTROLS then
+      Names:= Names + [ButtonName(pForm, Obj)];
+  end;
+  if Count > 0 then
+    FReport(RULE_TABSTOP_OFF, pForm, Line, Format('%s: %d control(s) with TabStop = False and no Alt key can be reached with the mouse only: %s.', [pForm.Root.ObjName, Count, string.Join(', ', Names)]));
 end;
 
 end.
