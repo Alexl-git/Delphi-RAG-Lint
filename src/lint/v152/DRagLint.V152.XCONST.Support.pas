@@ -153,14 +153,14 @@ function XcLiteralAt(const ATokens: TArray<TXcToken>; ALine, ACol: Integer): Int
 /// Pure; reads nothing but ALines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.XCONST.FixExtractConst (DRagLint.Fix.V152.XCONST.pas)</para>
-/// <para>Calls: DeclTypeOfName, Default, DRagLint.V152.XCONST.Support.BuildTypeMap, DRagLint.V152.XCONST.Support.Classify, DRagLint.V152.XCONST.Support.ContextIdent, DRagLint.V152.XCONST.Support.InsertLineAfter, DRagLint.Core.DelphiName.IsDelphiName, DRagLint.V152.XCONST.Support.NameInUse, DRagLint.V152.XCONST.Support.ProposeName, DRagLint.V152.XCONST.Support.SameLiteral (+8 more)</para>
+/// <para>Calls: DeclTypeOfName, Default, DRagLint.Core.DelphiName.IsDelphiName, DRagLint.V152.XCONST.Support.BuildTypeMap, DRagLint.V152.XCONST.Support.Classify, DRagLint.V152.XCONST.Support.ContextIdent, DRagLint.V152.XCONST.Support.InsertLineAfter, DRagLint.V152.XCONST.Support.NameInUse, DRagLint.V152.XCONST.Support.ProposeName, DRagLint.V152.XCONST.Support.SameLiteral (+8 more)</para>
 /// <para>Returns: Default(TXcPlan)</para>
 /// <para>Complexity: 19 (cyclomatic, outer body), 90 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.IsDelphiName"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.BuildTypeMap"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.Classify"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.ContextIdent"/>
 /// <seealso cref="DRagLint.V152.XCONST.Support.InsertLineAfter"/>
-/// <seealso cref="DRagLint.Core.DelphiName.IsDelphiName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function XcPlan(ALines: TStrings; ALine, ACol: Integer; const AName: string): TXcPlan;

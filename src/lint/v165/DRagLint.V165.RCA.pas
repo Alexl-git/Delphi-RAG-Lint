@@ -69,17 +69,17 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V165.RCA.TRcaChecks.KnownSize (DRagLint.V165.RCA.pas), DRagLint.V165.RCA.TRcaRun.CheckMemOps.SizeOfVar (DRagLint.V165.RCA.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, Int64, System.StrUtils.MatchStr, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.V165.RCA.Squeeze, DRagLint.V165.RCA.TRcaChecks.KnownSize, Int64, System.StrUtils.MatchStr, System.SysUtils.TryStrToInt, System.SysUtils.TStringHelper.StartsWith/1</para>
     /// <para>Returns: True; M.Success and TryStrToInt(M.Groups[1].Value, LLow) and TryStrToInt(M.Groups[2].Value, LHigh) and KnownSize(M.Groups[3].Value, LElem); (LCount &gt; 0) and (LElem &lt;= High(Int64) div LCount)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 23 lines (full implementation)</para>
     /// <para>Recursive</para>
     /// <para>Mutates: ASize (out)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
     /// <seealso cref="DRagLint.V165.RCA.Squeeze"/>
     /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="System.SysUtils.TryStrToInt"/>
     /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
-    /// <seealso cref="DRagLint.V165.RCA.TRcaChecks.Check"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function KnownSize(const ATypeText: string; out ASize: Int64): Boolean; static;

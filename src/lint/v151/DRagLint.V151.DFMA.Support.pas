@@ -601,9 +601,10 @@ function IsProjectClass(const AClass: string; const ALocal: TPasUnit; const ASto
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckDfmReferenceUnits (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.TDfmDoc.HandlerNames (DRagLint.V151.DFMA.Support.pas)</para>
-/// <para>Calls: System.SysUtils.CharInSet/2</para>
+/// <para>Calls: DRagLint.Core.Encoding.IsNameChar, DRagLint.Core.Encoding.IsNameStart</para>
 /// <para>Effect-free (proven)</para>
-/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPascalIdent(const S: string): Boolean;

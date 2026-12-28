@@ -152,14 +152,14 @@ function CollectHeavyInitialization(const AStore: ISymbolStore; const ALibrarySt
 /// frees that parameter; that routine's comments do not count, and what it calls in turn is not followed.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph, DRagLint.Lint.InitSections.TextFreesObject, DRagLint.Lint.InitSections.TextFreesVariable, DRagLint.Lint.InitSections.TFreeingCalls.Create (+34 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.AcquireGraph, DRagLint.Lint.InitSections.IsInterfaceTyped, DRagLint.Lint.InitSections.IsProvenClass, DRagLint.Lint.InitSections.ReleaseGraph (+37 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 24 (cyclomatic, outer body), 111 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Lint.InitSections.AcquireGraph"/>
-/// <seealso cref="DRagLint.Lint.InitSections.IsInterfaceTyped"/>
-/// <seealso cref="DRagLint.Lint.InitSections.IsProvenClass"/>
-/// <seealso cref="DRagLint.Lint.InitSections.ReleaseGraph"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CollectGlobalNeverFreed(const AStore: ISymbolStore; const ALibraryStore: ISymbolStore = nil): TArray<TLintFinding>;

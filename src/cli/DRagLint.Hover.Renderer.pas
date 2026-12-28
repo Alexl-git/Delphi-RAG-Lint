@@ -67,13 +67,13 @@ function RenderHoverPlain(const ASym: TSymbol; const ADoc: TParsedDoc; const ADe
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.CLI.Hover.RenderHoverMarkdown (DRagLint.CLI.Hover.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas)</para>
-/// <para>Calls: DRagLint.Doc.CoveredBy.HoverFact, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.RenderSignatureParamsMarkdown, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Matches/1, DRagLint.Doc.CoveredBy.HoverFact, DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HasAnyParamDescription, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.RenderSignatureParamsMarkdown, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, System.SysUtils.Trim, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 142 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Doc.CoveredBy.HoverFact"/>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>
 /// <seealso cref="DRagLint.Doc.Wiki.TWikiParser.StripTopics"/>
-/// <seealso cref="DRagLint.Hover.Renderer.HasAnyParamDescription"/>
-/// <seealso cref="DRagLint.Hover.Renderer.HoverHeaderName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderHoverMarkdown(const ASym: TSymbol; const ADoc: TParsedDoc; const AReturnRhs: TArray<string> = nil; const AFactLines: TArray<string> = nil;
@@ -121,7 +121,7 @@ function RenderSignatureParamsMarkdown(const ASignature: string): string;
   /// const/var/out modifier (if any), the parameter name, and its type text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.DeclaredOnlyReads (DRagLint.Diagnostics.DeadCodeChecks.pas), DRagLint.Diagnostics.FlowChecks.IsUntypedConst (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TakesArguments (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas) (+9 more)</para>
+  /// <para>Used by: declaration (DRagLint.Hover.Renderer.pas), DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.DeclaredOnlyReads (DRagLint.Diagnostics.DeadCodeChecks.pas), DRagLint.Diagnostics.FlowChecks.IsUntypedConst (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Diagnostics.FlowChecks.TakesArguments (DRagLint.Diagnostics.FlowChecks.pas), DRagLint.Hover.Renderer.ParseSignatureParams (DRagLint.Hover.Renderer.pas) (+8 more)</para>
   /// <para>Used in units: DRagLint.Diagnostics.DeadCodeChecks, DRagLint.Diagnostics.FlowChecks, DRagLint.Hover.Renderer, DRagLint.Lint.FormatSettingsWrites, DRagLint.Lint.ReadNeverAssigned, DRagLint.V154.ParamModes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

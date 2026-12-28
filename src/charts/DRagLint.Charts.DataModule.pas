@@ -87,7 +87,7 @@ type
   /// <remarks>
   /// Obj belongs to the report's TFormDfm; the record never frees it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleReport.GroupKeys (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.GroupMembers (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.OfRole (DRagLint.Charts.DataModule.pas) ? (+14 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleReport.GroupKeys (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.GroupMembers (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.OfRole (DRagLint.Charts.DataModule.pas) ? (+15 more)</para>
   /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.Q.DataModuleMap, DRagLint.CLI.DataModule, DRagLint.Refactor.DmSplit, DRagLint.V167.DataModule</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -158,7 +158,7 @@ type
   /// Owns its TFormDfm (and through it every TFormObject the components point at). Built by
   /// TDataModuleModel; read-only afterwards.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.Build (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.LoadEvents (DRagLint.Charts.DataModule.pas) ? (+30 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.Build (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.LoadEvents (DRagLint.Charts.DataModule.pas) ? (+31 more)</para>
   /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.Q.DataModuleMap, DRagLint.CLI.DataModule, DRagLint.Refactor.DmSplit, DRagLint.Refactor.DmSplitApply, DRagLint.V167.DataModule</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -236,7 +236,7 @@ type
   /// Does not own the index. Every scan is lazy and runs once per model. The reports it returns belong
   /// to the caller. Not thread-safe; one owning thread.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V167.DataModule.pas) ?, DRagLint.Charts.DataModule.BuildDataModuleReport (DRagLint.Charts.DataModule.pas), DRagLint.CLI.DataModule.RunList (DRagLint.CLI.DataModule.pas), DRagLint.Refactor.DmSplitApply.TSplitBuilder.LoadPlan (DRagLint.Refactor.DmSplitApply.pas), DRagLint.V167.DataModule.DataModuleFindings (DRagLint.V167.DataModule.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.Charts.DataModule.BuildDataModuleReport (DRagLint.Charts.DataModule.pas), DRagLint.CLI.DataModule.RunList (DRagLint.CLI.DataModule.pas), DRagLint.Refactor.DmSplitApply.TSplitBuilder.LoadPlan (DRagLint.Refactor.DmSplitApply.pas), DRagLint.V167.DataModule.DataModuleFindings (DRagLint.V167.DataModule.pas), DRagLint.V167.DataModule.TV167DataModuleRules.AddUnused (DRagLint.V167.DataModule.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.CLI.DataModule, DRagLint.Refactor.DmSplitApply, DRagLint.V167.DataModule</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

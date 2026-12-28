@@ -127,14 +127,14 @@ function IsSingleFixOnlyRule(const ARuleId: string): Boolean;
 /// raise-bare-exception) are NOT built here -- see the implementation comment.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits, DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit, DRagLint.Lint.Autofix.BuildAutofixEdits.ColumnsHold, DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor, DRagLint.Lint.Autofix.BuildAutofixEdits.NamesGo, DRagLint.Lint.Autofix.DeclTypeOf, DRagLint.Lint.Autofix.DeleteStatement, DRagLint.Lint.Autofix.EnsureImplUses (+60 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits, DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit, DRagLint.Lint.Autofix.BuildAutofixEdits.ColumnsHold, DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor, DRagLint.Lint.Autofix.BuildAutofixEdits.NamesGo, DRagLint.Lint.Autofix.DeclTypeOf, DRagLint.Lint.Autofix.DeleteStatement (+61 more)</para>
 /// <para>Complexity: 161 (cyclomatic, outer body), 573 lines (full implementation)</para>
 /// <para>Mutates: AFixableCount (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.AstChecks.TAstChecker.BuildUnusedLocalFixEdits"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.AddReplaceEdit"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.ColumnsHold"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.LinesFor"/>
-/// <seealso cref="DRagLint.Lint.Autofix.BuildAutofixEdits.NamesGo"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildAutofixEdits(const AFindings: TArray<TLintFinding>; out AFixableCount: Integer): TArray<TTextEdit>;
@@ -439,15 +439,15 @@ function WrapInTryFinally(const APath: string; ALines: TStrings; AFirstLine, ALa
 /// A comment on the line stays, on a line of its own when nothing else is left.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.DeclParity.FixNeedlessExit (DRagLint.Fix.DeclParity.pas), DRagLint.Fix.Templates.BuildSidecarFixEdits (DRagLint.Fix.Templates.pas), DRagLint.Lint.Autofix.BuildAutofixEdits (DRagLint.Lint.Autofix.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Lint.Autofix.NoteFixRefused, DRagLint.Lint.Autofix.StatementCanGo, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Lint.Autofix.NoteFixRefused, DRagLint.Lint.Autofix.StatementCanGo, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1</para>
 /// <para>Returns: False; True; AEdit.ExpectText &lt;&gt; ''</para>
 /// <para>Complexity: 34 (cyclomatic, outer body), 77 lines (full implementation)</para>
 /// <para>Mutates: AEdit (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Lint.Autofix.NoteFixRefused"/>
 /// <seealso cref="DRagLint.Lint.Autofix.StatementCanGo"/>
 /// <seealso cref="System.Classes.TStrings.Get"/>
 /// <seealso cref="System.Classes.TStrings.GetCount"/>
-/// <seealso cref="System.SysUtils.CharInSet"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DeleteStatement(const AFinding: TLintFinding; ALines: TStrings; out AEdit: TTextEdit): Boolean;
@@ -491,15 +491,15 @@ function BuildImplUsesEdit(const APath, AUnit: string; ALines: TStrings; out AEd
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.Diagnostics.OwnershipChecks.FixFieldDestructor (DRagLint.Diagnostics.OwnershipChecks.pas), DRagLint.Fix.Expr.FixFloatEqualityFile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Store.FixClassNameCompare (DRagLint.Fix.Store.pas), DRagLint.Fix.V151.TYP.FixFreeWithoutNil (DRagLint.Fix.V151.TYP.pas) (+3 more)</para>
-/// <para>Calls: Copy, Default, DRagLint.Lint.Autofix.BuildImplUsesEdit, DRagLint.Lint.Autofix.CodeOfLine, DRagLint.Lint.Autofix.EnsureImplUses, DRagLint.V280.CompilerNeeds.TCompilerNeeds.UnitFor, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.StartsWith/2</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.TNameRegEx.Create, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/1, DRagLint.Lint.Autofix.BuildImplUsesEdit, DRagLint.Lint.Autofix.CodeOfLine, DRagLint.Lint.Autofix.EnsureImplUses, DRagLint.V280.CompilerNeeds.TCompilerNeeds.UnitFor, System.Classes.TStrings.GetEnumerator (+7 more)</para>
 /// <para>Returns: False; BuildImplUsesEdit(APath, AUnit, ALines, AEdit)</para>
 /// <para>Recursive</para>
 /// <para>Mutates: AEdit (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Create"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Lint.Autofix.BuildImplUsesEdit"/>
 /// <seealso cref="DRagLint.Lint.Autofix.CodeOfLine"/>
-/// <seealso cref="DRagLint.V280.CompilerNeeds.TCompilerNeeds.UnitFor"/>
-/// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
-/// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: string; out AEdit: TTextEdit): Boolean;
@@ -517,15 +517,15 @@ function EnsureImplUses(const APath: string; ALines: TStrings; const AUnit: stri
 /// fixer and a rule agree on what a local is.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.Expr.FixGetTickCount (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.FixUselessFormat (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IfExprArmsCompile.PlainArm (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.IsArrayOperand (DRagLint.Fix.Expr.pas) (+6 more)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.QueryRules.DeclaredTypeAt, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3, TreeSitter.TTSTree.RootNode, UInt32</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.QueryRules.DeclaredTypeAt, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/3, TreeSitter.TTSTree.RootNode, UInt32</para>
 /// <para>Returns: ''</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 36 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.Lint.QueryRules.DeclaredTypeAt"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
-/// <seealso cref="TreeSitter.TTSTree.RootNode"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DeclTypeOf(const APath: string; ALine: Integer; const AName: string): string;

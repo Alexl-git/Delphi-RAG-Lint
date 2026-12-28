@@ -82,7 +82,7 @@ const
 /// silence.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: CategoryInReach, CharInSet, Copy, Default, DRagLint.Core.Encoding.TSourceFile.WasUnreadable, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate (+47 more)</para>
+/// <para>Calls: CategoryInReach, Copy, Default, DRagLint.Core.Encoding.TSourceFile.WasUnreadable, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.AddCandidate, DRagLint.Lint.ReadNeverAssigned.CollectReadNeverAssigned.GlobalExempt (+47 more)</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 32 (cyclomatic, outer body), 367 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.WasUnreadable"/>

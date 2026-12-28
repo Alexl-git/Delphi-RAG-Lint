@@ -60,7 +60,7 @@ type
     /// the file. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?</para>
-    /// <para>Calls: Ancestors, ARuleKept, CallsWithoutParenthesesInFile, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, CompareValue, Copy, CreatesIt (+73 more)</para>
+    /// <para>Calls: Ancestors, ARuleKept, CallsWithoutParenthesesInFile, CharInSet, CollectDefProcNodes, CollectIdentifiers, CompareText, CompareValue, Copy, CreatesIt (+74 more)</para>
     /// <para>Returns: TFileProcs.Create; Roots.Count; Default(TMiddleManResult); nil; Findings.ToArray</para>
     /// <para>Complexity: 44 (cyclomatic, outer body), 1453 lines (full implementation)</para>
     /// <para>Pure</para>

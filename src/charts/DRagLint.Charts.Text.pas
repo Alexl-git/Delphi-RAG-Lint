@@ -118,7 +118,7 @@ function ShortName(const pQName, pUnit: string): string;
 /// and writes every other UTF-8 byte as %XX in UPPERCASE hex (a space is %20, never '+').
 /// The '&amp;amp;' between the two parameters is literal, as the PS emits it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+66 more)</para>
+/// <para>Called from: DRagLint.Charts.Ask.TAnchorLinker.Link (DRagLint.Charts.Ask.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.AddFocusBox (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.Butterfly.AddUnitCluster (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas) (+67 more)</para>
 /// <para>Calls: DRagLint.Charts.Text.EscapeDataString, System.SysUtils.IntToStr/1</para>
 /// <seealso cref="DRagLint.Charts.Text.EscapeDataString"/>
 /// <seealso cref="System.SysUtils.IntToStr"/>

@@ -71,11 +71,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas)</para>
-    /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
     /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.FormatIsInjectable"/>

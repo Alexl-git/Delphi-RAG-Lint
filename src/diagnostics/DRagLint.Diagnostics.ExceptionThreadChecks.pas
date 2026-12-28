@@ -37,7 +37,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: AddLoopAssigned, AddNames, AlwaysRaises, Canon, CharInSet, ContainsText, ContainsTryExcept, Copy, Default, Delete (+49 more)</para>
+    /// <para>Calls: AddLoopAssigned, AddNames, AlwaysRaises, Canon, ContainsText, ContainsTryExcept, Copy, Default, Delete, DescentOf (+49 more)</para>
     /// <para>Returns: False; nil; Findings.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.CheckAsyncLambda"/>

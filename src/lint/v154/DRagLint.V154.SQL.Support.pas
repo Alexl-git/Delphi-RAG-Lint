@@ -26,7 +26,8 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
@@ -81,14 +82,14 @@ function CheckQueryInLoop(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.SQL.TV154SQLRules.CheckFile (DRagLint.V154.SQL.pas)</para>
-/// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.LoopsAround, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.NewParamsInLoop, DRagLint.V154.SQL.Support.SourceText, DRagLint.V154.SqlText.IsSqlClass, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TArray.Sort/1 (+17 more)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V154.SQL.Support.LoopsAround, DRagLint.V154.SQL.Support.NewFinding, DRagLint.V154.SQL.Support.NewParamsInLoop, DRagLint.V154.SQL.Support.SourceText, DRagLint.V154.SqlText.IsSqlClass, System.Classes.TStringList.Add, System.Classes.TStringList.Create/3, System.Classes.TStrings.ToStringArray (+18 more)</para>
 /// <para>Returns: nil</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
 /// <seealso cref="DRagLint.V154.SQL.Support.LoopsAround"/>
 /// <seealso cref="DRagLint.V154.SQL.Support.NewFinding"/>
 /// <seealso cref="DRagLint.V154.SQL.Support.NewParamsInLoop"/>
-/// <seealso cref="DRagLint.V154.SQL.Support.SourceText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CheckParamByNameInLoop(const ACtx: TV151FileCtx; const AScan: TSqlTextScan): TArray<TLintFinding>;

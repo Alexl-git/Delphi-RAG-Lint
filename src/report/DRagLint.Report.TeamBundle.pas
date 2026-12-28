@@ -118,7 +118,8 @@ function TeamPath(const pPath, pRoot: string): string;
 /// Pure: the same message in two checkouts gives the same text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.TeamExport.BundleFindings (DRagLint.CLI.TeamExport.pas)</para>
-/// <para>Calls: System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Replace/4, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.Replace/2</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Replace"/>
 /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
 /// <seealso cref="System.SysUtils.StringReplace"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>

@@ -135,7 +135,7 @@ function ReadSourceFileLines(const APath: string): TArray<string>;
 /// TFile.ReadAllBytes' own exceptions (file missing / unreadable) propagate unchanged. GitHub #16 follow-up (1.52): replaces TFile.ReadAllText(APath, TEncoding.ANSI) in the
 /// read-only source readers. Thread-safe. The decoder it shares with ReadSourceFileLines is pinned by tests\autotest\run_v152_GH16.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DocVerbs.MarkerLinesOf (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.ApplyLineMarkers.LinesOf (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DeriveSharedPeers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoBenchContext (DRagLint.CLI.OtherVerbs.pas) (+36 more)</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.MarkerLinesOf (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.ApplyLineMarkers.LinesOf (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DeriveSharedPeers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoBenchContext (DRagLint.CLI.OtherVerbs.pas) (+37 more)</para>
 /// <para>Calls: DRagLint.Core.Encoding.SourceBytesAsParsed, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: TEncoding.UTF8.GetString(SourceBytesAsParsed(APath))</para>
 /// <seealso cref="DRagLint.Core.Encoding.SourceBytesAsParsed"/>

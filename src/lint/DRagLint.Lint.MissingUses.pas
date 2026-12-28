@@ -202,14 +202,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.MissingUses.TMissingUsesChecker.Check (DRagLint.Lint.MissingUses.pas), DRagLint.LSP.Completion.TLspCompletion.BuildMissingUsesDiagnostics (DRagLint.LSP.Completion.pas)</para>
-    /// <para>Calls: AddAncestors, ContainsText, Copy, CyclePath, DeclaringUnit, Default, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.ImplementationLine, DRagLint.Core.UsesInsert.TUsesText.IsUnitText (+47 more)</para>
+    /// <para>Calls: AddAncestors, ContainsText, Copy, CyclePath, DeclaringUnit, Default, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.UsesInsert.TUsesText.ImplementationLine (+48 more)</para>
     /// <para>Complexity: 57 (cyclomatic, outer body), 456 lines (full implementation)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
     /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.ImplementationLine"/>
     /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.IsUnitText"/>
-    /// <seealso cref="DRagLint.Core.UsesInsert.TUsesText.UsesEntries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Analyze(const AFile: string; const AFileStore: ISymbolStore; AFileId: Int64;

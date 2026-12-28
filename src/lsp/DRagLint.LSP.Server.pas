@@ -692,14 +692,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.FindListingProject (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.LSP.Server.TLSPServer.DprojStamp, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Writeln</para>
+      /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.LSP.Server.TLSPServer.DprojStamp, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Writeln</para>
       /// <para>Reads: FProjectUnits</para>
       /// <para>Catches: Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
       /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.DprojStamp"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-      /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  ProjectListsUnit(const AProject, AUnitLower: string): Boolean;
@@ -2100,14 +2100,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeDefinition (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeReferences (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLspServerContextAdapter.IdentifierAtPosition (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Server.ByteCol0Of, DRagLint.LSP.Server.ContainsPosition, DRagLint.LSP.Server.FindSmallestNamedAt, DRagLint.LSP.Server.NodeTextLocal, DRagLint.LSP.Server.TLSPServer.IdentTreeFor, System.SysUtils.IsValidIdent, System.SysUtils.Trim (+7 more)</para>
+      /// <para>Calls: DRagLint.Core.DelphiName.HasNameForm, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes, DRagLint.LSP.Server.ByteCol0Of, DRagLint.LSP.Server.ContainsPosition, DRagLint.LSP.Server.FindSmallestNamedAt, DRagLint.LSP.Server.NodeTextLocal, DRagLint.LSP.Server.TLSPServer.IdentTreeFor, System.SysUtils.Trim (+7 more)</para>
       /// <para>Complexity: 19 (cyclomatic, outer body), 64 lines (full implementation)</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Core.DelphiName.HasNameForm"/>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadBytes"/>
       /// <seealso cref="DRagLint.LSP.Server.ByteCol0Of"/>
-      /// <seealso cref="DRagLint.LSP.Server.ContainsPosition"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IdentifierAtPosition(const APath: string; ALine, ACol: Integer): string;

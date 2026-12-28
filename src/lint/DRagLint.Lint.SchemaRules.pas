@@ -126,7 +126,7 @@ function RepoOfCommandLine: string;
 /// candidates (an index widened over two programs) resolve to nothing rather than to a guess. Reads only the files
 /// and project_settings tables. Thread-safe (own connection).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LintRun.IfdefProjectFile (DRagLint.CLI.LintRun.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.IfdefProjectFile (DRagLint.CLI.LintRun.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectRules.CollectDuplicateUnits (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SchemaRules.ProjectOfIndex (DRagLint.Lint.SchemaRules.pas), DRagLint.Lint.SpeculativeGenerality.CollectSpeculativeGenerality (DRagLint.Lint.SpeculativeGenerality.pas)</para>
 /// <para>Calls: DRagLint.Storage.FileMembership.ConnectReadOnly, System.Classes.TStrings.SetTextStr, System.SysUtils.ChangeFileExt, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ''; ExpandFileName(VPick)</para>
 /// <para>Catches: Exception (swallowed)</para>

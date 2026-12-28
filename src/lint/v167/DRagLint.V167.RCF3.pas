@@ -174,14 +174,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Report (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpText</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Replace/4, DRagLint.V151.CMP.Support.CmpText</para>
     /// <para>Returns: TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '')</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Replace"/>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;

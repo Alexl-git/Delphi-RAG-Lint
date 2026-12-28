@@ -110,13 +110,13 @@ type
 /// escalation over a formatter's habit teaches the reader to distrust it.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.FirstDifference (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.RoutineTextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.TextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CollectLibraryMasking.LibSameSignature (DRagLint.Lint.ProjectRules.pas) (+1 more)</para>
-/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.GetChars, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Calls: DRagLint.Core.Encoding.IsNameChar, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.GetChars, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.GetChars"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormSig(const AText: string): string;
@@ -130,8 +130,9 @@ function NormSig(const AText: string): string;
 /// each unit.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.Load (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.RefsOfSite (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, DRagLint.Lint.DeclBody.WithName, System.StrUtils.IndexText, System.SysUtils.CharInSet/2</para>
+/// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, DRagLint.Lint.DeclBody.WithName, System.StrUtils.IndexText, System.SysUtils.CharInSet/2</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 25 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="DRagLint.Lint.DeclBody.WithName"/>
 /// <seealso cref="System.StrUtils.IndexText"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>

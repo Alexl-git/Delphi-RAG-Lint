@@ -139,8 +139,8 @@ type
   /// `caller_resolution` object.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas) ?, DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.QueryVerbs, DRagLint.Context.Bundler</para>
+  /// <para>Used by: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.QueryVerbs, DRagLint.Context.Bundler</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TResolutionTally = record
@@ -153,7 +153,7 @@ type
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas), DRagLint.Doc.Document.ScanDocRegions.ClosePiece (DRagLint.Doc.Document.pas) ?, DRagLint.FormsMap.BuildEdges.TryAddEdge (DRagLint.FormsMap.pas) ?</para>
+    /// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas), DRagLint.Doc.Document.ScanDocRegions.ClosePiece (DRagLint.Doc.Document.pas) ?, DRagLint.FormsMap.BuildEdges.TryAddEdge (DRagLint.FormsMap.pas) ?</para>
     /// <para>Writes: Exact, Ambiguous, External, NameOnly</para>
     /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.ToText"/>
     /// <!-- drag-lint:auto END -->
