@@ -91,27 +91,31 @@ end;
 
 procedure TDLTV311CensusPagesTest.ClickAComponent(const pView: string);
 begin
-  var App:= TDLGuiApp.Create(DlConsoleExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FWork.P('click.json'),
-    '--project', FWork.P('app\App.dpr'), '--view-host', pView, '--open-with', 'cmd.exe /d /c >>"' + FWork.P('editor.txt') + '" echo {file}:{line}']);
-  try
-    Assert.IsTrue(App.WaitText('lblStatus', 'project opened'), App.Text('lblStatus'));
-    App.SelectCombo('cboChartQuestion', 'Project: Components');
-    App.Click('btnChartShow');
-    Assert.IsTrue(WaitFor(function: Boolean begin Result:= App.Enabled('btnChartBack'); end),
-      'the page is shown: ' + App.Text('lblStatus') + ' / ' + App.Text('memChartAnswer'));
-    var Page:= TDLPageClick.Create(FWork.P('browser'));
-    try
-      Assert.IsFalse(Page.Click('Panel1.Button2:16'), 'control: a closed class shows no component');
-      Assert.IsTrue(Page.Click('TOldButton'), 'the class');
-      Assert.AreEqual('', EditorLog, 'control: nothing was opened so far');
-      Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click('Panel1.Button2:16'); end), 'the component');
-      Assert.IsTrue(WaitFor(function: Boolean begin Result:= ContainsText(EditorLog, 'uMain.dfm:16'); end), EditorLog + ' / ' + App.Text('lblStatus'));
-    finally
-      Page.Free;
-    end;
-  finally
-    App.Free;
-  end;
+  TDLGuiApp.OnOwnDesktop(
+    procedure
+    begin
+      var App:= TDLGuiApp.Create(DlConsoleExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--state', FWork.P('click.json'),
+        '--project', FWork.P('app\App.dpr'), '--view-host', pView, '--open-with', 'cmd.exe /d /c >>"' + FWork.P('editor.txt') + '" echo {file}:{line}']);
+      try
+        Assert.IsTrue(App.WaitText('lblStatus', 'project opened'), App.Text('lblStatus'));
+        App.SelectCombo('cboChartQuestion', 'Project: Components');
+        App.Click('btnChartShow');
+        Assert.IsTrue(WaitFor(function: Boolean begin Result:= App.Enabled('btnChartBack'); end),
+          'the page is shown: ' + App.Text('lblStatus') + ' / ' + App.Text('memChartAnswer'));
+        var Page:= TDLPageClick.Create(FWork.P('browser'));
+        try
+          Assert.IsFalse(Page.Click('Panel1.Button2:16'), 'control: a closed class shows no component');
+          Assert.IsTrue(Page.Click('TOldButton'), 'the class');
+          Assert.AreEqual('', EditorLog, 'control: nothing was opened so far');
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= Page.Click('Panel1.Button2:16'); end), 'the component');
+          Assert.IsTrue(WaitFor(function: Boolean begin Result:= ContainsText(EditorLog, 'uMain.dfm:16'); end), EditorLog + ' / ' + App.Text('lblStatus'));
+        finally
+          Page.Free;
+        end;
+      finally
+        App.Free;
+      end;
+    end);
 end;
 
 procedure TDLTV311CensusPagesTest.Gui_ConsoleOpensTheLine;
@@ -123,11 +127,7 @@ begin
   TFile.Copy(TDLPaths.Repo('third_party\webview2\x64\WebView2Loader.dll'), FWork.P('view\WebView2Loader.dll'));
   TDLPageClick.PrepareBrowser(FWork.P('browser'));
   try
-    TDLGuiApp.OnOwnDesktop(
-      procedure
-      begin
-        ClickAComponent(View);
-      end);
+    ClickAComponent(View);
   finally
     TDLPageClick.PrepareBrowser('');
   end;
