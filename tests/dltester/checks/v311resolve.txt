@@ -18,11 +18,33 @@
 	.copied-unit
 	.copy-beside
 	.copy-without-declarations
+	.ddl-alter-check
+	.ddl-alter-far-table
+	.ddl-alter-second-check
+	.ddl-check-without-name
+	.ddl-column-check
+	.ddl-column-named-check
+	.ddl-comma-in-block-comment
+	.ddl-comma-in-comment
+	.ddl-count
+	.ddl-domain-quoted
+	.ddl-domain-text
+	.ddl-table-check
 	.depth-old-rows
 	.depth-second-deep-run
 	.depth-shallow-again
 	.depth-shallow-run
 	.depth-stored
+	.enum-alias
+	.enum-ancestor-instance
+	.enum-element-without-member
+	.enum-function-result
+	.enum-inferred-from-call
+	.enum-inferred-variable
+	.enum-inferred-variable-keeps-its-members
+	.enum-inherited-enumerator
+	.enum-own-parameter-stays-open
+	.enum-second-parameter
 	.escaped-library
 	.escaped-library-chain
 	.escaped-library-escaped
@@ -33,6 +55,15 @@
 	.function-in-record-constant
 	.function-in-table
 	.handled-class
+	.implicit-as-argument
+	.implicit-class-method-names-the-class
+	.implicit-generic-array
+	.implicit-generic-array-in-routine
+	.implicit-heritage
+	.implicit-record
+	.implicit-unit-not-used-stays-open
+	.implicit-unknown-stays-open
+	.implicit-used-unit-goes-first
 	.intrinsic-beside-method
 	.intrinsic-in-library-class
 	.intrinsic-in-library-class-2
@@ -40,11 +71,35 @@
 	.member-of-two-scopes
 	.one-parameter
 	.own-plain-type-hides-no-generic
+	.params-comments-with-commas
+	.params-over-two-lines
+	.params-text-comments-with-commas
+	.params-text-over-two-lines
+	.params-text-with-comment
+	.params-twin-without
+	.params-with-comment
 	.project-type-behind-unit
 	.raised-class
 	.root-behind-unknown-parent
 	.root-of-class-without-parent
 	.routine-of-unused-unit
+	.sec-final-inferred-var
+	.sec-init-handler-read
+	.sec-init-handler-var
+	.sec-init-inline-var
+	.sec-init-read-of-inline-var
+	.sec-main-anonymous-local
+	.sec-main-anonymous-local-write
+	.sec-main-anonymous-param
+	.sec-main-for-in-var
+	.sec-main-handler-read
+	.sec-main-handler-var
+	.sec-main-inline-var
+	.sec-main-program-var
+	.sec-main-read-of-inline-var
+	.sec-main-stays-without-owner
+	.sec-routine-call-does-not-see-main
+	.sec-routine-does-not-see-main
 	.system-unit-name
 	.twin-compared
 	.twin-one-parameter
@@ -67,3 +122,9 @@
 	.walk-certain
 	.walk-guess
 	.walk-guess-exists
+	.with-inherited-value-member
+	.with-inherited-value-read
+	.with-lets-local-through
+	.with-lets-own-method-through
+	.with-lets-parameter-through
+	.with-parameter-hides-the-value

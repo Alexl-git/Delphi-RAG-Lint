@@ -281,6 +281,12 @@ begin
   Result:= NodeTextSansComments(ANode, ASource).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '');
 end;
 
+{ 2.11: the name of a declaration with its type parameters on one line, without comments: 'TPair<K, V: record>'. }
+function GenericNameText(const AName: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= string.Join(' ', NodeTextSansComments(AName, ASource).Split([' ', #9, #13, #10], TStringSplitOptions.ExcludeEmpty));
+end;
+
 function FindNamedChildOfType(const AParent: TTSNode; const AType: string): TTSNode;
 var
   i    : Integer;
@@ -2174,7 +2180,7 @@ begin
   begin
     Child:= ATypeNode.NamedChild(i);
     if Child.NodeType <> 'typeref' then Continue;
-    Raw:= NodeText(Child, ASource);
+    Raw:= NodeTextSansComments(Child, ASource);
     { collapse any internal whitespace (a wrapped generic arg list) to single
       spaces so the stored heritage is one clean line. }
     Clean:= '';
@@ -2353,7 +2359,7 @@ begin
   { v23: a generic header's name node is the WHOLE 'TBase<T: class>'; emit the
     BARE name and carry the parameter list separately (GenericParams). }
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   Kind:= if ClassNodeIsRecord(ClassNode) then skRecord else skClass;
@@ -2400,7 +2406,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   { v151 EXT: the GUID clause, verbatim between its brackets (a quoted literal or a constant's
@@ -2588,7 +2594,7 @@ begin
   var NameNode:= Prev.ChildByField('name');
   if NameNode.IsNull then Exit;
   var TypeName, GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   var QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
   Result:= AState.ClassOrRecordIndex(QName); { 1.65 EXT165-W2: was a backward scan of every symbol }
@@ -2707,7 +2713,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   { A parameter list can wrap across lines; collapse runs of whitespace so the
     stored signature is one readable line, as TypeTextOf already does for fields. }
@@ -2876,7 +2882,7 @@ begin
   NameNode:= ADeclTypeNode.ChildByField('name');
   if NameNode.IsNull then Exit;
   var GenParams: string;
-  SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
+  SplitGenericName(GenericNameText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   Target:= CollapseWhitespace(NodeText(TypeWrapNode, AState.Source));
   if Target = '' then Exit;
@@ -3391,7 +3397,7 @@ begin
   Result:= -1;   { emitted nothing, unless we reach the Emit below }
   NameNode:= ANode.ChildByField('name');
   if NameNode.IsNull then Exit;
-  var RawName: string:= NodeText(NameNode, AState.Source);
+  var RawName: string:= GenericNameText(NameNode, AState.Source);
   // A free implementation header is 'TFoo.DoBar' or 'TFoo<T>.DoBar<U>'. Take the
   // LAST dotted segment at depth 0 first, THEN split that segment's own list
   // (v23: a generic method is emitted under its BARE name + GenericParams).

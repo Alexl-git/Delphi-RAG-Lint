@@ -495,6 +495,15 @@ type
     IsVar    : Boolean;
   end;
 
+  /// <summary>A type of this index with its type arguments, and where those are written.</summary>
+  /// <remarks>Value type; Args has one entry per type parameter of Owner, nil for a type without any.</remarks>
+  TOwnInstance = record
+    Owner   : TSymbol;
+    Args    : TArray<string>;
+    ArgFile : Int64;
+    ArgScope: Int64;
+  end;
+
   /// <summary>Item 4 (resolver 1.16.0-alpha, spec 2026-10-28-untypable-receivers
   /// s.4.1): the receiver's declared type as TEXT, as far as the ladder reached
   /// it -- whether or not that type has a symbol in this index.</summary>
@@ -1566,6 +1575,22 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function OwnIndexedElementText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;
+    /// <summary>The type `for X in V` gives X when V is declared as AText, a class, record or interface of this index
+    /// that declares or inherits `GetEnumerator`; the type arguments are carried through.</summary>
+    /// <param name="AText">The declared type text: `TName` or `TName&lt;Arg, ...&gt;`.</param>
+    /// <param name="ADeclFile">The file AText is written in.</param>
+    /// <param name="ADeclScope">The scope AText is written in.</param>
+    /// <param name="AFile">Out: the file the returned text is written in.</param>
+    /// <param name="AScope">Out: the scope the returned text is written in.</param>
+    /// <returns>The type of the enumerator's `Current`; '' when a step has no single answer or `Current` wraps a type
+    /// parameter (`TList&lt;T&gt;`).</returns>
+    function OwnEnumeratedText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;
+    /// <summary>Finds the member AName of the instance AAt, on its type or up the class parents.</summary>
+    /// <param name="AAt">In: the type and its arguments; out: the type that declares the member and its arguments.</param>
+    /// <param name="AName">The member; overloads give no answer.</param>
+    /// <param name="AMember">Out: the member.</param>
+    /// <returns>False when no type of this index on the way declares it once.</returns>
+    function OwnInstanceMember(var AAt: TOwnInstance; const AName: string; out AMember: TSymbol): Boolean;
     /// <summary>1.52.3 EXT-RES-TAILS: the type `X[K]` yields for X of the project type AOwner instantiated
     /// with AArgs -- from AOwner's own `indexed default` property or, when it declares none, from the
     /// first one up its class-parent chain (a project base, generic or not, or a library TList /
@@ -17256,6 +17281,104 @@ begin
   end;
 end;
 
+function TCallResolver.OwnInstanceMember(var AAt: TOwnInstance; const AName: string; out AMember: TSymbol): Boolean;
+const
+  MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
+var
+  Up    : TArray<string>;
+  Passed: Boolean;
+begin
+  AMember:= Default(TSymbol);
+  for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
+  begin
+    var Params: TArray<string>:= GenericParamNames(AAt.Owner.GenericParams);
+    if (AAt.Owner.Id <= 0) or (AAt.Owner.Kind not in TYPE_KINDS) or (Length(Params) <> Length(AAt.Args)) then Break;
+    var Hits: Integer:= 0;
+    var Kids: TList<TSymbol>:= ChildrenOf(AAt.Owner.Id);
+    if Kids <> nil then
+      for var Kid: TSymbol in Kids do
+        if SameText(Kid.Name, AName) and (Kid.Kind in METHOD_KINDS + [skProperty]) then
+        begin
+          Inc(Hits);
+          AMember:= Kid;
+        end;
+    if Hits > 0 then Exit(Hits = 1);
+    var Ancs: TArray<TTypeAncestor>:= AncestorsOf(AAt.Owner.Id);
+    if (Length(Ancs) = 0) or (not Ancs[0].Resolved) or not HeritageArgsUp(Ancs[0].TypeArgs, Params, AAt.Args, Up, Passed) then Break;
+    if not Passed then
+    begin
+      AAt.ArgFile := AAt.Owner.FileId;
+      AAt.ArgScope:= AAt.Owner.Id;
+    end;
+    AAt.Owner:= SymbolById(Ancs[0].SymbolId);
+    AAt.Args := Up;
+  end;
+  Result:= False;
+end;
+
+{ The type of the property AMember in the instance AAt, and where that text is written: a type parameter gives its
+  argument; '' when it wraps one (`TList<T>`). }
+function InstanceText(const AAt: TOwnInstance; const AMember: TSymbol; out AFile, AScope: Int64): string;
+begin
+  Result:= Trim(AMember.Signature);
+  AFile := AMember.FileId;
+  AScope:= AMember.ParentId;
+  var Params: TArray<string>:= GenericParamNames(AAt.Owner.GenericParams);
+  for var I: Integer:= 0 to High(Params) do
+    if SameText(Result, Params[I]) then
+    begin
+      AFile := AAt.ArgFile;
+      AScope:= AAt.ArgScope;
+      Exit(AAt.Args[I]);
+    end;
+  if TypeTextNamesParam(Result, Params) then Result:= '';
+end;
+
+{ ATypeText `Name<A, B>` cut into its name and arguments; False for any other shape. }
+function SplitGenericText(const ATypeText: string; out AHead: string; out AArgs: TArray<string>): Boolean;
+begin
+  var Text: string:= Trim(ATypeText);
+  var Open: Integer:= Text.IndexOf('<');
+  AHead := if Open > 0 then Trim(Text.Substring(0, Open)) else Text;
+  AArgs := if Open > 0 then SplitTypeArgList(Text.Substring(Open + 1, Length(Text) - Open - 2)) else nil;
+  Result:= IsPlainTypeRef(AHead) and ((Open < 0) or Text.EndsWith('>'));
+end;
+
+function TCallResolver.OwnEnumeratedText(const AText: string; ADeclFile, ADeclScope: Int64; out AFile, AScope: Int64): string;  // dl:ok too-many-exit-points -- one decline per unprovable step, as OwnTypeIndexedElement
+var
+  List, Walk         : TOwnInstance;
+  Head               : string;
+  GetEnum, Current   : TSymbol;
+  EnumArgs           : TArray<string>;
+begin
+  Result:= '';
+  AFile := 0;
+  AScope:= 0;
+  if not SplitGenericText(AText, Head, List.Args) or ScopeNamesGeneric(ADeclScope, LowerCase(Head)) then Exit;
+  List.Owner   := SymbolById(ResolveTypeNameToSymbol(Head, ADeclFile, Length(List.Args) > 0));
+  List.ArgFile := ADeclFile;
+  List.ArgScope:= ADeclScope;
+  if not OwnInstanceMember(List, FORIN_GET_ENUMERATOR, GetEnum) or (GetEnum.Kind = skProperty)
+     or not SplitGenericText(SignatureReturnType(GetEnum.Signature), Head, EnumArgs) then Exit;
+  { the enumerator: a class inside the list class, which names the parameters of the list, or a type of its own }
+  Walk.Owner:= Default(TSymbol);
+  var Kids: TList<TSymbol>:= ChildrenOf(List.Owner.Id);
+  if (EnumArgs = nil) and (Kids <> nil) then
+    for var Kid: TSymbol in Kids do
+      if (Kid.Kind in TYPE_KINDS) and (Kid.GenericParams = '') and SameText(Kid.Name, Head) then Walk.Owner:= Kid;
+  var Nested: Int64:= Walk.Owner.Id;
+  if Nested <= 0 then Walk.Owner:= SymbolById(ResolveTypeNameToSymbol(Head, List.Owner.FileId, EnumArgs <> nil));
+  Walk.Args    := EnumArgs;
+  Walk.ArgFile := List.Owner.FileId;
+  Walk.ArgScope:= List.Owner.Id;
+  if not OwnInstanceMember(Walk, FORIN_CURRENT, Current) or (Current.Kind <> skProperty) then Exit;
+  Result:= InstanceText(Walk, Current, AFile, AScope);
+  if (AScope <> List.Owner.Id) and ((Nested <= 0) or (AScope <> Nested)) then Exit;
+  Current.Signature:= Result; { written with the parameters of the list }
+  Current.FileId   := AFile;
+  Current.ParentId := AScope;
+  Result:= InstanceText(List, Current, AFile, AScope);
+end;
 function TCallResolver.LibraryAncestorInstance(AOwner: Int64; out AFile, AScope: Int64): string;  // dl:ok too-many-exit-points@b496 -- REVIEWED 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable hop, as OwnTypeIndexedElement
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
@@ -17768,6 +17891,16 @@ begin
     var Enum: string:= FOracle.GenericMemberText(Text, 'GetEnumerator', InUses, False, nil, nil, Ix);
     if Enum <> '' then Element:= FOracle.GenericMemberText(Enum, 'Current', InUses, False, nil, nil, Ix);
   end;
+  var OwnFile, OwnScope: Int64;
+  if Element = '' then
+  begin
+    Element:= OwnEnumeratedText(Text, FromFile, FromScope, OwnFile, OwnScope);
+    if Element <> '' then
+    begin
+      FromFile := OwnFile;
+      FromScope:= OwnScope;
+    end;
+  end;
   var Hop: Integer:= 0;
   while (Element = '') and (Hop < MAX_ALIAS_HOPS) do
   begin
@@ -17780,6 +17913,15 @@ begin
     FromScope:= Alias.ParentId;
     Element  := ArrayElementTypeText(Text);
     if Element = '' then Element:= LibraryListElementText(Text, FromFile);
+    if Element = '' then
+    begin
+      Element:= OwnEnumeratedText(Text, FromFile, FromScope, OwnFile, OwnScope);
+      if Element <> '' then
+      begin
+        FromFile := OwnFile;
+        FromScope:= OwnScope;
+      end;
+    end;
   end;
   if TypeTextSameAt(Element, FromFile, FromScope, ASiteFile, ASiteScope) then Result:= Element;
 end;
@@ -18469,6 +18611,12 @@ var
     end;
   end;
 
+  { 2.11: AText names a generic type of this index without its arguments: good for the var's members, not for `for X in`. }
+  function LacksArguments(const AText: string): Boolean;
+  begin
+    Result:= (AText <> '') and not AText.Contains('<') and (SymbolById(ResolveTypeNameToSymbol(AText, ADecl.FileId)).GenericParams <> '');
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsDecideInlineInitType); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -18536,7 +18684,7 @@ begin
   if not ParseInlineInit(Lines, ADecl, Init) then
   begin
     Result:= SelectorChainText;
-    if Result <> '' then Exit;
+    if (Result <> '') and not LacksArguments(Result) then Exit;
     { 1.51.1 B06: `var R := LibFn;` -- a lone identifier is no chain for ParseInlineInit; a
       library function of the name gives its declared result. }
     var Semi: Integer:= Pos(';', DefRhs);
@@ -18558,7 +18706,7 @@ begin
         type, a collection, or 1.70 one library type both units see, named the same at the var). }
       var BareText: string:= if (ValDecl.Id = 0) or (ValDecl.Kind in METHOD_KINDS) then InitBareResultText(Site, Lone, FromFile, FromScope) else '';
       if ProjectResultTypes(BareText) then Exit(BareText);
-      Result:= LibraryFunctionResultText(Site, Lone);
+      if Result = '' then Result:= LibraryFunctionResultText(Site, Lone);
     end;
     Exit;
   end;
@@ -18578,14 +18726,14 @@ begin
   end;
   if (Result = '') and (Init.Call <> '') then
     Result:= InlineInitCallType(Site, Init.Head, Init.Call);
-  if Result = '' then
+  if (Result = '') or LacksArguments(Result) then
   begin
     var Text: string:= InitResultText(Site, Init.Head, Init.TypeText, Init.Member, FromFile, FromScope);
     { 1.69 EXT169-RES-A (FACTS-REF-3): a declared result naming a PROJECT type, not only a collection (RECV2's
       slice) -- `var LB := pBox.B; var LA := pBox.GetA;` -- as long as the text names the same type at the var.
       1.70 L-OPAQUE-a2: a library result (`F(..): TJObj`) too, when both units see the one library type. }
     if ProjectResultTypes(Text) then Result:= Text
-    else if Text = '' then Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, False);
+    else if (Text = '') and (Result = '') then Result:= LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, False);
   end;
   { 1.51.1 B06: `var R := LibFn;` / `var R := LibFn(..);` -- nothing in this index types the
     bare initializer: a library function's declared result, by name. }
@@ -19020,10 +19168,10 @@ var
     Result:= (Params = 0) or ((SiteArgs > 0) and (Params <> SiteArgs));
   end;
 
-  { 2.11: how many arguments the site gives; 0 when the list does not close on its line. }
+  { 2.11: how many arguments the site gives, comments left out; 0 when the list does not close on its line. }
   function SiteArgCount: Integer;
   begin
-    var Text: string:= Copy(Lines[ARef.StartLine - 1], ARef.StartCol, MaxInt);
+    var Text: string:= TRegEx.Replace(Copy(Lines[ARef.StartLine - 1], ARef.StartCol, MaxInt), '\{[^}]*\}|\(\*.*?\*\)|//.*', ' ');
     var Depth: Integer:= 0;
     for var I: Integer:= 1 to Length(Text) do
       if Text[I] = '<' then Inc(Depth)
@@ -19083,6 +19231,19 @@ var
     if Length(Result) = 0 then Result:= ACands;
   end;
 
+  { 2.11: the type of the unit System: every unit uses it, in front of all others, and no uses clause names it. }
+  function SystemUnitType: Int64;
+  var
+    Named: TList<TSymbol>;
+    Ids  : TArray<Int64>;
+  begin
+    Ids:= nil;
+    if FNameToCands.TryGetValue(Lc, Named) then
+      for var C: TSymbol in Named do
+        if InSystemUnit(C.Id) and SameText(SymbolById(C.Id).Section, 'interface') and not WrongTwin(C.Id) then Ids:= Ids + [C.Id];
+    if Length(Ids) > 1 then Ids:= DropForwardsAndTwins(Ids, ARef, Lines);
+    Result:= if Length(Ids) = 1 then Ids[0] else 0;
+  end;
   { 150-T3 G4: a UNIT-qualified type use (`V: uTypes.TRunner`, `X is Unit.TFoo`) names exactly
     the type of that name declared at the top level of that unit -- in its interface section, or
     anywhere when the unit is the site's own. The qualifier must name a unit in the site's scope
@@ -19196,7 +19357,11 @@ begin
             Result:= S.Id;
           end;
         end;
-    if Count = 0 then AReason:= 'not-found'
+    if Count = 0 then
+    begin
+      Result := SystemUnitType;
+      AReason:= if Result > 0 then '' else 'not-found';
+    end
     else if Count > 1 then
     begin
       var Ids: TArray<Int64>:= [];

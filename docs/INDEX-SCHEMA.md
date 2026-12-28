@@ -337,6 +337,25 @@ column was not stored at all (the reserved-word columns, e.g. MS1.SQL
 STARTED with `UNIQUE`/`CHECK`/`CONSTRAINT` (e.g. `UNIQUE_FLAG`,
 `CONSTRAINT_NAME`) was dropped as if it were a table constraint.
 
+**CHECK and domain texts (2.11).** Each `CHECK (..)` of a `CREATE TABLE` list and of an `ALTER TABLE .. ADD
+[CONSTRAINT x] CHECK (..)` is a `sql_constraint` child of its table with the text in `signature`; one without a
+name is called `CHECK`. A CHECK written behind a column stays in that column's `signature`. A `sql_domain` has in
+`signature` what stands behind its name, without `AS`. Comments are left out and blanks folded. Only scripts are
+read (`MS*.SQL`, or every `.sql` with `--no-sql-ms`); what `ALTER DOMAIN` changes later is not applied. Every rule
+the script sets for the values of one table, its domains included:
+
+```sql
+SELECT c.name, c.signature AS declared, d.signature AS domain_text
+FROM symbols t
+JOIN symbols c ON c.parent_id = t.id AND c.kind IN ('sql_column', 'sql_constraint')
+LEFT JOIN symbols d ON d.kind = 'sql_domain' AND c.kind = 'sql_column'
+  AND d.name = substr(c.signature || ' ', 1, instr(c.signature || ' ', ' ') - 1) COLLATE NOCASE
+WHERE t.kind = 'sql_table' AND t.name = 'SALARY_HISTORY' COLLATE NOCASE
+ORDER BY c.start_line;
+-- OLD_SALARY | SALARY NOT NULL                                      | NUMERIC(15,2) DEFAULT 0 CHECK (VALUE > 0)
+-- CHECK      | CHECK (percent_change BETWEEN -50 AND 50)            |
+```
+
 There is **no `visibility` column.** Access-modifier / visibility
 information, where captured, lives in the free-form `modifiers` text; there
 is no normalized public/private/protected enum column at v15.

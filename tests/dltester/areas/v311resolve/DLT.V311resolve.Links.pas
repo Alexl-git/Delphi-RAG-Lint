@@ -22,6 +22,7 @@ type
     procedure CheckTwins(AFx: TC4Fx);
     procedure CheckDdl(AFx: TC4Fx);
     procedure CheckSections(AFx: TC4Fx);
+    procedure CheckImplicit(AFx: TC4Fx);
     procedure CheckRows(const ARows: TArray<string>; const AAnswer: string);
     procedure CheckDepth(AFx: TC4Fx);
     procedure CheckWalk(AFx: TC4Fx);
@@ -59,6 +60,16 @@ const
     'with-lets-parameter-through=UseWith 18 read pWide UseWith.TArrow.Paint.pWide ',
     'with-lets-own-method-through=UseWith 20 call Paint UseWith.TArrow.Paint ',
     'with-parameter-hides-the-value=UseWith 29 read Wide UseWith.TArrow.Hide.Wide ',
+    'enum-inherited-enumerator=UseEnum 54 call S UseEnum.TRow.S ',
+    'enum-second-parameter=UseEnum 56 call S UseEnum.TRow.S ',
+    'enum-ancestor-instance=UseEnum 58 call S UseEnum.TRow.S ',
+    'enum-alias=UseEnum 60 call S UseEnum.TRow.S ',
+    'enum-function-result=UseEnum 62 call S UseEnum.TRow.S ',
+    'enum-inferred-variable=UseEnum 65 call S UseEnum.TRow.S ',
+    'enum-inferred-from-call=UseEnum 70 call S UseEnum.TRow.S ',
+    'enum-inferred-variable-keeps-its-members=UseEnum 71 call GetEnumerator UseEnum.TBase.GetEnumerator ',
+    'enum-element-without-member=UseEnum 67 call S - ',
+    'enum-own-parameter-stays-open=UseEnum 49 call S - ',
     'value-beside-far-type=UseHook 14 read LibHook Lib.Hook.LibHook value',
     'type-used-last=UseHookRef 14 read LibHook Lib.HookRef.LibHook type',
     'alias-as-written=UseKeyMsg 8 type_use TKeyMsg Lib.KeyMsg.TKeyMsg type',
@@ -165,6 +176,24 @@ const
     'sec-routine-does-not-see-main=Prog.dpr 18 B Kit.B',
     'sec-routine-call-does-not-see-main=Prog.dpr 18 Go Kit.TKit.Go',
     'sec-main-stays-without-owner=owned 0'];
+  { UseColl.pas: line, name and target of the type uses with the target's line; then the stored type parameters }
+  CT_IMPLICIT: TArray<string> = [
+    'implicit-heritage=5 TObject System.TObject 4',
+    'implicit-generic-array=6 TArray System.TArray 7',
+    'implicit-generic-array-in-routine=17 TArray System.TArray 7',
+    'implicit-record=7 TGUID System.TGUID 8',
+    'implicit-as-argument=12 TObject System.TObject 4',
+    'implicit-used-unit-goes-first=8 TProbe Coll.TProbe 7',
+    'implicit-class-method-names-the-class=19 TArray Coll.TArray 4',
+    'implicit-unknown-stays-open=13 TNowhere - 0',
+    'implicit-unit-not-used-stays-open=14 TFarType - 0',
+    'params-over-two-lines=9 TIndexed Coll.TIndexed 9',
+    'params-twin-without=10 TIndexed Coll.TIndexed 13',
+    'params-with-comment=11 TComparer Coll.TComparer 15',
+    'params-comments-with-commas=12 TPair Coll.TPair 18',
+    'params-text-over-two-lines=Coll.TIndexed: TInfo: class; TOptions: record',
+    'params-text-with-comment=Coll.TComparer: T',
+    'params-text-comments-with-commas=Coll.TPair: K , V'];
   CT_DEPTH: TArray<string> = ['depth-stored', 'depth-second-deep-run', 'depth-shallow-run', 'depth-shallow-again', 'depth-old-rows'];
   CT_WALK: TArray<string> = ['walk-certain', 'walk-guess', 'walk-guess-exists'];
 
@@ -253,6 +282,13 @@ begin
 end;
 
 { Decls.pas reads nothing: its depth cannot be seen in its references. }
+procedure TDLTV311resolveLinksTest.CheckImplicit(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('implicit'), '--db', AFx.P('implicit.sqlite')]);
+  CheckRows(CT_IMPLICIT, AFx.Run(['sql', '--db', AFx.P('implicit.sqlite'), '--limit', '0', '--query', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || ' +
+    'COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id ' +
+    'WHERE f.path LIKE ''%UseColl.pas'' UNION ALL SELECT ''['' || qualified_name || '': '' || generic_params || '']'' FROM symbols WHERE generic_params <> ''''']).Out);
+end;
 procedure TDLTV311resolveLinksTest.CheckDepth(AFx: TC4Fx);
 const
   AGAIN = 'Depth: re-parsed';
@@ -314,13 +350,14 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
   try
-    for var Folder: string in ['lib', 'names', 'copies', 'root', 'ddl', 'sections', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['lib', 'names', 'copies', 'root', 'ddl', 'sections', 'implicit', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckNames(Fx);
     CheckCopies(Fx);
     CheckRoot(Fx);
     CheckTwins(Fx);
     CheckDdl(Fx);
     CheckSections(Fx);
+    CheckImplicit(Fx);
     CheckDepth(Fx);
     CheckWalk(Fx);
   finally
@@ -339,7 +376,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_ROOT) + IdsOf(CT_DDL) + IdsOf(CT_SECTIONS) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_COPIES) + IdsOf(CT_ROOT) + IdsOf(CT_DDL) + IdsOf(CT_SECTIONS) + IdsOf(CT_IMPLICIT) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
   TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
 
 end.
