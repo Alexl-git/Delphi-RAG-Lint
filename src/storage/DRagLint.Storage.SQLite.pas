@@ -265,6 +265,13 @@ type
     Entries: TArray<TUnitUse>; // one per #include, System/SysInit and the unit itself dropped
   end;
 
+  { 2.11: a program whose main block declares variables, and the line of the first of them (ScopeMainBlock). }
+  TMainScope = record
+    FileId   : Int64  ;
+    ProgramId: Int64  ;
+    FirstLine: Integer;
+  end;
+
   /// <summary>2.9: a store that can keep the answers of its lookups by name for a check that writes nothing.</summary>
   /// <remarks>The rules ask for the same names again and again in one file. A write after KeepNameAnswers is not seen for a name that
   /// was asked before, so ForgetNameAnswers ends each check. One thread only, as the store itself.</remarks>
@@ -501,6 +508,7 @@ type
         the unscoped path, so every existing consumer keeps today's semantics
         and only the indexing path that wrote through THIS instance is scoped. }
       FScopeFiles            : TDictionary<Int64 , Boolean>;
+      FMainScopes            : TArray<TMainScope>; { LoadMainScopes }
       FScopeAdopted          : Boolean; { 1.70 LIBSPEED: the files outside FScopeFiles came resolved -- see AdoptResolvedRows }
       FScopeNames            : TDictionary<string, Boolean>;
       { 1.52.1 INCR18 (GitHub #18): the names of the LOCALS and PARAMETERS this run removed or
@@ -1287,6 +1295,11 @@ type
       /// </remarks>
       procedure BindRefStream(const AUniverse, AKind, ASuffix: string;
         ABind: TRefBindFn; out ACandidates, ABound: Int64);
+      { 2.11: the program files whose main block declares a variable (or whose anonymous methods do), read once per resolve }
+      procedure LoadMainScopes;
+      { 2.11: gives ARef, which has no enclosing symbol, its program as scope when it stands in such a main block: at or
+        below the first of those variables. In memory only -- readers know a main block by its empty enclosing_symbol_id. }
+      procedure ScopeMainBlock(var ARef: TReference);
       /// <summary>2.7 EXTR27: a bare call whose name is bound to a value (`FWants(ARule)`, FWants a field, variable, local,
       /// parameter, property or typed constant of procedural type) reads that value: its refs row gets access_mode 'read'.
       /// The row stays a `call` and gets no call edge, for the routine it reaches is not known.</summary>
@@ -27083,6 +27096,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Answers an id or 0. Every decline is counted by reason inside the
         resolver (AResolver.EnumStats) and printed on the stage's log line --
         a decline writes nothing, so the counters are its only trace. }
@@ -27181,6 +27195,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (ParenlessStats)
         and printed on the stage's log line -- a decline writes nothing. }
       Edge:= AResolver.ResolveParenlessRead(Ref, Reason);
@@ -27301,6 +27316,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (MemberReadStats). }
       Edge:= AResolver.ResolveBareMemberRead(Ref, Reason);
       if Edge.TargetSymbolId > 0 then
@@ -27369,6 +27385,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       { Every decline is counted by reason inside the resolver (WriteStats) and
         printed on the stage's log line -- a decline writes nothing. }
       { E-USE-EDGES-PHASE2: a property/field target also records its use --
@@ -27453,6 +27470,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= AResolver.ResolveBareValueRead(Ref, Reason);
       if Id > 0 then
       begin
@@ -27553,6 +27571,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryRead(Ref, XKind);
       { a write stores into a variable, field or property: a routine target (a call, a proc value)
         is not what the site does }
@@ -27640,6 +27659,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Target:= AResolver.ResolveLibraryTypeUse(Ref, XKind);
       if Target <> '' then
       begin
@@ -27664,6 +27684,35 @@ begin
 end;
 
 { B-31 + X6: the loop the identity-only streams share. The contract lives on the declaration. }
+procedure TSQLiteSymbolStore.LoadMainScopes;
+begin
+  FMainScopes:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT p.file_id, p.id, min(c.start_line) AS line FROM files f JOIN symbols p ON p.file_id = f.id AND p.kind = ''program'' ' +
+      'JOIN symbols c ON c.parent_id = p.id AND c.kind IN (''local_var'', ''param'') WHERE f.path NOT LIKE ''%.pas'' GROUP BY p.file_id, p.id');
+    while not Q.Eof do
+    begin
+      var Scope: TMainScope;
+      Scope.FileId:= Q.Fields[0].AsLargeInt;
+      Scope.ProgramId:= Q.Fields[1].AsLargeInt;
+      Scope.FirstLine:= Q.Fields[2].AsInteger;
+      FMainScopes:= FMainScopes + [Scope];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.ScopeMainBlock(var ARef: TReference);
+begin
+  for var I: Integer:= 0 to High(FMainScopes) do
+    if (FMainScopes[I].FileId = ARef.FileId) and (ARef.StartLine >= FMainScopes[I].FirstLine) then
+      ARef.EnclosingSymbolId:= FMainScopes[I].ProgramId;
+end;
+
 procedure TSQLiteSymbolStore.BindRefStream(const AUniverse, AKind, ASuffix: string;
   ABind: TRefBindFn; out ACandidates, ABound: Int64);
 var
@@ -27702,6 +27751,7 @@ begin
       if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
       Ref.StartLine:= FldLine.AsInteger;
       Ref.StartCol := FldCol .AsInteger;
+      if Ref.EnclosingSymbolId = 0 then ScopeMainBlock(Ref);
       Id:= ABind(Ref, Reason);
       if Id > 0 then
       begin
@@ -28077,7 +28127,7 @@ begin
       Ref.StartLine:= FLine.AsInteger;
       Ref.StartCol := FCol.AsInteger;
       if not FSym.IsNull then Ref.SymbolId:= FSym.AsLargeInt;
-      if not FEncl.IsNull then Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
+      if FEncl.IsNull then ScopeMainBlock(Ref) else Ref.EnclosingSymbolId:= FEncl.AsLargeInt;
       if not FRcv.IsNull then Ref.ReceiverText:= FRcv.AsString;
       var RcvTypeId: Int64:= if FRcvId.IsNull then 0 else FRcvId.AsLargeInt;
       var RcvTypeText: string:= if FRcvText.IsNull then '' else FRcvText.AsString;
@@ -29110,6 +29160,7 @@ begin
   TReadBound     := 0;
   Streamed:= 0;
   SourceShaClear; { 2.3 SHA2X23: a new calls -> dispatch -> indirect chain; the three resolvers share one hash per call-site file }
+  LoadMainScopes;
   Resolver:= TCallResolver.Create(Self, AExtraStores); // prepare name/scope maps ONCE
   except
     FConn.Rollback;
@@ -29365,7 +29416,8 @@ begin
         Ref.EndLine  := LEnd_lineField.AsInteger;
         Ref.EndCol   := LEnd_colField.AsInteger;
         if not LEnclosing_symbol_idField.IsNull then
-          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt;
+          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt
+        else ScopeMainBlock(Ref);
         { T-11: the receiver the PARSER recorded (or a previous resolve wrote);
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
         if not LReceiver_textField.IsNull then

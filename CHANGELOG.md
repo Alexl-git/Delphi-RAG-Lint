@@ -21,6 +21,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Index
 - More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- `with Canvas do` in a class derived from a VCL class: names inside it are linked, to the member of the target or to the local variable, parameter or
+  method around it. Before, all of them stayed open.
+- Inline variables, handler variables (`on E: Exception do`) and the parameters of anonymous methods in `initialization`, `finalization` and the main
+  block of a program are symbols, so what is called on them is linked.
+- SQL scripts: CHECK constraints and the text of domains are in the index; "CHECK and domain texts" in docs/INDEX-SCHEMA.md has a query. A comma in a
+  comment or a literal no longer makes a false column.
 - A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
 - `index --deep` does not read a unit again that was read with its bodies.
 - Paths, names and texts outside the code page of the machine (for example Cyrillic letters on a Western Windows) are stored and found correctly. A project with such paths needs a new index file: delete the old one once.
