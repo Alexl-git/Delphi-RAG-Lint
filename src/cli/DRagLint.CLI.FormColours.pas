@@ -310,7 +310,7 @@ begin
   begin
     if BadFlag = '' then
       Exit(Fail(Error, EXIT_USAGE));
-    WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+    WriteUnknownOption(BadFlag);
     Exit(EXIT_UNKNOWN_FLAG);
   end;
   if fcHelp in Args.Given then

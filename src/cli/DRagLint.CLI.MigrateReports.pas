@@ -59,7 +59,7 @@ implementation
 uses
   DRagLint.Core.CmdArgs, System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.Math, System.JSON,
   System.Generics.Collections, System.Generics.Defaults,
-  DRagLint.Charts.ReportHeader, DRagLint.Charts.Adapters,
+  DRagLint.Core.CliError, DRagLint.Charts.ReportHeader, DRagLint.Charts.Adapters,
   DRagLint.Charts.Snapshot; // dl:unit DRagLint.Charts.Snapshot accepted -- snapshot_ext_forms / _graph / _report are the three extensions migrate-reports rewrites; they are the snapshot unit's own names for them
 
 const
@@ -487,7 +487,7 @@ begin
           Result.Project:= ParamStr(I);
       end
       else if Arg.StartsWith(DASH + DASH) then
-        Result.Problem:= 'unknown option ' + Arg
+        Result.Problem:= UnknownOptionText(Arg, MIGRATE_REPORTS_VERB)
       else
         Paths.Add(Arg);
       Inc(I);
@@ -615,6 +615,7 @@ begin
   if Options.Problem <> '' then
   begin
     Writeln(ErrOutput, MIGRATE_REPORTS_VERB, ': ', Options.Problem);
+    WriteOptionsOf(MIGRATE_REPORTS_VERB);
     Writeln(ErrOutput, 'Try: drag-lint ', MIGRATE_REPORTS_VERB, ' --help');
     Exit(EXIT_USAGE);
   end;

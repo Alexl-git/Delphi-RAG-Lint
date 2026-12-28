@@ -23,6 +23,8 @@ uses
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>Exit code of an option the verb does not take (owner ruling A14).</summary>
+  EXIT_UNKNOWN_OPTION = 3;
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
   PREVIEW_JSON_VERBS: array[0..13] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
     'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass', 'lint-all');

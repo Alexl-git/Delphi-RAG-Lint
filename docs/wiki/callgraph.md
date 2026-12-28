@@ -21,7 +21,8 @@ so the tree shows what actually runs when the routine runs.
 ## Calls under a condition (2.11)
 A call that runs only under a condition is marked: `CONDITIONAL only when FVerbose` behind the routine, `only_when` in the
 JSON (also in the answer of the MCP tool `call_tree`). A routine that is called at several places has a mark only when none of
-the calls always runs.
+the calls always runs. When the source changed after it was indexed, the call says `CONDITION NOT READ: uStockStore.pas changed after it was
+indexed` (JSON `condition_not_read`).
 
 ```
 uStockStore.TStockStore.HandleTableLoad

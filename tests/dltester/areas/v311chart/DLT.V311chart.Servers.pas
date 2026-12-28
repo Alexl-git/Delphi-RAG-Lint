@@ -30,15 +30,22 @@ type
     [Test] procedure WhatIsMissingIsSaid;
     /// <summary>A server that never names the table: said so, with the table and the control.</summary>
     [Test] procedure ATableTheServerNeverNames;
+    /// <summary>A server index without SQL and server classes is no server program: said before the result, and in the chart.</summary>
+    [Test] procedure AnIndexThatIsNoServerIsNamed;
     /// <summary>Two swapped indexes are still refused.</summary>
     [Test] procedure SwappedIndexesAreRefused;
   end;
 
 implementation
 
+uses
+  System.SysUtils;
+
 const
   DATA_SERVER = 'dserver.sqlite';
   OWN_SERVER = 'server.sqlite';
+  NO_SERVER = 'noserver.sqlite';
+  DOUBT = 'this index looks like no server program';
 
 function TDLV311chartServersTest.LandsWhere(const pTarget, pServer: string): string;
 begin
@@ -50,6 +57,7 @@ procedure TDLV311chartServersTest.SetupFixture;
 begin
   FFx:= TTripFx.Make('v311servers');
   FFx.Run(['index', '--project', FFx.At('ds\DataServer.dpr'), '--db', FFx.At(DATA_SERVER)]);
+  FFx.Run(['index', '--project', FFx.At('ds\Calculator.dpr'), '--db', FFx.At(NO_SERVER)]);
 end;
 
 procedure TDLV311chartServersTest.TearDownFixture;
@@ -89,6 +97,16 @@ begin
   var Dot: string:= FFx.FileOf('graph.dot');
   Assert.Contains(Dot, 'no SQL text of the client or the server names PARTS.PART_NAME');
   Assert.Contains(Dot, '1 resolve to PARTS');
+end;
+
+procedure TDLV311chartServersTest.AnIndexThatIsNoServerIsNamed;
+begin
+  var T: string:= LandsWhere('frmOrders.edtStreet', NO_SERVER);
+  Assert.Contains(T, DOUBT + ': noserver.sqlite');
+  Assert.IsTrue(T.IndexOf('CHART lands-where') > T.IndexOf(DOUBT), 'the doubt stands behind the result');
+  Assert.Contains(FFx.FileOf('graph.dot'), DOUBT);
+  Assert.DoesNotContain(LandsWhere('frmOrders.edtStreet', OWN_SERVER), DOUBT);
+  Assert.DoesNotContain(LandsWhere('frmParts.edtPart', DATA_SERVER), DOUBT);
 end;
 
 procedure TDLV311chartServersTest.SwappedIndexesAreRefused;

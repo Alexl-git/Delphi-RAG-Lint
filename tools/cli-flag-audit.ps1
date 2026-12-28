@@ -5,7 +5,7 @@
 .DESCRIPTION
   P = flags in `A = '--x'` forms in CLI.pas; H = `--x` tokens in --help.
   P\H probed with `drag-lint --x <dummy>`: accepted unless the answer is
-  "Unknown argument: --x" (exit 3) -> ACCEPTED-UNDOCUMENTED. H\P = documented
+  "unknown option --x for <verb>" (exit 3) -> ACCEPTED-UNDOCUMENTED. H\P = documented
   but unparsed. Positive controls (-AcceptedUndocumentedControl, -DocumentedControl)
   are reported PASS / FAIL / UNAVAILABLE (flag absent from this CLI.pas).
 .PARAMETER Exe     engine to run (default: deployed dll-win64; use a lane engine for lane-P flags)
@@ -64,7 +64,7 @@ function Test-Accepted([string]$flag) {
   $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEndAsync()
   if (-not $p.WaitForExit(15000)) { try { $p.Kill() } catch {}; return 'accepted(timeout)' }
   $txt = $o.Result + $e.Result
-  if ($txt -match [regex]::Escape("Unknown argument: $flag")) { return 'rejected' }
+  if ($txt -match ('unknown option ' + [regex]::Escape($flag) + ' for ')) { return 'rejected' }
   return 'accepted'
 }
 

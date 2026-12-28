@@ -164,7 +164,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  System.Win.Registry;
+  System.Win.Registry,
+  DRagLint.Core.CliError;
 
 type
   { The verb's flags. tests\autotest\run_docs_sync_guard.ps1 reads PROTOCOL_FLAG_NAMES as the set this
@@ -457,7 +458,7 @@ begin
     else if (Flag = PROTOCOL_FLAG_NAMES[pfForce]) and (Verb <> 'status') then Force:= True
     else if (Flag = PROTOCOL_FLAG_NAMES[pfDryRun]) and (Verb <> 'status') then DryRun:= True
     else if (Flag = PROTOCOL_FLAG_NAMES[pfJson]) and (Verb = 'status') then Json:= True
-    else Exit(UsageError('unknown flag for ' + Verb + ': ' + Flag));
+    else Exit(UsageError(UnknownOptionText(Flag, 'protocol ' + Verb)));
     Inc(I);
   end;
   var Report: string;
