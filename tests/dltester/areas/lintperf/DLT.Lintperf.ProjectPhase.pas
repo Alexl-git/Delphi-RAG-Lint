@@ -76,7 +76,7 @@ const
   DI_UNIT = 'src\lint\v164\DRagLint.V164.DI.Project.pas';
   OOA2_UNIT = 'src\lint\v156\DRagLint.V156.OOA2.Support.pas';
   OOA2_DIRECT_RE = 'if TypeIsUsed\(ACtx\.Store';
-  APP2_LINE_RE = 'TRegEx\.IsMatch\(ALines\[';
+  APP2_LINE_RE = 'TRegEx\.IsMatch\(Lines\[';
   AUDIT_READ_RE = 'FStore\.GetSymbolById\(';
   DI_LEVEL_RE = 'WHERE lower\(r\.name_text\) IN \(';
   INDEX_TIMEOUT_MS = 120000;
@@ -170,13 +170,13 @@ procedure TDLLintperfProjectPhaseTest.App2DialogRegexCompiledOnce;
 begin
   var S: string:= Src(APP2_UNIT);
   Assert.AreEqual(0, Count(S, APP2_LINE_RE), 'TRegEx class-function calls over a body line');
-  Assert.IsTrue(S.Contains('Re:= TRegEx.Create(DIALOG_RE, [roIgnoreCase]);') and S.Contains('DialogLinesOf(Plain, Path, Src, Re)'),
+  Assert.IsTrue(S.Contains('Re:= TRegEx.Create(DIALOG_RE, [roIgnoreCase]);') and S.Contains('PlainFileOf(Plain, Path, Re)'),
     'one compiled regex, the dialog lines read once per file');
 end;
 
 procedure TDLLintperfProjectPhaseTest.App2ControlSeesPerLineRegex;
 begin
-  var Bad: string:= Src(APP2_UNIT).Replace('ARe.IsMatch(ALines[I])', 'TRegEx.IsMatch(ALines[I], DIALOG_RE, [roIgnoreCase])');
+  var Bad: string:= Src(APP2_UNIT).Replace('ARe.IsMatch(Lines[I])', 'TRegEx.IsMatch(Lines[I], DIALOG_RE, [roIgnoreCase])');
   Assert.AreEqual(1, Count(Bad, APP2_LINE_RE), 'control: the per-line class-function call is counted');
 end;
 

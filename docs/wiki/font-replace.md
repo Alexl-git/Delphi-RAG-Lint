@@ -166,4 +166,5 @@ in its header change, so forms of old Delphi versions work too. A damaged form i
 ## Exit codes
 
 0: shown, or applied. 1: writing failed; the files have their old content again. 2: wrong arguments, or the plan cannot be applied and
-nothing was written, also because of `--fail-on-new-visual`. 3: unknown flag.
+nothing was written, also because of `--fail-on-new-visual`; or the plan was shown or applied and a file was not read to its end: it is named.
+3: unknown flag.

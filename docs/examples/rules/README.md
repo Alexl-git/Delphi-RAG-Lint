@@ -904,7 +904,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-button-heights`](dfm-button-heights.md) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
 * [`dfm-button-order`](dfm-button-order.md) - The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
 * [`dfm-button-wrong-result`](dfm-button-wrong-result.md) - A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
-* [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+* [`dfm-caption-cut`](dfm-caption-cut.md) - The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than the column; lint-all only
 * [`dfm-colour-fixed`](dfm-colour-fixed.md) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 * [`dfm-colour-half-pair`](dfm-colour-half-pair.md) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 * [`dfm-colour-ignored-by-style`](dfm-colour-ignored-by-style.md) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
@@ -912,7 +912,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-command-no-ellipsis`](dfm-command-no-ellipsis.md) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 * [`dfm-command-text-twice`](dfm-command-text-twice.md) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
 * [`dfm-control-never-on`](dfm-control-never-on.md) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
-* [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
+* [`dfm-control-outside-parent`](dfm-control-outside-parent.md) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 * [`dfm-control-overlap`](dfm-control-overlap.md) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](dfm-controls-same-place.md) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-default-caption`](dfm-default-caption.md) - The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
@@ -943,7 +943,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`dfm-tabs-single`](dfm-tabs-single.md) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](dfm-tabstop-off.md) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 * [`dfm-target-too-small`](dfm-target-too-small.md) - A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
-* [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
+* [`dfm-text-cut`](dfm-text-cut.md) - The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](dfm-text-low-contrast.md) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](dfm-window-too-big.md) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](label-accelerator-without-focuscontrol.md) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing

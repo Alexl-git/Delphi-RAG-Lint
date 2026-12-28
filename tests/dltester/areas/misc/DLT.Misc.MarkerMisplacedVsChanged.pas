@@ -100,6 +100,8 @@ begin
   FBase:= Lint(F);
   TDLEngine.Run(['allow', F, '--fix-line', IntToStr(TAIL), '--fix-rule', 'concat-in-loop', '--apply'], FWork);
   FTailLine:= TFile.ReadAllLines(F)[TAIL - 1];
+  { allow records the hash of the statement now; a marker of an older version has the hash of its own line }
+  TMisc.Put(F, Src.Replace('IntToStr(I);', 'IntToStr(I);  // dl:ok concat-in-loop@7742'));
   FStale1:= Lint(F);
   var F2: string:= TPath.Combine(FWork, 'Anchor.pas');
   TMisc.Put(F2, Src);

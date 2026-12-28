@@ -1045,7 +1045,8 @@ function IsSchemaReadable(AFound: Integer): Boolean;
 /// <summary>The one refusal text for an index this engine will not read.</summary>
 /// <param name="AFound">The stored schema_version (0 = not a drag-lint index).</param>
 /// <returns>'index schema vN is older than this engine reads (vMIN..vCUR); re-index it'
-/// -- the same words at every opener, so a guard can match them.</returns>
+/// -- the same words at every opener, so a guard can match them. For 0: 'the file holds no index ...', because nothing older
+/// built it: an index run was stopped before it wrote its tables, or the file is something else.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.OpenReadOnlyStore (DRagLint.CLI.Common.pas), DRagLint.CLI.OpenLibraryStores (DRagLint.CLI.pas), DRagLint.CLI.Sbom.TSbomRun.LoadIndex (DRagLint.CLI.Sbom.pas), DRagLint.CLI.UsesRecover.LoadSourceNames (DRagLint.CLI.UsesRecover.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable (DRagLint.Storage.SQLite.pas) (+2 more)</para>
@@ -1084,6 +1085,9 @@ end;
 
 function SchemaUnreadableReason(AFound: Integer): string;
 begin
+  if AFound = 0 then
+    Exit('the file holds no index (no schema version): an index run was stopped before it wrote anything, or this is no drag-lint index; ' +
+      'build it with: drag-lint index --project <file.dproj> --db <db>');
   Result:= Format('index schema v%d is older than this engine reads (v%d..v%d); re-index it with: drag-lint index --project <file.dproj> --db <db>',
     [AFound, SCHEMA_READ_MIN, SCHEMA_VERSION]);
 end;

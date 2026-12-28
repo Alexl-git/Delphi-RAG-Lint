@@ -18,7 +18,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Math
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -40,7 +40,7 @@ begin
   for var I: Integer:= AHead + 1 to ALines.Count do
   begin
     var L: string:= ALines[I - 1];
-    if (Length(L) - Length(TrimLeft(L)) = LIndent) and TRegEx.IsMatch(L, '^\s*end\s*;', [roIgnoreCase]) then Exit(I);
+    if (Length(L) - Length(TrimLeft(L)) = LIndent) and TNameRegEx.IsMatch(L, '^\s*end\s*;', [roIgnoreCase]) then Exit(I);
   end;
 end;
 
@@ -53,7 +53,7 @@ begin
   try
     for var I: Integer:= AFrom to ATo do
       LText.Append(ALines[I - 1]).Append(' ');
-    for var M: TMatch in TRegEx.Matches(LText.ToString, '(?:\b(\w+)\s*\(\s*|,\s*)\b' + TRegEx.Escape(AName) + '\b\s*(?=[,)])', [roIgnoreCase]) do
+    for var M: TMatch in TNameRegEx.Matches(LText.ToString, '(?:\b(\w+)\s*\(\s*|,\s*)\b' + TNameRegEx.Escape(AName) + '\b\s*(?=[,)])', [roIgnoreCase]) do
     begin
       { the ", name" form has no call head: its group 1 did not take part and Groups[1] is out of range }
       var LHead: string:= if M.Groups.Count > 1 then M.Groups[1].Value else '';
@@ -72,12 +72,12 @@ begin
   Result:= InRange(ALine, 1, ALines.Count);
   if Result then
   begin
-    var LFor: TMatch:= TRegEx.Match(ALines[ALine - 1], '\bfor\s+([A-Za-z_]\w*)\s*:=', [roIgnoreCase]);
+    var LFor: TMatch:= TNameRegEx.Match(ALines[ALine - 1], '\bfor\s+([A-Za-z_]\w*)\s*:=', [roIgnoreCase]);
     Result:= LFor.Success;
     if Result then
     begin
       AName:= LFor.Groups[1].Value;
-      while (AHead >= 1) and not TRegEx.IsMatch(ALines[AHead - 1], ROUTINE_HEAD, [roIgnoreCase]) do Dec(AHead);
+      while (AHead >= 1) and not TNameRegEx.IsMatch(ALines[AHead - 1], ROUTINE_HEAD, [roIgnoreCase]) do Dec(AHead);
       Result:= AHead >= 1;
     end;
   end;
@@ -87,11 +87,11 @@ end;
 function FindDecl(ALines: TStringList; const AName: string; AHead, ALine: Integer; out ADeclLine: Integer): TMatch;
 begin
   ADeclLine:= 0;
-  var LDecl: string:= '^(\s*' + TRegEx.Escape(AName) + '\s*:\s*)(' + NARROW_TYPES + ')(\s*;)';
-  Result:= TRegEx.Match('', LDecl);
+  var LDecl: string:= '^(\s*' + TNameRegEx.Escape(AName) + '\s*:\s*)(' + NARROW_TYPES + ')(\s*;)';
+  Result:= TNameRegEx.Match('', LDecl);
   for var I: Integer:= AHead to ALine do
   begin
-    var LMatch: TMatch:= TRegEx.Match(ALines[I - 1], LDecl, [roIgnoreCase]);
+    var LMatch: TMatch:= TNameRegEx.Match(ALines[I - 1], LDecl, [roIgnoreCase]);
     if LMatch.Success then
     begin
       ADeclLine:= I;
@@ -105,9 +105,9 @@ end;
 function HasEarlierLoop(ALines: TStringList; const AName: string; ADeclLine, ALine: Integer): Boolean;
 begin
   Result:= False;
-  var LRx: string:= '\bfor\s+' + TRegEx.Escape(AName) + '\s*:=';
+  var LRx: string:= '\bfor\s+' + TNameRegEx.Escape(AName) + '\s*:=';
   for var I: Integer:= ADeclLine + 1 to ALine - 1 do
-    if TRegEx.IsMatch(ALines[I - 1], LRx, [roIgnoreCase]) then Exit(True);
+    if TNameRegEx.IsMatch(ALines[I - 1], LRx, [roIgnoreCase]) then Exit(True);
 end;
 
 function FixLoopVarTooNarrow(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;

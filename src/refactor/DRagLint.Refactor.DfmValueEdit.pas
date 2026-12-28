@@ -53,6 +53,7 @@ uses
 , DRagLint.Core.Encoding
 , DRagLint.FieldRepo.DfmWrite // dl:unit DRagLint.FieldRepo.DfmWrite accepted -- the two RTL conversions with one error text, shared with the repository writer
 , DRagLint.Report.FontCode
+, DRagLint.Report.FormSource
   ;
 
 const
@@ -556,6 +557,8 @@ function EditDfmValues(const pBytes: TBytes; const pEdits: TArray<TDfmValueEdit>
 begin
   if pEdits = nil then
     Exit(Copy(pBytes));
+  if IsUtf16Form(pBytes) then
+    raise EDfmValueEdit.Create('the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first');
   var Start:= if (Length(pBytes) > 0) and (pBytes[0] in [RESOURCE_BYTE, Ord(SIGNATURE[1])]) then StreamStart(pBytes) else -1;
   Result:= if Start >= 0 then EditBinary(pBytes, pEdits, Start) else EditText(pBytes, pEdits);
 end;

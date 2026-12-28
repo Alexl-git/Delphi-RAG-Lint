@@ -4569,6 +4569,12 @@ var
       CreditResultFieldWrites(ANode.NamedChild(I), AClassMap, AWriteMaps, AFieldMaps);
   end;
 
+  { ^T, PName or Pointer: asked for each declaration of a called name, so no regex. }
+  function IsPointerName(const AType: string): Boolean;
+  begin
+    Result:= AType.StartsWith('^') or (AType = 'Pointer') or (Length(AType) > 1) and (AType[1] = 'P') and CharInSet(AType[2], ['A'..'Z']);
+  end;
+
   { Every routine of this name in reach takes argument AIndex by value or as const, and there is one. The order of the rows
     does not matter: one that may write decides. }
   function DeclaredOnlyReads(const AName: string; AIndex: Integer): Boolean;
@@ -4582,7 +4588,7 @@ var
           var Params: TArray<TParamPart>:= ParseSignatureParams(Sym.Signature);
           if AIndex > High(Params) then Continue; { an overload with fewer parameters }
           if MatchText(Params[AIndex].Modifier, ['var', 'out']) or (Params[AIndex].TypeText = '')
-             or TRegEx.IsMatch(Params[AIndex].TypeText, '^(\^|P[A-Z]|Pointer$)') then Exit(False);  // dl:ok regex-created-in-loop@0a08 -- REVIEWED 2026-12-26 GUARDS28: a few declarations of one name; TRegEx keeps the pattern beside its use
+             or IsPointerName(Params[AIndex].TypeText) then Exit(False);
           Result:= True;
         end;
   end;

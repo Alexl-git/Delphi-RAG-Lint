@@ -135,7 +135,7 @@ type
     FBuilt    : Integer;
     FOnProgress: TProc<TPropTreeProgress>; // AOpts.OnProgress; nil = none (T2e)
     FProgressMs: Integer;                  // AOpts.ProgressIntervalMs
-    FSkipRuntimeHops: Boolean;             // AOpts.SkipRuntimeHops
+    FFormPathsOnly: Boolean;               // AOpts.FormPathsOnly
     /// <param name="AClass"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto -->TClassMembers -- Observed: Default(TClassMembers).</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -558,7 +558,7 @@ begin
   FSymById  := TDictionary<Int64, TSymbol>.Create;
   FOnProgress:= AOpts.OnProgress;
   FProgressMs:= AOpts.ProgressIntervalMs;
-  FSkipRuntimeHops:= AOpts.SkipRuntimeHops;
+  FFormPathsOnly:= AOpts.FormPathsOnly;
 end;
 
 destructor TPropMemberCache.Destroy;
@@ -756,8 +756,6 @@ begin
 end;
 
 function TPropMemberCache.BuildTree(const AClassQName: string; ADepth: Integer): TPropTree;
-const
-  RUNTIME_HOPS: array[0..3] of string = ('Parent', 'HostDockSite', 'Canvas', 'ActionLink');
 var
   Root     : TClassMembers;
   Nodes    : TList<TPropNode>;
@@ -784,11 +782,10 @@ var
     FOnProgress(Snap);
   end;
 
-  // The walk goes into this member; a run-time hop of TPropTreeOptions.SkipRuntimeHops stays a leaf.
+  // The walk goes into this member; with TPropTreeOptions.FormPathsOnly one that is not published stays a leaf.
   function Walks(const AMembers: TClassMembers; AIdx: Integer): Boolean;
   begin
-    Result:= IsDescendable(AMembers, AIdx) and not (FSkipRuntimeHops and MatchText(AMembers.Members[AIdx].Path, RUNTIME_HOPS)
-      and not SameText(Trim(AMembers.Members[AIdx].Visibility), 'published'));
+    Result:= IsDescendable(AMembers, AIdx) and not (FFormPathsOnly and not MatchText(Trim(AMembers.Members[AIdx].Visibility), ['', 'published']));
   end;
 
   // EXPAND: resolve every class within ADepth hops once, level by level. A

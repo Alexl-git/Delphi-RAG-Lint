@@ -296,7 +296,7 @@ begin
   Writeln('                               every owning project) included, is ON by default; only "autofix_off": [...] in drag-lint-lint.json withholds one;');
   Writeln('                               with it the run still prints "rename-local: <N>" (stderr) for the single-project renames.');
   Writeln('                               This is what the IDE Structure form''s right-click Fix it / Fix all in unit run.');
-  Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
+  Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)');
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]');
   Writeln('  drag-lint lint-project: one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as ''lint-project: <phase>''; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them');
@@ -463,7 +463,7 @@ begin
   Writeln('  drag-lint link-orm    --db <projDb.sqlite> --db <sqlDb.sqlite>');
   Writeln('                               reads Delphi and SQL symbols from EVERY --db; rebuilds orm_links in the LAST --db only (its db-index columns are --db positions)');
   Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)');
-  Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)');
+  Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
   Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
   Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
   Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
@@ -503,7 +503,7 @@ begin
   Writeln('  drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last ' +
     'position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine''s name refuses the plan.');
   Writeln('                               An ambiguous refusal that ends with ''hint: re-index with the platform library'' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.');
-  Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
+  Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
   Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH] [--json]');
   Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
@@ -564,7 +564,7 @@ begin
     '''#useswap X has no replacement unit''); and a #link glyph expression (<FromPath> G[I/N], stitched G[1/6]G[2/6], per-N alternatives split by commas, G[count]) for syntax, I in 1..N and one alternative per N, naming the column; ''line N: warning:'' lines (e.g. a straight NumGlyphs carry beside a G-link) never change the exit code; a path whose members all EXIST but one is inaccessible (private anywhere, protected anywhere, a public leaf) is a warning on stdout, not an error: ''line N: warning: <path>: <Member> is <visibility> in <Class>; never applied unless a descendant class changes its visibility'' -- only a segment naming no member is "not found" (exit 1); without BOTH --from and --to the book is only PARSED -- no path is checked -- and a ''NOTE:'' line on stderr says so; a #warn path or ' +
     '{Prop} placeholder, or a #check-ref ToPath, naming no member is a line N error, and so is a malformed #warn / #check-ref (1.26.5); no JSON mode)');
   Writeln('  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book''s #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no ' +
-    '#default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)');
+    '#default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)');
   Writeln('    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {"progress":{"elapsed_s":12.3,"verb":"proptree","class":"<qname>","depth":2,"max_depth":5,"classes_done":41,"classes_queued":7,"nodes":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each ' +
     'memoized type is its own SQLite statement)');
   Writeln('  drag-lint convert-apply --unit <F.pas> [--unit <G.pas> ...] --rules <file> --db PATH [--db ...] [--only Name1,Name2,...] [--only-type Type1,Type2] [--castlib <file>] [--glyph-stitch] [--apply] [--no-backup] [--raise-encoding "<path>=utf8-bom" ...] [--no-warn-unlinked] [--no-reconcile-uses] [--no-reindex] [--old-platform-db <file> ...] [--progress] [--format json|--json]   (--glyph-stitch (OFF by default; without it a G[I/N] book is refused) slices and stitches a TBitmap strip per the book glyph expressions on the .dfm surface, outcomes in apply/1 glyphs[]; locates .dfm component instances matching a #convert rule and rewrites all 5 surfaces: declaration retype + uses-add + .dfm re-emit + property/event access-site rewrite + runtime-creator retype/TODO markers; without --apply this is ' +
@@ -965,7 +965,7 @@ begin
   Writeln('                               choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score');
   Writeln('                               (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).');
   Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
-  Writeln('  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]');
+  Writeln('  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]');
   Writeln('                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,');
   Writeln('                               the events with a handler, what the code sets and reads, and components created only in code (read-only)');
   Writeln('                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that');
@@ -974,7 +974,7 @@ begin
   Writeln('                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.');
   Writeln('                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).');
   Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
-  Writeln('                               parameters, or another type. --json has the schema component-report/1.');
+  Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
   Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
   Writeln('  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]');
   Writeln('                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.');
@@ -1011,7 +1011,7 @@ begin
   Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
   Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
   Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
-  Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
+  Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
   Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
   Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
@@ -1024,15 +1024,15 @@ begin
   Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
   Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
-  Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]');
   Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
   Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
   Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
   Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
   Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
-  Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
+  Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
+  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -1062,17 +1062,17 @@ begin
   Writeln('                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).');
   Writeln('                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.');
-  Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+  Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]');
   Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
-  Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
+  Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.');
   Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
   Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
   Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
   Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
   Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
@@ -1662,7 +1662,7 @@ begin
   end;
   if pVerb = 'allow' then
   begin
-    Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
+    Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)');
     Exit;
   end;
   if pVerb = 'shared-unit' then
@@ -2006,7 +2006,7 @@ begin
   if pVerb = 'rename' then
   begin
     Writeln('  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)');
-    Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)');
+    Writeln('  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section');
     Writeln('  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)');
     Writeln('      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)');
     Writeln('      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)');
@@ -2074,7 +2074,7 @@ begin
   end;
   if pVerb = 'extract-method' then
   begin
-    Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
+    Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
     Exit;
   end;
   if pVerb = 'unwith' then
@@ -2243,7 +2243,7 @@ begin
   if pVerb = 'convert-scaffold' then
   begin
     Writeln('  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book''s #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no ' +
-    '#default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)');
+    '#default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)');
     Writeln('    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {"progress":{"elapsed_s":12.3,"verb":"proptree","class":"<qname>","depth":2,"max_depth":5,"classes_done":41,"classes_queued":7,"nodes":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each ' +
     'memoized type is its own SQLite statement)');
     Exit;
@@ -2792,7 +2792,7 @@ begin
   end;
   if pVerb = 'component-report' then
   begin
-    Writeln('  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]');
+    Writeln('  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]');
     Writeln('                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,');
     Writeln('                               the events with a handler, what the code sets and reads, and components created only in code (read-only)');
     Writeln('                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that');
@@ -2801,7 +2801,7 @@ begin
     Writeln('                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.');
     Writeln('                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).');
     Writeln('                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other');
-    Writeln('                               parameters, or another type. --json has the schema component-report/1.');
+    Writeln('                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.');
     Writeln('                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.');
     Exit;
   end;
@@ -2822,7 +2822,7 @@ begin
     Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
     Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
     Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
-    Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
+    Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'font-report' then
@@ -2839,7 +2839,7 @@ begin
     Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
     Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
     Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
-    Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'form-check' then
@@ -2850,8 +2850,8 @@ begin
     Writeln('                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.');
     Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
     Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
-    Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
+    Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.');
+    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'map-report' then
@@ -2893,21 +2893,21 @@ begin
     Writeln('                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).');
     Writeln('                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.');
     Writeln('                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.');
-    Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+    Writeln('                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'form-realign' then
   begin
     Writeln('  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]');
     Writeln('                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given');
-    Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.');
+    Writeln('                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.');
     Writeln('                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.');
     Writeln('                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.');
     Writeln('                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.');
     Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
     Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
     Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'team-export' then

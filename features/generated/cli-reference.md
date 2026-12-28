@@ -24,7 +24,7 @@ Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 Records a dl:ok review of one finding, so it stops being reported without being fixed.
 
 ```text
-drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)
+drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -472,7 +472,7 @@ Described in [compile-check](../../docs/wiki/compile-check.md).
 Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place.
 
 ```text
-drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]
+drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -488,6 +488,7 @@ drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite>
 | `--places` |  | add every place: file, line, component and handler. |  |
 | `--fit` | `<class>` | check whether this class has the used properties and events of the classes given with --class. |  |
 | `--json` |  | print the result as JSON (schema component-report/1) for scripts and agents. |  |
+| `--html` |  | write one page: classes, their properties and components, with links to the source. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 
 Described in [component-report](../../docs/wiki/component-report.md).
@@ -553,7 +554,7 @@ Described in:
 Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type.
 
 ```text
-drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)
+drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -563,7 +564,7 @@ drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--only-used` |  | write rules only for the properties that the form files and the code of the project set or read. |  |
 | `--project` | `<x.dproj>` | the project --only-used reads (.dproj, .dpr or .dpk); default: the project of the first --db. |  |
-| `--all-paths` |  | for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set. |  |
+| `--all-paths` |  | for form files, also list what no form file can set: the paths below properties that are not published and below other components. |  |
 | `--surface` |  | which source to convert: dfm or pas. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |
@@ -1116,7 +1117,7 @@ Described in [Extract an interface from the members used (scratch + compile gate
 Pulls a run of statements out of a routine into a new method.
 
 ```text
-drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
+drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1126,6 +1127,7 @@ drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--
 | `--from-line` | `<L1>` | first line (1-based) of the range to extract. |  |
 | `--to-line` | `<L2>` | last line (1-based) of the range to extract. |  |
 | `--name` | `<N>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--db` | `<db>` | the index of the project: tells which unit declares a type of the new heading; optional. |  |
 | `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
@@ -2991,7 +2993,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--code-dir` | `<folder>` | folder the generated source files are written to (and, for an update, read back from). |  |
 | `--library-db` | `<db>` | a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2. |  |
 | `--stream-form` | `<both\|services\|binary>` | 2.7: the stream form of the generated units. binary (the default since 2.10) writes the binary form only: the row classes have no Writer / Reader, the data services send the object with WriteTo / ReadFrom and take their helper routines from uMicFieldHelpers, and nothing needs MStreams. services keeps Writer / Reader in the row classes. both writes the MStreams methods beside the binary form and the data services use them, the default until 2.9. Without the option and without a setting update-orm leaves every existing unit in the form it has and counts the older ones. With --save --apply the value becomes the repository setting stream_form. |  |
-| `--base-units` | `<on\|off>` | 2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it. |  |
+| `--base-units` | `<on\|off>` | 2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it. |  |
 | `--begin-end` | `<on\|off>` | 2.11: on puts one statement behind then, else and do between begin and end in the generated code, as the rule missing-begin-end asks; off (the default) leaves it bare, as redundant-begin-end asks. update-orm changes the regions, never the lines beside them. With --save --apply it becomes the repository setting begin_end; off clears it. |  |
 | `--field-events` | `<on\|off>` | 2.9: on writes the stored field events marked server or both into the generated units; off takes them out again. Default: no event code is added and existing event code stays. |  |
 | `--domain-bind` | `<DOMAIN>:<key>=<Unit>.<Name>;...` | 2.6, opt-in, repeatable: how the ORM generators treat every column of one domain -- `<DOMAIN>:<key>=<Unit>.<Name>;...`. type + read + write + same (all four) give the property X a type of your own: read makes it from the stored value, write turns it back, same compares two of them; the field, the database and the binary streams keep the stored value, which the public property X_Stored shows. reset = the function that gives a new object its value, save = the routine (parameter, stored value) that binds the save parameter; same alone only changes the comparison of the generated tests. `<DOMAIN>:none` = plain on purpose. Without the option the saved bindings are used; a unit that carries a binding nobody declares is REFUSED, never reverted silently. |  |

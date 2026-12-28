@@ -229,6 +229,12 @@ type
     class procedure Forget(const AFile: string);
     /// <summary>Drops every memo (the context stays).</summary>
     class procedure Clear;
+    /// <summary>2.11: from here to EndRun each index is opened once to ask which project owns a file, and each folder is listed once.</summary>
+    /// <remarks>For a run over many files, which does not see an index change on its way; not for a server, whose open reader would
+    /// stand in the way of a reindex. A second BeginRun does nothing.</remarks>
+    class procedure BeginRun;
+    /// <summary>Closes the readers of BeginRun; harmless without one.</summary>
+    class procedure EndRun;
   end;
 
 implementation
@@ -527,12 +533,32 @@ begin
   end;
 end;
 
+var
+  // 2.11, both nil outside TProjectProfileCache.BeginRun .. EndRun; used under GLock only.
+  GRunProbes : TObjectDictionary<string, TDbMembershipProbe>; // index path -> its one reader
+  GRunFolders: TDictionary<string, string>;                   // folder -> SoleDprojIn
+
+// DbContainsFile; inside a run over the one reader of that index.
+function IndexHolds(const ADb, AFile: string): Boolean;
+var
+  Probe: TDbMembershipProbe;
+begin
+  if GRunProbes = nil then Exit(DbContainsFile(ADb, AFile));
+  if not GRunProbes.TryGetValue(LowerCase(ADb), Probe) then
+  begin
+    Probe := TDbMembershipProbe.Create(ADb);
+    GRunProbes.Add(LowerCase(ADb), Probe);
+  end;
+  Result := Probe.Contains(AFile);
+end;
+
 // Single *.dproj directly in ADir, else ''.
 function SoleDprojIn(const ADir: string): string;
 var
   Files: TArray<string>;
 begin
   Result := '';
+  if (GRunFolders <> nil) and GRunFolders.TryGetValue(LowerCase(ADir), Result) then Exit;
   try
     if (ADir = '') or not TDirectory.Exists(ADir) then Exit;
     Files := TDirectory.GetFiles(ADir, '*.dproj');
@@ -565,12 +591,12 @@ begin
     begin
       AnyHit := Length(ADbPaths) = 0;
       for Db in ADbPaths do
-        if DbContainsFile(Db, AFile) then AnyHit := True;
+        if IndexHolds(Db, AFile) then AnyHit := True;
       if AnyHit then Exit(ExpandFileName(AActiveProject));
     end;
     for Db in ADbPaths do
     begin
-      if not DbContainsFile(Db, AFile) then Continue;
+      if not IndexHolds(Db, AFile) then Continue;
       Claimed := False;
       if AHaveManifest then
         for I := 0 to High(AManifest.Sections) do
@@ -590,7 +616,9 @@ begin
         end;
       end;
     end;
-    Result := SoleDprojIn(ExtractFilePath(ExpandFileName(AFile)));
+    var Folder: string := ExtractFilePath(ExpandFileName(AFile));
+    Result := SoleDprojIn(Folder);
+    if GRunFolders <> nil then GRunFolders.AddOrSetValue(LowerCase(Folder), Result);
   except // dl:ok bare-except@86a2 -- REVIEWED 2026-10-26 fail-open by contract: a resolver fault falls back to the pre-C10 profile, never raises
     Result := '';
   end;
@@ -680,6 +708,29 @@ begin
   end;
 end;
 
+class procedure TProjectProfileCache.BeginRun;
+begin
+  GLock.Enter;
+  try
+    if GRunProbes <> nil then Exit;
+    GRunFolders := TDictionary<string, string>.Create;
+    GRunProbes  := TObjectDictionary<string, TDbMembershipProbe>.Create([doOwnsValues]);
+  finally
+    GLock.Leave;
+  end;
+end;
+
+class procedure TProjectProfileCache.EndRun;
+begin
+  GLock.Enter;
+  try
+    FreeAndNil(GRunProbes);
+    FreeAndNil(GRunFolders);
+  finally
+    GLock.Leave;
+  end;
+end;
+
 class function TProjectProfileCache.BuildForFile(const AFile: string): TActiveBuild;
 var
   Key  : string;
@@ -734,6 +785,8 @@ initialization
   GBuilds     := TDictionary<string, TBuildEntry>.Create;
 
 finalization
+  GRunProbes.Free;
+  GRunFolders.Free;
   GBuilds.Free;
   GFileToProj.Free;
   GLock.Free;

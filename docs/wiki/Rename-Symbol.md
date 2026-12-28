@@ -50,6 +50,8 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--apply|--no-ba
 ```
 Two related forms also exist: `--kind param --in <F> --line <L> --col <C> --to <New> [...]` for a routine-local parameter/var rename, and
 `--qname <Foo.TBar.Baz> --to <NewName> [--db PATH] [--dry-run] [--no-backup]`.
+A parameter can be named at its place in the heading (class, record, interface, interface section) as well as in the
+implementation; both headings and the body change together, and an overload with other parameters stays as it is (2.11).
 Without `--apply` (or with `--dry-run`), the run is a preview only. `--plan [--json]` adds what was decided and every refusal, exit 0.
 
 **Include files.** The index records no references inside `{$I}` included
@@ -96,7 +98,8 @@ A symbol declared inside a routine (a local, a parameter, a local constant or ty
 | `low-confidence`, `conflicting-binding` | the resolver's binding of the token is not certain |
 | `for-in-site` | a `for ... in` loop calls the renamed member implicitly (`GetEnumerator`, `MoveNext`, `Current`): the loop has no token to edit (1.61) |
 | `override-of-library`, `implements-unindexed`, `group-name-differs`, `group-uncertain` | the method group cannot be renamed whole |
-| `redeclared-property` | a descendant republishes the property |
+| `redeclared-property` | a descendant declares a property of that name with a type of its own, or `property X;` republishes a property of a class outside the index. A `property X;` of an indexed ancestor is renamed together with it, from either end (2.11) |
+| `linked-object` | the routine is `cdecl`, `stdcall` or `external` in the implementation of a unit with `{$L x.obj}`: the object file calls it by its name (2.11) |
 | `dfm-not-rewritten`, `dfm-name-unbound` | a form may name it and cannot be rewritten: binary, a published property, or a component name under an `inline`, in a list, in a form whose root class is not indexed |
 | `name-in-string` | a string literal in the code is the component's name (`FindComponent('Name')`): a lookup by name the compiler cannot check |
 | `new-name-collides`, `new-name-in-library` | the new name meets a member of the class family, a unit-level symbol, or the library |

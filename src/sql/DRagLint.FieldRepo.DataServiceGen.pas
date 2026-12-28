@@ -90,6 +90,8 @@ type
     /// <summary>Region 9 parameter binding form (--save-form legacy|current); update-orm and
     /// gen-dataservice. Default osfLegacy.</summary>
     SaveForm: TOrmSaveForm;
+    /// <summary>2.11: whether the command line named SaveForm. False: with the public base units the form is osfCurrent.</summary>
+    SaveFormNamed: Boolean;
     /// <summary>2.5: the region 9 timestamp binding routine, '&lt;Unit&gt;.&lt;Routine&gt;' or '&lt;Routine&gt;' (--timestamp-bind;
     /// TOrmGenerator.TimeStampBind); update-orm and gen-dataservice. '' (the default) = the repository setting
     /// timestamp_bind when one is stored (2.5 ORMBINDSETTING25), else the SaveForm line; ORM_TS_BIND_NONE = the SaveForm
@@ -381,7 +383,7 @@ begin
     begin
       TblName:= OrmIdentifier(T);
       { v162 ORMGEN5.2 D1: an untyped column refuses the table; it stays out of both DI lists }
-      if RefuseTypeless(pRepo, T, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, pSkipped) then
+      if RefuseTable(pRepo, T, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, pSkipped) then
         Continue;
       PasText.Clear;
       Gen.GenerateNewServerObject(T, PasText);
@@ -396,9 +398,9 @@ begin
     end;
     if PublicBase then
     begin
-      PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, L, pSkipped);
+      PlanPublicUnits(ORM_PUBLIC_SERVICE_UNITS, [pServerDir] + pSearchDirs, pResolver, L, pSkipped);
       { those of the row classes: gen-orm has written them as a rule }
-      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, L, nil);
+      PlanPublicUnits(ORM_PUBLIC_OBJECT_UNITS, [pServerDir] + pSearchDirs, pResolver, L, nil);
     end
     else
     begin
@@ -674,9 +676,17 @@ begin
   if SameText(pOptions.BeginEnd, ORM_BASE_UNITS_ON) then
     Include(pOptions.Form, ofoBeginEnd);
   { the units of a new project: there is no older form of region 9 to keep, and the current one stores a time stamp without a value
-    as NULL, where the legacy one ends in an error }
-  if ofoPublicBase in pOptions.Form then
+    as NULL, where the legacy one ends in an error. 2.11: a form the command line names stays (WarnOfLegacySave) }
+  if (ofoPublicBase in pOptions.Form) and not pOptions.SaveFormNamed then
     pOptions.SaveForm:= osfCurrent;
+end;
+
+procedure WarnOfLegacySave(const pOptions: TOrmVerbOptions; pSkipped: TStrings);
+begin
+  if (ofoPublicBase in pOptions.Form) and (pOptions.SaveForm = osfLegacy) and MatchText(pOptions.Sub, ['update-orm', 'gen-dataservice']) and
+    ((pOptions.TimeStampBind = '') or SameText(pOptions.TimeStampBind, ORM_TS_BIND_NONE)) then
+    pSkipped.Add('--save-form legacy with --base-units on: WARNING, Save raises an error for a time stamp without a value; ' +
+      '--save-form current stores NULL, or name your own routine with --timestamp-bind');
 end;
 
 { 2.7 ORMBIN27: --save writes the two options the run was given; base units off clears its setting. Base units on keep the binary
@@ -834,6 +844,7 @@ begin
           end;
           if not PlanVerb(Conn, Opts, Tables, Binds, Skipped, Plan, pOut) then
             Exit;
+          WarnOfLegacySave(Opts, Skipped);
           PlanEvents(Conn, Opts, Binds, Plan, Skipped);
           if ofoBeginEnd in Opts.Form then
             Plan:= OrmBeginEndPlan(Plan, SameText(Opts.Sub, 'update-orm'));

@@ -17,7 +17,7 @@ const
 
 /// <summary>Runs the `form-check` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the forms were checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no
-/// index, or no such form; 3 = unknown flag.</returns>
+/// index, or no such form; 3 = unknown flag. The command line makes 2 of the 0 when a form was not read to its end (NameFormGaps).</returns>
 function RunFormCheckVerb: Integer;
 
 implementation
@@ -38,6 +38,7 @@ uses
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
   DRagLint.Report.FormCheckHtml,
+  DRagLint.Report.FormSource,
   DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Report.FormCheck,
   DRagLint.Visual.Simulate;
@@ -228,7 +229,7 @@ begin
   Result:= Default(TArgs);
   Result.Command:= FORM_CHECK_VERB;
   if fcfProject in pArgs.Given then
-    Result.ProjectPath:= ExpandFileName(pArgs.Values[fcfProject]);
+    Result.ProjectPath:= ProjectFileOf(ExpandFileName(pArgs.Values[fcfProject]));
   if fcfDb in pArgs.Given then
     Result.DbPaths:= [ExpandFileName(pArgs.Values[fcfDb])];
   if pArgs.FormFile <> '' then
@@ -281,8 +282,19 @@ begin
   if pForm.Page <> '' then
     Result.AddPair('page', pForm.Page);
   if pWithChange then
-    Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes));
+    Result.AddPair('touched', TJSONBool.Create(pForm.Touched)).AddPair('gone', TextsJson(pForm.Gone)).AddPair('notes', TextsJson(pForm.Notes))
+  else
+    Result.AddPair('not_judged', TextsJson(pForm.NotJudgedAll));
   Result.AddPair('findings', Findings);
+end;
+
+function CountsJson(const pTexts: TFormCheckTexts): TJSONObject;
+begin
+  var Reasons:= TJSONArray.Create;
+  for var Reason in pTexts.Reasons do
+    Reasons.AddElement(TJSONObject.Create.AddPair('why', Reason.Key).AddPair('count', TJSONNumber.Create(Reason.Value)));
+  Result:= TJSONObject.Create.AddPair('measured', TJSONNumber.Create(pTexts.Measured)).AddPair('height_only', TJSONNumber.Create(pTexts.HeightOnly))
+    .AddPair('not_measured', TJSONNumber.Create(pTexts.NotMeasured)).AddPair('reasons', Reasons);
 end;
 
 function ReportJson(const pReport: TFormCheckReport): string;
@@ -292,6 +304,8 @@ begin
     Root.AddPair('schema', SCHEMA).AddPair('db', pReport.DbPath).AddPair('findings', TJSONNumber.Create(pReport.FindingCount));
     if pReport.WhatIf <> nil then
       Root.AddPair('what_if', TextsJson(pReport.WhatIf)).AddPair('new_findings', TJSONNumber.Create(pReport.NewCount));
+    if pReport.WhatIf = nil then
+      Root.AddPair('texts', CountsJson(pReport.Texts));
     var Rules:= TJSONArray.Create;
     Root.AddPair('rules', Rules);
     for var Rule in pReport.Rules do
@@ -300,7 +314,8 @@ begin
     Root.AddPair('forms', Forms);
     for var Form in pReport.Forms do
       Forms.AddElement(FormJson(Form, pReport.WhatIf <> nil));
-    Root.AddPair('not_read', TextsJson(pReport.NotRead)).AddPair('notes', TextsJson(pReport.Notes));
+    AddGapsToJson(Root, pReport.Gaps);
+    Root.AddPair('notes', TextsJson(pReport.Notes));
     Result:= JsonDocText(Root) + sLineBreak;
   finally
     Root.Free;
@@ -320,7 +335,7 @@ begin
   try
     for var Form in pReport.Forms do
     begin
-      if (Form.Findings = nil) and (Form.Gone = nil) then
+      if (Form.Findings = nil) and (Form.Gone = nil) and (Form.NotJudged = nil) then
         Continue;
       Text.AppendFormat('%s (%s)', [Form.Name, Form.Path]).AppendLine;
       for var Finding in Form.Findings do
@@ -330,12 +345,16 @@ begin
         Text.Append('  gone: ').AppendLine(Gone);
       for var Note in Form.Notes do
         Text.Append('  note: ').AppendLine(Note);
+      for var Line in Form.NotJudged do
+        Text.Append('  not judged: ').AppendLine(Line);
       Text.AppendLine;
     end;
-    for var Path in pReport.NotRead do
-      Text.Append('could not be read: ').AppendLine(Path);
+    for var Gap in pReport.Gaps do
+      Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Note in pReport.Notes do
       Text.Append('note: ').AppendLine(Note);
+    if pReport.Texts.InWords <> '' then
+      Text.AppendLine(pReport.Texts.InWords);
     Text.AppendLine(SummaryLine(pReport));
     Result:= Text.ToString;
   finally
@@ -402,7 +421,8 @@ begin
   if Result.LibStore = nil then
   begin
     pWarning:= Why + ': the classes of the controls are not known, so the check says less';
-    Writeln(ErrOutput, Format('WARNING: %s: %s', [FORM_CHECK_VERB, pWarning]));
+    var Hint:= if Result.LibraryDb = '' then MissingLibraryHint(pShared) else '';
+    Writeln(ErrOutput, Format('WARNING: %s: %s', [FORM_CHECK_VERB, pWarning]) + (if Hint = '' then '' else '. ' + Hint));
   end;
 end;
 

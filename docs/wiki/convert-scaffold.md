@@ -16,8 +16,21 @@ default `dfm` (published properties only) or `pas` (published + public,
 including public fields). A target with `is_writable=false` is never
 auto-linked on either surface. `--db PATH` is required and may be repeated.
 
-For form files the generated rules stop at `Parent`, `HostDockSite`, `Canvas` and `ActionLink`, because a form file sets
-nothing below them. `--all-paths` lists those paths too (this was the default before 2.11), and `--surface pas` always does.
+For form files the generated rules hold only what a form file can set. They list nothing below
+
+- a property that is not published, such as `Parent`, `Canvas` or the `Controller` of a grid;
+- a property that refers to another component, such as `PopupMenu`, `Images` or `Action`: the form file holds only its name there. A
+  component that is a part of its owner, such as the `EditLabel` of a labeled edit, is listed with its properties.
+
+`--all-paths` lists everything (this was the default before 2.11), and `--surface pas` always does.
+
+Notes at the top of the rules say what is missing:
+| Note | Meaning |
+|---|---|
+| `#note not listed: what is below Action, Images, ...` | these properties refer to other components |
+| `#note not listed: what is below properties that are not published` | as above |
+| `#note not listed: paths longer than 6 names` | `--depth` stopped the list; the note names the next value |
+| `... with depth 5 there are more than 20000 paths` | such a file cannot be reviewed, so the default depth was lowered; the note names the `--depth` that lists them all the same |
 
 ## Only what your project uses
 ```

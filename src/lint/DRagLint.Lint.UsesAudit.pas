@@ -168,6 +168,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CreditsItsUnit(const ASym: TSymbol): Boolean;
+    function EditedSinceIndexed(AFileId: Int64; const ASourcePath: string): Boolean;
   public
     /// <summary>Builds the stem-to-file map from the store.</summary>
     /// <param name="AStore">An open store; must not be nil.</param>
@@ -234,7 +235,8 @@ type
     /// <summary>The audit verdicts for one indexed file, in uses-clause order.</summary>
     /// <param name="AFileId">files.id of the unit to audit.</param>
     /// <param name="AFallbackPath">Source path to read when the stored path no longer exists.</param>
-    /// <returns>One row per entry that is unused or movable; empty when none.</returns>
+    /// <returns>One row per entry that is unused or movable; empty when none. No entry is called movable when the file was edited since
+    /// it was indexed.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
@@ -255,7 +257,8 @@ implementation
 
 uses
   System.StrUtils,
-  DRagLint.Core.Encoding;
+  DRagLint.Core.Encoding,
+  DRagLint.Core.FileTime;
 
 const
   SYM_CACHE_MAX = 1_000_000;  { rows SymbolById keeps before it starts over. 2.10 R6: only the fields this unit reads are kept, so more fit;
@@ -421,6 +424,17 @@ begin
   FNameCache.AddOrSetValue(AName, Result);
 end;
 
+{ 2.11 CENSUS311: the references carry the lines of the indexed text and the line of implementation is read from the file; after an
+  edit the two do not fit, and an entry the interface needs was called movable. An equal text under a new time is no edit. }
+function TUsesAuditor.EditedSinceIndexed(AFileId: Int64; const ASourcePath: string): Boolean;
+var
+  Written: Int64;
+begin
+  if TryGetFileMTimeUnix(ASourcePath, Written) and (Written = FStore.GetFileMTime(AFileId)) then Exit(False);
+  Result:= not FStore.FileShaMatches(FStore.GetFilePath(AFileId),
+    SourceSha256(ASourcePath, SourceStampOf(ASourcePath), TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(ASourcePath))));
+end;
+
 function TUsesAuditor.Audit(AFileId: Int64; const AFallbackPath: string): TArray<TUsesAuditRow>;
 var
   ThisStem: string                    ;
@@ -435,8 +449,10 @@ var
   UnitStem: string                    ;
   Row     : TUsesAuditRow             ;
   i       : Integer                   ;
+  Edited  : Boolean                   ;
 begin
   Result:= nil;
+  Edited:= False;
   ThisStem:= StemOf(FStore.GetFilePath(AFileId));
   RefIntf:= TDictionary<string, Boolean>.Create;
   RefImpl:= TDictionary<string, Boolean>.Create;
@@ -447,6 +463,7 @@ begin
     if not FileExists(SrcPath) then SrcPath:= AFallbackPath;
     if FileExists(SrcPath) and CanReadSource(SrcPath) then
     begin
+      Edited:= EditedSinceIndexed(AFileId, SrcPath);
       Lines:= TStringList.Create;
       try
         TSourceFile.LoadLines(Lines, SrcPath);
@@ -478,7 +495,7 @@ begin
 
       Row:= Default(TUsesAuditRow);
       if (not RefIntf.ContainsKey(UnitStem)) and (not RefImpl.ContainsKey(UnitStem)) then Row.Verdict:= USES_VERDICT_UNUSED
-      else if (Uo.Section = uusInterface) and (not RefIntf.ContainsKey(UnitStem)) then Row.Verdict:= USES_VERDICT_MOVE
+      else if (Uo.Section = uusInterface) and not Edited and (not RefIntf.ContainsKey(UnitStem)) then Row.Verdict:= USES_VERDICT_MOVE
       else Continue;
       Row.UnitName := Uo.UnitName;
       Row.Section  := Uo.Section;

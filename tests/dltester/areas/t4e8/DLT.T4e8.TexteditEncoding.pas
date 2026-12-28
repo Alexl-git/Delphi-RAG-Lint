@@ -38,7 +38,7 @@ type
 implementation
 
 uses
-  System.SysUtils,
+  System.RegularExpressions, System.SysUtils,
   System.IOUtils,
   DLT.Process,
   DLT.Paths,
@@ -62,6 +62,7 @@ const
   C_S2 = 'S2 stamp on LF-only: header lines end in LF';
   C_S3 = 'S3 CONTROL stamp on ANSI+CRLF: header + original bytes';
   C_S4 = 'S4 stamp on UTF-8 without BOM: header + original bytes, no BOM';
+  ONE_LINE = ' interface implementation function F(A: Integer): Integer; begin Result:= A * 4711; end;'; { allow wants a finding on line 1 }
   C_A1 = 'A1 allow --apply line 1 of UTF-8+BOM: exit 0, BOM kept, only line 1 changed, non-ASCII line intact';
   C_A2 = 'A2 CONTROL allow --apply on ANSI+CRLF: only the target line changed';
 
@@ -123,7 +124,7 @@ begin
   else
     Txt:= pLatin1.GetString(B);
   var Nl: Integer:= Txt.IndexOf(CRLF);
-  Ok:= Ok and (Nl > 0) and C4Rx(Txt.Substring(0, Nl), '^unit ' + pName + ';\s+// dl:ok magic-literal@[0-9a-f]+$') and
+  Ok:= Ok and (Nl > 0) and C4Rx(Txt.Substring(0, Nl), '^unit ' + pName + ';' + TRegEx.Escape(ONE_LINE) + '\s+// dl:ok magic-literal@[0-9a-f]+$') and
     (Txt.Substring(Nl + 2) = pBody);
   pRec.Add(pId, Ok, 'exit=' + R.ExitCode.ToString + '; ' + TT4e8.OneLine(R.Both) + '; ' + Show(B));
 end;
@@ -156,9 +157,9 @@ begin
     pLatin1.GetBytes(Hdr0 + #13#10 + Hdr1 + #13#10'unit u;'#13#10'// caf' + E9 + #13#10));
   Cmp(pRec, C_S4, RunHarness(pFx, pHarness, 'stamp', 's4.pas', pUtf8.GetBytes('unit u;'#13#10'// caf' + E9 + ' ' + Aa + ' ' + Zh + #13#10)),
     pUtf8.GetBytes(Hdr0 + #13#10 + Hdr1 + #13#10'unit u;'#13#10'// caf' + E9 + ' ' + Aa + ' ' + Zh + #13#10));
-  var Body: string:= 'interface'#13#10'// caf' + E9 + ' ' + Zh + #13#10'implementation'#13#10'end.'#13#10;
-  Allow(pRec, pFx, 'uA1', C_A1, Bom('unit uA1;'#13#10 + Body), True, Body, pLatin1);
-  var Orig: string:= 'unit uA2;'#13#10'interface'#13#10'// caf' + E9 + #13#10'implementation'#13#10'end.'#13#10;
+  var Body: string:= '// caf' + E9 + ' ' + Zh + #13#10'end.'#13#10;
+  Allow(pRec, pFx, 'uA1', C_A1, Bom('unit uA1;' + ONE_LINE + #13#10 + Body), True, Body, pLatin1);
+  var Orig: string:= 'unit uA2;' + ONE_LINE + #13#10'// caf' + E9 + #13#10'end.'#13#10;
   Allow(pRec, pFx, 'uA2', C_A2, pLatin1.GetBytes(Orig), False, Orig.Substring(Orig.IndexOf(CRLF) + 2), pLatin1);
 end;
 

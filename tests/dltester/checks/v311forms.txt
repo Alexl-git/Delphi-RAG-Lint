@@ -1,0 +1,150 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV311FieldsTest.Said
+	.ColumnNotVisible
+	.ColumnWithoutWidth
+	.EditIsHighEnough
+	.EditTakesItsHeight
+	.EditWithoutBorder
+	.FieldChangedInCode
+	.FieldFitsByItself
+	.FieldGood
+	.FieldLow
+	.LowEdit
+	.NoTitles
+	.PictureCut
+	.PictureFits
+	.PictureOnTop
+	.SpeedButton
+	.SpeedButtonFits
+	.Title
+	.TitleFits
+	.TitleWithItsOwnFont
+	.TwoPicturesInOne
+TDLTV311FieldsTest.SmallestCutIsAnOption
+TDLTV311FieldsTest.SmallestOverlapIsAnOption
+TDLTV311FieldsTest.TitleHasTheLineOfItsColumn
+TDLTV311FieldsTest.TitlesFollowTheNewFont
+TDLTV311FieldsTest.WhatIsNotJudgedIsNamed
+TDLTV311FilesTest.ColoursWriteOnlyWholeForms
+@TDLTV311FilesTest.EveryWayToStoreIsRead
+	.Ansi
+	.Delphi5
+	.Resource
+	.Stream
+	.Utf16
+	.Utf16Big
+	.Utf16NoMark
+	.Utf8
+	.Utf8Mark
+TDLTV311FilesTest.FontReplaceRefusesUtf16
+@TDLTV311FilesTest.GapsAreNamed
+	.Check
+	.Colours
+	.LintAll
+	.Realign
+	.Replace
+	.Report
+@TDLTV311FilesTest.OnlyTheFormAskedFor
+	.Check
+	.Colours
+	.Realign
+TDLTV311FilesTest.OwnPlaceOfPages
+TDLTV311FilesTest.RealignSaysWhatItCounts
+TDLTV311FilesTest.RealignWritesOnlyWholeForms
+@TDLTV311FilesTest.SoundFormsNameNothing
+	.Check
+	.Colours
+	.LintAll
+	.Realign
+	.Replace
+	.Report
+@TDLTV311HiddenTest.AHiddenNamesakeChangesNothing
+	.BareScopedValue
+	.DefaultOfOverride
+	.LeakOfClass
+	.LeakOfNothingHeld
+	.LeakOfThread
+	.LimitInLoop
+	.MethodHiddenByHelper
+	.ParamNeverWritten
+	.ParameterOfInterface
+	.RecordMethod
+	.RegisteredClass
+	.UnassignedProved
+	.WriteThroughClass
+TDLTV311HiddenTest.ClassNameOfALibraryClass
+TDLTV311HiddenTest.TheClassOfAFormFile
+@TDLTV311LayoutTest.FontOfADevExpressControl
+	.Controller
+	.ControllerWithoutFont
+	.Default
+	.DefaultAndController
+	.DefaultAndEmptyController
+	.DefaultAndOwn
+	.DefaultWithoutParentFont
+	.NoParentFont
+	.Own
+	.OwnAndController
+	.Parent
+TDLTV311LayoutTest.FrameOfAnotherSize
+TDLTV311LayoutTest.HeirOfAnotherSize
+TDLTV311LayoutTest.PageOfAnHeir
+TDLTV311LayoutTest.PagesAsTheVcl
+TDLTV311LayoutTest.SeveralRowsAreNotKnown
+TDLTV311RecallTest.EqualPairsAreAllReported
+TDLTV311RecallTest.JsonNamesThemAll
+@TDLTV311RecallTest.Said
+	.ClearDataOverALabel
+	.CodeFillsTheEdit
+	.CodeHidesTheEdit
+	.CodeSetsTheSize
+	.CodeSetsTheText
+	.CodeSetsTheTextAndItFits
+	.DataBesideAButton
+	.DataOverALabel
+	.DataUnderAButton
+	.DeepOverlap
+	.FixedText
+	.HandedToARoutine
+	.LettersBelowTheLine
+	.NameAsCaption
+	.NothingAboutTheWidth
+	.Number
+	.NumberLosesOnlyEmptyRows
+TDLTV311RecallTest.TextsAreCounted
+@TDLTV311RecallTest.Why
+	.Deep
+	.Handed
+	.Hidden
+	.Size
+@TDLTV311ScaleTest.ThePageFitsAtEveryScale
+	.Fonts
+	.FormCheck
+	.Realign
+TDLTV311WindowTest.DistanceIsAnOption
+TDLTV311WindowTest.RealignEnlargesTheWindow
+TDLTV311WindowTest.RealignRefusesALimit
+TDLTV311WindowTest.RoomAsTheVcl
+@TDLTV311WindowTest.Said
+	.ClientSize
+	.DrawnToday
+	.Edit
+	.Enough
+	.InPage
+	.InPanel
+	.Maximised
+	.Menu
+	.MenuWithoutItem
+	.Moved
+	.Near
+	.NotFollowing
+	.OldFile
+	.OldFileSays
+	.OldTied
+	.OtherDesignSize
+	.Range
+	.Scrolls
+	.SizedByCode
+	.TiedInPage
+	.TiedScrolls

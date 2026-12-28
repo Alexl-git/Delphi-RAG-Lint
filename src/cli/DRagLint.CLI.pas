@@ -222,7 +222,7 @@ const
     (Name: 'DRAGLINT_INDEX_TEST_FAIL_FILE';           Purpose: 'test hook: index fails on the named file'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_FAIL';         Purpose: 'test hook: an index extraction worker fails on the file with this leaf name'),
     (Name: 'DRAGLINT_INDEX_TEST_WORKER_JITTER';       Purpose: 'test hook: index extraction workers wait up to this many ms per file (0 = off), so they finish out of walk order'),
-    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers); more than 1 makes the resolve pass slower'),
+    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers); the resolve pass stays on one thread'),
     (Name: 'DRAGLINT_INDIRECT_LOG';                   Purpose: 'index: 1 prints the indirect-call edges counters line to stdout'),
     (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch: unset or v2 = layout v2 (the default since 2.1: manifest in %APPDATA%\drag-lint, logs and library in %LOCALAPPDATA%\drag-lint); v1 or any other value = the flat layout beside the exe'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
@@ -637,15 +637,15 @@ begin
       V:= J.GetValue('db');
       if (V <> nil) and (V.Value <> '') then
       begin
-        AArgs.DbPath      := V.Value;
-        AArgs.DbPaths     := [V.Value];
+        AArgs.DbPath      := NativePath(V.Value);
+        AArgs.DbPaths     := [AArgs.DbPath];
         AArgs.DbFromConfig:= True;
         AArgs.DbConfigFile:= Candidate;
       end;
       V:= J.GetValue('project');
       if (V <> nil) and (V.Value <> '') then
       begin
-        AArgs.ProjectPath      := V.Value;
+        AArgs.ProjectPath      := NativePath(V.Value);
         AArgs.ProjectFromConfig:= True;
       end;
       V:= J.GetValue('path');
@@ -1006,15 +1006,15 @@ begin
         Result.DbFromConfig:= False;
         Result.DbConfigFile:= '';
       end;
-      if Length(Result.DbPaths) = 0 then Result.DbPath:= ParamStr(i);
+      if Length(Result.DbPaths) = 0 then Result.DbPath:= NativePath(ParamStr(i));
       SetLength(Result.DbPaths, Length(Result.DbPaths) + 1);
-      Result.DbPaths[High(Result.DbPaths)]:= ParamStr(i);
+      Result.DbPaths[High(Result.DbPaths)]:= NativePath(ParamStr(i));
     end
     else if (A = '--library-db') and (i < ParamCount) then
     begin
       Inc(i);
       SetLength(Result.LibraryDbs, Length(Result.LibraryDbs) + 1);
-      Result.LibraryDbs[High(Result.LibraryDbs)]:= ParamStr(i);
+      Result.LibraryDbs[High(Result.LibraryDbs)]:= NativePath(ParamStr(i));
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end  // dl:ok multiple-statements-per-line@09d8 -- REVIEWED 2026-12-25 INT28: one line per option, as the options around it
     else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
@@ -1066,7 +1066,7 @@ begin
       Inc(i);
       Result.UsagesGroup:= ParamStr(i);
     end
-    else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ParamStr(i); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7a94 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
+    else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ProjectFileOf(NativePath(ParamStr(i))); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7e06 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
     else if (A = '--rules-dir') and (i < ParamCount) then begin Inc(i); Result.RulesDir:= ParamStr(i); end
     else if (A = '--category') and (i < ParamCount) then begin Inc(i); Result.RuleCategory:= ParamStr(i); end
     else if (A = '--standard') and (i < ParamCount) then begin Inc(i); Result.RuleStandard:= ParamStr(i); end
@@ -2338,12 +2338,15 @@ begin
   Result:= True;
   Tok:= Trim(AArgs.TargetCompiler);
   var Explicit: Boolean:= Tok <> '';
-  if (Tok = '') and SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') then Tok:= TARGET_COMPILER_AUTO;
+  { a .dpr / .dpk with a .dproj beside it is built as that .dproj says; without this one index was stamped with two versions in turn,
+    and every change of the file named re-read the whole project }
+  var Project: string:= IndexBuildRoot(AArgs.ProjectPath);
+  if (Tok = '') and SameText(ExtractFileExt(Project), '.dproj') then Tok:= TARGET_COMPILER_AUTO;
   if Tok = '' then Exit;
-  if ResolveTargetCompiler(Tok, '', '', AArgs.ProjectPath, V, Err) then
+  if ResolveTargetCompiler(Tok, '', '', Project, V, Err) then
   begin
     SetTargetCompilerVersion(V);
-    NoteLegacyCompilerAssumption(Tok, AArgs.ProjectPath);
+    NoteLegacyCompilerAssumption(Tok, Project);
   end
   else if Explicit and not SameText(Tok, TARGET_COMPILER_AUTO) then { an unmappable "auto" stays silent: index --all resolves it per section }
   begin
@@ -2412,7 +2415,7 @@ type
     the quick lane of `lsp --proxy` parses other files while the slow one lints. }
   TLintThreadSource = class(TInterfacedObject)
   strict private
-    FSource: IPPUnitSource; { the thread's reference is weak }  // dl:ok field-could-be-local@5b87 -- REVIEWED 2026-12-27 R2: the field keeps the source alive until the scope ends
+    FSource: IPPUnitSource; { keeps the source alive until the scope ends: the thread's reference is weak }
   public
     constructor Create(const pSource: IPPUnitSource);
     destructor Destroy; override;

@@ -11,7 +11,8 @@ const
   SEED_TEXT = 'constant seed';
   SEED_EXPR = 3 * 7;
 
-procedure Seed(lRng: TRandomStream; lGen: TSecureRandom; const pEntropy: TBytes; pSeed: Int64; var Opts: TVerifyOptions; var pOptions: TSampleOptions);
+procedure Seed(lRng: TRandomStream; lGen: TSecureRandom; const pEntropy: TBytes; pSeed: Int64; var Opts: TVerifyOptions; var pOptions: TSampleOptions;
+  pReplicas: TReplicaSet; pPlant: TPlant; pSource: TkbmRandomPCG);
 begin
   RAND_seed(PAnsiChar('0123456789abcdef'), 16);  {FIRE}
   RAND_add(PAnsiChar('fixed'), 5, 5.0);  {FIRE}
@@ -34,6 +35,17 @@ begin
   Opts.Seed := FIXED_SEED;
   Opts.Seed := 7;
   pOptions.Seed := FIXED_SEED;
+  { 2.11: a seed that is no start value of a random generator }
+  pReplicas.AddSeed('localhost:27017');
+  pPlant.Seed := 5;
+  pPlant.Seed := FIXED_SEED;
+  pPlant.SetSeed(FIXED_SEED);
+  FState.Seed := 0;
+  { the name says it where the type does not, and the type where the name does not }
+  FRandom.Seed := 1;  {FIRE}
+  FRandom.SetSeed(FIXED_SEED);  {FIRE}
+  pSource.Seed := 1;  {FIRE}
+  pSource.Seed := FIXED_SEED;  {FIRE}
 end;
 
 end.
