@@ -76,7 +76,8 @@ uses
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
   DRagLint.Visual.Simulate,
-  DRagLint.Visual.TextPlace;
+  DRagLint.Visual.TextPlace,
+  DRagLint.Visual.WindowSize;
 
 const
   UNIT_EXTENSION = '.pas';
@@ -471,17 +472,20 @@ end;
 { The largest place of a control whose file stores everything but the height, as many edits with AutoSize do: down to the end of the parent.
   An edit whose AutoSize gives the height ends after EDIT_HEIGHT unless it has a large font of its own.
   Known, with Why set. What fits beside this box fits beside the control. }
-function AtMost(const pObj: TVisualObject; const pWhy: string): TVisualRect;
+function AtMost(const pForm: TVisualForm; const pObj: TVisualObject; const pWhy: string): TVisualRect;
 begin
   Result:= TVisualRect.NotKnown(pWhy);
-  if (pObj.Parent = nil) or not pObj.Parent.Client.Known or not SameText(pObj.Align, 'alNone') or pObj.Has('Height') then
+  if pObj.Parent = nil then
+    Exit;
+  var Room:= if pObj.Parent = pForm.Root then RoomForRepair(pForm) else pObj.Parent.Client;
+  if not Room.Known or not SameText(pObj.Align, 'alNone') or pObj.Has('Height') then
     Exit;
   var Left:= pObj.Number('Left');
   var Top:= pObj.Number('Top');
   var Width:= pObj.Number('Width');
   if not (Left.Known and Top.Known and Width.Known) then
     Exit;
-  var Bottom:= Max(Top.Value + 1, pObj.Parent.Client.Rect.Bottom);
+  var Bottom:= Max(Top.Value + 1, Room.Rect.Bottom);
   if (pObj.Facts.Role = vrEdit) and (pObj.Flag('AutoSize') = vaYes) and not pObj.Has('Font.Height') and not pObj.Has('Style.Font.Height') then
     Bottom:= Min(Bottom, Top.Value + EDIT_HEIGHT);
   Result:= TVisualRect.Make(TRect.Create(Left.Value, Top.Value, Left.Value + Width.Value, Bottom));
@@ -492,7 +496,7 @@ function THost.PlaceOf(const pForm: TVisualForm; const pObj: TVisualObject): TVi
 begin
   Result:= pObj.Bounds;
   if not Result.Known then
-    Result:= AtMost(pObj, Result.Why);
+    Result:= AtMost(pForm, pObj, Result.Why);
   if (pObj.Facts.Role not in [vrLabel, vrStaticText, vrCheck]) or (pObj.Flag('AutoSize') <> vaYes) or not SameText(pObj.Align, 'alNone') then
     Exit;
   var Place:= FRun.PlaceOf(pForm, pObj);

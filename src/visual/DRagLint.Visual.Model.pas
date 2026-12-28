@@ -210,6 +210,7 @@ type
     FAnchors: TVisualAnchors;
     FScrolls: Boolean;
     FIncomplete: Boolean;
+    FCaptionStays: Boolean;
     FGrowsWide, FGrowsHigh, FOnActivePage: TVisualAnswer;
   private
     function IndexOfProp(const pName: string): Integer;
@@ -265,6 +266,9 @@ type
     /// <returns>False for the object itself.</returns>
     function IsInside(const pOuter: TVisualObject): Boolean;
 
+    /// <summary>Does the user see the caption of the file, although it looks like a place holder? Set by whoever knows that no code gives the control
+    /// another one, or that this text is one the code gives it.</summary>
+    property CaptionStays: Boolean read FCaptionStays write FCaptionStays;
     /// <summary>The component name.</summary>
     property ObjName: string read FObjName;
     /// <summary>The class as written in the form file.</summary>

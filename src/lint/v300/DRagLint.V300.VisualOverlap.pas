@@ -96,6 +96,7 @@ uses
   DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
+  DRagLint.V312.ShownByCode,
   DRagLint.Visual.ClassFacts;
 
 const
@@ -161,6 +162,8 @@ type
     Maybe: string;
     { the drawn lines of a bevel }
     Lines: TArray<TRect>;
+    { where code gives it this text; '' = the form file does }
+    Source: string;
     function IsLabel: Boolean;
     { covers what lies below it }
     function IsBox: Boolean;
@@ -195,6 +198,7 @@ type
     { looks for the places about which code or an unknown text or class decides, and for no others }
     FPossible: Boolean;
     FWhy: string; { the reason the last call of Judged found }
+    FAsShown: TItem; { a text the last call of Judged found in the code: what the user sees of one of the two; Obj = nil: there is none }
     procedure CheckForm(const pForm: TVisualForm);
     function Wants(const pRule: string): Boolean;
     function PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
@@ -207,6 +211,7 @@ type
     function ItemsOf(const pForm: TVisualForm; const pParent: TVisualObject): TArray<TItem>;
     function ItemOf(const pForm: TVisualForm; const pObj: TVisualObject): TItem;
     function Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean;
+    function ByTextsInCode(const pForm: TVisualForm; const pText, pOther: TItem; pOfText: Boolean): TSeenTogether;
     function LabelCause(const pForm: TVisualForm; const pLabel, pOther: TItem): string;
     function StripCause(const pForm: TVisualForm; const pA, pB: TItem): string;
     function LineHeightGain(const pForm: TVisualForm; const pItem: TItem): Integer;
@@ -530,19 +535,34 @@ end;
 
 { Asked about two controls that overlap. When code decides whether they do, that is said, and there is no finding. While the possible places are looked for
   the answer is the other way round. }
-function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean;
+function TCheck.Judged(const pForm: TVisualForm; const pA, pB: TItem; const pRule: string): Boolean; // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 FORMS312: one guard for each thing that decides
 begin
   FWhy:= '';
+  FAsShown:= Default(TItem);
   Result:= not AreDocked(pA, pB) and (PlacedHere(pForm, pA.Obj) or PlacedHere(pForm, pB.Obj));
   if not Result then
     Exit;
+  var Settled: TCodeChanges:= [];
+  if (ccShown in FRun.ChangesInCode(pForm, pA.Obj, [ccShown])) or (ccShown in FRun.ChangesInCode(pForm, pB.Obj, [ccShown])) then
+    case FRun.SeenTogether(pForm, pA.Obj, pB.Obj) of
+      stNever: Exit(False);
+      stTogether:
+        if pRule <> RULE_SAME_PLACE then { there it lies on the other one on purpose }
+          Include(Settled, ccShown);
+    end;
   for var Item in [pA, pB] do
   begin
     FWhy:= Item.Maybe;
     if FWhy <> '' then
       Exit(True);
     var ByText: Boolean:= Item.IsLabel or (Item.Obj.Facts.Role = vrCheck) or (pRule = RULE_SAME_PLACE);
-    var Why:= TVisualRun.InWords(FRun.ChangesInCode(pForm, Item.Obj, if ByText then TEXT_MOVES else MOVES));
+    var Changes:= FRun.ChangesInCode(pForm, Item.Obj, if ByText then TEXT_MOVES else MOVES) - Settled;
+    if (Changes = [ccText]) and (pRule = RULE_LABEL_OVERLAP) then
+      case ByTextsInCode(pForm, pA, pB, Item.Obj = pA.Obj) of
+        stNever: Exit(False);
+        stTogether: Changes:= [];
+      end;
+    var Why:= TVisualRun.InWords(Changes);
     if Why = '' then
       Continue;
     if FPossible then
@@ -609,7 +629,7 @@ begin
     Exit;
   if pObj.Text('Caption') = '' then
     Exit;
-  if not IsFixedText(pObj.Text('Caption')) then
+  if not pObj.CaptionStays and not IsFixedText(pObj.Text('Caption')) then
   begin
     if not FPossible then
       Exit;
@@ -755,6 +775,53 @@ begin
   Result:= SharesText(pText.Ink, pOther.Target) and not SamePlace(pText.Ink, pOther.Target);
 end;
 
+{ The texts the program gives one of the two: do they meet the other control? stTogether: the shortest form of one does. stNever: all are known and none does. }
+function TCheck.ByTextsInCode(const pForm: TVisualForm; const pText, pOther: TItem; pOfText: Boolean): TSeenTogether;
+begin
+  Result:= stNotKnown;
+  var Obj:= if pOfText then pText.Obj else pOther.Obj;
+  if ccText in FRun.ChangesInCode(pForm, if pOfText then pOther.Obj else pText.Obj, [ccText]) then
+    Exit;
+  var Texts: TArray<TShownText>;
+  var IsWhole:= FRun.TextsInCode(pForm, Obj, Texts);
+  if Texts = nil then
+    Exit;
+  var Item: TItem;
+  var Meets:= False;
+  var Read: TProc:=
+    procedure
+    begin
+      Item:= ItemOf(pForm, Obj);
+      var Upper:= if pOfText then pOther else Item;
+      var Lower:= if pOfText then Item else pText;
+      Meets:= Item.HasText and (if Upper.Lines <> nil then not LineThrough(Upper, Lower).IsEmpty else Covers(Upper, Lower, FPossible));
+    end;
+  for var Text in Texts do
+  begin
+    if Text.Least.Trim = '' then
+      Continue;
+    TVisualRun.WithCaption(Obj, Text.Least, Read);
+    if not Meets then
+      Continue;
+    FAsShown:= Item;
+    FAsShown.Source:= Format(' The text is set in line %d of %s.', [Text.Line, ExtractFileName(Text.FilePath)]);
+    Exit(stTogether);
+  end;
+  if not IsWhole then
+    Exit;
+  for var Text in Texts do
+  begin
+    if not Text.IsKnown then
+      Exit;
+    if Text.Usual.Trim = '' then
+      Continue;
+    TVisualRun.WithCaption(Obj, Text.Usual, Read);
+    if Meets or not Item.HasText then
+      Exit;
+  end;
+  Result:= stNever;
+end;
+
 { Every text with every control above it, in the order of the texts. }
 function TCheck.PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
 begin
@@ -769,8 +836,8 @@ begin
       if not IsMet or not Judged(pForm, Text, Other, RULE_LABEL_OVERLAP) then
         Continue;
       var Pair: TTextPair;
-      Pair.Text:= Text;
-      Pair.Other:= Other;
+      Pair.Text:= if FAsShown.Obj = Text.Obj then FAsShown else Text;
+      Pair.Other:= if FAsShown.Obj = Other.Obj then FAsShown else Other;
       Pair.Why:= FWhy;
       Result:= Result + [Pair];
     end;
@@ -789,10 +856,11 @@ begin
     var Count:= 1;
     while (I + Count <= High(Pairs)) and (Pairs[I + Count].Text.Obj = First.Text.Obj) do
       Inc(Count);
-    var Cause:= LabelCause(pForm, First.Text, First.Other);
+    var Source:= First.Text.Source + First.Other.Source;
+    var Cause:= if Source <> '' then CAUSE_LENGTH else LabelCause(pForm, First.Text, First.Other);
     if (Cause = CAUSE_PLACE) and First.Other.HasText then
       Cause:= LabelCause(pForm, First.Other, First.Text);
-    Add(RULE_LABEL_OVERLAP, HINT, pForm, First.Text, First.Other, Format('%s: %s%s. Cause: %s.', [Named(First.Text), OverlapText(First), MoreText(Count), Cause]), First.Why);
+    Add(RULE_LABEL_OVERLAP, HINT, pForm, First.Text, First.Other, Format('%s: %s%s. Cause: %s.%s', [Named(First.Text), OverlapText(First), MoreText(Count), Cause, Source]), First.Why);
   end;
 end;
 { ---------- dfm-control-overlap ---------- }

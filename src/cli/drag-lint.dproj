@@ -1017,6 +1017,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.ControlRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.UiRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.StyleRule.pas"/>
+        <DCCReference Include="..\lint\v312\DRagLint.V312.ShownByCode.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageText.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.MessageRules.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.CaptionRules.pas"/>

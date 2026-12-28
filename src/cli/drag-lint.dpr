@@ -715,6 +715,7 @@ uses
   DRagLint.V311.ControlRules in '..\lint\v311\DRagLint.V311.ControlRules.pas',
   DRagLint.V311.UiRules in '..\lint\v311\DRagLint.V311.UiRules.pas',
   DRagLint.V311.StyleRule in '..\lint\v311\DRagLint.V311.StyleRule.pas',
+  DRagLint.V312.ShownByCode in '..\lint\v312\DRagLint.V312.ShownByCode.pas',
   DRagLint.V311.MessageText in '..\lint\v311\DRagLint.V311.MessageText.pas',
   DRagLint.V311.MessageRules in '..\lint\v311\DRagLint.V311.MessageRules.pas',
   DRagLint.V311.CaptionRules in '..\lint\v311\DRagLint.V311.CaptionRules.pas',

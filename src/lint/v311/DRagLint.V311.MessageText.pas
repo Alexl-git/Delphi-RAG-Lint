@@ -50,6 +50,11 @@ type
 /// <returns>The arguments as written, without blanks around; nil when there is no opening bracket or no closing one.</returns>
 function CallArguments(const pText: string): TArray<string>;
 
+/// <summary>The parts of `'a' + B + 'c'` outside brackets.</summary>
+/// <param name="pExpression">The expression, without comments.</param>
+/// <returns>The parts in order, each without blanks around it.</returns>
+function PartsOf(const pExpression: string): TArray<string>;
+
 implementation
 
 uses
@@ -123,7 +128,6 @@ begin
   Result:= nil;
 end;
 
-{ The parts of `'a' + B + 'c'` outside brackets. }
 function PartsOf(const pExpression: string): TArray<string>;
 begin
   Result:= nil;

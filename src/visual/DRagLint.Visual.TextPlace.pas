@@ -327,7 +327,7 @@ begin
   Result:= '';
   if pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup] then
     Result:= 'the text of ' + pObj.ClsName + ' is not looked at'
-  else if not pGuess and IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
+  else if not pGuess and not pObj.CaptionStays and IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
     Result:= 'the caption is a place holder, the text at run time is not known'
   else if not pObj.Facts.TextPaddingKnown and not (pGuess and (pObj.Facts.Role = vrLabel)) then
     Result:= 'the distance between border and text of ' + pObj.ClsName + ' is not known'

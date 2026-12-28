@@ -1,0 +1,237 @@
+unit DLT.V312forms.Decided;
+
+/// <summary>Form Check reads in the code what the user sees: which text a label gets, and whether two controls are visible at the same time.
+/// A place is then a finding or none; it stays a possible one only when the code does not tell.</summary>
+/// <remarks>The form and its unit are written by the test. Every label is of Tahoma 8. Category v312forms.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>One form, one control for every way of the code.</summary>
+  [TestFixture]
+  [Category('v312forms')]
+  TDLTV312DecidedTest = class
+  strict private
+    FWork: string;
+    FFound: string;
+    FPossible: string;
+  public
+    /// <summary>Writes the project, indexes it and asks form-check once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Removes the work folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>What Form Check says about a control: found, possible or none, and a part of the message.</summary>
+    [Test]
+    [TestCase('NumberFits', 'lblFits|none|', '|')]
+    [TestCase('NumberNeverFits', 'lblTiny|found|The text is set in line', '|')]
+    [TestCase('NumberMayFit', 'lblThree|possible|', '|')]
+    [TestCase('AllTextsFit', 'lblUnit|none|', '|')]
+    [TestCase('OneTextTooLong', 'lblLong|found|''A long text of the program''', '|')]
+    [TestCase('ConstantTooLong', 'lblConst|found|''The name of the customer''', '|')]
+    [TestCase('PartNotKnown', 'lblPlan|found|it is longer still', '|')]
+    [TestCase('TextNotKnown', 'lblOpen|possible|', '|')]
+    [TestCase('FloatFits', 'lblFloat|none|', '|')]
+    [TestCase('TextOfAnOtherControl', 'lblShort|none|', '|')]
+    [TestCase('NobodyKnowsIt', 'Label24|found|''Label24''', '|')]
+    [TestCase('FoundByName', 'Label25|possible|', '|')]
+    [TestCase('Binding', 'lblBound|possible|', '|')]
+    [TestCase('NeverTogether', 'lblTurnA|none|', '|')]
+    [TestCase('NotAndAnd', 'lblTurnB|none|', '|')]
+    [TestCase('OtherNumber', 'lblTurnC|none|', '|')]
+    [TestCase('InOneBlock', 'lblTurnD|none|', '|')]
+    [TestCase('SameCondition', 'lblSame|found|under btnSame', '|')]
+    [TestCase('OtherAlwaysThere', 'lblOften|found|under btnOften', '|')]
+    [TestCase('OtherCondition', 'lblOther|possible|', '|')]
+    [TestCase('TwoBlocks', 'lblBlocks|possible|', '|')]
+    [TestCase('Or', 'lblOr|possible|', '|')]
+    [TestCase('OnlyHidden', 'lblGone|possible|', '|')]
+    [TestCase('WithSomethingElse', 'lblWith|found|under btnWith', '|')]
+    [TestCase('WithItsPlace', 'lblMoved|possible|', '|')]
+    [TestCase('TextOfCodeMeets', 'lblReach|found|''Customer number''', '|')]
+    [TestCase('TextOfCodeFits', 'lblHold|none|', '|')]
+    procedure Said(const pControl, pKind, pText: string);
+  end;
+
+implementation
+
+uses
+  System.Classes,
+  System.IOUtils,
+  System.JSON,
+  System.SysUtils,
+  DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir;
+
+const
+  AREA = 'v312decided';
+  EOL = #13#10;
+  ROW = 30;
+
+{ ---------- the project ---------- }
+
+type
+  TForms = record
+    Body, Fields: string;
+    Top: Integer;
+    procedure Add(const pName, pClass, pCaption: string; pLeft, pWidth, pHeight: Integer; pFixed: Boolean);
+    { a label of fixed size, alone in its row }
+    procedure Fixed(const pName, pCaption: string; pWidth: Integer);
+    { a label of about 90 pixels and a button that starts at 60 }
+    procedure Pair(const pEnd: string; const pCaption: string = 'Customer number');
+  end;
+
+procedure TForms.Add(const pName, pClass, pCaption: string; pLeft, pWidth, pHeight: Integer; pFixed: Boolean);
+begin
+  Body:= Body + Format('  object %s: %s', [pName, pClass]) + EOL + Format('    Left = %d', [pLeft]) + EOL + Format('    Top = %d', [Top]) + EOL + Format('    Width = %d', [pWidth]) + EOL +
+    Format('    Height = %d', [pHeight]) + EOL + (if pFixed then '    AutoSize = False' + EOL else '') + Format('    Caption = ''%s''', [pCaption]) + EOL + '  end' + EOL;
+  Fields:= Fields + Format('    %s: %s;', [pName, pClass]) + EOL;
+end;
+
+procedure TForms.Fixed(const pName, pCaption: string; pWidth: Integer);
+begin
+  Add(pName, 'TLabel', pCaption, 8, pWidth, 13, True);
+  Inc(Top, ROW);
+end;
+
+procedure TForms.Pair(const pEnd, pCaption: string);
+begin
+  Add('lbl' + pEnd, 'TLabel', pCaption, 8, 80, 13, False);
+  Add('btn' + pEnd, 'TButton', 'OK', 60, 75, 25, False);
+  Inc(Top, ROW);
+end;
+
+procedure WriteForm(const pFolder, pName: string; const pForm: TForms; const pCode: string);
+begin
+  TFile.WriteAllText(TPath.Combine(pFolder, 'u' + pName + '.dfm'), Format('object %s: T%0:s', [pName]) + EOL + '  Left = 0' + EOL + '  Top = 0' + EOL + '  ClientHeight = 1200' + EOL + '  ClientWidth = 600' + EOL +
+    '  Font.Charset = DEFAULT_CHARSET' + EOL + '  Font.Height = -11' + EOL + '  Font.Name = ''Tahoma''' + EOL + '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL + pForm.Body + 'end' + EOL);
+  TFile.WriteAllText(TPath.Combine(pFolder, 'u' + pName + '.pas'), Format('unit u%s;', [pName]) + EOL + 'interface' + EOL + 'uses Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, System.SysUtils, System.Classes;' + EOL + 'type' + EOL +
+    Format('  T%s = class(TForm)', [pName]) + EOL + pForm.Fields + '    procedure Arrange(Kind: Integer; Ready: Boolean);' + EOL + '  end;' + EOL + 'implementation' + EOL + 'const' + EOL +
+    '  NAME_OF_CUSTOMER = ''The name of the customer'';' + EOL + Format('procedure T%s.Arrange(Kind: Integer; Ready: Boolean);', [pName]) + EOL + 'begin' + EOL + pCode + 'end;' + EOL + 'end.' + EOL);
+end;
+
+const
+  CODE =
+    '  lblFits.Caption:= IntToStr(Kind);' + EOL +
+    '  lblTiny.Caption:= IntToStr(Kind);' + EOL +
+    '  lblThree.Caption:= IntToStr(Kind);' + EOL +
+    '  if Ready then lblUnit.Caption:= ''mm'' else lblUnit.Caption:= ''in'';' + EOL +
+    '  lblLong.Caption:= ''ok'';' + EOL +
+    '  lblLong.Caption:= ''A long text of the program'';' + EOL +
+    '  lblConst.Caption:= NAME_OF_CUSTOMER;' + EOL +
+    '  lblPlan.Caption:= Format(''Plan %s of the year %d'', [Name, Kind]);' + EOL +
+    '  lblOpen.Caption:= Name;' + EOL +
+    '  lblFloat.Caption:= FormatFloat(''0.00'', Kind) + '' kg'';' + EOL +
+    '  lblShort.Caption:= ''''; { lblShort.Caption:= ''a long text in a comment'' }' + EOL +
+    '  lblTurnA.Visible:= Kind = 1;' + EOL +
+    '  btnTurnA.Visible:= Kind <> 1;' + EOL +
+    '  lblTurnB.Visible:= (not Ready) and (Kind > 3);' + EOL +
+    '  btnTurnB.Visible:= Ready;' + EOL +
+    '  lblTurnC.Visible:= Kind = 1;' + EOL +
+    '  btnTurnC.Visible:= (Kind = 2) and Ready;' + EOL +
+    '  if Ready then begin' + EOL +
+    '    lblTurnD.Visible:= True;' + EOL +
+    '    btnTurnD.Visible:= False;' + EOL +
+    '  end' + EOL +
+    '  else begin' + EOL +
+    '    lblTurnD.Hide;' + EOL +
+    '    btnTurnD.Show;' + EOL +
+    '  end;' + EOL +
+    '  lblSame.Visible:= (Kind = 1);' + EOL +
+    '  btnSame.Visible:= Kind=1;' + EOL +
+    '  lblOften.Visible:= Kind = 1;' + EOL +
+    '  lblOther.Visible:= Kind > 1;' + EOL +
+    '  btnOther.Visible:= Ready;' + EOL +
+    '  if Ready then begin lblBlocks.Visible:= True; end;' + EOL +
+    '  if Kind = 2 then begin btnBlocks.Visible:= False; end;' + EOL +
+    '  lblOr.Visible:= (Kind = 1) or Ready;' + EOL +
+    '  btnOr.Visible:= not Ready;' + EOL +
+    '  lblGone.Visible:= False;' + EOL +
+    '  with btnWith do begin' + EOL +
+    '    Cursor:= crHandPoint;' + EOL +
+    '    if Ready then begin Tag:= 3; end;' + EOL +
+    '  end;' + EOL +
+    '  btnMoved.Tag:= 1;' + EOL +
+    '  with btnMoved do Left:= 300;' + EOL +
+    '  lblReach.Caption:= ''Customer number'';' + EOL +
+    '  lblHold.Caption:= ''Name'';' + EOL;
+
+procedure TDLTV312DecidedTest.SetupFixture;
+begin
+  FWork:= TDLWorkDir.New(AREA);
+  var App:= TPath.Combine(FWork, 'app');
+  TDirectory.CreateDirectory(App);
+  TDirectory.Copy(TDLPaths.Repo('tests\lint-project\visualrealign\lib'), TPath.Combine(FWork, 'lib'));
+  var Main:= Default(TForms);
+  Main.Fixed('lblFits', 'lblFits', 33);
+  Main.Fixed('lblTiny', 'lblTiny', 3);
+  Main.Fixed('lblThree', 'lblThree', 20);
+  Main.Fixed('lblUnit', 'lblUnit', 20);
+  Main.Fixed('lblLong', 'Unit', 60);
+  Main.Fixed('lblConst', 'lblConst', 60);
+  Main.Fixed('lblPlan', 'lblPlan', 60);
+  Main.Fixed('lblOpen', 'lblOpen', 20);
+  Main.Fixed('lblFloat', 'lblFloat', 65);
+  Main.Fixed('lblShort', 'lblShort', 20);
+  Main.Fixed('Label24', 'Label24', 20);
+  Main.Fixed('lblBound', '{Binding of the customer}', 20);
+  for var Name in ['TurnA', 'TurnB', 'TurnC', 'TurnD', 'Same', 'Often', 'Other', 'Blocks', 'Or', 'Gone', 'With', 'Moved'] do
+    Main.Pair(Name);
+  Main.Pair('Reach', 'lblReach and more');
+  Main.Pair('Hold', 'lblHold and more');
+  WriteForm(App, 'Main', Main, CODE);
+  var Names:= Default(TForms);
+  Names.Fixed('Label25', 'Label25', 20);
+  WriteForm(App, 'Names', Names, '  (FindComponent(''Label'' + IntToStr(Kind)) as TLabel).Caption:= Name;' + EOL);
+  TFile.WriteAllText(TPath.Combine(FWork, 'empty.json'), '{}');
+  for var Project in TArray<string>.Create('lib', 'app') do
+    TDLProcess.Run(TDLPaths.EngineExe, ['index', TPath.Combine(FWork, Project), '--db', TPath.Combine(FWork, Project + '.sqlite')], FWork);
+  var Answer:= TDLProcess.Run(TDLPaths.EngineExe, ['form-check', '--db', TPath.Combine(FWork, 'app.sqlite'), '--library-db', TPath.Combine(FWork, 'lib.sqlite'), '--json'], FWork);
+  var Doc:= TJSONObject.ParseJSONValue(Answer.StdOut);
+  try
+    Assert.IsTrue(Doc is TJSONObject, Answer.StdOut + Answer.StdErr);
+    for var Form in TJSONObject(Doc).GetValue<TJSONArray>('forms') do
+    begin
+      for var Item in Form.GetValue<TJSONArray>('findings') do
+        if Item.GetValue<string>('rule', '').StartsWith('dfm-text-cut') or Item.GetValue<string>('rule', '').StartsWith('dfm-label-overlap') then
+          FFound:= FFound + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL;
+      for var Item in Form.GetValue<TJSONArray>('possible') do
+        if Item.GetValue<string>('rule', '').StartsWith('dfm-text-cut') or Item.GetValue<string>('rule', '').StartsWith('dfm-label-overlap') then
+          FPossible:= FPossible + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL;
+    end;
+  finally
+    Doc.Free;
+  end;
+end;
+
+procedure TDLTV312DecidedTest.TearDownFixture;
+begin
+  TDLWorkDir.Drop(FWork);
+end;
+
+{ The line about a control; '' = there is none. }
+function LineOf(const pText, pControl: string): string;
+begin
+  Result:= '';
+  for var Line in pText.Split([EOL]) do
+    if Line.StartsWith(pControl + ' ') then
+      Exit(Line);
+end;
+
+procedure TDLTV312DecidedTest.Said(const pControl, pKind, pText: string);
+begin
+  var Found:= LineOf(FFound, pControl);
+  var Possible:= LineOf(FPossible, pControl);
+  var Kind:= if Found <> '' then 'found' else if Possible <> '' then 'possible' else 'none';
+  Assert.AreEqual(pKind, Kind, Found + Possible);
+  if pText <> '' then
+    Assert.Contains(Found + Possible, pText);
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV312DecidedTest);
+
+end.
