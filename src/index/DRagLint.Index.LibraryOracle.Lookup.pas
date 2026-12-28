@@ -766,8 +766,8 @@ const
   /// <summary>The kinds a value lookup accepts: var, const and (1.69) a unit-level enum value.</summary>
   VALUE_KINDS: TOracleKindSet = [skVarDecl, skConstDecl, skEnumValue]; { 1.69 149-RB2 (b): + a unit-level enum's values }
   /// <summary>1.69 B1018-B-31: what a type_use may name besides TYPE_KINDS -- an enum, and a `type` row (set,
-  /// subrange, `type string`, plain alias), taken as itself (not followed).</summary>
-  WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias];
+  /// subrange, `type string`, plain alias), taken as itself (not followed); 2.11: a class reference (TClass).</summary>
+  WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias, skClassRef];
   /// <summary>The kinds a unit-level routine lookup accepts.</summary>
   ROUTINE_KINDS: TOracleKindSet = [skProcedure, skFunction];
   /// <summary>Decline reason: the type name means more than one library type.</summary>

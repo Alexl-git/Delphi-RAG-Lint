@@ -43,7 +43,7 @@ uses
 
 const
   FIXTURES  = 'tests\dltester\areas\v311resolve\fixtures\';
-  SHOWN_OUT = 5000;   { characters of the tool output in a failure message }
+  SHOWN_OUT = 7000;   { characters of the tool output in a failure message }
 
   { check id = file, line, kind and name of a reference, then what it is bound to }
   CT_NAMES: TArray<string> = [
@@ -75,7 +75,14 @@ const
     'const-with-member=UseConst 23 read VInteger UseConst.TVarRec.VInteger ',
     'const-with-local=UseConst 23 read Total UseConst.AddUp.Total ',
     'system-unit-name=UseConst 24 read System System namespace',
-    'console-intrinsic=UseConst 24 call Writeln System.@intrinsic.Writeln intrinsic'];
+    'console-intrinsic=UseConst 24 call Writeln System.@intrinsic.Writeln intrinsic',
+    { UseHidden.pas: unit Far, which it does not use, has a TLibRect; unit Near, which it uses, a TLibBag without parameters
+      and, in its implementation, a TLibPanel }
+    'type-of-unused-unit=UseHidden 8 type_use TLibRect Lib.Base.TLibRect type',
+    'type-with-parameters=UseHidden 8 type_use TLibBag Lib.Bags.TLibBag type',
+    'type-without-parameters=UseHidden 8 type_use TLibBag Near.TLibBag ',
+    'class-reference-type=UseHidden 8 type_use TLibClass Lib.Bags.TLibClass type',
+    'type-of-implementation=UseHidden 8 type_use TLibPanel Lib.Base.TLibPanel type'];
   { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
   CT_TWINS: TArray<string> = [
     'alias-of-own-name=41 Signal 8',
@@ -95,9 +102,9 @@ begin
   AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
   AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
-    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' WHEN f.path LIKE ''%UseConst%'' THEN ''UseConst'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' WHEN f.path LIKE ''%UseConst%'' THEN ''UseConst'' WHEN f.path LIKE ''%UseHidden%'' THEN ''UseHidden'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
     ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
-    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'') ORDER BY 1']).Out;
+    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'', ''type_use'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);

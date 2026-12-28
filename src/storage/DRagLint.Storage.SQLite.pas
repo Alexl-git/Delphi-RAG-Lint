@@ -27424,20 +27424,10 @@ end;
 procedure TSQLiteSymbolStore.ResolveLibraryTypeUseRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string);
 const
-  { The candidates: a `type_use` the project stream left unbound, spelled like no declaration of
-    this index a bare name can reach (the library-read stream's universe, on type uses). 1.67
-    TYU1B: a value of a SCOPEDENUMS enum reaches no bare name (E14), so it is left out; %s is
-    LIBTYPE_NOT_COPY when the index has project copies. }
+  { The candidates: a `type_use` the project stream left unbound. Whether a declaration of this index hides the library
+    type is decided per site (TCallResolver.ProjectDeclaresTypeAtSite): 2.11, a type of a unit the file does not use hides none. }
   LIBTYPE_KINDS    = 'refs.kind IN (''type_use'', ''' + REF_KIND_RAISE + ''', ''' + REF_KIND_HANDLE + ''')';
-  LIBTYPE_UNIVERSE = LIBTYPE_KINDS + ' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
-                     '(SELECT s.name FROM symbols s WHERE s.name IS NOT NULL AND s.kind NOT IN (''property'', ''field'', ' +
-                     '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component'') ' +
-                     'AND NOT (s.kind = ''enum_value'' AND EXISTS (SELECT 1 FROM symbols e WHERE e.id = s.parent_id ' +
-                     'AND e.directives = ''scopedenums''))%s)';
-  { 1.67 TYU1B: nor does a declaration in a project COPY of a library unit -- library code, which
-    the oracle judges by visibility (TCallResolver.ProjectDeclaresTypeName still counts one for a
-    site in that unit). }
-  LIBTYPE_NOT_COPY = ' AND s.file_id NOT IN (SELECT file_id FROM project_copies)';
+  LIBTYPE_UNIVERSE = LIBTYPE_KINDS + ' AND refs.symbol_id IS NULL';
   { What this stream wrote on an earlier pass: no other writer puts a target on a ref of these kinds. }
   LIBTYPE_WRITTEN  = LIBTYPE_KINDS + ' AND refs.external_target IS NOT NULL';
 var
@@ -27473,8 +27463,7 @@ begin
     Upd.Prepare;
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT refs.id, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
-                   'refs.start_line, refs.start_col FROM refs WHERE ' +
-                   Format(LIBTYPE_UNIVERSE, [if HasProjectCopies then LIBTYPE_NOT_COPY else '']) + Suffix;
+                   'refs.start_line, refs.start_col FROM refs WHERE ' + LIBTYPE_UNIVERSE + Suffix;
     BeatStreamOpen(FConn, Q, 'resolve library-type-uses');
     FldId  := Q.FieldByName('id'                 );
     FldFile:= Q.FieldByName('file_id'            );
