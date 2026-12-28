@@ -40,6 +40,7 @@ uses
   System.Generics.Collections,
   DLT.Engine,
   DLT.Process,
+  DLT.UnderLoad,
   DLT.T3s1.Common,
   DLT.T4fs8.Common,
   DLT.T2f1.Common;
@@ -49,6 +50,7 @@ const
   DELAY_MS = 6000;
   SAMPLE_MS = 200;
   MIN_SAMPLES = 5;
+  RESOLVE_LIMIT_MS = 120000;
   SAMPLE_SQL = 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL';
 
 function Resolved(pFx: TC4Fx; const pDb: string): Integer;
@@ -74,31 +76,37 @@ begin
     var Db: string:= Fx.P('half.sqlite');
     var First: TC4Res:= Fx.Run(['index', Fx.P('src'), '--db', Db]);
     var R0: Integer:= Resolved(Fx, Db);
-    // HR1: a reader thread samples the resolved-ref count while a spawned index --resolve-only holds its calls pass open (the delay seam)
+    // HR1: a reader thread samples the resolved-ref count while a spawned index --resolve-only holds its calls pass open (the delay seam). A sample counts
+    // when it ended before the engine did; the pass is held longer until there are enough of them.
     var Samples: TList<Integer>:= TList<Integer>.Create;
-    var Reader: TThread:= TThread.CreateAnonymousThread(
-      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-18 INT2: test sampler thread, joined by Reader.WaitFor right after the spawn; its body only reads a scalar through StrToIntDef, and a lost sample shows as the HR1 assertion failing
-      begin
-        var Stop: UInt64:= GetTickCount64 + UInt64(DELAY_MS + 2000);  // dl:ok large-magic-number@670d, magic-literal@670d -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
-        while GetTickCount64 < Stop do
-        begin
-          var N: Integer:= StrToIntDef(TS8Sql.Scalar(Db, SAMPLE_SQL), -1);
-          if N >= 0 then
-            Samples.Add(N);
-          Sleep(SAMPLE_MS);
-        end;
-      end);
-    Reader.FreeOnTerminate:= False;
     var Resolve: TDLProcResult;
-    SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(DELAY_MS)));
-    try
-      Reader.Start;
-      Resolve:= TDLProcess.Run(TT3.Exe, ['index', Fx.P('src'), '--db', Db, '--resolve-only'], Fx.Work, 120000);  // dl:ok large-magic-number@9735, magic-literal@9735 -- REVIEWED 2026-12-18 INT2: fixture literal copied from the twinned PS runner (a timeout in ms, a delay or a row count); the check message prints it, a named constant would only move it
-    finally
-      SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
-    end;
-    Reader.WaitFor;
-    Reader.Free;
+    HoldUntilSeen(DELAY_MS,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: HR1 asserts the number of samples
+      function(pHoldMs: Integer): Boolean
+      begin
+        var Ended: Boolean:= False;
+        var Reader: TThread:= TThread.CreateAnonymousThread(
+          procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-18 INT2: test sampler thread, joined by Reader.WaitFor right after the spawn; its body only reads a scalar through StrToIntDef, and a lost sample shows as the HR1 assertion failing
+          begin
+            while not Ended do
+            begin
+              var N: Integer:= StrToIntDef(TS8Sql.Scalar(Db, SAMPLE_SQL), -1);
+              if (N >= 0) and not Ended then Samples.Add(N);
+              Sleep(SAMPLE_MS);
+            end;
+          end);
+        Reader.FreeOnTerminate:= False;
+        SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(pHoldMs)));
+        try
+          Reader.Start;
+          Resolve:= TDLProcess.Run(TT3.Exe, ['index', Fx.P('src'), '--db', Db, '--resolve-only'], Fx.Work, pHoldMs + RESOLVE_LIMIT_MS);
+        finally
+          SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', nil);
+          Ended:= True;
+          Reader.WaitFor;
+          Reader.Free;
+        end;
+        Result:= (Resolve.ExitCode <> 0) or (Samples.Count >= MIN_SAMPLES);
+      end);
     var MinS: Integer:= MaxInt;
     for var S: Integer in Samples do
       if S < MinS then

@@ -286,11 +286,11 @@ procedure RunProgram;
 begin
   TestQuickChild;
   TestBigOutput;
-  TestSilentTree;
-  TestChattyChild;
-  TestSleeperBothWays;
-  TestThroughput;
-  TestBusySilentChild;
+  S3Timed('procrun timeout 3, silent tree', TestSilentTree);
+  S3Timed('procrun timeout 4, chatty child', TestChattyChild);
+  S3Timed('procrun timeout 5, sleeper', TestSleeperBothWays);
+  S3Timed('procrun timeout 6, throughput', TestThroughput);
+  S3Timed('procrun timeout 7, busy child', TestBusySilentChild);
 end;
 
 procedure TDLT5cs3ProcrunTimeoutTest.SetupFixture;

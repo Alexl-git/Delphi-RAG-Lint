@@ -734,7 +734,8 @@ end;
 procedure TOutSpeedScript.RunLibrarySpeed(const pLib: string);
 begin
   var D5: string:= 'proptree --qname ' + QTfdQuery + ' --depth 5 --refs-as-leaves --no-write-back --db "' + TT4fDb.Guard(pLib) + '"';
-  for var Mode: string in ['json', 'text'] do
+  for var Mode: string in ['json', 'text'] do FRec.Timed('proptree depth 5 ' + Mode,
+  procedure(pRec: TC4Rec)
   begin
     var Best: Double:= MaxDouble;
     var Codes: string:= '';
@@ -747,8 +748,8 @@ begin
       if (Code = 0) and (Secs < Best) then
         Best:= Secs;
     end;
-    FRec.Add((if Mode = 'json' then IdBj else IdBt), Best < LimitS, 'best=' + IntToStr(Round(Best * 1000)) + ' ms; exit codes: ' + Codes);  // dl:ok magic-literal@9767 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
-  end;
+    pRec.Add((if Mode = 'json' then IdBj else IdBt), Best < LimitS, 'best=' + IntToStr(Round(Best * 1000)) + ' ms; exit codes: ' + Codes);  // dl:ok magic-literal@9767 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
+  end);
   var L4: TArray<string>:= ['proptree', '--qname', QTfdQuery, '--depth', '4', '--refs-as-leaves', '--no-write-back', '--json', '--db', pLib];
   var Sep: TOsRaw:= Raw(FExe, L4);
   var Code4: Cardinal;

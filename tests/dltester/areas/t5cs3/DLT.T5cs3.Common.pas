@@ -6,6 +6,7 @@ unit DLT.T5cs3.Common;
 interface
 
 uses
+  System.SysUtils,
   System.Generics.Collections;
 
 type
@@ -25,6 +26,16 @@ type
     /// <param name="pName">The program's check name (shown on failure).</param>
     /// <param name="pOk">The check verdict.</param>
     procedure Add(const pName: string; pOk: Boolean);
+    /// <summary>Number of checks so far.</summary>
+    /// <returns>The count.</returns>
+    function Count: Integer;
+    /// <summary>What is red from a position on.</summary>
+    /// <param name="pFrom">Count before the first check to look at.</param>
+    /// <returns>Their names, '' = all green.</returns>
+    function RedFrom(pFrom: Integer): string;
+    /// <summary>Takes back the checks from a position on, before they are made again.</summary>
+    /// <param name="pCount">Number of checks that stay.</param>
+    procedure CutTo(pCount: Integer);
     /// <summary>Asserts check pId (C01 ...) ran and passed, and that the program made exactly the expected number of checks.</summary>
     /// <param name="pId">Sequence id from S3Ids.</param>
     procedure AssertCheck(const pId: string);
@@ -40,6 +51,11 @@ function S3Ids(pCount: Integer): TArray<string>;
 /// <param name="pOk">Verdict.</param>
 procedure S3Check(const pName: string; pOk: Boolean);
 
+/// <summary>Runs a group of checks that hold a time limit; on a full machine a red group is measured again with the same limits (DLT.UnderLoad).</summary>
+/// <param name="pName">Name of the group, for the note.</param>
+/// <param name="pGroup">Makes the checks through S3Check, always the same number of them.</param>
+procedure S3Timed(const pName: string; const pGroup: TProc);
+
 var
   /// <summary>Recorder the ported program's Check writes to; set by the fixture while its program runs.</summary>
   GS3Rec: TS3Rec = nil;  // dl:ok mutable-global-variable@69ea -- REVIEWED 2026-12-07 DTEST5C: the recorder / scratch folder of the ported program running now; set and cleared by its fixture only
@@ -49,8 +65,8 @@ var
 implementation
 
 uses
-  System.SysUtils,
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.UnderLoad;
 
 const
   ID_PREFIX = 'C';
@@ -74,6 +90,19 @@ begin
     GS3Rec.Add(pName, pOk);
 end;
 
+procedure S3Timed(const pName: string; const pGroup: TProc);
+begin
+  if not Assigned(GS3Rec) then Exit;
+  var From: Integer:= GS3Rec.Count;
+  TDLUnderLoad.Measure(pName,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: the verdicts are in the recorder, AssertCheck reads them there
+    function: string
+    begin
+      GS3Rec.CutTo(From);
+      pGroup();
+      Result:= GS3Rec.RedFrom(From);
+    end);
+end;
+
 constructor TS3Rec.Create(pExpected: Integer);
 begin
   inherited Create;
@@ -93,6 +122,24 @@ procedure TS3Rec.Add(const pName: string; pOk: Boolean);
 begin
   FNames.Add(pName);
   FOk.Add(pOk);
+end;
+
+function TS3Rec.Count: Integer;
+begin
+  Result:= FOk.Count;
+end;
+
+function TS3Rec.RedFrom(pFrom: Integer): string;
+begin
+  Result:= '';
+  for var I: Integer:= pFrom to FOk.Count - 1 do
+    if not FOk[I] then Result:= Result + '[' + FNames[I] + '] ';
+end;
+
+procedure TS3Rec.CutTo(pCount: Integer);
+begin
+  FNames.Count:= pCount;
+  FOk.Count:= pCount;
 end;
 
 procedure TS3Rec.AssertCheck(const pId: string);

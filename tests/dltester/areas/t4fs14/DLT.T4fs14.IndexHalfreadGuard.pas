@@ -35,9 +35,9 @@ uses
   System.Classes,
   System.JSON,
   System.Generics.Collections,
-  System.DateUtils,
   Winapi.Windows,
   DLT.Process,
+  DLT.UnderLoad,
   DLT.T3s1.Common,
   DLT.T4f.Common,
   DLT.T4fs14.Common;
@@ -46,7 +46,6 @@ const
   DelayMs = 6000;
   SampleGapMs = 200;
   UnitCount = 4;
-  SampleHeadroomMs = 2000;
   MinSamples = 5;
   ResolveSeam = 'DRAGLINT_TEST_RESOLVE_DELAY_MS';
   CountSql = 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL';
@@ -97,33 +96,39 @@ begin
     try
       var Exe: string:= TT3.Exe;
       var Work: string:= Fx.Work;
-      var Sampler: TThread:= TThread.CreateAnonymousThread(
-        procedure
-        begin
-          var Stop: TDateTime:= IncMilliSecond(Now, DelayMs + SampleHeadroomMs);
-          while Now < Stop do
-          begin
-            try
-              var N: Integer:= CountOf(TDLProcess.Run(Exe, ['sql', '--query', CountSql, '--db', Db, '--json'], Work).StdOut);
-              if N >= 0 then Samples.Add(N);
-            except
-              // a reader that fails is skipped, as the runner's try/catch does
-            end;
-            Sleep(SampleGapMs);
-          end;
-        end);
-      Sampler.FreeOnTerminate:= False;
-      Sampler.Start;
       var V: TDLProcResult;
-      Winapi.Windows.SetEnvironmentVariable(ResolveSeam, PChar(IntToStr(DelayMs)));
-      try
-        V:= TT3.Go(Fx, ['index', Src, '--db', Db, '--resolve-only']);
-      finally
-        if SavedSeam = '' then Winapi.Windows.SetEnvironmentVariable(ResolveSeam, nil)
-        else Winapi.Windows.SetEnvironmentVariable(ResolveSeam, PChar(SavedSeam));
-      end;
-      Sampler.WaitFor;
-      Sampler.Free;
+      { A sample counts when it ended before the engine did; the pass is held longer until there are enough of them. }
+      HoldUntilSeen(DelayMs,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: HR1 asserts the number of samples
+        function(pHoldMs: Integer): Boolean
+        begin
+          var Ended: Boolean:= False;
+          var Sampler: TThread:= TThread.CreateAnonymousThread(
+            procedure
+            begin
+              while not Ended do
+              begin
+                try
+                  var N: Integer:= CountOf(TDLProcess.Run(Exe, ['sql', '--query', CountSql, '--db', Db, '--json'], Work).StdOut);
+                  if (N >= 0) and not Ended then Samples.Add(N);
+                except
+                  // a reader that fails is skipped, as the runner's try/catch does; HR1 needs MinSamples that did not
+                end;
+                Sleep(SampleGapMs);
+              end;
+            end);
+          Sampler.FreeOnTerminate:= False;
+          Winapi.Windows.SetEnvironmentVariable(ResolveSeam, PChar(IntToStr(pHoldMs)));
+          try
+            Sampler.Start;
+            V:= TT3.Go(Fx, ['index', Src, '--db', Db, '--resolve-only']);
+          finally
+            Winapi.Windows.SetEnvironmentVariable(ResolveSeam, if SavedSeam = '' then nil else PChar(SavedSeam));
+            Ended:= True;
+            Sampler.WaitFor;
+            Sampler.Free;
+          end;
+          Result:= (V.ExitCode <> 0) or (Samples.Count >= MinSamples);
+        end);
       var Min: Integer:= High(Integer);
       for var S: Integer in Samples do if S < Min then Min:= S;
       FRec.Add('HR1 a reader during the calls pass never sees fewer resolved refs than before',

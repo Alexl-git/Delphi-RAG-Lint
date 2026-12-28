@@ -138,6 +138,10 @@ type
     /// <returns>Window station and desktop this thread works on when it is not Default (a body inside TDLGuiApp.OnPrivateDesktop); else an empty string, and the child inherits as before.</returns>
     /// <remarks>A new process does not follow the thread desktop on its own. Run and TDLAsyncProcess set it; a test that calls CreateProcess for a window sets it too.</remarks>
     class function ChildDesktop: string; static;
+    /// <summary>Makes every child this thread starts from now on start on a named desktop.</summary>
+    /// <param name="pDesktop">Window station and desktop, e.g. WinSta0\x; '' = as before.</param>
+    /// <returns>The name that was set before; the caller sets it again.</returns>
+    class function UseDesktop(const pDesktop: string): string; static;
   end;
 
   /// <summary>One child process started WITHOUT waiting (the asynchronous twin of TDLProcess.Run): the caller polls or waits with a
@@ -719,8 +723,18 @@ begin
   Result:= Result + StringOfChar('\', Slashes * 2) + '"';
 end;
 
+threadvar
+  GDesktop: string; { set by UseDesktop }
+
+class function TDLProcess.UseDesktop(const pDesktop: string): string;
+begin
+  Result:= GDesktop;
+  GDesktop:= pDesktop;
+end;
+
 class function TDLProcess.ChildDesktop: string;
 begin
+  if GDesktop <> '' then Exit(GDesktop);
   Result:= TDLGuiStop.ThreadDesktop;
   if Result.EndsWith('\Default', True) then
     Result:= '';

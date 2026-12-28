@@ -176,6 +176,8 @@ type
     function Go(const pArgs: array of string; out pSecs: Double): TDLProcResult;
     function CheckInitRaw(const pQ: string; pSecs: Integer): string;
     procedure Timed(const pArgs: array of string; out pBest: Double; out pOut: string);
+    { FRec is the recorder of the group while it runs. }
+    procedure UnderLimit(const pName: string; const pGroup: TProc);
     procedure CappedHovers;
     procedure CappedCheckInit;
     procedure Verdicts;
@@ -230,6 +232,21 @@ begin
       pBest:= S;
       pOut:= R.StdOut;
     end;
+  end;
+end;
+
+procedure TRun.UnderLimit(const pName: string; const pGroup: TProc);
+begin
+  var Whole: TC4Rec:= FRec;
+  try
+    Whole.Timed(pName,
+      procedure(pRec: TC4Rec)
+      begin
+        FRec:= pRec;
+        pGroup();
+      end);
+  finally
+    FRec:= Whole;
   end;
 end;
 
@@ -433,11 +450,11 @@ begin
   Go(['query', '--name', 'GBeat', '--db', FDb], S);
   var Txt: string;
   Timed(['query', '--name', 'GBeat', '--db', FDb], FBase, Txt);
-  CappedHovers;
-  CappedCheckInit;
+  UnderLimit('hover cap', CappedHovers);
+  UnderLimit('check-init cap', CappedCheckInit);
   Verdicts;
   Profile;
-  HoverTotals;
+  UnderLimit('hover totals', HoverTotals);
   Cache;
 end;
 

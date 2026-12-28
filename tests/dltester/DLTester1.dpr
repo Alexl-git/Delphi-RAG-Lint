@@ -53,6 +53,9 @@ uses
   DLT.NameFilter in 'common\DLT.NameFilter.pas',
   DLT.RunFilter in 'common\DLT.RunFilter.pas',
   DLT.EmptyRun in 'common\DLT.EmptyRun.pas',
+  DLT.Parts in 'common\DLT.Parts.pas',
+  DLT.UnderLoad in 'common\DLT.UnderLoad.pas',
+  DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
@@ -1455,6 +1458,9 @@ uses
   DLT.Dlbattery.Harvest in 'areas\dlbattery\DLT.Dlbattery.Harvest.pas',
   DLT.Dlbattery.Rules in 'areas\dlbattery\DLT.Dlbattery.Rules.pas',
   DLT.Dlbattery.Build in 'areas\dlbattery\DLT.Dlbattery.Build.pas',
+  DLT.SelfTest.UnderLoad in 'areas\selftest\DLT.SelfTest.UnderLoad.pas',
+  DLT.Dlbattery.Parts in 'areas\dlbattery\DLT.Dlbattery.Parts.pas',
+  DLB.SelfCheck in 'battery\DLB.SelfCheck.pas',
   DLT.Dlbattery.Prepare in 'areas\dlbattery\DLT.Dlbattery.Prepare.pas',
   DLT.Dlbattery.Run in 'areas\dlbattery\DLT.Dlbattery.Run.pas',
   DLT.Area.Ps2604b in 'areas\ps2604b\DLT.Area.Ps2604b.pas',
@@ -1684,6 +1690,7 @@ begin
     TDUnitX.CheckCommandLine;
     TDLNameFilter.Install;  { --run names select whole segments, not a name prefix (DLT.NameFilter) }
     TDLRunNameFilter.Install; { --run:<name> exact / dot boundary, trailing * = prefix (SMALL171) }
+    TDLPartFilter.Install; { --part:2/5 runs one part of what the filters select (DLT.Parts) }
     TDLEmptyRun.Install;  { a name or category without a test is an error, not a pass }
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;

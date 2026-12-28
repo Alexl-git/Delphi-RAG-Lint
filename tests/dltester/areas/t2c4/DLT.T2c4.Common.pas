@@ -50,6 +50,14 @@ type
     /// <param name="pFailed">Receives the red check ids with their detail, joined by ' | '.</param>
     /// <returns>The number of red checks.</returns>
     function Failures(out pFailed: string): Integer;
+    /// <summary>Takes over every check of another recorder.</summary>
+    /// <param name="pOther">The source; unchanged.</param>
+    procedure TakeFrom(pOther: TC4Rec);
+    /// <summary>Runs a group of checks that hold a time limit, and records its last run. A red group is run again with the same limits only when the
+    /// processors were full meanwhile (DLT.UnderLoad).</summary>
+    /// <param name="pName">Names the group in the note on the error stream.</param>
+    /// <param name="pGroup">Records the group in the recorder it is given.</param>
+    procedure Timed(const pName: string; const pGroup: TProc<TC4Rec>);
   end;
 
   /// <summary>Check ids of each twin test method, read by the test-case provider.</summary>
@@ -298,6 +306,7 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.T2a1,
+  DLT.UnderLoad,
   DLT.WorkDir;
 
 const
@@ -351,6 +360,28 @@ begin
       Inc(Result);
       pFailed:= pFailed + (if pFailed = '' then '' else ' | ') + Pair.Key + ': ' + Detail;
     end;
+end;
+
+procedure TC4Rec.TakeFrom(pOther: TC4Rec);
+begin
+  for var Pair in pOther.FOk do
+    Add(Pair.Key, Pair.Value, pOther.FDetail[Pair.Key]);
+end;
+
+procedure TC4Rec.Timed(const pName: string; const pGroup: TProc<TC4Rec>);
+begin
+  TDLUnderLoad.Measure(pName,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: the reds of the last run are in the recorder
+    function: string
+    begin
+      var Part: TC4Rec:= TC4Rec.Create;
+      try
+        pGroup(Part);
+        Part.Failures(Result);
+        TakeFrom(Part);
+      finally
+        Part.Free;
+      end;
+    end);
 end;
 
 function TC4Rec.Count: Integer;
