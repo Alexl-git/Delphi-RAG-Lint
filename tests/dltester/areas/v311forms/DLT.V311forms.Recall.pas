@@ -32,6 +32,8 @@ type
     [TestCase('CodeSetsTheSize', 'SizeByCode|', '|')]
     [TestCase('HandedToARoutine', 'Handed|', '|')]
     [TestCase('Number', 'Amount|a placeholder that the program replaces): a line of its font is 13 px high and has room for 9 px', '|')]
+    [TestCase('NumberLosesOnlyEmptyRows', 'Count|', '|')]
+    [TestCase('LettersBelowTheLine', 'Remark|2 rows of its pixels are cut, only of letters that reach below the line (g, j, p); a number loses nothing', '|')]
     [TestCase('NameAsCaption', 'Total|has room for 9 px: 4 rows', '|')]
     [TestCase('FixedText', 'Fixed|the text ''Angabe'' is 13 px high and has room for 9 px', '|')]
     [TestCase('CodeFillsTheEdit', 'BesideFilled|lie under Filled (TEdit', '|')]
@@ -96,6 +98,7 @@ begin
   var Form:= HEAD + Control('TextByCode', 'TLabel', FIXED + 'Caption = ''Angabe''', 8, 8, 100, 9) + Control('TextFits', 'TLabel', FIXED + 'Caption = ''Angabe''', 8, 30, 100, 13) +
     Control('WideByCode', 'TLabel', FIXED + 'Caption = ''Angabe des Betrags''', 8, 50, 20, 13) + Control('SizeByCode', 'TLabel', FIXED + 'Caption = ''Angabe''', 8, 70, 100, 9) +
     Control('Handed', 'TLabel', FIXED + 'Caption = ''Angabe''', 8, 90, 100, 9) + Control('Amount', 'TLabel', FIXED + 'Caption = ''0,00''', 8, 110, 100, 9) +
+    Control('Count', 'TLabel', FIXED + 'Caption = ''125''', 120, 110, 60, 11) + Control('Remark', 'TLabel', FIXED + 'Caption = ''Remark''', 120, 130, 60, 11) +
     Control('Total', 'TLabel', FIXED + 'Caption = ''Total''', 8, 130, 100, 9) + Control('Fixed', 'TLabel', FIXED + 'Caption = ''Angabe''', 8, 150, 100, 9) +
     Control('BesideFilled', 'TLabel', 'Caption = ''Angabe des Betrags''', 8, 180, 40, 13) + Control('Filled', 'TEdit', '', 60, 176, 80, 21) +
     Control('BesideHidden', 'TLabel', 'Caption = ''Angabe des Betrags''', 8, 210, 40, 13) + Control('Hidden', 'TEdit', '', 60, 206, 80, 21) +
@@ -171,17 +174,17 @@ end;
 
 procedure TDLTV311RecallTest.TextsAreCounted;
 begin
-  { By height: TextByCode, TextFits, WideByCode, Amount, Total, four data fields and four edits. Not: SizeByCode, seven of the same kind, Handed, and the captions '...' of
+  { By height: TextByCode, TextFits, WideByCode, Amount, Total, Count, Remark, four data fields and four edits. Not: SizeByCode, seven of the same kind, Handed, and the captions '...' of
     the ten buttons. The rest wholly: Fixed, four labels beside or under something, ten check boxes. }
   var Doc:= TJSONObject.ParseJSONValue(FJson);
   try
     Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.measured'));
-    Assert.AreEqual<Integer>(13, Doc.GetValue<Integer>('texts.height_only'));
+    Assert.AreEqual<Integer>(15, Doc.GetValue<Integer>('texts.height_only'));
     Assert.AreEqual<Integer>(19, Doc.GetValue<Integer>('texts.not_measured'));
   finally
     Doc.Free;
   end;
-  Assert.Contains(FText, 'texts: 15 measured, 13 compared in height only (data, or a text the program sets), 19 not measured (');
+  Assert.Contains(FText, 'texts: 15 measured, 15 compared in height only (data, or a text the program sets), 19 not measured (');
   Assert.Contains(FText, '8: code sets its size');
 end;
 

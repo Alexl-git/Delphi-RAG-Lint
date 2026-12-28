@@ -50,6 +50,7 @@ type
     /// <param name="pPixelsPerInch">Of the form.</param>
     /// <param name="pLimit">The smallest number of pixel rows that counts.</param>
     /// <returns>The answer; Looked = False for a control without a place.</returns>
+    /// <remarks>A caption without a letter stands for a number: digits are measured, which have no part below the line.</remarks>
     class function OfUnknownText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss; static;
     /// <summary>Is the caption beside or below a picture cut?</summary>
     /// <param name="pMeter">Measures texts.</param>
@@ -70,6 +71,7 @@ type
 implementation
 
 uses
+  System.Character,
   System.Math,
   System.StrUtils,
   System.SysUtils,
@@ -79,6 +81,8 @@ uses
 const
   { the highest and the lowest letters }
   LINE = #$C5'gj';
+  DIGIT = '0';
+  ONLY_BELOW = ', only of letters that reach below the line (g, j, p); a number loses nothing';
   EDITS: array[0..2] of string = ('TEdit', 'TMaskEdit', 'TDBEdit');
   DATA_TEXT = 'TDBText';
   WITH_PICTURE: array[0..1] of string = ('TBitBtn', 'TSpeedButton');
@@ -125,32 +129,49 @@ begin
   end;
 end;
 
-{ Compares a line of the font with pRoom pixel rows. A text that does not start at the top loses rows on both sides; the empty rows over the letters are used up first. }
-function LineLoss(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit, pRoom: Integer; pFromTop: Boolean): TVisualTextLoss;
+function HasLetter(const pText: string): Boolean;
+begin
+  Result:= False;
+  for var Ch in pText do
+    if Ch.IsLetter then
+      Exit(True);
+end;
+
+{ Compares pSample with pRoom pixel rows. A text that does not start at the top loses rows on both sides; the empty rows over the letters are used up first. }
+function LineLoss(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit, pRoom: Integer; pFromTop: Boolean; const pSample: string = LINE): TVisualTextLoss;
+
+  function LostOf(const pSize: TVisualTextSize): Integer;
+  begin
+    Result:= (if pFromTop then pSize.Ink.Bottom else pSize.Ink.Height) - pRoom;
+  end;
+
 begin
   Result:= Default(TVisualTextLoss);
   var Font: TVisualFontAnswer;
   if not FontOf(pObj, pPixelsPerInch, Result, Font) then
     Exit;
-  var Size:= pMeter.Measure(Font.Font, LINE, TVisualTextStyle.Plain);
+  var Size:= pMeter.Measure(Font.Font, pSample, TVisualTextStyle.Plain);
   if not Size.Measured then
   begin
     Result.NotJudged:= FontMissing(Font.Font);
     Exit;
   end;
   Result.Looked:= True;
-  var Lost:= (if pFromTop then Size.Ink.Bottom else Size.Ink.Height) - pRoom;
+  var Lost:= LostOf(Size);
   if Lost < pLimit then
     Exit;
+  var Digits:= pMeter.Measure(Font.Font, DIGIT, TVisualTextStyle.Plain);
   Result.Font:= Font.Font;
-  Result.Text:= Format(': a line of its font is %d px high and has room for %d px: %d rows of its pixels are cut', [Size.LineHeight, pRoom, Lost]);
+  Result.Text:= Format(': a line of its font is %d px high and has room for %d px: %d rows of its pixels are cut', [Size.LineHeight, pRoom, Lost]) + (if Digits.Measured and (LostOf(Digits) <= 0) then ONLY_BELOW else '');
 end;
 
 class function TVisualFieldText.OfUnknownText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;
 begin
   if not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
     Exit(Default(TVisualTextLoss));
-  Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, pObj.Bounds.Rect.Height, MatchText(pObj.Text('Layout'), ['', 'tlTop']));
+  var Caption:= pObj.Text('Caption').Trim;
+  Result:= LineLoss(pMeter, pObj, pPixelsPerInch, pLimit, pObj.Bounds.Rect.Height, MatchText(pObj.Text('Layout'), ['', 'tlTop']),
+    if (Caption = '') or HasLetter(Caption) then LINE else Caption + DIGIT);
 end;
 
 class function TVisualFieldText.OfLine(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;

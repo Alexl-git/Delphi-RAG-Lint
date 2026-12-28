@@ -33,7 +33,7 @@ The cause is the font size when the text fits with the font of the parent, a con
 * Since 2.11 a TEdit, TMaskEdit, TDBEdit and TDBText are judged in height only: what the user or the data will put in is not known. An edit field that takes its height from its font
   (`AutoSize` with a border) is never too low.
 * Since 2.11 a TBitBtn or TSpeedButton with a picture is judged: picture, distance (`Spacing`) and text stand in the button as one block.
-* Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit.
+* Since 2.11 a label of fixed size whose text is not known (code sets it, or the caption is a number, a time or a place holder) is judged in height too: a line of its font must fit. A stored number is measured with digits; for other texts the message says when only letters below the line (g, j, p) are cut.
 * The title of a grid column starts 3 pixels behind the edge of the column, 1 without column lines, and ends at the next column. Only columns stored in the form file are judged.
 * A single lost row or column of pixels is not reported. The option `smallest_cut` (default 2) changes that: `"params": {"dfm-text-cut": {"smallest_cut": 4}}` in the configuration.
 * With WordWrap a TButton, a check box, a radio button and a TcxLabel break a word that is longer than the line. A TLabel, a TStaticText, a TBitBtn and a TcxButton do not:
