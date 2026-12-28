@@ -219,7 +219,7 @@ type
   end;
 
   { Classes, properties and types as a form unit sees them, over the project and the library index. }
-  TDfmClasses = class
+  TDfmClasses = class  // dl:ok high-response@e5d5 -- REVIEWED 2026-12-27 FORM-V8: every question a form asks of its classes over two indexes; one cache serves them all
   strict private
     FStore, FLib: ISymbolStore;
     FNodes      : TObjectDictionary<string, TClassNode>;
@@ -563,6 +563,14 @@ end;
 function TDfmClasses.ClassBehindAlias(const AStore: ISymbolStore; AFileId: Int64; const AName: string; ADepth: Integer): TClassNode;
 const
   MAX_ALIASES = 8;
+
+  function OfOneUnit(const AIndex: ISymbolStore; const ATypes: TArray<TSymbol>): Boolean;
+  begin
+    Result:= True;
+    for var S: TSymbol in ATypes do
+      Result:= Result and SameText(AIndex.GetSymbolById(S.ParentId).Name, AIndex.GetSymbolById(ATypes[0].ParentId).Name);
+  end;
+
 begin
   Result:= nil;
   if (ADepth > MAX_ALIASES) or not IsTypeName(AName) then Exit;
@@ -577,10 +585,8 @@ begin
     for var S: TSymbol in All do
       if SameText(ExtractFilePath(St.GetFilePath(S.FileId)), Here) then Near:= Near + [S];
     if Near = nil then Near:= All;
-    { the class or alias of another used unit: the one used last is meant, and the order is not looked at here }
-    for var S: TSymbol in All do
-      if not SameText(St.GetSymbolById(S.ParentId).Name, St.GetSymbolById(Near[0].ParentId).Name) then Exit;
-    if Length(Near) <> 1 then Exit;
+    { of two used units the one used last is meant, and the order is not looked at here }
+    if (Length(Near) <> 1) or not OfOneUnit(St, All) then Exit;
     if Near[0].Kind = skClass then Exit(NodeOf(St, Near[0]));
     if Near[0].Kind = skTypeAlias then Exit(ClassBehindAlias(St, Near[0].FileId, Trim(Near[0].Signature), ADepth + 1));
     Exit;
