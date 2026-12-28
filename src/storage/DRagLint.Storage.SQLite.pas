@@ -4471,6 +4471,10 @@ type
       /// once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.69 writer has opened: PutIncludeRegions then writes nothing.</returns>
       function HasIncludeRegions: Boolean;
+      /// <summary>Removes what no foreign key removes with a file: the branch answers of include files that no indexed file enters any
+      /// more (a row of pp_inc_variants belongs to all its hosts), and the stored closure scans of files that do not exist.</summary>
+      /// <remarks>Call after rows of files went, in the same transaction.</remarks>
+      procedure DropRowsOfGoneFiles;
       /// <summary>1.69 EXT169-STORE2 (FWREC-3): rewrites files.form_file_id for the whole table --
       /// every .pas row to the files row of its form file (same directory and base name, the .dfm
       /// first, else the .fmx), every other row to NULL.</summary>
@@ -10180,6 +10184,27 @@ begin
   Result:= FHasIncludeRegions = 1;
 end;
 
+procedure TSQLiteSymbolStore.DropRowsOfGoneFiles;
+begin
+  if HasIncludeRegions then
+    FConn.ExecSQL('DELETE FROM pp_inc_variants WHERE NOT EXISTS (SELECT 1 FROM pp_inc_hosts h WHERE h.variant_id = pp_inc_variants.id)');
+  if not TableExists('closure_cache') then Exit;
+  var Gone: TArray<string>:= nil;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.Open('SELECT path FROM closure_cache WHERE path NOT IN (SELECT path FROM files)');
+    while not Q.Eof do
+    begin
+      if not FileExists(Q.Fields[0].AsString) then Gone:= Gone + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  for var Path: string in Gone do ExecWide(FConn, 'DELETE FROM closure_cache WHERE path = ?', [Path]);
+end;
+
 { 1.69 PP-INC: the digest of one include entry's branch rows -- equal rows give an equal digest, so
   hosts compiled under the same effective defines share one pp_inc_variants row. }
 function IncRegionSig(const ARows: TList<TPpRegionRow>): string;
@@ -12957,6 +12982,7 @@ begin
         NoteGoneSymbolNames('file_id = ' + IntToStr(Doomed[I]));  // dl:ok query-in-loop@1316 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per duplicate file row, beside its delete; duplicates are rare repairs
         ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [Doomed[I]]); { cascades the rest }
       end;
+      if Doomed.Count > 0 then DropRowsOfGoneFiles;
       for I:= 0 to Rename.Count - 1 do
         ExecWide(FConn, 'UPDATE files SET path = ? WHERE id = ?', [Rows[Rename[I]].Canon, Rows[Rename[I]].Id]);
       SettleSymbolNames;
@@ -17513,6 +17539,10 @@ function RawCallers(AConn: TFDConnection; var ACache: TObject; const ASql: strin
   out ARows: TArray<TResolvedCaller>): Boolean; forward;
 function RawDispatchLinks(AConn: TFDConnection; var ACache: TObject; const ASql: string; ASymbolId: Int64;
   out ARows: TArray<TDispatchLink>): Boolean; forward;
+function RawCallEdges(AConn: TFDConnection; var ACache: TObject; const ASql: string; AEnclosingId: Int64;
+  out ARows: TArray<TCallEdge>): Boolean; forward;
+function RawNameCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; AFileId: Int64; const ATexts: TArray<string>;
+  ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean; forward;
 
 { What the statement of FindResolvedCallers depends on, as one number. }
 function TSQLiteSymbolStore.CallersSqlShape: Integer;
@@ -17948,7 +17978,7 @@ begin
   Owned:= False;
   try
     { 152b O6F: one prepared statement per shape for the store's lifetime (see CachedQuery). }
-    Q:= CachedQuery(ScopeC +
+    var Sql: string:= ScopeC +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, ' +
       '       r.receiver_text, ' + RtyCol +
       'FROM refs r ' +
@@ -17960,40 +17990,46 @@ begin
       '        SELECT id FROM symbols WHERE name = :n2 AND kind IN (''class'',''interface'',''record'',''type''))) ' +
       RcvP +
       ScopeP +
-      'ORDER BY f.path, r.start_line', Owned);
-    Q.ParamByName('n').AsWideString:= AName;
-    Q.ParamByName('n2').AsWideString:= AName;
-    if RcvP <> '' then
+      'ORDER BY f.path, r.start_line';
+    var Texts: TArray<string>:= [AName, AName];
+    if RcvP <> '' then Texts:= Texts + [AOwnerTypeName, AOwnerTypeName];
+    if not RawNameCallers(FConn, FRawStmts, Sql, AReachableToFileId, Texts, List, RtyList) then
     begin
-      Q.ParamByName('own' ).AsWideString:= AOwnerTypeName;
-      Q.ParamByName('own2').AsWideString:= AOwnerTypeName;
+      Q:= CachedQuery(Sql, Owned);
+      Q.ParamByName('n').AsWideString:= AName;
+      Q.ParamByName('n2').AsWideString:= AName;
+      if RcvP <> '' then
+      begin
+        Q.ParamByName('own' ).AsWideString:= AOwnerTypeName;
+        Q.ParamByName('own2').AsWideString:= AOwnerTypeName;
+      end;
+      if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
+      Q.Open;
+      var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+      var LEncl_qnameField := Q.FieldByName('encl_qname');
+      var LFile_pathField := Q.FieldByName('file_path');
+      var LStart_lineField := Q.FieldByName('start_line');
+      var LReceiver_textField := Q.FieldByName('receiver_text');
+      var LRtyField := Q.FieldByName('rty');
+      while not Q.Eof do
+      begin
+        R:= Default(TResolvedCaller);
+        R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+        R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+        R.FullPath  := LFile_pathField.AsString;
+        R.Location  := ExtractFileName(R.FullPath);
+        { The SELECT has always fetched start_line and this loop never read it, so
+          every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
+          the reverse call tree the field was added for. }
+        R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+        R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
+        R.Confidence:= 'unverified';
+        List.Add(R);
+        RtyList.Add(LRtyField.AsString);
+        Q.Next;
+      end; // while
+      Q.Close;
     end;
-    if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
-    Q.Open;
-    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
-    var LEncl_qnameField := Q.FieldByName('encl_qname');
-    var LFile_pathField := Q.FieldByName('file_path');
-    var LStart_lineField := Q.FieldByName('start_line');
-    var LReceiver_textField := Q.FieldByName('receiver_text');
-    var LRtyField := Q.FieldByName('rty');
-    while not Q.Eof do
-    begin
-      R:= Default(TResolvedCaller);
-      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
-      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
-      R.FullPath  := LFile_pathField.AsString;
-      R.Location  := ExtractFileName(R.FullPath);
-      { The SELECT has always fetched start_line and this loop never read it, so
-        every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
-        the reverse call tree the field was added for. }
-      R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
-      R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
-      R.Confidence:= 'unverified';
-      List.Add(R);
-      RtyList.Add(LRtyField.AsString);
-      Q.Next;
-    end; // while
-    Q.Close;
     { item 4 TYPE FILTER -- see MarkForeignTypedCallers. }
     if (Trim(AOwnerTypeName) <> '') and not UnknownRty then MarkForeignTypedCallers(AOwnerTypeName, List, RtyList);
     Result:= List.ToArray;
@@ -18094,19 +18130,21 @@ var
   List: TList<TCallEdge>;
   E   : TCallEdge       ;
 begin
+  { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
+    whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
+    --calls-only, the "calls" readers skip it). }
+  var Sql: string:=
+    'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, r.receiver_text, ' +
+    (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
+    'FROM call_edges ce ' +
+    'JOIN refs r ON r.id = ce.ref_id ' +
+    'WHERE r.enclosing_symbol_id = :x';
+  if RawCallEdges(FConn, FRawStmts, Sql, AEnclosingSymbolId, Result) then Exit;
   List:= TList<TCallEdge>.Create;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
-      whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
-      --calls-only, the "calls" readers skip it). }
-    Q.SQL.Text:=
-      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, r.receiver_text, ' +
-      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
-      'FROM call_edges ce ' +
-      'JOIN refs r ON r.id = ce.ref_id ' +
-      'WHERE r.enclosing_symbol_id = :x';
+    Q.SQL.Text:= Sql;
     Q.ParamByName('x').AsLargeInt:= AEnclosingSymbolId;
     Q.Open;
     var LRef_idField := Q.FieldByName('ref_id'          );
@@ -19081,9 +19119,10 @@ begin
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
       { 2.10 R1: what schema_meta holds under the path of the file }
       ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // 2.10 R1: one DELETE per removed file beside its row
-                    'WHERE f.id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem]);
+                    'WHERE f.id = ? UNION ALL SELECT ? || path FROM files WHERE id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem, FILE_NON_UNIT_META_KEY, LItem]);
       ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
+    DropRowsOfGoneFiles;
     SettleSymbolNames;
     FConn.Commit;
   except
@@ -19316,6 +19355,9 @@ begin
   try
     FConn.ExecSQL('DELETE FROM string_literals'); { FTS5 sync triggers fire unless deferred above }  // dl:ok sql-update-delete-without-where@4ebf -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
     FConn.ExecSQL('DELETE FROM files');           { cascades everything else    }  // dl:ok sql-update-delete-without-where@f038 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
+    DropRowsOfGoneFiles;
+    ExecWide(FConn, 'DELETE FROM schema_meta WHERE key LIKE ? OR key LIKE ? OR key LIKE ?',  // what schema_meta holds under the path of a file
+      [FILE_INCLUDES_META_KEY + '%', ANCESTOR_FILES_META_KEY + '%', FILE_NON_UNIT_META_KEY + '%']);
     if TableExists('symbol_names') then RebuildSymbolNames; { of no symbol: emptied }
     SetMetaValue(REBUILD_IN_PROGRESS_META_KEY, '1'); { same commit as the clear }
     FConn.Commit;
@@ -19338,6 +19380,22 @@ var
   function QuotePhrase(const S: string): string;
   begin // FTS5: wrap in double quotes, doubling embedded quotes -> phrase match
     Result:= '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"';
+  end;
+
+  { Has the text a letter or digit? The word index holds nothing else: an emoji, an arrow or a row of dots is a gap between words there. }
+  function HasWord(const pText: string): Boolean;
+  begin
+    Result:= False;
+    for var I:= 1 to Length(pText) do
+      if not pText[I].IsLowSurrogate and Char.IsLetterOrDigit(pText, I - 1) then Exit(True);
+  end;
+
+  { Characters as the trigram index counts them: a pair of surrogates is one. }
+  function CharCount(const pText: string): Integer;
+  begin
+    Result:= Length(pText);
+    for var C: Char in pText do
+      if C.IsLowSurrogate then Dec(Result);
   end;
 
   // Every result column but txt, and the FROM/JOINs over ATable: shared by the main query and the
@@ -19478,7 +19536,9 @@ begin
       Needle:= StringReplace(Copy(Needle, 2, Length(Needle) - 2), '''''', '''', [rfReplaceAll]);
     { B29: below 3 characters the trigram table cannot match anything; answer with the whole-word phrase match
       (what `--text ok` without --substring does), the CLI prints the matching NOTE. }
-    if SameText(AMode, 'substring') and (Length(Needle) < TRIGRAM_MIN_CHARS) then AMode:= 'phrase';
+    if SameText(AMode, 'substring') and (CharCount(Needle) < TRIGRAM_MIN_CHARS) then AMode:= 'phrase';
+    { 2.11: a query without a word is looked for in the texts themselves, one after the other }
+    var Scan: Boolean:= not SameText(AMode, 'substring') and (Trim(Needle) <> '') and not HasWord(Needle);
     if SameText(AMode, 'substring') then
     begin
       if not FTrigramAvailable then
@@ -19530,7 +19590,8 @@ begin
       literal stores the declaration it documents. On such a database `encl`
       names that symbol instead of the unit, and agrees with `owner` for body
       literals; the live subquery stays so a pre-1.26 database answers the same. }
-    Sql:= 'SELECT sl.text AS txt, ' + RowColsFrom(FtsTable) + 'WHERE ' + FtsTable + ' MATCH :q ';
+    Sql:= 'SELECT sl.text AS txt, ' + (if Scan then RowColsFrom('string_literals') + 'WHERE instr(sl.text, :q) > 0 '
+      else RowColsFrom(FtsTable) + 'WHERE ' + FtsTable + ' MATCH :q ');
     { 1.67 L6-SQLJOIN: --source sql also answers with the JOINED SQL text the extractor stores for a Pascal
       SQL build (kind 'sql-joined', source 'pas'): that text IS SQL, wherever it was written. }
     if ASource <> '' then Sql:= Sql + 'AND (sl.source = :src OR (:src = ''sql'' AND sl.kind = ''sql-joined'')) ';
@@ -19558,7 +19619,7 @@ begin
     Sql:= Sql + 'ORDER BY (lower(sl.text) = lower(:qraw)) DESC, ' +
       '(sl.kind IN (''comment'', ''doc'')), f.path, sl.start_line LIMIT :lim';
     Q.SQL.Text:= Sql;
-    Q.ParamByName('q').AsWideString:= MatchExpr;
+    Q.ParamByName('q').AsWideString:= if Scan then Trim(Needle) else MatchExpr;
     Q.ParamByName('qraw').AsWideString:= Needle;
     if ASource <> '' then Q.ParamByName('src').AsWideString:= ASource;
     if AKind   <> '' then Q.ParamByName('knd').AsWideString:= AKind;
@@ -20194,6 +20255,8 @@ type
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
     function CallerRows(out ARows: TArray<TResolvedCaller>): Boolean;
     function LinkRows(out ARows: TArray<TDispatchLink>): Boolean;
+    function EdgeRows(out ARows: TArray<TCallEdge>): Boolean;
+    function NameCallerRows(ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
     function FactRows(ARows: TList<TSymbolFacts>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
@@ -20515,6 +20578,68 @@ begin
   SetLength(ARows, if Result then Count else 0);
 end;
 
+{ GetCallEdgesFromSymbol's row. }
+function TRawStatement.EdgeRows(out ARows: TArray<TCallEdge>): Boolean;
+type
+  TEdgeCol = (reRef, reTarget, reConfidence, reRcvType, reRcvText, reKind);
+const
+  FIRST_ROWS = 8;
+begin
+  ARows:= nil;
+  var Count: Integer:= 0;
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      if Count = Length(ARows) then SetLength(ARows, Max(FIRST_ROWS, 2 * Count));
+      var R: ^TCallEdge:= @ARows[Count];
+      R.RefId               := Int(Ord(reRef));
+      R.TargetSymbolId      := Int(Ord(reTarget));
+      R.Confidence          := Text(Ord(reConfidence));
+      R.ReceiverTypeSymbolId:= Int(Ord(reRcvType));
+      R.ReceiverText        := Text(Ord(reRcvText)); { v20 column; NULL -> '' (bare call / old index) }
+      R.EdgeKind            := Text(Ord(reKind));
+      Inc(Count);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  SetLength(ARows, if Result then Count else 0);
+end;
+
+{ FindUnresolvedNameCallers' row; ARcvTypes gets the receiver type text of each. }
+function TRawStatement.NameCallerRows(ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
+type
+  TNameCallerCol = (rnEnclosing, rnQName, rnPath, rnLine, rnRcvText, rnRcvType);
+begin
+  var Code : Integer;
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      var R: TResolvedCaller:= Default(TResolvedCaller);
+      R.EnclosingSymbolId:= Int(Ord(rnEnclosing));
+      R.EnclosingQName   := Text(Ord(rnQName));
+      R.FullPath         := Text(Ord(rnPath));
+      R.Location         := ExtractFileName(R.FullPath);
+      R.CallSiteLine     := Int32Of(Ord(rnLine));
+      R.ReceiverText     := Text(Ord(rnRcvText));
+      R.Confidence       := 'unverified';
+      ARows.Add(R);
+      ARcvTypes.Add(Text(Ord(rnRcvType)));
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+end;
+
 { 2.2 PERF22B: ReadSymbolFactsFromQuery over a statement, field for field: a NULL text reads '', a NULL number 0, and
   an ABSENT or NULL effect_free -1 ("not computed"); Present is True on every row. Columns are found by name. }
 function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
@@ -20646,6 +20771,37 @@ begin
   ARows:= nil;
   var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
   Result:= (St <> nil) and St.Bind('', ASymbolId, False) and St.LinkRows(ARows);
+end;
+
+function RawCallEdges(AConn: TFDConnection; var ACache: TObject; const ASql: string; AEnclosingId: Int64;
+  out ARows: TArray<TCallEdge>): Boolean;
+begin
+  ARows:= nil;
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  Result:= (St <> nil) and St.Bind('', AEnclosingId, False) and St.EdgeRows(ARows);
+end;
+
+{ The parameters in the order of the text: the file when there is one, then the texts. False leaves both lists as they were. }
+function RawNameCallers(AConn: TFDConnection; var ACache: TObject; const ASql: string; AFileId: Int64; const ATexts: TArray<string>;
+  ARows: TList<TResolvedCaller>; ARcvTypes: TList<string>): Boolean;
+begin
+  var St: TRawStatement:= RawStatement(AConn, ACache, ASql);
+  if St = nil then Exit(False);
+  var Place: Integer:= 0;
+  if AFileId > 0 then
+  begin
+    Inc(Place);
+    if not St.BindIntAt(Place, AFileId) then Exit(False);
+  end;
+  for var Text: string in ATexts do
+  begin
+    Inc(Place);
+    if not St.BindTextAt(Place, Text) then Exit(False);
+  end;
+  Result:= St.NameCallerRows(ARows, ARcvTypes);
+  if Result then Exit;
+  ARows.Clear;
+  ARcvTypes.Clear;
 end;
 
 function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean;
@@ -21139,7 +21295,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, end_line, end_col, ' +
-      '       enclosing_symbol_id, receiver_text FROM refs ' +
+      '       enclosing_symbol_id, receiver_text, external_target FROM refs ' +
       'WHERE ' + (if AEnclosingId = 0 then 'file_id' else Format('enclosing_symbol_id = %d AND +file_id', [AEnclosingId])) +
       ' IN (' + Ids + ') AND (lower(name_text) IN (' + Names + ') OR ' +
       '  (receiver_text IS NOT NULL AND lower(trim(CASE WHEN instr(receiver_text, ''<'') > 0 ' +
@@ -21158,6 +21314,7 @@ begin
     var FEndCol   := Q.FieldByName('end_col');
     var FEnclosing:= Q.FieldByName('enclosing_symbol_id');
     var FReceiver := Q.FieldByName('receiver_text');
+    var FExternal := Q.FieldByName('external_target');
     while not Q.Eof do
     begin
       R:= Default(TReference);
@@ -21172,6 +21329,7 @@ begin
       R.EndCol   := FEndCol.AsInteger;
       if not FEnclosing.IsNull then R.EnclosingSymbolId:= FEnclosing.AsLargeInt;
       if not FReceiver.IsNull then R.ReceiverText:= FReceiver.AsString;
+      R.ExternalTarget:= FExternal.AsString;
       List.Add(R);
       Q.Next;
     end;

@@ -8,8 +8,7 @@ unit DRagLint.V164.NOUI.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -200,7 +199,8 @@ type
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , System.Generics.Defaults
   , System.IOUtils
   , System.RegularExpressions, DRagLint.Core.NameRegEx

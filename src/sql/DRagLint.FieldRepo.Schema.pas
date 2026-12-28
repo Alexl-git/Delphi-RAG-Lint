@@ -693,7 +693,6 @@ uses
   FireDAC.Stan.Pool,
   FireDAC.Stan.Async,
   FireDAC.Stan.Param,
-  FireDAC.Phys,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
   DRagLint.Core.DirWalk,

@@ -99,7 +99,9 @@ byte for byte what `--no-hub-surface` prints.
   again, and a failed build rolls every file back byte-identically (the new `<Hub>.Hub` unit is removed).
   Then the project is re-indexed and `cycles` must match the prediction. The `cycle-fix/1` document
   says `part` `r3` and `recipe` `hub-surface`; a group R3 plans but cannot break is refused
-  `hub-surface-group-stays`, one it does not plan keeps R3's reason (`not-hub-shaped`, ...). `--part`
+  `hub-surface-group-stays`, one it does not plan keeps R3's reason (`not-hub-shaped`; `hub-class-base`:
+  the hub class descends from `TObject`, `TPersistent` or `TInterfacedObject`, so it cannot implement the interface or would be freed by it,
+  use `TComponent`; ...). `--part`
   does not combine with it. The `--causes --format json --hub-surface` fix object names these gated
   commands. The new unit is not added to the `.dpr` / `.dproj`: it sits beside the hub, where dcc finds it.
 

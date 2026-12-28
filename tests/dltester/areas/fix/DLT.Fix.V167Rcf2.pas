@@ -16,11 +16,13 @@ unit DLT.Fix.V167Rcf2;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.Parts;
 
 type
   /// <summary>run_v167_RCF2.ps1 twin: one rule case and one fixer case per rule id.</summary>
   [TestFixture]
+  [DealTests]
   [Category('fix')]
   TDLFixV167Rcf2Test = class
   public
@@ -56,6 +58,7 @@ uses
   System.JSON,
   System.Generics.Collections,
   System.StrUtils,
+  DLT.Compiler,
   DLT.Engine,
   DLT.Paths,
   DLT.WorkDir,
@@ -64,7 +67,7 @@ uses
 const
   AUTOFIX = 'tests\fixtures\v167\autofix';
   LINT_DIR = 'tests\lint';
-  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@c738 -- REVIEWED 2026-12-05 v167 RC-F2: the installed Delphi rsvars.bat, as in DLT.Fix.V167AutofixDcc and the twinned runner; the fixer cases pass as SKIPPED when it is absent
+  RSVARS_BAT = STUDIO_RSVARS;
   UNIT_NAME = 'RcfTwoUnit.pas';
   PROOF = 'compile gate: proof: build 2 compiled every rewritten source file (1)';
   W4_CONFIG = '{ "enabled": ["tab-character"], "thresholds": { "tab-character.tab-width": 4 } }';

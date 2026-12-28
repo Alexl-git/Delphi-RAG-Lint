@@ -336,7 +336,7 @@ begin
   Line:= AIndent + ANode.QName;
   if ANode.Site <> '' then Line:= Line + Format(' [%s]', [ANode.Site]);
   if ANode.Cycle then Line:= Line + ' (cycle)';
-  if ANode.Only <> '' then Line:= Line + ' CONDITIONAL ' + ANode.Only;
+  if ANode.Only <> '' then Line:= Line + ' ' + ConditionMark(ANode.Only);
   ALines.Add(Line);
   if ANode.Cycle then Exit; // already expanded elsewhere -- marker only, no recursion
   for Kid in ANode.Callers do
@@ -369,7 +369,7 @@ begin
     Result.AddPair('provenance', DotProvenanceName(Inferred));
     Result.AddPair('confidence', TJSONNumber.Create(Score));
     Result.AddPair('index_confidence', ANode.Confidence);
-    if ANode.Only <> '' then Result.AddPair('only_when', ANode.Only);
+    AddCondition(Result, ANode.Only);
   end;
   JKids:= TJSONArray.Create;
   for Kid in ANode.Callers do JKids.AddElement(RCallNodeJson(Kid, False));
@@ -981,7 +981,7 @@ procedure RenderCallGraphText(const AWalk: TCallGraphWalk; const AStep: TCallGra
 begin
   var QName: string:= AWalk.Store.GetSymbolById(AStep.Id).QualifiedName;
   var Cycle: Boolean:= AWalk.Visited.ContainsKey(AStep.Id);
-  Writeln(AIndent + QName + (if Cycle then ' (cycle)' else '') + (if AStep.Only <> '' then ' CONDITIONAL ' + AStep.Only else ''));
+  Writeln(AIndent + QName + (if Cycle then ' (cycle)' else '') + (if AStep.Only <> '' then ' ' + ConditionMark(AStep.Only) else ''));
   if Cycle then Exit;
   AWalk.Visited.Add(AStep.Id, True);
   if ADepth <= 0 then Exit;
@@ -1000,7 +1000,7 @@ begin
   var QName: string:= AWalk.Store.GetSymbolById(AStep.Id).QualifiedName;
   Result:= TJSONObject.Create;
   Result.AddPair('qname', QName);
-  if AStep.Only <> '' then Result.AddPair('only_when', AStep.Only);
+  AddCondition(Result, AStep.Only);
   if AWalk.Visited.ContainsKey(AStep.Id) then
   begin
     Result.AddPair('cycle', TJSONBool.Create(True));

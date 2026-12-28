@@ -12,7 +12,6 @@ interface
 
 uses
   System.SysUtils
-  , System.IOUtils
   , DRagLint.Index.Manifest
   ;
 

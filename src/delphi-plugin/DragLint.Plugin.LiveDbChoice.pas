@@ -102,7 +102,7 @@ begin
   if EndPos = 0 then Exit;
   Val:= TJSONObject.ParseJSONValue(Copy(AOutput, StartPos, EndPos + 2 - StartPos));
   try
-    if not (Val is TJSONArray) then Exit;
+    if (Val is not TJSONArray) then Exit;
     for var Item in TJSONArray(Val) do
       if (Item is TJSONString) and (Item.Value <> '') then Result:= Result + [Item.Value];
   finally

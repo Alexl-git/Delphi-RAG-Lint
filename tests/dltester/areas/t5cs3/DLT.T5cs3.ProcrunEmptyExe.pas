@@ -96,7 +96,7 @@ const
   SITES: array[0..5, 0..2] of string = (
     ('DragLint.Plugin.Editor.pas', 'FullCompileSweep', '(?s)ExePath:= DLExe64;\s+if not DLEngineFound\(ExePath\) then Exit;\s+(?:TThread\.CreateAnonymousThread|CreateOwnedAnonymousThread)\(\s+procedure\s+var\s+CmdLine\s*:\s*string\s*;\s+CmdLineW'),
     ('DragLint.Plugin.Editor.pas', 'ghost lint', '(?s)ExePath:= DLExe64;\s+if not DLEngineFound\(ExePath\) then Exit;\s+\{ Spawn detached: drag-lint lint'),
-    ('DragLint.Plugin.Editor.pas', 'YADF project bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:= ''@echo off''#13#10;\s+for i:= 0 to High\(Units\)'),
+    ('DragLint.Plugin.Editor.pas', 'YADF project bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:= ''@echo off''#13#10;\s+for var Item in Units do'),
     ('DragLint.Plugin.Editor.pas', 'auto-document bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;.{0,900}?AutoDocumentBatch\(DLExe64'),
     ('DragLint.Plugin.ProjectNotifier.pas', 'SpawnIndexer (its one caller)', '(?s)if ExePath = '''' then Exit;.{0,1500}?SpawnIndexer\(ExePath, FileName, DbPath\)'),
     ('DragLint.Plugin.StructureCache.pas', 'outline spawn (via the runner, which refuses it)', 'RunCaptureStdout\(ACmdLine, AOutput, OUTLINE_STALL_MS\)'));

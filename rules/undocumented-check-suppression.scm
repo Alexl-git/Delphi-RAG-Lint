@@ -2,7 +2,8 @@
 ; {$RANGECHECKS OFF}, {$OVERFLOWCHECKS OFF}) should say WHY. The rule fires
 ; unless a comment ends the text just before the directive (a // line, a
 ; (* *) block or a { } comment that is not itself a directive) -- see
-; exclude_if_preceded_by in the sidecar. OFF by default.
+; exclude_if_preceded_by in the sidecar. Its last pattern (2.11) is a { } comment that begins before the 512 bytes the
+; engine reads: they hold its end and no brace before it.
 ; FP-F3 (1.67): a comment that comes right after the directive documents it too
 ; (`{$OVERFLOWCHECKS OFF} { hash wraps mod 2^64 }`, MEASURE-ON: 1 FP). The
 ; directive reports only when its next sibling in the tree is not a comment, or

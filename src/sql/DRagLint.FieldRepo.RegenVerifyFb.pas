@@ -42,28 +42,6 @@ type
     Items: TArray<TRgVerifyItem>;
   end;
 
-/// <summary>Reads one database for verify.</summary>
-/// <param name="pConnection">An open Firebird connection; only read, in a read-only SNAPSHOT transaction started and
-/// rolled back here.</param>
-/// <param name="pTables">The tables to count and digest, each with the columns to hash (sorted by name) and its key
-/// columns (empty = hash as a multiset).</param>
-/// <returns>Schema, procedural extract, table data, sequence values, inactive key indices.</returns>
-/// <remarks>
-/// A table that does not exist is left out of Data (verify reports it).
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects, DRagLint.FieldRepo.RegenVerifyFb.FirstColumn, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.FieldRepo.RegenVerifyFb.SequenceValues, DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot, DRagLint.FieldRepo.RegenVerifyFb.TableData, DRagLint.FieldRepo.RegenVerifyFb.TableExists</para>
-/// <para>Returns: Default(TRgDbFacts)</para>
-/// <para>Transaction: rolls back</para>
-/// <seealso cref="DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.FirstColumn"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.ReadSchema"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.SequenceValues"/>
-/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TArray<string>>>): TRgDbFacts;
-
 /// <summary>What regen-plan reads from a source database: its live schema, its procedural extract and the row count
 /// of every stored table.</summary>
 /// <param name="pConnection">An open Firebird connection; only read (read-only SNAPSHOT transactions).</param>
@@ -331,6 +309,26 @@ begin
   end;
 end;
 
+/// <summary>Reads one database for verify.</summary>
+/// <param name="pConnection">An open Firebird connection; only read, in a read-only SNAPSHOT transaction started and
+/// rolled back here.</param>
+/// <param name="pTables">The tables to count and digest, each with the columns to hash (sorted by name) and its key
+/// columns (empty = hash as a multiset).</param>
+/// <returns>Schema, procedural extract, table data, sequence values, inactive key indices.</returns>
+/// <remarks>
+/// A table that does not exist is left out of Data (verify reports it).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects, DRagLint.FieldRepo.RegenVerifyFb.FirstColumn, DRagLint.FieldRepo.RegenVerifyFb.ReadSchema, DRagLint.FieldRepo.RegenVerifyFb.SequenceValues, DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot, DRagLint.FieldRepo.RegenVerifyFb.TableData, DRagLint.FieldRepo.RegenVerifyFb.TableExists</para>
+/// <para>Returns: Default(TRgDbFacts)</para>
+/// <para>Transaction: rolls back</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.FirstColumn"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.ReadSchema"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.SequenceValues"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenVerifyFb.StartSnapshot"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TArray<string>>>): TRgDbFacts;
 var
   VTransaction: TFDTransaction;

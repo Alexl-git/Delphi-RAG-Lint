@@ -118,8 +118,7 @@ unit DRagLint.Lint.TaintRules;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the DF_* kind constants ARE the data_flows contract T0 put in the model; the walker compares exactly those
   , DRagLint.Core.Interfaces
   ;
@@ -610,6 +609,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, DRagLint.Core.RuleFiles, DRagLint.Core.TextBlocks,
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
@@ -1202,7 +1202,7 @@ end;
 function LooksLikeTypeName(const AText: string): Boolean;
 begin
   Result:= (Length(AText) >= 2) and CharInSet(AText[1], ['T', 'E', 'I'])
-           and CharInSet(AText[2], ['A'..'Z']) and (not AText.Contains('.'));
+           and CharInSet(AText[2], ['A'..'Z']) and not AText.Contains('.');
 end;
 
 { 'Unit.TType.Method' -> 'TType.Method'; 'Unit.Routine' -> 'Routine'. }
@@ -1253,7 +1253,7 @@ begin
   if (AObj.GetValue(AKey) is not TJSONArray) then Exit;
   A:= AObj.GetValue(AKey) as TJSONArray;
   SetLength(Result, A.Count);
-  for I:= 0 to A.Count - 1 do Result[I]:= A.Items[I];
+  for I:= 0 to A.Count - 1 do Result[I]:= A[I];
 end;
 
 function JInts(const AObj: TJSONObject; const AKey: string): TArray<Integer>;
@@ -2044,7 +2044,7 @@ begin
         { a mention bound to a field symbol that is NOT one of the tagged ones (another
           record's Error) does not count; unbound or unknown counts }
         var Ids: TArray<Int64>;
-        if (not FTagIds.TryGetValue(LowerCase(M.Value), Ids)) or (Ids = nil) or InInt64s(-1, Ids) then Result:= True
+        if not FTagIds.TryGetValue(LowerCase(M.Value), Ids) or (Ids = nil) or InInt64s(-1, Ids) then Result:= True
         else
         begin
           var R:= Resolve(AStore, S, S.FileId, I + 1, M.Index, M.Value);
@@ -3556,7 +3556,7 @@ begin
   { The receiver's own type: only a single identifier can be looked up (a dotted
     receiver's type is a member chain this walk does not type). }
   Seg:= Result.Receiver;
-  if (Seg <> '') and (not Seg.Contains('.')) then
+  if (Seg <> '') and not Seg.Contains('.') then
   begin
     Result.RecvType:= DeclaredTypeOf(AStore, X, Seg);
     if (Result.RecvType = '') and LooksLikeTypeName(Seg) then Result.RecvType:= Seg;
@@ -4569,7 +4569,7 @@ var
   M  : TSymbol;
 begin
   Result:= nil;
-  if Pos(DIR_OVERRIDE, LowerCase(X.Directives)) = 0 then Exit;
+  if not LowerCase(X.Directives).Contains(DIR_OVERRIDE) then Exit;
   Cls:= Sym(STORE_PROJECT, X.ParentId);
   for Anc in AncestorsOf(STORE_PROJECT, Cls.Id) do
     if Anc.Resolved and (Anc.SymbolId > 0) then
@@ -4602,7 +4602,7 @@ begin
       for Caller in ResolvedCallsOnly(ResolvedCallersOf(B.Id)) do
       begin
         if Caller.EnclosingSymbolId <= 0 then Continue;
-        if (not SameText(Caller.Confidence, CONF_CERTAIN)) and not FCfg.FollowAmbiguous then Continue;
+        if not SameText(Caller.Confidence, CONF_CERTAIN) and not FCfg.FollowAmbiguous then Continue;
         SeenK:= Format('%d|%d|%d', [B.Id, Caller.EnclosingSymbolId, Caller.CallSiteLine]);
         if Seen.ContainsKey(SeenK) then Continue;
         Seen.Add(SeenK, True);
@@ -4955,7 +4955,7 @@ function TTaintWalker.CredMember(const R: TResolved): string;
 begin
   var T: string:= Trim(R.Sym.Signature);
   var IsText: Boolean:= False;
-  if not R.Found then IsText:= (not FCredVerb.IsMatch(R.Name)) and (not FCredControl.IsMatch(R.Name))
+  if not R.Found then IsText:= not FCredVerb.IsMatch(R.Name) and not FCredControl.IsMatch(R.Name)
   else if IsRoutine(R.Sym) then
   begin
     T:= Trim(Copy(T, LastDelimiter(')', T) + 1, MaxInt)); { `: string` after the parameter list }

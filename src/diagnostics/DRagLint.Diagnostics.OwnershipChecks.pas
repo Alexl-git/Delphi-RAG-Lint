@@ -1175,7 +1175,7 @@ var
   D          : TTSNode;
   Rhs        : string;
   Nm         : string;
-  I, K       : Integer;
+  K          : Integer;
   PC         : TPairCall;
   B, E       : TPairCall;
   HasEnd     : Boolean;
@@ -1354,17 +1354,15 @@ begin
       Context(D, PC.InFin, PC.InExc);
       Calls.Add(PC);
     end;
-    for I:= 0 to Calls.Count - 1 do
+    for B in Calls do
     begin
-      B:= Calls[I];
       if not B.IsBegin then Continue;
       HasEnd:= False;
       Safe  := False;
       E:= Default(TPairCall);
       var Elsewhere: Boolean:= False;
-      for var LItem in Calls do
+      for PC in Calls do
       begin
-        PC:= LItem;
         if PC.IsBegin or (PC.Idx <> B.Idx) or (PC.Recv <> B.Recv) or (PC.Node.StartByte <= B.Node.StartByte) then Continue;
         if InOtherBranch(B.Node, PC.Node, B.Idx = PAIR_SCREEN) then
         begin

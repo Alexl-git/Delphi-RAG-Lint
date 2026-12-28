@@ -89,6 +89,10 @@ uses
   , DragLint.Plugin.JobQueue     { IndexGeneration -- an index job finished }
   ;
 
+const
+  JITTER_PIXELS = 4; { mouse motion that still counts as standing still }
+  DWELL_TICKS   = 3; { timer ticks at one place before the popup }
+
 function IdeIsForeground: Boolean;
 { v0.40.8b: process-ID comparison is the only check that works across
   every IDE window (docked editor, floating tab, property inspector,
@@ -499,14 +503,12 @@ begin
     var WasFirst : Boolean:= FInflightAnnounced;
     FInflightAnnounced:= False;
     FInflightSecond   := False;
-    case AStatus of
-      hvsUnsupported:
-        begin
-          { An engine without the bundle: ask the plain hover now, still async. }
-          FInflightId:= RequestHoverTextAsync(FInflightUri, FInflightRow, FInflightCol, OnHoverTextAnswer);
-          if FInflightId = 0 then FInflightClient:= nil;
-          Exit;
-        end;
+    if AStatus = hvsUnsupported then
+    begin
+      { An engine without the bundle: ask the plain hover now, still async. }
+      FInflightId:= RequestHoverTextAsync(FInflightUri, FInflightRow, FInflightCol, OnHoverTextAnswer);
+      if FInflightId = 0 then FInflightClient:= nil;
+      Exit;
     end;
     { v152 ASYNC (ruling B9c): the FAST first step of a deferred hover. Show it
       at once -- the 'computing...' line stands where the facts, Raises: and
@@ -682,14 +684,13 @@ begin
   SetDragLintNote('');   { the popup below IS the answer }
   if GotModel then
   begin
-    SetLength(Model.Diagnostics, 0);
+    SetLength(Model.Diagnostics, Length(ADiags));
     for var MDI:= 0 to High(ADiags) do
     begin
       var MMsg: string:= ADiags[MDI].Message;
       if ADiags[MDI].Code <> '' then MMsg:= '[' + ADiags[MDI].Code + '] ' + MMsg;
       if System.Pos('add unit ', LowerCase(ADiags[MDI].Message)) > 0 then MMsg:= MMsg + '   <-- click to add';
-      SetLength(Model.Diagnostics, Length(Model.Diagnostics) + 1);
-      Model.Diagnostics[High(Model.Diagnostics)]:= MMsg;
+      Model.Diagnostics[MDI]:= MMsg;
     end;
     { v0.42: dwell popups dismiss against the original mouse point. }
     ShowDragLintHover(Model, ACallers, APos.X, APos.Y + MulDiv(POPUP_BELOW_PX, PPIAt(APos), Screen.DefaultPixelsPerInch), True, APos.X, APos.Y);
@@ -809,7 +810,7 @@ begin
       on E: Exception do
         { Isolated from the tooltip path deliberately: a fault in the panel
           link must not take the tooltip down with it, and vice versa. }
-        ;
+        DLT('hover', 'caret selection: ' + E.ClassName + ': ' + E.Message);
     end;
 
     { WATCHDOG (2026-10-29): an engine silent for 60 s with requests pending is
@@ -863,7 +864,7 @@ begin
       for a full dwell (a real hand wobbles 1-2 px), so the popup rarely fired.
       Treat motion within 4 px of the anchor as "stable"; only a real move
       re-anchors + resets. }
-    if (Abs(Pos.X - FLastPos.X) <= 4) and (Abs(Pos.Y - FLastPos.Y) <= 4) then Inc(FStableCount)
+    if (Abs(Pos.X - FLastPos.X) <= JITTER_PIXELS) and (Abs(Pos.Y - FLastPos.Y) <= JITTER_PIXELS) then Inc(FStableCount)
     else
     begin
       ResetState;
@@ -880,7 +881,7 @@ begin
       --json` PROCESS SPAWN in TryBuildHoverModel -- an out-of-process CLI start
       plus an index open, which no dwell tuning can hide; closing that gap means
       serving the model from the already-running LSP connection instead. }
-    if FStableCount < 3 then Exit;
+    if FStableCount < DWELL_TICKS then Exit;
 
     { Already showed for this stable position }
     if FHintShown then Exit;

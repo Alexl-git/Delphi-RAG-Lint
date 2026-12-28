@@ -13,8 +13,7 @@ unit DRagLint.Lint.AncestorNotInProject;
 interface
 
 uses
-  System.SysUtils
-  , DRagLint.Core.Model
+  DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
 
@@ -79,7 +78,8 @@ function IsDesignerFormClass(const APasPath, AClassName: string): Boolean;
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , System.Classes
   , System.IOUtils
   , System.Generics.Collections

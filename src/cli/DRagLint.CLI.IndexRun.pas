@@ -1642,9 +1642,11 @@ type
 /// <param name="AWanted">The section opted in with libraryResolve AND no explicit --library-db named a store.</param>
 /// <param name="APlatform">The section's platform token ('' = manifest default).</param>
 /// <param name="AOwnDb">The DB being built; a library that IS this DB is never a library for it.</param>
+/// <param name="AProject">The project file; with ATargetCompiler it tells which library fits (ChooseLibrarySections).</param>
+/// <param name="ATargetCompiler">--target-compiler, or ''.</param>
 /// <returns>The plan; Decision.RunPass is True when the DB is pending (or never bound) and the library is now ready.</returns>
 /// <remarks>Writers only: it prints nothing and writes nothing; FinishLibraryResolve does both.</remarks>
-function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb: string): TLibraryRun;
+function PlanLibraryResolve(const AStore: ISymbolStore; AWanted: Boolean; const APlatform, AOwnDb, AProject, ATargetCompiler: string): TLibraryRun;
 begin
   Result:= Default(TLibraryRun);
   Result.Old:= LibraryMarkerFromJson(AStore.GetMetaValue(LIBRARY_RESOLVE_STATE_META_KEY));
@@ -1653,6 +1655,8 @@ begin
   begin
     var LibArgs: TArgs:= Default(TArgs);
     LibArgs.CheckPlatform:= APlatform;
+    LibArgs.ProjectPath:= AProject;
+    LibArgs.TargetCompiler:= ATargetCompiler;
     Result.LibDb:= ResolveLibraryDb(LibArgs);
     AWanted:= (Result.LibDb = '') or not SameText(ExpandFileName(Result.LibDb), ExpandFileName(AOwnDb));
   end;
@@ -2324,6 +2328,7 @@ begin
             begin
               var PPLibArgs: TArgs:= Default(TArgs);
               PPLibArgs.CheckPlatform:= SectionBuild.Platform;
+              if Length(AItem.Roots) > 0 then PPLibArgs.ProjectPath:= AItem.Roots[0];
               PPSrc:= InstallPPUnitSource(SectionProfile, nil, [ResolveLibraryDb(PPLibArgs)]);
             end;
             for F in AItem.Roots do
@@ -2513,7 +2518,7 @@ begin
     if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
-    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
+    var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath, ItemDproj, '');
     { 1.67 COND-SEL: an evicted or a changed copy set moved the corpus as a sweep does. }
     var SectionMoved: Boolean:= (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) or CondRun.SetChanged;
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
@@ -5595,9 +5600,11 @@ begin
     var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0) or CondRun.SetChanged;
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
-      (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb);
-    var RanCalls: Boolean:= CorpusMoved or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
-       ResolverStale or AArgs.ResolveOnly or LibRun.Decision.RunPass;
+      (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb,
+      AArgs.ProjectPath, AArgs.TargetCompiler);
+    { 2.11: `--library-db none` names no library, so there is nothing outside this index that could have changed }
+    var LibraryAsks: Boolean:= NamesLibrary(AArgs.LibraryDbs) or LibRun.Decision.RunPass;
+    var RanCalls: Boolean:= CorpusMoved or LibraryAsks or Store.CallEdgesNeedRebuild or ResolverStale or AArgs.ResolveOnly;
     var RunLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin

@@ -487,7 +487,6 @@ function ApplyAlterPlan(const pProvider: IFrDbProvider; const pPlan: TFrAlterPla
 var
   VGroups: TArray<TGroup>;
   VFailed: Boolean;
-  i: Integer;
 begin
   Result := Default(TFrAlterOutcome);
   CheckTicket(pProvider, pPlan, pTicket);
@@ -501,7 +500,7 @@ begin
   end;
   VGroups := BuildGroups(pPlan, pIds);
   VFailed := False;
-  for i := 0 to High(VGroups) do
+  for var i:= 0 to High(VGroups) do
   begin
     if not VFailed then
     begin

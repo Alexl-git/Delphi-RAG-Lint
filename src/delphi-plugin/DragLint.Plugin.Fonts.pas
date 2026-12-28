@@ -39,7 +39,8 @@ var
   F   : TFont                 ;
 begin
   Result:= False;
-  AName:= ''; ASize:= 0;
+  AName:= '';
+  ASize:= 0;
   try
     if not Supports(BorlandIDEServices, INTACodeEditorServices, Svcs) then Exit;
     Opts:= Svcs.Options;

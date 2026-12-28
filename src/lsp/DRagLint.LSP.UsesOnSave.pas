@@ -340,8 +340,8 @@ begin
   Result:= nil;
   if (ADiag = nil) or (AFixes = nil) or (AQuickfixEdit = nil) or (AFixes.Count <> 1) then Exit;
   var Title: string:= 'Add unit to uses';
-  if AFixes.Items[0] is TJSONObject then
-    Title:= TJSONObject(AFixes.Items[0]).GetValue<string>('title', Title);
+  if AFixes[0] is TJSONObject then
+    Title:= TJSONObject(AFixes[0]).GetValue<string>('title', Title);
   var DiagList: TJSONArray:= TJSONArray.Create;
   DiagList.AddElement(ADiag.Clone as TJSONObject);
   Result:= TJSONObject.Create;
@@ -623,8 +623,8 @@ begin
   if ADiagnostics = nil then Exit;
   for var I: Integer:= 0 to ADiagnostics.Count - 1 do
   begin
-    if ADiagnostics.Items[I] is not TJSONObject then Continue;
-    var Diag: TJSONObject:= TJSONObject(ADiagnostics.Items[I]);
+    if ADiagnostics[I] is not TJSONObject then Continue;
+    var Diag: TJSONObject:= TJSONObject(ADiagnostics[I]);
     var F: TLintFinding:= FindingOfDiagnostic(Diag, APath);
     if not SameText(F.RuleId, UNUSED_UNIT_RULE) then Continue;
     if (F.StartLine < AStartLine) or (F.StartLine > AEndLine) then Continue;

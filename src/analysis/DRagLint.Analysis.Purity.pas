@@ -13,8 +13,6 @@ interface
 
 uses
   System.SysUtils,
-  System.Math,
-  System.StrUtils,
   System.Generics.Collections,
   System.RegularExpressions;
 
@@ -737,6 +735,11 @@ function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boole
 function IsByValueScalarParam(const ASignature: string; AOrdinal: Integer): Boolean;
 
 implementation
+
+uses
+  System.StrUtils,
+  System.Math;
+
 
 const
   TOKEN_GLOBAL  = 'g';

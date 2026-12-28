@@ -10,7 +10,6 @@ unit DRagLint.FieldRepo.GridViewEventRead;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.FieldRepo.DfmReadCalc,
   DRagLint.FieldRepo.GridRead;
 
@@ -50,6 +49,7 @@ function FormDeclaredNames(pUnit: TDfmrUnit; const pFormClass: string; const pCo
 implementation
 
 uses
+  System.SysUtils,
   System.StrUtils,
   System.IOUtils,
   System.Generics.Collections,

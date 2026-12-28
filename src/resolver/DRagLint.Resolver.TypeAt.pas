@@ -361,7 +361,7 @@ begin
   while I >= 0 do
   begin
     Lower:= LowerCase(TrimLeft(ALines[I]));
-    if (Pos('procedure ', Lower) = 1) or (Pos('function ', Lower) = 1) or (Pos('constructor ', Lower) = 1) or (Pos('destructor ', Lower) = 1) then
+    if (Lower.StartsWith('procedure ')) or (Lower.StartsWith('function ')) or (Lower.StartsWith('constructor ')) or (Lower.StartsWith('destructor ')) then
     begin
       { routine header -- params may declare it; then stop (boundary). }
       Result:= ExtractDeclType(ALines[I], AVarName);
@@ -650,9 +650,8 @@ begin
   begin
     if Store = nil then Continue;
     Cands:= Store.FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
-    for var LItem in Cands do
+    for Sym in Cands do
     begin
-      Sym:= LItem;
       if (Sym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
       if (AArity <> ANY_ARITY) and (GenericArity(Sym.GenericParams) <> AArity) then Continue;
 
@@ -956,10 +955,10 @@ begin
     if Hidden.Id > 0 then Exit(Hidden);
   end;
   if Result.Id > 0 then Exit;
-  for I:= 0 to High(Anc) do
+  for var Item in Anc do
   begin
-    if Anc[I].SymbolId <= 0 then Continue;   // unresolved ancestor edge (e.g. an unindexed alias)
-    Result:= AStore.FindChildSymbolByName(Anc[I].SymbolId, AMember);
+    if Item.SymbolId <= 0 then Continue;   // unresolved ancestor edge (e.g. an unindexed alias)
+    Result:= AStore.FindChildSymbolByName(Item.SymbolId, AMember);
     if Result.Id > 0 then Exit;
   end;
   Result:= Default(TSymbol);
@@ -1620,12 +1619,20 @@ begin
   Result.Note            := '';
   Result.ResolvedStoreIndex:= -1;
 
-  if Length(AStores) = 0 then begin Result.Note:= 'no store.'; Exit; end;
+  if Length(AStores) = 0 then
+  begin
+    Result.Note:= 'no store.';
+    Exit;
+  end;
   { Primary = the store that OWNS the hovered file (its file-scoped lookups --
     containing symbol, local-var inference -- must use that DB); default AStores[0]. }
   Primary:= AStores[0];
-  for var si:= 0 to High(AStores) do
-    if AStores[si].FindFileIdByPath(AFile) > 0 then begin Primary:= AStores[si]; Break; end;
+  for var Item in AStores do
+    if Item.FindFileIdByPath(AFile) > 0 then
+    begin
+      Primary:= Item;
+      Break;
+    end;
 
   { v(live-buffer): resolve against the client's buffer when it has one. The
     declaration this scans for (`var Foo: TBar;`) is frequently typed in the
@@ -2011,7 +2018,7 @@ class function TTypeAtResolver.CollectMembers(const AStore: ISymbolStore; ATypeI
 var
   Anc  : TArray<TTypeAncestor>;
   Kids : TArray<TSymbol>      ;
-  I, J : Integer              ;
+  I    : Integer              ;
   Count: Integer              ;
 
   procedure AddUnique(const ASym: TSymbol);
@@ -2025,7 +2032,11 @@ var
     if ASym.Name = '' then Exit;
     Dup:= False;
     for K:= 0 to Count - 1 do
-      if SameText(Result[K].Name, ASym.Name) then begin Dup:= True; Break; end;
+      if SameText(Result[K].Name, ASym.Name) then
+      begin
+        Dup:= True;
+        Break;
+      end;
     if Dup then Exit;
     if Count = Length(Result) then SetLength(Result, (Count + 1) * 2);
     Result[Count]:= ASym;
@@ -2043,11 +2054,11 @@ begin
   for I:= 0 to High(Kids) do AddUnique(Kids[I]);
 
   Anc:= AStore.GetTransitiveAncestors(ATypeId);
-  for I:= 0 to High(Anc) do
+  for var Elem in Anc do
   begin
-    if Anc[I].SymbolId <= 0 then Continue;   // unresolved ancestor edge (unindexed alias)
-    Kids:= AStore.FindAllChildSymbols(Anc[I].SymbolId);
-    for J:= 0 to High(Kids) do AddUnique(Kids[J]);
+    if Elem.SymbolId <= 0 then Continue;   // unresolved ancestor edge (unindexed alias)
+    Kids:= AStore.FindAllChildSymbols(Elem.SymbolId);
+    for var Item in Kids do AddUnique(Item);
   end;
 
   SetLength(Result, Count);

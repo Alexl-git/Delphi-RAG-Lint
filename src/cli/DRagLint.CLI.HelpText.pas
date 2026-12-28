@@ -17,6 +17,11 @@ procedure WriteFlagAliases;
 /// <returns>True when the registry carries help lines for pVerb (and they were written); False writes nothing.</returns>
 function WriteVerbHelp(const pVerb: string): Boolean;
 
+/// <summary>The options of a verb, from the flags of its registry surfaces.</summary>
+/// <param name="pName">Verb name, e.g. font-report.</param>
+/// <returns>--db, --json, ...; empty for a verb without options and for a name that is no verb.</returns>
+function VerbOptions(const pName: string): TArray<string>;
+
 implementation
 
 procedure WriteVerbReference;
@@ -441,7 +446,7 @@ begin
   Writeln('  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.');
   Writeln('  drag-lint rule-allow <project folder>\_D-RAG\rules | --project <X.dproj> | --db <file.sqlite> [--dry-run] [--revoke] [--json|--format json]   (lets the rules of your own that lie in this folder run on this machine: rules that came with a project do not run before that; --dry-run names them and stores nothing, --revoke takes the yes back; exit 0 allowed or done, 1 --dry-run and not allowed yet, 2 no such folder)');
   Writeln('  drag-lint rule-check <file.dlrule.json> --db <file.sqlite> | --project <X.dproj> [--rules-dir <dir>] [--json|--format json]   (checks a rule of your own, one read-only SELECT on the index, runs it and prints its rows and the time; exit 0 it works, 1 the file or the query is wrong, refused or too slow, with the reason, 2 nothing was checked)');
-  Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
+  Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\Wiki-Blocks-Authoring.md beside the program)');
   Writeln('  drag-lint document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
@@ -1944,7 +1949,7 @@ begin
   end;
   if pVerb = 'sql' then
   begin
-    Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
+    Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)');
     Exit;
   end;
   if pVerb = 'ai-credential' then
@@ -2988,6 +2993,493 @@ begin
     Exit;
   end;
   Result := False;
+end;
+
+function VerbOptions(const pName: string): TArray<string>;
+begin
+  Result := nil;
+  if pName = 'ai-credential' then
+    Result := ['--integration', '--endpoint'];
+  if pName = 'allow' then
+    Result := ['--fix-line', '--fix-rule', '--apply', '--reason', '--rules-dir', '--config',
+      '--profile', '--enable', '--disable', '--stand-in-for'];
+  if pName = 'ambiguous-calls' then
+    Result := ['--qname', '--in', '--db', '--json'];
+  if pName = 'arch-diagram' then
+    Result := ['--db', '--output', '--json'];
+  if pName = 'ask' then
+    Result := ['--dl-only', '--question', '--target', '--project', '--in', '--db',
+      '--to', '--server-db', '--sql-db', '--counterpart-db', '--depth', '--cap',
+      '--surface-cap', '--control', '--mode', '--max-rows', '--since', '--min-support',
+      '--if-leaves', '--no-names', '--html', '--coverage-db', '--out-root', '--pairs-file',
+      '--allow-stale', '--plain', '--open', '--resolve-only', '--describe', '--describe-dry-run',
+      '--json'];
+  if pName = 'bench-context' then
+    Result := ['--db', '--n'];
+  if pName = 'bookmarks' then
+    Result := ['--in', '--name', '--json', '--format'];
+  if pName = 'bookmarks-restore' then
+    Result := ['--from', '--apply', '--json', '--format'];
+  if pName = 'bookmarks-strip' then
+    Result := ['--in', '--output', '--name', '--apply', '--json', '--format'];
+  if pName = 'butterfly' then
+    Result := ['--qname', '--depth', '--format', '--output', '--calls-only', '--json',
+      '--render', '--db'];
+  if pName = 'call-path' then
+    Result := ['--from', '--to', '--max-depth', '--calls-only', '--run-time', '--uses',
+      '--db', '--json'];
+  if pName = 'callgraph' then
+    Result := ['--qname', '--direction', '--depth', '--calls-only', '--db', '--json',
+      '--format'];
+  if pName = 'change-signature' then
+    Result := ['--name', '--add', '--position', '--keep-default', '--remove', '--order',
+      '--db', '--plan', '--apply', '--preview-json', '--json', '--no-backup',
+      '--no-compile-gate', '--project', '--platform', '--rsvars', '--build-timeout', '--format',
+      '--library-db'];
+  if pName = 'check-ast' then
+    Result := ['--db', '--rule', '--format', '--output', '--json', '--library-db',
+      '--profile'];
+  if pName = 'check-init' then
+    Result := ['--at', '--db', '--json', '--explain', '--max-routines', '--max-seconds',
+      '--format', '--qname'];
+  if pName = 'check-unit' then
+    Result := ['--project', '--platform', '--shadow', '--resolve-uses', '--db', '--format'];
+  if pName = 'code-list' then
+    Result := ['--db', '--project', '--unit', '--json', '--html', '--output'];
+  if pName = 'codemap' then
+    Result := ['--db', '--project', '--kind', '--add', '--group', '--text',
+      '--clear', '--do', '--json', '--html', '--dot', '--output'];
+  if pName = 'communities' then
+    Result := ['--db', '--level', '--resolution', '--exclude-hubs', '--limit', '--algorithm',
+      '--stability', '--json', '--output'];
+  if pName = 'compare' then
+    Result := ['--old', '--command', '--project', '--new', '--old-db', '--db',
+      '--auto', '--save', '--snapshot-dir', '--format', '--output', '--out-root',
+      '--open', '--target', '--question', '--json', '--show', '--update-doc',
+      '--line', '--in'];
+  if pName = 'compile-check' then
+    Result := ['--project', '--db', '--format'];
+  if pName = 'component-report' then
+    Result := ['--project', '--root', '--db', '--library-db', '--class', '--by-library',
+      '--by-unit', '--units', '--places', '--fit', '--json', '--html',
+      '--output'];
+  if pName = 'context' then
+    Result := ['--dl-only', '--task', '--db', '--format', '--no-docs', '--full-surface',
+      '--max-callers', '--max-body-tokens', '--context', '--library-db'];
+  if pName = 'convert-apply' then
+    Result := ['--unit', '--rules', '--db', '--only', '--only-type', '--castlib',
+      '--glyph-stitch', '--apply', '--no-backup', '--raise-encoding', '--no-warn-unlinked', '--no-reconcile-uses',
+      '--no-reindex', '--old-platform-db', '--format', '--json', '--progress'];
+  if pName = 'convert-reemit' then
+    Result := ['--from-block', '--rules', '--from', '--to', '--db'];
+  if pName = 'convert-scaffold' then
+    Result := ['--from', '--to', '--output', '--only-used', '--project', '--all-paths',
+      '--surface', '--depth', '--rules', '--progress-interval', '--db'];
+  if pName = 'convert-validate' then
+    Result := ['--rules', '--from', '--to', '--glyph-stitch', '--print-parsed', '--db'];
+  if pName = 'coverage' then
+    Result := ['--db', '--by', '--under', '--changed-since', '--fail-under', '--json'];
+  if pName = 'create-enum-helper' then
+    Result := ['--preview-json', '--project', '--platform', '--rsvars', '--build-timeout', '--qname',
+      '--apply', '--json', '--no-backup', '--no-compile-gate', '--methods', '--tostring',
+      '--db'];
+  if pName = 'create-overload' then
+    Result := ['--name', '--signature', '--body-args', '--db', '--plan', '--apply',
+      '--preview-json', '--project', '--platform', '--rsvars', '--build-timeout', '--library-db',
+      '--no-compile-gate', '--no-backup', '--json', '--format'];
+  if pName = 'cycles' then
+    Result := ['--json', '--db', '--edges', '--causes', '--hub', '--hub-surface',
+      '--no-hub-surface', '--plan', '--project', '--f2047', '--unit', '--fix',
+      '--cycle', '--part', '--apply', '--no-backup', '--no-reindex', '--no-compile',
+      '--shadow-out', '--rsvars', '--build-timeout', '--format', '--output', '--render',
+      '--library-db', '--platform', '--rules-dir', '--stall-exit-min', '--ctor-wide'];
+  if pName = 'data' then
+    Result := ['--kind', '--conn-file', '--conn-env', '--password-stdin', '--table', '--describe',
+      '--output', '--to', '--job-dir', '--batch-rows', '--timeouts', '--apply',
+      '--verbose', '--json'];
+  if pName = 'datamodule' then
+    Result := ['--db', '--project', '--json', '--format', '--all', '--name',
+      '--plan', '--threshold', '--part', '--preview-json', '--apply', '--plan-hash',
+      '--no-backup', '--rsvars', '--platform'];
+  if pName = 'deps-report' then
+    Result := ['--db', '--depth', '--edges', '--all-sources', '--name', '--format',
+      '--output'];
+  if pName = 'describe' then
+    Result := ['--bundle', '--dry-run'];
+  if pName = 'diff' then
+    Result := ['--db', '--json'];
+  if pName = 'doc-coverage' then
+    Result := ['--db', '--project', '--unit', '--under', '--missing', '--baseline',
+      '--write-baseline', '--changed-since', '--fail-under', '--json'];
+  if pName = 'doc-drift' then
+    Result := ['--qname', '--db', '--json'];
+  if pName = 'doc-facts-selftest' then
+    Result := ['--db'];
+  if pName = 'doc-forget' then
+    Result := ['--scope', '--project', '--rename', '--untagged', '--list-tags', '--apply',
+      '--no-backup'];
+  if pName = 'document' then
+    Result := ['--qname', '--describe-in-remarks', '--apply', '--no-backup', '--db', '--strip',
+      '--check-examples', '--platform', '--json', '--migrate-pure', '--only-stale', '--reindex',
+      '--stubs', '--format', '--unit', '--include-accessors', '--document-third-party', '--project',
+      '--profile', '--library-db'];
+  if pName = 'document-all' then
+    Result := ['--stubs', '--apply', '--json', '--no-backup', '--include-accessors', '--only-stale',
+      '--migrate-pure', '--db', '--document-third-party', '--format', '--profile'];
+  if pName = 'dump-call-edges' then
+    Result := ['--db'];
+  if pName = 'dump-parse-uses' then
+    Result := ['--in'];
+  if pName = 'dump-pp-eval' then
+    Result := ['--expr', '--define', '--numeric'];
+  if pName = 'dump-pp-lex' then
+    Result := ['--in'];
+  if pName = 'dump-refs' then
+    Result := ['--db'];
+  if pName = 'exception-facts' then
+    Result := ['--target', '--name', '--db', '--json'];
+  if pName = 'exceptions-sync' then
+    Result := ['--db', '--config', '--apply', '--json', '--profile'];
+  if pName = 'explain' then
+    Result := ['--json', '--format', '--rules-dir'];
+  if pName = 'explorer' then
+    Result := ['--db', '--project', '--output', '--findings', '--changes-since', '--owners',
+      '--json', '--no-source-links', '--wiki', '--guides', '--link', '--rtl-help',
+      '--library-db'];
+  if pName = 'export' then
+    Result := ['--db', '--format', '--output', '--output-dir', '--open'];
+  if pName = 'extract-interface' then
+    Result := ['--preview-json', '--class', '--members', '--name', '--own-unit', '--reparent-interfaced[=norefcount]',
+      '--retype-consumer', '--plan', '--apply', '--project', '--db', '--no-backup',
+      '--platform', '--rsvars', '--build-timeout', '--no-compile', '--library-db', '--format',
+      '--json', '--reparent-interfaced'];
+  if pName = 'extract-method' then
+    Result := ['--preview-json', '--in', '--from-line', '--to-line', '--name', '--db',
+      '--project', '--platform', '--rsvars', '--build-timeout', '--json', '--apply',
+      '--no-backup', '--no-compile-gate'];
+  if pName = 'extract-superclass' then
+    Result := ['--class', '--name', '--members', '--plan', '--preview-json', '--apply',
+      '--project', '--db', '--base-unit', '--no-backup', '--no-compile-gate', '--platform',
+      '--rsvars', '--build-timeout', '--json', '--format'];
+  if pName = 'fb-snapshot' then
+    Result := ['--connection', '--db'];
+  if pName = 'find-callees' then
+    Result := ['--qname', '--name', '--calls-only', '--db', '--library-db', '--json'];
+  if pName = 'find-deadcode' then
+    Result := ['--json', '--kind', '--include-private', '--db'];
+  if pName = 'find-unit' then
+    Result := ['--name', '--in', '--json', '--apply', '--no-backup', '--project',
+      '--no-compile-gate', '--rsvars', '--build-timeout', '--db', '--quiet', '--place'];
+  if pName = 'flow' then
+    Result := ['--from', '--to', '--depth', '--min-confidence', '--only-project', '--deadlocks',
+      '--db', '--json'];
+  if pName = 'font-replace' then
+    Result := ['--project', '--root', '--from', '--to', '--size-map', '--include-alike',
+      '--select', '--db', '--library-db', '--fail-on-new-visual', '--apply', '--json',
+      '--preview-json', '--html', '--output'];
+  if pName = 'font-report' then
+    Result := ['--project', '--root', '--places', '--json', '--html', '--output'];
+  if pName = 'form-check' then
+    Result := ['--project', '--db', '--form', '--library-db', '--html', '--pages',
+      '--font-change', '--scale', '--text-growth', '--json'];
+  if pName = 'form-colours' then
+    Result := ['--project', '--db', '--library-db', '--form', '--code', '--all',
+      '--apply', '--undo', '--json', '--preview-json', '--output'];
+  if pName = 'form-realign' then
+    Result := ['--project', '--db', '--library-db', '--form', '--max-client-width', '--max-client-height',
+      '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
+  if pName = 'format' then
+    Result := ['--yadf-path', '--dry-run', '--diff'];
+  if pName = 'forms-csv' then
+    Result := ['--project', '--db', '--output', '--root', '--unproved'];
+  if pName = 'gain' then
+    Result := ['--since', '--json'];
+  if pName = 'generate-docs' then
+    Result := ['--qname', '--format', '--db'];
+  if pName = 'generate-test' then
+    Result := ['--qname', '--framework', '--db'];
+  if pName = 'ghost-check' then
+    Result := ['--unit', '--buffer', '--overlays', '--platform', '--in-place', '--format'];
+  if pName = 'glyph-vacuum' then
+    Result := ['--root', '--output', '--append', '--db'];
+  if pName = 'graph' then
+    Result := ['--db', '--format', '--name', '--output', '--level', '--root',
+      '--members', '--with-report', '--with-docs', '--communities', '--interactive', '--node-limit',
+      '--community', '--symbol-budget', '--rationale', '--rationale-max', '--no-rationale-mask', '--render'];
+  if pName = 'happens-before' then
+    Result := ['--a', '--b', '--preset', '--db', '--json', '--max-routines',
+      '--max-seconds'];
+  if pName = 'helpers-of' then
+    Result := ['--json', '--db'];
+  if pName = 'hover' then
+    Result := ['--qname', '--line', '--db', '--format', '--project'];
+  if pName = 'ide-release' then
+    Result := ['--seconds', '--owner', '--resume', '--all', '--status', '--json'];
+  if pName = 'impact' then
+    Result := ['--dl-only', '--qname', '--db', '--depth', '--format', '--all-projects',
+      '--group', '--platform', '--config'];
+  if pName = 'implementors' then
+    Result := ['--target', '--db', '--library-db', '--uses', '--max-sites', '--include-library',
+      '--format', '--json', '--output', '--render'];
+  if pName = 'import-coverage' then
+    Result := ['--in', '--db', '--json'];
+  if pName = 'import-log' then
+    Result := ['--db'];
+  if pName = 'import-tests' then
+    Result := ['--in', '--db', '--json'];
+  if pName = 'index' then
+    Result := ['--db', '--watch', '--interval', '--library-db', '--wait-library', '--require-library',
+      '--stall-exit-min', '--target-compiler', '--max-file-kb', '--no-use-ignore', '--no-sql-ms', '--deep',
+      '--shallow', '--exclude', '--exclude-under', '--include-only', '--jobs', '--no-preprocess',
+      '--scan-libraries-win', '--scan-libraries-all', '--json', '--resolve-only', '--project', '--build-config',
+      '--dir', '--all', '--only', '--config', '--platform', '--recompile',
+      '--rebuild', '--force-reparse', '--dry-run', '--rule-cache-warm', '--workers', '--use-ignore',
+      '--prune', '--no-prune', '--fresh', '--fresh-into', '--sequential', '--no-keep',
+      '--progress-sec'];
+  if pName = 'info' then
+    Result := ['--json', '--db'];
+  if pName = 'init' then
+    Result := ['--project', '--dry-run', '--home-dir', '--appdata-dir'];
+  if pName = 'lazy-init' then
+    Result := ['--preview-json', '--unit', '--all', '--name', '--defer', '--plan',
+      '--apply', '--project', '--db', '--no-backup', '--platform', '--rsvars',
+      '--build-timeout', '--no-compile', '--library-db', '--format', '--json'];
+  if pName = 'library-drift' then
+    Result := ['--platform', '--config', '--json'];
+  if pName = 'link-orm' then
+    Result := ['--db'];
+  if pName = 'lint' then
+    Result := ['--profile', '--target-compiler', '--rule', '--disable', '--rules-dir', '--json',
+      '--labels', '--no-preprocess', '--library-db', '--build-config', '--no-budget', '--db',
+      '--output', '--project-rules', '--stand-in-for', '--dl-only', '--diff', '--in',
+      '--fix', '--apply', '--project', '--compile-gate', '--no-compile-gate', '--fix-line',
+      '--fix-rule', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--no-compile',
+      '--format', '--col', '--name', '--preview-json', '--enable', '--config',
+      '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit', '--verify-edits',
+      '--verify-strict', '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits',
+      '--trace'];
+  if pName = 'lint-all' then
+    Result := ['--profile', '--target-compiler', '--db', '--project', '--build-config', '--rule',
+      '--disable', '--json', '--labels', '--lint-third-party', '--no-preprocess', '--library-db',
+      '--no-budget', '--changed-since', '--counterpart-db', '--fix', '--apply', '--fix-rule',
+      '--platform', '--dl-only', '--output', '--quiet', '--no-tips', '--own-root',
+      '--shared-db', '--companion-db', '--taint-profile', '--preview-json', '--fix-naming', '--no-stand-down',
+      '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit', '--jobs',
+      '--timings'];
+  if pName = 'lint-project' then
+    Result := ['--db', '--rule', '--layers', '--json', '--output', '--profile',
+      '--library-db', '--quiet'];
+  if pName = 'lint-tree' then
+    Result := ['--unit', '--db', '--buffer', '--project', '--baseline', '--write-baseline',
+      '--changed-since', '--platform', '--with-rules', '--compile', '--format'];
+  if pName = 'lsp' then
+    Result := ['--db', '--no-exception-facts', '--stdio', '--clientProcessId', '--proxy', '--delphi-lsp',
+      '--trace', '--no-project-settings', '--merge-diagnostics', '--merge-completion', '--merge-hover', '--merge-definition',
+      '--merge-navigation', '--merge-budget-ms', '--full-rules', '--delphi-lsp-bits', '--target-compiler', '--parent-pid',
+      '--no-preprocess', '--typefacts-on-save', '--typefacts-budget-ms'];
+  if pName = 'lsp-stats' then
+    Result := ['--db', '--facts', '--examples', '--limit', '--dl-version', '--library-db',
+      '--no-record', '--trend', '--json'];
+  if pName = 'manifest' then
+    Result := ['--manifest', '--json', '--apply', '--dry-run'];
+  if pName = 'map-report' then
+    Result := ['--map', '--top', '--json'];
+  if pName = 'mcp-config' then
+    Result := ['--claude-code', '--vscode', '--cursor', '--all', '--remove', '--dry-run',
+      '--name', '--db', '--engine', '--config-path', '--json', '--home-dir',
+      '--appdata-dir'];
+  if pName = 'menu-drift' then
+    Result := ['--project', '--db', '--registry', '--with-dfm', '--format', '--output',
+      '--json'];
+  if pName = 'menu-tree' then
+    Result := ['--project', '--db', '--root', '--with-dfm', '--format', '--output',
+      '--json'];
+  if pName = 'metrics' then
+    Result := ['--db', '--level', '--in', '--top', '--save', '--trend',
+      '--halstead', '--duplication', '--json', '--repair-order', '--findings', '--since',
+      '--coverage-db', '--config', '--html', '--output', '--sort'];
+  if pName = 'migrate-dbs' then
+    Result := ['--config', '--apply'];
+  if pName = 'migrate-reports' then
+    Result := ['--project', '--dry-run', '--json'];
+  if pName = 'move-member' then
+    Result := ['--name', '--to-unit', '--to-class', '--via', '--widen-visibility', '--plan',
+      '--apply', '--preview-json', '--project', '--db', '--json', '--format',
+      '--no-backup', '--no-compile-gate', '--platform', '--rsvars', '--build-timeout', '--library-db'];
+  if pName = 'narrow-param' then
+    Result := ['--preview-json', '--routine', '--param', '--all', '--plan', '--apply',
+      '--project', '--db', '--no-backup', '--platform', '--rsvars', '--build-timeout',
+      '--no-compile', '--library-db', '--show-bound', '--format', '--json'];
+  if pName = 'outline' then
+    Result := ['--in', '--db', '--format', '--json', '--kind', '--no-locals',
+      '--limit'];
+  if pName = 'overview' then
+    Result := ['--db', '--max-rows', '--json'];
+  if pName = 'pp-profile' then
+    Result := ['--json', '--dproj', '--platform', '--config', '--db', '--in'];
+  if pName = 'pr-report' then
+    Result := ['--dl-only', '--project', '--db', '--base', '--output', '--previous',
+      '--format', '--min-new-coverage', '--fail-on'];
+  if pName = 'preprocess-file' then
+    Result := ['--in', '--define', '--numeric', '--include-mode', '--no-near-search', '--tolerances',
+      '--include-sites'];
+  if pName = 'project-context' then
+    Result := ['--project', '--platform', '--config', '--output', '--json', '--check'];
+  if pName = 'project-facts' then
+    Result := ['--dproj', '--platform', '--config', '--db', '--json'];
+  if pName = 'proptree' then
+    Result := ['--qname', '--depth', '--rules', '--progress-interval', '--no-to-persistent', '--refs-as-leaves',
+      '--no-write-back', '--min-visibility', '--format', '--json', '--db'];
+  if pName = 'protocol' then
+    Result := ['--handler', '--dry-run', '--force', '--json'];
+  if pName = 'purge-locals' then
+    Result := ['--db', '--json'];
+  if pName = 'query' then
+    Result := ['--concept', '--place', '--links', '--limit', '--kind', '--json',
+      '--db', '--name-like', '--name', '--rule', '--doc-tag', '--doc-contains',
+      '--decl-contains', '--no-docs', '--unit', '--public', '--target', '--case-sensitive',
+      '--exact', '--substring', '--any-order', '--of', '--group', '--qname',
+      '--only', '--candidates', '--platform', '--config', '--calls-only', '--dl-only',
+      '--context', '--resolved', '--in', '--line', '--col', '--receiver-type',
+      '--all', '--no-create', '--project', '--region', '--list', '--scm',
+      '--pattern', '--no-preprocess', '--text', '--near', '--hops', '--hops-uses',
+      '--near-boost', '--names', '--names-file'];
+  if pName = 'reconcile-project' then
+    Result := ['--apply', '--to', '--only', '--db', '--full', '--json',
+      '--config', '--build-config', '--no-preprocess'];
+  if pName = 'refresh-findings' then
+    Result := ['--project', '--db', '--full', '--json'];
+  if pName = 'register-project' then
+    Result := ['--name', '--apply', '--json'];
+  if pName = 'rename' then
+    Result := ['--preview-json', '--kind', '--name', '--to', '--json', '--apply',
+      '--plan', '--project', '--library-db', '--no-backup', '--db', '--platform',
+      '--rsvars', '--build-timeout', '--no-compile', '--qname', '--in', '--line',
+      '--col', '--dry-run', '--verify-edits', '--verify-strict', '--delphi-lsp-config', '--max-dependants',
+      '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace'];
+  if pName = 'repo' then
+    Result := ['--db', '--project', '--repo', '--connection', '--fields', '--json',
+      '--output', '--in', '--legacy', '--format', '--replace', '--ddl',
+      '--apply', '--select', '--kind', '--conn-file', '--conn-env', '--password-stdin',
+      '--table', '--table-prefix', '--zone', '--text-size', '--name', '--dfm',
+      '--all', '--only', '--query', '--step-size', '--progress-form', '--prepare-queries',
+      '--plan', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--code-dir',
+      '--library-db', '--stream-form', '--base-units', '--begin-end', '--field-events', '--domain-bind',
+      '--save', '--run-dir', '--no-manifest', '--server-dir', '--client-dir', '--save-form',
+      '--timestamp-bind', '--overwrite-edited', '--legacy-exit-codes', '--fix-callers', '--from', '--to',
+      '--stats', '--depth', '--unit', '--datamodule', '--dry-run', '--unit-file',
+      '--tests-dir', '--project-dfms', '--dataset', '--direction', '--form', '--view',
+      '--kinds', '--event-sides', '--include-edited', '--safe-path', '--rename', '--order',
+      '--hook', '--backup-dir', '--backup-name', '--verify', '--to-bytetag', '--map',
+      '--event', '--from-column', '--to-column', '--list', '--keep', '--set',
+      '--derive', '--mode', '--impl', '--tables', '--field', '--server-unit',
+      '--explain', '--fail-on', '--size', '--source', '--seed-dir', '--plan-dir',
+      '--target', '--for-swap', '--backup-manifest', '--discard', '--via-modules', '--phase',
+      '--constraints-late', '--none-record', '--to-server', '--targets', '--server-project', '--before',
+      '--after', '--run', '--names', '--columns', '--property', '--only-status',
+      '--include-agree', '--absent-votes', '--per-field'];
+  if pName = 'report' then
+    Result := ['--db', '--limit', '--format', '--json', '--output', '--render'];
+  if pName = 'resolve-dbs' then
+    Result := ['--platform', '--config', '--json', '--repo', '--in', '--project'];
+  if pName = 'resolve-uses' then
+    Result := ['--name', '--in', '--kind', '--json', '--db'];
+  if pName = 'reverse-calltree' then
+    Result := ['--qname', '--direction', '--depth', '--format', '--json', '--calls-only',
+      '--db', '--render', '--output'];
+  if pName = 'routine-history' then
+    Result := ['--db', '--in', '--name', '--top', '--max-files', '--no-names',
+      '--json'];
+  if pName = 'rule-allow' then
+    Result := ['--db', '--project', '--dry-run', '--revoke', '--json', '--format'];
+  if pName = 'rule-check' then
+    Result := ['--db', '--project', '--rules-dir', '--json', '--format'];
+  if pName = 'rules' then
+    Result := ['--json', '--category', '--standard', '--rule', '--rules-dir', '--target-compiler',
+      '--project', '--scope', '--in', '--line', '--reason', '--config',
+      '--format'];
+  if pName = 'safe-delete' then
+    Result := ['--preview-json', '--name', '--json', '--apply', '--no-backup', '--project',
+      '--no-compile-gate', '--rsvars', '--build-timeout', '--db'];
+  if pName = 'sbom' then
+    Result := ['--project', '--output', '--exe', '--app-version', '--db', '--library-db',
+      '--catalogue', '--map', '--bsi', '--creator', '--creator-email', '--vex',
+      '--fonts'];
+  if pName = 'schema' then
+    Result := ['--db', '--format', '--json', '--output'];
+  if pName = 'serve' then
+    Result := ['--db', '--json'];
+  if pName = 'settings' then
+    Result := ['--local', '--project', '--db', '--in', '--json', '--format'];
+  if pName = 'shared-unit' then
+    Result := ['--in', '--add-project', '--apply', '--json'];
+  if pName = 'site' then
+    Result := ['--db', '--project', '--output', '--max-pages', '--full', '--source',
+      '--guides', '--check-guides', '--link', '--rtl-help', '--library-db', '--history',
+      '--no-names'];
+  if pName = 'slice' then
+    Result := ['--qname', '--db', '--format'];
+  if pName = 'sql' then
+    Result := ['--query', '--in', '--db', '--format', '--json', '--limit',
+      '--timeout-ms', '--output', '--max-rows'];
+  if pName = 'stop-now' then
+    Result := ['--db', '--exe-dir', '--wait', '--dry-run', '--force'];
+  if pName = 'surface' then
+    Result := ['--qname', '--db', '--include-impl', '--all-visibility', '--format'];
+  if pName = 'syntax-count' then
+    Result := ['--db', '--in', '--feature', '--per-file', '--hits', '--json'];
+  if pName = 'team-export' then
+    Result := ['--project', '--db', '--output', '--revision', '--commit-time', '--branch',
+      '--name', '--author', '--no-messages'];
+  if pName = 'team-site' then
+    Result := ['--store', '--output'];
+  if pName = 'test-store-freshness' then
+    Result := ['--db'];
+  if pName = 'tests' then
+    Result := ['--db', '--failed', '--slowest', '--not-run', '--fail-on-failed', '--json'];
+  if pName = 'todos' then
+    Result := ['--json'];
+  if pName = 'top' then
+    Result := ['--db', '--by', '--limit', '--json'];
+  if pName = 'typeat' then
+    Result := ['--db', '--format'];
+  if pName = 'typefacts' then
+    Result := ['--project', '--db', '--sites', '--sites-file', '--max-sites', '--budget-s',
+      '--timeout-ms', '--in-flight', '--facts', '--rebuild', '--delphi-lsp-config', '--delphi-lsp',
+      '--delphi-lsp-bits', '--trace', '--dry-run', '--json'];
+  if pName = 'unwith' then
+    Result := ['--preview-json', '--db', '--in', '--line', '--plan', '--apply',
+      '--project', '--platform', '--rsvars', '--build-timeout', '--library-db', '--exclude-under',
+      '--no-backup', '--json', '--build-config', '--no-preprocess', '--format'];
+  if pName = 'usages' then
+    Result := ['--name', '--width', '--db', '--depth', '--format', '--json',
+      '--dl-only', '--limit', '--rw', '--in', '--library-db', '--no-create',
+      '--scope', '--group', '--line', '--col'];
+  if pName = 'uses-audit' then
+    Result := ['--json', '--db', '--format'];
+  if pName = 'uses-fix' then
+    Result := ['--project', '--db', '--platform', '--apply', '--remove-unused', '--only',
+      '--format'];
+  if pName = 'uses-recover' then
+    Result := ['--db', '--hpp-dir', '--library-db', '--map', '--project', '--apply',
+      '--json'];
+  if pName = 'uses-report' then
+    Result := ['--json', '--output', '--db', '--depth', '--include-external', '--all-sources',
+      '--name'];
+  if pName = 'verify-edit' then
+    Result := ['--buffer', '--stdin', '--project', '--delphi-lsp-config', '--db', '--max-dependants',
+      '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits', '--trace', '--json', '--format'];
+  if pName = 'verify-index' then
+    Result := ['--db', '--project', '--delphi-lsp-config', '--sample', '--seed', '--delphi-lsp',
+      '--delphi-lsp-bits', '--timeout-ms', '--warmup-ms', '--trace', '--dry-run', '--json'];
+  if pName = 'warm-rule-cache' then
+    Result := ['--db', '--library-db', '--detached'];
+  if pName = 'wiki' then
+    Result := ['--term', '--list', '--check', '--json', '--db'];
+  if pName = 'wiring' then
+    Result := ['--qname', '--db', '--format', '--coverage'];
+  if pName = 'workspace' then
+    Result := ['--config'];
 end;
 
 end.

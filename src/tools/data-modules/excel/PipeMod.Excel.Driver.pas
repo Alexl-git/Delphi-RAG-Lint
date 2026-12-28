@@ -46,7 +46,6 @@ uses
   DRagLint.PipeMod.Protocol, // dl:ok uses-global-census@de31 -- REVIEWED 2026-12-21 D03: constants only (protocol names, capabilities, error codes), no global variable
   DRagLint.PipeMod.Wire,
   DRagLint.PipeMod.XlsxReader,
-  DRagLint.PipeMod.XlsxWriter,
   DRagLint.PipeMod.XlsxTarget;
 
 const

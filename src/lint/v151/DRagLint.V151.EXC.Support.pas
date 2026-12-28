@@ -731,6 +731,7 @@ type
     /// <param name="AName">Class name, any case, without generic arguments.</param>
     /// <param name="AKind">skConstructor or skDestructor.</param>
     /// <param name="AHook">See StoreLifeAbove.</param>
+    /// <param name="AInFile">The name is a parent written in this file, so an unknown name in the project index is still asked for.</param>
     /// <returns>1 yes, 0 no, -1 unknown. Classes that share the name are all asked; one yes or unknown wins over no.</returns>
     function StoreLifeFrom(const AName: string; AKind: TSymbolKind; const AHook: string; AInFile: Boolean): Integer;
     /// <summary>Does an ancestor of class AClass declare a constructor (or destructor)? The ones of TObject are empty and do not count.</summary>
@@ -1347,7 +1348,6 @@ var
   Anc   : TTypeAncestor;
   St    : ISymbolStore;
   Todo  : TList<TPair<ISymbolStore, Int64>>;
-  I     : Integer;
   Lib   : TArray<TSymbol>;
   Fresh : TSymbol;
   Seen  : Boolean;
@@ -1421,10 +1421,10 @@ begin
           else Exit(-1);
       end;
     end;
-    for I:= 0 to Todo.Count - 1 do
+    for var Item in Todo do
     begin
-      St:= Todo[I].Key;
-      if Scan(St, Todo[I].Value) then Exit(1);
+      St:= Item.Key;
+      if Scan(St, Item.Value) then Exit(1);
     end;
   finally
     Todo.Free;

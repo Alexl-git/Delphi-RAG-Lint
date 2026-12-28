@@ -23,6 +23,8 @@ uses
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>Exit code of an option the verb does not take (owner ruling A14).</summary>
+  EXIT_UNKNOWN_OPTION = 3;
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
   PREVIEW_JSON_VERBS: array[0..13] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
     'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass', 'lint-all');
@@ -391,6 +393,7 @@ function OwnFilterLibraryScope(const AProjectFile: string): TLibraryScope; forwa
   beside IfdefProjectFile, far below. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string; forward;
 function StoreHasProgramFile(const AStore: ISymbolStore): Boolean; forward; { 2.5 DPRLESSRULES25 }
+function ProjectRulesNotAsked(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
   const AOwned: TObjectList<TObject>): DRagLint.Lint.SharedScope.TSiblingStoreResolver; forward;
@@ -3124,12 +3127,12 @@ var
   { FPFIX25-8: the rules a `lint-all` over this store CANNOT evaluate, so a dl:ok naming one is not judged unused.
     unit-used-by-no-unit grades the units a program file (.dpr) lists; a folder index with no .dpr never runs it
     (236 of 559 DLT.Area.* manifests carried a marker for it and read unused). The taint rules find nothing in an engine
-    copy without rules\taint-*.json. nil elsewhere. }
+    copy without rules\taint-*.json. A project rule that runs only when it is asked for did not run (2.11). nil elsewhere. }
   function RulesNotEvaluableHere: TArray<string>;
   begin
     Result:= nil;
     if (not Assigned(AStore)) or not SameText(AArgs.Command, 'lint-all') then Exit;
-    Result:= TTaintRules.RulesWithoutCatalogue;
+    Result:= TTaintRules.RulesWithoutCatalogue + ProjectRulesNotAsked(AArgs, Cfg);
     if not StoreHasProgramFile(AStore) then Result:= Result + [PROGRAM_FILE_RULES[0], PROGRAM_FILE_RULES[1], PROGRAM_FILE_RULES[2]];
   end;
 
@@ -7025,7 +7028,9 @@ begin
     var LibDbs:= LibrarySectionDbs(Manifest);
     var LibRes:= DRagLint.Project.Resolver.TProjectResolver.Create;
     try
-      for var D in TDbSelect.Resolve(Manifest, (if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64'), LibRes, True) do
+      var LibPlatform: string:= if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64';
+      ChooseLibrarySections(Manifest, AArgs, LibPlatform);
+      for var D in TDbSelect.Resolve(Manifest, LibPlatform, LibRes, True) do
         if (LibPath = '') and IsLibrarySectionDb(LibDbs, D) and TFile.Exists(D) then LibPath:= D;
     finally
       LibRes.Free;
@@ -8250,6 +8255,15 @@ begin
   if AArgs.RuleList <> '' then Result:= Result + AArgs.RuleList.Split([',']); { v1511 B16: each listed id, as one }
 end;
 
+{ The project rules ProjectRulesOptIn leaves out: they are not computed, so the run cannot say that a marker for one is unused. }
+function ProjectRulesNotAsked(const AArgs: TArgs; const ACfg: TLintConfig): TArray<string>;
+begin
+  Result:= nil;
+  var Asked: TArray<string>:= ProjectRulesOptIn(AArgs, ACfg);
+  for var Id: string in PROJECT_RULES_OPTIN_GATED do
+    if not MatchText(Id, Asked) then Result:= Result + [LowerCase(Id)];
+end;
+
 { What TProjectLintRules.Run is to be called with. ARules = its narrowing list ('' = all), AOptIn as ProjectRulesOptIn.
   False = the run keeps none of its rules. Asked before the scan (--jobs) and at the phase itself. }
 function ProjectRulesWanted(const AArgs: TArgs; const ACfg: TLintConfig; const ANarrow: string; const AKept: TFunc<string, Boolean>;
@@ -8341,10 +8355,13 @@ var
     what is running, which "100%" never did. 100% is emitted once, at the end,
     and means done. }
   procedure LintPhase(const AName: string);
+  const
+    KEPT_BETWEEN_PHASES_MB = 64; { of source: a small project is not parsed again in the next phase; the trees of a large library are 2 GB }
   var
     Pct: Integer;
   begin
     Prof.Phase(AName);
+    TAstParseCache.ClearAbove(KEPT_BETWEEN_PHASES_MB);
     if AArgs.Quiet or SameText(AArgs.Format, 'sarif') then Exit; { 2.8 JSON28: stderr, so --json shows it too }
     Inc(TailPhase);
     { Ceiling division so the FIRST phase already moves the bar off the scan
@@ -8498,7 +8515,7 @@ begin
   { v169 TAILS-CODE: "findings that need library types are dropped" was half the truth -- a rule that stands down only
     on a KNOWN non-matching type (dataset-open-without-close) keeps firing on an unknown one (FP-DESCENT). }
   if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) then
-    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
+    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (drag-lint.json names none for it, no --library-db): ' +
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
       'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));

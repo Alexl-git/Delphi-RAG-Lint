@@ -40,12 +40,13 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 ASYNCPROC: the runner's own -Rsvars default; the checks needing a compiler are skipped when it is absent
+  RSVARS = STUDIO_RSVARS;
   ID_S1 = 'S1 ControlChannelEnabledFor names ''lint --fix''';
   ID_P1A = 'P1a setup: the after-build parked';
   ID_P1B = 'P1b shutdown stops it: exit 1 (rolled back), not killed';
@@ -141,7 +142,7 @@ begin
   var PingHost: string:= Format('127.%d.%d.%d', [HOST_OCTET_MIN + Random(HOST_OCTET_RANGE), HOST_OCTET_MIN + Random(HOST_OCTET_RANGE), HOST_OCTET_MIN + Random(HOST_OCTET_RANGE)]);
   TFile.WriteAllText(Bat,
     '@echo off' + #13#10 +
-    'call "' + RSVARS + '"' + #13#10 +
+    StudioCall + #13#10 +
     'if not exist "' + pFx.Dir + '\*.BCK*" goto :eof' + #13#10 +
     'echo.> "' + Flag + '"' + #13#10 +
     'ping -n 300 ' + PingHost + ' > nul' + #13#10, TEncoding.ASCII);

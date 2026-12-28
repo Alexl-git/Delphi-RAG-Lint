@@ -312,23 +312,6 @@ type
   /// </remarks>
   ERcPickError = class(Exception);
 
-/// <summary>The class of a row property (spec 3.2).</summary>
-/// <param name="pProp">Row property.</param>
-/// <returns>rccSchema for STRING_SIZE, rccFormLocal for VISIBLE and FIELD_PROPS:Tag, rccEvent for CALC_BODY and the
-/// *_BODY columns, rccLookup for the lookup wiring, rccPresentation for the label / format / width / alignment /
-/// EditMask, rccBehaviour for every other FIELD_PROPS line.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Reconcile.MakeRow (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcNormalise (DRagLint.FieldRepo.Reconcile.pas)</para>
-/// <para>Calls: System.StrUtils.EndsText, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
-/// <para>Returns: rccSchema; rccFormLocal; rccEvent; rccLookup; rccPresentation; rccBehaviour</para>
-/// <seealso cref="System.StrUtils.EndsText"/>
-/// <seealso cref="System.StrUtils.MatchText"/>
-/// <seealso cref="System.SysUtils.SameText"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function RcClassOf(const pProp: string): TRcClass;
-
 /// <summary>The identity of a value for grouping (spec 3.5).</summary>
 /// <param name="pProp">Row property: decides how the value is compared.</param>
 /// <param name="pValue">The value as stored.</param>
@@ -661,6 +644,21 @@ begin
   Result := pProp.Substring(Length(RC_FIELD_PROPS_PREFIX));
 end;
 
+/// <summary>The class of a row property (spec 3.2).</summary>
+/// <param name="pProp">Row property.</param>
+/// <returns>rccSchema for STRING_SIZE, rccFormLocal for VISIBLE and FIELD_PROPS:Tag, rccEvent for CALC_BODY and the
+/// *_BODY columns, rccLookup for the lookup wiring, rccPresentation for the label / format / width / alignment /
+/// EditMask, rccBehaviour for every other FIELD_PROPS line.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.Reconcile.MakeRow (DRagLint.FieldRepo.Reconcile.pas), DRagLint.FieldRepo.Reconcile.RcNormalise (DRagLint.FieldRepo.Reconcile.pas)</para>
+/// <para>Calls: System.StrUtils.EndsText, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
+/// <para>Returns: rccSchema; rccFormLocal; rccEvent; rccLookup; rccPresentation; rccBehaviour</para>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RcClassOf(const pProp: string): TRcClass;
 begin
   if SameText(pProp, COL_STRING_SIZE) then

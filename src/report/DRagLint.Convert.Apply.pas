@@ -51,7 +51,6 @@ unit DRagLint.Convert.Apply;  // dl:ok unit-too-large@ac33 -- REVIEWED 2026-11-2
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
@@ -2027,6 +2026,7 @@ implementation
 
 uses
   DRagLint.Core.DelphiName,
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   DRagLint.Core.FileTime,
@@ -2493,7 +2493,7 @@ begin
   for var R: TConversionRule in ARules.Rules do
     if R.Kind = rkConvert then Froms:= Froms + [BareTypeTail(R.FromType)];
   for var R: TConversionRule in ARules.Rules do
-    if (R.Kind = rkConvert) and (R.ToType <> '') and (not R.ToType.Contains('.')) and
+    if (R.Kind = rkConvert) and (R.ToType <> '') and not R.ToType.Contains('.') and
        not MatchText(R.ToType, Froms) and not MatchText(R.ToType, FToOnly) then
       FToOnly:= FToOnly + [R.ToType];
   if Length(FToOnly) > 0 then
@@ -4482,7 +4482,7 @@ begin
   end;
 
   FilePath:= ResolvedStore.GetFilePath(ClassSym.FileId);
-  if (FilePath = '') or (not TFile.Exists(FilePath)) then
+  if (FilePath = '') or not TFile.Exists(FilePath) then
   begin
     AReasons.Add(Format('%s: indexed declaring file not found on disk (%s) -- reindex', [AClassName, FilePath]));
     Exit(False);
@@ -5894,7 +5894,7 @@ var
     { a bare book spelling hints with the class the BLOCK resolved to (scope,
       book units, inference), so a row agrees with the class converted }
     var Hint: string:= if AToSide then HintTo else HintFrom;
-    if (Hint <> '') and (not Hint.Contains('.')) then Hint:= AIn.Trees.ResolveType(Hint);
+    if (Hint <> '') and not Hint.Contains('.') then Hint:= AIn.Trees.ResolveType(Hint);
     Result:= ResolveClassInScope(AIn.Trees, AIn.Store, AIn.FileId, Name, IntfOnly, Hint);
     ClassMemo.Add(Key, Result);
   end;
@@ -6205,8 +6205,8 @@ begin
     { a #link that edits or refuses the member's .pas sites owns them }
     for var L: TConversionRule in AIn.Book.Rules.Rules do
     begin
-      var PlainLink: Boolean:= (L.Kind = rkLink) and (L.FromPath <> '') and (L.ToPath <> '') and (not L.FromPath.Contains('.'));
-      var Renames  : Boolean:= (not L.ToPath.Contains('.')) and not SameText(L.FromPath, L.ToPath);
+      var PlainLink: Boolean:= (L.Kind = rkLink) and (L.FromPath <> '') and (L.ToPath <> '') and not L.FromPath.Contains('.');
+      var Renames  : Boolean:= not L.ToPath.Contains('.') and not SameText(L.FromPath, L.ToPath);
       if PlainLink and ((L.Cast <> '') or (L.GlyphExpr <> '') or Renames) then
         Taken.AddOrSetValue(UpperCase(IntToStr(LinkRuleBlock(AIn.Book.Rules, L)) + '|' + L.FromPath), L.LineNo);
     end;
@@ -7203,7 +7203,7 @@ var
     for var RC: TReemitRefCheck in AReport.RefChecks do
     begin
       var Names: string:= string.Join(' / ', RC.RefTargets);
-      if (Pos(PATH_CHARS[0], RC.Value) > 0) or (Pos(PATH_CHARS[1], RC.Value) > 0) then
+      if (RC.Value.Contains(PATH_CHARS[0])) or (RC.Value.Contains(PATH_CHARS[1])) then
       begin
         It:= InstItem(aikRefPathLike, afWarnings,
           Format('line %d: warning: %s: %s ''%s'' looks like a file path, not a %s name (#check-ref line %d)',
@@ -7477,8 +7477,8 @@ var
     Found:= False;
     for Sym in PasFileSyms do
     begin
-      if (Sym.Kind <> skField) or (not SameText(Sym.Name, Inst.InstanceName)) or
-         (not SameText(Sym.Signature, Inst.FromType)) then Continue;
+      if (Sym.Kind <> skField) or not SameText(Sym.Name, Inst.InstanceName) or
+         not SameText(Sym.Signature, Inst.FromType) then Continue;
       if (AOwnerClass <> '') and not EndsText('.' + AOwnerClass + '.' + Inst.InstanceName, Sym.QualifiedName) then Continue;
 
       var FLine, FCol, FEndCol: Integer;
@@ -7673,11 +7673,12 @@ var
     end;
     { the copy's own `end` is the first one at its header's indent }
     HdrEnd:= Hdr + 1;
+    var HdrIndent:= LeadingIndent(Lines[Hdr]);
     while (HdrEnd < High(Lines)) and not ((Trim(Lines[HdrEnd]) = 'end') and
-          (LeadingIndent(Lines[HdrEnd]) = LeadingIndent(Lines[Hdr]))) do Inc(HdrEnd);
+          (LeadingIndent(Lines[HdrEnd]) = HdrIndent)) do Inc(HdrEnd);
     Ed:= Edits[InsIx];
     Ed.Text:= String.Join(#13#10, Lines, 0, Hdr) + (if Hdr > 0 then #13#10 else '') +
-      ReindentBlock(AReemit.DfmText, LeadingIndent(Lines[Hdr])) +
+      ReindentBlock(AReemit.DfmText, HdrIndent) +
       (if HdrEnd < High(Lines) then #13#10 + String.Join(#13#10, Lines, HdrEnd + 1, High(Lines) - HdrEnd) else '');
     Edits[InsIx]:= Ed;
     ConvertedInstNames.Add(Inst.InstanceName);

@@ -19,8 +19,6 @@ uses
   , System.IOUtils
   , System.RegularExpressions
   , System  .Generics.Collections
-  , DRagLint.Index   .Closure
-  , DRagLint.Index   .Glob
   ;
 
 type
@@ -334,6 +332,8 @@ function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>)
 implementation
 
 uses
+  DRagLint.Index.Glob,
+  DRagLint.Index.Closure,
   DRagLint.Project.RequiredPackages,
   DRagLint.Refactor.TextEdit, { TTextFileFormat: a project file is written back in its own encoding }
   DRagLint.Core.BackupFile,
@@ -924,7 +924,11 @@ begin
     there is no last entry to protect and the old ';' position is correct. }
   var LastComma: Integer:= 0;
   for var K: Integer:= SemiPos - 1 downto UsesPos + 1 do
-    if Blanked[K] = ',' then begin LastComma:= K; Break; end;
+    if Blanked[K] = ',' then
+    begin
+      LastComma:= K;
+      Break;
+    end;
 
   var SplicePos: Integer;
   SplicePos:= if LastComma > 0 then LastComma else SemiPos;
@@ -1033,7 +1037,6 @@ var
   ProjectDir       : string                ;
   Item             : TReconcileItem        ;
   ProjectRelMissing: TArray<TReconcileItem>;
-  I                : Integer               ;
 
 begin
   Result:= Default(TReconcileApplyResult);
@@ -1096,9 +1099,9 @@ begin
     between "12 missing" and "10 added" is the kind of gap that gets read as
     a bug in the writer. }
   ProjectRelMissing:= nil;
-  for I:= 0 to High(AResult.Missing) do
+  for var Missing in AResult.Missing do
   begin
-    Item:= AResult.Missing[I];
+    Item:= Missing;
     if not SameText(TPath.GetExtension(Item.FilePath), '.pas') then
     begin
       Result.Refused:= Result.Refused + [Item.FilePath];

@@ -33,7 +33,7 @@ unit DRagLint.Core.LiveDocs;
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Generics.Collections, System.IOUtils;
+  System.SysUtils, System.Generics.Collections, System.IOUtils;
 
 type
   /// <summary>Process-wide store of open documents' live text, keyed by absolute path.
@@ -237,6 +237,7 @@ type
 implementation
 
 uses
+  System.Classes,
   DRagLint.Core.Encoding;
 
 class constructor TLiveDocuments.Create;

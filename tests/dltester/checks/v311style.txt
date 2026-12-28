@@ -3,6 +3,7 @@
 TDLTV311ColourRepairTest.BinaryStaysBinary
 TDLTV311ColourRepairTest.Changes
 TDLTV311ColourRepairTest.Code
+TDLTV311ColourRepairTest.NothingToChange
 TDLTV311ColourRepairTest.OneForm
 TDLTV311ColourRepairTest.PreviewWritesNothing
 @TDLTV311ColourRepairTest.Stays
@@ -30,4 +31,5 @@ TDLTV311ColourRepairTest.PreviewWritesNothing
 	.Yellow
 TDLTV311ColourRepairTest.Styled
 TDLTV311ColourRepairTest.Usage
+TDLTV311ColourRepairTest.WithoutLibrary
 TDLTV311ColourRepairTest.WriteAndUndo

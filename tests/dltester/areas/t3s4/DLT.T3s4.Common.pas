@@ -257,12 +257,13 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   System.Generics.Collections,
+  DLT.Compiler,
   DLT.Paths,
   DLT.T3s1.Common,
   DLT.T3s3.Common;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-18 TESTCONVBI: the installed Delphi rsvars.bat as in the old runners (fixture builds need RAD Studio)
+  RSVARS = STUDIO_RSVARS;
   BUILD_TIMEOUT_MS = 600000;
   RUN_TIMEOUT_MS = 60000;
   BUILD_TAIL_CHARS = 600;
@@ -383,7 +384,7 @@ end;
 class function TT3s4.BuildLab(const pRoot, pProject: string; out pDetail: string): Boolean;
 begin
   var Bat: string:= pRoot + '.bld.bat';
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /D "' + pRoot + '"'#13#10'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + pProject + #13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /D "' + pRoot + '"'#13#10'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal ' + pProject + #13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pRoot, BUILD_TIMEOUT_MS);
   Result:= R.ExitCode = 0;
   pDetail:= (if Result then '' else Copy(R.Both, Max(1, Length(R.Both) - BUILD_TAIL_CHARS), BUILD_TAIL_CHARS));

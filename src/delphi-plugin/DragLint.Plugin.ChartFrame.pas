@@ -110,8 +110,6 @@ uses
   , System.IniFiles
   , Vcl.Controls
   , Vcl.Forms
-  , Vcl.StdCtrls
-  , Vcl.ExtCtrls
   , Vcl.ComCtrls
   , Vcl.ActnList
   , Vcl.ImgList

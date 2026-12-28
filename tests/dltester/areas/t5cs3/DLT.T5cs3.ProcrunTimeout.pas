@@ -40,7 +40,8 @@ uses
   Winapi.TlHelp32,
   DragLint.Plugin.ProcRun,
   DLT.Process,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.UnderLoad;
 
 const
   CHECKS = 24;
@@ -56,6 +57,7 @@ const
   CBigRunMs         = 120000;
   CBigBoundMs       = 8000;     { at 100% CPU: 4 KB pipe 15.4 s, 1 MB pipe 3.4 s }
   CChattyPings      = 5;        { ~4 s of output, a line about every second }
+  CBusyExit         = 7;        { the exit code the busy child gives itself }
   CBusySeconds      = 5;        { a silent CPU spin well past the 2 s budget }
 
 var
@@ -206,16 +208,24 @@ begin
 end;
 
 { 7 (fix/late-results): a child that writes NOTHING but is busy on the CPU is
-  working, not hung -- it too runs past the stall budget to its own end. }
+  working, not hung -- it too runs past the stall budget to its own end. The child takes the priority of
+  the tester; at Idle priority below busy programs it was measured without 5 ms of processor time for
+  12 s, and then the plugin cannot see the work. So a red run on a full machine is measured again. }
 procedure TestBusySilentChild;
 var
   Outp: string ;
   Rc  : Integer;
 begin
-  Rc:= RunCaptureStdout(Format('"%s" -NoProfile -NonInteractive -Command "$e=[DateTime]::Now.AddSeconds(%d); while([DateTime]::Now -lt $e){}; exit 7"',
-                               [TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\WindowsPowerShell\v1.0\powershell.exe'), CBusySeconds]),
+  Rc:= 0;
+  TDLUnderLoad.Measure('C23 a silent child that is busy on the CPU',
+    function: string
+    begin
+      Rc:= RunCaptureStdout(Format('"%s" -NoProfile -NonInteractive -Command "$e=[DateTime]::Now.AddSeconds(%d); while([DateTime]::Now -lt $e){}; exit %d"',
+                                   [TPath.Combine(GetEnvironmentVariable('SystemRoot'), 'System32\WindowsPowerShell\v1.0\powershell.exe'), CBusySeconds, CBusyExit]),
                         Outp, CTimeoutMs);
-  Check('7a CPU-busy silent child runs past the stall budget to its own exit code', Rc = 7, Format('rc=%d output=%s', [Rc, Outp]));  // dl:ok magic-literal@eb47 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+      Result:= if Rc = CBusyExit then '' else Format('rc=%d output=%s', [Rc, Outp]);
+    end);
+  Check('7a CPU-busy silent child runs past the stall budget to its own exit code', Rc = CBusyExit, Format('rc=%d output=%s', [Rc, Outp]));
   Check('7b no timeout notice', Pos('timed out', Outp) = 0, 'output=' + Outp);  // dl:ok pos-for-contains@0f0c -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
 end;
 

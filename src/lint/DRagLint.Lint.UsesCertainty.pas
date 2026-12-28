@@ -5,7 +5,8 @@ unit DRagLint.Lint.UsesCertainty;
 /// (movable) that names its reason codes, never auto-fixed.</summary>
 /// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
 /// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order, shared-unit
-/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). An unused import whose unit stays linked
+/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). shadowing is about names a unit gives: a
+/// name bound to a member of a type counts only when the moved unit has a helper with that member. An unused import whose unit stays linked
 /// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
 /// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
 /// the index (a shared root, 2.4 UNUSEDSHARED24) makes the row possible (shared-unit) whenever the removed unit has an
@@ -124,6 +125,7 @@ type
     function InactiveEvidence(AHostFid: Int64; AMaxLine: Integer; const AUnitName: string;
       const AExports: TDictionary<string, Boolean>): string;
     function HostHasInit(AHostFid: Int64): Boolean;
+    function BoundToMember(const ARef: TReference): Boolean;
     class function KeyOf(const AFinding: TLintFinding): string; static;
   public
     /// <summary>Borrows the project store, the library store (may be nil) and the run's shared-unit scope.</summary>
@@ -726,6 +728,19 @@ begin
   end;
 end;
 
+{ 2.11: True when the reference is bound to a member of a type (through with, or of the own class and its ancestors). A
+  member is found before any unit, so the order of the uses clause never rebinds it. An enum value is no member here:
+  its bare name comes from the unit. A library target is stored as text, so its kind is read from the library index. }
+function TUsesCertainty.BoundToMember(const ARef: TReference): Boolean;
+const
+  MEMBER_KINDS = [skMethod, skConstructor, skDestructor, skProperty, skField];
+begin
+  if ARef.SymbolId > 0 then Exit(FStore.GetSymbolById(ARef.SymbolId).Kind in MEMBER_KINDS);
+  if (FLibrary = nil) or (ARef.ExternalTarget = '') then Exit(False);
+  var Hits: TArray<TSymbol>:= FLibrary.FindSymbolsByQualifiedName(ARef.ExternalTarget);
+  Result:= (Length(Hits) > 0) and (Hits[0].Kind in MEMBER_KINDS);
+end;
+
 function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
@@ -738,6 +753,8 @@ begin
   { check 4: an interposer the unit declares (TX = class(Other.TX)) whose name the host's interface references }
   var Interp: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
+    { a helper of the unit is the one way it can take a member over (check 5) }
+    var HelperNames: TArray<string>:= if At.Found then At.Store.FindHelperMemberNamesInUnit(At.Sym.Id) else nil;
     if At.Found then
       for var S: TSymbol in At.Store.FindSymbolsByFile(At.Store.GetFilePath(At.Sym.FileId)) do
       begin
@@ -770,7 +787,7 @@ begin
         end
         else if R.ExternalTarget <> '' then
           Elsewhere:= not StartsText(UnitName + '.', R.ExternalTarget);
-        if Elsewhere then AddName(Shadow, R.NameText);
+        if Elsewhere and (MatchText(R.NameText, HelperNames) or not BoundToMember(R)) then AddName(Shadow, R.NameText);
       end;
     if IntNames <> '' then AddReason(Reasons, 'interposer', IntNames + ' is an interposer class the interface names');
     if Shadow <> '' then AddReason(Reasons, 'shadowing', Shadow + ' is exported by ' + UnitName +

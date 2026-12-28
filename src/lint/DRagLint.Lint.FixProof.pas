@@ -889,11 +889,17 @@ end;
 function TryGetValueKeepsMeaning(const AFinding: TLintFinding; out AReason: string): Boolean;
 var
   P                    : TProof ;
-  IfN, Cond, Dict, Key : TTSNode;
-  Store, Target        : TTSNode;
-  DictType, VarType, Nm: string ;
+  DictType, VarType: string ;
 
   function Prove: Boolean;  // dl:ok too-many-exit-points@ba39 -- REVIEWED 2026-12-25 INT27: a proof, each guard gives its reason
+  var
+    Nm: string;
+    Target: TTSNode;
+    Store: TTSNode;
+    Key: TTSNode;
+    Dict: TTSNode;
+    Cond: TTSNode;
+    IfN: TTSNode;
   begin
     IfN:= NodeOfFinding(P, AFinding, 'if');
     if IfN.IsNull then Exit(P.Fail('no if statement starts here'));

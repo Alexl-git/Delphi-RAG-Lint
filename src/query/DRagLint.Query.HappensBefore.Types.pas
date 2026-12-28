@@ -22,9 +22,6 @@ const
   /// <summary>Default `--max-routines` budget: the most CFGs one query builds (spec 5.4 step 6).</summary>
   HB_DEFAULT_MAX_ROUTINES = 2000;
 
-  /// <summary>The `limits[]` code a scaffold answer carries until the solver lane lands.</summary>
-  HB_LIMIT_NOT_IMPLEMENTED = 'not-implemented';
-
   /// <summary>Default `--max-seconds` wall-clock cap of one query (v152 HBFIX H3; HBMEASURE measured
   /// up to 669 s for one CLIENT global).</summary>
   HB_DEFAULT_MAX_SECONDS = 60;

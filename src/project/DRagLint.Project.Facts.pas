@@ -139,10 +139,6 @@ type
 /// </remarks>
 function ReadProjectFacts(const ADprojPath, APlatform, AConfig: string): TProjectFacts;
 
-/// <summary>The post-processors ReadProjectFacts checks for.</summary>
-/// <returns>EurekaLog and madExcept.</returns>
-function KnownPostProcessors: TArray<TPostProcessor>;
-
 /// <summary>The post-processors whose define is ON in AFacts (whether or not
 /// their build step is imported).</summary>
 /// <param name="AFacts">A report from ReadProjectFacts.</param>
@@ -173,6 +169,8 @@ const
   RECURSION_DEFINE  = '$(DCC_Define)';
   RECURSION_PACKAGE = '$(DCC_UsePackage)';
 
+/// <summary>The post-processors ReadProjectFacts checks for.</summary>
+/// <returns>EurekaLog and madExcept.</returns>
 function KnownPostProcessors: TArray<TPostProcessor>;
 var
   P: TPostProcessor;

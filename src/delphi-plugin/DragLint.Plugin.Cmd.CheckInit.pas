@@ -101,7 +101,6 @@ uses
   System.JSON,
   {$IFNDEF CONSOLE}
   System.Classes,
-  Vcl.Dialogs,
   ToolsAPI,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,

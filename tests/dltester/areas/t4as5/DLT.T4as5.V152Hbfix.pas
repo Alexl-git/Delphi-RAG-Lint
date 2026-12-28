@@ -1,7 +1,7 @@
 unit DLT.T4as5.V152Hbfix;
 
 /// <summary>Twin of run_v152_HBFIX.ps1 (lane HBFIX, 1.52): check-init fixes from the HBMEASURE soak -- H1 a field written only through a `write FField` property is a writer, H2 a counting DFM-stream writer stands for the inherited form constructor, F5 zero judged uses say so, H3 `--max-seconds` (a spent cap answers MAY-BE-UNSET with reason budget, bad values exit 2) and the `--help` line.</summary>
-/// <remarks>Same 37 checks as the runner (3 fixture indexes, 15 cases x (answer, exit), 2 usage errors, the help line, the comparator control), in the runner's order. Each answer is compared with TDLHb.Compare (the case-table engine of areas\t2a3); the runner's counting-writer line and budget.timed_out checks are added here. Every engine call is spawned. Fixtures: tests\fixtures\happens-before\fields-property, fields-samewrite, fields-dfm. Category t4as5.</remarks>
+/// <remarks>The 37 checks of the runner and one case more (3 fixture indexes, 16 cases x (answer, exit), 2 usage errors, the help line, the comparator control), in the runner's order. Each answer is compared with TDLHb.Compare (the case-table engine of areas\t2a3); the runner's counting-writer line and budget.timed_out checks are added here. Every engine call is spawned. Fixtures: tests\fixtures\happens-before\fields-property, fields-samewrite, fields-dfm. Category t4as5.</remarks>
 
 interface
 
@@ -76,7 +76,7 @@ begin
     Mk('H1 twin setter outside MAY', 'fields-property', 'fpProps.TNamed.FName', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-NAMED=MAY-BE-UNSET|*no-declared-ctor*']),
     Mk('H1 twin property never written', 'fields-property', 'fpProps.TUnwritten.FNever', 'NEVER-SET', 1, ['fpProps.pas#USE-UNWRITTEN=NEVER-SET|']),
     Mk('H1 twin read-only property', 'fields-property', 'fpProps.TReadOnly.FRo', 'NEVER-SET', 1, ['fpProps.pas#USE-READONLY=NEVER-SET|', 'fpProps.pas#USE-READONLY-PROP=NEVER-SET|']),
-    Mk('H1 unresolved receiver property write', 'fields-property', 'fpProps.TSideHolder.FSide', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-SIDE=MAY-BE-UNSET|*soft-writer*']),
+    Mk('H1 property write on a dictionary value', 'fields-property', 'fpProps.TSideHolder.FSide', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-SIDE=MAY-BE-UNSET|*no-declared-ctor*'], '', 'FieldsProperty.dpr#B.Side:= ''x'''),
     Mk('same-method write; foreign read MAY', 'fields-samewrite', 'fsRun.TRun.FSecs', 'MAY-BE-UNSET', 1, ['fsRun.pas#USE-SAME=SET|', 'fsRun.pas#USE-PEEK=MAY-BE-UNSET|*ctor-misses-field*',
       'fsRun.pas#USE-COND=MAY-BE-UNSET|*ctor-misses-field*', 'fsRun.pas#USE-OTHER=MAY-BE-UNSET|*receiver-unproven*']),
     Mk('F5 unit var never read', 'fields-samewrite', 'fsRun.GUnread', 'SET', 0, [], 'Limit=no-judged-use~Summary=*no judged use*'),
@@ -84,7 +84,8 @@ begin
     Mk('H2 streamed, never read', 'fields-dfm', 'fdForm.TDfmForm.lblIdle', 'SET', 0, [], 'Limit=no-judged-use~Summary=*no judged use*'),
     Mk('H2 twin not streamed MAY', 'fields-dfm', 'fdForm.TDfmForm.FCount', 'MAY-BE-UNSET', 1, ['fdForm.pas#USE-COUNT=MAY-BE-UNSET|*no-declared-ctor*']),
     Mk('H3 cap ran out -> MAY budget', 'fields-property', 'fpProps.TSelfSet.FName', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-SELFSET=MAY-BE-UNSET|*budget*'], 'Limit=stopped-after *~Summary=*stopped after*'),
-    Mk('H3 no cap (0) stays SET', 'fields-property', 'fpProps.TSelfSet.FName', 'SET', 0, ['fpProps.pas#USE-SELFSET=SET|'], 'NoLimit=stopped-after *')];
+    Mk('H3 no cap (0) stays SET', 'fields-property', 'fpProps.TSelfSet.FName', 'SET', 0, ['fpProps.pas#USE-SELFSET=SET|'], 'NoLimit=stopped-after *'),
+    Mk('H1 unresolved receiver property write', 'fields-property', 'fpProps.TLooseHolder.FLoose', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-LOOSE=MAY-BE-UNSET|*soft-writer*'])];
   Result[13].Args:= ['--max-seconds', '0.0001'];
   Result[13].HasTimed:= True;
   Result[13].TimedOut:= True;

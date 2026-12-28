@@ -626,6 +626,7 @@ type
     /// <param name="ACol1">1-based column.</param>
     /// <param name="ATheirs">DelphiLSP's hover markdown. '' = none: the plain server's hover
     /// answers. Otherwise its declaration link chooses the symbol.</param>
+    /// <param name="ASerial">DocSerial of APath when the hover was asked; another one now = the text changed since.</param>
     /// <returns>The markdown without what ATheirs shows; '' for nothing to append.</returns>
     function  HoverText(const AServer: TLSPServer; const APath: string; ALine1, ACol1: Integer; const ATheirs: string; ASerial: Int64): string;
     /// <summary>C>S pump: the recorded hover at AKey whose reply is still out.</summary>
@@ -636,6 +637,7 @@ type
     /// <param name="AKey"><!-- drag-lint:auto type -->const string</param>
     /// <param name="APath">The file of the position.</param>
     /// <param name="APart">The part; its State and Stamp were taken before the markdown was read.</param>
+    /// <param name="ASerial">DocSerial of APath when the hover was asked; a part of an older text is not kept.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -1373,23 +1375,6 @@ type
     property Options: TLspProxyOptions read FOptions;
   end;
 
-/// <summary>The body of a complete LSP frame, decoded as UTF-8.</summary>
-/// <param name="AFrame">Buffer holding the frame at offset 0.</param>
-/// <param name="ALen">Byte length of the frame in AFrame.</param>
-/// <returns>The text after the blank line that ends the headers; an empty
-/// string when no header terminator lies within ALen.</returns>
-/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeReply (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteClientCapabilities (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas) (+6 more)</para>
-/// <para>Calls: System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8</para>
-/// <para>Returns: ''; TEncoding.UTF8.GetString(AFrame, I + Length(HEADER_END), ALen - I - Length(HEADER_END))</para>
-/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function FrameBody(const AFrame: TBytes; ALen: Integer): string;
-
 /// <summary>Frames a UTF-8 body as one LSP message.</summary>
 /// <param name="ABodyUtf8">The body bytes, already UTF-8.</param>
 /// <returns>`Content-Length: N` CR LF CR LF followed by the body, where N is
@@ -2055,7 +2040,7 @@ begin
   if AMethod = METHOD_DID_CHANGE then
   begin
     if not AJson.TryGetValue<TJSONArray>('params.contentChanges', Changes) or (Changes.Count = 0) then Exit;
-    Last:= Changes.Items[Changes.Count - 1];
+    Last:= Changes[Changes.Count - 1];
     if (Last is not TJSONObject) then Exit;
     if TJSONObject(Last).GetValue('range') <> nil then Exit(luRemove);
     V:= TJSONObject(Last).GetValue('text');
@@ -2233,6 +2218,21 @@ begin
   Result:= DocKey(APath) + '#' + IntToStr(ALine1) + ':' + IntToStr(ACol1);
 end;
 
+/// <summary>The body of a complete LSP frame, decoded as UTF-8.</summary>
+/// <param name="AFrame">Buffer holding the frame at offset 0.</param>
+/// <param name="ALen">Byte length of the frame in AFrame.</param>
+/// <returns>The text after the blank line that ends the headers; an empty
+/// string when no header terminator lies within ALen.</returns>
+/// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeReply (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteClientCapabilities (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas) (+6 more)</para>
+/// <para>Calls: System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Returns: ''; TEncoding.UTF8.GetString(AFrame, I + Length(HEADER_END), ALen - I - Length(HEADER_END))</para>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FrameBody(const AFrame: TBytes; ALen: Integer): string;
 var
   I, J : Integer;

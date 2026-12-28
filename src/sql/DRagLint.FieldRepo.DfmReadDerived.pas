@@ -444,11 +444,7 @@ begin
     Exit;
   end;
   VNewNotes := WithBlock(VNotes, VBlock, VBroken);
-  if not VExists then
-    FHost.AddFieldChange(fcoInsert, VHome, VName, '', '', Format(NEW_ROW_TEXT, [pField.Kind, VInputs]),
-      [Pair(COL_KIND, IntToStr(FrKindToCode(frkData))), Pair(REPO_COL_DERIVED_KIND, pField.Kind),
-      Pair(REPO_COL_NOTES, VNewNotes)], False)
-  else
+  if VExists then
   begin
     if VOldKind <> pField.Kind then
       FHost.AddFieldChange(fcoUpdate, VHome, VName, REPO_COL_DERIVED_KIND, VOldKind, pField.Kind, nil, False);
@@ -457,7 +453,11 @@ begin
     else if VNewNotes <> VNotes then
       FHost.AddFieldChange(fcoUpdate, VHome, VName, REPO_COL_NOTES, NOTES_OLD_TEXT,
         Format(NOTES_NEW_TEXT, [pField.Kind, VInputs]), [Pair(REPO_COL_NOTES, VNewNotes)], False);
-  end;
+  end
+  else
+    FHost.AddFieldChange(fcoInsert, VHome, VName, '', '', Format(NEW_ROW_TEXT, [pField.Kind, VInputs]),
+      [Pair(COL_KIND, IntToStr(FrKindToCode(frkData))), Pair(REPO_COL_DERIVED_KIND, pField.Kind),
+      Pair(REPO_COL_NOTES, VNewNotes)], False);
   PlanInputs(VHome, VName, VPlaced);
 end;
 

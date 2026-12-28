@@ -156,7 +156,7 @@ begin
     begin
       R:= TT3.Go(Fx, [V, '--zzz-not-a-flag']);
       FRec.Add(IdUnkFails(V), R.ExitCode <> 0, 'exit ' + IntToStr(R.ExitCode));
-      FRec.Add(IdUnkNames(V), C4Rx(R.Both, 'Unknown argument'), R.Both);
+      FRec.Add(IdUnkNames(V), C4Rx(R.Both, 'unknown option'), R.Both);
     end;
     for var T: string in NEAR_MISS do
     begin

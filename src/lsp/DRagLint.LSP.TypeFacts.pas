@@ -108,7 +108,6 @@ uses
   , System.Classes
   , System.Generics.Collections
   , System.Hash
-  , System.IOUtils
   , DRagLint.LSP.VerifyClient
   ;
 

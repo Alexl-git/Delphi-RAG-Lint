@@ -179,14 +179,14 @@ end;
 function NormList(const pText: string): string;
 var
   VParts: TArray<string>;
-  I, N: Integer;
+  N: Integer;
 begin
   VParts := pText.Split([LIST_SEP]);
   N := 0;
-  for I := 0 to High(VParts) do
-    if Trim(VParts[I]) <> '' then
+  for var Item in VParts do
+    if Trim(Item) <> '' then
     begin
-      VParts[N] := UpperCase(Trim(VParts[I]));
+      VParts[N] := UpperCase(Trim(Item));
       Inc(N);
     end;
   Result := string.Join(LIST_SEP, VParts, 0, N);

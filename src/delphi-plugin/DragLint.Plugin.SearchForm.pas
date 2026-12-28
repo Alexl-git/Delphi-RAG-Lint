@@ -174,9 +174,21 @@ begin
     for i:= 0 to High(ARows) do
     begin
       it:= FList.Items.Add;
-      if CurrentKind = 'Symbol' then begin it.Caption:= ARows[i].ColB; it.SubItems.Add(ARows[i].ColA); end
-      else if CurrentKind = 'Text' then begin it.Caption:= ARows[i].ColB; it.SubItems.Add(ARows[i].ColA); end
-      else begin it.Caption:= ARows[i].Category; it.SubItems.Add(ARows[i].ColA); end;
+      if CurrentKind = 'Symbol' then
+      begin
+        it.Caption:= ARows[i].ColB;
+        it.SubItems.Add(ARows[i].ColA);
+      end
+      else if CurrentKind = 'Text' then
+      begin
+        it.Caption:= ARows[i].ColB;
+        it.SubItems.Add(ARows[i].ColA);
+      end
+      else
+      begin
+        it.Caption:= ARows[i].Category;
+        it.SubItems.Add(ARows[i].ColA);
+      end;
       it.SubItems.Add(SearchLocationText(ARows[i].FilePath, ARows[i].Line)); { the FULL path, not the bare file name }
       it.Data:= Pointer(i);
     end;
@@ -290,15 +302,28 @@ procedure TSearchHandler.AdvControlChange(Sender: TObject);
 begin if Trim(FQuery.Text) <> '' then RunSearch; end;
 
 procedure TSearchHandler.QueryKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-begin if Key = VK_RETURN then begin Key:= 0; RunSearch; end; end;
+begin
+  if Key = VK_RETURN then
+  begin
+    Key:= 0;
+    RunSearch;
+  end;
+end;
 
 procedure TSearchHandler.QueryChange(Sender: TObject);
 begin
-  if CurrentKind = 'Symbol' then begin FDebounce.Enabled:= False; FDebounce.Enabled:= True; end;
+  if CurrentKind = 'Symbol' then
+  begin
+    FDebounce.Enabled:= False;
+    FDebounce.Enabled:= True;
+  end;
 end;
 
 procedure TSearchHandler.DebounceFired(Sender: TObject);
-begin FDebounce.Enabled:= False; if CurrentKind = 'Symbol' then RunSearch; end;
+begin
+  FDebounce.Enabled:= False;
+  if CurrentKind = 'Symbol' then RunSearch;
+end;
 
 procedure TSearchHandler.BtnClick(Sender: TObject);
 begin RunSearch; end;

@@ -125,7 +125,7 @@ begin
       parenthesis test keeps a routine's parameter list from being pasted here
       as if it were a type. }
     else if (Length(AParams) = 0) and (ARawSignature <> '')
-        and (Pos('(', ARawSignature) = 0) then
+        and (not ARawSignature.Contains('(')) then
       SB.Append(': ').Append(Trim(ARawSignature));
 
     Result:= SB.ToString;

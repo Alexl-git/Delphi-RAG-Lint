@@ -58,7 +58,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
-  System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
+  System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, System.Math, Data.DB,
   FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.Stan.Option, FireDAC.DApt, TreeSitter,
   DRagLint.Storage.SQLite, DRagLint.Storage.IndexAge, DRagLint.Sql.Guarded,
   DRagLint.Sql.StoppableFunctions, { instr, replace and trim on a long value, inside the time cap }
@@ -166,8 +166,8 @@ procedure WriteSqlUsage(const AArgs: TArgs);
 begin
   if (AArgs.Path <> '') and not AArgs.PathFromConfig then
     Writeln(ErrOutput, 'ERROR: --query is missing before the statement (or --file before the name of a file): ', AArgs.Path);
-  Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N] [--timeout-ms N] [--output <file>]');
-  Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N] [--timeout-ms N]');
+  Writeln(ErrOutput, 'Usage: drag-lint sql --query "SELECT ..." --db <file.sqlite> [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]');
+  Writeln(ErrOutput, '       drag-lint sql --file <q.sql>       --db <file.sqlite> [--json] [--limit N | --max-rows N] [--timeout-ms N]');
   Writeln(ErrOutput, 'Read-only: ONE SELECT. ATTACH, PRAGMA, DDL and every write are refused by an sqlite3 authorizer.');
 end;
 
@@ -300,7 +300,7 @@ begin
   end;
 
   UseJson:= AArgs.AsJson or SameText(AArgs.Format, 'json');
-  RowCap := AArgs.Limit;
+  RowCap := if (AArgs.MaxRows > 0) and not AArgs.LimitGiven then AArgs.MaxRows else AArgs.Limit; // 2.11: --max-rows, as the other commands call it
   { O8: an EXPLICIT `--limit 0` lifts the cap; a missing or negative --limit
     keeps the default. RowCap = 0 is reported as "no cap". }
   if (RowCap < 0) or ((RowCap = 0) and not AArgs.LimitGiven) then RowCap:= DEFAULT_ROW_CAP;

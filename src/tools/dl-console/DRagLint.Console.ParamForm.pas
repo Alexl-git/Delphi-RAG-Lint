@@ -79,7 +79,6 @@ implementation
 
 uses
   System.SysUtils,
-  Vcl.ExtCtrls,
   DRagLint.Console.Help,
   DRagLint.Console.Writes,
   DRagLint.Console.Ui;

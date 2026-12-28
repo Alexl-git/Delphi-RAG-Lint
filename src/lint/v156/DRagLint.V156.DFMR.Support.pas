@@ -7,8 +7,7 @@ unit DRagLint.V156.DFMR.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.V151.DFMB.Support
   ;
 
@@ -64,7 +63,8 @@ function FindGodHandlers(const AModel: TDfmModel; AThreshold: Integer): TArray<T
 implementation
 
 uses
-  System.StrUtils
+  System.SysUtils
+  , System.StrUtils
   , System.Math
   , System.Character
   , DRagLint.V151.Dfm.Common

@@ -897,7 +897,7 @@ begin
     if (Root.GetValue('profiles') is not TJSONObject) then
     begin
       RemovedPair:= Root.RemovePair('profiles');
-      if RemovedPair <> nil then RemovedPair.Free;
+      RemovedPair.Free;
       Profs:= TJSONObject.Create;
       Root.AddPair('profiles', Profs);
     end

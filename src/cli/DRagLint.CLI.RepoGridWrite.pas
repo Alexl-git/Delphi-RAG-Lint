@@ -254,16 +254,16 @@ begin
   begin
     for VLine in RenderGridWriteText(pPlan) do
       Writeln(VLine);
-    if not pOptions.Write then
-      Writeln(DRY_RUN_LINE)
-    else
+    if pOptions.Write then
     begin
       Writeln('applied ', pApplied, ', written ', Length(pOutputs));
       for VOutput in pOutputs do
         Writeln('written ', VOutput.FileName);
       for VBackup in pBackups do
         Writeln('backup ', VBackup);
-    end;
+    end
+    else
+      Writeln(DRY_RUN_LINE);
     Exit;
   end;
   VRoot := TJSONObject.ParseJSONValue(RenderGridWriteJson(pPlan)) as TJSONObject;

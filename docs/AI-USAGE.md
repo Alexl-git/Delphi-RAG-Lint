@@ -462,7 +462,7 @@ runs `drag-lint` as a command (or needs a verb that has no MCP tool). `<DB>` is 
 >   project run only after the user has allowed them once (`drag-lint rule-allow --db <DB>`; `--dry-run` names them, `--revoke` takes it back); the notice
 >   `index-rules-not-allowed` asks for that: put the question to the user, do not answer it yourself. Keys, limits and exit codes: [docs/wiki/own-rules.md](wiki/own-rules.md).
 > - **Ask the index anything (no verb needed):**
->   `drag-lint sql --query "SELECT ..." --db <DB> [--json] [--limit N] [--timeout-ms N]`
+>   `drag-lint sql --query "SELECT ..." --db <DB> [--json] [--limit N | --max-rows N] [--timeout-ms N]`
 >   (or `--in <q.sql>`). This is the escape hatch for questions no canned
 >   verb answers -- a join across `symbols`/`refs`/`files`, a distribution, a
 >   spot check on what the extractor wrote.
@@ -576,7 +576,8 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 <!-- dl:registry:end flag-aliases -->
 
 **Exit codes common to every verb.** An unknown VERB exits `2` (`ERROR: unknown command: X`, then the
-banner). An unknown FLAG, and any other fatal (`FATAL: <class>: <message>` on stderr), exits `3` -- the
+banner). An unknown FLAG exits `3`: `error[unknown-flag]: unknown option --db for font-report` and a line `options of font-report: ...`
+(2.11; before, `FATAL: ... Unknown argument`). Any other fatal (`FATAL: <class>: <message>` on stderr) exits `3` -- the
 same code `ask`, `menu-tree` and `menu-drift` use for a STALE INDEX. Tell the two apart by stderr, not
 by the code: a stale index names the reindex command, a fatal starts `FATAL:`. Left as is on purpose
 (2026-10-23): guards and documented verb contracts (`proptree --progress-interval` on a convert verb,

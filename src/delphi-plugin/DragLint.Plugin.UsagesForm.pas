@@ -126,7 +126,6 @@ uses
   , Vcl.Forms
   , Vcl.ComCtrls
   , Vcl.StdCtrls
-  , Vcl.ToolWin
   , Vcl.ExtCtrls
   , Vcl.Graphics
   , Winapi.Windows
@@ -208,9 +207,6 @@ type
   TDragLintUsagesForm = class(TForm)
     private
       FLblTitle      : TLabel        ;
-      FToolBar       : TToolBar      ;
-      FBtnRefresh    : TToolButton   ;
-      FBtnClose      : TToolButton   ;
       FTree          : TTreeView     ;
       FSymbolName    : string        ;
       FExePath       : string        ;
@@ -269,6 +265,8 @@ var
 
 constructor TDragLintUsagesForm.CreateUsages(AOwner: TComponent; pHost: TWinControl; pPPI: Integer);
 var
+  BtnClose: TToolButton;
+  BtnRefresh: TToolButton;
   Panel: TPanel;
 begin
   inherited CreateScaledNew(AOwner, pPPI);
@@ -299,27 +297,27 @@ begin
   FLblTitle.Layout := tlCenter;
   FLblTitle.EllipsisPosition:= epEndEllipsis;
 
-  FToolBar:= TToolBar.Create(Panel);
-  FToolBar.Parent      := Panel;
-  FToolBar.Align       := alClient;
-  FToolBar.ShowCaptions:= True;
-  FToolBar.Flat        := True;
-  Panel.Height:= FLblTitle.Height + FitHeight(FToolBar, 32, 14); { the toolbar takes what the title leaves }
+  var Buttons: TToolBar:= TToolBar.Create(Panel);
+  Buttons.Parent      := Panel;
+  Buttons.Align       := alClient;
+  Buttons.ShowCaptions:= True;
+  Buttons.Flat        := True;
+  Panel.Height:= FLblTitle.Height + FitHeight(Buttons, 32, 14); { the toolbar takes what the title leaves }
 
-  FBtnRefresh:= TToolButton.Create(FToolBar);
-  FBtnRefresh.Parent := FToolBar;
-  FBtnRefresh.Caption:= 'Refresh';
-  FBtnRefresh.OnClick:= BtnRefreshClick;
+  BtnRefresh:= TToolButton.Create(Buttons);
+  BtnRefresh.Parent := Buttons;
+  BtnRefresh.Caption:= 'Refresh';
+  BtnRefresh.OnClick:= BtnRefreshClick;
 
-  FBtnClose:= TToolButton.Create(FToolBar);
-  FBtnClose.Parent := FToolBar;
-  FBtnClose.Caption:= 'Close';
-  FBtnClose.OnClick:= BtnCloseClick;
+  BtnClose:= TToolButton.Create(Buttons);
+  BtnClose.Parent := Buttons;
+  BtnClose.Caption:= 'Close';
+  BtnClose.OnClick:= BtnCloseClick;
 
   { 1.52 FUSCOPE: the scope switch; the same four words as `usages --scope` and the
     Find Usages submenu. Changing it re-runs the search. }
-  FScopeCombo:= TComboBox.Create(FToolBar);
-  FScopeCombo.Parent:= FToolBar;
+  FScopeCombo:= TComboBox.Create(Buttons);
+  FScopeCombo.Parent:= Buttons;
   FScopeCombo.Style := csDropDownList;
   FScopeCombo.Items.Add('This symbol');
   FScopeCombo.Items.Add('Project');
@@ -447,13 +445,13 @@ begin
   DefaultDraw:= True;
   if Stage <> cdPrePaint then Exit;
   if FSymbolName = '' then Exit;
-  if not (TObject(Node.Data) is TUsageNodeData) then Exit;
+  if (TObject(Node.Data) is not TUsageNodeData) then Exit;
   ND:= TUsageNodeData(Node.Data);
   if ND.Line <= 0 then Exit; { only real caller rows }
 
   Txt:= Node.Text;
   Term:= FSymbolName;
-  if Pos(LowerCase(Term), LowerCase(Txt)) = 0 then Exit; { nothing to mark }
+  if not LowerCase(Txt).Contains(LowerCase(Term)) then Exit; { nothing to mark }
 
   Cv:= Sender.Canvas;
   R:= Node.DisplayRect(True);
@@ -561,7 +559,6 @@ var
   procedure AddRefGroup(const AKey, ACaption: string);
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Ln       : Integer    ;
     Cl       : Integer    ;
     O        : TJSONObject;
@@ -571,11 +568,13 @@ var
     if not Obj.TryGetValue<TJSONArray>(AKey, Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, Format('%s (%d)', [ACaption, Arr.Count]), '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Entry in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      F:= ''; Ln:= 0; Cl:= 0;
+      if (Entry is not TJSONObject) then Continue;
+      O:= TJSONObject(Entry);
+      F:= '';
+      Ln:= 0;
+      Cl:= 0;
       O.TryGetValue<string>('file', F);
       O.TryGetValue<Integer>('line', Ln);
       O.TryGetValue<Integer>('col' , Cl);
@@ -587,7 +586,6 @@ var
   procedure AddDeclGroup;
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Ln       : Integer    ;
     O        : TJSONObject;
     F        : string     ;
@@ -598,11 +596,14 @@ var
     if not Obj.TryGetValue<TJSONArray>('declarations', Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, Format('Declaration (%d)', [Arr.Count]), '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Elem in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      F:= ''; QN:= ''; Kd:= ''; Ln:= 0;
+      if (Elem is not TJSONObject) then Continue;
+      O:= TJSONObject(Elem);
+      F:= '';
+      QN:= '';
+      Kd:= '';
+      Ln:= 0;
       O.TryGetValue<string>('kind' , Kd);
       O.TryGetValue<string>('qname', QN);
       O.TryGetValue<string>('file' , F );
@@ -615,7 +616,6 @@ var
   procedure AddImpactGroup;
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Dp       : Integer    ;
     Ca       : Integer    ;
     Un       : Integer    ;
@@ -625,11 +625,13 @@ var
     if not Obj.TryGetValue<TJSONArray>('impact', Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, 'Impact (transitive callers)', '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if not (Arr.Items[i] is TJSONObject) then Continue;
-      O:= TJSONObject(Arr.Items[i]);
-      Dp:= 0; Ca:= 0; Un:= 0;
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
+      Dp:= 0;
+      Ca:= 0;
+      Un:= 0;
       O.TryGetValue<Integer>('depth'  , Dp);
       O.TryGetValue<Integer>('callers', Ca);
       O.TryGetValue<Integer>('units'  , Un);
@@ -641,9 +643,9 @@ var
 begin
   AParsed:= False;
   Root:= TJSONObject.ParseJSONValue(AOutput);
-  if not (Root is TJSONObject) then
+  if (Root is not TJSONObject) then
   begin
-    if Root <> nil then Root.Free;
+    Root.Free;
     Exit;
   end;
   try
@@ -684,7 +686,6 @@ procedure TDragLintUsagesForm.ParseTextOutput(const AOutput: string);
   at the position before the symbol name (two spaces separator). }
 var
   Lines     : TStringList   ;
-  i         : Integer       ;
   Line      : string        ;
   Location  : string        ;
   CFile     : string        ;
@@ -705,9 +706,8 @@ begin
   CallerNode:= nil;
   try
     Lines.Text:= AOutput;
-    for i:= 0 to Lines.Count - 1 do
+    for Line in Lines do
     begin
-      Line:= Lines[i];
       if Line = '' then Continue;
 
       { Context sub-line (indented) }
@@ -726,8 +726,8 @@ begin
       end;
 
       { Skip the trailing "N caller(s)" summary line. }
-      if Pos(' caller(s)'    , Line) > 0 then Continue;
-      if Pos(' callers found', Line) > 0 then Continue;
+      if Line.Contains(' caller(s)') then Continue;
+      if Line.Contains(' callers found') then Continue;
 
       { Caller header line: <file>:<line>:<col>  <symbol_name>
         Two-space separator between location and name. }
@@ -736,7 +736,7 @@ begin
       Location:= Copy(Line, 1, HdrSep - 1);
       SymName:= Trim(Copy(Line, HdrSep, MaxInt));
       { Skip if SymName contains spaces (not a caller header). }
-      if Pos(' ', SymName) > 0 then Continue;
+      if SymName.Contains(' ') then Continue;
 
       p1:= 0;
       p2:= 0;
@@ -897,7 +897,6 @@ procedure TDragLintUsagesForm.ShowResult(AExitCode: Integer; const AOutput: stri
 var
   Output  : string ;
   Parsed  : Boolean;
-  i       : Integer;
 begin
   FTree.Items.BeginUpdate;
   try
@@ -926,7 +925,7 @@ begin
     end;
     UpdateTitle;
 
-    if (Length(Output) > 0) and (Output[1] = '{') then
+    if (Output <> '') and (Output[1] = '{') then
     begin
       ParseUsagesGrouped(Output, Parsed); { v0.42 grouped usages JSON }
       if not Parsed then ParseTextOutput(Output);
@@ -946,8 +945,8 @@ begin
       AddNodeData(nil, Hint, '', 0);
     end; // if
 
-    for i:= 0 to FTree.Items.Count - 1 do
-      if FTree.Items[i].Level = 0 then FTree.Items[i].Expand(False);
+    for var Item in FTree.Items do
+      if Item.Level = 0 then Item.Expand(False);
   finally
     FTree.Items.EndUpdate;
   end; // try
@@ -1198,6 +1197,6 @@ end;
 initialization
 
 finalization
-if GUsagesForm <> nil then FreeAndNil(GUsagesForm);
+FreeAndNil(GUsagesForm);
 
 end.

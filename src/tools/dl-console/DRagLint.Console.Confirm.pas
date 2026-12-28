@@ -23,10 +23,8 @@ function ConfirmWrite(pOwner: TWinControl; const pCommand, pReason: string; out 
 implementation
 
 uses
-  System.Classes,
   Vcl.Forms,
   Vcl.StdCtrls,
-  Vcl.Graphics,
   DRagLint.Console.Ui,
   DragLint.Plugin.WindowFit,
   DRagLint.UI.Theme;
