@@ -607,8 +607,8 @@ begin
     VSb.Append('const').Append(CRLF);
     VSb.Append(INDENT1).Append('/// <summary>Content hash of the repository tables this unit was generated from.</summary>').Append(CRLF);
     VSb.Append(INDENT1).Append(CONST_MARK_NAME).Append(' = ''').Append(ConstMarkHash(VMarks)).Append(''';').Append(CRLF).Append(CRLF);
-    for VI := 0 to High(VData) do
-      EmitConsts(VSb, pConn, VData[VI]);
+    for var Item in VData do
+      EmitConsts(VSb, pConn, Item);
     VSb.Append('implementation').Append(CRLF).Append(CRLF);
     VSb.Append('end.').Append(CRLF);
     Result := VSb.ToString;

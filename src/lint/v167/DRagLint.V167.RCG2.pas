@@ -229,8 +229,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.IOUtils
-  , System.StrUtils
+  System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V260.IdAlias // dl:unit DRagLint.V260.IdAlias accepted -- the rule id travels with CheckTypeAlias, the check that reports it

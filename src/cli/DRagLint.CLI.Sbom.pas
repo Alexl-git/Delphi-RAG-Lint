@@ -797,9 +797,7 @@ begin
           finally
             LQuery.Close;
           end;
-          if not MatchText(LKind, CVexRoutineKinds) then
-            Result:= Trim(LKind + ' ' + LCaller) + ' at ' + LRef.Site
-          else
+          if MatchText(LKind, CVexRoutineKinds) then
           begin
             LNext.Ids:= ReadRoutine(LQuery, LFileId, LCaller, LPublished, LDispatch);
             if LPublished then
@@ -813,7 +811,9 @@ begin
               LNext.Parent:= LCur;
               LNodes.Add(LNext);
             end;
-          end;
+          end
+          else
+            Result:= Trim(LKind + ' ' + LCaller) + ' at ' + LRef.Site;
         end;
         if Result <> '' then
           Break;

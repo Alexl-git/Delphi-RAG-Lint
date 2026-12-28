@@ -12,8 +12,7 @@ unit DRagLint.V151.THRA.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -632,6 +631,7 @@ procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks
   , System.Character
@@ -1860,9 +1860,9 @@ var
   end;
 
 begin
-  for Idx:= 0 to AScan.Routines.Count - 1 do
+  for var Item in AScan.Routines do
   begin
-    R:= AScan.Routines[Idx];
+    R:= Item;
     if R.BodyBeg < 0 then Continue;
     for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
     begin
@@ -2045,9 +2045,9 @@ begin
   SelfFree:= TList<string>.Create;
   try
     // thread classes whose constructor sets FreeOnTerminate := True
-    for Idx:= 0 to AScan.Routines.Count - 1 do
+    for var Item in AScan.Routines do
     begin
-      R:= AScan.Routines[Idx];
+      R:= Item;
       if (R.Kind = 'constructor') and (R.BodyBeg >= 0) and (R.OwnerLow <> '') then
         for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
           if (AScan.L(K) = 'freeonterminate') and (AScan.L(K + 1) = ':=') and (AScan.L(K + 2) = 'true') and (AScan.L(K - 1) <> '.') then

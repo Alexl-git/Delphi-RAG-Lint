@@ -755,7 +755,7 @@ type
 function RegisteredTables(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): TArray<TTableKey>;
 var
   Info: TArray<TLookupTableInfo>;
-  I, J: Integer;
+  I: Integer;
   Name: string;
   List: TList<TTableKey>;
   Item: TTableKey;
@@ -774,15 +774,15 @@ begin
     end
     else
     begin
-      for I:= 0 to High(pOptions.Tables) do
+      for var Entry in pOptions.Tables do
       begin
-        Name:= Trim(pOptions.Tables[I]);
+        Name:= Trim(Entry);
         Item.Table:= UpperCase(Name);
         Item.Key:= DEFAULT_KEY;
-        for J:= 0 to High(Info) do
+        for var Elem in Info do
         begin
-          if SameText(Info[J].Table, Name) and (Info[J].KeyColumn <> '') then
-            Item.Key:= Info[J].KeyColumn;
+          if SameText(Elem.Table, Name) and (Elem.KeyColumn <> '') then
+            Item.Key:= Elem.KeyColumn;
         end;
         if Name <> '' then
           List.Add(Item);

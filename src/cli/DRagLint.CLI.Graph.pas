@@ -98,8 +98,8 @@ uses
   DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { JsonDocText }
-  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
-  System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
+  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  System.IOUtils, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,

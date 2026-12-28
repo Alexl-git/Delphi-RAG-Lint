@@ -1354,9 +1354,9 @@ begin
       Context(D, PC.InFin, PC.InExc);
       Calls.Add(PC);
     end;
-    for I:= 0 to Calls.Count - 1 do
+    for var Item in Calls do
     begin
-      B:= Calls[I];
+      B:= Item;
       if not B.IsBegin then Continue;
       HasEnd:= False;
       Safe  := False;

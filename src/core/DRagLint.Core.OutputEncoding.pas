@@ -111,28 +111,6 @@ function TryParseOutputEncoding(const pText: string; out pEncoding: TOutputEncod
 /// </remarks>
 function OutputEncodingName(pEncoding: TOutputEncoding): string;
 
-/// <summary>Escapes every non-ASCII UTF-16 code unit of pText as \uXXXX
-/// (lower-case hex); ASCII is returned unchanged.</summary>
-/// <param name="pText">Any text.</param>
-/// <returns>Pure 7-bit ASCII text; equal to pText when pText is ASCII.</returns>
-/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
-/// <remarks>
-/// Deterministic. Exactly reversible inside JSON (a literal backslash
-/// there is already `\\`); in plain text it is reversible unless the original
-/// itself held a backslash, `u` and four hex digits.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.OutputEncoding.EncodeForOutput (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
-/// <para>Returns: SB.ToString</para>
-/// <seealso cref="System.SysUtils.IntToHex"/>
-/// <seealso cref="System.SysUtils.LowerCase"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function EscapeNonAscii(const pText: string): string;
-
 /// <summary>pText as the bytes the current output mode writes.</summary>
 /// <param name="pText">The text to write.</param>
 /// <returns>Escaped ASCII, UTF-8 or UTF-16LE bytes; never a BOM.</returns>
@@ -292,31 +270,6 @@ function TextOfScript(const pBytes: TBytes): string;
 /// <returns>False for 7-bit ASCII.</returns>
 function HasWideCharacter(const pText: string): Boolean;
 
-/// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
-/// (ascii mode only).</summary>
-/// <returns>The count; 0 when nothing was lost or the mode is not ascii.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Returns: if GEncoding = oeAscii then GLossy</para>
-/// <para>Effect-free (proven)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function LossyOutputCount: Integer;
-
-/// <summary>The one-line warning text for pCount lost characters.</summary>
-/// <param name="pCount">Characters escaped in this run, greater than 0.</param>
-/// <returns>Pure ASCII text naming the count, the --output-encoding switch and
-/// the outputEncoding key of .drag-lint.json.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function LossyOutputWarning(pCount: Integer): string;
-
 implementation
 
 uses
@@ -371,6 +324,26 @@ begin
   end;
 end;
 
+/// <summary>Escapes every non-ASCII UTF-16 code unit of pText as \uXXXX
+/// (lower-case hex); ASCII is returned unchanged.</summary>
+/// <param name="pText">Any text.</param>
+/// <returns>Pure 7-bit ASCII text; equal to pText when pText is ASCII.</returns>
+/// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
+/// <remarks>
+/// Deterministic. Exactly reversible inside JSON (a literal backslash
+/// there is already `\\`); in plain text it is reversible unless the original
+/// itself held a backslash, `u` and four hex digits.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.OutputEncoding.EncodeForOutput (DRagLint.Core.OutputEncoding.pas)</para>
+/// <para>Calls: System.SysUtils.IntToHex/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Returns: SB.ToString</para>
+/// <seealso cref="System.SysUtils.IntToHex"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
+/// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EscapeNonAscii(const pText: string): string;
 const
   ESCAPE_HEX_DIGITS = 4;
@@ -574,11 +547,32 @@ begin
 end;
 
 
+/// <summary>How many non-ASCII characters this run wrote as \uXXXX escapes
+/// (ascii mode only).</summary>
+/// <returns>The count; 0 when nothing was lost or the mode is not ascii.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
+/// <para>Returns: if GEncoding = oeAscii then GLossy</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LossyOutputCount: Integer;
 begin
   Result:= if GEncoding = oeAscii then GLossy else 0;
 end;
 
+/// <summary>The one-line warning text for pCount lost characters.</summary>
+/// <param name="pCount">Characters escaped in this run, greater than 0.</param>
+/// <returns>Pure ASCII text naming the count, the --output-encoding switch and
+/// the outputEncoding key of .drag-lint.json.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.OutputEncoding.WarnLossyOnce (DRagLint.Core.OutputEncoding.pas)</para>
+/// <para>Calls: System.SysUtils.Format/2</para>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LossyOutputWarning(pCount: Integer): string;
 begin
   Result:= Format('drag-lint: warning: %d non-ASCII character(s) were written as \uXXXX escapes ' +

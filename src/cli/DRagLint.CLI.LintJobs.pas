@@ -160,7 +160,6 @@ uses
   DRagLint.Core.ControlChannel,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,  // dl:ok uses-global-census@b0d0 -- REVIEWED 2026-12-26 LINTSPEED29-B: the hook of the shared reader; the scan process sets it once, as the run does
-  DRagLint.Core.LintBudget,
   DRagLint.Doc.Drift,
   DRagLint.Lint.DocRules,
   DRagLint.Lint.RuleGuard,

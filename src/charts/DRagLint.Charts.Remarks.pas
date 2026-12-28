@@ -125,7 +125,6 @@ const
   UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
   ASCII_LIMIT = $7F;
   FIRST_LINE = 1;
-  MISSING = -1;
   TEMP_EXT = '.tmp';
 
 type

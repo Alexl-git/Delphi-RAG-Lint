@@ -81,7 +81,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  Winapi.Windows, System.SysUtils, System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils,
+  Winapi.Windows, System.SysUtils, System.JSON, System.StrUtils,
   System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Stan.Async, FireDAC.DApt,
   TreeSitter, DRagLint.Core.EngineHold, DRagLint.Core.ControlChannel;
 
@@ -415,10 +415,10 @@ begin
     if Length(Wanted) > 0 then
     begin
       Holds:= False;
-      for I:= 0 to High(Row.Dbs) do
+      for var Item in Row.Dbs do
         if not Holds then
           for var W in Wanted do
-            if SameText(ExpandFileName(Row.Dbs[I]), W) then
+            if SameText(ExpandFileName(Item), W) then
             begin
               Holds:= True;
               Break;

@@ -168,7 +168,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.StrUtils
   , DRagLint.V151.CMP.Support
   , DRagLint.V210.Ast
   , DRagLint.V270.Support

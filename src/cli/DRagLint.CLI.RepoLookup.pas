@@ -309,7 +309,7 @@ end;
 procedure PrintLookup(const pOne: TReportLookup; pExplain: Boolean; const pServerUnit: string);
 var
   VRes: TLookupResolution;
-  VI, VRank: Integer;
+  VRank: Integer;
   VEvidence: TLookupEvidence;
   VWarning: string;
 begin
@@ -319,13 +319,13 @@ begin
     pOne.Value]));
   Writeln('  status: ', STATUS_TEXT[VRes.Status], '  ', ChosenText(VRes), if VRes.Reason <> '' then '  -- ' + VRes.Reason else '');
   VRank := 0;
-  for VI := 0 to High(VRes.Candidates) do
+  for var Item in VRes.Candidates do
   begin
-    if VRes.Candidates[VI].Proof <> lpFiltered then
+    if Item.Proof <> lpFiltered then
       Inc(VRank);
-    Writeln(CandidateLine(VRank, VRes.Candidates[VI]));
+    Writeln(CandidateLine(VRank, Item));
     if pExplain then
-      for VEvidence in VRes.Candidates[VI].Reasons do
+      for VEvidence in Item.Reasons do
         Writeln('      reason: ', if VEvidence.FileName <> '' then Format('%s:%d ', [VEvidence.FileName, VEvidence.Line])
           else '', VEvidence.Text);
   end;

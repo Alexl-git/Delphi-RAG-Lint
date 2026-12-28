@@ -42,7 +42,7 @@ implementation
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
-  System.IOUtils, System.NetEncoding, System.JSON, System.DateUtils, System.Generics.Collections,
+  System.IOUtils, System.JSON, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter,
   DRagLint.Storage.SQLite, DRagLint.Storage.Schema;
 

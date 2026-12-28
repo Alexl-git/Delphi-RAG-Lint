@@ -1443,16 +1443,16 @@ var
 begin
   Result := ['object ' + pColumn.Name + ': ' + pColumn.ItemClass];
   for VLine in pColumn.Lines do
-    if not VLine.StartsWith(EVENT_MARK) then
-      Result := Result + VLine.Split([CRLF])
-    else
+    if VLine.StartsWith(EVENT_MARK) then
     begin
       VId := VLine.Substring(Length(EVENT_MARK)).ToInteger;
       if IndexOfId(pIds, VId) >= 0 then
         for VStep in pPlan.Steps do
           if VStep.ChangeId = VId then
             Result := Result + [STEP + VStep.Prop + ' = ' + VStep.Value];
-    end;
+    end
+    else
+      Result := Result + VLine.Split([CRLF]);
   Result := Result + ['end'];
 end;
 

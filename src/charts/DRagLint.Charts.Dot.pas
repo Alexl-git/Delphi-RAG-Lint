@@ -10,7 +10,7 @@ unit DRagLint.Charts.Dot;
 interface
 
 uses
-  System.SysUtils, System.Classes;
+  System.SysUtils;
 
 const
   /// <summary>The ink of a note / disclosure line (the PS default -Ink / -LineInk).</summary>
@@ -343,6 +343,7 @@ function UseDotFontCache(const pDotExe, pRoot: string): Boolean;
 implementation
 
 uses
+  System.Classes,
   DRagLint.Core.DirWalk,
   Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils, System.Math, System.Hash,
   System.Generics.Collections, DRagLint.Charts.Text, DRagLint.Charts.Process;

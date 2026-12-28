@@ -168,10 +168,13 @@ end;
 
 { True when pDb can be opened for writing; else pWhy says why. Opens and closes the file once, writing nothing. }
 function IndexWritable(const pDb: string; out pWhy: string): Boolean;
+const
+  INVALID_ATTRIBUTES = -1; { FileGetAttr: no such file }
 begin
   pWhy:= '';
   {$WARN SYMBOL_PLATFORM OFF} { the engine is Windows-only; the read-only attribute is what a frozen copy carries }
-  if (FileGetAttr(pDb) and faReadOnly) <> 0 then
+  var Attributes: Integer:= FileGetAttr(pDb);
+  if (Attributes <> INVALID_ATTRIBUTES) and ((Attributes and faReadOnly) <> 0) then { a missing file is not a read-only one }
   {$WARN SYMBOL_PLATFORM ON}
   begin
     pWhy:= 'the index file is read-only';

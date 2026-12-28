@@ -31,7 +31,6 @@ unit DRagLint.Convert.Rules;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Convert.PropCache;
 
 const
@@ -626,6 +625,7 @@ function MissingGlyphCountReaders(const ARules: TConversionRuleSet;
 implementation
 
 uses
+  System.SysUtils,
   System.Math,
   System.StrUtils,
   System.Generics.Collections,

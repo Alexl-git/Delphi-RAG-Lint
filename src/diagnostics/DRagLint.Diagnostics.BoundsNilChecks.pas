@@ -948,14 +948,12 @@ end;
 
 { A file-level const by name; a routine-local declaration of the same name shadows it. }
 function TBnRun.ConstValue(const AName: string; out AValue: Integer): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
   AValue:= 0;
   if RoutineConst(AName, AValue) then Exit(True);  { 1.52 BK-RULEFP: the routine's own const section }
-  for I:= 0 to FScopes.Count - 1 do
-    if FScopes[I].ContainsKey(AName) then Exit;
+  for var Item in FScopes do
+    if Item.ContainsKey(AName) then Exit;
   Result:= FConsts.TryGetValue(AName, AValue) and (not FConstBad.ContainsKey(AName));
 end;
 
@@ -4509,12 +4507,10 @@ begin
 end;
 
 function TBnRun.InScopes(const AName: string): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
-  for I:= 0 to FScopes.Count - 1 do
-    if FScopes[I].ContainsKey(AName) then Exit(True);
+  for var Item in FScopes do
+    if Item.ContainsKey(AName) then Exit(True);
 end;
 
 { How many writes of AName the current routine's body holds (cached per routine). }
@@ -5113,14 +5109,15 @@ begin
   { 1.52 IDXRANGE3 (YADF.Layout:8066): `x := i` inside `for i := s to e`: at most e }
   begin
     F:= ForOfCounter(BareIdent(W.ChildByField('rhs')), W);
-    if not F.IsNull then
+    if F.IsNull then
+      AU:= SymOf(W.ChildByField('rhs'))
+    else
     begin
       IsDown:= False;
       for I:= 0 to F.ChildCount - 1 do
         if F.Child(I).NodeType = 'kDownto' then IsDown:= True;
       AU:= SymOf(if IsDown then F.ChildByField('start').ChildByField('rhs') else F.ChildByField('end'));
-    end
-    else AU:= SymOf(W.ChildByField('rhs'));
+    end;
   end;
   Result:= AU.Ok;
 end;

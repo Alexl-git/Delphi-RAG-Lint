@@ -424,9 +424,9 @@ begin
   pState.Occupancy:= 0;
   var Fresh: TArray<THtBucket>;
   SetLength(Fresh, pNewSize);
-  for var Nb:= 0 to High(pState.Buckets) do
-    if pState.Buckets[Nb].Used then
-      HtPut(pState, Fresh, pState.Buckets[Nb].Key, pState.Buckets[Nb].HashColl and HT_HASH_MASK);
+  for var Item in pState.Buckets do
+    if Item.Used then
+      HtPut(pState, Fresh, Item.Key, Item.HashColl and HT_HASH_MASK);
   pState.Buckets:= Fresh;
   pState.LoadSize:= Trunc(HT_LOAD_FACTOR * pNewSize);
 end;

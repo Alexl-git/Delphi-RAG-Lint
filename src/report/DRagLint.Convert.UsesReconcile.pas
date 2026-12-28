@@ -34,7 +34,6 @@ unit DRagLint.Convert.UsesReconcile;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
@@ -396,27 +395,6 @@ type
 /// </remarks>
 function ReconcileUses(AIndex: TUsesUnitIndex; const AIn: TUsesReconcileInput): TUsesReconcileResult;
 
-/// <summary>Runs the indexer's extractor over text in memory -- the rows
-/// `index` would store for it, written nowhere.</summary>
-/// <param name="APath">The file's path; its extension picks the parser
-/// (.dfm -> TDFMParser, else TDelphi13Parser with usage refs).</param>
-/// <param name="AText">The text to parse.</param>
-/// <returns>The parse result.</returns>
-/// <remarks>
-/// A parser failure propagates; ReconcileUses turns it into 'degraded'.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.Reconcile (DRagLint.Convert.UsesReconcile.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, DRagLint.Parser.DFM.TDFMParser.Create, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
-/// <para>Returns: Parser.Parse(TEncoding.UTF8.GetBytes(AText), APath)</para>
-/// <seealso cref="DRagLint.Core.Interfaces.IParser.Parse"/>
-/// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
-/// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Create"/>
-/// <seealso cref="System.SysUtils.ExtractFileExt"/>
-/// <seealso cref="System.SysUtils.SameText"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function ReindexText(const APath, AText: string): TParseResult;
-
 /// <summary>The 1-based character column of an index (tree-sitter) column in
 /// ALine.</summary>
 /// <param name="ALine">The source line as read (a Delphi string).</param>
@@ -440,6 +418,7 @@ function CharColumn(const ALine: string; AByteCol: Integer): Integer;
 implementation
 
 uses
+  System.SysUtils,
   System.StrUtils,
   System.Math,
   System.IOUtils,
@@ -671,6 +650,25 @@ end;
 
 { ---- the re-index ------------------------------------------------------------ }
 
+/// <summary>Runs the indexer's extractor over text in memory -- the rows
+/// `index` would store for it, written nowhere.</summary>
+/// <param name="APath">The file's path; its extension picks the parser
+/// (.dfm -> TDFMParser, else TDelphi13Parser with usage refs).</param>
+/// <param name="AText">The text to parse.</param>
+/// <returns>The parse result.</returns>
+/// <remarks>
+/// A parser failure propagates; ReconcileUses turns it into 'degraded'.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Convert.UsesReconcile.TReconciler.Reconcile (DRagLint.Convert.UsesReconcile.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.IParser.Parse, DRagLint.Parser.Delphi13.TDelphi13Parser.Create, DRagLint.Parser.DFM.TDFMParser.Create, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Returns: Parser.Parse(TEncoding.UTF8.GetBytes(AText), APath)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.IParser.Parse"/>
+/// <seealso cref="DRagLint.Parser.Delphi13.TDelphi13Parser.Create"/>
+/// <seealso cref="DRagLint.Parser.DFM.TDFMParser.Create"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReindexText(const APath, AText: string): TParseResult;
 var
   Parser: IParser;

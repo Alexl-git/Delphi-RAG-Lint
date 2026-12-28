@@ -302,7 +302,6 @@ function KeepCallerRows(const AShadow: ICopyShadow; const ADbPath: string;
 var
   Kept        : TList<TQueryCallerRow>;
   Row         : TQueryCallerRow;
-  I           : Integer;
   PendingFirst: Boolean;
   ViaLeft     : Integer; { rows of the current via group still to visit }
   ViaHead     : Integer; { Kept index of the group's first kept row; -1 = none yet }
@@ -316,9 +315,9 @@ begin
     ViaLeft:= 0;
     ViaHead:= -1;
     ViaKept:= 0;
-    for I:= 0 to High(ARows) do
+    for var Item in ARows do
     begin
-      Row:= ARows[I];
+      Row:= Item;
       if Row.FirstOfTarget then PendingFirst:= True;
       if Row.ViaCount > 0 then
       begin

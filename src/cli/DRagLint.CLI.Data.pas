@@ -20,8 +20,6 @@ unit DRagLint.CLI.Data;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>The parsed command line of `data`.</summary>
@@ -67,6 +65,7 @@ function RunDataVerb: Integer;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.CmdArgs, DRagLint.Core.Encoding, { TSourceFile }
   System.Classes,
   System.JSON,
@@ -344,7 +343,7 @@ begin
     VRoot.AddPair('modules_dir', TPath.Combine(ExeDir, 'modules'));
     if not pArgs.Json then
       Writeln(Format('data: %d module(s) found (engine %s)', [Length(VList), DRAGLINT_VERSION]));
-    for var i := 0 to High(VList) do
+    for var i:= 0 to High(VList) do
     begin
       PmProbeModule(VList[i], TPmTimeouts.Defaults);
       VUsed := IndexText(VList[i].Kind, VSeen) < 0;

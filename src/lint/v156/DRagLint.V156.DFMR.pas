@@ -126,9 +126,7 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
-  System.IOUtils
-  , DRagLint.Lint.RuleCatalog
+  DRagLint.Lint.RuleCatalog
   , DRagLint.V151.DFMB.Support
   , DRagLint.V156.DFMR.Support
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }

@@ -71,26 +71,6 @@ function MergeLibraryDefault(const AFile, APlatform, ALibraryDb: string): Boolea
 /// <returns>AText with each set variable replaced; an unset %NAME% stays as written.</returns>
 function ExpandEnvVars(const AText: string): string;
 
-/// <summary>The -D13 successor of a missing pre-rename platform library DB (1.68 LIBMIGRATE):
-/// library-Win64.sqlite -> library-Win64-D13.sqlite in the same folder.</summary>
-/// <param name="ALibraryDb">An expanded library DB path as configured.</param>
-/// <returns>The successor path when ALibraryDb is missing, its file name is
-/// library-&lt;platform&gt;.sqlite (no edition suffix) and the successor exists; else ''.</returns>
-/// <remarks>
-/// Touches the file system (two existence checks). Never raises.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults (DRagLint.Core.ContextDefaults.pas)</para>
-/// <para>Calls: Copy, System.StrUtils.EndsText, System.StrUtils.StartsText, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.FileExists, System.SysUtils.TStringHelper.Contains/1</para>
-/// <para>Returns: ''; Name</para>
-/// <seealso cref="System.StrUtils.EndsText"/>
-/// <seealso cref="System.StrUtils.StartsText"/>
-/// <seealso cref="System.SysUtils.ExtractFileName"/>
-/// <seealso cref="System.SysUtils.ExtractFilePath"/>
-/// <seealso cref="System.SysUtils.FileExists"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function SuccessorLibraryDb(const ALibraryDb: string): string;
-
 /// <summary>Moves every libraries.&lt;platform&gt;.libraryDb of the central defaults file that
 /// names a missing pre-rename library to its -D13 successor (SuccessorLibraryDb), keeping
 /// every other key. The shared fallback of the CLI and the LSP (owner ruling 1.68 LIBMIGRATE).</summary>
@@ -238,6 +218,24 @@ const
   LEGACY_LIBRARY_EXT = '.sqlite';
   LIBRARY_EDITION_SUFFIX = '-D13';
 
+/// <summary>The -D13 successor of a missing pre-rename platform library DB (1.68 LIBMIGRATE):
+/// library-Win64.sqlite -> library-Win64-D13.sqlite in the same folder.</summary>
+/// <param name="ALibraryDb">An expanded library DB path as configured.</param>
+/// <returns>The successor path when ALibraryDb is missing, its file name is
+/// library-&lt;platform&gt;.sqlite (no edition suffix) and the successor exists; else ''.</returns>
+/// <remarks>
+/// Touches the file system (two existence checks). Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.ContextDefaults.MigrateLegacyLibraryDefaults (DRagLint.Core.ContextDefaults.pas)</para>
+/// <para>Calls: Copy, System.StrUtils.EndsText, System.StrUtils.StartsText, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.FileExists, System.SysUtils.TStringHelper.Contains/1</para>
+/// <para>Returns: ''; Name</para>
+/// <seealso cref="System.StrUtils.EndsText"/>
+/// <seealso cref="System.StrUtils.StartsText"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SuccessorLibraryDb(const ALibraryDb: string): string;
 var
   Name, Plat: string;

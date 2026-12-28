@@ -8,7 +8,6 @@ unit DRagLint.Wiring;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   System.JSON,
   DRagLint.Core.Model,
@@ -133,6 +132,9 @@ function BuildWiringJson(const AQName: string;
   const AStore: ISymbolStore): TJSONObject;
 
 implementation
+
+uses
+  System.SysUtils;
 
 function DropForeignFormBindings(const AStore: ISymbolStore; const ARefs: TArray<TReference>;
   const AOwnerClass: string): TArray<TReference>;

@@ -20,10 +20,7 @@ unit DRagLint.FormsMap;  // dl:ok unit-too-large@793d -- REVIEWED SLZ-S11 2026-1
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.StrUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , System.Generics.Defaults
   , System.IOUtils
   , Data.DB
@@ -146,7 +143,10 @@ function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.RegularExpressions
+  System.StrUtils
+  , System.Classes
+  , System.SysUtils
+  , DRagLint.Core.Encoding, System.RegularExpressions
   , System.JSON
   , System.Math
   , DRagLint.Core.FileTime { 151 Y2: FileMTimeUnix for the dfm_properties currency check }
@@ -989,8 +989,7 @@ begin
         Cap:= DfmPropsRead(dlrCaption, [AStore], ANode.DfmPath, Ctrl.StartLine, Ctrl.EndLine); { 151 Y2: table first }
         if Cap <> '' then
         begin
-          Q.Free;
-          Q:= nil;
+          FreeAndNil(Q);
           Exit(Cap);
         end;
         // (2) control bound via Action: read "Action = X", resolve X's caption.
@@ -1003,8 +1002,7 @@ begin
             Cap:= DfmPropsRead(dlrCaption, [AStore], ANode.DfmPath, ActSym.StartLine, ActSym.EndLine); { 151 Y2 }
             if Cap <> '' then
             begin
-              Q.Free;
-              Q:= nil;
+              FreeAndNil(Q);
               Exit(Cap);
             end;
           end;
@@ -1423,9 +1421,9 @@ var
       end;
 
       // Pass B: record H := R registrations whose RHS R is a known launcher.
-      for PIdx:= 0 to Paths.Count - 1 do
+      for var Item in Paths do
       begin
-        Lines:= FileLines(Paths[PIdx]);
+        Lines:= FileLines(Item);
         for var LItem in Lines do
         begin
           T:= LItem;
@@ -2259,8 +2257,6 @@ const
 var
   Q, QW : TFDQuery;
   Item  : TDispatchCaller;
-  Sites : string;
-  N     : Integer;
   Writes: TDictionary<Int64, string>; // hook variable id -> '' (settled) or the gap text
 
   { True when the write of the variable named ANameLen chars at ACol on line ALine of APath is `:= nil`. }
@@ -2276,6 +2272,9 @@ var
 
   { '' when variable AVar has exactly one non-nil assignment, else the gap. Cached per variable. }
   function Assignments(AVar: Int64; const AName: string): string;
+  var
+    N: Integer;
+    Sites: string;
   begin
     if Writes.TryGetValue(AVar, Result) then Exit;
     N:= 0;
@@ -3501,27 +3500,27 @@ begin
             WayKeys.Clear;
             Also.Clear;
             ShownKey:= if Length(E.Ways) > 0 then LowerCase(E.FromClass + #1 + E.Ways[0].Location) else LowerCase(E.FromClass + #1 + '#' + E.Handler);
-            for I:= 0 to Builder.Edges.Count - 1 do
+            for var Item in Builder.Edges do
             begin
-              if not SameText(Builder.Edges[I].ToClass, N.FormClass) then Continue;
-              if not ClassToNode.TryGetValue(Builder.Edges[I].FromClass, FromNode) then Continue;
-              if Length(Builder.Edges[I].Ways) = 0 then
+              if not SameText(Item.ToClass, N.FormClass) then Continue;
+              if not ClassToNode.TryGetValue(Item.FromClass, FromNode) then Continue;
+              if Length(Item.Ways) = 0 then
               begin
-                Desc:= LowerCase(Builder.Edges[I].FromClass + #1 + '#' + Builder.Edges[I].Handler);
+                Desc:= LowerCase(Item.FromClass + #1 + '#' + Item.Handler);
                 if WayKeys.IndexOf(Desc) < 0 then
                 begin
                   WayKeys.Add(Desc);
-                  if Desc <> ShownKey then Also.Add('in ' + FromNode.FormName + ': ' + NoControlText(Builder.Edges[I], ClassToNode));
+                  if Desc <> ShownKey then Also.Add('in ' + FromNode.FormName + ': ' + NoControlText(Item, ClassToNode));
                 end;
               end
               else
-                for W in Builder.Edges[I].Ways do
+                for W in Item.Ways do
                 begin
-                  Desc:= LowerCase(Builder.Edges[I].FromClass + #1 + W.Location);
+                  Desc:= LowerCase(Item.FromClass + #1 + W.Location);
                   if WayKeys.IndexOf(Desc) >= 0 then Continue;
                   WayKeys.Add(Desc);
                   if Desc = ShownKey then Continue;
-                  if SameText(Builder.Edges[I].FromClass, E.FromClass) then Also.Add(W.Location)
+                  if SameText(Item.FromClass, E.FromClass) then Also.Add(W.Location)
                   else Also.Add('in ' + FromNode.FormName + ': ' + W.Location);
                 end;
             end;

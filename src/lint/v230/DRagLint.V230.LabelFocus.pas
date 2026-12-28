@@ -9,8 +9,7 @@ unit DRagLint.V230.LabelFocus;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.V151.Api
   ;
@@ -39,11 +38,8 @@ type
 implementation
 
 uses
-  DRagLint.Core.Encoding, { TSourceFile }
+  System.SysUtils,
   System.Classes
-  , System.IOUtils
-  , System.StrUtils
-  , DRagLint.Lint.Config
   , DRagLint.V151.DFMB.Support
   , DRagLint.V154.DFM.Support
   , DRagLint.Core.FormText  { 2.7: a binary form as its text }

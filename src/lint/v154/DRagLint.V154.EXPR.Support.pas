@@ -182,7 +182,6 @@ implementation
 uses
   DRagLint.Core.TextBlocks
   , System.Classes
-  , System.Types
   , System.Character
   , System.StrUtils
   , System.RegularExpressions
@@ -852,7 +851,7 @@ var
   Ident: TIdent;
   NonAscii: Boolean;
 
-  procedure Skip(AUntil: string; AFrom: Integer);
+  procedure Skip(const AUntil: string; AFrom: Integer);
   var
     K: Integer;
   begin

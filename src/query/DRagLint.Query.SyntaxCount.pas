@@ -15,7 +15,7 @@ unit DRagLint.Query.SyntaxCount;
 interface
 
 uses
-  System.SysUtils, System.JSON;
+  System.JSON;
 
 type
   /// <summary>One syntax feature the count recognises in the parse.</summary>
@@ -187,6 +187,7 @@ function SyntaxCountToJson(const pReport: TSyntaxCountReport; pWithFiles, pWithH
 implementation
 
 uses
+  System.SysUtils,
   TreeSitter, DRagLint.Diagnostics.ParseCache,
   DRagLint.Core.Encoding; { 1.52 BK-COLS2: Utf8ByteColToCharCol }
 

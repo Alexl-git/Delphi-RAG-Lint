@@ -3303,7 +3303,7 @@ begin
   P:= pState.Item.Parent;
   Sep:= TMenuNode.Create(mnkSeparator, '-', pState.Site);
   Sep.LinkIndex:= pState.Item.LinkIndex;
-  P.InsertChild(P.Children.IndexOf(pState.Item), Sep);
+  P.InsertChild(Integer(P.Children.IndexOf(pState.Item)), Sep);
 end;
 
 function TWalkCore.TopWith(const pFrame: TWalkFrame): TMValue;

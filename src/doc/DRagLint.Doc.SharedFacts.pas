@@ -66,7 +66,7 @@ unit DRagLint.Doc.SharedFacts;  // dl:ok unit-too-large@b176 -- REVIEWED 2026-09
 
   That also means this guard had NO TEST COVERAGE until 2026-08-14. The fixture
   that claimed to cover it exercised the residual compare below instead (its
-  narrow project renders no block at all, so `SRes <> FRes` decides first and
+  narrow project renders no block at all, so `SRes <> FactRes` decides first and
   IsTruncated is never reached). DLTester DLT.T3s7.SharedUnitStaleness's
   `MarkTrunc` case is the first that actually reaches it.
 
@@ -941,8 +941,8 @@ begin
   ABeginAt:= -1;
   AEndAt  := -1;
   for I:= 0 to ALines.Count - 1 do
-    if (ABeginAt < 0) and (Pos(AUTO_BEGIN, ALines[I]) > 0) then ABeginAt:= I
-    else if (ABeginAt >= 0) and (AEndAt < 0) and (Pos(AUTO_END, ALines[I]) > 0) then AEndAt:= I;
+    if (ABeginAt < 0) and (ALines[I].Contains(AUTO_BEGIN)) then ABeginAt:= I
+    else if (ABeginAt >= 0) and (AEndAt < 0) and (ALines[I].Contains(AUTO_END)) then AEndAt:= I;
 end;
 
 { The line index at which MergeInboundFacts re-inserts ALabel, a label the stored
@@ -979,7 +979,7 @@ begin
   for I:= BeginAt + 1 to EndAt - 1 do
     for L in ALL_LABELS do
     begin
-      if Pos(PARA_OPEN + L, ALines[I]) = 0 then Continue;
+      if not ALines[I].Contains(PARA_OPEN + L) then Continue;
       P:= Pos(PARA_OPEN + L, AStoredBody);
       if (P > BestAt) and (P < LabAt) then
       begin
@@ -1107,7 +1107,6 @@ function ClosureNames(const AStore: ISymbolStore): TDictionary<string, Byte>;
 var
   Ids : TArray<Int64>;
   Same: TArray<Int64>;
-  I   : Integer;
   Key : string;
 begin
   if (FClosureNames <> nil) and (FClosureKey = Pointer(AStore)) then
@@ -1122,13 +1121,13 @@ begin
   FClosureKey  := Pointer(AStore);
 
   Ids:= AStore.GetAllFileIds;
-  for I:= 0 to High(Ids) do
+  for var Item in Ids do
   begin
-    Key:= LowerCase(TPath.GetFileNameWithoutExtension(AStore.GetFilePath(Ids[I])));
+    Key:= LowerCase(TPath.GetFileNameWithoutExtension(AStore.GetFilePath(Item)));
     if Key = '' then Continue;
     FClosureNames.AddOrSetValue(Key, 1);
     if not FClosureFiles.TryGetValue(Key, Same) then Same:= nil;
-    FClosureFiles.AddOrSetValue(Key, Same + [Ids[I]]);
+    FClosureFiles.AddOrSetValue(Key, Same + [Item]);
   end;
   Result:= FClosureNames;
 end;
@@ -1374,7 +1373,7 @@ begin
   SplitTagged(Trim(AEntry), Tags, Bare);
   if Length(Tags) > 0 then Exit;
   Bare:= WithoutConfidence(Bare);
-  if (not IsValidIdent(Bare)) or UnitVouchable(AStore, Bare) then Exit;
+  if not IsValidIdent(Bare) or UnitVouchable(AStore, Bare) then Exit;
   Syms:= AStore.FindSymbolsByExactName(Bare);
   for S in Syms do
     if S.Kind = skUnit then Exit(False);
@@ -1405,7 +1404,7 @@ begin
         truncated block counted as evidence, and (since participation now
         renders lists whole) would have been rewritten uncapped for nothing. }
       for E in SplitEntries(WithoutMoreSuffix(SC)) do
-        if (not UnitVouchable(AStore, E)) and (not IsUncertainEntry(E)) then Exit(True);
+        if not UnitVouchable(AStore, E) and not IsUncertainEntry(E) then Exit(True);
     end;
   finally
     SIn.Free;
@@ -1557,8 +1556,8 @@ begin
       end
       { X-24: a class name is not a unit -- KeepUsedInClasses moves it to its
         own line, so it is neither kept here nor counted as dropped. }
-      else if PlausibleEntry(Bare) and (not UnitVouchable(AStore, Bare)) and
-              (not IsUncertainEntry(Bare)) and (not IsClassEntry(AStore, Bare)) then X:= Bare
+      else if PlausibleEntry(Bare) and not UnitVouchable(AStore, Bare) and
+              not IsUncertainEntry(Bare) and not IsClassEntry(AStore, Bare) then X:= Bare
       else Continue;
       Lazy.Add(X);
       Eager.Add(X);
@@ -1568,7 +1567,7 @@ begin
       tagged it the line is in the tagged regime, adopting costs no churn that
       has not already happened, and an entry left untagged there could never be
       reaped by the project that rendered it (run_doc_project_tags REAP). }
-    Result:= if (not IsTruncated(AStored)) and (not AnyTagged(SE)) and SameEntryMultiset(Lazy.ToArray, SE) then SortedJoin(Lazy) else SortedJoin(Eager);
+    Result:= if not IsTruncated(AStored) and not AnyTagged(SE) and SameEntryMultiset(Lazy.ToArray, SE) then SortedJoin(Lazy) else SortedJoin(Eager);
   finally
     Eager.Free;
     Lazy.Free;
@@ -1584,7 +1583,7 @@ end;
   stored text carries no legacy line. See BlockDrifted for the ruling. }
 procedure WithoutLegacyPure(var AStored, AFresh: string);
 begin
-  if TSharedFacts.MigrateLegacyPure or (not AStored.Contains(LEGACY_PURE_PARA)) then Exit;
+  if TSharedFacts.MigrateLegacyPure or not AStored.Contains(LEGACY_PURE_PARA) then Exit;
   AStored:= StringReplace(AStored, LEGACY_PURE_PARA, '', [rfReplaceAll]);
   AFresh := StringReplace(AFresh,  EFFECT_FREE_PARA, '', [rfReplaceAll]);
 end;
@@ -1710,8 +1709,8 @@ end;
 class function TSharedFacts.BlockDrifted(const AStored, AFresh: string;  // dl:ok too-many-exit-points@da3e -- REVIEWED 2026-11-22 SLZ-S07: too-many-exit-points measured 9 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
   const AStore: ISymbolStore; const AUnitPath: string): Boolean;
 var
-  SIn, FIn      : TFactMap;
-  SRes, FRes    : string;
+  SIn, FactIn      : TFactMap;
+  SRes, FactRes    : string;
   Lab           : string;
   SC, FC        : string;
   SE, FE        : TArray<string>;
@@ -1807,7 +1806,7 @@ begin
     exactly like an unseen caller. }
   ParseBlock(StoredCmp, SIn, SRes);
   try
-    ParseBlock(FreshCmp, FIn, FRes);
+    ParseBlock(FreshCmp, FactIn, FactRes);
     try
       { v(2026-08-14): the fresh render produced NO managed block AT ALL -- this
         project compiles the unit but calls nothing in it. The residual compare
@@ -1816,17 +1815,17 @@ begin
         defect (the writer's half is guarded in TDocumenter). Only forgiven when
         the stored block carries entries that ONLY another project could have
         written; a block with nothing foreign in it is still graded normally. }
-      if IsShared and (FRes = '') and (FIn.Count = 0) and (SIn.Count > 0)
+      if IsShared and (FactRes = '') and (FactIn.Count = 0) and (SIn.Count > 0)
          and HoldsForeignInboundEntries(AStored, AStore) then Exit(False);
 
       { Everything that is not an inbound fact keeps byte-compare semantics --
         nothing about sharing makes a wrong Calls: or Complexity: line right. }
-      if SRes <> FRes then Exit(True);
+      if SRes <> FactRes then Exit(True);
 
-      for Lab in InboundKeys(SIn, FIn) do
+      for Lab in InboundKeys(SIn, FactIn) do
       begin
         if not SIn.TryGetValue(Lab, SC) then SC:= '';
-        if not FIn.TryGetValue(Lab, FC) then FC:= '';
+        if not FactIn.TryGetValue(Lab, FC) then FC:= '';
         if (SC = '') and (FC = '') then Continue;
 
         { v(2026-09-23): a PARTICIPATING block is compared against exactly what
@@ -1886,7 +1885,7 @@ begin
 
       Result:= False;
     finally
-      FIn.Free;
+      FactIn.Free;
     end;
   finally
     SIn.Free;
@@ -1945,7 +1944,7 @@ begin
           if Length(WithoutTag(Tags, ProjectTag)) > 0 then Exit(True);
           Continue;
         end;
-        if (not UnitVouchable(AStore, E)) and (not IsUncertainEntry(E)) then Exit(True);
+        if not UnitVouchable(AStore, E) and not IsUncertainEntry(E) then Exit(True);
       end;
     end;
   finally
@@ -2123,7 +2122,7 @@ begin
       no inbound entries at all -- and that block still has something to
       preserve, so the inbound count alone cannot decide there is no work. }
     if (SIn.Count = 0) and
-       (not BlockHoldsUnvouchable(AStore, StoredBlockBody(AStoredRemarks))) then Exit;
+       not BlockHoldsUnvouchable(AStore, StoredBlockBody(AStoredRemarks)) then Exit;
 
     Changed:= False;
     Lines  := TStringList.Create;
@@ -2218,7 +2217,7 @@ begin
   if AEndAt < 0 then AEndAt:= ALines.Count;
   Arr:= ALines.ToStringArray;
   for I:= ABeginAt + 1 to AEndAt - 1 do
-    if Pos(PARA_OPEN + USED_IN_UNITS, ALines[I]) > 0 then
+    if ALines[I].Contains(PARA_OPEN + USED_IN_UNITS) then
     begin
       FoldFactLine(Arr, I, Last);
       Exit(Last + 1);
@@ -2618,7 +2617,7 @@ begin
         UnitVouchable would read that as a `(file.pas)` part naming no unit, and REFUSE a
         block whose units this index holds (146 int: 16 blocks, 147 int: 24). Judge the entry. }
       var T: string:= Trim(TRegEx.Replace(Trim(E), '\s*\(\+\d+ more\)$', ''));
-      if (T = '') or (not T.Contains('.')) or StartsStr(UNSEEN_MORE, T) then Continue;
+      if (T = '') or not T.Contains('.') or StartsStr(UNSEEN_MORE, T) then Continue;
       if Kept.ContainsKey(LowerCase(T)) then Continue;
       if CalleeVouchable(AStore, T, ACallerPath, ACallerQName) then Continue;
       Result:= Result + IfThen(Result = '', '', ', ') + T;

@@ -479,13 +479,15 @@ procedure TUsesRecoverRun.Recover(const pDirect: TDictionary<string, TList<strin
 var
   LQueue: TQueue<TRecoveredUnit>;
   LNames: TArray<string>;
-  LName, LCanon, LHeader, LUser, LInc, LUsed, LTarget: string;
+  LName, LCanon, LUser, LInc, LUsed, LTarget: string;
   LUnit, LOther: TRecoveredUnit;
   LEdge: TRecoveredEdge;
   LAlias: TAliasUse;
 
   { Records pName (reached from pUser) as a unit to follow, or as having no header. }
   procedure Reach(const pName, pReach, pUser: string);
+  var
+    LHeader: string;
   begin
     LHeader:= FindHeader(pName, LCanon);
     if FSeen.TryGetValue(LowerCase(LCanon), LOther) then

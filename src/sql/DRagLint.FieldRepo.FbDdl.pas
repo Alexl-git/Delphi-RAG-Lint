@@ -238,7 +238,7 @@ type
     function ValueList(pOpen, pClose: Integer): TArray<string>;
     function ParseInsert: Boolean;
     procedure KeepInsertOrUnknown;
-    procedure Fail(pLine: Integer; const pMsg: string);
+    procedure Fail(pLine: Integer; const pMsg: string); noreturn;
     procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
     function IntAt(var pIdx: Integer): Int64;
     procedure SetLastIndex(const pIndexName: string; pDescending: Boolean);
@@ -1796,7 +1796,7 @@ end;
 { After the last file: column and domain types borrowed from domains, FK targets resolved. }
 procedure TDdlParser.Finish;
 var
-  VIdx, VDom: Integer;
+  VIdx: Integer;
   VCol: TFbColumn;
   VFk, VKey: TFbConstraint;
   VWanted: string;
@@ -1805,23 +1805,23 @@ begin
   begin
     VCol := FColumns[VIdx];
     if (VCol.DomainName <> '') and (VCol.FieldType = 0) then
-      for VDom := 0 to FDomains.Count - 1 do
-        if FDomains[VDom].Name = VCol.DomainName then
+      for var Item in FDomains do
+        if Item.Name = VCol.DomainName then
         begin
-          VCol.FieldType := FDomains[VDom].FieldType;
-          VCol.SubType := FDomains[VDom].SubType;
-          VCol.FieldLength := FDomains[VDom].FieldLength;
-          VCol.CharLength := FDomains[VDom].CharLength;
-          VCol.Scale := FDomains[VDom].Scale;
+          VCol.FieldType := Item.FieldType;
+          VCol.SubType := Item.SubType;
+          VCol.FieldLength := Item.FieldLength;
+          VCol.CharLength := Item.CharLength;
+          VCol.Scale := Item.Scale;
           if VCol.DefaultSource = '' then
-            VCol.DefaultSource := FDomains[VDom].DefaultSource;
-          if FDomains[VDom].NullFlag <> 0 then
+            VCol.DefaultSource := Item.DefaultSource;
+          if Item.NullFlag <> 0 then
             VCol.NullFlag := 1;
-          VCol.Precision := FDomains[VDom].Precision;
+          VCol.Precision := Item.Precision;
           if VCol.Charset = '' then
-            VCol.Charset := FDomains[VDom].Charset;
+            VCol.Charset := Item.Charset;
           if VCol.Collation = '' then
-            VCol.Collation := FDomains[VDom].Collation;
+            VCol.Collation := Item.Collation;
           FColumns[VIdx] := VCol;
           Break;
         end;

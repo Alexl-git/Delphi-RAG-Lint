@@ -83,7 +83,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
-  System.SysUtils, System.IOUtils, System.Generics.Collections, System.Generics.Defaults;
+  System.SysUtils, System.Generics.Collections, System.Generics.Defaults;
 
 const
   CUnitToken = 'M=';

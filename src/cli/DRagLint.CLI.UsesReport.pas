@@ -61,7 +61,7 @@ implementation
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
   Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils,
-  System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
+  System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, System.Math, FireDAC.Comp.Client, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   TreeSitter, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Report.Deps;
 
@@ -480,10 +480,10 @@ begin
       Writeln(Format('uses-report: %d source units, %d rows written to %s', [SourceCount, RowCount, AArgs.Output]));
   finally
     JsonRows.Free;
-    if CsvOut       <> nil then CsvOut      .Free;
-    if Edges        <> nil then Edges       .Free;
-    if StemToGlobal <> nil then StemToGlobal.Free;
-    if AllFiles     <> nil then AllFiles    .Free;
+    CsvOut.Free;
+    Edges.Free;
+    StemToGlobal.Free;
+    AllFiles.Free;
   end; // try
 end; // begin
 

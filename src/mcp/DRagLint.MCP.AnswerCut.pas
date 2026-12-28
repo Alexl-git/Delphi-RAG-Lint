@@ -34,7 +34,7 @@ begin
       var List: TJSONArray:= TJSONArray(pFrom);
       if List.Count >= 2 then Exit(List);
       if List.Count = 0 then Exit;
-      pFrom:= List.Items[0];
+      pFrom:= List[0];
       Continue;
     end;
     if pFrom is not TJSONObject then Exit;

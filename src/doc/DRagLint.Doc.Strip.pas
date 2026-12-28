@@ -16,7 +16,6 @@ unit DRagLint.Doc.Strip;
 interface
 
 uses
-  System.SysUtils, System.Classes,
   DRagLint.Refactor.TextEdit;
 
 type
@@ -186,6 +185,8 @@ type
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Math,
   System.IOUtils, System.StrUtils,
@@ -331,7 +332,7 @@ begin
     if Line.Contains(AUTO_BEGIN) then
     begin
       J:= I;
-      while (J <= AHi) and (Pos(AUTO_END, ALines[J]) = 0) do Inc(J);
+      while (J <= AHi) and not ALines[J].Contains(AUTO_END) do Inc(J);
       if J <= AHi then
       begin
         for K:= I to J do ADeleted[K]:= True;
@@ -404,10 +405,10 @@ begin
       if Closer <> '' then
       begin
         // Unified single-line/multi-line search: J = I already satisfies
-        // "self-contained on this line" (Pos(Closer, ALines[I]) > 0), so one
+        // "self-contained on this line" (ALines[I].Contains(Closer)), so one
         // forward search from I handles both shapes identically.
         J:= I;
-        while (J <= AHi) and (Pos(Closer, ALines[J]) = 0) do Inc(J);
+        while (J <= AHi) and not ALines[J].Contains(Closer) do Inc(J);
         if J <= AHi then
         begin
           // v(ADP3 T3 review round 2, point 2): --strip must agree with
@@ -434,7 +435,7 @@ begin
           // own harvested prose, so it is deleted unconditionally, exactly as
           // AUTO_TYPE is.
           if MarkedTagMayHoldHumanText(Closer, IsTypeMark, IsSumMark, IsExcMark)
-             and (not TagBodyIsEmpty(ALines, I, J, MarkPos + MarkLen, Closer)) then
+             and not TagBodyIsEmpty(ALines, I, J, MarkPos + MarkLen, Closer) then
           begin
             I:= J + 1;
             Continue;
@@ -475,7 +476,7 @@ begin
       while (J <= AHi) do
       begin
         var C: string:= DocLineContent(ALines[J]);
-        if C.StartsWith('<') or (Pos(AUTO_BEGIN, ALines[J]) > 0) or (Pos(AUTO_END, ALines[J]) > 0) then Break;
+        if C.StartsWith('<') or (ALines[J].Contains(AUTO_BEGIN)) or (ALines[J].Contains(AUTO_END)) then Break;
         Inc(J);
       end;
       for K:= I to J - 1 do ADeleted[K]:= True;

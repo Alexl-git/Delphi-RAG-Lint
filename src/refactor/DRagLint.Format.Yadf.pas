@@ -41,7 +41,6 @@ interface
 
 uses
   System.SysUtils
-  , System.Classes
   , System.IOUtils
   , Winapi.Windows
   ;
@@ -334,6 +333,7 @@ const
 implementation
 
 uses
+  System.Classes,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding,
   System.Win.Registry
