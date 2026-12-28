@@ -189,7 +189,7 @@ begin
     Exit;
   var Text:= '';
   for var I:= BYTES - 1 downto 0 do
-    Text:= Text + pHex.Substring((pAt + I) * DIGITS, DIGITS);  // dl:ok concat-in-loop -- REVIEWED 2026-12-28 FORMS311: four times two characters
+    Text:= Text + pHex.Substring((pAt + I) * DIGITS, DIGITS);  // dl:ok concat-in-loop@3089 -- REVIEWED 2026-12-28 FORMS311: four times two characters
   Result:= Integer(StrToInt64Def('$' + Text, -1));
 end;
 
@@ -205,7 +205,7 @@ begin
   var Hex:= '';
   for var I:= pLine to Min(High(pLines), pLine + ENOUGH) do
   begin
-    Hex:= Hex + pLines[I].Trim.Replace('}', '').Replace(' ', '');  // dl:ok concat-in-loop -- REVIEWED 2026-12-28 FORMS311: ends after 60 characters, with the first or second line
+    Hex:= Hex + pLines[I].Trim.Replace('}', '').Replace(' ', '');  // dl:ok concat-in-loop@1b23 -- REVIEWED 2026-12-28 FORMS311: ends after 60 characters, with the first or second line
     if (Hex.Length >= ENOUGH) or pLines[I].Contains('}') then
       Break;
   end;

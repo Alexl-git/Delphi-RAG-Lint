@@ -169,7 +169,7 @@ begin
 end;
 
 { '' when the flags fit together. }
-function ArgsProblem(var pArgs: TRealignArgs): string;  // dl:ok too-many-exit-points@a183 -- REVIEWED 2026-12-27 INT30: one guard with its own message per pair of options that exclude each other
+function ArgsProblem(var pArgs: TRealignArgs): string;
 begin
   if [rfApply, rfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');

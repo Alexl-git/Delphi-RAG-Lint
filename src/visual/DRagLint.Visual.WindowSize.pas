@@ -154,7 +154,7 @@ begin
   Result:= Point(Max(0, Drawn.X - Inside.X), Max(0, Drawn.Y - Inside.Y));
 end;
 
-function TWindowSize.RoomAt(const pObj: TVisualObject; pSide: TWindowSide; out pFree: Integer): Boolean;
+function TWindowSize.RoomAt(const pObj: TVisualObject; pSide: TWindowSide; out pFree: Integer): Boolean;  // dl:ok too-many-exit-points@0e7f -- REVIEWED 2026-12-28 FORMS311: one guard for each reason why the room is not known
 begin
   pFree:= 0;
   var Parent:= pObj.Parent;

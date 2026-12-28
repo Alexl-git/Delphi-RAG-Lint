@@ -212,7 +212,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Core.Model
-  , DRagLint.Lint.InReach
+  , DRagLint.Lint.InReach  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is the argument of its IsHiddenFrom
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.DataFlow
   , DRagLint.V151.CMP.Support

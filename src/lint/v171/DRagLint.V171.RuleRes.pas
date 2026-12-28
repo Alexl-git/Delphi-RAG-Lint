@@ -82,7 +82,7 @@ uses
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.Lint.InReach
+  , DRagLint.Lint.InReach  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is the argument of its IsHiddenFrom
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH2
