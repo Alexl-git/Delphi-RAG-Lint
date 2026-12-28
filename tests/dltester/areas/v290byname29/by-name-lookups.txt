@@ -11,7 +11,7 @@ Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the 
 Fix.Store | IsInstanceType | 1 | limit -- one class of the name in the project proves an instance; a record of that name in a library is not looked for, the comparison with ClassType then does not compile
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name
 Lint.ClassMetrics | RTC | 1 | limit -- a count of coupled classes; asked for every reference of the project, the uses clause of each would cost more than the count is worth
-Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only a declaration of the file itself
+Lint.DeclBody | TDeclBodyReader.PrivateNames | 1 | harmless -- takes only a declaration of the file itself
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only the declaration at the file and line it was given
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, the interface of the used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- the calls of one registration routine; a call of a stranger only adds a text that is then accepted as a value
