@@ -35,7 +35,7 @@ uses
   , TreeSitter
   , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   , DRagLint.V151.Api
-  , DRagLint.V171.RuleRes
+  , DRagLint.V171.RuleRes  // dl:unit DRagLint.V171.RuleRes accepted -- asks field-object-overwritten, by its id, what it reports in a file
   , DRagLint.V270.CallPaths
   , DRagLint.Query.Flow.Scope
   ;
