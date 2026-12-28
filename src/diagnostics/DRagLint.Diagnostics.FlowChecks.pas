@@ -1248,7 +1248,8 @@ begin
       { ANSI never raises; the search is pure ASCII, so the code page of any
         non-ASCII byte cannot change the answer. }
       var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
-      if ConstructorSetsFreeOnTerminate(TEncoding.ANSI.GetString(Bytes), A.Name) then Exit(True);
+      var Text: string:= TEncoding.ANSI.GetString(Bytes);
+      if ContainsText(Text, 'FreeOnTerminate') and ConstructorSetsFreeOnTerminate(Text, A.Name) then Exit(True); { a cheap look first: few units have the word }
     end;
   end;
 end;
@@ -7623,6 +7624,60 @@ begin
     end;
 end;
 
+type
+  { 2.11: whether anybody declares a routine, for one file. The solver asks for the same names at every step, and each answer searched
+    the whole source: a tenth of the time of a save of a large unit. }
+  IUndeclaredHere = interface
+    ['{0B4B7E0C-93D7-4F0B-8E0D-3C6A2A5B9E41}']
+    function Has(const ACallee: string): Boolean;
+  end;
+
+  TUndeclaredHere = class(TInterfacedObject, IUndeclaredHere)
+  strict private
+    FStore, FLibStore: ISymbolStore;
+    FFileId: Int64;
+    FSrc   : TBytes;
+    FSource: string; { FSrc as text, made for the first question }
+    FKnown : TDictionary<string, Boolean>;
+    function Ask(const ACallee: string): Boolean;
+  public
+    constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+    destructor Destroy; override;
+    function Has(const ACallee: string): Boolean;
+  end;
+
+constructor TUndeclaredHere.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+begin
+  inherited Create;
+  FStore := AStore;
+  FLibStore := ALibStore;
+  FFileId := AFileId;
+  FSrc := ASrc;
+  FKnown := TDictionary<string, Boolean>.Create;
+end;
+
+destructor TUndeclaredHere.Destroy;
+begin
+  FKnown.Free;
+  inherited Destroy;
+end;
+
+function TUndeclaredHere.Has(const ACallee: string): Boolean;
+begin
+  if FKnown.TryGetValue(ACallee, Result) then Exit;
+  Result := Ask(ACallee);
+  FKnown.Add(ACallee, Result);
+end;
+
+function TUndeclaredHere.Ask(const ACallee: string): Boolean;
+begin
+  Result := False;
+  if (IntrinsicSignature(ACallee) <> '') or (Length(NamedInReach(FStore, FFileId, ACallee)) > 0) then Exit;
+  if (FLibStore <> nil) and (Length(FLibStore.FindSymbolsByExactName(ACallee)) > 0) then Exit;
+  if FSource = '' then FSource := TEncoding.ANSI.GetString(FSrc);
+  Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
@@ -7631,15 +7686,12 @@ function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibS
 begin
   Result := AInner;
   if AStore = nil then Exit;
+  var Undeclared: IUndeclaredHere := TUndeclaredHere.Create(AStore, ALibStore, AFileId, ASrc);
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
       Result := AInner(ACalleeName, AIndex);
-      if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
-      if (IntrinsicSignature(ACalleeName) <> '') or (Length(NamedInReach(AStore, AFileId, ACalleeName)) > 0) then Exit;
-      if (ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
-      if not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACalleeName) + '\b') then
-        Result := pmVar;
+      if (Result = pmUnknown) and (AIndex >= 1) and (ACalleeName <> '') and Undeclared.Has(ACalleeName) then Result := pmVar;
     end;
 end;
 
