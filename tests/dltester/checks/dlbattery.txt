@@ -39,6 +39,20 @@ TDLTDlbatteryPartsTest.WrongPartEndsTheTester
 TDLTDlbatteryPrepareTest.BatchFilesKeepThePrebuiltExe
 TDLTDlbatteryPrepareTest.EngineThatCannotStartStopsIt
 TDLTDlbatteryPrepareTest.WindowProgramsAreBuiltOnce
+TDLTDlbatteryRedsTest.PlaceIsTheLineOfTheMethod
+TDLTDlbatteryRedsTest.RedsAreListedAtTheEnd
+@TDLTDlbatteryRedsTest.TextIsTakenApart
+	.Array
+	.Brackets
+	.Contains
+	.Empty
+	.Equal
+	.Exception
+	.IsFalse
+	.IsTrue
+	.Lost
+	.Nil
+	.Other
 TDLTDlbatteryRulesTest.CasesAreCountedOnce
 TDLTDlbatteryRulesTest.CutOffFileIsNotComplete
 TDLTDlbatteryRulesTest.EscapedNameKeepsItsSkip
@@ -59,6 +73,9 @@ TDLTDlbatteryRunTest.ParallelRunRows
 TDLTDlbatteryRunTest.RunnersHaveNoErrorBoxes
 TDLTDlbatteryRunTest.SerialRunRows
 TDLTDlbatteryRunTest.SkippedRunIsNoPass
+TDLTDlbatteryStopTest.BatteryWithARunnerIsStopped
+TDLTDlbatteryStopTest.StopEndsTheTree
+TDLTDlbatteryStopTest.TesterGetsTimeToEnd
 TGlobTests.BareWordIsSubstring
 TGlobTests.CaseInsensitive
 TGlobTests.CharacterClass

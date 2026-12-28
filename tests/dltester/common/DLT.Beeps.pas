@@ -2,10 +2,10 @@ unit DLT.Beeps;
 
 /// <summary>Tests that drive windows are silent, and the runner names a test that beeps.</summary>
 /// <remarks>A hidden desktop hides a window, not its sound: a message box or a refused key rings at the person who sits there. No setting of
-/// Windows is touched. In this process, and in each 64-bit program a test starts, the one entry MessageBeep, the message boxes and the edit
+/// Windows is touched. In this process, and in each program a test starts, the one entry MessageBeep, the message boxes and the edit
 /// boxes go through (NtUserMessageBeep of win32u.dll) is replaced in the memory of that process by a routine that only counts: those are the
-/// swallowed beeps. Two kinds are not swallowed: those of a 32-bit program, and the one the kernel makes itself when a mouse button goes down
-/// over a window that is switched off. What Windows announces as a sound (EVENT_SYSTEM_SOUND) is counted as one somebody can hear; it was
+/// swallowed beeps. A 32-bit program has a win32u.dll of its own, where the same is done with 32-bit code. One kind is not swallowed: the one
+/// the kernel makes itself when a mouse button goes down over a window that is switched off. What Windows announces as a sound (EVENT_SYSTEM_SOUND) is counted as one somebody can hear; it was
 /// measured that a kind of beep without a sound is not announced, and it was not measured that every other one is. Only the tester and the
 /// programs below it are looked at, never a program of the user. The counters are for one tester process.</remarks>
 
@@ -72,6 +72,21 @@ type
     Leave: array[0..11] of Byte;
   end;
 
+  { The same for a program of 32 bits: push 0; push 1; push Semaphore; mov eax,Release; call eax; mov eax,1; ret 4 }
+  TSmallCounter = packed record
+    PushArguments: array[0..3] of Byte;
+    PushHandle: Byte;
+    Semaphore: Cardinal;
+    LoadRelease: Byte;
+    Release: Cardinal;
+    Leave: array[0..9] of Byte;
+  end;
+
+  TSmallJump = packed record
+    Code: Byte; // jmp, relative to the byte behind it
+    Distance: Integer;
+  end;
+
   { Watches one desktop on a thread of its own, because the messages of the hook come to the thread that set it. }
   TWatcher = class(TThread)
   strict private
@@ -92,6 +107,13 @@ const
   LOAD_COUNT: array[0..7] of Byte = ($BA, 1, 0, 0, 0, $45, $31, $C0);
   LOAD_RELEASE: array[0..1] of Byte = ($48, $B8);
   LEAVE_CODE: array[0..11] of Byte = ($FF, $D0, $48, $83, $C4, $28, $B8, 1, 0, 0, 0, $C3);
+  SMALL_ARGUMENTS: array[0..3] of Byte = ($6A, 0, $6A, 1);
+  SMALL_PUSH = $68;
+  SMALL_LOAD = $B8; // mov eax, ..: also the first byte of each entry of the 32-bit win32u.dll
+  SMALL_LEAVE: array[0..9] of Byte = ($FF, $D0, SMALL_LOAD, 1, 0, 0, 0, $C2, 4, 0);
+  SMALL_JUMP = $E9;
+  LIST_MODULES_32BIT = 1;
+  MAX_MODULES = 512;
   EVENT_SYSTEM_SOUND = 1;
   EVENT_OBJECT_CREATE = $8000;
   WINEVENT_OUTOFCONTEXT = 0;
@@ -113,6 +135,8 @@ var
 function SetWinEventHook(pMin, pMax: DWORD; pModule: HMODULE; pProc: Pointer; pProcess, pThread, pFlags: DWORD): THandle; stdcall; external user32;
 function OpenThread(pAccess: DWORD; pInherit: BOOL; pThread: DWORD): THandle; stdcall; external kernel32;
 function UnhookWinEvent(pHook: THandle): BOOL; stdcall; external user32;
+function EnumProcessModulesEx(pProcess: THandle; pModules: Pointer; pSize: DWORD; out pNeeded: DWORD; pFilter: DWORD): BOOL; stdcall; external kernel32 name 'K32EnumProcessModulesEx';
+function GetModuleBaseName(pProcess: THandle; pModule: HMODULE; pName: PChar; pSize: DWORD): DWORD; stdcall; external kernel32 name 'K32GetModuleBaseNameW';
 
 function StartOf(pPid: DWORD): Int64;
 var
@@ -156,19 +180,98 @@ begin
 end;
 
 { Puts pJump over the entry; the two pages of code belong to this one process from then on. }
-function PutEntry(pProcess: THandle; const pJump: TJump): Boolean;
+function PutEntry(pProcess: THandle; pEntry, pJump: Pointer; pSize: NativeUInt): Boolean;
 var
   Before: DWORD;
   Done: NativeUInt;
 begin
-  Result:= VirtualProtectEx(pProcess, GEntry, SizeOf(pJump), PAGE_EXECUTE_READWRITE, Before);  // dl:ok writable-executable-memory@5374 -- REVIEWED 2026-12-28 GUITEST311: other threads run code of this page while the entry is replaced, so it must stay executable; for the length of one write
+  Result:= VirtualProtectEx(pProcess, pEntry, pSize, PAGE_EXECUTE_READWRITE, Before);  // dl:ok writable-executable-memory@5374 -- REVIEWED 2026-12-28 GUITEST311: other threads run code of this page while the entry is replaced, so it must stay executable; for the length of one write
   if not Result then Exit;
-  Result:= WriteProcessMemory(pProcess, GEntry, @pJump, SizeOf(pJump), Done);
-  VirtualProtectEx(pProcess, GEntry, SizeOf(pJump), Before, Before);
-  FlushInstructionCache(pProcess, GEntry, SizeOf(pJump));
+  Result:= WriteProcessMemory(pProcess, pEntry, pJump, pSize, Done);
+  VirtualProtectEx(pProcess, pEntry, pSize, Before, Before);
+  FlushInstructionCache(pProcess, pEntry, pSize);
 end;
 
-{ Silences one process. False = it stays as it is: 32 bits, not ready yet, or done before. }
+{ The base of a 32-bit module of a 32-bit process; 0 = not loaded (yet). }
+function SmallModule(pProcess: THandle; const pName: string): NativeUInt;
+var
+  Modules: array[0..MAX_MODULES - 1] of HMODULE;
+  Name: array[0..MAX_PATH] of Char;
+  Needed: DWORD;
+begin
+  Result:= 0;
+  if not EnumProcessModulesEx(pProcess, @Modules, SizeOf(Modules), Needed, LIST_MODULES_32BIT) then Exit;
+  var Count: Integer:= Integer(Needed) div SizeOf(HMODULE);
+  if Count > MAX_MODULES then Count:= MAX_MODULES;
+  for var I: Integer:= 0 to Count - 1 do
+    if (GetModuleBaseName(pProcess, Modules[I], Name, MAX_PATH) > 0) and SameText(Name, pName) then Exit(Modules[I]);
+end;
+
+{ The address of a routine a 32-bit module of another process exports; 0 = none, or it is passed on to another DLL. GetProcAddress knows only the
+  modules of this process, so the table of exports is read there. }
+function SmallExport(pProcess: THandle; const pModule: string; const pRoutine: AnsiString): NativeUInt;
+const
+  AT_HEADER = $3C;     // IMAGE_DOS_HEADER.e_lfanew
+  AT_EXPORTS = $78;    // from there: the first data directory of a 32-bit module
+  AT_COUNT = 24;       // IMAGE_EXPORT_DIRECTORY.NumberOfNames, then AddressOfFunctions, AddressOfNames, AddressOfNameOrdinals
+type
+  TPlace = record Start, Size: Cardinal; end;
+  TTables = record Count, Routines, Names, Ordinals: Cardinal; end;
+var
+  Header: Cardinal;
+  Place: TPlace;
+  Tables: TTables;
+  Done: NativeUInt;
+begin
+  Result:= 0;
+  var Base: NativeUInt:= SmallModule(pProcess, pModule);
+  if (Base = 0) or not ReadProcessMemory(pProcess, Pointer(Base + AT_HEADER), @Header, SizeOf(Header), Done) or
+    not ReadProcessMemory(pProcess, Pointer(Base + Header + AT_EXPORTS), @Place, SizeOf(Place), Done) or (Place.Size < AT_COUNT + SizeOf(Tables)) then Exit;
+  var Block: TBytes;
+  SetLength(Block, Place.Size + 1); // one zero more: each name ends inside
+  if not ReadProcessMemory(pProcess, Pointer(Base + Place.Start), @Block[0], Place.Size, Done) then Exit;
+  Move(Block[AT_COUNT], Tables, SizeOf(Tables));
+  for var I: Cardinal:= 1 to Tables.Count do
+  begin
+    var Name: Cardinal:= PCardinal(@Block[Tables.Names - Place.Start + (I - 1) * SizeOf(Cardinal)])^;
+    if AnsiString(PAnsiChar(@Block[Name - Place.Start])) <> pRoutine then Continue;
+    var Ordinal: Word:= PWord(@Block[Tables.Ordinals - Place.Start + (I - 1) * SizeOf(Word)])^;
+    var Routine: Cardinal:= PCardinal(@Block[Tables.Routines - Place.Start + Ordinal * SizeOf(Cardinal)])^;
+    if (Routine < Place.Start) or (Routine >= Place.Start + Place.Size) then Result:= Base + Routine;
+    Exit;
+  end;
+end;
+
+{ Silences a program of 32 bits. False = it stays as it is: not ready yet, or done before. }
+function SilenceSmall(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@0984 -- REVIEWED 2026-12-28 TESTS312: Windows can refuse each step, and the process then stays as it is
+var
+  Before: DWORD;
+  Counter: TSmallCounter;
+  Done: NativeUInt;
+  Found: Byte;
+  Handle: THandle;
+  Jump_: TSmallJump;
+begin
+  Result:= False;
+  var Entry: NativeUInt:= SmallExport(pProcess, 'win32u.dll', 'NtUserMessageBeep');
+  var Release: NativeUInt:= SmallExport(pProcess, kernel32, 'ReleaseSemaphore');
+  if (Entry = 0) or (Release = 0) or not ReadProcessMemory(pProcess, Pointer(Entry), @Found, SizeOf(Found), Done) or (Found <> SMALL_LOAD) then Exit;
+  if not DuplicateHandle(GetCurrentProcess, GSemaphore, pProcess, @Handle, 0, False, DUPLICATE_SAME_ACCESS) then Exit;
+  Move(SMALL_ARGUMENTS, Counter.PushArguments, SizeOf(SMALL_ARGUMENTS));
+  Counter.PushHandle:= SMALL_PUSH;
+  Counter.Semaphore:= Cardinal(Handle);
+  Counter.LoadRelease:= SMALL_LOAD;
+  Counter.Release:= Cardinal(Release);
+  Move(SMALL_LEAVE, Counter.Leave, SizeOf(SMALL_LEAVE));
+  var Code: Pointer:= VirtualAllocEx(pProcess, nil, SizeOf(Counter), MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
+  if (Code = nil) or not WriteProcessMemory(pProcess, Code, @Counter, SizeOf(Counter), Done) then Exit;
+  if not VirtualProtectEx(pProcess, Code, SizeOf(Counter), PAGE_EXECUTE_READ, Before) then Exit;
+  Jump_.Code:= SMALL_JUMP;
+  Jump_.Distance:= Integer(Int64(NativeUInt(Code)) - Int64(Entry) - SizeOf(Jump_));
+  Result:= PutEntry(pProcess, Pointer(Entry), @Jump_, SizeOf(Jump_));
+end;
+
+{ Silences one process. False = it stays as it is: not ready yet, or done before. }
 function Silence(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@0984 -- REVIEWED 2026-12-28 GUITEST311: Windows can refuse each step, and the process then stays as it is
 var
   Before: DWORD;
@@ -179,7 +282,8 @@ var
 begin
   Result:= False;
   if GetEnvironmentVariable(PLANT_ENV) = '1' then Exit; // planted fault: nothing is swallowed
-  if (GEntry = nil) or not IsWow64Process(pProcess, Small) or Small then Exit;
+  if (GEntry = nil) or not IsWow64Process(pProcess, Small) then Exit;
+  if Small then Exit(SilenceSmall(pProcess));
   if not ReadProcessMemory(pProcess, GEntry, @Found, SizeOf(Found), Done) or not CompareMem(@Found, @GOriginal, SizeOf(Found)) then Exit;
   Move(ENTER, Counter.Enter, SizeOf(ENTER));
   Move(LOAD_HANDLE, Counter.LoadHandle, SizeOf(LOAD_HANDLE));
@@ -193,7 +297,7 @@ begin
   if not VirtualProtectEx(pProcess, Code, SizeOf(Counter), PAGE_EXECUTE_READ, Before) then Exit;
   Move(JUMP, New.Code, SizeOf(JUMP));
   New.Target:= Code;
-  Result:= PutEntry(pProcess, New);
+  Result:= PutEntry(pProcess, GEntry, @New, SizeOf(New));
 end;
 
 procedure OnEvent(pHook: THandle; pEvent: DWORD; pWnd: HWND; pObject, pChild: Longint; pThread, pTime: DWORD); stdcall;

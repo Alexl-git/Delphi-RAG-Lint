@@ -15,7 +15,7 @@ type
   TV311BeepsTest = class
   strict private
     FKind: Cardinal;
-    procedure RunChild(const pWhat: string);
+    procedure RunChild(const pWhat: string; const pCompiler: string = 'dcc64');
   public
     /// <summary>Empties the counters.</summary>
     [Setup]
@@ -29,6 +29,9 @@ type
     /// <summary>A message box of a started program goes through the same entry: its beep is swallowed and counted.</summary>
     [Test]
     procedure AMessageBoxOfAStartedProgramIsSwallowed;
+    /// <summary>The same for a program of 32 bits: its own beeps and that of its message box go through the 32-bit copy of the entry.</summary>
+    [Test]
+    procedure ABeepOfA32BitProgramIsSwallowed;
     /// <summary>No test sends the click over a switched-off window: the kernel rings for it, and nothing here can swallow that.</summary>
     [Test]
     procedure NoTestSendsAClickTheKernelRingsFor;
@@ -84,9 +87,9 @@ begin
   Assert.AreEqual(1, TDLBeeps.TakeHeard, 'to be heard');
 end;
 
-procedure TV311BeepsTest.RunChild(const pWhat: string);
+procedure TV311BeepsTest.RunChild(const pWhat, pCompiler: string);
 begin
-  var Child: string:= TC4Fx.CheckerExe('BeepChild', 'Winapi;System;System.Win');
+  var Child: string:= TC4Fx.CheckerExe('BeepChild', 'Winapi;System;System.Win', pCompiler);
   TDLGuiApp.OnPrivateDesktop(
     procedure
     begin
@@ -105,6 +108,14 @@ procedure TV311BeepsTest.AMessageBoxOfAStartedProgramIsSwallowed;
 begin
   RunChild('box');
   Assert.AreEqual(1, TDLBeeps.TakeSwallowed, 'swallowed');
+end;
+
+procedure TV311BeepsTest.ABeepOfA32BitProgramIsSwallowed;
+begin
+  RunChild(CHILD_BEEPS.ToString, 'dcc32');
+  Assert.AreEqual(CHILD_BEEPS, TDLBeeps.TakeSwallowed, 'swallowed');
+  RunChild('box', 'dcc32');
+  Assert.AreEqual(1, TDLBeeps.TakeSwallowed, 'of the message box');
 end;
 
 procedure TV311BeepsTest.NoTestSendsAClickTheKernelRingsFor;

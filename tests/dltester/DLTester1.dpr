@@ -63,6 +63,8 @@ uses
   DLT.Workers in 'common\DLT.Workers.pas',
   DLB.Plan in 'battery\DLB.Plan.pas',
   DLB.Tester in 'battery\DLB.Tester.pas',
+  DLB.Stop in 'battery\DLB.Stop.pas',
+  DLB.Reds in 'battery\DLB.Reds.pas',
   DLT.UnitLists in 'common\DLT.UnitLists.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
@@ -1536,6 +1538,8 @@ uses
   DLT.Dlbattery.Harvest in 'areas\dlbattery\DLT.Dlbattery.Harvest.pas',
   DLT.Dlbattery.MachineData in 'areas\dlbattery\DLT.Dlbattery.MachineData.pas',
   DLT.Dlbattery.Rules in 'areas\dlbattery\DLT.Dlbattery.Rules.pas',
+  DLT.Dlbattery.Stop in 'areas\dlbattery\DLT.Dlbattery.Stop.pas',
+  DLT.Dlbattery.Reds in 'areas\dlbattery\DLT.Dlbattery.Reds.pas',
   DLT.Dlbattery.Build in 'areas\dlbattery\DLT.Dlbattery.Build.pas',
   DLT.SelfTest.UnderLoad in 'areas\selftest\DLT.SelfTest.UnderLoad.pas',
   DLT.Dlbattery.Parts in 'areas\dlbattery\DLT.Dlbattery.Parts.pas',
