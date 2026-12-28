@@ -297,6 +297,7 @@ type
     SurfacePath: string;
     SurfaceText: string;
     HubNewText : string;
+    Listed     : TArray<TPair<string, string>>;  { 2.12: the program or package file and its .dproj, with the new unit listed: path, new text }
     Members    : TArray<THubMember>;
     Spokes     : TArray<THubSpoke>;
     Routines   : TArray<THubRoutine>;  { P3 }
@@ -359,6 +360,7 @@ type
     function PlanGroup(const pGroup: TArray<string>; pIndex: Integer): THubGroupPlan;
     function Write(const pPlan: THubGroupPlan; pNoBackup: Boolean; out pMessage: string): Boolean;
     function EncodingOf(const pPath: string): TEncoding;
+    procedure ListSurface(var pPlan: THubGroupPlan);
   end;
 
 { --- text helpers --------------------------------------------------------------------------- }
@@ -1663,10 +1665,44 @@ begin
     for var I:= 0 to High(Result.Routines) do Result.Routines[I]:= FRoutines[LowerCase(Result.Routines[I].Name)];
     if not BuildHubText(Result, HubText) or not AddRoutineAssigns(Result) then Exit;
     Result.SurfaceText:= BuildSurfaceText(Result, SurfaceUsesList(HubText));
+    ListSurface(Result);
   finally
     Globals.Free;
   end;
   Predict(Result);
+end;
+
+{ 2.12: a package lists every unit it holds, and a program finds a unit of another folder only by the path in its uses clause. A hub beside the
+  program needs nothing: the compiler looks there. }
+procedure THubSurfacePlanner.ListSurface(var pPlan: THubGroupPlan);
+begin
+  for var Fid in FStore.GetUnitFileIds do
+  begin
+    var Path:= FStore.GetFilePath(Fid);
+    if not MatchText(ExtractFileExt(Path), ['.dpr', '.dpk']) or not TFile.Exists(Path) then Continue;
+    for var U in FStore.GetUnitUsesForFile(Fid) do
+    begin
+      if not SameText(U.UnitName, pPlan.HubUnit) or (U.InPath = '') then Continue;
+      var Folder:= ExtractFilePath(U.InPath);
+      if SameText(ExtractFileExt(Path), '.dpr') and MatchText(Folder, ['', '.\']) then Continue;
+      var Text:= ReadText(Path);
+      var Mask:= CodeMaskOf(Text);
+      for var M in TNameRegEx.Matches(Text, '(?i)\b' + TNameRegEx.Escape(pPlan.HubUnit) + '\s+in\s+''[^'']*''(?:\s*\{[^}\r\n]*\})?') do
+        if Mask[M.Index] then
+        begin
+          pPlan.Listed:= pPlan.Listed + [TPair<string, string>.Create(Path, Text.Insert(M.Index + M.Length - 1,
+            Format(','#13#10'  %s in ''%s%0:s.pas''', [pPlan.SurfaceUnit, Folder])))];
+          Break;
+        end;
+      var Project:= ChangeFileExt(Path, '.dproj');
+      if not TFile.Exists(Project) then Continue;
+      Text:= ReadText(Project);
+      var Ref:= TNameRegEx.Match(Text, '(?ims)^([ \t]*)<DCCReference Include="' + TNameRegEx.Escape(U.InPath) + '"(?:\s*/>|[^>/]*>.*?</DCCReference>)');
+      if Ref.Success then
+        pPlan.Listed:= pPlan.Listed + [TPair<string, string>.Create(Project, Text.Insert(Ref.Index + Ref.Length - 1,
+          Format(#13#10'%s<DCCReference Include="%s%s.pas"/>', [Ref.Groups[1].Value, Folder, pPlan.SurfaceUnit])))];
+    end;
+  end;
 end;
 
 function THubSurfacePlanner.Write(const pPlan: THubGroupPlan; pNoBackup: Boolean; out pMessage: string): Boolean;
@@ -1684,6 +1720,7 @@ begin
     Files.Add(pPlan.HubPath, pPlan.HubNewText);
     for var S in pPlan.Spokes do
       if S.Refusal = '' then Files.Add(S.Path, S.NewText);
+    for var L in pPlan.Listed do Files.Add(L.Key, L.Value);
     try
       for var P in Files do
       begin
@@ -1860,6 +1897,7 @@ begin
     [ExtractFileName(pPlan.HubPath), pPlan.SurfaceUnit, pPlan.IntfName, pPlan.VarName]));
   if pPlan.Breaks then pOut.Add(Format('- prediction: the group breaks -- no cycle left among these %d units', [pPlan.Size]))
   else pOut.Add(Format('- prediction: the group stays -- %d spoke->hub edges remain', [pPlan.EdgesLeft]));
+  for var L in pPlan.Listed do pOut.Add(Format('- `%s`: lists the new unit', [ExtractFileName(L.Key)]));
   pOut.Add(Format('- new unit `%s`:', [ExtractFileName(pPlan.SurfacePath)]));
   pOut.Add('```pascal');
   pOut.AddStrings(pPlan.SurfaceText.TrimRight.Split([#13#10]));
@@ -2024,6 +2062,11 @@ begin
         Result.Paths   := Result.Paths + [S.Path];
         Result.Contents:= Result.Contents + [EncodeSource(S.NewText, Planner.EncodingOf(S.Path), S.Path)];
       end;
+    for var L in Plan.Listed do
+    begin
+      Result.Paths   := Result.Paths + [L.Key];
+      Result.Contents:= Result.Contents + [EncodeSource(L.Value, Planner.EncodingOf(L.Key), L.Key)];
+    end;
     Result.NewUnit   := Plan.SurfaceUnit;
     Result.NewPath   := Plan.SurfacePath;
     Result.NewContent:= EncodeSource(Plan.SurfaceText, Planner.EncodingOf(Plan.HubPath), Plan.SurfacePath);

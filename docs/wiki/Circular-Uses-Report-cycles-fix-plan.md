@@ -60,6 +60,11 @@ follow it literally:
   base class with just the members its consumers use is extracted instead, and
   the playbook says why. Every consuming unit is listed with its section and
   first-use line.
+* **What a moved type takes along (2.12)** -- its forward declaration (`IFixture = interface;`) and the switches it stands under
+  (`{$SCOPEDENUMS}`, `{$M}`, `{$MINENUMSIZE}`, `{$ALIGN}`); the leaf switches back after it. A class whose private or protected members
+  code of the unit that stays behind uses is not moved: the plan refuses and names the member and the line.
+* **Where the new unit is listed (2.12)** -- the program or package file and its `.dproj`, with the folder of the source unit. A package has to
+  list every unit it contains, and a unit in a folder off the search path is not found without it (F2613). The same holds for R3's `<Hub>.Hub`.
 * **Uses of the new leaf** -- the entries of the unit the declarations come from, less those an index knows and none of
   whose names occurs in the moved text (2.9). An entry no index knows stays: the compiler decides.
 * **Uses decisions** -- per unit: keep the old partner, move it from the

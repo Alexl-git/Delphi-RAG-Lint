@@ -1037,7 +1037,7 @@ var
     var M:= TNameRegEx.Match(pErr.Message, '''([^'']+)''');
     if not M.Success then Exit;
     var Leaf:= LeafOf(pView, M.Groups[1].Value);
-    if Leaf = '' then Exit;
+    if (Leaf = '') or SameText(Leaf, ChangeFileExt(ExtractFileName(pPath), '')) then Exit; { a unit never goes into its own uses (F2092) }
     A.FilePath:= pPath;
     A.Section := SectionNameOf(pFile.Lines, pErr.Line - 1);
     A.Leaf    := Leaf;

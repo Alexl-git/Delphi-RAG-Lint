@@ -8,6 +8,8 @@ implementation
 
 uses
   DLT.V312cycles.CheckOutput,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V312cycles.HubSurface;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V312cycles.HiddenMember,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V312cycles.HubSurface,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V312cycles.LeafUnit;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
