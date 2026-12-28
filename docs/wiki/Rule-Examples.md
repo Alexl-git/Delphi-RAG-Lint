@@ -582,7 +582,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 874. A 
 ## project wide
 
 * [`ancestor-not-in-project`](Rule-Examples-project-wide#ancestor-not-in-project) - A form / frame / data module inherits from a class declared in no unit of the project and not in the platform library -- the project compiles only where that unit happens to be on the search path; add the unit to the .dproj / .dpr
-* [`argument-narrows`](Rule-Examples-project-wide#argument-narrows) - A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref\_types)
+* [`argument-narrows`](Rule-Examples-project-wide#argument-narrows) - A call passes a variable, field or function result of a wider integer type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref\_types)
 * [`assert-with-side-effect`](Rule-Examples-project-wide#assert-with-side-effect) - A routine with a PROVEN effect (writes a field, a global, a parameter or frees storage) is called inside Assert -- release builds compile Assert out, so the effect happens in Debug only
 * [`circular-uses`](Rule-Examples-project-wide#circular-uses) - Circular unit dependency (a uses-graph cycle among project units)
 * [`cycle-edge-in-include`](Rule-Examples-project-wide#cycle-edge-in-include) - A uses entry or a declaration that a uses cycle runs through is written in an include file -- drag-lint never edits an include, so `cycles --fix` cannot untangle it; write it in the .pas

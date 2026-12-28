@@ -71,6 +71,7 @@ uses
   , FireDAC.Comp.Client
   , FireDAC.Stan.Option { fmOnDemand / RecsMax -- the row cap `sql` enforces at the engine }
   , TreeSitter
+  , DRagLint.Lint.DirectiveNames
   , DRagLint.Lint.UsesAudit { TUsesAuditor -- the uses-audit core shared with the uses-movable-to-implementation rule (G8) }  // dl:unit DRagLint.Lint.UsesAudit accepted -- uses_verdict_unused belong to the interface of that unit; this unit only reads or sets them there
   { DRagLint.Core.Model moved to the INTERFACE uses (for DRAGLINT_VERSION); it
     must not be listed twice. }
@@ -1882,6 +1883,11 @@ begin
           if R.StartLine < ImplLine then RefIntf.AddOrSetValue(U, True)
           else RefImpl.AddOrSetValue(U, True);
         end;
+      var Unseen: THiddenNames:= THiddenNames.OfIndexed(Store, Fid);
+      for var Hidden: THiddenName in Unseen.Names + Unseen.LeftOut do
+        for U in UnitsDefining(Hidden.Name) do
+          if Hidden.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
+          else RefImpl.AddOrSetValue(U, True);
 
       HeaderShown:= False;
       UU:= Store.GetUnitUsesForFile(Fid);
@@ -1991,6 +1997,7 @@ var
   WantJson    : Boolean                            ;
   LibStore    : ISymbolStore                       ; { forced candidates only; opened on first need }
   LibTried    : Boolean                            ;
+  Hidden      : THiddenNames                       ; { names in IF directives and include files }
   Why1        : string                             ; { v156 USESFIX: TryEdit's reason for the entry in hand }
   SrcText     : string                             ; { the unit as found }
   SrcFmt      : TTextFileFormat                    ; { its encoding and BOM }
@@ -2274,6 +2281,23 @@ var
     no new error vs the baseline. AKind: 'move' | 'remove'. AWhy says which half
     refused it (v156 USESFIX): the entry SHAPE, before any compile, or the VERIFY,
     with the compiler message that decided it; empty when the edit was accepted. }
+  { Why no trial build can answer for the unit: an IF directive names something of it, or an include file was not found; '' = it
+    can. The library is open only when the caller named the unit. }
+  function AskedForInDirective(const AUnitName: string): string;
+  begin
+    Result:= Hidden.UnreadIn(1, MaxInt);
+    if Result <> '' then Exit(Format('include file %s was not found, and it can name something of the unit', [Result]));
+    if LibStore = nil then Exit;
+    for var One: THiddenName in Hidden.Names do
+      for var S: TSymbol in LibStore.FindSymbolsByExactName(One.Name) do
+        if SameText(UnitStemOf(LibStore.GetFilePath(S.FileId)), AUnitName) then
+          Exit(Format('line %d asks for %s in a directive or an include file, and the compiler is silent when it is gone', [One.Line, One.Name]));
+    for var One: THiddenName in Hidden.LeftOut do
+      for var S: TSymbol in LibStore.FindSymbolsByExactName(One.Name) do
+        if SameText(UnitStemOf(LibStore.GetFilePath(S.FileId)), AUnitName) then
+          Exit(Format('line %d uses %s in a branch this build leaves out, and the trial build cannot see it', [One.Line, One.Name]));
+  end;
+
   function TryEdit(const AUnitName: string; AEntryLine: Integer; const AKind: string; out AWhy: string): Boolean;
   const
     USESFIX_GUID_CHARS = 8; { hex chars of the GUID kept in the per-edit shadow dir name }
@@ -2286,7 +2310,8 @@ var
     NewErr   : Boolean            ;
   begin
     Result:= False;
-    AWhy:= '';
+    AWhy:= AskedForInDirective(AUnitName);
+    if AWhy <> '' then Exit;
     Trial:= TStringList.Create;
     try
       Trial.Assign(Work);
@@ -2655,6 +2680,12 @@ begin
         else RefImpl.AddOrSetValue(U, True);
       end;
     end;
+    { 2.11: the compiler is silent when a name in an IF directive goes, so no trial build shows that the unit is needed }
+    Hidden:= THiddenNames.OfIndexed(Store, FileId);
+    for var One: THiddenName in Hidden.Names + Hidden.LeftOut do
+      for U in UnitsDefining(One.Name) do
+        if One.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
+        else RefImpl.AddOrSetValue(U, True);
 
     { baseline compile (so we only reject edits that add NEW errors) }
     Baseline:= ErrorSignatures(CompileUnitInContext(SrcPath, Proj, Plat, ''));

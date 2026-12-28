@@ -82,7 +82,7 @@ begin
   TakeInt(AKey);  // TRIGGER-NARROW-ALIAS
   TakeInt(WideResult);  // TRIGGER-NARROW-RESULT
   TakeTwo(AWide, ASmall);  // TRIGGER-NARROW-SECOND
-  TakeSingle(ADouble);  // TRIGGER-NARROW-FLOAT
+  TakeSingle(ADouble);  // CONTROL-NARROW-FLOAT (2.11: digits are lost, no value is cut off)
   TakeInt(ASmall);  // CONTROL-NARROW-SAME
   TakeTwo(ASmall);  // CONTROL-NARROW-WIDENS
   TakeVar(Narrow);  // CONTROL-NARROW-VAR
