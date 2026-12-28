@@ -1,7 +1,7 @@
 ---
 rule: unbalanced-begin-end
 wrong-no-compile: one "end" is missing
-also: parser-error, syntax-error
+also: syntax-error
 ---
 
 # unbalanced-begin-end
