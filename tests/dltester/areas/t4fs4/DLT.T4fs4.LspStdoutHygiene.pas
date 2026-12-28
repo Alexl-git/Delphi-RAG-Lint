@@ -125,7 +125,10 @@ begin
     if TFile.Exists(Crumb) then
     begin
       var All: TArray<string>:= TFile.ReadAllLines(Crumb);
-      var Tail: string:= (if Length(All) > 0 then All[High(All)] else '');
+      var Tail: string:= ''; // the last entry; the run-time library may add a line with the path below it
+      for var Ln: string in All do
+        if Ln.Contains('  cmd=') then
+          Tail:= Ln;
       FRec.Add(ID_CRUMB2, TS2.Rx(Tail, 'cmd=export') and TS2.Rx(Tail, 'EInOutError'), Tail);
     end;
   finally
