@@ -457,19 +457,29 @@ begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
 
-function IsAccessorOfDocumentedProperty(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+{ The property a Get<X> / Set<X> of the same class serves; Id = 0 when there is none. 2.11: the property of GetBegin may be
+  written &Begin (a reserved word), and its symbol keeps the &. }
+function PropertyOfAccessor(const AStore: ISymbolStore; const ASym: TSymbol): TSymbol;
 const
   PREFIX_LEN = 3; { 'Get' / 'Set' }
-var
-  PropName: string ;
-  Prop    : TSymbol;
 begin
-  Result:= False;
+  Result:= Default(TSymbol);
   if (ASym.ParentId <= 0) or (Length(ASym.Name) <= PREFIX_LEN) then Exit;
   if not (SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Get') or SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Set')) then Exit;
-  PropName:= Copy(ASym.Name, PREFIX_LEN + 1, MaxInt);
-  Prop    := AStore.FindChildSymbolByName(ASym.ParentId, PropName);
-  Result  := (Prop.Id > 0) and (Prop.Kind = skProperty) and (AStore.GetSymbolDoc(Prop.Id).RawBlock <> '');
+  for var Escape: string in ['', '&'] do
+  begin
+    Result:= AStore.FindChildSymbolByName(ASym.ParentId, Escape + Copy(ASym.Name, PREFIX_LEN + 1, MaxInt));
+    if (Result.Id > 0) and (Result.Kind = skProperty) then Exit;
+  end;
+  Result:= Default(TSymbol);
+end;
+
+function IsAccessorOfDocumentedProperty(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+var
+  Prop: TSymbol;
+begin
+  Prop  := PropertyOfAccessor(AStore, ASym);
+  Result:= (Prop.Id > 0) and (AStore.GetSymbolDoc(Prop.Id).RawBlock <> '');
 end;
 
 /// <summary>FP-DOC (1.62): True when ASym is a Get/Set routine of a class
@@ -481,18 +491,13 @@ end;
 /// property silences both (IsAccessorOfDocumentedProperty). A Get<X> with no
 /// property X, or whose property X is private/protected (so missing-doc never reports it), still fires.</remarks>
 function IsAccessorOfUndocumentedProperty(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
-const
-  PREFIX_LEN = 3; { 'Get' / 'Set' }
 var
   Prop: TSymbol;
 begin
-  Result:= False;
-  if (ASym.ParentId <= 0) or (Length(ASym.Name) <= PREFIX_LEN) then Exit;
-  if not (SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Get') or SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Set')) then Exit;
-  Prop:= AStore.FindChildSymbolByName(ASym.ParentId, Copy(ASym.Name, PREFIX_LEN + 1, MaxInt));
+  Prop:= PropertyOfAccessor(AStore, ASym);
   { The property must itself be REPORTED: FindUndocumented(public only) hides a private/protected
     property, and skipping the accessor then would lose the only finding. }
-  Result:= (Prop.Id > 0) and (Prop.Kind = skProperty) and (AStore.GetSymbolDoc(Prop.Id).RawBlock = '')
+  Result:= (Prop.Id > 0) and (AStore.GetSymbolDoc(Prop.Id).RawBlock = '')
     and (not LowerCase(Prop.Modifiers).Contains('private')) and (not LowerCase(Prop.Modifiers).Contains('protected'));
 end;
 

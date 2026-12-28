@@ -8,6 +8,7 @@ interface
 
 uses
   System.Classes,
+  DRagLint.FieldRepo.OrmUses,  // dl:unit DRagLint.FieldRepo.OrmUses accepted: the resolver type and the mark of a file question belong together
   DRagLint.FieldRepo.Schema;
 
 const
@@ -16,6 +17,8 @@ const
   ORM_STREAM_FORM_META_KEY = 'stream_form';
   /// <summary>The DL_META key of the stored --base-units value; '' = off.</summary>
   ORM_BASE_UNITS_META_KEY = 'base_units';
+  /// <summary>The DL_META key of the stored --begin-end value; '' = off.</summary>
+  ORM_BEGIN_END_META_KEY = 'begin_end';
   /// <summary>The --stream-form value that writes both stream forms (the default until 2.9).</summary>
   ORM_STREAM_FORM_BOTH = 'both';
   /// <summary>The --stream-form value that writes the binary form only; the form of new units when a run names none (2.10).</summary>
@@ -34,8 +37,9 @@ type
   /// <summary>What a generator run leaves out or adds. ofoBinaryObjects: the row classes have no Writer / Reader.
   /// ofoBinaryServices: the data services send the binary form and take their helpers from uMicFieldHelpers. ofoPublicBase: the
   /// public base units are written when absent, and the services need no Spring4D. ofoKeepOld: neither the run nor the repository
-  /// names a form, so update-orm leaves each existing unit in the form it has.</summary>
-  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld);
+  /// names a form, so update-orm leaves each existing unit in the form it has. ofoBeginEnd: one statement behind then, else and do
+  /// stands between begin and end (2.11).</summary>
+  TOrmFormOption = (ofoBinaryObjects, ofoBinaryServices, ofoPublicBase, ofoKeepOld, ofoBeginEnd);
   /// <summary>The options of one run; [] = the output of 2.6.</summary>
   TOrmFormOptions = set of TOrmFormOption;
 
@@ -86,9 +90,10 @@ function OrmBinaryObjectText(const pText, pClass: string; const pKeptRegions: TA
 
 /// <summary>A data service unit that sends the object with WriteTo / ReadFrom in the binary form.</summary>
 /// <param name="pText">A _CLIENT unit, uMicClientDataService, or any other unit (which comes back unchanged).</param>
+/// <param name="pForm">The options of the run; ofoBeginEnd brackets the new lines.</param>
 /// <param name="pNotes">Receives what was rewritten, or why nothing was.</param>
 /// <returns>The unit; pText itself when it streams nothing or its stream code is not the generated one.</returns>
-function OrmBinaryServiceText(const pText: string; out pNotes: TOrmFormNotes): string;
+function OrmBinaryServiceText(const pText: string; pForm: TOrmFormOptions; out pNotes: TOrmFormNotes): string;
 
 /// <summary>A generated unit without Spring4D and without the names of the project the generator was written for.</summary>
 /// <param name="pText">A unit the generator has just written.</param>
@@ -102,15 +107,17 @@ procedure OrmTestWithoutMStreams(pLines: TStrings);
 /// <summary>Refuses the binary form when the base units of the project cannot take it.</summary>
 /// <param name="pDirs">The folders of the run; the folder above each is searched too.</param>
 /// <param name="pForm">The options of the run.</param>
+/// <param name="pResolver">The index; asked for the file of a base unit none of the folders holds (2.11). nil = none.</param>
 /// <exception cref="EOrmFormError">TMicObjectBase still declares Writer / Reader abstract, or IMicObject has no WriteTo /
-/// ReadFrom. A base unit in none of the folders is not checked.</exception>
-procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions);
+/// ReadFrom. A base unit found neither in the folders nor in the index is not checked.</exception>
+procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions; const pResolver: TOrmUnitResolver);
 
 /// <summary>The base units CheckOrmFormBase could not check.</summary>
 /// <param name="pDirs">The folders of the run.</param>
 /// <param name="pForm">The options of the run.</param>
+/// <param name="pResolver">As CheckOrmFormBase.</param>
 /// <returns>One line for the output that names the units and what they must have; '' = both found, or the form needs neither.</returns>
-function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions): string;
+function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions; const pResolver: TOrmUnitResolver): string;
 
 /// <summary>The file of a unit in the folders of a run or the folder above each.</summary>
 /// <param name="pUnit">The unit name.</param>
@@ -135,8 +142,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.Core.Encoding,
-  DRagLint.FieldRepo.OrmUnitSet,
-  DRagLint.FieldRepo.OrmUses;
+  DRagLint.FieldRepo.OrmUnitSet;  // dl:ok uses-global-census@0f06 -- REVIEWED 2026-12-28 v311 ORM311: the hand-code line prefix belongs to the unit that writes those lines
 
 const
   OLD_STREAM = 'TABZMemoryStream';
@@ -229,7 +235,7 @@ begin
   end;
   OldService:= not TRegEx.IsMatch(CodeOnly(pUnitText), '(?i)\b(?:msfBinary|' + ORM_FIELD_HELPER_UNIT + ')\b') and
     (OldObject or OrmHoldsOldForm(pUnitText));
-  Result:= [];
+  Result:= pForm * [ofoBeginEnd];
   if not OldObject then
     Include(Result, ofoBinaryObjects);
   if not OldService then
@@ -408,7 +414,7 @@ begin
   pNotes.Done:= ['Writer / Reader (regions 10 / 11) removed'];
 end;
 
-function OrmBinaryServiceText(const pText: string; out pNotes: TOrmFormNotes): string;
+function OrmBinaryServiceText(const pText: string; pForm: TOrmFormOptions; out pNotes: TOrmFormNotes): string;
 const
   { the parts of a _CLIENT unit (Obj) and of uMicClientDataService (pObj) that name the old form, and how often }
   PARTS: array [0 .. 3] of string = (
@@ -470,7 +476,8 @@ begin
     else
       NewText:= Format('Outcome:= %s.WriteTo(%s, msfBinary);', [Best.Groups[2].Value, Best.Groups[3].Value]) + Indent +
         (if Best.Groups[1].Value <> '' then 'if not Outcome.Ok then' else 'Result:= Outcome.Ok;' + Indent + 'if not Result then' + Indent +
-        '  Log(mtError, FTableId + '': '' + Outcome.Msg);');
+        (if ofoBeginEnd in pForm then 'begin' + Indent else '') + '  Log(mtError, FTableId + '': '' + Outcome.Msg);' +
+        (if ofoBeginEnd in pForm then Indent + 'end;' else ''));
     end;
     Result:= Copy(Result, 1, BestAt - 1) + NewText + Copy(Result, BestAt + Best.Length, MaxInt);
     Code:= Copy(Code, 1, BestAt - 1);
@@ -538,12 +545,20 @@ begin
   Result:= '';
 end;
 
-procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions);
+{ 2.11: a unit of a shared folder is known to the project index only }
+function BaseFile(const pUnit: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver): string;
+begin
+  Result:= OrmBaseUnitFile(pUnit, pDirs);
+  if (Result = '') and Assigned(pResolver) then
+    Result:= pResolver(ORM_UNIT_FILE_QUERY + pUnit);
+end;
+
+procedure CheckOrmFormBase(const pDirs: TArray<string>; pForm: TOrmFormOptions; const pResolver: TOrmUnitResolver);
 var
   FileName: string;
 begin
   var ByDefault: string:= if ofoKeepOld in pForm then ' (the default since 2.10)' else '';
-  FileName:= if ofoBinaryObjects in pForm then OrmBaseUnitFile(OBJECT_BASE_UNIT, pDirs) else '';
+  FileName:= if ofoBinaryObjects in pForm then BaseFile(OBJECT_BASE_UNIT, pDirs, pResolver) else '';
   if (FileName <> '') and TRegEx.IsMatch(CodeOnly(ReadSourceFileText(FileName)),
     '(?i)\bfunction\s+(?:Writer|Reader)\s*\([^)]*\)\s*:\s*boolean\s*;\s*virtual\s*;\s*abstract\b') then
   begin
@@ -551,7 +566,7 @@ begin
       'created. Give both a body that raises an error (or remove them) first, or keep the older form with --stream-form both; ' +
       'nothing was written', [ByDefault, FileName]);
   end;
-  FileName:= if ofoBinaryServices in pForm then OrmBaseUnitFile(INTERFACE_UNIT, pDirs) else '';
+  FileName:= if ofoBinaryServices in pForm then BaseFile(INTERFACE_UNIT, pDirs, pResolver) else '';
   if FileName = '' then
     Exit;
   var Code: string:= CodeOnly(ReadSourceFileText(FileName));
@@ -561,18 +576,19 @@ begin
       'written', [ByDefault, FileName]);
 end;
 
-function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions): string;
+function OrmFormBaseUnchecked(const pDirs: TArray<string>; pForm: TOrmFormOptions; const pResolver: TOrmUnitResolver): string;
 begin
   Result:= '';
   { --base-units on: the run writes them itself }
   if ofoPublicBase in pForm then
     Exit;
-  if (ofoBinaryObjects in pForm) and (OrmBaseUnitFile(OBJECT_BASE_UNIT, pDirs) = '') then
+  if (ofoBinaryObjects in pForm) and (BaseFile(OBJECT_BASE_UNIT, pDirs, pResolver) = '') then
     Result:= OBJECT_BASE_UNIT + PASCAL_EXT + ' (TMicObjectBase must not declare Writer / Reader abstract)';
-  if (ofoBinaryServices in pForm) and (OrmBaseUnitFile(INTERFACE_UNIT, pDirs) = '') then
+  if (ofoBinaryServices in pForm) and (BaseFile(INTERFACE_UNIT, pDirs, pResolver) = '') then
     Result:= Result + (if Result = '' then '' else ', ') + INTERFACE_UNIT + PASCAL_EXT + ' (IMicObject must have WriteTo / ReadFrom)';
   if Result <> '' then
-    Result:= 'binary stream form, not checked: ' + Result + ' -- not in the folders of this run nor in the folder above one';
+    Result:= 'binary stream form, not checked: ' + Result + ' -- not in the folders of this run nor in the folder above one' +
+      (if Assigned(pResolver) then ', and the index has no file for it' else '; --db <project index> finds it wherever it is');
 end;
 
 function OrmStreamCallers(const pDir: string; const pTables, pPlanned: TArray<string>): TArray<string>;

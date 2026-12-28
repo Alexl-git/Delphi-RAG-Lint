@@ -201,7 +201,7 @@ begin
   var Source: string:= TPath.Combine(FWork, 'U.pas');
   TFile.WriteAllText(Source, (HEAD + pBody + '~end.~').Replace('~', #13#10), TEncoding.ASCII);
   var Found: TDLFindings:= TDLJson.Findings(TDLEngine.Run(['lint', Source, '--library-db', 'none', '--json', '--config',
-    TPath.Combine(FWork, 'lint.json'), '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
+    TPath.Combine(FWork, 'lint.json'), '--enable', pRule, '--rules-dir', TDLPaths.Repo('rules')], FWork).StdOut);
   Assert.IsTrue(Found.Parsed, 'lint gave no JSON');
   var Lines: TArray<string>:= nil;
   for var Item: TDLFinding in Found.Items do

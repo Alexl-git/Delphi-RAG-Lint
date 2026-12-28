@@ -421,7 +421,7 @@ An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRa
 
 The reader has to follow a test and an assignment to see that this is the smaller of two values. Min says it, and nobody can turn the operator around by mistake.
 
-Default: ON, hint. The code uses `System.Math`.
+Default: OFF, hint. The code uses `System.Math`.
 
 **Wrong**
 

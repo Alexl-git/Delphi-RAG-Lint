@@ -1,0 +1,29 @@
+unit uBindStamp;
+
+/// <summary>The routine a project names with --timestamp-bind: a time stamp without a value becomes NULL.</summary>
+
+interface
+
+uses
+  Data.SqlTimSt, FireDAC.Stan.Param;
+
+/// <summary>Sets a parameter to a time stamp, or to NULL when it has no value.</summary>
+/// <param name="pParam">Parameter of the save statement.</param>
+/// <param name="pValue">The value of the row.</param>
+procedure BindTimeStamp(const pParam: TFDParam; const pValue: TSQLTimeStamp);
+
+implementation
+
+uses
+  Data.DB;
+
+procedure BindTimeStamp(const pParam: TFDParam; const pValue: TSQLTimeStamp);
+begin
+  pParam.DataType:= ftTimeStamp;
+  if pValue.Year = 0 then
+    pParam.Clear
+  else
+    pParam.AsSQLTimeStamp:= pValue;
+end;
+
+end.

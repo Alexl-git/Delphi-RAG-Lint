@@ -5,8 +5,21 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.11.0 -- unreleased
 
-### Index
+### Read this first
 - **Every index is built again, once:** 2.11 binds more names than 2.10 and stores paths outside the code page of the machine correctly. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
+- **Ten rules of pure style are off by default:** `commented-out-code`, `trailing-whitespace`, `redundant-begin-end`, `collapsible-if`, `ifthen-to-if-expression`, `manual-min-max`, `field-name-prefix`, `identifier-case-mismatch`, `reserved-word-casing`, `dfm-default-component-name`. They made 41 % of all findings on four older code bases: 69,926 before, 41,334 after. 220 were read: all are true, none was worth a change in a program that runs. `explain <rule>` shows the figures.
+- **To have them back:** `--profile style` for one run, `"profile": "style"` in `drag-lint-lint.json` for every run and the editor, `--enable <rule>` or the list `"enabled"` for a single rule. What your project names under `"disabled"` stays off. `--fix` without a rule list no longer repairs these ten; add `--profile style` for that.
+- 875 rules in 23 categories, 484 on by default (2.10.0: 818 rules, 476 on). No rule was removed.
+- **The page Lint rules is one list with a search field** instead of more than 800 check boxes. See "Settings".
+- `identifier-case-mismatch` checks names from the index, beside locals and parameters, only when the run names it (`--rule`, `--enable`). The list `"enabled"` alone no longer starts this wider form.
+
+### Settings
+- **Lint rules:** all rules in one list with groups ("12 of 40 on"), big groups divided by subject, a box for a whole group, a search that filters while you type, and the text and example of the selected rule beside it. **Check all**, **Default only** and **Clear all** change only the rules you see during a search. **Only changed ones** shows what differs from the default; **Cancel** takes everything back.
+- The page is now in Tools > Options > Third Party > drag-lint and in the settings of DL Console, too. Before, only the tab Lint Options of the drag-lint panel had it.
+- Settings stay valid. A Save without a change does not write the file.
+- DL Console: the settings pages ask the engine given with `--engine`; before, the one from the settings of the plugin.
+
+### Index
 - More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
 - A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
 - `index --deep` does not read a unit again that was read with its bodies.
@@ -32,6 +45,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
 
+### Field repository and ORM generator
+- **Generated ORM units keep every value.** Borders of all numeric types, DECFLOAT, dates from year 1 to 9999, long texts and BLOBs survive save, stream and load; a value the column cannot hold is refused with the name of the column. Computed columns are not saved, tables without a key are inserted, keys can have any type.
+- **They have no lint finding** of any rule, on or off by default, except what the schema causes. With `--begin-end on` they are clean under all rules, without it under the default set. Hand code stays.
+- `gen-orm --db` checks the base units in any folder the index knows. The client registration unit has a name that compiles.
+
 ### Programs
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
@@ -45,7 +63,6 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Changed: `class not found` in convert-scaffold and proptree names the full names of the classes with that name.
 
 ## v2.10.0 -- 2026-12-28
-
 ### Read this first
 - **Every index is built again, once:** 2.10 reads more from the sources and binds more names than 2.9. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
 - **New ORM units have binary streams only**; `--stream-form both` writes the older form too. See "Field repository and ORM generator".

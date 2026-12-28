@@ -38,7 +38,7 @@ autotest__run_v152_PLUGUI	PlugUiCore in .dproj	TDLT4e9PluguiTest.TT4e9PluguiChec
 autotest__run_v152_PLUGUI	UsagesForm applies the IDE theme	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
 autotest__run_v152_PLUGUI	UsagesForm draws rows with themed colours	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
 autotest__run_v152_PLUGUI	custom draw has no bare system colours	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
-autotest__run_v152_PLUGUI	frame has clear button, timer, wait cursor	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
+autotest__run_v152_PLUGUI	frame has clear button, filters at once	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
 autotest__run_v152_PLUGUI	PlugUiHarness builds	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
 autotest__run_v152_PLUGUI	harness all pass	TDLT4e9PluguiTest.TT4e9PluguiCheck	exe	check-for-check
 autotest__run_v152_REPPROG	ReportProgressTests builds (dcc32)	TDLT4e9RepprogTest.TT4e9RepprogCheck	exe	check-for-check

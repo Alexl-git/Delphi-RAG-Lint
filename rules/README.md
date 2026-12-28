@@ -375,8 +375,8 @@ With no config, no baseline, and no `--fail-on`, every command behaves exactly a
 
 ## Naming conventions (v0.68-0.69)
 
-Nine config-driven naming rules (seven in v0.68, two in v0.69). All are `info` severity, enabled by
-default, and run on the `lint <file>` path. They read conventions from the `naming`
+Nine config-driven naming rules (seven in v0.68, two in v0.69). All are `info` severity; most are off by default
+(`drag-lint rules --category naming` shows the state), and they run on the `lint <file>` path. They read conventions from the `naming`
 block in `drag-lint-lint.json`; if no config file is present, built-in defaults apply.
 Built-in defaults follow common Delphi conventions; tune the `naming` block per project.
 
@@ -450,7 +450,7 @@ entirely by id, use the top-level `disabled` list:
 | `const-casing` | info | Declared constants and enum members must match one of the configured casing styles (default: `PascalCase` or `UPPER_CASE`). While `PascalCase` is allowed, two or more constants of a file that share a PascalCase prefix (`InspStatus_Done`, `InspStatus_Failed`) are an enum-style family and are not reported; a lone `Max_Items` is. |
 | `local-var-casing` | info | Local variable names must be PascalCase (configurable via `local_case`) and must not carry the field or param prefix (`FFoo`/`pFoo` as a local is a naming smell). |
 | `unit-name-matches-file` | info | The `unit X;` identifier must equal the file's base name (case-insensitive on Windows). One finding per unit. |
-| `reserved-word-casing` | info | Pascal reserved words / keywords must be written in lowercase (`begin`/`end`/`var`/...). **On by default** (`keyword_case: "lowercase"`); `True`/`False`/`nil` are convention-exempt. |
+| `reserved-word-casing` | info | Pascal reserved words / keywords must be written in lowercase (`begin`/`end`/`var`/...). **Off by default since 2.11** (`keyword_case: "lowercase"`); `True`/`False`/`nil` are convention-exempt. |
 | `hungarian-or-short-identifier` | info | Parameter and local-variable names must not be overly short (< `min_identifier_len`) or use a Hungarian type prefix (`lpszName`, `intCount`). **Off by default** (`short_identifier_check: false`); loop counters `i`/`j`/`k`/`n`/`x`/`y` exempt. FP-prone -- opt in per project. |
 
 ### False-positive hardening (naming rules)
@@ -615,7 +615,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `boolean-assign-if` | refactoring | info | ON | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
 | `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
-| `redundant-begin-end` | refactoring | hint | ON | `.scm` | begin..end around a single statement; the brackets can be removed. |
+| `redundant-begin-end` | refactoring | hint | OFF | `.scm` | begin..end around a single statement; the brackets can be removed. |
 | `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against four or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
 | `trivial-accessor` | refactoring | hint | ON | built-in | Accessor method only reads or writes a field |
 | `destructor-not-nil-safe` | resource-lifetime | warning | ON | built-in | Destructor dereferences a field that a raising constructor may have left nil |
@@ -635,4 +635,4 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `sql-select-star` | structure | info | OFF | `.scm` | SELECT * returns whatever columns the table has today -- name the columns you need. |
 | `write-only-property` | structure | hint | ON | built-in | Property has a write accessor but no read accessor |
 
-**Opposite style rules.** `missing-begin-end` (OFF) and `redundant-begin-end` (ON) ask for opposite spellings of a one-statement body; while `missing-begin-end` is enabled, `redundant-begin-end` stands down (since 2.1), so with every rule on the bracketed body is clean. `rules --json` reports it as `"yields_to": "missing-begin-end"` on `redundant-begin-end` (2.5). No other shipped pair excludes each other on one construct.
+**Opposite style rules.** `missing-begin-end` and `redundant-begin-end` (both OFF) ask for opposite spellings of a one-statement body; while `missing-begin-end` is enabled, `redundant-begin-end` stands down (since 2.1), so with every rule on the bracketed body is clean. `rules --json` reports it as `"yields_to": "missing-begin-end"` on `redundant-begin-end` (2.5). No other shipped pair excludes each other on one construct.

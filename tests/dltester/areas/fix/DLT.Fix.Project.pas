@@ -117,7 +117,7 @@ begin
   TDLWorkDir.CopyInto(TFX.Fixture('tests\autofix\fixtures\proj\unitb.pas'), FWork);
   for var F: string in [FA + '.bak', FB + '.bak'] do
     if TFile.Exists(F) then
-      TFile.Delete(F);  // dl:ok stat-gated-destructive@46de -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
+      TFile.Delete(F);  // REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   TFX.Index(FWork, FDb, FWork);  // the same index file every reset: 1.66 INPROC closes it after each in-process run
 end;
 

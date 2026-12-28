@@ -59,7 +59,7 @@ begin
     TDirectory.CreateDirectory(ExtractFilePath(pPath));
     TFile.WriteAllText(pPath, 'stub', TEncoding.ASCII);
   end
-  else if TFile.Exists(pPath) then TFile.Delete(pPath);  // dl:ok stat-gated-destructive@3383 -- test cleanup of its own temp file, a failed stat only leaves that temp file behind
+  else if TFile.Exists(pPath) then TFile.Delete(pPath);  // test cleanup of its own temp file, a failed stat only leaves that temp file behind
 end;
 
 /// <summary>Body-form default of the runner's Exe parameter ('' when the script has none).</summary>

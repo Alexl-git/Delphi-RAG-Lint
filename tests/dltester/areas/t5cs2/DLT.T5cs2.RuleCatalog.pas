@@ -193,7 +193,7 @@ begin
   // representative: naming + default-disabled
   Check('reserved-word-casing present', Find(Reg, 'reserved-word-casing', Info));
   Check('reserved-word-casing category naming', Info.Category = 'naming');
-  Check('reserved-word-casing default enabled', Info.DefaultEnabled);
+  Check('reserved-word-casing off by default', not Info.DefaultEnabled);
   Check('hungarian-or-short-identifier default DISABLED', Find(Reg, 'hungarian-or-short-identifier', Info) and (not Info.DefaultEnabled));
   Check('param-name-prefix default DISABLED (2.8: 29 of 34 right)', Find(Reg, 'param-name-prefix', Info) and (not Info.DefaultEnabled));
 
@@ -381,7 +381,7 @@ initialization
     'freeandnil-on-interface severity warning',
     'reserved-word-casing present',
     'reserved-word-casing category naming',
-    'reserved-word-casing default enabled',
+    'reserved-word-casing off by default',
     'hungarian-or-short-identifier default DISABLED',
     'param-name-prefix default DISABLED (2.8: 29 of 34 right)',
     'used-before-assignment is data-flow',
