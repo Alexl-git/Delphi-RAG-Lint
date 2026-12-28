@@ -135,11 +135,20 @@ var
   LRoutine: TPathRoutine;
 begin
   if IsReference(AProperty.TypeName) then Exit(True);
-  for var LUse: TMemberUse in FMembers.UsesOf(AProperty.ReadId) do
+  { a write through the property from outside is the setting itself; from inside the class it is a computed value }
+  var LByField: TArray<TMemberUse>:= FMembers.UsesOf(AProperty.ReadId);
+  var LUses: TArray<TMemberUse>:= LByField + FMembers.UsesOf(AProperty.Id);
+  for var I: Integer:= 0 to High(LUses) do
   begin
+    var LUse: TMemberUse:= LUses[I];
     if not LUse.IsWrite and (LUse.Mode <> 'readwrite') and (LUse.Mode <> 'var') then Continue;
     if (LUse.RoutineId = 0) or (LUse.RoutineId = AProperty.WriteId) then Continue;
-    if not FScope.Paths.Find(LUse.RoutineId, LRoutine) then Exit(True);
+    if not FScope.Paths.Find(LUse.RoutineId, LRoutine) then
+    begin
+      if I <= High(LByField) then Exit(True);
+      Continue;
+    end;
+    if (I > High(LByField)) and (LRoutine.OwnerId <> AProperty.ClassId) then Continue;
     var LName: string:= ShortNameOf(LRoutine);
     if IsCopyRoutine(LRoutine) or StartsText('Create', LName) then Continue;
     var LIsLoader: Boolean:= False;

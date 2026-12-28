@@ -18,6 +18,7 @@ type
     FUsed: Integer;
     FNote: string;
     FUnread: Integer;
+    FMeasured: Integer;
     FTag: Integer;
     FHost: TPreviewControl;
     FMenu: TPopupMenu;
@@ -38,6 +39,8 @@ type
     { references: the copy may stand on another form }
     property Host: TPreviewControl read FHost write FHost;
     property Menu: TPopupMenu read FMenu write FMenu;
+    { a state: Draw computes it, through the property }
+    property Measured: Integer read FMeasured write FMeasured;
     { nobody reads it }
     property Unread: Integer read FUnread write FUnread;
     property Tag: Integer read FTag write FTag;
@@ -95,6 +98,9 @@ end;
 procedure TFontData.Draw;
 begin
   FUsed := FUsed + FAngle;
+  Measured := FSize * 2;
+  if FMeasured > 9 then
+    FUsed := 0;
   if Assigned(FOnChange) then
     FOnChange(Self);
 end;
