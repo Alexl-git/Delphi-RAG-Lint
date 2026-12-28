@@ -92,10 +92,24 @@ const
   BIG_MARK = $FFFE;
   UTF8_MARK: array[0..2] of Byte = ($EF, $BB, $BF);
 
+{ A message about a damaged binary form holds bytes of that form. }
+function Printable(const pWhy: string): string;
+const
+  LONGEST = 200;
+  UNPRINTABLE = '?';
+begin
+  Result:= pWhy.Replace(#13, ' ').Replace(#10, ' ').Trim;
+  for var I:= 1 to Length(Result) do
+    if (Result[I] < ' ') or ((Result[I] >= #$7F) and (Result[I] <= #$9F)) or (Result[I] = #$FFFD) then
+      Result[I]:= UNPRINTABLE;
+  if Length(Result) > LONGEST then
+    Result:= Copy(Result, 1, LONGEST) + '...';
+end;
+
 class function TFormGap.Make(const pPath, pWhy: string; pPartly: Boolean): TFormGap;
 begin
   Result.Path:= pPath;
-  Result.Why:= pWhy.Replace(#13, ' ').Replace(#10, ' ').Trim;
+  Result.Why:= Printable(pWhy.Replace(' ' + pPath + ':', ':'));
   Result.Partly:= pPartly;
 end;
 

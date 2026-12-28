@@ -74,10 +74,16 @@ begin
   if not FileExists(EDGE) then
     Assert.Pass('SKIP: Edge is not installed');
   var Page:= TPath.Combine(FWork, pVerb + '.html');
-  var What:= if pVerb = 'font-report' then ['--root', TPath.Combine(FWork, PROJECT)]
-    else ['--db', TPath.Combine(FWork, PROJECT + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
-  What:= What + (if pVerb = 'form-check' then ['--html', Page] else ['--html', '--output', Page]);
-  var Ran:= TDLProcess.Run(TDLPaths.EngineExe, [pVerb] + What, FWork);
+  var What: TArray<string>;
+  if pVerb = 'font-report' then
+    What:= [pVerb, '--root', TPath.Combine(FWork, PROJECT)]
+  else
+    What:= [pVerb, '--db', TPath.Combine(FWork, PROJECT + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  if pVerb = 'form-check' then
+    What:= What + ['--html', Page]
+  else
+    What:= What + ['--html', '--output', Page];
+  var Ran:= TDLProcess.Run(TDLPaths.EngineExe, What, FWork);
   Assert.IsTrue(FileExists(Page), Ran.Both);
   var Text:= TFile.ReadAllText(Page, TEncoding.UTF8);
   Assert.Contains(Text, LONG_NAME);

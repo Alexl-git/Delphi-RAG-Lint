@@ -21,6 +21,7 @@ interface
 uses
   System.Generics.Collections,
   DRagLint.Core.Model,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.V151.Api,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Simulate;
@@ -28,6 +29,9 @@ uses
 const
   /// <summary>Rule id: a control reaches past the client area of its parent.</summary>
   RULE_OUTSIDE_PARENT = 'dfm-control-outside-parent';
+  /// <summary>Option of that rule: a button with this many pixels or fewer to the border of the window is reported too, where the frame of Windows took
+  /// the room.</summary>
+  OPTION_BORDER_DISTANCE = 'border_distance';
 
 type
   /// <summary>Entry points that TV151Dispatch calls.</summary>
@@ -59,7 +63,8 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.Visual.ClassFacts,
-  DRagLint.Visual.Model;
+  DRagLint.Visual.Model,
+  DRagLint.Visual.WindowSize;
 
 const
   CATEGORY_VISUAL = 'visual';
@@ -69,6 +74,8 @@ const
   DESIGN_SIZE = 'DesignSize';
   { a single column or row is the edge of a border }
   PIXELS_OUTSIDE = 2;
+  { fewer pixels to the border of the window look like a mistake }
+  BORDER_DISTANCE = 3;
   { a tab sheet whose size is assumed: the tabs stand at a side, or a value of the page control is not known }
   PAGE_DOUBT = 8;
   { the controls of a frame a message names }
@@ -101,6 +108,8 @@ type
     procedure CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
     function LostInFrame(const pForm: TVisualForm; const pObj: TVisualObject; const pOwn: TPoint): TPoint;
     procedure CheckFrame(const pForm: TVisualForm; const pFrame: TVisualObject);
+    procedure CheckWindow(const pForm: TVisualForm);
+    procedure CheckButton(const pForm: TVisualForm; const pWindow: TWindowSize; const pObj: TVisualObject);
   public
     constructor Create(const pRun: TVisualRun);
     destructor Destroy; override;
@@ -287,6 +296,11 @@ begin
 end;
 { ---------- the check ---------- }
 
+function NameOf(const pObj: TVisualObject): string;
+begin
+  Result:= Format('%s (%s)', [if pObj.Key <> '' then pObj.Key else if pObj.ObjName <> '' then pObj.ObjName else 'control', pObj.ClsName]);
+end;
+
 { The part of the control the user is to see. pWholeOnly: the text or the picture is not known, so only a control that lies wholly outside is sure. }
 function TOutsideCheck.SeenPart(const pForm: TVisualForm; const pObj: TVisualObject; out pWholeOnly: Boolean): TRect;
 begin
@@ -312,8 +326,56 @@ begin
       Result.Left:= Place.Bounds.Left;
 end;
 
+{ ---------- a window with less room than it was drawn with ---------- }
+
+{ What happens to a control past the border: the form shows scroll bars for one that stands on it and is not tied, when it scrolls. }
+function LossText(const pWindow: TWindowSize; const pObj: TVisualObject): string;
+begin
+  if (pObj.Parent.Parent <> nil) or (pObj.Anchors <> [anLeft, anTop]) or (pWindow.AutoScroll = vaNo) then
+    Exit('is cut off when the window opens');
+  Result:= if pWindow.AutoScroll = vaYes then 'makes the window open with scroll bars' else 'is cut off when the window opens, or an old Delphi shows scroll bars';
+end;
+
+procedure TOutsideCheck.CheckButton(const pForm: TVisualForm; const pWindow: TWindowSize; const pObj: TVisualObject);
+const
+  SIDES: array[TWindowSide] of string = ('right', 'bottom');
+begin
+  var Near:= StrToIntDef(FRun.Project.Cfg.RuleParam(RULE_OUTSIDE_PARENT, OPTION_BORDER_DISTANCE, ''), BORDER_DISTANCE);
+  var Cut: TArray<string>:= [];
+  var Close: TArray<string>:= [];
+  for var Side:= Low(TWindowSide) to High(TWindowSide) do
+  begin
+    var Free: Integer;
+    if not pWindow.RoomAt(pObj, Side, Free) then
+      Continue;
+    if Free < 0 then
+      Cut:= Cut + [Format('%d px past the %s edge', [-Free, SIDES[Side]])]
+    else if Free <= Near then
+      Close:= Close + [Format('%d px from the %s edge', [Free, SIDES[Side]])];
+  end;
+  if (Cut = nil) and (Close = nil) or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) or SizedByCode(pForm, pObj.Parent, True) or
+    SizedByCode(pForm, pObj.Parent, False) then
+    Exit;
+  var Lost:= pWindow.Lost;
+  AddFinding(pForm, pObj, Format('%s %s: %s of %s. The file stores the outer size, %d x %d px, of which Windows 10 and 11 leave %d x %d px inside: %s%d px less in width and %d px less in height ' +
+    'than %s. Store ClientWidth and ClientHeight with AutoScroll = False, or move the button.',
+    [NameOf(pObj), if Cut <> nil then LossText(pWindow, pObj) else 'is too close to the border when the window opens', string.Join(' and ', Cut + Close), NameOf(pObj.Parent),
+    pWindow.Outer.X, pWindow.Outer.Y, pWindow.Inside.X, pWindow.Inside.Y, if pWindow.DrawnStored then '' else 'up to ', Lost.X, Lost.Y, if pWindow.DrawnStored then 'the form was drawn with' else 'Windows XP left']));
+end;
+
+procedure TOutsideCheck.CheckWindow(const pForm: TVisualForm);
+begin
+  var Window:= TWindowSize.OfForm(pForm);
+  if not Window.Known then
+    Exit;
+  for var Obj in pForm.Objects do
+    if (Obj.Facts.Role = vrButton) and IsJudged(Obj) and PlacedHere(pForm, Obj) and not IsClosed(Obj.Parent) then
+      CheckButton(pForm, Window, Obj);
+end;
+
 procedure TOutsideCheck.CheckForm(const pForm: TVisualForm);
 begin
+  CheckWindow(pForm);
   for var Obj in pForm.Objects do
   begin
     if IsJudged(Obj) and CutsChildren(Obj.Parent) and PlacedHere(pForm, Obj) then
@@ -329,10 +391,6 @@ begin
   FFindings.Add(TVisualFinding.Make(RULE_OUTSIDE_PARENT, pForm, pObj, pText));
 end;
 
-function NameOf(const pObj: TVisualObject): string;
-begin
-  Result:= Format('%s (%s)', [if pObj.Key <> '' then pObj.Key else if pObj.ObjName <> '' then pObj.ObjName else 'control', pObj.ClsName]);
-end;
 
 procedure TOutsideCheck.CheckObject(const pForm: TVisualForm; const pObj: TVisualObject);
 var
@@ -499,8 +557,11 @@ end;
 
 class procedure TV300VisualOutsideRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
+  var Option:= Default(TRuleParam);
+  Option.Name:= OPTION_BORDER_DISTANCE;
+  Option.ParamType:= 'int';
   ADecls.Add(V151Rule(RULE_OUTSIDE_PARENT, CATEGORY_VISUAL, HINT, 'A control reaches past the edge of its parent, or lies wholly outside it, on a side where the ' +
-    'parent does not grow with the window, so the user never sees that part; lint-all only', True));
+    'parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only', True, [Option]));
 end;
 
 class function TV300VisualOutsideRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;

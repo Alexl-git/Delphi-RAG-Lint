@@ -134,6 +134,9 @@ type
     Known: Boolean;
     /// <summary>The ancestor the chain stops at; '' when Known.</summary>
     Missing: string;
+    /// <summary>For a descendant of TCustomTabControl: the class that gives its pages another place than the VCL does, with a TCMAdjustRect or an
+    /// AdjustClientRect of its own; '' when none does.</summary>
+    PagesPlacedBy: string;
     /// <summary>What the chain publishes, inherited properties included.</summary>
     PublishedProps: TArray<TDfmPublished>;
   end;
@@ -1353,6 +1356,8 @@ begin
 end;
 
 function TDfmClassChains.ChainOf(ANode: TClassNode): TDfmClassChain;
+const
+  TAB_ROOT = 'TCustomTabControl';
 begin
   if FChains.TryGetValue(ANode, Result) then Exit;
   Result:= Default(TDfmClassChain);
@@ -1361,6 +1366,8 @@ begin
   while Step <> nil do
   begin
     Result.Names:= Result.Names + [Step.Sym.Name];
+    if (Result.PagesPlacedBy = '') and not MatchText(TAB_ROOT, Result.Names) and ((Step.Names.IndexOf('TCMAdjustRect') >= 0) or (Step.Names.IndexOf('AdjustClientRect') >= 0)) then
+      Result.PagesPlacedBy:= Step.Sym.Name;
     if Step.Broken then Result.Missing:= Trim(Step.Sym.Heritage.Split([','])[0]);
     Step:= Step.Parent;
   end;

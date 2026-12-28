@@ -37,6 +37,24 @@ type
     [Test] procedure FrameOfAnotherSize;
     /// <summary>The page of a page control that fills a larger heir.</summary>
     [Test] procedure PageOfAnHeir;
+    /// <summary>Which font a DevExpress control takes: its own, else that of its style controller, else that of the default one, else that of the parent.</summary>
+    /// <param name="pCase">The case; 'default' at the start: the program has a TcxDefaultEditStyleController with Arial.</param>
+    /// <param name="pLines">What the control stores, ';' between the lines.</param>
+    /// <param name="pFont">The font the real control had.</param>
+    /// <param name="pHeight">Its height.</param>
+    /// <param name="pParent">The font height of the form, Tahoma.</param>
+    [TestCase('Parent', 'plain|TabOrder = 0|Tahoma|-16|-16', '|')]
+    [TestCase('Own', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-16', '|')]
+    [TestCase('OwnAndController', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New'';Style.StyleController = WithFont|Courier New|-24|-16', '|')]
+    [TestCase('Controller', 'controller|Style.StyleController = WithFont|Verdana|-19|-16', '|')]
+    [TestCase('ControllerWithoutFont', 'controller|Style.StyleController = NoFont|Tahoma|-16|-16', '|')]
+    [TestCase('Default', 'default|TabOrder = 0|Arial|-16|-11', '|')]
+    [TestCase('DefaultAndOwn', 'default|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-11', '|')]
+    [TestCase('DefaultAndController', 'default|Style.StyleController = WithFont|Verdana|-19|-11', '|')]
+    [TestCase('DefaultAndEmptyController', 'default|Style.StyleController = NoFont|Arial|-16|-11', '|')]
+    [TestCase('DefaultWithoutParentFont', 'default|ParentFont = False|Arial|-16|-11', '|')]
+    [TestCase('NoParentFont', 'none|ParentFont = False|Segoe UI|-12|-16', '|')]
+    procedure FontOfADevExpressControl(const pCase, pLines, pFont: string; pHeight, pParent: Integer);
   end;
 
 implementation
@@ -229,30 +247,6 @@ begin
 end;
 
 { ---------- docking ---------- }
->>>><<<<
-    [Test] procedure PageOfAnHeir;
-  end;
-====
-    [Test] procedure PageOfAnHeir;
-    /// <summary>Which font a DevExpress control takes: its own, else that of its style controller, else that of the default one, else that of the parent.</summary>
-    /// <param name="pCase">The case; 'default' at the start: the program has a TcxDefaultEditStyleController with Arial.</param>
-    /// <param name="pLines">What the control stores, ';' between the lines.</param>
-    /// <param name="pFont">The font the real control had.</param>
-    /// <param name="pHeight">Its height.</param>
-    /// <param name="pParent">The font height of the form, Tahoma.</param>
-    [TestCase('Parent', 'plain|TabOrder = 0|Tahoma|-16|-16', '|')]
-    [TestCase('Own', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-16', '|')]
-    [TestCase('OwnAndController', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New'';Style.StyleController = WithFont|Courier New|-24|-16', '|')]
-    [TestCase('Controller', 'controller|Style.StyleController = WithFont|Verdana|-19|-16', '|')]
-    [TestCase('ControllerWithoutFont', 'controller|Style.StyleController = NoFont|Tahoma|-16|-16', '|')]
-    [TestCase('Default', 'default|TabOrder = 0|Arial|-16|-11', '|')]
-    [TestCase('DefaultAndOwn', 'default|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-11', '|')]
-    [TestCase('DefaultAndController', 'default|Style.StyleController = WithFont|Verdana|-19|-11', '|')]
-    [TestCase('DefaultAndEmptyController', 'default|Style.StyleController = NoFont|Arial|-16|-11', '|')]
-    [TestCase('DefaultWithoutParentFont', 'default|ParentFont = False|Arial|-16|-11', '|')]
-    [TestCase('NoParentFont', 'none|ParentFont = False|Segoe UI|-12|-16', '|')]
-    procedure FontOfADevExpressControl(const pCase, pLines, pFont: string; pHeight, pParent: Integer);
-  end;
 
 function TDLTV311LayoutTest.MergedForm(const pFile: string): TVisualForm;
 begin

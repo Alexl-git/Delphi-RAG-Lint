@@ -337,7 +337,7 @@ begin
         Result.TextPadding:= Row.TextPadding;
         Result.TextPaddingKnown:= True;
       end;
-      if Row.HasClientInset and not Result.ClientInsetKnown then
+      if Row.HasClientInset and not Result.ClientInsetKnown and (pChain.PagesPlacedBy = '') then
       begin
         Result.ClientInset:= Row.ClientInset;
         Result.ClientInsetKnown:= True;

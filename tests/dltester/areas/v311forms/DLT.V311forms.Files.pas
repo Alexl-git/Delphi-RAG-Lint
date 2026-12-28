@@ -64,6 +64,9 @@ type
     [Test] procedure RealignWritesOnlyWholeForms;
     /// <summary>A UTF-16 form that names the font is refused with that reason, once.</summary>
     [Test] procedure FontReplaceRefusesUtf16;
+    /// <summary>A page control that gives its pages another place than the VCL does, as TJvPageControl without tabs: nothing is said about what lies
+    /// below its page. A descendant that does not is judged as the page control of the VCL.</summary>
+    [Test] procedure OwnPlaceOfPages;
     /// <summary>Text, JSON and page of form-realign say which rules are counted: Form Check has more.</summary>
     [Test] procedure RealignSaysWhatItCounts;
   end;
@@ -328,24 +331,38 @@ begin
   Assert.AreNotEqual(Before[2], BytesOf('Whole'), 'Whole');
 end;
 
+procedure TDLTV311FilesTest.OwnPlaceOfPages;
+const
+  OWN_PAGES = 'pages';
+  CODE = 'unit uPages;'#13#10'interface'#13#10'uses System.Classes, Vcl.Controls, Vcl.Forms, Vcl.ComCtrls, Vcl.StdCtrls;'#13#10'type'#13#10 +
+    '  TTrimPages = class(TPageControl)'#13#10'  private'#13#10'    procedure TCMAdjustRect(var Msg: Integer); message 4904;'#13#10'  end;'#13#10 +
+    '  TPlainPages = class(TPageControl)'#13#10'  end;'#13#10'  TPagesForm = class(TForm)'#13#10'  end;'#13#10'implementation'#13#10 +
+    'procedure TTrimPages.TCMAdjustRect(var Msg: Integer);'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
+  PAGES = '  object %0:s: T%0:s'#13#10'    Left = 0'#13#10'    Top = %1:d'#13#10'    Width = 300'#13#10'    Height = 100'#13#10'    object Page%0:s: TTabSheet'#13#10 +
+    '      object Low%0:s: TButton'#13#10'        Left = 8'#13#10'        Top = 60'#13#10'        Width = 75'#13#10'        Height = 25'#13#10'      end'#13#10'    end'#13#10'  end'#13#10;
+begin
+  var Folder:= TPath.Combine(FWork, OWN_PAGES);
+  TDirectory.CreateDirectory(Folder);
+  TFile.WriteAllText(TPath.Combine(Folder, 'uPages.pas'), CODE);
+  TFile.WriteAllText(TPath.Combine(Folder, 'uPages.dfm'), 'object PagesForm: TPagesForm'#13#10'  ClientHeight = 300'#13#10'  ClientWidth = 400'#13#10'  Font.Height = -11'#13#10 +
+    '  Font.Name = ''Tahoma'''#13#10'  PixelsPerInch = 96'#13#10 + Format(PAGES, ['TrimPages', 0]) + Format(PAGES, ['PlainPages', 120]) + 'end'#13#10);
+  Index(OWN_PAGES);
+  var Said:= Run(Arguments('form-check', OWN_PAGES) + ['--json'], 0);
+  Assert.Contains(Said, 'LowPlainPages');
+  Assert.DoesNotContain(Said, 'LowTrimPages');
+end;
+
 procedure TDLTV311FilesTest.RealignSaysWhatItCounts;
 begin
   for var Form in TArray<string>.Create('', '--json', '--html') do
   begin
-    var Said:= Run(Arguments('form-realign', SOUND) + (if Form = '' then [] else [Form]), 0);
+    var Said:= Run(Arguments('form-realign', SOUND) + Form.Split([' '], TStringSplitOptions.ExcludeEmpty), 0);
     for var Rule in TArray<string>.Create('dfm-text-cut', 'dfm-caption-cut', 'dfm-label-overlap') do
       Assert.Contains(Said, Rule, Form);
   end;
 end;
 
 procedure TDLTV311FilesTest.FontReplaceRefusesUtf16;
->>>>@@FILE docs\wiki\form-realign.md
-<<<<
-- `dfm-label-overlap`: a label whose text runs under the field beside it.
-====
-- `dfm-label-overlap`: a label whose text runs under the field beside it.
-
-The numbers of a report count these three rules. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
 begin
   var Said:= Run(['font-replace', '--root', TPath.Combine(FWork, SOUND), '--from', 'Tahoma', '--to', 'Arial', '--json'], 2);
   { once in the answer, once on stderr }

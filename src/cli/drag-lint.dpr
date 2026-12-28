@@ -679,6 +679,7 @@ uses
   DRagLint.Visual.Model in '..\visual\DRagLint.Visual.Model.pas',
   DRagLint.Visual.Text in '..\visual\DRagLint.Visual.Text.pas',
   DRagLint.Visual.TextPlace in '..\visual\DRagLint.Visual.TextPlace.pas',
+  DRagLint.Visual.WindowSize in '..\visual\DRagLint.Visual.WindowSize.pas',
   DRagLint.Visual.ClassFacts in '..\visual\DRagLint.Visual.ClassFacts.pas',
   DRagLint.Visual.Merge in '..\visual\DRagLint.Visual.Merge.pas',
   DRagLint.Visual.Simulate in '..\visual\DRagLint.Visual.Simulate.pas',

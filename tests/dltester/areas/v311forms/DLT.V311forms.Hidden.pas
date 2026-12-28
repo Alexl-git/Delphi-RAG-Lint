@@ -124,8 +124,10 @@ const
   FORM = 'object MainForm: TMainForm' + CRLF + '  object Gauge: TGauge' + CRLF + '    Tempo = 3' + CRLF + '    Pace = 4' + CRLF + '  end' + CRLF + 'end' + CRLF;
 begin
   ForceDirectories(FWork.P('form'));
-  for var Item: TArray<string> in TArray<TArray<string>>.Create(['Parts.pas', PARTS], ['Other.pas', OTHER], ['Main.pas', MAIN], ['Main.dfm', FORM]) do
-    TFile.WriteAllText(FWork.P('form\' + Item[0]), Item[1]);
+  TFile.WriteAllText(FWork.P('form\Parts.pas'), PARTS);
+  TFile.WriteAllText(FWork.P('form\Other.pas'), OTHER);
+  TFile.WriteAllText(FWork.P('form\Main.pas'), MAIN);
+  TFile.WriteAllText(FWork.P('form\Main.dfm'), FORM);
   FWork.Run(['index', FWork.P('form'), '--db', FWork.P('form.sqlite'), '--library-db', FWork.P(LIBRARY_DB)]);
   var Said: string:= FWork.Run(['lint-all', '--db', FWork.P('form.sqlite'), '--library-db', FWork.P(LIBRARY_DB), '--rule', RULE, '--json']).Out;
   Assert.IsTrue(Said.Contains('Pace'), 'Pace is a property of the hidden class only: ' + Said);

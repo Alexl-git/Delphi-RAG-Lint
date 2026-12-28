@@ -17,6 +17,8 @@ drag-lint form-realign --project App.dproj --preview-json                    the
 - `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.
 - `dfm-label-overlap`: a label whose text runs under the field beside it.
 
+The numbers of a report count these three rules. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
+
 ## How it makes room
 
 It takes the first step that is enough:

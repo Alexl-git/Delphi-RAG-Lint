@@ -1611,6 +1611,7 @@ uses
   DLT.V311forms.Layout in 'areas\v311forms\DLT.V311forms.Layout.pas',
   DLT.V311forms.Hidden in 'areas\v311forms\DLT.V311forms.Hidden.pas',
   DLT.V311forms.Scale in 'areas\v311forms\DLT.V311forms.Scale.pas',
+  DLT.V311forms.Window in 'areas\v311forms\DLT.V311forms.Window.pas',
   DLT.Area.V311forms in 'areas\v311forms\DLT.Area.V311forms.pas',
   DLT.V300formv16.Pages in 'areas\v300formv16\DLT.V300formv16.Pages.pas',
   DLT.Area.V300formv16 in 'areas\v300formv16\DLT.Area.V300formv16.pas',
