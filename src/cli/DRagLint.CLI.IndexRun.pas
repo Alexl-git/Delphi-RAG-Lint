@@ -2034,7 +2034,7 @@ begin
   pLines:= nil;
 end;
 
-function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@3a74, too-many-parameters@5cab, boolean-flag-parameter@3261 -- SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
+function BuildPlanItemInScope(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;  // dl:ok cognitive-complexity@18d5, cyclomatic-complexity@7ca5, method-too-long@f5c5, too-many-parameters@5cab, boolean-flag-parameter@3261 -- D5PATH312: a few lines more for the missing units, the reason stands SELFLZ29: grown to method-too-long 656, the reason stands W33 (re-read after its edit, the reason stands) LZ23-1: pre-existing size of the section builder; the lane only renamed it to BuildPlanItemInScope (signature line); splitting it is a behaviour-risk refactor outside a lint tail SELFLZ26: the value of the index option --preprocess, handed through by the one caller INT27: larger by the 2.7 index lanes, same reason
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
   ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
