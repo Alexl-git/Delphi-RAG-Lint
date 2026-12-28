@@ -87,10 +87,25 @@ uses
 const
   AREA = 'v311uirules';
   FIXTURE = 'tests\lint-project\uiguide';
-  // positive-control: dfm-dialog-no-escape dfm-dialog-no-default dfm-default-twice dfm-destructive-default dfm-button-order dfm-button-heights
-  // positive-control: dfm-icon-button-no-hint dfm-input-no-label dfm-access-key-missing dfm-shortcut-ctrl-alt dfm-submenu-ellipsis
-  // positive-control: dfm-radio-none-selected dfm-target-too-small dfm-font-too-small dfm-tabstop-off devexpress-with-vcl-style
-  // positive-control: msg-question-buttons msg-ok-cancel-question msg-destructive-default
+  // positive-control: dfm-dialog-no-escape
+  // positive-control: dfm-dialog-no-default
+  // positive-control: dfm-default-twice
+  // positive-control: dfm-destructive-default
+  // positive-control: dfm-button-order
+  // positive-control: dfm-button-heights
+  // positive-control: dfm-icon-button-no-hint
+  // positive-control: dfm-input-no-label
+  // positive-control: dfm-access-key-missing
+  // positive-control: dfm-shortcut-ctrl-alt
+  // positive-control: dfm-submenu-ellipsis
+  // positive-control: dfm-radio-none-selected
+  // positive-control: dfm-target-too-small
+  // positive-control: dfm-font-too-small
+  // positive-control: dfm-tabstop-off
+  // positive-control: devexpress-with-vcl-style
+  // positive-control: msg-question-buttons
+  // positive-control: msg-ok-cancel-question
+  // positive-control: msg-destructive-default
   RULES_ON: array[0..5] of string = ('dfm-dialog-no-escape', 'dfm-dialog-no-default', 'dfm-icon-button-no-hint', 'dfm-access-key-missing',
     'msg-ok-cancel-question', 'msg-destructive-default');
   RULES_OFF: array[0..12] of string = ('dfm-default-twice', 'dfm-destructive-default', 'dfm-button-order', 'dfm-button-heights', 'dfm-input-no-label',

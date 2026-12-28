@@ -5,6 +5,22 @@ unit DLT.V311uifaults.Rules;
 /// <remarks>In a form file a control whose name starts with Hit takes part in a finding, one that starts with Ok must not. In a unit the line
 /// of a finding ends in a comment `hit rule`. Category v311uifaults.</remarks>
 
+// positive-control: dfm-button-wrong-result
+// positive-control: dfm-control-never-on
+// positive-control: dfm-default-caption
+// positive-control: dfm-command-text-twice
+// positive-control: dfm-resize-leaves-empty
+// positive-control: dfm-form-off-screen
+// positive-control: dfm-form-not-scaled
+// positive-control: input-text-not-checked
+// positive-control: item-index-not-checked
+// positive-control: ampersand-in-caption
+// positive-control: date-order-fixed-on-screen
+// positive-control: message-box-in-loop
+// positive-control: modal-form-not-freed
+// positive-control: modal-result-ignored
+// positive-control: command-does-nothing
+
 interface
 
 uses
