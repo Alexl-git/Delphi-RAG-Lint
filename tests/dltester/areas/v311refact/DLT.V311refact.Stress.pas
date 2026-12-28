@@ -48,6 +48,24 @@ type
     [Test] procedure RenameLocal_TakesEveryConditionalBranch;
     /// <summary>A selection with the `begin` or the `end` of the block is no list of statements.</summary>
     [Test] procedure Extract_RefusesTheBeginOfTheBlock;
+    /// <summary>One half of a conditional is no selection.</summary>
+    [Test] procedure Extract_RefusesHalfOfAConditional;
+    /// <summary>A `const` parameter and a loop variable that a call gets are no results of the selection.</summary>
+    /// <param name="pStatement">The statement.</param>
+    /// <param name="pExpected">The call that replaces it.</param>
+    [Test]
+    [TestCase('a const parameter', 'Log(Text);|  Taken(Text);~', '|')]
+    [TestCase('raise with an object', 'raise EAbort.Create(''x'');|  Taken;~', '|')]
+    [TestCase('a loop variable', 'Log(IntToStr(I));|    Taken(I);~', '|')]
+    procedure Extract_CallChangesNoFixedVariable(const pStatement, pExpected: string);
+    /// <summary>`inherited` and a constructor call on the object itself mean something else in a new method.</summary>
+    /// <param name="pStatement">The statement.</param>
+    /// <param name="pReason">Words of the answer.</param>
+    [Test]
+    [TestCase('inherited', '  inherited;|calls inherited', '|')]
+    [TestCase('raise', '    raise;|exception handler', '|')]
+    [TestCase('a constructor', '  Create;|only a constructor can do', '|')]
+    procedure Extract_RefusesCallsOfThePlace(const pStatement, pReason: string);
     /// <summary>The Result of the new function is the Result of the old one.</summary>
     [Test] procedure Extract_ResultStaysResult;
     /// <summary>A type without a name cannot be the type of a parameter.</summary>
@@ -121,6 +139,7 @@ const
 
 procedure TDLV311StressTest.Setup;
 begin
+  FFile:= '';
   FWork:= TDLWorkDir.New(AREA);
   FUngated:= GetEnvironmentVariable(UNGATED);
   SetEnvironmentVariable(UNGATED, '1');
@@ -174,7 +193,7 @@ procedure TDLV311StressTest.Extract(const pFrom, pTo: string; pExitCode: Integer
   end;
 
 begin
-  Put('Cuts', EXTRACT_SOURCE);
+  if FFile = '' then Put('Cuts', EXTRACT_SOURCE);
   Apply(['extract-method', '--in', FFile, '--from-line', LineOf(pFrom), '--to-line', LineOf(pTo), '--name', 'Taken', '--apply', '--no-compile-gate'], pExitCode, pExpected);
 end;
 
@@ -218,6 +237,27 @@ procedure TDLV311StressTest.Extract_RefusesTheBeginOfTheBlock;
 begin
   Put('Starts', 'unit Starts;~interface~implementation~procedure Go;~begin~  Beep;~  Beep;~end;~procedure Beep;~begin~end;~end.~');
   Apply(['extract-method', '--in', FFile, '--from-line', '5', '--to-line', '6', '--name', 'Taken', '--apply', '--no-compile-gate'], EXIT_REFUSED, 'whole statements');
+end;
+
+procedure TDLV311StressTest.Extract_RefusesHalfOfAConditional;
+begin
+  Put('Halves', 'unit Halves;~interface~implementation~procedure Go;~begin~  Beep;~  {$IFDEF ONE}~  Beep;~  {$ENDIF}~  Beep;~end;~end.~');
+  Apply(['extract-method', '--in', FFile, '--from-line', '6', '--to-line', '8', '--name', 'Taken', '--apply', '--no-compile-gate'], EXIT_REFUSED, 'conditional');
+end;
+
+procedure TDLV311StressTest.Extract_CallChangesNoFixedVariable(const pStatement, pExpected: string);
+begin
+  Put('Fixed', 'unit Fixed;~interface~implementation~uses System.SysUtils;~procedure Log(const S: string);~begin~end;~procedure Go(const Text: string);~var~  I: Integer;~begin~  Log(Text);~' +
+    '  Log(Text + ''2'');~  for I:= 1 to 3 do~  begin~    Log(IntToStr(I));~    Log(IntToStr(I + 1));~  end;~  raise EAbort.Create(''x'');~end;~end.~');
+  Extract(pStatement, pStatement, 0, pExpected);
+end;
+
+procedure TDLV311StressTest.Extract_RefusesCallsOfThePlace(const pStatement, pReason: string);
+begin
+  Put('Ctors', 'unit Ctors;~interface~type~  TCtors = class~  private~    FLevel: Integer;~  public~    constructor Create; overload;~    constructor Create(Level: Integer); overload;~    destructor Destroy; override;~' +
+    '  end;~implementation~constructor TCtors.Create;~begin~  FLevel:= 1;~end;~constructor TCtors.Create(Level: Integer);~begin~  Create;~  FLevel:= Level;~end;~' +
+    'destructor TCtors.Destroy;~begin~  try~    FLevel:= 0;~  except~    FLevel:= 1;~    raise;~  end;~  inherited;~end;~end.~');
+  Extract(pStatement, pStatement, EXIT_REFUSED, pReason);
 end;
 
 procedure TDLV311StressTest.Extract_ResultStaysResult;

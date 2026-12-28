@@ -299,11 +299,14 @@ uses
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
   System.RegularExpressions,
+  System.Classes,
+  System.StrUtils,
   System.IOUtils
   ;
 
 const
   RESULT_NAME = 'Result';
+  CComment = 'comment';
 
 { ---------------------------------------------------------------------------
   Helpers
@@ -771,13 +774,11 @@ begin
   for I:= 0 to TargetList.NamedChildCount - 1 do
   begin
     Ch:= TargetList.NamedChild(I);
-    if (FirstIdx < 0) and (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then
+    { a comment is a child too, and the statement beside it is the one that counts }
+    if ((FirstIdx < 0) or (TargetList.NamedChild(FirstIdx).NodeType = CComment)) and (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then
       FirstIdx:= I;
-    if (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then
-    begin
+    if ((LastIdx < 0) or (TargetList.NamedChild(LastIdx).NodeType = CComment)) and (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then
       LastIdx:= I;
-      Break;
-    end;
   end;
 
   if (FirstIdx < 0) or (LastIdx < 0) then
@@ -804,6 +805,7 @@ begin
   for I:= 0 to TargetList.NamedChildCount - 1 do
   begin
     Ch:= TargetList.NamedChild(I);
+    if Ch.NodeType = CComment then Continue;
     if (NLine(Ch) <= FromLine) and (NEndLine(Ch) >= FromLine) then Inc(CountFrom);
     if (NLine(Ch) <= ToLine) and (NEndLine(Ch) >= ToLine) then Inc(CountTo);
   end;
@@ -985,6 +987,19 @@ begin
   end;
 end;
 
+/// <summary>The control variables, in small letters, of the `for` loops around the run.</summary>
+procedure CollectLoopVars(const ANode: TTSNode; const ASel: TExtractSelection; const ASrc: TBytes; AVarNames: TStringList);
+begin
+  if ANode.IsNull or (NLine(ANode) > ASel.StartLine) or (NEndLine(ANode) < ASel.EndLine) then Exit;
+  if (ANode.NodeType = 'for') or (ANode.NodeType = 'foreach') then
+  begin
+    var Head: TTSNode:= ANode.ChildByField(if ANode.NodeType = 'for' then 'start' else 'iterator');
+    var Name: TMatch:= TNameRegEx.Match(NStr(Head, ASrc), '^\s*(?:var\s+)?&?(\w+)', [roIgnoreCase]);
+    if Name.Success then AVarNames.Add(LowerCase(Name.Groups[1].Value));
+  end;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectLoopVars(ANode.NamedChild(I), ASel, ASrc, AVarNames);
+end;
+
 /// <summary>Whether the run stands inside ANode, an `if` or a loop around it: a probe of the whole statement would read the run too.</summary>
 function HoldsRun(const ANode: TTSNode; const ASel: TExtractSelection): Boolean;
 begin
@@ -1073,6 +1088,7 @@ var
   CutCompound: Boolean;
   I, Idx: Integer;
   Defs, Inputs, Internals, Outputs: TList<Integer>;
+  LoopVars: TStringList;
   MustDef: TArray<Boolean>;
   LiveOut: TArray<Boolean>;
   V: TRoutineVar;
@@ -1100,6 +1116,7 @@ var
       begin
         Ix:= LItem;  // dl:ok index-possibly-out-of-range@b5d6 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: Ix is a routine-variable index returned by CollectReadsAndCallDefs and AMust is the MustDef array sized to the same variable table (SetLength(MustDef, AVars.Count)), so every Ix is in range
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
+        if (AVars.Get(Ix).Kind = vkParamConst) or LoopVars.Contains(AVars.Get(Ix).Name) then Continue; { the compiler lets no call change these }
         if Defs.IndexOf(Ix) < 0 then Defs.Add(Ix);
         AMust[Ix]:= True;
       end;
@@ -1319,7 +1336,9 @@ begin
   Inputs:= TList<Integer>.Create;
   Internals:= TList<Integer>.Create;
   Outputs:= TList<Integer>.Create;
+  LoopVars:= TStringList.Create;
   try
+    CollectLoopVars(RoutineBodyList(ASel.Proc), ASel, ASrc, LoopVars);
     SetLength(MustDef, AVars.Count);
     for I:= 0 to AVars.Count - 1 do MustDef[I]:= False;
 
@@ -1401,6 +1420,7 @@ begin
     Inputs.Free;
     Internals.Free;
     Outputs.Free;
+    LoopVars.Free;
   end;
 end;
 
@@ -1798,6 +1818,30 @@ begin
   for var I: Integer:= 0 to Last do CollectNames(ANode.NamedChild(I), ASrc, AFromByte, AToByte, ANames);
 end;
 
+/// <summary>Whether the bytes AFromByte..AToByte hold an `inherited`.</summary>
+function HoldsInherited(const ANode: TTSNode; AFromByte, AToByte: Integer): Boolean;
+begin
+  if ANode.IsNull or (Integer(ANode.EndByte) <= AFromByte) or (Integer(ANode.StartByte) >= AToByte) then Exit(False);
+  if (ANode.NodeType = 'kInherited') or ((ANode.NodeType = 'inherited') and (Integer(ANode.StartByte) >= AFromByte)) then Exit(True);
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do
+    if HoldsInherited(ANode.Child(I), AFromByte, AToByte) then Exit(True);
+  Result:= False;
+end;
+
+/// <summary>Whether the bytes AFromByte..AToByte hold a `raise;` whose exception handler stands outside them.</summary>
+function HoldsBareRaise(const ANode: TTSNode; AFromByte, AToByte: Integer): Boolean;
+begin
+  if ANode.IsNull or (Integer(ANode.EndByte) <= AFromByte) or (Integer(ANode.StartByte) >= AToByte) then Exit(False);
+  var Whole: Boolean:= Integer(ANode.StartByte) >= AFromByte;
+  if Whole and (ANode.NodeType = 'raise') then Exit(ANode.NamedChildCount <= 1); { the word itself is a child }
+  var HasHandler: Boolean:= False;
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do HasHandler:= HasHandler or (Whole and (ANode.Child(I).NodeType = 'kExcept'));
+  if HasHandler then Exit(False);
+  for var I: Integer:= 0 to ANode.ChildCount - 1 do
+    if HoldsBareRaise(ANode.Child(I), AFromByte, AToByte) then Exit(True);
+  Result:= False;
+end;
+
 /// <summary>The names of the constants, types and routines that AProc declares for itself.</summary>
 procedure CollectOwnNames(const AProc: TTSNode; const ASrc: TBytes; ANames: TDictionary<string, Boolean>);
 begin
@@ -1843,8 +1887,23 @@ begin
     DIRECTIVE + '\s*static\b', [roIgnoreCase]);
 end;
 
+/// <summary>Whether the text opens a conditional that it does not close, or has a branch of one that is open above it.</summary>
+function CutsConditional(const AText: string): Boolean;
+begin
+  var Depth: Integer:= 0;
+  for var Hit: TMatch in TNameRegEx.Matches(AText, '(?:\{|\(\*)\$(IF|IFDEF|IFNDEF|IFOPT|ELSE|ELSEIF|ENDIF|IFEND)\b', [roIgnoreCase]) do
+    if MatchText(Hit.Groups[1].Value, ['ENDIF', 'IFEND']) then
+    begin
+      Dec(Depth);
+      if Depth < 0 then Exit(True);
+    end
+    else if not StartsText('ELSE', Hit.Groups[1].Value) then Inc(Depth)
+    else if Depth = 0 then Exit(True);
+  Result:= Depth <> 0;
+end;
+
 /// <summary>What of the enclosing routine the selection needs and a new routine cannot have; '' when nothing.</summary>
-function RoutineScopeFault(const ASel: TExtractSelection; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@0000 -- guard clauses, each refusal exits with its own text
+function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@0000 -- guard clauses, each refusal exits with its own text
 const
   NO_NAME = '^\s*(?:packed\b|array\s*(?:\[|of\b)|set\s+of\b|record\b|class\b|file\b|reference\s+to\b|procedure\b|function\b|\^|\(|string\s*\[|[^<(]*\.\.)';
   OPEN_ARRAY = '^\s*array\s+of\b';
@@ -1854,6 +1913,8 @@ begin
     Exit('the routine has type parameters of its own, and a new routine would not know them');
   var FirstByte: Integer:= ByteOfLineStart(ASrc, ASel.StartLine);
   var LastByte: Integer:= ByteOfLineEnd(ASrc, ASel.EndLine);
+  if CutsConditional(TEncoding.UTF8.GetString(ASrc, FirstByte, LastByte - FirstByte)) then
+    Exit('the selection has one part of a conditional ({$IFDEF} .. {$ENDIF}) and not the other');
   var Values: TArray<Integer>:= ACV.Inputs;
   if ACV.OutputIdx >= 0 then Values:= Values + [ACV.OutputIdx];
   for var Idx: Integer in Values do
@@ -1871,6 +1932,14 @@ begin
   var Inlines: TList<TPair<string, Integer>>:= TList<TPair<string, Integer>>.Create;
   try
     CollectNames(ASel.Proc, ASrc, FirstByte, LastByte, Used);
+    if HoldsBareRaise(ASel.Proc, FirstByte, LastByte) then
+      Exit('the selection has a "raise;" of the exception handler around it');
+    if HoldsInherited(ASel.Proc, FirstByte, LastByte) then
+      Exit('the selection calls inherited, and in a new method that is another call');
+    if NStr(ASel.Proc.ChildByField('header'), ASrc).TrimLeft.StartsWith('constructor', True) then
+      for var Hit: TMatch in TNameRegEx.Matches(NStr(ADeclClass, ASrc) + ' constructor Create', '\bconstructor\s+(\w+)', [roIgnoreCase]) do
+        if Used.ContainsKey(LowerCase(Hit.Groups[1].Value)) then
+          Exit(Format('the selection calls the constructor %s on the object itself, which only a constructor can do', [Hit.Groups[1].Value]));
     for var Idx: Integer in Values + ACV.Internals do
       for var Word: TMatch in TNameRegEx.Matches(AVars.Get(Idx).TypeText, '\w+', []) do Used.AddOrSetValue(LowerCase(Word.Value), True);
     CollectOwnNames(ASel.Proc, ASrc, Own);
@@ -2009,7 +2078,7 @@ begin
 
     var FirstByte: Integer:= ByteOfLineStart(Src, Sel.StartLine);
     var LastByte: Integer:= ByteOfLineEnd(Src, Sel.EndLine);
-    ARefuse:= RoutineScopeFault(Sel, Vars, CV, Src);
+    ARefuse:= RoutineScopeFault(Sel, DeclClass, Vars, CV, Src);
     if ARefuse <> '' then Exit;
     var ClassWord: string:= '';
     var StaticWord: string:= '';
