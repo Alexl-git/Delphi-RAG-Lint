@@ -29,6 +29,8 @@ type
     /// <summary>Indexes the project by this project file, with the compiler Delphi 5 when pOld.</summary>
     procedure IndexProject(const pProject: string; pOld: Boolean = True);
     function Run(const pArgs: TArray<string>): string;
+    /// <summary>One library, of a Delphi with unit scopes, for both platforms.</summary>
+    procedure ConfigureNewLibraryOnly;
     /// <summary>'lint-all,lint,...': the verbs that answered from the library.</summary>
     function VerbsWithLibrary(const pProject: string): string;
   public
@@ -55,6 +57,16 @@ type
     [TestCase('OldProject', 'True')]
     [TestCase('NewProject', 'False')]
     procedure TargetCompiler_ChoosesTheSection(pOld: Boolean);
+    /// <summary>The only library is of a new Delphi: a project of Delphi 5 does not get it, and one line says so.</summary>
+    /// <param name="pHow">How the run knows the old Delphi: typed when the index was built, or by the options file beside the .dpr.</param>
+    [Test]
+    [TestCase('Typed', 'typed')]
+    [TestCase('DofFile', 'dof')]
+    procedure NewLibrary_IsNotForAnOldProject(const pHow: string);
+    /// <summary>Control: with a .dproj the same library is used, and nothing is said.</summary>
+    [Test] procedure NewLibrary_IsForANewProject;
+    /// <summary>A hit in a library is printed as one, although its file has another name than library-...</summary>
+    [Test] procedure FindUnit_SaysLibrary;
     /// <summary>index --all does not build a section with "targetCompiler" from the library path of the installed Studio.</summary>
     [Test] procedure IndexAll_LeavesTheOldLibrary;
     /// <summary>No section at all: the message gives the line to add, with the Delphi 5 and Win32 of this project.</summary>
@@ -80,6 +92,7 @@ const
   LIB_DB = 'lib-D5.sqlite';
   NEW_DB = 'lib-new.sqlite';
   NO_LIBRARY = 'no platform library for this run';
+  NEW_LIBRARY = 'is of Delphi XE2 or later';
   ALL_VERBS = 'lint-all,lint,find-unit,hover,form-check';
   ON_WIN32 = '"platforms": ["Win32"]';
   TARGET_FLAG = '--target-compiler';
@@ -216,6 +229,53 @@ begin
   var NewAnswer:= Run(['hover', '--qname', 'NewOnly.TNewOnly', '--project', Path('Desk.dpr')]);
   Assert.AreEqual(pOld, not OldAnswer.Contains('No symbol matched'), 'library of Delphi 5: ' + OldAnswer);
   Assert.AreEqual(pOld, NewAnswer.Contains('No symbol matched'), 'library of the new Delphi: ' + NewAnswer);
+end;
+
+procedure TDLTV311tailsOldLibraryTest.ConfigureNewLibraryOnly;
+begin
+  Write('New\System.SysUtils.pas', ['unit System.SysUtils;', 'interface', 'type', '  TNewOnly = class', '  end;', 'implementation', 'end.']);
+  Run(['index', Path('New'), '--db', Path(NEW_DB)]);
+  Configure(Format('{"name": "library-new", "source": "registry-libraries", "platforms": ["Win32", "Win64"], "db": "%s"}', [Path(NEW_DB).Replace('\', '\\')]));
+end;
+
+procedure TDLTV311tailsOldLibraryTest.NewLibrary_IsNotForAnOldProject(const pHow: string);
+begin
+  ConfigureNewLibraryOnly;
+  if pHow = 'dof' then
+    Write('Desk.dof', ['[Compiler]', 'A=1']);
+  IndexProject('Desk.dpr', pHow = 'typed');
+  var Hover:= Run(['hover', '--qname', 'System.SysUtils.TNewOnly', '--project', Path('Desk.dpr')]);
+  Assert.Contains(Hover, 'No symbol matched');
+  Assert.AreEqual(2, Integer(Length(Hover.Split([NEW_LIBRARY]))), 'said once: ' + Hover);
+  Assert.Contains(Hover, Path(NEW_DB), 'the library is named');
+  var Lint:= Run(['lint-all', '--no-reindex', '--project', Path('Desk.dpr')]);
+  Assert.Contains(Lint, NO_LIBRARY);
+  Assert.AreEqual(2, Integer(Length(Lint.Split([NEW_LIBRARY]))), 'said once: ' + Lint);
+  var Colours:= Run(['form-colours', '--project', Path('Desk.dpr')]);
+  Assert.Contains(Colours, NEW_LIBRARY);
+  Assert.Contains(Colours, 'the controls that come with Delphi are known');
+end;
+
+procedure TDLTV311tailsOldLibraryTest.NewLibrary_IsForANewProject;
+begin
+  ConfigureNewLibraryOnly;
+  Write('Desk.dproj', [DPROJ_64]);
+  Write('Desk.dof', ['[Compiler]', 'A=1']);
+  IndexProject('Desk.dproj', False);
+  var Hover:= Run(['hover', '--qname', 'System.SysUtils.TNewOnly', '--project', Path('Desk.dproj')]);
+  Assert.DoesNotContain(Hover, 'No symbol matched');
+  Assert.DoesNotContain(Hover, NEW_LIBRARY);
+end;
+
+procedure TDLTV311tailsOldLibraryTest.FindUnit_SaysLibrary;
+begin
+  Configure(OldSection(ON_WIN32));
+  IndexProject('Desk.dpr');
+  var Project: TArray<string>:= ['--project', Path('Desk.dpr')];
+  Assert.Contains(Run(['find-unit', '--name', 'TComponent', '--in', Path('uPlain.pas')] + Project), 'place=library');
+  Assert.Contains(Run(['find-unit', '--name', 'TDesk', '--in', Path('uPlain.pas')] + Project), 'place=project', 'control: a class of the project');
+  Assert.Contains(Run(['query', '--name', 'TComponent', '--exact'] + Project), 'place=library');
+  Assert.Contains(Run(['query', '--name', 'TComponent', '--exact', '--place', 'library'] + Project), 'place=library', '--place library reads it');
 end;
 
 procedure TDLTV311tailsOldLibraryTest.IndexAll_LeavesTheOldLibrary;

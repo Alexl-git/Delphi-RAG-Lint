@@ -65,6 +65,8 @@ type
   TRunResult = record
     Items: TArray<TColourItem>;
     Gaps: TArray<TFormGap>;
+    { control classes of which nothing is known }
+    Unknown: TArray<string>;
     Backups: TArray<string>;
     function Changed: Integer;
     function Applied: Boolean;
@@ -192,7 +194,13 @@ begin
       Text.AppendFormat('%s: %s', [Gap.Path, Gap.Reason]).AppendLine;
     for var Backup in pRun.Backups do
       Text.Append('backup: ').AppendLine(Backup);
-    if pRun.Applied then
+    if pRun.Unknown <> nil then
+      Text.AppendFormat('not known, and their own colours and a form they lie on stay: %s', [string.Join(', ', pRun.Unknown)]).AppendLine;
+    if (pRun.Changed = 0) and (fcApply in pArgs.Given) then
+      Text.AppendLine('nothing to change: no file written')
+    else if pRun.Changed = 0 then
+      Text.AppendLine('preview: nothing to change (--all lists what stays, with the reason)')
+    else if pRun.Applied then
       Text.AppendFormat('applied: %d file(s) written. Take it back with --undo.', [Length(pRun.Backups)]).AppendLine
     else
       Text.AppendLine('preview: nothing written (add --apply to write; --all lists what stays, with the reason)');
@@ -220,6 +228,10 @@ begin
     var Backups:= TJSONArray.Create;
     Root.AddPair('items', Items).AddPair('backups', Backups);
     AddGapsToJson(Root, pRun.Gaps);
+    var Unknown:= TJSONArray.Create;
+    Root.AddPair('unknown_classes', Unknown);
+    for var Name in pRun.Unknown do
+      Unknown.Add(Name);
     for var Item in pRun.Items do
       Items.AddElement(ItemJson(Item));
     for var Backup in pRun.Backups do
@@ -287,6 +299,7 @@ begin
       TakeBack(pArgs);
       Exit;
     end;
+    pArgs.Home.KnowsStandard:= True;
     if not pArgs.Home.Open then
       Exit(EXIT_USAGE);
     var Scope: TColourScope;
@@ -294,7 +307,7 @@ begin
     Scope.Code:= fcCode in pArgs.Given;
     Scope.IsOurs:= pArgs.Home.OwnFiles();
     var Run:= Default(TRunResult);
-    Run.Items:= PlanColourRepair(pArgs.Home.Ctx, Scope, Run.Gaps);
+    Run.Items:= PlanColourRepair(pArgs.Home.Ctx, Scope, Run.Gaps, Run.Unknown);
     if (fcForm in pArgs.Given) and (Run.Items = nil) and (Run.Gaps = nil) then
       Writeln(ErrOutput, 'note: no form named ', pArgs.Values[fcForm], ' with a fixed colour');
     if fcApply in pArgs.Given then

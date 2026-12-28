@@ -45,7 +45,7 @@ type
     FExe: string;
     function Scratch(const pFile: string): string;
     procedure Start(const pMore: TArray<string>; const pStatus: string; const pCheck: TProc<TDLGuiApp>);
-    procedure Place(pApp: TDLGuiApp; const pSymbol, pLine, pColumn: string);
+    class procedure Place(pApp: TDLGuiApp; const pSymbol, pLine, pColumn: string);
   public
     /// <summary>Builds the console and the project.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -204,7 +204,7 @@ begin
     end);
 end;
 
-procedure TDLTV311tailsConsoleTest.Place(pApp: TDLGuiApp; const pSymbol, pLine, pColumn: string);
+class procedure TDLTV311tailsConsoleTest.Place(pApp: TDLGuiApp; const pSymbol, pLine, pColumn: string);
 begin
   Assert.AreEqual(pSymbol, pApp.Text('edtFileSymbol'), 'Symbol');
   Assert.AreEqual(pLine, pApp.Text('edtFileLine'), 'Line');
