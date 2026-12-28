@@ -26,6 +26,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A refresh before a lint, and one by uses-fix, rename, convert-apply, the language server or the MCP tool, reads the changed files only, also when the index was built with `--platform`, `--build-config`, `--target-compiler` or `--no-preprocess`, or from a `.dproj` of another Delphi version. Before, every file was read, twice.
 - Such a refresh uses the library the index was built with. When that library is gone, the index is not renewed and one line says so.
 - `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
+- `index --workers N`: the resolve pass takes about as long as with one worker; small memory blocks come from a stock per thread.
 
 ### Forms (Form Check)
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
@@ -40,6 +41,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `self-assignment` in lint-all also finds a property and its own field of the same object: `with Dest as TNote do Text := FText` copies nothing, and `FCode := Code` loses the parameter `ACode`. `--fix` leaves these alone.
 - One conversion of the text of an edit has one finding: with `input-text-not-checked` on, `unchecked-conversion` leaves it out. A review mark for `unconnected-control` or `unchecked-conversion` written before 2.11 holds for the newer rule.
 - Fewer false findings: code that the build leaves out, float comparisons of stored copies, flags that say a variable is set, deletes behind an exists check, objects that a method hands back.
+- `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
+- All rules on very large projects need much less time and memory; the JSON report is written row by row.
+- `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
 
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.

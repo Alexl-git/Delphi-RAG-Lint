@@ -58,6 +58,8 @@ type
     /// <summary>PERF3.1 (1.62): &gt; 0 = only the routines declared in this file id (lint &lt;file&gt;'s scope;
     /// each routine is decided on its own, so the file's answers do not change); 0 = no file bound.</summary>
     OnlyFileId: Int64;
+    /// <summary>2.11: leave Refused empty; for a caller that reports the fixes alone (a text for each parameter of a library is much memory).</summary>
+    FixesOnly: Boolean;
   end;
 
   /// <summary>One parameter the planner decided.</summary>
@@ -252,6 +254,7 @@ const
   CExitError   = 2;
   CMsPerSec    = 1000;
   CMaxChain    = 64;
+  CMostSources = 40;
   CVerb        = 'narrow-param';
   CSchema      = 'narrow-param/1';
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor''';
@@ -290,6 +293,7 @@ type
     FOpts     : TNarrowParamOptions;
     FOwn      : TOwnRoots;
     FFiles    : TObjectDictionary<string, TMaskedSource>;
+    FQueries  : TObjectDictionary<string, TFDQuery>;  // text -> the prepared query: asked for each parameter of an index
     FChains   : TDictionary<string, TArray<TChainClass>>;
     FClasses  : TDictionary<string, TArray<TChainClass>>;
     FFixes    : TList<TNarrowSite>;
@@ -302,6 +306,7 @@ type
     FAccessors: TDictionary<string, Boolean>;  // every name after `read` / `write` in the index's files; nil = not read yet
     FCurrent  : TDictionary<string, Boolean>;  // 1.68 LINTPERF: lowercase path -> exists and IsFileCurrent, read and hashed once per run
     function SourceOf(const pPath: string): TMaskedSource;
+    function Prepared(const pSql: string): TFDQuery;
     function ClassesNamed(const pName: string): TArray<TChainClass>;
     function ChainOf(const pClass: TChainClass; out pMissing: string): TArray<TChainClass>;
     class function MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer; static;
@@ -373,6 +378,7 @@ begin
   if FScoped then FOwn:= TOwnRoots.Load(Anchor);
   FBound  := TList<TNarrowBound>.Create;
   FFiles  := TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
+  FQueries:= TObjectDictionary<string, TFDQuery>.Create([doOwnsValues]);
   FChains := TDictionary<string, TArray<TChainClass>>.Create;
   FClasses:= TDictionary<string, TArray<TChainClass>>.Create;
   FFixes  := TList<TNarrowSite>.Create;
@@ -394,6 +400,7 @@ begin
   FClasses.Free;
   FChains.Free;
   FFiles.Free;
+  FQueries.Free;
   inherited Destroy;
 end;
 
@@ -407,15 +414,23 @@ begin
   end;
 end;
 
+// The query of this text, closed; its next Open does not prepare it again. The caller closes it after reading.
+function TNarrowPlanner.Prepared(const pSql: string): TFDQuery;
+begin
+  if FQueries.TryGetValue(pSql, Result) then Exit;
+  Result:= TFDQuery.Create(nil);
+  FQueries.Add(pSql, Result);
+  Result.Connection:= FConn;
+  Result.SQL.Text:= pSql;
+end;
+
 // One integer from one row; params are :a, :b, ... in order.
 function TNarrowPlanner.Scalar(const pSql: string; const pParams: array of const): Int64;
 const
   CFirstParam = Ord('a');
 begin
-  var Q:= TFDQuery.Create(nil);
+  var Q:= Prepared(pSql);
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= pSql;
     for var I:= 0 to High(pParams) do
     begin
       var Name:= Chr(CFirstParam + I);
@@ -428,7 +443,7 @@ begin
     Q.Open;
     Result:= if Q.Eof then 0 else Q.Fields[0].AsLargeInt;
   finally
-    Q.Free;
+    Q.Close;
   end;
 end;
 
@@ -865,6 +880,7 @@ end;
 
 procedure TNarrowPlanner.AddRefused(const pR: TRoutineRow; const pParam: TParamRow; const pKind, pReason: string);
 begin
+  if FOpts.FixesOnly then Exit;
   var S:= Default(TNarrowSite);
   S.FilePath:= pR.Path;
   S.Line    := pR.StartLine;
@@ -1069,6 +1085,7 @@ begin
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    Q.FetchOptions.Unidirectional:= True;  // else the query keeps a second copy of all rows
     Q.SQL.Text:= 'SELECT s.id, s.file_id, COALESCE(s.parent_id, 0) AS parent_id, s.name, s.qualified_name, s.kind, s.signature, s.modifiers, s.directives, s.section, ' +
                  'f.path, s.is_virtual, s.vis_explicit, s.start_line, s.end_line, s.impl_start_line, s.impl_end_line ' +
                  'FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + CRoutineKinds + ') ' +
@@ -1111,10 +1128,8 @@ end;
 function TNarrowPlanner.ParamsOf(pRoutine: Int64): TArray<TParamRow>;
 begin
   Result:= nil;
-  var Q:= TFDQuery.Create(nil);
+  var Q:= Prepared('SELECT id, name, signature FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY start_line, start_col');
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT id, name, signature FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY start_line, start_col';
     Q.ParamByName('p').AsLargeInt:= pRoutine;
     Q.Open;
     while not Q.Eof do
@@ -1127,7 +1142,7 @@ begin
       Q.Next;
     end;
   finally
-    Q.Free;
+    Q.Close;
   end;
 end;
 
@@ -1136,7 +1151,10 @@ begin
   var Routines:= ReadRoutines;
   pNoSuchRoutine:= (Length(Routines) = 0) and not FOpts.All;
   for var R in Routines do
+  begin
+    if FFiles.Count > CMostSources then FFiles.Clear;  // the routines come file by file
     for var P in ParamsOf(R.Id) do Decide(R, P);
+  end;
   Result.Fixes        := FFixes.ToArray;
   Result.Refused      := FRefused.ToArray;
   Result.AlreadyNarrow:= FAlready;

@@ -6369,9 +6369,11 @@ end;
 function RunLintAllOnce(const AArgs: TArgs): Integer;
 begin
   BeginLintMemory;
+  TProjectProfileCache.BeginRun;
   try
     Result:= DoLintAll(AArgs);
   finally
+    TProjectProfileCache.EndRun;
     EndLintMemory;
     BatchChannelClose;
   end;

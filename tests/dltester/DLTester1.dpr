@@ -698,6 +698,8 @@ uses
   DLT.V280budget28.Incomplete in 'areas\v280budget28\DLT.V280budget28.Incomplete.pas',
   DLT.Area.V280json28 in 'areas\v280json28\DLT.Area.V280json28.pas',
   DLT.V280json28.Stdout in 'areas\v280json28\DLT.V280json28.Stdout.pas',
+  DLT.Area.V311speed in 'areas\v311speed\DLT.Area.V311speed.pas',
+  DLT.V311speed.Answers in 'areas\v311speed\DLT.V311speed.Answers.pas',
   DLT.Area.V300charts in 'areas\v300charts\DLT.Area.V300charts.pas',
   DLT.V300charts.Fixture in 'areas\v300charts\DLT.V300charts.Fixture.pas',
   DLT.V300charts.Answers in 'areas\v300charts\DLT.V300charts.Answers.pas',

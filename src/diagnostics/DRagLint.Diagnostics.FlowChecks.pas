@@ -1248,7 +1248,8 @@ begin
       { ANSI never raises; the search is pure ASCII, so the code page of any
         non-ASCII byte cannot change the answer. }
       var Bytes: TBytes:= TSourceFile.ReadAllBytes(Path);
-      if ConstructorSetsFreeOnTerminate(TEncoding.ANSI.GetString(Bytes), A.Name) then Exit(True);
+      var Text: string:= TEncoding.ANSI.GetString(Bytes);
+      if ContainsText(Text, 'FreeOnTerminate') and ConstructorSetsFreeOnTerminate(Text, A.Name) then Exit(True); { a cheap look first: few units have the word }
     end;
   end;
 end;
@@ -7665,6 +7666,60 @@ begin
       end;
 end;
 
+type
+  { 2.11: whether anybody declares a routine, for one file. The solver asks for the same names at every step, and each answer searched
+    the whole source: a tenth of the time of a save of a large unit. }
+  IUndeclaredHere = interface
+    ['{0B4B7E0C-93D7-4F0B-8E0D-3C6A2A5B9E41}']
+    function Has(const ACallee: string): Boolean;
+  end;
+
+  TUndeclaredHere = class(TInterfacedObject, IUndeclaredHere)
+  strict private
+    FStore, FLibStore: ISymbolStore;
+    FFileId: Int64;
+    FSrc   : TBytes;
+    FSource: string; { FSrc as text, made for the first question }
+    FKnown : TDictionary<string, Boolean>;
+    function Ask(const ACallee: string): Boolean;
+  public
+    constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+    destructor Destroy; override;
+    function Has(const ACallee: string): Boolean;
+  end;
+
+constructor TUndeclaredHere.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes);
+begin
+  inherited Create;
+  FStore := AStore;
+  FLibStore := ALibStore;
+  FFileId := AFileId;
+  FSrc := ASrc;
+  FKnown := TDictionary<string, Boolean>.Create;
+end;
+
+destructor TUndeclaredHere.Destroy;
+begin
+  FKnown.Free;
+  inherited Destroy;
+end;
+
+function TUndeclaredHere.Has(const ACallee: string): Boolean;
+begin
+  if FKnown.TryGetValue(ACallee, Result) then Exit;
+  Result := Ask(ACallee);
+  FKnown.Add(ACallee, Result);
+end;
+
+function TUndeclaredHere.Ask(const ACallee: string): Boolean;
+begin
+  Result := False;
+  if (IntrinsicSignature(ACallee) <> '') or (Length(NamedInReach(FStore, FFileId, ACallee)) > 0) then Exit;
+  if (FLibStore <> nil) and (Length(FLibStore.FindSymbolsByExactName(ACallee)) > 0) then Exit;
+  if FSource = '' then FSource := TEncoding.ANSI.GetString(FSrc);
+  Result := not TRegEx.IsMatch(FSource, '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACallee) + '\b');
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
@@ -7675,16 +7730,13 @@ function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibS
 begin
   Result := AInner;
   if AStore = nil then Exit;
+  var Undeclared: IUndeclaredHere := TUndeclaredHere.Create(AStore, ALibStore, AFileId, ASrc);
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
       if StartsStr('.', ACalleeName) then Exit(if EveryMethodSets([AStore, ALibStore], Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
       Result := AInner(ACalleeName, AIndex);
-      if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
-      if (IntrinsicSignature(ACalleeName) <> '') or (Length(NamedInReach(AStore, AFileId, ACalleeName)) > 0) then Exit;
-      if (ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(ACalleeName)) > 0) then Exit;
-      if not TRegEx.IsMatch(TEncoding.ANSI.GetString(ASrc), '(?i)\b(procedure|function)\s+(\w+\.)?' + TRegEx.Escape(ACalleeName) + '\b') then
-        Result := pmVar;
+      if (Result = pmUnknown) and (AIndex >= 1) and (ACalleeName <> '') and Undeclared.Has(ACalleeName) then Result := pmVar;
     end;
 end;
 
@@ -7912,6 +7964,13 @@ var
     Result := (One <> Two) and MatchStr(One, ['true', 'false']) and MatchStr(Two, ['true', 'false']);
   end;
 
+  function ObjectCare: TObjectCare;
+  begin
+    if Care = nil then
+      Care := if AStore = nil then TObjectCare.CreateForSource(TEncoding.UTF8.GetString(PF.Src)) else TObjectCare.Create(AStore, ALibStore, AFileId);
+    Result := Care;
+  end;
+
   { True when ATypeName (as written) is a class whose discarded construction is
     a certain leak: a class (not a record / interface), and not one whose
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
@@ -7946,8 +8005,12 @@ var
       if Guard > SL_MAX_CHAIN then Exit;
       { Cls is now an ancestor this unit does not declare: the index decides }
     end;
-    { 2. the index: a class symbol, no managed ancestor in either store }
-    if AStore = nil then Exit;
+    { 2. the index: a class symbol, no managed ancestor in either store. 2.11: without one, a well-known class }
+    if AStore = nil then
+    begin
+      var Known: string := ObjectCare.KnownWithoutIndex(ATypeName);
+      Exit((Known <> '') and not TKnownClasses.IsComponent(Known));
+    end;
     IsCls := False;
     Syms := NamedInReach(AStore, AFileId, Cls);
     if (Length(Syms) = 0) and (ALibStore <> nil) then Syms := ALibStore.FindSymbolsByExactName(Cls);
@@ -7994,19 +8057,13 @@ var
     Result := UnassignedProved(Read);
   end;
 
-  function ObjectCare: TObjectCare;
-  begin
-    if Care = nil then Care := TObjectCare.Create(AStore, ALibStore, AFileId);
-    Result := Care;
-  end;
-
   { 2.9 FLOWPREC29: the finding goes out as object-leak when LeakProof proves it, else as maybe-object-leak. }
   procedure EmitLeak(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const AProc: TTSNode; ARow, ACol: Integer);
   begin
     var Name: string := AVars.Get(AIdx).Name;
     var Line: Integer := 0;
     var Proof: TLeakProof := lpNone;
-    if (AStore <> nil) and not UsedInInactiveCode(AProc, Name, AFile) then Proof := LeakProof(ACfg, AVars, AIdx, PF.Src, ObjectCare, OwnsOracle, Line);
+    if not UsedInInactiveCode(AProc, Name, AFile) then Proof := LeakProof(ACfg, AVars, AIdx, PF.Src, ObjectCare, OwnsOracle, Line);
     case Proof of
       lpNever : Emit(RULE_LEAK, 'warning', Format('Object "%s" is never freed: nothing after its creation frees it, stores it or hands it over.', [Name]), Line,
                   if Line = ARow then ACol else 1);
@@ -8034,7 +8091,7 @@ var
         TypeName := SlDiscardedCreateType(A1, PF.Src);
         if (TypeName <> '') and (AVars.IndexOf(LowerCase(TypeName)) < 0)
            and SlLeakingClass(TypeName) then
-          Emit(if (AStore <> nil) and ObjectCare.MakerMustFree(TypeName, 'Create') then RULE_LEAK else RULE_MAYBE_LEAK, 'warning',
+          Emit(if ObjectCare.MakerMustFree(TypeName, 'Create') then RULE_LEAK else RULE_MAYBE_LEAK, 'warning',
             Format('Object of class "%s" is constructed and immediately lost: the result of Create ' +
                    'is not stored, so nothing can ever free it.', [TypeName]),
             Integer(A1.StartPoint.Row) + 1, Integer(A1.StartPoint.Column) + 1);
