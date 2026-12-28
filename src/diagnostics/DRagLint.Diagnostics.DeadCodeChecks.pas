@@ -2705,6 +2705,9 @@ var
     case Reader.Descends(Leaf, 'TStrings') of
       tdYes: Result:= False;
       tdNo : Result:= True;
+    else
+      { 2.11: the index names the type of Module.Settings, but not all of its ancestors: the name decides, as for a written type }
+      if Leaf <> '' then Result:= not ContainsText(Leaf, 'string');
     end;
   end;
 
@@ -3711,7 +3714,9 @@ var
       begin
         var PTxt: string:= Trim(NodeStr(PName));
         var PType: TTSNode:= N.ChildByField('type');
-        if (PTxt <> '') and (IdentSelfRefCount(N, PTxt, Integer(PName.StartByte), PType) >= 1) then
+        { 2.11: `property Item[Item: string]`, `index Item`: only what stands behind read and write is an accessor }
+        if (PTxt <> '') and (IdentSelfRefCount(N.ChildByField('getter'), PTxt, Integer(PName.StartByte), PType)
+          + IdentSelfRefCount(N.ChildByField('setter'), PTxt, Integer(PName.StartByte), PType) >= 1) then
           EmitAt(PName, 'property-references-itself',
             Format('Property "%s" is read/written through itself -- this recurses forever. Use the backing field or an accessor method.', [PTxt]));
       end;
