@@ -281,8 +281,9 @@ begin
 end;
 
 { True when an element of the container AName is a static array: with an inferred type the compiler has no elements for the
-  variable of the for-in loop, LPair[0] is E2157. The declaration is read from the file; the element type also from the index. }
-function ElementIsStaticArray(const ASource, AName: string; const AStore: ISymbolStore): Boolean;
+  variable of the for-in loop, LPair[0] is E2157. The declaration is read from ARoutine, the text around the loop, else from the
+  file: another routine can have a variable of the same name. The element type is read also from the index. }
+function ElementIsStaticArray(const ASource, ARoutine, AName: string; const AStore: ISymbolStore): Boolean;
 const
   DECLARED = '(?<![\w.])%s\s*(?:,[\w\s,]*)?:\s*(?:(array)\s*(\[[^\]]*\])?\s*of\s+(array\s*\[|[\w.]+)|[\w.]+<\s*([\w.]+)\s*>)';
   G_RANGE  = 2; { group: the index range of the outer array; the last group is its element or the type argument }
@@ -291,7 +292,9 @@ begin
   Result:= False;
   var StaticType: TRegEx:= TRegEx.Create(STATIC, [roIgnoreCase]);
   var Leaf: string:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
-  for var M: TMatch in TRegEx.Matches(ASource, Format(DECLARED, [TRegEx.Escape(Leaf)]), [roIgnoreCase]) do
+  var Pattern: string:= Format(DECLARED, [TRegEx.Escape(Leaf)]);
+  var Own: Boolean:= TRegEx.IsMatch(ARoutine, '(?<![\w.])' + TRegEx.Escape(Leaf) + '\s*(?:,[\w\s,]*)?:(?!=)', [roIgnoreCase]);
+  for var M: TMatch in TRegEx.Matches(if Own then ARoutine else ASource, Pattern, [roIgnoreCase]) do
   begin
     if (M.Groups.Count > G_RANGE) and M.Groups[G_RANGE].Value.Contains(',') then Exit(True);
     var Element: string:= M.Groups[M.Groups.Count - 1].Value;
@@ -347,7 +350,9 @@ var
     Ctx.Store:= AStore;
     ScanBody(BodyN, Ctx);
     if Ctx.Bad or (Ctx.UseCount = 0) then Exit;
-    if ElementIsStaticArray(TEncoding.UTF8.GetString(PF.Src), Ctx.Container, AStore) then Exit;
+    var Routine: TTSNode:= F.Parent;
+    while not Routine.IsNull and (Routine.NodeType <> 'defProc') do Routine:= Routine.Parent;
+    if ElementIsStaticArray(TEncoding.UTF8.GetString(PF.Src), if Routine.IsNull then '' else NodeText(PF.Src, Routine), Ctx.Container, AStore) then Exit;
     if not IsInline then
     begin
       Scope:= F.Parent;
