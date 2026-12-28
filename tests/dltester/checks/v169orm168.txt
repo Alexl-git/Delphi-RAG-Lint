@@ -15,8 +15,8 @@ TDLV169Orm168GenLint.AssignToCopiesThroughTypedLocal
 	.with-hides-outer-symbol
 	.with-statement
 @TDLV169Orm168GenLint.DiProjectIndexedUnit
-	.uDIContainerConfig_Client
 	.uDIContainerConfig
+	.uDIContainerConfig_Client
 	.uMicClientDataService
 	.uMicServerDataService
 	.uMicStreamFields

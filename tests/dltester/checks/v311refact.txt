@@ -1,0 +1,136 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV311AllowNoFindingTest.LastLineOfAStatement_TakesTheMarker
+TDLV311AllowNoFindingTest.LineOfTheFinding_TakesTheMarker
+@TDLV311AllowNoFindingTest.LineWithoutFinding_IsRefused
+	.a dry run
+	.written
+TDLV311AllowNoFindingTest.MarkerThatIsThere_IsRehashed
+TDLV311AllowNoFindingTest.RuleOfLintAll_IsSaid
+TDLV311AllowNoFindingTest.RuleThatIsOff_TakesTheMarker
+TDLV311AllowNoFindingTest.RuleWithoutFinding_IsRefused
+@TDLV311ExtractOwnerTest.TypeOfAnyShape_IsFound
+	.a class helper
+	.a class without a private section
+	.a generic class
+	.a nested class
+	.a nested class of the same name
+	.a record without a private section
+TDLV311ExtractOwnerTest.VariantRecord_IsRefused
+TDLV311NamesTest.HeritageTypes_KeepTypeArguments
+@TDLV311NamesTest.IsDelphiName_AsTheCompiler
+	.Chinese
+	.Cyrillic
+	.a blank
+	.a byte order mark
+	.a combining mark first
+	.a control character of the upper half
+	.a currency sign
+	.a digit first
+	.a directive
+	.a dot
+	.a full-width digit first
+	.a full-width digit inside
+	.a hard space
+	.a hyphen
+	.a lone escape
+	.a reserved word
+	.an Arabic digit first
+	.empty
+	.escaped
+	.plain
+	.the ideographic space
+	.two surrogates
+	.umlaut
+TDLV311NamesTest.IsDelphiName_WithDots
+@TDLV311NamesTest.Letters_GiveTheSamePlan
+	.create-overload
+	.cycles
+	.extract-method
+	.lazy-init
+	.move-member
+	.narrow-param
+TDLV311NamesTest.NameRegEx_KnowsLetters
+TDLV311NamesTest.Sources_UseTheCommonCheck
+@TDLV311ParamHeadingTest.BothWaysAreOne
+	.a generic class
+	.a heading that is not repeated
+	.a method
+	.a nested class
+	.a record
+	.a routine of the unit
+	.a type written with its unit
+	.an overload with one parameter
+	.from the body
+	.its sibling
+	.one of a group
+	.the implementing class
+@TDLV311ParamHeadingTest.HeadingAloneIsOnePlace
+	.a procedural type
+	.an abstract method
+	.an external routine
+	.an index of a property
+	.an interface
+@TDLV311ParamHeadingTest.NoNameIsRefused
+	.a digit first
+	.a dotted name
+	.a reserved word
+	.two words
+@TDLV311ParamHeadingTest.OtherPlacesGiveNothing
+	.a field
+	.a routine
+	.a type
+@TDLV311ParamHeadingTest.TakenNameIsRefused
+	.a method
+	.an interface
+TDLV311ParamHeadingTest.UnitIsRefusedWithTheReason
+TDLV311StressTest.EnumHelper_OfTheImplementationStandsBelow
+TDLV311StressTest.EnumHelper_QualifiesScopedMembers
+@TDLV311StressTest.Extract_CallChangesNoFixedVariable
+	.a const parameter
+	.a loop variable
+	.raise with an object
+@TDLV311StressTest.Extract_ClassMethodStaysOne
+	.a static one
+	.of a class
+	.of a record
+TDLV311StressTest.Extract_DeclaresBelowTheTypesOfTheClass
+TDLV311StressTest.Extract_InlineVariableGoesAlong
+@TDLV311StressTest.Extract_RefusesATypeTheInterfaceDoesNotSee
+	.of a unit the implementation uses
+	.of a unit the interface uses
+	.of the implementation section
+	.of the interface section
+TDLV311StressTest.Extract_RefusesATypeWithoutAName
+@TDLV311StressTest.Extract_RefusesCallsOfThePlace
+	.a constructor
+	.inherited
+	.raise
+TDLV311StressTest.Extract_RefusesHalfOfAConditional
+@TDLV311StressTest.Extract_RefusesNamesOfTheRoutine
+	.a constant
+	.a nested routine
+	.an inline variable above
+	.an inline variable used below
+TDLV311StressTest.Extract_RefusesTheBeginOfTheBlock
+TDLV311StressTest.Extract_RefusesTheInsideOfAConditional
+TDLV311StressTest.Extract_ResultStaysResult
+TDLV311StressTest.MoveMember_KnowsTheUnitScope
+@TDLV311StressTest.MoveMember_RefusesTextOfTheUnitAlone
+	.a conditional
+	.an object file
+@TDLV311StressTest.Overload_RefusesTheNameOfAUsedUnit
+	.a used unit has the name too
+	.no used unit has it
+@TDLV311StressTest.Overload_StandsInFront
+	.inline
+	.reintroduce
+TDLV311StressTest.RenameLocal_TakesEveryConditionalBranch
+TDLV311StressTest.Rename_LeavesTheNameAboveTheDeclaration
+@TDLV311StressTest.Rename_RefusesANameOfAnObjectFile
+	.linked
+	.not linked
+TDLV311StressTest.Rename_RefusesARepublishedLibraryProperty
+@TDLV311StressTest.Rename_TakesTheRepublishedPropertyAlong
+	.from the first
+	.from the republished one
