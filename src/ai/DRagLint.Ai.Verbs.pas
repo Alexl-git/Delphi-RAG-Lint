@@ -43,7 +43,8 @@ function RunAiCredentialVerbFromCommandLine: Integer;
 implementation
 
 uses
-  Winapi.Windows, System.StrUtils, DRagLint.Core.CliError, DRagLint.Ai.Describe, DRagLint.Charts.Tools;
+  DRagLint.Core.CliError,
+  Winapi.Windows, System.StrUtils, DRagLint.Ai.Describe, DRagLint.Charts.Tools;
 
 const
   ENDPOINT_FLAG = '--endpoint';
