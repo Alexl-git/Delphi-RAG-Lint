@@ -1913,7 +1913,7 @@ Build the CLI (Win64 Debug -- the configuration that is deployed): run
 `src\cli\drag-lint.dproj`, stages the tree-sitter companions beside the linked
 exe, syncs `rules\` and deploys to `third_party\dll-win64\`. By hand:
 ```
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call build\rsvars64.bat
 cd src\cli
 msbuild drag-lint.dproj /p:Config=Debug /p:Platform=Win64
 ```

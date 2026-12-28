@@ -1,9 +1,8 @@
 unit DLT.Ps2507.CycLoaderGate;
 
-/// <summary>Twin of run_v1511_CYC_loader_gate.ps1 (v1511 CYC, T06): acceptance on a real application -- `cycles --fix --hub-surface --apply` on a COPY of the Loader2019 sources (the I10 proof tree, a 78-unit hub group) goes through the compile gate.</summary>
-/// <remarks>Same checks as the runner, one test each (4): l0 dry run (--no-compile) plans the 78-unit Loader2019.Main group with R3, 76 spokes, the group breaks, mechanical; l1 --apply exits 0 with build 1 and build 2 on stderr; l2 `Applied: N file(s) written, 1 new; compile ok` and the new Loader2019.Main.Hub.pas exists; l3 the re-indexed cycles output matches the prediction. Inputs are the runner's parameters as environment variables: engine = TDLPaths.EngineExe, DL_PS2507_CYC_LOADER = the pristine Loader copy (no default: the I10 copy is gone), DL_PS2507_CYC_LIBDB = a platform library COPY (never the real library: TT4fDb.Guard refuses it); RAD Studio rsvars.bat must exist. A missing input SKIPs every check, as the runner exits 0 with SKIP. A run takes about 5 minutes (two full builds).
-/// The Loader environment workarounds are the runner's (Custom_Styles emptied in the COPY's .dproj, DCC_Namespace / DCC_UnitSearchPath through an --rsvars wrapper, the output folders made; no source file touched). Category ps2507.</remarks>
-
+/// <summary>Twin of run_v1511_CYC_loader_gate.ps1 (v1511 CYC, T06): `cycles --fix --hub-surface --apply` on a group of 78 units goes through the compile gate.</summary>
+/// <remarks>Same checks as the runner, one test each (4): l0 dry run (--no-compile) plans the 78-unit group with R3, 76 spokes, the group breaks, mechanical; l1 --apply exits 0 with build 1 and build 2 on stderr; l2 `Applied: N file(s) written, 1 new; compile ok` and the new hub unit exists; l3 the re-indexed cycles output matches the prediction.
+/// The runner took a copy of a private application. The project is generated now (HubLab: a component as hub, 76 spokes, one unit that is in the group and no spoke), so the checks run on every computer with RAD Studio; without it they are SKIPs. Category ps2507.</remarks>
 interface
 
 uses
@@ -38,18 +37,16 @@ uses
   DLT.Compiler,
   DLT.Process,
   DLT.Paths,
-  DLT.T4f.Common;
+  DLT.Ps2507.Lab;
 
 const
   ID_L0 = 'l0';
   ID_L1 = 'l1';
   ID_L2 = 'l2';
   ID_L3 = 'l3';
-  ENV_LOADER = 'DL_PS2507_CYC_LOADER';
-  ENV_LIBDB = 'DL_PS2507_CYC_LIBDB';
-  RSVARS = STUDIO_RSVARS;
-  DCC_NAMESPACE = 'set DCC_Namespace=System.Win;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;Web;Soap;Xml;Bde;Data.Win;Xml.Win';
-  DCC_UNIT_PATH = 'set DCC_UnitSearchPath=C:\Projects\spring4d\Source';
+  SPOKES = 76;
+  HUB = 'HubLab.Main';
+  EXTRA = 'HubLab.Extra';
   APPLY_TIMEOUT_MS = 2_700_000;
   INDEX_TIMEOUT_MS = 1_200_000;
   BUILD_TIMEOUT_S = '1800';
@@ -57,71 +54,64 @@ const
   APPLIED_RX = 'Applied: \d+ file\(s\) written, 1 new; compile ok';
   VERIFIED = 'Verified: the re-indexed `cycles` output matches the prediction';
 
-/// <summary>Prepares the Loader COPY the way the runner does: copy, empty Custom_Styles, make the output folders, write the rsvars wrapper.</summary>
-/// <param name="pSrc">Pristine Loader folder.</param>
-/// <param name="pWork">Scratch folder.</param>
-/// <param name="pRoot">The copy's root.</param>
-/// <param name="pWrap">The rsvars wrapper .bat.</param>
-procedure PrepareLoader(const pSrc, pWork: string; out pRoot, pWrap: string);
+/// <summary>Writes the project: the hub calls every spoke, every spoke reads the hub's global, and one more unit closes a circle through a spoke.</summary>
+/// <param name="pRoot">Folder, must exist.</param>
+/// <returns>Its .dproj.</returns>
+function PutHubProject(const pRoot: string): string;
 begin
-  pRoot:= TPath.Combine(pWork, 'loader');
-  TDirectory.Copy(pSrc, pRoot);
-  var Dproj: string:= TPath.Combine(pRoot, 'Loader2025.dproj');
-  var Text: string:= TFile.ReadAllText(Dproj);
-  var Cleaned: string:= TRegEx.Replace(Text, '(?s)<Custom_Styles>.*?</Custom_Styles>', '<Custom_Styles></Custom_Styles>');
-  TFile.WriteAllText(Dproj, Cleaned, TUTF8Encoding.Create(True));
-  for var D: string in ['DOC', 'DCU', 'EXE'] do
-    TDirectory.CreateDirectory(TPath.Combine(pRoot, 'Win32\Debug\' + D));
-  pWrap:= TPath.Combine(pWork, 'rsvars-loader.bat');
-  TFile.WriteAllText(pWrap, '@echo off'#13#10 + StudioCall + #13#10 + DCC_NAMESPACE + #13#10 + DCC_UNIT_PATH + #13#10, TEncoding.ASCII);
+  var Names: TArray<string>:= [];
+  var Calls: TArray<string>:= [];
+  for var I: Integer:= 1 to SPOKES do
+  begin
+    var Name: string:= Format('HubLab.Spoke%.2d', [I]);
+    var Run: string:= Format('Run%.2d', [I]);
+    Names:= Names + [Name];
+    Calls:= Calls + [Format('  %s.%s;', [Name, Run])];
+    PutLab(pRoot, Name + '.pas', ['unit ' + Name + ';', '', 'interface', '', 'procedure ' + Run + ';', '', 'implementation', '', 'uses', '  ' + HUB + ';', '',
+      'procedure ' + Run + ';', 'begin', '  Inc(LabMain.Count);', '  if LabMain.Count > 1000 then LabMain.Step;', 'end;', '', 'end.']);
+  end;
+  PutLab(pRoot, EXTRA + '.pas', ['unit ' + EXTRA + ';', '', 'interface', '', 'procedure RunExtra;', '', 'implementation', '', 'uses', '  HubLab.Spoke01;', '',
+    'procedure RunExtra;', 'begin', '  Run01;', 'end;', '', 'end.']);
+  PutLab(pRoot, HUB + '.pas', ['unit ' + HUB + ';', '', 'interface', '', 'uses', '  System.Classes;', '', 'type', '  TLabMain = class(TComponent)', '  public',
+    '    Count: Integer;', '    procedure Step;', '  end;', '', 'var', '  LabMain: TLabMain;', '', 'implementation', '', 'uses',
+    '  ' + string.Join(','#13#10'  ', Names + [EXTRA]) + ';', '', 'procedure TLabMain.Step;', 'begin', string.Join(#13#10, Calls), '  RunExtra;', 'end;', '', 'end.']);
+  Result:= PutLabProject(pRoot, 'HubLab', [HUB, EXTRA] + Names, ['  LabMain:= TLabMain.Create(nil);', '  LabMain.Free;']);
 end;
 
 procedure TDLPs2507CycLoaderGateTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  var Loader: string:= GetEnvironmentVariable(ENV_LOADER);
-  var LibDb: string:= GetEnvironmentVariable(ENV_LIBDB);
-  var Why: string:= '';
-  if not TFile.Exists(RSVARS) then
-    Why:= 'no rsvars.bat (' + RSVARS + ')'
-  else if (Loader = '') or not TFile.Exists(TPath.Combine(Loader, 'Loader2025.dproj')) then
-    Why:= 'set ' + ENV_LOADER + ' to a pristine Loader2025 source copy (the folder holding Loader2025.dproj); not found: ' + Loader
-  else if (LibDb = '') or not TFile.Exists(LibDb) then
-    Why:= 'set ' + ENV_LIBDB + ' to a COPY of library-Win32.sqlite'
-  else if TDLPaths.EngineExe = '' then
-    Why:= 'no engine exe';
+  var Why: string:= if not TFile.Exists(STUDIO_RSVARS) then 'no RAD Studio (' + STUDIO_RSVARS + ')' else if TDLPaths.EngineExe = '' then 'no engine exe' else '';
   if Why <> '' then
   begin
     for var Id: string in [ID_L0, ID_L1, ID_L2, ID_L3] do
       FRec.Add(Id, True, 'SKIP: ' + Why);
     Exit;
   end;
-  TT4fDb.Guard(LibDb);
   var Fx: TC4Fx:= TC4Fx.Create('ps2507cyc');
   try
     var Eng: string:= TDLPaths.EngineExe;
-    var Root, Wrap: string;
-    PrepareLoader(Loader, Fx.Work, Root, Wrap);
-    var Dproj: string:= TPath.Combine(Root, 'Loader2025.dproj');
-    var Db: string:= Fx.P('loader.sqlite');
-    TDLProcess.Run(Eng, ['index', '--project', Dproj, '--db', Db, '--library-db', LibDb], Fx.Work, INDEX_TIMEOUT_MS);
-    var Common: TArray<string>:= ['cycles', '--fix', '--hub-surface', '--project', Dproj, '--db', Db, '--library-db', LibDb,
-      '--platform', 'win32', '--unit', 'Loader2019.Main'];
+    var Root: string:= Fx.P('hub');
+    TDirectory.CreateDirectory(Root);
+    var Dproj: string:= PutHubProject(Root);
+    var Db: string:= Fx.P('hub.sqlite');
+    TDLProcess.Run(Eng, ['index', '--project', Dproj, '--db', Db, '--library-db', 'none', '--rule-cache-warm', 'off'], Fx.Work, INDEX_TIMEOUT_MS);
+    var Common: TArray<string>:= ['cycles', '--fix', '--hub-surface', '--project', Dproj, '--db', Db, '--library-db', 'none', '--platform', 'win32', '--unit', HUB];
     var Dry: TDLProcResult:= TDLProcess.Run(Eng, Common + ['--no-compile', '--format', 'text'], Fx.Work, APPLY_TIMEOUT_MS);
-    var App: TDLProcResult:= TDLProcess.Run(Eng, Common + ['--apply', '--rsvars', Wrap, '--build-timeout', BUILD_TIMEOUT_S, '--format', 'text'], Fx.Work, APPLY_TIMEOUT_MS);
+    var App: TDLProcResult:= TDLProcess.Run(Eng, Common + ['--apply', '--rsvars', TDLPaths.Repo('build\rsvars64.bat'), '--build-timeout', BUILD_TIMEOUT_S, '--format', 'text'],
+      Fx.Work, APPLY_TIMEOUT_MS);
     FRec.Add(ID_L0, (Dry.ExitCode = 0) and TRegEx.IsMatch(Dry.StdOut, GROUP_RX) and Dry.StdOut.Contains('- spokes: 76 rewritten')
       and Dry.StdOut.Contains('- prediction: the group breaks') and Dry.StdOut.Contains('Verdict: mechanical'),
       'l0 dry run: R3 plans the 78-unit group, 76 spokes, the group breaks, mechanical; exit=' + IntToStr(Dry.ExitCode) + ' ' + Dry.StdOut);
     FRec.Add(ID_L1, (App.ExitCode = 0) and App.StdErr.Contains('baseline build -- started') and App.StdErr.Contains('build after the edit -- started'),
       'l1 --apply: exit 0, build 1 and build 2 both ran; exit=' + IntToStr(App.ExitCode) + ' out=' + App.StdOut + ' err=' + App.StdErr);
-    FRec.Add(ID_L2, TRegEx.IsMatch(App.StdOut, APPLIED_RX) and TFile.Exists(TPath.Combine(Root, 'Loader2019.Main.Hub.pas')),
+    FRec.Add(ID_L2, TRegEx.IsMatch(App.StdOut, APPLIED_RX) and TFile.Exists(TPath.Combine(Root, HUB + '.Hub.pas')),
       'l2 applied, compile ok, the new hub unit exists; ' + App.StdOut);
     FRec.Add(ID_L3, App.StdOut.Contains(VERIFIED), 'l3 re-indexed: the cycles output matches the prediction; ' + App.StdOut);
   finally
     Fx.Free;
   end;
 end;
-
 procedure TDLPs2507CycLoaderGateTest.TearDownFixture;
 begin
   FRec.Free;

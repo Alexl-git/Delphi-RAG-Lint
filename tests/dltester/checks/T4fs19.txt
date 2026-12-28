@@ -20,6 +20,7 @@
 @TDLT4fs19DltesterShardsTest.T1S19ShardsCheck
 	(a) --plan-only exits 0
 	(a) an --include shard exists for every category found in the sources
+	(a) an area that is split runs every part from 1 to N, each once
 	(a) exactly one catch-all --exclude shard
 	(a) shard count = categories + 1 catch-all
 	(a) the catch-all excludes every category
