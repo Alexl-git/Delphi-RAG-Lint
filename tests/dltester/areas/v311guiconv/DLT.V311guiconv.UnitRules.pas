@@ -50,7 +50,6 @@ const
     'popup.shown', 'popup.swap.caption', 'popup.swap.picker', 'popup.swap.merged', 'popup.use.row.shown', 'popup.use.row.no.swap', 'popup.empty.shown',
     'popup.empty.no.error', 'popup.empty.nothing.row.bound', 'invoke.unuse', 'unuse.picker', 'unuse.cancel.nothing.written');
 
-const
   COL_OLD = 1;
   COL_NEW = 2;
   LINKS_AT_LEAST = 6;
@@ -77,7 +76,7 @@ begin
   var Edit: HWND:= TGuiWin.First(TGuiWin.ByTop(TGuiWin.Find(pPicker, 'TEdit')));
   TGuiWin.SetText(Edit, pName);
   TGuiWin.Key(Edit, VK_RETURN);
-  Sleep(200);
+  TGuiWin.Pause(200);
   TGuiWin.Txt(Edit);
 end;
 
@@ -205,7 +204,7 @@ begin
     var Items: TArray<string>:= TGuiWin.PopupItems(Menu);
     Check('popup.swap.caption', (Items <> nil) and (Items[0] = 'Swap Vcl.CheckLst with...'), string.Join(' | ', Items));
     TGuiWin.Key(Menu, VK_DOWN);
-    Sleep(KEY_MS); // the menu takes its keys one at a time
+    TGuiWin.Pause(KEY_MS); // the menu takes its keys one at a time
     TGuiWin.Key(Menu, VK_RETURN);
     var Why: string:= Replace(pEd, 'Vcl.CheckLst', 'NewUnitY');
     Check('popup.swap.picker', Why = '', Why);

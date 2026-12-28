@@ -1745,6 +1745,8 @@ uses
   DLT.V311guiconv.ConvertEncoding in 'areas\v311guiconv\DLT.V311guiconv.ConvertEncoding.pas',
   DLT.V311guiconv.ConvertWhole in 'areas\v311guiconv\DLT.V311guiconv.ConvertWhole.pas',
   DLT.Area.V311guiconv in 'areas\v311guiconv\DLT.Area.V311guiconv.pas',
+  DLT.Beeps in 'common\DLT.Beeps.pas',
+  DLT.V311nops.Beeps in 'areas\v311nops\DLT.V311nops.Beeps.pas',
   DLT.V311nops.Bytes in 'areas\v311nops\DLT.V311nops.Bytes.pas',
   DLT.V311nops.Encoding in 'areas\v311nops\DLT.V311nops.Encoding.pas',
   DLT.V311nops.NoNewScripts in 'areas\v311nops\DLT.V311nops.NoNewScripts.pas',

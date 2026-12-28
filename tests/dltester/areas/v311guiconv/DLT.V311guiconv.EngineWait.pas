@@ -46,7 +46,6 @@ const
     'wait.retry.after.cancel', 'wait.reload.no.window', 'wait.reload.query.cached', 'save.menu.under.progress', 'save.menu.not.run',
     'save.menu.refusal.reported', 'save.menu.idle.runs', 'save.key.under.progress', 'save.key.not.run', 'save.key.idle.runs');
 
-const
   SLOW_MS = 45_000;
   SHOW_DELAY_MS = 400; // ConvRules.EngineWait.SHOW_DELAY_MS
   SLACK_MS = 50;
@@ -115,7 +114,7 @@ begin
       while GetTickCount64 - Start < WATCH_MS do
       begin
         if (SeenAt < 0) and (Ed.WaitCls(CLS_WAIT, 0) <> 0) then SeenAt:= GetTickCount64 - Start;
-        Sleep(10);
+        TGuiWin.Pause(10);
       end;
       Ed.WaitStatus('Loaded TNoSuchClassXyz', STEP_SEC);
       Ed.Idle;
@@ -125,7 +124,7 @@ begin
       Cached:= Cached and (Length(Calls) = 1);
       Early:= Early or ((SeenAt >= 0) and (SeenAt < SHOW_DELAY_MS - SLACK_MS));
       Excused:= Excused or ((SeenAt >= 0) and (Life >= EXCUSE_MS));
-      if (SeenAt < 0) and (Calls <> nil) and Ed.StatusIs('Loaded TNoSuchClassXyz') then
+      if (SeenAt < 0) and (Length(Calls) > 0) and Ed.StatusIs('Loaded TNoSuchClassXyz') then
       begin
         Quiet:= True;
         Break;

@@ -48,7 +48,6 @@ const
     'split.convert.tab', 'merge.open', 'merge.save.dialog', 'merge.click', 'merge.raw', 'merge.title.dirty', 'merge.save.no.dialog', 'close.no.dialog',
     'proof.status.chains.absent', 'proof.dialog.absent', 'proof.dialog.row.absent');
 
-const
   CAPTION = 'Rule chains';
   PLAIN = '#depth 2'#13#10'#convert Bde.DBTables.TTable -> FireDAC.Comp.Client.TFDTable'#13#10'#link TableName <- TableName'#13#10;
   CHAIN = PLAIN + '#convert FireDAC.Comp.Client.TFDTable -> FireDAC.Comp.Client.TFDMemTable'#13#10'#link Name <- Name'#13#10;
@@ -122,15 +121,16 @@ begin
   pEd.Menu('Conversion|Rule chains...');
   Dialog:= pEd.WaitCaption(CAPTION, STEP_SEC);
   var Again: Boolean:= not Planted('once') and pEd.Menu('Conversion|Rule chains...');
-  Sleep(ABSENT_SEC * 500);
+  TGuiWin.Pause(ABSENT_SEC * 500);
+  var Off: Boolean:= not IsWindowEnabled(pEd.Main);
   var Count: Integer:= 0;
   for var H: HWND in TGuiWin.Tops(pEd.Pid) do
     if (TGuiWin.Txt(H) = CAPTION) or MatchText(TGuiWin.Cls(H), [CLS_DIALOG, CLS_MESSAGE]) then Inc(Count);
   Check('double.one.dialog', (Dialog <> 0) and (Count = 1), pEd.Forms);
   Press(pEd, Dialog, 'Keep');
   var Line: string:= pEd.WaitStatus('NOT run', ABSENT_SEC * 5);
-  Sleep(ABSENT_SEC * 300);
-  Check('double.refused', Match(Line, 'NOT run: it was clicked while the editor was busy \(Rule chains\)') and (Up(pEd) = 0), Format('posted again=%s %s %s', [BoolToStr(Again, True), Line, pEd.Forms]));
+  TGuiWin.Pause(ABSENT_SEC * 300);
+  Check('double.refused', Match(Line, 'NOT run: it was clicked while the editor was busy \(Rule chains\)') and (Up(pEd) = 0), Format('posted again=%s editor off=%s %s %s', [BoolToStr(Again, True), BoolToStr(Off, True), Line, pEd.Forms]));
   pEd.Idle;
 end;
 

@@ -41,7 +41,6 @@ const
     'save1.window.appears', 'save1.cancel.closes', 'save1.status.cancelled', 'save1.wrote.unreachable.link', 'save2.invoke', 'save2.status.saved',
     'save2.revalidates.cancelled.block', 'resave.invoke', 'resave.unchanged.ok', 'resave.unchanged.fast', 'exit.no.prompt');
 
-const
   PAIR_CALL = 'convert-validate*--from '; // the check of one block with its pair
   CANCELLED_MS = 60_000;
   OWED_MS = 5_000;

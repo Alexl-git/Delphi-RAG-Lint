@@ -46,7 +46,6 @@ const
     'saveas.cancel.keeps.path', 'saveas.invoke2', 'saveas.dialog', 'saveas.wrote', 'new.after.delete.prompts', 'dlggap.saveas.invoke',
     'dlggap.saveas.dialog', 'dlggap.save.not.run', 'dlggap.save.reported', 'exit.invoke', 'exit.clean.closes');
 
-const
   UNDER_MS = 2_000; // a command that would run under a dialog has run by then
 
 { The two atoms a VCL program needs to find its controls by their windows: without them every button is dead. }
@@ -107,7 +106,7 @@ begin
   Check('dlggap.saveas.dialog', Dialog <> 0, pEd.Forms);
   if Planted('nogate') then CancelAll(pEd); // the Save below then runs, as it would without the gate
   pEd.Menu('File|Save');
-  Sleep(UNDER_MS);
+  TGuiWin.Pause(UNDER_MS);
   if Planted('nogate') then pEd.Idle;
   Check('dlggap.save.not.run', Load(pSaved).Contains('#use GuardUnitX'), 'the book was written while the dialog was up');
   CancelAll(pEd);
@@ -131,7 +130,7 @@ begin
     pEd.Menu('File|Save As...');
     pEd.Menu('File|Open...');
     if Planted('nested') then CancelAll(pEd);
-    Sleep(UNDER_MS);
+    TGuiWin.Pause(UNDER_MS);
     Check('saveas.reentrant.not.nested', Dialogs(pEd) = 1, Format('%d dialogs: %s', [Dialogs(pEd), pEd.Forms]));
   end;
   CancelAll(pEd);

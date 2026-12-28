@@ -42,7 +42,6 @@ const
     'filter.exact.visible', 'accept.list.enter.closes', 'accept.list.enter.result', 'reopen.cached.fast', 'reopen.prefilled', 'cancel.esc.closes',
     'cancel.esc.unchanged', 'accept.ok.closes', 'accept.ok.typed.text');
 
-const
   PICKER_CAPTION = 'From Unit: the unit to convert';
   CACHED_SEC = 10; // with a cached list; a load costs the delay below
   LOAD_MS = 20_000;

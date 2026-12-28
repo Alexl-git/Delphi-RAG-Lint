@@ -50,7 +50,6 @@ const
     'glyph.saveas.glink.exact', 'glyph.saveas.count.exact', 'glyph.saveas.no.duplicate', 'glyph.bad.open.invoke', 'glyph.bad.open',
     'glyph.bad.save.invoke', 'glyph.bad.save.error', 'glyph.exit');
 
-const
   ITEM = 'Mapping|Glyph expression...';
   PICTURE_LINK = '#link OptionsImage.Glyph <- Glyph G[*/4], G[1/2]G[2/2] : AssignGraphic';
   COUNT_LINK = '#link OptionsImage.NumGlyphs <- Glyph G[count]';

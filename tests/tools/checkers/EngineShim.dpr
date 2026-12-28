@@ -53,7 +53,7 @@ begin
   var Lines: TStringList:= TStringList.Create;
   try
     try
-      Lines.LoadFromFile(pDir + 'delay.txt');
+      Lines.LoadFromFile(pDir + 'delay.txt', TEncoding.ASCII);
     except
       on EStreamError do Exit;
     end;
@@ -83,7 +83,7 @@ begin
   begin
     var Text: TStringList:= TStringList.Create;
     try
-      Text.LoadFromFile(Answer);
+      Text.LoadFromFile(Answer, TEncoding.UTF8);
       Write(Text.Text);
     finally
       Text.Free;

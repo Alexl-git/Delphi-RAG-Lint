@@ -175,6 +175,10 @@ type
     /// <param name="pDetail">Shown when it is red.</param>
     /// <returns>The verdict.</returns>
     function Check(const pName: string; pOk: Boolean; const pDetail: string = ''): Boolean;
+    /// <summary>Records that a check cannot be made here; it passes with the reason as its message.</summary>
+    /// <param name="pName">Its name.</param>
+    /// <param name="pWhy">The reason.</param>
+    procedure NotHere(const pName, pWhy: string);
     /// <summary>Asserts a recorded check.</summary>
     /// <param name="pName">Its name. One that was never reached is red.</param>
     procedure Verdict(const pName: string);
@@ -239,6 +243,7 @@ uses
 const
   PLANT_SEC = 150;
   POLL_MS = 100;
+  SKIPPED = 'SKIP: ';
   MS_PER_SEC = 1_000;
   TAB_MS = 300; // from the active tab to its painted content
   QUIT_SEC = 20;
@@ -593,8 +598,9 @@ begin
   var List: HWND:= ClassList;
   if List = 0 then Exit('no list of classes');
   var Rows: TArray<string>:= TGuiWin.ListTexts(List);
+  var Word: TRegEx:= TRegEx.Create('\b' + pClass + '\b', [roIgnoreCase]);
   for var I: Integer:= 0 to High(Rows) do
-    if TRegEx.IsMatch(Rows[I], '\b' + pClass + '\b', [roIgnoreCase]) then
+    if Word.IsMatch(Rows[I]) then
     begin
       TGuiWin.DoubleClickLine(List, I);
       Exit('');
@@ -629,6 +635,11 @@ begin
   Result:= pOk;
 end;
 
+procedure TGuiFixture.NotHere(const pName, pWhy: string);
+begin
+  Check(pName, True, SKIPPED + pWhy);
+end;
+
 procedure TGuiFixture.Verdict(const pName: string);
 var
   Detail: string;
@@ -638,6 +649,7 @@ begin
   if not FOks.TryGetValue(pName, Ok) then
     Assert.Fail(pName + ': the run did not get there. ' + FCrash);
   FDetails.TryGetValue(pName, Detail);
+  if Ok and Detail.StartsWith(SKIPPED) then Assert.Pass(Detail);
   Assert.IsTrue(Ok, pName + ': ' + Detail);
 end;
 

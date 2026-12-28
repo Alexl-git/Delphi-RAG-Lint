@@ -52,7 +52,6 @@ const
     'report.qualify.lines', 'qualifyall.dialog', 'dialog.use.button', 'dialog.use.candidate.dropped', 'dialog.use.button.toggles',
     'dialog.use.from.disabled', 'qualifyall.one.dialog', 'use.status.qualified', 'use.file.lines', 'use.run2.converted');
 
-const
   COL_UNIT = 1;
   COL_STATUS = 2;
   COL_NOTE = 7;

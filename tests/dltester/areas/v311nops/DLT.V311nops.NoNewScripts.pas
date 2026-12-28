@@ -65,9 +65,10 @@ end;
 function Unlisted(const pScripts: TArray<string>; const pList: TArray<TException>): string;
 begin
   Result:= '';
+  var Test: TRegEx:= TRegEx.Create(TEST_PATTERN, [roIgnoreCase]);
   for var S: string in pScripts do
   begin
-    if not TRegEx.IsMatch(S, TEST_PATTERN, [roIgnoreCase]) then Continue;
+    if not Test.IsMatch(S) then Continue;
     var Listed: Boolean:= False;
     for var E: TException in pList do Listed:= Listed or MatchesMask(S, E.Pattern);
     if not Listed then Result:= Result + S + ' ';

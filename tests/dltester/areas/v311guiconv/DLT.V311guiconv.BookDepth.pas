@@ -48,7 +48,6 @@ const
     'depth.invalid.pick.five.selected', 'depth.invalid.pick.five.saved', 'depth.invalid.pick.five.repairs', 'depth.duplicate.no.selection',
     'depth.duplicate.pick.five.selected', 'depth.duplicate.pick.five.saved', 'depth.duplicate.pick.five.repairs');
 
-const
   DEPTHS = 10;
   DEFAULT_AT = 4; // depth 5
   DEPTH3_AT = 2;

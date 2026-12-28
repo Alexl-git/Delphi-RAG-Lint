@@ -56,7 +56,6 @@ const
     'order.blocking.text', 'order.blocking.no.runs.nothing', 'qb.unindexed.blocks', 'qb.ok.only', 'qb.runs.nothing', 'order.yes.reordered',
     'order.yes.runs', 'c8.convert.block.asks', 'c8.convert.block.no.cancels', 'c8.convert.block.yes.inserts', 'engine.refusal.note');
 
-const
   COL_NOTE = 7;
   BOOK = '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10;
   { name of the unit, units it uses, class, ancestor, members }

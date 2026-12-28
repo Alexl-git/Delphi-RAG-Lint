@@ -42,7 +42,6 @@ const
     'fixture.index', 'main.window', 'startup.settled', 'startup.no.library.list', 'startup.form.answers', 'unitrules.harvest.fed',
     'unitrules.classified', 'unitrules.show.answers', 'classes.combo.found', 'classes.engine.ran', 'classes.load.answers', 'classes.loaded');
 
-const
   LOAD_MS = 15_000; // every read of a list costs this much, so a read on the main thread shows
   LIMIT_MS = 8_000;
   STABLE_MS = 3_000;
@@ -55,7 +54,7 @@ type
   { What was seen until the editor had nothing to do. }
   TWatched = record
     Settled: Boolean;
-    Blocked: Integer; // the longest time in ms without any answer
+    Blocked: Int64; // the longest time in ms without any answer
     Calls: Integer;
     LibraryList: Boolean;
     During: string; // the engine calls that ran in that time
@@ -123,7 +122,7 @@ begin
   if not Check('classes.combo.found', Boxes <> nil, pEd.Forms) then Exit;
   var Since: UInt64:= GetTickCount64;
   if not Planted('nodrop') then PostMessage(Boxes[0], CB_SHOWDROPDOWN, 1, 0);
-  Sleep(SHORT_MS);
+  TGuiWin.Pause(SHORT_MS);
   var Seen: TWatched:= Watch(pEd, Since);
   Check('classes.engine.ran', Seen.Calls > 0, Seen.Text);
   Check('classes.load.answers', (Seen.Calls > 0) and (Seen.Blocked < LIMIT_MS), Seen.Text);
@@ -156,7 +155,7 @@ begin
 
     Since:= GetTickCount64;
     TGuiWin.ClickTab(Ed.Main, 'Unit Rules');
-    Sleep(SHORT_MS);
+    TGuiWin.Pause(SHORT_MS);
     Seen:= Watch(Ed, Since);
     { the filter "Find missing" hides rows the library answers }
     for var Box: HWND in TGuiWin.Find(Ed.Main, 'TCheckBox', 'Find missing') do

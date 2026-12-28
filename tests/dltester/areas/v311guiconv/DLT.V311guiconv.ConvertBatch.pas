@@ -61,7 +61,6 @@ const
     'batch.convert.grid.backups', 'batch.convert.bck1', 'batch.convert.files.changed', 'batch.report.final.reindex', 'proof.env.off.reset',
     'off.main.window', 'off.menu.convert', 'off.tab.controls', 'off.books.listed', 'off.units.added', 'proof.env.off');
 
-const
   COL_STATUS = 2;
   COL_BACKUP = 5;
   COL_BACKUP_DFM = 6;
@@ -158,8 +157,9 @@ begin
   Check('proof.env.off.reset', not Load(P('prj\FixUnit.pas')).Contains('TStaticText') and (Report = '') and not Planted('noreset'));
   Run:= Convert('off', if Planted('stillbatch') then '' else 'off', Db);
   Text:= Report;
-  Check('proof.env.off', not Run.Progress.Contains('in one batch') and (Length(Run.Calls) = 2) and (Run.Calls[0] = 1) and (Run.Calls[1] = 1) and (Text <> '') and not Text.Contains('batch:') and
-    (Run.States = 'converted,converted'), Format('%s; calls: %d; %s; %s', [Run.Progress, Length(Run.Calls), Run.States, Flat(Text)]));
+  var OneByOne: Boolean:= (Length(Run.Calls) = 2) and (Run.Calls[0] = 1) and (Run.Calls[1] = 1);
+  var Silent: Boolean:= not Run.Progress.Contains('in one batch') and (Text <> '') and not Text.Contains('batch:');
+  Check('proof.env.off', OneByOne and Silent and (Run.States = 'converted,converted'), Format('%s; calls: %d; %s; %s', [Run.Progress, Length(Run.Calls), Run.States, Flat(Text)]));
 end;
 
 procedure TV311GuiConvertBatchTest.V311ConvertBatchCheck(const pId: string);

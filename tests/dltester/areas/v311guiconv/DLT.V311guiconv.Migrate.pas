@@ -48,7 +48,6 @@ const
     'migrate.layout.rule', 'migrate.wordwrap.status', 'migrate.d5.offer', 'migrate.d5.status', 'migrate.d5.rule', 'migrate.d5.restore',
     'migrate.saved.disk', 'convert.second', 'migrate.rerun.note', 'migrate.pas.break', 'migrate.pas.rename', 'migrate.worklist.after');
 
-const
   COL_MEMBER = 3;
   COL_NOTE = 7;
   COL_RULE = 8;

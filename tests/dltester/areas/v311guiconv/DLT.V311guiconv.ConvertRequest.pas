@@ -50,7 +50,6 @@ const
     'req.form.status', 'req.nofolder.refused', 'req.nofolder.usable', 'req.db.missing.refused', 'req.unindexed.tail',
     'req.form.error.success.own.status', 'req.form.error.kept.on.refusal', 'req.after.show', 'req.caps.probe');
 
-const
   LINKS = '#link Caption <- Caption'#13#10'#link Left <- Left'#13#10'#link Top <- Top'#13#10;
   FIX_BOOK = '#convert Vcl.StdCtrls.TLabel -> Vcl.StdCtrls.TStaticText, Vcl.StdCtrls'#13#10 + LINKS;
   BTN_BOOK = '#convert Vcl.StdCtrls.TButton -> cxButtons.TcxButton, cxButtons'#13#10 + LINKS;

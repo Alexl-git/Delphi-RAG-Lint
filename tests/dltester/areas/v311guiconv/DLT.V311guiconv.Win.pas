@@ -46,6 +46,9 @@ type
     /// <summary>Whether any fault is planted.</summary>
     /// <returns>True when DLTESTER_PLANT_GUI holds a fault for every fixture or for the one that runs.</returns>
     class function AnyPlanted: Boolean; static;
+    /// <summary>Waits; the test has no window of its own, so nothing is held up.</summary>
+    /// <param name="pMs">Milliseconds.</param>
+    class procedure Pause(pMs: Cardinal); static;
     /// <summary>The shown top-level windows of a process.</summary>
     /// <param name="pPid">Process id.</param>
     /// <returns>The windows, topmost first.</returns>
@@ -345,6 +348,11 @@ begin
   Result:= False;
   for var Fault: string in GetEnvironmentVariable(PLANT_VAR).Split([',']) do
     Result:= Result or ((Fault <> '') and not Fault.Contains(':')) or Fault.StartsWith(Fixture + ':', True);
+end;
+
+class procedure TGuiWin.Pause(pMs: Cardinal);
+begin
+  Winapi.Windows.Sleep(pMs);
 end;
 
 class function TGuiWin.Tops(pPid: DWORD): TWnds;
