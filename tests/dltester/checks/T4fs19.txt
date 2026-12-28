@@ -36,9 +36,9 @@
 	(c) the sharded run printed one DLTESTER line per shard (2) and one shard=all total
 	(c) the single-process run exits 0
 	(d) an area that drives windows gets --own-station, one that does not gets none
-	.control: a part planned twice and one left out are found
 	.control: --categories selftest plans exactly one shard and no catch-all
 	.control: --include selftest stays ONE filtered shard (the original single-process path)
+	.control: a part planned twice and one left out are found
 	.setup: the area sources declare categories
 @TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck
 	.fires uFpf3Oracle.pas:45 inherited-order
