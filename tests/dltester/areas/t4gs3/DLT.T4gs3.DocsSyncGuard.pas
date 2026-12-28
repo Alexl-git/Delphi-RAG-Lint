@@ -545,7 +545,7 @@ begin
       CountDocs.AddRange(MdFiles(TPath.Combine(Repo, 'docs\wiki')));
       var Claims: TArray<TClaim>:= [Claim('N rules', '\b(\d{2,4})\s+rules\b'),
         Claim('N fixable', '\b(\d{1,4})\s+(?:with an auto-fix|with auto-fix|autofixable|fixable)\b'),
-        Claim('N enabled by default', '\b(\d{1,4})\s+enabled by default\b'),
+        Claim('N enabled by default', '\b(\d{1,4})\s+(?:are\s+)?(?:enabled|on)\s+by\s+default\b'),  { 2.11: 'N on by default' was read by nobody }
         Claim('N categories', '\b(\d{1,3})\s+categor(?:y|ies)\b'),
         Claim('N built-in', '\b(\d{1,4})\s+(?:are\s+)?built-in\b'),
         Claim('N external', '\b(\d{1,4})\s+(?:are\s+)?external\b')];

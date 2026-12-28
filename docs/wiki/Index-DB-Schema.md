@@ -137,7 +137,7 @@ erDiagram
 | **repository copy / concepts** (1.56) | end of `index --project` | `repo_copy`, `concept_fields`, `concept_texts` (+ `concept_texts_fts`), `concept_links` -- written by `DRagLint.Index.RepoCopy` in one transaction of its own, not by the per-file writer. `schema_meta` key `concept_derived_stamp_unix` = SHA-256 over (id, sha256, parsed_at) of every `files` row the derived part was computed from; a different value on the next run recomputes `concept_texts` (place = project) and `concept_links`. A library DB has none of them |
 | **external feeds** | `import-log`, `fb-snapshot`, ORM link pass | `compiler_findings`, `fb_*`, `orm_links` |
 | **library** | `index` of a platform library | same tables as a project DB; `schema_meta.scan_type = library` |
-| **meta** | every index run | `schema_meta` (`schema_version`, `indexer_fingerprint`, `resolver_fingerprint`, `indexed_at_unix`, `scan_type`, `project_tag`, `out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`) |
+| **meta** | every index run | `schema_meta` (`schema_version`, `indexer_fingerprint`, `resolver_fingerprint`, `indexed_at_unix`, `scan_type`, `project_tag`, `out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`, `index_build_options`) |
 
 Re-indexing a file deletes its rows (`DELETE ... WHERE file_id` plus the FK cascades below),
 so derived tables (`call_edges`, `member_accesses`, ...) lose exactly that file's edges
@@ -151,7 +151,9 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 ### schema_meta
 `key TEXT PK`, `value TEXT NOT NULL`. Keys seen: `schema_version`, `indexer_fingerprint`,
 `resolver_fingerprint`, `indexed_at_unix`, `scan_type` (`project` | `library`),
-`project_tag` (sanitised project name), `out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`
+`project_tag` (sanitised project name), `index_build_options` (2.11: the project file's ending and the typed `--platform`, `--build-config`,
+`--target-compiler`, `--no-preprocess` of the last complete run, e.g. `ext=.dproj;platform=Win32`; a renewal repeats them),
+`out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`
 (empty when idle). `library_resolve_state` (JSON, present only for a `libraryResolve` section: `state` = `pending` when the resolve pass ran without a ready platform library, `bound` when it ran against one; absent = never opted in). See [[library-first-resolve]].
 
 ### files

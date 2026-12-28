@@ -1035,6 +1035,11 @@ function ExplicitDbsExist(const AArgs: TArgs; const AVerb: string): Boolean;
 /// </remarks>
 function AnyDbSchemaCurrent(const APaths: TArray<string>): Boolean;
 
+/// <summary>True when the file holds no index at all: an index run was stopped before it wrote its tables, or an empty file.</summary>
+/// <param name="ADbPath">The database.</param>
+/// <returns>False for every index, also one of an old schema, and for a file that cannot be opened.</returns>
+function DbHoldsNoSchema(const ADbPath: string): Boolean;
+
 /// <summary>Decides what a STALE-SCHEMA database means for the run in hand: a
 /// refusal when the operator named it with --db, a skip when the manifest chose
 /// it. Reports the refusal on stderr; the caller must Exit(2) on True.</summary>
@@ -1926,8 +1931,8 @@ begin
         opt-out -- and where the 11 verbs measured printing it to stdout stop
         corrupting machine-readable output. AQuiet is kept: it still lets a
         caller that reports the schema gap ITSELF avoid saying it twice. }
-      Writeln(ErrOutput, Format('index schema v%d < v%d: built by an older drag-lint; %s'
-                   + ' (a library index: drag-lint index <dir> --db <db>)', [Found, SCHEMA_READ_MIN, SchemaUnreadableReason(Found)]));
+      Writeln(ErrOutput, (if Found = 0 then '' else Format('index schema v%d < v%d: built by an older drag-lint; ', [Found, SCHEMA_READ_MIN]))
+                   + SchemaUnreadableReason(Found) + ' (a library index: drag-lint index <dir> --db <db>)');
   end;
   { INDEX FRESHNESS -- the 2026-08-13 owner ruling, warn-only half.
     "A stale DB is not authoritative; the answer is to rescan, not to report."
@@ -2121,13 +2126,32 @@ begin
   Result:= False;
 end; // function
 
+function DbHoldsNoSchema(const ADbPath: string): Boolean;
+begin
+  var Found   : Integer;
+  var Expected: Integer;
+  try
+    var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ADbPath, {AReadOnly=}True);
+    Probe.IsSchemaCurrent(Found, Expected);
+    Result:= Found = 0;
+  except  // dl:ok try-except-swallowed -- probe only: a file that cannot be opened is reported by the verb's own open
+    on Exception do Result:= False;
+  end;
+end;
+
 function StaleDbRefusesRun(const AArgs: TArgs; const AVerb, ADbPath: string): Boolean;
 begin
   Result:= Length(AArgs.DbPaths) > 0;
   if not Result then Exit; { manifest-resolved: a stale sibling is not what was asked for }
-  Writeln(ErrOutput, Format('ERROR: %s: the explicit --db is at an OLD SCHEMA: %s', [AVerb, ADbPath]));
-  Writeln(ErrOutput, '       A stale index is not authoritative. Nothing was answered.');
-  Writeln(ErrOutput, '       Migrate it: drag-lint ' + RenewIndexArgs(ADbPath) + '   (project index)');
+  var NoIndex: Boolean:= DbHoldsNoSchema(ADbPath);
+  if NoIndex then
+    Writeln(ErrOutput, Format('ERROR: %s: the explicit --db holds no index: %s. Nothing was answered.', [AVerb, ADbPath]))
+  else
+  begin
+    Writeln(ErrOutput, Format('ERROR: %s: the explicit --db is at an OLD SCHEMA: %s', [AVerb, ADbPath]));
+    Writeln(ErrOutput, '       A stale index is not authoritative. Nothing was answered.');
+  end;
+  Writeln(ErrOutput, (if NoIndex then '       Build it: drag-lint ' else '       Migrate it: drag-lint ') + RenewIndexArgs(ADbPath) + '   (project index)');
   Writeln(ErrOutput, Format('               or: drag-lint index <dir> --db "%s"                 (library index)', [ADbPath]));
   Flush(ErrOutput);
 end;
@@ -2333,6 +2357,7 @@ begin
   until False;
 end;
 
+
 procedure RefreshProjectIndex(var ARx: TUsesReindex);
 const
   { how long to wait for a terminated child to actually exit }
@@ -2349,7 +2374,7 @@ var
   WaitErr : string;
   Watch   : TStopwatch;
 begin
-  Cmd:= Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]);
+  Cmd:= Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]) + BuildArgsOfDb(ARx.Db);
   { v210 TAILS21B (UNWITHFIX): without the verb's --library-db the child re-index kept the bindings of the last library run
     and only warned; none given = the child resolves the same manifest library as the verb did }
   var LibArgs: TArray<string>;

@@ -17,7 +17,9 @@ of the indexed files with the files on disk. When at least one file changed, or 
    drag-lint: notice: stale-index -- 1 of 214 indexed file(s) had changed since the index was built; reindexing now, before linting (index --project "C:\App\App.dproj" --db "C:\App\_D-RAG\App.sqlite"). --no-reindex lints the index as it is.
    ```
 2. It runs an incremental `drag-lint index --project <P> --db <db>` in a child engine (only the changed files are
-   parsed again). `<P>` is the `--project` you passed, else the project the index was built from.
+   parsed again). `<P>` is the `--project` you passed, else the project the index was built from. Since 2.11 the command
+   repeats the `--platform`, `--build-config`, `--target-compiler` and `--no-preprocess` the index was built with.
+   Before, such an index was read again as a whole for the other build, and once more by your next `index`.
 3. It prints the result on stderr:
 
    ```
@@ -40,6 +42,9 @@ With `--notices-file <path>`, the notices file carries the same fact as a notice
 If an engine with an older **extractor** built the index, the refresh cannot stop at the changed files: every file is
 read again, once. The first line then says `Extractor 2.6.0 built this index and this engine has 2.7.0, so every file is
 read again: this can take minutes.`, and the result line says `reindexed completely`.
+
+The same happens, as it should, when the `.dproj` itself names other defines, another platform or another Delphi version than
+at the last index run: each file can then have other active `{$IFDEF}` branches.
 
 Since 2.8:
 

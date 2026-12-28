@@ -785,9 +785,10 @@ begin
     Result.ArgError:= 'project must name an existing .dproj or .dpr file: ' + Project;
     Exit;
   end;
+  var Db: string:= pArgs.GetValue<string>(A_DB, (if pServed = nil then '' else pServed[0]));
   if not pArgs.GetValue<Boolean>('dry_run', False) then
-    CheckReindexTarget(pArgs.GetValue<string>(A_DB, (if pServed = nil then '' else pServed[0])), Project);
-  var Run: TProcessResult:= RunVerb(VerbLine(T_REINDEX, pArgs, pServed), NO_TIMEOUT);
+    CheckReindexTarget(Db, Project);
+  var Run: TProcessResult:= RunVerb(VerbLine(T_REINDEX, pArgs, pServed) + BuildArgsOfDb(Db), NO_TIMEOUT);
   if Run.ExitCode <> 0 then raise ECliToolError.Create(LogTail(Run.StdOut + sLineBreak + Run.StdErr));
   Result.Text:= LogTail(Run.StdOut);
   Result.Note:= LogTail(Run.StdErr);
