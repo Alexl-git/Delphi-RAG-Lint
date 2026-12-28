@@ -1620,6 +1620,11 @@ type
       /// <param name="AUpToDate">The answer, when the result is True.</param>
       /// <returns>False when the connection has no raw handle or the step failed: ask the TFDQuery.</returns>
       function RawFileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string; out AUpToDate: Boolean): Boolean;
+      /// <summary>2.12: True when nothing is recorded that could make IncludeOriginsChanged answer True for this file: no include
+      /// and no ancestor list, no include behind an inactive branch, no uses entry that came from an include.</summary>
+      /// <param name="APath">As IncludeOriginsChanged.</param>
+      /// <returns>False also when the kept statement cannot be made (an index of an older schema): ask the queries.</returns>
+      function NoIncludeRecorded(const APath: string): Boolean;
       /// <summary>1.70 LIBSPEED: finalizes the statements of RawSymbolRows / GetFilePath. Runs on every close of
       /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
       /// <param name="Sender">The connection; unused.</param>
@@ -6367,6 +6372,15 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
+      /// <summary>True when a run that changed no row may leave the calls and the dispatch stage out although it names a library:
+      /// the edges stored here were bound against exactly these stores, in the state they are in now.</summary>
+      /// <param name="AExtraStores">The open library stores of this run, in the order of the command line.</param>
+      /// <returns>False, so that the stages run, for no store at all, for another library, for one that was indexed again since
+      /// (its stamps moved), for a library whose last index run did not end (an empty stamp: two unfinished states look
+      /// alike), for a missing init_deps stamp, and under DRAGLINT_NO_SCOPED_RESOLVE.</returns>
+      /// <remarks>Says nothing about the rows of this index: the caller tests changed files, a stale resolver and missing
+      /// edges itself.</remarks>
+      function BoundAgainst(const AExtraStores: TArray<ISymbolStore>): Boolean;
       /// <summary>Implements ISymbolStore.ResolveDispatch: runs TDispatchResolver,
       /// then wipes and rewrites dispatch_edges and classref_args in one
       /// transaction.</summary>
@@ -13587,6 +13601,10 @@ begin
   end;
 end; // function
 
+{ 2.12: FileStampIsCurrent on a kept statement. False: no raw handle, or the step failed. }
+function RawFileStampIsCurrent(AConn: TFDConnection; var ACache: TObject; const APath: string; AMtimeUnix, ASize: Int64;
+  out ACurrent: Boolean): Boolean; forward;
+
 function TSQLiteSymbolStore.FileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string): Boolean;
 var
   Q: TFDQuery;
@@ -13617,6 +13635,8 @@ end; // function
 
 function TSQLiteSymbolStore.FileStampIsCurrent(const APath: string; AMtimeUnix, ASize: Int64): Boolean;
 begin
+  { 2.12: once per file of every index run; the TFDQuery below only without a raw handle }
+  if RawFileStampIsCurrent(FConn, FRawStmts, NormalizeStoredPath(APath), AMtimeUnix, ASize, Result) then Exit;
   FQFileStamp.ParamByName('p').AsWideString:= NormalizeStoredPath(APath);
   FQFileStamp.ParamByName('m').AsLargeInt  := AMtimeUnix;
   FQFileStamp.ParamByName('z').AsLargeInt  := ASize;
@@ -13804,6 +13824,7 @@ function TSQLiteSymbolStore.IncludeOriginsChanged(const APath: string): Boolean;
 var
   Q: TFDQuery;
 begin
+  if NoIncludeRecorded(APath) then Exit(False);
   if RecordedIncludesChanged(FConn, APath) then Exit(True);
   Result:= False;
   if not HasUseOriginCols then Exit;
@@ -20822,6 +20843,32 @@ begin
   Result:= (St <> nil) and St.BindTextAt(P_PATH, NormalizeStoredPath(APath)) and St.BindIntAt(P_MTIME, AMtimeUnix) and
     St.BindTextAt(P_SHA, ASha);
   if Result then AUpToDate:= St.HasRow(Result);
+end;
+
+function RawFileStampIsCurrent(AConn: TFDConnection; var ACache: TObject; const APath: string; AMtimeUnix, ASize: Int64;
+  out ACurrent: Boolean): Boolean;
+const
+  P_PATH = 1; P_MTIME = 2; P_SIZE = 3;  { ?1 ?2 ?3 below }
+begin
+  ACurrent:= False;
+  var St: TRawStatement:= RawStatement(AConn, ACache, 'SELECT 1 FROM files WHERE LOWER(path) = LOWER(?1) AND mtime_unix = ?2 AND size = ?3');
+  Result:= (St <> nil) and St.BindTextAt(P_PATH, APath) and St.BindIntAt(P_MTIME, AMtimeUnix) and St.BindIntAt(P_SIZE, ASize);
+  if Result then ACurrent:= St.HasRow(Result);
+end;
+
+function TSQLiteSymbolStore.NoIncludeRecorded(const APath: string): Boolean;
+const
+  P_PATH = 1; P_INCLUDES = 2; P_ANCESTORS = 3;  { ?1 ?2 ?3 below }
+begin
+  var Stored: string:= NormalizeStoredPath(APath);
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts,
+    'SELECT 1 FROM schema_meta WHERE key IN (?2, ?3) UNION ALL ' +
+    'SELECT 1 FROM files f JOIN file_includes_inactive i ON i.file_id = f.id WHERE LOWER(f.path) = LOWER(?1) UNION ALL ' +
+    'SELECT 1 FROM files f JOIN unit_uses u ON u.file_id = f.id WHERE LOWER(f.path) = LOWER(?1) AND u.origin_path IS NOT NULL LIMIT 1');
+  if (St = nil) or not St.BindTextAt(P_PATH, Stored) or not St.BindTextAt(P_INCLUDES, FILE_INCLUDES_KEY + LowerCase(Stored)) or
+     not St.BindTextAt(P_ANCESTORS, ANCESTOR_FILES_META_KEY + LowerCase(Stored)) then Exit(False);
+  var Asked: Boolean;
+  Result:= not St.HasRow(Asked) and Asked;
 end;
 
 procedure TSQLiteSymbolStore.DropRawStatements(Sender: TObject);
@@ -29045,6 +29092,17 @@ begin
     QTgt.Free;
     Q.Free;
   end;
+end;
+
+function TSQLiteSymbolStore.BoundAgainst(const AExtraStores: TArray<ISymbolStore>): Boolean;
+begin
+  Result:= False;
+  if (Length(AExtraStores) = 0) or (GetEnvironmentVariable('DRAGLINT_NO_SCOPED_RESOLVE') <> '') or
+     (GetMetaValue(INIT_DEPS_META_KEY) <> INIT_DEPS_FORMAT) then Exit;
+  for var S: ISymbolStore in AExtraStores do
+    if (S = nil) or (S.GetMetaValue('indexer_fingerprint') = '') or (S.GetMetaValue('resolver_fingerprint') = '') or
+       (S.GetMetaValue('indexed_at_unix') = '') then Exit;
+  Result:= GetMetaValue(EXTERNAL_STORES_META_KEY) = ExternalStoresJson(AExtraStores);
 end;
 
 function TSQLiteSymbolStore.ExtraStoresDeclineReason(const AExtraStores: TArray<ISymbolStore>): string;
