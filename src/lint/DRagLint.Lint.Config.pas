@@ -1237,6 +1237,7 @@ const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
   TYPE_PREFIX_MSG_TAIL = '" prefix';
   TYPE_PREFIX_GAP_MARK = 'is in neither the project nor the library index';
+  SHORT_IDENTIFIER_RULE = 'hungarian-or-short-identifier';
   RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its opposite; on in the profile style }
 
 function RuleYieldsTo(const pRuleId: string): string;
@@ -1745,7 +1746,9 @@ end;
 function TLintConfig.ShouldKeep(const ARuleId: string; ADefaultDisabled: Boolean): Boolean;
 begin
   if Contains(FDisabled, ARuleId) or Contains(FOvDisabled, ARuleId) then Exit(False);
-  if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId)) then Exit(False);
+  { naming.short_identifier_check is a switch of its own: it asks for the rule like an entry in "enabled" }
+  if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId))
+    and not (Naming.ShortIdentifierCheck and SameText(ARuleId, SHORT_IDENTIFIER_RULE)) then Exit(False);
   { 2.1 TAILS21A (N32): missing-begin-end (OFF by default) and redundant-begin-end
     (OFF since 2.11, ON in the profile style) ask for opposite styles of the same one-statement body, so with both on
     no source is clean and --fix undoes itself on the next run. Switching the
