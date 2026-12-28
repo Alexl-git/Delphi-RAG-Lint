@@ -127,7 +127,7 @@ begin
   TDirectory.CreateDirectory(P.Root + '\_D-RAG');
   var SibDb: string:= P.Root + '\_D-RAG\PrecRen.sqlite';
   TT3s4.Eng(pRun.Fx, ['index', '--project', P.Dproj, '--db', SibDb, '--library-db', 'none']);
-  A:= TT3s4.Eng(pRun.Fx, ['rename', '--qname', 'RnTypes.TTwoA.Count', '--to', 'Tally', '--db', SibDb, '--library-db', pRun.Lib, '--no-backup']);
+  A:= TT3s4.Eng(pRun.Fx, ['rename', '--qname', 'RnTypes.TTwoA.Count', '--to', 'Tally', '--db', SibDb, '--library-db', pRun.Lib, '--build-in-project', '--no-backup']);
   var S4: string:= TT3s4.StdoutOf(P.Root, 'PrecRen.exe');
   pRun.Rec.Add('g4 the IDE''s form (--qname --db, no --project): the DB''s own project, through the gate', (A.ExitCode = 0) and (A.Both.IndexOf('compile gate') >= 0) and (S4 = pExpected), A.Both);
   P:= TT3s4.RunLab(pRun);
