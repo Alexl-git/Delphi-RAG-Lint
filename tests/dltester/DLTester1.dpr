@@ -1218,6 +1218,7 @@ uses
   DLT.Area.V280prec28b in 'areas\v280prec28b\DLT.Area.V280prec28b.pas',
   DLT.Area.V311tails in 'areas\v311tails\DLT.Area.V311tails.pas',
   DLT.V311tails.Console in 'areas\v311tails\DLT.V311tails.Console.pas',
+  DLT.V311tails.OldLibrary in 'areas\v311tails\DLT.V311tails.OldLibrary.pas',
   DLT.V311tails.Paths in 'areas\v311tails\DLT.V311tails.Paths.pas',
   DLT.V311tails.Renewal in 'areas\v311tails\DLT.V311tails.Renewal.pas',
   DLT.Area.V300r1 in 'areas\v300r1\DLT.Area.V300r1.pas',

@@ -969,8 +969,9 @@ var
         try
           { lane 148 CY (D4/D5): the platform the --fix build uses (K5 ruling a3: --platform, else the
             --project's active platform, else Win32), no longer a fixed win64 }
-          for var D in TDbSelect.Resolve(Manifest, EffectiveIndexPlatform(AArgs.CheckPlatform, AArgs.ProjectPath),
-            LibRes, True) do
+          var LibPlatform: string:= EffectiveIndexPlatform(AArgs.CheckPlatform, AArgs.ProjectPath);
+          ChooseLibrarySections(Manifest, AArgs, LibPlatform);
+          for var D in TDbSelect.Resolve(Manifest, LibPlatform, LibRes, True) do
             if IsLibrarySectionDb(LibDbs, D) and TFile.Exists(D) then
             begin
               LibPath:= D;

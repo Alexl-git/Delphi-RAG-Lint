@@ -53,6 +53,11 @@ function StoredBuildArgs(const pStore: ISymbolStore): string;
 /// <returns>'' also when it does not exist yet or cannot be opened. It is closed again before the return.</returns>
 function BuildArgsOfDb(const pDb: string): string;
 
+/// <summary>The options an index that is not open was built with.</summary>
+/// <param name="pDb">The database.</param>
+/// <returns>An empty record when it does not exist, cannot be opened, or was built before 2.11. It is closed again before the return.</returns>
+function BuildOptionsOfDb(const pDb: string): TIndexBuildOptions;
+
 /// <summary>The project file an index was built from, when a project source it holds is known.</summary>
 /// <param name="pStore">The open index.</param>
 /// <param name="pSource">The .dpr / .dpk the index holds, or ''.</param>
@@ -178,11 +183,16 @@ end;
 
 function BuildArgsOfDb(const pDb: string): string;
 begin
-  Result:= '';
+  Result:= BuildOptionsOfDb(pDb).AsArgs;
+end;
+
+function BuildOptionsOfDb(const pDb: string): TIndexBuildOptions;
+begin
+  Result:= Default(TIndexBuildOptions);
   if not TFile.Exists(pDb) then Exit;
   var Why: string;
   var Store: ISymbolStore:= TSQLiteSymbolStore.OpenReadable(pDb, Why);
-  Result:= StoredBuildArgs(Store);
+  if Store <> nil then Result:= TIndexBuildOptions.OfMark(Store.GetMetaValue(INDEX_BUILD_META_KEY));
 end;
 
 function BuiltFromProject(const pStore: ISymbolStore; const pSource: string): string;

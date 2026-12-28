@@ -2144,7 +2144,7 @@ begin
       else TManifestIO.Load(EngineDir, GetCurrentDir);
 
     Platform:= ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath);
-
+    ChooseLibrarySections(Manifest, AArgs, Platform);
 
     { ONE ResolvePlan per call (~0.7 s on a 15-project manifest): the LSP --full-rules
       child has an 8 s budget (LintChildTimeoutMs, run_lsp_dlok_filtering_guard).
