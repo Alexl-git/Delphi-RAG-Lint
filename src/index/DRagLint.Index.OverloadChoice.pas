@@ -62,6 +62,8 @@ type
   end;
 
 const
+  /// <summary>Key of a vkIntLit whose value is not known here (SizeOf): it fits Integer.</summary>
+  OPEN_CONSTANT = 'sizeof';
   /// <summary>ADistance of FitOf: the two types are unrelated.</summary>
   UNRELATED_TYPES = -1;
   /// <summary>ADistance of FitOf: a part of the ancestry is in no index.</summary>
@@ -360,6 +362,7 @@ begin
     if AArg.Kind = vkNativeInt then
       Exit(if AParam.IntIndex < INTEGER_INDEX then AtLevel(LEVEL_LOSSY + INT_KINDS - AParam.IntIndex) else Beside(1, LEVEL_LOSSY));
     if (AArg.Kind = vkInt) and (AArg.IntIndex = AParam.IntIndex) then Exit(AtLevel(0));
+    if (AArg.Key = OPEN_CONSTANT) and (AParam.IntIndex < INTEGER_INDEX) then Exit(FIT_DOUBT);
     { UInt64 takes a signed value of 32 bits after Int64 }
     var Holds: Boolean:= (AParam.Low <= AArg.Low) and (AArg.High <= AParam.High) or (AParam.IntIndex = UINT64_INDEX) and not IsWide;
     Exit(AtLevel(if Holds then LEVEL_HOLDS + AParam.IntIndex else LEVEL_LOSSY + INT_KINDS - AParam.IntIndex));

@@ -3184,6 +3184,17 @@ type
     /// <param name="AName">The name of the candidates: the site must call this name.</param>
     /// <returns>-1 when the text at the site is not this call.</returns>
     function SiteTypeArgCount(const AName: string): Integer;
+    /// <summary>2.12: the type of a receiver written at the current site, with its type arguments.</summary>
+    /// <param name="AReceiver">The receiver; empty for the class around the site.</param>
+    /// <param name="AInstance">Out: the class, its arguments and the place they are written at.</param>
+    /// <returns>False when the type or an argument is not known.</returns>
+    function ReadInstance(const AReceiver: string; out AInstance: TOwnInstance): Boolean;
+    /// <summary>2.12: ArgumentFact for what stands behind the last dot: an enumeration value, a constructor, a field,
+    /// a property or a function of the type before it.</summary>
+    /// <param name="AText">The whole designator.</param>
+    /// <param name="ADepth">Expressions already opened.</param>
+    /// <returns>vkUnknown when the type before the dot or the member is not known, or overloads return different types.</returns>
+    function MemberFact(const AText: string; ADepth: Integer): TValueFact;
     /// <summary>2.12: fills FSiteInstance: the type of the receiver of the current site with its type arguments.</summary>
     /// <returns>False when the type or an argument is not known.</returns>
     function SiteInstance: Boolean;
@@ -6755,6 +6766,9 @@ const
   ARGSCAN_MAX_LINES = 60;
 
 function SplitTypeArgList(const AText: string): TArray<string>; forward;
+function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean; forward;
+function ReadMemberSegment(const ASeg: string; out AName: string; out AIsCall: Boolean): Boolean; forward;
+function InstanceText(const AAt: TOwnInstance; const AMember: TSymbol; out AFile, AScope: Int64): string; forward;
 function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
 function SplitGenericText(const ATypeText: string; out AHead: string; out AArgs: TArray<string>): Boolean; forward;
 function HeritageArgsUp(const ATypeArgs: string; const AParams, AArgs: TArray<string>; out AUp: TArray<string>;
@@ -14035,6 +14049,67 @@ begin
   Result.IsFunction:= SignatureReturnType(Routine.Signature) <> '';
 end;
 
+function TCallResolver.MemberFact(const AText: string; ADepth: Integer): TValueFact;
+var
+  Prefix, Last, Name: string;
+  IsCall            : Boolean;
+  Decl, Member      : TSymbol;
+  At                : TOwnInstance;
+  AFile, AScope     : Int64;
+
+  function IsTypeName: Boolean;
+  begin
+    Result:= Prefix.EndsWith('>') or IsValidIdent(Prefix, True) and (ValueDeclaredText(FSiteRef, Prefix.Split(['.'])[0], True, Decl) = '');
+  end;
+
+  { each member of the name is a constructor; a class that only a library holds is asked for the usual name }
+  function Constructs(const AOwner: TValueFact): Boolean;
+  begin
+    if AOwner.TypeId = 0 then Exit((AOwner.Kind = vkClass) and SameText(Name, 'Create'));
+    var Matches: TList<TSymbol>:= TList<TSymbol>.Create;
+    try
+      AddMethodsOnTypeChain(AOwner.TypeId, Name, Matches);
+      Result:= if Matches.Count > 0 then True else (AOwner.Kind = vkClass) and SameText(Name, 'Create');
+      for var M: TSymbol in Matches do Result:= Result and (M.Kind = skConstructor);
+    finally
+      Matches.Free;
+    end;
+  end;
+
+begin
+  Result:= Default(TValueFact);
+  if not SplitLastSegment(AText, Prefix, Last) or not ReadMemberSegment(Last, Name, IsCall) then Exit;
+  if IsTypeName then
+  begin
+    var Owner: TValueFact:= TypeFact(Prefix, FSiteRef.FileId, FSiteRef.EnclosingSymbolId);
+    if (Owner.Kind = vkEnum) and not IsCall then Exit(Owner);
+    if (Owner.Kind in [vkClass, vkRecord]) and Constructs(Owner) then Exit(Owner);
+  end;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  var OwnerId: Int64:= TypeReceiver(FSiteRef, Prefix);
+  FWith.Stats:= Saved;
+  if (OwnerId <= 0) and (SameText(Prefix, 'string') or (ArgumentFact(Prefix, False, ADepth + 1).Kind in [vkString, vkStringLit])) then
+    OwnerId:= ActiveTypeHelper(FSiteRef, 'string');
+  if OwnerId <= 0 then Exit;
+  var Declared: string:= ChainMemberText(OwnerId, Name, IsCall, AFile, AScope, if IsCall then Copy(Last, Pos('(', Last), MaxInt) else '');
+  if Declared = '' then Exit;
+  var Params: TArray<string>:= GenericParamNames(SymbolById(OwnerId).GenericParams);
+  if not TypeTextNamesParam(Declared, Params) then Exit(TypeFact(Declared, AFile, AScope));
+  { `Box.ToArray` with Box: TBox<string> }
+  if ReadInstance(Prefix, At) and OwnInstanceMember(At, Name, Member) then
+  begin
+    Member.Signature:= Declared;
+    Declared:= InstanceText(At, Member, AFile, AScope);
+    if (Declared = '') and (Length(At.Args) = 1) and MatchText(Member.Signature, ['TArray<' + Params[0] + '>']) then
+    begin
+      Declared:= 'TArray<' + At.Args[0] + '>';
+      AFile   := At.ArgFile;
+      AScope  := At.ArgScope;
+    end;
+    if Declared <> '' then Result:= TypeFact(Declared, AFile, AScope);
+  end;
+end;
+
 function TCallResolver.DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;  // dl:ok too-many-exit-points -- one per kind of designator, nearest declaration first
 var
   Txt     : TRcvTypeText;
@@ -14111,23 +14186,13 @@ begin
       if (Whole.Kind in [vkDynArray, vkOpenArray, vkStaticArray]) and BuiltinFact(Whole.ElementKey, Result) then Exit;
     end;
   end;
+  { the member says its type itself: the ladder below drops the argument of TArray<X> }
+  Result:= MemberFact(AText, ADepth);
+  if Result.Kind <> vkUnknown then Exit;
   var Saved: TWithScopeStats:= FWith.Stats;
   var Id: Int64:= TypeReceiverCore(FSiteRef, AText, Txt);
   FWith.Stats:= Saved;
   if (Txt.Pending <> '') or ((Id <= 0) and (Txt.Text = '')) then Exit;
-  { a field says it itself: the ladder drops the type argument of TArray<X> }
-  var Dot: Integer:= AText.LastIndexOf('.') + 1;
-  if (Dot > 1) and IsValidIdent(AText, True) then
-  begin
-    Saved:= FWith.Stats;
-    var Field: TSymbol:= FindChildOfKind(TypeReceiver(FSiteRef, Copy(AText, 1, Dot - 1)), Copy(AText, Dot + 1, MaxInt), [skField]);
-    FWith.Stats:= Saved;
-    if Field.Id > 0 then
-    begin
-      Field:= SymbolById(Field.Id);
-      if Field.Signature <> '' then Exit(TypeFact(Field.Signature, Field.FileId, Field.ParentId));
-    end;
-  end;
   { no value has the class TArray for its type: it is TArray<X> without its argument }
   if SameText(NormalizeTypeLeaf(if Txt.RawText <> '' then Txt.RawText else if Id > 0 then SymbolById(Id).Name else Txt.Text), 'TArray')
      and not (Txt.RawText + Txt.Args).Contains('<') then Exit;
@@ -14160,8 +14225,13 @@ var
     for var I: Integer:= 0 to High(AItems) do
     begin
       var Item: TValueFact:= if AItems[I].Contains('..') then Default(TValueFact) else ArgumentFact(AItems[I], False, ADepth + 1);
-      if (Item.Kind = vkCharLit) and (Result.ElementKind = vkStringLit) then Item.Kind:= vkStringLit;
-      if (Item.Kind = vkStringLit) and (Result.ElementKind = vkCharLit) then Result.ElementKind:= vkStringLit;
+      { a constant of more than one character is a string; with a single character beside it the list is vkStringLit }
+      if Item.Kind = vkStringLit then BuiltinFact('string', Item);
+      if (I > 0) and (Item.Kind <> Result.ElementKind) and (Item.Kind in TEXT_KINDS) and (Result.ElementKind in TEXT_KINDS) then
+      begin
+        Item.Kind         := vkStringLit;
+        Result.ElementKind:= vkStringLit;
+      end;
       if (I > 0) and (Item.Kind <> Result.ElementKind) then
       begin
         Result.ElementKind:= vkUnknown;
@@ -14195,7 +14265,9 @@ var
     while All and (Rest <> '') do
     begin
       var Plus: Integer   := TopLevelMark(Rest, ['+'], Mark);
-      var Part: TValueKind:= ArgumentFact(if Plus > 0 then Copy(Rest, 1, Plus - 1) else Rest, False, ADepth + 1).Kind;
+      var Fact: TValueFact:= ArgumentFact(if Plus > 0 then Copy(Rest, 1, Plus - 1) else Rest, False, ADepth + 1);
+      if (Fact.Kind = vkDynArray) and (Plus > 0) then Exit(Fact); { dynamic arrays joined }
+      var Part: TValueKind:= Fact.Kind;
       Any := Any or (Part in TEXT_KINDS);
       All := Part in TEXT_KINDS;
       Rest:= if Plus > 0 then Copy(Rest, Plus + 1, MaxInt) else '';
@@ -14224,6 +14296,13 @@ begin
   Result:= Default(TValueFact);
   var S: string:= Trim(AText);
   if (S = '') or (ADepth > FACT_MAX_DEPTH) then Exit;
+  var Head, Inner: string;
+  if SplitCallText(S, Head, Inner) and SameText(Head, 'SizeOf') then
+  begin
+    Result    := IntegerLiteralFact(1, False);
+    Result.Key:= OPEN_CONSTANT;
+    Exit;
+  end;
   if IsOneParenGroup(S) then Exit(ArgumentFact(Copy(S, 2, Length(S) - 2), AForRoutine, ADepth + 1));
   case ArgShapeOfText(S) of
     asStrLit  : Result.Kind:= vkStringLit;
@@ -14266,6 +14345,11 @@ begin
   begin
     Result:= ArgumentFact(Copy(S, 1, At - 1), False, ADepth + 1);
     Exit(if Result.Kind = vkBoolean then Result else Default(TValueFact));
+  end;
+  if TRegEx.IsMatch(S, '^[\w.]+<[\w.,<> ]+>\.\w+(\(|$)') then
+  begin
+    Result:= MemberFact(S, ADepth); { TList<string>.Create }
+    if Result.Kind <> vkUnknown then Exit;
   end;
   { `A < B` where no type arguments can be meant }
   if (TopLevelMark(S, [' < ', ' > '], Mark) > 0) and not (S.Contains('<') and S.Contains('>')) then Exit(Bool);
@@ -14332,7 +14416,7 @@ begin
   if not Known or ((AParam.TypeId = 0) and (AParam.Kind <> vkRootInterface)) then Result:= UNKNOWN_DISTANCE;
 end;
 
-function TCallResolver.SiteInstance: Boolean;
+function TCallResolver.ReadInstance(const AReceiver: string; out AInstance: TOwnInstance): Boolean;
 const
   MAX_ALIAS_HOPS = 4; // `TRows = TObjectList<TRow>` is one
 var
@@ -14342,18 +14426,17 @@ var
   Declined: Boolean;
   ClassId : Int64;
 begin
-  if FSiteInstanceState > 0 then Exit(FSiteInstanceState = 1);
-  FSiteInstanceState:= 2;
-  Result:= False;
-  var Text : string:= Trim(FSiteRef.ReceiverText);
+  Result   := False;
+  AInstance:= Default(TOwnInstance);
+  var Text : string:= Trim(AReceiver);
   var AFile: Int64 := FSiteRef.FileId;
   var Scope: Int64 := FSiteRef.EnclosingSymbolId;
   if (Text = '') or MatchText(Text, ['Self', 'inherited']) then
   begin
     EnclosingClassChainDeclares(Scope, '', ClassId); { only the class is asked for }
     if ClassId <= 0 then Exit;
-    FSiteInstance.Owner:= SymbolById(ClassId);
-    FSiteInstance.Args := GenericParamNames(FSiteInstance.Owner.GenericParams); { inside the class T is T }
+    AInstance.Owner:= SymbolById(ClassId);
+    AInstance.Args := GenericParamNames(AInstance.Owner.GenericParams); { inside the class T is T }
   end
   else
   begin
@@ -14384,19 +14467,24 @@ begin
     end;
     for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
     begin
-      if (Text = '') or not SplitGenericText(Text, Head, FSiteInstance.Args) then Exit;
-      FSiteInstance.Owner:= SymbolById(ResolveTypeNameInScope(Text, AFile, Scope));
-      if FSiteInstance.Owner.Kind <> skTypeAlias then Break;
-      if FSiteInstance.Owner.GenericParams <> '' then Exit;
-      Text := FSiteInstance.Owner.Signature;
-      AFile:= FSiteInstance.Owner.FileId;
-      Scope:= FSiteInstance.Owner.Id;
+      if (Text = '') or not SplitGenericText(Text, Head, AInstance.Args) then Exit;
+      AInstance.Owner:= SymbolById(ResolveTypeNameInScope(Text, AFile, Scope));
+      if AInstance.Owner.Kind <> skTypeAlias then Break;
+      if AInstance.Owner.GenericParams <> '' then Exit;
+      Text := AInstance.Owner.Signature;
+      AFile:= AInstance.Owner.FileId;
+      Scope:= AInstance.Owner.Id;
     end;
   end;
-  FSiteInstance.ArgFile := AFile;
-  FSiteInstance.ArgScope:= if (Text = '') or MatchText(Text, ['Self', 'inherited']) then FSiteInstance.Owner.Id else Scope;
-  Result:= (FSiteInstance.Owner.Id > 0) and (Length(FSiteInstance.Args) = Length(GenericParamNames(FSiteInstance.Owner.GenericParams)));
-  if Result then FSiteInstanceState:= 1;
+  AInstance.ArgFile := AFile;
+  AInstance.ArgScope:= if (Text = '') or MatchText(Text, ['Self', 'inherited']) then AInstance.Owner.Id else Scope;
+  Result:= (AInstance.Owner.Id > 0) and (Length(AInstance.Args) = Length(GenericParamNames(AInstance.Owner.GenericParams)));
+end;
+
+function TCallResolver.SiteInstance: Boolean;
+begin
+  if FSiteInstanceState = 0 then FSiteInstanceState:= if ReadInstance(FSiteRef.ReceiverText, FSiteInstance) then 1 else 2;
+  Result:= FSiteInstanceState = 1;
 end;
 
 function TCallResolver.InstanceAt(AOwnerId: Int64; out AAt: TOwnInstance): Boolean;
@@ -14497,6 +14585,43 @@ var
           Result:= Result or (TypeDistance(Params[C][AArg], Params[D][AArg]) < 0) and (TypeDistance(Params[D][AArg], Params[C][AArg]) < 0);
   end;
 
+  { Two candidates that differ in Integer / NativeInt only cannot both exist where NativeInt has the width of Integer:
+    the source is compiled for 64 bits, and there NativeInt is Int64. With Int64 beside NativeInt it has 32. }
+  procedure GiveNativeWidth(AArg: Integer);
+  const
+    NATIVE_KEY = 'nativeint';
+  var
+    Wide: TValueFact;
+  begin
+    var Width: string:= '';
+    for var C: Integer:= 0 to High(Params) do
+      for var D: Integer:= 0 to High(Params) do
+        if (Params[C][AArg].Key = NATIVE_KEY) and MatchStr(Params[D][AArg].Key, ['integer', 'int64']) and (Length(Texts[C]) = Length(Texts[D])) then
+        begin
+          var Others: Boolean:= True;
+          for var I: Integer:= 0 to High(Texts[C]) do Others:= Others and ((I = AArg) or (Texts[C][I] = Texts[D][I]));
+          if Others then Width:= if Params[D][AArg].Key = 'integer' then 'int64' else 'integer';
+        end;
+    if (Width = '') or not BuiltinFact(Width, Wide) then Exit;
+    for var C: Integer:= 0 to High(Params) do
+      if Params[C][AArg].Key = NATIVE_KEY then
+      begin
+        var ByRef: Boolean:= Params[C][AArg].ByRef;
+        Params[C][AArg]      := Wide;
+        Params[C][AArg].ByRef:= ByRef;
+      end;
+    if Args[AArg].Key = NATIVE_KEY then Args[AArg]:= Wide;
+  end;
+
+  { A single value goes to an open array of its type: the steps behind this one take that for impossible. }
+  function TakenAsArray: Boolean;
+  begin
+    Result:= False;
+    for var C: Integer:= 0 to High(Params) do
+      for var I: Integer:= 0 to AArgCount - 1 do
+        Result:= Result or (Params[C][I].Kind = vkOpenArray) and (Fits[C][I].Kind = fkLevel) and not (Args[I].Kind in [vkDynArray, vkStaticArray, vkOpenArray, vkList, vkEmptyList]);
+  end;
+
   { A parameter that each candidate writes alike decides nothing. }
   function SameForAll(AArg: Integer): Boolean;
   begin
@@ -14536,6 +14661,7 @@ begin
   finally
     FSiteShapesState:= 1;
   end;
+  for var I: Integer:= 0 to AArgCount - 1 do GiveNativeWidth(I);
   SetLength(Fits, Length(Params));
   for var I: Integer:= 0 to AArgCount - 1 do
   begin
@@ -14552,7 +14678,7 @@ begin
   end;
   var Winner: Integer:= ProvenCandidate(Fits);
   { over several arguments the compiler also weighs what this order leaves open: Max(I, 1) }
-  if Winner < 0 then Exit((AArgCount = 1) and not HasDoubt(Fits));
+  if Winner < 0 then Exit((AArgCount = 1) and not HasDoubt(Fits) or TakenAsArray);
   Result:= True;
   var Kept: TSymbol:= AFit[Winner];
   AFit.Clear;
@@ -18981,6 +19107,7 @@ begin
   var Text: string:= AText;
   var FromFile: Int64:= ADeclFile;
   var FromScope: Int64:= ADeclScope;
+  if MatchText(Text, ['string', 'UnicodeString', 'WideString']) then Exit('Char'); { 2.12 }
   var Element: string:= ArrayElementTypeText(Text);
   if Element = '' then Element:= LibraryListElementText(Text, FromFile);
   if (Element = '') and (Length(FExtraStores) > 0) and IsPlainTypeRef(Copy(Text, 1, Pos('<', Text) - 1))

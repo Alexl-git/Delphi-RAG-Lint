@@ -79,6 +79,28 @@ const
     'choice-ancestor-argument-array=Choice 117 Add Choice.TBag.Add 50',
     'choice-exact-array=Vectors 21 Equals Vectors.Vector.Equals 14'];
 
+  { the lines of Values.pas; each target is what the compiler chose (Delphi 13, Win64) }
+  CT_VALUES: TArray<string> = [
+    'value-constructor=Values 68 Put Values.TOut.Put 48',
+    'value-constructor-text=Values 69 Put Values.TOut.Put 48',
+    'value-helper-on-type=Values 70 Put Values.TOut.Put 47',
+    'value-helper-on-value=Values 71 Put Values.TOut.Put 47',
+    'value-enum-qualified=Values 72 Opt Values.TOut.Opt 51',
+    'value-enum-scoped=Values 73 Opt Values.TOut.Opt 52',
+    'value-helper-result=Values 74 One Values.TOut.One 54',
+    'value-array-of-generic=Values 74 Glue Values.TTextHelper.Glue 21',
+    'value-array-property=Values 75 Glue Values.TTextHelper.Glue 21',
+    'value-array-function=Values 76 Glue Values.TTextHelper.Glue 21',
+    'value-arrays-joined=Values 77 Glue Values.TTextHelper.Glue 21',
+    'value-array-copy=Values 78 Glue Values.TTextHelper.Glue 21',
+    'value-list-of-texts=Values 79 Glue Values.TTextHelper.Glue 21',
+    'value-character-of-text=Values 80 One Values.TOut.One 53',
+    'value-generic-ancestor=Values 81 Add Values.TBox.Add 33',
+    'value-generic-array=Values 82 Add Values.TBox.Add 32',
+    'value-generic-constructor=Values 83 Add Values.TBox.Add 33',
+    'value-sizeof=Values 84 Load Values.TOut.Load 56',
+    'value-native-width=Values 85 Load Values.TOut.Load 57'];
+
   { the type of a call that has overloads: the number of arguments leaves one result type, or the step stays open }
   CT_STEPS: TArray<string> = [
     'step-escaped-name=Loops 34 Run Loops.ILoop.Run 12',
@@ -129,7 +151,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('v312linkscalls');
   try
     CheckFolder(Fx, 'nested', CT_NESTED);
-    CheckFolder(Fx, 'choice', CT_CHOICE);
+    CheckFolder(Fx, 'choice', CT_CHOICE + CT_VALUES);
     CheckFolder(Fx, 'steps', CT_STEPS);
     Fx.CopyFixture(FIXTURES + 'heirs' + LIBRARY_FOLDER, 'heirs' + LIBRARY_FOLDER);
     CheckFolder(Fx, 'heirs', CT_HEIRS);
@@ -149,7 +171,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_STEPS + CT_HEIRS));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_VALUES + CT_STEPS + CT_HEIRS));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.
