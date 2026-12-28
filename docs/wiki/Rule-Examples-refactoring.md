@@ -8,7 +8,7 @@ if/else only assigns True and False to the same variable; assign the condition d
 
 The condition is already the value. Four lines and two assignments say what one assignment says, and the branches can be exchanged by mistake.
 
-Default: ON, info. The code uses `Vcl.StdCtrls`.
+Default: OFF, info. The code uses `Vcl.StdCtrls`.
 
 **Wrong**
 
@@ -502,7 +502,7 @@ Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset 
 
 A flag that only ends the loop has to be followed through condition and body. Break says where the loop ends.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -871,7 +871,7 @@ Mutable global variable in a unit interface section, or a public class var -- sh
 
 Every unit can change the value at any time. A wrong value can come from anywhere, and tests and threads get in each other's way.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 
@@ -1194,7 +1194,7 @@ Constructor sets a field to the value a new object already has
 
 A new object starts with all fields zero, nil or empty. Setting them again is noise that hides the values that do matter.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -1692,7 +1692,7 @@ Accessor method only reads or writes a field
 
 A getter that only returns the field adds code without adding behaviour. The property can read the field directly.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

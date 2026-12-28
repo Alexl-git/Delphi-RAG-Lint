@@ -2570,7 +2570,7 @@ Virtual/dynamic method called from a constructor
 
 A constructor calls a virtual method before the descendant's constructor has run, so an override works with fields that are not set yet.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -2848,6 +2848,71 @@ type
 procedure Resize(ABox: TBox; AWidth: Integer);
 begin
   ABox.Height := AWidth;
+end;
+```
+
+## with-takes-newer-member
+
+Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scope declares the same name: older code meant that one
+
+Up to Delphi XE, TRect had only edges and corners, so Width in this block was the width of the panel. Since Delphi XE2 TRect has a Width of its own, and the same line reads that one. Nothing warns about it, and the text is drawn at the wrong place.
+
+Default: ON, warning.
+
+**Wrong**
+
+```pascal
+type
+  TRect = record
+    Left, Top, Right, Bottom: Integer;
+    function Width: Integer;
+  end;
+
+  TPanel = class
+  private
+    FWidth: Integer;
+  public
+    procedure Shift(var ABounds: TRect);
+    property Width: Integer read FWidth write FWidth;
+  end;
+
+function TRect.Width: Integer;
+begin
+  Result := Right - Left;
+end;
+
+procedure TPanel.Shift(var ABounds: TRect);
+begin
+  with ABounds do
+    Right := Width;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TRect = record
+    Left, Top, Right, Bottom: Integer;
+    function Width: Integer;
+  end;
+
+  TPanel = class
+  private
+    FWidth: Integer;
+  public
+    procedure Shift(var ABounds: TRect);
+    property Width: Integer read FWidth write FWidth;
+  end;
+
+function TRect.Width: Integer;
+begin
+  Result := Right - Left;
+end;
+
+procedure TPanel.Shift(var ABounds: TRect);
+begin
+  ABounds.Right := Width;
 end;
 ```
 

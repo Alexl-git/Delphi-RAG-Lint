@@ -539,7 +539,7 @@ Override that only calls inherited
 
 The override changes nothing. It has to be read, kept in step with the base class and stepped through while debugging.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -681,7 +681,7 @@ Cast of a value to the type it already has (no-op); with a 1.44 index (ref\_type
 
 A cast to the type the value already has does nothing. It suggests a conversion that is not there and hides a later change of the type.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 

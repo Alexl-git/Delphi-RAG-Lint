@@ -1049,7 +1049,7 @@ Application.ProcessMessages directly in an event handler
 
 ProcessMessages runs other events while the handler is still working. A second click starts the same handler again in the middle of the first.
 
-Default: ON, info. The code uses `Vcl.Forms, System.Classes`.
+Default: OFF, info. The code uses `Vcl.Forms, System.Classes`.
 
 **Wrong**
 
@@ -1087,7 +1087,7 @@ Application.ProcessMessages inside a loop lets other handlers (including this on
 
 Every pass can run another event, also one that changes the data of this loop or closes the form.
 
-Default: ON, warning. The code uses `System.SysUtils, System.Classes, Vcl.Forms`.
+Default: OFF, warning. The code uses `System.SysUtils, System.Classes, Vcl.Forms`.
 
 **Wrong**
 

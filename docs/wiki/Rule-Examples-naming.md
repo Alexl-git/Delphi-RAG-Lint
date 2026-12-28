@@ -8,7 +8,7 @@ Two declarations differ only by underscores
 
 Two names that differ by one underscore are read as the same name. Sooner or later somebody uses the wrong one, and the compiler is content.
 
-Default: ON, warning.
+Default: OFF, warning.
 
 **Wrong**
 
@@ -276,7 +276,7 @@ Local variable wears the field/param prefix
 
 By convention F marks a field and A a parameter. A local variable with that prefix makes the reader look for a field that does not exist.
 
-Default: ON, info.
+Default: OFF, info.
 
 **Wrong**
 

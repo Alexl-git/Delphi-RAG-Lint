@@ -50081,7 +50081,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Obsolete routine (RTL string helper, TThread.Resume/Suspend) -- use TEncoding / a string() cast / TThread.Start (platform, info, fixable)",
+        "summary": "Obsolete routine (RTL string helper) -- use TEncoding / a string() cast (platform, info, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -62815,6 +62815,26 @@
         "wikiAnchor": "thread-loop-without-terminated"
       },
       {
+        "id": "rule.thread-resume-suspend",
+        "title": "thread-resume-suspend",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TThread.Resume / Suspend are deprecated since Delphi 2010: a suspended thread keeps its locks. Start the thread with Start and let it wai... (concurrency, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-resume-suspend"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-resume-suspend"
+      },
+      {
         "id": "rule.thread-start-in-constructor",
         "title": "thread-start-in-constructor",
         "group": "linting",
@@ -64653,6 +64673,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "with-statement"
+      },
+      {
+        "id": "rule.with-takes-newer-member",
+        "title": "with-takes-newer-member",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scop... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule with-takes-newer-member"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "with-takes-newer-member"
       },
       {
         "id": "rule.world-access-dacl",

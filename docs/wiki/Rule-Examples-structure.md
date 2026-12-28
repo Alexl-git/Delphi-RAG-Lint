@@ -2093,7 +2093,7 @@ Property has a write accessor but no read accessor
 
 A value that can be set but not read surprises the caller, who cannot check or copy it.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

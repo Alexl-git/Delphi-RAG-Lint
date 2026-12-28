@@ -48,7 +48,7 @@ Empty then/else branch is a no-op -- a stray ';' after 'then'/'else', a missing 
 
 The semicolon after "then" ends the if. The next line always runs, so the list is emptied every time.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -1355,7 +1355,7 @@ Private field is used in one routine only and written before it is read: it coul
 
 The field is needed only while one method runs, but it lives as long as the object. A reader has to search the whole class to know that, and two threads disturb each other.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -2357,7 +2357,7 @@ An object of the form file has no field in the form class -- code cannot reach i
 
 Code cannot use the object by name, and the designer offers to add the field again each time the form is opened.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -2781,7 +2781,7 @@ The process-wide FormatSettings (or one of the deprecated global format variable
 
 FormatSettings is shared by the whole process. Changing it for one export changes the dates and numbers shown everywhere else, also in other threads.
 
-Default: ON, warning. The code uses `System.SysUtils`.
+Default: OFF, warning. The code uses `System.SysUtils`.
 
 **Wrong**
 
@@ -3306,7 +3306,7 @@ IndexOf/Pos result used directly as an index -- it is -1 (0 for Pos) when the it
 
 IndexOf returns -1 when the item is missing. Using it as an index then raises a list error that does not say what was looked for.
 
-Default: ON, warning. The code uses `System.Classes`.
+Default: OFF, warning. The code uses `System.Classes`.
 
 **Wrong**
 
