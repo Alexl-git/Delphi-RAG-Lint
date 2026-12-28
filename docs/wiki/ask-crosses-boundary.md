@@ -20,7 +20,13 @@ A method or routine.
 
 ## The chart shows
 
-A verdict -- CROSSES (with the protocol commands and transport calls that carry it), IS THE BOUNDARY (the routine is the transport), or NO EVIDENCE -- plus the evidence rows. Given the other tier's index as a counterpart, the far side of each command is named.
+A verdict -- CROSSES (with the protocol commands and transport calls that carry it), IS THE BOUNDARY (the routine is the transport), SPEAKS TO THE DATABASE ITSELF (since 2.11), or NO EVIDENCE -- plus the evidence rows. Given the other tier's index as a counterpart, the far side of each command is named.
+
+## A program without a server (2.11)
+
+A program that opens its own database connection has no pipe or broadcast unit. Then the answer says so
+(`no transport unit in this program`) and lists the calls to the database that the routine makes, also those of the routines
+it calls, up to eight levels deep: `qryOrders.ApplyUpdates in TfrmOrders.SaveOrder @uOrders.pas:48`. One index is enough.
 
 ## It stands on
 

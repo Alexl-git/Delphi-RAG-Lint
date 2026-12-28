@@ -62,6 +62,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Charts
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
+- `ask lands-where` and `ask crosses-boundary` answer for a program without a server from its one index. `ask feeds-from` and `ask lands-where` no longer stop when a table is in no SQL script.
+- Traces no longer list the calls of the run-time library; the calling step counts them. `call-path` and `reverse-calltree` say under which condition a call runs.
 - The place of the chart window is kept with the settings of the plugin.
 
 ### Field repository and ORM generator

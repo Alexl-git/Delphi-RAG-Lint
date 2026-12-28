@@ -61,6 +61,13 @@ A step that runs only under a condition says so in the box (`only when ...`, sin
 The trace reads conditions as text. It does not follow a flag that another routine
 sets, and it does not judge whether a condition is ever true.
 
+## Calls of the RTL (2.11)
+
+`Format`, `IntToStr`, `Trim` and other routines of `System.*` units that touch no dataset and no statement are no steps, also when the
+sources of the RTL are in the index. The step of the routine that calls them counts and names them:
+`3 calls of the RTL not listed: SameText, Trim, Format`. A condition that uses one stays in the trace. A routine of
+such a unit that reaches a dataset or a statement keeps its step.
+
 ## Needs
 
 A program that talks to the database itself needs one index: its own (since 2.11). For a client with a server name the server index too (`--server-db`, or a pair in `report-pairs.json`). The SQL-script index (`--sql-db`) is optional for one program; without it the answer says that the columns were not checked. The pictures need Graphviz. A `--mode` other than `full` or `data-flow` is refused.

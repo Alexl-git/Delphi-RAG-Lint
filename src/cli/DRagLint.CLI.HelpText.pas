@@ -244,6 +244,7 @@ begin
   Writeln('                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.');
   Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
   Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
+  Writeln('                               2.11: round-trip, lands-where and crosses-boundary need only --db for a program that talks to the database itself; the answer says what was not checked.');
   Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
   Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
   Writeln('                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).');
@@ -544,6 +545,7 @@ begin
   Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
   Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
   Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
+  Writeln('                               2.11: a call that runs only under a condition has a line under the path: CONDITIONAL A -> B @file:line -- only when ...; --json: conditional [{from, to, at, only_when}]');
   Writeln('  drag-lint flow --from <routine> [--to <routine>] [--depth N] [--min-confidence high|medium|low] [--only-project] --db PATH [--json]   (what can run after a routine: calls, window messages, timers, event properties, form, thread and dataset events)');
   Writeln('                               2.7: each link has kind, file:line, condition, timer delay and confidence; "?" = the target is only known at run time; << repeated = shown in full above');
   Writeln('                               low links stand apart as candidates and are not followed, --min-confidence medium leaves them out; --to = the shortest way there (exit 1 = none); exit 2 = unknown name, or several routines have it');
@@ -1610,6 +1612,7 @@ begin
     Writeln('                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.');
     Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
     Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
+    Writeln('                               2.11: round-trip, lands-where and crosses-boundary need only --db for a program that talks to the database itself; the answer says what was not checked.');
     Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
     Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
     Writeln('                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).');
@@ -2196,6 +2199,7 @@ begin
     Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
     Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
     Writeln('                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index');
+    Writeln('                               2.11: a call that runs only under a condition has a line under the path: CONDITIONAL A -> B @file:line -- only when ...; --json: conditional [{from, to, at, only_when}]');
     Exit;
   end;
   if pVerb = 'flow' then
