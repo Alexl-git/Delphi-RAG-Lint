@@ -608,6 +608,7 @@
         <DCCReference Include="..\lint\v311\DRagLint.V311.DatasetFields.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.OwnedProperty.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.ScanRules.pas"/>
+        <DCCReference Include="..\lint\v311\DRagLint.V311.SelfCopy.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SilentEvent.pas"/>
         <DCCReference Include="..\lint\v311\DRagLint.V311.SwappedArguments.pas"/>
         <DCCReference Include="..\lint\v300\DRagLint.V300.OwnFaults.pas"/>

@@ -39,9 +39,13 @@ type
     /// two routines and for a routine that copies one property of five.</summary>
     [Test]
     procedure AssignGap;
-    /// <summary>arguments-in-swapped-order reports Target, Source; silent for width and height, first and second, and for a routine that calls both ways.</summary>
+    /// <summary>arguments-in-swapped-order reports Target, Source; silent for width and height, first and second, two arguments whose names say nothing, and for a routine that calls both ways.</summary>
     [Test]
     procedure SwappedArguments;
+    /// <summary>self-assignment reports a property and its field of one object: once per with statement, and outside one when no setter runs; silent for a
+    /// parameter of that name, Self in front, two objects, another property of that name, and a setter called on purpose.</summary>
+    [Test]
+    procedure SelfAssignment;
     /// <summary>dataset-field-unknown reports a name the form does not list; silent for FindField, a dataset without fields and one that gets fields in code.</summary>
     [Test]
     procedure UnknownField;
@@ -68,6 +72,7 @@ const
   RULE_EVENT    = 'event-never-fired';
   RULE_ASSIGN   = 'assign-misses-property';
   RULE_SWAP     = 'arguments-in-swapped-order';
+  RULE_SELF     = 'self-assignment';
   RULE_UNKNOWN  = 'dataset-field-unknown';
   ON_RULES: array[0..1] of string = (RULE_EVENT, RULE_ASSIGN);
   OFF_RULES: array[0..2] of string = (RULE_OWNED, RULE_SWAP, RULE_UNKNOWN);
@@ -161,6 +166,14 @@ procedure TDLTV311ScanRulesTest.SwappedArguments;
 begin
   // positive-control: arguments-in-swapped-order
   Assert.Contains(CheckUnit(RULE_SWAP, 'uSwap', MARK_HIT), 'gets Target where it expects ASource, and Source where it expects ATarget');
+end;
+
+procedure TDLTV311ScanRulesTest.SelfAssignment;
+begin
+  // positive-control: self-assignment
+  var Messages: string:= CheckUnit(RULE_SELF, 'uSelf', '// SELF');
+  Assert.Contains(Messages, 'FText := Text copies nothing (and 2 more like it in this statement): inside `with Source as TNote`');
+  Assert.Contains(Messages, 'Text := FText changes nothing: FText is the field behind the property Text');
 end;
 
 procedure TDLTV311ScanRulesTest.UnknownField;

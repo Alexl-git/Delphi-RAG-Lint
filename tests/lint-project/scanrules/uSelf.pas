@@ -1,0 +1,104 @@
+unit uSelf;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TNote = class(TPersistent)
+  private
+    FText: string;
+    FSize: Integer;
+    FMark: Integer;
+    function GetMark: Integer;
+    procedure SetMark(AValue: Integer);
+  public
+    constructor Create(Size: Integer);
+    procedure Assign(Source: TPersistent); override;
+    procedure Give(ADest: TPersistent);
+    procedure CopyRight(ASource: TNote);
+    procedure Refresh;
+    procedure Other(AOther: TNote);
+    property Text: string read FText write FText;
+    property Size: Integer read FSize write FSize;
+    property Mark: Integer read GetMark write SetMark;
+  end;
+
+  { its Text is no Text of TNote }
+  TLabelText = class(TPersistent)
+  private
+    FCaption: string;
+  public
+    property Text: string read FCaption write FCaption;
+  end;
+
+implementation
+
+constructor TNote.Create(Size: Integer);
+begin
+  { the parameter }
+  FSize := Size;
+end;
+
+function TNote.GetMark: Integer;
+begin
+  Result := FMark;
+end;
+
+procedure TNote.SetMark(AValue: Integer);
+begin
+  FMark := AValue;
+  FSize := 0;
+end;
+
+procedure TNote.Assign(Source: TPersistent);
+begin
+  if Source is TNote then
+    with Source as TNote do
+    begin
+      FText := Text; // SELF
+      FSize := Size;
+      FMark := Mark;
+    end;
+end;
+
+procedure TNote.Give(ADest: TPersistent);
+begin
+  with TNote(ADest) do
+  begin
+    Mark := FMark; // SELF
+  end;
+end;
+
+procedure TNote.CopyRight(ASource: TNote);
+var
+  Shown: TLabelText;
+begin
+  with ASource do
+  begin
+    Self.FText := Text;
+    Self.Size := FSize;
+  end;
+  Shown := TLabelText.Create;
+  { Text is the one of Shown, FText the one of this note }
+  with Shown do
+    Text := FText;
+  Shown.Free;
+end;
+
+procedure TNote.Refresh;
+begin
+  { runs the setter on purpose }
+  Mark := FMark;
+  Text := FText; // SELF
+end;
+
+procedure TNote.Other(AOther: TNote);
+begin
+  FText := AOther.Text;
+  AOther.Size := FSize;
+  AOther.Size := AOther.FSize; // SELF
+end;
+
+end.
