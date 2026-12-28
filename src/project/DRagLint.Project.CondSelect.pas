@@ -22,7 +22,6 @@ unit DRagLint.Project.CondSelect;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections,
   DRagLint.Preprocess.Types,
   DRagLint.Project.DefineProfile,
@@ -161,6 +160,7 @@ function IndexerSha(const APath: string): string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Sql.WideBind,
   System.Classes,
   System.IOUtils,

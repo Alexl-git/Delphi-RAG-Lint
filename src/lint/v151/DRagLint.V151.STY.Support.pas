@@ -7,8 +7,7 @@ unit DRagLint.V151.STY.Support;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   ;
 
 type
@@ -80,7 +79,8 @@ function StyFindHandlerProcessMessages(const AMasked: string): TArray<Integer>;
 implementation
 
 uses
-  System.Math
+  System.SysUtils
+  , System.Math
   , System.RegularExpressions
   , DRagLint.Core.TextBlocks
   ;

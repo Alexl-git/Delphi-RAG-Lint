@@ -10,7 +10,6 @@ unit DRagLint.FieldRepo.RegenVerify;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
   DRagLint.FieldRepo.BackupManifest;
@@ -215,6 +214,7 @@ function SwapCard(const pSourceFile, pTargetFile, pStamp: string): TArray<string
 implementation
 
 uses
+  System.SysUtils,
   System.Classes,
   System.JSON,
   System.Generics.Collections,

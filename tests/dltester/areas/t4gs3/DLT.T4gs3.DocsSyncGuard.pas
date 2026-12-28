@@ -978,7 +978,8 @@ begin
         var HelpUnit: string:= TPath.Combine(Repo, 'src\cli\DRagLint.CLI.HelpText.pas');
         FRec.Add('check 9: the generated help unit is present', TFile.Exists(HelpUnit), 'src\cli\DRagLint.CLI.HelpText.pas -- run featuregen build --all');
         var SrcHelp: string:= PhSpan.Value;
-        if TFile.Exists(HelpUnit) then SrcHelp:= SrcHelp + ReadDoc(HelpUnit);
+        { VerbOptions is no help text: it lists the options of the hidden verbs too, for the message on an unknown option }
+        if TFile.Exists(HelpUnit) then SrcHelp:= SrcHelp + TRegEx.Replace(ReadDoc(HelpUnit), '(?s)\r?\nfunction VerbOptions\([^\r\n]*\r?\nbegin.*?\r?\nend;', '');
         var SrcSet: TT4gStrSet:= FlagSet(SrcHelp, FLAG_RX);
         var F0Src: TList<string>:= TList<string>.Create;
         var F0Exe: TList<string>:= TList<string>.Create;

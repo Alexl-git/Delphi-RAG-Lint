@@ -163,7 +163,7 @@ function NewScaledDialog(pOwner: TComponent; const pCaption: string; pStyle: TFo
 /// <returns>The dialog; its ActiveControl is the TEdit. The caller frees it.</returns>
 /// <remarks>Every control lies inside the client area and the edit fills its width, whatever the length of the prompt. Public
 /// so that a test can lay it out at several resolutions. Main thread only.</remarks>
-function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
+function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol@b16c -- IDEFIX27: public for the layout tests (area v270idefix27)
 
 /// <summary>Builds the window of IdeChoiceDlg, themed, without showing it.</summary>
 /// <param name="pCaption">Window caption.</param>
@@ -174,7 +174,7 @@ function BuildInputDialog(const pCaption, pPrompt, pValue: string; pPPI: Integer
 /// <param name="pPPI">Pixels per inch to lay out for; 0 = the screen's.</param>
 /// <returns>The dialog. The caller frees it.</returns>
 /// <remarks>Every control lies inside the client area; the texts use its full width. Main thread only.</remarks>
-function BuildChoiceDialog(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-24 IDEFIX27: public for the layout tests (area v270idefix27)
+function BuildChoiceDialog(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string; pPPI: Integer = 0): TForm;  // dl:ok unused-public-symbol@9951 -- IDEFIX27: public for the layout tests (area v270idefix27)
 
 /// <summary>The command-line switches that hand the IDE theme, UI font and editor font to a GUI exe the plugin starts.</summary>
 /// <returns>' --theme light|dark --ui-font "NAME,SIZE" --code-font "NAME,SIZE"' (each part only when known), or ''

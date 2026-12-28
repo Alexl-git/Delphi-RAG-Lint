@@ -18,8 +18,6 @@ unit DRagLint.Query.Vcs;
 
 interface
 
-uses
-  System.SysUtils;
 
 type
   /// <summary>The version control tool a working copy belongs to.</summary>
@@ -367,6 +365,7 @@ function ToolComplaint(const pCopy: TVcsWorkingCopy; const pGitArguments, pHgArg
 implementation
 
 uses
+  System.SysUtils,
   System.Classes, System.Generics.Collections, Winapi.Windows;
 
 const

@@ -147,6 +147,7 @@
 	.CONTROL-SUCC stays silent
 	.CONTROL-TYPEMARK-A stays silent
 	.CONTROL-TYPEMARK-B stays silent
+	.CONTROL-ZERO stays silent
 	.TRIGGER-ALSO fires
 	.TRIGGER-SPARE fires
 	.TRIGGER-UNUSED fires

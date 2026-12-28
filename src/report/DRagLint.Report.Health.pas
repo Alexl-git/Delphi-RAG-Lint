@@ -344,6 +344,7 @@ function HealthToJson(const pReport: THealthReport; pTop: Integer): string;
 
 /// <summary>The folder map as Graphviz DOT through the shared report DOT writer (DRagLint.Report.DotGraph).</summary>
 /// <param name="pReport">The analysed report.</param>
+/// <param name="pTop">Folders drawn; below 1 = 30.</param>
 /// <returns>One node per folder (caption: folder, connected routines, god nodes in it), one weighted edge per folder
 /// pair ("xN" = call edges), surprising pairs red and bold with the text "surprising".</returns>
 function HealthToDot(const pReport: THealthReport; pTop: Integer = 0): string;

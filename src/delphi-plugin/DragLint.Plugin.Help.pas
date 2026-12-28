@@ -99,8 +99,8 @@ begin
   end; // if
   if Path <> '' then
   begin
-    if not SameText(Path, GIndex.FileName) then GIndex.LoadFromFile(Path)
-    else                                        GIndex.ReloadIfChanged;
+    if SameText(Path, GIndex.FileName) then GIndex.ReloadIfChanged
+    else GIndex.LoadFromFile(Path);
   end; // if
   Result:= GIndex;
 end; // function

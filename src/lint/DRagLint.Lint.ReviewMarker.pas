@@ -20,7 +20,7 @@ unit DRagLint.Lint.ReviewMarker;
 interface
 
 uses
-  System.SysUtils, System.Hash;
+  System.Hash;
 
 type
   /// <summary>One `dl:ok &lt;rule-id&gt;[@&lt;hash&gt;]` entry parsed off a source
@@ -641,6 +641,7 @@ const
 implementation
 
 uses
+  System.SysUtils,
   System.RegularExpressions, System.StrUtils;
 
 { ---------------------------------------------------------------------------
@@ -1323,9 +1324,9 @@ begin
            and not ((AFrom + DATE_LEN <= Length(AText)) and CharInSet(AText[AFrom + DATE_LEN], ['0'..'9']));
   for var K: Integer:= 1 to DATE_LEN do
     if Result and (K <> DASH1) and (K <> DASH2) then Result:= CharInSet(Txt[K], ['0'..'9']);
-  Result:= Result and TryEncodeDate(StrToInt(Copy(Txt, 1, DASH1 - 1)),
-                                    StrToInt(Copy(Txt, DASH1 + 1, DASH2 - DASH1 - 1)),
-                                    StrToInt(Copy(Txt, DASH2 + 1, DATE_LEN - DASH2)), Dt);
+  Result:= Result and TryEncodeDate(Word(StrToInt(Copy(Txt, 1, DASH1 - 1))),
+                                    Word(StrToInt(Copy(Txt, DASH1 + 1, DASH2 - DASH1 - 1))),
+                                    Word(StrToInt(Copy(Txt, DASH2 + 1, DATE_LEN - DASH2))), Dt);
   if Result then ADate:= Trunc(Dt);
 end;
 

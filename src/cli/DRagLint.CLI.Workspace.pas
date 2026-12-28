@@ -106,7 +106,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.JsonFile,
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
-  DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
+  DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, 
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.FormsMap,
   DRagLint.MenuTree, DRagLint.MenuTree.Dfm, DRagLint.MenuDrift, DRagLint.Workspace.Config,

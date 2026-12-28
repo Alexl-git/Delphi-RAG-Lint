@@ -89,7 +89,6 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Classes
-  , System.IOUtils
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache

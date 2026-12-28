@@ -180,38 +180,6 @@ type
     kgOther        { anything unclassified -- a neutral dot, never an error }
   );
 
-/// <summary>The fill colour for a glyph class.</summary>
-/// <param name="AGlyph">The class to colour.</param>
-/// <returns>A solid TColor; never clNone.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.SeverityGlyph.StructureGlyphImages (DragLint.Plugin.SeverityGlyph.pas)</para>
-/// <para>Returns: KG_FOLDER_FILL; KG_UNIT_FILL; KG_CLASS_FILL; KG_INTERFACE_FILL; KG_RECORD_FILL; KG_ENUM_FILL; KG_ROUTINE_FILL; KG_PROPERTY_FILL; KG_CONST_FILL; KG_DATA_FILL; KG_SQL_FILL; KG_OTHER_FILL</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 16 lines (full implementation)</para>
-/// <para>Effect-free (proven)</para>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function KindGlyphColor(AGlyph: TKindGlyph): TColor;
-
-/// <summary>Draws a code-element glyph into ARect on ACanvas.</summary>
-/// <param name="ACanvas">Target canvas; pen and brush are saved and restored.</param>
-/// <param name="ARect">Bounding box; the glyph is inscribed and centred.</param>
-/// <param name="AGlyph">Which shape.</param>
-/// <param name="AFill">Fill colour, normally KindGlyphColor(AGlyph).</param>
-/// <remarks>
-/// Pure GDI, same as PaintSeverityGlyph. VCL thread only.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.SeverityGlyph.StructureGlyphImages (DragLint.Plugin.SeverityGlyph.pas)</para>
-/// <para>Calls: DragLint.Plugin.SeverityGlyph.Darken, DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PX, DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PY, Min, MulDiv, Point</para>
-/// <para>Complexity: 10 (cyclomatic, outer body), 111 lines (full implementation)</para>
-/// <seealso cref="DragLint.Plugin.SeverityGlyph.Darken"/>
-/// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PX"/>
-/// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PY"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure PaintKindGlyph(ACanvas: TCanvas; const ARect: TRect;
-  AGlyph: TKindGlyph; AFill: TColor);
-
 /// <summary>One image list for the Structure tree: the four severity glyphs
 /// FIRST, at their usual SeverityGlyphIndex positions, then one entry per
 /// TKindGlyph.</summary>
@@ -547,6 +515,17 @@ begin
   Result:= 4 + Ord(AGlyph);
 end;
 
+/// <summary>The fill colour for a glyph class.</summary>
+/// <param name="AGlyph">The class to colour.</param>
+/// <returns>A solid TColor; never clNone.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.SeverityGlyph.StructureGlyphImages (DragLint.Plugin.SeverityGlyph.pas)</para>
+/// <para>Returns: KG_FOLDER_FILL; KG_UNIT_FILL; KG_CLASS_FILL; KG_INTERFACE_FILL; KG_RECORD_FILL; KG_ENUM_FILL; KG_ROUTINE_FILL; KG_PROPERTY_FILL; KG_CONST_FILL; KG_DATA_FILL; KG_SQL_FILL; KG_OTHER_FILL</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 16 lines (full implementation)</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function KindGlyphColor(AGlyph: TKindGlyph): TColor;
 begin
   case AGlyph of
@@ -565,6 +544,22 @@ begin
   end; // case
 end;
 
+/// <summary>Draws a code-element glyph into ARect on ACanvas.</summary>
+/// <param name="ACanvas">Target canvas; pen and brush are saved and restored.</param>
+/// <param name="ARect">Bounding box; the glyph is inscribed and centred.</param>
+/// <param name="AGlyph">Which shape.</param>
+/// <param name="AFill">Fill colour, normally KindGlyphColor(AGlyph).</param>
+/// <remarks>
+/// Pure GDI, same as PaintSeverityGlyph. VCL thread only.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.SeverityGlyph.StructureGlyphImages (DragLint.Plugin.SeverityGlyph.pas)</para>
+/// <para>Calls: DragLint.Plugin.SeverityGlyph.Darken, DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PX, DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PY, Min, MulDiv, Point</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 111 lines (full implementation)</para>
+/// <seealso cref="DragLint.Plugin.SeverityGlyph.Darken"/>
+/// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PX"/>
+/// <seealso cref="DragLint.Plugin.SeverityGlyph.PaintKindGlyph.PY"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure PaintKindGlyph(ACanvas: TCanvas; const ARect: TRect;
   AGlyph: TKindGlyph; AFill: TColor);
 var

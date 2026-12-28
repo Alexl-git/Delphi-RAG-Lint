@@ -26,6 +26,10 @@ next one at several places, the line appears only if every place has a condition
 implementation is no call and has none. `--json` has the list `conditional` with `from`, `to`, `at` and `only_when`;
 it is empty when every call always runs. `--uses` has no such lines.
 
+A condition is read from the source. When the file changed after it was indexed, the line says so instead of leaving the call without a mark:
+`CONDITION NOT READ A -> B @uCache.pas:50 -- uCache.pas changed after it was indexed`. In the JSON, `condition_not_read` stands in the place
+of `only_when`. Reindex and ask again.
+
 ## Run-time links: --run-time (2.8)
 `--run-time` counts window messages, timers, events, and what a form, a thread or a dataset runs as steps too, and prints
 each such step below the path (JSON: `links`). See [flow](flow). Not with `--calls-only`. Without it the answer is the one it

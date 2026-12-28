@@ -364,7 +364,6 @@ uses
   FireDAC.Stan.Pool,
   FireDAC.Stan.Async,
   FireDAC.Stan.Param,
-  FireDAC.Phys,
   FireDAC.Phys.SQLite,
   FireDAC.DApt,
   DRagLint.Storage.FileMembership;
@@ -528,13 +527,12 @@ end;
 procedure AddInputTo(var pInputs: TArray<TLineageInput>; const pInput: TLineageInput);
 var
   Key: string;
-  I: Integer;
   Known: Boolean;
 begin
   Key := FieldKey(pInput.Dataset, pInput.FieldName, pInput.Component);
   Known := False;
-  for I := 0 to High(pInputs) do
-    if FieldKey(pInputs[I].Dataset, pInputs[I].FieldName, pInputs[I].Component) = Key then
+  for var Item in pInputs do
+    if FieldKey(Item.Dataset, Item.FieldName, Item.Component) = Key then
       Known := True;
   if not Known then
     pInputs := pInputs + [pInput];
@@ -584,18 +582,16 @@ begin
 end;
 
 function TLineageUnit.Find(const pDataset, pFieldName: string; out pField: TLineageField): Boolean;
-var
-  I: Integer;
 begin
   Result := False;
   pField := Default(TLineageField);
   pField.Dataset := pDataset;
   pField.FieldName := pFieldName;
-  for I := 0 to High(Fields) do
-    if not Result and SameText(Fields[I].FieldName, pFieldName) and
-      (IndexText(pDataset, Fields[I].Dataset.Split([WITH_SEP])) >= 0) then
+  for var Item in Fields do
+    if not Result and SameText(Item.FieldName, pFieldName) and
+      (IndexText(pDataset, Item.Dataset.Split([WITH_SEP])) >= 0) then
     begin
-      pField := Fields[I];
+      pField := Item;
       Result := True;
     end;
 end;

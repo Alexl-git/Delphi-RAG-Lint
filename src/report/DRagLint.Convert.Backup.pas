@@ -31,7 +31,6 @@ unit DRagLint.Convert.Backup;
 interface
 
 uses
-  System.SysUtils,
   System.Generics.Collections;
 
 /// <summary>Returns the next free backup path for APath, of the form
@@ -170,6 +169,7 @@ procedure PrependConvertComment(const APasPath, ATimestamp, ARulesFile: string;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
   System.IOUtils,
   DRagLint.Refactor.TextEdit;

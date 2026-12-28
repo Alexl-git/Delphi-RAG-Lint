@@ -410,7 +410,7 @@ begin
   FFile := OpenShared(pFileName);
   FZip := TZipFile.Create;
   try
-    FZip.Open(FFile, zmRead);  // dl:ok dataset-open-without-close@5c34 -- REVIEWED 2026-12-21 v220 D02: a TZipFile, not a dataset; Destroy closes it (the package object's lifetime is the handle's)
+    FZip.Open(FFile, zmRead);  // a TZipFile, not a dataset; Destroy closes it (the package object's lifetime is the handle's)
   except
     on E: Exception do
       Exception.RaiseOuterException(OpenError(pFileName, 'not an .xlsx package (ZIP directory unreadable: ' +

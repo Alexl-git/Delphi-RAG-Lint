@@ -23,15 +23,6 @@ interface
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure DLT(const ATag, AMsg: string);
-/// <returns><!-- drag-lint:auto -->string -- Observed: PluginLogPath(TELEMETRY_LOG_NAME).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Telemetry.DLT (DragLint.Plugin.Telemetry.pas), DragLint.Plugin.Telemetry.DLTReset (DragLint.Plugin.Telemetry.pas)</para>
-/// <para>Calls: DragLint.Plugin.LogPaths.PluginLogPath</para>
-/// <seealso cref="DragLint.Plugin.LogPaths.PluginLogPath"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function TelemetryLogPath: string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Editor.RegisterDragLintMenu (DragLint.Plugin.Editor.pas)</para>
@@ -56,6 +47,14 @@ uses
 var
   GLock: TCriticalSection = nil;
 
+/// <returns><!-- drag-lint:auto -->string -- Observed: PluginLogPath(TELEMETRY_LOG_NAME).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DragLint.Plugin.Telemetry.DLT (DragLint.Plugin.Telemetry.pas), DragLint.Plugin.Telemetry.DLTReset (DragLint.Plugin.Telemetry.pas)</para>
+/// <para>Calls: DragLint.Plugin.LogPaths.PluginLogPath</para>
+/// <seealso cref="DragLint.Plugin.LogPaths.PluginLogPath"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TelemetryLogPath: string;
 const
   TELEMETRY_LOG_NAME = 'drag-lint-telemetry.log';

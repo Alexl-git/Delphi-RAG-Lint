@@ -417,7 +417,7 @@ begin
   begin
     if Bad <> '' then
     begin
-      WriteCliError(CLI_ERR_UNKNOWN_FLAG, Err, CommandLineWantsJson, 'flag', Bad);
+      WriteUnknownOption(Bad);
       Result:= CExitUnknownFlag;
     end
     else

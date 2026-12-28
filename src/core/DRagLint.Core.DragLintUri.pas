@@ -380,8 +380,7 @@ begin
   begin
     { Browsers may append a trailing slash to the whole URI. }
     while EndsStr('/', U) do SetLength(U, Length(U) - 1);
-    if not StartsText(SCHEME, U) then pReason:= 'not a draglint uri'
-    else
+    if StartsText(SCHEME, U) then
     begin
       QPos:= Pos('?', U);
       Query:= if QPos > 0 then Copy(U, QPos + 1, MaxInt) else '';
@@ -398,7 +397,9 @@ begin
       finally
         Parts.Free;
       end;
-    end;
+    end
+    else
+      pReason:= 'not a draglint uri';
   end;
   Result:= pReason = '';
   if not Result then pTarget:= Default(TDragLintTarget);

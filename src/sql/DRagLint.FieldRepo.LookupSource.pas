@@ -1428,15 +1428,15 @@ begin
   Result.UnitFile := pServerUnit;
   Result.State := rsUnknown;
   VText := '';
-  if not FileExists(pServerUnit) then
-    Result.Reason := 'the server unit is not found: ' + pServerUnit
-  else
+  if FileExists(pServerUnit) then
     try
       VText := TSourceFile.ReadAllText(pServerUnit);
     except
       on E: Exception do
         Result.Reason := 'the server unit is not readable: ' + E.Message;
-    end;
+    end
+  else
+    Result.Reason := 'the server unit is not found: ' + pServerUnit;
   VStart := Pos(REGION_BEGIN, VText);
   VStop := if VStart > 0 then Pos(REGION_END, VText, VStart) else 0;
   if Result.Reason <> '' then

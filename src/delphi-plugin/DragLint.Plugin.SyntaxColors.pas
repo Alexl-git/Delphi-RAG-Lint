@@ -124,19 +124,50 @@ var
   C       : TColor        ;
 begin
   case ARole of
-    srKeyword   : begin Code:= atReservedWord; Fallback:= CL_KEYWORD; end;
+    srKeyword   :
+    begin
+      Code:= atReservedWord;
+      Fallback:= CL_KEYWORD;
+    end;
     srType      : Exit(CL_TYPE);     { fixed on purpose -- see the remarks }
-    srName      : begin Code:= atIdentifier  ; Fallback:= CL_NAME   ; end;
-    srParam     : begin Code:= atIdentifier  ; Fallback:= CL_PARAM  ; end;
-    srOperator  : begin Code:= atSymbol      ; Fallback:= CL_OP     ; end;
-    srLiteralNum: begin Code:= atNumber      ; Fallback:= CL_LITNUM ; end;
-    srLiteralStr: begin Code:= atString      ; Fallback:= CL_LITSTR ; end;
-    srMuted     : begin Code:= atComment     ; Fallback:= CL_MUT    ; end;
+    srName      :
+    begin
+      Code:= atIdentifier  ;
+      Fallback:= CL_NAME   ;
+    end;
+    srParam     :
+    begin
+      Code:= atIdentifier  ;
+      Fallback:= CL_PARAM  ;
+    end;
+    srOperator  :
+    begin
+      Code:= atSymbol      ;
+      Fallback:= CL_OP     ;
+    end;
+    srLiteralNum:
+    begin
+      Code:= atNumber      ;
+      Fallback:= CL_LITNUM ;
+    end;
+    srLiteralStr:
+    begin
+      Code:= atString      ;
+      Fallback:= CL_LITSTR ;
+    end;
+    srMuted     :
+    begin
+      Code:= atComment     ;
+      Fallback:= CL_MUT    ;
+    end;
     srSection   : Exit(CL_SECTION);  { the IDE has no such syntax kind }
     srError     : Exit(CL_ERROR  );
     srKind      : Exit(CL_KIND   );  { a LABEL, not a token -- no IDE equivalent }
   else
-    begin Code:= atIdentifier; Fallback:= CL_NAME; end;
+    begin
+      Code:= atIdentifier;
+      Fallback:= CL_NAME;
+    end;
   end;
 
   Result:= Fallback;

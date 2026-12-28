@@ -609,7 +609,7 @@ var
   Members : TList<TTSNode>;
   AccUses    : TDictionary<string, Integer>;
   M, Acc  : TTSNode;
-  Prop, A : string;
+  Prop : string;
   Cnt     : Integer;
 
   procedure Count(const AAcc: TTSNode);
@@ -638,6 +638,8 @@ var
   end;
 
   procedure Verify(const AAcc: TTSNode; const APrefix: string);
+  var
+    A: string;
   begin
     if AAcc.IsNull or (AAcc.NodeType <> 'identifier') then Exit;
     A:= LowerText(AAcc);

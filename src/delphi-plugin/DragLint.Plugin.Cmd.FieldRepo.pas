@@ -856,13 +856,13 @@ begin
       Title:= Form.Title + ' -- ' + Datasets[0].Caption + ', table ' + Datasets[0].TableName;
       Selection:= TFieldSelection.Create(Datasets[0]);
       try
-        if not Selection.HasTable then
+        if Selection.HasTable then
+          ShowFieldsWithUsage(Form, Datasets[0].Name, Title, Selection)
+        else
         begin
           Form.Show(Selection.Refusal);
           Selection.Free;
-        end
-        else
-          ShowFieldsWithUsage(Form, Datasets[0].Name, Title, Selection);
+        end;
       except
         Selection.Free;
         raise;

@@ -2633,6 +2633,21 @@ begin
   for var I:= 0 to N.NamedChildCount - 1 do
     if Result then Result:= Invariant(N.NamedChild(I), ACallee, ACall, AOwnDot, ASrc, ALocals, AChanges);
 end;
+
+{ 2.11: a call that only some iterations run: C is a branch of the `if` / `case` / except part P, not its condition. Called
+  once before the loop it would often run for nothing. }
+function InSomeIterations(const P, C: TTSNode): Boolean;
+begin
+  var T: string:= P.NodeType;
+  if MatchStr(T, ['if', 'ifElse', 'exprIf']) then Exit(not SameNode(P.ChildByField('condition'), C));
+  if T = 'case' then
+  begin
+    var Before: TTSNode:= C.PrevNamedSibling; { nothing or the word case stands before the selector }
+    Exit(not (Before.IsNull or (Before.NodeType = 'kCase')));
+  end;
+  Result:= MatchStr(T, ['caseCase', 'exceptionHandler', 'exceptionElse']);
+end;
+
 { The nearest loop whose every iteration runs N; null when there is none or a
   `with` sits anywhere around it (it may rebind any name). }
 function EnclosingIteratedLoop(const N: TTSNode; out AProc: TTSNode): TTSNode;
@@ -2653,6 +2668,7 @@ begin
     end;
     if Result.IsNull then
     begin
+      if InSomeIterations(P, C) then Exit(Default(TTSNode));
       if (T = 'while') or (T = 'repeat') then Result:= P
       else if ((T = 'for') or (T = 'foreach')) and SameNode(P.ChildByField('body'), C) then Result:= P;
     end;

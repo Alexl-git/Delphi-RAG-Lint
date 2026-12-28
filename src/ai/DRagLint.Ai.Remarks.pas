@@ -23,7 +23,7 @@ unit DRagLint.Ai.Remarks;
 interface
 
 uses
-  System.SysUtils, DRagLint.Refactor.TextEdit;
+  DRagLint.Refactor.TextEdit;
 
 const
   /// <summary>The `document` flag that runs this writer.</summary>
@@ -79,6 +79,7 @@ function PlanAiRemarksEdit(const pFilePath, pSource: string; pDeclLine: Integer;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
   System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
   DRagLint.Doc.Regions,  // dl:unit DRagLint.Doc.Regions accepted -- AI_LABEL and the element tags are the doc format this unit writes

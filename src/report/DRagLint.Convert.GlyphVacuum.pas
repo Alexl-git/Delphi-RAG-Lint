@@ -8,8 +8,6 @@ unit DRagLint.Convert.GlyphVacuum;
 interface
 
 uses
-  System.SysUtils,
-  System.Classes,
   System.Generics.Collections,
   DRagLint.Core.Interfaces;
 
@@ -115,6 +113,8 @@ function RunGlyphVacuum(const AOpts: TGlyphVacuumOptions;
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.IOUtils,

@@ -134,7 +134,11 @@ begin
       Row.EnumQName:= LEnum_qnameField.AsString;
       Row.EnumName := LEnum_nameField.AsString;
       Row.ValueName:= LValue_nameField.AsString;
-      if Row.EnumQName <> LastEnum then begin Ord:= 0; LastEnum:= Row.EnumQName; end;
+      if Row.EnumQName <> LastEnum then
+      begin
+        Ord:= 0;
+        LastEnum:= Row.EnumQName;
+      end;
       Row.Ordinal:= Ord;
       Inc(Ord);
       List.Add(Row);
@@ -223,10 +227,11 @@ var
   R            : TEnumRow   ;
   LastEnum     : string     ;
   Names        : TStringList;
-  EnumShortName: string     ;
-  FlatName     : string     ;
 
   procedure FlushBlock;
+  var
+    FlatName: string;
+    EnumShortName: string;
   begin
     if Names.Count = 0 then Exit;
     EnumShortName:= LastSegmentAfter(LastEnum, '.');
@@ -245,7 +250,11 @@ begin
   try
     for R in ARows do
     begin
-      if R.EnumQName <> LastEnum then begin FlushBlock; LastEnum:= R.EnumQName; end;
+      if R.EnumQName <> LastEnum then
+      begin
+        FlushBlock;
+        LastEnum:= R.EnumQName;
+      end;
       Names.Add('''' + R.ValueName + '''');
     end;
     FlushBlock;
@@ -261,8 +270,16 @@ var
   Writer: TStreamWriter   ;
   Fmt   : string          ;
 begin
-  if AArgs.DbPath = '' then begin Writeln('ERROR: export enums requires --db <file.sqlite>'); Exit (2 ); end;
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: export enums requires --db <file.sqlite>');
+    Exit (2 );
+  end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   Fmt:= AArgs.Format;
   if Fmt = '' then Fmt:= 'firebird-sql';
 
@@ -276,12 +293,19 @@ begin
     else if Fmt = 'csv' then EmitEnumsCsv(Rows, Writer)
     else if Fmt = 'json' then EmitEnumsJson(Rows, Writer)
     else if Fmt = 'delphi-const' then EmitEnumsDelphiConst(Rows, Writer)
-    else begin Writeln('ERROR: unknown format: ', Fmt); Exit(2); end;
+    else
+    begin
+      Writeln('ERROR: unknown format: ', Fmt);
+      Exit(2);
+    end;
     Writer.Flush;
     if AArgs.Output <> '' then
     begin
       WriteOutputFile(AArgs.Output, Buf.DataString); { ENC-OUT: follows --output-encoding }
-      Writeln(Format('Wrote %d enum value row(s) (%d enums) to %s', [Length(Rows), 0 { let user grep -c 'INSERT' for now }, AArgs.Output]));
+      var EnumCount:= 0;
+      for var I:= 0 to High(Rows) do
+        if (I = 0) or (Rows[I].EnumQName <> Rows[I - 1].EnumQName) then Inc(EnumCount); { the rows of one enum stand together }
+      Writeln(Format('Wrote %d enum value row(s) (%d enums) to %s', [Length(Rows), EnumCount, AArgs.Output]));
     end
     else Write(Buf.DataString);
   finally
@@ -352,7 +376,11 @@ begin
 
   // (2) Add to Obsidian's vault registry.
   ObsCfg:= TPath.Combine( GetEnvironmentVariable('APPDATA'), 'obsidian\obsidian.json');
-  if not TFile.Exists(ObsCfg) then begin Writeln('  (Obsidian config not found at ', ObsCfg, ' - is Obsidian installed?)'); Exit; end;
+  if not TFile.Exists(ObsCfg) then
+  begin
+    Writeln('  (Obsidian config not found at ', ObsCfg, ' - is Obsidian installed?)');
+    Exit;
+  end;
   Cfg:= nil;
   try
     try
@@ -361,10 +389,18 @@ begin
     except  // dl:ok bare-except@daad -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently
       Cfg:= nil;
     end;
-    if Cfg = nil then begin Writeln('  (could not parse ', ObsCfg, ')'); Exit; end;
+    if Cfg = nil then
+    begin
+      Writeln('  (could not parse ', ObsCfg, ')');
+      Exit;
+    end;
 
     Vaults:= Cfg.GetValue('vaults') as TJSONObject;
-    if Vaults = nil then begin Vaults:= TJSONObject.Create; Cfg.AddPair('vaults', Vaults); end;
+    if Vaults = nil then
+    begin
+      Vaults:= TJSONObject.Create;
+      Cfg.AddPair('vaults', Vaults);
+    end;
 
     AlreadyRegistered:= False;
     for i:= 0 to Vaults.Count - 1 do
@@ -376,12 +412,17 @@ begin
         if PathV <> nil then
         begin
           Existing:= PathV.Value;
-          if SameText(Existing, AbsPath) then begin AlreadyRegistered:= True; Break; end;
+          if SameText(Existing, AbsPath) then
+          begin
+            AlreadyRegistered:= True;
+            Break;
+          end;
         end;
       end;
     end; // for
 
-    if not AlreadyRegistered then
+    if AlreadyRegistered then Writeln('  Vault already registered with Obsidian.')
+    else
     begin
       NewEntry:= TJSONObject.Create;
       NewEntry.AddPair('path', AbsPath);
@@ -394,8 +435,7 @@ begin
         Stream.Free;
       end;
       Writeln('  Registered as Obsidian vault.');
-    end
-    else Writeln('  Vault already registered with Obsidian.');
+    end;
   finally
     Cfg.Free;
   end; // try
@@ -440,9 +480,21 @@ var
   Visited     : TDictionary<string, Boolean>;
   WrittenCount: Integer                     ;
 begin
-  if AArgs.DbPath = '' then begin Writeln('ERROR: export obsidian requires --db'); Exit (2 ); end;
-  if AArgs.OutputDir = '' then begin Writeln('ERROR: export obsidian requires --output-dir <dir>'); Exit (2 ); end;
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: export obsidian requires --db');
+    Exit (2 );
+  end;
+  if AArgs.OutputDir = '' then
+  begin
+    Writeln('ERROR: export obsidian requires --output-dir <dir>');
+    Exit (2 );
+  end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   if not TDirectory.Exists(AArgs.OutputDir) then CreateFolderIfMissing(AArgs.OutputDir);
 
   Conn:= TFDConnection.Create(nil);
@@ -612,8 +664,16 @@ var
   JObj : TJSONObject  ;
   Rows : Integer      ;
 begin
-  if AArgs.DbPath = '' then begin Writeln('ERROR: top requires --db'); Exit (2 ); end;
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: top requires --db');
+    Exit (2 );
+  end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   Limit:= if AArgs.Limit > 0 then AArgs.Limit else TOP_DEFAULT_LIMIT;
 
   Conn:= TFDConnection.Create(nil);
@@ -711,10 +771,22 @@ var
   Skipped    : Integer       ;
 begin
   if not ExplicitDbsExist(AArgs, 'import-log') then Exit(2); { 2.8 ASK28: never an empty index at a wrong path }
-  if AArgs.Path = '' then begin Writeln('ERROR: import-log requires a <logfile> argument'); Exit (2 ); end;
-  if AArgs.DbPath = '' then begin Writeln('ERROR: import-log requires --db'); Exit (2 ); end;
+  if AArgs.Path = '' then
+  begin
+    Writeln('ERROR: import-log requires a <logfile> argument');
+    Exit (2 );
+  end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: import-log requires --db');
+    Exit (2 );
+  end;
   LogPath:= AArgs.Path;
-  if not TFile.Exists(LogPath) then begin Writeln('ERROR: log file not found: ', LogPath); Exit(2); end;
+  if not TFile.Exists(LogPath) then
+  begin
+    Writeln('ERROR: log file not found: ', LogPath);
+    Exit(2);
+  end;
 
   // Three common formats (we strip severity tokens and derive from code prefix):
   //   1. msbuild/dcc errors:   "Foo.pas(45,10): Error E2010: Incompatible types..."
@@ -780,7 +852,11 @@ begin
         FileQ.ParamByName('p').AsWideString:= RawPath;
         FileQ.ParamByName('p2').AsWideString:= '%' + ExtractFileName(RawPath);
         FileQ.Open;
-        if not FileQ.IsEmpty then begin FileId:= FileQ.FieldByName('id').AsLargeInt; Inc(MatchedFile); end;
+        if not FileQ.IsEmpty then
+        begin
+          FileId:= FileQ.FieldByName('id').AsLargeInt;
+          Inc(MatchedFile);
+        end;
         FileQ.Close;
 
         if FileId > 0 then Q.ParamByName('fid').AsLargeInt:= FileId
@@ -820,8 +896,16 @@ var
   Sql  : string       ;
   Rows : Integer      ;
 begin
-  if AArgs.DbPath = '' then begin Writeln('ERROR: query hints requires --db'); Exit (2 ); end;
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: query hints requires --db');
+    Exit (2 );
+  end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   Conn:= TFDConnection.Create(nil);
   Q   := TFDQuery     .Create(nil);
   try
@@ -867,7 +951,12 @@ function DoExport(const AArgs: TArgs): Integer;
 begin
   if AArgs.SubCommand      = 'enums' then Result:= DoExportEnums(AArgs)
   else if AArgs.SubCommand = 'obsidian' then Result:= DoExportObsidian(AArgs)
-  else begin Writeln('ERROR: unknown export subcommand: ', AArgs.SubCommand); Writeln('Available: enums, obsidian'); Result:= 2; end;
+  else
+  begin
+    Writeln('ERROR: unknown export subcommand: ', AArgs.SubCommand);
+    Writeln('Available: enums, obsidian');
+    Result:= 2;
+  end;
 end;
 
 end.

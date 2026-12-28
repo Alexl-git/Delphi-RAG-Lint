@@ -16,8 +16,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.Classes,
-  Vcl.Dialogs,
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,

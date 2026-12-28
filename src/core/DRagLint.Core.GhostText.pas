@@ -243,6 +243,9 @@ uses
   ;
 
 const
+  LISTEN_BACKLOG = 8;
+  LENGTH_HEADER  = 'content-length:';
+  HEAD_END       = RawByteString(#13#10#13#10);
   { A completion request is small. Anything larger is not one, and reading it
     would only tie up the single accept loop. }
   MAX_REQUEST_BYTES = 512 * 1024;
@@ -362,7 +365,7 @@ begin
   end;
   if V = nil then Exit;
   try
-    if not (V is TJSONObject) then Exit;
+    if (V is not TJSONObject) then Exit;
     Obj:= TJSONObject(V);
     Mem:= Obj.GetValue(AName);
     if (Mem <> nil) and (Mem is TJSONString) then Result:= TJSONString(Mem).Value;
@@ -445,7 +448,7 @@ begin
     Exit;
   end;
 
-  if listen(FListen, 8) = SOCKET_ERROR then
+  if listen(FListen, LISTEN_BACKLOG) = SOCKET_ERROR then
   begin
     closesocket(FListen);
     FListen:= INVALID_SOCKET;
@@ -461,7 +464,11 @@ var
   Sock: TSocket;
 begin
   GT('Stop: ENTER');
-  if FListen = INVALID_SOCKET then begin GT('Stop: already stopped'); Exit; end;
+  if FListen = INVALID_SOCKET then
+  begin
+    GT('Stop: already stopped');
+    Exit;
+  end;
   TInterlocked.Exchange(FStopping, 1);
 
   { Closing the listening socket is what unblocks accept. There is no portable
@@ -654,7 +661,7 @@ begin
     if Got <= 0 then Break;
     SetLength(Raw, Length(Raw) + Got);
     Move(Buf[0], Raw[Length(Raw) - Got + 1], Got);
-    HeaderEnd:= Pos(RawByteString(#13#10#13#10), Raw);
+    HeaderEnd:= Pos(HEAD_END, Raw);
     if HeaderEnd > 0 then
     begin
       Head:= string(Copy(Raw, 1, HeaderEnd - 1));
@@ -662,14 +669,14 @@ begin
         unreadable means "no body", which is answered like any other request
         we cannot interpret: with an empty completion. }
       ContentLen:= 0;
-      LenPos:= Pos('content-length:', LowerCase(Head));
+      LenPos:= Pos(LENGTH_HEADER, LowerCase(Head));
       if LenPos > 0 then
       begin
         LineEnd:= Pos(#13#10, Copy(Head, LenPos, MaxInt));
         if LineEnd <= 0 then LineEnd:= Length(Head) - LenPos + 2;
-        ContentLen:= StrToIntDef(Trim(Copy(Head, LenPos + 15, LineEnd - 16)), 0);
+        ContentLen:= StrToIntDef(Trim(Copy(Head, LenPos + Length(LENGTH_HEADER), LineEnd - Length(LENGTH_HEADER) - 1)), 0);
       end;
-      if Length(Raw) >= HeaderEnd + 3 + ContentLen then Break;
+      if Length(Raw) >= HeaderEnd + Length(HEAD_END) - 1 + ContentLen then Break;
     end;
   end;
 
@@ -680,7 +687,7 @@ begin
   end;
 
   Head:= string(Copy(Raw, 1, HeaderEnd - 1));
-  Body:= UTF8ToString(Copy(Raw, HeaderEnd + 4, MaxInt));
+  Body:= UTF8ToString(Copy(Raw, HeaderEnd + Length(HEAD_END), MaxInt));
 
   LineEnd:= Pos(#13#10, Head);
   if LineEnd > 0 then Line1:= Copy(Head, 1, LineEnd - 1) else Line1:= Head;

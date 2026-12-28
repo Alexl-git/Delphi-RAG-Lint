@@ -725,7 +725,7 @@ begin
   I:= AFrom;
   while I <= High(ALines) do
   begin
-    if Pos(AUTO_END, ALines[I]) > 0 then Exit;
+    if ALines[I].Contains(AUTO_END) then Exit;
     if ParseFactLine(FoldFactLine(ALines, I, Last), Head, Entries, More, Tail, CR)
        and AnyTagged(Entries) then Exit(True);
     I:= Last + 1;
@@ -809,12 +809,12 @@ begin
     while I <= High(Lines) do
     begin
       Last:= I;
-      if Pos(AUTO_BEGIN, Lines[I]) > 0 then
+      if Lines[I].Contains(AUTO_BEGIN) then
       begin
         InFence:= True;
         Tagged := FenceCarriesTags(Lines, I + 1);
       end
-      else if Pos(AUTO_END, Lines[I]) > 0 then InFence:= False
+      else if Lines[I].Contains(AUTO_END) then InFence:= False
       else if InFence and ParseFactLine(FoldFactLine(Lines, I, Last), Head, Entries, More, Tail, CR) then
       begin
         Keep.Clear;
@@ -864,12 +864,12 @@ begin
     while I <= High(Lines) do
     begin
       Last:= I;
-      if Pos(AUTO_BEGIN, Lines[I]) > 0 then
+      if Lines[I].Contains(AUTO_BEGIN) then
       begin
         InFence:= True;
         Tagged := FenceCarriesTags(Lines, I + 1);
       end
-      else if Pos(AUTO_END, Lines[I]) > 0 then InFence:= False
+      else if Lines[I].Contains(AUTO_END) then InFence:= False
       else if InFence and Tagged and ParseFactLine(FoldFactLine(Lines, I, Last), Head, Entries, More, Tail, CR) then
         for E in Entries do
         begin

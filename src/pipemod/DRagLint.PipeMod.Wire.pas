@@ -37,8 +37,6 @@ const
   /// max_frame a hello may negotiate (1 MiB, 3.2). A constant, not the negotiated size: chunk boundaries are part of the
   /// chain (3.4), so a read, a checksum and a host encoder must cut every blob the same way.</summary>
   PM_BLOB_CHUNK_DATA = PM_BLOB_CHUNK - PM_BLOB_HEADER;
-  /// <summary>Units of a wire time per second (100 microseconds).</summary>
-  PM_TIME_UNITS_PER_SECOND = 10000;
 
 type
   /// <summary>A BLOB / memo value delivered in pieces (3.4 "blobs as streams").</summary>

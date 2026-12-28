@@ -62,8 +62,6 @@ const
 
 /// <summary>The first holder of the resolution that is ranked or filtered: the chosen one, then the current, then the stored.</summary>
 function DoubtfulHolder(const pRes: TLookupResolution; out pCand: TLookupCandidate): Boolean;
-var
-  VI: Integer;
 begin
   Result := False;
   pCand := Default(TLookupCandidate);
@@ -73,11 +71,11 @@ begin
     pCand := pRes.Candidates[pRes.Chosen];
     Exit(True);
   end;
-  for VI := 0 to High(pRes.Candidates) do
-    if (pRes.Candidates[VI].IsCurrent or pRes.Candidates[VI].IsStored)
-      and (pRes.Candidates[VI].Proof in [lpRanked, lpFiltered]) then
+  for var Item in pRes.Candidates do
+    if (Item.IsCurrent or Item.IsStored)
+      and (Item.Proof in [lpRanked, lpFiltered]) then
     begin
-      pCand := pRes.Candidates[VI];
+      pCand := Item;
       Exit(True);
     end;
 end;

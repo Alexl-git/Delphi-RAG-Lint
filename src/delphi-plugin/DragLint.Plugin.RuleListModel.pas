@@ -192,7 +192,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.JSON,
   System.Generics.Defaults,
   DragLint.Plugin.RuleSubjects,

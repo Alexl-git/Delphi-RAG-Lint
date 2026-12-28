@@ -303,6 +303,55 @@ begin
   end;
 end;
 
+{ VerbOptions: the options of every cli surface, internal ones too, in the order of the registry. }
+function RenderVerbOptionsFunction(const pReg: TRegistry): string;
+const
+  OPTIONS_PER_LINE = 6;
+begin
+  var lOf := TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  var lVerbs := TList<string>.Create;
+  var lSb := TStringBuilder.Create;
+  try
+    for var lE in pReg.Entries do
+      for var lS in lE.Surfaces do
+        if SameText(lS.Kind, 'cli') then
+        begin
+          var lList: TList<string>;
+          if not lOf.TryGetValue(lS.Verb, lList) then
+          begin
+            lList := TList<string>.Create;
+            lOf.Add(lS.Verb, lList);
+            lVerbs.Add(lS.Verb);
+          end;
+          for var lF in lS.Flags do
+            if not lList.Contains(lF.Name) then
+              lList.Add(lF.Name);
+        end;
+    lVerbs.Sort(TComparer<string>.Construct(CompareStr));
+    lSb.Append('function VerbOptions(const pName: string): TArray<string>;'#10'begin'#10'  Result := nil;'#10);
+    for var lVerb in lVerbs do
+    begin
+      var lList := lOf[lVerb];
+      if lList.Count = 0 then
+        Continue;
+      lSb.Append('  if pName = ''' + lVerb + ''' then'#10'    Result := [');
+      for var lI := 0 to lList.Count - 1 do
+      begin
+        if lI > 0 then
+          lSb.Append(if lI mod OPTIONS_PER_LINE = 0 then ','#10'      ' else ', ');
+        lSb.Append('''' + lList[lI].Replace('''', '''''') + '''');
+      end;
+      lSb.Append('];'#10);
+    end;
+    lSb.Append('end;'#10#10);
+    Result := lSb.ToString;
+  finally
+    lSb.Free;
+    lVerbs.Free;
+    lOf.Free;
+  end;
+end;
+
 const
   /// <summary>Column the "also:" of an alias row starts after (the longest canonical flag plus a gap).</summary>
   ALIAS_CANON_WIDTH = 22;
@@ -367,6 +416,10 @@ begin
     lSb.Append('/// <param name="pVerb">Verb name, e.g. menu-tree.</param>'#10);
     lSb.Append('/// <returns>True when the registry carries help lines for pVerb (and they were written); False writes nothing.</returns>'#10);
     lSb.Append('function WriteVerbHelp(const pVerb: string): Boolean;'#10#10);
+    lSb.Append('/// <summary>The options of a verb, from the flags of its registry surfaces.</summary>'#10);
+    lSb.Append('/// <param name="pName">Verb name, e.g. font-report.</param>'#10);
+    lSb.Append('/// <returns>--db, --json, ...; empty for a verb without options and for a name that is no verb.</returns>'#10);
+    lSb.Append('function VerbOptions(const pName: string): TArray<string>;'#10#10);
     lSb.Append('implementation'#10#10);
     lSb.Append('procedure WriteVerbReference;'#10);
     lSb.Append('begin'#10);
@@ -379,6 +432,7 @@ begin
       lSb.Append(WritelnStatement(lLine));
     lSb.Append('end;'#10#10);
     lSb.Append(RenderVerbHelpFunction(pReg));
+    lSb.Append(RenderVerbOptionsFunction(pReg));
     lSb.Append('end.'#10);
     Result := lSb.ToString;
   finally
