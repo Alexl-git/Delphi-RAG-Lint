@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 810. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -876,18 +876,25 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 810. A 
 
 ## visual
 
+* [`colour-fixed-in-code`](Rule-Examples-visual#colour-fixed-in-code) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
 * [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
-* [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+* [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
+* [`dfm-colour-half-pair`](Rule-Examples-visual#dfm-colour-half-pair) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
+* [`dfm-colour-ignored-by-style`](Rule-Examples-visual#dfm-colour-ignored-by-style) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
+* [`dfm-colour-pair-mixed`](Rule-Examples-visual#dfm-colour-pair-mixed) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
 * [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
 * [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
-* [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+* [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+* [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+* [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

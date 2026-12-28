@@ -282,7 +282,7 @@ var
 
   function IsPointerType(const AType: string): Boolean;
   begin
-    Result:= SameText(AType, 'Pointer') or TRegEx.IsMatch(AType, '^P[A-Z]\w*$');
+    Result:= SameText(AType, 'Pointer') or (AType.StartsWith('P') and TRegEx.IsMatch(AType, '^P[A-Z]\w*$'));
   end;
 
   { The stream ARhs points into, or ''. ARequireCast: a bare S.Bytes is a TBytes copy, not a pointer,

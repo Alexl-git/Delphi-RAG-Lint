@@ -100,6 +100,31 @@ function IsConsoleTestProgram(const ASource: TBytes): Boolean;
 /// </list>Pure; reads the syntax tree and the text of this unit only.</remarks>
 function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;
 
+/// <summary>The written type of the unit variable AId names (concat-in-loop).</summary>
+/// <param name="AId">An identifier inside a routine.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>The type as written in a var section of the unit; '' when the unit has no such variable or when a routine around AId
+/// declares the name itself.</returns>
+/// <remarks>Pure.</remarks>
+function UnitVarType(const AId: TTSNode; const ASource: TBytes): string;
+
+/// <summary>Whether a written type name is a dynamic array (concat-in-loop).</summary>
+/// <param name="AType">The type as written.</param>
+/// <param name="AAt">A node of the unit whose type declarations are read.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <returns>True for `array of`, TArray, TBytes, the RTL names T...DynArray, and a type this unit declares as one of them.</returns>
+/// <remarks>A type of another unit answers False: only the index knows it. Pure.</remarks>
+function IsArrayTypeInUnit(const AType: string; const AAt: TTSNode; const ASource: TBytes): Boolean;
+
+/// <summary>Whether `A := A + X + ..` adds an array, which makes A an array whatever its own declaration says (concat-in-loop).</summary>
+/// <param name="AAssign">The `assignment` node.</param>
+/// <param name="ASource">UTF-8 bytes the tree was parsed from.</param>
+/// <param name="ATypeOf">The written type of an identifier, '' when unknown.</param>
+/// <returns>True when one operand after the first is a variable of an array type or a call of a routine that this unit declares
+/// with an array result; every declaration of that name must have one.</returns>
+/// <remarks>Pure.</remarks>
+function AddsAnArray(const AAssign: TTSNode; const ASource: TBytes; const ATypeOf: TFunc<TTSNode, string>): Boolean;
+
 implementation
 uses
   System.StrUtils
@@ -500,6 +525,125 @@ begin
   begin
     if MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(True);
     Up:= Up.Parent;
+  end;
+end;
+
+{ Every node of kind AKind below ANode, routines included. }
+procedure CollectAll(const ANode: TTSNode; const AKind: string; AInto: TList<TTSNode>);
+begin
+  if ANode.NodeType = AKind then AInto.Add(ANode);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do CollectAll(ANode.NamedChild(I), AKind, AInto);
+end;
+
+function TopOf(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode;
+  while not Result.Parent.IsNull do Result:= Result.Parent;
+end;
+
+function UnitVarType(const AId: TTSNode; const ASource: TBytes): string;
+
+  function Search(const ANode: TTSNode; const AName: string): string;
+  begin
+    Result:= '';
+    if MatchStr(ANode.NodeType, [NODE_DEF, NODE_DECL, 'declType']) then Exit;
+    if ANode.NodeType = 'declVar' then
+    begin
+      var Written: TTSNode:= ANode.ChildByField('type');
+      if Written.IsNull then Exit;
+      for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+      begin
+        var Kid: TTSNode:= ANode.NamedChild(I);
+        if (Kid.NodeType = NODE_IDENT) and (Kid.StartByte < Written.StartByte) and SameText(TextOf(Kid, ASource), AName) then
+          Exit(Trim(TextOf(Written, ASource)));
+      end;
+      Exit;
+    end;
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      Result:= Search(ANode.NamedChild(I), AName);
+      if Result <> '' then Exit;
+    end;
+  end;
+
+begin
+  Result:= '';
+  var Name: string:= TextOf(AId, ASource);
+  if (Name = '') or SameText(Name, 'Result') then Exit;
+  var OwnName: TRegEx:= TRegEx.Create('\b' + TRegEx.Escape(Name) + '\s*(?:,[\w\s,]*)?:(?!=)|\bvar\s+' + TRegEx.Escape(Name) + '\b', [roIgnoreCase]);
+  var Routine: TTSNode:= RoutineOf(AId);
+  while not Routine.IsNull do
+  begin
+    if OwnName.IsMatch(TextOf(Routine, ASource)) then Exit;
+    Routine:= RoutineOf(Routine);
+  end;
+  Result:= Search(TopOf(AId), Name);
+end;
+
+function IsArrayTypeInUnit(const AType: string; const AAt: TTSNode; const ASource: TBytes): Boolean;
+const
+  MAX_HOPS = 8;
+  ARRAY_NAME = '^(?:array\s*of\b|(?:\w+\.)*(?:TArray\s*<|TBytes$|T\w*DynArray$))';
+begin
+  Result:= False;
+  var Cur: string:= Trim(AType);
+  var ArrayName: TRegEx:= TRegEx.Create(ARRAY_NAME, [roIgnoreCase]);
+  var OneName: TRegEx:= TRegEx.Create('^[\w.]+$');
+  var Types: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    for var Hop: Integer:= 0 to MAX_HOPS do
+    begin
+      if ArrayName.IsMatch(Cur) then Exit(True);
+      if not OneName.IsMatch(Cur) then Exit;
+      if Hop = 0 then CollectAll(TopOf(AAt), 'declType', Types);
+      var Next: string:= '';
+      for var Decl: TTSNode in Types do
+        if SameText(TextOf(Decl.ChildByField(FIELD_NAME), ASource), LeafOf(Cur)) then Next:= Trim(TextOf(Decl.ChildByField('type'), ASource));
+      if Next = '' then Exit;
+      Cur:= Next;
+    end;
+  finally
+    Types.Free;
+  end;
+end;
+
+{ True when the unit declares a routine AName and every declaration of that name has an array result. }
+function GivesAnArray(const AName: string; const AAt: TTSNode; const ASource: TBytes): Boolean;
+begin
+  Result:= False;
+  var Heads: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    CollectAll(TopOf(AAt), NODE_DECL, Heads);
+    for var Head: TTSNode in Heads do
+      if SameText(LeafOf(TextOf(Head.ChildByField(FIELD_NAME), ASource)), AName) then
+      begin
+        Result:= IsArrayTypeInUnit(TextOf(Head.ChildByField('type'), ASource), AAt, ASource);
+        if not Result then Exit;
+      end;
+  finally
+    Heads.Free;
+  end;
+end;
+
+function AddsAnArray(const AAssign: TTSNode; const ASource: TBytes; const ATypeOf: TFunc<TTSNode, string>): Boolean;
+
+  function IsArray(const AOperand: TTSNode): Boolean;
+  begin
+    var Name: TTSNode:= if AOperand.NodeType = 'exprCall' then AOperand.ChildByField('entity') else AOperand;
+    if Name.IsNull then Exit(False);
+    if (Name.NodeType = NODE_DOT) and SameText(TextOf(Name.ChildByField('lhs'), ASource), 'Self') then Name:= Name.ChildByField('rhs');
+    if Name.IsNull or (Name.NodeType <> NODE_IDENT) then Exit(False);
+    var Written: string:= if AOperand.NodeType = 'exprCall' then '' else ATypeOf(Name);
+    Result:= if Written <> '' then IsArrayTypeInUnit(Written, AOperand, ASource) else GivesAnArray(TextOf(Name, ASource), AOperand, ASource);
+  end;
+
+begin
+  Result:= False;
+  var Sum: TTSNode:= AAssign.ChildByField('rhs');
+  while (not Sum.IsNull) and (Sum.NodeType = 'exprBinary') do
+  begin
+    if IsArray(Sum.ChildByField('rhs')) then Exit(True);
+    Sum:= Sum.ChildByField('lhs');
   end;
 end;
 

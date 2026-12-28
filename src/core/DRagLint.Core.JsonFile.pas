@@ -216,17 +216,19 @@ begin
   Result:= if Result = '' then PathKey(APath) else Result + '|' + LongName(Full).ToLowerInvariant;
 end;
 
-{ The mutexes of the file. The first is the one of all spellings; 2.9 knows only the second, made of the path as it is written: a 2.9
-  program and this one hold each other off when both use one spelling. Every program takes them in this order, so two never wait for
-  each other. A backslash is not allowed in the name and MAX_PATH is its limit: hence the hash. }
+{ The mutexes of the file. The first is made of the path as it is written and is the only one that 2.9 knows: a 2.9 program and this one
+  hold each other off when both use one spelling. The second is the one of all spellings. This order matters: a folder that is not there
+  yet has no key, so a program that makes it holds only the first one and asks for the second one later, in WriteFileAtomic. In the other
+  order somebody could hold the second one by then and wait for the first. A backslash is not allowed in the name and MAX_PATH is its
+  limit: hence the hash. }
 function MutexNames(const APath: string): TArray<string>;
 const
   PREFIX = 'Global\drag-lint-file-';
 begin
   var LFolder: string:= LockKey(APath);
   var LWritten: string:= PathKey(APath);
-  Result:= [PREFIX + THashSHA2.GetHashString(LFolder)];
-  if LWritten <> LFolder then Result:= Result + [PREFIX + THashSHA2.GetHashString(LWritten)];
+  Result:= [PREFIX + THashSHA2.GetHashString(LWritten)];
+  if LFolder <> LWritten then Result:= Result + [PREFIX + THashSHA2.GetHashString(LFolder)];
 end;
 
 function WaitLimitMs: Cardinal;

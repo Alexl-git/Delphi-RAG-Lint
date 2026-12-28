@@ -290,6 +290,11 @@ $Tables = [ordered]@{
       "x.field_name, x.name_kind, x.name_text, x.accessor, x.root_kind, x.root_name, x.root_index, x.with_ctx, " +
       "x.rhs_start_line, x.rhs_start_col, x.rhs_end_line, x.rhs_end_col, x.stmt_line, x.stmt_col") `
     ("ds_field_accesses x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id')) $LP
+  # 2.10: the rows of ds_field_accesses the resolver took out
+  'ds_field_rejects' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.mode, x.line, x.col, x.shape, x.dataset_text, x.field_text, " +
+      "x.field_name, x.name_kind, x.name_text, x.accessor, x.root_kind, x.root_name, x.root_index, x.with_ctx, " +
+      "x.rhs_start_line, x.rhs_start_col, x.rhs_end_line, x.rhs_end_col, x.stmt_line, x.stmt_col") `
+    ("ds_field_rejects x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id')) $LP
   'loop_facts' = T ("lower(f.path), " + (SK 's' 'sf') + ", x.ordinal, x.parent, x.kind, x.start_line, x.start_col, x.end_line, " +
       "x.end_col, x.cond_start_line, x.cond_start_col, x.cond_end_line, x.cond_end_col") `
     ("loop_facts x JOIN files f ON f.id = x.file_id " + (SYM 's' 'sf' 'x.symbol_id')) $LP

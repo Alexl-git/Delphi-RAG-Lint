@@ -7,6 +7,7 @@ interface
 implementation
 
 uses
+  DLT.V300r1.Edits,
   DLT.V300r1.Names;   // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

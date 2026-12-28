@@ -1,7 +1,7 @@
 {
   "product": "2.9.0",
-  "extractor": "2.9.0",
-  "resolver": "2.9.0",
+  "extractor": "2.10.0",
+  "resolver": "2.10.0",
   "schema": 30,
   "groups": [
     {
@@ -6751,6 +6751,51 @@
       }
     },
     {
+      "id": "v300-visual-colours",
+      "title": "Colours for light and dark (rules)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.10.0",
+      "summary": "Finds colours that break a dark style or skin: half a pair of colours, fixed white and black, colours the style hides, painting that does not ask the style",
+      "intro": "Read this to see why half a pair of colours is worse than none, which fixed colours are allowed, and what the rules found in real programs.",
+      "help": {
+        "what": "Seven lint rules in the category visual, and two older ones that now name the fitting system colour. dfm-colour-half-pair is on, the others are off. They compare the colours of forms, of the styles of DevExpress controls and of code with what Windows, a VCL style or a skin supplies.",
+        "when": "Use them before you offer a dark style or skin, and when users report texts they cannot read. No form has to be opened.",
+        "example": "drag-lint lint-all --db App.sqlite --enable dfm-colour-fixed,colour-fixed-in-code",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries. The option meaning_names of dfm-colour-fixed and colour-fixed-in-code adds words that allow a colour, such as the name of an error label. --json prints the findings as JSON."
+      },
+      "wikiPage": "visual-colours",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable dfm-colour-fixed,colour-fixed-in-code"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which fields cannot be read in a dark style, because only one of their two colours is set?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-colour-half-pair"
+        },
+        {
+          "ask": "Which colours of my forms do not follow Windows, and which system colour fits?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-colour-fixed"
+        },
+        {
+          "ask": "Which DevExpress controls keep their own skin?",
+          "command": "drag-lint lint-all --db <db> --rule dfm-skin-differs"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.9.0",
+        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
+      }
+    },
+    {
       "id": "complexity-if-expression",
       "title": "Complexity counts the if-expression",
       "group": "linting",
@@ -11871,8 +11916,8 @@
       "summary": "Reports a record result with an unset field, a text that depends on the code page, a comment in a form file, and three faults that follow calls",
       "intro": "Read this to see what the six rules report, what keeps each of them silent, and what they found in real code.",
       "help": {
-        "what": "Six lint rules without an automatic fix. ON: result-record-field-not-set, non-ascii-literal-in-ansi-file, comment-in-form-file. OFF: modal-window-in-synchronize, dataset-event-reenters, regex-compiled-per-call. The code page and form file rules read one file; the other four follow the calls of a project and run in lint-all only.",
-        "when": "The first three need no setting. Use modal-window-in-synchronize when threads of a program seem to hang, and regex-compiled-per-call when a program that works on many lines is slow.",
+        "what": "Six lint rules without an automatic fix. ON: result-record-field-not-set, non-ascii-literal-in-ansi-file, comment-in-form-file, modal-window-in-synchronize. OFF: dataset-event-reenters, regex-compiled-per-call. The code page and form file rules read one file; the other four follow the calls of a project and run in lint-all only.",
+        "when": "The first four need no setting; modal-window-in-synchronize explains threads that seem to hang. Use regex-compiled-per-call when a program that works on many lines is slow.",
         "example": "drag-lint lint-all --db App.sqlite --rule result-record-field-not-set",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
       },
@@ -12642,7 +12687,7 @@
       "summary": "Finds doubled Alt keys across a form, texts whose colour is close to their background, fixed colours, and forms that mix fonts",
       "intro": "Read this to see what the four rules compare, how they share the work with the older letter rules, and what they found in real forms.",
       "help": {
-        "what": "Four lint rules in the category visual; the first is on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed and dfm-mixed-fonts give one finding per form.",
+        "what": "Four lint rules in the category visual; the first is on, the others are off. dfm-accelerator-twice compares the Alt keys of controls in different containers, ancestor forms and frames. dfm-text-low-contrast compares the colour of a text with its background. dfm-colour-fixed names black, white and grey for which a system colour exists; it and dfm-mixed-fonts give one finding per form.",
         "when": "Use them before a release, before you add a dark theme, and after forms were put together from older ones. No form has to be opened.",
         "example": "drag-lint lint-all --db App.sqlite --enable dfm-text-low-contrast,dfm-colour-fixed",
         "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
@@ -12669,8 +12714,8 @@
       "verified": {
         "date": "2026-12-27",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "2ce183542e3e41bf466985a7dcb8ea1049d47a0ad4ff14fe28ca06991724fa12"
+        "build": "2.9.0",
+        "surfaceHash": "771518062c43b542f19f4cc103495a114ddc3cf7416dabc4ce84c72920efe1b7"
       }
     },
     {
@@ -22379,7 +22424,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n811 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n818 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -28743,7 +28788,7 @@
         "what": "`drag-lint unwith` removes `with` blocks and proves that every name still binds to what it bound before. `--plan` states, for each `with` in a file or project, whether it can go and exactly why not; `--apply` rewrites through the compile gate, re-indexes a scratch copy of the index, and rolls back if any reference binds elsewhere. In the IDE: drag-lint > Refactor > Remove with Statement...",
         "when": "Use it when you want a `with` gone without a name silently changing meaning, or when `lint` reports with-statement findings and you want to know which are safe to remove.",
         "example": "```text\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\cli\\DRagLint.CLI.pas --plan\nunwith: 0 with statement(s): 0 candidate(s), 0 refused\nunwith: --plan writes nothing and proves the BEFORE side only; --apply adds the build and the re-index that proves the after side.\ndrag-lint unwith --db _D-RAG\\App.sqlite --in src\\Orders.pas --line 340 --apply --project App.dproj\n```\n\nThe plan lists each with and its verdict (for example `target-call`: the target is a call, evaluated once by `with`, so it is declined); the apply removes one with after the compile check passes. The 0-with result above is the real output for a unit without any with statement; the verdict names and the apply line were not run here.",
-        "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan."
+        "flags": "--db names the index; --in a file (and --line one with); --plan reports without writing; --apply writes (needs --project for the compile gate); --platform, --rsvars, --build-timeout and --build-config steer the compile; --library-db names the library; --exclude-under skips folders; --no-backup skips the .bak copy; --json prints the plan. --no-compile-gate and --no-compile are refused (exit 2): what --apply writes is always built."
       },
       "wikiPage": "unwith",
       "surfaces": [
@@ -47933,6 +47978,26 @@
         "wikiAnchor": "collection-modified-in-loop"
       },
       {
+        "id": "rule.colour-fixed-in-code",
+        "title": "colour-fixed-in-code",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a hig... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule colour-fixed-in-code"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "colour-fixed-in-code"
+      },
+      {
         "id": "rule.com-in-thread-without-coinitialize",
         "title": "com-in-thread-without-coinitialize",
         "group": "linting",
@@ -49579,7 +49644,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only (visual, hint)",
+        "summary": "A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places;... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -49591,6 +49656,66 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-colour-fixed"
+      },
+      {
+        "id": "rule.dfm-colour-half-pair",
+        "title": "dfm-colour-half-pair",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text canno... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-half-pair"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-half-pair"
+      },
+      {
+        "id": "rule.dfm-colour-ignored-by-style",
+        "title": "dfm-colour-ignored-by-style",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one findin... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-ignored-by-style"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-ignored-by-style"
+      },
+      {
+        "id": "rule.dfm-colour-pair-mixed",
+        "title": "dfm-colour-pair-mixed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; on... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-colour-pair-mixed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-colour-pair-mixed"
       },
       {
         "id": "rule.dfm-component-unused",
@@ -50033,6 +50158,26 @@
         "wikiAnchor": "dfm-required-field-without-control"
       },
       {
+        "id": "rule.dfm-skin-differs",
+        "title": "dfm-skin-differs",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-skin-differs"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-skin-differs"
+      },
+      {
         "id": "rule.dfm-tab-order-not-visual",
         "title": "dfm-tab-order-not-visual",
         "group": "linting",
@@ -50079,7 +50224,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only (visual, hint)",
+        "summary": "The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when t... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -57111,6 +57256,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "owning-record-copied"
+      },
+      {
+        "id": "rule.paint-colour-half-pair",
+        "title": "paint-colour-half-pair",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or s... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule paint-colour-half-pair"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "paint-colour-half-pair"
+      },
+      {
+        "id": "rule.paint-colour-not-styled",
+        "title": "paint-colour-not-styled",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colou... (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule paint-colour-not-styled"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "paint-colour-not-styled"
       },
       {
         "id": "rule.parallel-for-shared-write",

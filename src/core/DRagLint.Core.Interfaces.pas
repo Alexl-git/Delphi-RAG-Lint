@@ -30,6 +30,8 @@ const
   /// missing or newer than the file's parse makes the file out of date. An empty value is
   /// stored as no row.</summary>
   ANCESTOR_FILES_META_KEY = 'file_ancestors:';
+  { schema_meta key of the library databases the last run with a library read (JSON); absent when there was none }
+  EXTERNAL_STORES_META_KEY = 'external_stores';
 
 type
   /// <summary>1.68 EXT168-STORE (no-tx masking): raised by ISymbolStore.RollbackFileTx when
@@ -2303,6 +2305,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MemoizePropertyType(ASymbolId: Int64; const ATypeName: string): Boolean;
+    /// <summary>2.10 R1: takes back what MemoizePropertyType wrote, for a property whose ancestors no longer give it a type.</summary>
+    /// <param name="ASymbolId">The property; a signature that is not such a stored type is kept.</param>
+    /// <returns>True when a stored type was removed.</returns>
+    /// <remarks>Not thread-safe; call from the owning thread on a writable store.</remarks>
+    function ForgetPropertyType(ASymbolId: Int64): Boolean;
     /// <summary>The bare re-published property rows the index-time type fill
     /// (DRagLint.Convert.PropTree.FillBarePropertyTypes) must (re)check: no
     /// accessor, and a signature that is empty or a ': T' memo.</summary>
