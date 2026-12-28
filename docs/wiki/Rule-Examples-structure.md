@@ -194,7 +194,7 @@ A component that code refers to still has the name the designer gave it (Button1
 
 What does Button1 do? The reader has to open the form to find out, and in a form with twelve buttons the wrong one is changed.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -1710,7 +1710,7 @@ A source line ends in a space or a TAB. The content lines of a '''multi-line str
 
 Blanks at the end of a line are invisible and show up as changes in every comparison of two versions.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

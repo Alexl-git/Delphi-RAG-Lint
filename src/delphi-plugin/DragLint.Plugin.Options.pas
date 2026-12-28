@@ -1,8 +1,8 @@
 unit DragLint.Plugin.Options;
 
-{ INTAAddInOptions implementation: registers the five drag-lint Options
-  page frames (DragLint.Plugin.OptionsFrames) as four nested pages under
-  Tools > Options > Third Party > drag-lint > General/Indexer/Linter/Editor.
+{ INTAAddInOptions implementation: registers the six drag-lint Options
+  page frames as nested pages under Tools > Options > Third Party > drag-lint >
+  General / Indexer / Linter / Lint rules / Editor / AI description.
 
   Registration:   RegisterDragLintOptions
   Unregistration: UnregisterDragLintOptions
@@ -38,6 +38,7 @@ uses
   , ToolsAPI
   , DragLint.Plugin.OptionsFrames
   , DragLint.Plugin.AiOptionsFrame
+  , DragLint.Plugin.RulesOptionsPage
   ;
 
 { ---- TDragLintOptionsPage: INTAAddInOptions ---- }
@@ -141,6 +142,7 @@ begin
   Add('drag-lint.General', TDLGeneralOptionsFrame);
   Add('drag-lint.Indexer', TDLIndexerOptionsFrame);
   Add('drag-lint.Linter' , TDLLinterOptionsFrame );
+  Add('drag-lint.Lint rules', TDLRulesOptionsPage);
   Add('drag-lint.Editor' , TDLEditorOptionsFrame );
   Add('drag-lint.AI description', TDLAiOptionsFrame);
 end;

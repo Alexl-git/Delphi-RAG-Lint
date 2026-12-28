@@ -1,6 +1,5 @@
 ---
 rule: boolean-result-returned-directly
-also: ifthen-to-if-expression
 ---
 
 # boolean-result-returned-directly

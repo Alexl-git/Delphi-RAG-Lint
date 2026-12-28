@@ -174,7 +174,7 @@ Both branches assign the same target -- Delphi 13 allows X := if C then A else B
 
 Both branches do the same thing, assign one variable; only the value differs. The if expression of Delphi 13 says that in one line, and no branch can forget the assignment.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
@@ -421,7 +421,7 @@ An if that picks the smaller or larger number, or clamps one: Min, Max, EnsureRa
 
 The reader has to follow a test and an assignment to see that this is the smaller of two values. Min says it, and nobody can turn the operator around by mistake.
 
-Default: ON, hint. The code uses `System.Math`.
+Default: OFF, hint. The code uses `System.Math`.
 
 **Wrong**
 

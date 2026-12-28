@@ -149,7 +149,7 @@ begin
   Lint:= TLintOptionsFrame.CreatePage(Self, Tabs[4], HostPPI(Tabs[4]));
   EmbedForm(Lint, Tabs[4]);
   {$ENDIF}
-  Lint.RenderCatalog(Catalog);
+  Lint.ShowCatalog(0, Catalog);
   Lint.FBtnSearchClear.Visible:= True;
   ShowHidden(Tabs[1]);
 end;

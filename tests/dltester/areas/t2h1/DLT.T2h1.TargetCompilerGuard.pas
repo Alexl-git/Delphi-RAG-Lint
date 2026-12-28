@@ -91,7 +91,8 @@ end;
 
 function Pairs(pFx: TC4Fx; const pFile: string; const pExtra: array of string; out pErr: string; out pCode: Integer): string;
 begin
-  var Args: TArray<string>:= ['lint', pFile, '--json'];
+  { ifthen-to-if-expression is off by default since 2.11 }
+  var Args: TArray<string>:= ['lint', pFile, '--json', '--enable', 'ifthen-to-if-expression'];
   for var E: string in pExtra do
     Args:= Args + [E];
   var R: TDLRunResult:= TT2h.Eng(pFx, Args);

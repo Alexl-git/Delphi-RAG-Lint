@@ -157,7 +157,7 @@ rules-catalog__run_rulecatalog_tests	freeandnil-on-interface category resource-l
 rules-catalog__run_rulecatalog_tests	freeandnil-on-interface severity warning	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	reserved-word-casing present	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	reserved-word-casing category naming	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
-rules-catalog__run_rulecatalog_tests	reserved-word-casing default enabled	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
+rules-catalog__run_rulecatalog_tests	reserved-word-casing off by default	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	hungarian-or-short-identifier default DISABLED	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	param-name-prefix default DISABLED (2.8: 29 of 34 right)	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child
 rules-catalog__run_rulecatalog_tests	used-before-assignment is data-flow	TDLT5cs2RuleCatalogTest.RuleCatalogCheck	none	check-for-check; white-box, starts no child

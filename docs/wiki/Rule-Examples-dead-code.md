@@ -183,7 +183,7 @@ Comment appears to be commented-out code (assignment, call, if or for); an examp
 
 Nobody knows whether the line is still needed, wrong or a reminder, so nobody dares to delete it. The version control keeps the old text.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 

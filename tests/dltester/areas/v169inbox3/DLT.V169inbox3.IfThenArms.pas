@@ -76,7 +76,7 @@ procedure TDLTV169Inbox3IfThenArmsTest.FiresOnlyOnMarkedLines;
 begin
   var Lines: TList<Integer>:= TList<Integer>.Create;
   try
-    var Out: string:= TDLEngine.Run(['lint', '--json', '--rules-dir', TDLPaths.Repo('rules'), TDLPaths.Repo(FIXTURE)],
+    var Out: string:= TDLEngine.Run(['lint', '--json', '--enable', RULE_ID, '--rules-dir', TDLPaths.Repo('rules'), TDLPaths.Repo(FIXTURE)],
       FWork).StdOut;
     var Doc: TJSONArray:= TJSONObject.ParseJSONValue(Out.Substring(Out.IndexOf('['))) as TJSONArray;
     Assert.IsNotNull(Doc, 'lint --json parsed');

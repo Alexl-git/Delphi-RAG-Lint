@@ -1,8 +1,8 @@
 unit DRagLint.Console.SettingsTab;
 
 /// <summary>The DL Console's Settings tab: the plugin's option pages, and the console's own switches.</summary>
-/// <remarks>R19 (2.1, S3-B/C). The four option pages are the plugin's own frames (DragLint.Plugin.OptionsFrames,
-/// DragLint.Plugin.LintOptionsFrame). They read and write through LoadSettings / SaveSettings, so a value saved here is
+/// <remarks>R19 (2.1, S3-B/C). The five option pages are the plugin's own frames (DragLint.Plugin.OptionsFrames,
+/// DragLint.Plugin.RulesOptionsPage). They read and write through LoadSettings / SaveSettings, so a value saved here is
 /// the value the IDE plugin reads, and the other way round: the tab reads the store again every time it is shown.
 /// The "ask before a command that changes files" switch (owner ruling Q13: a permanent yes must be revocable here) is the
 /// console's own; the window keeps it in its state file and the Options menu item mirrors it.</remarks>
@@ -16,6 +16,7 @@ uses
   Vcl.ExtCtrls,
   Vcl.StdCtrls,
   DragLint.Plugin.OptionsFrames,
+  DragLint.Plugin.RulesOptionsPage,
   DRagLint.Console.Editors;
 
 type
@@ -30,6 +31,7 @@ type
     FGeneral: TDLGeneralOptionsFrame;
     FIndexer: TDLIndexerOptionsFrame;
     FLinter: TDLLinterOptionsFrame;
+    FRules: TDLRulesOptionsPage;
     FEditorPage: TDLEditorOptionsFrame;
     FAsk: TCheckBox;
     FEditor: TComboBox;
@@ -154,6 +156,8 @@ begin
   FGeneral := TDLGeneralOptionsFrame(AddPage('General', TDLGeneralOptionsFrame));
   FIndexer := TDLIndexerOptionsFrame(AddPage('Indexer', TDLIndexerOptionsFrame));
   FLinter := TDLLinterOptionsFrame(AddPage('Linter', TDLLinterOptionsFrame));
+  FRules := TDLRulesOptionsPage(AddPage('LintRules', TDLRulesOptionsPage));
+  TTabSheet(FRules.Parent.Parent).Caption := 'Lint rules';
   FEditorPage := TDLEditorOptionsFrame(AddPage('Editor', TDLEditorOptionsFrame));
 end;
 
@@ -185,6 +189,7 @@ begin
   MarkForTest(FGeneral, FGeneral.Name);
   MarkForTest(FIndexer, FIndexer.Name);
   MarkForTest(FLinter, FLinter.Name);
+  MarkForTest(FRules, FRules.Name);
   MarkForTest(FEditorPage, FEditorPage.Name);
 end;
 
@@ -193,6 +198,7 @@ begin
   FGeneral.Load;
   FIndexer.Load;
   FLinter.Load;
+  FRules.Load;
   FEditorPage.Load;
 end;
 
@@ -201,6 +207,7 @@ begin
   FGeneral.Save;
   FIndexer.Save;
   FLinter.Save;
+  FRules.Save;
   FEditorPage.Save;
 end;
 
