@@ -2188,9 +2188,9 @@ begin
       // BOUNDED: fires ONLY when the param's ';'-group is var/out AND the <param>
       // desc's FIRST word is 'input'/'in' and no later whole word marks an
       // output (see DescReadsInputOnly). Any other desc leaves it silent.
-      for var GIdx:= 0 to High(Groups) do
-        if GroupIsVolatile(Groups[GIdx]) then
-          for var GN in GroupParamNames(Groups[GIdx]) do
+      for var Item in Groups do
+        if GroupIsVolatile(Item) then
+          for var GN in GroupParamNames(Item) do
             for DP in ADoc.Params do
               if DocParamCovers(DP.Name, GN) and DescReadsInputOnly(DP.Desc) then
                 Findings.Add(MakeFinding(ddParamVolatileMode,

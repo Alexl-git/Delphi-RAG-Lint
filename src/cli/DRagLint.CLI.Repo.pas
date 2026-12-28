@@ -125,7 +125,6 @@ const
   LOCAL_BACKUP  = 2;
   LOCAL_RESTORE = 3;
   LOCAL_ALTER   = 4;
-  FB_IMPORT     = 0;
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;

@@ -4936,7 +4936,7 @@ begin
   end;
 end;
 
-class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@22f2, cyclomatic-complexity@6862, method-too-long@2942, too-many-parameters@2a0c -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 1110, the reason stands; REVIEWED 2026-12-21 v210 INTLINT (SLZ-S07, SELFLINT2): pre-existing shape; one flat dispatch over the rule/fact kinds, splitting adds no clarity
+class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@f66c, cyclomatic-complexity@4bcc, method-too-long@429d, too-many-parameters@2a0c -- REVIEWED 2026-12-26 SELFLZ29: grown to method-too-long 1110, the reason stands; REVIEWED 2026-12-21 v210 INTLINT (SLZ-S07, SELFLINT2): pre-existing shape; one flat dispatch over the rule/fact kinds, splitting adds no clarity
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;

@@ -571,7 +571,7 @@ begin
   Result:= pMessage = '';
 end;
 
-function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Integer;  // dl:ok too-many-parameters@c2ad -- REVIEWED 2026-11-17 v152 FRAME: one positional per CLI flag keeps the CLI.pas dispatch a single line with no options builder there (FRAME contract, TT plan section 6 E1 shape)
+function RunRuleScope(const pAction, pRuleId, pScope, pFile: string; pLine: Integer;  // dl:ok too-many-parameters@1e81 -- REVIEWED 2026-11-17 v152 FRAME: one positional per CLI flag keeps the CLI.pas dispatch a single line with no options builder there (FRAME contract, TT plan section 6 E1 shape)
   const pReason, pProject, pConfigPath: string; pJson: Boolean; const pJudge: TLineJudge): Integer;
 var
   Req: TScopeRequest;
