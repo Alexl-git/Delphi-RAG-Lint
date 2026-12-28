@@ -125,7 +125,7 @@ begin
     try
       for var Proj: string in TDirectory.GetFiles(Folder, '*.dproj') do
         Names := Names + [TPath.GetFileNameWithoutExtension(Proj)];
-    except
+    except // dl:ok try-except-swallowed@c287 -- REVIEWED 2026-12-28 TESTS311: only the two named classes, both say that this folder has no project to read
       on EDirectoryNotFoundException do; // dl:ok empty-on-handler@eda5 -- REVIEWED 2026-12-28 TESTS311: a link to nowhere has no projects
       on EInOutError do;                 // dl:ok empty-on-handler@59cd -- REVIEWED 2026-12-28 TESTS311: a folder this user may not read
     end;
