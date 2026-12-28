@@ -3594,6 +3594,9 @@ type
       uStyles is one of them, so the canonical 26-finding case survives the
       exclusion while ~43 plain-form edges go quiet. }
     DeclDfmRootClass: string;
+    { True: the reader also takes a type, a routine or an enumeration value of the unit (2.11), so its constants alone are not
+      what binds the two. }
+    TakesMore: Boolean;
   end;
 
   // One DECLARING SITE of a name that is declared at interface unit level in

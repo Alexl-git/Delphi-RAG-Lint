@@ -864,6 +864,7 @@
   "with-multiple-items": {},
   "with-on-temporary": {"cwe": ["CWE-401"]},
   "with-statement": {},
+  "with-takes-newer-member": {"misra": ["MISRA-C-2012-R5.3"], "weak": ["MISRA-C-2012-R5.3"]},
   "world-access-dacl": {"cwe": ["CWE-732"]},
   "writable-executable-memory": {"cwe": ["CWE-119"], "weak": ["CWE-119"]},
   "write-only-local": {"cwe": ["CWE-563"]},

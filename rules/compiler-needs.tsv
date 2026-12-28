@@ -877,6 +877,7 @@ with-hides-outer-symbol	0	any
 with-multiple-items	0	any
 with-on-temporary	0	any
 with-statement	0	any
+with-takes-newer-member	0	any
 world-access-dacl	0	any
 writable-executable-memory	0	any
 write-only-local	0	any

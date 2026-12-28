@@ -124,7 +124,7 @@ type
     class function WithRulesOff(const pArgs: array of string): TArray<string>;
     /// <summary>True while a test asks what a user gets who switched nothing on: WithRulesBefore28 then changes nothing.</summary>
     class var PlainDefaults: Boolean; // dl:ok mutable-global-variable@t171 -- REVIEWED 2026-12-25 PREC28-B: test seam, set and restored by the one fixture that tests the defaults
-    /// <summary>pArgs with `--enable` for the rules 2.8 and 2.9 switched off (RULES_OFF_SINCE_28, RULES_OFF_SINCE_29): the tests written while they were ON
+    /// <summary>pArgs with `--enable` for the rules 2.8, 2.9 and 2.12 switched off (RULES_OFF_SINCE_28, _29, _212): the tests written while they were ON
     /// keep their positive controls, and their 'not reported' checks do not pass on a rule that never ran.</summary>
     /// <param name="pArgs">The verb and its arguments, without the exe.</param>
     /// <returns>pArgs unchanged for any verb but lint / lint-all, with `--enable all`, and while PlainDefaults is set. A rule
@@ -386,6 +386,8 @@ begin
   for var Id: string in RULES_OFF_SINCE_28 do
     if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
   for var Id: string in RULES_OFF_SINCE_29 do
+    if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
+  for var Id: string in RULES_OFF_SINCE_212 do
     if not MatchText(Id, Off.Split([','])) then Ids:= Ids + ',' + Id;
   if Ids = '' then Exit;
   if EnableAt > 0 then Result[EnableAt]:= Result[EnableAt] + Ids

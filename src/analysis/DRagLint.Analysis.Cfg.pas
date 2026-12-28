@@ -47,6 +47,7 @@ type
   TCfgForVar = record
     VarName  : string;
     FollowIdx: Integer;
+    Loop     : TTSNode;
   end;
 
   /// <summary>A maximal run of simple items with a single entry and single
@@ -1300,6 +1301,7 @@ begin
     begin
       Rec.VarName := LowerText(StartN.ChildByField('lhs'), Cfg.Src);
       Rec.FollowIdx := FollowIdx;
+      Rec.Loop      := ANode;
       if Rec.VarName <> '' then Cfg.ForVars.Add(Rec);
     end;
     Exit(FollowIdx);
@@ -1573,11 +1575,17 @@ begin
   { ----- with ----- }
   if K = 'with' then
   begin
-    EntityN := ANode.ChildByField('entity');
-    if not EntityN.IsNull then Cfg.Blocks[ACur].AddItem(EntityN, WithDepth > 0, True);
+    { 2.12: `with A, B do` is one node with a field for each target; ChildByField gives the first one only }
+    var WithBody: TTSNode := ANode.ChildByField('body');
+    for var WithIx: Integer := 0 to ANode.NamedChildCount - 1 do
+    begin
+      EntityN := ANode.NamedChild(WithIx);
+      if (EntityN = WithBody) or EntityN.NodeType.StartsWith('k') or (EntityN.NodeType = 'comment') then Continue;
+      Cfg.Blocks[ACur].AddItem(EntityN, WithDepth > 0, True);
+    end;
     Inc(WithDepth);
     try
-      Result := EmitStmt(ACur, ANode.ChildByField('body'));
+      Result := EmitStmt(ACur, WithBody);
     finally
       Dec(WithDepth);
     end;

@@ -139,7 +139,7 @@ begin
   ADecls.Add(V151Rule(RULE_VAR_UNWRITTEN, CATEGORY_REFACTORING, SEVERITY_HINT, 'var parameter that is never written', True));
   ADecls.Add(V151Rule(RULE_VALUE_SET, CATEGORY_REFACTORING, SEVERITY_HINT, 'By-value parameter used as a local variable', False));
   ADecls.Add(V151Rule(RULE_CONST_RETURN, CATEGORY_FLOW, SEVERITY_HINT, 'Function whose every assignment to Result is the same literal', False));
-  ADecls.Add(V151Rule(RULE_FIELD_INIT, CATEGORY_REFACTORING, SEVERITY_HINT, 'Constructor sets a field to the value a new object already has', True));
+  ADecls.Add(V151Rule(RULE_FIELD_INIT, CATEGORY_REFACTORING, SEVERITY_HINT, 'Constructor sets a field to the value a new object already has', False));
   ADecls.Add(V151Rule(RULE_OVERLAY, CATEGORY_BUG, SEVERITY_HINT, 'Variable declared absolute over another variable', False));
 end;
 

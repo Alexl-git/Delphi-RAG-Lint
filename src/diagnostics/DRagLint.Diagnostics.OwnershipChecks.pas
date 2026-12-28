@@ -615,6 +615,8 @@ begin
 end;
 
 procedure TOwnershipScan.CheckFieldCreated;
+const
+  COLLECTION_ARG = '(?i)\.\w*(?:layers|columns|items|panels|sections|bands|buttons|nodes|collection)$';
 var
   R, A    : TTSNode;
   Assigns : TList<TTSNode>;
@@ -652,6 +654,8 @@ begin
         for Arg in Args do
           { FPFIX25-7: the Application singleton is an owner too -- TTable.Create(Application) hands the object on }
           if MatchStr(Arg, ['self', 'aowner', 'owner', 'powner', 'application']) then Owned:= True;
+        { TTileLayer.Create(ImgView.Layers): an item is made in the collection that frees it }
+        if (Length(Args) > 0) and TRegEx.IsMatch(Args[0], COLLECTION_ARG) then Owned:= True;
         if Owned then Continue;
         if (Length(Args) > 0) and IsOwnedControlCreate(Canon(NodeStr(A.ChildByField('rhs')))) then Continue;
         if (Length(FldType) > 1) and (FldType[1] = 'I') and CharInSet(FldType[2], ['A'..'Z']) then Continue;

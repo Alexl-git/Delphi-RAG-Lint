@@ -224,6 +224,7 @@ const
   SEV_WARNING = 'warning';
   SEV_HINT    = 'hint';
   BASE_COMPONENT = 'tcomponent';
+  BASE_FORM = 'tcustomform';
   BASE_CONTROL   = 'tcontrol';
   MAX_REACH  = 3;
   MAX_CHAIN  = 16;
@@ -305,6 +306,7 @@ type
     procedure CheckSetterInvalidate;
     procedure CheckPaintRoutines;
     function HasFixedLiteral(const N: TTSNode): Boolean;
+    function HasFixedDistance(const AArgs: TTSNode; const AName: string): Boolean;
     function InsideScaling(const N, ADef: TTSNode): Boolean;
     function IsDrawCall(const ACall: TTSNode; const AName: string): Boolean;
     function IsScaledByVcl(const ABase, ADef, ANode: TTSNode): Boolean;
@@ -405,6 +407,7 @@ begin
   Result:= False;
   if (ABase = BASE_COMPONENT) and CmpIsKnownComponent(ALeaf) then Result:= True
   else if (ABase = BASE_CONTROL) and CmpIsKnownControl(ALeaf) then Result:= True
+  else if (ABase = BASE_FORM) and MatchStr(ALeaf, ['tform', 'tframe', 'tdatamodule']) then Result:= True
   else if FClasses.TryGetValue(ALeaf, C) then
   begin
     for var P: string in C.Parents do
@@ -731,6 +734,8 @@ begin
               [Txt(P.NameNode), Txt(P.SetterNode)]), P.SetterNode, P.SetterNode);
         Continue;
       end;
+      { a form's own public property is handed one of its controls at run time, no designer links it }
+      if IsKindOf(C.Name, BASE_FORM) and not P.IsPublished then Continue;
       var Bodies: TList<TTSNode>:= Methods(C.Name, P.Setter);
       if Bodies <> nil then
         for var D: TTSNode in Bodies do CheckSetterNotification(C, P, D);
@@ -1083,6 +1088,16 @@ begin
   Result:= False;
 end;
 
+{ 2.12: Polygon(DC, Points, 4) and Polyline(DC, Points, 4) end with the number of points, no distance. }
+function TCmpRun.HasFixedDistance(const AArgs: TTSNode; const AName: string): Boolean;
+begin
+  if not MatchStr(AName, ['polygon', 'polyline']) then Exit(HasFixedLiteral(AArgs));
+  var Each: TArray<TTSNode>:= Items(AArgs);
+  Result:= (Length(Each) > 0) and HasFixedLiteral(Each[0]);
+  for var I: Integer:= 1 to High(Each) do
+    Result:= Result or ((I < High(Each)) and HasFixedLiteral(Each[I]));
+end;
+
 procedure TCmpRun.CheckPaintRoutines;
 var
   V: Int64;
@@ -1104,7 +1119,7 @@ begin
       begin
         var Nm: string:= CallName(Call);
         var Args: TTSNode:= Call.ChildByField('args');
-        if WantPixels and IsDrawCall(Call, Nm) and (not InsideScaling(Call, D)) and HasFixedLiteral(Args) then
+        if WantPixels and IsDrawCall(Call, Nm) and (not InsideScaling(Call, D)) and HasFixedDistance(Args, Nm) then
           Emit(CMP_FIXED_PIXELS_RULE, SEV_HINT,
             Format('%s uses a fixed pixel value: it is too small above 96 dpi. Scale it (ScaleValue, MulDiv by the ' +
               'current PPI) or derive it from the font / client size', [Txt(Call.ChildByField('entity'))]), Call, Call);
@@ -1566,13 +1581,13 @@ begin
   ADecls.Add(V151Rule(CMP_SETTER_INVALIDATE_RULE, 'bug-patterns', SEV_HINT,
     'Property setter changes a field Paint reads but never calls Invalidate -- the control shows the old value', False));
   ADecls.Add(V151Rule(CMP_FIXED_PIXELS_RULE, 'platform', SEV_HINT,
-    'Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi', True));
+    'Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi', False));
   ADecls.Add(V151Rule(CMP_HARDCODED_COLOR_RULE, 'platform', SEV_HINT,
     'Paint routine uses a hard-coded colour -- ignores system colours and VCL styles', False));
   ADecls.Add(V151Rule(CMP_FIXED_BOUNDS_RULE, 'platform', SEV_HINT,
-    'Control bounds set to a fixed pixel value in code -- does not follow screen scaling', True));
+    'Control bounds set to a fixed pixel value in code -- does not follow screen scaling', False));
   ADecls.Add(V151Rule(CMP_WRITE_ONLY_PROPERTY_RULE, 'structure', SEV_HINT,
-    'Property has a write accessor but no read accessor', True));
+    'Property has a write accessor but no read accessor', False));
   ADecls.Add(V151Rule(CMP_OTA_NOTIFIER_RULE, 'resource-lifetime', SEV_WARNING,
     'IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload'));
   ADecls.Add(V151Host(CMP_INTERFACE_HOLDER_HOST));

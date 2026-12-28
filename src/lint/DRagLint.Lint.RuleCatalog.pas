@@ -648,7 +648,41 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..133] of TDefaultReason = (
+    (Id: 'ambiguous-unit-reference';
+     Why: 'OFF since 2.12: 381 findings in 49 sets of source; 20 were read, all true, 7 worth a change: often both names are one type under two names, or the later unit is meant'),
+    (Id: 'form-object-without-field';
+     Why: 'OFF since 2.12: 442 findings in 49 sets of source; 20 were read, all true, none worth a change: the field was removed because no code needs it'),
+    (Id: 'field-could-be-local';
+     Why: 'OFF since 2.12: 680 findings in 49 sets of source; 20 were read, all true, 14 worth a change: some fields keep an object alive or show their value in the debugger'),
+    (Id: 'global-formatsettings-modified';
+     Why: 'OFF since 2.12: 72 findings in 49 sets of source; 20 were read, all true, 6 worth a change: a program with one thread that sets its own format at the start does no harm'),
+    (Id: 'trivial-accessor';
+     Why: 'OFF since 2.12: 1,655 findings in 49 sets of source; 20 were read, 19 true, 4 worth a change: the method does no harm and is often there for a later check'),
+    (Id: 'loop-control-flag';
+     Why: 'OFF since 2.12: 268 findings in 49 sets of source; 20 were read, 16 true, 6 worth a change: the flag is often one of two conditions, or set in more than one place'),
+    (Id: 'write-only-property';
+     Why: 'OFF since 2.12: 190 findings in 49 sets of source; 20 were read, all true, 4 worth a change: most are written that way on purpose or come from a type library'),
+    (Id: 'control-fixed-bounds';
+     Why: 'OFF since 2.12: 1,401 findings in 49 sets of source; 20 were read, all true, 9 worth a change: most are edges of a few pixels or a place that is laid out again'),
+    (Id: 'mutable-global-variable';
+     Why: 'OFF since 2.12: 4,939 findings in 49 sets of source; 20 were read, all true, 3 worth a change: a program written around global variables is not changed one variable at a time'),
+    (Id: 'virtual-method-in-constructor';
+     Why: 'OFF since 2.12: 697 findings in 49 sets of source; 20 were read, all true, 1 worth a change: the class and its descendants are written for the early call'),
+    (Id: 'redundant-field-init';
+     Why: 'OFF since 2.12: 1,238 findings in 49 sets of source; 20 were read, all true, none worth a change: the line says what the field starts with'),
+    (Id: 'rtti-unavailable';
+     Why: 'OFF since 2.12: 725 findings in 49 sets of source; 20 were read, 7 were wrong (test cases of DUnit, repaired in 2.12) and 1 was worth a change: programs of that kind ask for no type info'),
+    (Id: 'assignment-narrows';
+     Why: 'OFF since 2.12: 1,048 findings in 49 sets of source; 20 were read, all true, 5 worth a change: most values are small by their nature or checked in the line before'),
+    (Id: 'argument-narrows';
+     Why: 'OFF since 2.12: 931 findings in 49 sets of source; 20 were read, 16 true, 5 worth a change'),
+    (Id: 'component-fixed-pixels';
+     Why: 'OFF since 2.12: 801 findings in 49 sets of source; 20 were read, 19 true (the number of points of Polygon is no distance, repaired in 2.12), 12 worth a change'),
+    (Id: 'processmessages-in-loop';
+     Why: 'OFF since 2.12: 621 findings in 49 sets of source; 20 were read, all true, 13 worth a change: the others wait for a process or a button and do nothing else'),
+    (Id: 'redundant-cast';
+     Why: 'OFF since 2.12: 881 findings in 49 sets of source; 20 were read, 18 true, 4 worth a change'),
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -1086,7 +1120,7 @@ begin
     B('format-specifier-type-mismatch','bug-patterns', 'error',   'Format() specifier type does not match the literal argument');
     B('format-specifier-invalid',      'bug-patterns', 'error',   'Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time', False);
     B('loop-executes-at-most-once',    'bug-patterns', 'warning', 'Loop body starts with Exit/Break/raise -- runs at most once');
-    B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor');
+    B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor', False);
     B('try-except-swallowed',          'bug-patterns', 'warning', 'try..except swallows the exception (no raise/log)');
     B('criticalsection-not-released',  'bug-patterns', 'error',   'Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally');
     B('ui-access-in-thread',           'bug-patterns', 'warning', 'UI access (.Caption :=, .SetFocus, Application.ProcessMessages, ...) in thread code named in the same file: Execute of a class whose ancestry in that file reaches a *thread* name, or a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future or TParallel.For; never needs an index');
@@ -1189,7 +1223,7 @@ begin
       Opt back in per project with "enabled":["commented-out-code"]. }
     B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', False);
     B('function-result-ignored','dead-code','hint',    'Result of a same-unit function call is discarded', False); { OFF by default -- FP-prone (builders/adders/runners legitimately discard results); opt in via "enabled" }
-    B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
+    B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map', False);
 
     { --- data-flow --- }
     B('used-before-assignment','data-flow', 'error',   'Variable used before assignment: no path to the use assigns it; with an index (ref_types) also a local passed by value or const to a method before it is assigned (1.52 EX1: folded in from by-value-arg-before-assignment); param case-else-assumed-exhaustive (1 = a case without else is assumed to match; default 0)', True, [MkParam('case-else-assumed-exhaustive','int','0')]);
@@ -1253,8 +1287,8 @@ begin
     B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', False); { OFF by default since 1.68 (DEFAULTS168) -- DefaultReasonFor }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('public-writable-field', 'refactoring', 'info', 'SUPERSEDED by public-field -- public class field, expose via a property instead', False); { 1.67 DECIDE (owner 2026-12-07): duplicates public-field (+97 on DL); OFF by default, id kept, runnable with --rule }
-    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
-    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
+    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', False); { OFF since 2.12 -- riskiest heuristic of the batch; opt in via "enabled" }
+    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported; a variable only one routine writes (a lazy singleton) is a hint', False); { OFF since 2.12 -- DefaultReasonFor }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }
     B('middle-man', 'refactoring', 'info', 'Class mostly delegates to one field -- Remove Middle Man (inline or expose the delegate)', False); { OFF by default -- facades/interposers/OTA-NTA wrappers are legitimate middle-men; opt in via "enabled" }
     B('feature-envy', 'refactoring', 'info', 'Method accesses another class more than its own -- Move Method closer to the data it uses', False, [MkParam('minAccess','int','3')]); { OFF by default -- target-class resolution is name-based (no type inference), so the own/foreign split is heuristic; opt in via "enabled" }
@@ -1330,6 +1364,7 @@ begin
     B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)');
     B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', True); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
     B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', False); { OFF since 2.8 (8 of 20 right); was ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
+    B('with-takes-newer-member', 'bug-patterns', 'warning', 'Inside with a name means a member that TRect, TPoint or TSize has since Delphi XE2 (Width, Height, Size, Location), and an outer scope declares the same name: older code meant that one');
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, the reader takes the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
       SINCE RESOLVER 1.8.0 the index models with scope and binds such a read to the member whenever it can type the with-target, so this rule reports only the RESIDUAL: a with-target list the resolver cannot decide (a library class, an ambiguous type name, a type that is in no index before the owner; since 2.9 such a read is left open) but this rule can, through its by-name surfaces over the project AND library indexes. It cannot flood: it needs BOTH a same-named member on a with-target AND the index's own binding of that exact identifier to an enum_value (or an open read with exactly one visible enum value of the name) -- the bare "enum read inside a with-bearing routine" population (178 sites on ORM3 CLIENT) is silent by construction, and so are scoped-enum and library enum values the index never bound. Every finding is a real name collision the compiler resolves silently. Emitted by TAstChecker.CheckWithHiding, sharing its with-target surfaces. }
@@ -1518,12 +1553,12 @@ begin
     B('upcast-then-downcast', 'project-wide', 'warning', 'TLeaf(TBase(x)) or (x as TBase) as TLeaf where x already is a TBase: the inner cast adds nothing and the outer one is unchecked narrowing; needs a 1.44 index (ref_types)');
     B('with-on-temporary', 'project-wide', 'warning', 'with TFoo.Create do where the body never frees the object and no owner takes it: the only name it had is gone, so it leaks; needs a 1.44 index (ref_types)');
     B('interface-holder-of-non-refcounted', 'project-wide', 'warning', 'An interface variable is assigned a TComponent-like object: _AddRef does nothing, so the holder keeps nothing alive and dangles once the owner frees the object; needs a 1.44 index (ref_types)', False);
-    B('argument-narrows', 'project-wide', 'warning', 'A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref_types)');
+    B('argument-narrows', 'project-wide', 'warning', 'A call passes a variable, field or function result of a wider numeric type than the by-value parameter (Int64 to Integer): the compiler truncates silently; needs a 1.44 index (ref_types)', False);
     B('is-always-true', 'project-wide', 'warning', 'x is T where the static type of x already descends from T: the test only asks whether x is nil; needs a 1.44 index (ref_types)', False); { ON from 1.44 to 2.8 }
     B('is-never-true', 'project-wide', 'warning', 'x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref_types), and a 1.46 parse for sealed', False);
     B('ui-access-in-thread-typed', 'project-wide', 'warning', 'Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint'); { ON since 1.47 (owner ruling a9, lane U1). }
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
-    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', True); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
+    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', False); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
     { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
     B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default since 1.68 (contract-mandated signatures and thin forwarders are not carriers)', False);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);

@@ -864,6 +864,7 @@
   "with-multiple-items": {"type": "maintainability"},
   "with-on-temporary": {"type": "reliability"},
   "with-statement": {"type": "maintainability"},
+  "with-takes-newer-member": {"type": "reliability"},
   "world-access-dacl": {"type": "security", "owasp": ["A01:2021"]},
   "writable-executable-memory": {"type": "security", "owasp": ["A05:2021"]},
   "write-only-local": {"type": "reliability"},

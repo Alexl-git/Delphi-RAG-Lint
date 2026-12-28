@@ -109,6 +109,8 @@ type
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     class function IsDotRhs(const N: TTSNode): Boolean; static;
     class function InPrivateSection(const N: TTSNode): Boolean; static;
+    function HasOtherParamsThanOwner(const N: TTSNode): Boolean;
+    function OverridesInAnotherBuild(const N: TTSNode): Boolean;
     class function IsAssignLhs(const N: TTSNode): Boolean; static;
     function ClassNameOf(const ADeclType: TTSNode; out ACls: TTSNode): string;
     procedure GatherMembers(const N: TTSNode; AList: TList<TTSNode>);
@@ -520,6 +522,27 @@ begin
   end;
 end;
 
+{ A constructor is virtual to be called through a class reference with one parameter, the owner. One with none or with
+  more is a second way to make the object, and nobody expects it to stand in for the first. }
+function TParityRun.HasOtherParamsThanOwner(const N: TTSNode): Boolean;
+begin
+  if not HasKeyword(N, ['kConstructor']) then Exit(False);
+  var Names: Integer:= 0;
+  var Args: TTSNode:= N.ChildByField('args');
+  if not Args.IsNull then
+    for var I: Integer:= 0 to Args.NamedChildCount - 1 do
+      if Args.NamedChild(I).NodeType = 'declArg' then
+        for var J: Integer:= 0 to Args.NamedChild(I).NamedChildCount - 1 do
+          if Args.NamedChild(I).NamedChild(J).NodeType = 'identifier' then Inc(Names);
+  Result:= Names <> 1;
+end;
+
+{ The word override stands behind the declaration, in a directive this build leaves out. }
+function TParityRun.OverridesInAnotherBuild(const N: TTSNode): Boolean;
+begin
+  Result:= ContainsText(TAstParseCache.InactiveText(FFile, Integer(N.StartPoint.Row) + 1, Integer(N.EndPoint.Row) + 1), 'override');
+end;
+
 procedure TParityRun.CheckHides(const ACls: TTSNode; const AName: string);
 var
   Members: TList<TTSNode>;
@@ -534,7 +557,9 @@ begin
       if M.NodeType <> 'declProc' then Continue;
       if HasKeyword(M, ['kOverride', 'kReintroduce', 'kOverload', 'kMessage']) then Continue;
       if InPrivateSection(M) then Continue;
+      if HasOtherParamsThanOwner(M) or OverridesInAnotherBuild(M) then Continue;
       Nm:= M.ChildByField('name');
+      if NodeStr(Nm).Contains('.') then Continue; { function IFoo.Init = InitFoo; names the interface method }
       Method:= LastSegment(LowerText(Nm));
       if (Method <> '') and InheritsVirtual(AName, Method, 0)
          and not ImplementsInterfaceMember(AName, LastSegment(Trim(NodeStr(Nm)))) then

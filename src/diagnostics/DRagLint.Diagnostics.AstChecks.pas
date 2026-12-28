@@ -15,6 +15,10 @@ uses
   , System.StrUtils { ContainsText -- visibility test in CheckWithHiding }
   ;
 
+const
+  /// <summary>Rule id: inside `with` a name means a member the record has since Delphi XE2, and code from before meant the outer name.</summary>
+  WITH_NEWER_MEMBER_RULE = 'with-takes-newer-member';
+
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -2656,6 +2660,18 @@ var
     end;
   end; // function
 
+  { aise with nothing after it but Exit, inherited and Result := ..: the lines are there for the compiler or
+    the reader, and nothing that was meant to run is lost. }
+  function OnlyClosesARaise(const pKids: TList<TTSNode>; const pRaiseAt: Integer): Boolean;
+  const
+    CLOSING_LINE = '^(exit|inherited|result\s*:=[^;]*)\s*;?$';
+  begin
+    if pKids[pRaiseAt].NodeType <> 'raise' then Exit(False);
+    for var I: Integer:= pRaiseAt + 1 to pKids.Count - 1 do
+      if not TRegEx.IsMatch(NodeStr(pKids[I]), CLOSING_LINE, [roIgnoreCase]) then Exit(False);
+    Result:= True;
+  end;
+
   { In a block/statements node, flag the first real statement that directly
     follows a terminator. Keyword children (kBegin/kEnd/kUntil...) are skipped. }
   procedure CheckList(const Parent: TTSNode);  // dl:ok param-name-prefix@086d -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -2679,6 +2695,7 @@ var
       for I:= 0 to Kids.Count - 2 do
         if IsTerminator(Kids[I]) and (Kids[I + 1].NodeType <> 'label') then
         begin
+          if OnlyClosesARaise(Kids, I) then Break;
           C:= Kids[I + 1];
           P:= C.StartPoint;
           F:= Default(TLintFinding);
@@ -7548,6 +7565,17 @@ var
         and not TRegEx.IsMatch(Before, '\b' + TRegEx.Escape(Trim(NodeStr(AName))) + '\s*:=', [roIgnoreCase]);
     end;
 
+    { 2.12: the member came with Delphi XE2, the record is older. Code from before meant the outer name (Width of the form), and the new
+      compiler takes the record without a word. }
+    function CameWithXE2(const ARecord, AName: string): Boolean;
+    const
+      OLD_RECORDS: array[0..3] of string = ('TRect', 'TPoint', 'TSmallPoint', 'TSize');
+      OLD_MEMBERS: array[0..3] of string = ('Left Top Right Bottom TopLeft BottomRight', 'X Y', 'X Y', 'cx cy');
+    begin
+      var Known: Integer:= IndexText(ARecord.Substring(ARecord.LastIndexOf('.') + 1), OLD_RECORDS);
+      Result:= (Known >= 0) and not MatchText(AName, OLD_MEMBERS[Known].Split([' ']));
+    end;
+
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@1909 -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 8, more branches of the same kind, the reason stands; REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
@@ -7611,7 +7639,8 @@ var
         1.60 reported once per identifier, which on ORM3's generated Assign
         gave fX and X as two findings on one line). The key is the with node
         that owns the winning layer, so a nested with is a different finding. }
-      var K: string:= 'with@' + IntToStr(Layers[Win].WithByte);
+      var Newer: Boolean:= CameWithXE2(Layers[Win].TypeName, Nm);
+      var K: string:= (if Newer then 'newer@' else 'with@') + IntToStr(Layers[Win].WithByte);
       if Reported.ContainsKey(K) then
       begin
         NoteMoreHidden(K, Nm);
@@ -7634,6 +7663,13 @@ var
       F.Message  := Format(
         '''%s'' binds to %s.%s via ''with %s do''; it hides %s. Qualify it explicitly.',
         [Nm, Layers[Win].TypeName, Nm, Layers[Win].EntityText, Hid]);
+      if Newer then
+      begin
+        F.RuleId := WITH_NEWER_MEMBER_RULE;
+        F.Message:= Format(
+          '''%s'' is %s.%s here, a member %s has since Delphi XE2; in code from before it was %s. Write the owner of the name you mean.',
+          [Nm, Layers[Win].TypeName, Nm, Layers[Win].TypeName, Hid]);
+      end;
       Findings.Add(F);
     end;
 

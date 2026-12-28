@@ -4461,7 +4461,7 @@ const
     local-field-prefix and TDeadCodeChecker emits doc-orphan-block, so
     `lint <file> --rule <either>` answered 0. Pinned against the checkers'
     sources by DLTester DLT.T4ds3.LintRuleNarrowsCheckers, like the lists above. }
-  LINT_GATE_WITH_HIDING: array[0..1] of string = ('with-hides-outer-symbol', 'enum-read-inside-with');
+  LINT_GATE_WITH_HIDING: array[0..2] of string = ('with-hides-outer-symbol', 'enum-read-inside-with', 'with-takes-newer-member');
   LINT_GATE_ROUTINE_METRICS: array[0..3] of string = (
     'too-many-parameters', 'too-many-locals', 'method-too-long', 'deep-nesting');
   LINT_GATE_FORMAT_CALL: array[0..2] of string = ('format-argument-count', 'format-specifier-type-mismatch', 'format-specifier-invalid');
@@ -6328,7 +6328,7 @@ begin
         property-accessor-name (1.67 L5-LINTFIX: a library ancestor's virtual Get/Set<Prop>) and
         hides-ancestor-virtual (1.68 FP168-MISC ORM3S-17: the same library ancestor walk). }
       if (FlowStore <> nil) and  // dl:ok boolean-expression-complexity@1c27 -- REVIEWED 2026-12-10 FP168-MISC-A: one OR per independent checker family that reads the library store (hides-ancestor-virtual joins property-accessor-name); naming each sub-expression would only restate the rule list
-         (LintRuleWants(GateRule, ['with-hides-outer-symbol', 'enum-read-inside-with', 'property-accessor-name', 'hides-ancestor-virtual'])
+         (LintRuleWants(GateRule, LINT_GATE_WITH_HIDING) or LintRuleWants(GateRule, ['property-accessor-name', 'hides-ancestor-virtual'])
           or LintRuleWants(GateRule, LINT_GATE_FLOW) or LintRuleWants(GateRule, LINT_GATE_PROJECT_RULES)
           or LintRuleWants(GateRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(GateRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(GateRule, LINT_GATE_DEAD_CODE)
@@ -7285,7 +7285,7 @@ const
   { FED: the collector runs without the library, but every subject only the library can classify (a form that
     descends from TdxRibbonForm, a library ancestor's member, a library global) is unknown to it, so its 0 is not
     "none found": datamodule-form-global gave 0 for 75 on a Loader2025 copy (lane DMGLOBAL). }
-  LIBRARY_FED_RULES: array[0..38] of string = (
+  LIBRARY_FED_RULES: array[0..39] of string = (
     'global-only-uses-edge', 'dfm-property-not-declared', 'dfm-invalid-property-value', 'dfm-class-not-component', 'read-never-assigned', 'heavy-initialization',
     'global-set-in-initialization-never-freed', 'datamodule-form-global', 'parameter-type-too-wide',
     'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted',
@@ -7297,7 +7297,7 @@ const
     'unused-unit-in-uses', 'unit-missing-from-uses', 'dataset-open-without-close',
     'explicit-default-property-reference', 'taint-path-traversal',
     { 2.10, measured the same way on five code bases }
-    'object-leak', 'maybe-object-leak', 'with-hides-outer-symbol', 'noreturn-contract', 'hides-ancestor-virtual', 'control-fixed-bounds',
+    'object-leak', 'maybe-object-leak', 'with-hides-outer-symbol', 'with-takes-newer-member', 'noreturn-contract', 'hides-ancestor-virtual', 'control-fixed-bounds',
     'component-missing-free-notification', 'override-only-inherited');
 
 type
