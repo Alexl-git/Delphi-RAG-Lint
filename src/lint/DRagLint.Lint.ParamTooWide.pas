@@ -59,6 +59,7 @@ begin
   if AStore = nil then Exit;
   var Opts:= Default(TNarrowParamOptions);
   Opts.All:= True;
+  Opts.FixesOnly:= True;
   Opts.OnlyFileId:= AOnlyFileId;
   var Libs: TArray<ISymbolStore>:= nil;
   if ALibraryStore <> nil then Libs:= [ALibraryStore];

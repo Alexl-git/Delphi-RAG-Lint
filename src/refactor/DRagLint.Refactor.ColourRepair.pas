@@ -77,6 +77,7 @@ uses
   System.RegularExpressions,
   System.StrUtils,
   Vcl.Graphics,
+  DRagLint.Core.DelphiName,
   DRagLint.Index.Freshness,
   DRagLint.V300.ColourPairs,
   DRagLint.V300.StyleCode,
@@ -346,7 +347,7 @@ begin
   var Code:= FChanges.CodeOf(pUnit);
   if not ContainsText(Code, COLOUR) then
     Exit;
-  if TRegEx.IsMatch(Code, '\bColor\s*:=', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\bColor\s*:=', [roIgnoreCase]) then
   begin
     var Id: Int64;
     if not FIds.TryGetValue(pUnit, Id) then
@@ -354,7 +355,7 @@ begin
     Result.Statements:= TV300StyleCodeRules.StatementsOf(TV151FileCtx.Make(pUnit, FCtx.Cfg, FCtx.Store, Id, FCtx.LibStore, ''));
   end;
   for var Pattern in COMPARED do
-    for var Match in TRegEx.Matches(Code, Pattern, [roIgnoreCase]) do
+    for var Match in TNameRegEx.Matches(Code, Pattern, [roIgnoreCase]) do
     begin
       var Owner:= Match.Groups[1].Value;
       var Other:= if Match.Groups.Count > 2 then Match.Groups[2].Value else '';
@@ -433,13 +434,13 @@ end;
 { The class an object in code is known by: TEdit(Sender), (Sender as TEdit), a variable with a declaration; '' = not known. }
 function ClassInCode(const pOwner, pCode: string): string;
 begin
-  var Cast:= TRegEx.Match(pOwner, '^\(*(t\w+)\(|as(t\w+)\)$', [roIgnoreCase]);
+  var Cast:= TNameRegEx.Match(pOwner, '^\(*(t\w+)\(|as(t\w+)\)$', [roIgnoreCase]);
   if Cast.Success then
     Exit(Cast.Groups[Cast.Groups.Count - 1].Value);
   Result:= '';
-  if not TRegEx.IsMatch(pOwner, '^\w+$') then
+  if not TNameRegEx.IsMatch(pOwner, '^\w+$') then
     Exit;
-  var Declared:= TRegEx.Match(pCode, Format('\b%s\b(?:\s*,\s*\w+)*\s*:\s*(\w+)', [pOwner]), [roIgnoreCase]);
+  var Declared:= TNameRegEx.Match(pCode, Format('\b%s\b(?:\s*,\s*\w+)*\s*:\s*(\w+)', [pOwner]), [roIgnoreCase]);
   if Declared.Success then
     Result:= Declared.Groups[1].Value;
 end;
@@ -448,13 +449,13 @@ end;
 function MayBe(const pOwner, pCode: string; const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
   var Owner:= if pOwner.StartsWith(SELF_PREFIX) then pOwner.Substring(SELF_PREFIX.Length) else pOwner;
-  if (Owner = '') or (Owner = 'self') or TRegEx.IsMatch(Owner, NOT_A_CONTROL, [roIgnoreCase]) then
+  if (Owner = '') or (Owner = 'self') or TNameRegEx.IsMatch(Owner, NOT_A_CONTROL, [roIgnoreCase]) then
     Exit(False);
   for var Obj in pForm.Objects do
     if MatchText(Owner, [Obj.ObjName, Obj.Key]) then
       Exit(False);
   { a member of another object; ChangedAnotherWay looks for `Form2.Edit1` }
-  if TRegEx.IsMatch(Owner, '^[\w\.]+\.\w+$') then
+  if TNameRegEx.IsMatch(Owner, '^[\w\.]+\.\w+$') then
     Exit(False);
   var Known:= ClassInCode(Owner, pCode);
   Result:= (Known = '') or SameText(Known, pObj.ClsName) or MatchText(Known, ANY_CONTROL) or StartsText('TCustom', Known);
@@ -483,7 +484,7 @@ begin
   Result:= nil;
   if FChanges.ChangedAnotherWay(pForm, pObj) then
     Exit(OneSide(TSide.Make('')));
-  var UsesGraphics:= TRegEx.Create('\bGraphics\b', [roIgnoreCase]);
+  var UsesGraphics:= TNameRegEx.Create('\bGraphics\b', [roIgnoreCase]);
   for var CodeUnit in UnitsBeside(pForm, pObj) do
   begin
     var Code:= FChanges.CodeOf(CodeUnit);
@@ -602,10 +603,10 @@ begin
 end;
 
 { Is the colour read, apart from a comparison with a real colour? }
-function ReadsMoreThanCompare(const pCode: string; const pRead: TRegEx): Boolean;
+function ReadsMoreThanCompare(const pCode: string; const pRead: TNameRegEx): Boolean;
 begin
   Result:= False;
-  var Comparison:= TRegEx.Create('^\s*(?:=|<>)\s*(\w+)');
+  var Comparison:= TNameRegEx.Create('^\s*(?:=|<>)\s*(\w+)');
   for var Match in pRead.Matches(pCode) do
   begin
     var Behind:= Comparison.Match(pCode.Substring(Match.Index + Match.Length - 1, 60));
@@ -632,7 +633,7 @@ begin
     end;
   end;
   { a value the program works with: the colour field of a dialog }
-  var IsRead:= TRegEx.Create(Format('\b%s\s*\.\s*%s\b(?!\s*:=)', [TRegEx.Escape(pObj.ObjName), if pHalf = scText then '(?:Font\s*\.\s*)Color' else 'Color']), [roIgnoreCase]);
+  var IsRead:= TNameRegEx.Create(Format('\b%s\s*\.\s*%s\b(?!\s*:=)', [TNameRegEx.Escape(pObj.ObjName), if pHalf = scText then '(?:Font\s*\.\s*)Color' else 'Color']), [roIgnoreCase]);
   if pObj.ObjName <> '' then
     for var CodeUnit in UnitsBeside(pForm, pObj) do
       if ReadsMoreThanCompare(FChanges.CodeOf(CodeUnit), IsRead) then

@@ -7,6 +7,8 @@ interface
 implementation
 
 uses
+  DLT.V311Census.Movable,
+  DLT.V311Census.Pages,
   DLT.V311Census.Report,
   DLT.V311Census.Scaffold;
 

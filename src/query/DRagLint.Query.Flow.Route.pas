@@ -16,6 +16,8 @@ type
   TFlowRoute = record
     /// <summary>Qualified names, the start first; empty when there is no way.</summary>
     Names: TArray<string>;
+    /// <summary>The symbol ids of Names, with a 0 before each routine that a run-time link starts: no call leads there.</summary>
+    CallIds: TArray<Int64>;
     /// <summary>The links between them: Links[0] leads from Names[0] to Names[1].</summary>
     Links: TArray<TFlowLink>;
     /// <summary>The links as JSON.</summary>
@@ -76,6 +78,7 @@ begin
   begin
     if Result.Names <> nil then Result.Links:= Result.Links + [TFlowLink.Make(fkCall, fcHigh)];
     Result.Names:= Result.Names + [AStore.GetSymbolById(LId).QualifiedName];
+    Result.CallIds:= Result.CallIds + [LId];
   end;
   var LGraph: TFlowGraph:= TFlowGraph.Create(AStore);
   var LWalk: TFlowWalk:= TFlowWalk.Create(LGraph);
@@ -88,6 +91,8 @@ begin
       for var LStep: TFlowStep in LSteps do
       begin
         Result.Names:= Result.Names + [LStep.Routine.Name];
+        if (LStep.Parent <> nil) and (LStep.Link.Kind <> fkCall) then Result.CallIds:= Result.CallIds + [0];
+        Result.CallIds:= Result.CallIds + [LStep.Routine.Id];
         if LStep.Parent <> nil then Result.Links:= Result.Links + [LStep.Link];
       end;
     end;

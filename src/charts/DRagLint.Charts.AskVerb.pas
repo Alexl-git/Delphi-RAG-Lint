@@ -609,7 +609,6 @@ begin
   Req.NeedServer:= NeedServer;
   Req.NeedSql:= NeedSql;
   Req.WantOther:= WantOther;
-  Req.ServerFlag:= '--server-db';
   Req.SqlFlag:= '--sql-db';
   var Ix:= Default(TPairedIndexes);
   Ix.Server:= Args.ServerDb;
@@ -803,8 +802,8 @@ begin
     Exit(ASK_VERB_EXIT_ANSWERED);
   end;
   R.CheckFreshness(pErr);
-  if (Id = Q_ROUND_TRIP) and SameIndexPath(R.Args.ServerDb, R.Args.DbPath) then
-    pErr(ASK_VERB_ERR_PREFIX + 'note -- one index: every part of the round trip is read from ' + R.Args.DbPath + '. For a program that talks to ' +
+  if R.NeedServer and SameIndexPath(R.Args.ServerDb, R.Args.DbPath) then
+    pErr(ASK_VERB_ERR_PREFIX + 'note -- one index: every part of the ' + (if Id = Q_ROUND_TRIP then 'round trip' else 'answer') + ' is read from ' + R.Args.DbPath + '. For a program that talks to ' +
       'a server of its own add --server-db; --sql-db adds the check of the column against the SQL scripts');
   { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
   SetDlOnlyEdges(pArgs.DlOnly);

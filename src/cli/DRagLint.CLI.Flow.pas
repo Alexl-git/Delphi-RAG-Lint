@@ -19,7 +19,7 @@ function DoFlow(const AArgs: TArgs): Integer;
 /// <summary>call-path --run-time: the shortest way over calls and run-time links.</summary>
 /// <param name="AArgs">CallFrom = --from, RenameTo = --to, MaxDepth, AsJson, DbPath.</param>
 /// <returns>0; 1 when there is no way; 2 for a usage error, an unknown name or an index that cannot be read.</returns>
-/// <remarks>Read-only. The JSON is that of call-path with one more field, links.</remarks>
+/// <remarks>Read-only. The JSON is that of call-path with one more field, links; conditional is there too.</remarks>
 function DoFlowPath(const AArgs: TArgs): Integer;
 
 implementation
@@ -40,6 +40,7 @@ uses
   , DRagLint.Query.Flow.Route
   , DRagLint.Query.Flow.Deadlocks
   , DRagLint.V270.CallPaths
+  , DRagLint.CLI.PathConditions
   ;
 
 const
@@ -213,6 +214,7 @@ begin
   var LDepth: Integer:= if AArgs.MaxDepth <= 0 then CALL_PATH_DEFAULT_DEPTH else AArgs.MaxDepth;
   var LRoute: TFlowRoute:= FindFlowRoute(LStore, LFrom, LTo, LDepth);
   Result:= if LRoute.Names = nil then EXIT_NO_WAY else EXIT_OK;
+  var LConditions: TArray<TPathCondition>:= ConditionsOnPath(AArgs.DbPath, LStore, LRoute.CallIds, AArgs.CallsOnly);
   if AArgs.AsJson then
   begin
     var LObject: TJSONObject:= TJSONObject.Create;
@@ -221,6 +223,7 @@ begin
     for var LName: string in LRoute.Names do LNames.Add(LName);
     LObject.AddPair('path', LNames);
     LObject.AddPair('links', LRoute.LinksJson);
+    LObject.AddPair('conditional', PathConditionsJson(LConditions));
     Answer(AArgs, LObject);
     Exit;
   end;
@@ -232,5 +235,6 @@ begin
   Writeln(string.Join(' -> ', LRoute.Names));
   for var LLink: TFlowLink in LRoute.Links do
     if LLink.Kind <> fkCall then Writeln(Format('  %s %s  [line %d]  %s', [FLOW_KIND_NAMES[LLink.Kind], LLink.Via, LLink.Line, FLOW_CONFIDENCE_NAMES[LLink.Confidence]]));
+  for var LCondition: TPathCondition in LConditions do Writeln(LCondition.Line);
 end;
 end.

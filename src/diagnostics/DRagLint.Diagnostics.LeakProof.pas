@@ -40,7 +40,13 @@ type
     /// <param name="AName">Bare class name, without type arguments.</param>
     /// <param name="AArity">Number of type arguments; -1 for any.</param>
     /// <returns>The name as listed, '' when it is not a known class there.</returns>
-    class function Find(const AStore: ISymbolStore; AFileId: Int64; const AName: string; AArity: Integer = -1): string; static;
+    class function Find(const AStore: ISymbolStore; AFileId: Int64; const AName: string; AArity: Integer = -1): string; overload; static;
+    /// <summary>The known class a type name means in a file that no index holds.</summary>
+    /// <param name="AUses">The units of its uses clauses, with or without their scope.</param>
+    /// <param name="AName">Bare class name, without type arguments.</param>
+    /// <param name="AArity">Number of type arguments; -1 for any.</param>
+    /// <returns>The name as listed, '' when it is not a known class there.</returns>
+    class function Find(const AUses: TArray<string>; const AName: string; AArity: Integer): string; overload; static;
     /// <summary>True for a component: whoever is passed to its constructor owns it.</summary>
     /// <param name="AName">What Find returned.</param>
     /// <returns>False for any other class and for ''.</returns>
@@ -87,6 +93,9 @@ type
     FFirstParam: TRegEx; { group 1: the first parameter in the heading of a method }
     FNotCalled: TRegEx; { directives of a method that runs without the owner calling it }
     FBySender: TRegEx;  { parameters of an event handler }
+    FUses    : TArray<string>; { without an index: the units the source uses }
+    FOwnNames: TArray<string>; { without an index: what the source declares with `Name =` }
+    FHelpers : Boolean;        { without an index: the source declares a helper }
     function ChainsOf(const ATypeName: string): TArray<TChain>;
     function ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol): TChain;
     function TextOf(const AClass: TClassRef): string;
@@ -106,6 +115,13 @@ type
     /// <param name="ALibStore">Index of the platform library; nil when there is none.</param>
     /// <param name="AFileId">The unit being checked, scope of the type names.</param>
     constructor Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64);
+    /// <summary>For a unit that no index holds: only TKnownClasses are known, and none whose name the unit declares itself.</summary>
+    /// <param name="ASource">Text of the unit being checked.</param>
+    constructor CreateForSource(const ASource: string);
+    /// <summary>The TKnownClasses entry a type name means here when there is no index.</summary>
+    /// <param name="ATypeName">Class name as written.</param>
+    /// <returns>'' for any other class.</returns>
+    function KnownWithoutIndex(const ATypeName: string): string;
     /// <summary>Frees the answers.</summary>
     destructor Destroy; override;
     /// <summary>True when the maker of a new object of this class has to free it: the class and all its ancestors are
@@ -294,6 +310,15 @@ begin
       Exit(Known.Name);
 end;
 
+class function TKnownClasses.Find(const AUses: TArray<string>; const AName: string; AArity: Integer): string;
+begin
+  for var Known: TKnownClass in KNOWN_CLASSES do
+    if SameText(Known.Name, AName) and ((AArity < 0) or (AArity = Known.Arity)) then
+      for var Used: string in AUses do
+        if SameText(Used, Known.UnitName) or EndsText('.' + Used, Known.UnitName) then Exit(Known.Name);
+  Result := '';
+end;
+
 class function TKnownClasses.IsComponent(const AName: string): Boolean;
 begin
   Result := False;
@@ -330,6 +355,18 @@ begin
   FFirstParam := TRegEx.Create('^[^(;]*\(\s*(?:const\s+)?(\w+)', OPTS);
   FNotCalled := TRegEx.Create('\b(?:message|virtual|dynamic|override)\b', OPTS);
   FBySender := TRegEx.Create('^\(\s*(?:const\s+)?\w+\s*:\s*TObject\b', OPTS);
+end;
+
+constructor TObjectCare.CreateForSource(const ASource: string);
+begin
+  Create(nil, nil, 0);
+  var Code: string := CodeOnly(ASource);
+  var FileAndBlanks: TRegEx := TRegEx.Create('\s+in\b.*$|\s+', [roIgnoreCase, roSingleLine]);
+  for var Clause: TMatch in TRegEx.Matches(Code, '\buses\b([^;]*);', OPTS) do
+    for var Used: string in GroupText(Clause, 1).Split([',']) do
+      FUses := FUses + [FileAndBlanks.Replace(Used, '')];
+  for var Decl: TMatch in TRegEx.Matches(Code, '(?<![.\w])(\w+)\s*(?:<[^<>=]*>)?\s*=', OPTS) do FOwnNames := FOwnNames + [Decl.Groups[1].Value];
+  FHelpers := TRegEx.IsMatch(Code, '\bhelper\s+(?:\([^)]*\)\s*)?for\b', OPTS);
 end;
 
 destructor TObjectCare.Destroy;
@@ -415,6 +452,15 @@ begin
   Bare := Bare.Substring(Bare.LastIndexOf('.') + 1);
   var Open: Integer := ATypeName.IndexOf('<');
   Arity := if Open < 0 then 0 else GenericArity(ATypeName.Substring(Open + 1, ATypeName.LastIndexOf('>') - Open - 1));
+  if FStore = nil then
+  begin
+    var Found: TChain := Default(TChain);
+    Found.Complete := True;
+    Found.Known    := if MatchText(Bare, FOwnNames) then '' else TKnownClasses.Find(FUses, Bare, Arity);
+    if Found.Known <> '' then Result := [Found];
+    FChains.Add(Key, Result);
+    Exit;
+  end;
   var Own: TSymbol := ClassInReach(FStore, Bare, FFileId);
   if (Own.Id > 0) and not IsMeant(FStore, Own) then Own.Id := 0;
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
@@ -433,6 +479,13 @@ begin
     if Chain.Known <> '' then Result := [Chain];
   end;
   FChains.Add(Key, Result);
+end;
+
+function TObjectCare.KnownWithoutIndex(const ATypeName: string): string;
+begin
+  Result := '';
+  if FStore = nil then
+    for var Chain: TChain in ChainsOf(ATypeName) do Result := Chain.Known;
 end;
 
 { True when the source a library index was made from is on this disk. }
@@ -618,6 +671,7 @@ end;
 { A class helper that this file sees declares a member of this name: which one a call means is not decided here. }
 function TObjectCare.HelperHas(const AMember: string): Boolean;
 begin
+  if FStore = nil then Exit(FHelpers);
   Result := False;
   for var Sym: TSymbol in FStore.FindSymbolsByNameAnyCase(AMember) do
     if (Sym.ParentId > 0) and (Sym.Kind in [skMethod, skProperty]) then

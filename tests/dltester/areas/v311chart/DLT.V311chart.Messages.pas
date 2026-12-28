@@ -71,8 +71,8 @@ end;
 
 procedure TDLV311chartMessagesTest.AMissingPairNamesAPlaceOfTheUser;
 begin
-  var T: string:= FFx.Run(['ask', 'lands-where', '--target', 'frmOrders.edtStreet', '--db', FFx.At('client.sqlite'), '--plain'], 2);
-  Assert.Contains(T, 'pass --server-db and --sql-db');
+  var T: string:= FFx.Run(['ask', 'feeds-from', '--target', 'frmOrders.edtStreet', '--db', FFx.At('client.sqlite'), '--plain'], 2);
+  Assert.Contains(T, 'pass --sql-db, or write');
   Assert.Contains(T, '"pairs"');
   Assert.DoesNotContain(T, 'charts\report-pairs');
 end;

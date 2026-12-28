@@ -229,7 +229,7 @@ begin
   Result:= Default(TArgs);
   Result.Command:= FORM_CHECK_VERB;
   if fcfProject in pArgs.Given then
-    Result.ProjectPath:= ExpandFileName(pArgs.Values[fcfProject]);
+    Result.ProjectPath:= ProjectFileOf(ExpandFileName(pArgs.Values[fcfProject]));
   if fcfDb in pArgs.Given then
     Result.DbPaths:= [ExpandFileName(pArgs.Values[fcfDb])];
   if pArgs.FormFile <> '' then
@@ -433,7 +433,8 @@ begin
   if Result.LibStore = nil then
   begin
     pWarning:= Why + ': the classes of the controls are not known, so the check says less';
-    Writeln(ErrOutput, Format('WARNING: %s: %s', [FORM_CHECK_VERB, pWarning]));
+    var Hint:= if Result.LibraryDb = '' then MissingLibraryHint(pShared) else '';
+    Writeln(ErrOutput, Format('WARNING: %s: %s', [FORM_CHECK_VERB, pWarning]) + (if Hint = '' then '' else '. ' + Hint));
   end;
 end;
 

@@ -130,6 +130,8 @@ type
   TDfmClassChain = record
     /// <summary>The class first, then its ancestors as far as they are known; without TObject.</summary>
     Names: TArray<string>;
+    /// <summary>The source file of each class of Names, as its index holds it: a class name can stand in several units.</summary>
+    Files: TArray<string>;
     /// <summary>Does the chain reach TObject? False: Missing is the ancestor no index resolves.</summary>
     Known: Boolean;
     /// <summary>The ancestor the chain stops at; '' when Known.</summary>
@@ -1366,6 +1368,7 @@ begin
   while Step <> nil do
   begin
     Result.Names:= Result.Names + [Step.Sym.Name];
+    Result.Files:= Result.Files + [Step.Store.GetFilePath(Step.Sym.FileId)];
     if (Result.PagesPlacedBy = '') and not MatchText(TAB_ROOT, Result.Names) and ((Step.Names.IndexOf('TCMAdjustRect') >= 0) or (Step.Names.IndexOf('AdjustClientRect') >= 0)) then
       Result.PagesPlacedBy:= Step.Sym.Name;
     if Step.Broken then Result.Missing:= Trim(Step.Sym.Heritage.Split([','])[0]);

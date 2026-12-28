@@ -58,6 +58,8 @@ type
     /// <summary>PERF3.1 (1.62): &gt; 0 = only the routines declared in this file id (lint &lt;file&gt;'s scope;
     /// each routine is decided on its own, so the file's answers do not change); 0 = no file bound.</summary>
     OnlyFileId: Int64;
+    /// <summary>2.11: leave Refused empty; for a caller that reports the fixes alone (a text for each parameter of a library is much memory).</summary>
+    FixesOnly: Boolean;
   end;
 
   /// <summary>One parameter the planner decided.</summary>
@@ -240,7 +242,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
+  DRagLint.Core.Encoding, System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
@@ -252,6 +254,7 @@ const
   CExitError   = 2;
   CMsPerSec    = 1000;
   CMaxChain    = 64;
+  CMostSources = 40;
   CVerb        = 'narrow-param';
   CSchema      = 'narrow-param/1';
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor''';
@@ -290,6 +293,7 @@ type
     FOpts     : TNarrowParamOptions;
     FOwn      : TOwnRoots;
     FFiles    : TObjectDictionary<string, TMaskedSource>;
+    FQueries  : TObjectDictionary<string, TFDQuery>;  // text -> the prepared query: asked for each parameter of an index
     FChains   : TDictionary<string, TArray<TChainClass>>;
     FClasses  : TDictionary<string, TArray<TChainClass>>;
     FFixes    : TList<TNarrowSite>;
@@ -302,6 +306,7 @@ type
     FAccessors: TDictionary<string, Boolean>;  // every name after `read` / `write` in the index's files; nil = not read yet
     FCurrent  : TDictionary<string, Boolean>;  // 1.68 LINTPERF: lowercase path -> exists and IsFileCurrent, read and hashed once per run
     function SourceOf(const pPath: string): TMaskedSource;
+    function Prepared(const pSql: string): TFDQuery;
     function ClassesNamed(const pName: string): TArray<TChainClass>;
     function ChainOf(const pClass: TChainClass; out pMissing: string): TArray<TChainClass>;
     class function MemberRows(const pClass: TChainClass; const pName: string; out pOverload: Boolean): Integer; static;
@@ -349,8 +354,8 @@ end;
 function HeritageList(const pHeritage: string): TArray<string>;
 begin
   Result:= nil;
-  for var P in pHeritage.Split([',']) do
-    if Trim(P) <> '' then Result:= Result + [Leaf(TRegEx.Replace(P, '<.*$', ''))];
+  for var P in HeritageTypes(pHeritage) do
+    if Trim(P) <> '' then Result:= Result + [Leaf(TNameRegEx.Replace(P, '<.*$', ''))];
 end;
 
 { ---- the planner ------------------------------------------------------------------------------------ }
@@ -373,6 +378,7 @@ begin
   if FScoped then FOwn:= TOwnRoots.Load(Anchor);
   FBound  := TList<TNarrowBound>.Create;
   FFiles  := TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
+  FQueries:= TObjectDictionary<string, TFDQuery>.Create([doOwnsValues]);
   FChains := TDictionary<string, TArray<TChainClass>>.Create;
   FClasses:= TDictionary<string, TArray<TChainClass>>.Create;
   FFixes  := TList<TNarrowSite>.Create;
@@ -394,6 +400,7 @@ begin
   FClasses.Free;
   FChains.Free;
   FFiles.Free;
+  FQueries.Free;
   inherited Destroy;
 end;
 
@@ -407,15 +414,23 @@ begin
   end;
 end;
 
+// The query of this text, closed; its next Open does not prepare it again. The caller closes it after reading.
+function TNarrowPlanner.Prepared(const pSql: string): TFDQuery;
+begin
+  if FQueries.TryGetValue(pSql, Result) then Exit;
+  Result:= TFDQuery.Create(nil);
+  FQueries.Add(pSql, Result);
+  Result.Connection:= FConn;
+  Result.SQL.Text:= pSql;
+end;
+
 // One integer from one row; params are :a, :b, ... in order.
 function TNarrowPlanner.Scalar(const pSql: string; const pParams: array of const): Int64;
 const
   CFirstParam = Ord('a');
 begin
-  var Q:= TFDQuery.Create(nil);
+  var Q:= Prepared(pSql);
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= pSql;
     for var I:= 0 to High(pParams) do
     begin
       var Name:= Chr(CFirstParam + I);
@@ -428,7 +443,7 @@ begin
     Q.Open;
     Result:= if Q.Eof then 0 else Q.Fields[0].AsLargeInt;
   finally
-    Q.Free;
+    Q.Close;
   end;
 end;
 
@@ -609,7 +624,7 @@ begin
     pVerdict:= Verdict('no-body', 'abstract, external or implemented elsewhere: no body shows what is used');
     Exit;
   end;
-  if pR.IsVirtual or TRegEx.IsMatch(pR.Directives, '\b(virtual|override|dynamic|abstract|message|reintroduce)\b', [roIgnoreCase]) then
+  if pR.IsVirtual or TNameRegEx.IsMatch(pR.Directives, '\b(virtual|override|dynamic|abstract|message|reintroduce)\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('virtual-routine', 'the signature is shared with the overriding and overridden methods');
     Exit;
@@ -703,7 +718,7 @@ begin
     pVerdict:= Verdict('routine-as-value', Format('%d unbound reference(s) to the name %s may take it as a value', [Stray, pR.Name]));
     Exit;
   end;
-  if TRegEx.IsMatch(pR.Signature, '\b(var|out)\s+[^;:]*\b' + pParam.Name + '\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(pR.Signature, '\b(var|out)\s+[^;:]*\b' + pParam.Name + '\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('by-reference', 'a var or out parameter must have the argument''s exact type');
     Exit;
@@ -725,7 +740,7 @@ begin
   var Stop:= pSource.LineEnd(pR.ImplEnd);
   var Body:= Copy(pSource.Masked, From, Stop - From);
   { past the header: the parameter's own declaration is not a use }
-  var Begins:= TRegEx.Match(Body, '\b(var|const|type|label|begin|asm)\b', [roIgnoreCase]);
+  var Begins:= TNameRegEx.Match(Body, '\b(var|const|type|label|begin|asm)\b', [roIgnoreCase]);
   if not Begins.Success then
   begin
     pVerdict:= Verdict('no-body', 'the body could not be read');
@@ -737,17 +752,17 @@ begin
     { `const` or `var` inside the parameter list: start after the list }
     BodyFrom:= ParenClose + 1;
   var Code:= Copy(Body, BodyFrom, MaxInt);
-  if TRegEx.IsMatch(Code, '\basm\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\basm\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('asm-body', 'an asm block uses names the index does not type');
     Exit;
   end;
-  if TRegEx.IsMatch(Code, '\bwith\b', [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(Code, '\bwith\b', [roIgnoreCase]) then
   begin
     pVerdict:= Verdict('with-body', 'inside a with a bare name may be a member of the parameter');
     Exit;
   end;
-  for var M in TRegEx.Matches(Code, '\b' + pParam.Name + '\b', [roIgnoreCase]) do
+  for var M in TNameRegEx.Matches(Code, '\b' + pParam.Name + '\b', [roIgnoreCase]) do
   begin
     var Abs:= From + BodyFrom - 1 + M.Index - 1;
     var LineNo:= pSource.LineOf(Abs);
@@ -755,7 +770,7 @@ begin
     var Right:= Copy(Code, M.Index + M.Length, MaxInt);
     var Prev:= TrimRight(Left);
     if EndsStr('.', Prev) then Continue; { receiver.pP: another name }
-    var Member:= TRegEx.Match(Right, '^\s*\.\s*([A-Za-z_&][A-Za-z0-9_]*)\s*(:=)?', [roNone]);
+    var Member:= TNameRegEx.Match(Right, '^\s*\.\s*([A-Za-z_&][A-Za-z0-9_]*)\s*(:=)?', [roNone]);
     if Member.Success then
     begin
       var MemberName:= Member.Groups[1].Value;
@@ -770,8 +785,8 @@ begin
       if not pMembers.Contains(MemberName) then pMembers.Add(MemberName);
       Continue;
     end;
-    if TRegEx.IsMatch(Right, CNilRight, [roIgnoreCase]) or TRegEx.IsMatch(Prev, CNilLeft, [roIgnoreCase]) or
-      (TRegEx.IsMatch(Prev, '\bAssigned\s*\($', [roIgnoreCase]) and TRegEx.IsMatch(Right, '^\s*\)', [roNone])) then
+    if TNameRegEx.IsMatch(Right, CNilRight, [roIgnoreCase]) or TNameRegEx.IsMatch(Prev, CNilLeft, [roIgnoreCase]) or
+      (TNameRegEx.IsMatch(Prev, '\bAssigned\s*\($', [roIgnoreCase]) and TNameRegEx.IsMatch(Right, '^\s*\)', [roNone])) then
     begin
       if EndsStr('@', Prev) then
       begin
@@ -802,7 +817,7 @@ begin
       begin
         var Path:= Q.FieldByName('path').AsString;  // dl:ok field-by-name-in-loop@9da5 -- a few thousand rows at most; column names beat positions (magic-literal) here
         if TFile.Exists(Path) then
-          for var M in TRegEx.Matches(ReadSourceFileText(Path), '\b(?:read|write)\s+([A-Za-z_][A-Za-z0-9_]*)', [roIgnoreCase]) do
+          for var M in TNameRegEx.Matches(ReadSourceFileText(Path), '\b(?:read|write)\s+([A-Za-z_][A-Za-z0-9_]*)', [roIgnoreCase]) do
             FAccessors.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
         Q.Next;
       end;
@@ -865,6 +880,7 @@ end;
 
 procedure TNarrowPlanner.AddRefused(const pR: TRoutineRow; const pParam: TParamRow; const pKind, pReason: string);
 begin
+  if FOpts.FixesOnly then Exit;
   var S:= Default(TNarrowSite);
   S.FilePath:= pR.Path;
   S.Line    := pR.StartLine;
@@ -895,7 +911,7 @@ var
   V: TVerdict;
 begin
   if TakeStandDown then raise ECompileGateCancelled.Create('cancelled'); // B25: shutdown / Cancel stops the plan
-  if not TRegEx.IsMatch(pParam.TypeText, '^[A-Za-z_&][A-Za-z0-9_.]*$') then Exit; { not a plain type name: no candidate }
+  if not TNameRegEx.IsMatch(pParam.TypeText, '^[A-Za-z_&][A-Za-z0-9_.]*$') then Exit; { not a plain type name: no candidate }
   var Named:= ClassesNamed(Leaf(pParam.TypeText));
   if Length(Named) = 0 then Exit; { not a class: scalars, records and interfaces are not candidates }
   if not MatchText(ExtractFileExt(pR.Path), ['.pas', '.dpr', '.dpk']) then
@@ -1037,10 +1053,10 @@ begin
       Exit;
     end;
     { the headers: `p: T` written alone }
-    var Pattern:= '\b' + pParam.Name + '\s*:\s*' + TRegEx.Escape(pParam.TypeText) + '\b';
+    var Pattern:= '\b' + pParam.Name + '\s*:\s*' + TNameRegEx.Escape(pParam.TypeText) + '\b';
     var DeclFrom:= Src.OffsetOf(pR.StartLine, 1);
     var DeclText:= Copy(Src.Masked, DeclFrom, Src.LineEnd(pR.EndLine) - DeclFrom);
-    var DeclHit:= TRegEx.Match(DeclText, Pattern, [roIgnoreCase]);
+    var DeclHit:= TNameRegEx.Match(DeclText, Pattern, [roIgnoreCase]);
     var Before: Integer;
     if not DeclHit.Success or (LastCodeChar(Src.Masked, DeclFrom + DeclHit.Index - 1, Before) = ',') then
     begin
@@ -1069,6 +1085,7 @@ begin
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    Q.FetchOptions.Unidirectional:= True;  // else the query keeps a second copy of all rows
     Q.SQL.Text:= 'SELECT s.id, s.file_id, COALESCE(s.parent_id, 0) AS parent_id, s.name, s.qualified_name, s.kind, s.signature, s.modifiers, s.directives, s.section, ' +
                  'f.path, s.is_virtual, s.vis_explicit, s.start_line, s.end_line, s.impl_start_line, s.impl_end_line ' +
                  'FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + CRoutineKinds + ') ' +
@@ -1111,10 +1128,8 @@ end;
 function TNarrowPlanner.ParamsOf(pRoutine: Int64): TArray<TParamRow>;
 begin
   Result:= nil;
-  var Q:= TFDQuery.Create(nil);
+  var Q:= Prepared('SELECT id, name, signature FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY start_line, start_col');
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT id, name, signature FROM symbols WHERE parent_id = :p AND kind = ''param'' ORDER BY start_line, start_col';
     Q.ParamByName('p').AsLargeInt:= pRoutine;
     Q.Open;
     while not Q.Eof do
@@ -1127,7 +1142,7 @@ begin
       Q.Next;
     end;
   finally
-    Q.Free;
+    Q.Close;
   end;
 end;
 
@@ -1136,7 +1151,10 @@ begin
   var Routines:= ReadRoutines;
   pNoSuchRoutine:= (Length(Routines) = 0) and not FOpts.All;
   for var R in Routines do
+  begin
+    if FFiles.Count > CMostSources then FFiles.Clear;  // the routines come file by file
     for var P in ParamsOf(R.Id) do Decide(R, P);
+  end;
   Result.Fixes        := FFixes.ToArray;
   Result.Refused      := FRefused.ToArray;
   Result.AlreadyNarrow:= FAlready;
@@ -1169,7 +1187,7 @@ procedure RetypeHeaders(var pText: string; const pSite: TNarrowSite; const pStor
       var From:= Src.OffsetOf(pStartLine, 1);
       var Span:= Copy(Src.Masked, From, Src.LineEnd(pEndLine) - From);
       { an implementation header may drop its parameter list: only the part up to the first ; after the list counts }
-      var M:= TRegEx.Match(Span, '\b' + pSite.Param + '\s*:\s*(' + TRegEx.Escape(pSite.FromType) + ')\b', [roIgnoreCase]);
+      var M:= TNameRegEx.Match(Span, '\b' + pSite.Param + '\s*:\s*(' + TNameRegEx.Escape(pSite.FromType) + ')\b', [roIgnoreCase]);
       if not M.Success then
       begin
         if pRequired then raise EInOutError.CreateFmt('the header of %s no longer declares %s: %s', [pSite.Routine, pSite.Param, pSite.FromType]);

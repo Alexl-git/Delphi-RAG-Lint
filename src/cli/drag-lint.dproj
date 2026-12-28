@@ -117,6 +117,7 @@
         <DCCReference Include="..\core\DRagLint.Core.ForwardStub.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Interfaces.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Encoding.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.DelphiName.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
         <DCCReference Include="..\core\DRagLint.Wiring.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Indexer.pas"/>
@@ -331,6 +332,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextEdit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CompileGate.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.UnitDirectives.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RedundantCast.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NarrowParam.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ScratchGate.pas"/>
@@ -964,6 +966,7 @@
         <DCCReference Include="..\report\DRagLint.Report.Components.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
@@ -1240,6 +1243,8 @@
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
         <DCCReference Include="DRagLint.CLI.Flow.pas"/>
+        <DCCReference Include="DRagLint.CLI.PathConditions.pas"/>
+        <DCCReference Include="DRagLint.CLI.ClosedPipe.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>

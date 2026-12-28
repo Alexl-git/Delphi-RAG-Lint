@@ -123,6 +123,8 @@ function RenderCreateOverloadPlan(const pPlan: TCreateOverloadPlan): string;
 implementation
 
 uses
+  System.Character,
+  DRagLint.Core.DelphiName,
   System.SysUtils, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
@@ -177,6 +179,7 @@ type
     Open: Integer;        // offset of '('; 0 = the header has no parameter list
     Close: Integer;       // offset of the matching ')'
     LastSemi: Integer;    // offset of the ';' that ends the header's last directive
+    OverloadAt: Integer;  // offset of the ';' that `overload;` follows: the compiler takes it before `inline` and `static`, not after them
     ResultText: string;   // ': Integer', or '' for a procedure / constructor
     HasOverload: Boolean;
     Items: TCoParams;
@@ -252,6 +255,7 @@ type
     function BodyArg(pIndex: Integer; out pStrict: Boolean): string;
     procedure LoadSet;
     procedure CheckCollision;
+    procedure CheckNamesakes(const pSites: TArray<TCoSite>);
     procedure CheckSelfCall;
     function CollectSites: TArray<TCoSite>;
     function SymbolTypeAt(pFileId: Int64; pLine, pCol: Integer): string;
@@ -324,7 +328,7 @@ begin
     Item.TypeText:= TypeText;
     Item.DefaultText:= DefaultText;
     Item.Group:= pGroup;
-    if not IsValidIdent(Item.Name) then Exit(False);
+    if not IsDelphiName(Item.Name) then Exit(False);
     pItems:= pItems + [Item];
   end;
   Result:= True;
@@ -464,7 +468,7 @@ function IsDottedIdent(const pText: string): Boolean;
 begin
   Result:= pText <> '';
   for var Part in pText.Split(['.']) do
-    if not IsValidIdent(Part) then Exit(False);
+    if not IsDelphiName(Part) then Exit(False);
 end;
 
 { The first identifier pName in pFrom..pStop followed by '(', ';' or ':' (a routine header's name); pNext = the
@@ -505,6 +509,7 @@ procedure ScanDirectives(pSrc: TMaskedSource; pSemi: Integer; var pHeader: TCoHe
 begin
   var Len:= Length(pSrc.Masked);
   pHeader.LastSemi:= pSemi;
+  pHeader.OverloadAt:= pSemi;
   var I:= pSemi + 1;
   while I <= Len do
   begin
@@ -520,6 +525,7 @@ begin
     while (S <= Len) and (pSrc.Masked[S] <> ';') do Inc(S);
     if S > Len then Break;
     pHeader.LastSemi:= S;
+    if Word = 'reintroduce' then pHeader.OverloadAt:= S;
     I:= S + 1;
   end;
 end;
@@ -666,7 +672,7 @@ begin
     if SameText(Q.Fields[0].AsString, 'published') then
       Refuse(corPublishedMethod, '%s (%s) is published; RTTI and .dfm streaming find it by name and a published ' +
         'method cannot be overloaded', [FReq.Target, Where]);
-    var Ancestor:= if FTarget.ParentHeritage = '' then '' else Trim(FTarget.ParentHeritage.Split([','])[0]);
+    var Ancestor:= if FTarget.ParentHeritage = '' then '' else HeritageTypes(FTarget.ParentHeritage)[0];
     if (Q.Fields[1].AsInteger = 0) and (Ancestor <> '') and not SameText(Ancestor, 'TObject') then
       Refuse(corPublishedMethod, '%s (%s) sits in the unlabelled first section of a class derived from %s, which is ' +
         'published when an ancestor is compiled with $M+; label the section public first', [FReq.Target, Where, Ancestor]);
@@ -718,7 +724,7 @@ end;
 procedure TOverloadPlanner.WalkHeritage(pConn: TFDConnection; const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
 begin
   if (pDepth > CMaxHeritageDepth) or (pHeritage = '') then Exit;
-  for var Raw in pHeritage.Split([',']) do
+  for var Raw in HeritageTypes(pHeritage) do
   begin
     var Name:= Trim(Raw);
     var Lt:= Pos('<', Name);
@@ -748,7 +754,7 @@ begin
         Q.Free;
       end;
     end;
-    if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and CharInSet(Name[2], ['A'..'Z']) then
+    if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and Name[2].IsUpper then
     begin
       if MatchText(Name, CWellKnownInterfaces) and not MatchText(FName, CWellKnownMembers) then Continue;
       Refuse(corInterfaceMethod, '%s: its class implements %s, which the index does not hold; it may declare %s',
@@ -972,6 +978,52 @@ begin
         M.QName, RenderList(M.Items), ExtractFileName(M.Path), M.Line]);
 end;
 
+{ A routine without `overload` hides the routines of its name in the used units. With `overload` the compiler looks at them
+  too: a call that was clear is then ambiguous (E2251), or goes to the other unit. So a routine of that name in a unit that
+  the unit itself or a calling unit uses is refused. }
+procedure TOverloadPlanner.CheckNamesakes(const pSites: TArray<TCoSite>);
+begin
+  if not MatchText(FTarget.ParentKind, ['', 'unit']) or FDecl.HasOverload or FImpl.HasOverload then Exit;
+  var Conns: TArray<TFDConnection>:= [FConn];
+  if FLibConn <> nil then Conns:= Conns + [FLibConn];
+  var Homes: TArray<string>:= nil;
+  for var Conn: TFDConnection in Conns do
+  begin
+    var Q:= OpenCsQuery(Conn, 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.file_id JOIN symbols p ON p.id = s.parent_id WHERE s.name = :a COLLATE NOCASE ' +
+      'AND p.kind = ''unit'' AND s.kind IN (''function'', ''procedure'') ORDER BY f.path', [FName]);
+    try
+      while not Q.Eof do
+      begin
+        var Home: string:= Q.Fields[0].AsString;
+        if not SameText(Home, FTarget.Path) then Homes:= Homes + [ChangeFileExt(ExtractFileName(Home), '')];
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  if Homes = nil then Exit;
+  var Users: TArray<Int64>:= [FTarget.FileId];
+  for var Site: TCoSite in pSites do
+    if not TArray.Contains<Int64>(Users, Site.FileId) then Users:= Users + [Site.FileId];
+  for var User: Int64 in Users do
+  begin
+    var Q:= Query('SELECT u.unit_name, f.path FROM unit_uses u JOIN files f ON f.id = u.file_id WHERE u.file_id = :a ORDER BY u.start_line', [User]);
+    try
+      while not Q.Eof do
+      begin
+        for var Home: string in Homes do
+          if SameLibraryUnit(Q.Fields[0].AsString, Home) then
+            Refuse(corOverloadCollision, '%s: %s uses %s, which has a routine of that name too; with `overload` the compiler would ' +
+              'look at both', [FReq.Target, ExtractFileName(Q.Fields[1].AsString), Home]);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
 { The new body calls the target with all its arguments; when the new routine accepts that many, one argument must
   prove the call stays on the target, or the new routine would call itself. }
 procedure TOverloadPlanner.CheckSelfCall;
@@ -1067,7 +1119,7 @@ function TOverloadPlanner.ArgStays(pSrc: TMaskedSource; const pSite: TCoSite; co
   const pOld, pNew: TCoParam): Boolean;
 begin
   var Text:= CleanSlice(pSrc, pArg.First, pArg.Last);
-  if IsValidIdent(Text) then
+  if IsDelphiName(Text) then
   begin
     var At:= SkipBlanks(pSrc, pArg.First);
     var L:= pSrc.LineOf(At);
@@ -1175,8 +1227,11 @@ begin
   var DText:= LineText(DSrc, DL);
   if not FDecl.HasOverload then
   begin
-    var Cut:= FDecl.LastSemi - DSrc.Starts[DL] + 1;
-    DText:= Copy(DText, 1, Cut) + ' overload;' + Copy(DText, Cut + 1, MaxInt);
+    var OL: Integer:= DSrc.LineOf(FDecl.OverloadAt);
+    var OText: string:= LineText(DSrc, OL);
+    var Cut: Integer:= FDecl.OverloadAt - DSrc.Starts[OL] + 1;
+    OText:= Copy(OText, 1, Cut) + ' overload;' + Copy(OText, Cut + 1, MaxInt);
+    if OL = DL then DText:= OText else AddLineEdit(DSrc, FDecl.Path, OL, OText);
   end;
   var ISrc:= Source(FImpl.Path);
   var HL:= ISrc.LineOf(FImpl.NameStart);
@@ -1232,7 +1287,9 @@ begin
   pPlan.BodyCall:= FName + (if Length(FBodyArgs) > 0 then '(' + string.Join(CArgSep, FBodyArgs) + ')' else '');
   CheckCollision;
   CheckSelfCall;
-  for var S in CollectSites do
+  var Sites: TArray<TCoSite>:= CollectSites;
+  CheckNamesakes(Sites);
+  for var S in Sites do
   begin
     CheckSite(S);
     var C: TCreateOverloadSite;

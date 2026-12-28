@@ -29,7 +29,7 @@ autotest__run_rename_inc_refuse	B legacy --apply exits 0	TDLT4cs5RenameIncRefuse
 autotest__run_rename_inc_refuse	B declaration rewritten	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
 autotest__run_rename_inc_refuse	C index exits 0	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
 autotest__run_rename_inc_refuse	C rename of unit IncA exits 2	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
-autotest__run_rename_inc_refuse	C names shared\IncB.Uses.inc	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
+autotest__run_rename_inc_refuse	C says that IncA is a unit	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
 autotest__run_rename_inc_refuse	C sources unchanged	TDLT4cs5RenameIncRefuseTest.T1IncRefuseCheck	exe	check-for-check
 autotest__run_rename_local_scope	l1 --kind symbol: 4 edits, 0 undecided	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check
 autotest__run_rename_local_scope	l2 --qname --dry-run: exit 0, 4 edits	TDLT4cs5RenameLocalScopeTest.T1LocalScopeCheck	exe	check-for-check

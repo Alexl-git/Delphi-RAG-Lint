@@ -15,6 +15,17 @@ machine-readable output.
 A unit's sections are nodes too: `--from MyUnit.initialization` or
 `--from MyUnit.finalization` walks the calls those sections make.
 
+## Calls that run only sometimes (2.11)
+A call that stands in an `if`, in a `case` arm or behind an early `Exit` gets a line under the path:
+```
+uStore.TStore.Load -> uCache.AnswerFromCache -> uCache.RefillCache
+  CONDITIONAL uCache.AnswerFromCache -> uCache.RefillCache @uCache.pas:50 -- only when not (GCache = nil)
+```
+The nearest condition is quoted; `and 2 more, at Unit.pas:12, ...` gives the places of the others, three at most. When a routine calls the
+next one at several places, the line appears only if every place has a condition. A step from an interface method to its
+implementation is no call and has none. `--json` has the list `conditional` with `from`, `to`, `at` and `only_when`;
+it is empty when every call always runs. `--uses` has no such lines.
+
 ## Run-time links: --run-time (2.8)
 `--run-time` counts window messages, timers, events, and what a form, a thread or a dataset runs as steps too, and prints
 each such step below the path (JSON: `links`). See [flow](flow). Not with `--calls-only`. Without it the answer is the one it

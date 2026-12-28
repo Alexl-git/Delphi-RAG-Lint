@@ -11,7 +11,7 @@ Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the 
 Fix.Store | IsInstanceType | 1 | limit -- one class of the name in the project proves an instance; a record of that name in a library is not looked for, the comparison with ClassType then does not compile
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name
 Lint.ClassMetrics | RTC | 1 | limit -- a count of coupled classes; asked for every reference of the project, the uses clause of each would cost more than the count is worth
-Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only a declaration of the file itself
+Lint.DeclBody | TDeclBodyReader.PrivateNames | 1 | harmless -- takes only a declaration of the file itself
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only the declaration at the file and line it was given
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, the interface of the used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- the calls of one registration routine; a call of a stranger only adds a text that is then accepted as a value
@@ -100,5 +100,4 @@ Diagnostics.DeadCodeChecks | DeclaredBelowStrings | 1 | limit -- the owners are 
 V311.CaptionRules | TCaptionRules.AsksForFile | 2 | harmless -- takes only the handler in the unit of this form or of an ancestor out of the answer
 V311.CaptionRules | TCaptionRules.StringsOf | 1 | harmless -- takes only rows of the given file and line
 V311.LayoutRules | TLayoutRules.IsOpened | 1 | harmless -- a count of the classes of that name: with a stranger only a call in the folder of the form counts, so it can only withhold a finding
-V311.FormCode |  | 1 | limit -- the ancestors of a form are known by class names only; a stranger with the name of one adds its unit to the code that is read for the form
 Diagnostics.FlowChecks | EveryMethodSets | 1 | limit -- asked when the type of the receiver is unknown: every routine of the name must set the parameter; a stranger can take that answer back, and when only strangers have the name the rule stays silent
