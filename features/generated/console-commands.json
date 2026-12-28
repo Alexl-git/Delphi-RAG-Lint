@@ -2221,7 +2221,7 @@
       "about": "Records a dl:ok review of one finding, so it stops being reported without being fixed",
       "wikiPage": "allow",
       "usage": "allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]",
-      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has; exit 1 and nothing written when lint reports no such finding on the line)",
       "params": [
         {
           "name": "",
@@ -4750,7 +4750,7 @@
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
       "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]",
-      "summary": "- routine-local rename (param/var autofix)",
+      "summary": "- routine-local rename (param/var autofix); a parameter also from its place in the heading of a class, record, interface or interface section",
       "params": [
         {
           "name": "--kind",

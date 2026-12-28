@@ -1440,7 +1440,7 @@ function FindDeclClass(const ARoot: TTSNode; const AOwner: string; const ASrc: T
     CInnerTypeParams = '<[^<>]*>';
   begin
     Result:= AText;
-    while TRegEx.IsMatch(Result, CInnerTypeParams) do Result:= TRegEx.Replace(Result, CInnerTypeParams, '');
+    while TNameRegEx.IsMatch(Result, CInnerTypeParams) do Result:= TNameRegEx.Replace(Result, CInnerTypeParams, '');
     Result:= Trim(Result);
   end;
 
