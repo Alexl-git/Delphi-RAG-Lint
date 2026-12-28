@@ -79,7 +79,8 @@ function PlaceUsageError: string;
 
 /// <summary>The place a resolved database answers for: library-*.sqlite is the library, any other is the project.</summary>
 /// <param name="pDb">Path or file name of a resolved database.</param>
-/// <returns>spLibrary for a library-*.sqlite file name, else spProject.</returns>
+/// <param name="pLibraries">The libraries of the run, whatever their names are; nil = only the file name tells.</param>
+/// <returns>spLibrary for one of pLibraries and for a library-*.sqlite file name, else spProject.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.MCP.CliTools.DbSwitches (DRagLint.MCP.CliTools.pas) (+2 more)</para>
@@ -89,7 +90,7 @@ function PlaceUsageError: string;
 /// <seealso cref="System.SysUtils.ExtractFileName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PlaceOfDb(const pDb: string): TSearchPlace;
+function PlaceOfDb(const pDb: string; const pLibraries: TArray<string> = nil): TSearchPlace;
 
 /// <summary>The text of a place: project, repository or library.</summary>
 /// <param name="pPlace">The place.</param>
@@ -270,9 +271,11 @@ begin
   Result:= 'ERROR: --place accepts library, project, repository';
 end; // function
 
-function PlaceOfDb(const pDb: string): TSearchPlace;
+function PlaceOfDb(const pDb: string; const pLibraries: TArray<string>): TSearchPlace;
 begin
   Result:= if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary else spProject;
+  for var Lib: string in pLibraries do
+    if SameText(ExpandFileName(Lib), ExpandFileName(pDb)) then Result:= spLibrary;
 end; // function
 
 function PlaceName(pPlace: TSearchPlace): string;

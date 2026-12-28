@@ -130,7 +130,7 @@ end;
 
 function TDLTV311tailsRenewalTest.Meta(const pKey: string): string;
 begin
-  Result:= TT4fSqlite.Scalar(Db, 'SELECT value FROM schema_meta WHERE key = ''' + pKey + '''');
+  Result:= TT4fSqlite.Scalar(Db, 'SELECT value FROM schema_meta WHERE key = ''' + pKey + '''');  // dl:ok sql-injection-concat@9ba9 -- REVIEWED 2026-12-28 TAILS311: a test; the key is a constant of this unit
 end;
 
 procedure TDLTV311tailsRenewalTest.WriteProject(const pVersion: string);

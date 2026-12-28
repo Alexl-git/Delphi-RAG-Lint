@@ -19,8 +19,8 @@ type
     FWork: string;
     /// <summary>A unit with one form class; pBody is the code of its only method.</summary>
     procedure WriteUnit(const pName, pClass, pParent, pUses, pBody: string);
-    /// <summary>The form of a unit: a modal dialog with a Cancel button that does not react to Esc.</summary>
-    procedure WriteForm(const pName, pClass: string);
+    /// <summary>The form of a unit: a dialog with a Cancel button that does not react to Esc. pWithResult gives the button a ModalResult.</summary>
+    procedure WriteForm(const pName, pClass: string; pWithResult: Boolean = True);
     /// <summary>The form files the rule reports, sorted, separated by a blank.</summary>
     function Reported: string;
   public
@@ -36,6 +36,10 @@ type
     [Test] procedure TwoAncestors;
     /// <summary>The other way round: the ancestor of the used unit looks at the key, so the form is not reported.</summary>
     [Test] procedure TwoAncestors_UsedOneKnowsTheKey;
+    /// <summary>Only the first TForm1 is shown with ShowModal, by a unit that uses its unit: the other one is no dialog.</summary>
+    [Test] procedure TwoForms_OneIsShownModal;
+    /// <summary>The first TForm1 is the main form of a program: the other one is still a dialog and is reported.</summary>
+    [Test] procedure TwoForms_OneIsTheMainForm;
   end;
 
 implementation
@@ -62,11 +66,12 @@ begin
     'procedure ' + pClass + '.Pressed(Sender: TObject; var Key: Char);', 'begin', '  ' + pBody, 'end;', '', 'end.', '']), TEncoding.ASCII);
 end;
 
-procedure TDLTV311tailsSameFormNameTest.WriteForm(const pName, pClass: string);
+procedure TDLTV311tailsSameFormNameTest.WriteForm(const pName, pClass: string; pWithResult: Boolean);
 begin
   TFile.WriteAllText(TPath.Combine(FWork, 'app\' + pName + '.dfm'), string.Join(#13#10, ['object ' + pClass.Substring(1) + ': ' + pClass,
     '  ClientHeight = 300', '  ClientWidth = 500', '  BorderStyle = bsDialog', '  object Cancel: TButton', '    Left = 90', '    Top = 8',
-    '    Width = 75', '    Height = 25', '    Caption = ''Cancel''', '    ModalResult = 2', '  end', 'end', '']), TEncoding.ASCII);
+    '    Width = 75', '    Height = 25', '    Caption = ''Cancel''', (if pWithResult then '    ModalResult = 2' else '    Tag = 1'), '  end', 'end', '']),
+    TEncoding.ASCII);
 end;
 
 procedure TDLTV311tailsSameFormNameTest.Setup;
@@ -140,6 +145,30 @@ begin
   WriteUnit('uChild', 'TChild', 'TBaseForm', ', uBaseB', DOES_NOT);
   WriteForm('uChild', 'TChild');
   Assert.AreEqual('', Reported);
+end;
+
+procedure TDLTV311tailsSameFormNameTest.TwoForms_OneIsShownModal;
+begin
+  for var Name in ['uFirst', 'uSecond'] do
+  begin
+    WriteUnit(Name, 'TForm1', 'TForm', '', DOES_NOT);
+    WriteForm(Name, 'TForm1', False);
+  end;
+  TFile.WriteAllText(TPath.Combine(FWork, 'app\uCaller.pas'), string.Join(#13#10, ['unit uCaller;', 'interface', 'procedure Ask;', 'implementation',
+    'uses', '  uFirst;', 'procedure Ask;', 'begin', '  with TForm1.Create(nil) do', '    ShowModal;', 'end;', 'end.', '']), TEncoding.ASCII);
+  Assert.AreEqual('uFirst', Reported);
+end;
+
+procedure TDLTV311tailsSameFormNameTest.TwoForms_OneIsTheMainForm;
+begin
+  for var Name in ['uFirst', 'uSecond'] do
+  begin
+    WriteUnit(Name, 'TForm1', 'TForm', '', DOES_NOT);
+    WriteForm(Name, 'TForm1');
+  end;
+  TFile.WriteAllText(TPath.Combine(FWork, 'app\Tool.dpr'), string.Join(#13#10, ['program Tool;', 'uses', '  Vcl.Forms,', '  uFirst in ''uFirst.pas'' {Form1};',
+    'var', '  Form1: TForm1;', 'begin', '  Application.CreateForm(TForm1, Form1);', '  Application.Run;', 'end.', '']), TEncoding.ASCII);
+  Assert.AreEqual('uSecond', Reported);
 end;
 
 initialization
