@@ -22600,7 +22600,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n864 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n875 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -50282,6 +50282,26 @@
         "wikiAnchor": "dfm-colour-pair-mixed"
       },
       {
+        "id": "rule.dfm-command-no-ellipsis",
+        "title": "dfm-command-no-ellipsis",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-command-no-ellipsis"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-command-no-ellipsis"
+      },
+      {
         "id": "rule.dfm-command-text-twice",
         "title": "dfm-command-text-twice",
         "group": "linting",
@@ -51082,6 +51102,26 @@
         "wikiAnchor": "dfm-resize-leaves-empty"
       },
       {
+        "id": "rule.dfm-shortcut-alt-letter",
+        "title": "dfm-shortcut-alt-letter",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-shortcut-alt-letter"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-shortcut-alt-letter"
+      },
+      {
         "id": "rule.dfm-shortcut-ctrl-alt",
         "title": "dfm-shortcut-ctrl-alt",
         "group": "linting",
@@ -51100,6 +51140,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dfm-shortcut-ctrl-alt"
+      },
+      {
+        "id": "rule.dfm-shortcut-known-key",
+        "title": "dfm-shortcut-known-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only (visual, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dfm-shortcut-known-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dfm-shortcut-known-key"
       },
       {
         "id": "rule.dfm-skin-differs",

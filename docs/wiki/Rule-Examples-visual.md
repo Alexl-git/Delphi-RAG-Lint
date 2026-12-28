@@ -1136,6 +1136,112 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-command-no-ellipsis
+
+A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
+
+The user wants to look first and does not dare to press Export, because nothing says that a file name comes next and that Cancel is still possible. The three dots say it.  Off by default: the finding is nearly always true (35 of 36 read), but it changes only how a menu looks.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit ExportForms;
+
+interface
+
+uses
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+
+type
+  TExportForm = class(TForm)
+    SaveDialog: TSaveDialog;
+    ExportButton: TButton;
+    procedure ExportButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TExportForm.ExportButtonClick(Sender: TObject);
+begin
+  if SaveDialog.Execute then
+    ExportButton.Hint := SaveDialog.FileName;
+end;
+
+end.
+```
+
+```dfm
+object ExportForm: TExportForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ExportButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Export'
+    OnClick = ExportButtonClick
+  end
+  object SaveDialog: TSaveDialog
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit ExportForms;
+
+interface
+
+uses
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+
+type
+  TExportForm = class(TForm)
+    SaveDialog: TSaveDialog;
+    ExportButton: TButton;
+    procedure ExportButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TExportForm.ExportButtonClick(Sender: TObject);
+begin
+  if SaveDialog.Execute then
+    ExportButton.Hint := SaveDialog.FileName;
+end;
+
+end.
+```
+
+```dfm
+object ExportForm: TExportForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ExportButton: TButton
+    Left = 8
+    Top = 8
+    Width = 75
+    Height = 25
+    Caption = 'Export...'
+    OnClick = ExportButtonClick
+  end
+  object SaveDialog: TSaveDialog
+  end
+end
+```
+
 ## dfm-command-text-twice
 
 Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
@@ -2745,6 +2851,59 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-hint-too-long
+
+A hint has more than 25 words; lint-all only
+
+The VCL hides a hint after 2.5 seconds. The user is in the middle of the second line when the text goes away, and has to move the mouse out and in again.  Off by default: 6 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object ExportForm: TExportForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object KeepBox: TCheckBox
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 17
+    Hint = 
+      'If you switch this on, the program does not write over a file tha' +
+      't exists, but gives the old one another name with the date and th' +
+      'e time at its end before it saves'
+    Caption = 'Keep the old file'
+    OnClick = KeepBoxClick
+    ShowHint = True
+  end
+end
+```
+
+**Right**
+
+```dfm
+object ExportForm: TExportForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object KeepBox: TCheckBox
+    Left = 8
+    Top = 8
+    Width = 200
+    Height = 17
+    Hint = 'Renames an existing file before it saves the new one'
+    Caption = 'Keep the old file'
+    OnClick = KeepBoxClick
+    ShowHint = True
+  end
+end
+```
+
 ## dfm-icon-button-no-hint
 
 A button shows a picture without a caption and has no hint; lint-all only
@@ -3058,6 +3217,74 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-radio-count
+
+A single radio button, or more than seven in one group; lint-all only
+
+Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.  Off by default: 28 findings in 23 sets of real source were read. All are true, but most stand in demo programs and few are worth a change.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object ColourForm: TColourForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ColourGroup: TRadioGroup
+    Left = 8
+    Top = 8
+    Width = 120
+    Height = 100
+    Caption = 'Colour'
+    ItemIndex = 0
+    Items.Strings = (
+      'Black'
+      'White'
+      'Red'
+      'Green'
+      'Blue'
+      'Yellow'
+      'Grey'
+      'Brown'
+      'Orange')
+    OnClick = ColourChange
+  end
+end
+```
+
+**Right**
+
+```dfm
+object ColourForm: TColourForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object ColourBox: TComboBox
+    Left = 8
+    Top = 8
+    Width = 120
+    Height = 21
+    Style = csDropDownList
+    ItemIndex = 0
+    Items.Strings = (
+      'Black'
+      'White'
+      'Red'
+      'Green'
+      'Blue'
+      'Yellow'
+      'Grey'
+      'Brown'
+      'Orange')
+    OnClick = ColourChange
+  end
+end
+```
+
 ## dfm-radio-none-selected
 
 A radio group opens without a selected option, and no code selects one; lint-all only
@@ -3204,6 +3431,68 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-shortcut-alt-letter
+
+A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
+
+Alt+F opens the File menu in every program. Here it starts the filter, because a shortcut comes before the underlined letter, and who works with the keyboard cannot open the menu.  Off by default: 4 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  Menu = MainMenu
+  object Actions: TActionList
+    object FilterAction: TAction
+      Caption = 'Filter'
+      ShortCut = 32838
+      OnExecute = FilterActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object FileMenu: TMenuItem
+      Caption = '&File'
+      object FilterItem: TMenuItem
+        Action = FilterAction
+      end
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  Menu = MainMenu
+  object Actions: TActionList
+    object FilterAction: TAction
+      Caption = 'Filter'
+      ShortCut = 24646
+      OnExecute = FilterActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object FileMenu: TMenuItem
+      Caption = '&File'
+      object FilterItem: TMenuItem
+        Action = FilterAction
+      end
+    end
+  end
+end
+```
+
 ## dfm-shortcut-ctrl-alt
 
 A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
@@ -3241,6 +3530,62 @@ object OrderForm: TOrderForm
       Caption = 'Export...'
       ShortCut = 24645
       OnClick = ExportItemClick
+    end
+  end
+end
+```
+
+## dfm-shortcut-known-key
+
+A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
+
+The hand presses Ctrl+P to print, and the transfer stops. Keys that mean the same in every program are pressed without thinking.  Off by default: 40 findings in 23 sets of real source were read. All are true, but only about 24 are worth a change; the users of a program may know its keys.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  Menu = MainMenu
+  object Actions: TActionList
+    object PauseAction: TAction
+      Caption = 'Pause'
+      ShortCut = 16464
+      OnExecute = PauseActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object PauseItem: TMenuItem
+      Action = PauseAction
+    end
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  Menu = MainMenu
+  object Actions: TActionList
+    object PauseAction: TAction
+      Caption = 'Pause'
+      ShortCut = 24656
+      OnExecute = PauseActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object PauseItem: TMenuItem
+      Action = PauseAction
     end
   end
 end
@@ -3906,6 +4251,32 @@ begin
 end;
 ```
 
+## msg-icon
+
+The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
+
+The blue i says that all is well, so the user closes the box without reading it. The order was not loaded, and somebody notices it a day later.  Off by default: 19 findings in 23 sets of real source, all true, are too few to judge the rule.
+
+Default: OFF, hint. The code uses `Vcl.Dialogs, System.UITypes`.
+
+**Wrong**
+
+```pascal
+procedure ReportMissing(const AFileName: string);
+begin
+  MessageDlg('Cannot open the file ' + AFileName, mtInformation, [mbOK], 0);
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReportMissing(const AFileName: string);
+begin
+  MessageDlg('Cannot open the file ' + AFileName, mtError, [mbOK], 0);
+end;
+```
+
 ## msg-ok-cancel-question
 
 A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
@@ -3960,169 +4331,6 @@ begin
   if MessageDlg('The list was changed. Save it?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     AOrders.SaveToFile(AFileName, TEncoding.UTF8);
 end;
-```
-
-## paint-colour-half-pair
-
-An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
-
-With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
-
-Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
-
-**Wrong**
-
-```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
-end;
-```
-
-**Right**
-
-```pascal
-type
-  TOrderForm = class(TForm)
-    OrderList: TListBox;
-    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-  end;
-
-procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
-begin
-  OrderList.Canvas.Brush.Color:= clYellow;
-  OrderList.Canvas.Font.Color:= clBlack;
-  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
-end;
-```
-
-## paint-colour-not-styled
-
-A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
-
-clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
-
-Default: OFF, hint.
-
-**Wrong**
-
-```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
-begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
-```
-
-```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
-begin
-  Canvas.Brush.Color:= clWindow;
-  Canvas.FillRect(ClientRect);
-end;
-
-end.
-```
-
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
-```
-
-**Right**
-
-```pascal
-program Demo;
-
-uses
-  Vcl.Forms,
-  Vcl.Themes,
-  Vcl.Styles,
-  Badges in 'Badges.pas';
-
-begin
-  TStyleManager.TrySetStyle('Windows Modern Dark');
-  Application.Run;
-end.
-```
-
-```pascal
-unit Badges;
-
-interface
-
-uses
-  Vcl.Controls;
-
-type
-  TBadge = class(TCustomControl)
-  protected
-    procedure Paint; override;
-  end;
-
-implementation
-
-uses
-  Vcl.Graphics, Vcl.Themes;
-
-procedure TBadge.Paint;
-begin
-  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
-  Canvas.FillRect(ClientRect);
-end;
-
-end.
-```
-
-```text
-<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <MainSource>Demo.dpr</MainSource>
-    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
-  </PropertyGroup>
-  <ItemGroup>
-    <DCCReference Include="Badges.pas"/>
-  </ItemGroup>
-</Project>
 ```
 
 ## msg-wording

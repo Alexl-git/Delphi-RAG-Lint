@@ -2171,6 +2171,7 @@ Described in:
 * [Wrong use of Windows and RTL calls: seven rules](../../docs/wiki/system-call-rules.md)
 * [Rules for faults the user of a form meets (fifteen rules)](../../docs/wiki/ui-faults.md)
 * [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
+* [Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)](../../docs/wiki/ui-wording-layout.md)
 
 ### lint-project
 

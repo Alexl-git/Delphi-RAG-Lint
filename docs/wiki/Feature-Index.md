@@ -860,6 +860,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-colour-half-pair](rules#dfm-colour-half-pair) -- visual, hint
 * [dfm-colour-ignored-by-style](rules#dfm-colour-ignored-by-style) -- visual, hint
 * [dfm-colour-pair-mixed](rules#dfm-colour-pair-mixed) -- visual, hint
+* [dfm-command-no-ellipsis](rules#dfm-command-no-ellipsis) -- visual, hint
 * [dfm-command-text-twice](rules#dfm-command-text-twice) -- visual, hint
 * [dfm-component-unused](rules#dfm-component-unused) -- dead-code, hint
 * [dfm-conflicting-accelerator](rules#dfm-conflicting-accelerator) -- bug-patterns, info
@@ -900,7 +901,9 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [dfm-radio-none-selected](rules#dfm-radio-none-selected) -- visual, hint
 * [dfm-required-field-without-control](rules#dfm-required-field-without-control) -- bug-patterns, warning
 * [dfm-resize-leaves-empty](rules#dfm-resize-leaves-empty) -- visual, hint
+* [dfm-shortcut-alt-letter](rules#dfm-shortcut-alt-letter) -- visual, hint
 * [dfm-shortcut-ctrl-alt](rules#dfm-shortcut-ctrl-alt) -- visual, hint
+* [dfm-shortcut-known-key](rules#dfm-shortcut-known-key) -- visual, hint
 * [dfm-skin-differs](rules#dfm-skin-differs) -- visual, hint
 * [dfm-submenu-ellipsis](rules#dfm-submenu-ellipsis) -- visual, hint
 * [dfm-tab-order-not-visual](rules#dfm-tab-order-not-visual) -- visual, hint
