@@ -42,7 +42,7 @@ type
     [Test] procedure ProcessRunRedirectsTemp;
     /// <summary>The pid is read from the end of a run-root name; a name without one reads 0.</summary>
     [Test] procedure PidOfRunNameParses;
-    /// <summary>A base given in 8.3 short form (C:\Users\ALEXAN~1\...) yields a LONG-form run root:
+    /// <summary>A base given in 8.3 short form (C:\Users\SOMEON~1\...) yields a LONG-form run root:
     /// the engine canonicalises paths, so a short-form fixture path misses its own DB rows.</summary>
     [Test] procedure RunRootIsLongPathForShortBase;
     /// <summary>DeleteTree removes a tree whose paths pass MAX_PATH (an npm node_modules under a long run root; HYGFIX-168)

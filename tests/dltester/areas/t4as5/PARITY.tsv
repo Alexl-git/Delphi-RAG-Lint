@@ -182,7 +182,7 @@ autotest__run_v155_BKNAME	B1.<*> a bad name '<*>' is refused by both verbs, noth
 autotest__run_v155_BKNAME	B1x list and purge do not take --backup-name	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
 autotest__run_v155_BKNAME	B5a remote + default verify -> exit 1, names --verify quick, no password, nothing recorded	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
 autotest__run_v155_BKNAME	B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
-autotest__run_v155_BKNAME	B6 own name / address '<*>' counts as local: not refused as another machine	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
+autotest__run_v155_BKNAME	B6 this computer's own name and addresses count as local: not refused as another machine	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
 autotest__run_v155_BKNAME	B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
 autotest__run_v155_BKNAME	B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check
 autotest__run_v155_BKNAME	B5d list works with no remote entries	TDLT4as5V155BknameTest.T5BknameCheck	exe	check-for-check

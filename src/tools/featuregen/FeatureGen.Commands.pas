@@ -824,7 +824,7 @@ begin
         lEntry.AddPair('since', lBuild);
       lBy := pArgs.Get('by');
       if lBy = '' then
-        lBy := GetEnvironmentVariable('USERNAME');
+        lBy := Prop(lEntry, 'owner'); // the team, never the Windows user: the entry is published
       lLv := TJSONObject.Create;
       lLv.AddPair('date', FormatDateTime('yyyy-mm-dd', Now));
       lLv.AddPair('by', lBy);

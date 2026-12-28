@@ -49,7 +49,7 @@ Resumes HANDOFF-2026-12-22-website-23-publish-lsp-article-reinstall.md (step 3).
    OTL designtime for the 64-bit IDE. Fallback: old bpl/dcp in E:\BDS37-catalog-2026-12-22\files\Public-Documents-Studio-37.0\{Bpl,Dcp}.
 4. Install existing bpls: YADFOT (C:\Projects\YADF\Win32|Win64\Debug\EXE\YADFOT.bpl), dclDragLintWizard (third_party\dll-win32|dll-win64),
    HTRComponents/ComponentLibrary (C:\Projects\M2022\Component\Win32\Debug\...) only if wanted (were disabled). TableTools + Interfaces: DROPPED (owner).
-5. DocInsight expert C:\Users\alexanderl\DocInsightLoader.dll (Experts + Experts x64) -- re-register. FmxLinux only if Linux needed.
+5. DocInsight expert %USERPROFILE%\DocInsightLoader.dll (Experts + Experts x64) -- re-register. FmxLinux only if Linux needed.
 6. IBX (dclib370/ibmonitor370): owner skips for now.
 7. Editor font: owner chose Iosevka Fixed SS09 12 Semibold -- not saved yet; set in Tools > Options > Editor > Display.
 8. Start the 64-bit IDE once (registers its own Embarcadero packages), install design packages there too.

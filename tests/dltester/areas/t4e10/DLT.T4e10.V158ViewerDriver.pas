@@ -383,7 +383,7 @@ begin
   try
     try
       var Loader: string:= GetEnvironmentVariable('DRAGLINT_WEBVIEW2_LOADER');
-      { TEMPISO 1.70: ALEX10 has no Windows Performance Toolkit; the tree's own x64 loader (V160Viewhost's) stands in. }
+      { TEMPISO 1.70: the test machine has no Windows Performance Toolkit; the tree's own x64 loader (V160Viewhost's) stands in. }
       if Loader = '' then
         Loader:= if TFile.Exists(LOADER_DEFAULT) then LOADER_DEFAULT else TDLPaths.Repo(LOADER_REPO);
       for var Need: string in [TDLPaths.EngineExe, DOT_EXE, Loader] do
