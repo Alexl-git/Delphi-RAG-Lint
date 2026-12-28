@@ -90,6 +90,7 @@ Build and maintain the per-project and library indexes.
 | [migrate-dbs](migrate-dbs) | `migrate-dbs`; drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG... |  |
 | [Per-host bindings for refs in a shared include](inc-indexing) | `query`; `usages` |  |
 | [pp-profile](pp-profile) | `pp-profile` |  |
+| [Programs without a .dproj: .cfg and .dof](Old-program-options) | `index` |  |
 | [purge-locals](purge-locals) | `purge-locals`; drag-lint > Index & Maintenance > Shrink Index (purge locals)... |  |
 | [Rebuild Index for This Project](Rebuild-Index-for-This-Project) | drag-lint > Index & Maintenance > Rebuild Index for This Project; `index` |  |
 | [Rebuild Library Index](Rebuild-Library-Index) | drag-lint > Index & Maintenance > Rebuild Library Index |  |

@@ -1764,6 +1764,7 @@ Described in:
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
 * [Index on several extraction threads](../../docs/wiki/index-workers.md)
 * [Rebuild platform libraries from scratch (index --all --fresh)](../../docs/wiki/Maintenance.md)
+* [Programs without a .dproj: .cfg and .dof](../../docs/wiki/Old-program-options.md)
 * [Rebuild Index for This Project](../../docs/wiki/Rebuild-Index-for-This-Project.md)
 * [Rescan this unit](../../docs/wiki/Rescan-this-unit.md)
 * [Library path of the project's Delphi](../../docs/wiki/target-bds-library-path.md)

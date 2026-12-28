@@ -1201,6 +1201,8 @@ begin
   Writeln('       see wiki page: index-build-config');
   Writeln('  drag-lint index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]');
   Writeln('       see wiki page: index-workers');
+  Writeln('  drag-lint index --project <app.dpr> --db <file.sqlite> [--dry-run]');
+  Writeln('       see wiki page: Old-program-options');
   Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--watch [--interval N]] [--target-compiler <ver|auto>]');
   Writeln('       see wiki page: Rebuild-Index-for-This-Project');
   Writeln('  drag-lint index --project <file.dproj> [--db <file.sqlite>] [--recompile|--rebuild] [--dry-run] [--watch [--interval N]]');

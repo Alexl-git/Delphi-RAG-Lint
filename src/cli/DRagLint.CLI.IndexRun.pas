@@ -5131,6 +5131,7 @@ begin
     LibraryGateOptions((if AArgs.DryRun then 0 else AArgs.WaitLibraryMin), AArgs.RequireLibrary and not AArgs.DryRun, True));
   if IdxGate.Refuse then Exit(2);
 
+  if AArgs.DryRun then WriteMissingUnits(MissingUnits);
   if AArgs.DryRun then begin Writeln('--dry-run: NOT indexing. Re-run without --dry-run to index.'); Result:= 0; Exit; end;
 
   { MODE: --rebuild empties the index of source before the walk, so the run

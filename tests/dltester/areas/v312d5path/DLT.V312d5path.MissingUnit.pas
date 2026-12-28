@@ -61,6 +61,7 @@ begin
   Assert.Contains(Said, 'unit uLost: not found');
   for var Name: string in TArray<string>.Create('Forms', 'U1', 'uHere') do
     Assert.IsFalse(Said.Contains('unit ' + Name + ':'), Name + ': ' + Said);
+  Assert.Contains(Run(['index', '--project', Path('p\' + pProject), '--db', Path('dry.sqlite'), '--library-db', 'none', '--dry-run']), 'unit uLost: not found', 'a dry run');
 end;
 
 procedure TDLTV312MissingUnitTest.Index_QuietWhenAllThere;
