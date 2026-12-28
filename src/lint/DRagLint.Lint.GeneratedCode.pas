@@ -18,9 +18,11 @@ interface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.GeneratedCode.EntryOf (DRagLint.Lint.GeneratedCode.pas)</para>
-/// <para>Calls: Copy, Pos, System.StrUtils.PosEx</para>
+/// <para>Calls: Copy, Pos, System.StrUtils.PosEx, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: True; False</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.StrUtils.PosEx"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HasGeneratorMarker(const pText: string): Boolean;
@@ -39,13 +41,14 @@ function HasGeneratorMarker(const pText: string): Boolean;
 /// <remarks>
 /// Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput.HandOverRun (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, System.Math.InRange/3, System.StrUtils.MatchText</para>
-/// <para>Returns: False; MatchText(pRuleId, LEGACY_UNIT_RULES); True; InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine]</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput.HandOverRun (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: DRagLint.Lint.GeneratedCode.EntryOf, DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule, System.Math.InRange/3, System.StrUtils.MatchText, System.SysUtils.SameText/2</para>
+/// <para>Returns: False; MatchText(pRuleId, LEGACY_UNIT_RULES); True; InRange(pLine, 1, High(E.Rows)) and (E.Rows[pLine] or (SameText(pRuleId, 'duplicate-code') and E.Shells[pLine]))</para>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.EntryOf"/>
 /// <seealso cref="DRagLint.Lint.GeneratedCode.IsGeneratedSizeRule"/>
 /// <seealso cref="System.Math.InRange"/>
 /// <seealso cref="System.StrUtils.MatchText"/>
+/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;

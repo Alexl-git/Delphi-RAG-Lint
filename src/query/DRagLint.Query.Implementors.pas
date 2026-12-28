@@ -51,8 +51,8 @@ type
   /// <summary>One call / use site of the target member.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Query.Implementors.AddSite (DRagLint.Query.Implementors.pas)</para>
-  /// <para>Used in units: DRagLint.Query.Implementors</para>
+  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.SitesOfFirst (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.Query.Implementors.AddSite (DRagLint.Query.Implementors.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.Query.Implementors</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TImplSite = record
@@ -68,8 +68,8 @@ type
   /// Arrays are empty, never absent. LibraryImplementors is -1 when no library
   /// store was given.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas) (+11 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors</para>
+  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors, DRagLint.Refactor.ChangeSignature.Family</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TImplementorsReport = record
@@ -88,8 +88,8 @@ type
   /// <summary>Report options.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.Implementors.pas) ?, DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.Implementors.TImplementorsOptions.Defaults (DRagLint.Query.Implementors.pas) (+5 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors</para>
+  /// <para>Used by: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.Implementors.TImplementorsOptions.Defaults (DRagLint.Query.Implementors.pas), DRagLint.Refactor.ChangeSignature.Family.CheckImplementors (DRagLint.Refactor.ChangeSignature.Family.pas) (+6 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors, DRagLint.Refactor.ChangeSignature.Family</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TImplementorsOptions = record
@@ -101,7 +101,7 @@ type
     /// <returns>The default options.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.ChangeSignature.Family.CheckImplementors (DRagLint.Refactor.ChangeSignature.Family.pas)</para>
     /// <para>Calls: Default</para>
     /// <para>Returns: Default(TImplementorsOptions)</para>
     /// <para>Effect-free (proven)</para>
@@ -114,8 +114,8 @@ type
   /// <summary>The target names nothing the report can answer, or several symbols.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors</para>
+  /// <para>Used by: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas) ?, DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas) ?, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas) ?, DRagLint.Query.Implementors.BuildImplementorsReport (DRagLint.Query.Implementors.pas), DRagLint.Refactor.ChangeSignature.Family.CheckImplementors (DRagLint.Refactor.ChangeSignature.Family.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Implementors, DRagLint.CLI.Wiring, DRagLint.MCP.Server, DRagLint.Query.Implementors, DRagLint.Refactor.ChangeSignature.Family</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EImplementorsTarget = class(Exception)
@@ -151,14 +151,14 @@ type
 /// <remarks>
 /// Read-only. Not thread-safe; call from the store's owning thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AddLibrary, DRagLint.Query.Implementors.AddSitesOf, DRagLint.Query.Implementors.EImplementorsTarget.CreateFor, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.KindText, DRagLint.Query.Implementors.ReportClass, DRagLint.Query.Implementors.ReportImplementor (+6 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Refactor.ChangeSignature.Family.CheckImplementors (DRagLint.Refactor.ChangeSignature.Family.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AddLibrary, DRagLint.Query.Implementors.AddSitesOf, DRagLint.Query.Implementors.EImplementorsTarget.CreateFor, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.KindText, DRagLint.Query.Implementors.ReportClass (+10 more)</para>
 /// <para>Returns: Default(TImplementorsReport)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
 /// <seealso cref="DRagLint.Query.Implementors.AddLibrary"/>
 /// <seealso cref="DRagLint.Query.Implementors.AddSitesOf"/>
-/// <seealso cref="DRagLint.Query.Implementors.EImplementorsTarget.CreateFor"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildImplementorsReport(const pStore: ISymbolStore; const pTarget: string;
@@ -173,7 +173,7 @@ function BuildImplementorsReport(const pStore: ISymbolStore; const pTarget: stri
 /// <remarks>
 /// Backs LSP textDocument/implementation and the code lens count.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddInterfaceImplementations (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.Implementors.ImplementorCountsForFile (DRagLint.Query.Implementors.pas)</para>
+/// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddInterfaceImplementations (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.Query.HappensBefore.Roots.THbEscapeClassifier.LoadAnswers (DRagLint.Query.HappensBefore.Roots.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
 /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.Implementors.AnswerFor, DRagLint.Query.Implementors.ImplementingClassesOfCtx, DRagLint.Query.Implementors.IsRoutineKind, DRagLint.Query.Implementors.TCtx.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
@@ -191,7 +191,7 @@ function ImplementingMethodsOf(const pStore: ISymbolStore; const pMember: TSymbo
 /// <returns>Class symbols, in FindDescendantNamesOfKind order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddInterfaceImplementations (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.Query.CrossImpact.AnswerLocalDispatch (DRagLint.Query.CrossImpact.pas), DRagLint.Query.Implementors.ImplementorCountsForFile (DRagLint.Query.Implementors.pas)</para>
+/// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddInterfaceImplementations (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.Query.CrossImpact.AnswerLocalDispatch (DRagLint.Query.CrossImpact.pas)</para>
 /// <para>Calls: DRagLint.Query.Implementors.ImplementingClassesOfCtx, DRagLint.Query.Implementors.TCtx.Create</para>
 /// <para>Returns: ImplementingClassesOfCtx(Ctx, pIntf)</para>
 /// <seealso cref="DRagLint.Query.Implementors.ImplementingClassesOfCtx"/>
@@ -253,9 +253,9 @@ function ImplementorsReportToText(const pReport: TImplementorsReport): string;
 /// then (sites present) the calling routines.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Implementors.Emit (DRagLint.Charts.Q.Implementors.pas), DRagLint.CLI.Wiring.DoImplementors (DRagLint.CLI.Wiring.pas)</para>
-/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.ImplementorsReportToSharedDot, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, Xml</para>
+/// <para>Calls: DRagLint.Query.Implementors.Bare, DRagLint.Query.Implementors.ChartId, DRagLint.Query.Implementors.ImplementorsReportToChart.Edge, DRagLint.Query.Implementors.ImplementorsReportToChart.Node, DRagLint.Query.Implementors.ImplementorsReportToSharedDot, DRagLint.Query.Implementors.Short, ExtractFileName, pHref, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0 (+7 more)</para>
 /// <para>Returns: Sb.ToString</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 65 lines (full implementation)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 85 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Query.Implementors.Bare"/>
 /// <seealso cref="DRagLint.Query.Implementors.ChartId"/>
 /// <seealso cref="DRagLint.Query.Implementors.ImplementorsReportToChart.Edge"/>

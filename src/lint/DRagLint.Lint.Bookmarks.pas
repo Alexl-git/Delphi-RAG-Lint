@@ -28,8 +28,8 @@ type
   /// Kind is 'user' (numbered) or 'dl' (tagged). Code is the number or the
   /// 6-8 character tag, exactly as written. Hash and Reason are '' when absent.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.ParseTail (DRagLint.Lint.Bookmarks.pas), [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Scan (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Bookmarks</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoBookmarks (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.ParseTail (DRagLint.Lint.Bookmarks.pas), [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Scan (DRagLint.Lint.Bookmarks.pas) ?, [drag-lint]DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Lint.Bookmarks</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TBookmark = record
@@ -67,8 +67,8 @@ type
   /// <summary>Reads `dl:bk` comment anchors. Pure; no I/O.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Bookmarks.RunBookmarksRestore (DRagLint.CLI.Bookmarks.pas), DRagLint.CLI.Bookmarks.RunBookmarksStrip (DRagLint.CLI.Bookmarks.pas), DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Bookmarks</para>
+  /// <para>Used by: DRagLint.CLI.Bookmarks.RunBookmarksRestore (DRagLint.CLI.Bookmarks.pas), DRagLint.CLI.Bookmarks.RunBookmarksStrip (DRagLint.CLI.Bookmarks.pas), DRagLint.CLI.OtherVerbs.DoBookmarks (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Bookmarks, DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TBookmarks = class
@@ -85,7 +85,7 @@ type
     /// before it belongs to the break). Restore(Result, AEdits) returns AText exactly.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Bookmarks.RunBookmarksStrip (DRagLint.CLI.Bookmarks.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Lint.Bookmarks.IsBlankRun, DRagLint.Lint.Bookmarks.SplitLines, DRagLint.Lint.Bookmarks.TBookmarks.Find, DRagLint.Lint.Bookmarks.TBookmarks.Scan, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear (+6 more)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Lint.Bookmarks.IsBlankRun, DRagLint.Lint.Bookmarks.SplitLines, DRagLint.Lint.Bookmarks.TBookmarks.Find, DRagLint.Lint.Bookmarks.TBookmarks.Scan, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator (+6 more)</para>
     /// <para>Returns: Buf.ToString</para>
     /// <para>Complexity: 14 (cyclomatic, outer body), 84 lines (full implementation)</para>
     /// <para>Mutates: AEdits (out)</para>
@@ -94,7 +94,7 @@ type
     /// <seealso cref="DRagLint.Lint.Bookmarks.SplitLines"/>
     /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Find"/>
     /// <seealso cref="DRagLint.Lint.Bookmarks.TBookmarks.Scan"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Strip(const AText, ACode: string; out AEdits: TArray<TBookmarkEdit>): string; static;
@@ -135,7 +135,7 @@ type
     /// <remarks>
     /// Thread-safe: no state.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoBookmarks (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.Bookmarks.TBookmarks.Find (DRagLint.Lint.Bookmarks.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
     /// <para>Calls: Copy, DRagLint.Lint.Bookmarks.ParseTail, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.CharInSet/2</para>
     /// <para>Returns: Found.ToArray</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 78 lines (full implementation)</para>
@@ -156,7 +156,7 @@ type
     /// <returns>The matching bookmarks; [] when there is none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoBookmarks (DRagLint.CLI.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoBookmarks (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.Bookmarks.TBookmarks.Strip (DRagLint.Lint.Bookmarks.pas)</para>
     /// <para>Calls: DRagLint.Lint.Bookmarks.TBookmarks.Scan, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
     /// <para>Returns: Hits.ToArray</para>
     /// <para>Directives: static</para>

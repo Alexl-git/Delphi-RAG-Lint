@@ -85,7 +85,7 @@ type
   /// <remarks>
   /// Reads the trace it was created on, which must outlive it. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.DataFlow.HeaderHtml (DRagLint.Charts.Trace.DataFlow.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.DataFlow.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.DataFlow.HeaderTable (DRagLint.Charts.Trace.DataFlow.pas) ?, DRagLint.Charts.Trace.DataFlow.TFlowDrawing.Create (DRagLint.Charts.Trace.DataFlow.pas) ?</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.DataFlow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

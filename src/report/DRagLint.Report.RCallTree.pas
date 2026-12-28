@@ -14,7 +14,7 @@ type
   /// empty at the depth cap or when a node is a cycle re-encounter.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.Butterfly.Flatten (DRagLint.Charts.Q.Butterfly.pas) ?, DRagLint.Charts.Q.WhoCalls.ExpandCallers (DRagLint.Charts.Q.WhoCalls.pas) ?, DRagLint.CLI.CallGraph.RCallNodeJson (DRagLint.CLI.CallGraph.pas) ?, DRagLint.Report.RCallTree.BuildForwardCallTree.Expand (DRagLint.Report.RCallTree.pas), DRagLint.Report.RCallTree.BuildReverseCallTree.Expand (DRagLint.Report.RCallTree.pas) (+9 more)</para>
+  /// <para>Used by: DRagLint.Charts.Q.Butterfly.Flatten (DRagLint.Charts.Q.Butterfly.pas) ?, DRagLint.Charts.Q.WhoCalls.ExpandCallers (DRagLint.Charts.Q.WhoCalls.pas) ?, DRagLint.CLI.CallGraph.ReadTreeConditions (DRagLint.CLI.CallGraph.pas) ?, DRagLint.Report.RCallTree.BuildForwardCallTree.Expand (DRagLint.Report.RCallTree.pas), DRagLint.Report.RCallTree.BuildReverseCallTree.Expand (DRagLint.Report.RCallTree.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.Butterfly, DRagLint.Charts.Q.WhoCalls, DRagLint.CLI.CallGraph, DRagLint.Report.DotGraph, DRagLint.Report.RCallTree</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -51,7 +51,7 @@ type
   /// <summary>The reverse call tree rooted at a symbol, plus summary totals.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.CallGraph.CallTreeListDot (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly.BuildTreeJson (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.BuildTreeJson (DRagLint.CLI.CallGraph.pas) (+3 more)</para>
+  /// <para>Used by: DRagLint.CLI.CallGraph.CallTreeListDot (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree.BuildTreeJson (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.MarkConditions (DRagLint.CLI.CallGraph.pas) (+4 more)</para>
   /// <para>Used in units: DRagLint.CLI.CallGraph, DRagLint.Report.RCallTree</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

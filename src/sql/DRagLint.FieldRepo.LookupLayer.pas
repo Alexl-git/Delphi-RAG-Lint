@@ -72,7 +72,9 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.LookupLayer.LookupLayerPlan (DRagLint.FieldRepo.LookupLayer.pas), DRagLint.FieldRepo.LookupLayer.PlanLookupLayer (DRagLint.FieldRepo.LookupLayer.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: string.Join(EOL, LAYER_UNIT_LINES) + EOL</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LookupLayerInterfaceUnit: string;
@@ -118,13 +120,12 @@ function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>
 /// Calls the ORM3 generators only for Impl = 'orm' and skips an empty text.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookupLayer.RunRepoLookupLayerVerb (DRagLint.CLI.RepoLookupLayer.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, System.Classes.TStrings.Add, System.SysUtils.SameText/2</para>
-/// <para>Touches: file system</para>
+/// <para>Calls: DRagLint.FieldRepo.LookupLayer.CheckOptions, DRagLint.FieldRepo.LookupLayer.IsOrmImpl, DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.PlanFile, DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps, DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupServerUnit, System.Classes.TStrings.Add</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.CheckOptions"/>
+/// <seealso cref="DRagLint.FieldRepo.LookupLayer.IsOrmImpl"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.PlanFile"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Client.Orm3LookupClientUnit"/>
-/// <seealso cref="DRagLint.FieldRepo.LookupLayerOrm3Server.Orm3LookupOwnerSteps"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptions;
@@ -148,7 +149,6 @@ function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProb
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Calls: DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit, DRagLint.FieldRepo.LookupLayer.LookupWireLine, DRagLint.FieldRepo.LookupLayer.PlanFile</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupLayerInterfaceUnit"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.LookupWireLine"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupLayer.PlanFile"/>

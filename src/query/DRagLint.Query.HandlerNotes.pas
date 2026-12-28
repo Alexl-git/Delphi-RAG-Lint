@@ -61,14 +61,14 @@ type
     /// whole-store sweep.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.HandlerNotes.THandlerNotes.NoteFromLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.LoadFromFile/2, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetANSI</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Query.HandlerNotes.THandlerNotes.NoteFromLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetANSI</para>
     /// <para>Returns: ''; NoteFromLines(Lines, Cls.StartLine, Cls.EndLine, ASym.Name)</para>
     /// <para>Catches: Exception (swallowed)</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <seealso cref="DRagLint.Query.HandlerNotes.THandlerNotes.NoteFromLines"/>
     /// <seealso cref="System.Classes.TStringList.Create"/>
-    /// <seealso cref="System.Classes.TStrings.LoadFromFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NoteFor(const AStore: ISymbolStore; const ASym: TSymbol): string;

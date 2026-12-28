@@ -74,7 +74,7 @@ type
     /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
     /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: FSrc</para>
     /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
@@ -105,7 +105,7 @@ type
     /// <returns><!-- drag-lint:auto -->string -- Observed: LowerCase(Squeezed(N)).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectTypeDecls (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, System.SysUtils.LowerCase/1</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.Squeezed"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
@@ -120,7 +120,7 @@ type
     /// (N.NodeType = 'identifier').</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals (DRagLint.V156.MEMA.Support.pas) (+4 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
@@ -138,7 +138,7 @@ type
     /// FirstIdent(N.NamedChild(I)); Default(TTSNode).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: Default, DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Recursive</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.IsIdent"/>
@@ -154,7 +154,7 @@ type
     /// <returns><!-- drag-lint:auto type -->Boolean</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember (DRagLint.V156.MEMA.Support.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyAlias (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop (DRagLint.V156.MEMA.Support.pas) (+2 more)</para>
     /// <para>Calls: TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Directives: static</para>
     /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
@@ -238,9 +238,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.KindOf (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName</para>
+    /// <para>Calls: DRagLint.Lint.InReach.NamedInReach</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
+    /// <seealso cref="DRagLint.Lint.InReach.NamedInReach"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ArgsOfCall"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AssignTarget"/>
@@ -256,13 +256,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ElementMayLeak (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshClassCreate (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V156.MEMA.Support.TMemaRun.StoreKind, Pos, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
-    /// <para>Reads: FTypeDecls, FKindCache, FStore, FLib</para>
+    /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.V156.MEMA.Support.TMemaRun.StoreKind, Pos, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LastDelimiter, System.SysUtils.LowerCase/1</para>
+    /// <para>Reads: FTypeDecls, FKindCache, FStore, FFile, FLib</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.StoreKind"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="System.SysUtils.LastDelimiter"/>
-    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function KindOf(const ATypeName: string): TMemaTypeKind;
@@ -379,7 +379,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas)</para>
+    /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop (DRagLint.V156.MEMA.Support.pas), DRagLint.V156.MEMA.Support.TMemaRun.FreshItem (DRagLint.V156.MEMA.Support.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Reads: FName, FAliases   Writes: FChanged</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
@@ -467,14 +467,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.WalkUses (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.AddAlias, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue, DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent, DRagLint.V156.MEMA.Support.TMemaRun.IsIdent, DRagLint.V156.MEMA.Support.TMemaRun.NodeStr, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, System.StrUtils.MatchStr, System.SysUtils.LowerCase/1, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 28 lines (full implementation)</para>
-    /// <para>Writes: FAssigns, FEscaped</para>
-    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.AddAlias"/>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 21 lines (full implementation)</para>
+    /// <para>Writes: FAssigns</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyMember"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyValue"/>
-    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FirstIdent"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClassifyContainer(const N: TTSNode);
@@ -506,14 +506,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyContainer (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CallArgs, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.FreshItem, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 34 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CallArgs, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop, DRagLint.V156.MEMA.Support.TMemaRun.FreshItem, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, DRagLint.V156.MEMA.Support.TMemaRun.Squeezed, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Complexity: 23 (cyclomatic, outer body), 43 lines (full implementation)</para>
     /// <para>Reads: FHasAdd   Writes: FHasAdd, FFirstAdd, FItemText, FEscaped</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CallArgs"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyLoop"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.FreshItem"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.LowerText"/>
-    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClassifyMember(const ADot: TTSNode);
@@ -541,12 +541,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.WalkUses (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem, DRagLint.V156.MEMA.Support.TMemaRun.LowerText, DRagLint.V156.MEMA.Support.TMemaRun.SameNode, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.ClassifyItem"/>
+    /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.LowerText"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.SameNode"/>
     /// <seealso cref="System.StrUtils.MatchStr"/>
     /// <seealso cref="TreeSitter.TTSNodeHelper.ChildByField"/>
-    /// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClassifyAlias(const N: TTSNode);
@@ -586,13 +586,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V156.MEMA.Support.TMemaRun.Visit (DRagLint.V156.MEMA.Support.pas)</para>
-    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates, DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals, DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator</para>
+    /// <para>Calls: DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates, DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals, DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext</para>
     /// <para>Reads: FLocals   Writes: FRoutine</para>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CollectCandidates"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.CollectLocals"/>
     /// <seealso cref="DRagLint.V156.MEMA.Support.TMemaRun.JudgeCandidate"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckRoutine(const ADef: TTSNode);

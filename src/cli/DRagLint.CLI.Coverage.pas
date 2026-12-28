@@ -70,8 +70,8 @@ type
   /// <summary>A parsed coverage report.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.Coverage.pas) ?, DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas) ?, DRagLint.CLI.Coverage.LoadCoverageSidecar (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.ParseCoverageReport (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.SaveCoverageSidecar (DRagLint.CLI.Coverage.pas) ? (+6 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.Risk, DRagLint.CLI.Coverage, DRagLint.CLI.TeamExport, DRagLint.Explorer.Overlay</para>
+  /// <para>Used by: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas) ?, DRagLint.CLI.Coverage.LoadCoverageSidecar (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.MergeReports (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Coverage.ParseCoverageReport (DRagLint.CLI.Coverage.pas), DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.Risk, DRagLint.Charts.TestShow, DRagLint.CLI.Coverage, DRagLint.CLI.CoverageVerb, DRagLint.CLI.PrReport, DRagLint.CLI.TeamExport, DRagLint.Explorer.Overlay, DRagLint.Report.RepairOrder</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCoverageData = record
@@ -135,13 +135,14 @@ type
 /// which no line ran is imported, with a warning (stderr, or the JSON field "warning").
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, ParamStr, System.SysUtils.FileExists, Writeln</para>
-/// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); Usage('report not found: ' + Opts.FilePath); Execute(Opts)</para>
+/// <para>Calls: DRagLint.CLI.Coverage.Execute, DRagLint.CLI.Coverage.ParseArgs, DRagLint.CLI.Coverage.Usage, DRagLint.Core.CliError.WriteUnknownOption, DRagLint.Core.CmdArgs.ParamCount, DRagLint.Core.CmdArgs.ParamStr, System.SysUtils.FileExists, Writeln</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Err); CExitOk; Usage('give --in &lt;report.xml&gt;'); Usage('give --db &lt;file.sqlite&gt;'); if Missing &lt;&gt; '' then Usage('report not found: ' + Missing)</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 35 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.Execute"/>
 /// <seealso cref="DRagLint.CLI.Coverage.ParseArgs"/>
 /// <seealso cref="DRagLint.CLI.Coverage.Usage"/>
-/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
-/// <seealso cref="DRagLint.Core.CliError.WriteCliError"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteUnknownOption"/>
+/// <seealso cref="DRagLint.Core.CmdArgs.ParamCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCoverageVerb: Integer;
@@ -159,16 +160,15 @@ function CoverageSidecarPath(const pDbPath: string): string;
 /// <exception cref="EJSONParseException"><!-- drag-lint:auto exc -->via System.JSON.TJSONValue.ParseJSONValue</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.TeamExport.BundleCoverage (DRagLint.CLI.TeamExport.pas), DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.Charts.TestShow.RoutineCoverageText (DRagLint.Charts.TestShow.pas), DRagLint.CLI.CoverageVerb.Gather (DRagLint.CLI.CoverageVerb.pas), DRagLint.CLI.PrReport.MeasureNewCoverage (DRagLint.CLI.PrReport.pas), DRagLint.CLI.TeamExport.BundleCoverage (DRagLint.CLI.TeamExport.pas) (+2 more)</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.CoverageSidecarPath, DRagLint.CLI.Coverage.ReadSidecarLines, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pData (out)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Coverage.CoverageSidecarPath"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="DRagLint.CLI.Coverage.ReadSidecarLines"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
-/// <seealso cref="System.JSON.TJSONObject.GetValue"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): Boolean;
@@ -183,7 +183,7 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 /// several records match one routine (the instances of a generic), the routine keeps the record with the largest
 /// covered share: at least that many of its lines ran.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.Risk.Emit (DRagLint.Charts.Q.Risk.pas), DRagLint.CLI.Coverage.Execute (DRagLint.CLI.Coverage.pas), DRagLint.CLI.CoverageVerb.RoutineItems (DRagLint.CLI.CoverageVerb.pas), DRagLint.Explorer.Overlay.AddCoverage (DRagLint.Explorer.Overlay.pas), DRagLint.Report.RepairOrder.TRepairOrderBuilder.LoadTests (DRagLint.Report.RepairOrder.pas)</para>
 /// <para>Calls: Default, DRagLint.CLI.Coverage.BaseKey, DRagLint.CLI.Coverage.FilesNotIn, DRagLint.CLI.Coverage.NamelessReason, DRagLint.CLI.Coverage.TakeRecord, DRagLint.CLI.Coverage.TCoverageMatcher.Candidates, DRagLint.CLI.Coverage.TCoverageMatcher.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.Format/2</para>
 /// <para>Returns: Default(TCoverageMatch)</para>
 /// <seealso cref="DRagLint.CLI.Coverage.BaseKey"/>

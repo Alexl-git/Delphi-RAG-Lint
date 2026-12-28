@@ -25,7 +25,7 @@ type
   /// TableTools "Update Fields Info" on a filled one (repo refresh-schema).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.RunSchemaSeed (DRagLint.FieldRepo.SchemaSeed.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.CLI.RepoImportFields.PlanOnRepo (DRagLint.CLI.RepoImportFields.pas), DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges/4 (DRagLint.FieldRepo.SchemaSeed.pas), DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges/5 (DRagLint.FieldRepo.SchemaSeed.pas) (+3 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSchemaSeedMode = (ssmSeed, ssmRefresh);
@@ -166,14 +166,11 @@ procedure FreeSchemaSources(var pSources: TSchemaSources);
 /// otherwise none of them is (NULL stays "not captured"). A DDL source never plans OWNER_NAME.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan, System.Generics.Collections.TList.ToArray, System.SysUtils.Exception.Create/1</para>
-/// <para>Returns: Run.Plan</para>
-/// <para>Mutates: pWarnings (out)</para>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Plan"/>
-/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+/// <para>Calls: Default, DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges/5</para>
+/// <para>Returns: PlanSchemaChanges(pRepo, pModel, pMode, Default(TModuleFieldHints), pWarnings)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.PlanSchemaChanges"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
@@ -228,8 +225,8 @@ function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; p
   /// <summary>What ApplySchemaChanges did.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.CLI.RepoSchema.PrintApplied (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.SchemaSeed</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.SchemaSeed.pas) ?, DRagLint.CLI.RepoImportFields.PlanOnRepo (DRagLint.CLI.RepoImportFields.pas) ?, DRagLint.CLI.RepoSchema.PrintApplied (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas) ?, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply (DRagLint.FieldRepo.SchemaSeed.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoImportFields, DRagLint.CLI.RepoSchema, DRagLint.FieldRepo.SchemaSeed</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
 type
@@ -260,13 +257,11 @@ type
 /// otherwise clears it (a warning names how many fact changes were left out).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoSchema.SyncOnRepo (DRagLint.CLI.RepoSchema.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Schema.RepoIsEmpty, DRagLint.FieldRepo.SchemaSeed.RequireV2, DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply, DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel, System.SysUtils.Exception.Create/1</para>
-/// <para>Returns: Run.Apply(pChosen, pStampUtc)</para>
-/// <seealso cref="DRagLint.FieldRepo.Schema.RepoIsEmpty"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.RequireV2"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.Apply"/>
-/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.TSeedRun.CreateForModel"/>
-/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <para>Calls: Default, DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges/6</para>
+/// <para>Returns: ApplySchemaChanges(pRepo, pModel, pMode, Default(TModuleFieldHints), pChosen, pStampUtc)</para>
+/// <para>Overload 1 of 2</para>
+/// <para>Directives: overload</para>
+/// <seealso cref="DRagLint.FieldRepo.SchemaSeed.ApplySchemaChanges"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;

@@ -15,8 +15,8 @@ type
   /// <summary>Raised when a DFM cannot be read (missing file, no object in it).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.DfmRead.DfmTextBytes (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <para>Used by: DRagLint.FieldRepo.DfmRead.DfmTextBytes (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmRead.LoadRows (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.Execute (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.OpenForm (DRagLint.FieldRepo.DfmWritePlan.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.EventWrites, DRagLint.Lint.LookupSourceFiltered, DRagLint.Report.FormSource, DRagLint.V300.VisualRun, DRagLint.Visual.Merge, DRagLint.Visual.Model</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EDfmReadError = class(Exception);
@@ -24,8 +24,8 @@ type
   /// <summary>A name and its text value.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmRead.pas), DRagLint.CLI.RepoDfm.NoTableJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.DfmRead.AddPair (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmRead.StatedPairs (DRagLint.FieldRepo.DfmRead.pas) (+34 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadLinks, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.AddColumn.pas), DRagLint.CLI.RepoDfm.NoTableJson (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoDfm.PrintText (DRagLint.CLI.RepoDfm.pas), DRagLint.FieldRepo.AddColumn.Pair (DRagLint.FieldRepo.AddColumn.pas), DRagLint.FieldRepo.AddColumn.StatedValue (DRagLint.FieldRepo.AddColumn.pas) (+56 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoDfm, DRagLint.FieldRepo.AddColumn, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadLinks, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.OrmReadBack</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrPair = record
@@ -38,8 +38,8 @@ type
   /// <summary>One persistent field.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.DfmRead.ReadField (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.NamedField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ColumnOf (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.Index.RepoCopy.ResolveField (DRagLint.Index.RepoCopy.pas) (+51 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Index.RepoCopy, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <para>Used by: DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.DfmRead.ReadField (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadPlan.NamedField (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.ColumnOf (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.Index.RepoCopy.ResolveField (DRagLint.Index.RepoCopy.pas) (+62 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.AddColumn, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Index.RepoCopy, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrField = record
@@ -82,8 +82,8 @@ type
   /// <summary>One dataset component.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.DfmRead.ReadDataset (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Find (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LookupTarget (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.CodeSqlDoubt (DRagLint.FieldRepo.LookupSource.pas) (+53 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Index.RepoCopy, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <para>Used by: DRagLint.FieldRepo.DfmRead.ReadDataset (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Find (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LookupTarget (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.CodeSqlDoubt (DRagLint.FieldRepo.LookupSource.pas) (+60 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadDerived, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Index.RepoCopy, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrDataset = record
@@ -175,8 +175,8 @@ type
   /// <summary>One DFM.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmRead.pas) ?, DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.DfmRead.LoadDfmForm (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.LoadForm (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas) ? (+43 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmRead.pas) ?, DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas) ?, DRagLint.FieldRepo.DfmRead.LoadDfmForm (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.LoadForm (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.Lint.LookupSourceFiltered.CollectForm (DRagLint.Lint.LookupSourceFiltered.pas) ? (+49 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoLookup, DRagLint.FieldRepo.DfmRead, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.Lint.LookupSourceFiltered</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrForm = record
@@ -206,7 +206,7 @@ type
 /// <remarks>
 /// Read only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.DfmSource (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.Trace (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Form (DRagLint.FieldRepo.DfmReadPlan.pas) (+8 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.CLI.RepoLookup.FormLookups (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.DfmSource (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.Trace (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Form (DRagLint.FieldRepo.DfmReadPlan.pas) (+10 more)</para>
 /// <para>Calls: Default, DRagLint.FieldRepo.DfmRead.AddPair, DRagLint.FieldRepo.DfmRead.IsView, DRagLint.FieldRepo.DfmRead.LoadRows, DRagLint.FieldRepo.DfmRead.ReadDataset, DRagLint.FieldRepo.DfmRead.ReadView, DRagLint.FieldRepo.DfmRead.TDfmRows.Prop, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TDfmrForm)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.AddPair"/>
@@ -224,7 +224,7 @@ function LoadDfmForm(const pFile: string): TDfmrForm;
 /// <exception cref="EDfmReadError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmRead.DfmTextBytes: neither a text nor a binary DFM: %s; via DRagLint.FieldRepo.DfmRead.DfmTextBytes: the DFM does not exist: %s; via DRagLint.FieldRepo.DfmRead.DfmTextBytes: unreadable binary DFM %s: %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ListRoots (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupLocal.RootNameOrEmpty (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ListRoots (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventSync.TEventSync.MapDatasets (DRagLint.FieldRepo.EventSync.pas), DRagLint.FieldRepo.LookupLocal.RootNameOrEmpty (DRagLint.FieldRepo.LookupLocal.pas), DRagLint.FieldRepo.LookupSource.ModuleCandidates (DRagLint.FieldRepo.LookupSource.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmRead.DfmTextBytes, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Split/2, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: ''; VParts[1]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.DfmTextBytes"/>
@@ -243,7 +243,7 @@ function DfmRootName(const pFile: string): string;
 /// <remarks>
 /// 1.56 GCR-2: the one list; the index (DRagLint.Index.RepoCopy) asks here.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmRead.ReadDataset (DRagLint.FieldRepo.DfmRead.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmRead.ReadDataset (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.EventUiUse.TFrFormCode.IsUiComponent (DRagLint.FieldRepo.EventUiUse.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
 /// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(pClass, DATASET_CLASSES)</para>
 /// <seealso cref="System.StrUtils.MatchText"/>
@@ -258,7 +258,7 @@ function IsDatasetClass(const pClass: string): Boolean;
 /// known dataset class.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmRead.IsFieldObject (DRagLint.FieldRepo.DfmRead.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmRead.IsFieldObject (DRagLint.FieldRepo.DfmRead.pas), DRagLint.FieldRepo.EventUiUse.TFrFormCode.IsUiComponent (DRagLint.FieldRepo.EventUiUse.pas), DRagLint.Index.RepoCopy.TRepoCopyRun.ReadDataset (DRagLint.Index.RepoCopy.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmRead.FindFieldClass, System.StrUtils.EndsText</para>
 /// <para>Returns: EndsText(FIELD_SUFFIX, pClass) and (pOwnerIsDataset or FindFieldClass(pClass, VInfo))</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.FindFieldClass"/>

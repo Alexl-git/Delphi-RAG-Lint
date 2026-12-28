@@ -15,8 +15,8 @@ type
   /// <summary>The flags of one `extract-interface` run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create (DRagLint.Refactor.ExtractInterface.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.ExtractInterface</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.CLI.OtherVerbs.DoExtractInterface (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas) ?, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create (DRagLint.Refactor.ExtractInterface.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs, DRagLint.Refactor.ExtractInterface</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExtractInterfaceOptions = record
@@ -97,10 +97,10 @@ type
 /// Refused: own-unit-exists, own-unit-package, own-unit-project-shape, own-unit-no-uses-place. Exit 2: a name that is
 /// not a (dotted) identifier, OwnUnit with --retype-consumer. Classes in different units are allowed with OwnUnit.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.GateMessageReport, DRagLint.Refactor.ExtractInterface.PrintJson, DRagLint.Refactor.ExtractInterface.PrintText, DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Run, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, ReportVerbError, System.SysUtils.Format/2, Writeln</para>
-/// <para>Returns: Fail(CVerb + ' --retype-consumer is a step of its own: extract (and reparent) first, re-index, then retype'); CExitOk; CExitRefused; if Gate.RollbackFailed then CExitError</para>
-/// <para>Complexity: 17 (cyclomatic, outer body), 48 lines (full implementation)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoExtractInterface (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.Refactor.CompileGate.GateMessageReport, DRagLint.Refactor.ExtractInterface.PrintJson, DRagLint.Refactor.ExtractInterface.PrintText, DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Run, DRagLint.Refactor.ExtractInterface.Units.IsUnitName, DRagLint.Refactor.Preview.EmitNoProjectPreview, DRagLint.Refactor.Preview.EmitPreview (+13 more)</para>
+/// <para>Returns: Fail(Format('%s --own-unit %s is not a unit name (an identifier, or dotted identifiers)', [CVerb, pOpts.OwnUnit])); Fail(CVerb + ' --retype-consumer is a step of its own: extract (and reparent) first, re-index, then retype'); Fail(CVerb + ' --retype-consumer retypes one parameter to one class''s interface: it takes neither several classes nor --own-unit'); CExitOk; EmitPreview(P); CExitRefused</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 84 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.GateMessageReport"/>
 /// <seealso cref="DRagLint.Refactor.ExtractInterface.PrintJson"/>
 /// <seealso cref="DRagLint.Refactor.ExtractInterface.PrintText"/>

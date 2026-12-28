@@ -350,8 +350,8 @@ type
   /// <summary>One draglint:// link of a chart, as the viewer's recentre and the host see it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Viewer.pas) ?, DRagLint.Charts.Viewer.ResolveViewerNodes (DRagLint.Charts.Viewer.pas) ?, DRagLint.Charts.Viewer.SvgLinkNodes (DRagLint.Charts.Viewer.pas), DRagLint.Charts.Viewer.ViewerNodesJson (DRagLint.Charts.Viewer.pas) ?</para>
-  /// <para>Used in units: DRagLint.Charts.Viewer</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Facts.pas) ?, declaration (DRagLint.Charts.Viewer.pas) ?, DRagLint.Charts.Ask.WriteFacts (DRagLint.Charts.Ask.pas) ?, DRagLint.Charts.Facts.KindOf (DRagLint.Charts.Facts.pas) ?, DRagLint.Charts.Viewer.SvgLinkNodes (DRagLint.Charts.Viewer.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Ask, DRagLint.Charts.Facts, DRagLint.Charts.Viewer</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TViewerNode = record
@@ -376,7 +376,7 @@ type
 /// The count equals the page's draglint link count (the viewer pairs nodes[i] with the
 /// i-th link).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
 /// <para>Calls: Default, System.SysUtils.IntToStr/1, System.SysUtils.StrToIntDef</para>
 /// <seealso cref="System.SysUtils.IntToStr"/>
 /// <seealso cref="System.SysUtils.StrToIntDef"/>
@@ -412,7 +412,7 @@ function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string; 
 /// nothing keeps QName '' and has no recentre. Raises what the store raises for an unreadable
 /// index; the caller decides.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
 /// <para>Calls: DRagLint.Charts.Viewer.KindList, DRagLint.Charts.Viewer.RecentreQuestion, DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.SysUtils.Format/2</para>
 /// <seealso cref="DRagLint.Charts.Viewer.KindList"/>
 /// <seealso cref="DRagLint.Charts.Viewer.RecentreQuestion"/>
@@ -430,7 +430,7 @@ procedure ResolveViewerNodes(var pNodes: TArray<TViewerNode>; const pDb, pQuesti
 /// <returns>'[]' for no nodes; '&lt;' is written as \u003c so the text can sit in a script element.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Ask.AskChartQuestion (DRagLint.Charts.Ask.pas)</para>
+/// <para>Called from: DRagLint.Charts.Ask.DrawAnswer (DRagLint.Charts.Ask.pas)</para>
 /// <para>Calls: DRagLint.Charts.Question.PsJsonString, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: '[]'; SB.ToString.Replace('&lt;', '\u003c')</para>
 /// <seealso cref="DRagLint.Charts.Question.PsJsonString"/>

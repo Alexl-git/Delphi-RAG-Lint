@@ -122,7 +122,7 @@ type
 /// Cost: one FindSymbolsByFile and one GetReferencesFromFile per unit of the group, plus
 /// O(n * (n + m)) acyclicity tests over the group's n units and m edges.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas), DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup (DRagLint.Report.CycleHubSurface.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas), DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas), DRagLint.Report.CycleHubSurface.THubSurfacePlanner.PlanGroup (DRagLint.Report.CycleHubSurface.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHub.TGroupFacts.Analyse, DRagLint.Report.CycleHub.TGroupFacts.Create</para>
 /// <para>Returns: Facts.Analyse</para>
 /// <seealso cref="DRagLint.Report.CycleHub.TGroupFacts.Analyse"/>
@@ -137,7 +137,7 @@ function AnalyseCycleHubs(const pStore: ISymbolStore; const pGroup: TArray<strin
 /// <returns>Lines indented to sit under the group line; "hubs: none ..." when there is no hub.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas), DRagLint.Report.CycleHubSurface.HubSurfaceGroupLines (DRagLint.Report.CycleHubSurface.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHub.SideText, DRagLint.Report.CycleHub.SurfaceText, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="DRagLint.Report.CycleHub.SideText"/>
@@ -154,7 +154,7 @@ function CycleHubLines(const pReport: TCycleHubReport): TArray<string>;
 /// <param name="pGroup">The group's JSON object; gains the two pairs.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoCycles (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas)</para>
 /// <para>Calls: DRagLint.Report.CycleHub.HubToJson, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2</para>
 /// <seealso cref="DRagLint.Report.CycleHub.HubToJson"/>
 /// <seealso cref="System.JSON.TJSONArray.AddElement"/>

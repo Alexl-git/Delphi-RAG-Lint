@@ -55,11 +55,12 @@ type
   /// level deep) All $(BDS) and similar macros are expanded.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Coverage.pas), [drag-lint]declaration (DRagLint.Index.DbSelect.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas) ?, [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas),
-  /// [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas) ?, [drag-lint]DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UnitNotInDprLibraryRoots (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas) ?,
-  /// [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas) ?, [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas) ?, [drag-lint]DRagLint.Index.DbSelect.TDbSelect.Resolve (DRagLint.Index.DbSelect.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas) ?, [drag-lint]DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable.EnsureDcuStems (DRagLint.Lint.ProjectChecks.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas),
-  /// [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver (DRagLint.Project.TargetStudio.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRootsOf (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
-  /// <para>Used in units: Config.IndexesFrame, Config.SettingsFrame, [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Index.Coverage, [drag-lint]DRagLint.Index.DbSelect, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Lint.ProjectChecks, [drag-lint]DRagLint.Lint.SharedScope, [dclDragLintWizard]DragLint.Plugin.OptionsFrames, [drag-lint]DRagLint.Project.TargetStudio, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Index.Coverage.pas), [drag-lint]declaration (DRagLint.Index.DbSelect.pas), [drag-lint]declaration (DRagLint.Index.Plan.pas), [drag-lint]declaration (DRagLint.Project.TargetStudio.pas) ?, [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.LibrarySectionRoots (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.ProjectRunPeers (DRagLint.CLI.IndexRun.pas),
+  /// [drag-lint]DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.LoadManifestNameToDb (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoLibraryDrift (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestClosure (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestCoverage (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestDbSelect (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.MissingDbBuildCommand (DRagLint.CLI.OtherVerbs.pas),
+  /// [drag-lint]DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.QueryVerbs.UsagesDbForFile (DRagLint.CLI.QueryVerbs.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.CLI.Support.ResolveLibraryDbs (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.CLI.Support.UnitNotInDprLibraryRoots (DRagLint.CLI.Support.pas) ?, [drag-lint]DRagLint.CLI.UsesVerbs.DoCycles.OpenPlanLibrary (DRagLint.CLI.UsesVerbs.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas) ?, [drag-lint]DRagLint.Index.DbSelect.TDbSelect.Resolve (DRagLint.Index.DbSelect.pas), [drag-lint]DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas) ?,
+  /// [drag-lint]DRagLint.Index.ProjectGroup.ResolveProjectGroup (DRagLint.Index.ProjectGroup.pas), [drag-lint]DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable.EnsureDcuStems (DRagLint.Lint.ProjectChecks.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver (DRagLint.Project.TargetStudio.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas),
+  /// [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRootsOf (DRagLint.Refactor.MultiProjectRename.pas) ?</para>
+  /// <para>Used in units: Config.IndexesFrame, Config.SettingsFrame, [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.ConsumerDbs, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.MigrateDbs, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.QueryVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.CLI.UsesVerbs, [drag-lint]DRagLint.CLI.Wiring, [drag-lint]DRagLint.Doc.Batch, [drag-lint]DRagLint.Index.Coverage, [drag-lint]DRagLint.Index.DbSelect, [drag-lint]DRagLint.Index.Plan, [drag-lint]DRagLint.Index.ProjectGroup, [drag-lint]DRagLint.Lint.ProjectChecks, [drag-lint]DRagLint.Lint.SharedScope, [dclDragLintWizard]DragLint.Plugin.OptionsFrames, [drag-lint]DRagLint.Project.TargetStudio, [drag-lint]DRagLint.Query.UsageScope, [drag-lint]DRagLint.Refactor.MultiProjectRename</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectResolver = class
@@ -136,14 +137,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDProj (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadDprUsesPaths (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
+      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Trim/0</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ExpandMacros"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
       /// <seealso cref="System.Generics.Collections.TList.Add"/>
       /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+      /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddFolderIfReal(AList: TList<string>; const APath: string);
@@ -154,7 +155,6 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.ReadDProj (DRagLint.Project.Resolver.pas), DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3 (DRagLint.Project.Resolver.pas)</para>
       /// <para>Calls: DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.ExpandMacros, DRagLint.Project.Resolver.WarnSkippedPathEntry, System.SysUtils.TStringHelper.DeQuotedString/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.Trim/0</para>
-      /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUsablePathText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ExpandMacros"/>
@@ -224,12 +224,11 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8</para>
-      /// <para>Touches: file system</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList, System.SysUtils.Format/2</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
       /// <seealso cref="System.SysUtils.Format"/>
-      /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
@@ -239,13 +238,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders (DRagLint.Project.Resolver.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, Pos, System.StrUtils.PosEx</para>
+      /// <para>Calls: Copy, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Project.Resolver.IsUsablePathText, DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal, Pos, System.StrUtils.PosEx</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
       /// <seealso cref="DRagLint.Project.Resolver.IsUsablePathText"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="System.StrUtils.PosEx"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
-      /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ReadDprUsesPaths(const ADprPath  : string; AList: TList<string>);
@@ -273,9 +272,9 @@ type
     public
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.DoCycles.OpenPlanLibrary (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestCoverage (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestDbSelect (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoUnwith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas),
-      /// [drag-lint]DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.MissingDbBuildCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.CreateForStudio (DRagLint.Project.Resolver.pas),
-      /// [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), [drag-lint]DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.LibrarySectionRoots (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.IndexRun.ProjectRunPeers (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoUnwith (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.LoadManifestNameToDb (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.MigrateDbs.DoMigrateDbs (DRagLint.CLI.MigrateDbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoLibraryDrift (DRagLint.CLI.OtherVerbs.pas),
+      /// [drag-lint]DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestCoverage (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestDbSelect (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.MissingDbBuildCommand (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.QueryVerbs.UsagesDbForFile (DRagLint.CLI.QueryVerbs.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.CLI.Support.ResolveLibraryDbs (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.CLI.UsesVerbs.DoCycles.OpenPlanLibrary (DRagLint.CLI.UsesVerbs.pas), [drag-lint]DRagLint.CLI.Wiring.DoImpactAllProjects (DRagLint.CLI.Wiring.pas), [drag-lint]DRagLint.Index.ProjectGroup.ResolveProjectGroup (DRagLint.Index.ProjectGroup.pas),
+      /// [drag-lint]DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.CreateForStudio (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Query.UsageScope.UsageScopeDbs (DRagLint.Query.UsageScope.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.FindRenameOwners (DRagLint.Refactor.MultiProjectRename.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
       /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.BdsRegistryFixturePath, DRagLint.Project.Resolver.IBdsRegistry.RootDir, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.Trim</para>
       /// <para>constructor</para>
       /// <para>Writes: FStudio, FBDS, FCurrentPlatform, FEnvVars, FEnvVarsLoaded</para>
@@ -357,7 +356,7 @@ type
     /// it put a Source dir 102 positions ahead of its DCU dir and made dcc
     /// rebuild Spring4D from source on every invocation.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas)</para>
     /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.CollectProjectFolders"/>
@@ -411,7 +410,7 @@ type
       /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
+      /// <para>Called from: [drag-lint]DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [dclDragLintWizard]DragLint.Plugin.OptionsFrames.TDLIndexerOptionsFrame.PopulateLibPaths (DragLint.Plugin.OptionsFrames.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.MembershipLibraryRoots (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.MultiProjectRename.LibraryRoots (DRagLint.Refactor.MultiProjectRename.pas)</para>
       /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms"/>
@@ -428,10 +427,9 @@ type
       /// <returns>Array of platform names (e.g. Win32, Win64, Android64).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas)</para>
       /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms</para>
       /// <para>Returns: EnumLibraryPlatforms; ['Win32', 'Win64']</para>
-      /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.EnumLibraryPlatforms"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddFolderIfReal"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.AddSemicolonList"/>
@@ -447,7 +445,7 @@ type
       /// <returns>Deduplicated array of existing absolute folder paths.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable.EnsureDcuStems (DRagLint.Lint.ProjectChecks.pas)</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoLibraryDrift (DRagLint.CLI.OtherVerbs.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUsedUnitResolvable.EnsureDcuStems (DRagLint.Lint.ProjectChecks.pas)</para>
       /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/2, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Returns: List.ToArray</para>
       /// <para>Pure</para>
@@ -465,7 +463,7 @@ type
       /// folders -- everything else on its path has no other index to live in.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail (DRagLint.Project.Resolver.pas)</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoSelfTestClosure (DRagLint.CLI.OtherVerbs.pas), DRagLint.Project.Resolver.TProjectResolver.ClosureSearchTail (DRagLint.Project.Resolver.pas)</para>
       /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.StrUtils.ContainsText, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio, FBDS</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUnderAnyRoot"/>
@@ -484,7 +482,7 @@ type
       /// For reconcile-project, unit-not-in-dpr, unit-not-in-library, autodoc
       /// and rename: a unit `index` added from the library path is not a project gap.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInDprLibraryRoots (DRagLint.CLI.pas), DRagLint.CLI.UnitNotInLibraryFindings (DRagLint.CLI.pas), DRagLint.Doc.Batch.TDocBatch.DocumentProject (DRagLint.Doc.Batch.pas) (+1 more)</para>
+      /// <para>Called from: DRagLint.CLI.FontReport.ProjectFiles (DRagLint.CLI.FontReport.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.BuildProjectFileScope (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.UnitNotInLibraryFindings (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Support.UnitNotInDprLibraryRoots (DRagLint.CLI.Support.pas) (+2 more)</para>
       /// <para>Calls: DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Project.Resolver.TProjectResolver.ResolveLibraryPaths, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio</para>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.Create"/>
@@ -501,14 +499,14 @@ type
       /// DB. On another, its Search Path minus ClosureLibraryRoots, in path order.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+      /// <para>Called from: DRagLint.CLI.IndexRun.BuildPlanItemInScope (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.DoIndex (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.IndexRun.ProjectSectionFiles (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoSelfTestClosure (DRagLint.CLI.OtherVerbs.pas)</para>
+      /// <para>Calls: DRagLint.Project.Resolver.IsUnderAnyRoot, DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots, DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths/3, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
       /// <para>Reads: FStudio</para>
       /// <seealso cref="DRagLint.Project.Resolver.IsUnderAnyRoot"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ClosureLibraryRoots"/>
       /// <seealso cref="DRagLint.Project.Resolver.TProjectResolver.ReadLibraryPaths"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-      /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ClosureSearchTail(const APlatform: string): TArray<string>;

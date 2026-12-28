@@ -56,8 +56,8 @@ type
   /// unused-unit-in-uses uses; a same-named class member elsewhere credits nothing. Not thread-safe; the store must
   /// outlive the auditor, which does not own it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ProjectRules</para>
+  /// <para>Used by: DRagLint.CLI.UsesVerbs.DoUsesAudit (DRagLint.CLI.UsesVerbs.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.UsesVerbs, DRagLint.Lint.ProjectRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsesAuditor = class
@@ -87,7 +87,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Reads: FCredited, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
@@ -112,7 +112,7 @@ type
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: Us.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsOfRef (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Reads: FNameCache, FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
@@ -155,7 +155,7 @@ type
     /// <returns>True when the reference credits ASym's unit.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsOfRef (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit, DRagLint.Lint.UsesAudit.TUsesAuditor.SymbolById</para>
     /// <para>Returns: (Par.Id = ASym.ParentId) and Par.IsHelper</para>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
@@ -172,12 +172,12 @@ type
     /// <param name="AStore">An open store; must not be nil.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0</para>
+    /// <para>Called from: DRagLint.CLI.UsesVerbs.DoUsesAudit (DRagLint.CLI.UsesVerbs.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitFileIds, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0</para>
     /// <para>constructor</para>
     /// <para>Reads: FStore, FIndexedUnits   Writes: FStore, FIndexedUnits, FNameCache, FCredited, FSyms, FSymFiles</para>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitFileIds"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -191,8 +191,8 @@ type
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Audit"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.Create"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.CreditsItsUnit"/>
+    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.EditedSinceIndexed"/>
     /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.IsExportOfItsUnit"/>
-    /// <seealso cref="DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -201,7 +201,7 @@ type
     /// <returns>The stem, '' for an empty path.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.Create (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.TryFindFile (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining (DRagLint.Lint.UsesAudit.pas)</para>
+    /// <para>Called from: DRagLint.Lint.UsesAudit.TUsesAuditor.Audit (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.Create (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.TryFindFile (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsDefining (DRagLint.Lint.UsesAudit.pas), DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsOfRef (DRagLint.Lint.UsesAudit.pas)</para>
     /// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.LowerCase/1, System.SysUtils.StringReplace</para>
     /// <para>Returns: LowerCase(ChangeFileExt(ExtractFileName(StringReplace(APath, '/', '\', [rfReplaceAll])), ''))</para>
     /// <seealso cref="System.SysUtils.ChangeFileExt"/>
@@ -218,7 +218,7 @@ type
     /// <returns>True when the stem is indexed.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.UsesVerbs.DoUsesAudit (DRagLint.CLI.UsesVerbs.pas)</para>
     /// <para>Calls: DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FIndexedUnits.TryGetValue(StemOf(APath), AFileId)</para>
     /// <para>Reads: FIndexedUnits</para>
@@ -237,15 +237,15 @@ type
     /// it was indexed.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoUsesAudit (DRagLint.CLI.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix, DRagLint.Lint.UsesAudit.TUsesAuditor.StemOf, DRagLint.Lint.UsesAudit.TUsesAuditor.UnitsCredited (+11 more)</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 74 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.UsesVerbs.DoUsesAudit (DRagLint.CLI.UsesVerbs.pas), DRagLint.Lint.ProjectRules.CollectUsesMovableToImplementation (DRagLint.Lint.ProjectRules.pas)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.CanReadSource, DRagLint.Core.Encoding.TSourceFile.LoadLines, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Core.Model.TUnitUse.FromInclude, DRagLint.Core.Model.TUnitUse.HostCol, DRagLint.Core.Model.TUnitUse.HostLine, DRagLint.Core.Model.TUnitUse.IncludeSuffix (+13 more)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 77 lines (full implementation)</para>
     /// <para>Reads: FStore, FIndexedUnits</para>
+    /// <seealso cref="DRagLint.Core.Encoding.CanReadSource"/>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.LoadLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
-    /// <seealso cref="DRagLint.Core.Model.TUnitUse.FromInclude"/>
-    /// <seealso cref="DRagLint.Core.Model.TUnitUse.HostCol"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Audit(AFileId: Int64; const AFallbackPath: string): TArray<TUsesAuditRow>;

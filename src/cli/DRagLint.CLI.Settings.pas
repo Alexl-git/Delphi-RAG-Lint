@@ -40,7 +40,7 @@ function RunSettingsVerb(const pSub, pProject, pDb, pInFile: string; pJson: Bool
 /// <returns>The store, or nil when pAnchor is '' or a settings file is malformed (one stderr warning line naming the file); the caller frees it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.Project.Settings.TProjectSettings.Create, Writeln</para>
 /// <para>Returns: nil; TProjectSettings.Create(pAnchor)</para>
 /// <para>Catches: ESettingsError (swallowed)</para>

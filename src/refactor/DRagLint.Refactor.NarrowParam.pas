@@ -20,8 +20,8 @@ type
   /// <summary>The flags of one `narrow-param` run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), [drag-lint]DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.NarrowParam.PlanNarrowParams (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.ParamTooWide, DRagLint.Refactor.NarrowParam</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.CLI.OtherVerbs.DoNarrowParam (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Lint.ParamTooWide.CollectParamTooWide (DRagLint.Lint.ParamTooWide.pas), [drag-lint]DRagLint.Refactor.NarrowParam.BuildNarrowEdits (DRagLint.Refactor.NarrowParam.pas), [drag-lint]DRagLint.Refactor.NarrowParam.PlanNarrowParams (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.RunNarrowParam (DRagLint.Refactor.NarrowParam.pas) ?, [drag-lint]DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (DRagLint.Refactor.NarrowParam.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Lint.ParamTooWide, [drag-lint]DRagLint.Refactor.NarrowParam</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TNarrowParamOptions = record
@@ -168,17 +168,17 @@ function PlanNarrowParams(const pStore: ISymbolStore; const pLibraries: TArray<I
 /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->via DRagLint.Refactor.CompileGate.ApplyGated: nothing staged for %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoNarrowParam (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.NarrowParam.BuildGateFiles, DRagLint.Refactor.NarrowParam.PrintBoundText, DRagLint.Refactor.NarrowParam.PrintPlanText, DRagLint.Refactor.NarrowParam.RunNarrowParam.SayError, DRagLint.Refactor.NarrowParam.SiteToJson, DRagLint.Refactor.NarrowParam.TNarrowPlanner.Create (+16 more)</para>
-/// <para>Returns: CExitOk; CExitError; CExitRefused; if Gate.RollbackFailed then CExitError</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 151 lines (full implementation)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoNarrowParam (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.NarrowParam.BuildGateFiles, DRagLint.Refactor.NarrowParam.PrintBoundText, DRagLint.Refactor.NarrowParam.PrintPlanText, DRagLint.Refactor.NarrowParam.RunNarrowParam.SayError, DRagLint.Refactor.NarrowParam.SiteToJson (+22 more)</para>
+/// <para>Returns: CExitOk; CExitError; CExitRefused; EmitPreview(P); if Gate.RollbackFailed then CExitError</para>
+/// <para>Complexity: 35 (cyclomatic, outer body), 168 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.BuildGateFiles"/>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.PrintBoundText"/>
-/// <seealso cref="DRagLint.Refactor.NarrowParam.PrintPlanText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunNarrowParam(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;
@@ -222,17 +222,17 @@ type
 /// changed under the run. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Fix.V152.PTW.FixParamTooWide (DRagLint.Fix.V152.PTW.pas)</para>
-/// <para>Calls: Default, DRagLint.Refactor.CompileGate.AddToUses, DRagLint.Refactor.CompileGate.SectionNameOf, DRagLint.Refactor.NarrowParam.PlanNarrowParams, DRagLint.Refactor.NarrowParam.ReplaceLinesEdit, DRagLint.Refactor.NarrowParam.RetypeHeaders, DRagLint.Refactor.NarrowParam.RoutineAt, DRagLint.Report.CyclePlan.DecodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStringList.Create/0 (+9 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Refactor.CompileGate.AddToUses, DRagLint.Refactor.CompileGate.SectionNameOf, DRagLint.Refactor.NarrowParam.PlanNarrowParams, DRagLint.Refactor.NarrowParam.ReplaceLinesEdit, DRagLint.Refactor.NarrowParam.RetypeHeaders, DRagLint.Refactor.NarrowParam.RoutineAt, DRagLint.Report.CyclePlan.DecodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection (+10 more)</para>
 /// <para>Returns: False; pEdits &lt;&gt; nil</para>
 /// <para>Complexity: 30 (cyclomatic, outer body), 108 lines (full implementation)</para>
 /// <para>Catches: EInOutError (swallowed)</para>
 /// <para>Mutates: pEdits (out), pFixed (out), pWhy (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.AddToUses"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.SectionNameOf"/>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.PlanNarrowParams"/>
 /// <seealso cref="DRagLint.Refactor.NarrowParam.ReplaceLinesEdit"/>
-/// <seealso cref="DRagLint.Refactor.NarrowParam.RetypeHeaders"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildNarrowEdits(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>; const pFilePath: string;

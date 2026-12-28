@@ -36,8 +36,8 @@ type
   /// <para>Not thread-safe: call only from inside TLspFeature.Handle, which runs
   /// on the server's message loop.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Incoming (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.NodesToJson (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Outgoing (DRagLint.LSP.Feature.CallHierarchy.pas) (+51 more)</para>
-  /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InactiveRegions, DRagLint.LSP.Feature.InlayHint (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Incoming (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.NodesToJson (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallHierarchy.Outgoing (DRagLint.LSP.Feature.CallHierarchy.pas) (+55 more)</para>
+  /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CallView, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InactiveRegions (+8 more)</para>
   /// <para>Implemented by: TLspCaptureContext, TLspServerContextAdapter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -79,7 +79,7 @@ type
     /// file's cached index, whatever was hovered before.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Feature.ImplDecl.AddDescendantMethods (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.LSP.Feature.InactiveRegions.TLspInactiveRegionsFeature.Handle (DRagLint.LSP.Feature.InactiveRegions.pas), DRagLint.LSP.Feature.Ping.TPingFeature.Handle (DRagLint.LSP.Feature.Ping.pas), DRagLint.LSP.Feature.TypeDefinition.UniqueType (DRagLint.LSP.Feature.TypeDefinition.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.LSP.Feature.ImplDecl.AddDescendantMethods (DRagLint.LSP.Feature.ImplDecl.pas), DRagLint.LSP.Feature.InactiveRegions.TLspInactiveRegionsFeature.Handle (DRagLint.LSP.Feature.InactiveRegions.pas), DRagLint.LSP.Feature.Ping.TPingFeature.Handle (DRagLint.LSP.Feature.Ping.pas), DRagLint.LSP.Feature.TypeDefinition.UniqueType (DRagLint.LSP.Feature.TypeDefinition.pas), DRagLint.LSP.HierarchyUtil.FindItemSymbol (DRagLint.LSP.HierarchyUtil.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Definition"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt"/>
@@ -95,7 +95,7 @@ type
     /// <returns>The store list, in lookup order.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle (DRagLint.LSP.Feature.DocumentSymbol.pas), DRagLint.LSP.Feature.ExecuteCommand.ShowCallers (DRagLint.LSP.Feature.ExecuteCommand.pas), DRagLint.LSP.Feature.InactiveRegions.TLspInactiveRegionsFeature.Handle (DRagLint.LSP.Feature.InactiveRegions.pas), DRagLint.LSP.Feature.InlayHint.TLspInlayHintFeature.Handle (DRagLint.LSP.Feature.InlayHint.pas), DRagLint.LSP.Feature.Rename.HandleRename (DRagLint.LSP.Feature.Rename.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.LSP.Feature.CallView.ProjectStores (DRagLint.LSP.Feature.CallView.pas), DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle (DRagLint.LSP.Feature.DocumentSymbol.pas), DRagLint.LSP.Feature.ExecuteCommand.ShowCallers (DRagLint.LSP.Feature.ExecuteCommand.pas), DRagLint.LSP.Feature.InactiveRegions.TLspInactiveRegionsFeature.Handle (DRagLint.LSP.Feature.InactiveRegions.pas), DRagLint.LSP.Feature.InlayHint.TLspInlayHintFeature.Handle (DRagLint.LSP.Feature.InlayHint.pas) (+5 more)</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Definition"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt"/>
@@ -113,7 +113,7 @@ type
     /// <returns>The identifier text; '' when the cursor is not on one.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Feature.Rename.BuildWorkspaceEdit (DRagLint.LSP.Feature.Rename.pas), DRagLint.LSP.Feature.Rename.HandlePrepare (DRagLint.LSP.Feature.Rename.pas)</para>
+    /// <para>Called from: DRagLint.LSP.Feature.CallView.ViewResult (DRagLint.LSP.Feature.CallView.pas), DRagLint.LSP.Feature.Rename.BuildWorkspaceEdit (DRagLint.LSP.Feature.Rename.pas), DRagLint.LSP.Feature.Rename.HandlePrepare (DRagLint.LSP.Feature.Rename.pas)</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Definition"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt"/>
@@ -242,7 +242,7 @@ type
     /// nil sends result null.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle (DRagLint.LSP.Feature.DocumentHighlight.pas), DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle (DRagLint.LSP.Feature.DocumentSymbol.pas), DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Handle (DRagLint.LSP.Feature.ExecuteCommand.pas) (+10 more)</para>
+    /// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallView.TLspCallViewFeature.Handle (DRagLint.LSP.Feature.CallView.pas), DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle (DRagLint.LSP.Feature.DocumentHighlight.pas), DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle (DRagLint.LSP.Feature.DocumentSymbol.pas) (+11 more)</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Definition"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionFactsAt"/>
@@ -301,8 +301,8 @@ type
   /// table; a feature cannot shadow one. Two features claiming one method:
   /// the first registered keeps it.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), declaration (DRagLint.LSP.Feature.CodeLens.pas), declaration (DRagLint.LSP.Feature.DocumentHighlight.pas), declaration (DRagLint.LSP.Feature.DocumentSymbol.pas) (+15 more)</para>
-  /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InactiveRegions, DRagLint.LSP.Feature.InlayHint (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Context.pas), declaration (DRagLint.LSP.Feature.CallHierarchy.pas), declaration (DRagLint.LSP.Feature.CallView.pas), declaration (DRagLint.LSP.Feature.CodeLens.pas), declaration (DRagLint.LSP.Feature.DocumentHighlight.pas) (+16 more)</para>
+  /// <para>Used in units: DRagLint.LSP.Context, DRagLint.LSP.Feature.CallHierarchy, DRagLint.LSP.Feature.CallView, DRagLint.LSP.Feature.CodeLens, DRagLint.LSP.Feature.DocumentHighlight, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.ExecuteCommand, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.ImplDecl, DRagLint.LSP.Feature.InactiveRegions (+7 more)</para>
   /// <para>Directives: abstract</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -327,7 +327,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
-    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Methods, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Methods, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Methods, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Methods, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Methods, DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.Methods (+9 more)</para>
+    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Methods, DRagLint.LSP.Feature.CallView.TLspCallViewFeature.Methods, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Methods, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Methods, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Methods, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Methods (+10 more)</para>
     /// <para>abstract</para>
     /// <para>virtual</para>
     /// <para>Directives: virtual; abstract</para>
@@ -344,7 +344,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleInitialize (DRagLint.LSP.Server.pas)</para>
-    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.AddCapabilities, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.AddCapabilities, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.AddCapabilities, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.AddCapabilities, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.AddCapabilities, DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.AddCapabilities (+9 more)</para>
+    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.AddCapabilities, DRagLint.LSP.Feature.CallView.TLspCallViewFeature.AddCapabilities, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.AddCapabilities, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.AddCapabilities, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.AddCapabilities, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.AddCapabilities (+10 more)</para>
     /// <para>abstract</para>
     /// <para>virtual</para>
     /// <para>Directives: virtual; abstract</para>
@@ -363,7 +363,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeFeatureResult (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Handle, DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.Handle (+9 more)</para>
+    /// <para>Overridden by: DRagLint.LSP.Feature.CallHierarchy.TLspCallHierarchyFeature.Handle, DRagLint.LSP.Feature.CallView.TLspCallViewFeature.Handle, DRagLint.LSP.Feature.CodeLens.TLspCodeLensFeature.Handle, DRagLint.LSP.Feature.DocumentHighlight.TLspDocumentHighlightFeature.Handle, DRagLint.LSP.Feature.DocumentSymbol.TLspDocumentSymbolFeature.Handle, DRagLint.LSP.Feature.ExecuteCommand.TLspExecuteCommandFeature.Handle (+10 more)</para>
     /// <para>abstract</para>
     /// <para>virtual</para>
     /// <para>Directives: virtual; abstract</para>
@@ -383,7 +383,7 @@ type
 /// <param name="AClass">The class; registering the same class twice is a no-op.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.initialization (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CodeLens.initialization (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Feature.DocumentHighlight.initialization (DRagLint.LSP.Feature.DocumentHighlight.pas), DRagLint.LSP.Feature.DocumentSymbol.initialization (DRagLint.LSP.Feature.DocumentSymbol.pas), DRagLint.LSP.Feature.ExecuteCommand.initialization (DRagLint.LSP.Feature.ExecuteCommand.pas) (+9 more)</para>
+/// <para>Called from: DRagLint.LSP.Feature.CallHierarchy.initialization (DRagLint.LSP.Feature.CallHierarchy.pas), DRagLint.LSP.Feature.CallView.initialization (DRagLint.LSP.Feature.CallView.pas), DRagLint.LSP.Feature.CodeLens.initialization (DRagLint.LSP.Feature.CodeLens.pas), DRagLint.LSP.Feature.DocumentHighlight.initialization (DRagLint.LSP.Feature.DocumentHighlight.pas), DRagLint.LSP.Feature.DocumentSymbol.initialization (DRagLint.LSP.Feature.DocumentSymbol.pas) (+10 more)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RegisterLspFeature(AClass: TLspFeatureClass);

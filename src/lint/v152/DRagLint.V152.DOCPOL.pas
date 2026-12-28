@@ -49,9 +49,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.IsGeneratedUnit, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
-    /// <para>Returns: nil; Findings.ToArray</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 54 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V152.DOCPOL.IsDocKind, DRagLint.V152.DOCPOL.IsGeneratedUnit, DRagLint.V152.DOCPOL.MakeFinding, DRagLint.V152.DOCPOL.Support.IsPlaceholderSummary, DRagLint.V152.DOCPOL.Support.SummaryOpensWithDeclaration, DRagLint.V270.DocCref.CheckDocCref, System.Generics.Collections.TList.Add (+6 more)</para>
+    /// <para>Complexity: 13 (cyclomatic, outer body), 55 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>

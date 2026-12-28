@@ -37,15 +37,15 @@ function IsRepoSchemaSub(const pSub: string): Boolean;
 /// (ColumnChangeLines); with --json on stderr, like the warnings.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.DispatchRepo (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: DRagLint.CLI.RepoSchema.CommandLineFlag, DRagLint.CLI.RepoSchema.CommandLineValue, DRagLint.CLI.RepoSchema.ReadModel, DRagLint.CLI.RepoSchema.ScrubSecrets, DRagLint.CLI.RepoSchema.SyncOnRepo, Writeln</para>
-/// <para>Returns: EXIT_FAIL; SyncOnRepo(pSub, pPath, VModel, (CommandLineFlag('--apply') or (VSelect &lt;&gt; '')) and not CommandLineFlag('--dry-run'), pJson, VSelect, VWarnings); EXIT_BAD_SELECT</para>
+/// <para>Calls: DRagLint.CLI.RepoSchema.CommandLineFlag, DRagLint.CLI.RepoSchema.CommandLineValue, DRagLint.CLI.RepoSchema.CommandLineValues, DRagLint.CLI.RepoSchema.ReadModel, DRagLint.CLI.RepoSchema.ScrubSecrets, DRagLint.CLI.RepoSchema.SyncOnRepo, Writeln</para>
+/// <para>Returns: EXIT_FAIL; SyncOnRepo(pSub, pPath, VModel, (CommandLineFlag('--apply') or (VSelect &lt;&gt; '')) and not CommandLineFlag('--dry-run'), pJson, VSelect, VExtras); EXIT_BAD_SELECT</para>
 /// <para>Catches: EFrChangeSetError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoSchema.CommandLineFlag"/>
 /// <seealso cref="DRagLint.CLI.RepoSchema.CommandLineValue"/>
+/// <seealso cref="DRagLint.CLI.RepoSchema.CommandLineValues"/>
 /// <seealso cref="DRagLint.CLI.RepoSchema.ReadModel"/>
 /// <seealso cref="DRagLint.CLI.RepoSchema.ScrubSecrets"/>
-/// <seealso cref="DRagLint.CLI.RepoSchema.SyncOnRepo"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoSchemaVerb(const pSub, pPath, pConnection: string; pJson: Boolean): Integer;

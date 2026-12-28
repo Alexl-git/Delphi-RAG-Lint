@@ -90,7 +90,6 @@ interface
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Classes
   , System.Generics.Collections
   , DRagLint.Core.Model
@@ -103,8 +102,8 @@ type
   /// tree-sitter AST only; no symbol-store or DB is required.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDeadCodeChecker = class
@@ -202,15 +201,15 @@ type
     /// Thread-safe if the parse cache is thread-safe for the caller's pattern;
     /// the checker itself has no shared mutable state.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AnsiChar, ArgsHaveNoEncoding, Byte, CallReceiverField, CharInSet, CheckBooleanFlagParam, CheckUnusedParams, ClassifyRefs, ClassImplementsInterface, ClassIsDfmStreamed (+120 more)</para>
-    /// <para>Returns: nil; Deduped.ToArray</para>
-    /// <para>Complexity: 21 (cyclomatic, outer body), 3458 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: AfterDot, AKeep, ArgsHaveNoEncoding, Asks, AtomicIncrement, BareInReach, BranchText, Byte, CallOnlyReads, CallReceiverField (+193 more)</para>
+    /// <para>Returns: False; StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1])); (AClass = '') or Walk(PF.Tree.RootNode); (OpKind &lt;&gt; 'kXor') and Flat(N); ((Reader.Descends(Cls, 'TStrings') = tdYes) or (Reader.Descends(Cls, 'TStringList') = tdYes)); Cur.IsNull and (not Routine.IsNull) and UsesIn(Routine, False)</para>
+    /// <para>Complexity: 45 (cyclomatic, outer body), 4498 lines (full implementation)</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.AddLongLineFindings"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckPublicWritableFields"/>
     /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CheckReferencedNeverSet"/>
-    /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CollectAddrTaken"/>
-    /// <seealso cref="DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check.CollectAddrTakenFromDeadBranches"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; AMinCaseBranches: Integer = 2;
@@ -231,6 +230,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
   , System.RegularExpressions, DRagLint.Core.NameRegEx
@@ -3130,7 +3130,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@d1d9, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- REVIEWED 2026-12-27 R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands; REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@c1e4, deep-nesting@e3c6, cyclomatic-complexity@92d8, cognitive-complexity@ee88 -- R4: now method-too-long 661, cyclomatic-complexity 269, cognitive-complexity 457, more branches of the same kind, the reason stands v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); PREC28-B: re-read after the change; each new branch is one more documented exemption, the reasoning above still holds
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -4786,7 +4786,7 @@ var
     FieldMaps : TArray<TDictionary<string, Boolean>>   ;
     ReadMaps  : TArray<TDictionary<string, Integer>>   ;
     WriteMaps : TArray<TDictionary<string, Integer>>   ;
-    I, J      : Integer                                ;
+    I      : Integer                                ;
     CI        : TClassInfo                             ;
     FI        : TFieldInfo                             ;
     ReadCnt   : Integer                                ;
@@ -4810,8 +4810,8 @@ var
           FieldMaps[I]:= TDictionary<string, Boolean>.Create;
           ReadMaps[I] := TDictionary<string, Integer>.Create;
           WriteMaps[I]:= TDictionary<string, Integer>.Create;
-          for J:= 0 to CI.Fields.Count - 1 do
-            FieldMaps[I].AddOrSetValue(CI.Fields[J].NameLower, True);
+          for var Item in CI.Fields do
+            FieldMaps[I].AddOrSetValue(Item.NameLower, True);
         end;
 
         { Walk all defProc nodes, classify refs for each class. }

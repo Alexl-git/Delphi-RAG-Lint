@@ -122,7 +122,7 @@ begin
   try
     Writeln(ErrOutput, AText);
     Flush(ErrOutput);
-  except // dl:ok try-except-swallowed@a280 -- REVIEWED 2026-12-26 W3-6: stderr is the only place this unit could report to, and it is what failed; the limit still ends the run
+  except // stderr is the only place this unit could report to, and it is what failed; the limit still ends the run
     on E: EInOutError do FMute:= True; { nobody reads stderr }
   end;
 end;

@@ -99,14 +99,14 @@ type
 /// raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.ReadSettings (DRagLint.CLI.RepoLookup.pas), DRagLint.Lint.LookupSourceFiltered.CollectLookupSourceFiltered (DRagLint.Lint.LookupSourceFiltered.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ParseLookupSettings, DRagLint.FieldRepo.LookupTier.Warn, System.SysUtils.TEncoding.GetUTF8</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.FieldRepo.LookupTier.DefaultLookupSettings, DRagLint.FieldRepo.LookupTier.ParseLookupSettings, DRagLint.FieldRepo.LookupTier.Warn</para>
 /// <para>Returns: DefaultLookupSettings; ParseLookupSettings(Text)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.DefaultLookupSettings"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.ParseLookupSettings"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTier.Warn"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;

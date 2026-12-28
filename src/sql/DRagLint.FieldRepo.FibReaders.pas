@@ -131,12 +131,12 @@ function GroupFibReaders(const pHits: TArray<TStringLitMatch>; pIncludeMentions:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoFib.RunRepoFibVerb (DRagLint.CLI.RepoFib.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.FibReaders.ClassWords, DRagLint.FieldRepo.FibReaders.CountWith, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.TrimRight/0</para>
+/// <para>Calls: DRagLint.FieldRepo.FibReaders.ClassWords, DRagLint.FieldRepo.FibReaders.CountWith, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.TrimRight/0</para>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.ClassWords"/>
 /// <seealso cref="DRagLint.FieldRepo.FibReaders.CountWith"/>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <seealso cref="System.SysUtils.IntToStr"/>
-/// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FibReadersLines(const pReaders: TArray<TFibReader>; pCapped: Boolean): TArray<string>;
