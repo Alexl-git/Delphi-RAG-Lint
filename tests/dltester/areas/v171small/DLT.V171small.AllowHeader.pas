@@ -60,7 +60,7 @@ end;
 end.
 ''';
 
-  RULE_FOR = 'index-loop-to-for-in'; { reports the line of the or }
+  RULE_FOR = 'magic-literal'; { the 42 of the "for" line }
 
 procedure TDLV171AllowHeaderTest.SetupFixture;
 begin

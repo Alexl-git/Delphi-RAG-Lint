@@ -106,7 +106,7 @@ end;
 procedure TDLTV169AllowFixNonUsesTest.ConsecutiveStatementMarkerKept;
 begin
   var F: string:= Prepare('nuB',
-    '  for I := 1 to 3 do' + sLineBreak +
+    '  for I := 0 to High(AItems) do' + sLineBreak +
     '  begin' + sLineBreak +
     '    Str := Str + AItems[0];' + sLineBreak +
     '    Str := Str + AItems[1]; // @OK@ concat-in-loop@0001 -- REVIEWED x: second' + sLineBreak +

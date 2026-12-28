@@ -54,7 +54,7 @@ begin
   TT2a1.PutLines(Pas, ['unit uTwo;', '', 'interface', '', 'procedure P(const A: array of string; out O: string);', '',
     'implementation', '', 'procedure P(const A: array of string; out O: string);', 'var', '  I: Integer;',
     '  S: string;', 'begin', '  S := '''';', '  for I := 0 to High(A) do',
-    '    S := S + A[I]; Beep; // dl:ok concat-in-loop@0000 -- reason one // dl:ok magic-literal@0000 -- reason two',
+    '    begin S := S + A[I]; Beep; end; // dl:ok concat-in-loop@0000 -- reason one // dl:ok magic-literal@0000 -- reason two',
     '  O := S; // dl:ok concat-in-loop@0000 -- solo reason', 'end;', '', 'end.']);
   TDLEngine.Run(['allow', Pas, '--fix-line', '16', '--fix-rule', 'concat-in-loop', '--apply'], FWork);
   FStep1:= TT2a1.GetLines(Pas)[15];

@@ -983,14 +983,14 @@ end;
   the unit itself or a calling unit uses is refused. }
 procedure TOverloadPlanner.CheckNamesakes(const pSites: TArray<TCoSite>);
 begin
-  if (FTarget.ParentId <> 0) or FDecl.HasOverload or FImpl.HasOverload then Exit;
+  if not MatchText(FTarget.ParentKind, ['', 'unit']) or FDecl.HasOverload or FImpl.HasOverload then Exit;
   var Conns: TArray<TFDConnection>:= [FConn];
   if FLibConn <> nil then Conns:= Conns + [FLibConn];
   var Homes: TArray<string>:= nil;
   for var Conn: TFDConnection in Conns do
   begin
-    var Q:= OpenCsQuery(Conn, 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.name = :a COLLATE NOCASE ' +
-      'AND s.parent_id IS NULL AND s.kind IN (''function'', ''procedure'') ORDER BY f.path', [FName]);
+    var Q:= OpenCsQuery(Conn, 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.file_id JOIN symbols p ON p.id = s.parent_id WHERE s.name = :a COLLATE NOCASE ' +
+      'AND p.kind = ''unit'' AND s.kind IN (''function'', ''procedure'') ORDER BY f.path', [FName]);
     try
       while not Q.Eof do
       begin
