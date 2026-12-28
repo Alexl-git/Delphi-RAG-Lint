@@ -275,9 +275,9 @@ implementation
 uses
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.CLI.ConsumerDbs, DRagLint.CLI.ScaffoldUsed, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
-  System.IOUtils, System.NetEncoding, System.StrUtils, System.DateUtils, System.Generics.Collections,
+  System.IOUtils, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.Diagnostics, System.SyncObjs, System.Math, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param,
-  FireDAC.DApt, TreeSitter, DRagLint.Core.Interfaces, DRagLint.Convert.PropTree, DRagLint.Convert.PropCache,
+  FireDAC.DApt, DRagLint.Core.Interfaces, DRagLint.Convert.PropTree, DRagLint.Convert.PropCache,
   DRagLint.Convert.CastLib, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.DfmReemit, DRagLint.Convert.Apply;
 
 /// <summary>The tree-expansion depth of proptree / convert-scaffold:

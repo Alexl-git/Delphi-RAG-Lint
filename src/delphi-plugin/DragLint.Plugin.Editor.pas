@@ -951,12 +951,12 @@ begin
     E.Line    := 1;
     E.Col     := 1;
 
-    if (Diags.Items[i] is not TJSONObject) then
+    if (Diags[i] is not TJSONObject) then
     begin
       Entries[i]:= E;
       Continue;
     end;
-    DiagObj:= Diags.Items[i] as TJSONObject;
+    DiagObj:= Diags[i] as TJSONObject;
 
     DiagObj.TryGetValue<string>('message', E.Msg );
     if not DiagObj.TryGetValue<string>('code', E.Rule) then
@@ -1748,8 +1748,8 @@ begin
     SetLength(Raw, 0);
     for i:= 0 to JArr.Count - 1 do
     begin
-      if (JArr.Items[i] is not TJSONObject) then Continue;
-      JItem:= JArr.Items[i] as TJSONObject;
+      if (JArr[i] is not TJSONObject) then Continue;
+      JItem:= JArr[i] as TJSONObject;
       Info.FilePath:= JItem.GetValue<string> ('file_path' , '');
       Info.Line    := JItem.GetValue<Integer>('start_line', 0 );
       Ctx:= JItem.GetValue<string>('context', '');
@@ -1796,9 +1796,9 @@ begin
       try
         var RArr: TJSONArray:= RJV as TJSONArray;
         for i:= 0 to RArr.Count - 1 do
-          if RArr.Items[i] is TJSONObject then
+          if RArr[i] is TJSONObject then
           begin
-            var RO: TJSONObject:= RArr.Items[i] as TJSONObject;
+            var RO: TJSONObject:= RArr[i] as TJSONObject;
             var RRow: TDLCallerRow;
             { Q-RESOLVED-PATH (D1): path is the full path the editor can open; file is the bare name (older engines). }
             RRow.FilePath   := RO.GetValue<string> ('path'        , RO.GetValue<string>('file', ''));
@@ -2124,9 +2124,9 @@ begin
       Param.Modifier:= '';
       Param.Name    := '';
       Param.TypeText:= '';
-      if JParams.Items[i] is TJSONObject then
+      if JParams[i] is TJSONObject then
       begin
-        PItem:= JParams.Items[i] as TJSONObject;
+        PItem:= JParams[i] as TJSONObject;
         Param.Modifier:= PItem.GetValue<string>('modifier', '');
         Param.Name    := PItem.GetValue<string>('name'    , '');
         Param.TypeText:= PItem.GetValue<string>('type'    , '');
@@ -2142,8 +2142,8 @@ begin
     SetLength(AModel.Returns, JReturns.Count);
     for i:= 0 to JReturns.Count - 1 do
     begin
-      if JReturns.Items[i] is TJSONString then RetStr:= (JReturns.Items[i] as TJSONString).Value
-      else RetStr:= JReturns.Items[i].Value;
+      if JReturns[i] is TJSONString then RetStr:= (JReturns[i] as TJSONString).Value
+      else RetStr:= JReturns[i].Value;
       AModel.Returns[i]:= RetStr;
     end;
   end;
@@ -2156,7 +2156,7 @@ begin
   if JObj.TryGetValue<TJSONArray>('returns_lines', JReturnLines) then
     for i:= 0 to High(AModel.Returns) do
       if i < JReturnLines.Count then
-        AModel.ReturnLines[i]:= StrToIntDef(JReturnLines.Items[i].Value, 0);
+        AModel.ReturnLines[i]:= StrToIntDef(JReturnLines[i].Value, 0);
 
   { v(hover facts fix): the Phase-2 analysis fact lines (Complexity / Reads /
     Writes / SQL / Handles / Owns returned / Covered by) -- one string each,
@@ -2169,8 +2169,8 @@ begin
     SetLength(AModel.Facts, JFacts.Count);
     for i:= 0 to JFacts.Count - 1 do
     begin
-      if JFacts.Items[i] is TJSONString then AModel.Facts[i]:= (JFacts.Items[i] as TJSONString).Value
-      else AModel.Facts[i]:= JFacts.Items[i].Value;
+      if JFacts[i] is TJSONString then AModel.Facts[i]:= (JFacts[i] as TJSONString).Value
+      else AModel.Facts[i]:= JFacts[i].Value;
     end;
   end;
 
@@ -2184,7 +2184,7 @@ begin
     SetLength(AModel.DocLines, JDocLines.Count);
     for i:= 0 to JDocLines.Count - 1 do
     begin
-      AModel.DocLines[i]:= if JDocLines.Items[i] is TJSONString then (JDocLines.Items[i] as TJSONString).Value else JDocLines.Items[i].Value;
+      AModel.DocLines[i]:= if JDocLines[i] is TJSONString then (JDocLines[i] as TJSONString).Value else JDocLines[i].Value;
     end;
   end;
 
@@ -2357,9 +2357,9 @@ begin
 
     if RObj.TryGetValue<TJSONArray>('resolvedCallers', JArr) then
       for i:= 0 to JArr.Count - 1 do
-        if JArr.Items[i] is TJSONObject then
+        if JArr[i] is TJSONObject then
         begin
-          var RO: TJSONObject:= JArr.Items[i] as TJSONObject;
+          var RO: TJSONObject:= JArr[i] as TJSONObject;
           var RRow: TDLCallerRow;
           RRow.FilePath   := RO.GetValue<string> ('file'        , '');
           RRow.Line       := RO.GetValue<Integer>('line'        , 0 );
@@ -2375,9 +2375,9 @@ begin
 
     if RObj.TryGetValue<TJSONArray>('nameCallers', JArr) then
       for i:= 0 to JArr.Count - 1 do
-        if JArr.Items[i] is TJSONObject then
+        if JArr[i] is TJSONObject then
         begin
-          var NObj: TJSONObject:= JArr.Items[i] as TJSONObject;
+          var NObj: TJSONObject:= JArr[i] as TJSONObject;
           var NRow: TDLCallerRow;
           NRow.FilePath   := NObj.GetValue<string> ('file', '');
           NRow.Line       := NObj.GetValue<Integer>('line', 0 );
@@ -2886,9 +2886,9 @@ begin
           if RespObj.TryGetValue<TJSONArray>('signatures', SigsArr) and (SigsArr.Count > 0) then
           begin
             if ActiveSig >= SigsArr.Count then ActiveSig:= 0;
-            if SigsArr.Items[ActiveSig] is TJSONObject then
+            if SigsArr[ActiveSig] is TJSONObject then
             begin
-              SigObj:= SigsArr.Items[ActiveSig] as TJSONObject;
+              SigObj:= SigsArr[ActiveSig] as TJSONObject;
               SigObj.TryGetValue<string>('label', SigLabel);
               { Per-signature activeParameter overrides the top-level one }
               SigObj.TryGetValue<Integer>('activeParameter', ActiveParam);
@@ -3598,8 +3598,8 @@ begin
         JArr:= JV as TJSONArray;
         for K:= 0 to JArr.Count - 1 do
         begin
-          if (JArr.Items[K] is not TJSONObject) then Continue;
-          JItem:= JArr.Items[K] as TJSONObject;
+          if (JArr[K] is not TJSONObject) then Continue;
+          JItem:= JArr[K] as TJSONObject;
 
           FilePath:= '';
           JItem.TryGetValue<string>('file', FilePath);
@@ -4916,8 +4916,8 @@ begin
   if AParent = nil then Exit;
   for i:= 0 to AParent.Count - 1 do
   begin
-    if SameText(AParent.Items[i].Name, AName) then Exit(AParent.Items[i]);
-    Result:= FindMenuItemByName(AParent.Items[i], AName);
+    if SameText(AParent[i].Name, AName) then Exit(AParent[i]);
+    Result:= FindMenuItemByName(AParent[i], AName);
     if Result <> nil then Exit;
   end;
 end;
@@ -4934,8 +4934,8 @@ begin
   if AParent = nil then Exit;
   for i:= AParent.Count - 1 downto 0 do
   begin
-    C:= StringReplace(AParent.Items[i].Caption, '&', '', [rfReplaceAll]);
-    if SameText(Trim(C), ACaption) then AParent.Items[i].Free;
+    C:= StringReplace(AParent[i].Caption, '&', '', [rfReplaceAll]);
+    if SameText(Trim(C), ACaption) then AParent[i].Free;
   end;
 end;
 
@@ -4949,8 +4949,8 @@ begin
   if AParent = nil then Exit;
   for i:= 0 to AParent.Count - 1 do
   begin
-    C:= StringReplace(AParent.Items[i].Caption, '&', '', [rfReplaceAll]);
-    if SameText(Trim(C), ACaption) then Exit(AParent.Items[i]);
+    C:= StringReplace(AParent[i].Caption, '&', '', [rfReplaceAll]);
+    if SameText(Trim(C), ACaption) then Exit(AParent[i]);
   end;
 end;
 
@@ -5513,7 +5513,7 @@ begin
       Arr:= V as TJSONArray;
       if Arr.Count > 0 then
       begin
-        Obj:= Arr.Items[0] as TJSONObject;
+        Obj:= Arr[0] as TJSONObject;
         Obj.TryGetValue<string>('file', Result);
       end;
     end;
@@ -5834,8 +5834,8 @@ begin
             Indent:= StringOfChar(' ', ADepth * 2);
             for i:= 0 to AArr.Count - 1 do
             begin
-              if (AArr.Items[i] is not TJSONObject) then Continue;
-              NodeObj:= AArr.Items[i] as TJSONObject;
+              if (AArr[i] is not TJSONObject) then Continue;
+              NodeObj:= AArr[i] as TJSONObject;
               NodeQName:= NodeObj.GetValue<string> ('qname', '');
               NodeFile := NodeObj.GetValue<string> ('file' , '');
               NodeLine := NodeObj.GetValue<Integer>('line' , 0 );
@@ -6586,9 +6586,9 @@ begin
           begin
             Arr:= V as TJSONArray;
             for i:= 0 to Arr.Count - 1 do
-              if Arr.Items[i] is TJSONObject then
+              if Arr[i] is TJSONObject then
               begin
-                Obj:= Arr.Items[i] as TJSONObject;
+                Obj:= Arr[i] as TJSONObject;
                 U:= '';
                 if Obj.TryGetValue<string>('addUnit', U) and (Trim(U) <> '') then Units.Add(Trim(U));
               end;
@@ -6715,9 +6715,9 @@ begin
           Arr:= V as TJSONArray;
           { prefer the finding on the caret line }
           for i:= 0 to Arr.Count - 1 do
-            if Arr.Items[i] is TJSONObject then
+            if Arr[i] is TJSONObject then
             begin
-              Obj:= Arr.Items[i] as TJSONObject;
+              Obj:= Arr[i] as TJSONObject;
               AddUnit:= '';
               AnsLine:= -1;
               Obj.TryGetValue<string>('addUnit', AddUnit);
@@ -7051,14 +7051,14 @@ begin
           TStringHelper + TCharHelper + ...) -> let the user pick which. }
         if Arr.Count = 1 then
         begin
-          DLGotoLocation(Arr.Items[0] as TJSONObject);
+          DLGotoLocation(Arr[0] as TJSONObject);
           Exit;
         end;
 
         SetLength(Labels, Arr.Count);
         for i:= 0 to Arr.Count - 1 do
         begin
-          Loc:= Arr.Items[i] as TJSONObject;
+          Loc:= Arr[i] as TJSONObject;
           DefPath:= '';
           DefLn  := 1;
           Loc.TryGetValue<string>('uri', DefPath);
@@ -7074,7 +7074,7 @@ begin
             try
               var Chosen: Integer:= IdePickFromList('drag-lint: Go To Definition',
                 Format('%d definitions found -- choose one:', [Found.Count]), Labels);
-              if Chosen >= 0 then DLGotoLocation(Found.Items[Chosen] as TJSONObject);
+              if Chosen >= 0 then DLGotoLocation(Found[Chosen] as TJSONObject);
             finally
               Found.Free;
             end;

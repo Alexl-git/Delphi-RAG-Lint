@@ -408,7 +408,7 @@ const
 
     The cap is kept, and the INCOMPLETE note with it, because a cap that never
     fires is still the difference between a truncated answer and a silent one. }
-  DECL_SCAN_CAP = 2000000;
+  DECL_SCAN_CAP = 2_000_000;
 var
   Cands  : TArray<TSymbol>;
   Reader : TDeclTextReader;
@@ -535,7 +535,11 @@ begin
   begin
     var TagOk: Boolean:= False;
     for var T in ['summary', 'remarks', 'returns', 'param', 'exception', 'example', 'seealso', 'since', 'deprecated'] do
-      if SameText(T, AArgs.DocTag) then begin TagOk:= True; Break; end;
+      if SameText(T, AArgs.DocTag) then
+      begin
+        TagOk:= True;
+        Break;
+      end;
     if not TagOk then
     begin
       Writeln('ERROR: unknown --doc-tag "', AArgs.DocTag, '".');
@@ -545,7 +549,12 @@ begin
   end;
 
   if NoDbResolved(AArgs.DbPath, 'query-find') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Writeln('Run "drag-lint index <path>" first.');
+    Exit (2 );
+  end;
 
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
@@ -574,7 +583,11 @@ begin
 
   Syms:= KeepKindAndName(Syms, AArgs.Kind, AArgs.Name);
 
-  for S in Syms do begin FilePath:= Store.GetFilePath(S.FileId); Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine])); end;
+  for S in Syms do
+  begin
+    FilePath:= Store.GetFilePath(S.FileId);
+    Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine]));
+  end;
 
   Result:= if Length(Syms) = 0 then 1 else 0;
 end; // function
@@ -776,7 +789,9 @@ begin
       for J:= 0 to High(Hits) - 2 - i do
         if (Hits[J].Score < Hits[J + 1].Score) or ((Hits[J].Score = Hits[J + 1].Score) and (CompareText(Hits[J].UnitName, Hits[J + 1].UnitName) > 0)) then
         begin
-          H:= Hits[J]; Hits[J]:= Hits[J + 1]; Hits[J + 1]:= H;
+          H:= Hits[J];
+          Hits[J]:= Hits[J + 1];
+          Hits[J + 1]:= H;
         end;
 
     if AArgs.AsJson then
@@ -804,10 +819,10 @@ begin
     else
     begin
       Writeln(Format('"%s" is defined in %d unit(s):', [AArgs.Name, Length(Hits)]));
-      for i:= 0 to High(Hits) do Writeln(Format(
+      for var Item in Hits do Writeln(Format(
           '  %-28s [%s]%s%s%s  (%s:%d)', [
-            Hits[i].UnitName, Hits[i].Kinds, IfThen(Hits[i].AlreadyUsed, '  <already in uses>', ''), IfThen(Hits[i].IsLibrary, '  <library>', ''),
-            IfThen(not Hits[i].HasUsable, '  <impl-only: NOT usable via uses>', ''), Hits[i].SampleFile, Hits[i].SampleLine]));
+            Item.UnitName, Item.Kinds, IfThen(Item.AlreadyUsed, '  <already in uses>', ''), IfThen(Item.IsLibrary, '  <library>', ''),
+            IfThen(not Item.HasUsable, '  <impl-only: NOT usable via uses>', ''), Item.SampleFile, Item.SampleLine]));
       { suggest the top unit only if it is actually usable + not already used }
       if Hits[0].HasUsable and (not Hits[0].AlreadyUsed) then Writeln(Format('Suggestion: add "%s" to your uses clause.', [Hits[0].UnitName]));
     end; // else
@@ -1200,7 +1215,10 @@ var
 begin
   if not ExplicitDbsExist(AArgs, 'query unit-usage') then Exit(2);
   if AArgs.UnitName = '' then
-  begin ReportNotFound(AArgs, 'ERROR: query unit-usage requires --unit <UnitName>'); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: query unit-usage requires --unit <UnitName>');
+    Exit(2);
+  end;
   { --in is now OPTIONAL, and its absence is a DIFFERENT QUESTION rather than an
     error: with a file it asks "what does THIS file use of that unit", without
     one it asks "which files use that unit at all". S6 / gap G1 of DataCopy's
@@ -1208,7 +1226,10 @@ begin
   if AArgs.InFile = '' then Exit(DoQueryUnitUsageProjectWide(AArgs));
 
   if not TFile.Exists(AArgs.InFile) then
-  begin ReportNotFound(AArgs, 'ERROR: file not found: ' + AArgs.InFile); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: file not found: ' + AArgs.InFile);
+    Exit(2);
+  end;
 
   PathsToScan:= ResolveConsumerDbs(AArgs);
 
@@ -1332,7 +1353,7 @@ begin
     end;
     Result:= 0;
   finally
-    for I:= 0 to High(Tallies) do Tallies[I].Kinds.Free;
+    for var Item in Tallies do Item.Kinds.Free;
   end;
 end; // function
 
@@ -1377,7 +1398,10 @@ var
 begin
   if not ExplicitDbsExist(AArgs, 'query type-usage') then Exit(2);
   if AArgs.InFile = '' then
-  begin ReportNotFound(AArgs, 'ERROR: query type-usage requires --in <file.pas>'); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: query type-usage requires --in <file.pas>');
+    Exit(2);
+  end;
 
   { The list may come from --names or --names-file. A file is the practical form
     once the list is an RTL surface rather than three names on a command line,
@@ -1389,15 +1413,24 @@ begin
   if AArgs.NamesFile <> '' then
   begin
     if not TFile.Exists(AArgs.NamesFile) then
-    begin ReportNotFound(AArgs, 'ERROR: --names-file not found: ' + AArgs.NamesFile); Exit(2); end;
+    begin
+      ReportNotFound(AArgs, 'ERROR: --names-file not found: ' + AArgs.NamesFile);
+      Exit(2);
+    end;
     for var Ln: string in TSourceFile.ReadAllLines(AArgs.NamesFile) do
       if (Trim(Ln) <> '') and (not Trim(Ln).StartsWith('#')) then Wanted:= Wanted + [Trim(Ln)];
   end;
   if Length(Wanted) = 0 then
-  begin ReportNotFound(AArgs, 'ERROR: query type-usage requires --names A,B,C or --names-file <f>'); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: query type-usage requires --names A,B,C or --names-file <f>');
+    Exit(2);
+  end;
 
   if not TFile.Exists(AArgs.InFile) then
-  begin ReportNotFound(AArgs, 'ERROR: file not found: ' + AArgs.InFile); Exit(2); end;
+  begin
+    ReportNotFound(AArgs, 'ERROR: file not found: ' + AArgs.InFile);
+    Exit(2);
+  end;
 
   PathsToScan:= ResolveConsumerDbs(AArgs);
 
@@ -1498,7 +1531,7 @@ begin
     end;
     Result:= 0;
   finally
-    for I:= 0 to High(Tallies) do Tallies[I].Kinds.Free;
+    for var Item in Tallies do Item.Kinds.Free;
   end;
 end; // function
 
@@ -1635,7 +1668,11 @@ var
   EnclTag    : string                 ;
 begin
   if not ExplicitDbsExist(AArgs, 'query --text') then Exit(2);
-  if AArgs.TextQuery = '' then begin Writeln('ERROR: query --text requires a phrase'); Exit(2); end;
+  if AArgs.TextQuery = '' then
+  begin
+    Writeln('ERROR: query --text requires a phrase');
+    Exit(2);
+  end;
   if AArgs.TextSubstring then Mode:= 'substring'
   else if AArgs.TextAnyOrder then Mode:= 'anyorder'
   else Mode:= 'phrase';
@@ -1671,7 +1708,12 @@ begin
 
   PathsToScan:= ResolveConsumerDbs(AArgs);
   for DbPath in PathsToScan do
-    if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
+    if not TFile.Exists(DbPath) then
+    begin
+      Writeln('ERROR: database not found: ', DbPath);
+      Writeln('Run "drag-lint index <path>" first.');
+      Exit (2 );
+    end;
 
   { v156 TS-N: --place narrows the places; each match remembers the place of its database (path|line|col key, the near filter reorders). }
   var TextPlaces: TSearchPlaces;
@@ -2366,7 +2408,12 @@ begin
   // v0.45 Task 9: resolve DB list (explicit --db or manifest-driven).
   PathsToScan:= ResolveConsumerDbs(AArgs);
   for DbPath in PathsToScan do
-    if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
+    if not TFile.Exists(DbPath) then
+    begin
+      Writeln('ERROR: database not found: ', DbPath);
+      Writeln('Run "drag-lint index <path>" first.');
+      Exit (2 );
+    end;
   { 1.67 COND-READ: every loop below MERGES the stores' rows; a library row of a file a project index
     holds as a conditional copy is dropped (the copy answers). Empty set = unchanged answers. }
   var Shadow: ICopyShadow:= LoadShadow(PathsToScan);
@@ -2711,7 +2758,11 @@ begin
     Exit;
   end; // if
 
-  if AArgs.SubCommand = 'hints' then begin Result:= DoQueryHints(AArgs); Exit; end;
+  if AArgs.SubCommand = 'hints' then
+  begin
+    Result:= DoQueryHints(AArgs);
+    Exit;
+  end;
 
   if AArgs.SubCommand = 'regions' then  { 1.65 ORMQ165 (T13) }
   begin
@@ -2719,13 +2770,21 @@ begin
     Exit;
   end;
 
-  if AArgs.SubCommand = 'find' then begin Result:= DoQueryFind(AArgs); Exit; end;
+  if AArgs.SubCommand = 'find' then
+  begin
+    Result:= DoQueryFind(AArgs);
+    Exit;
+  end;
 
   // v11 (M1): transitive type ancestry. `--name T` lists T's resolved ancestor
   // closure; adding `--of A` reports whether T descends from / implements A.
   if AArgs.SubCommand = 'ancestors' then
   begin
-    if AArgs.Name = '' then begin Writeln('ERROR: query ancestors requires --name <type>'); Exit (2 ); end;
+    if AArgs.Name = '' then
+    begin
+      Writeln('ERROR: query ancestors requires --name <type>');
+      Exit (2 );
+    end;
     for DbPath in PathsToScan do
     begin
       var RoOk: Boolean;
@@ -2832,7 +2891,11 @@ begin
   // control-class pickers ("all TControl descendants").
   if AArgs.SubCommand = 'descendants' then
   begin
-    if AArgs.OfName = '' then begin Writeln('ERROR: query descendants requires --of <ancestor>'); Exit(2); end;
+    if AArgs.OfName = '' then
+    begin
+      Writeln('ERROR: query descendants requires --of <ancestor>');
+      Exit(2);
+    end;
     { Found is read AFTER the list is freed, so it has to be captured BEFORE.
       This line used to be `if Names.Count = 0` sitting below the `finally` that
       frees Names -- an exit code chosen from released memory. It presented as a
@@ -2845,7 +2908,9 @@ begin
     var Found: Integer;
     var Names: TStringList:= TStringList.Create;
     try
-      Names.Sorted:= True; Names.Duplicates:= dupIgnore; Names.CaseSensitive:= False;
+      Names.Sorted:= True;
+      Names.Duplicates:= dupIgnore;
+      Names.CaseSensitive:= False;
       for DbPath in PathsToScan do
       begin
         var RoOk: Boolean;
@@ -2886,7 +2951,11 @@ begin
   // alias-chased). Useful standalone and as the test surface for the resolver.
   if AArgs.SubCommand = 'typecat' then
   begin
-    if AArgs.Name = '' then begin Writeln('ERROR: query typecat requires --name <type>'); Exit (2 ); end;
+    if AArgs.Name = '' then
+    begin
+      Writeln('ERROR: query typecat requires --name <type>');
+      Exit (2 );
+    end;
     var RoOk: Boolean;
     Store:= OpenReadOnlyStore(PathsToScan[0], RoOk);
     if not RoOk then Exit(2); // stale schema: 2 like every bad --db -- 1 is reserved for an EMPTY answer
@@ -3623,10 +3692,14 @@ begin
   if (ScopeNote <> '') and HasPosition and (GroupNote = '') then Writeln(ErrOutput, 'usages: NOTE -- ', ScopeNote);
 
   JRoot:= TJSONObject.Create;
-  JDecls := TJSONArray.Create; JReads := TJSONArray.Create;
-  JWrites:= TJSONArray.Create; JCalls := TJSONArray.Create;
-  JTypes := TJSONArray.Create; JAttrs := TJSONArray.Create;
-  JEvents:= TJSONArray.Create; JImpact:= TJSONArray.Create;
+  JDecls := TJSONArray.Create;
+  JReads := TJSONArray.Create;
+  JWrites:= TJSONArray.Create;
+  JCalls := TJSONArray.Create;
+  JTypes := TJSONArray.Create;
+  JAttrs := TJSONArray.Create;
+  JEvents:= TJSONArray.Create;
+  JImpact:= TJSONArray.Create;
   JRaises := TJSONArray.Create;
   JHandles:= TJSONArray.Create;
   JDfm    := TJSONArray.Create;
@@ -3855,12 +3928,20 @@ var
 begin
   if not ExplicitDbsExist(AArgs, 'typeat') then Exit(2);
   Pos:= AArgs.Position;
-  if Pos = '' then begin Writeln('Usage: drag-lint typeat <file>:<line>:<col> [--db <path> ...] ' + '[--format text|json]'); Exit(2); end;
+  if Pos = '' then
+  begin
+    Writeln('Usage: drag-lint typeat <file>:<line>:<col> [--db <path> ...] ' + '[--format text|json]');
+    Exit(2);
+  end;
 
   // Parse last two colon segments as line:col.
   // e.g. "C:\foo\bar.pas:17:8" -> Parts=[..,"17","8"]
   Parts:= Pos.Split([':']);
-  if Length(Parts) < 3 then begin Writeln('ERROR: position must be <file>:<line>:<col>, got: ', Pos); Exit(2); end;
+  if Length(Parts) < 3 then
+  begin
+    Writeln('ERROR: position must be <file>:<line>:<col>, got: ', Pos);
+    Exit(2);
+  end;
   Col:= StrToIntDef(Parts[High(Parts)], 0);
   Line:= StrToIntDef(Parts[High(Parts) - 1], 0);
   // Everything before the last two segments is the file path.
@@ -3868,13 +3949,21 @@ begin
   var PartCount:= Length(Parts) - 2;
   FilePart:= string.Join(':', System.Copy(Parts, 0, PartCount));
 
-  if (Line <= 0) or (Col <= 0) then begin Writeln('ERROR: line and col must be positive integers'); Exit (2 ); end;
+  if (Line <= 0) or (Col <= 0) then
+  begin
+    Writeln('ERROR: line and col must be positive integers');
+    Exit (2 );
+  end;
 
   // Multi-store: a member may live in a different DB than the hovered file (e.g. a
   // generic base in a platform-library index). Open EVERY resolved --db so the
   // resolver can search cross-DB; the store owning the file becomes primary.
   Dbs:= ResolveConsumerDbs(AArgs);
-  if Length(Dbs) = 0 then begin Writeln('ERROR: no drag-lint index found. Pass --db <file.sqlite> or build the index first.'); Exit(2); end;
+  if Length(Dbs) = 0 then
+  begin
+    Writeln('ERROR: no drag-lint index found. Pass --db <file.sqlite> or build the index first.');
+    Exit(2);
+  end;
   SetLength(Stores, 0);
   for var D in Dbs do
   begin
@@ -3891,7 +3980,11 @@ begin
     SetLength(Stores, Length(Stores) + 1);
     Stores[High(Stores)]:= S;
   end;
-  if Length(Stores) = 0 then begin Writeln('ERROR: no usable database (checked ', Length(Dbs), ' path(s)).'); Exit(2); end;
+  if Length(Stores) = 0 then
+  begin
+    Writeln('ERROR: no usable database (checked ', Length(Dbs), ' path(s)).');
+    Exit(2);
+  end;
 
   TAResult:= TTypeAtResolver.Resolve(Stores, FilePart, Line, Col);
 

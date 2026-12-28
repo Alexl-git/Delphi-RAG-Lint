@@ -125,7 +125,7 @@ implementation
 uses
   System.Character,
   DRagLint.Core.DelphiName,
-  System.SysUtils, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
+  System.SysUtils, System.StrUtils, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;

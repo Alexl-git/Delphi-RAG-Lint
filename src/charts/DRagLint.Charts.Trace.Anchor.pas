@@ -40,8 +40,7 @@ unit DRagLint.Charts.Trace.Anchor;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index  // dl:unit DRagLint.Charts.Index accepted -- the resolver reads the Delphi index directly; the SQL text escaper and TIndexRow travel with TChartsIndex
   , DRagLint.Charts.Source
   , DRagLint.Charts.Sql
@@ -620,7 +619,7 @@ function IsMemoryDataSet(const pTypeName: string): Boolean;
 implementation
 
 uses
-  System.Generics.Defaults
+  System.SysUtils
   , System.RegularExpressions
   , DRagLint.Charts.Text
   , DRagLint.Charts.Trace.Shim
