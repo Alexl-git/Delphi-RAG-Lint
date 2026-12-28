@@ -3402,7 +3402,7 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FRepo;
-    Q.Open(SQL_KEY, [FLoadedTable]);
+    OpenWide(Q, SQL_KEY, [FLoadedTable]);
     var Found: Integer:= 0;
     while not Q.Eof do
     begin
