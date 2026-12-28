@@ -61,11 +61,12 @@ type
     [Test] procedure RefuseRemovedImplementor;
     /// <summary>A family member outside Roots refuses; a family wholly inside Roots is planned.</summary>
     [Test] procedure RefuseMemberOutsideRoots;
-    /// <summary>With a library store, a family refuses while the index holds a unit it cannot resolve that is no
-    /// library unit; with a library that knows every unit it is planned.</summary>
-    [Test] procedure FamilyWithLibraryRefusesUnknownUnit;
+    /// <summary>With a library store, a family is planned while the index holds a unit that is found nowhere, and the plan names that unit (2.12);
+    /// with a library that knows every unit nothing is left to name.</summary>
+    [Test] procedure FamilyWithLibraryNamesUnknownUnit;
     /// <summary>An unresolved reference of the routine's name in a file whose uses closure cannot reach the routine's
-    /// unit no longer refuses (library given); one whose closure reaches it, or holds an unknown unit, still does.</summary>
+    /// unit no longer refuses (library given); one whose closure reaches it still does. A closure with a unit that is found nowhere is planned and
+    /// the unit is named (2.12).</summary>
     [Test] procedure UnresolvedNarrowedByUsesClosure;
     /// <summary>An added parameter whose name a member already uses refuses as a bad request: another member's
     /// parameter of that name, a local the body declares, a field the body reads (the parameter would hide it); a fresh
@@ -440,13 +441,15 @@ begin
   ExpectPlanned(R);
 end;
 
-procedure TDLV210chgsigfamPlanTest.FamilyWithLibraryRefusesUnknownUnit;
+procedure TDLV210chgsigfamPlanTest.FamilyWithLibraryNamesUnknownUnit;
 begin
   var R:= AddReq('uFamCircle.TBigCircle.Tick');
   R.LibraryStore:= FLib;
-  ExpectRefused(R, csrFamilyOutsideIndex);
+  ExpectPlanned(R);
+  Assert.Contains(string.Join('|', PlanChangeSignature(FStore, R).NotSeen), 'NotALib (uFamLone2.pas:6)');
   R.LibraryStore:= FLibFull;
   ExpectPlanned(R);
+  Assert.AreEqual('', string.Join('|', PlanChangeSignature(FStore, R).NotSeen));
 end;
 
 procedure TDLV210chgsigfamPlanTest.UnresolvedNarrowedByUsesClosure;
@@ -456,7 +459,8 @@ begin
   R.LibraryStore:= FLib;
   ExpectPlanned(R);                                                            // uFamLone sees LibRtl only
   R.Target:= 'uFamCircle.TCircle.Spin2';
-  ExpectRefused(R, csrAmbiguousCaller);                                        // uFamLone2 uses an unknown unit
+  ExpectPlanned(R);                                                            // uFamLone2 uses an unknown unit
+  Assert.Contains(string.Join('|', PlanChangeSignature(FStore, R).NotSeen), 'NotALib (uFamLone2.pas:6)');
   R.Target:= 'uFamCircle.TCircle.Spin3';
   ExpectRefused(R, csrAmbiguousCaller);                                        // uFamMain uses uFamCircle
   R.LibraryStore:= FLibFull;

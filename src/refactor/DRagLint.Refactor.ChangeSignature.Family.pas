@@ -852,6 +852,8 @@ begin
       gvMay: Exit(Format('the index does not hold %s, and %s names %s: a call or an override may be there', [Gap.Place, ExtractFileName(Read), pRoutine]));
       gvNotFound:
         begin
+          if Gap.InPath <> '' then
+            Exit(Format('%s is a unit of the project itself, but %s does not exist; a call or an override may be there', [Gap.Place, Gap.InPath]));
           if pMustFind and (pSearchPath = nil) then
             Exit(Format('the index does not resolve %s, and a call in it could compile with another meaning; pass --project <X.dproj>, so that its folders are searched', [Gap.Place]));
           var Line: string:= Format('%s: not in the index and in no folder of the project; a call or an override there is not changed', [Gap.Place]);

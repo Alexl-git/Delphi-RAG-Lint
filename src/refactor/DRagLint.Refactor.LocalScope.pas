@@ -65,6 +65,9 @@ type
     procedure CollectLoop(const ANode: TTSNode; const ARoutine: TByteSpan; AWith: Integer);
     function HasResult(const AHead: TTSNode): Boolean;
     procedure CollectRoutine(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer);
+    procedure CollectGeneric(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
+    procedure CollectHandler(const ANode: TTSNode; const ARoutine: TByteSpan; AWith: Integer);
+    procedure CollectAssignment(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
     procedure Collect(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
   public
     /// <summary>Reads the routine.</summary>
@@ -98,6 +101,12 @@ type
     function HasAsm: Boolean;
   end;
 
+/// <summary>True when two nodes of one tree are not the same node.</summary>
+/// <param name="ALeft">A node.</param>
+/// <param name="ARight">Another one.</param>
+/// <returns>The answer. The node record has an operator for equality only.</returns>
+function IsOther(const ALeft, ARight: TTSNode): Boolean;
+
 /// <summary>True for a word that the built-in assembler reads as a register, a size or an operator, and never as a local.</summary>
 /// <param name="AName">The word, any case.</param>
 function IsAsmWord(const AName: string): Boolean;
@@ -113,6 +122,7 @@ const
   NODE_ROUTINE = 'defProc';
   NODE_INLINE_VAR = 'varAssignDef';
   NAME_RESULT = 'Result';
+  SHORT_REGISTER = 3; { length of mm0, cr0, dr7 }
   HEAD_WORDS = 64; { bytes that hold class function }
   FIELD_NAME = 'name';
   FIELD_TYPE = 'type';
@@ -127,10 +137,15 @@ const
     'byte', 'word', 'dword', 'qword', 'tbyte', 'ptr', 'offset', 'type', 'low', 'high', 'mod', 'and', 'or', 'not', 'xor', 'shl', 'shr', 'vmtoffset', 'dmtindex',
     'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15'];
 
+function IsOther(const ALeft, ARight: TTSNode): Boolean;
+begin
+  Result:= (ALeft = ARight) = False;
+end;
+
 function IsAsmWord(const AName: string): Boolean;
 begin
   Result:= MatchText(AName, ASM_WORDS) or StartsText('xmm', AName) or StartsText('ymm', AName) or StartsText('zmm', AName);
-  if Result or (Length(AName) <> 3) then Exit;
+  if Result or (Length(AName) <> SHORT_REGISTER) then Exit;
   Result:= StartsText('mm', AName) or StartsText('cr', AName) or StartsText('dr', AName); { mm0, cr0, dr7 }
 end;
 
@@ -319,7 +334,7 @@ begin
   if not Header.IsNull then HeadEnd:= Integer(Header.EndByte)
   else if not ResultType.IsNull then HeadEnd:= Integer(ResultType.EndByte)
   else if not Args.IsNull then HeadEnd:= Integer(Args.EndByte);
-  if not Header.IsNull and not (ANode = FRoot) then
+  if not Header.IsNull and IsOther(ANode, FRoot) then
   begin
     var NameNode: TTSNode:= Header.ChildByField(FIELD_NAME);
     if not NameNode.IsNull then AddDeclaration(NameNode, ARoutine, Integer(NameNode.EndByte));
@@ -329,6 +344,42 @@ begin
   Collect(ResultType, ABlock, ARoutine, AWith, False);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
     if Integer(ANode.NamedChild(I).StartByte) >= HeadEnd then Collect(ANode.NamedChild(I), Own, Own, AWith, False);
+end;
+
+{ `Name<T>`: no local is generic, so the name is another symbol; the arguments are read. }
+procedure TLocalNameMap.CollectGeneric(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
+begin
+  var Entity: TTSNode:= ANode.ChildByField('entity');
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var IsTheName: Boolean:= not Entity.IsNull and (Entity.NodeType = NODE_IDENTIFIER) and (ANode.NamedChild(I) = Entity);
+    if not IsTheName then Collect(ANode.NamedChild(I), ABlock, ARoutine, AWith, AInClass);
+  end;
+end;
+
+{ `on E: EError do`: E is known in the statement behind `do`. }
+procedure TLocalNameMap.CollectHandler(const ANode: TTSNode; const ARoutine: TByteSpan; AWith: Integer);
+begin
+  var Handler: TByteSpan:= TByteSpan.Of_(ANode);
+  var Variable: TTSNode:= ANode.ChildByField('variable');
+  var Body: TTSNode:= ANode.ChildByField(FIELD_BODY);
+  if not Variable.IsNull then AddDeclaration(Variable, Handler, if Body.IsNull then Handler.ATo else Integer(Body.StartByte));
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if Variable.IsNull or (ANode.NamedChild(I).StartByte >= Variable.EndByte) then Collect(ANode.NamedChild(I), Handler, ARoutine, AWith, False);
+end;
+
+{ An assignment; `var X:= Value` declares X behind it. }
+procedure TLocalNameMap.CollectAssignment(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
+begin
+  var Left: TTSNode:= ANode.ChildByField('lhs');
+  if Left.IsNull or (Left.NodeType <> NODE_INLINE_VAR) then
+  begin
+    CollectChildren(ANode, ABlock, ARoutine, AWith, AInClass);
+    Exit;
+  end;
+  AddNames(Left, ABlock, Integer(ANode.EndByte));
+  Collect(Left.ChildByField(FIELD_TYPE), ABlock, ARoutine, AWith, False);
+  Collect(ANode.ChildByField('rhs'), ABlock, ARoutine, AWith, False);
 end;
 
 procedure TLocalNameMap.Collect(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
@@ -351,12 +402,7 @@ begin
   else if (Kind = 'declClass') or (Kind = 'declIntf') or (Kind = 'declHelper') then CollectChildren(ANode, ABlock, ARoutine, AWith, True)
   else if Kind = 'asmBody' then FAsm.Add(TByteSpan.Of_(ANode))
   else if (Kind = 'exprDot') or (Kind = 'genericDot') then Collect(ANode.ChildByField('lhs'), ABlock, ARoutine, AWith, AInClass) { the right side is a member }
-  else if Kind = 'exprTpl' then { no local is generic }
-  begin
-    var Entity: TTSNode:= ANode.ChildByField('entity');
-    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-      if Entity.IsNull or not (ANode.NamedChild(I) = Entity) or (Entity.NodeType <> NODE_IDENTIFIER) then Collect(ANode.NamedChild(I), ABlock, ARoutine, AWith, AInClass);
-  end
+  else if Kind = 'exprTpl' then CollectGeneric(ANode, ABlock, ARoutine, AWith, AInClass)
   else if Kind = 'inherited' then Exit { the name behind it is a member of the ancestor }
   else if Kind = 'with' then
   begin
@@ -365,27 +411,8 @@ begin
     for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
       Collect(ANode.NamedChild(I), ABlock, ARoutine, if not First.IsNull and (ANode.NamedChild(I) = First) then AWith else AWith + 1, False);
   end
-  else if Kind = 'exceptionHandler' then
-  begin
-    var Handler: TByteSpan:= TByteSpan.Of_(ANode);
-    var Variable: TTSNode:= ANode.ChildByField('variable');
-    var Body: TTSNode:= ANode.ChildByField(FIELD_BODY);
-    if not Variable.IsNull then AddDeclaration(Variable, Handler, if Body.IsNull then Handler.ATo else Integer(Body.StartByte));
-    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
-      if Variable.IsNull or (ANode.NamedChild(I).StartByte >= Variable.EndByte) then Collect(ANode.NamedChild(I), Handler, ARoutine, AWith, False);
-  end
-  else if Kind = 'assignment' then
-  begin
-    var Left: TTSNode:= ANode.ChildByField('lhs');
-    if Left.IsNull or (Left.NodeType <> NODE_INLINE_VAR) then
-    begin
-      CollectChildren(ANode, ABlock, ARoutine, AWith, AInClass);
-      Exit;
-    end;
-    AddNames(Left, ABlock, Integer(ANode.EndByte));
-    Collect(Left.ChildByField(FIELD_TYPE), ABlock, ARoutine, AWith, False);
-    Collect(ANode.ChildByField('rhs'), ABlock, ARoutine, AWith, False);
-  end
+  else if Kind = 'exceptionHandler' then CollectHandler(ANode, ARoutine, AWith)
+  else if Kind = 'assignment' then CollectAssignment(ANode, ABlock, ARoutine, AWith, AInClass)
   else CollectChildren(ANode, ABlock, ARoutine, AWith, AInClass);
 end;
 

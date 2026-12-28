@@ -894,7 +894,7 @@ procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArr
 
   procedure Compare(pConn: TFDConnection; pSibling: Int64; const pItems: TArray<TParamItem>; const pPlace: string);
   begin
-    for var Count: Integer:= 0 to Length(pNew) do  // dl:ok off-by-one-count -- Count is a number of arguments, not an index
+    for var Count: Integer:= 0 to Length(pNew) do  // dl:ok off-by-one-count@dc0b -- Count is a number of arguments, not an index
     begin
       if not Takes(pNew, Count) or TookBefore(Count) or not Takes(pItems, Count) or not CouldSwap(pItems, Count) then Continue;
       var Call: string:= CallOf(pConn, pSibling);

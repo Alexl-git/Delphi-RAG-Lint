@@ -1189,6 +1189,37 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do NoteSeen(N.NamedChild(I), ASeen);
   end;
 
+  { The byte at which each line of the source begins. }
+  function LineStarts: TArray<Integer>;
+  const
+    CLineFeed = 10;
+  begin
+    var Starts: TList<Integer>:= TList<Integer>.Create;
+    try
+      Starts.Add(0);
+      for var B: Integer:= 0 to High(Src) do
+        if Src[B] = CLineFeed then Starts.Add(B + 1);
+      Result:= Starts.ToArray;
+    finally
+      Starts.Free;
+    end;
+  end;
+
+  { One name found in the text: the target is renamed, or looked at again when it stands under a `with`; the new name is in the way. }
+  procedure AddTextHit(ALineNo, ACharCol: Integer; AIsTarget, AUnderWith, AInAsm: Boolean);
+  begin
+    var Edit: TRenameEdit;
+    Edit.FilePath:= AFile;
+    Edit.Line    := ALineNo;
+    Edit.Col     := ACharCol;
+    Edit.OldName := Target.TrimLeft(['&']);
+    Edit.NewName := ANewName;
+    if not AIsTarget then NewList.Add(Edit)
+    else if AUnderWith then WithList.Add(Edit)
+    else Edits.Add(Edit);
+    if AIsTarget and AInAsm and IsAsmWord(ANewName) then NewList.Add(Edit); { the assembler would read the register }
+  end;
+
   { 2.11 REFACT311: the tree holds one branch of a conditional; the compiler may take another one. A name there that the tree does not
     have is found in the text, comments and strings left out. 2.12 REFACT312: the text of an `asm` block is read in the same way. }
   procedure WalkConditionalText(AMap: TLocalNameMap; AScope: Integer);
@@ -1197,12 +1228,9 @@ var
   begin
     var Text: TArray<string>:= TEncoding.UTF8.GetString(Src).Replace(#13#10, #10).Split([#10]);
     var Code: TArray<string>:= BlankedCode(string.Join(#10, Text)).Split([#10]);
-    var LineFrom: TList<Integer>:= TList<Integer>.Create;
+    var LineFrom: TArray<Integer>:= LineStarts;
     var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
     try
-      LineFrom.Add(0);
-      for var B: Integer:= 0 to High(Src) do
-        if Src[B] = 10 then LineFrom.Add(B + 1);
       NoteSeen(OwnerProc, Seen);
       var Range: TByteSpan:= TByteSpan.Of_(RoutineAround(OwnerProc, AMap.SpanOf(AScope), OwnerProc));
       var Depth: Integer:= 0;
@@ -1235,21 +1263,11 @@ var
           var InAsm: Boolean:= AMap.InAsm(At) or AsmSeen;
           if not (InConditional or InAsm) or not (Behind or Range.Holds(At)) then Continue;
           if IsTarget and (not Behind and (AMap.ScopeAround(At) <> AScope) or InAsm and IsAsmWord(Hit.Groups[1].Value)) then Continue;
-          var Edit: TRenameEdit;
-          Edit.FilePath:= AFile;
-          Edit.Line    := L;
-          Edit.Col     := Col;
-          Edit.OldName := Target.TrimLeft(['&']);
-          Edit.NewName := ANewName;
-          if not IsTarget then NewList.Add(Edit)
-          else if AMap.InWith(At) or WithSeen then WithList.Add(Edit)
-          else Edits.Add(Edit);
-          if IsTarget and InAsm and IsAsmWord(ANewName) then NewList.Add(Edit); { the assembler would read the register }
+          AddTextHit(L, Col, IsTarget, AMap.InWith(At) or WithSeen, InAsm);
         end;
       end;
     finally
       Seen.Free;
-      LineFrom.Free;
     end;
   end;
 
@@ -1430,6 +1448,9 @@ var
   { How well an implementation answers a heading of the same name: 3 = same parameters, same result, both operators or both none; 2 = the same
     parameters; 1 = one of them repeats no parameters, as Delphi allows; 0 = the lists are written differently (`TStrings`, `Classes.TStrings`). }
   function MatchOf(const AHeading, AImplementation: TTSNode): Integer;
+  const
+    CSameAll    = 3;
+    CSameParams = 2;
 
     function IsOperator(const AHeader: TTSNode): Boolean;
     begin
@@ -1447,7 +1468,7 @@ var
     var Declared: string:= ArgsSig(AHeading);
     var Own: string:= ArgsSig(AImplementation);
     if Declared <> Own then Exit(if Own = '' then 1 else 0);
-    Result:= if (IsOperator(AHeading) = IsOperator(AImplementation)) and (ResultType(AHeading) = ResultType(AImplementation)) then 3 else 2;
+    Result:= if (IsOperator(AHeading) = IsOperator(AImplementation)) and (ResultType(AHeading) = ResultType(AImplementation)) then CSameAll else CSameParams;
   end;
 
   { The nodes with the best rank; for rank 0 only a single one. }
@@ -1472,7 +1493,7 @@ var
     procedure Visit(const N: TTSNode);
     begin
       if N.IsNull then Exit;
-      if (N.NodeType = 'defProc') and not (N = ARoot) then
+      if (N.NodeType = 'defProc') and IsOther(N, ARoot) then
       begin
         var Header: TTSNode:= N.ChildByField('header');
         if Header.IsNull or (Squeezed(NStr(Header.ChildByField('name'))) <> Wanted) then Exit;
@@ -1507,7 +1528,7 @@ var
 
     procedure Visit(const N: TTSNode; const AClassPath: string);
     begin
-      if N.IsNull or (N.NodeType = 'defProc') and not (N = AWithin) then Exit;
+      if N.IsNull or (N.NodeType = 'defProc') and IsOther(N, AWithin) then Exit;
       if N.NodeType = 'declProc' then
       begin
         if (Squeezed(NStr(N.ChildByField('name'))) <> OwnerShort) or (AClassPath <> OwnerClass) then Exit;
@@ -1558,7 +1579,7 @@ var
     for var I: Integer:= 0 to N.NamedChildCount - 1 do
     begin
       var Child: TTSNode:= N.NamedChild(I);
-      if (Child.NodeType = 'defProc') and (Child.StartByte <= ANested.StartByte) and (Child.EndByte >= ANested.EndByte) and not (Child = ANested) then
+      if (Child.NodeType = 'defProc') and (Child.StartByte <= ANested.StartByte) and (Child.EndByte >= ANested.EndByte) and IsOther(Child, ANested) then
         Exit(ParentRoutine(Child, ANested));
     end;
   end;
@@ -1640,7 +1661,8 @@ begin
   var Heading: TTSNode:= Default(TTSNode);
   var Scope: Integer:= -1;
   var Map: TLocalNameMap:= nil;
-  if not OwnerProc.IsNull then
+  var InRoutine: Boolean:= not OwnerProc.IsNull;
+  if InRoutine then
   begin
     Map:= MapOf(IdNode, Scope);
     if Map = nil then
@@ -1706,7 +1728,7 @@ begin
       if (Routine.NodeType = 'defProc') and (Integer(Routine.StartByte) = Span.AFrom) and (Integer(Routine.EndByte) = Span.ATo) then
       begin
         var Within: TTSNode:= PF.Tree.RootNode;
-        if not (Routine = OwnerProc) then Within:= ParentRoutine(OwnerProc, Routine);
+        if IsOther(Routine, OwnerProc) then Within:= ParentRoutine(OwnerProc, Routine);
         for var Place: TTSNode in HeadingsOf(Within, Routine) do ScanDeclArgs(Place);
         var Header: TTSNode:= Routine.ChildByField('header');
         if not Header.IsNull then AddDocEdits(Header.ChildByField('args'), NLine(Routine));
