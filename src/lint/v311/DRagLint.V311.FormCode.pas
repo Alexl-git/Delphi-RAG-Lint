@@ -30,14 +30,22 @@ type
       FChains: IDfmClassChains;
       FUnits: TDictionary<string, TFormUnits>;
       FWrites: TDictionary<string, string>;
-      FModal: TDictionary<string, Boolean>;
-      FMain: TDictionary<string, Boolean>;
+      { By the name of a class or variable: the files that show it with ShowModal, or create it first, as `|file|file|`. In FModal also
+        `|unit`: a call of ShowModal there without a name. }
+      FModal: TDictionary<string, string>;
+      FMain: TDictionary<string, string>;
+      FForms: TDictionary<string, Integer>; { how many forms have the class name or the name }
+      FUses: TDictionary<string, string>; { what the uses clauses of a file name, as `|..|..|` }
       FHandedOn: TDictionary<string, string>;
       FEscForAll: Boolean;
     procedure LoadWrites;
     procedure AddWrite(const pPath, pReceiver, pProp: string);
     procedure LoadModal;
     procedure LoadMain;
+    procedure CountForms;
+    class procedure AddFile(const pFiles: TDictionary<string, string>; const pName, pPath: string); static;
+    function UsesUnit(const pPath, pUnit: string): Boolean;
+    function IsMeant(const pFiles: TDictionary<string, string>; const pName: string; const pForm: TVisualForm): Boolean;
     procedure LoadEsc;
     function ChainsOf(const pForm: TVisualForm): TArray<TDfmClassChain>;
     function UnitsFor(const pForm: TVisualForm): TFormUnits;
@@ -127,6 +135,9 @@ const
     'OR LOWER(r.name_text) IN (''show'', ''hide'', ''setbounds'', ''assign'', ''settextbuf''))';
   SQL_MODAL = 'SELECT f.path, COALESCE(r.receiver_text, ''''), r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.kind IN (''call'', ''member-access'', ''read'') AND r.name_text = ''ShowModal'' COLLATE NOCASE';
+  { the path of a used unit that is in the index, else its name }
+  SQL_USED_UNITS = 'SELECT COALESCE(t.path, u.unit_name_norm) FROM unit_uses u JOIN files f ON f.id = u.file_id ' +
+    'LEFT JOIN files t ON t.id = u.target_file_id WHERE LOWER(f.path) = :p0';
   SQL_PROGRAMS = 'SELECT path FROM files WHERE LOWER(path) LIKE ''%.dpr''';
   SQL_ESC_UNITS = 'SELECT DISTINCT f.path FROM refs r JOIN files f ON f.id = r.file_id WHERE LOWER(r.name_text) IN (''onmessage'', ''onshortcut'', ' +
     '''isshortcut'', ''setwindowshookex'', ''hookmainwindow'')';
@@ -147,8 +158,10 @@ begin
   FChains:= NewDfmClassChains(pRun.Project.Store, pRun.Project.LibStore, []);
   FUnits:= TDictionary<string, TFormUnits>.Create;
   FWrites:= TDictionary<string, string>.Create;
-  FModal:= TDictionary<string, Boolean>.Create;
-  FMain:= TDictionary<string, Boolean>.Create;
+  FModal:= TDictionary<string, string>.Create;
+  FMain:= TDictionary<string, string>.Create;
+  FForms:= TDictionary<string, Integer>.Create;
+  FUses:= TDictionary<string, string>.Create;
   FHandedOn:= TDictionary<string, string>.Create;
   if not FIndex.Ready then
     Exit;
@@ -156,11 +169,14 @@ begin
   LoadModal;
   LoadMain;
   LoadEsc;
+  CountForms;
 end;
 
 destructor TFormCode.Destroy;
 begin
   FHandedOn.Free;
+  FUses.Free;
+  FForms.Free;
   FMain.Free;
   FModal.Free;
   FWrites.Free;
@@ -228,16 +244,16 @@ begin
       if (Receiver = '') and Written.Success then
         Receiver:= LowerCase(Written.Groups[1].Value);
       if (Receiver = SELF_NAME) or ((Receiver = '') and not Written.Success) then
-        FModal.AddOrSetValue('|' + LowerCase(Path), True);
+        AddFile(FModal, '|' + LowerCase(Path), Path);
       if Receiver <> '' then
-        FModal.AddOrSetValue(Receiver.Substring(Receiver.LastIndexOf('.') + 1), True);
+        AddFile(FModal, Receiver.Substring(Receiver.LastIndexOf('.') + 1), Path);
       var Before:= Source.CodeOf(Line - LINES_BEFORE_CALL, Line);
       var Found:= Heads.Matches(Before);
       if Found.Count > 0 then
         Before:= Before.Substring(Found[Found.Count - 1].Index + Found[Found.Count - 1].Length - 1);
       for var Word in WordsOf(Before) do
         if StartsText('T', Word) then
-          FModal.AddOrSetValue(LowerCase(Word), True);
+          AddFile(FModal, LowerCase(Word), Path);
       Query.Next;
     end;
   finally
@@ -253,17 +269,79 @@ begin
   try
     while not Query.Eof do
     begin
-      var Match:= Creates.Match(FIndex.TextOf(Query.Fields[0].AsString).CodeOf(1, MaxInt));
+      var Path:= Query.Fields[0].AsString;
+      var Match:= Creates.Match(FIndex.TextOf(Path).CodeOf(1, MaxInt));
       if Match.Success then
       begin
         var Name:= LowerCase(Match.Groups[1].Value);
-        FMain.AddOrSetValue(Name.Substring(Name.LastIndexOf('.') + 1), True);
+        AddFile(FMain, Name.Substring(Name.LastIndexOf('.') + 1), Path);
       end;
       Query.Next;
     end;
   finally
     Query.Free;
   end;
+end;
+
+class procedure TFormCode.AddFile(const pFiles: TDictionary<string, string>; const pName, pPath: string);
+begin
+  var Known:= '';
+  if not pFiles.TryGetValue(pName, Known) then
+    Known:= '|';
+  if not Known.Contains('|' + LowerCase(pPath) + '|') then
+    pFiles.AddOrSetValue(pName, Known + LowerCase(pPath) + '|');
+end;
+
+procedure TFormCode.CountForms;
+begin
+  for var Form in FRun.Tree.Forms do
+    if Length(Form.Objects) > 0 then
+      for var Name in [LowerCase(Form.Objects[0].ClassName), LowerCase(Form.Objects[0].Name)] do
+      begin
+        var Count:= 0;
+        FForms.TryGetValue(Name, Count);
+        FForms.AddOrSetValue(Name, Count + 1);
+      end;
+end;
+
+{ Does a file name a unit in its uses clause? The index knows the file of the used unit, or only its name. }
+function TFormCode.UsesUnit(const pPath, pUnit: string): Boolean;
+begin
+  var Used:= '';
+  if not FUses.TryGetValue(pPath, Used) then
+  begin
+    var Names: TArray<string>:= nil;
+    var Query:= FIndex.Open(SQL_USED_UNITS, [pPath]);
+    try
+      while not Query.Eof do
+      begin
+        Names:= Names + [LowerCase(Query.Fields[0].AsString)];
+        Query.Next;
+      end;
+    finally
+      Query.Free;
+    end;
+    Used:= '|' + string.Join('|', Names) + '|';
+    FUses.Add(pPath, Used);
+  end;
+  var Name:= ChangeFileExt(ExtractFileName(pUnit), '');
+  Result:= Used.Contains('|' + pUnit + '|') or Used.Contains('|' + Name.Substring(Name.LastIndexOf('.') + 1) + '|');
+end;
+
+{ Is this form the one the files mean by the name? With several forms of the name (TForm1) only a file that uses the unit of this one, or
+  that unit itself, can mean it. }
+function TFormCode.IsMeant(const pFiles: TDictionary<string, string>; const pName: string; const pForm: TVisualForm): Boolean;
+begin
+  var Files:= '';
+  Result:= pFiles.TryGetValue(pName, Files);
+  var Count:= 0;
+  if not Result or not FForms.TryGetValue(pName, Count) or (Count < 2) then
+    Exit;
+  var FormUnit:= LowerCase(ChangeFileExt(pForm.Path, UNIT_EXTENSION).Replace('/', '\'));
+  for var Path in Files.Split(['|'], TStringSplitOptions.ExcludeEmpty) do
+    if (Path = FormUnit) or UsesUnit(Path, FormUnit) then
+      Exit;
+  Result:= False;
 end;
 
 procedure TFormCode.LoadEsc;
@@ -418,12 +496,12 @@ const
   SETS_RESULT = '(?<![.\w])(?:Self\s*\.\s*)?ModalResult\s*:=';
 begin
   var Name:= LowerCase(pForm.Root.ClsName);
-  if (pForm.RootKind <> rkForm) or FMain.ContainsKey(Name) then
+  if (pForm.RootKind <> rkForm) or IsMeant(FMain, Name, pForm) then
     Exit(False);
   for var Obj in pForm.Objects do
     if (Obj.Facts.Role <> vrForm) and (not MatchText(Obj.Text('ModalResult'), NO_MODAL_RESULT) or MatchText(Obj.Text('Kind'), KINDS_WITH_RESULT)) then
       Exit(True);
-  Result:= FModal.ContainsKey(Name) or FModal.ContainsKey(LowerCase(pForm.Root.ObjName));
+  Result:= IsMeant(FModal, Name, pForm) or IsMeant(FModal, LowerCase(pForm.Root.ObjName), pForm);
   if Result then
     Exit;
   var Sets:= TRegEx.Create(SETS_RESULT, [roIgnoreCase]);

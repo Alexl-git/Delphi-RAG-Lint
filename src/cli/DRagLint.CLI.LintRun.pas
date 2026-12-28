@@ -7051,7 +7051,9 @@ begin
     var LibDbs:= LibrarySectionDbs(Manifest);
     var LibRes:= DRagLint.Project.Resolver.TProjectResolver.Create;
     try
-      for var D in TDbSelect.Resolve(Manifest, (if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64'), LibRes, True) do
+      var LibPlatform: string:= if AArgs.CheckPlatform <> '' then AArgs.CheckPlatform else 'win64';
+      ChooseLibrarySections(Manifest, AArgs, LibPlatform);
+      for var D in TDbSelect.Resolve(Manifest, LibPlatform, LibRes, True) do
         if (LibPath = '') and IsLibrarySectionDb(LibDbs, D) and TFile.Exists(D) then LibPath:= D;
     finally
       LibRes.Free;
@@ -8524,7 +8526,7 @@ begin
   { v169 TAILS-CODE: "findings that need library types are dropped" was half the truth -- a rule that stands down only
     on a KNOWN non-matching type (dataset-open-without-close) keeps firing on an unknown one (FP-DESCENT). }
   if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) then
-    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
+    Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (drag-lint.json names none for it, no --library-db): ' +
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
       'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));
