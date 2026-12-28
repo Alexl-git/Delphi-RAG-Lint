@@ -777,10 +777,13 @@ begin
   for var Slot: TParamSlot in FSlots do
   begin
     if Slot.Text = Slot.SavedText then Continue;
-    var Problem: string:= if Slot.RuleId = '' then TLintConfigWriter.ParamTextError(Slot.Name, Slot.Text) else '';
+    var Number: Integer:= 0;
+    var Problem: string:= if Slot.RuleId = '' then TLintConfigWriter.ParamTextError(Slot.Name, Slot.Text)
+      else if TryStrToInt(Slot.Text.Trim, Number) then ''
+      else Format('%s: "%s" is not a whole number; nothing was saved.', [Slot.RuleId, Slot.Text]);
     if Problem <> '' then Result:= Result + [Problem]
     else if Slot.RuleId <> '' then
-      TLintConfigWriter.SetThreshold(pCfg, Slot.RuleId, StrToIntDef(Slot.Text, StrToIntDef(Slot.SavedText, 0)))
+      TLintConfigWriter.SetThreshold(pCfg, Slot.RuleId, Number)
     else if not SetNamingText(pCfg.Naming, Slot.Name, Slot.Text) then
       TLintConfigWriter.SetParamText(pCfg, Slot.Name, Slot.Text);
   end;

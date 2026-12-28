@@ -24,7 +24,7 @@ type
     [TearDown] procedure TearDown;
     /// <summary>Parts are found in their order only; an exact name comes first, then its start, then the middle, then the title.</summary>
     [Test]
-    [TestCase('order of the hits', 'free;string-free,free-string,not-freed,leak', '|')]
+    [TestCase('order of the hits', 'free;free-string,string-free,not-freed,leak', '|')]
     [TestCase('two parts', 'string free;string-free', '|')]
     [TestCase('the other order', 'free string;free-string', '|')]
     [TestCase('asterisks', '*string*free*;string-free', '|')]
