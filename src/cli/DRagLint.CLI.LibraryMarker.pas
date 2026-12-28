@@ -19,8 +19,8 @@ type
   /// <summary>Parsed marker. State = '' means no marker.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]declaration (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerFromJson (DRagLint.CLI.LibraryMarker.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerToJson (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]DRagLint.CLI.LibraryMarker.LibraryPendingNote (DRagLint.CLI.LibraryMarker.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.Common, DRagLint.CLI.LibraryMarker</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.IndexRun.pas) ?, [drag-lint]declaration (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]declaration (DRagLint.CLI.OtherVerbs.pas) ?, [drag-lint]DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas) ?, [drag-lint]DRagLint.CLI.IndexRun.FinishLibraryResolve (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerFromJson (DRagLint.CLI.LibraryMarker.pas), [drag-lint]DRagLint.CLI.LibraryMarker.LibraryMarkerToJson (DRagLint.CLI.LibraryMarker.pas) ?, [drag-lint]DRagLint.CLI.LibraryMarker.LibraryPendingNote (DRagLint.CLI.LibraryMarker.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.Common, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.LibraryMarker, [drag-lint]DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLibraryMarker = record
@@ -37,8 +37,8 @@ type
   /// <summary>What a writer must do about the library this run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.LibraryMarker.pas) ?, declaration (DRagLint.CLI.pas) ?, DRagLint.CLI.LibraryMarker.DecideLibraryResolve (DRagLint.CLI.LibraryMarker.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.CLI.LibraryMarker</para>
+  /// <para>Used by: declaration (DRagLint.CLI.IndexRun.pas) ?, declaration (DRagLint.CLI.LibraryMarker.pas) ?, DRagLint.CLI.LibraryMarker.DecideLibraryResolve (DRagLint.CLI.LibraryMarker.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.CLI.LibraryMarker</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLibraryDecision = record
@@ -53,7 +53,7 @@ type
 /// <returns>JSON object text: state, platform, library, reason, library_fingerprint_seen, engine, since_unix, last_check_unix.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoInfo (DRagLint.CLI.pas), DRagLint.CLI.FinishLibraryResolve (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.FinishLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.DoInfo (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
 /// <para>Returns: J.ToJSON</para>
 /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
@@ -69,7 +69,7 @@ function LibraryMarkerToJson(const AMarker: TLibraryMarker): string;
 /// <returns>The marker; State = '' when absent or unparseable.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.ComputeInfoIndexVerdict (DRagLint.CLI.pas), DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Common.AddLibraryPendingNotes (DRagLint.CLI.Common.pas), DRagLint.CLI.Common.NoteIndexFreshnessOnce (DRagLint.CLI.Common.pas), DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.OtherVerbs.ComputeInfoIndexVerdict (DRagLint.CLI.OtherVerbs.pas)</para>
 /// <para>Calls: Default, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, TJSONObject</para>
 /// <para>Returns: Default(TLibraryMarker)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -87,7 +87,7 @@ function LibraryMarkerFromJson(const AText: string): TLibraryMarker;
 /// <returns>RunPass is the extra RanCalls term; NewState is the state the marker takes if the pass then gets a library.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.PlanLibraryResolve (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.PlanLibraryResolve (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Calls: Default</para>
 /// <para>Returns: Default(TLibraryDecision)</para>
 /// <para>Effect-free (proven)</para>

@@ -155,8 +155,9 @@ type
 /// (L.Contains('\program files')) or (L.Contains('\dcc\')).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.TaintRules.TTaintWalker.IsLibFile (DRagLint.Lint.TaintRules.pas), DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.WalkBfs (DRagLint.Report.Deps.pas)</para>
+/// <para>Called from: DRagLint.CLI.ComponentReport.IndexedForms (DRagLint.CLI.ComponentReport.pas), DRagLint.Lint.TaintRules.TTaintWalker.IsLibFile (DRagLint.Lint.TaintRules.pas), DRagLint.Report.ComponentCode.TCodeReader.IsOwn (DRagLint.Report.ComponentCode.pas), DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas) (+1 more)</para>
 /// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
 /// <!-- drag-lint:auto END -->
@@ -173,7 +174,7 @@ function IsLibraryPath(const APath: string): Boolean;
 /// dgDevExpress; dgSpring4D; ClassifyByName(AUnitName); dgOther.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas)</para>
+/// <para>Called from: DRagLint.Report.ComponentCode.LibraryOfSource (DRagLint.Report.ComponentCode.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas)</para>
 /// <para>Calls: DRagLint.Report.Deps.ClassifyByName, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 17 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.ClassifyByName"/>
@@ -210,8 +211,8 @@ function DepsGroupStr(AGroup: TDepsGroup): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.UsesReport.DoDepsReport (DRagLint.CLI.UsesReport.pas)</para>
-/// <para>Calls: Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, Pos, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem (+8 more)</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 181 lines (full implementation)</para>
+/// <para>Calls: Copy, DRagLint.Report.Deps.GroupOrd, DRagLint.Report.Deps.IsLibraryPath, DRagLint.Report.Deps.LoadFilesAndEdges, DRagLint.Report.Deps.WalkBfs, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+11 more)</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 183 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Report.Deps.GroupOrd"/>
 /// <seealso cref="DRagLint.Report.Deps.IsLibraryPath"/>
 /// <seealso cref="DRagLint.Report.Deps.LoadFilesAndEdges"/>

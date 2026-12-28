@@ -73,7 +73,7 @@ type
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.FieldRepo.ParamArray.Prepare.DecodeStringList, DRagLint.FieldRepo.ParamArray.Prepare.EditPas, DRagLint.FieldRepo.ParamArray.Prepare.FindProp, DRagLint.FieldRepo.ParamArray.Prepare.IsObjectLine, DRagLint.FieldRepo.ParamArray.Prepare.ScanObject, DRagLint.FieldRepo.ParamArray.Prepare.SplitText, DRagLint.FieldRepo.ParamArray.Prepare.TLineEdits.Init, DRagLint.FieldRepo.ParamArray.Prepare.TLineEdits.Render (+10 more)</para>
 /// <para>Returns: Default(TPAPrepareResult); LRun.Res</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 67 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 67 lines (full implementation)</para>
 /// <para>Catches: EPAPrepare (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.Prepare.DecodeStringList"/>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.Prepare.EditPas"/>

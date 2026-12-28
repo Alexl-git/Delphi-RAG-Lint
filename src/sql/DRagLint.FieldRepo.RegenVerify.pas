@@ -42,7 +42,7 @@ type
   /// <summary>Row count and content digest of one table.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.FindData (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.TableData (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas) ?, DRagLint.FieldRepo.RegenVerify.FindData (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.TableData (DRagLint.FieldRepo.RegenVerifyFb.pas), DRagLint.FieldRepo.RegenVerifyFb.TargetSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas) ?</para>
   /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -95,7 +95,7 @@ type
   /// <summary>One table of the plan's load map, as regen-verify needs it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.ParseLoadMap (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.DataItems (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.ParseLoadMap (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas), DRagLint.FieldRepo.RegenVerifyFb.DigestSpecs (DRagLint.FieldRepo.RegenVerifyFb.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.RegenVerify, DRagLint.FieldRepo.RegenVerifyFb</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -115,10 +115,10 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenVerifyFb.RunRegenVerify (DRagLint.FieldRepo.RegenVerifyFb.pas)</para>
-/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, TJSONObject</para>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <para>Calls: System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.Create/1, TJSONObject</para>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
 /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
 /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
 /// <!-- drag-lint:auto END -->
@@ -133,7 +133,7 @@ function ParseLoadMap(const pJson: string): TArray<TRgLoadEntry>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.RegenVerify.VerifyAgainstPlan (DRagLint.FieldRepo.RegenVerify.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.RegenVerify.FactLines, DRagLint.FieldRepo.RegenVerify.Item, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TryGetValue</para>
+/// <para>Calls: DRagLint.FieldRepo.RegenVerify.FactLines, DRagLint.FieldRepo.RegenVerify.Item, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStringList.SetCaseSensitive, System.Classes.TStringList.SetSorted, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext, System.Generics.Collections.TDictionary.TryGetValue</para>
 /// <seealso cref="DRagLint.FieldRepo.RegenVerify.FactLines"/>
 /// <seealso cref="DRagLint.FieldRepo.RegenVerify.Item"/>
 /// <seealso cref="System.Classes.TStringList.Add"/>

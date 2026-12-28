@@ -32,7 +32,7 @@ type
   /// <summary>A persistent field as the handler code sees it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.AssignEffect (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.FieldByDataName (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.FindField (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.TargetField (DRagLint.FieldRepo.DfmReadCalc.pas) ? (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.AssignEffect (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.THandler.FieldByDataName (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.FindField (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.TargetField (DRagLint.FieldRepo.DfmReadCalc.pas) ? (+11 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -50,7 +50,7 @@ type
   /// <summary>The dataset a handler body is read for.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.WholeBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.Create (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadPlan.CodeContext (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewContext (DRagLint.FieldRepo.DfmReadPlan.pas) (+12 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.WholeBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.Create (DRagLint.FieldRepo.DfmReadCalc.pas) ?, DRagLint.FieldRepo.DfmReadPlan.CodeContext (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewContext (DRagLint.FieldRepo.DfmReadPlan.pas) (+15 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -71,7 +71,7 @@ type
   /// <summary>One body read from a handler.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CalcBodyOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas) (+11 more)</para>
+  /// <para>Used by: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.EventBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadCalc.THandler.CalcBody (DRagLint.FieldRepo.DfmReadCalc.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CalcBodyOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadCalc, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -105,8 +105,8 @@ type
   /// <remarks>
   /// Read only; not thread-safe. Holds the parse tree until freed.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ReadDeclared (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridViewEventRead</para>
+  /// <para>Used by: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.ReadDeclared (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventUiUse.TFrFormCode.Create (DRagLint.FieldRepo.EventUiUse.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.EventUiUse, DRagLint.FieldRepo.GridViewEventRead</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrUnit = class
@@ -212,16 +212,15 @@ type
     /// <param name="pFile">Path of the .pas. A file that cannot be read raises what TFile.ReadAllBytes raises.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.UnitOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventUiUse.TFrFormCode.Create (DRagLint.FieldRepo.EventUiUse.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse</para>
     /// <para>constructor</para>
     /// <para>Writes: FRaw</para>
-    /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.BlankRegions"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CalcBody"/>
-    /// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.CreateFromText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pFile: string);
@@ -230,6 +229,7 @@ type
     /// <param name="pFileName">Name the preprocessor sees.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ReadDeclared (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas)</para>
     /// <para>Calls: DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Parse, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
     /// <para>constructor</para>
     /// <para>Writes: FRaw</para>
@@ -280,7 +280,7 @@ type
     /// <returns>The body; Text '' with a reason when the handler holds a generated region.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDatasetEvent (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
     /// <para>Calls: Default, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.FindHandler, DRagLint.FieldRepo.DfmReadCalc.THandler.Create, DRagLint.FieldRepo.DfmReadCalc.THandler.EventBody, DRagLint.FieldRepo.DfmReadCalc.THandler.RefuseDirectives</para>
     /// <para>Returns: Default(TDfmrBody); VHandler.EventBody</para>
     /// <para>Reads: FSource, FRaw</para>

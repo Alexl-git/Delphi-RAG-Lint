@@ -20,10 +20,10 @@ uses
 /// <remarks>
 /// Writes to stdout (the verbs' existing contract); not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit.Fail (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, Writeln</para>
+/// <para>Called from: DRagLint.CLI.ExtractSuperclass.RunExtractSuperclass (DRagLint.CLI.ExtractSuperclass.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit.Fail (DRagLint.Refactor.LazyInit.pas)</para>
+/// <para>Calls: DRagLint.Core.JsonFile.JsonDocText, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, Writeln</para>
 /// <para>Returns: CExitError</para>
-/// <seealso cref="System.JSON.TJSONAncestor.Format"/>
+/// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
 /// <seealso cref="System.JSON.TJSONObject.Create"/>
@@ -35,8 +35,8 @@ type
   /// <summary>The arguments of ApplyOneFileThroughScratch that come from the verb's options.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.VerbShape.pas) ?, DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas) ?</para>
-  /// <para>Used in units: DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.LazyInit, DRagLint.Refactor.VerbShape</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.VerbShape.pas) ?, DRagLint.CLI.ExtractSuperclass.Apply (DRagLint.CLI.ExtractSuperclass.pas), DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.ExtractSuperclass, DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.LazyInit, DRagLint.Refactor.VerbShape</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOneFileApplyArgs = record
@@ -67,15 +67,9 @@ type
 /// Sets the process-wide CompileGate build-timeout global; a locked scratch log is reported to stderr, never fatal.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.ExtractInterface.RunExtractInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.ScratchGate.ApplyThroughScratch, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.FormatDateTime/2, System.SysUtils.Now, System.SysUtils.StrToIntDef, Writeln</para>
-/// <para>Returns: ApplyThroughScratch(pConn, Req)</para>
-/// <para>Catches: EInOutError (swallowed)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
-/// <seealso cref="DRagLint.Refactor.ScratchGate.ApplyThroughScratch"/>
-/// <seealso cref="System.SysUtils.ExpandFileName"/>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <seealso cref="System.SysUtils.FormatDateTime"/>
+/// <para>Calls: DRagLint.Refactor.VerbShape.ApplyFilesThroughScratch</para>
+/// <para>Returns: ApplyFilesThroughScratch(pConn, pArgs, [F], nil)</para>
+/// <seealso cref="DRagLint.Refactor.VerbShape.ApplyFilesThroughScratch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyOneFileThroughScratch(pConn: TFDConnection; const pArgs: TOneFileApplyArgs; const pBytes: TBytes): TGateOutcome;

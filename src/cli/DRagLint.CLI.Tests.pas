@@ -558,7 +558,7 @@ begin
   Result:= CExitUsage;
 end;
 
-function UnknownFlag(const pError, pBad: string): Integer;
+function UnknownFlag(const pBad: string): Integer;
 begin
   WriteUnknownOption(pBad);
   Result:= CExitUnknownFlag;
@@ -697,7 +697,7 @@ begin
     if not ParseFlags(CommandArgs, NamesArray(IMPORT_TESTS_FLAG_NAMES), ['--in', '--db', '--output-encoding'], Flags, Err, Bad) then
     begin
       if Bad <> '' then
-        Exit(UnknownFlag(Err, Bad));
+        Exit(UnknownFlag(Bad));
       Exit(Refuse('import-tests', CImportUsage, Err));
     end;
     if Flags.ContainsKey('--help') then
@@ -853,7 +853,7 @@ begin
     if not ParseFlags(CommandArgs, NamesArray(TESTS_FLAG_NAMES), ['--db', '--slowest', '--output-encoding'], Flags, Err, Bad) then
     begin
       if Bad <> '' then
-        Exit(UnknownFlag(Err, Bad));
+        Exit(UnknownFlag(Bad));
       Exit(Refuse('tests', CTestsUsage, Err));
     end;
     if Flags.ContainsKey('--help') then

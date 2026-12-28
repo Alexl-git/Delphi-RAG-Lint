@@ -71,8 +71,9 @@ type
   /// cache is kept -- a cached root would go stale across an install without
   /// any way to notice.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSelfTestStudioRoot (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Diagnostics.CompileCheck, [drag-lint]DRagLint.LSP.Proxy, [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver, [drag-lint]DRagLint.Refactor.CompileGate</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSelfTestStudioRoot (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), [drag-lint]DRagLint.LSP.Proxy.ResolveDelphiLspPath (DRagLint.LSP.Proxy.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.StudioCommonDir (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas),
+  /// [drag-lint]DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.ExpandMacros (DRagLint.Refactor.GateBaselineCache.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.GateInputsFingerprint (DRagLint.Refactor.GateBaselineCache.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.IndexRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.CLI.Support, [drag-lint]DRagLint.Diagnostics.CompileCheck, [drag-lint]DRagLint.LSP.Proxy, [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver, [drag-lint]DRagLint.Refactor.CompileGate, [drag-lint]DRagLint.Refactor.GateBaselineCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TStudioEnv = class
@@ -99,9 +100,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CompilerCommand"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ReadRegistryRoot: string; static;
@@ -142,16 +143,16 @@ type
     /// <see cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/> so the failure
     /// names Studio.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: [drag-lint]DRagLint.CLI.ApplySectionCompilerVersion (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
+    /// <para>Called from: [drag-lint]DRagLint.CLI.IndexRun.ApplySectionCompilerVersion (DRagLint.CLI.IndexRun.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), [drag-lint]DRagLint.Diagnostics.CompileCheck.TCompileChecker.ResolveIdeLibraryPath (DRagLint.Diagnostics.CompileCheck.pas), [dclDragLintWizard,drag-lint]DRagLint.Project.Resolver.TProjectResolver.Create (DRagLint.Project.Resolver.pas), [drag-lint]DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.ExpandMacros (DRagLint.Refactor.GateBaselineCache.pas), [drag-lint]DRagLint.Refactor.GateBaselineCache.GateInputsFingerprint (DRagLint.Refactor.GateBaselineCache.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot</para>
     /// <para>Returns: ''</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.TryRoot"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CompilerCommand"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RootOrEmpty: string; static;
@@ -166,15 +167,15 @@ type
     /// composed with TPath.Combine by the caller, never stored as its own
     /// literal.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat (DRagLint.Core.StudioEnv.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, System.SysUtils.Exception.Create/1</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.TryRoot"/>
     /// <seealso cref="System.SysUtils.Exception.Create"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CompilerCommand"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Root: string; static;
@@ -186,16 +187,15 @@ type
     /// Composed, never stored. Its existence is NOT checked here --
     /// callers pass it to cmd.exe, whose own failure names the file.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.CompileUnitInContext (DRagLint.CLI.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Support.CompileUnitInContext (DRagLint.CLI.Support.pas), DRagLint.Core.StudioEnv.TStudioEnv.SelfTest (DRagLint.Core.StudioEnv.pas), DRagLint.Diagnostics.CompileCheck.TCompileChecker.Run (DRagLint.Diagnostics.CompileCheck.pas), DRagLint.Refactor.CompileGate.BuildEnvBat (DRagLint.Refactor.CompileGate.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.Root</para>
     /// <para>Returns: TPath.Combine(Root, 'bin\rsvars.bat')</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CommonDirOf"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CompilerCommand"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.SelfTest"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RsvarsBat: string; static;
@@ -227,9 +227,9 @@ type
     /// <para>Directives: static</para>
     /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
     /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.CompilerCommand"/>
+    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.PreferCompiler64"/>
     /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.ReadRegistryRoot"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.Root"/>
-    /// <seealso cref="DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CommonDirOf(const ARoot, AStudioKey: string): string; static;
@@ -251,7 +251,7 @@ type
     /// process-wide BDS variable. It is a test entry point, called once from a
     /// single-purpose CLI verb.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoSelfTestStudioRoot (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoSelfTestStudioRoot (DRagLint.CLI.OtherVerbs.pas)</para>
     /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.Root, DRagLint.Core.StudioEnv.TStudioEnv.RootOrEmpty, DRagLint.Core.StudioEnv.TStudioEnv.RsvarsBat, DRagLint.Core.StudioEnv.TStudioEnv.SelfTest.Expect, PChar, SetEnvironmentVariable, System.SysUtils.GetEnvironmentVariable</para>
     /// <para>Returns: True</para>
     /// <para>Mutates: AFailure (out)</para>

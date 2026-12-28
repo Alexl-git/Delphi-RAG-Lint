@@ -48,17 +48,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted, DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated, DRagLint.V151.THRA.Support.ThrCheckQueueNilInPackage, DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor, DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged, DRagLint.V151.THRA.Support.ThrCheckUseAfterFreeOnTerminate, DRagLint.V151.THRA.Support.TThrScan.Create, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+    /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Lint.Config.TLintConfig.IsEnabled, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted, DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate, DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated, DRagLint.V151.THRA.Support.ThrCheckQueueNilInPackage, DRagLint.V151.THRA.Support.ThrCheckSynchronizeInDestructor, DRagLint.V151.THRA.Support.ThrCheckThreadvarManaged (+6 more)</para>
     /// <para>Returns: nil; Found.ToArray</para>
-    /// <para>Complexity: 15 (cyclomatic, outer body), 29 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.IsEnabled"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckAnonymousNotStarted"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckFreeAndNilOnFreeOnTerminate"/>
-    /// <seealso cref="DRagLint.V151.THRA.Support.ThrCheckLoopWithoutTerminated"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

@@ -63,8 +63,8 @@ type
   /// run the query, which must not be confused with an error raised by the
   /// query itself.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas) ?, DRagLint.Sql.Guarded.TSqlGuard.Create (DRagLint.Sql.Guarded.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Sql, DRagLint.Sql.Guarded</para>
+  /// <para>Used by: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Lint.IndexRuleRun.TIndexRuleRunner.Open (DRagLint.Lint.IndexRuleRun.pas), DRagLint.Sql.Guarded.TSqlGuard.Create (DRagLint.Sql.Guarded.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Sql, DRagLint.Lint.IndexRuleRun, DRagLint.Sql.Guarded</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   ESqlGuardError = class(Exception);
@@ -84,8 +84,8 @@ type
   /// Not thread-safe: the hooks are per-connection and the recorded state is
   /// per-instance. Create it, run one query, free it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Sql</para>
+  /// <para>Used by: declaration (DRagLint.Lint.IndexRuleRun.pas) ?, DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Sql, DRagLint.Lint.IndexRuleRun, DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSqlGuard = class
@@ -111,15 +111,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Sql.Guarded.TSqlGuard.Create (DRagLint.Sql.Guarded.pas)</para>
-      /// <para>Calls: System.SysUtils.SameText/2, System.SysUtils.Trim</para>
-      /// <para>Complexity: 14 (cyclomatic, outer body), 67 lines (full implementation)</para>
+      /// <para>Calls: DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction, DRagLint.Sql.Guarded.TSqlGuard.AllowsRead, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 67 lines (full implementation)</para>
       /// <para>Reads: FInSelect, FDenied, FDeniedName   Writes: FInSelect, FDenied, FDeniedCode, FDeniedName</para>
       /// <para>Mutates: AResult (var)</para>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
       /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="System.SysUtils.Trim"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleAuthorize(ADB: TSQLiteDatabase; ACode: Integer;
@@ -129,13 +129,13 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Sql.Guarded.TSqlGuard.Create (DRagLint.Sql.Guarded.pas)</para>
-      /// <para>Reads: FClock, FTimeoutMs   Writes: FTimedOut</para>
+      /// <para>Calls: DRagLint.Sql.Guarded.TSqlGuard.Expired</para>
       /// <para>Mutates: ACancel (var)</para>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Expired"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleProgress(ADB: TSQLiteDatabase; var ACancel: Boolean);
@@ -169,15 +169,16 @@ type
       /// unguarded.</exception>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-      /// <para>Calls: System.SysUtils.Exception.Create/1, TObject, TSQLiteDatabase</para>
+      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Lint.IndexRuleRun.TIndexRuleGuard.Create (DRagLint.Lint.IndexRuleRun.pas)</para>
+      /// <para>Calls: DRagLint.Core.LintBudget.ThreadCpuTicks, System.SysUtils.Exception.Create/1, TObject, TSQLiteDatabase</para>
+      /// <para>Overridden by: DRagLint.Lint.IndexRuleRun.TIndexRuleGuard.Create</para>
       /// <para>constructor</para>
-      /// <para>Reads: FNative   Writes: FTimeoutMs, FTimedOut, FDenied, FDeniedCode, FDeniedName, FNative, FPrevNOpers, FClock</para>
+      /// <para>Reads: FNative   Writes: FTimeoutMs, FCpuTime, FCpuStart, FTimedOut, FDenied, FDeniedCode, FDeniedName, FNative (+2 more)</para>
+      /// <seealso cref="DRagLint.Core.LintBudget.ThreadCpuTicks"/>
       /// <seealso cref="System.SysUtils.Exception.Create"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(AConn: TFDConnection; ATimeoutMs: Integer; ACpuTime: Boolean = False);
@@ -190,11 +191,11 @@ type
       /// <para>Catches: Exception (empty)</para>
       /// <para>Pure</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleProgress"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -204,15 +205,15 @@ type
       /// or the elapsed time cap; empty when neither happened.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
-      /// <para>Calls: DRagLint.Sql.Guarded.SqlActionName, System.SysUtils.Format/2</para>
-      /// <para>Reads: FTimedOut, FTimeoutMs, FDenied, FDeniedCode, FDeniedName</para>
+      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Lint.IndexRuleRun.TIndexRuleRunner.Run (DRagLint.Lint.IndexRuleRun.pas)</para>
+      /// <para>Calls: DRagLint.Sql.Guarded.SqlActionName, DRagLint.Sql.Guarded.TSqlGuard.CapMessage, System.SysUtils.Format/2</para>
+      /// <para>Reads: FTimedOut, FDenied, FDeniedCode, FDeniedName</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Sql.Guarded.SqlActionName"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <seealso cref="System.SysUtils.Format"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.ElapsedMs"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Explain: string;
@@ -225,15 +226,15 @@ type
       /// against.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
+      /// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Lint.IndexRuleRun.TIndexRuleRunner.Run (DRagLint.Lint.IndexRuleRun.pas)</para>
       /// <para>Returns: FClock.ElapsedMilliseconds</para>
       /// <para>Reads: FClock</para>
       /// <para>Pure</para>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsFunction"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.AllowsRead"/>
+      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.CapMessage"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Create"/>
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Destroy"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.Explain"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
-      /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleProgress"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ElapsedMs: Int64;
@@ -260,7 +261,7 @@ type
 /// bracketed and backticked identifiers, -- line comments and block comments,
 /// so a semicolon inside any of those does not count.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas)</para>
+/// <para>Called from: DRagLint.CLI.Sql.DoSql (DRagLint.CLI.Sql.pas), DRagLint.Lint.IndexRuleRun.TIndexRuleRunner.Run (DRagLint.Lint.IndexRuleRun.pas)</para>
 /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.StringReplace, System.SysUtils.Trim</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 31 (cyclomatic, outer body), 80 lines (full implementation)</para>

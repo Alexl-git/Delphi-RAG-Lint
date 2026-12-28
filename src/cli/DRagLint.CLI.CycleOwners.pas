@@ -121,7 +121,7 @@ var
 begin
   try
     Text:= TSourceFile.ReadAllText(pProgram);
-  except  // dl:ok try-except-swallowed@065c -- a program held by another process cannot be asked; the fix itself does not need the answer
+  except  // a program held by another process cannot be asked; the fix itself does not need the answer
     on EInOutError do Exit; { held by another program: it cannot be asked, and the fix itself does not need it }
   end;
   for var Hit: TMatch in TRegEx.Matches(Text, LISTED_UNIT, [roIgnoreCase]) do

@@ -40,15 +40,15 @@ function IsRepoEnumCandSub(const pSub: string): Boolean;
 /// Every --db is read (CLIENT + SERVER indexes in one run); a unit indexed by two is scanned once.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RunRepoVerb (DRagLint.CLI.Repo.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoEnumCand.FlagValues, DRagLint.CLI.RepoEnumCand.ResolveDbs, DRagLint.CLI.RepoEnumCand.SplitFields, DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8, Write, Writeln</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoEnumCand.FlagValues, DRagLint.CLI.RepoEnumCand.ResolveDbs, DRagLint.CLI.RepoEnumCand.SplitFields, DRagLint.Core.DirWalk.CreateFolderOf, DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Score, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToJson, DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.ToText, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Join/2, Write, Writeln</para>
 /// <para>Returns: EXIT_USAGE; EXIT_FAIL; EXIT_OK</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.RepoEnumCand.FlagValues"/>
 /// <seealso cref="DRagLint.CLI.RepoEnumCand.ResolveDbs"/>
 /// <seealso cref="DRagLint.CLI.RepoEnumCand.SplitFields"/>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderOf"/>
 /// <seealso cref="DRagLint.FieldRepo.EnumCandDb.TEnumCandDb.Fill"/>
-/// <seealso cref="DRagLint.FieldRepo.EnumCandReport.TEnumCandReport.Collect"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRepoEnumCandVerb(const pSub, pRepo, pProject, pConnection, pOutFile: string; pJson: Boolean): Integer;

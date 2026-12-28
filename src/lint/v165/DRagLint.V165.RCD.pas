@@ -111,7 +111,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCD.CreateHandlers, DRagLint.V165.RCD.TRcdChecks.CheckLoopIndex, DRagLint.V165.RCD.TRcdChecks.CheckSetFocus, DRagLint.V165.RCD.TV165RCDRules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V165.RCD.CreateHandlers, DRagLint.V165.RCD.TRcdChecks.CheckLoopIndex, DRagLint.V165.RCD.TRcdChecks.CheckSetFocus, DRagLint.V165.RCD.TV165RCDRules.CheckFile.Enabled, SameText, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TStringHelper.Contains/2, TreeSitter.TTSTree.RootNode</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V165.RCD.CreateHandlers"/>

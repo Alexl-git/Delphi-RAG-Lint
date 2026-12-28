@@ -436,7 +436,6 @@ function HbTimedOut: Boolean;
 /// <para>Called from: DRagLint.Query.HappensBefore.Fields.TFieldSolver.Run (DRagLint.Query.HappensBefore.Fields.pas), DRagLint.Query.HappensBefore.Receiver.TRecvSolver.FailNotSolved (DRagLint.Query.HappensBefore.Receiver.pas), DRagLint.Query.HappensBefore.TSolver.RunUses (DRagLint.Query.HappensBefore.pas)</para>
 /// <para>Calls: DRagLint.Query.HappensBefore.Types.HbCapText</para>
 /// <para>Returns: if GHbTimedOut then 'stopped after ' + HbCapText + ' s (--max-seconds)'</para>
-/// <para>Effect-free (proven)</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Types.HbCapText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

@@ -18,7 +18,7 @@ type
   /// <summary>The flags of the two verbs, parsed from the command line (or from a test's array).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.ParseRegenArgs (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.PlanUsageError (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ? (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.ParseRegenArgs (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.PlanUsageError (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.PrintPlan (DRagLint.CLI.RepoRegen.pas) ?, DRagLint.CLI.RepoRegen.RunRepoRegenPlan (DRagLint.CLI.RepoRegen.pas) ? (+5 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoRegen</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -104,12 +104,13 @@ function IsRepoRegenBuildSub(const pSub: string): Boolean;
 /// <returns>The flags; absent ones are '' / False.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoDdlVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenBuildVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoRegen.RunRepoRegenVerifyVerb (DRagLint.CLI.RepoRegen.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue, System.SysUtils.SameText/2, System.SysUtils.StrToIntDef</para>
 /// <para>Returns: Default(TRegenArgs)</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
+/// <para>Complexity: 20 (cyclomatic, outer body), 56 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.ParseRegenArgs.NextValue"/>
 /// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
@@ -128,8 +129,8 @@ function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
 /// Not thread-safe; main thread only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoRegen.RunRepoRegenPlanVerb (DRagLint.CLI.RepoRegen.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.RepoRegen.PlanUsageError, DRagLint.CLI.RepoRegen.PrintPlan, DRagLint.CLI.RepoRegen.ReadSource, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SeedTables, DRagLint.FieldRepo.RegenPlan.BuildRegenPlan, DRagLint.FieldRepo.RegenPlan.WriteRegenPlan, DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel, DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.ExpandFileName</para>
-/// <para>Returns: Refuse(SUB_PLAN, VError); Refuse(SUB_PLAN, E.Message); if VPlan.BlockedCount &gt; 0 then EXIT_DIFF</para>
+/// <para>Calls: Default, DRagLint.CLI.RepoRegen.PlanUsageError, DRagLint.CLI.RepoRegen.PrintPlan, DRagLint.CLI.RepoRegen.ReadSource, DRagLint.CLI.RepoRegen.Refuse, DRagLint.CLI.RepoRegen.SeedTables, DRagLint.FieldRepo.NoneRecord.LoadNoneRecords, DRagLint.FieldRepo.RegenPlan.BuildRegenPlan, DRagLint.FieldRepo.RegenPlan.WriteRegenPlan, DRagLint.FieldRepo.RegenRepoRead.ReadRepoSchemaModel, DRagLint.FieldRepo.Schema.OpenRepository, System.SysUtils.ExpandFileName</para>
+/// <para>Returns: Refuse(SUB_PLAN, VError); Refuse(SUB_PLAN, E.Message); Refuse(SUB_PLAN, E.Message + ' (correct or remove it with repo ddl ' + OPT_NONE_RECORD + ' .. --save)'); if VPlan.BlockedCount &gt; 0 then EXIT_DIFF</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <seealso cref="DRagLint.CLI.RepoRegen.PlanUsageError"/>
 /// <seealso cref="DRagLint.CLI.RepoRegen.PrintPlan"/>

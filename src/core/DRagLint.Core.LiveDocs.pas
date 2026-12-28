@@ -44,8 +44,8 @@ type
   /// threads: each binds an overlay of its own (BindThread) and applies the edits to it itself, in the
   /// order in which they arrived between its jobs, so no text changes while a job reads it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas) (+24 more)</para>
-  /// <para>Used in units: DRagLint.Diagnostics.BoundsNilChecks, DRagLint.Lint.MissingUses, DRagLint.LSP.Completion, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.InlayHint, DRagLint.LSP.Feature.SemanticTokens, DRagLint.LSP.Feature.TypeDefinition, DRagLint.LSP.HierarchyUtil, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.Query.HoverModel, DRagLint.Resolver.TypeAt</para>
+  /// <para>Used by: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas) (+25 more)</para>
+  /// <para>Used in units: DRagLint.Diagnostics.BoundsNilChecks, DRagLint.Lint.MissingUses, DRagLint.LSP.Completion, DRagLint.LSP.Feature.CallView, DRagLint.LSP.Feature.DocumentSymbol, DRagLint.LSP.Feature.FoldingRange, DRagLint.LSP.Feature.InlayHint, DRagLint.LSP.Feature.SemanticTokens, DRagLint.LSP.Feature.TypeDefinition, DRagLint.LSP.HierarchyUtil, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.Query.HoverModel, DRagLint.Resolver.TypeAt</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLiveDocuments = class
@@ -65,8 +65,8 @@ type
       /// <seealso cref="System.SysUtils.LowerCase"/>
       /// <seealso cref="System.SysUtils.StringReplace"/>
       /// <seealso cref="System.SysUtils.Trim"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Key(const APath: string): string; static;
@@ -76,10 +76,10 @@ type
       /// <para>Calls: System.Generics.Collections.TDictionary.Create/0</para>
       /// <para>constructor</para>
       /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Destroy"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.HasText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class constructor Create;
@@ -90,15 +90,15 @@ type
       /// <param name="AText">Full buffer content. Stored verbatim.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChange (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.Trim</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WorkerLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChange (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Generics.Collections.TDictionary.AddOrSetValue, System.SysUtils.Trim</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
       /// <seealso cref="System.SysUtils.Trim"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SetText(const APath, AText: string); static;
@@ -112,14 +112,15 @@ type
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FlushDocUpdates (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChange (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidClose (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas) (+1 more)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, System.Generics.Collections.TDictionary.Remove</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WorkerLoop (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChange (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidChangeWatchedFiles (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidClose (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas) (+1 more)</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Generics.Collections.TDictionary.Remove</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
+      /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure Remove(const APath: string); static;
@@ -127,13 +128,13 @@ type
       /// <summary>Forgets every document. Used on shutdown.</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Generics.Collections.TDictionary.Clear</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Create"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Destroy"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.HasText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure Clear; static;
@@ -144,15 +145,15 @@ type
       /// FTexts.ContainsKey(Key(APath)).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Core.LiveDocs.TLiveDocuments.Readable (DRagLint.Core.LiveDocs.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, System.Generics.Collections.TDictionary.ContainsKey</para>
+      /// <para>Called from: DRagLint.Core.LiveDocs.TLiveDocuments.Readable (DRagLint.Core.LiveDocs.pas), DRagLint.LSP.Feature.CallView.HasUnsavedText (DRagLint.LSP.Feature.CallView.pas)</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Generics.Collections.TDictionary.ContainsKey</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function HasText(const APath: string): Boolean; static;
@@ -161,12 +162,14 @@ type
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: FTexts.Count.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Texts</para>
+      /// <para>Effect-free (proven)</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Create"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Destroy"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.HasText"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Count: Integer; static;
@@ -177,15 +180,15 @@ type
       /// <returns>Empty array when the path is neither open nor on disk.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas) (+13 more)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Core.LiveDocs.TLiveDocuments.Key, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.TryGetValue</para>
+      /// <para>Called from: DRagLint.Diagnostics.BoundsNilChecks.FixIndexPossiblyOutOfRange (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.LSP.Completion.MarkerReviews (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildCompletionItems/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.LSP.Completion.TLspCompletion.BuildFixActions (DRagLint.LSP.Completion.pas) (+14 more)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileLines, DRagLint.Core.LiveDocs.TLiveDocuments.Key, DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Classes.TStringList.Create/0, System.Classes.TStrings.SetTextStr, System.Classes.TStrings.ToStringArray, System.Generics.Collections.TDictionary.TryGetValue</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileLines"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
       /// <seealso cref="System.Classes.TStringList.Create"/>
       /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
-      /// <seealso cref="System.Classes.TStrings.ToStringArray"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ReadLines(const APath: string): TArray<string>; static;
@@ -199,15 +202,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Feature.FoldingRange.TLspFoldingRangeFeature.Handle (DRagLint.LSP.Feature.FoldingRange.pas), DRagLint.LSP.Feature.InlayHint.TLspInlayHintFeature.Handle (DRagLint.LSP.Feature.InlayHint.pas), DRagLint.LSP.Feature.SemanticTokens.TLspSemanticTokensFeature.Handle (DRagLint.LSP.Feature.SemanticTokens.pas), DRagLint.LSP.Server.TLSPServer.HandleCodeAction (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.IdentifierAtPosition (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Key, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.LiveDocs.TLiveDocuments.Key, DRagLint.Core.LiveDocs.TLiveDocuments.Texts, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8</para>
       /// <para>Mutates: AFromOverlay (out)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Key"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Texts"/>
       /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
       /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
-      /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function ReadBytes(const APath: string; out AFromOverlay: Boolean): TBytes; static;
@@ -225,10 +228,10 @@ type
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.HasText"/>
+      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.BindThread"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Clear"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Count"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Create"/>
-      /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Readable(const APath: string): Boolean; static;
