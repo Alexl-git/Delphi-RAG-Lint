@@ -10,6 +10,11 @@ interface
 /// <remarks>Main thread only; the engine runs in the background. The page is read from the files on disk, not from the editors.</remarks>
 procedure InvokeProjectFonts(Sender: TObject);
 
+/// <summary>drag-lint > Reports > Components of the project: the component classes on the forms of the active project.</summary>
+/// <param name="Sender">The menu item.</param>
+/// <remarks>As InvokeProjectFonts. A click on a component opens its form in the designer.</remarks>
+procedure InvokeProjectComponents(Sender: TObject);
+
 /// <summary>The index of a project, not the one of the file in the editor.</summary>
 /// <param name="pProject">The project file.</param>
 /// <returns>Its path; '' = none.</returns>
@@ -95,6 +100,11 @@ end;
 procedure InvokeProjectFonts(Sender: TObject);
 begin
   Pages.ShowReport;
+end;
+
+procedure InvokeProjectComponents(Sender: TObject);
+begin
+  Pages.ShowComponents;
 end;
 
 initialization

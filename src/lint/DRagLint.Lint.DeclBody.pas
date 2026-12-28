@@ -57,6 +57,10 @@ type
     FStore : ISymbolStore;
     FLines : TDictionary<Int64, TArray<string>>;
     FBodies: TDictionary<string, TDeclBody>;
+    FPrivate: TDictionary<string, TDictionary<Int64, string>>; { lower-case name -> file -> the name as declared there }
+    FNamed: string; { the last name BodyOf asked for, and its symbols }
+    FNamedRows: TArray<TSymbol>;
+    function PrivateNames(const AName: string): TDictionary<Int64, string>;
     function LinesOf(AFileId: Int64): TArray<string>;
     function TextOf(const ASym: TSymbol): string;
     function RoutineTextOf(const ASym: TSymbol): string;
@@ -298,10 +302,12 @@ begin
   FStore := AStore;
   FLines := TDictionary<Int64, TArray<string>>.Create;
   FBodies:= TDictionary<string, TDeclBody>.Create;
+  FPrivate:= TObjectDictionary<string, TDictionary<Int64, string>>.Create([doOwnsValues]);
 end;
 
 destructor TDeclBodyReader.Destroy;
 begin
+  FPrivate.Free;
   FBodies.Free;
   FLines.Free;
   inherited Destroy;
@@ -317,12 +323,22 @@ begin
   Result:= MatchText(AKind, ['procedure', 'function']);
 end;
 
+{ The caller asks for the same few words with every file of a group of equal routines. A name that hundreds of units declare was read from
+  the index for each of them: minutes for 100 small units (2.11). }
+function TDeclBodyReader.PrivateNames(const AName: string): TDictionary<Int64, string>;
+begin
+  var Key: string:= LowerCase(AName);
+  if FPrivate.TryGetValue(Key, Result) then Exit;
+  Result:= TDictionary<Int64, string>.Create;
+  FPrivate.Add(Key, Result);
+  for var S: TSymbol in FStore.FindSymbolsByNameAnyCase(AName) do
+    if not SameText(S.Section, 'interface') and (S.Kind not in [skUnit, skProgram, skPackage]) and not Result.ContainsKey(S.FileId)
+      and ((S.ParentId <= 0) or (FStore.GetSymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage])) then Result.Add(S.FileId, S.Name);
+end;
+
 function TDeclBodyReader.PrivateName(const AName: string; AFileId: Int64): string;
 begin
-  Result:= '';
-  for var S: TSymbol in FStore.FindSymbolsByNameAnyCase(AName) do
-    if (S.FileId = AFileId) and not SameText(S.Section, 'interface') and (S.Kind not in [skUnit, skProgram, skPackage])
-      and ((S.ParentId <= 0) or (FStore.GetSymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage])) then Exit(S.Name);
+  if not PrivateNames(AName).TryGetValue(AFileId, Result) then Result:= '';
 end;
 
 function TDeclBodyReader.LinesOf(AFileId: Int64): TArray<string>;
@@ -396,7 +412,12 @@ begin
   var Key: string:= Format('%d:%d:%s', [ASite.FileId, ASite.StartLine, LowerCase(ASite.Name)]);
   if FBodies.TryGetValue(Key, Result) then Exit;
   Result:= Default(TDeclBody);
-  for var S: TSymbol in FStore.FindSymbolsByExactName(ASite.Name) do
+  if FNamed <> ASite.Name then { the sites of a name come one after the other }
+  begin
+    FNamedRows:= FStore.FindSymbolsByExactName(ASite.Name);
+    FNamed:= ASite.Name;
+  end;
+  for var S: TSymbol in FNamedRows do
     if (S.FileId = ASite.FileId) and ((S.StartLine = ASite.StartLine) or (S.ForwardLine = ASite.StartLine)) then
     begin
       Result:= Load(S);

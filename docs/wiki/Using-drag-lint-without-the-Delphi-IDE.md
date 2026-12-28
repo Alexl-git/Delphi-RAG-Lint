@@ -10,6 +10,7 @@ drag-lint index --project C:\Work\Shop.dproj --db C:\Work\_D-RAG\Shop.sqlite
 
 An old project without a `.dproj` works as well: name its `.dpr`. After you have changed sources, run the same line again; only the changed
 files are read. The console sees that the index has changed and offers **Refresh**; it never changes what you are reading by itself.
+To see first what such a program consists of, read [[Which-components-does-my-old-program-use]].
 
 ## From an old Delphi, at the cursor
 
@@ -26,7 +27,12 @@ window shows it, no second one starts.
 What we checked, and what we did not: the parameter line above was tried in Delphi 5 (28 December 2026): line, column and the method at the
 cursor arrive. Earlier versions of this page used `--word "$CURTOKEN"`; that does not hand over the word. The macros of the old Tools menu are
 described [here](https://marcocantu.com/ddh/ddh15/ddh15a.htm). A folder with blanks in its path works when the console is started by hand; from
-the Delphi 5 menu it has not been tried. Save the file first: the console reads the disk, not the editor.
+the Delphi 5 menu it has not been tried. Save the file first: the console reads the disk, not the editor. In Delphi 6 and 7 it was
+not tried: look whether `$ROW` and `$COL` are in the **Macros** list there.
+
+If your entry still says `--word "$CURTOKEN"` (our advice up to 2.10), change it: in Delphi 5 no word arrives. Since 2.11 the bottom line of the
+console says so: `The IDE sent no word (macro not replaced: remove the quotes)`. It says the same of a file, a line or a column. **Line** and
+**Column** always show the place the console works with, also when it found that place by a name.
 
 Since 2.8 the console also accepts what comes out of other quotes: a path in doubled quotes, a path with blanks and no quotes, one quote too
 many, a short 8.3 name, and an empty word. If it still cannot read the file, the **Current file** tab shows the file it looked for, the command

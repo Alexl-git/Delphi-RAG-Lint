@@ -27,7 +27,6 @@ type
     var
       FRun: TVisualRun; { not owned }
       FIndex: TIndexReader;
-      FLibrary: TIndexReader;
       FChains: IDfmClassChains;
       FUnits: TDictionary<string, TFormUnits>;
       FWrites: TDictionary<string, string>;
@@ -40,7 +39,7 @@ type
     procedure LoadModal;
     procedure LoadMain;
     procedure LoadEsc;
-    function FileOfClass(const pClass: string): string;
+    function ChainsOf(const pForm: TVisualForm): TArray<TDfmClassChain>;
     function UnitsFor(const pForm: TVisualForm): TFormUnits;
     function HandedOnIn(const pUnit: string): string;
   public
@@ -131,8 +130,6 @@ const
   SQL_PROGRAMS = 'SELECT path FROM files WHERE LOWER(path) LIKE ''%.dpr''';
   SQL_ESC_UNITS = 'SELECT DISTINCT f.path FROM refs r JOIN files f ON f.id = r.file_id WHERE LOWER(r.name_text) IN (''onmessage'', ''onshortcut'', ' +
     '''isshortcut'', ''setwindowshookex'', ''hookmainwindow'')';
-  SQL_CLASS = 'SELECT f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''class'' AND s.name = :p0 COLLATE NOCASE ' +
-    'AND LOWER(f.path) LIKE ''%.pas'' ORDER BY s.id LIMIT 1';
 
 var
   GEsc: TRegEx;
@@ -147,7 +144,6 @@ begin
   inherited Create;
   FRun:= pRun;
   FIndex:= TIndexReader.Create(pRun.Project.Store);
-  FLibrary:= TIndexReader.Create(pRun.Project.LibStore);
   FChains:= NewDfmClassChains(pRun.Project.Store, pRun.Project.LibStore, []);
   FUnits:= TDictionary<string, TFormUnits>.Create;
   FWrites:= TDictionary<string, string>.Create;
@@ -169,7 +165,6 @@ begin
   FModal.Free;
   FWrites.Free;
   FUnits.Free;
-  FLibrary.Free;
   FIndex.Free;
   inherited;
 end;
@@ -285,21 +280,13 @@ begin
   end;
 end;
 
-function TFormCode.FileOfClass(const pClass: string): string;
+{ The class of a form stands in the unit beside the form file; a class of the same name in a used unit is another form. }
+function TFormCode.ChainsOf(const pForm: TVisualForm): TArray<TDfmClassChain>;
 begin
-  Result:= '';
-  for var Reader in [FIndex, FLibrary] do
-  begin
-    if not Reader.Ready then
-      Continue;
-    var Query:= Reader.Open(SQL_CLASS, [pClass]);
-    try
-      if not Query.Eof then
-        Exit(Query.Fields[0].AsString);
-    finally
-      Query.Free;
-    end;
-  end;
+  Result:= FChains.ChainsOf(pForm.Root.ClsName, pForm.Path);
+  for var Chain in Result do
+    if SameText(Chain.Files[0].Replace('/', '\'), ChangeFileExt(pForm.Path, UNIT_EXTENSION).Replace('/', '\')) then
+      Exit(TArray<TDfmClassChain>.Create(Chain));
 end;
 
 function TFormCode.UnitsFor(const pForm: TVisualForm): TFormUnits;
@@ -319,16 +306,16 @@ begin
     for var Prop in Obj.Props do
       if not SameText(Prop.Path, pForm.Path) then
         AddPath(ChangeFileExt(Prop.Path, UNIT_EXTENSION));
-  var Chains:= FChains.ChainsOf(pForm.Root.ClsName, pForm.Path);
+  var Chains:= ChainsOf(pForm);
   Result.ChainKnown:= Length(Chains) > 0;
   for var Chain in Chains do
   begin
     Result.ChainKnown:= Result.ChainKnown and Chain.Known;
-    for var Name in Chain.Names do
+    for var I:= 0 to High(Chain.Names) do
     begin
-      if MatchText(Name, ROOTS) then
+      if MatchText(Chain.Names[I], ROOTS) then
         Break;
-      AddPath(FileOfClass(Name));
+      AddPath(Chain.Files[I]);
     end;
   end;
   FUnits.Add(LowerCase(pForm.Path), Result);

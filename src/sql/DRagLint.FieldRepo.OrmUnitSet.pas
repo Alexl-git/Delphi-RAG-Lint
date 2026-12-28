@@ -107,6 +107,24 @@ function OrmGoneMembers(const pDrafts: TArray<TOrmRegionDraft>; const pUnitTexts
 /// </remarks>
 procedure OrmListInitializeGaps(const pFile, pText, pIdent: string; const pRegionIds: TArray<string>; pOut: TStrings);
 
+/// <summary>Names the columns whose Assign or AssignTo still copies the object onto itself, the form TableTools wrote: the other object gets
+/// nothing.</summary>
+/// <param name="pFile">Full path of the class unit, for the message.</param>
+/// <param name="pText">The unit as it is after the run.</param>
+/// <param name="pIdent">Table identifier: Tmc&lt;pIdent&gt; is the class.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line per method with such a column; nothing when there is none. Not cleared.</param>
+/// <remarks>Such a line is fX:= X; in Assign and X:= fX; in AssignTo, with or without the old 'with' around it. update-orm writes the right form
+/// into every region it may write; what is named here stands in a region it kept.</remarks>
+procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
+
+/// <summary>The same for the units in the folders of the run that update-orm does not change: a copy of a unit, a class without a table.</summary>
+/// <param name="pDirs">The folders, read with their subfolders; '' and a missing one are left out.</param>
+/// <param name="pDone">The units the run did read.</param>
+/// <param name="pRepoTables">The identifiers of all tables of the repository.</param>
+/// <param name="pRunTables">The identifiers of the tables of this run; a unit of another table of the repository is not named.</param>
+/// <param name="pOut">Receives one ORM_HAND_CODE_PREFIX line per class, with the reason; not cleared.</param>
+procedure OrmListOtherSelfCopies(const pDirs, pDone, pRepoTables, pRunTables: TArray<string>; pOut: TStrings);
+
 type
   /// <summary>Finds hand-written code that uses a member the generated units no longer declare.</summary>
   /// <remarks>
@@ -152,6 +170,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.StrUtils,
   System.IOUtils,
   System.Generics.Defaults,
@@ -161,6 +180,7 @@ uses
   DRagLint.FieldRepo.OrmUses;
 
 const
+  SKIP_DIRS: array [0 .. 1] of string = ('\__history\', '\__recovery\');
   NAME_LIMIT = 5;
   LINE_LIMIT = 160;
   LINES_SHOWN = 3;
@@ -667,6 +687,114 @@ begin
     + 'so set each field by hand or settle what is skipped for this table', [ORM_HAND_CODE_PREFIX, pFile, LineNo, ClassId, string.Join(', ', Missing)]));
 end;
 
+type
+  TCopyMethod = record
+    Name, RegionId, Pattern: string;
+  end;
+const
+  COPY_METHODS: array [0 .. 1] of TCopyMethod = (
+    (Name: 'Assign'; RegionId: '4'; Pattern: '(?im)^[ \t]*f(\w+)[ \t]*:=[ \t]*&?\1[ \t]*;'),
+    (Name: 'AssignTo'; RegionId: '6'; Pattern: '(?im)^[ \t]*&?(\w+)[ \t]*:=[ \t]*f\1[ \t]*;'));
+  { the method up to the next method of a class; %0:s = the class, %1:s = the method }
+  PAT_METHOD_OF = '(?ims)^[ \t]*procedure\s+%0:s\.%1:s\s*\(\s*\w+\s*:\s*(?:System\.Classes\.)?TPersistent\s*\).*?' +
+    '(?=^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor|operator)\s+\w+\.|\z)';
+
+{ the columns the method of pClass copies onto themselves, and its line; pCode = CodeOnly of the unit }
+function SelfCopied(const pCode, pClass: string; const pCopying: TCopyMethod; out pLine: Integer): TArray<string>;
+begin
+  Result:= nil;
+  pLine:= 0;
+  var Method: TMatch:= TRegEx.Match(pCode, Format(PAT_METHOD_OF, [pClass, pCopying.Name]));
+  if not Method.Success then
+    Exit;
+  for var Line: TMatch in TRegEx.Matches(Method.Value, pCopying.Pattern) do
+    Result:= Result + [Line.Groups[1].Value];
+  pLine:= Copy(pCode, 1, Method.Index).CountChar(#10) + 1;
+end;
+
+procedure OrmListSelfCopies(const pFile, pText, pIdent: string; pOut: TStrings);
+begin
+  var Code: string:= CodeOnly(pText);
+  var ClassId: string:= 'Tmc' + pIdent;
+  for var Copying: TCopyMethod in COPY_METHODS do
+  begin
+    var LineNo: Integer;
+    var Columns: TArray<string>:= SelfCopied(Code, ClassId, Copying, LineNo);
+    if Columns = nil then
+      Continue;
+    pOut.Add(Format('%s%s(%d): %s.%s copies the object onto itself, the other object does not get %s: region %s was left as it is, so '
+      + 'settle what is skipped for this table or let --overwrite-edited %6:s write the region', [ORM_HAND_CODE_PREFIX, pFile,
+      LineNo, ClassId, Copying.Name, string.Join(', ', Columns), Copying.RegionId]));
+  end;
+end;
+
+procedure OrmListOtherSelfCopies(const pDirs, pDone, pRepoTables, pRunTables: TArray<string>; pOut: TStrings);
+const
+  PAT_CLASSES = '(?im)^[ \t]*procedure\s+Tmc(\w+)\.Assign(?:To)?\s*\(';
+var
+  Seen: TStringList;
+
+  { why update-orm did not change the class Tmc<pIdent> of the file; '' = its table was left out with --table }
+  function Reason(const pFile, pIdent: string): string;
+  begin
+    var UnitName: string:= TPath.GetFileNameWithoutExtension(pFile);
+    if not IsValidIdent(UnitName, True) then
+      Exit('the name of the file is no unit name, it looks like a copy; delete it or repair it by hand');
+    if not MatchText(pIdent, pRepoTables) then
+      Exit('the repository has no table ' + pIdent + '; repair it by hand');
+    if not MatchText(pIdent, pRunTables) then
+      Exit('');
+    Result:= if SameText(UnitName, 'u' + pIdent) then 'the table is skipped, see above, or the unit is not in --code-dir'
+      else 'it is not the unit u' + pIdent + ' of the table; repair it by hand';
+  end;
+
+  procedure One(const pFile: string);
+  begin
+    var Text: string:= ReadSourceFileText(pFile);
+    if not TRegEx.IsMatch(Text, PAT_CLASSES) then
+      Exit;
+    var Code: string:= CodeOnly(Text);
+    var Idents: TArray<string>:= nil;
+    for var Found: TMatch in TRegEx.Matches(Code, PAT_CLASSES) do
+      if not MatchText(Found.Groups[1].Value, Idents) then
+        Idents:= Idents + [Found.Groups[1].Value];
+    for var Ident: string in Idents do
+    begin
+      var Names: string:= '';
+      var FirstLine: Integer:= 0;
+      for var Copying: TCopyMethod in COPY_METHODS do
+      begin
+        var LineNo: Integer;
+        if SelfCopied(Code, 'Tmc' + Ident, Copying, LineNo) = nil then
+          Continue;
+        Names:= Names + (if Names = '' then '' else ' and ') + 'Tmc' + Ident + '.' + Copying.Name;
+        FirstLine:= if FirstLine = 0 then LineNo else Min(FirstLine, LineNo);
+      end;
+      var Why: string:= if Names = '' then '' else Reason(pFile, Ident);
+      if Why <> '' then
+        pOut.Add(Format('%s%s(%d): %s: the object is copied onto itself, the other object gets nothing; update-orm does not change this file: %s',
+          [ORM_HAND_CODE_PREFIX, pFile, FirstLine, Names, Why]));
+    end;
+  end;
+
+begin
+  Seen:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
+  try
+    for var Done: string in pDone do
+      Seen.Add(ExpandFileName(Done));
+    for var Dir: string in pDirs do
+      if (Dir <> '') and TDirectory.Exists(Dir) then
+        for var FileName: string in TDirectory.GetFiles(ExpandFileName(Dir), '*.pas', TSearchOption.soAllDirectories) do
+          if (Seen.IndexOf(FileName) < 0) and not ContainsText(FileName, SKIP_DIRS[0]) and not ContainsText(FileName, SKIP_DIRS[1]) then
+          begin
+            Seen.Add(FileName);
+            One(FileName);
+          end;
+  finally
+    Seen.Free;
+  end;
+end;
+
 { TOrmHandCodeScan }
 
 const
@@ -684,7 +812,6 @@ const
   ROW_PREFIX_LENGTH = Length('Tmc');
   PARENT_STEPS = 16;
   SELF_NAME = 'Self';
-  SKIP_DIRS: array [0 .. 1] of string = ('\__history\', '\__recovery\');
 
 { the table identifier of Tmc<T> / Imc<T>; '' for another type }
 function TableOfType(const pType: string): string;

@@ -1,0 +1,143 @@
+program Keys;
+
+{ The tables of keys.sql: identity columns GENERATED ALWAYS, keys only the repository knows.
+  Keys.exe <fbclient.dll> <database file> <keys.sql> }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, Data.SqlTimSt,
+  FireDAC.Stan.Def, FireDAC.Stan.Async, FireDAC.Phys.FB, FireDAC.Phys.FBDef, FireDAC.ConsoleUI.Wait, FireDAC.DApt, FireDAC.Comp.Client,
+  IuMicObject, iLoggingServiceP, uMicStreamTypes, uMicThreadStorage,
+  iALWAYS_ID, uALWAYS_ID, uALWAYS_ID_SERVER, iALWAYS_AT, uALWAYS_AT, uALWAYS_AT_SERVER, iNO_DB_KEY, uNO_DB_KEY, uNO_DB_KEY_SERVER,
+  iOTHER_KEY, uOTHER_KEY, uOTHER_KEY_SERVER, iALWAYS_LOOSE, uALWAYS_LOOSE, uALWAYS_LOOSE_SERVER;
+
+var
+  Connection: TFDConnection;
+  Log: TLastErrorLog;
+  LogRef: IABZLoggingSys;
+  Storage: IThreadStorage;
+  Failures: Integer;
+  Cases: Integer;
+
+procedure Expect(pHolds: Boolean; const pWhat: string);
+begin
+  Inc(Cases);
+  if pHolds then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ' ', Log.TakeLastError);
+end;
+
+function Rows(const pTable: string): Integer;
+begin
+  Result:= Connection.ExecSQLScalar('SELECT COUNT(*) FROM ' + pTable);
+end;
+
+procedure CheckAlwaysId;
+begin
+  var Service: IDataService<ImcALWAYS_ID>:= TDataService_ALWAYS_ID_SERVER.Create(Storage, LogRef);
+  var Row: ImcALWAYS_ID:= TmcALWAYS_ID.Create(nil);
+  Row.ID:= 5000000000;
+  Row.NAME:= 'new';
+  Expect(Service.Save(Row), 'always: new row');
+  Row.NAME:= 'changed';
+  Expect(Service.Save(Row), 'always: same row');
+  Expect(Rows('ALWAYS_ID') = 1, 'always: one row');
+  var Back: ImcALWAYS_ID:= TmcALWAYS_ID.Create(nil);
+  Back.ID:= 5000000000;
+  Expect(Service.Load(Back) and (Back.NAME = 'changed'), 'always: loaded');
+end;
+
+procedure CheckAlwaysAt;
+begin
+  var Service: IDataService<ImcALWAYS_AT>:= TDataService_ALWAYS_AT_SERVER.Create(Storage, LogRef);
+  var Row: ImcALWAYS_AT:= TmcALWAYS_AT.Create(nil);
+  Row.ID:= 7;
+  Row.AT_ZONE:= StrToSQLTimeStampOffset('2026-01-02 03:00:00 +02:00');
+  Expect(Service.Save(Row), 'always, zone: new row');
+  Row.AT_ZONE:= StrToSQLTimeStampOffset('2026-01-02 04:00:00 +05:00');
+  Expect(Service.Save(Row), 'always, zone: same row');
+  Expect(Rows('ALWAYS_AT') = 1, 'always, zone: one row');
+  var Back: ImcALWAYS_AT:= TmcALWAYS_AT.Create(nil);
+  Back.ID:= 7;
+  Expect(Service.Load(Back) and (Back.AT_ZONE.Hour = 4) and (Back.AT_ZONE.TimeZoneHour = 5), 'always, zone: loaded');
+end;
+
+procedure CheckNoDbKey;
+begin
+  var Service: IDataService<ImcNO_DB_KEY>:= TDataService_NO_DB_KEY_SERVER.Create(Storage, LogRef);
+  var Row: ImcNO_DB_KEY:= TmcNO_DB_KEY.Create(nil);
+  Row.ID:= 1;
+  Row.PART:= 'a';
+  Row.NAME:= 'new';
+  Expect(Service.Save(Row), 'no database key: new row');
+  Row.NAME:= 'changed';
+  Expect(Service.Save(Row), 'no database key: same row');
+  Row.PART:= 'b';
+  Expect(Service.Save(Row), 'no database key: second row');
+  Expect(Rows('NO_DB_KEY') = 2, 'no database key: two rows');
+  var Back: ImcNO_DB_KEY:= TmcNO_DB_KEY.Create(nil);
+  Back.ID:= 1;
+  Back.PART:= 'a';
+  Expect(Service.Load(Back) and (Back.NAME = 'changed'), 'no database key: loaded');
+end;
+
+procedure CheckOtherKey;
+begin
+  var Service: IDataService<ImcOTHER_KEY>:= TDataService_OTHER_KEY_SERVER.Create(Storage, LogRef);
+  var Row: ImcOTHER_KEY:= TmcOTHER_KEY.Create(nil);
+  Row.ID:= 1;
+  Row.CODE:= 'a';
+  Row.NAME:= 'new';
+  Expect(Service.Save(Row), 'other key: new row');
+  Row.ID:= 2;
+  Row.NAME:= 'changed';
+  Expect(Service.Save(Row), 'other key: same row');
+  Expect(Rows('OTHER_KEY') = 1, 'other key: one row');
+end;
+
+procedure CheckAlwaysLoose;
+begin
+  var Service: IDataService<ImcALWAYS_LOOSE>:= TDataService_ALWAYS_LOOSE_SERVER.Create(Storage, LogRef);
+  var Row: ImcALWAYS_LOOSE:= TmcALWAYS_LOOSE.Create(nil);
+  Row.ID:= 3;
+  Row.NAME:= 'x';
+  Expect(Service.Save(Row), 'always, no key: saved');
+  Expect(Connection.ExecSQLScalar('SELECT ID FROM ALWAYS_LOOSE') = 3, 'always, no key: stored');
+end;
+
+begin
+  try
+    FormatSettings:= TFormatSettings.Create('en-US');
+    FormatSettings.ShortDateFormat:= 'yyyy-mm-dd';
+    FormatSettings.DateSeparator:= '-';
+    var Link: TFDPhysFBDriverLink:= TFDPhysFBDriverLink.Create(nil);
+    Link.VendorLib:= ParamStr(1);
+    Connection:= TFDConnection.Create(nil);
+    Connection.LoginPrompt:= False;
+    Connection.Params.Text:= 'DriverID=FB' + sLineBreak + 'Database=' + ParamStr(2) + sLineBreak + 'User_Name=SYSDBA' + sLineBreak +
+      'Password=masterkey' + sLineBreak + 'CharacterSet=UTF8' + sLineBreak + 'SQLDialect=3' + sLineBreak + 'PageSize=16384' + sLineBreak + 'OpenMode=Create';
+    Connection.Open;
+    for var Statement: string in TFile.ReadAllText(ParamStr(3)).Split([';']) do
+      if Statement.Trim <> '' then
+        Connection.ExecSQL(Statement);
+    Storage:= TMicThreadStorage.Create(Connection);
+    Log:= TLastErrorLog.Create;
+    LogRef:= Log;
+    CheckAlwaysId;
+    CheckAlwaysAt;
+    CheckNoDbKey;
+    CheckOtherKey;
+    CheckAlwaysLoose;
+    Storage:= nil;
+    Connection.Free;
+    Link.Free;
+  except
+    on E: Exception do
+      Expect(False, 'program: ' + E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(Cases, ' checks, ', Failures, ' failed');
+  Writeln(if Failures > 0 then 'NOT OK' else 'ALL OK');
+  ExitCode:= Ord(Failures > 0);
+end.

@@ -203,23 +203,38 @@ const
     'WHERE x.file_id = f.id AND x.param_mode = ''var'') ORDER BY f.path';
   { Somebody else dictates the signature: a directive, an event, an interface that has a method of the name or that the index does not know,
     or a place that takes the routine as a value. }
-  SQL_FIXED = 'SELECT 1 AS fixed FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.id = %d AND (s.is_virtual <> 0 ' +
+  SQL_FIXED = 'SELECT s.name, COALESCE(s.is_virtual <> 0 ' +
     'OR s.directives LIKE ''%%override%%'' OR s.directives LIKE ''%%message%%'' OR s.directives LIKE ''%%dynamic%%'' OR s.directives LIKE ''%%call%%'' ' +
     'OR s.directives LIKE ''%%external%%'' OR s.modifiers LIKE ''%%published%%'' OR (s.kind = ''method'' AND TRIM(s.modifiers) = '''') OR s.signature LIKE ''%%sender:%%'' ' +
     'OR EXISTS (SELECT 1 FROM type_ancestors a WHERE a.symbol_id = s.parent_id AND a.ordinal > 0 AND a.ancestor_symbol_id IS NULL) ' +
     'OR (p.heritage LIKE ''%%,%%'' AND EXISTS (SELECT 1 FROM symbols m JOIN symbols i ON i.id = m.parent_id AND i.kind = ''interface'' ' +
-    'WHERE m.name = s.name COLLATE NOCASE)) ' +
-    'OR EXISTS (SELECT 1 FROM dfm_properties d WHERE d.value_text = s.name COLLATE NOCASE AND d.value_kind = ''ident'') ' +
-    'OR EXISTS (SELECT 1 FROM refs r WHERE r.name_text = s.name COLLATE NOCASE AND r.kind <> ''call'' ' +
-    'AND NOT EXISTS (SELECT 1 FROM refs c WHERE c.name_text = r.name_text AND c.kind = ''call'' AND +c.file_id = r.file_id ' +
-    'AND +c.start_line = r.start_line AND +c.start_col = r.start_col) ' +  { Reader.Fill(N) has a row for the call and one for the member }
-    'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id AND %s)))';
+    'WHERE m.name = s.name COLLATE NOCASE)), 0) AS fixed FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.id = %d';
+  SQL_FORM_NAMES = 'SELECT DISTINCT d.value_text AS name FROM dfm_properties d WHERE d.value_kind = ''ident''';
+  { The unary plus: by the line of the reference. A name like Create stands in tens of thousands of places; looking through all of them for each
+    of them took half of the time of all rules on the RTL. }
+  SQL_NAME_TAKEN = 'SELECT 1 AS taken FROM refs r WHERE r.name_text = %s COLLATE NOCASE AND r.kind <> ''call'' ' +
+    'AND NOT EXISTS (SELECT 1 FROM refs c WHERE +c.name_text = r.name_text AND c.kind = ''call'' AND c.file_id = r.file_id ' +
+    'AND c.start_line = r.start_line AND +c.start_col = r.start_col) ' +  { Reader.Fill(N) has a row for the call and one for the member }
+    'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id AND %s) LIMIT 1';
 
   MARKS: array[0..4] of string = ('deprecated', 'experimental', 'library', 'platform', 'inline');
   DEFINED_TEST = '(?i)\bdefined\s*\(?\s*([a-z_]\w*)';
   GROUP_SYMBOL = 1;
 
 type
+  { The routine names that a form file or an expression takes as a value; each name is looked up once. }
+  TTakenNames = class
+  strict private
+    FStore: Pointer;  { compared only: a kept reference would hold the index open after the run }
+    FForms: TDictionary<string, Boolean>;
+    FTaken: TDictionary<string, Boolean>;
+  public
+    constructor Create(AStore: TSQLiteSymbolStore);
+    destructor Destroy; override;
+    function IsTaken(AIndex: TChartsIndex; const AName, AEdges: string): Boolean;
+    property Store: Pointer read FStore;
+  end;
+
   { Every place of one conditional symbol. }
   TSymbolPlaces = class
     First: TCodeListRow;
@@ -254,6 +269,8 @@ type
     FRows: TList<TCodeListRow>;
     FOwnFiles: TDictionary<Integer, Boolean>;
     FEdges: string;
+    FTaken: TTakenNames;
+    FOwnsTaken: Boolean;
     function IsListed(ARow: TIndexRow): Boolean;
     class function RowOf(ARow: TIndexRow; const AValues: TArray<string>): TCodeListRow; static;
     procedure AddAll(const ASql: string; const AColumns: TArray<string>; const ANameColumn: string = C_NAME);
@@ -273,8 +290,67 @@ type
     function Read(AKind: TCodeListKind): TCodeList;
   end;
 
-{ ---- TSymbolPlaces ---- }
+var
+  GTaken   : TTakenNames;  { of the lint run GTakenRun }
+  GTakenRun: Integer;
 
+{ ---- TTakenNames ---- }
+
+constructor TTakenNames.Create(AStore: TSQLiteSymbolStore);
+begin
+  inherited Create;
+  FStore:= AStore;
+  FTaken:= TDictionary<string, Boolean>.Create;
+end;
+
+destructor TTakenNames.Destroy;
+begin
+  FTaken.Free;
+  FForms.Free;
+  inherited;
+end;
+
+function TTakenNames.IsTaken(AIndex: TChartsIndex; const AName, AEdges: string): Boolean;
+var
+  LFound: TObjectList<TIndexRow>;
+begin
+  var LKey: string:= LowerCase(AName);
+  if FTaken.TryGetValue(LKey, Result) then Exit;
+  if FForms = nil then
+  begin
+    FForms:= TDictionary<string, Boolean>.Create;
+    LFound:= AIndex.Query(SQL_FORM_NAMES);
+    try
+      for var LItem: TIndexRow in LFound do FForms.AddOrSetValue(LowerCase(LItem.S(C_NAME)), True);
+    finally
+      LFound.Free;
+    end;
+  end;
+  Result:= FForms.ContainsKey(LKey);
+  if not Result then
+  begin
+    LFound:= AIndex.Query(Format(SQL_NAME_TAKEN, [QuotedStr(AName), AEdges]));
+    try
+      Result:= LFound.Count > 0;
+    finally
+      LFound.Free;
+    end;
+  end;
+  FTaken.Add(LKey, Result);
+end;
+
+{ What the lint run has looked up already; outside of a run an object of the caller: AOwned. }
+function TakenNamesFor(AStore: TSQLiteSymbolStore; out AOwned: Boolean): TTakenNames;
+begin
+  AOwned:= V151RunGeneration = 0;
+  if AOwned then Exit(TTakenNames.Create(AStore));
+  if (GTaken <> nil) and ((GTakenRun <> V151RunGeneration) or (GTaken.Store <> AStore)) then FreeAndNil(GTaken);
+  if GTaken = nil then GTaken:= TTakenNames.Create(AStore);
+  GTakenRun:= V151RunGeneration;
+  Result:= GTaken;
+end;
+
+{ ---- TSymbolPlaces ---- }
 constructor TSymbolPlaces.Create(const AFirst: TCodeListRow);
 begin
   inherited Create;
@@ -398,10 +474,12 @@ begin
   FRows:= TList<TCodeListRow>.Create;
   FOwnFiles:= TDictionary<Integer, Boolean>.Create;
   FEdges:= CallsOnlyEdgeSql('e', ASource.Store.HasCallEdgeKind);
+  FTaken:= TakenNamesFor(ASource.Store, FOwnsTaken);
 end;
 
 destructor TCodeListReader.Destroy;
 begin
+  if FOwnsTaken then FTaken.Free;
   FOwnFiles.Free;
   FRows.Free;
   FIndex.Free;
@@ -665,9 +743,9 @@ end;
 
 function TCodeListReader.IsFixed(ASymbolId: Int64): Boolean;
 begin
-  var LFound: TObjectList<TIndexRow>:= FIndex.Query(Format(SQL_FIXED, [ASymbolId, FEdges]));
+  var LFound: TObjectList<TIndexRow>:= FIndex.Query(Format(SQL_FIXED, [ASymbolId]));
   try
-    Result:= LFound.Count > 0;
+    Result:= (LFound.Count > 0) and ((LFound[0].I('fixed') <> 0) or FTaken.IsTaken(FIndex, LFound[0].S(C_NAME), FEdges));
   finally
     LFound.Free;
   end;
@@ -815,5 +893,10 @@ begin
     LReader.Free;
   end;
 end;
+
+initialization
+
+finalization
+  GTaken.Free;
 
 end.

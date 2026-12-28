@@ -969,6 +969,7 @@
         <DCCReference Include="..\report\DRagLint.Report.Components.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentCode.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentFit.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.ComponentsHtml.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ComponentTable.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.ScaffoldUsed.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FontCode.pas"/>
@@ -995,9 +996,12 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepair.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ColourRepairApply.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormSource.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.FieldText.pas"/>
+        <DCCReference Include="..\visual\DRagLint.Visual.WindowSize.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.ClassFacts.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Merge.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Simulate.pas"/>
@@ -1242,6 +1246,8 @@
         <DCCReference Include="DRagLint.CLI.Hover.pas"/>
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
         <DCCReference Include="DRagLint.CLI.Flow.pas"/>
+        <DCCReference Include="DRagLint.CLI.PathConditions.pas"/>
+        <DCCReference Include="DRagLint.CLI.ClosedPipe.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>

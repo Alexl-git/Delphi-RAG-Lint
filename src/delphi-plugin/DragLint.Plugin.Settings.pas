@@ -139,6 +139,11 @@ function DefaultSettings: TDragLintSettings                      ;
 /// </remarks>
 function ResolveDbPath(const ATemplate, AProjDir: string; const AProjName: string = ''): string;
 
+/// <summary>The registry key below HKEY_CURRENT_USER that holds everything the plugin stores.</summary>
+/// <returns>The key without a delimiter at the end; a build of the tests has a key of its own.</returns>
+/// <remarks>Whatever a unit of the plugin keeps between two starts goes into this key or a subkey of it.</remarks>
+function PluginSettingsKey: string;
+
 implementation
 
 uses
@@ -160,6 +165,11 @@ const
   {$ELSE}
   REG_KEY = 'Software\drag-lint\DelphiPlugin';
   {$ENDIF}
+
+function PluginSettingsKey: string;
+begin
+  Result:= REG_KEY;
+end;
 
 function DefaultSettings: TDragLintSettings;
 begin

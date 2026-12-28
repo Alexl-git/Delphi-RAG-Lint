@@ -251,7 +251,10 @@ uses
   DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Charts.BoxText in '..\..\src\charts\DRagLint.Charts.BoxText.pas',
   DRagLint.Charts.FormData in '..\..\src\charts\DRagLint.Charts.FormData.pas',
-  DRagLint.Charts.LaneLayout in '..\..\src\charts\DRagLint.Charts.LaneLayout.pas';
+  DRagLint.Charts.LaneLayout in '..\..\src\charts\DRagLint.Charts.LaneLayout.pas',
+  DRagLint.Charts.DocInsight in '..\..\src\charts\DRagLint.Charts.DocInsight.pas',
+  DRagLint.Charts.Pairs in '..\..\src\charts\DRagLint.Charts.Pairs.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas';
 
 const
   EXIT_USAGE = 2;

@@ -342,13 +342,13 @@ var
   Query: TFDQuery;
 begin
   Query:= NewQuery(AStore, 'WITH RECURSIVE d(id) AS (SELECT :t UNION SELECT a.symbol_id FROM type_ancestors a JOIN d ON a.ancestor_symbol_id = d.id) ' +
-    'SELECT COUNT(*) FROM refs r WHERE r.symbol_id IN (SELECT id FROM d) AND r.kind <> ''handle'' AND (r.kind <> ''type_use'' ' +
+    'SELECT 1 FROM refs r WHERE r.symbol_id IN (SELECT id FROM d) AND r.kind <> ''handle'' AND (r.kind <> ''type_use'' ' +
     'OR (NOT EXISTS (SELECT 1 FROM refs h WHERE h.kind = ''handle'' AND h.file_id = r.file_id AND h.start_line = r.start_line AND h.symbol_id = r.symbol_id) ' +
-    'AND NOT EXISTS (SELECT 1 FROM symbols c JOIN type_ancestors a ON a.symbol_id = c.id WHERE c.file_id = r.file_id AND c.start_line = r.start_line AND a.ancestor_symbol_id = r.symbol_id)))');
+    'AND NOT EXISTS (SELECT 1 FROM symbols c JOIN type_ancestors a ON a.symbol_id = c.id WHERE c.file_id = r.file_id AND c.start_line = r.start_line AND a.ancestor_symbol_id = r.symbol_id))) LIMIT 1');
   try
     Query.ParamByName('t').AsLargeInt:= ATypeId;
     Query.Open;
-    Result:= Query.Fields[0].AsInteger > 0;
+    Result:= not Query.Eof;
   finally
     Query.Free;
   end;

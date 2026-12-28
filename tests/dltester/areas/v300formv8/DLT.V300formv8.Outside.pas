@@ -150,7 +150,7 @@ end;
 procedure TDLTV300VisualOutsideTest.OutsideParent;
 begin
   // positive-control: dfm-control-outside-parent
-  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uGrid.HitUsual uHeir.InBase uHost.HitPart uPages.HitExact uPages.HitFlat uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitSibling uPages.HitTiedAlike uPages.HitTiedOnPage uPart.HitFrameLeft ' +
+  Assert.AreEqual('uBase.HitInBase uDialog.HitClientFixed uDialog.HitOnDialog uGrid.HitPanelLow uGrid.HitPanelWide uGrid.HitUsual uHeir.InBase uHost.HitPart uPages.HitCalculated uPages.HitExact uPages.HitFlat uPages.HitNotWholly uPages.HitOneEdge uPages.HitPageLow uPages.HitPicture uPages.HitSibling uPages.HitTiedAlike uPages.HitTiedOnPage uPart.HitFrameLeft ' +
     'uSizeable.HitCheck uSizeable.HitCorner uSizeable.HitDown uSizeable.HitLeft uSizeable.HitText uSizeable.HitTiedRight uSizeable.HitWhollyBelow ' +
     'uSizeable.HitWhollyRight', Reported(FAll));
 end;

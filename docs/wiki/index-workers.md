@@ -26,7 +26,8 @@ With more than one worker the process runs on the Windows process heap instead o
 manager: the RTL manager made the workers wait on each other (a 4-worker walk took as long as one
 thread). The switch is decided before the first allocation, from the command line and the
 environment, and only when N > 1. It is refused, and the RTL manager kept, when another unit
-already replaced the memory manager (EurekaLog, FastMM). `DRAGLINT_PROFILE=1` prints
+already replaced the memory manager (EurekaLog, FastMM). In front of the process heap each thread keeps a
+stock of small blocks (up to 1 KB) of its own, so that most requests need no lock (2.11). `DRAGLINT_PROFILE=1` prints
 
 ```
 INDEX WORKERS: 4, memory manager: process heap
@@ -46,7 +47,7 @@ stops it the same way.
 * `DRAGLINT_INDEX_WORKERS` set in the environment applies to every drag-lint process started from
   it, so each of them runs on the process heap.
 * The walk is writer-bound from about 4 workers: more workers do not make it faster.
-* The walk is only the first part. The resolve pass that follows is one thread, and with N > 1 it runs on the Windows
-  process heap, which is slower for one thread. On our own source (1,155 units, 2.10) a whole index took 634 s of
-  processor time with 4 workers and 545 s with 1, in the same wall time; on 460 Delphi 5 units 136 s and 123 s. So
-  measure both on your project, and keep the option only where the whole run gets shorter: many files with little to resolve.
+* The walk is only the first part. The resolve pass that follows is one thread and does not get shorter. Until 2.10 it
+  got slower with N > 1; since 2.11 it costs about the same. On our own source a whole index took 480 and 512 s of
+  processor time with 4 workers and 460 and 486 s with 1 (two pairs of runs; 534 s with 4 workers before), and
+  ended in 60 % of the time on a busy machine. Measure both on your project when much of the run is resolving.

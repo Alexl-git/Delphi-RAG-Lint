@@ -7,5 +7,5 @@ B legacy --apply exits 0	static+runtime	1
 B declaration rewritten	static+runtime	1	
 C index exits 0	static+runtime	1	
 C rename of unit IncA exits 2	static+runtime	1	
-C names shared\IncB.Uses.inc	static+runtime	1	
+C says that IncA is a unit	static+runtime	1	
 C sources unchanged	static+runtime	1	

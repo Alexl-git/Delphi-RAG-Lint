@@ -1622,6 +1622,9 @@ begin
     var Source: string;
     var Plat: string:= ChooseLibraryPlatform(AArgs.CheckPlatform, AStore.GetMetaValue(INDEXER_FINGERPRINT_META_KEY), '',
       Manifest.Settings.DefaultPlatform, Source);
+    var Run: TArgs:= AArgs;
+    Run.DbPaths:= [AProjectDb];
+    ChooseLibrarySections(Manifest, Run, Plat);
     Result:= LibraryDbForPlatform(Manifest, Plat);
     if (Result <> '') and (SameText(Result, ExpandFileName(AProjectDb)) or not TFile.Exists(Result)) then Result:= '';
   except
@@ -5001,6 +5004,7 @@ begin
       // Pick platform: CLI --platform > .dproj detection > manifest defaultPlatform.
       if AArgs.CheckPlatform <> '' then Platform:= AArgs.CheckPlatform
       else begin Platform:= DetectPlatformFromDproj(Manifest, GetCurrentDir); if Platform = '' then Platform:= Manifest.Settings.DefaultPlatform; end;
+      ChooseLibrarySections(Manifest, AArgs, Platform);
 
       Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
       try
@@ -6376,9 +6380,11 @@ end;
 function RunLintAllOnce(const AArgs: TArgs): Integer;
 begin
   BeginLintMemory;
+  TProjectProfileCache.BeginRun;
   try
     Result:= DoLintAll(AArgs);
   finally
+    TProjectProfileCache.EndRun;
     EndLintMemory;
     BatchChannelClose;
   end;

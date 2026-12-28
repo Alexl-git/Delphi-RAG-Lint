@@ -1,0 +1,203 @@
+unit DRagLint.Visual.WindowSize;
+
+{ drag-lint 2.11 -- Form Check, lane FORMS311: the room inside a window whose form file stores the OUTER size.
+
+  A form that scrolls (AutoScroll, for an old Delphi the default of a form with a sizing frame) is stored with Width and Height, the size with
+  the frame. The frame of Windows XP took 8 x 27 pixels, that of Windows 10 and 11 takes 16 x 39: the same file then opens with less
+  room than the form was drawn with. A form that stores ClientWidth and ClientHeight always has the room it was drawn with. }
+
+interface
+
+uses
+  System.Types,
+  DRagLint.Visual.Model;
+
+type
+  /// <summary>One side of the window.</summary>
+  TWindowSide = (wsRight, wsBottom);
+
+  /// <summary>The sizes of a window whose file stores the outer size.</summary>
+  /// <remarks>Pixels of the file. Measured with Delphi 13 on Windows 11 at 96 dpi. Another scale loses as much or more: the VCL scales the
+  /// inner size, and the frame of a finer screen is larger.</remarks>
+  TWindowSize = record
+    /// <summary>Does the file store the outer size of a window with a known frame? False: the other fields mean nothing.</summary>
+    Known: Boolean;
+    /// <summary>Width and Height as stored.</summary>
+    Outer: TPoint;
+    /// <summary>The room on Windows 10 and 11. Of a window without a sizing frame the larger of two values: a program made for Windows Vista or
+    /// later has 10 x 10 pixels less.</summary>
+    Inside: TPoint;
+    /// <summary>The room when the form was drawn: from DesignSize or an aligned control, else what Windows XP left, the most there can have been.</summary>
+    Drawn: TPoint;
+    /// <summary>Do both values of Drawn come from the file?</summary>
+    DrawnStored: Boolean;
+    /// <summary>Does the form scroll, by AutoScroll or a range that is larger than the room? vaNotKnown: the file says nothing, which means yes to an old
+    /// Delphi and no to a new one.</summary>
+    AutoScroll: TVisualAnswer;
+    /// <summary>Reads the sizes of a form.</summary>
+    /// <param name="pForm">The form, after TVisualForm.Calculate.</param>
+    /// <returns>Known = False for a frame, a stored client size, a window that opens maximised, and values that are not numbers.</returns>
+    class function OfForm(const pForm: TVisualForm): TWindowSize; static;
+    /// <summary>The pixels that are missing at a side since the form was drawn.</summary>
+    /// <returns>Never negative.</returns>
+    function Lost: TPoint;
+    /// <summary>The room between a control and a side of its parent when the window opens.</summary>
+    /// <param name="pObj">The control.</param>
+    /// <param name="pSide">The side.</param>
+    /// <param name="pFree">Pixels; below 0 the control is cut off.</param>
+    /// <returns>False when the frame does not matter for it: the parent keeps its size on that axis, the control lay outside in the designer too, or it
+    /// is not known whether the control moves along with the side.</returns>
+    function RoomAt(const pObj: TVisualObject; pSide: TWindowSide; out pFree: Integer): Boolean;
+  end;
+
+implementation
+
+uses
+  System.Math,
+  System.StrUtils,
+  System.SysUtils;
+
+const
+  SIZING: array[0..1] of string = ('bsSizeable', 'bsSizeToolWin');
+  WITH_FRAME: array[0..2] of string = ('bsSingle', 'bsDialog', 'bsToolWindow');
+  { Windows 10 and 11 }
+  SIZING_FRAME: TPoint = (X: 16; Y: 39);
+  FIXED_FRAME: TPoint = (X: 6; Y: 29);
+  MENU_LINE = 20;
+  { Windows 95 to XP without a theme, the smallest there was }
+  OLD_SIZING_FRAME: TPoint = (X: 8; Y: 27);
+  OLD_MENU_LINE = 19;
+  { more than any frame with a menu of two lines: the value is not the room of the window }
+  LARGEST_FRAME = 80;
+  FULL_WIDTH: array[0..3] of string = ('alTop', 'alBottom', 'alClient', 'alRight');
+  FULL_HEIGHT: array[0..3] of string = ('alLeft', 'alRight', 'alClient', 'alBottom');
+  { the parent gets wider or higher with the control around it }
+  FOLLOWS: array[TWindowSide, 0..2] of string = (('alTop', 'alBottom', 'alClient'), ('alLeft', 'alRight', 'alClient'));
+
+{ The right or bottom edge of the aligned controls directly on the form; 0 = there is none. }
+function AlignedEdge(const pRoot: TVisualObject; pSide: TWindowSide): Integer;
+begin
+  Result:= 0;
+  for var Child in pRoot.Children do
+    if Child.Bounds.Known then
+      if (pSide = wsRight) and MatchText(Child.Align, FULL_WIDTH) then
+        Result:= Max(Result, Child.Bounds.Rect.Right)
+      else if (pSide = wsBottom) and MatchText(Child.Align, FULL_HEIGHT) then
+        Result:= Max(Result, Child.Bounds.Rect.Bottom);
+end;
+
+{ Takes the menu of the form a line? Not when none of its items is visible, and an MDI child gives its menu to the main window. A menu of another file is
+  taken as one that does. }
+function HasMenuLine(const pForm: TVisualForm): Boolean;
+begin
+  var Name:= pForm.Root.Text('Menu');
+  Result:= (Name <> '') and not SameText(Name, 'nil') and not SameText(pForm.Root.Text('FormStyle'), 'fsMDIChild');
+  if not Result then
+    Exit;
+  var Menu:= pForm.Find(Name);
+  if Menu = nil then
+    Exit;
+  for var Item in Menu.Children do
+    if Item.Flag('Visible') <> vaNo then
+      Exit;
+  Result:= False;
+end;
+
+{ Does the file give the outer size and not the inner one? }
+function StoresOuterSize(const pRoot: TVisualObject): Boolean;
+begin
+  Result:= pRoot.Has('Width') and pRoot.Has('Height') and pRoot.Bounds.Known and not pRoot.Has('ClientWidth') and not pRoot.Has('ClientHeight');
+end;
+
+class function TWindowSize.OfForm(const pForm: TVisualForm): TWindowSize;
+begin
+  Result:= Default(TWindowSize);
+  var Root:= pForm.Root;
+  var SetsItself: Boolean:= SameText(Root.Text('WindowState'), 'wsMaximized') or (Root.Flag('AutoSize') = vaYes);
+  if (pForm.RootKind <> rkForm) or Root.Incomplete or SetsItself or not StoresOuterSize(Root) then
+    Exit;
+  var Style:= if Root.Has('BorderStyle') then Root.Text('BorderStyle') else SIZING[0];
+  var Menu: Boolean:= not SameText(Style, 'bsDialog') and HasMenuLine(pForm);
+  if not MatchText(Style, SIZING) and not MatchText(Style, WITH_FRAME) then { bsNone has no frame }
+    Exit;
+  Result.Outer:= Point(Root.Bounds.Rect.Width, Root.Bounds.Rect.Height);
+  var Now: TPoint:= if MatchText(Style, SIZING) then SIZING_FRAME else FIXED_FRAME;
+  var Before: TPoint:= if MatchText(Style, SIZING) then OLD_SIZING_FRAME else FIXED_FRAME;
+  if Menu then
+  begin
+    Now.Offset(0, MENU_LINE);
+    Before.Offset(0, OLD_MENU_LINE);
+  end;
+  Result.Inside:= Point(Result.Outer.X - Now.X, Result.Outer.Y - Now.Y);
+  Result.Drawn:= Point(Result.Outer.X - Before.X, Result.Outer.Y - Before.Y);
+  var Stored: TPoint;
+  if not Root.DesignSize(Stored) then
+    Stored:= Point(AlignedEdge(Root, wsRight), AlignedEdge(Root, wsBottom));
+  if (Stored.X <= Result.Outer.X) and (Result.Outer.X - Stored.X <= LARGEST_FRAME) then
+    Result.Drawn.X:= Stored.X
+  else
+    Stored.X:= 0;
+  if (Stored.Y <= Result.Outer.Y) and (Result.Outer.Y - Stored.Y <= LARGEST_FRAME) then
+    Result.Drawn.Y:= Stored.Y
+  else
+    Stored.Y:= 0;
+  Result.DrawnStored:= (Stored.X > 0) and (Stored.Y > 0);
+  Result.AutoScroll:= if Root.Has('AutoScroll') then Root.Flag('AutoScroll') else vaNotKnown;
+  { a range that is written brings scroll bars without AutoScroll }
+  if (StrToIntDef(Root.Text('HorzScrollBar.Range'), 0) > Result.Inside.X) or (StrToIntDef(Root.Text('VertScrollBar.Range'), 0) > Result.Inside.Y) then
+    Result.AutoScroll:= vaYes;
+  Result.Known:= (Result.Inside.X > 0) and (Result.Inside.Y > 0);
+end;
+
+function TWindowSize.Lost: TPoint;
+begin
+  Result:= Point(Max(0, Drawn.X - Inside.X), Max(0, Drawn.Y - Inside.Y));
+end;
+
+function TWindowSize.RoomAt(const pObj: TVisualObject; pSide: TWindowSide; out pFree: Integer): Boolean;  // dl:ok too-many-exit-points@0e7f -- REVIEWED 2026-12-28 FORMS311: one guard for each reason why the room is not known
+begin
+  pFree:= 0;
+  var Parent:= pObj.Parent;
+  var Missing:= if pSide = wsRight then Lost.X else Lost.Y;
+  if not Known or (Missing = 0) or (Parent = nil) or not pObj.Bounds.Known then
+    Exit(False);
+
+  var InPage:= False;
+  var Up:= Parent;
+  while Up.Parent <> nil do
+  begin
+    InPage:= InPage or (Up.Facts.Role = vrPage);
+    if Up.Scrolls or Up.Incomplete or (Up.Flag('AutoSize') = vaYes) then
+      Exit(False);
+    if (Up.Facts.Role <> vrPage) and not MatchText(Up.Align, FOLLOWS[pSide]) then
+      Exit(False);
+    Up:= Up.Parent;
+  end;
+  var Room: Integer;
+  if Parent.Parent = nil then
+    Room:= if pSide = wsRight then Drawn.X else Drawn.Y
+  else if Parent.Client.Known then
+    Room:= if pSide = wsRight then Parent.Client.Rect.Width else Parent.Client.Rect.Height
+  else
+    Exit(False);
+  { measured with Delphi 13: a tied control stays where the file says while the form opens, unless DesignSize is that of another size, of an ancestor for
+    example. A file without DesignSize can be older than Delphi 6, which was not measured }
+  var Tied: Boolean:= if pSide = wsRight then (anRight in pObj.Anchors) or (anLeft not in pObj.Anchors) else (anBottom in pObj.Anchors) or (anTop not in pObj.Anchors);
+  var Design: TPoint;
+  if Tied then
+    { a page gets its size when it is shown, after the form was read; then what is tied moves along }
+    if InPage then
+      Exit(False)
+    else if not Parent.DesignSize(Design) then
+    begin
+      if AutoScroll <> vaYes then
+        Exit(False);
+    end
+    else if Room <> (if pSide = wsRight then Design.X else Design.Y) then
+      Exit(False);
+  var Then_:= Room - (if pSide = wsRight then pObj.Bounds.Rect.Right else pObj.Bounds.Rect.Bottom);
+  pFree:= Then_ - Missing;
+  Result:= Then_ >= 0;
+end;
+
+end.

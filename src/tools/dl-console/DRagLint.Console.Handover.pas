@@ -15,8 +15,9 @@ const
   HANDOVER_ID = $444C4331;
   /// <summary>The window property that marks an open DL Console.</summary>
   WINDOW_MARK = 'DragLint.Console.Window';
-  /// <summary>The Parameters line of Tools > Configure Tools. Tried by the owner in Delphi 5: $EDNAME stands without quotes.</summary>
-  TOOLS_MENU_PARAMETERS = '--file $EDNAME --word "$CURTOKEN"';
+  /// <summary>The Parameters line of Tools > Configure Tools. Tried in Delphi 5 on 2026-12-28. No quotes: Delphi 5 does not replace a
+  /// macro that stands in them.</summary>
+  TOOLS_MENU_PARAMETERS = '--file $EDNAME --line $ROW --column $COL';
 
 type
   /// <summary>One request.</summary>
@@ -35,6 +36,9 @@ type
     Show: string;
     /// <summary>The whole command line as it arrived, when its --file names no existing file; '' else.</summary>
     Received: string;
+    /// <summary>What the IDE did not send, for the bottom line: a macro it left as it was, or no word where only the word names the
+    /// place; '' = nothing is missing.</summary>
+    Notice: string;
     /// <summary>Whether there is anything to show. A project alone is no request: a plain start opens a window of its own.</summary>
     /// <returns>True with a file or a command.</returns>
     function Any: Boolean;
@@ -43,12 +47,13 @@ type
 /// <summary>Reads the request out of a command line.</summary>
 /// <param name="pParams">The parameters without the program name.</param>
 /// <returns>The request. --file with a relative path is taken from the current folder. A --word that is no identifier (an old IDE
-/// passes whatever stands at the cursor) is dropped.</returns>
+/// passes whatever stands at the cursor) is dropped. Quotes and blanks around a file, a word and a number do not count; a line or column
+/// that is a macro ($ROW) is 0.</returns>
 function RequestFrom(const pParams: TArray<string>): TDLRequest;
 
 /// <summary>The request of a raw command line.</summary>
 /// <param name="pLine">The line with the program name.</param>
-/// <returns>As RequestFrom, with Received filled when the file is not there.</returns>
+/// <returns>As RequestFrom, with Received filled when the file is not there, and Notice when the IDE left something out.</returns>
 function RequestOfLine(const pLine: string): TDLRequest;
 
 /// <summary>What the window says about a --file it cannot read.</summary>
@@ -101,8 +106,19 @@ const
   SWITCH_COLUMN = '--column';
   SWITCH_WORD = '--word';
   SWITCH_SHOW = '--show';
-  { only in the message between two consoles; the command line gate refuses it }
+  { only in the message between two consoles; the command line gate refuses them }
   SWITCH_RECEIVED = '--received';
+  SWITCH_NOTICE = '--notice';
+  MACRO_SIGN = '$';
+  QUOTE = '"';
+  QUOTE_1 = '''';
+  { the switches an IDE fills with a macro, and what each of them carries }
+  MACRO_SWITCHES: array[0..3] of string = (SWITCH_FILE, SWITCH_WORD, SWITCH_LINE, SWITCH_COLUMN);
+  MACRO_THINGS: array[0..3] of string = ('no file', 'no word', 'no line', 'no column');
+  NOTICE_MACRO = 'The IDE sent %s (macro not replaced: %s)';
+  ADVICE_QUOTED = 'remove the quotes';
+  ADVICE_UNKNOWN = 'this IDE does not know %s, see its list of macros';
+  NOTICE_NO_WORD = 'The IDE sent no word (no name at the cursor, or the macro was not replaced: remove the quotes)';
 
 function TDLRequest.Any: Boolean;
 begin
@@ -126,6 +142,25 @@ begin
     Result := LongFileName(pFile);
 end;
 
+{ The value without the quotes and blanks an IDE may leave around it. }
+function Bare(const pValue: string): string;
+begin
+  Result := Trim(pValue.Replace(QUOTE, ''));
+  if (Length(Result) > 1) and Result.StartsWith(QUOTE_1) and Result.EndsWith(QUOTE_1) then
+    Result := Trim(Copy(Result, 2, Length(Result) - 2));
+end;
+
+function IsMacro(const pValue: string): Boolean;
+begin
+  Result := pValue.StartsWith(MACRO_SIGN) and not FileExists(pValue);
+end;
+
+{ '$C' would be a number for StrToInt }
+function NumberIn(const pValue: string): Integer;
+begin
+  Result := if IsMacro(Bare(pValue)) then 0 else StrToIntDef(Bare(pValue), 0);
+end;
+
 function RequestFrom(const pParams: TArray<string>): TDLRequest;
 var
   I: Integer;
@@ -136,15 +171,17 @@ begin
   begin
     Value := pParams[I];
     if SameText(pParams[I - 1], SWITCH_PROJECT) then
-      Result.Project := FullPath(Value)
+      Result.Project := FullPath(Bare(Value))
     else if SameText(pParams[I - 1], SWITCH_FILE) then
-      Result.FileName := FullPath(Value)
+      Result.FileName := FullPath(Bare(Value))
     else if SameText(pParams[I - 1], SWITCH_LINE) then
-      Result.Line := StrToIntDef(Value, 0)
+      Result.Line := NumberIn(Value)
     else if SameText(pParams[I - 1], SWITCH_COLUMN) then
-      Result.Column := StrToIntDef(Value, 0)
-    else if SameText(pParams[I - 1], SWITCH_WORD) and IsName(Value) then
-      Result.Word := Value
+      Result.Column := NumberIn(Value)
+    else if SameText(pParams[I - 1], SWITCH_WORD) and IsName(Bare(Value)) then
+      Result.Word := Bare(Value)
+    else if SameText(pParams[I - 1], SWITCH_NOTICE) then
+      Result.Notice := Value
     else if SameText(pParams[I - 1], SWITCH_SHOW) then
       Result.Show := Value
     else if SameText(pParams[I - 1], SWITCH_RECEIVED) then
@@ -152,9 +189,32 @@ begin
   end;
 end;
 
+{ What the IDE left out, read from the line as it came: ParamsOf has dropped the empty switches already. }
+function NoticeOf(const pLine: string; const pRequest: TDLRequest): string;
+begin
+  Result := '';
+  var Params: TArray<string> := SplitArgs(pLine);
+  var Things: TArray<string> := nil;
+  var Advice: string := '';
+  for var I: Integer := 0 to High(MACRO_SWITCHES) do
+  begin
+    var At: Integer := IndexText(MACRO_SWITCHES[I], Params);
+    if (At < 0) or (At = High(Params)) or not IsMacro(Bare(Params[At + 1])) then
+      Continue;
+    Things := Things + [MACRO_THINGS[I]];
+    if Advice = '' then
+      Advice := if pLine.Contains(QUOTE + Bare(Params[At + 1])) then ADVICE_QUOTED else Format(ADVICE_UNKNOWN, [Bare(Params[At + 1])]);
+  end;
+  if Things <> nil then
+    Result := Format(NOTICE_MACRO, [string.Join(', ', Things), Advice])
+  else if (pRequest.Word = '') and (pRequest.Line = 0) and MatchText(SWITCH_WORD, Params) then
+    Result := NOTICE_NO_WORD;
+end;
+
 function RequestOfLine(const pLine: string): TDLRequest;
 begin
   Result := RequestFrom(ParamsOf(pLine));
+  Result.Notice := NoticeOf(pLine, Result);
   Result.Received := if (Result.FileName <> '') and not FileExists(Result.FileName) then pLine else '';
 end;
 
@@ -168,7 +228,7 @@ function PackRequest(const pRequest: TDLRequest): string;
 begin
   Result := string.Join(#0, [SWITCH_PROJECT, pRequest.Project, SWITCH_FILE, pRequest.FileName, SWITCH_LINE, pRequest.Line.ToString,
     SWITCH_COLUMN, pRequest.Column.ToString, SWITCH_WORD, pRequest.Word, SWITCH_SHOW, pRequest.Show,
-    SWITCH_RECEIVED, pRequest.Received]);
+    SWITCH_RECEIVED, pRequest.Received, SWITCH_NOTICE, pRequest.Notice]);
 end;
 
 function UnpackRequest(const pData: TCopyDataStruct; out pRequest: TDLRequest): Boolean;

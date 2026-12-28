@@ -1,0 +1,138 @@
+program Copies;
+
+{ Two rows of ALLKINDS (copies.sql), copied with Assign, AssignTo and the Assign of the interface: a full row into an empty one, and an empty
+  row (every column NULL) into a full one. Every field of the class counts, read through RTTI. }
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, System.Classes, System.Rtti, System.TypInfo, Data.SqlTimSt, Data.FmtBcd, Vcl.Graphics, iALLKINDS, uALLKINDS;
+
+type
+  TRow = class(TmcALLKINDS);
+  TWay = (waAssign, waAssignTo, waInterface);
+
+const
+  WAYS: array [TWay] of string = ('Assign', 'AssignTo', 'Assign(Imc)');
+
+var
+  Context: TRttiContext;
+  Failures: Integer;
+
+function Fields: TArray<TRttiField>;
+begin
+  Result:= nil;
+  for var Field: TRttiField in Context.GetType(TmcALLKINDS).GetDeclaredFields do
+    if Field.Name.StartsWith('f') then
+      Result:= Result + [Field];
+end;
+
+function Shown(pRow: TObject; pField: TRttiField): string;
+begin
+  var Value: TValue:= pField.GetValue(pRow);
+  if Value.Kind = tkClass then
+  begin
+    if Value.AsObject is TStrings then
+      Exit(TStrings(Value.AsObject).Text);
+    var Graphic: TGraphic:= (Value.AsObject as TPicture).Graphic;
+    Exit(if Graphic = nil then '' else Format('%d x %d', [Graphic.Width, Graphic.Height]));
+  end;
+  if Value.Kind <> tkRecord then
+    Exit(Value.ToString);
+  if Value.TypeInfo = TypeInfo(TBcd) then
+    Exit(BcdToStr(Value.AsType<TBcd>));
+  if Value.TypeInfo = TypeInfo(TSQLTimeStamp) then
+    Exit(SQLTimeStampToStr('yyyy-mm-dd hh:nn:ss.zzz', Value.AsType<TSQLTimeStamp>));
+  var Stamp: TSQLTimeStampOffset:= Value.AsType<TSQLTimeStampOffset>;
+  Result:= Format('%d-%d-%d %d:%d:%d.%d %d:%d', [Stamp.Year, Stamp.Month, Stamp.Day, Stamp.Hour, Stamp.Minute, Stamp.Second, Stamp.Fractions,
+    Stamp.TimeZoneHour, Stamp.TimeZoneMinute]);
+end;
+
+procedure Fill(pRow: TObject);
+begin
+  var Number: Integer:= 1;
+  for var Field: TRttiField in Fields do
+  begin
+    Inc(Number);
+    var Kind: PTypeInfo:= Field.FieldType.Handle;
+    if Kind = TypeInfo(TBcd) then
+      Field.SetValue(pRow, TValue.From<TBcd>(StrToBcd(IntToStr(Number) + FormatSettings.DecimalSeparator + '25')))
+    else if Kind = TypeInfo(TSQLTimeStamp) then
+      Field.SetValue(pRow, TValue.From<TSQLTimeStamp>(DateTimeToSQLTimeStamp(EncodeDate(2026, 12, Number))))
+    else if Kind = TypeInfo(TSQLTimeStampOffset) then
+      Field.SetValue(pRow, TValue.From<TSQLTimeStampOffset>(DateTimeToSQLTimeStampOffset(EncodeDate(2026, 6, Number), 5, 30)))
+    else if Kind = TypeInfo(Boolean) then
+      Field.SetValue(pRow, TValue.From<Boolean>(True))
+    else
+      case Kind.Kind of
+        tkInteger, tkInt64: Field.SetValue(pRow, TValue.From<Integer>(Number));
+        tkFloat: Field.SetValue(pRow, TValue.From<Double>(Number + 0.5));
+        tkUString: Field.SetValue(pRow, TValue.From<string>('text ' + IntToStr(Number)));
+      else
+        if Field.GetValue(pRow).AsObject is TStrings then
+          TStrings(Field.GetValue(pRow).AsObject).Text:= 'line'
+        else
+        begin
+          var Bitmap: TBitmap:= TBitmap.Create;
+          try
+            Bitmap.SetSize(Number, 1);
+            (Field.GetValue(pRow).AsObject as TPicture).Assign(Bitmap);
+          finally
+            Bitmap.Free;
+          end;
+        end;
+      end;
+  end;
+end;
+
+procedure Compare(pLeft, pRight: TObject; pEqual: Boolean; const pWhat: string);
+begin
+  var Wrong: string:= '';
+  for var Field: TRttiField in Fields do
+    if (Shown(pLeft, Field) = Shown(pRight, Field)) <> pEqual then
+      Wrong:= Wrong + ' ' + Field.Name;
+  if Wrong = '' then
+    Exit;
+  Inc(Failures);
+  Writeln('FAILED ', pWhat, ':', Wrong);
+end;
+
+procedure Check(pWay: TWay; pFull: Boolean);
+begin
+  { the interfaces keep the rows; each row has its own copy to compare with }
+  var Source: TmcALLKINDS:= TmcALLKINDS.Create(nil);
+  var SourceRef: ImcALLKINDS:= Source;
+  var Target: TmcALLKINDS:= TmcALLKINDS.Create(nil);
+  var TargetRef: ImcALLKINDS:= Target;
+  var Before: TmcALLKINDS:= TmcALLKINDS.Create(nil);
+  var BeforeRef: ImcALLKINDS:= Before;
+  for var Row: TmcALLKINDS in [Source, Target, Before] do
+    Row.Initialize;
+  Fill(if pFull then Source else Target);
+  if pFull then
+    Fill(Before);
+  var What: string:= WAYS[pWay] + (if pFull then ' values' else ' NULL');
+  Compare(Source, Target, False, 'control, the rows differ, ' + What);
+  case pWay of
+    waAssign: Target.Assign(Source);
+    waAssignTo: TRow(Source).AssignTo(Target);
+    waInterface: Target.Assign(SourceRef);
+  end;
+  Compare(Target, Before, True, What);
+  Compare(Source, Before, True, What + ', the source');
+end;
+
+begin
+  try
+    if Length(Fields) <> 21 then
+      raise Exception.CreateFmt('%d fields', [Length(Fields)]);
+    for var Way: TWay in [waAssign, waAssignTo, waInterface] do
+      for var Full: Boolean in [True, False] do
+        Check(Way, Full);
+    if Failures = 0 then
+      Writeln('ALL OK');
+  except
+    on E: Exception do
+      Writeln('FAILED ', E.ClassName, ': ', E.Message);
+  end;
+end.

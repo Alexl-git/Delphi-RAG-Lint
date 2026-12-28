@@ -22,6 +22,9 @@ pixels high, it repaired 96 of 236 findings in 68 forms (2.11).
 
 - `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.
 - `dfm-label-overlap`: a label whose text runs under the field beside it.
+- `dfm-control-outside-parent`, since 2.11 and only for buttons at the border of a window: see [below](#buttons-at-the-window-border).
+
+The numbers of a report count these findings. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
 
 ## How it makes room
 
@@ -36,6 +39,21 @@ It takes the first step that is enough:
 | `form` | `ClientWidth` or `ClientHeight` grows, only up to `--max-client-width` / `--max-client-height`. |
 
 What is docked or anchored to the right or to the bottom follows, as it does in the running program.
+
+## Buttons at the window border
+
+A form can store its outer size, `Width` and `Height`. The frame of a window is wider and its title higher on Windows 10 and 11 than on Windows XP, so such a form has less room inside than it was drawn with, and a button at the right or lower edge is cut off ([why and how much](visual-outside#buttons-at-the-window-border)). form-realign adds the lost pixels to the two numbers, for example `Width` 640 to 648 and `Height` 427 to 439. No control moves.
+
+Two repairs were tried on copies of real forms with 181 such findings, and the forms were opened afterwards:
+
+| Repair | Result |
+|---|---|
+| add the lost pixels to `Width` and `Height` | 180 of 181 findings gone; the last button has another cause |
+| move the button and the row it stands in | possible for 144 of 181; the others stand behind an edit, a grid, a label or another button |
+
+The first one is what form-realign does. On the form files of 26 projects and libraries it has a plan for 169 of 170 findings; the last form sets its own largest size. To store `ClientWidth` and `ClientHeight` instead gives the same size at 96 pixels per inch, but the lines get other names, and an old Delphi writes `Width` and `Height` again at the next save.
+
+A form with a `Constraints.MaxWidth` or `Constraints.MaxHeight` is refused. Code that moves controls does not stop this repair, because the room is only what the form was drawn with.
 
 ## What it proves before it shows a plan
 
@@ -61,9 +79,14 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `across-the-line` | A control lies across the line where the form would be pulled apart. |
 | `docked` | The control is docked: its parent gives it its size. |
 | `tied-by-anchor` | A label is held by `AnchorX` or `AnchorY`. |
-| `form-too-small` | The form would have to grow and no limit was given, or the limit is too small. |
+| `form-too-small` | The form would have to grow and no limit was given, the limit is too small, or the form sets its own largest size. |
 | `not-solved` | No step was enough. |
-| `new-finding` | The repair would cut or cover something else. |
+| `new-finding` | The repair would cut or cover something else. 
+| `form-file` | The form was read only in part, or it is UTF-16, which Delphi cannot load. |
+
+## Forms that cannot be read
+
+A form that was not read, or not to its end, is named with the reason, and the exit code is 2. The other forms are planned and, with `--apply`, written. See [form-check](form-check).
 
 ## In RAD Studio
 

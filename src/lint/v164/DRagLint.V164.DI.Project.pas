@@ -916,7 +916,7 @@ begin
   FIdsNamed.Add(ANorm + #1 + AKindsSql, Result);
 end;
 
-{ The classes of that name in the file or in a unit it uses; when there is none, every class of that name. }
+{ The classes of that name in the file or in the interface of a unit it uses; when there is none, every class of that name. }
 function TDiProject.ClassesSeenFrom(AFileId: Int64; const ANorm: string): TArray<Int64>;
 var
   Q: TFDQuery;
@@ -937,10 +937,11 @@ begin
   Result:= nil;
   for var Id: Int64 in All do
   begin
-    Q:= Query('SELECT s.file_id, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = ' + Id.ToString);
+    Q:= Query('SELECT s.file_id, f.path, COALESCE(s.section, '''') = ''implementation'' FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.id = ' + Id.ToString);
     try
       if not Q.Eof and ((Q.Fields[0].AsLargeInt = AFileId)
-        or IsUsedUnit(UsedNames, ChangeFileExt(ExtractFileName(Q.Fields[1].AsString.Replace('/', '\')), ''))) then Result:= Result + [Id];
+        or (Q.Fields[2].AsInteger = 0) and IsUsedUnit(UsedNames, ChangeFileExt(ExtractFileName(Q.Fields[1].AsString.Replace('/', '\')), ''))) then
+        Result:= Result + [Id];
     finally
       Q.Free;
     end;

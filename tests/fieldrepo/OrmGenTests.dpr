@@ -233,7 +233,8 @@ uses
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
-  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas';
+  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas';
 
 var
   GPass: Integer = 0;

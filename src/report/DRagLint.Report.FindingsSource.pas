@@ -31,6 +31,12 @@ function ReadFindingsDocument(const pPath: string): TJSONArray;
 /// <exception cref="EFindingsSource">The run did not start, took over 30 minutes, failed, or wrote no findings array.</exception>
 function RunLintAllFindings(const pDbPath, pConfig: string; out pNote: string; const pOnProgress: TProc<string> = nil; const pMore: TArray<string> = nil): TJSONArray;
 
+/// <summary>The note of RunLintAllFindings without what it says about some files, for a report that names them itself.</summary>
+/// <param name="pNote">The note.</param>
+/// <param name="pPaths">The files.</param>
+/// <returns>The rest; '' when it was about nothing else.</returns>
+function NoteWithoutFiles(const pNote: string; const pPaths: TArray<string>): string;
+
 implementation
 
 uses
@@ -38,7 +44,8 @@ uses
 
 const
   LINT_TIMEOUT_MS = 30 * 60 * 1000;
-  LINT_EXIT_RULE_SKIPPED = 2; { with an answer on stdout: a rule failed on a file; without one: a usage error }
+  LINT_EXIT_RULE_SKIPPED = 2; { with an answer on stdout: a rule failed on a file, or a file was not read; without one: a usage error }
+  NOTE_START = 'lint-all skipped a rule or a file, so findings can be missing: ';
 
 { The parsed array; anything else is freed here and refused. }
 function ParseFindings(const pText, pWhat: string): TJSONArray;
@@ -105,7 +112,21 @@ begin
     raise EFindingsSource.Create('lint-all wrote no findings array: ' + Run.StdOut.Trim);
   Result:= ParseFindings(Run.StdOut.Substring(At), 'the lint-all output');
   if Run.ExitCode = LINT_EXIT_RULE_SKIPPED then
-    pNote:= 'lint-all skipped a rule on a file, so findings can be missing: ' + SaidBy(Run.StdErr);
+    pNote:= NOTE_START + SaidBy(Run.StdErr);
+end;
+
+function NoteWithoutFiles(const pNote: string; const pPaths: TArray<string>): string;
+begin
+  var Kept: TArray<string>:= nil;
+  for var Line in pNote.Replace(NOTE_START, '').Split([#10]) do
+  begin
+    var Named:= False;
+    for var Path in pPaths do
+      Named:= Named or Line.ToLower.Contains(Path.ToLower + ':');
+    if not Named and (Line.Trim <> '') then
+      Kept:= Kept + [Line];
+  end;
+  Result:= if Kept = nil then '' else (if pNote.StartsWith(NOTE_START) then NOTE_START else '') + string.Join(#10, Kept);
 end;
 
 end.

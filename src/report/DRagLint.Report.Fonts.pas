@@ -152,6 +152,8 @@ type
     Units: TArray<TFontUnitRow>;
     /// <summary>One line per file that could not be read.</summary>
     Problems: TArray<string>;
+    /// <summary>Paths of the files that could be opened, but are damaged or no form. The other files of Problems are held by another program.</summary>
+    Damaged: TArray<string>;
     /// <summary>Number of places of one kind.</summary>
     /// <param name="pKind">The kind to count.</param>
     /// <returns>The count.</returns>
@@ -189,8 +191,7 @@ uses
 , Winapi.Windows
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model
-, DRagLint.FieldRepo.DfmRead
-, DRagLint.Parser.DFM
+, DRagLint.Report.FormSource
 , DRagLint.Report.FontOrigin // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
   ;
 
@@ -238,6 +239,7 @@ type
     FPixels: Integer;
     FPixelsSet: Boolean;
     FPlaces: TList<TFontPlace>;
+    FGap: TFormGap;
     procedure BuildObjectPaths;
     procedure BuildItemNos;
     function ItemPathOf(const pRow: TDfmPropertyRow): string;
@@ -249,6 +251,8 @@ type
     constructor Create(const pPath: string; const pPlaces: TList<TFontPlace>);
     procedure Read;
     property Binary: Boolean read FBinary;
+    { what of the file was not read }
+    property Gap: TFormGap read FGap;
   end;
 
 function FontKey(const pName: string): string;
@@ -456,17 +460,14 @@ end;
 
 procedure TFormReader.Read;
 begin
-  var Bytes:= DfmTextBytes(FPath, FBinary);
-  FText:= TEncoding.UTF8.GetString(Bytes);
+  var Source:= TFormSource.Read(FPath);
+  FBinary:= Source.Binary;
+  FGap:= Source.Gap;
+  FText:= TEncoding.UTF8.GetString(Source.Bytes);
   if not ContainsText(FText, FONT_SUFFIX) then
     Exit;
-  var Parser:= TDFMParser.Create;
-  try
-    FObjects:= Parser.Parse(Bytes, FPath).DfmObjects;
-  finally
-    Parser.Free;
-  end;
-  FRows:= ExtractDfmPropertyRowsFromBytes(Bytes);
+  FObjects:= Source.Objects;
+  FRows:= Source.Rows;
   BuildObjectPaths;
   BuildItemNos;
   var Groups:= TDictionary<string, TFontGroup>.Create;
@@ -697,6 +698,11 @@ begin
     Inc(pReport.FormsRead);
     if Reader.Binary then
       Inc(pReport.BinaryForms);
+    for var Gap in NameFormGaps(if Reader.Gap.Exists then [Reader.Gap] else nil, nil) do
+    begin
+      pReport.Problems:= pReport.Problems + [pPath + ': ' + Gap.Reason];
+      pReport.Damaged:= pReport.Damaged + [pPath];
+    end;
   finally
     Reader.Free;
   end;
@@ -724,7 +730,12 @@ begin
         end;
       except
         on E: Exception do  // one unreadable file is named and must not cost the report of the others
-          Result.Problems:= Result.Problems + [Path + ': ' + E.Message];
+        begin
+          for var Gap in NameFormGaps([TFormGap.Make(Path, E.Message, False)], nil) do
+            Result.Problems:= Result.Problems + [Path + ': ' + Gap.Reason];
+          if E is not ESourceUnreadable then
+            Result.Damaged:= Result.Damaged + [Path];
+        end;
       end;
     end;
     AddCodePlaces(CodeUnits, Places);

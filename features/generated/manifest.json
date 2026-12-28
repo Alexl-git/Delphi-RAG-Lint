@@ -901,7 +901,7 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
-      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1. It shortens the reading only: the resolve pass after it is one thread and slower with more than one worker, so measure both on a large project.",
+      "intro": "Read this when a big index walk (a library, a large project) takes long and the machine has idle cores. --workers N parses and extracts N files at once; one writer still stores every file in walk order, so the database is byte-for-byte the one a single thread writes. Default 1. It shortens the reading only: the resolve pass after it is one thread and takes about as long as with one worker.",
       "help": {
         "what": "`drag-lint index <folder> --workers N` parses and extracts N files at once on N worker threads while one writer stores them in walk order, so the database is byte for byte the one a single-thread run writes. It works with `index --project <file.dproj>` and `index --all` as well.",
         "when": "Use it when a big index walk (a library, a large project) takes long and the machine has idle cores.",
@@ -2582,7 +2582,7 @@
         "what": "`drag-lint call-path --from <A> --to <B> --db <index>` prints the shortest resolved call path from routine A to routine B, one step per line, and exits 1 when B is not reachable from A. With `--uses` it answers the same question for units: the shortest chain of uses clauses between two units. In the IDE it is `drag-lint > Uses & Dependencies > Call Path Between Two Routines...`.",
         "when": "Use it when you need to know whether one routine can ever reach another and by which route, for example whether UI code reaches a database routine, or why changing A could affect B. The exit code makes it usable as a check in a script.",
         "example": "```text\ndrag-lint call-path --from DRagLint.CLI.Run --to DRagLint.CLI.Coverage.MatchCoverage --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the shortest resolved chain on one line:\n\n```text\nDRagLint.CLI.Run -> DRagLint.CLI.RunCommand -> DRagLint.CLI.Coverage.RunCoverageVerb -> DRagLint.CLI.Coverage.Execute -> DRagLint.CLI.Coverage.MatchCoverage\n```\n\nExit code 1 and no steps mean that no resolved call chain exists; an unknown name exits 2 with `symbol not found`.",
-        "flags": "`--from <A>` and `--to <B>` are qualified names (or `--uses` with unit names). `--max-depth N` bounds the search. `--calls-only` follows only call edges, not other references. `--db PATH` is required. `--json` prints the path as JSON."
+        "flags": "`--from <A>` and `--to <B>` are qualified names (or `--uses` with unit names). `--max-depth N` bounds the search. `--calls-only` follows only call edges, not other references. `--db PATH` is required. `--json` prints the path as JSON. A call that runs only under a condition has a line under the path that starts with `CONDITIONAL` (since 2.11)."
       },
       "wikiPage": "call-path",
       "surfaces": [
@@ -2629,7 +2629,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
+          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--run-time] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index", "                               2.11: a call that runs only under a condition has a line under the path: CONDITIONAL A -> B @file:line -- only when ...; --json: conditional [{from, to, at, only_when}]"]
         },
         {
           "type": "ide-menu",
@@ -2654,10 +2654,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.6.0",
-        "surfaceHash": "96e62550033f30a3133f060b8b6d37f1b66a1e3f346a12a4f21f56dc8fdb64b4"
+        "build": "2.11.0",
+        "surfaceHash": "2d73305ef0f054ca9b37831451ffe5ad1b5ce81755c901a19344ee9bf3bf2bc3"
       }
     },
     {
@@ -7770,10 +7770,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "f9c53eb59ee295b183846d32d56a2d6476908cd2691d6c15e6c959a5cb6334ce"
+        "build": "2.10.0",
+        "surfaceHash": "2ebff0e5e086a8f975aad844b81f09e57eda3990ccffe802820a712e68c014ff"
       }
     },
     {
@@ -11217,7 +11217,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag."]
+          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -11236,10 +11236,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
+        "build": "2.11.0",
+        "surfaceHash": "dbd9ac0c7eebd9e651cb6c509425d2c468f846b7f34c60fad9ea1076c614fd5c"
       }
     },
     {
@@ -27671,7 +27671,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag."]
+          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27687,10 +27687,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
+        "build": "2.11.0",
+        "surfaceHash": "5adc495f272871f4488eceb220032b9ca2fbb96720daa0eb47145356dcdeaa3e"
       }
     },
     {
@@ -27766,7 +27766,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-colours       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]", "                               turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given", "                               Nothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.", "                               A text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.", "                               Stays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.", "                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).", "                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-colours       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]", "                               turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given", "                               Nothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.", "                               A text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.", "                               Stays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.", "                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).", "                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27781,10 +27781,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
-        "surfaceHash": "907d019981311c7706049efc867b314e6b8bfb6e59f60c46fd123d1c3abb2fd5"
+        "build": "2.11.0",
+        "surfaceHash": "2ca645a07e8b09854424ce9334fab4b08bad819e20a3367d2fcb2ffa0c6417a7"
       }
     },
     {
@@ -27795,9 +27795,9 @@
       "status": "experimental",
       "since": "2.10.0",
       "summary": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
-      "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit.",
+      "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit, with one exception: a form that is too small only because of the window border gets the lost pixels back.",
       "help": {
-        "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
+        "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text, every label that runs under a field and every button that the window border cuts off, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
         "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
         "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
@@ -27871,7 +27871,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27886,10 +27886,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+        "build": "2.11.0",
+        "surfaceHash": "1866edbb429b3179775c3b35720fb0c0a0a173426fc9353e54f15067e63fdff6"
       }
     },
     {
@@ -29960,7 +29960,7 @@
         {
           "type": "cli",
           "verb": "convert-scaffold",
-          "usage": "drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)",
+          "usage": "drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)",
           "flags": [
             {
               "name": "--from",
@@ -29988,7 +29988,7 @@
             },
             {
               "name": "--all-paths",
-              "summary": "for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set."
+              "summary": "for form files, also list what no form file can set: the paths below properties that are not published and below other components."
             },
             {
               "name": "--surface",
@@ -30016,7 +30016,7 @@
             }
           ],
           "helpOrder": 93,
-          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)"]
+          "help": ["  drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]   (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)", "    PROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)"]
         }
       ],
       "audience": "both",
@@ -30043,8 +30043,8 @@
       "verified": {
         "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
-        "surfaceHash": "cdd6aeb777ef1510aae190e86698e854f16a480e4b15b05005ed76007fa58dcc"
+        "build": "2.11.0",
+        "surfaceHash": "4ebf216bfad41fde9ed67154995eee9e4358fd36410ea4b0a40a7f53d868d15a"
       }
     },
     {
@@ -31099,7 +31099,7 @@
       "summary": "Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command",
       "intro": "Read this when you want both directions of a symbol call graph in one picture. butterfly joins its callers (upward wing) and callees (downward wing) into one chart, as dot, mermaid, text or json, in a single command.",
       "help": {
-        "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit.",
+        "what": "`drag-lint butterfly --qname <X> --db <index>` composes the callers of a symbol (upward wing) and its callees (downward wing) into one chart. The default output is Graphviz DOT; `--format mermaid|text|json` choose others, and `--render <folder>` lets Graphviz lay it out into a bundle with index.html, graph.svg and graph.png. Parallel call sites are merged into one edge marked xN and nodes are coloured by unit. A call that runs only under a condition is marked with it, `only when ...`, in every format (2.11).",
         "when": "Use it when you need both sides of a routine at once before changing it: who depends on it and what it depends on. One picture answers what a separate callers query and callees query answer in two lists.",
         "example": "```text\ndrag-lint butterfly --qname DRagLint.CLI.Coverage.RunCoverageVerb --depth 1 --db src\\cli\\_D-RAG\\drag-lint.sqlite --render out\\b\n```\n\nprints `BUNDLE out\\b`, `SVG out\\b\\graph.svg` and `PNG out\\b\\graph.png` (exit 0) and writes the bundle there; open index.html in it to see RunCoverageVerb in the middle with its caller (RunCommand) above and callees such as ParseArgs and Execute below. Without Graphviz installed the command exits 3 and prints the path of the DOT file it did write.",
         "flags": "`--qname <X>` is the symbol. `--depth N` sets how many call levels each wing walks. `--calls-only` drops non-call references. `--format dot|mermaid|text|json` (or `--json`) and `--output F` choose the text output; `--render <folder>` produces the chart bundle. `--db PATH` may be repeated to combine a project index with others."
@@ -31109,7 +31109,7 @@
         {
           "type": "cli",
           "verb": "butterfly",
-          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
           "flags": [
             {
               "name": "--qname",
@@ -31150,7 +31150,7 @@
             }
           ],
           "helpOrder": 96,
-          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
+          "help": ["  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)"]
         },
         {
           "type": "ide-menu",
@@ -31171,10 +31171,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-24",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
+        "build": "2.11.0",
+        "surfaceHash": "5db65ecb066ba53e7169ff39966b5d454f94b7106cfe1b0de723557efbb054af"
       }
     },
     {
@@ -31279,7 +31279,7 @@
       "summary": "Prints an N-deep resolved call tree for a symbol, in either direction",
       "intro": "Read this when you want to know who calls a routine, or what it calls, several levels deep. callgraph prints an N-deep resolved call tree for a symbol in either direction, guarded against cycles. The IDE menu item always walks 3 levels; the CLI takes --depth.",
       "help": {
-        "what": "`drag-lint callgraph --qname <X> --db <index>` prints an N-deep resolved call tree for one symbol: its callers (`--direction callers`) or its callees (`--direction callees`), indented by depth and cut off at a cycle. In the IDE the menu item `drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...` shows the same tree, always three levels deep.",
+        "what": "`drag-lint callgraph --qname <X> --db <index>` prints an N-deep resolved call tree for one symbol: its callers (`--direction callers`) or its callees (`--direction callees`), indented by depth and cut off at a cycle. A call that runs only under a condition is marked `CONDITIONAL only when ...` (2.11). In the IDE the menu item `drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...` shows the same tree, always three levels deep.",
         "when": "Use it when you want the transitive callers of a routine (what could break if it changes) or its transitive callees (what it pulls in), more than one level at a time. For one level, `find-callers` or `find-callees` is shorter.",
         "example": "```text\ndrag-lint callgraph --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callees --depth 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the routine, then what it calls, then their callees, indented by level (`ParseArgs`, `WriteCliError`, `Usage`, `Execute`, and under Execute `ParseCoverageReport`, `MergeReports`, `LoadMetrics`, `MatchCoverage`, ...); a routine already on the path is shown with `(cycle)` and not expanded again. `--direction callers` walks the other way.",
         "flags": "`--qname <X>` is the symbol. `--direction callers|callees` picks the tree. `--depth N` sets the levels (the IDE item uses 3). `--calls-only` follows call edges only. `--db PATH` is required. `--json` or `--format text|json` selects the output."
@@ -31289,7 +31289,7 @@
         {
           "type": "cli",
           "verb": "callgraph",
-          "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)",
+          "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded; a call that runs only under a condition is marked CONDITIONAL only when .., JSON only_when (2.11))",
           "flags": [
             {
               "name": "--qname",
@@ -31324,7 +31324,7 @@
             }
           ],
           "helpOrder": 89,
-          "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)"]
+          "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; a call that runs only under a condition is marked CONDITIONAL only when .., JSON only_when (2.11); another --format exits 2 -- dot/mermaid: reverse-calltree)"]
         },
         {
           "type": "ide-menu",
@@ -31345,10 +31345,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "1796a5977dee23c165ba5112a26677bcb2ed8b7d79e6a5493fb7ff7c4b650801"
+        "build": "2.11.0",
+        "surfaceHash": "dd0a7c239ecf89e1857e0045be3aa1387899af29e71824e2eafd0336b0be9774"
       }
     },
     {
@@ -32094,14 +32094,19 @@
         "what": "`drag-lint component-report --project <x.dproj>` lists the component classes on the forms: how many components, in how many forms, which properties the form files set and how often, which events are wired, and what the code sets, reads and creates. `--fit <class>` compares the used properties with another class.",
         "when": "Use it before you replace a component or a library, to see how much is really used and what the new class cannot take over.",
         "example": "```text\ndrag-lint component-report --project App.dpr --class TSpeedButton --fit cxButtons.TcxButton\n```\n\nlists the properties and events that the forms and the code of App use on TSpeedButton, and which of them TcxButton does not have. Exit code 1 means that something does not fit.",
-        "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--json` and `--output <file>` are for scripts."
+        "flags": "Give `--project` (a .dproj, .dpr or .dpk), `--db <index>` or `--root <folder>`. `--class A,B` limits the classes; `--by-library` and `--by-unit` group them; `--units` lists units of the uses clauses that give no component and no type; `--places` adds every place; `--html --output <file>` writes one page with links to the source; `--json` is for scripts."
       },
       "wikiPage": "component-report",
       "surfaces": [
         {
+          "type": "ide-menu",
+          "path": "drag-lint > Reports > Components of the project",
+          "steps": ["Open the project", "Choose drag-lint > Reports > Components of the project", "Select a class to see its properties and components; a click on a component opens its form"]
+        },
+        {
           "type": "cli",
           "verb": "component-report",
-          "usage": "drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]",
+          "usage": "drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]",
           "flags": [
             {
               "name": "--project",
@@ -32154,13 +32159,17 @@
               "summary": "print the result as JSON (schema component-report/1) for scripts and agents."
             },
             {
+              "name": "--html",
+              "summary": "write one page: classes, their properties and components, with links to the source."
+            },
+            {
               "name": "--output",
               "arg": "<file>",
               "summary": "write to a file instead of stdout."
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
+          "help": ["  drag-lint component-report   (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]", "                               which components are on the forms: per class the number of components and forms, the properties the form files set and how often,", "                               the events with a handler, what the code sets and reads, and components created only in code (read-only)", "                               Reads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that", "                               only change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index", "                               would have told is listed under `not known`.", "                               --class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.", "                               --units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).", "                               --fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other", "                               parameters, or another type. --json has the schema component-report/1; --html is one page, a click on a component opens its form file.", "                               Exit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -32187,7 +32196,7 @@
         "date": "2026-12-28",
         "by": "ENGINE",
         "build": "2.11.0",
-        "surfaceHash": "233c1d52efb16997ba23e149bc01e1d794ae4de0473b01c76694174f843721fd"
+        "surfaceHash": "e795ce6101eabb3e97b59839e821ec51e25a67fdfc8a345637cc3312ee50a522"
       }
     },
     {
@@ -33295,7 +33304,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -33318,10 +33327,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "edd5d2251c859fcf40910d87d5d8fefb254c2476031fa0578d508164682b730f"
+        "build": "2.11.0",
+        "surfaceHash": "8b428ceceeea447989d8dd4e3f0e16bad0976d712a5bb8567780123d9b659689"
       }
     },
     {
@@ -34557,7 +34566,7 @@
       "summary": "Builds the tree of callers of a chosen symbol, transitively, to a chosen depth",
       "intro": "Read this before changing a routine and you want to know how far the change could ripple back through its callers: it builds the tree of callers to the depth you choose, or the callees with --direction callees.",
       "help": {
-        "what": "`drag-lint reverse-calltree --qname <X>` builds the tree of callers of a symbol, transitively, to the depth you choose; `--direction callees` builds the tree of what it calls instead. The tree is cycle-guarded. In the IDE: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)....",
+        "what": "`drag-lint reverse-calltree --qname <X>` builds the tree of callers of a symbol, transitively, to the depth you choose; `--direction callees` builds the tree of what it calls instead. The tree is cycle-guarded. A call that runs only under a condition is marked `CONDITIONAL only when ...`; the pictures and the JSON (`only_when`) name it too (2.11). In the IDE: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)....",
         "when": "Use it before you change a routine and want to know how far the change could ripple back through its callers.",
         "example": "```text\ndrag-lint reverse-calltree --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 3 --format mermaid --db src\\cli\\_D-RAG\\drag-lint.sqlite\n%% Generated by drag-lint reverse-calltree\ngraph LR\n  DRagLint_CLI_CallGraph_DoAmbiguousCalls --> DRagLint_CLI_Common_OpenReadOnlyStore\n  DRagLint_CLI_RunCommand --> DRagLint_CLI_CallGraph_DoAmbiguousCalls\n  DRagLint_CLI_Run --> DRagLint_CLI_RunCommand\n```\n\nprints the callers up to three levels as a Mermaid diagram (308 lines for this routine); use `--format text` for an indented list.",
         "flags": "`--qname <X>` the routine; `--direction callers|callees` (callers is the default); `--depth N`; `--calls-only` keeps only call edges; `--format text|json|dot|mermaid` or `--json`; `--output F` writes a file; `--render <folder>` draws the picture; `--db PATH` is repeatable."
@@ -34619,9 +34628,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.11.0",
         "surfaceHash": "74c8ef86c970d1d877a476da522669a46437b3db03dc08502f5996eebc28cb81"
       }
     },
@@ -34934,7 +34943,7 @@
           "type": "cli",
           "verb": "butterfly",
           "example": "drag-lint butterfly --qname <X> --depth 2 --render <folder> --db <db>",
-          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
+          "usage": "drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] [--render <folder>] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot; DOT of butterfly, reverse-calltree, implementors, graph and cycles: parallel call sites merged into one edge xN, nodes Class.Method + unit, coloured by unit with a legend, root highlighted; a call that runs only under a condition is marked with it, in every format (2.11); --render <folder> = Graphviz lays it out into a chart bundle: index.html, graph.svg, graph.png, prints BUNDLE <folder>, exit 3 + DOT <file> without Graphviz)",
           "flags": [
             {
               "name": "--qname",
@@ -35090,10 +35099,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "8cb10d192a6107e3cb7a38369fed8780de27970458e731828c463cf0c278f62d"
+        "build": "2.11.0",
+        "surfaceHash": "8fa198c5a2622f7f824660c89b3682071de52d40769c262ce5d8ae8f6991ee5d"
       }
     },
     {
@@ -36018,7 +36027,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).", "                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--if-leaves <person>] [--no-names] [--html] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run] [--json]   one report question (47 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               call edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from no DelphiLSP data (lsp edges hidden; findings-map lints with --dl-only too, 2.4)", "                               --question <id> is the same as the positional <question>.", "                               --since: change-coupling and knowledge-map (the history read). --min-support: change-coupling only (the least shared commits of a pair).", "                               --if-leaves / --no-names / --html: knowledge-map only (the units nobody but this person changed; letters for names; one page on stdout). It needs no --target.", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               2.11: round-trip, lands-where and crosses-boundary need only --db for a program that talks to the database itself; the answer says what was not checked.", "                               2.11: lands-where also reads a server without TDataService classes, by the SQL texts of the client and the server.", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
         },
         {
           "type": "ide-menu",
@@ -36051,10 +36060,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "34542da1f386a818789b5d6436f01944d4f86a8f0bd5383d021ec3cb8fa1a10b"
+        "build": "2.11.0",
+        "surfaceHash": "c102f6bab2f14a1339b6f961439b5df570bbd58f4eba7850cddcd761fddca37c"
       }
     },
     {
@@ -36634,10 +36643,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "9518782fa651a7a438badc8a6066e3c1f9452dfc42995117c589d2e88b45ee02"
+        "build": "2.11.0",
+        "surfaceHash": "dc2d98670dd15b6b3a561c63491b815b0ac15b933c4f85727f807bebdb9b4b70"
       }
     },
     {
@@ -39504,11 +39513,11 @@
       "status": "shipped",
       "since": "1.69.0-alpha",
       "summary": "MCP tool: the fewest-hop call path from one routine to another",
-      "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same answer as drag-lint call-path --json.",
+      "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same path as drag-lint call-path --json, with the calls that run only under a condition.",
       "help": {
-        "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk and the same answer as `drag-lint call-path --json`. found is false with an empty path when none exists within max_depth; an unknown name is an error.",
+        "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk as `drag-lint call-path --json`: path, links (with run_time) and conditional are the same; from, to and hops are added. conditional lists the calls of the path that run only under a condition: from, to, at, only_when (2.11). found is false with an empty path when none exists within max_depth; an unknown name is an error.",
         "when": "Use it from an AI client to explain how control gets from an entry point to a routine, for example from a button handler to a database write.",
-        "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
+        "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"],\"conditional\":[..]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
       },
       "wikiPage": "MCP-Shortest-Path",
       "surfaces": [
@@ -39526,9 +39535,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-25",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.6.0",
+        "build": "2.11.0",
         "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
       }
     },
@@ -43968,7 +43977,7 @@
             {
               "name": "--base-units",
               "arg": "<on|off>",
-              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
+              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
             },
             {
               "name": "--begin-end",
@@ -44062,7 +44071,7 @@
             {
               "name": "--base-units",
               "arg": "<on|off>",
-              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
+              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
             },
             {
               "name": "--begin-end",
@@ -44236,7 +44245,7 @@
             {
               "name": "--base-units",
               "arg": "<on|off>",
-              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
+              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
             },
             {
               "name": "--begin-end",
@@ -44475,7 +44484,7 @@
             {
               "name": "--base-units",
               "arg": "<on|off>",
-              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
+              "summary": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it."
             },
             {
               "name": "--begin-end",
@@ -50307,7 +50316,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only (visual, hint)",
+        "summary": "The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than th... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -51447,7 +51456,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only (visual, hint)",
+        "summary": "The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

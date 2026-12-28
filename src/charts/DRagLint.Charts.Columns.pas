@@ -207,6 +207,12 @@ function ColumnStateName(const pState: string): string;
 /// </remarks>
 function FormatNotAColumnNote(const pProp, pTable, pCaption, pServerSearched: string): string;
 
+/// <summary>Why a column of a table that is not in the SQL-script index could not be checked.</summary>
+/// <param name="pSet">The tables of the scripts; an empty set means that no scripts were given.</param>
+/// <param name="pTable">The table that is not in it.</param>
+/// <returns>'no SQL-script index was given', or 'no SQL script of the index declares NOTES'.</returns>
+function WhyNotChecked(pSet: TSqlTableSet; const pTable: string): string;
+
 implementation
 
 uses
@@ -430,6 +436,11 @@ begin
   if SameText(pState, STATE_STALE) then
     Exit('[stale source]');
   Result:= pState;
+end;
+
+function WhyNotChecked(pSet: TSqlTableSet; const pTable: string): string;
+begin
+  Result:= if Length(pSet.Names) = 0 then 'no SQL-script index was given' else 'no SQL script of the index declares ' + pTable;
 end;
 
 function FormatNotAColumnNote(const pProp, pTable, pCaption, pServerSearched: string): string;

@@ -325,6 +325,10 @@ var
   /// one. Meaningless without OnUnreadableSource.</remarks>
   SkipUnreadableSource: Boolean; // dl:ok mutable-global-variable@ba9b -- REVIEWED 2026-12-24 LOCK27: set and cleared with OnUnreadableSource, around one command
 
+const
+  /// <summary>How the reason of a file begins that was read only in part, a form with a damaged line for example.</summary>
+  PARTLY_READ = 'only partly read: ';
+
 /// <summary>What the system said in the message of a failed open.</summary>
 /// <param name="pMessage">The RTL's message: 'Cannot create file "X". reason', for a read too.</param>
 /// <returns>The reason on one line; the whole message when it has another form.</returns>

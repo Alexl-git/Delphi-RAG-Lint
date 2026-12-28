@@ -2749,6 +2749,7 @@ uses
   DRagLint.Symbol.Describe,  // DescribeDeclaredType: the type a hover shows for a value kind
   DRagLint.Convert.PropTree, // ClearPropertyDeclaredTypeCache: a reopened DB must not answer from old rows
   DRagLint.Diagnostics.ParseCache, // 151 CF: TAstParseCache.ApplyPreprocess -- the key of IdentTreeFor's parse cache
+  DRagLint.CLI.RenewHint,  // BuildArgsOfDb: a re-index repeats the options the index was built with
   DRagLint.CLI.Unreadable, // 2.7 LOCK27: a file another program holds becomes a message to the client
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
   DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
@@ -5088,8 +5089,11 @@ begin
   HLog:= CreateFile(PChar(Run.LogPath), GENERIC_WRITE, FILE_SHARE_READ, @Sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
   HNul:= CreateFile('NUL', GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE, @Sa, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   try
+    var Gone: string:= LibraryGoneOfDb(ADb);
     if (HLog = INVALID_HANDLE_VALUE) or (HNul = INVALID_HANDLE_VALUE) then
       Run.Reason:= 'cannot create ' + Run.LogPath
+    else if Gone <> '' then
+      Run.Reason:= Gone
     else
     begin
       FillChar(Si, SizeOf(Si), 0);
@@ -5107,7 +5111,7 @@ begin
       { A double quote is never part of a Windows path; dropping it keeps each
         argument inside its own quotes. }
       Cmd:= Format('"%s" index --project "%s" --db "%s"',
-        [Exe, StringReplace(ADproj, '"', '', [rfReplaceAll]), StringReplace(ADb, '"', '', [rfReplaceAll])]);
+        [Exe, StringReplace(ADproj, '"', '', [rfReplaceAll]), StringReplace(ADb, '"', '', [rfReplaceAll])]) + BuildArgsOfDb(ADb);
       { A batch stub runs through cmd /s /c, which keeps the inner quoting. }
       if MatchText(ExtractFileExt(Exe), ['.cmd', '.bat']) then
       begin

@@ -28,6 +28,11 @@ type
     [Test] procedure OldBaseIsRefused;
     /// <summary>A file the index has and the disk has not is no base unit that was checked.</summary>
     [Test] procedure MissingFileIsNamed;
+    /// <summary>--base-units on writes no second copy of a unit the index has a file for, and says where that file is.</summary>
+    [Test] procedure NoSecondCopy;
+    /// <summary>--save-form legacy together with --base-units on writes the legacy form and warns about it; without the option it is the current
+    /// form.</summary>
+    [Test] procedure SaveFormIsKept;
   end;
 
 implementation
@@ -98,6 +103,42 @@ begin
   IndexBase;
   TFile.Delete(FRig.Fx.P(BASE_FILE));
   Assert.Contains(Generated('gone\orm', ['--db', FRig.Fx.P(INDEX_FILE), '--library-db', 'none'], 0), UNCHECKED);
+end;
+
+procedure TDLV311OrmBaseUnits.NoSecondCopy;
+begin
+  IndexBase;
+  for var Verb: string in ['gen-orm', 'gen-dataservice'] do
+  begin
+    var Dir: string:= FRig.Fx.P('copy\' + Verb);
+    TDirectory.CreateDirectory(Dir);
+    var Args: TArray<string>:= [Verb, '--code-dir', Dir, '--server-dir', Dir, '--base-units', 'on', '--table', 'LINKS', '--no-manifest', '--no-backup',
+      '--apply'];
+    var Output: string:= FRig.Verb(REPO, Args + ['--db', FRig.Fx.P(INDEX_FILE), '--library-db', 'none']).Both;
+    Assert.IsFalse(TFile.Exists(TPath.Combine(Dir, 'uMicObjectBase.PAS')), Verb);
+    if Verb = 'gen-orm' then
+      Assert.Contains(Output, BASE_FILE, True)
+    else
+      { a unit the index does not have is written }
+      Assert.IsTrue(TFile.Exists(TPath.Combine(Dir, 'CommonExceptions.PAS')), Verb + ': control');
+    FRig.Verb(REPO, Args);
+    Assert.IsTrue(TFile.Exists(TPath.Combine(Dir, 'uMicObjectBase.PAS')), Verb + ': control, without the index');
+  end;
+end;
+
+procedure TDLV311OrmBaseUnits.SaveFormIsKept;
+const
+  WARNING = '--save-form legacy with --base-units on';
+  LEGACY_LINE = '.AsFloat:=';
+begin
+  var Dir: string:= FRig.Fx.P('form');
+  TDirectory.CreateDirectory(Dir);
+  var Args: TArray<string>:= ['gen-dataservice', '--code-dir', Dir, '--server-dir', Dir, '--base-units', 'on', '--table', 'LINKS', '--no-manifest',
+    '--no-backup', '--apply'];
+  Assert.DoesNotContain(FRig.Verb(REPO, Args).Both, WARNING);
+  Assert.DoesNotContain(FRig.Fx.Text('form\uLINKS_SERVER.PAS'), LEGACY_LINE);
+  Assert.Contains(FRig.Verb(REPO, Args + ['--save-form', 'legacy']).Both, WARNING);
+  Assert.Contains(FRig.Fx.Text('form\uLINKS_SERVER.PAS'), LEGACY_LINE);
 end;
 
 initialization

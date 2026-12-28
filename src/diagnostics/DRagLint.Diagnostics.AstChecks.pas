@@ -7312,13 +7312,10 @@ var
   function VisibleEnumValue(const AName: string; out AVal: TSymbol): Boolean;
   begin
     AVal:= Default(TSymbol);
-    for var S: TSymbol in AStore.FindSymbolsByNameAnyCase(AName) do
+    if AFileId = 0 then Exit(False);
+    for var S: TSymbol in InReach(AStore, AFileId, AStore.FindSymbolsByNameAnyCase(AName)) do
     begin
       if S.Kind <> skEnumValue then Continue;
-      var Seen: Boolean:= S.FileId = AFileId;
-      if not Seen then
-        for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do Seen:= Seen or StartsText(U.UnitName + '.', S.QualifiedName);
-      if not Seen then Continue;
       if AVal.Id > 0 then Exit(False);                         { two of them: no claim }
       AVal:= S;
     end;

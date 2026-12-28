@@ -14,7 +14,7 @@ It reads text and binary `.dfm` files and changes nothing.
 drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>)
                            [--library-db <file.sqlite|none>] [--class <A,B>]
                            [--by-library | --by-unit] [--units] [--places]
-                           [--fit <class>] [--json] [--output <file>]
+                           [--fit <class>] [--json | --html] [--output <file>]
 ```
 
 | Flag | Meaning |
@@ -29,7 +29,21 @@ drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite>
 | `--places` | file, line, component and handler of each count |
 | `--fit <class>` | can this class take the place of the classes given with `--class`? |
 | `--json` | the same as JSON, schema `component-report/1` |
+| `--html` | one page with links to the source, see below |
 | `--output <file>` | write to a file instead of the screen |
+
+Do you have an old program and no library index? Read [Which components does my old program use?](Which-components-does-my-old-program-use).
+
+## The page
+
+`--html --output components.html` writes one page with the views **Classes**, **Libraries**, **Units** and **Not known**, and **Fit** in
+front when you asked for it. Select a class to see its properties, its events and every component with its line. A click on a component opens
+the form file at that line, in RAD Studio or VS Code. The filter takes the name of a class, a unit or a library. With `--places` each property
+has its places too; for a large program such a page is big.
+
+- **In RAD Studio:** choose `drag-lint > Reports > Components of the project`. A click opens the form in the designer and selects the component.
+- **In the [DL Console](dl-console):** open the project, go to the **Charts** tab, choose **Project: Components** and press **Show**. A `.dpr`
+  is enough, so a Delphi 5 project works.
 
 ## What is counted
 
@@ -56,7 +70,7 @@ The form files are read directly, so the counts of components, properties and ev
 What is missing is listed at the end under `not known`; it is never left out silently. Build the project index with
 [index](index), for Delphi 5 with `--target-compiler 5`.
 
-When the source of a component library is in no index, its unit is still known if your code names the class. Whether a class that is only
+When the source of a component library is in no index, its unit and library are given as `not known`. Whether a class that is only
 created in code is a component is then a guess: it is listed when it is created with an owner, and marked `probably a component`.
 
 ## Units that give no component and no type

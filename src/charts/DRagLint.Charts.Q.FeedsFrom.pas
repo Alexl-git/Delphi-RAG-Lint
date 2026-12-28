@@ -348,7 +348,15 @@ begin
   var Rows: TArray<TDotRow>:= [NewRow('table ' + pTable, pFile, pLine, pTip, pNote)];
   if pCandNote <> '' then
     Rows:= Rows + [NoteRow(pCandNote)];
-  if FHasField then
+  if FHasField and (FCatalog.TableSet.Table(pTable) = nil) then
+  begin
+    { a table component can name a table that no script declares }
+    FTableCol:= pTable + '.' + FFieldCol.ToUpperInvariant;
+    FColumnState:= 'not-checked';
+    Rows:= Rows + [NoteRow(FFieldCol.ToUpperInvariant + ' is not checked: ' + WhyNotChecked(FCatalog.TableSet, pTable))];
+    Title:= FTableCol;
+  end
+  else if FHasField then
   begin
     FTableCol:= pTable + '.' + FFieldCol.ToUpperInvariant;
     { the SHARED column state: the label says what was read -- "not extracted as a column by

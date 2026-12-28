@@ -109,5 +109,5 @@ not delivered. See [sbom](sbom.md).
 
 ## Exit codes
 
-0: written; a file that cannot be read is named in the report and on stderr. 1: the output cannot be written.
-2: wrong or missing arguments. 3: unknown flag.
+0: written. 1: the output cannot be written. 2: wrong or missing arguments; or the report is written and a file was not read, or not to its end:
+it is named in the report and on stderr. 3: unknown flag.

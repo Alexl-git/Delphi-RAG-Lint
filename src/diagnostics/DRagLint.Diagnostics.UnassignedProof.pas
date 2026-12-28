@@ -148,6 +148,7 @@ var
       if (From = nil) or (Result <> nil) then Continue;
       for var Sym: TSymbol in From.FindSymbolsByNameAnyCase(Bare) do
         if (Sym.Kind in [skClass, skRecord, skInterface, skEnum, skTypeAlias, skClassRef]) and not Sym.IsHelper
+           and not IsHiddenFrom(Sym, if From = ARead.Store then ARead.FileId else IN_LIBRARY)
            and (if Home = '' then UnitIsSeen(ARead.Store, ARead.FileId, From.GetFilePath(Sym.FileId))
                 else SameText(TPath.GetFileNameWithoutExtension(From.GetFilePath(Sym.FileId)), Home)) then
         begin

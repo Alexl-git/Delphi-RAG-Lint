@@ -278,7 +278,9 @@ uses
   DRagLint.Query.VcsLines in '..\src\query\DRagLint.Query.VcsLines.pas',
   DRagLint.Report.AuthorNames in '..\src\report\DRagLint.Report.AuthorNames.pas',
   DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
-  DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
+  DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
+  DRagLint.CLI.LibraryReady in '..\src\cli\DRagLint.CLI.LibraryReady.pas',
+  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
 
 var
   Failed: Integer = 0;

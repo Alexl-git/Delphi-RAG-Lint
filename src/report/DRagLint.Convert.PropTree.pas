@@ -183,11 +183,14 @@ type
     /// still expand. Default False (unchanged legacy behavior); the proptree verb
     /// sets it from --refs-as-leaves.</summary>
     TreatRefsAsLeaves: Boolean;
-    /// <summary>When True, Parent, HostDockSite, Canvas and ActionLink are listed but not
-    /// walked into, unless the class publishes them: a form file sets nothing below them, and
-    /// their trees are other components, up to the form itself. Default False;
+    /// <summary>When True, only what a form file can set is walked into. A property that refers to another component
+    /// (PopupMenu, Action, Images) is a REFERENCE leaf as with TreatRefsAsLeaves; a component that is a part of its owner,
+    /// as TLabeledEdit.EditLabel, is walked into: it is published and has no write accessor, and a form file holds it
+    /// inline. A property that is not published (Parent, Canvas, Controller) is listed and not walked into. Default False;
     /// convert-scaffold sets it for form files unless --all-paths is given.</summary>
-    SkipRuntimeHops: Boolean;
+    /// <remarks>A published component property that can be written and still owns its component is a leaf too;
+    /// convert-scaffold names every leaf in a note. A property whose visibility is not known is walked into.</remarks>
+    FormPathsOnly: Boolean;
     /// <summary>Called with a progress snapshot while a tree is built (engine
     /// 1.20.6, T2e); nil (the default) = no progress. proptree and
     /// convert-scaffold set it from --progress-interval.</summary>
@@ -664,6 +667,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsComponentType(const ASym: TSymbol): Boolean;
+    function StaysReference(const pNode: TPropNode): Boolean;
   public
     /// <summary>Creates a resolver over one index.</summary>
     /// <param name="AStore">The open symbol store. Borrowed, not owned; the
@@ -2109,6 +2113,12 @@ begin
     if A.MatchesName('TComponent') then Exit(True); { alias AND its target }
 end;
 
+// By the options a component behind this property is a reference, not a part of its owner.
+function TPropMemberResolver.StaysReference(const pNode: TPropNode): Boolean;
+begin
+  Result:= FOpts.TreatRefsAsLeaves or (FOpts.FormPathsOnly and (pNode.IsWritable or not SameText(pNode.Visibility, 'published')));
+end;
+
 // One level of what used to be BuildPropTree's recursive Walk: the members of
 // AClass with their type, default, accessor, visibility and component-ness
 // decided exactly as the walk decided them, but with Path = the BARE member
@@ -2293,7 +2303,7 @@ begin
       // but not recursed into -- so the tree is not flooded by TComponent's whole
       // surface (.Components/.Owner/.Observers/...). Owned TPersistent sub-objects
       // (TFont, ...) are unaffected and still expand.
-      if FOpts.TreatRefsAsLeaves and IsComponentType(TypeSym) then
+      if StaysReference(Node) and IsComponentType(TypeSym) then
       begin
         Node.Kind        := 'class';
         Node.IsClassTyped:= False;   // a reference; not recursed into

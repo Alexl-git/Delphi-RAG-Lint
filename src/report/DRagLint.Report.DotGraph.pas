@@ -409,14 +409,23 @@ begin
   FEdges[Ix]:= E;
 end;
 
+{ the condition of a call for its line in the picture: '' as soon as one call between the same two routines always runs }
+function ConditionOfEdge(const pParent, pKid: TRCallNode): string;
+begin
+  Result:= DotShortNote(pKid.Only);
+  for var Other in pParent.Callers do
+    if (Other.QName = pKid.QName) and (Other.Only = '') then
+      Exit('');
+end;
+
 procedure TDotGraph.AddTree(const pNode: TRCallNode; pCalleeTree: Boolean);
 var
   Kid: TRCallNode;
 begin
   for Kid in pNode.Callers do
   begin
-    if pCalleeTree then AddEdge(pNode.QName, Kid.QName, Kid.Site, '', False, Kid.Confidence)
-    else AddEdge(Kid.QName, pNode.QName, Kid.Site, '', False, Kid.Confidence);
+    if pCalleeTree then AddEdge(pNode.QName, Kid.QName, Kid.Site, ConditionOfEdge(pNode, Kid), False, Kid.Confidence)
+    else AddEdge(Kid.QName, pNode.QName, Kid.Site, ConditionOfEdge(pNode, Kid), False, Kid.Confidence);
     if not Kid.Cycle then AddTree(Kid, pCalleeTree);
   end;
 end;
