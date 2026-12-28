@@ -112,6 +112,7 @@ const
   VERB_RULE_CHECK = 'rule-check';
   VERB_SITE = 'site';
   VERB_FONT_REPORT = 'font-report';
+  VERB_COMPONENT_REPORT = 'component-report';
   FLAG_ROOT = '--root';
   FLAG_DB = '--db';
   FLAG_PROJECT = '--project';
@@ -122,13 +123,13 @@ const
   FLAG_QUESTION = '--question';
   QUOTE = '"';
   { verbs that only read; a verb of two words is judged by its first word unless it is listed with both }
-  READ_VERBS: array[0..45] of string = ('flow', 'font-report', 'site', 'ask', 'query', 'usages', 'outline', 'lint', 'lint-all', 'lint-project', 'impact',
+  READ_VERBS: array[0..46] of string = ('flow', 'font-report', 'component-report', 'site', 'ask', 'query', 'usages', 'outline', 'lint', 'lint-all', 'lint-project', 'impact',
     'implementors', 'wiring', 'surface', 'slice', 'context', 'typeat', 'hover', 'callgraph', 'reverse-calltree', 'butterfly',
     'find-callees', 'call-path', 'cycles', 'uses-audit', 'deps-report', 'communities', 'report', 'metrics', 'top', 'todos',
     'find-deadcode', 'find-unit', 'explain', 'info', 'schema', 'sql', 'helpers-of', 'doc-drift', 'check-init',
     'happens-before', 'exception-facts', 'ambiguous-calls', 'resolve-dbs', 'coverage', 'overview');
   { flags that choose what is read or how it is printed }
-  READ_FLAGS: array[0..69] of string = ('--min-confidence', '--only-project', '--places', '--root', '--only', '--max-pages', '--full',
+  READ_FLAGS: array[0..74] of string = ('--class', '--by-library', '--by-unit', '--units', '--fit', '--min-confidence', '--only-project', '--places', '--root', '--only', '--max-pages', '--full',
     '--name', '--qname', '--db', '--project', '--in', '--line', '--col', '--json',
     '--format', '--text', '--any-order', '--substring', '--source', '--kind', '--limit', '--depth', '--direction',
     '--calls-only', '--resolved', '--exact', '--target', '--to', '--question', '--mode', '--cap', '--surface-cap',
@@ -301,8 +302,8 @@ begin
   if Result.Refusal <> '' then
     Exit;
   IsAsk := SameText(Parts[0], VERB_ASK);
-  { font-report reads the files of a project; it has no --db }
-  if SameText(Parts[0], VERB_FONT_REPORT) then
+  { these two read the files of a project; component-report finds the index of the project itself }
+  if MatchText(Parts[0], [VERB_FONT_REPORT, VERB_COMPONENT_REPORT]) and not HasFlag(Parts, FLAG_DB) then
   begin
     if (pProject <> '') and not HasFlag(Parts, FLAG_PROJECT) and not HasFlag(Parts, FLAG_ROOT) then
       Parts := Parts + [FLAG_PROJECT, pProject];

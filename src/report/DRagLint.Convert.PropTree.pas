@@ -183,19 +183,14 @@ type
     /// still expand. Default False (unchanged legacy behavior); the proptree verb
     /// sets it from --refs-as-leaves.</summary>
     TreatRefsAsLeaves: Boolean;
-    /// <summary>When True, a property that refers to another component (PopupMenu, Action, Images) is a
-    /// REFERENCE leaf as with TreatRefsAsLeaves; a component that is a part of its owner, as
-    /// TLabeledEdit.EditLabel, is still walked into. The part is told by its declaration: published and
-    /// without a write accessor -- a form file holds such a component inline. Default False;
+    /// <summary>When True, only what a form file can set is walked into. A property that refers to another component
+    /// (PopupMenu, Action, Images) is a REFERENCE leaf as with TreatRefsAsLeaves; a component that is a part of its owner,
+    /// as TLabeledEdit.EditLabel, is walked into: it is published and has no write accessor, and a form file holds it
+    /// inline. A property that is not published (Parent, Canvas, Controller) is listed and not walked into. Default False;
     /// convert-scaffold sets it for form files unless --all-paths is given.</summary>
     /// <remarks>A published component property that can be written and still owns its component is a leaf too;
-    /// convert-scaffold names every leaf in a note.</remarks>
-    OwnedObjectsOnly: Boolean;
-    /// <summary>When True, Parent, HostDockSite, Canvas and ActionLink are listed but not
-    /// walked into, unless the class publishes them: a form file sets nothing below them, and
-    /// their trees are other components, up to the form itself. Default False;
-    /// convert-scaffold sets it for form files unless --all-paths is given.</summary>
-    SkipRuntimeHops: Boolean;
+    /// convert-scaffold names every leaf in a note. A property whose visibility is not known is walked into.</remarks>
+    FormPathsOnly: Boolean;
     /// <summary>Called with a progress snapshot while a tree is built (engine
     /// 1.20.6, T2e); nil (the default) = no progress. proptree and
     /// convert-scaffold set it from --progress-interval.</summary>
@@ -2300,7 +2295,7 @@ begin
       // but not recursed into -- so the tree is not flooded by TComponent's whole
       // surface (.Components/.Owner/.Observers/...). Owned TPersistent sub-objects
       // (TFont, ...) are unaffected and still expand.
-      if (FOpts.TreatRefsAsLeaves or (FOpts.OwnedObjectsOnly and (Node.IsWritable or not SameText(Node.Visibility, 'published'))))
+      if (FOpts.TreatRefsAsLeaves or (FOpts.FormPathsOnly and (Node.IsWritable or not SameText(Node.Visibility, 'published'))))
         and IsComponentType(TypeSym) then
       begin
         Node.Kind        := 'class';

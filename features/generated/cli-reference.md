@@ -472,7 +472,7 @@ Described in [compile-check](../../docs/wiki/compile-check.md).
 Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place.
 
 ```text
-drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]
+drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -488,6 +488,7 @@ drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite>
 | `--places` |  | add every place: file, line, component and handler. |  |
 | `--fit` | `<class>` | check whether this class has the used properties and events of the classes given with --class. |  |
 | `--json` |  | print the result as JSON (schema component-report/1) for scripts and agents. |  |
+| `--html` |  | write one page: classes, their properties and components, with links to the source. |  |
 | `--output` | `<file>` | write to a file instead of stdout. |  |
 
 Described in [component-report](../../docs/wiki/component-report.md).
@@ -553,7 +554,7 @@ Described in:
 Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type.
 
 ```text
-drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)
+drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...] (auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm lists only what a form file can set: nothing below a property that is not published (Parent, Canvas) or that refers to another component (PopupMenu, Images), and with the default depth one level less while there are more than 20000 paths; #note lines say what is missing, --all-paths lists everything; --progress-interval S: see PROGRESS below)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -563,7 +564,7 @@ drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--
 | `--output` | `<file>` | file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input. |  |
 | `--only-used` |  | write rules only for the properties that the form files and the code of the project set or read. |  |
 | `--project` | `<x.dproj>` | the project --only-used reads (.dproj, .dpr or .dpk); default: the project of the first --db. |  |
-| `--all-paths` |  | for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set. |  |
+| `--all-paths` |  | for form files, also list what no form file can set: the paths below properties that are not published and below other components. |  |
 | `--surface` |  | which source to convert: dfm or pas. |  |
 | `--depth` | `N` | how many levels of the call or uses graph to follow (default: the verb's own limit). |  |
 | `--rules` | `<file>` | conversion rules file (JSON catalogue of component mappings); default: the shipped convrules. |  |

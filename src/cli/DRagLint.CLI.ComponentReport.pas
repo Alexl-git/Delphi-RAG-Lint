@@ -14,7 +14,7 @@ uses
 
 type
   /// <summary>The flags `component-report` accepts.</summary>
-  TComponentReportFlag = (crfProject, crfRoot, crfDb, crfLibraryDb, crfClass, crfByLibrary, crfByUnit, crfUnits, crfPlaces, crfFit, crfJson, crfOutput,
+  TComponentReportFlag = (crfProject, crfRoot, crfDb, crfLibraryDb, crfClass, crfByLibrary, crfByUnit, crfUnits, crfPlaces, crfFit, crfJson, crfHtml, crfOutput,
     crfHelp, crfOutputEncoding);
 
   /// <summary>The components of a project, read from its files and, where there is one, its index.</summary>
@@ -36,7 +36,7 @@ type
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   COMPONENT_REPORT_FLAG_NAMES: array[TComponentReportFlag] of string = ('--project', '--root', '--db', '--library-db', '--class', '--by-library',
-    '--by-unit', '--units', '--places', '--fit', '--json', '--output', '--help', '--output-encoding');
+    '--by-unit', '--units', '--places', '--fit', '--json', '--html', '--output', '--help', '--output-encoding');
 
 /// <summary>Runs the `component-report` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; with --fit: every used property fits. 1 = --fit found a property or event that does not. 2 = usage, an index that
@@ -72,6 +72,7 @@ uses
 , DRagLint.CLI.HelpText
 , DRagLint.CLI.Support
 , DRagLint.Report.ComponentFit // dl:unit DRagLint.Report.ComponentFit accepted -- the names of the results travel with the check that gives them
+, DRagLint.Report.ComponentsHtml
 , DRagLint.Report.ComponentTable
 , DRagLint.Report.Deps
   ;
@@ -86,7 +87,7 @@ const
   JSON_INDENT = 2;
   SCHEMA = 'component-report/1';
   USAGE_LINE = 'usage: drag-lint component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] ' +
-    '[--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]';
+    '[--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json | --html] [--output <file>]';
   VALUE_FLAGS = [crfProject, crfRoot, crfDb, crfLibraryDb, crfClass, crfFit, crfOutput, crfOutputEncoding];
   PROJECT_EXTENSIONS: array[0..2] of string = ('.dproj', '.dpr', '.dpk');
   NO_LIBRARY = 'none';
@@ -190,6 +191,8 @@ begin
     Result:= '--project and --root exclude each other'
   else if pArgs.Given * [crfByLibrary, crfByUnit] = [crfByLibrary, crfByUnit] then
     Result:= '--by-library and --by-unit exclude each other'
+  else if pArgs.Given * [crfJson, crfHtml] = [crfJson, crfHtml] then
+    Result:= '--json and --html exclude each other'
   else if (pArgs.Fit <> '') and (Length(pArgs.Classes) = 0) then
     Result:= '--fit needs --class: the classes to replace'
   else if (pArgs.Project <> '') and not MatchText(ExtractFileExt(pArgs.Project), PROJECT_EXTENSIONS) then
@@ -548,8 +551,6 @@ begin
 end;
 
 procedure AddFits(const pText: TStringBuilder; const pTarget: string; const pFits: TArray<TClassFit>; pPlaces: Boolean);
-const
-  WORDS: array[TFitStatus] of string = ('fits', 'NOT THERE', 'NOT PUBLISHED', 'OTHER PARAMETERS', 'other type, check', 'written by the class itself, check');
 begin
   pText.AppendLine.AppendLine('fit: can ' + pTarget + ' take their place?');
   for var Fit in pFits do
@@ -565,7 +566,7 @@ begin
         Fitting:= Fitting + [Row.Path];
         Continue;
       end;
-      pText.AppendFormat('    %-28s %-18s set in %d component(s), %d place(s) in code%s', [Row.Path, WORDS[Row.Status], Row.Components, Row.CodePlaces,
+      pText.AppendFormat('    %-28s %-18s set in %d component(s), %d place(s) in code%s', [Row.Path, FIT_STATUS_WORDS[Row.Status], Row.Components, Row.CodePlaces,
         if Row.Detail = '' then '' else '   ' + Row.Detail]).AppendLine;
       if pPlaces then
         for var Place in Row.Places do
@@ -639,6 +640,24 @@ begin
   end;
 end;
 
+{ ---------- the page ---------- }
+
+function ReportPage(const pArgs: TReportArgs; const pInput: TComponentInput; const pRows: TArray<TCensusClass>; const pFits: TArray<TClassFit>): string;
+begin
+  var Data:= Default(TComponentPageData);
+  Data.Source:= pInput.Source;
+  Data.Forms:= pInput.Forms;
+  Data.Code:= pInput.Code;
+  if (Length(pArgs.Classes) > 0) and not (crfUnits in pArgs.Given) then
+    Data.Code.Units:= nil;
+  Data.Classes:= pRows;
+  Data.Target:= pArgs.Fit;
+  Data.Fits:= pFits;
+  Data.NotKnown:= NotKnown(pInput, pRows);
+  Data.AllPlaces:= crfPlaces in pArgs.Given;
+  Result:= ComponentReportHtml(Data);
+end;
+
 { ---------- the run ---------- }
 
 { '' with pArgs.Fit set to the qualified name, or why there is no target. }
@@ -682,7 +701,8 @@ begin
       if Fit.BreakCount > 0 then
         Result:= EXIT_NO_FIT;
     var Rows:= CountComponents(Input.Forms, Input.Code, Args.Classes);
-    var Text:= if crfJson in Args.Given then ReportJson(Args, Input, Rows, Fits) else ReportText(Args, Input, Rows, Fits);
+    var Text:= if crfJson in Args.Given then ReportJson(Args, Input, Rows, Fits) else if crfHtml in Args.Given then ReportPage(Args, Input, Rows, Fits)
+      else ReportText(Args, Input, Rows, Fits);
     if Args.OutFile = '' then
       Write(Text)
     else

@@ -43,8 +43,7 @@ begin
   var Options:= Default(TPropTreeOptions);
   Options.Depth:= pDepth;
   Options.ToPersistent:= True;
-  Options.OwnedObjectsOnly:= True;
-  Options.SkipRuntimeHops:= True;
+  Options.FormPathsOnly:= True;
   for var Store in pStores do
   begin
     var Tree:= BuildPropTree(Store, pTo, Options);

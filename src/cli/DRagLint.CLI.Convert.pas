@@ -1156,14 +1156,127 @@ begin
   if Res.Ok then Exit(0) else Exit(1);
 end; // function
 
-{ a form file can set nothing below Parent, Canvas and the like; --all-paths lists those paths all the same }
-function SkipsRuntimeHops(const pArgs: TArgs; const pSurface: string): Boolean;
+type
+  { One lookup per path: the trees of two grids have a hundred thousand of them. }
+  TTreeLookup = class
+  strict private
+    FFirst: TDictionary<string, Integer>;            { path in lower case -> its first node }
+    FAlike: TObjectDictionary<string, TStringList>;  { last name and type -> the paths, sorted }
+    FTree: TPropTree;
+    class function KeyOf(const pLeaf, pType: string): string; static;
+  public
+    { pWanted = nil: every node counts as a counterpart. }
+    constructor Create(const pTree: TPropTree; const pWanted: TPredicate<TPropNode>);
+    destructor Destroy; override;
+    function NodeOf(const pPath: string): TPropNode;
+    function Alike(const pLeaf, pType: string): TArray<string>;
+    function HasAlike(const pLeaf, pType: string): Boolean;
+  end;
+
+const
+  { more paths than this make no rules file a person can review }
+  SCAFFOLD_MAX_PATHS = 20000;
+
+function LeafOf(const pPath: string): string;
 begin
-  Result:= (pSurface = 'dfm') and not pArgs.AllPaths;
+  Result:= LowerCase(pPath.Substring(pPath.LastIndexOf('.') + 1));
+end;
+
+class function TTreeLookup.KeyOf(const pLeaf, pType: string): string;
+begin
+  Result:= pLeaf + ':' + LowerCase(pType);
+end;
+
+constructor TTreeLookup.Create(const pTree: TPropTree; const pWanted: TPredicate<TPropNode>);
+begin
+  inherited Create;
+  FTree:= pTree;
+  FFirst:= TDictionary<string, Integer>.Create;
+  FAlike:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
+  for var I:= 0 to High(pTree.Nodes) do
+  begin
+    FFirst.TryAdd(LowerCase(pTree.Nodes[I].Path), I);
+    if Assigned(pWanted) and not pWanted(pTree.Nodes[I]) then
+      Continue;
+    var Key:= KeyOf(LeafOf(pTree.Nodes[I].Path), pTree.Nodes[I].TypeName);
+    var Paths: TStringList;
+    if not FAlike.TryGetValue(Key, Paths) then
+    begin
+      Paths:= TStringList.Create(dupAccept, True, False);
+      FAlike.Add(Key, Paths);
+    end;
+    Paths.Add(pTree.Nodes[I].Path);
+  end;
+end;
+
+destructor TTreeLookup.Destroy;
+begin
+  FAlike.Free;
+  FFirst.Free;
+  inherited;
+end;
+
+function TTreeLookup.NodeOf(const pPath: string): TPropNode;
+begin
+  Result:= FTree.Nodes[FFirst[LowerCase(pPath)]];
+end;
+
+function TTreeLookup.Alike(const pLeaf, pType: string): TArray<string>;
+begin
+  var Paths: TStringList;
+  Result:= nil;
+  if FAlike.TryGetValue(KeyOf(pLeaf, pType), Paths) then
+    Result:= Paths.ToStringArray;
+end;
+
+function TTreeLookup.HasAlike(const pLeaf, pType: string): Boolean;
+begin
+  Result:= FAlike.ContainsKey(KeyOf(pLeaf, pType));
+end;
+
+// proptree assignability engine (Task 5): does ANode qualify as a valid
+// auto-'#link'/'#default' TARGET under ASurface ('dfm' or 'pas', already
+// lower-cased/validated by the caller)? is_writable=false (a typed class
+// CONST today) is NEVER a valid target on EITHER surface. 'dfm' additionally
+// requires member_kind='property' (DFM streaming is properties only -- a
+// FIELD, even a published one, is never DFM-streamable, mirroring
+// DoPropTree's PassesMinVisibility 'published' tier) AND the effective
+// visibility='published'; 'pas' allows visibility in ('published','public')
+// and ANY member_kind (so a public FIELD is a valid PAS-surface target).
+// Graceful degrade: an UNRESOLVABLE effective visibility (Visibility='') is
+// treated as PASSING the bar on BOTH surfaces rather than being silently
+// dropped -- defensive-only in practice (the current parser always stamps a
+// non-empty Modifiers value; see DRagLint.Convert.PropTree's
+// ResolveInheritedVisibility remark), but this keeps an old/foreign DB row
+// whose visibility could not be resolved exactly as visible as it is today
+// (no filter existed before this task) instead of quietly vanishing it.
+function IsValidTarget(const ANode: TPropNode; const ASurface: string): Boolean;
+var
+  Vis: string;
+begin
+  if not ANode.IsWritable then Exit(False); // read-only -- never a valid target, any surface
+  Vis:= LowerCase(Trim(ANode.Visibility));
+  // GRACEFUL-DEGRADE SAFETY NET, not dead code: Visibility='' means the
+  // effective visibility could not be resolved at all (own Modifiers empty
+  // AND the ancestor walk in DRagLint.Convert.PropTree also came up empty).
+  // Unreachable via TODAY's indexer/parser (Modifiers is always stamped
+  // non-empty; see ResolveInheritedVisibility's own remark there) -- this
+  // branch exists for an old/foreign DB row a FUTURE producer could still
+  // emit, so it degrades to "do not filter" (pass) rather than silently
+  // dropping a target more aggressively than pre-Task-5 behavior (which had
+  // no filter at all). Do not delete as unreachable; it is a documented,
+  // intentional back-compat contract, not leftover debris.
+  if Vis = '' then Exit(True);
+  if ASurface = 'dfm' then
+  begin
+    if SameText(Trim(ANode.MemberKind), 'field') then Exit(False); // DFM streams properties only
+    Exit(Vis = 'published');
+  end;
+  Result:= (Vis = 'published') or (Vis = 'public'); // ASurface = 'pas'
 end;
 
 { What the trees leave out: the paths below references to other components, and those longer than the depth. }
-function NotListedNotes(const pTrees: TArray<TPropTree>; pDepth: Integer): TArray<string>;
+function NotListedNotes(const pTrees: TArray<TPropTree>; pDepth, pWantedDepth: Integer; pFormPaths: Boolean): TArray<string>;
 begin
   Result:= nil;
   var Names:= TStringList.Create(dupIgnore, True, False);
@@ -1176,9 +1289,14 @@ begin
         if (Node.Kind = 'class') and not Node.IsClassTyped and (Node.MemberKind = 'property') and SameText(Node.Visibility, 'published') then
           Names.Add(Node.Path.Substring(Node.Path.LastIndexOf('.') + 1));
     end;
-    if Names.Count > 0 then
-      Result:= [Format('#note not listed: what is below %s -- these properties refer to other components; --all-paths lists it', [string.Join(', ', Names.ToStringArray)])];
-    if Cut then
+    if pFormPaths then
+      Result:= ['#note not listed: what is below properties that are not published, as Parent or Canvas -- no form file can set it; --all-paths lists it'];
+    if pFormPaths and (Names.Count > 0) then
+      Result:= Result + [Format('#note not listed: what is below %s -- these properties refer to other components; --all-paths lists it', [string.Join(', ', Names.ToStringArray)])];
+    if pDepth < pWantedDepth then
+      Result:= Result + [Format('#note not listed: paths longer than %d names -- with depth %d there are more than %d paths; --depth %d lists them all the same',
+        [pDepth + 1, pDepth + 1, SCAFFOLD_MAX_PATHS, pWantedDepth])]
+    else if Cut then
       Result:= Result + [Format('#note not listed: paths longer than %d names; --depth %d goes one further', [pDepth + 1, pDepth + 1])];
   finally
     Names.Free;
@@ -1208,16 +1326,7 @@ var
   Source   : TTextSource     ;
   Surface  : string          ;
   ProgMs   : Integer         ;
-
-  // Bare leaf (last dotted segment) of a path, lowercased for matching.
-  function LeafLower(const APath: string): string;
-  var
-    D: Integer;
-  begin
-    D:= LastDelimiter('.', APath);
-    Result:= if D > 0 then Copy(APath, D + 1, MaxInt) else APath;
-    Result:= LowerCase(Result);
-  end;
+  WantedDepth: Integer       ;
 
   // Unit prefix of a qualified name ('ConvFix.TFrom' -> 'ConvFix'); '' if none.
   function UnitOf(const AQName: string): string;
@@ -1247,113 +1356,11 @@ var
     end;
   end;
 
-  // The declared TypeName for a path in a tree ('' if not found).
-  function TypeOfPath(const ATree: TPropTree; const APath: string): string;
-  var
-    N: TPropNode;
-  begin
-    Result:= '';
-    for N in ATree.Nodes do
-      if SameText(N.Path, APath) then Exit(N.TypeName);
-  end;
-
-  // The full TPropNode for a path in a tree (Path='' -- not present -- if
-  // not found; every real leaf has a non-empty Path, so this is a safe
-  // not-found sentinel).
-  function NodeOfPath(const ATree: TPropTree; const APath: string): TPropNode;
-  var
-    N: TPropNode;
-  begin
-    Result:= Default(TPropNode);
-    for N in ATree.Nodes do
-      if SameText(N.Path, APath) then Exit(N);
-  end;
-
-  // proptree assignability engine (Task 5): does ANode qualify as a valid
-  // auto-'#link'/'#default' TARGET under ASurface ('dfm' or 'pas', already
-  // lower-cased/validated by the caller)? is_writable=false (a typed class
-  // CONST today) is NEVER a valid target on EITHER surface. 'dfm' additionally
-  // requires member_kind='property' (DFM streaming is properties only -- a
-  // FIELD, even a published one, is never DFM-streamable, mirroring
-  // DoPropTree's PassesMinVisibility 'published' tier) AND the effective
-  // visibility='published'; 'pas' allows visibility in ('published','public')
-  // and ANY member_kind (so a public FIELD is a valid PAS-surface target).
-  // Graceful degrade: an UNRESOLVABLE effective visibility (Visibility='') is
-  // treated as PASSING the bar on BOTH surfaces rather than being silently
-  // dropped -- defensive-only in practice (the current parser always stamps a
-  // non-empty Modifiers value; see DRagLint.Convert.PropTree's
-  // ResolveInheritedVisibility remark), but this keeps an old/foreign DB row
-  // whose visibility could not be resolved exactly as visible as it is today
-  // (no filter existed before this task) instead of quietly vanishing it.
-  function IsValidTarget(const ANode: TPropNode; const ASurface: string): Boolean;
-  var
-    Vis: string;
-  begin
-    if not ANode.IsWritable then Exit(False); // read-only -- never a valid target, any surface
-    Vis:= LowerCase(Trim(ANode.Visibility));
-    // GRACEFUL-DEGRADE SAFETY NET, not dead code: Visibility='' means the
-    // effective visibility could not be resolved at all (own Modifiers empty
-    // AND the ancestor walk in DRagLint.Convert.PropTree also came up empty).
-    // Unreachable via TODAY's indexer/parser (Modifiers is always stamped
-    // non-empty; see ResolveInheritedVisibility's own remark there) -- this
-    // branch exists for an old/foreign DB row a FUTURE producer could still
-    // emit, so it degrades to "do not filter" (pass) rather than silently
-    // dropping a target more aggressively than pre-Task-5 behavior (which had
-    // no filter at all). Do not delete as unreachable; it is a documented,
-    // intentional back-compat contract, not leftover debris.
-    if Vis = '' then Exit(True);
-    if ASurface = 'dfm' then
-    begin
-      if SameText(Trim(ANode.MemberKind), 'field') then Exit(False); // DFM streams properties only
-      Exit(Vis = 'published');
-    end;
-    Result:= (Vis = 'published') or (Vis = 'public'); // ASurface = 'pas'
-  end;
-
-  // From-tree paths whose leaf name = ATLeaf (lowercased) AND whose declared
-  // type is compatible (equal, case-insensitive) with ATType. Sorted (a Sorted
-  // CaseSensitive=False TStringList orders by CompareText).
-  function FromCandidates(const ATLeaf, ATType: string): TArray<string>;
-  var
-    L: TStringList;
-    N: TPropNode;
-  begin
-    L:= TStringList.Create;
-    try
-      L.CaseSensitive := False;
-      L.Duplicates    := dupAccept;
-      L.Sorted        := True;
-      for N in FromTree.Nodes do
-        if (LeafLower(N.Path) = ATLeaf) and SameText(N.TypeName, ATType) then
-          L.Add(N.Path);
-      Result:= L.ToStringArray;
-    finally
-      L.Free;
-    end;
-  end;
-
-  // True when SOME VALID-TARGET To path has the leaf+compatible-type of the
-  // given F node (used to decide whether an F path is DROPPED). Uses the same
-  // IsValidTarget test as the #link loop, so a From path whose only
-  // leaf+type counterpart is a filtered-out (read-only / wrong-surface) To
-  // leaf is correctly reported DROPPED rather than silently neither linked
-  // nor noted.
-  function ToHasCounterpart(const AFLeaf, AFType: string): Boolean;
-  var
-    N: TPropNode;
-  begin
-    Result:= False;
-    for N in ToTree.Nodes do
-      if (LeafLower(N.Path) = AFLeaf) and SameText(N.TypeName, AFType) and IsValidTarget(N, Surface) then
-        Exit(True);
-  end;
 
 var
   TPath   : string        ;
-  TType   : string        ;
   Cands   : TArray<string>;
   SrcPath   : string        ;
-  SrcType   : string        ;
   UFrom   : string        ;
   UTo     : string        ;
   Header  : string        ;
@@ -1387,8 +1394,8 @@ begin
   Opts:= Default(TPropTreeOptions);
   Opts.Depth       := Depth;
   Opts.ToPersistent:= AArgs.ToPersistent;
-  Opts.SkipRuntimeHops := SkipsRuntimeHops(AArgs, Surface);
-  Opts.OwnedObjectsOnly:= Opts.SkipRuntimeHops;
+  Opts.FormPathsOnly:= (Surface = 'dfm') and not AArgs.AllPaths;
+  WantedDepth:= Depth;
   Opts.ProgressIntervalMs:= ProgMs;
   if ProgMs > 0 then Opts.OnProgress:= MakeProgressWriter('convert-scaffold');
 
@@ -1421,8 +1428,16 @@ begin
     var CT: TPropTree;
     var TreeCache: TPropMemberCache:= TPropMemberCache.Create(CandStore, Opts);
     try
-      CF:= TreeCache.BuildTree(AArgs.CallFrom, Opts.Depth);
-      CT:= TreeCache.BuildTree(AArgs.RenameTo, Opts.Depth);
+      CF:= TreeCache.BuildTree(AArgs.CallFrom, Depth);
+      CT:= TreeCache.BuildTree(AArgs.RenameTo, Depth);
+      // Too many paths for a file to review: one level less, unless the user chose the depth or every path.
+      while Opts.FormPathsOnly and not AArgs.DepthGiven and (AArgs.RulesFile = '') and (Depth > 1)
+        and (Length(CF.Nodes) + Length(CT.Nodes) > SCAFFOLD_MAX_PATHS) do
+      begin
+        Dec(Depth);
+        CF:= TreeCache.BuildTree(AArgs.CallFrom, Depth);
+        CT:= TreeCache.BuildTree(AArgs.RenameTo, Depth);
+      end;
     finally
       TreeCache.Free;
     end;
@@ -1449,6 +1464,9 @@ begin
   end;
 
   Lines:= TStringList.Create;
+  var From:= TTreeLookup.Create(FromTree, nil);
+  // a From path whose only counterpart is a filtered-out To leaf is DROPPED, so only valid targets count
+  var Target:= TTreeLookup.Create(ToTree, function(pNode: TPropNode): Boolean begin Result:= IsValidTarget(pNode, Surface); end);
   try
     // (1) #convert header + best-guess uses-add (the qname unit prefixes).
     UFrom:= UnitOf(AArgs.CallFrom);
@@ -1460,7 +1478,7 @@ begin
       Header:= Header + ', ' + UFrom;
     Lines.Add(Header);
     Lines.Add('#note scaffold: review every ??? -- concrete #link lines are inferred by leaf-name+type');
-    Lines.AddStrings(NotListedNotes([FromTree, ToTree], Depth));
+    Lines.AddStrings(NotListedNotes([FromTree, ToTree], Depth, WantedDepth, Opts.FormPathsOnly));
 
     // (2) One rule per VALID-TARGET To path (sorted). A To path that fails
     // IsValidTarget (read-only on either surface; wrong member_kind/visibility
@@ -1469,9 +1487,9 @@ begin
     // set (Task 5).
     for TPath in SortedPaths(ToTree) do
     begin
-      if not IsValidTarget(NodeOfPath(ToTree, TPath), Surface) then Continue;
-      TType:= TypeOfPath(ToTree, TPath);
-      Cands:= FromCandidates(LeafLower(TPath), TType);
+      var Node:= Target.NodeOf(TPath);
+      if not IsValidTarget(Node, Surface) then Continue;
+      Cands:= From.Alike(LeafOf(TPath), Node.TypeName);
       if Length(Cands) = 1 then
         Lines.Add(Format('#link %s <- %s', [TPath, Cands[0]]))
       else if Length(Cands) > 1 then
@@ -1486,8 +1504,7 @@ begin
     // (3) DROPPED note per From path with no compatible To target (sorted).
     for SrcPath in SortedPaths(FromTree) do
     begin
-      SrcType:= TypeOfPath(FromTree, SrcPath);
-      if not ToHasCounterpart(LeafLower(SrcPath), SrcType) then
+      if not Target.HasAlike(LeafOf(SrcPath), From.NodeOf(SrcPath).TypeName) then
         Lines.Add(Format('#note DROPPED %s (no T target)', [SrcPath]));
     end;
 
@@ -1506,6 +1523,8 @@ begin
     else
       WriteStdoutDocument(Source); // CRLF-terminated per line; after every stderr byte (T2i)
   finally
+    Target.Free;
+    From.Free;
     Lines.Free;
   end;
 

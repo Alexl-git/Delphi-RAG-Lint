@@ -176,7 +176,7 @@
     "version": "2.9.0"
   },
   "features/component-report.md": {
-    "hash": "8247468437587b05ed426b6f8dc7ebe15350f0b3dd2509ab34777427633d25fa",
+    "hash": "5f56e73c0feea604773be09ea70798d662a3c9d224aaf53ddef073bf612e2dc1",
     "version": "2.11.0"
   },
   "features/concept-search.md": {
@@ -208,8 +208,8 @@
     "version": "2.3.0"
   },
   "features/convert-scaffold.md": {
-    "hash": "71f2a6f3fb9ccf90dc104ccb30b24a864766bfadadbca2b516822c40b28265e2",
-    "version": "2.10.0"
+    "hash": "a45fa5f47f2cb67fe8e4c97dd45b3d33cf4fcd05907bed970394bce7101b9587",
+    "version": "2.11.0"
   },
   "features/convert-validate.md": {
     "hash": "32f3a29a39895da1b4d189957b9f5080f03b4d9ef6620d2c1ab036e88e722582",
@@ -364,8 +364,8 @@
     "version": "2.3.0"
   },
   "features/dl-console.md": {
-    "hash": "f33513a7c8120b3576d3b20c74da0ad31c944420af61a7c157c8ef3377bde379",
-    "version": "2.10.0"
+    "hash": "c2ba2b874209fd0d7d55745dd12cd34b0181ed8cf299a02913cdf373579224f3",
+    "version": "2.11.0"
   },
   "features/doc-comment-stub-symbol.md": {
     "hash": "3e4b3929da4e7619f2a15c1a729275958dfbb9446a2feb5e476b3ab02c4f8c0a",

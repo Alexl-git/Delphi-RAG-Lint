@@ -10,6 +10,7 @@ drag-lint index --project C:\Work\Shop.dproj --db C:\Work\_D-RAG\Shop.sqlite
 
 An old project without a `.dproj` works as well: name its `.dpr`. After you have changed sources, run the same line again; only the changed
 files are read. The console sees that the index has changed and offers **Refresh**; it never changes what you are reading by itself.
+To see first what such a program consists of, read [[Which-components-does-my-old-program-use]].
 
 ## From an old Delphi, at the cursor
 

@@ -44,7 +44,7 @@ const
     '  TSubLabel = class(TComponent)'#10'  private'#10'    FText: string;'#10'  published'#10'    property SubText: string read FText write FText;'#10'  end;'#10 +
     '  TMiniCtl = class(TComponent)'#10'  private'#10'    FSub: TSubLabel;'#10'    FParent: TMiniCtl;'#10'    FCanvas: TCanvas;'#10'    FFont: TFont;'#10'    FTag: Integer;'#10'  public'#10 +
     '    constructor Create(AOwner: TComponent);'#10 +
-    '    property Parent: TMiniCtl read FParent write FParent;'#10'    property IsControl: Integer read FTag write FTag;'#10'    property Canvas: TCanvas read FCanvas write FCanvas;'#10'  published'#10 +
+    '    property Drawer: TCanvas read FCanvas write FCanvas;'#10'    property Parent: TMiniCtl read FParent write FParent;'#10'    property IsControl: Integer read FTag write FTag;'#10'    property Canvas: TCanvas read FCanvas write FCanvas;'#10'  published'#10 +
     '    property Popup: TMiniCtl read FParent write FParent;'#10'    property SubLabel: TSubLabel read FSub;'#10 +
     '    property Font: TFont read FFont write FFont;'#10'    property Tag: Integer read FTag write FTag;'#10'  end;'#10 +
     'const'#10'  MiniVersion = 3;'#10'implementation'#10'constructor TMiniCtl.Create(AOwner: TComponent);'#10'begin'#10'end;'#10'end.'#10;

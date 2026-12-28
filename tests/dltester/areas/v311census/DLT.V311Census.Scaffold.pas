@@ -48,6 +48,11 @@ type
     [Test] procedure ReferencesAreNotWalked;
     /// <summary>A component that is a part of its owner (published, read only) is walked into.</summary>
     [Test] procedure OwnedComponentIsWalked;
+    /// <summary>Nothing below a property that is not published, whatever its name; a note says so.</summary>
+    [Test] procedure PublicObjectsAreNotWalked;
+    /// <summary>More than 20,000 paths: the default depth is lowered until they fit, and a note names the depth that lists them; a depth
+    /// the user gave is kept.</summary>
+    [Test] procedure TooManyPathsLowerTheDepth;
     /// <summary>A list that the depth cuts says so.</summary>
     [Test] procedure DepthLimitIsNamed;
     /// <summary>--all-paths and --surface pas give the whole walk.</summary>
@@ -153,6 +158,43 @@ end;
 procedure TDLTV311CensusScaffoldTest.OwnedComponentIsWalked;
 begin
   Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, []).Out, '#link SubLabel.SubText <- SubLabel.SubText');
+end;
+
+procedure TDLTV311CensusScaffoldTest.PublicObjectsAreNotWalked;
+begin
+  var Text:= Scaffold(OLD_CLASS, NEW_CLASS, []).Out;
+  Assert.IsFalse(Text.Contains('Drawer.'), Text);
+  Assert.Contains(Text, '#note not listed: what is below properties that are not published');
+  Assert.Contains(Scaffold(OLD_CLASS, NEW_CLASS, ['--all-paths']).Out, 'Drawer.CanvasFont', 'control');
+end;
+
+procedure TDLTV311CensusScaffoldTest.TooManyPathsLowerTheDepth;
+const
+  WIDTH = 30; { 30 * 30 * 30 paths of three names }
+  NOTE = '#note not listed: paths longer than 2 names -- with depth 2 there are more than 20000 paths; --depth 5 lists them all the same';
+begin
+  var Text:= 'unit Wide;'#10'interface'#10'type'#10'  TPersistent = class'#10'  end;'#10;
+  for var Level:= 3 downto 1 do
+  begin
+    Text:= Text + Format('  TWide%d = class(TPersistent)'#10'  private'#10, [Level]);
+    var Kind:= if Level = 3 then 'Integer' else Format('TWide%d', [Level + 1]);
+    for var I:= 1 to WIDTH do
+      Text:= Text + Format('    F%d: %s;'#10, [I, Kind]);
+    Text:= Text + '  published'#10;
+    for var I:= 1 to WIDTH do
+      Text:= Text + Format('    property L%d_%d: %s read F%d write F%d;'#10, [Level, I, Kind, I, I]);
+    Text:= Text + '  end;'#10;
+  end;
+  FWork.Put('wide\Wide.pas', Text + 'implementation'#10'end.'#10);
+  FWork.Index(FWork.P('wide'), FWork.P('wide.sqlite'));
+  var Line: TArray<string>:= ['convert-scaffold', '--from', 'Wide.TWide3', '--to', 'Wide.TWide1', '--db', FWork.P('wide.sqlite')];
+  var Run: TC4Res:= FWork.Run(Line);
+  Assert.Contains(Run.Out, NOTE);
+  Assert.Contains(Run.Out, 'L1_1.L2_30 ');
+  Assert.IsFalse(Run.Out.Contains('.L3_1 '), 'one level less');
+  Run:= FWork.Run(Line + ['--depth', '2']);
+  Assert.Contains(Run.Out, 'L1_30.L2_30.L3_30 ');
+  Assert.IsFalse(Run.Out.Contains('more than 20000'), 'control: a depth that was given is kept');
 end;
 
 procedure TDLTV311CensusScaffoldTest.DepthLimitIsNamed;

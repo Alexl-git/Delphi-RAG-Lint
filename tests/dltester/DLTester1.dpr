@@ -1580,6 +1580,8 @@ uses
   DLT.Area.V311census in 'areas\v311census\DLT.Area.V311census.pas',
   DLT.V311Census.Sample in 'areas\v311census\DLT.V311Census.Sample.pas',
   DLT.V311Census.Report in 'areas\v311census\DLT.V311Census.Report.pas',
+  DLT.V311Census.Movable in 'areas\v311census\DLT.V311Census.Movable.pas',
+  DLT.V311Census.Pages in 'areas\v311census\DLT.V311Census.Pages.pas',
   DLT.V311Census.Scaffold in 'areas\v311census\DLT.V311Census.Scaffold.pas',
   DLT.V270docsite27.SourcePages in 'areas\v270docsite27\DLT.V270docsite27.SourcePages.pas',
   DLT.V280FontRepl28.Sample in 'areas\v280fontrepl28\DLT.V280FontRepl28.Sample.pas',
