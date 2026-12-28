@@ -2995,7 +2995,7 @@ begin
   Result := False;
 end;
 
-function VerbOptions(const pName: string): TArray<string>;  // dl:ok method-too-long@113f, cyclomatic-complexity@f85a, cognitive-complexity@083a -- REVIEWED 2026-12-28 INT31: a table, one plain if per verb with the options of its help line
+function VerbOptions(const pName: string): TArray<string>;
 begin
   Result := nil;
   if pName = 'ai-credential' then
