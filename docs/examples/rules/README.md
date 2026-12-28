@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 822. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -14,6 +14,8 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`ambiguous-unit-reference`](ambiguous-unit-reference.md) - Name declared by two used units: the last one in the uses list wins
 * [`anonymous-thread-not-started`](anonymous-thread-not-started.md) - Anonymous thread is created but never started
 * [`argument-exception-unknown-parameter`](argument-exception-unknown-parameter.md) - Argument exception names a parameter the routine does not have
+* [`arguments-in-swapped-order`](arguments-in-swapped-order.md) - Two arguments of a call carry the names of each other's parameters: they stand in the wrong order; lint-all only
+* [`assign-misses-property`](assign-misses-property.md) - Assign, AssignTo, CopyFrom or Clone copies most properties of the class and leaves out one; lint-all only
 * [`assign-override-unsafe-cast`](assign-override-unsafe-cast.md) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](assignment-narrows.md) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](bad-bit-mask.md) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
@@ -102,6 +104,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`equals-without-nil-check`](equals-without-nil-check.md) - Equals override reads its argument without a nil or class test
 * [`evaluation-order-dependence`](evaluation-order-dependence.md) - One expression, argument list or array constructor in which a call changes something another part uses: Foo(Bump(I), I), \[Next, Next], S.Pop - S.Pop. Delphi promises no order for operands and arguments, so the value can change with the compiler (CWE-758). Only effects the index proves count; needs --db
 * [`event-call-without-assigned`](event-call-without-assigned.md) - Event field called without an Assigned check
+* [`event-never-fired`](event-never-fired.md) - An event of a class that no code calls: a handler can be assigned and never runs; lint-all only
 * [`except-handler-order`](except-handler-order.md) - A later exception handler is shadowed by an earlier one
 * [`except-only-reraises`](except-only-reraises.md) - try..except whose handlers only raise the exception again has no effect
 * [`exception-as-loop-control`](exception-as-loop-control.md) - Inside a loop an exception is raised and caught again only to skip a value
@@ -454,6 +457,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 ## firedac
 
 * [`calc-field-read-before-calculated`](calc-field-read-before-calculated.md) - The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null
+* [`dataset-field-unknown`](dataset-field-unknown.md) - FieldByName asks for a field that is not among the fields the form file gives the dataset; lint-all only
 * [`dataset-open-without-close`](dataset-open-without-close.md) - Dataset opened without a matching Close in finally
 * [`field-by-name-in-loop`](field-by-name-in-loop.md) - FieldByName called inside a loop -- cache the field
 * [`firedac-open-execsql-mismatch`](firedac-open-execsql-mismatch.md) - Open vs ExecSQL does not match the SQL kind
@@ -730,6 +734,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`mismatched-alloc-free`](mismatched-alloc-free.md) - Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption
 * [`new-object-read-and-dropped`](new-object-read-and-dropped.md) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](ota-notifier-not-removed.md) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
+* [`property-replaces-owned-object`](property-replaces-owned-object.md) - A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
 * [`raw-memory-leak`](raw-memory-leak.md) - GetMem or New without release
 * [`redundant-assigned-free`](redundant-assigned-free.md) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](stream-buffer-after-free.md) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent

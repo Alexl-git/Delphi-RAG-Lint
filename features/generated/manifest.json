@@ -10943,6 +10943,47 @@
       }
     },
     {
+      "id": "v311-class-contract-rules",
+      "title": "Forgotten events, incomplete Assign, replaced objects: five rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.11.0",
+      "summary": "Reports an event nobody calls, an Assign that leaves out a property, a property that replaces an owned object, swapped arguments and an unknown dataset field",
+      "intro": "Read this to see what the five rules report, what keeps each of them silent, and what they found in real code.",
+      "help": {
+        "what": "Five lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: event-never-fired, assign-misses-property. OFF: property-replaces-owned-object, arguments-in-swapped-order, dataset-field-unknown.",
+        "when": "The two that are on need no setting. Use arguments-in-swapped-order once after you changed the order of parameters. Use dataset-field-unknown on a program with fields from the Fields Editor.",
+        "example": "drag-lint lint-all --db App.sqlite --rule event-never-fired",
+        "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+      },
+      "wikiPage": "class-contract-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule event-never-fired"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which events does no code call?",
+          "command": "drag-lint lint-all --db <db> --rule event-never-fired"
+        },
+        {
+          "ask": "Which Assign methods forget a property?",
+          "command": "drag-lint lint-all --db <db> --rule assign-misses-property"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-27",
+        "by": "ENGINE",
+        "build": "2.9.0",
+        "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+      }
+    },
+    {
       "id": "v151-dfma-rules",
       "title": "Form and unit consistency rules",
       "group": "linting",
@@ -22424,7 +22465,7 @@
       "help": {
         "what": "`--target-compiler <ver|auto>` names the Delphi that the code must build on (12, 10.4, XE7, 5 and so on). `drag-lint lint` then stops suggesting syntax that compiler cannot take, `drag-lint index` parses the `VER<N>0` and `CompilerVersion` branches for it, and `drag-lint rules --target-compiler` shows which rules are active. The same value can be set as `target_compiler` in `drag-lint-lint.json`; in the IDE the Run Lint All menu uses it too.",
         "when": "Use it when your code must still build on an older Delphi, so that lint does not tell you to write if-expressions or inline variables that the old compiler rejects. Since 2.8 every rule is judged this way: advice that the target lacks is silent, or the message gives the way that the old compiler has, and a repair writes nothing newer.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n818 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Common.pas --target-compiler 10.4\ntarget-compiler: 34 (Delphi 10.4) -- 5 modernize rule(s) gated, 0 compat rule(s) on\n```\n```text\ndrag-lint rules --target-compiler 10.4 --project src\\cli\\drag-lint.dproj\n823 rules across 23 categories\n```\n\nthe first lints without advice that needs a newer compiler and says how many rules it gated (the note goes to stderr); the second lists the rules, each with its `target_active` state in `--json`.",
         "flags": "`--target-compiler <ver|auto>` is accepted by `lint`, `lint-all`, `index` and `rules`; `auto` reads it from the project. `rules --json` adds `needs_compiler`, `compat_since` and `target_active` to each rule."
       },
       "wikiPage": "target-compiler",
@@ -47158,6 +47199,26 @@
         "wikiAnchor": "argument-narrows"
       },
       {
+        "id": "rule.arguments-in-swapped-order",
+        "title": "arguments-in-swapped-order",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Two arguments of a call carry the names of each other's parameters: they stand in the wrong order; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule arguments-in-swapped-order"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "arguments-in-swapped-order"
+      },
+      {
         "id": "rule.asm-without-win64-variant",
         "title": "asm-without-win64-variant",
         "group": "linting",
@@ -47216,6 +47277,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "assert-with-side-effect"
+      },
+      {
+        "id": "rule.assign-misses-property",
+        "title": "assign-misses-property",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Assign, AssignTo, CopyFrom or Clone copies most properties of the class and leaves out one; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule assign-misses-property"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "assign-misses-property"
       },
       {
         "id": "rule.assign-override-unsafe-cast",
@@ -49156,6 +49237,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dataset-event-reenters"
+      },
+      {
+        "id": "rule.dataset-field-unknown",
+        "title": "dataset-field-unknown",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "FieldByName asks for a field that is not among the fields the form file gives the dataset; lint-all only (firedac, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dataset-field-unknown"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dataset-field-unknown"
       },
       {
         "id": "rule.dataset-loop-without-disablecontrols",
@@ -51776,6 +51877,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "event-call-without-assigned"
+      },
+      {
+        "id": "rule.event-never-fired",
+        "title": "event-never-fired",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An event of a class that no code calls: a handler can be assigned and never runs; lint-all only (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule event-never-fired"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "event-never-fired"
       },
       {
         "id": "rule.except-handler-order",
@@ -57876,6 +57997,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "property-references-itself"
+      },
+      {
+        "id": "rule.property-replaces-owned-object",
+        "title": "property-replaces-owned-object",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the sec... (resource-lifetime, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule property-replaces-owned-object"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "property-replaces-owned-object"
       },
       {
         "id": "rule.public-field",

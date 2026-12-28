@@ -35,7 +35,7 @@ type
     /// given to a call, called in a branch that is not compiled, read through the property, or handed on by its setter.</summary>
     [Test]
     procedure SilentEvent;
-    /// <summary>assign-misses-property names Angle and none of a state, a property nobody reads, a property named in a comment, Tag and an event; silent for a copy in
+    /// <summary>assign-misses-property names Angle and none of a state, a property nobody reads or nobody publishes, a property named in a comment, Tag and an event; silent for a copy in
     /// two routines and for a routine that copies one property of five.</summary>
     [Test]
     procedure AssignGap;
@@ -77,21 +77,23 @@ const
 /// <summary>The findings of pRule as `unit:line`, sorted, each once; pMessages gets their messages, one per line.</summary>
 function FindingLines(const pJson, pRule: string; out pMessages: string): string;
 begin
-  pMessages:= '';
   var Doc: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
   var Lines: TList<string>:= TList<string>.Create;
+  var Messages: TList<string>:= TList<string>.Create;
   try
     Assert.IsTrue(Doc is TJSONArray, 'findings parsed: ' + pJson.Substring(0, SHOWN_CHARS));
     for var F: TJSONValue in TJSONArray(Doc) do
     begin
       if F.GetValue<string>('rule', '') <> pRule then Continue;
-      pMessages:= pMessages + F.GetValue<string>('message', '') + sLineBreak;
+      Messages.Add(F.GetValue<string>('message', ''));
       var Line: string:= Format('%s:%.4d', [TPath.GetFileNameWithoutExtension(F.GetValue<string>('file_path', '')), F.GetValue<Integer>('start_line', 0)]);
       if not Lines.Contains(Line) then Lines.Add(Line);
     end;
     Lines.Sort;
+    pMessages:= string.Join(sLineBreak, Messages.ToArray);
     Result:= string.Join(' ', Lines.ToArray);
   finally
+    Messages.Free;
     Lines.Free;
     Doc.Free;
   end;
@@ -152,7 +154,7 @@ end;
 procedure TDLTV311ScanRulesTest.AssignGap;
 begin
   // positive-control: assign-misses-property
-  Assert.Contains(CheckUnit(RULE_ASSIGN, 'uAssign', MARK_HIT), 'of TFontData and leaves out Angle:');
+  Assert.Contains(CheckUnit(RULE_ASSIGN, 'uAssign', MARK_HIT), 'of TFontData and leaves out Angle, Slant:');
 end;
 
 procedure TDLTV311ScanRulesTest.SwappedArguments;

@@ -19,6 +19,8 @@ type
     FNote: string;
     FUnread: Integer;
     FMeasured: Integer;
+    FSlant: Integer;
+    FPass: Integer;
     FTag: Integer;
     FHost: TPreviewControl;
     FMenu: TPopupMenu;
@@ -28,10 +30,15 @@ type
     { reported once, in Assign }
     function Clone: TFontData;
     procedure Draw;
+    { TShownFont publishes it }
+    property Angle: Integer read FAngle write FAngle;
+    { nobody publishes it: the program sets it, the Object Inspector does not }
+    property Pass: Integer read FPass write FPass;
+  published
     property Name: string read FName write FName;
     property Size: Integer read FSize write FSize;
     property Color: Integer read FColor write FColor;
-    property Angle: Integer read FAngle write FAngle;
+    property Slant: Integer read FSlant write FSlant;
     { a state: Draw counts it }
     property Used: Integer read FUsed write FUsed;
     { the comment in Assign names it }
@@ -47,6 +54,11 @@ type
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
 
+  TShownFont = class(TFontData)
+  published
+    property Angle;
+  end;
+
   TFull = class(TPersistent)
   private
     FLeft: Integer;
@@ -56,6 +68,7 @@ type
     procedure CopyRest(ASource: TFull);
   public
     procedure Assign(Source: TPersistent); override;
+  published
     property Left: Integer read FLeft write FLeft;
     property Top: Integer read FTop write FTop;
     property Wide: Integer read FWide write FWide;
@@ -72,6 +85,7 @@ type
     FFive: Integer;
   public
     procedure Assign(Source: TPersistent); override;
+  published
     property One: Integer read FOne write FOne;
     property Two: Integer read FTwo write FTwo;
     property Three: Integer read FThree write FThree;
@@ -97,7 +111,7 @@ end;
 
 procedure TFontData.Draw;
 begin
-  FUsed := FUsed + FAngle;
+  FUsed := FUsed + FAngle + FSlant + FPass;
   Measured := FSize * 2;
   if FMeasured > 9 then
     FUsed := 0;

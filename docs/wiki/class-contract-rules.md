@@ -45,6 +45,9 @@ A library whose event is called only by programs that use it is reported as well
 
 ## assign-misses-property
 
+The missing property must be published, by the class or by one that inherits from it. Such a property is set in the Object Inspector and stored with the
+form. One that is only public is often a value that another class keeps there.
+
 The routine must copy at least three properties, and more than it leaves out. Only a public or published property counts that can be read and
 written and that has a field of the class behind it.
 
@@ -70,4 +73,19 @@ A dataset with fields from the Fields Editor has these fields and no others. `Fi
 Silent for `FindField`, which answers `nil`; for a dataset without such fields; when code adds or clears fields of the dataset; when the options of the
 dataset let it create the missing ones; for a form that inherits from another form; and when two forms of the project have the same name.
 
-@@MEASURED@@
+## What we measured
+
+We ran the rules over 21 code bases: component libraries, tools and applications. A finding counts as right when it is true and worth a change. Copies of
+one library count once.
+
+| Rule | Findings | Independent | Read | Right | Default |
+|---|---|---|---|---|---|
+| `event-never-fired` | 20 | 20 | 20 | 20 | ON |
+| `assign-misses-property` | 55 | 45 | 45 | 43 | ON |
+| `property-replaces-owned-object` | 889 | 466 | 40, drawn at random | 40 describe the code correctly; nobody assigns a foreign object | OFF |
+| `arguments-in-swapped-order` | 15 | 15 | 15 | 1 | OFF |
+| `dataset-field-unknown` | 6 | 3 | 3 | 3, all in one program | OFF |
+
+Twelve of the 20 events come from one of the code bases. The conditions of `assign-misses-property` were chosen after we had read these findings, so expect
+a little less in other code. The two wrong ones: a class that says in a comment that a dialog sets the options, and a number that is valid only inside the
+original list.

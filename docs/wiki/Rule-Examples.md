@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 822. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -12,6 +12,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`ambiguous-unit-reference`](Rule-Examples-bug-patterns-a-d#ambiguous-unit-reference) - Name declared by two used units: the last one in the uses list wins
 * [`anonymous-thread-not-started`](Rule-Examples-bug-patterns-a-d#anonymous-thread-not-started) - Anonymous thread is created but never started
 * [`argument-exception-unknown-parameter`](Rule-Examples-bug-patterns-a-d#argument-exception-unknown-parameter) - Argument exception names a parameter the routine does not have
+* [`arguments-in-swapped-order`](Rule-Examples-bug-patterns-a-d#arguments-in-swapped-order) - Two arguments of a call carry the names of each other's parameters: they stand in the wrong order; lint-all only
+* [`assign-misses-property`](Rule-Examples-bug-patterns-a-d#assign-misses-property) - Assign, AssignTo, CopyFrom or Clone copies most properties of the class and leaves out one; lint-all only
 * [`assign-override-unsafe-cast`](Rule-Examples-bug-patterns-a-d#assign-override-unsafe-cast) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](Rule-Examples-bug-patterns-a-d#assignment-narrows) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](Rule-Examples-bug-patterns-a-d#bad-bit-mask) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
@@ -100,6 +102,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`equals-without-nil-check`](Rule-Examples-bug-patterns-e-m#equals-without-nil-check) - Equals override reads its argument without a nil or class test
 * [`evaluation-order-dependence`](Rule-Examples-bug-patterns-e-m#evaluation-order-dependence) - One expression, argument list or array constructor in which a call changes something another part uses: Foo(Bump(I), I), \[Next, Next], S.Pop - S.Pop. Delphi promises no order for operands and arguments, so the value can change with the compiler (CWE-758). Only effects the index proves count; needs --db
 * [`event-call-without-assigned`](Rule-Examples-bug-patterns-e-m#event-call-without-assigned) - Event field called without an Assigned check
+* [`event-never-fired`](Rule-Examples-bug-patterns-e-m#event-never-fired) - An event of a class that no code calls: a handler can be assigned and never runs; lint-all only
 * [`except-handler-order`](Rule-Examples-bug-patterns-e-m#except-handler-order) - A later exception handler is shadowed by an earlier one
 * [`except-only-reraises`](Rule-Examples-bug-patterns-e-m#except-only-reraises) - try..except whose handlers only raise the exception again has no effect
 * [`exception-as-loop-control`](Rule-Examples-bug-patterns-e-m#exception-as-loop-control) - Inside a loop an exception is raised and caught again only to skip a value
@@ -452,6 +455,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 ## firedac
 
 * [`calc-field-read-before-calculated`](Rule-Examples-firedac#calc-field-read-before-calculated) - The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null
+* [`dataset-field-unknown`](Rule-Examples-firedac#dataset-field-unknown) - FieldByName asks for a field that is not among the fields the form file gives the dataset; lint-all only
 * [`dataset-open-without-close`](Rule-Examples-firedac#dataset-open-without-close) - Dataset opened without a matching Close in finally
 * [`field-by-name-in-loop`](Rule-Examples-firedac#field-by-name-in-loop) - FieldByName called inside a loop -- cache the field
 * [`firedac-open-execsql-mismatch`](Rule-Examples-firedac#firedac-open-execsql-mismatch) - Open vs ExecSQL does not match the SQL kind
@@ -728,6 +732,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`mismatched-alloc-free`](Rule-Examples-resource-lifetime#mismatched-alloc-free) - Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption
 * [`new-object-read-and-dropped`](Rule-Examples-resource-lifetime#new-object-read-and-dropped) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](Rule-Examples-resource-lifetime#ota-notifier-not-removed) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
+* [`property-replaces-owned-object`](Rule-Examples-resource-lifetime#property-replaces-owned-object) - A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
 * [`raw-memory-leak`](Rule-Examples-resource-lifetime#raw-memory-leak) - GetMem or New without release
 * [`redundant-assigned-free`](Rule-Examples-resource-lifetime#redundant-assigned-free) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](Rule-Examples-resource-lifetime#stream-buffer-after-free) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent

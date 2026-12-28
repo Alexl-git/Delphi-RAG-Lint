@@ -3,7 +3,9 @@ unit DRagLint.V311.AssignGaps;
 { assign-misses-property: Assign, AssignTo, CopyFrom or Clone of a class copies most of its properties and leaves out one. The copy then keeps the
   value it had, which nobody sees.
 
-  PROOF. Some routine reads the missing property: without that nobody sees the difference. Only properties count that others can read and write and that stand on a field of the class. The body copies at least ASSIGN_MIN of
+  PROOF. The missing property is published, by the class or by one that inherits from it: it is set in the Object Inspector and stored with the
+  form. A property that is only public is often a state another class keeps there. Some routine reads it: without that nobody sees the difference.
+  Only properties count that others can read and write and that stand on a field of the class. The body copies at least ASSIGN_MIN of
   them and more than it leaves out. A property counts as copied when the body, a comment in it, or a method of the class that the body calls has its
   name or the name of its field, and when the setter of a copied property writes its field.
 
@@ -48,6 +50,7 @@ const
   VISIBLE: array[0..1] of string = ('public', 'published');
   { a class with such a name lives on a form or belongs to somebody else: the property is a reference to it }
   REFERENCE_ENDS: array[0..12] of string = ('Control', 'Component', 'Menu', 'MenuItem', 'ImageList', 'DataSource', 'DataSet', 'Timer', 'Form', 'Frame', 'Panel', 'TObject', 'Pointer');
+  PUBLISHED_PROPERTY = 'published';
   EVENT_HEAD = 'On';
   EVENT_END = 'Event';
   MSG = '%s copies %d properties of %s and leaves out %s: the copy keeps its old value. Copy it as well, or say in a comment why not';
@@ -58,6 +61,9 @@ type
     FMembers: TClassMembers;
     FScope: TFlowScope;
     FOfClass: TObjectDictionary<Int64, TList<TClassProperty>>;
+    FPublished: TObjectDictionary<string, TList<Int64>>;  { name of a property -> the classes that publish one }
+    procedure NotePublished(const AProperty: TClassProperty);
+    function IsPublished(const AProperty: TClassProperty): Boolean;
     function IsSetting(const AProperty: TClassProperty): Boolean;
     function IsReference(const ATypeName: string): Boolean;
     function IsState(const AProperty: TClassProperty): Boolean;
@@ -89,8 +95,10 @@ begin
   FMembers:= AMembers;
   FScope:= AMembers.Scope;
   FOfClass:= TObjectDictionary<Int64, TList<TClassProperty>>.Create([doOwnsValues]);
+  FPublished:= TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
   for var LProperty: TClassProperty in AMembers.Properties do
   begin
+    if LProperty.Visibility = PUBLISHED_PROPERTY then NotePublished(LProperty);
     if not IsSetting(LProperty) then Continue;
     if not FOfClass.TryGetValue(LProperty.ClassId, LList) then
     begin
@@ -103,8 +111,32 @@ end;
 
 destructor TGapRun.Destroy;
 begin
+  FPublished.Free;
   FOfClass.Free;
   inherited Destroy;
+end;
+
+procedure TGapRun.NotePublished(const AProperty: TClassProperty);
+var
+  LClasses: TList<Int64>;
+begin
+  if not FPublished.TryGetValue(LowerCase(AProperty.Name), LClasses) then
+  begin
+    LClasses:= TList<Int64>.Create;
+    FPublished.Add(LowerCase(AProperty.Name), LClasses);
+  end;
+  LClasses.Add(AProperty.ClassId);
+end;
+
+{ The class publishes the property, or a class that inherits from it does. }
+function TGapRun.IsPublished(const AProperty: TClassProperty): Boolean;
+var
+  LClasses: TList<Int64>;
+begin
+  Result:= False;
+  if FPublished.TryGetValue(LowerCase(AProperty.Name), LClasses) then
+    for var LClass: Int64 in LClasses do
+      if FScope.DescendsFrom(LClass, AProperty.ClassId) then Exit(True);
 end;
 
 function TGapRun.IsSetting(const AProperty: TClassProperty): Boolean;
@@ -207,7 +239,7 @@ begin
   var LCopied: Integer:= 0;
   for var LProperty: TClassProperty in LList do
     if (FindWord(LText, LowerCase(LProperty.Name)) >= 0) or (FindWord(LText, LowerCase(LProperty.ReadName)) >= 0) then Inc(LCopied)
-    else if not IsState(LProperty) and IsRead(LProperty) then LMissing:= LMissing + [LProperty.Name];
+    else if IsPublished(LProperty) and not IsState(LProperty) and IsRead(LProperty) then LMissing:= LMissing + [LProperty.Name];
   if (LMissing = nil) or (LCopied < ASSIGN_MIN) or (LCopied <= Length(LMissing)) then Exit;
   var LAt: TMemberUse:= Default(TMemberUse);
   LAt.Path:= ARoutine.Path;
