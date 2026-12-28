@@ -23,6 +23,7 @@ type
   TDLV240Meta24NoticesTest = class
   strict private
     FFx: TC4Fx;
+    FMode: string; { how the tester starts the engine; put back after each test }
     function NoticeRules: TArray<string>;
     function Json(const pArgs: array of string): string;
     function RulesIn(const pJsonArray: string): TArray<string>;
@@ -87,6 +88,7 @@ const
   { 2.10: the budget is processor time, which Windows counts in steps of 16 ms: a budget of 1 ms was a matter of luck in a small file }
   WORK_ENV  = 'DRAGLINT_TEST_RULE_WORK_MS';
   WORK_RULE = 'writeln-in-gui-app=400';
+  MODE_ENV  = 'DLTESTER_ENGINE_MODE'; { the engine reads WORK_ENV when it starts, so these tests start the program }
   GEN_CALLS = 1500;
   STALE_SHIFT_S = 30; { seconds the edited unit's mtime moves on, so the index reads stale }
   CYCLE_PREFIX = 'Circular unit dependency among';
@@ -96,12 +98,14 @@ const
 procedure TDLV240Meta24NoticesTest.Setup;
 begin
   FFx:= TC4Fx.Create('v240-meta24');
+  FMode:= GetEnvironmentVariable(MODE_ENV);
   TDirectory.CreateDirectory(FFx.P('_D-RAG'));
 end;
 
 procedure TDLV240Meta24NoticesTest.TearDown;
 begin
   SetEnvironmentVariable(WORK_ENV, nil);
+  SetEnvironmentVariable(MODE_ENV, if FMode = '' then nil else PChar(FMode));
   FreeAndNil(FFx);
 end;
 
@@ -186,6 +190,7 @@ begin
   FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  GenBig in ''GenBig.pas'';' + LF + 'begin' + LF + '  Big(1);' + LF + 'end.' + LF);
   FFx.Put('cfg.json', BUDGET_CFG);
   SetEnvironmentVariable(WORK_ENV, WORK_RULE);
+  SetEnvironmentVariable(MODE_ENV, 'exe');
   Assert.AreEqual(0, FFx.Run(['index', '--project', FFx.P('M.dpr'), '--db', FFx.P(DB), '--library-db', 'none']).Code, 'index');
 end;
 
