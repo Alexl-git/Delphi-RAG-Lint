@@ -665,9 +665,9 @@ begin
     Result:= Result + ' --depth ' + IntToStr(pArgs.Depth);
   if InList(pArgs.Question, REGEN_CAP) then
     Result:= Result + ' --cap ' + IntToStr(pArgs.Cap);
-  if QuestionReadsSqlIndex(pArgs.Question) then
+  if QuestionReadsSqlIndex(pArgs.Question) and not SameText(pArgs.SqlDbPath, pArgs.DbPath) then
     Result:= Result + ' --sql-db "' + pArgs.SqlDbPath + '"';
-  if QuestionReadsServerIndex(pArgs.Question) then
+  if QuestionReadsServerIndex(pArgs.Question) and not SameText(pArgs.ServerDbPath, pArgs.DbPath) then
     Result:= Result + ' --server-db "' + pArgs.ServerDbPath + '"';
   if ReadsCounterpart(pArgs.Question) and (pArgs.CounterpartDb <> '') then
     Result:= Result + ' --counterpart-db "' + pArgs.CounterpartDb + '"';
@@ -694,9 +694,9 @@ end;
 function AnswerIndexLines(const pArgs: TQuestionArgs): TArray<string>;
 begin
   Result:= ['INDEX ' + ShownIndex(pArgs)];
-  if QuestionReadsServerIndex(pArgs.Question) then
+  if QuestionReadsServerIndex(pArgs.Question) and not SameText(pArgs.ServerDbPath, pArgs.DbPath) then
     Result:= Result + ['INDEX ' + pArgs.ServerDbPath + ' (server)'];
-  if QuestionReadsSqlIndex(pArgs.Question) then
+  if QuestionReadsSqlIndex(pArgs.Question) and not SameText(pArgs.SqlDbPath, pArgs.DbPath) then
     Result:= Result + ['INDEX ' + pArgs.SqlDbPath + ' (sql)'];
   if ReadsCounterpart(pArgs.Question) and (pArgs.CounterpartDb <> '') then
     Result:= Result + ['INDEX ' + pArgs.CounterpartDb + ' (counterpart)'];

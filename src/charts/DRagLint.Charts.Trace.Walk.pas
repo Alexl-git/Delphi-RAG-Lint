@@ -444,6 +444,7 @@ type
     FTargetPath: string;
     FTargetImpl: Integer;
     FLits: string;
+    FLoader: Boolean;
     FWalk: TWalkResult;
     FCtx: TTraceContext;
   public
@@ -465,6 +466,8 @@ type
     property Walk: TWalkResult read FWalk write FWalk;
     /// <summary>The route's own context (Seen of its own); owned.</summary>
     property Ctx: TTraceContext read FCtx write FCtx;
+    /// <summary>True when the target itself fills the dataset from a stream, and no line names the table beside the dataset.</summary>
+    property Loader: Boolean read FLoader write FLoader;
     /// <summary>Frees Walk and Ctx.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -977,6 +980,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CountRows(pSide: TTraceSide; const pTable: string): Integer;
+    procedure MarkBareCalls(pSide: TTraceSide; pF: TRoutineFacts);
+    procedure AddLoaderRoutes(const pDs: TTraceDataSet; pCtx: TTraceContext; pDepth: Integer; pRoutes: TObjectList<TFillRoute>);
   public
     /// <summary>Constructor.</summary>
     /// <param name="pNear">The CLIENT index; not owned.</param>
@@ -1333,6 +1338,8 @@ const
   RE_PAYLOAD_KV = '[=|]';
   RE_SENDS = '^SENDS ';
   RE_DIGITS = '^\d+$';
+  RE_RETURNS = '(?:^|\))\s*:\s*\w';
+  RE_EVENT_ASSIGN = '(?i)\b(?:On|After|Before)[A-Z]\w*\s*:=$';
   STAMP_FORMAT = 'yyyy-mm-dd"T"hh:nn"Z"';
   STAMP_NONE = 'unstamped';
   COMMIT_CALLS: array[0..1] of string = ('CommitUpdates', 'Commit');
@@ -1347,7 +1354,7 @@ const
     'FROM symbols s JOIN files f ON f.id = s.file_id LEFT JOIN symbol_facts sf ON sf.symbol_id = s.id WHERE s.id = %d';
   SQL_FACT_REFS = 'SELECT r.id AS rid, r.kind AS kind, r.name_text AS nm, r.receiver_text AS recv, r.start_line AS line, ' +
     'r.start_col AS col, r.end_col AS ecol, t.id AS tid, t.kind AS tkind, t.name AS tname, t.qualified_name AS tq, ' +
-    't.impl_start_line AS tistart, t.start_line AS tdecl, tf.path AS tpath, t.file_id AS tfid, ' +
+    't.impl_start_line AS tistart, t.start_line AS tdecl, tf.path AS tpath, t.file_id AS tfid, t.signature AS tsig, ' +
     '(SELECT 1 FROM symbols u WHERE u.file_id = t.file_id AND u.kind = ''unit'' AND (%s)) AS tpipe FROM refs r ' +
     'LEFT JOIN symbols t ON t.id = COALESCE((SELECT ce.target_symbol_id FROM call_edges ce WHERE ce.ref_id = r.id), r.symbol_id) ' +
     'LEFT JOIN files tf ON tf.id = t.file_id WHERE r.file_id = %d AND r.start_line BETWEEN %d AND %d ' +
@@ -1394,6 +1401,9 @@ const
   SQL_SENDER_CALLERS = 'SELECT e.id AS eid, e.qualified_name AS q, r.start_line AS line, ef.path AS path, r.id AS rid ' +
     'FROM call_edges ce JOIN refs r ON r.id = ce.ref_id JOIN symbols e ON e.id = r.enclosing_symbol_id JOIN files ef ON ' +
     'ef.id = e.file_id WHERE ce.target_symbol_id = %d AND %s';
+  SQL_LOADERS = 'SELECT r.start_line AS line, r.id AS rid, e.id AS tid, e.qualified_name AS tq, e.impl_start_line AS tistart, f.path AS tpath ' +
+    'FROM refs r JOIN symbols e ON e.id = r.enclosing_symbol_id JOIN files f ON f.id = e.file_id WHERE r.file_id = %d AND r.kind = ''call'' ' +
+    'AND r.name_text = ''LoadFromStream'' AND r.receiver_text IN (''%s'', ''Self.%1:s'')';
   SQL_COUNT = 'SELECT COUNT(*) AS n FROM %s';
   SQL_STAMP = 'SELECT value AS v FROM schema_meta WHERE key = ''indexed_at_unix''';
 
@@ -1433,6 +1443,18 @@ end;
 function IsCall(pR: TIndexRow): Boolean;
 begin
   Result:= IsKind(pR, 'call');
+end;
+
+{ line and column of a reference as one key }
+function PosKey(pR: TIndexRow): Int64;
+begin
+  Result:= (Int64(pR.I('line')) shl 32) or Cardinal(pR.I('col'));
+end;
+
+{ the reference is bound to a routine with a body here that returns a value }
+function IsFunctionRow(pR: TIndexRow): Boolean;
+begin
+  Result:= InNames(pR.S('tkind'), ['method', 'function']) and (pR.I('tistart') > 0) and TRegEx.IsMatch(pR.S('tsig'), RE_RETURNS);
 end;
 
 function IsEnum(pR: TIndexRow): Boolean;
@@ -2460,7 +2482,7 @@ begin
     end;
     for var D in Deferred.ToArray do
       FWalker.AddCallsStep(FItems, D.Hs, FWalker.WalkRoutine(FSide, D.Hs.Id, FDepth - 1, FVisited, FCtx), FRoutine, D.Line, '', False,
-        Format('attached as %s.%s at :%d, no %s.ApplyUpdates follows in this routine', [D.Recv, D.Event, D.Line, D.Recv]));
+        Format('attached as %s.%s at :%d, no %s.ApplyUpdates was found in this routine', [D.Recv, D.Event, D.Line, D.Recv]));
   finally
     Deferred.Free;
   end;
@@ -2673,6 +2695,7 @@ begin
         Result.Lits:= nil;
         Result.Lits:= Ix.AllRows(Format(SQL_FACT_LITS, [Result.Fid, Result.ImplStart, Result.ImplEnd, pId]),
           'sl.start_line, sl.start_col, sl.id');
+        MarkBareCalls(pSide, Result);
       end;
     except
       on E: Exception do
@@ -2685,6 +2708,44 @@ begin
     S.Free;
   end;
   FFacts.Add(Key, Result);
+end;
+
+{ A function called without parentheses inside an expression (`Errors:= Changes.ApplyUpdates;`, `if Saved then`) is stored as a read of the
+  name. It is a call when the name is a function of the project, or a library function of a dataset that writes; not when it is assigned to,
+  its address is taken, or it is the handler an event gets. }
+procedure TTraceWalker.MarkBareCalls(pSide: TTraceSide; pF: TRoutineFacts);
+const
+  WRITING_FUNCTIONS: array[0..1] of string = ('ApplyUpdates', 'ExecSQL');
+begin
+  var Called:= TDictionary<Int64, Byte>.Create;
+  var Bare:= TList<TIndexRow>.Create;
+  try
+    for var R in pF.Refs do
+      if IsCall(R) then
+        Called.AddOrSetValue(PosKey(R), 1);
+    for var R in pF.Refs do
+      if (IsKind(R, 'read') or IsKind(R, 'member-access')) and not Called.ContainsKey(PosKey(R)) and
+        (IsFunctionRow(R) or ((R.I('tid') = 0) and (R.S('recv') <> '') and InNames(R.S('nm'), WRITING_FUNCTIONS))) then
+        Bare.Add(R);
+    if (Bare.Count = 0) or not ReaderOf(pSide).SourceFresh(pF.Path) then
+      Exit;
+    var Lines:= TraceSource(pSide, pF.Path).Stripped;
+    for var R in Bare do
+    begin
+      if R.I('line') > Length(Lines) then
+        Continue;
+      var Text:= Lines[R.I('line') - 1];
+      var Before:= Text.Substring(0, Max(R.I('col') - 1, 0)).TrimRight;
+      var After:= Text.Substring(Max(R.I('col') - 1, 0) + R.S('nm').Length).TrimLeft;
+      if After.StartsWith(':=') or Before.EndsWith('@') or (TRegEx.IsMatch(Before, RE_EVENT_ASSIGN) and After.StartsWith(';')) then
+        Continue;
+      R.Put('kind', 'call');
+      Called.AddOrSetValue(PosKey(R), 1);
+    end;
+  finally
+    Bare.Free;
+    Called.Free;
+  end;
 end;
 
 function TTraceWalker.TraceSource(pSide: TTraceSide; const pPath: string): TTraceSource;
@@ -3254,7 +3315,8 @@ begin
         Decl.Free;
       end;
       Result.Stop:= NewTraceStep(KIND_STOPS, TraceStopText(Format('no transport routine of %s reads %s and then calls a handler ' +
-        'declared in another unit', [pCtx.FarIndex, pCmdName])), At, '', '', '', ASK_E2);
+        'declared in another unit', [pCtx.FarIndex, pCmdName]) + (if SameText(pCtx.NearIndex, pCtx.FarIndex) then
+        ' (one index was read -- name the index of the server program with --server-db)' else '')), At, '', '', '', ASK_E2);
       AddRtItem(Result.Items, Result.Stop, 0, 0);
       Exit;
     end;
@@ -3704,6 +3766,13 @@ begin
       AddRtItem(Result.Items, SelectStop(pServerItems, pCtx, Result.FAfter), 0, 0)
     else if Length(Fact) = 0 then
       AddRtItem(Result.Items, WriteStatementStop(pServerItems, pCtx), 0, 0);
+    if Tb = nil then
+    begin
+      { no SQL scripts were given: the column is known by the binding alone }
+      AddRtItem(Result.Items, NewTraceStep(KIND_STEP, Verb + ' ' + pCtx.TableColumn, if Length(Fact) > 0 then Fact[High(Fact)].Anchor
+        else Result.Items.Last.Anchor, GRADE_INFERRED, '', 'not checked, no SQL-script index was given', ASK_E4), 0, 0);
+      Exit;
+    end;
     var Cs:= SqlColumnState(FCatalog, FSet, pCtx.Table, pCtx.Column, TServerSqlHit.None, '');
     if Cs.IsColumn then
       AddRtItem(Result.Items, NewTraceStep(KIND_STEP, Verb + ' ' + pCtx.TableColumn, TraceAnchorText(Cs.Path, Cs.Line), GRADE_INFERRED, '',
@@ -3771,6 +3840,8 @@ begin
       Seen.Free;
       Rows.Free;
     end;
+    if Result.Count = 0 then
+      AddLoaderRoutes(pDs, pCtx, pDepth, Result);
   except
     on E: Exception do
     begin
@@ -3779,6 +3850,57 @@ begin
     end;
   end;
 end;
+
+{ no line names the table beside the dataset: the routine that fills the dataset from a stream and sends the request itself is the route,
+  shown at its first caller in the same file }
+procedure TTraceWalker.AddLoaderRoutes(const pDs: TTraceDataSet; pCtx: TTraceContext; pDepth: Integer; pRoutes: TObjectList<TFillRoute>);
+begin
+  var Rows:= FNear.AllRows(Format(SQL_LOADERS, [pDs.Fid, TChartsIndex.SqlText(pDs.Name)]), 'r.start_line, r.id');
+  try
+    for var R in Rows do
+    begin
+      var Route:= TFillRoute.Create;
+      pRoutes.Add(Route);
+      Route.Ctx:= pCtx.Clone;
+      var V:= TDictionary<Integer, Byte>.Create;
+      try
+        Route.Walk:= WalkRoutine(tsClient, R.I('tid'), pDepth, V, Route.Ctx);
+      finally
+        V.Free;
+      end;
+      var HasX:= False;
+      for var I in Route.Walk.Items do
+        HasX:= HasX or (I.Kind = KIND_CROSSES);
+      if not HasX then
+      begin
+        pRoutes.Remove(Route);
+        Continue;
+      end;
+      Route.Loader:= True;
+      Route.Line:= R.I('line');
+      Route.TargetId:= R.I('tid');
+      Route.TargetShort:= ShortName(R.S('tq'), UnitNameOf(R.S('tpath')));
+      Route.TargetPath:= R.S('tpath');
+      Route.TargetImpl:= R.I('tistart');
+      Route.Routine:= Route.TargetShort;
+      var Callers:= FNear.AllRows(Format(SQL_SENDER_CALLERS, [Route.TargetId, FNear.CallsOnlySql('ce')]), 'r.start_line, r.id');
+      try
+        for var C in Callers do
+          if SameText(C.S('path'), pDs.FileName) then
+          begin
+            Route.Line:= C.I('line');
+            Route.Routine:= ShortName(C.S('q'), UnitNameOf(C.S('path')));
+            Break;
+          end;
+      finally
+        Callers.Free;
+      end;
+    end;
+  finally
+    Rows.Free;
+  end;
+end;
+
 class function TTraceWalker.TracedRouteIds(const pPaths: TArray<TArray<TTraceItem>>): TTracedRoutes;
 begin
   var Snd:= TList<TTraceItem>.Create;

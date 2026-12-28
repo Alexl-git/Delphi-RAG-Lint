@@ -362,6 +362,19 @@ function TableKeyOf(const pValue: string): string;
 /// </remarks>
 function DotEscape(const pText: string): string;
 
+/// <summary>The tables an SQL text names after FROM, JOIN, UPDATE or INTO.</summary>
+/// <param name="pSql">SQL text, whole or a part.</param>
+/// <returns>Bare upper-case names, first seen first; empty when it names none.</returns>
+function SqlTablesOf(const pSql: string): TArray<string>;
+
+/// <summary>The line of the .dfm that states a property of a component.</summary>
+/// <param name="pIndex">The open index.</param>
+/// <param name="pForm">The form.</param>
+/// <param name="pObj">A component of pForm.</param>
+/// <param name="pName">The dotted property name.</param>
+/// <returns>1-based; the first line of the component when the property has no row.</returns>
+function DfmPropertyLine(pIndex: TChartsIndex; pForm: TFormDfm; pObj: TFormObject; const pName: string): Integer;
+
 implementation
 
 uses
@@ -399,6 +412,30 @@ begin
   var Dot:= Result.LastIndexOf('.');
   if Dot >= 0 then
     Result:= Result.Substring(Dot + 1);
+end;
+
+function SqlTablesOf(const pSql: string): TArray<string>;
+begin
+  Result:= [];
+  for var M in TRegEx.Matches(pSql, SQL_TABLES_RX) do
+  begin
+    var T:= TableKeyOf(M.Groups[1].Value);
+    if (T <> '') and not TArray.Contains<string>(Result, T) then
+      Result:= Result + [T];
+  end;
+end;
+
+function DfmPropertyLine(pIndex: TChartsIndex; pForm: TFormDfm; pObj: TFormObject; const pName: string): Integer;
+begin
+  Result:= pObj.Line;
+  var Rows:= pIndex.Query(Format('SELECT start_line AS line FROM dfm_properties WHERE file_id = %d AND object_ordinal = %d AND depth = %d ' +
+    'AND UPPER(name) = UPPER(''%s'') LIMIT 1', [pForm.FileId, pObj.Ordinal, PROP_DEPTH, TChartsIndex.SqlText(pName)]));
+  try
+    if Rows.Count > 0 then
+      Result:= Rows[0].I('line');
+  finally
+    Rows.Free;
+  end;
 end;
 
 function DotEscape(const pText: string): string;
@@ -520,12 +557,9 @@ begin
         Seen.Add(T);
     end;
     for var P in SQL_PROPS do
-      for var M in TRegEx.Matches(pObj.Value(P), SQL_TABLES_RX) do
-      begin
-        var T:= TableKeyOf(M.Groups[1].Value);
-        if (T <> '') and (Seen.IndexOf(T) < 0) then
+      for var T in SqlTablesOf(pObj.Value(P)) do
+        if Seen.IndexOf(T) < 0 then
           Seen.Add(T);
-      end;
     Result:= Seen.ToStringArray;
   finally
     Seen.Free;
