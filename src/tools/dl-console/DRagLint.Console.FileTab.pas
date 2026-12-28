@@ -54,6 +54,9 @@ type
     FPoll: TTimer;
     FPick: TTimer;
     FFilling: Boolean;
+    FPlacing: Boolean;
+    FOutline: string;    { the outline answer of the file on screen }
+    FNotice: string;     { stands in the bottom line in place of "ready" }
     FOnStatus: TGetStrProc;
     FOnChart: TGetStrProc;
     function AddEdit(const pName, pCaption: string; pBar: TWinControl; pWidth: Integer): TEdit;
@@ -77,7 +80,11 @@ type
     procedure ShowCount(pList: TDLFileList);
     procedure ShowRows(pList: TDLFileList; const pSet: TDLResultSet; const pArgs: string);
     procedure ShowSymbol(const pSymbol: string);
-    procedure ShowPosition(const pWord: string);
+    procedure ShowPosition(const pElse: string);
+    procedure LineEdited(pSender: TObject);
+    procedure SetPlace(pLine, pColumn: Integer);
+    procedure PlaceOfSymbol(const pSymbol: string);
+    procedure Say(const pText: string);
     procedure OpenRow(const pRow: TDLResultRow);
     procedure OpenPlace(const pFile: string; pLine: Integer);
     function PageOf(pList: TDLFileList): TTabSheet;
@@ -93,13 +100,14 @@ type
     /// <param name="pEngine">Full path of drag-lint.exe; '' = none.</param>
     /// <param name="pDb">The database of the project bar.</param>
     procedure Configure(const pEngine, pDb: string);
-    /// <summary>Shows a place in a unit.</summary>
+    /// <summary>Shows a place in a unit. Line and Column show the place it works with, also when that came from the word.</summary>
     /// <param name="pFile">The unit.</param>
     /// <param name="pLine">1-based line; 0 = the unit as a whole.</param>
     /// <param name="pColumn">1-based column; 0 = unknown: the routine or type around the line is the symbol.</param>
     /// <param name="pWord">The word at the cursor; without a column it is looked for in the line. It is asked by name when no symbol is bound
     /// there; '' = none.</param>
-    procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
+    /// <param name="pNotice">What the bottom line says in place of "ready"; '' = nothing to say.</param>
+    procedure ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord, pNotice: string);
     /// <summary>Shows plain lines in place of the structure.</summary>
     /// <param name="pLines">One row each.</param>
     procedure ShowLines(const pLines: TArray<string>);
@@ -233,6 +241,7 @@ begin
   FFile := AddEdit('edtFile', '&File', Bar, FILE_W);
   AddButton('btnFileBrowse', 'Bro&wse...', Bar, BrowseClick);
   FLine := AddEdit('edtFileLine', '&Line', Bar, NUMBER_W);
+  FLine.OnChange := LineEdited;
   FColumn := AddEdit('edtFileColumn', 'Colu&mn', Bar, NUMBER_W);
   AddButton('btnFileShow', '&Show', Bar, ShowClick);
 
@@ -321,7 +330,13 @@ begin
   if FQuestions.Count > 0 then
     Exit;
   FPoll.Enabled := False;
-  Status(TPath.GetFileName(CurrentFile) + ': ready');
+  Status(if FNotice <> '' then FNotice else TPath.GetFileName(CurrentFile) + ': ready');
+end;
+
+{ A reason why nothing is shown, and behind it what the IDE left out. }
+procedure TDLFileTab.Say(const pText: string);
+begin
+  Status(if FNotice = '' then pText else pText + '. ' + FNotice);
 end;
 
 { One filter for all lists, so it stays while the user moves from Findings to Usages. }
@@ -420,8 +435,38 @@ begin
   end;
 end;
 
-{ The symbol under the cursor: what the position binds, else the word by its name. }
-procedure TDLFileTab.ShowPosition(const pWord: string);
+{ The column belongs to the line: a line typed by hand starts without one. }
+procedure TDLFileTab.LineEdited(pSender: TObject);
+begin
+  if not FPlacing then
+    FColumn.Text := '';
+end;
+
+procedure TDLFileTab.SetPlace(pLine, pColumn: Integer);
+begin
+  FPlacing := True;
+  try
+    FLine.Text := if pLine > 0 then pLine.ToString else '';
+    FColumn.Text := if pColumn > 0 then pColumn.ToString else '';
+  finally
+    FPlacing := False;
+  end;
+end;
+
+{ A symbol known by its name only: its place, when this unit has exactly one. }
+procedure TDLFileTab.PlaceOfSymbol(const pSymbol: string);
+var
+  Line, Count: Integer;
+begin
+  Line := LineOfName(FOutline, pSymbol, Count);
+  SetPlace(Line, ColumnInFile(CurrentFile, Line, pSymbol.Substring(pSymbol.LastIndexOf('.') + 1)));
+  if (FNotice = '') and (Count <> 1) then
+    FNotice := if Count = 0 then Format('%s was looked up by its name; %s does not declare it', [pSymbol, TPath.GetFileName(CurrentFile)])
+      else Format('%s stands for %d symbols of this unit; give the line to choose one', [pSymbol, Count]);
+end;
+
+{ The symbol under the cursor: what the position binds, else pElse. }
+procedure TDLFileTab.ShowPosition(const pElse: string);
 begin
   Ask('usages --in ' + QuoteArg(CurrentFile) + ' --line ' + Trim(FLine.Text) + ' --col ' + Trim(FColumn.Text) + IndexArgs + ' --json',
     procedure(pExit: Integer; pText: string)
@@ -429,29 +474,31 @@ begin
       Symbol: string;
     begin
       Symbol := BoundSymbol(pText);
-      ShowSymbol(if Symbol <> '' then Symbol else pWord);
+      ShowSymbol(if Symbol <> '' then Symbol else pElse);
     end);
 end;
 
-procedure TDLFileTab.ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord: string);
+procedure TDLFileTab.ShowAt(const pFile: string; pLine, pColumn: Integer; const pWord, pNotice: string);
 var
   Args: string;
   Column: Integer;
 begin
   FPick.Enabled := False;
+  FNotice := pNotice;
+  FOutline := '';
   FFile.Text := pFile;
-  FLine.Text := if pLine > 0 then pLine.ToString else '';
   Column := if (pColumn > 0) or not TFile.Exists(pFile) then pColumn else ColumnInFile(pFile, pLine, pWord);
-  FColumn.Text := if Column > 0 then Column.ToString else '';
+  { a line without a column is asked about from its start }
+  SetPlace(pLine, if (pLine > 0) and (Column = 0) then 1 else Column);
   FSymbol.Text := pWord;
   if (FEngine = '') or not TFile.Exists(pFile) then
   begin
-    Status(if FEngine = '' then 'no engine found' else 'file not found: ' + pFile);
+    Say(if FEngine = '' then 'no engine found' else 'file not found: ' + pFile);
     Exit;
   end;
   if FDb = '' then
   begin
-    Status('no index: open the project of ' + pFile + ' first');
+    Say('no index: open the project of ' + pFile + ' first');
     Exit;
   end;
   FQuestions.Clear;
@@ -478,10 +525,14 @@ begin
       finally
         FFilling := False;
       end;
+      FOutline := pText;
+      if (pLine = 0) and (pWord <> '') then
+        PlaceOfSymbol(pWord);
+      var ByLine: string := if pWord <> '' then pWord else SymbolAtLine(pText, pLine);
       if (pLine > 0) and (Column > 0) then
-        ShowPosition(pWord)
+        ShowPosition(ByLine)
       else
-        ShowSymbol(if pWord <> '' then pWord else SymbolAtLine(pText, pLine));
+        ShowSymbol(ByLine);
     end);
   FillList(flUses, 'sql --query ' + QuoteArg(UsesQuery(pFile)) + IndexArgs + ' --json');
   FillList(flUsesAudit, 'uses-audit ' + QuoteArg(pFile) + IndexArgs + ' --format json');
@@ -515,7 +566,7 @@ end;
 
 procedure TDLFileTab.ShowClick(pSender: TObject);
 begin
-  ShowAt(CurrentFile, StrToIntDef(Trim(FLine.Text), 0), StrToIntDef(Trim(FColumn.Text), 0), '');
+  ShowAt(CurrentFile, StrToIntDef(Trim(FLine.Text), 0), StrToIntDef(Trim(FColumn.Text), 0), '', '');
 end;
 
 procedure TDLFileTab.SymbolClick(pSender: TObject);
@@ -523,6 +574,9 @@ begin
   FPick.Enabled := False;
   if FEngine = '' then
     Exit;
+  FNotice := '';
+  if Trim(FSymbol.Text) <> '' then
+    PlaceOfSymbol(Trim(FSymbol.Text));
   FCalls.Session.ShowName(CurrentFile, FSymbol.Text);
   ShowSymbol(Trim(FSymbol.Text));
 end;
@@ -544,7 +598,7 @@ begin
     Dialog.Filter := 'Delphi source|*.pas;*.dpr;*.dpk;*.inc|All files|*.*';
     Dialog.FileName := CurrentFile;
     if Dialog.Execute then
-      ShowAt(Dialog.FileName, 0, 0, '');
+      ShowAt(Dialog.FileName, 0, 0, '', '');
   finally
     Dialog.Free;
   end;
@@ -586,6 +640,8 @@ begin
   begin
     if not FCalls.Session.Pinned then
       FCalls.Session.ShowName(CurrentFile, Row.Cells[OUTLINE_QNAME_CELL]);
+    FNotice := '';
+    SetPlace(Row.Line, ColumnInFile(CurrentFile, Row.Line, Row.Cells[OUTLINE_NAME_CELL]));
     ShowSymbol(Row.Cells[OUTLINE_QNAME_CELL]);
   end;
 end;

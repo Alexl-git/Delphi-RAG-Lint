@@ -637,15 +637,15 @@ begin
       V:= J.GetValue('db');
       if (V <> nil) and (V.Value <> '') then
       begin
-        AArgs.DbPath      := V.Value;
-        AArgs.DbPaths     := [V.Value];
+        AArgs.DbPath      := NativePath(V.Value);
+        AArgs.DbPaths     := [AArgs.DbPath];
         AArgs.DbFromConfig:= True;
         AArgs.DbConfigFile:= Candidate;
       end;
       V:= J.GetValue('project');
       if (V <> nil) and (V.Value <> '') then
       begin
-        AArgs.ProjectPath      := V.Value;
+        AArgs.ProjectPath      := NativePath(V.Value);
         AArgs.ProjectFromConfig:= True;
       end;
       V:= J.GetValue('path');
@@ -1006,15 +1006,15 @@ begin
         Result.DbFromConfig:= False;
         Result.DbConfigFile:= '';
       end;
-      if Length(Result.DbPaths) = 0 then Result.DbPath:= ParamStr(i);
+      if Length(Result.DbPaths) = 0 then Result.DbPath:= NativePath(ParamStr(i));
       SetLength(Result.DbPaths, Length(Result.DbPaths) + 1);
-      Result.DbPaths[High(Result.DbPaths)]:= ParamStr(i);
+      Result.DbPaths[High(Result.DbPaths)]:= NativePath(ParamStr(i));
     end
     else if (A = '--library-db') and (i < ParamCount) then
     begin
       Inc(i);
       SetLength(Result.LibraryDbs, Length(Result.LibraryDbs) + 1);
-      Result.LibraryDbs[High(Result.LibraryDbs)]:= ParamStr(i);
+      Result.LibraryDbs[High(Result.LibraryDbs)]:= NativePath(ParamStr(i));
     end
     else if (A = '--name') and (i < ParamCount) then begin Inc(i); Result.Name:= ParamStr(i); end  // dl:ok multiple-statements-per-line@09d8 -- REVIEWED 2026-12-25 INT28: one line per option, as the options around it
     else if ((A = '--in') or (A = '--file')) and (i < ParamCount) then begin Inc(i); Result.InFile:= FileFromArgs(ParamStr, ParamCount, i); end  // dl:ok multiple-statements-per-line@57d7 -- REVIEWED 2026-12-25 INT28: one line per option, as in the whole table
@@ -1066,7 +1066,7 @@ begin
       Inc(i);
       Result.UsagesGroup:= ParamStr(i);
     end
-    else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ParamStr(i); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7a94 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
+    else if (A = '--project') and (i < ParamCount) then begin Inc(i); Result.ProjectPath:= ProjectFileOf(NativePath(ParamStr(i))); Result.ProjectFromConfig:= False; end  // dl:ok multiple-statements-per-line@7e06 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; X-11 adds the config-flag reset to it
     else if (A = '--rules-dir') and (i < ParamCount) then begin Inc(i); Result.RulesDir:= ParamStr(i); end
     else if (A = '--category') and (i < ParamCount) then begin Inc(i); Result.RuleCategory:= ParamStr(i); end
     else if (A = '--standard') and (i < ParamCount) then begin Inc(i); Result.RuleStandard:= ParamStr(i); end
@@ -2338,12 +2338,15 @@ begin
   Result:= True;
   Tok:= Trim(AArgs.TargetCompiler);
   var Explicit: Boolean:= Tok <> '';
-  if (Tok = '') and SameText(ExtractFileExt(AArgs.ProjectPath), '.dproj') then Tok:= TARGET_COMPILER_AUTO;
+  { a .dpr / .dpk with a .dproj beside it is built as that .dproj says; without this one index was stamped with two versions in turn,
+    and every change of the file named re-read the whole project }
+  var Project: string:= IndexBuildRoot(AArgs.ProjectPath);
+  if (Tok = '') and SameText(ExtractFileExt(Project), '.dproj') then Tok:= TARGET_COMPILER_AUTO;
   if Tok = '' then Exit;
-  if ResolveTargetCompiler(Tok, '', '', AArgs.ProjectPath, V, Err) then
+  if ResolveTargetCompiler(Tok, '', '', Project, V, Err) then
   begin
     SetTargetCompilerVersion(V);
-    NoteLegacyCompilerAssumption(Tok, AArgs.ProjectPath);
+    NoteLegacyCompilerAssumption(Tok, Project);
   end
   else if Explicit and not SameText(Tok, TARGET_COMPILER_AUTO) then { an unmappable "auto" stays silent: index --all resolves it per section }
   begin
