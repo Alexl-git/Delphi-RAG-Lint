@@ -1,6 +1,6 @@
 # Controls that overlap
 
-Since 2.10. Three rules of the category `visual`, all **OFF** and without an autofix. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
+Since 2.10. Three rules of the category `visual`, without an autofix. `dfm-label-overlap` is **ON** since 2.12, the two others are **OFF**. They read the form files; no form is opened. Switch them on with `--enable <id>` or in the
 configuration, or run them alone:
 
 ```text
@@ -62,7 +62,7 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 
 | Rule | Different findings | Forms | Judgement |
 |---|---|---|---|
-| `dfm-label-overlap` | 4 | 4 | all 4 right, too few to switch the rule on |
+| `dfm-label-overlap` | 22 | 11 | at least 18 of 22 right and worth a change (2.12); in 3 of the others code writes another text into the label at once |
 | `dfm-control-overlap` | 68 | 22 | about two of three are flaws; the others are meant (piano keys, a radio button on the edge of its panel) or cover an empty part of a panel |
 | `dfm-controls-same-place` | 102 | 39 | not a flaw by itself; most are controls that nobody can see any more |
 

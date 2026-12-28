@@ -1,7 +1,7 @@
 unit DRagLint.V300.VisualOverlap;
 
-{ dfm-label-overlap, dfm-control-overlap and dfm-controls-same-place (2.10, category visual, all OFF): two controls of one parent share a
-  place on the form.
+{ dfm-label-overlap, dfm-control-overlap and dfm-controls-same-place (2.10, category visual): two controls of one parent share a
+  place on the form. dfm-label-overlap is ON since 2.12, the two others are OFF.
 
   dfm-label-overlap: drawn pixels of a label or static text lie under another control or on the pixels of another text, 3 or more both
   ways. The empty line above and below the letters does not count, nor does a part of the text the label itself cuts.
@@ -1001,7 +1001,7 @@ end;
 class procedure TV300VisualOverlapRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_LABEL_OVERLAP, CATEGORY_VISUAL, HINT, 'The text of a label lies under another control or on another text, so the user cannot read ' +
-    'all of it; lint-all only', False));
+    'all of it; lint-all only'));
   var Option:= Default(TRuleParam);
   Option.Name:= OPTION_SMALLEST_OVERLAP;
   Option.ParamType:= 'int';

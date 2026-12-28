@@ -70,6 +70,14 @@ type
     [TestCase('AlignedLabelInPadding', 'lblInPadding|found|rows of its pixels are cut', '|')]
     [TestCase('AlignedLabelWithRoom', 'lblSmallMargins|none|', '|')]
     procedure Said(const pControl, pKind, pText: string);
+    /// <summary>dfm-label-overlap runs without being asked for; the rules about cut texts and about controls on one place wait for it.</summary>
+    /// <param name="pRule">The rule.</param>
+    /// <param name="pIsOn">Is it on by default?</param>
+    [TestCase('LabelOverlap', 'dfm-label-overlap,True')]
+    [TestCase('TextCut', 'dfm-text-cut,False')]
+    [TestCase('CaptionCut', 'dfm-caption-cut,False')]
+    [TestCase('SamePlace', 'dfm-controls-same-place,False')]
+    procedure Runs(const pRule: string; pIsOn: Boolean);
   end;
 
 implementation
@@ -78,6 +86,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.JSON,
+  System.RegularExpressions,
   System.SysUtils,
   DLT.Paths,
   DLT.Process,
@@ -300,6 +309,14 @@ begin
   Assert.AreEqual(pKind, Kind, Found + Possible);
   if pText <> '' then
     Assert.Contains(Found + Possible, pText);
+end;
+
+procedure TDLTV312DecidedTest.Runs(const pRule: string; pIsOn: Boolean);
+begin
+  var Answer:= TDLProcess.Run(TDLPaths.EngineExe, ['rules', '--json'], FWork).StdOut;
+  var Row:= TRegEx.Match(Answer, '"id":\s*"' + pRule + '"[^{}]*?"default_enabled":\s*(true|false)');
+  Assert.IsTrue(Row.Success, pRule + ' is not listed');
+  Assert.AreEqual(pIsOn, SameText(Row.Groups[1].Value, 'true'), pRule);
 end;
 
 initialization
