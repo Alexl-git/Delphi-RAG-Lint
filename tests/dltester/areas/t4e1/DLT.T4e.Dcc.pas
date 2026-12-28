@@ -17,12 +17,13 @@ interface
 
 uses
   System.SysUtils,
+  DLT.Compiler,
   DLT.Process,
   DLT.T2c4.Common;
 
 const
   /// <summary>The RAD Studio 37.0 environment script every runner calls.</summary>
-  T4E_RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'; // dl:ok hardcoded-absolute-path@e398 -- REVIEWED 2026-12-06 DTEST4E: the RAD Studio 37.0 install path every runner and build bat probes
+  T4E_RSVARS = STUDIO_RSVARS;
   /// <summary>Floor of the derived slot count: the lane-controller rule "max 3 builds at once" (2026-11-23 / 11-26 handoffs:
   /// 8-13 concurrent dcc64 at 100 % CPU starved the critical path). A CPU throttle, not a licence, RAM or file-lock limit.</summary>
   T4E_MAX_DCC = 3;
@@ -649,7 +650,7 @@ begin
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'dcu'));
   RemoveOldExe(TPath.Combine(pDir, 'bin\' + TPath.ChangeExtension(pDpr, '.exe')));
   var Bat: string:= TPath.Combine(pDir, 't4e_dcc.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /d "' + pDir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + pDir + '"'#13#10 +
     'dcc64 -Q -B -E"' + pDir + '\bin" -NU"' + pDir + '\dcu" ' + pSwitches + ' ' + pDpr + #13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   var Held: IT4eSlot:= Slot(False); // dl:ok write-only-local@138e -- REVIEWED 2026-12-06 DTEST4E: the reference IS the held gate slot; dropping it releases the slot
@@ -662,7 +663,7 @@ begin
   var Dir: string:= TPath.GetDirectoryName(pDproj);
   var BatDir: string:= TDLWorkDir.New('t4e_msbuild');
   var Bat: string:= TPath.Combine(BatDir, 't4e_msbuild.bat'); // the run's work folder, never the project folder: a leftover bat dirtied the working tree (TEST-CONV4)
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'cd /d "' + Dir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + Dir + '"'#13#10 +
     'msbuild /t:Build /p:Config=' + pConfig + ' /p:Platform=' + pPlatform + ' /v:normal "' + TPath.GetFileName(pDproj) + '"'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   try

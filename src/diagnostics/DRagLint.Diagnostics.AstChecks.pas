@@ -4114,7 +4114,11 @@ var
       Exit(TRegEx.IsMatch(NodeStr(Proc), Dated + ':\s*(?:TDateTime|TDate|TTime)\b', [roIgnoreCase])
         or (TRegEx.IsMatch(NodeStr(Proc), '\b' + TRegEx.Escape(Name) + '\s*:=\s*-1\b', [roIgnoreCase]) and not CalculatesName(Proc, Name)));
     end;
-    Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|Value|Number|Double|Float|Real|Currency)?$');
+    Result:= TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:Null|No|None|Empty|Invalid|Undefined|Unassigned)(?:Date|Time|DateTime|(?:Single|Double)?Value|Number|Double|Float|Real|Currency)?$')
+      { 2.11: so do infinity, the ends of the range and UNDEFINED_DATETIME: no rounding leads to them. NaN is not among them:
+        X = NaN is always False }
+      or TRegEx.IsMatch(Txt, '^-?\s*(?:[\w.]+\.)?(?:(?:Positive|Negative|Neg)?Infinity|(?:Max|Min)(?:Double|Single|Extended|DateTime))$', [roIgnoreCase])
+      or TRegEx.IsMatch(Txt, '^(?:\w+\.)?(?:NULL|NO|EMPTY|INVALID|UNDEFINED|UNASSIGNED)_(?:DATE|TIME|DATETIME|VALUE|NUMBER|DOUBLE|FLOAT)$');
   end;
 
   { 2.5 FPFIX25-1: a float = / <> whose exactness is the point, three shapes:
@@ -4128,6 +4132,8 @@ var
     (c) a file time stamp compared with the stamp stored for it (TFile.GetLastWriteTime[Utc], FileAge):
         an identity test on a value that was copied, never computed. }
   function FloatEqIsExactByDesign(const ABin, L, R: TTSNode): Boolean;
+  var
+    OwnName: string; { the routine that compares, without its class }
     function EnclosingProc(const N: TTSNode): TTSNode;
     begin
       Result:= N.Parent;
@@ -4197,12 +4203,69 @@ var
       Result:= MatchStr(Up.NodeType, ['if', 'ifElse']) and (TRegEx.IsMatch(NodeStr(Up), ACopy, [roIgnoreCase])
         or TRegEx.IsMatch(NodeStr(Up.ChildByField('then')), '^\s*(begin\s+)?exit\b', [roIgnoreCase]));
     end;
+    { 2.11: the last name of a path: LineSpacing of ASource.Info.LineSpacing, FScaleX and pScaleX as ScaleX }
+    function MemberName(const AExpr: TTSNode; AOwnField: Boolean): string;
+    begin
+      if not MatchStr(AExpr.NodeType, ['identifier', 'exprDot']) then Exit('');
+      Result:= Trim(NodeStr(AExpr));
+      Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
+      if AOwnField then Result:= TRegEx.Replace(Result, '^F_?(?=[A-Z])', '');
+    end;
+    { 2.11: one property of two objects (Target.LineSpacing = Source.LineSpacing, FScaleX = AInfo.ScaleX): "is it the same setting?"
+      asks about two stored copies. Places in a drawing (P1.X = P2.X, A.Radius = B.Radius) and totals are worked out, unless one is the new
+      value of a setter. A number that the routine also computes with (A.Net * A.Vat) is no setting either }
+    function IsOnePropertyOfTwo(const AProc: TTSNode): Boolean;
+    begin
+      var OneOfThem: string:= '(?<![\w.])(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|' + TRegEx.Escape(Trim(NodeStr(R))) + ')(?![\w.])';
+      if TRegEx.IsMatch(NodeStr(AProc.ChildByField('body')), OneOfThem + '\s*[-+*/]|[-+*/]\s*' + OneOfThem, [roIgnoreCase]) then Exit(False);
+      var OfL: string:= MemberName(L, L.NodeType = 'identifier');
+      if TRegEx.IsMatch(OfL, '^(?:[XYZ]|Center|Radius|Left|Top|Right|Bottom|Width|Height)$|Total|Sum|Average|Mean|Area|Length|Distance|Angle', [roIgnoreCase])
+        and not (StartsText('Value.', Trim(NodeStr(L))) or StartsText('Value.', Trim(NodeStr(R)))) then Exit(False);
+      Result:= (OfL <> '') and SameText(OfL, MemberName(R, R.NodeType = 'identifier')) and ((L.NodeType = 'exprDot') or (R.NodeType = 'exprDot'));
+    end;
+    { 2.11: both ends of one range: USL and LSL, AMax and AMin, HighLimit and LowLimit. They are the same number when the range was
+      entered with one value, and that range is what the routine leaves out }
+    function AreEndsOfOneRange: Boolean;
+    const
+      UPPER_ENDS: array[0..3] of string = ('max', 'upper', 'high', 'usl');
+      LOWER_ENDS: array[0..3] of string = ('min', 'lower', 'low', 'lsl');
+    begin
+      var OfL: string:= LowerCase(MemberName(L, False));
+      var OfR: string:= LowerCase(MemberName(R, False));
+      Result:= False;
+      if (OfL <> '') and (OfR <> '') then
+        for var K: Integer:= Low(UPPER_ENDS) to High(UPPER_ENDS) do
+          if (OfL.Contains(UPPER_ENDS[K]) and (OfL.Replace(UPPER_ENDS[K], LOWER_ENDS[K]) = OfR))
+            or (OfR.Contains(UPPER_ENDS[K]) and (OfR.Replace(UPPER_ENDS[K], LOWER_ENDS[K]) = OfL)) then Exit(True);
+    end;
+    { 2.11: CMax:= Max(R, Max(G, B)); .. if R = CMax asks which of the values it is: Max and Min hand one of them back unchanged }
+    function IsPickedFrom(const AProc, APicked, AFrom: TTSNode): Boolean;
+    begin
+      Result:= (APicked.NodeType = 'identifier') and MatchStr(AFrom.NodeType, ['identifier', 'exprDot'])
+        and TRegEx.IsMatch(NodeStr(AProc.ChildByField('body')), '(?<![\w.])' + TRegEx.Escape(Trim(NodeStr(APicked)))
+          + '\s*:=\s*(?:\w+\.)*(?:Max|Min)\s*\([^;]*(?<![\w.])' + TRegEx.Escape(Trim(NodeStr(AFrom))) + '(?![\w.])', [roIgnoreCase]);
+    end;
+    { 2.11: the change test of a setter that stores the value by another way: if LineSpacing = Value then Exit; .. and the one that
+      hands the new value to a routine: if A <> B then ChangeSpacing(B) }
+    function IsHandedOn(const AProc: TTSNode): Boolean;
+    begin
+      var Up: TTSNode:= ABin.Parent;
+      while MatchStr(Up.NodeType, ['exprBinary', 'exprParens']) do Up:= Up.Parent;
+      if not MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(False);
+      var Act: string:= NodeStr(Up.ChildByField('then'));
+      var ValueName: TRegEx:= TRegEx.Create('^[AP]?(?:New)?Value$', [roIgnoreCase]);
+      var IsNew: Boolean:= (IsParamOf(AProc, L) and ValueName.IsMatch(Trim(NodeStr(L)))) or (IsParamOf(AProc, R) and ValueName.IsMatch(Trim(NodeStr(R))));
+      if (ABin.ChildByField('operator').NodeType = 'kEq') then
+        Exit(IsNew and OwnName.StartsWith('Set', True) and TRegEx.IsMatch(Act, '^\s*(begin\s+)?exit\b(?!\s*\()', [roIgnoreCase]));
+      Result:= TRegEx.IsMatch(Act, '^\s*(?:begin\s+)?[\w.]*(?:Change|Set|Assign)\w*\s*\(\s*(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|'
+        + TRegEx.Escape(Trim(NodeStr(R))) + ')\s*\)', [roIgnoreCase]);
+    end;
   begin
     if IsStampCall(L) or IsStampCall(R) then Exit(True);
     var Proc: TTSNode:= EnclosingProc(ABin);
     if Proc.IsNull then Exit(False);
     { (a) Result:= A = B, parentheses allowed }
-    var OwnName: string:= Trim(NodeStr(Proc.ChildByField('header').ChildByField('name')));
+    OwnName:= Trim(NodeStr(Proc.ChildByField('header').ChildByField('name')));
     OwnName:= Copy(OwnName, LastDelimiter('.', OwnName) + 1, MaxInt);
     if IsResultOf(ABin, OwnName, False) and IsParamOf(Proc, L) and IsParamOf(Proc, R) then Exit(True);
     if TRegEx.IsMatch(OwnName, '(?i)equal|same|(^|_)n?eq($|_)') and IsResultOf(ABin, OwnName, True)
@@ -4218,6 +4281,9 @@ var
     var Lt: string:= TRegEx.Escape(Trim(NodeStr(L)));
     var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
     if (Lt = '') or (Rt = '') then Exit(False);
+    { (e) 2.11: two stored copies of one number, the ends of one range, or one of the values that Max was given }
+    if IsPickedFrom(Proc, L, R) or IsPickedFrom(Proc, R, L) then Exit(True);
+    if not IsCalculated(Proc) and (IsOnePropertyOfTwo(Proc) or AreEndsOfOneRange or IsHandedOn(Proc)) then Exit(True);
     { (d) 2.8: the change test of a setter -- `if FDate <> Value then FDate:= Value`: a copy compared with its source.
       2.9: `while X <> 1.0 do X:= X + 0.1; X:= 1.0` is no such test }
     var Copied: string:= '(?<![\w.])(' + Lt + '\s*:=\s*' + Rt + '|' + Rt + '\s*:=\s*' + Lt + ')\s*(;|\bend\b|\belse\b|$)';
@@ -6091,7 +6157,9 @@ var
           { 2.8: a field of a root interface says nothing about the class behind it }
           if (not MatchStr(Nm, ['iinterface', 'iunknown', 'idispatch'])) and ImplBy.TryGetValue(ResolveIntf(Nodes[I], Nm), Lst) then
             for var B: Integer in Lst do
-              if (B <> I) and not Targets.BinarySearch(B, At) then Targets.Insert(At, B); { a self-reference is not a cycle }
+              { a self-reference is not a cycle; 2.11: nor is one to the same class in another copy of the unit (a version folder) }
+              if (B <> I) and not (SameText(Nodes[B].Disp, Nodes[I].Disp) and SameText(Nodes[B].UnitDisp, Nodes[I].UnitDisp))
+                and not Targets.BinarySearch(B, At) then Targets.Insert(At, B);
         Adj[I]:= Targets.ToArray;
       end;
     finally
@@ -13076,6 +13144,21 @@ var
     Result:= (SameText(Callee, 'DeleteFile') or SameText(Callee, 'TFile.Delete')) and SourceIsTestUnit(Src);
   end;
 
+  { 2.11: ABranch runs only when the check AExists answered True: `if FileExists(F) then DeleteFile(F)`. A failed stat answers
+    False, so nothing is deleted; the harm this rule is about lies on the other way. }
+  function RunsOnlyWhenFound(const AIf, ACond, ABranch, AExists: TTSNode): Boolean;
+  begin
+    if ABranch.StartByte <> AIf.ChildByField('then').StartByte then Exit(False);
+    Result:= True;
+    var Up: TTSNode:= AExists;
+    while not Up.IsNull and (Up.StartByte >= ACond.StartByte) and (Up.EndByte <= ACond.EndByte) do
+    begin
+      { not Exists(F), Exists(F) = False; an or lets the branch run without the file }
+      if (Up.NodeType = 'exprUnary') or ((Up.NodeType = 'exprBinary') and (Up.ChildByField('operator').NodeType <> 'kAnd')) then Exit(False);
+      Up:= Up.Parent;
+    end;
+  end;
+
   procedure Emit(const AAt: TTSNode; const AMsg: string);
   var P: TTSPoint; F: TLintFinding;
   begin
@@ -13142,7 +13225,7 @@ var
             more here than a missed one. }
           if Branch.NodeType = 'block' then Continue;
           De:= FindCall(Branch, False);
-          if (not De.IsNull) and IsBenignGatedCall(N, De) then Break;
+          if (not De.IsNull) and (IsBenignGatedCall(N, De) or RunsOnlyWhenFound(N, Cond, Branch, Ex)) then Break;
           if not De.IsNull then
           begin
             Emit(De, Format('Destructive call %s is gated on %s -- a failed stat (a network blip, ' +

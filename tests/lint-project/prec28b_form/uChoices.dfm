@@ -15,8 +15,8 @@ object frmChoices: TfrmChoices
   object udCount: TUpDown
     Associate = edtCount
   end
-  object btnIdle: TButton
-    Caption = 'Idle'
+  object cbIdle: TComboBox
+    TabOrder = 3
   end
   object rbLate: TRadioButton
     Caption = 'Late'

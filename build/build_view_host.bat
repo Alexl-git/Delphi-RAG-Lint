@@ -32,7 +32,7 @@ echo OK: kept the prebuilt Win64 drag-lint-view.exe
 exit /b 0
 
 :build
-set RSVARS="C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+set RSVARS="%~dp0rsvars64.bat"
 call %RSVARS%
 if errorlevel 1 exit /b 1
 

@@ -32,6 +32,7 @@ uses
   FireDAC.Comp.DataSet,
   FireDAC.Comp.Client,
   DRagLint.Core.DirWalk in '..\..\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Sql.WideBind in '..\..\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.Schema in '..\..\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.TextBackup in '..\..\sql\DRagLint.FieldRepo.TextBackup.pas',
   DRagLint.FieldRepoEd.Grid in 'DRagLint.FieldRepoEd.Grid.pas',

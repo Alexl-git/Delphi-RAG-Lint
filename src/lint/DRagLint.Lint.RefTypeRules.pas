@@ -349,6 +349,7 @@ function RefTypeRefPrepares: Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Lint.OutArgument,
   DRagLint.Lint.InReach,
   System.Generics.Collections
@@ -2039,7 +2040,7 @@ begin
                     'LEFT JOIN symbols c ON c.id = m.parent_id ' +
                     'WHERE r.name_text = :n COLLATE NOCASE AND NOT COALESCE(c.name = :n COLLATE NOCASE ' +
                     'AND r.file_id = m.file_id AND r.start_line = m.impl_start_line, 0) LIMIT 1';
-  FQuery.ParamByName('n').AsString:= ALeaf;
+  BindText(FQuery.ParamByName('n'), ALeaf);
   FQuery.Open;
   try
     Result:= FQuery.Eof;

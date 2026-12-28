@@ -141,9 +141,7 @@ const
     'TRichEdit', 'TListView', 'TTreeView', 'TStringGrid', 'TDBGrid', 'TDBEdit', 'TDBMemo', 'TDBComboBox', 'TDBLookupComboBox', 'TDBListBox', 'TSpinEdit', 'TDBRichEdit');
   SURFACES: array[0..3] of string = ('TPanel', 'TGroupBox', 'TRadioGroup', 'TScrollBox');
   TEXTS_ON_IT: array[0..5] of string = ('TLabel', 'TDBText', 'TCheckBox', 'TRadioButton', 'TDBCheckBox', 'TGroupBox');
-  { drawn with a dark style: a colour of their own shows only without seClient, and the text then still comes from the style }
-  STYLED_BACK_ONLY: array[0..5] of string = ('TPanel', 'TTreeView', 'TListView', 'TStringGrid', 'TDrawGrid', 'TDBGrid');
-  STYLED_TEXTS: array[0..3] of string = ('TPanel', 'TCheckBox', 'TRadioButton', 'TDBCheckBox');
+  STYLED_TEXTS: array[0..5] of string = ('TLabel', 'TDBText', 'TPanel', 'TCheckBox', 'TRadioButton', 'TDBCheckBox');
   NAMED_TEXTS = 2;
   { of C:\ }
   ROOT_LENGTH = 3;
@@ -375,37 +373,34 @@ begin
   if (TextName = '') or SameText(pObj.Text('ParentColor'), 'True') or not ColourOf(BackName, Back) or not ColourOf(TextName, Text) or
     (ContrastRatio(Text, Back) < LEAST_CONTRAST) then
     Exit;
+  var Shown:= OwnColoursShown(pObj, False);
   { black, white and grey have a system colour that looks the same: dfm-colour-fixed names it }
-  if FixedColour(BackName) and SystemColour(TextName) and not CarriesBoth(Back) and (SystemColourFor(Back, False, True) = '') and IsOwn(pForm, pObj, COLOUR) then
+  var BackStays: Boolean:= (scBack in Shown) and FixedColour(BackName) and not CarriesBoth(Back) and (SystemColourFor(Back, False, True) = '');
+  if BackStays and SystemColour(TextName) and IsOwn(pForm, pObj, COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, COLOUR), Format('%s: the background stays %s, the text colour comes from Windows', [NameOf(pObj), BackName]));
     Exit(True);
   end;
-  if SystemColour(BackName) and FixedColour(TextName) and not ReadsOnBoth(Text) and (SystemColourFor(Text, True, True) = '') and IsOwn(pForm, pObj, FONT_COLOUR) then
+  var TextStays: Boolean:= (scText in Shown) and FixedColour(TextName) and not ReadsOnBoth(Text) and (SystemColourFor(Text, True, True) = '');
+  if TextStays and (SystemColour(BackName) or (scBack not in Shown)) and IsOwn(pForm, pObj, FONT_COLOUR) then
   begin
     pHit:= Hit(pObj, LineOf(pForm, pObj, FONT_COLOUR), Format('%s: the text stays %s, the background comes from Windows', [NameOf(pObj), TextName]));
     Result:= True;
   end;
 end;
 
-{ The same in a program with a VCL style. Drawn and looked at with a dark style: a label that is not transparent always shows its Color; a panel,
-  tree, list view and grid do without seClient; an edit, memo, list box and check box then take the text colour from Font too. System colours count as
-  well: the control asks Windows for them, not the style. }
+{ The same in a program with a VCL style: OwnColoursShown says which half the control shows. System colours count as well: the control asks
+  Windows for them, not the style. }
 class function TColourPairs.StyledHalf(const pForm: TVisualForm; const pObj: TVisualObject; out pHit: TColourHit): Boolean;
 begin
   Result:= False;
-  var IsLabel:= SameText(pObj.ClsName, 'TLabel');
-  if not (IsLabel or MatchText(pObj.ClsName, TEXT_FIELDS) or MatchText(pObj.ClsName, STYLED_TEXTS)) or PanelWithoutText(pObj) then
+  if not (MatchText(pObj.ClsName, TEXT_FIELDS) or MatchText(pObj.ClsName, STYLED_TEXTS)) or PanelWithoutText(pObj) then
     Exit;
-  var Elements:= pObj.Text(STYLE_ELEMENTS);
-  var ClientOn: Boolean:= not pObj.Has(STYLE_ELEMENTS) or ContainsText(Elements, 'seClient');
-  var FontOn: Boolean:= not pObj.Has(STYLE_ELEMENTS) or ContainsText(Elements, 'seFont');
-  var OwnBack: Boolean:= if IsLabel then SameText(pObj.Text('Transparent'), 'False') else not ClientOn;
-  var TakesBoth: Boolean:= OwnBack and not IsLabel and not MatchText(pObj.ClsName, STYLED_BACK_ONLY);
-  if TakesBoth or (OwnBack <> FontOn) then
+  var Shown:= OwnColoursShown(pObj, True);
+  if (Shown = []) or (Shown = [scBack, scText]) then
     Exit;
   var Value: TColor;
-  if OwnBack then
+  if scBack in Shown then
   begin
     var BackName:= pObj.Text(COLOUR);
     if not IsOwn(pForm, pObj, COLOUR) or not ColourOf(BackName, Value) or CarriesBoth(Value) or (ContrastRatio(clWhite, Value) >= LEAST_CONTRAST) then
@@ -439,7 +434,7 @@ begin
   begin
     if (Child.Shown <> vsShown) or not MatchText(Child.ClsName, TEXTS_ON_IT) or Child.Has(COLOUR) or not (Child.Has('Caption') or Child.Has('DataField')) then
       Continue;
-    var TextName:= TextColourOf(Child);
+    var TextName:= if scText in OwnColoursShown(Child, False) then TextColourOf(Child) else 'clWindowText';
     if not SystemColour(TextName) or not ColourOf(TextName, Text) or (ContrastRatio(Text, Back) < LEAST_CONTRAST) or Changed(pForm, Child) or LiesOnPicture(Child) then
       Continue;
     Inc(Count);
@@ -553,20 +548,19 @@ begin
   begin
     if (Obj.Shown <> vsShown) or not (MatchText(Obj.ClsName, TEXT_FIELDS) or MatchText(Obj.ClsName, TEXTS_ON_IT) or MatchText(Obj.ClsName, SURFACES)) then
       Continue;
-    var Elements:= Obj.Text(STYLE_ELEMENTS);
+    var Shown:= OwnColoursShown(Obj, True);
     for var Name in [COLOUR, FONT_COLOUR] do
     begin
-      var Element:= if Name = COLOUR then 'seClient' else 'seFont';
       var Value: TColor;
       { the Color of a label shows when it is not transparent, with or without a style }
       if (Name = COLOUR) and MatchText(Obj.ClsName, ['TLabel', 'TDBText']) then
         Continue;
-      if not IsOwn(pForm, Obj, Name) or (Obj.Has(STYLE_ELEMENTS) and not ContainsText(Elements, Element)) or not FixedColour(Obj.Text(Name), Value) or
+      if not IsOwn(pForm, Obj, Name) or ((if Name = COLOUR then scBack else scText) in Shown) or not FixedColour(Obj.Text(Name), Value) or
         IsGrey(Value) then
         Continue;
       if (Name = FONT_COLOUR) and PanelWithoutText(Obj) then
         Continue;
-      Result:= Result + [Hit(Obj, LineOf(pForm, Obj, Name), Format('%s.%s = %s (%s is in StyleElements)', [NameOf(Obj), Name, Obj.Text(Name), Element]))];
+      Result:= Result + [Hit(Obj, LineOf(pForm, Obj, Name), Format('%s.%s = %s', [NameOf(Obj), Name, Obj.Text(Name)]))];
       Break;
     end;
   end;

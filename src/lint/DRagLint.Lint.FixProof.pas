@@ -704,6 +704,9 @@ begin
   begin
     N:= NodeOfFinding(P, AFinding, 'assignment');
     Result:= if N.IsNull then P.Fail('no assignment starts here') else P.Storage(N.ChildByField('lhs'), Ty);
+    { FText:= Text: the value that was meant is missing, and without the statement nobody would see that }
+    if Result and not SameText(P.Txt(N.ChildByField('lhs')), P.Txt(N.ChildByField('rhs'))) then
+      Result:= P.Fail('the two sides are a property and its field: the value that was meant is missing');
     if Result and (P.UseOf(Ty) = tuRecordOperator) then Result:= P.Fail('its type is a record with class operators');
   end;
   AReason:= if Result then '' else P.Why;

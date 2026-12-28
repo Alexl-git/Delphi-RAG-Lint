@@ -103,12 +103,18 @@ begin
   Result:= False;
 end;
 
+{ Does the file give the outer size and not the inner one? }
+function StoresOuterSize(const pRoot: TVisualObject): Boolean;
+begin
+  Result:= pRoot.Has('Width') and pRoot.Has('Height') and pRoot.Bounds.Known and not pRoot.Has('ClientWidth') and not pRoot.Has('ClientHeight');
+end;
+
 class function TWindowSize.OfForm(const pForm: TVisualForm): TWindowSize;
 begin
   Result:= Default(TWindowSize);
   var Root:= pForm.Root;
-  if (pForm.RootKind <> rkForm) or Root.Incomplete or Root.Has('ClientWidth') or Root.Has('ClientHeight') or not Root.Has('Width') or not Root.Has('Height') or
-    not Root.Bounds.Known or SameText(Root.Text('WindowState'), 'wsMaximized') or (Root.Flag('AutoSize') = vaYes) then
+  var SetsItself: Boolean:= SameText(Root.Text('WindowState'), 'wsMaximized') or (Root.Flag('AutoSize') = vaYes);
+  if (pForm.RootKind <> rkForm) or Root.Incomplete or SetsItself or not StoresOuterSize(Root) then
     Exit;
   var Style:= if Root.Has('BorderStyle') then Root.Text('BorderStyle') else SIZING[0];
   var Menu: Boolean:= not SameText(Style, 'bsDialog') and HasMenuLine(pForm);
@@ -136,10 +142,7 @@ begin
   else
     Stored.Y:= 0;
   Result.DrawnStored:= (Stored.X > 0) and (Stored.Y > 0);
-  if Root.Has('AutoScroll') then
-    Result.AutoScroll:= Root.Flag('AutoScroll')
-  else
-    Result.AutoScroll:= vaNotKnown;
+  Result.AutoScroll:= if Root.Has('AutoScroll') then Root.Flag('AutoScroll') else vaNotKnown;
   { a range that is written brings scroll bars without AutoScroll }
   if (StrToIntDef(Root.Text('HorzScrollBar.Range'), 0) > Result.Inside.X) or (StrToIntDef(Root.Text('VertScrollBar.Range'), 0) > Result.Inside.Y) then
     Result.AutoScroll:= vaYes;

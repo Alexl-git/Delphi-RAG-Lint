@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Classes,
+  System.Math,
   System.RegularExpressions,
   Winapi.Windows,
   DLT.Process,
@@ -48,6 +49,10 @@ const
   HolderWaitMs = 30000;
   EnvDelay = 'DRAGLINT_TEST_RESOLVE_DELAY_MS';
   EnvTimeout = 'DRAGLINT_TEST_REINDEX_TIMEOUT_MS';
+  KillFirstMs = 20000;
+  KillFactor = 4;
+  HoldFactor = 3;
+  MsPerSec = 1000;
 
 type
   /// <summary>The scratch world of one run: work dir, the two engine copies, the cwd.</summary>
@@ -86,6 +91,13 @@ end;
 function Hits(const pText, pRx: string): Integer;
 begin
   Result:= TRegEx.Matches(pText, pRx).Count;
+end;
+
+/// <summary>Whether the timeout line names the wait that was set, one second less to nine more.</summary>
+function NamesWait(const pText: string; pSeconds: Integer): Boolean;
+begin
+  var M: TMatch:= TRegEx.Match(pText, 'did not finish within (\d+) s', [roIgnoreCase]);
+  Result:= M.Success and InRange(StrToIntDef(M.Groups[1].Value, 0), pSeconds - 1, pSeconds + 9);
 end;
 
 procedure TDLT4fs1AutocreateProjectDbTest.SetupFixture;
@@ -155,8 +167,11 @@ begin
       FRec.Add((if V = 'lsp' then 'K: lsp' else 'L: serve') + ' --project on a deployed engine -- nothing built', not TFile.Exists(Db(PS)), 'stderr=' + RS.StdErr.Trim);
     end;
     var PM: string:= NewProj(W, 'pm');
-    SetEnvironmentVariable(EnvDelay, '60000');
-    SetEnvironmentVariable(EnvTimeout, '20000'); { the kill must come after the schema is written: a debug engine needs 4.5 s of CPU for that }
+    { The kill must come after the schema is written. Arm A did the same work a moment ago, so its time says how long that takes on this machine now;
+      with a fixed 20 s a full machine killed the child in the middle of the schema, and N1 then judged another state of the file. }
+    var KillMs: Integer:= Max(KillFirstMs, KillFactor * Integer(RA.ElapsedMs));
+    SetEnvironmentVariable(EnvDelay, PChar(IntToStr(HoldFactor * KillMs)));
+    SetEnvironmentVariable(EnvTimeout, PChar(IntToStr(KillMs)));
     var RM: TDLProcResult;
     try
       RM:= Q(W, W.Deployed, ['query', '--name', 'FooMarker', '--project', PM + '\App.dpr']);
@@ -168,7 +183,7 @@ begin
     FRec.Add('M1: a timed-out build says the index is INCOMPLETE and how to finish it',
       TRegEx.IsMatch(RM.StdErr, 'INCOMPLETE.*drag-lint index --project', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
     FRec.Add('M2: the timeout line names the elapsed wait (~20 s), not the 600 s constant',
-      TRegEx.IsMatch(RM.StdErr, 'did not finish within (?:19|2\d) s', [roIgnoreCase]) and not TRegEx.IsMatch(RM.StdErr, 'within 600 s', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
+      NamesWait(RM.StdErr, KillMs div MsPerSec) and not TRegEx.IsMatch(RM.StdErr, 'within 600 s', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
     FRec.Add('O: the timed-out auto-create names its own verb, not rename:',
       TRegEx.IsMatch(RM.StdErr, 'auto-create: reindex failed', [roIgnoreCase]) and not TRegEx.IsMatch(RM.StdErr, 'rename: reindex failed', [roIgnoreCase]), 'stderr=' + RM.StdErr.Trim);
     var RN0: TDLProcResult:= Q(W, W.Deployed, ['query', '--name', 'FooMarker', '--project', PA + '\App.dpr']);

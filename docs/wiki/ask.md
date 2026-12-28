@@ -84,6 +84,12 @@ the others:
 ask-report: Save is ambiguous -- 2 symbols share that name: MyApp.Orders.TOrder.Save at MyApp.Orders.pas:21; MyApp.Stock.TItem.Save at MyApp.Stock.pas:14. Pass a fully qualified name.
 ```
 
+**Calls that run only sometimes (2.11).** `who-calls`, `what-it-calls` and `path` name the condition of a call that stands in
+an `if`, in a `case` arm or behind an early `Exit`: a `CONDITIONAL` line in the text answer (`... @UOrders.pas:74 -- only when
+FVerbose, and 1 more, at UOrders.pas:68`), the same words in the picture, and the list `Conditional` in `meta.json`. A routine called
+from several places is marked only when every call has a condition. `round-trip` goes further, see
+[Round-trip data-flow diagram](round-trip-data-flow).
+
 `--to` of the `path` question works the same way. In RAD Studio the Reports menu shows the candidates as a list and asks
 again about the one you pick. Overloads have one qualified name. `who-calls`, `what-it-calls` and `path` (`--target` and
 `--to`) refuse the bare name and list them; name one by its parameter types or by its declaration or implementation line:

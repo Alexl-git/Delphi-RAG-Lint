@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 874. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -12,6 +12,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`ambiguous-unit-reference`](Rule-Examples-bug-patterns-a-d#ambiguous-unit-reference) - Name declared by two used units: the last one in the uses list wins
 * [`anonymous-thread-not-started`](Rule-Examples-bug-patterns-a-d#anonymous-thread-not-started) - Anonymous thread is created but never started
 * [`argument-exception-unknown-parameter`](Rule-Examples-bug-patterns-a-d#argument-exception-unknown-parameter) - Argument exception names a parameter the routine does not have
+* [`arguments-in-swapped-order`](Rule-Examples-bug-patterns-a-d#arguments-in-swapped-order) - Two arguments of a call carry the names of each other's parameters: they stand in the wrong order; lint-all only
+* [`assign-misses-property`](Rule-Examples-bug-patterns-a-d#assign-misses-property) - Assign, AssignTo, CopyFrom or Clone copies most properties of the class and leaves out one; lint-all only
 * [`assign-override-unsafe-cast`](Rule-Examples-bug-patterns-a-d#assign-override-unsafe-cast) - Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of another class. Source as T is a checked cast and is not reported
 * [`assignment-narrows`](Rule-Examples-bug-patterns-a-d#assignment-narrows) - Wider integer assigned to a narrower integer variable
 * [`bad-bit-mask`](Rule-Examples-bug-patterns-a-d#bad-bit-mask) - Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong
@@ -45,6 +47,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`control-char`](Rule-Examples-bug-patterns-a-d#control-char) - Control character or invalid UTF-8 byte in the source text
 * [`control-flow-in-finally`](Rule-Examples-bug-patterns-a-d#control-flow-in-finally) - Exit/Break/Continue/Halt inside a finally block
 * [`copy-paste-assignment`](Rule-Examples-bug-patterns-a-d#copy-paste-assignment) - Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source's type (a record or class of the unit without ancestor) has no member of the left-hand name
+* [`count-never-negative`](Rule-Examples-bug-patterns-a-d#count-never-negative) - Count or Length compared so that the answer is always the same: it is never below 0
 * [`createprocess-readonly-commandline`](Rule-Examples-bug-patterns-a-d#createprocess-readonly-commandline) - CreateProcess with a read-only command line
 * [`createprocess-unquoted-path`](Rule-Examples-bug-patterns-a-d#createprocess-unquoted-path) - Program path in a CreateProcess / WinExec command line that holds a runtime value or a space and is not wrapped in double quotes (CWE-428)
 * [`criticalsection-not-released`](Rule-Examples-bug-patterns-a-d#criticalsection-not-released) - Critical section acquired without a matching Leave/Release/TMonitor.Exit in finally
@@ -100,6 +103,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`equals-without-nil-check`](Rule-Examples-bug-patterns-e-m#equals-without-nil-check) - Equals override reads its argument without a nil or class test
 * [`evaluation-order-dependence`](Rule-Examples-bug-patterns-e-m#evaluation-order-dependence) - One expression, argument list or array constructor in which a call changes something another part uses: Foo(Bump(I), I), \[Next, Next], S.Pop - S.Pop. Delphi promises no order for operands and arguments, so the value can change with the compiler (CWE-758). Only effects the index proves count; needs --db
 * [`event-call-without-assigned`](Rule-Examples-bug-patterns-e-m#event-call-without-assigned) - Event field called without an Assigned check
+* [`event-never-fired`](Rule-Examples-bug-patterns-e-m#event-never-fired) - An event of a class that no code calls: a handler can be assigned and never runs; lint-all only
 * [`except-handler-order`](Rule-Examples-bug-patterns-e-m#except-handler-order) - A later exception handler is shadowed by an earlier one
 * [`except-only-reraises`](Rule-Examples-bug-patterns-e-m#except-only-reraises) - try..except whose handlers only raise the exception again has no effect
 * [`exception-as-loop-control`](Rule-Examples-bug-patterns-e-m#exception-as-loop-control) - Inside a loop an exception is raised and caught again only to skip a value
@@ -112,6 +116,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`explicit-bitwise-not`](Rule-Examples-bug-patterns-e-m#explicit-bitwise-not) - not \<literal> is evaluated in the literal's own integer type (Integer / Cardinal / Int64), not in the type of the context -- write the type: not Byte($0F), not Cardinal($0F), or use a typed constant.
 * [`field-could-be-local`](Rule-Examples-bug-patterns-e-m#field-could-be-local) - Private field is used in one routine only and written before it is read: it could be a local variable
 * [`field-written-under-read-lock`](Rule-Examples-bug-patterns-e-m#field-written-under-read-lock) - A field of the class is written between BeginRead and EndRead of a read-write lock: the readers that share the lock race on it (CWE-362). Needs --db
+* [`file-read-locks-others`](Rule-Examples-bug-patterns-e-m#file-read-locks-others) - A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program has it open
 * [`filename-compare-case`](Rule-Examples-bug-patterns-e-m#filename-compare-case) - A file or path name is compared with = or \<>, which is case-sensitive although Windows file names are not (and the path form may differ by delimiter or relative parts). Compare with SameText (SameFileName where the unit is available) instead.
 * [`fillchar-args-swapped`](Rule-Examples-bug-patterns-e-m#fillchar-args-swapped) - FillChar / FillMemory arguments swapped: the byte count stands in the place of the fill value, so only as many bytes as the value says are filled, none for 0 (CWE-665). Write FillChar(Buf, SizeOf(Buf), 0).
 * [`first-char-address`](Rule-Examples-bug-patterns-e-m#first-char-address) - @S\[1] on a string fails for an empty string (range check error under {$R+}, garbage without). Use PChar(S) or Pointer(S) and guard the empty case.
@@ -136,6 +141,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`global-form-variable`](Rule-Examples-bug-patterns-e-m#global-form-variable) - Unit-level global variable of the form class type -- potential leak
 * [`global-formatsettings-modified`](Rule-Examples-bug-patterns-e-m#global-formatsettings-modified) - The process-wide FormatSettings (or one of the deprecated global format variables) is assigned: every thread and every later conversion sees the change. Keep a local TFormatSettings (TFormatSettings.Create / TFormatSettings.Invariant) and pass it to the conversion instead.
 * [`guid-on-generic-interface`](Rule-Examples-bug-patterns-e-m#guid-on-generic-interface) - Generic interface carries a GUID -- all instantiations share it, so Supports / QueryInterface cannot tell them apart; drop the GUID or put it on a non-generic base interface.
+* [`handle-tested-wrongly`](Rule-Examples-bug-patterns-e-m#handle-tested-wrongly) - The result of a handle function is tested against the wrong value: CreateFile fails with INVALID\_HANDLE\_VALUE and not with 0, CreateMutex with 0 and not with INVALID\_HANDLE\_VALUE
 * [`handler-type-never-raised`](Rule-Examples-bug-patterns-e-m#handler-type-never-raised) - Exception handler for a project type that nothing raises or builds
 * [`hides-ancestor-virtual`](Rule-Examples-bug-patterns-e-m#hides-ancestor-virtual) - Method has the same name as an ancestor virtual method but is neither override nor reintroduce -- the ancestor method is hidden; ancestors outside the project index are read from the platform library (1.68)
 * [`hides-rtl-name`](Rule-Examples-bug-patterns-e-m#hides-rtl-name) - Declaration named like a routine, type or constant of the System unit hides it
@@ -147,6 +153,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`index-before-bounds-check`](Rule-Examples-bug-patterns-e-m#index-before-bounds-check) - The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits left to right).
 * [`index-possibly-out-of-range`](Rule-Examples-bug-patterns-e-m#index-possibly-out-of-range) - Array index not proven within the array's range on both sides (proof-failure sweep, OFF from 2.4: enable for an audit) -- ERangeError is only the last resort
 * [`indexof-result-unchecked`](Rule-Examples-bug-patterns-e-m#indexof-result-unchecked) - IndexOf/Pos result used directly as an index -- it is -1 (0 for Pos) when the item is absent; store it and test it first.
+* [`indexof-skips-first`](Rule-Examples-bug-patterns-e-m#indexof-skips-first) - IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found
 * [`infinite-loop-no-exit`](Rule-Examples-bug-patterns-e-m#infinite-loop-no-exit) - Loop with a constant-true condition has no Exit/Break/raise -- it can never terminate
 * [`inherited-called-twice`](Rule-Examples-bug-patterns-e-m#inherited-called-twice) - The same inherited routine is called twice as a statement on one path of a method
 * [`inherited-form-handler-without-inherited`](Rule-Examples-bug-patterns-e-m#inherited-form-handler-without-inherited) - An inherited form re-declares an event handler of its ancestor form under the same name without calling inherited -- the ancestor's handler no longer runs
@@ -154,10 +161,13 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`inherited-without-ancestor`](Rule-Examples-bug-patterns-e-m#inherited-without-ancestor) - inherited in a method no ancestor declares
 * [`inherited-wrong-method`](Rule-Examples-bug-patterns-e-m#inherited-wrong-method) - Override calls inherited of a different method
 * [`inline-declaration-captured-by-anonymous`](Rule-Examples-bug-patterns-e-m#inline-declaration-captured-by-anonymous) - An inline var declared directly in a loop body and named inside a later anonymous method of that body that outlives the iteration (assigned, added to a collection, passed to a constructor, TThread.Queue / CreateAnonymousThread, TTask.Run or an \*Async routine): all closures share the one variable (verified on Delphi 13). A callback the callee runs at once is not reported
+* [`input-text-not-checked`](Rule-Examples-bug-patterns-e-m#input-text-not-checked) - StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only
 * [`integer-division-to-float`](Rule-Examples-bug-patterns-e-m#integer-division-to-float) - Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
 * [`interface-object-mixing-across-routines`](Rule-Examples-bug-patterns-e-m#interface-object-mixing-across-routines) - An instance of a reference-counted class (descends from TInterfacedObject) freed through an object reference while an interface reference still counts it, with the free or the interface reference in another routine (a callee stores it in an interface field, takes it as an interface parameter, or frees it): the later \_Release touches freed memory (CWE-416). Reads the 1.69 alias facts; needs --db
 * [`invalid-regex-literal`](Rule-Examples-bug-patterns-e-m#invalid-regex-literal) - Regular-expression literal does not compile -- the call will raise at run time
 * [`io-in-frequent-ui-event`](Rule-Examples-bug-patterns-e-m#io-in-frequent-ui-event) - A paint, typing, timer or row event of a form reaches a file, the database or the network: the window stands still each time; lint-all only
+* [`item-index-not-checked`](Rule-Examples-bug-patterns-e-m#item-index-not-checked) - Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
+* [`key-state-tested-wrongly`](Rule-Examples-bug-patterns-e-m#key-state-tested-wrongly) - GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
 * [`large-magic-number`](Rule-Examples-bug-patterns-e-m#large-magic-number) - Integer literal -- consider naming the constant
 * [`length-zero-compare`](Rule-Examples-bug-patterns-e-m#length-zero-compare) - Length(s) compared to 0 -- use s = '' / s \<> ''
 * [`local-time-as-instant`](Rule-Examples-bug-patterns-e-m#local-time-as-instant) - The local clock (Now) used as a point in time: stored in a dataset, parameter or ini file, sent in JSON, written as UTC by DateToISO8601 / DateTimeToUnix, or used for an elapsed time or a deadline across methods -- one local hour repeats when daylight saving ends. Needs --db. Use a UTC clock, or TStopwatch for a duration; the config key accepted\_time\_source names the time functions the project accepts
@@ -189,6 +199,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`missing-inherited-ctor`](Rule-Examples-bug-patterns-e-m#missing-inherited-ctor) - Constructor without an inherited call
 * [`missing-inherited-dtor`](Rule-Examples-bug-patterns-e-m#missing-inherited-dtor) - Destructor without an inherited call
 * [`mixed-and-or-without-brackets`](Rule-Examples-bug-patterns-e-m#mixed-and-or-without-brackets) - and and or in one condition without brackets around the and: A or B and C means A or (B and C)
+* [`modal-form-not-freed`](Rule-Examples-bug-patterns-e-m#modal-form-not-freed) - A dialog is created with an owner, shown and not freed: every call leaves one more in memory; lint-all only
+* [`modal-result-ignored`](Rule-Examples-bug-patterns-e-m#modal-result-ignored) - A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only
 * [`modal-window-in-synchronize`](Rule-Examples-bug-patterns-e-m#modal-window-in-synchronize) - Code given to TThread.Synchronize or TThread.Queue opens a window that waits for the user, directly or through calls: other waiting calls and their threads stand still; lint-all only
 * [`money-as-float`](Rule-Examples-bug-patterns-e-m#money-as-float) - Money amount held as floating point
 * [`multiple-loop-jumps`](Rule-Examples-bug-patterns-e-m#multiple-loop-jumps) - A loop with more than one Break or Continue (Sonar S135)
@@ -240,6 +252,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`record-key-compared-as-bytes`](Rule-Examples-bug-patterns-n-r#record-key-compared-as-bytes) - Dictionary with a record key and no comparer: strings and alignment holes are compared as bytes
 * [`recursive-delete-of-root-folder`](Rule-Examples-bug-patterns-n-r#recursive-delete-of-root-folder) - TDirectory.Delete(.., True) or DelTree on a shared root folder itself: the temp, home or documents folder, the current folder, the folder of the program, a drive root or a Windows folder (CWE-73). Reported only when the argument is such a folder, directly or through a local variable assigned once
 * [`regex-class-suspicious-range`](Rule-Examples-bug-patterns-n-r#regex-class-suspicious-range) - Regular-expression character-class range spans characters of different kinds (\[A-z], \[a-Z], \[+-.]) -- it silently matches punctuation too
+* [`registry-read-needs-admin`](Rule-Examples-bug-patterns-n-r#registry-read-needs-admin) - A key of HKEY\_LOCAL\_MACHINE or HKEY\_CLASSES\_ROOT is opened for writing and only read: without administrator rights OpenKey fails
 * [`repeated-else-if-condition`](Rule-Examples-bug-patterns-n-r#repeated-else-if-condition) - The same condition repeats in an if/else-if chain -- the later branch is unreachable
 * [`repeated-word`](Rule-Examples-bug-patterns-n-r#repeated-word) - A small word written twice in a row in a comment or a text: the the
 * [`replace-without-effect`](Rule-Examples-bug-patterns-n-r#replace-without-effect) - Replacement with an empty pattern, or of a text by itself: the result is the input
@@ -378,6 +391,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`boolean-comparison-true`](Rule-Examples-dead-code#boolean-comparison-true) - Redundant comparison with boolean literal (use the expression directly)
 * [`boolean-result-returned-directly`](Rule-Examples-dead-code#boolean-result-returned-directly) - Redundant if/else assigning True/False to Result. Write 'Result := \<cond>' (or 'Result := not \<cond>') directly.
 * [`case-same-branches`](Rule-Examples-dead-code#case-same-branches) - Case branches have identical bodies -- merge the labels or the branches are a copy-paste error
+* [`command-does-nothing`](Rule-Examples-dead-code#command-does-nothing) - Button or menu item without a click event, Action, ModalResult or use in code: the user clicks and nothing happens
 * [`commented-out-code`](Rule-Examples-dead-code#commented-out-code) - Comment appears to be commented-out code (assignment, call, if or for); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported
 * [`dfm-component-unused`](Rule-Examples-dead-code#dfm-component-unused) - Non-visual form-file component that no form-file property links, that binds no event, that no code names and that no string looks up (FindComponent); lint-all only
 * [`function-result-ignored`](Rule-Examples-dead-code#function-result-ignored) - Result of a same-unit function call is discarded
@@ -395,7 +409,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`redundant-not-not`](Rule-Examples-dead-code#redundant-not-not) - Double negation 'not not X' -- simplify to X.
 * [`redundant-parentheses`](Rule-Examples-dead-code#redundant-parentheses) - Redundant parentheses around a single term or nested parens
 * [`referenced-never-set`](Rule-Examples-dead-code#referenced-never-set) - Private field is read but never assigned
-* [`unconnected-control`](Rule-Examples-dead-code#unconnected-control) - Control with a default event that has no event, no Action, no binding and no code reference
+* [`unconnected-control`](Rule-Examples-dead-code#unconnected-control) - Input control that has no event, no Action, no binding and no code reference
 * [`unneeded-forward-declaration`](Rule-Examples-dead-code#unneeded-forward-declaration) - Forward declaration that is not needed
 * [`unused-label`](Rule-Examples-dead-code#unused-label) - A label declared in a `label` section that no goto of the unit jumps to
 * [`unused-local`](Rule-Examples-dead-code#unused-local) - Local variable is never used
@@ -452,6 +466,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 ## firedac
 
 * [`calc-field-read-before-calculated`](Rule-Examples-firedac#calc-field-read-before-calculated) - The OnCalcFields handler of a dataset reads a calculated field (FieldKind = fkCalculated in the .dfm) before it assigns it: the dataset cleared it, so the read sees Null
+* [`dataset-field-unknown`](Rule-Examples-firedac#dataset-field-unknown) - FieldByName asks for a field that is not among the fields the form file gives the dataset; lint-all only
 * [`dataset-open-without-close`](Rule-Examples-firedac#dataset-open-without-close) - Dataset opened without a matching Close in finally
 * [`field-by-name-in-loop`](Rule-Examples-firedac#field-by-name-in-loop) - FieldByName called inside a loop -- cache the field
 * [`firedac-open-execsql-mismatch`](Rule-Examples-firedac#firedac-open-execsql-mismatch) - Open vs ExecSQL does not match the SQL kind
@@ -728,6 +743,8 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 * [`mismatched-alloc-free`](Rule-Examples-resource-lifetime#mismatched-alloc-free) - Memory released by a call from a different family than the one that allocated it (GetMem/Dispose, New/FreeMem, ...) -- heap corruption
 * [`new-object-read-and-dropped`](Rule-Examples-resource-lifetime#new-object-read-and-dropped) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](Rule-Examples-resource-lifetime#ota-notifier-not-removed) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
+* [`process-handles-not-closed`](Rule-Examples-resource-lifetime#process-handles-not-closed) - CreateProcess returns a process and a thread handle, and the routine does not close both
+* [`property-replaces-owned-object`](Rule-Examples-resource-lifetime#property-replaces-owned-object) - A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
 * [`raw-memory-leak`](Rule-Examples-resource-lifetime#raw-memory-leak) - GetMem or New without release
 * [`redundant-assigned-free`](Rule-Examples-resource-lifetime#redundant-assigned-free) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](Rule-Examples-resource-lifetime#stream-buffer-after-free) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent
@@ -876,24 +893,64 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 817. A 
 
 ## visual
 
+* [`ampersand-in-caption`](Rule-Examples-visual#ampersand-in-caption) - A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only
 * [`colour-fixed-in-code`](Rule-Examples-visual#colour-fixed-in-code) - Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+* [`date-order-fixed-on-screen`](Rule-Examples-visual#date-order-fixed-on-screen) - The screen shows day and month in a fixed order, whatever the country setting says; lint-all only
+* [`devexpress-with-vcl-style`](Rule-Examples-visual#devexpress-with-vcl-style) - A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 * [`dfm-accelerator-twice`](Rule-Examples-visual#dfm-accelerator-twice) - Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
+* [`dfm-access-key-missing`](Rule-Examples-visual#dfm-access-key-missing) - Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
+* [`dfm-button-heights`](Rule-Examples-visual#dfm-button-heights) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
+* [`dfm-button-order`](Rule-Examples-visual#dfm-button-order) - The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
+* [`dfm-button-wrong-result`](Rule-Examples-visual#dfm-button-wrong-result) - A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
 * [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than the column; lint-all only
 * [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 * [`dfm-colour-half-pair`](Rule-Examples-visual#dfm-colour-half-pair) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 * [`dfm-colour-ignored-by-style`](Rule-Examples-visual#dfm-colour-ignored-by-style) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
 * [`dfm-colour-pair-mixed`](Rule-Examples-visual#dfm-colour-pair-mixed) - A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
+* [`dfm-command-no-ellipsis`](Rule-Examples-visual#dfm-command-no-ellipsis) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
+* [`dfm-command-text-twice`](Rule-Examples-visual#dfm-command-text-twice) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
+* [`dfm-control-never-on`](Rule-Examples-visual#dfm-control-never-on) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
 * [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
+* [`dfm-default-caption`](Rule-Examples-visual#dfm-default-caption) - The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
+* [`dfm-default-twice`](Rule-Examples-visual#dfm-default-twice) - Two buttons of a form have Default = True: Enter presses only one of them; lint-all only
+* [`dfm-destructive-default`](Rule-Examples-visual#dfm-destructive-default) - A button that deletes, discards or overwrites has Default = True, so Enter does it; lint-all only
+* [`dfm-dialog-no-default`](Rule-Examples-visual#dfm-dialog-no-default) - Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
+* [`dfm-dialog-no-escape`](Rule-Examples-visual#dfm-dialog-no-escape) - Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
+* [`dfm-dialog-position`](Rule-Examples-visual#dfm-dialog-position) - A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
 * [`dfm-duplicate-tab-order`](Rule-Examples-visual#dfm-duplicate-tab-order) - Two sibling controls of a form file store the same TabOrder -- the Tab key visits them in an arbitrary order
+* [`dfm-ellipsis-dots`](Rule-Examples-visual#dfm-ellipsis-dots) - A caption ends in two or four dots instead of an ellipsis; lint-all only
+* [`dfm-font-too-small`](Rule-Examples-visual#dfm-font-too-small) - The text of a control is smaller than 8 points; lint-all only
+* [`dfm-form-not-scaled`](Rule-Examples-visual#dfm-form-not-scaled) - One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only
+* [`dfm-form-off-screen`](Rule-Examples-visual#dfm-form-off-screen) - A form with Position = poDesigned was saved at a place outside the screen; lint-all only
+* [`dfm-hint-too-long`](Rule-Examples-visual#dfm-hint-too-long) - A hint has more than 25 words; lint-all only
+* [`dfm-icon-button-no-hint`](Rule-Examples-visual#dfm-icon-button-no-hint) - A button shows a picture without a caption and has no hint; lint-all only
+* [`dfm-input-no-label`](Rule-Examples-visual#dfm-input-no-label) - An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 * [`dfm-label-overlap`](Rule-Examples-visual#dfm-label-overlap) - The text of a label lies under another control or on another text, so the user cannot read all of it; lint-all only
 * [`dfm-mixed-fonts`](Rule-Examples-visual#dfm-mixed-fonts) - The texts of a form use several font faces, or more than three sizes: one finding per form; lint-all only
+* [`dfm-radio-count`](Rule-Examples-visual#dfm-radio-count) - A single radio button, or more than seven in one group; lint-all only
+* [`dfm-radio-none-selected`](Rule-Examples-visual#dfm-radio-none-selected) - A radio group opens without a selected option, and no code selects one; lint-all only
+* [`dfm-resize-leaves-empty`](Rule-Examples-visual#dfm-resize-leaves-empty) - The window can be made larger, but its grid, list or memo keeps its size; lint-all only
+* [`dfm-shortcut-alt-letter`](Rule-Examples-visual#dfm-shortcut-alt-letter) - A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
+* [`dfm-shortcut-ctrl-alt`](Rule-Examples-visual#dfm-shortcut-ctrl-alt) - A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
+* [`dfm-shortcut-known-key`](Rule-Examples-visual#dfm-shortcut-known-key) - A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
 * [`dfm-skin-differs`](Rule-Examples-visual#dfm-skin-differs) - A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
+* [`dfm-submenu-ellipsis`](Rule-Examples-visual#dfm-submenu-ellipsis) - A menu item that opens a submenu ends in dots, which promise a dialog; lint-all only
 * [`dfm-tab-order-not-visual`](Rule-Examples-visual#dfm-tab-order-not-visual) - The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
+* [`dfm-tabs-single`](Rule-Examples-visual#dfm-tabs-single) - A page control has a single tab, and no code adds another; lint-all only
+* [`dfm-tabstop-off`](Rule-Examples-visual#dfm-tabstop-off) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
+* [`dfm-target-too-small`](Rule-Examples-visual#dfm-target-too-small) - A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
 * [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
+* [`dfm-window-too-big`](Rule-Examples-visual#dfm-window-too-big) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing
+* [`message-box-in-loop`](Rule-Examples-visual#message-box-in-loop) - A message box in a loop: the user has to close one per pass; lint-all only
+* [`msg-destructive-default`](Rule-Examples-visual#msg-destructive-default) - A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
+* [`msg-icon`](Rule-Examples-visual#msg-icon) - The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
+* [`msg-ok-cancel-question`](Rule-Examples-visual#msg-ok-cancel-question) - A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
+* [`msg-question-buttons`](Rule-Examples-visual#msg-question-buttons) - The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
+* [`msg-wording`](Rule-Examples-visual#msg-wording) - A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
 * [`paint-colour-half-pair`](Rule-Examples-visual#paint-colour-half-pair) - An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
 * [`paint-colour-not-styled`](Rule-Examples-visual#paint-colour-not-styled) - A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
 

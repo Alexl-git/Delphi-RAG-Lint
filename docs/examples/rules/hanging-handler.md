@@ -1,7 +1,6 @@
 ---
 rule: hanging-handler
 scope: project
-also: unconnected-control
 ---
 
 # hanging-handler

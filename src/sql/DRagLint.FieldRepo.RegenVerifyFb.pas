@@ -113,6 +113,7 @@ function RunRegenVerify(const pPlanDir, pSourceConnection, pTargetConnection: st
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.IOUtils,
   System.Hash,
@@ -267,7 +268,7 @@ var
 begin
   VQuery := NewQuery(pTransaction, SQL_EXISTS);
   try
-    VQuery.ParamByName('N').AsString := pTable;
+    BindText(VQuery.ParamByName('N'), pTable);
     VQuery.Open;
     Result := VQuery.Fields[0].AsInteger > 0;
     VQuery.Close;

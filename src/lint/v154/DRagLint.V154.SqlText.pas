@@ -1085,6 +1085,7 @@ function LiteralText(const ALiteral: string; out AText: string): Boolean;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.IOUtils
   , System.StrUtils
   , System.Math
@@ -1555,7 +1556,7 @@ begin
   if FAnswers.TryGetValue('table|' + AName, Answer) then Exit(Answer = '1');
   Query:= NewQuery('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n') as TFDQuery;
   try
-    Query.ParamByName('n').AsString:= AName;
+    BindText(Query.ParamByName('n'), AName);
     Query.Open;
     Result:= Query.Fields[0].AsInteger > 0;
   finally
@@ -2596,7 +2597,7 @@ begin
     Query.Close;
     Query.SQL.Text:= 'SELECT COUNT(*) FROM dfm_objects o JOIN dfm_properties p ON p.file_id = o.file_id AND p.object_ordinal = o.ordinal ' +
       'WHERE o.name = :n COLLATE NOCASE AND o.obj_kind = ''inherited'' AND p.name IN (''SQL.Strings'', ''CommandText.Strings'', ''CommandText'')';
-    Query.ParamByName('n').AsString:= AData.Dfm.Name;
+    BindText(Query.ParamByName('n'), AData.Dfm.Name);
     Query.Open;
     if Query.Fields[0].AsInteger > 0 then Result:= REASON_DESCENDANT;
   finally

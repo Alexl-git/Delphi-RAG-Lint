@@ -54,6 +54,7 @@ function RunRepoLookupVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.CmdArgs, System.SysUtils,
   System.IOUtils,
   System.JSON,
@@ -198,7 +199,7 @@ begin
       if VTable = '' then
         Continue;
       VQuery.Close;
-      VQuery.ParamByName('T').AsString := VTable;
+      BindText(VQuery.ParamByName('T'), VTable);
       VQuery.Open;  // dl:ok query-in-loop@8761 -- one parameterised query re-opened per dataset of ONE form (a handful); the rows per dataset are what the loop resolves, a set read would need the table of every dataset first
       while not VQuery.Eof do
       begin

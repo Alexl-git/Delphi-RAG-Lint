@@ -1,0 +1,94 @@
+{
+  "id": "form-colours",
+  "title": "form-colours",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.11.0",
+  "summary": "Turns fixed colours that are the colour of Windows for their role into its name, in forms and code, with a preview and an undo",
+  "intro": "Use this after dfm-colour-fixed has reported white, black or light grey on your forms. form-colours changes only values that are exactly the colour of Windows today, so nothing looks different with the standard theme, and a high-contrast theme changes text and background together. It looks at every text with the background behind it, also in forms that inherit. What it leaves is listed with the reason: a colour with a meaning, a real colour, DevExpress, a VCL style, code.",
+  "help": {
+    "what": "`drag-lint form-colours --project <x.dproj>` shows which fixed colours of the forms become `clWindow`, `clWindowText` or `clBtnFace`. `--code` looks at statements such as `Edit1.Color:= clWhite` too. With `--apply` it writes them: all files or none, with a backup beside each. `--undo` gives the files their old bytes again.",
+    "when": "Use it when `dfm-colour-fixed` or `colour-fixed-in-code` has reported a form, for example before you test a program with a high-contrast theme.",
+    "example": "```text\ndrag-lint form-colours --project App.dproj --all\ndrag-lint form-colours --project App.dproj --code --apply\ndrag-lint form-colours --project App.dproj --undo\n```\n\nThe first command lists the changes and every colour that stays with its reason, and writes nothing. The second one writes forms and units, the third one takes it back.",
+    "flags": "`--form <x.dfm>` looks at one form. `--code` includes the units. `--all` lists what stays. `--apply` writes, `--undo` takes the last run back. `--json` or `--preview-json` choose another format."
+  },
+  "wikiPage": "form-colours",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "form-colours",
+      "usage": "drag-lint form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]",
+      "flags": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "summary": "the project whose forms are looked at; its index must exist."
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "summary": "the index itself, instead of --project."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite>",
+          "summary": "the index of the component libraries, or none; without it the one of the settings is used."
+        },
+        {
+          "name": "--form",
+          "arg": "<x.dfm[;y.dfm]>",
+          "summary": "only these forms, by path or by file name, with a semicolon between them."
+        },
+        {
+          "name": "--code",
+          "summary": "look at statements in the units of the forms too; a form and its code change together."
+        },
+        {
+          "name": "--all",
+          "summary": "list every fixed colour that stays, with its reason."
+        },
+        {
+          "name": "--apply",
+          "summary": "write the change; without it the command is a preview and touches nothing."
+        },
+        {
+          "name": "--undo",
+          "summary": "give the files of the last --apply their old bytes; refused when one was changed since."
+        },
+        {
+          "name": "--json",
+          "summary": "print the plan as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--preview-json",
+          "summary": "print the changed lines as a refactor-preview/1 document."
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "summary": "write to a file instead of stdout."
+        }
+      ],
+      "helpOrder": 143,
+      "help": ["  drag-lint form-colours       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]", "                               turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given", "                               Nothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.", "                               A text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.", "                               Stays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.", "                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).", "                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I replace clWhite and clBlack by colours of Windows?",
+      "command": "drag-lint form-colours --project <App.dproj>   (a preview; add --apply to write)"
+    },
+    {
+      "ask": "Why does a fixed colour stay?",
+      "command": "drag-lint form-colours --project <App.dproj> --all   (every colour that stays has its reason)"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.10.0",
+    "surfaceHash": "907d019981311c7706049efc867b314e6b8bfb6e59f60c46fd123d1c3abb2fd5"
+  }
+}

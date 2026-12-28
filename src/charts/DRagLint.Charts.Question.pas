@@ -377,6 +377,9 @@ type
     /// <summary>Why the chart could not be drawn, '' when it was; a text question only. The text is still
     /// delivered, with a line saying the chart is missing.</summary>
     ChartError  : string;
+    /// <summary>One line per drawn call that runs only under a condition: place, name, "only when ..."; the text answer lists them below
+    /// the chart.</summary>
+    Conditions  : TArray<string>;
     /// <summary>The emitter's AnchorPaths: leaf -> the ONE full path the indexes hold; a text question only.
     /// An anchor whose leaf is absent stays plain text on the shell page.</summary>
     AnchorPaths : TArray<TAnchorPath>;

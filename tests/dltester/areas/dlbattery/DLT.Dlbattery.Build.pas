@@ -26,6 +26,11 @@ type
     [Test] procedure FailedBuildRaises;
     /// <summary>No test unit names build_dl_console.bat or build_view_host.bat in a string, except the one that reads its text: DLT.T4e.BuiltExes takes them from DLB.Programs. Control: the scan sees a planted one.</summary>
     [Test] procedure OnlyTheSharedHelperBuildsTheConsole;
+    /// <summary>A batch that starts with StudioCall finds the compiler of bin64 first and tells msbuild the same. Control: rsvars.bat alone finds the
+    /// one of bin first.</summary>
+    [Test] procedure StudioCall_TakesTheCompilerOfBin64;
+    /// <summary>No batch file of ours calls rsvars.bat itself: build\rsvars64.bat does it and puts bin64 first. Control: the scan finds that file.</summary>
+    [Test] procedure OnlyRsvars64CallsRsvars;
   end;
 
 implementation
@@ -37,7 +42,9 @@ uses
   System.SyncObjs,
   System.RegularExpressions,
   DLB.Build,
+  DLT.Compiler,
   DLT.Paths,
+  DLT.Process,
   DLT.T4e.BuiltExes,
   DLT.Temp;
 
@@ -158,6 +165,34 @@ begin
     on E: EFileNotFoundException do Said:= E.Message;
   end;
   Assert.IsTrue(Said.Contains('missing') and Said.Contains('E2003 at line 7'), Said);
+end;
+
+procedure TDLTDlbatteryBuildTest.StudioCall_TakesTheCompilerOfBin64;
+const
+  ASK = #13#10'for /f "delims=" %%P in (''where dcc64.exe'') do (echo %%P/%DCC_PreferredToolArchitecture%& exit /b 0)'#13#10;
+var
+  Dir: string;
+
+  function FirstCompiler(const pCall: string): string;
+  begin
+    TFile.WriteAllText(TPath.Combine(Dir, 'ask.bat'), '@echo off'#13#10'set DCC_PreferredToolArchitecture='#13#10 + pCall + ASK, TEncoding.ASCII);
+    Result := Trim(TDLProcess.Run('cmd.exe', ['/c', TPath.Combine(Dir, 'ask.bat')], Dir, MSecsPerSec * SecsPerMin).StdOut);
+  end;
+
+begin
+  Dir := TDLTemp.NewTestDir('Dlbattery', 'studiocall');
+  Assert.EndsWith('\37.0\bin\dcc64.exe/', FirstCompiler('call "' + STUDIO_RSVARS + '"'), 'control: rsvars.bat alone');
+  Assert.EndsWith('\37.0\bin64\dcc64.exe/x64', FirstCompiler(StudioCall), 'StudioCall');
+end;
+
+procedure TDLTDlbatteryBuildTest.OnlyRsvars64CallsRsvars;
+begin
+  var Found: TArray<string> := [];
+  for var Folder: string in ['build', 'src', 'tests', 'tools'] do
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.bat', TSearchOption.soAllDirectories) do
+      if not F.ToLower.Contains('\fixtures\') and not F.ToLower.Contains('\win64\') and TFile.ReadAllText(F, TEncoding.ANSI).ToLower.Contains('\bin\rsvars.bat') then
+        Found := Found + [F.Substring(Length(TDLPaths.Repo('')))];
+  Assert.AreEqual('build\rsvars64.bat', string.Join(' ', Found).TrimLeft(['\']), 'a batch file calls rsvars.bat itself and so starts the 32-bit compiler; call build\rsvars64.bat');
 end;
 
 procedure TDLTDlbatteryBuildTest.OnlyTheSharedHelperBuildsTheConsole;

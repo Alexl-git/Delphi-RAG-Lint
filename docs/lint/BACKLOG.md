@@ -4468,13 +4468,13 @@ Priority order: 1 -> 2 -> 3 -> 4 -> 5 -> 6.
 **Status: IMPLEMENTED.** User-level hook fires for all ORM3 sub-repos.
 
 **Files delivered:**
-- `C:\Users\alexanderl\mercurial.ini` -- added `[hooks] post-commit.orm3reindex = python:...`
-- `C:\Users\alexanderl\hg-hooks\orm3_reindex.py` -- Python hook; checks `repo.root` contains
+- `%USERPROFILE%\mercurial.ini` -- added `[hooks] post-commit.orm3reindex = python:...`
+- `%USERPROFILE%\hg-hooks\orm3_reindex.py` -- Python hook; checks `repo.root` contains
   `ORM3`; spawns `drag-lint index C:\Projects\DB\ORM3 --db C:\Projects\DB\ORM3\drag-lint.sqlite`
-  as a background process (CREATE_NO_WINDOW); logs to `C:\Users\alexanderl\hg-hooks\orm3_reindex.log`.
+  as a background process (CREATE_NO_WINDOW); logs to `%USERPROFILE%\hg-hooks\orm3_reindex.log`.
 
 **Verify:** commit any .pas in CLIENT/COMMON/SERVER/PACKAGE/tools, then:
-  `Get-Content C:\Users\alexanderl\hg-hooks\orm3_reindex.log`
+  `Get-Content %USERPROFILE%\hg-hooks\orm3_reindex.log`
 
 ### 6.2 GridLayout: "popup on grid" note in forms-csv
 

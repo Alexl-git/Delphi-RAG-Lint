@@ -46,6 +46,7 @@ type
     [TestCase('Report', 'font-report')]
     [TestCase('Replace', 'font-replace')]
     [TestCase('LintAll', 'lint-all')]
+    [TestCase('Colours', 'form-colours')]
     procedure GapsAreNamed(const pVerb: string);
     /// <summary>The control of the test above: with sound forms only nothing is named and the exit code is 0.</summary>
     [Test]
@@ -54,14 +55,18 @@ type
     [TestCase('Report', 'font-report')]
     [TestCase('Replace', 'font-replace')]
     [TestCase('LintAll', 'lint-all')]
+    [TestCase('Colours', 'form-colours')]
     procedure SoundFormsNameNothing(const pVerb: string);
     /// <summary>Who asks for one form hears about that form only.</summary>
     [Test]
     [TestCase('Check', 'form-check')]
     [TestCase('Realign', 'form-realign')]
+    [TestCase('Colours', 'form-colours')]
     procedure OnlyTheFormAskedFor(const pVerb: string);
     /// <summary>Nothing is written into a form that was read in part or that Delphi cannot load; the others are written.</summary>
     [Test] procedure RealignWritesOnlyWholeForms;
+    /// <summary>The same for form-colours: one form that stays does not stop the others.</summary>
+    [Test] procedure ColoursWriteOnlyWholeForms;
     /// <summary>A UTF-16 form that names the font is refused with that reason, once.</summary>
     [Test] procedure FontReplaceRefusesUtf16;
     /// <summary>A page control that gives its pages another place than the VCL does, as TJvPageControl without tabs: nothing is said about what lies
@@ -275,7 +280,8 @@ begin
     begin
       Assert.AreEqual(4, Doc.GetValue<TJSONArray>('not_read').Count, 'not_read');
       Assert.AreEqual(2, Doc.GetValue<TJSONArray>('partly_read').Count, 'partly_read');
-      Assert.Contains(Ran.StdOut, 'HitGrow', 'the sound form is checked');
+      if pVerb <> 'form-colours' then { the forms have no fixed colour }
+        Assert.Contains(Ran.StdOut, 'HitGrow', 'the sound form is checked');
     end;
     if pVerb = 'form-check' then
       Assert.AreEqual(0, Doc.GetValue<TJSONArray>('notes').Count, 'no file is named a second time: ' + Doc.GetValue<TJSONArray>('notes').ToJSON);
@@ -329,6 +335,40 @@ begin
   Assert.AreEqual(Before[0], BytesOf('Damaged'), 'Damaged');
   Assert.AreEqual(Before[1], BytesOf('Utf16'), 'Utf16');
   Assert.AreNotEqual(Before[2], BytesOf('Whole'), 'Whole');
+end;
+
+procedure TDLTV311FilesTest.ColoursWriteOnlyWholeForms;
+const
+  FOLDER = 'colour';
+  FIXED = '    Color = clWhite'#13#10;
+
+  function WithColour(const pName: string): string;
+  begin
+    Result:= FormText(pName, CAPTION);
+    var Last:= Result.LastIndexOf('end');
+    Result:= Result.Insert(Last, '  object EdtWhite: TEdit'#13#10'    Left = 8'#13#10'    Top = 8'#13#10'    Width = 60'#13#10'    Height = 21'#13#10 + FIXED + '  end'#13#10);
+  end;
+
+  function BytesOf(const pName: string): TBytes;
+  begin
+    Result:= TFile.ReadAllBytes(TPath.Combine(FWork, FOLDER + '\u' + pName + '.dfm'));
+  end;
+
+begin
+  TDirectory.CreateDirectory(TPath.Combine(FWork, FOLDER));
+  MakeForm(FOLDER, 'Whole', TEncoding.ASCII.GetBytes(WithColour('Whole')));
+  MakeForm(FOLDER, 'Utf16', TEncoding.Unicode.GetPreamble + TEncoding.Unicode.GetBytes(WithColour('Utf16')));
+  MakeForm(FOLDER, 'Damaged', TEncoding.ASCII.GetBytes(WithColour('Damaged').Replace('    Height = 13'#13#10, '    Height = = <<< 13'#13#10)));
+  Index(FOLDER);
+  var Damaged:= BytesOf('Damaged');
+  var Wide:= BytesOf('Utf16');
+  var Said:= Run(Arguments('form-colours', FOLDER) + ['--all', '--apply'], 2);
+  Assert.Contains(Said, 'applied: 1 file(s)');
+  Assert.Contains(Said, 'save it as one of these first');
+  Assert.Contains(Said, 'was not read to its end');
+  Assert.AreEqual<TArray<Byte>>(Damaged, BytesOf('Damaged'), 'Damaged');
+  Assert.AreEqual<TArray<Byte>>(Wide, BytesOf('Utf16'), 'Utf16');
+  Assert.AreEqual(WithColour('Whole').Replace(FIXED, '    Color = clWindow'#13#10), TEncoding.ASCII.GetString(BytesOf('Whole')), 'Whole');
 end;
 
 procedure TDLTV311FilesTest.OwnPlaceOfPages;

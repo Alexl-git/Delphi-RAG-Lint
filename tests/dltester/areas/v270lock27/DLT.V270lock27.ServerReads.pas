@@ -80,7 +80,7 @@ type
 const
   LOCKS     = 40;    { more than the 30 waits of one request }
   HOLD_MS   = 150;   { one or two waits of 100 ms }
-  SPENT_HOLD_MS = 2000; { a read without a retry starts within it on a busy machine too }
+  SPENT_TRIES = 20;  { how often a read that started too late is asked again }
   REPLY_MS  = 60000;
   IDLE_MS   = 10500; { the pause that gives the retries back is 10 s }
   SETTINGS  = 'drag-lint-lint.json';
@@ -397,23 +397,29 @@ procedure TDLV270ServerReadsTest.Idle_GivesTheRetriesBack;
 begin
   var LFile: string:= TPath.Combine(FDir, 'idle.txt');
   TFile.WriteAllText(LFile, 'text', TEncoding.ASCII);
-  var LLock: TFileStream:= TFileStream.Create(LFile, fmOpenRead or fmShareExclusive);
-  try
-    for var K: Integer:= 1 to LOCKS do { spends every retry of this process }
-      Assert.WillRaise(procedure begin TSourceFile.ReadAllText(LFile); end, ESourceUnreadable);
-  finally
-    LLock.Free;
-  end;
   var LRead: string:= '';
-  HoldFor(LFile, SPENT_HOLD_MS,
-    procedure
-    begin
-      try
-        LRead:= TSourceFile.ReadAllText(LFile);
-      except
-        on ESourceUnreadable do LRead:= 'spent';
-      end;
-    end);
+  { The hold is shorter than the retries of one read: only a read without a retry fails in it. A read that starts late on a busy
+    machine finds the file free and tells nothing, so the control is asked again; no answer depends on how fast this machine is. }
+  for var LTry: Integer:= 1 to SPENT_TRIES do
+  begin
+    var LLock: TFileStream:= TFileStream.Create(LFile, fmOpenRead or fmShareExclusive);
+    try
+      for var K: Integer:= 1 to LOCKS do { spends every retry of this process }
+        Assert.WillRaise(procedure begin TSourceFile.ReadAllText(LFile); end, ESourceUnreadable);
+    finally
+      LLock.Free;
+    end;
+    HoldFor(LFile, HOLD_MS,
+      procedure
+      begin
+        try
+          LRead:= TSourceFile.ReadAllText(LFile);
+        except
+          on ESourceUnreadable do LRead:= 'spent';
+        end;
+      end);
+    if LRead = 'spent' then Break;
+  end;
   Assert.AreEqual('spent', LRead, 'control: the retries were spent');
   Sleep(IDLE_MS);
   HoldFor(LFile, HOLD_MS, procedure begin LRead:= TSourceFile.ReadAllText(LFile); end);

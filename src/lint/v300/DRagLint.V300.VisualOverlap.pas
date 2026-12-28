@@ -610,6 +610,14 @@ begin
   end;
 end;
 
+{ Can pOther cover pText? Of two texts the one below is the one that is covered; what two data fields show together is not known. }
+function CanCover(const pOther, pText: TItem): Boolean;
+begin
+  if (pOther.Obj = pText.Obj) or not IsAbove(pOther, pText) then
+    Exit(False);
+  Result:= pOther.Windowed or (pOther.HasText and not pText.IsData and not (pOther.IsData and (pOther.Obj.Flag('Transparent') = vaYes)));
+end;
+
 { Every text with every control above it, in the order of the texts. }
 function TCheck.PairsOf(const pForm: TVisualForm; const pItems: TArray<TItem>): TArray<TTextPair>;
 begin
@@ -620,9 +628,7 @@ begin
       Continue;
     for var Other in pItems do
     begin
-      { of two texts the one below is the one that is covered; what two data fields show together is not known }
-      if (Other.Obj = Text.Obj) or not IsAbove(Other, Text) or not (Other.Windowed or Other.HasText) or (Text.IsData and not Other.Windowed) or
-        (Other.IsData and (Other.Obj.Flag('Transparent') = vaYes)) then
+      if not CanCover(Other, Text) then
         Continue;
       if Text.IsData and not IsWorthData(Shared(Text.Ink, Other.Target)) then
         Continue;

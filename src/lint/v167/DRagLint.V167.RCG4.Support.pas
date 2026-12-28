@@ -164,6 +164,7 @@ function UsesOf(const AStore: ISymbolStore; AFileId: Int64): TArray<string>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.StrUtils
   , Data.DB
@@ -326,8 +327,8 @@ function TFormClassWalker.MeansLibraryClass(const AName: string; const AUses: TA
     var Q: TFDQuery:= OpenQuery(AStore, 'SELECT CASE WHEN COALESCE(section, '''') = ''implementation'' THEN '''' ELSE qualified_name END ' +
       'FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
     try
-      Q.ParamByName('n').AsString:= AName;
-      Q.ParamByName('k').AsString:= KIND_CLASS;
+      BindText(Q.ParamByName('n'), AName);
+      BindText(Q.ParamByName('k'), KIND_CLASS);
       Q.Open;
       while not (Q.Eof or Result) do
       begin
@@ -364,8 +365,8 @@ begin
     var Near: TArray<Int64>:= nil; { 2.8: of several classes of the project, those that the uses clause reaches }
     Q:= OpenQuery(FStore, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k' + NOT_HIDDEN);
     try
-      Q.ParamByName('n').AsString:= AName;
-      Q.ParamByName('k').AsString:= KIND_CLASS;
+      BindText(Q.ParamByName('n'), AName);
+      BindText(Q.ParamByName('k'), KIND_CLASS);
       Q.Open;
       while not Q.Eof do
       begin
@@ -386,8 +387,8 @@ begin
     begin
       Q:= OpenQuery(FLib, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k' + NOT_HIDDEN);
       try
-        Q.ParamByName('n').AsString:= AName;
-        Q.ParamByName('k').AsString:= KIND_CLASS;
+        BindText(Q.ParamByName('n'), AName);
+        BindText(Q.ParamByName('k'), KIND_CLASS);
         Q.Open;
         while not Q.Eof do
         begin

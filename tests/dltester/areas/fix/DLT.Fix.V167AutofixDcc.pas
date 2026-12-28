@@ -44,6 +44,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.RegularExpressions,
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
@@ -137,7 +138,8 @@ end;
 procedure RunCase(pRec: TC4Rec; const pCase: TAfxCase);
 begin
   var Src: string:= TDLPaths.Repo(TPath.Combine(DECLINES, pCase.Rule));
-  if not TFile.Exists(TPath.Combine(Src, pCase.Case_ + '.pas')) then  // 1.67 INT: a case whose rule no longer fires moved beside the harness
+  var Fires: Boolean:= TFile.Exists(TPath.Combine(Src, pCase.Case_ + '.pas'));
+  if not Fires then  // 1.67 INT: a case whose rule no longer fires moved beside the harness
     Src:= TDLPaths.Repo(TPath.Combine(MOVED_CASES, pCase.Rule));
   var Work: string:= TDLWorkDir.New('v167afx');
   try
@@ -153,9 +155,12 @@ begin
     pRec.Add(IdBaseline(pCase), Ok0 and (Out0 = pCase.Expect), Out0);
     var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', UnitPath, '--fix', '--fix-rule', pCase.Rule, '--apply',
       '--no-backup'], Extra), Work).Both;
+    { An engine that does nothing leaves bytes that build, too: it must say that it judged the unit, and where the rule still fires, that it had a finding. }
+    var Judged: TMatch:= TRegEx.Match(Txt, 'autofix: no fixable findings \(of (\d+) finding\(s\)\)|fix: [1-9]\d* certain \(applied\)');
+    var Ran: Boolean:= Judged.Success and not (Fires and (Judged.Groups.Count > 1) and (Judged.Groups[1].Value = '0'));
     var Out1: string;
     var Ok1: Boolean:= BuildAndRun(Work, pCase.Prog, Out1);
-    pRec.Add(IdBuilds(pCase), Ok1, Out1 + ' ' + Txt.Trim);
+    pRec.Add(IdBuilds(pCase), Ok1 and Ran, Out1 + ' ' + Txt.Trim);
     pRec.Add(IdSame(pCase), Out1 = pCase.Expect, 'expected ' + pCase.Expect + ' got ' + Out1);
   finally
     TDLWorkDir.Drop(Work);

@@ -1,0 +1,41 @@
+{
+  "id": "v311-ui-wording-layout",
+  "title": "Captions, shortcuts, dialogs and messages by the UI guidelines (eleven rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.11.0",
+  "summary": "Finds dialogs that open where they stood in the designer, commands without an ellipsis, shortcuts that mean something else, and messages with the wrong icon",
+  "intro": "Read this to see what the eleven rules take from the public guidelines of Microsoft, where they stay silent, and what they found in real forms.",
+  "help": {
+    "what": "Eleven lint rules in the category visual: nine read the forms together with their code (dfm-dialog-position, dfm-window-too-big, dfm-tabs-single, dfm-ellipsis-dots, dfm-command-no-ellipsis, dfm-shortcut-alt-letter, dfm-shortcut-known-key, dfm-hint-too-long, dfm-radio-count), two read the calls that show a message (msg-wording, msg-icon). dfm-dialog-position is on, the others are off.",
+    "when": "Use them before a release or when an old program gets a new look. No form has to be opened.",
+    "example": "drag-lint lint-all --db App.sqlite --enable dfm-command-no-ellipsis,dfm-shortcut-known-key,msg-icon",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+  },
+  "wikiPage": "ui-wording-layout",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable dfm-command-no-ellipsis,msg-icon"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which dialogs open at a fixed place of the screen?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-dialog-position"
+    },
+    {
+      "ask": "Which messages show the wrong icon?",
+      "command": "drag-lint lint-all --db <db> --rule msg-icon"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.10.0",
+    "surfaceHash": "a19fcb6c5f4f4ebf9f135994b1b1280e9335a70047db623e88a2febe1e56d4d7"
+  }
+}

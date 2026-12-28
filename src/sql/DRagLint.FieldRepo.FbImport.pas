@@ -160,6 +160,7 @@ procedure StartSourceSnapshot(pSource: TFDConnection);
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.DateUtils,
   System.Variants,
@@ -410,8 +411,7 @@ end;
 
 function SourceTableExists(pSource: TFDConnection; const pName: string): Boolean;
 begin
-  Result := Integer(pSource.ExecSQLScalar(
-    'SELECT COUNT(*) FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = :n', [pName])) > 0;
+  Result := Integer(ScalarWide(pSource, 'SELECT COUNT(*) FROM RDB$RELATIONS WHERE RDB$RELATION_NAME = :n', [pName])) > 0;
 end;
 
 function ImportOneTable(pSource: TFDConnection; pTarget: TFDConnection;

@@ -338,10 +338,10 @@ end;
 procedure RunProgram;
 begin
   TestKillExited;
-  TestKillTree;
+  S3Timed('procrun jobs 2, kill tree', TestKillTree);
   TestStreamLines;
-  TestStreamTimeout;
-  TestStreamCancel;
+  S3Timed('procrun jobs 4, stream timeout', TestStreamTimeout);
+  S3Timed('procrun jobs 5, stream cancel', TestStreamCancel);
   TestQueueShutdown;
 end;
 

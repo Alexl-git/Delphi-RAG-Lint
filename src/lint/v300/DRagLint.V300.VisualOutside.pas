@@ -22,7 +22,6 @@ uses
   System.Generics.Collections,
   System.Types,
   DRagLint.Core.Model,
-  DRagLint.Lint.RuleCatalog,
   DRagLint.V151.Api,
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
@@ -74,6 +73,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Math,
+  DRagLint.Lint.RuleCatalog,
   DRagLint.Report.FormTree,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
@@ -368,8 +368,9 @@ begin
     else if Free <= Near then
       Close:= Close + [Format('%d px from the %s edge', [Free, SIDES[Side]])];
   end;
-  if (Cut = nil) and (Close = nil) or FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) or SizedByCode(pForm, pObj.Parent, True) or
-    SizedByCode(pForm, pObj.Parent, False) then
+  if (Cut = nil) and (Close = nil) then
+    Exit;
+  if FRun.ChangedInCode(pForm, pObj) or MovedInCode(pForm, pObj, False) or SizedByCode(pForm, pObj.Parent, True) or SizedByCode(pForm, pObj.Parent, False) then
     Exit;
   var Lost:= pWindow.Lost;
   AddFinding(pForm, pObj, Format('%s %s: %s of %s. The file stores the outer size, %d x %d px, of which Windows 10 and 11 leave %d x %d px inside: %s%d px less in width and %d px less in height ' +

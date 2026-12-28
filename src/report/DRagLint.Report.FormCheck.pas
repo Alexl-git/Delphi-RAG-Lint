@@ -187,7 +187,7 @@ uses
   DRagLint.Report.FindingsSource,
   DRagLint.V151.Api,
   DRagLint.V300.VisualChecks,
-  DRagLint.V300.VisualCut,
+  DRagLint.V300.VisualCut,  // dl:unit DRagLint.V300.VisualCut accepted -- the names of the rules belong to that unit
   DRagLint.V300.VisualRun,
   DRagLint.Visual.ClassFacts;
 
@@ -242,15 +242,16 @@ begin
     Exit('');
   Result:= Format('texts: %d measured, %d compared in height only (data, or a text the program sets), %d not measured', [Measured, HeightOnly, NotMeasured]);
   var Rest:= NotMeasured;
-  for var I:= 0 to Min(NAMED, Length(Reasons)) - 1 do
+  var Named_: TArray<string>:= [];
+  for var Reason in Copy(Reasons, 0, NAMED) do
   begin
-    Result:= Result + Format('%s%d: %s', [if I = 0 then ' (' else '; ', Reasons[I].Value, Reasons[I].Key]);
-    Dec(Rest, Reasons[I].Value);
+    Named_:= Named_ + [Format('%d: %s', [Reason.Value, Reason.Key])];
+    Dec(Rest, Reason.Value);
   end;
   if Rest > 0 then
-    Result:= Result + Format('; %d for other reasons', [Rest]);
+    Named_:= Named_ + [Format('%d for other reasons', [Rest])];
   if Reasons <> nil then
-    Result:= Result + ')';
+    Result:= Result + ' (' + string.Join('; ', Named_) + ')';
 end;
 
 function TFormCheckReport.FindingCount: Integer;

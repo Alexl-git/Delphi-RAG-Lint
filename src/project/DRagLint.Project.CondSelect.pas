@@ -161,6 +161,7 @@ function IndexerSha(const APath: string): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.IOUtils,
   System.Hash,
@@ -535,11 +536,11 @@ begin
     end;
     Q.Close;
     Q.SQL.Text:= HAS_INCLUDES;
-    Q.ParamByName('t').AsString:= 'file_includes';
+    BindText(Q.ParamByName('t'), 'file_includes');
     Q.Open;
     FHasIncludes:= Q.Fields[0].AsInteger > 0;
     Q.Close;
-    Q.ParamByName('t').AsString:= 'file_includes_inactive';
+    BindText(Q.ParamByName('t'), 'file_includes_inactive');
     Q.Open;
     FHasInactiveIncludes:= Q.Fields[0].AsInteger > 0;
   finally
@@ -1025,7 +1026,7 @@ begin
     Q.Connection.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_seed_copies (file_id INTEGER PRIMARY KEY)');
     Q.Connection.ExecSQL('DELETE FROM temp.dl_seed_copies WHERE file_id > 0');
     for var P: string in ACopies do
-      Q.Connection.ExecSQL('INSERT OR IGNORE INTO temp.dl_seed_copies (file_id) SELECT id FROM files WHERE path = ?', [P]);
+      ExecWide(Q.Connection, 'INSERT OR IGNORE INTO temp.dl_seed_copies (file_id) SELECT id FROM files WHERE path = ?', [P]);
     { a project type the copies' text names, or share a name with }
     Q.Open(OWN_TYPES);
     while not Q.Eof do

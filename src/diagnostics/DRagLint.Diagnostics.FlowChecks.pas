@@ -2457,32 +2457,10 @@ end;
   `var HaveX: Boolean := False`, as the write it is (clauses 3 and 5 apply to its
   initializer). False keeps the older refusal of every inline-declared flag. }
 function WitnessPairingProven(const ARoutine: TTSNode; const ASrc: TBytes;
-  const AVar, AFlag: string; AInlineFlag: Boolean = False): Boolean;
+  const AVar, AFlag: string; AVars: TRoutineVarTable; AInlineFlag: Boolean = False): Boolean;
 var
   Ok         : Boolean;
   SawTrueSite: Boolean;
-
-  { Nearest enclosing `block`, bounded, stopping at the routine. Same shape as
-    WitnessFlagForRead's local of the same name. }
-  function EnclosingBlock(const N: TTSNode): TTSNode;
-  var
-    Cur: TTSNode;
-    Hop: Integer;
-  begin
-    Result := Default(TTSNode);
-    Cur    := N;
-    Hop    := 0;
-    while (not Cur.IsNull) and (Hop < 64) do  // dl:ok magic-literal@1020 -- REVIEWED 2026-11-21 SLZ-S04: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
-    begin
-      { 1.52.1 SLZ-RULE2: a try body / finally / repeat body is a `statements`
-        node, not a `block`; stopping there pairs a flag set inside `try` with the
-        assignment beside it (Index.Manifest.pas:1741). }
-      if (Cur.NodeType = 'block') or (Cur.NodeType = 'statements') then Exit(Cur);
-      if Cur.StartByte = ARoutine.StartByte then Break;
-      Cur := Cur.Parent;
-      Inc(Hop);
-    end;
-  end;
 
   { CLAUSE 5's test: does ABlock contain `AName := ..` as a DIRECT statement
     BEFORE ASiteStart (the flag's `:= True`)?
@@ -2507,6 +2485,45 @@ var
       Lhs := C.ChildByField('lhs');
       if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier')
          and SameText(Trim(NodeStr(Lhs, ASrc)), AName) then Exit(True);
+    end;
+  end;
+
+  { 2.11: AVar has its value when ASite is reached: a block around ASite assigns it directly, before the statement ASite is in. }
+  function AssignedOnTheWayTo(const ASite: TTSNode): Boolean;
+  begin
+    Result := False;
+    var Up: TTSNode := ASite.Parent;
+    while not Up.IsNull and not MatchStr(Up.NodeType, ['defProc', 'lambda']) do
+    begin
+      if MatchStr(Up.NodeType, ['block', 'statements']) and BlockDirectlyAssigns(Up, AVar, ASite.StartByte) then Exit(True);
+      Up := Up.Parent;
+    end;
+  end;
+
+  { 2.11: `HaveX := True; X := I`: the variable gets its value right behind the flag. An exception between the two would leave the
+    flag True, but outside of every try the routine ends with it, and a name or a number on the right side raises none. }
+  function AssignedRightBehind(const ASite: TTSNode): Boolean;
+  begin
+    var InTry: Boolean := False;
+    var Up: TTSNode := ASite.Parent;
+    while not Up.IsNull and not MatchStr(Up.NodeType, ['defProc', 'lambda']) do
+    begin
+      InTry := InTry or (Up.NodeType = 'try');
+      Up := Up.Parent;
+    end;
+    Result := False;
+    var Next: TTSNode := ASite.NextNamedSibling;
+    while not Next.IsNull and MatchStr(Next.NodeType, ['assignment', 'comment']) do
+    begin
+      if Next.NodeType = 'assignment' then
+      begin
+        var Value: TTSNode := Next.ChildByField('rhs');
+        var CannotRaise: Boolean := StartsText('literal', Value.NodeType)
+          or ((Value.NodeType = 'identifier') and (AVars <> nil) and (AVars.IndexOfAt(LowerCase(Trim(NodeStr(Value, ASrc))), Integer(Value.StartByte)) >= 0));
+        if InTry and not CannotRaise then Exit;
+        if (Next.ChildByField('lhs').NodeType = 'identifier') and SameText(Trim(NodeStr(Next.ChildByField('lhs'), ASrc)), AVar) then Exit(True);
+      end;
+      Next := Next.NextNamedSibling;
     end;
   end;
 
@@ -2577,6 +2594,13 @@ var
         Target := Par;
         Par    := Par.Parent;
       end;
+      { 2.11: the variable has its value here already, so whatever happens to the flag from here on (`Ask(X, HaveX)`,
+        `HaveX := X > 3`), "the flag says True, but the variable has none" cannot come of it. }
+      if AssignedOnTheWayTo(N) then
+      begin
+        SawTrueSite := SawTrueSite or (Par.NodeType = 'assignment');
+        Exit;
+      end;
       if Par.NodeType = 'assignment' then
       begin
         Lhs := Par.ChildByField('lhs');
@@ -2594,16 +2618,15 @@ var
               { CLAUSE 5: this site must sit beside an assignment of the
                 variable. ONE stray site breaks the pairing however many
                 well-formed ones surround it. }
-              if not BlockDirectlyAssigns(EnclosingBlock(Par), AVar, Par.StartByte) then Ok := False;
+              if not AssignedRightBehind(Par) then Ok := False; { 2.11: in front of it was asked above }
             end
             else if not SameText(RhsT, 'False') then
               Ok := False;   { counter-example 2: `HaveX := HaveX or Retry` }
           end;
         end
         else
-          { the flag read on the RHS of a write to something else -- not a form
-            this proof reasons about. }
-          Ok := False;
+          { 2.11: `Other := HaveX`, the flag alone on the right side, is a pure read; anything else there is refused }
+          Ok := (Lhs.NodeType = 'identifier') and (not Rhs.IsNull) and (Rhs.StartByte = N.StartByte) and (Rhs.EndByte = N.EndByte);
       end
       else
       begin
@@ -2628,7 +2651,7 @@ var
           Exit;
         end;
         PT := Par.NodeType;
-        if (PT <> 'if') and (PT <> 'exprIf') and (PT <> 'ifElse') then Ok := False;
+        if not MatchStr(PT, ['if', 'exprIf', 'ifElse', 'while', 'repeat']) then Ok := False; { 2.11: the condition of a loop reads as well }
       end;
       if not Ok then Exit;
     end;
@@ -2714,7 +2737,7 @@ begin
       var Flag: string := GuardVarOf(Token);
       var FIx: Integer := AVars.IndexOfAt(Flag, Integer(ANode.StartByte));
       if (FIx < 0) or (AVars.Get(FIx).Kind <> vkLocal) or AVars.Get(FIx).Captured or not AMust[FIx] then Continue;
-      if WitnessPairingProven(ARoutine, ASrc, V.Name, Flag, True) then Exit(True);
+      if WitnessPairingProven(ARoutine, ASrc, V.Name, Flag, AVars, True) then Exit(True);
     end;
   finally
     Guards.Free;
@@ -7523,6 +7546,8 @@ begin
   Result := False;
   if (ALibStore = nil) or (ADepth > MAX_ALIAS_DEPTH) then Exit;
   var Leaf: string := Trim(ATypeText);
+  { 2.11: TNullable<System.Integer>: the generic record itself declares the methods }
+  if Leaf.EndsWith('>') then Leaf := Trim(Leaf.Split(['<'])[0]);
   Leaf := Copy(Leaf, LastDelimiter('.', Leaf) + 1, MaxInt);
   if (Leaf = '') or (Leaf.IndexOfAny([' ', '[', '<', '^']) >= 0) then Exit;
   var Records: Integer := 0;
@@ -7625,17 +7650,37 @@ begin
     end;
 end;
 
+{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
+  needs no answer then. }
+function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
+begin
+  Result := False;
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+      begin
+        if not CanBeCallTarget(Sym.Kind) then Continue;
+        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
+        if AIndex > High(Parts) then Continue;
+        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
+        Result := True;
+      end;
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
   because TFoo(P) of an unindexed type parses as such a call. Without a project index nothing is known to be undeclared. }
 function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
+
+
 begin
   Result := AInner;
   if AStore = nil then Exit;
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
+      if StartsStr('.', ACalleeName) then Exit(if EveryMethodSets([AStore, ALibStore], Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
       Result := AInner(ACalleeName, AIndex);
       if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
       if (IntrinsicSignature(ACalleeName) <> '') or (Length(NamedInReach(AStore, AFileId, ACalleeName)) > 0) then Exit;
@@ -8486,7 +8531,7 @@ var
                         begin
                           var FIx: Integer := Vars.IndexOf(LowerCase(WitnessFlag));
                           if (FIx >= 0) and (Vars.Get(FIx).Kind = vkLocal) and CurMust[FIx]
-                             and WitnessPairingProven(Cfg.RoutineNode, PF.Src, V.Name, WitnessFlag) then
+                             and WitnessPairingProven(Cfg.RoutineNode, PF.Src, V.Name, WitnessFlag, Vars) then
                             WitnessProven := True;
                         end;
                       end;

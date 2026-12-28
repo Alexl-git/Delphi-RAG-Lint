@@ -12,7 +12,7 @@ interface
 uses
   System.SysUtils,
   System.JSON,
-  DRagLint.Core.Model; // dl:unit DRagLint.Core.Model accepted -- the row records of the .dfm parser
+  DRagLint.Core.Model;
 
 type
   /// <summary>A form file that was not read, or not completely.</summary>
@@ -84,7 +84,7 @@ implementation
 uses
   System.Math,
   System.StrUtils,
-  DRagLint.Core.Encoding,
+  DRagLint.Core.Encoding,  // dl:unit DRagLint.Core.Encoding accepted -- the words for a file that was read in part belong to that unit
   DRagLint.FieldRepo.DfmRead,
   DRagLint.Parser.DFM;
 
@@ -189,7 +189,7 @@ begin
     Exit;
   var Text:= '';
   for var I:= BYTES - 1 downto 0 do
-    Text:= Text + pHex.Substring((pAt + I) * DIGITS, DIGITS);
+    Text:= Text + pHex.Substring((pAt + I) * DIGITS, DIGITS);  // dl:ok concat-in-loop -- REVIEWED 2026-12-28 FORMS311: four times two characters
   Result:= Integer(StrToInt64Def('$' + Text, -1));
 end;
 
@@ -205,7 +205,7 @@ begin
   var Hex:= '';
   for var I:= pLine to Min(High(pLines), pLine + ENOUGH) do
   begin
-    Hex:= Hex + pLines[I].Trim.Replace('}', '').Replace(' ', '');
+    Hex:= Hex + pLines[I].Trim.Replace('}', '').Replace(' ', '');  // dl:ok concat-in-loop -- REVIEWED 2026-12-28 FORMS311: ends after 60 characters, with the first or second line
     if (Hex.Length >= ENOUGH) or pLines[I].Contains('}') then
       Break;
   end;

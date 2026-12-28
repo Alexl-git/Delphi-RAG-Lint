@@ -135,6 +135,7 @@ type
     FBuilt    : Integer;
     FOnProgress: TProc<TPropTreeProgress>; // AOpts.OnProgress; nil = none (T2e)
     FProgressMs: Integer;                  // AOpts.ProgressIntervalMs
+    FSkipRuntimeHops: Boolean;             // AOpts.SkipRuntimeHops
     /// <param name="AClass"><!-- drag-lint:auto type -->const TSymbol</param>
     /// <returns><!-- drag-lint:auto -->TClassMembers -- Observed: Default(TClassMembers).</returns>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -543,7 +544,7 @@ function BuildPropTree(const AStore: ISymbolStore; const AClassQName: string;
 implementation
 
 uses
-  System.Diagnostics;
+  System.Diagnostics, System.StrUtils;
 
 { TPropMemberCache }
 
@@ -557,6 +558,7 @@ begin
   FSymById  := TDictionary<Int64, TSymbol>.Create;
   FOnProgress:= AOpts.OnProgress;
   FProgressMs:= AOpts.ProgressIntervalMs;
+  FSkipRuntimeHops:= AOpts.SkipRuntimeHops;
 end;
 
 destructor TPropMemberCache.Destroy;
@@ -754,6 +756,8 @@ begin
 end;
 
 function TPropMemberCache.BuildTree(const AClassQName: string; ADepth: Integer): TPropTree;
+const
+  RUNTIME_HOPS: array[0..3] of string = ('Parent', 'HostDockSite', 'Canvas', 'ActionLink');
 var
   Root     : TClassMembers;
   Nodes    : TList<TPropNode>;
@@ -778,6 +782,13 @@ var
     Snap.ClassesQueued:= AQueued;
     Snap.Nodes        := ANodes;
     FOnProgress(Snap);
+  end;
+
+  // The walk goes into this member; a run-time hop of TPropTreeOptions.SkipRuntimeHops stays a leaf.
+  function Walks(const AMembers: TClassMembers; AIdx: Integer): Boolean;
+  begin
+    Result:= IsDescendable(AMembers, AIdx) and not (FSkipRuntimeHops and MatchText(AMembers.Members[AIdx].Path, RUNTIME_HOPS)
+      and not SameText(Trim(AMembers.Members[AIdx].Visibility), 'published'));
   end;
 
   // EXPAND: resolve every class within ADepth hops once, level by level. A
@@ -814,7 +825,7 @@ var
           Tick(D, Level.Count - Done + Next.Count, 0);
           if D >= ADepth then Continue;
           for I:= 0 to High(M.Members) do
-            if IsDescendable(M, I) and not Queued.ContainsKey(M.TypeId[I]) then
+            if Walks(M, I) and not Queued.ContainsKey(M.TypeId[I]) then
             begin
               Queued.Add(M.TypeId[I], True);
               Next.Add(M.TypeId[I]);
@@ -849,7 +860,7 @@ var
       Tick(ADepth, 0, Nodes.Count);
       { Only a class-typed PROPERTY recurses; a field leaf is flat even when
         class-typed (R4), and a reference leaf is not class-typed. }
-      if not IsDescendable(AMembers, Idx) then Continue;
+      if not Walks(AMembers, Idx) then Continue;
       LowType:= LowerCase(Node.TypeName);
       if ADepthLeft <= 0 then
         Truncated:= True // the depth cap stopped this expansion

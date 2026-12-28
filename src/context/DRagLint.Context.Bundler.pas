@@ -444,6 +444,7 @@ end; // function
   event property the call fires. '' when the ref has no stored target. }
 function LabelledExternalTarget(const ARef: TReference): string;
 begin
+  if ARef.ExternalKind = EXTERNAL_KIND_TYPE then Exit(''); { a hard cast calls nothing }
   Result:= ARef.ExternalTarget;
   if Result = '' then Exit;
   if ARef.ExternalKind = EXTERNAL_KIND_INTRINSIC then Result:= Format('%s (built-in)', [ARef.ExternalTarget])

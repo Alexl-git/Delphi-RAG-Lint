@@ -182,13 +182,13 @@ autotest__run_protocol_verb	PV-NOHANDLER exit 2	TDLPs2512ProtocolVerbTest.TPs251
 autotest__run_protocol_verb	PV-DEFAULT exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-DRY exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-WT (refused) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
-autotest__run_protocol_verb	PV-WT (--force) exit 0 cmd="C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-WT (--force) exit 0 cmd="C:\Users\someone\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\repo-wt\bin\drag-lint-open.exe" "%1"	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-REG (register) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-REG (default) URL:drag-lint protocol	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-REG (URL Protocol)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
-autotest__run_protocol_verb	PV-REG (command) "C:\Users\alexanderl\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (command) "C:\Users\someone\AppData\Local\Temp\drag-lint-protocol-guard-20261223021904-59196\bin\drag-lint-open.exe" "%1" (String)	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-REG (status ours) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
-autotest__run_protocol_verb	PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\alexanderl\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
+autotest__run_protocol_verb	PV-REG (status --json) {"schema":"protocol/1","registered":true,"class":"ours","command":"\"C:\\Users\\someone\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe\" \"%1\"","handler":"C:\\Users\\someone\\AppData\\Local\\Temp\\drag-lint-protocol-guard-20261223021904-59196\\bin\\drag-lint-open.exe"}	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-LEGACY (status) exit 1	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-LEGACY (dry over legacy) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check
 autotest__run_protocol_verb	PV-LEGACY (unregister) exit 0	TDLPs2512ProtocolVerbTest.TPs2512ProtocolVerbCheck	exe	check-for-check

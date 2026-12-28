@@ -300,9 +300,7 @@ begin
     var Style:= TVisualTextStyle.Plain;
     Style.ShowAccelChar:= False;
     var Size:= pMeter.Measure(Loss.Font, Column.Caption, Style);
-    if not Size.Measured then
-      Loss.NotJudged:= FontMissing(Loss.Font)
-    else
+    if Size.Measured then
     begin
       var Room:= Max(0, Column.Width - Gap);
       var Lost:= Size.Ink.Width - Room;

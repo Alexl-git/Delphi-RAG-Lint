@@ -75,6 +75,7 @@ function MigrateRepository(const pFileName: string; pApply: Boolean): TFrMigrate
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
@@ -158,7 +159,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.Open(SQL_EXTRAS, [pName]);
+    OpenWide(VQuery, SQL_EXTRAS, [pName]);
     while not VQuery.Eof do
     begin
       Result := Result + [VQuery.Fields[0].AsString];

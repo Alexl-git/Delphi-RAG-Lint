@@ -2,7 +2,7 @@
 REM Build the repo write-grid FDGridProvider fixture form loader (1.63 lane FR3-WRITE) in the folder given (a copy of
 REM the fixture). FDGridProvider and ORM3 COMMON\Flat are compiled from source, READ ONLY: every dcu goes to .\dcu.
 REM FDGP_ROOT / ORM3_FLAT override the default locations.
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~1"
 if not exist dcu mkdir dcu
 if "%FDGP_ROOT%"=="" set FDGP_ROOT=C:\Projects\FDGridProvider

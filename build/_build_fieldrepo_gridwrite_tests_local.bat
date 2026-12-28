@@ -1,7 +1,7 @@
 @echo off
 REM Build the repo write-grid (1.60 lane FR-WRITE) test runner (Win64) from THIS checkout.
 REM Usage: _build_fieldrepo_gridwrite_tests_local.bat [outdir]   (the tree-sitter DLLs are staged beside the exe)
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%~dp0..\tests\fieldrepo"
 set OUT=%~1
 if "%OUT%"=="" set OUT=.

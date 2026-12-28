@@ -288,6 +288,7 @@ function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; 
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.Variants,
   System.StrUtils,
@@ -668,8 +669,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open(
-      'SELECT ' + Cols + 'CAST("CUSTOM_TYPE" AS INTEGER), CAST("ISENUM" AS INTEGER), "ENUMTYPE" ' +
+    OpenWide(Q, 'SELECT ' + Cols + 'CAST("CUSTOM_TYPE" AS INTEGER), CAST("ISENUM" AS INTEGER), "ENUMTYPE" ' +
       'FROM ' + QuoteRepoIdent(FIELDS_TABLE) + ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F',
       [pTable, pField]);
     SetLength(pOld, Length(SCHEMA_COLS));
@@ -867,7 +867,7 @@ var
     R := TFDQuery.Create(nil);
     try
       R.Connection := FConn;
-      R.Open(pSql, pParams);
+      OpenWide(R, pSql, pParams);
       while not R.Eof do
       begin
         Names.Add(R.Fields[0].AsString);
@@ -938,8 +938,7 @@ begin
         NameGen,
         KeyField];
 
-      Q.Open(
-        'SELECT "DS_ID", "SELECT_SQL", "INSERT_SQL", "UPDATE_SQL", "DELETE_SQL", "REFRESH_SQL", ' +
+      OpenWide(Q, 'SELECT "DS_ID", "SELECT_SQL", "INSERT_SQL", "UPDATE_SQL", "DELETE_SQL", "REFRESH_SQL", ' +
         '"NAME_GENERATOR", "KEY_FIELD" FROM ' + QuoteRepoIdent(DATASETS_TABLE) +
         ' WHERE TRIM("UPDATE_TABLE_NAME") = :T ORDER BY "DS_ID" LIMIT 1', [Table]);
       if Q.Eof then
@@ -1184,7 +1183,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
+    OpenWide(Q, 'SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +
       ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pTable, pField]);
     if not Q.Eof then
       for i := 0 to High(pCols) do
@@ -1201,7 +1200,7 @@ begin
   var Q: TFDQuery := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open('SELECT "FIELD_TYPE", COALESCE("FIELD_SUBTYPE", 0), COALESCE("FIELD_SCALE", 0), COALESCE("CHAR_LENGTH", 0) FROM ' +
+    OpenWide(Q, 'SELECT "FIELD_TYPE", COALESCE("FIELD_SUBTYPE", 0), COALESCE("FIELD_SCALE", 0), COALESCE("CHAR_LENGTH", 0) FROM ' +
       QuoteRepoIdent(DOMAINS_TABLE) + ' WHERE "DOMAIN_NAME" = :D', [pDomain]);
     if Q.Eof then
       Exit(True);

@@ -79,6 +79,7 @@ const
   FF_TARGET = 'frmCausFail.colREASON';
   LW_TARGET = 'uCAUSFAIL.TmcCAUSFAIL.REASON';
   EXIT_SETUP = 2;
+  PAIR_EXAMPLE = ': {"pairs":[{"name":"Orders","client":"<client index>","server":"<server index>","sql":"<SQL-script index>"}]}';
 
 function RepoRoot: string;
 begin
@@ -247,7 +248,7 @@ begin
   var Pj:= ProjectFile;
   var R:= FProducer.Produce(Cmd('round-trip', 'A.B', Pj), O);
   Assert.AreEqual(EXIT_SETUP, R.ExitCode, R.Reason);
-  Assert.AreEqual('resolve-dbs --project ' + Pj + ' found no index (exit 2) -- the project is not in the engine''s index manifest', R.Reason);
+  Assert.AreEqual('no index for ' + Pj + ' (resolve-dbs --project, exit 2): no manifest section names the project', R.Reason);
 end;
 
 procedure TProducerDelphiTests.PortedQuestionIsAnsweredInProcess;
@@ -637,9 +638,8 @@ begin
   O.ScriptPath:= TPath.Combine(RepoRoot, CHARTS_MARK);
   var R:= FProducer.Produce(Cmd('feeds-from', FF_TARGET), O);
   Assert.AreEqual(EXIT_SETUP, R.ExitCode, R.Reason);
-  Assert.AreEqual('feeds-from also reads the SQL-script index, and report-pairs.json not found at ' + Missing +
-    ', so no pairs are configured -- copy charts\report-pairs.example.json to that path and fill in client, server and sql ' +
-    '(each checked with resolve-dbs), or pass -SqlDbPath', R.Reason);
+  Assert.AreEqual('feeds-from also reads the SQL-script index, and no pair names them for any.sqlite -- pass -SqlDbPath, or write the pair into ' +
+    Missing + PAIR_EXAMPLE, R.Reason);
 end;
 
 procedure TProducerDelphiTests.ReadingQuestionWithNoEntryIsAskReportsSetup;
@@ -651,8 +651,8 @@ begin
   O.ScriptPath:= TPath.Combine(RepoRoot, CHARTS_MARK);
   var R:= FProducer.Produce(Cmd('lands-where', LW_TARGET), O);
   Assert.AreEqual(EXIT_SETUP, R.ExitCode, R.Reason);
-  Assert.AreEqual('lands-where also reads the SERVER index and the SQL-script index, and ' + O.PairsFile +
-    ' has no entry for any.sqlite -- add one (client, server, sql; check each with resolve-dbs), or pass -ServerDbPath and -SqlDbPath', R.Reason);
+  Assert.AreEqual('lands-where also reads the SERVER index and the SQL-script index, and no pair names them for any.sqlite -- pass -ServerDbPath ' +
+    'and -SqlDbPath, or write the pair into ' + O.PairsFile + PAIR_EXAMPLE, R.Reason);
 end;
 
 procedure TProducerDelphiTests.ServerIndexIsPairedOnlyFromTheClient;

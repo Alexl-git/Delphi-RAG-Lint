@@ -71,7 +71,7 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.V270.Support,
   DRagLint.V300.VisualCut,
-  DRagLint.V300.VisualOutside,
+  DRagLint.V300.VisualOutside,  // dl:unit DRagLint.V300.VisualOutside accepted -- the name of the rule belongs to that unit
   DRagLint.V300.VisualOverlap,  // dl:unit DRagLint.V300.VisualOverlap accepted -- the names of these constants belong to that unit
   DRagLint.V300.VisualRun,
   DRagLint.Visual.Model,
@@ -741,7 +741,7 @@ function EnlargeForm(const pForm: TVisualForm; const pProp: string; pPixels: Int
 begin
   if pPixels = 0 then
     Exit(True);
-  for var I:= 0 to High(pPlan.Changes) do
+  for var I:= 0 to High(pPlan.Changes) do  // dl:ok index-loop-to-for-in -- REVIEWED 2026-12-28 FORMS311: the element is changed in the array
     if (pPlan.Changes[I].Key = '') and SameText(pPlan.Changes[I].Prop, pProp) then
     begin
       Inc(pPlan.Changes[I].NewValue, pPixels);

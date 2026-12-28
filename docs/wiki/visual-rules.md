@@ -22,6 +22,24 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
 | `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `dfm-dialog-position` | hint | ON | a dialog opens where it stood in the designer ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-window-too-big` | hint | OFF | a window of fixed size does not fit on a small screen ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-tabs-single` | hint | OFF | a page control with one tab ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-command-no-ellipsis`, `dfm-ellipsis-dots` | hint | OFF | the three dots of a caption are missing or are not three ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key` | hint | OFF | a shortcut takes a key that has another meaning ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-hint-too-long` | hint | OFF | a hint is hidden before it is read ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-radio-count` | hint | OFF | one radio button, or more than seven ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `msg-wording`, `msg-icon` | hint | OFF | a message shouts or frightens, or its icon contradicts it ([captions, shortcuts, dialogs, messages](ui-wording-layout)) |
+| `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-default-twice`, `dfm-destructive-default` | hint | ON, ON, OFF, OFF | Enter and Esc in a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-button-order`, `dfm-button-heights` | hint | OFF | the row of buttons of a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt` | hint | ON, ON, OFF, OFF, OFF | hints, labels and keys ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small` | hint | OFF | menus, choices and sizes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `msg-destructive-default`, `msg-ok-cancel-question`, `msg-question-buttons` | hint | ON, ON, OFF | the buttons of message boxes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-control-never-on`, `dfm-default-caption`, `dfm-resize-leaves-empty` | hint | ON | a control nobody can use, a text of the designer, a window that grows around a small list ([faults the user meets](ui-faults)) |
+| `dfm-button-wrong-result`, `dfm-form-off-screen` | warning | OFF | Cancel that answers OK, a form saved beside the screen ([faults the user meets](ui-faults)) |
+| `dfm-command-text-twice`, `dfm-form-not-scaled` | hint | OFF | the same text for two commands, one form that does not scale ([faults the user meets](ui-faults)) |
+| `message-box-in-loop`, `date-order-fixed-on-screen`, `ampersand-in-caption` | hint | ON, ON, OFF | what the code shows to the user ([faults the user meets](ui-faults)) |
+| `devexpress-with-vcl-style` | hint | OFF | a VCL style in a program with DevExpress controls ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
 | `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
 | `label-accelerator-without-focuscontrol` | info | ON | a label shows an Alt+letter and has no `FocusControl` |

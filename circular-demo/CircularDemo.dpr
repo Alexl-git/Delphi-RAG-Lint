@@ -50,7 +50,7 @@ begin
     try
       DemoConfigLoad('staging');
 
-      GSession := DemoSessionOpen('alexanderl');
+      GSession := DemoSessionOpen('someone');
       try
         GSession.Note(akWork, 'reindexed 4 units');
         DemoLogSession(GSession, llWarn, 'unit graph contains a cycle');

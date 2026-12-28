@@ -287,7 +287,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 
@@ -316,7 +316,7 @@ type
 constructor TImporter.Create(const AFileName: string);
 begin
   inherited Create;
-  FSource := TFileStream.Create(AFileName, fmOpenRead);
+  FSource := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyWrite);
   FLog := TStringList.Create;
 end;
 
@@ -1325,6 +1325,126 @@ end;
 **Delphi 5**
 
 `strict private` came with Delphi 2005. In older versions write `private`.
+
+## process-handles-not-closed
+
+CreateProcess returns a process and a thread handle, and the routine does not close both
+
+CreateProcess gives back two handles, `hProcess` and `hThread`. Both stay open until they are closed, also when the started program has ended. A program that starts tools all day collects two for each start. Off by default: 11 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure RunConverter;
+var
+  Command: string;
+  Info: TStartupInfo;
+  Proc: TProcessInformation;
+begin
+  Command := '"C:\Program Files\Acme\Convert.exe"';
+  UniqueString(Command);
+  FillChar(Info, SizeOf(Info), 0);
+  Info.cb := SizeOf(Info);
+  if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then
+  begin
+    WaitForSingleObject(Proc.hProcess, INFINITE);
+    CloseHandle(Proc.hProcess);
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure RunConverter;
+var
+  Command: string;
+  Info: TStartupInfo;
+  Proc: TProcessInformation;
+begin
+  Command := '"C:\Program Files\Acme\Convert.exe"';
+  UniqueString(Command);
+  FillChar(Info, SizeOf(Info), 0);
+  Info.cb := SizeOf(Info);
+  if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then
+  begin
+    CloseHandle(Proc.hThread);
+    try
+      WaitForSingleObject(Proc.hProcess, INFINITE);
+    finally
+      CloseHandle(Proc.hProcess);
+    end;
+  end;
+end;
+```
+
+## property-replaces-owned-object
+
+A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
+
+One line, Report.Lines := Memo.Lines, and two things go wrong. The list that the report created is never freed, and at the end the report frees the lines of the memo. The crash comes later and in another place. Give the property a setter that copies the content with Assign.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TReport = class
+  private
+    FLines: TStringList;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    property Lines: TStringList read FLines write FLines;
+  end;
+
+constructor TReport.Create;
+begin
+  inherited Create;
+  FLines := TStringList.Create;
+end;
+
+destructor TReport.Destroy;
+begin
+  FLines.Free;
+  inherited Destroy;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TReport = class
+  private
+    FLines: TStringList;
+    procedure SetLines(const Value: TStringList);
+  public
+    constructor Create;
+    destructor Destroy; override;
+    property Lines: TStringList read FLines write SetLines;
+  end;
+
+constructor TReport.Create;
+begin
+  inherited Create;
+  FLines := TStringList.Create;
+end;
+
+destructor TReport.Destroy;
+begin
+  FLines.Free;
+  inherited Destroy;
+end;
+
+procedure TReport.SetLines(const Value: TStringList);
+begin
+  FLines.Assign(Value);
+end;
+```
 
 ## raw-memory-leak
 

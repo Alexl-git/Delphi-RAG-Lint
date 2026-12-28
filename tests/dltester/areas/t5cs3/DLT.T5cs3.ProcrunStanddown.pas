@@ -35,14 +35,16 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
-  System.Diagnostics,
   DRagLint.Core.ControlChannel,
   DragLint.Plugin.ProcRun;
 
 const
   CHECKS = 18;
   CHILD_SWITCH = '--t5cs3-standdown';
-  CCancelAfterMs = 1500;  // the cancel lands this long after the child starts
+  ENV_EVENTS = 'DLT_STANDDOWN_EVENTS'; // base name of two events the child inherits
+  EV_READY = '-ready';         // the child is up and, but for mode late, has its pipe
+  EV_CANCELLED = '-cancelled'; // the cancel was given
+  CReadyLimitMs = 600000;
   CChildLifeMs   = 30000; // a child that is never stopped ends by itself after this
   CExitRolledBack = 1;    // what the cycle-fix engine exits with after a stand-down
   CNoChannelExit = 3;
@@ -50,10 +52,10 @@ const
   CGraceShortMs = 2000;
   CInsideLongMs = 8000;
   CEarlyToleranceMs = 250;
-  CLateBoundMs = 12000;
+  CLateBoundMs = 10500;
   CAtOnceSlackMs = 1500;
   CPidDigits = 12;
-  CPipeLateMs = 4000;     // the "late" child has no pipe before this; its cancel lands at CCancelAfterMs
+  CPipeLateMs = 2500;     // the "late" child has no pipe before this time after the cancel
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
 begin
@@ -62,10 +64,22 @@ end;
 
 { ---- the child ---- }
 
+{ Tells the parent (EV_READY) or waits for it (EV_CANCELLED). }
+function ChildEvent(const AName: string): THandle;
+begin
+  Result:= OpenEvent(SYNCHRONIZE or EVENT_MODIFY_STATE, False, PChar(GetEnvironmentVariable(ENV_EVENTS) + AName));
+  Win32Check(Result <> 0);
+end;
+
 procedure RunChild(const AMode: string);
 begin
   var Ctl: TControlChannel:= nil;
-  if AMode = 'late' then Sleep(CPipeLateMs);
+  if AMode = 'late' then
+  begin
+    SetEvent(ChildEvent(EV_READY));
+    WaitForSingleObject(ChildEvent(EV_CANCELLED), CChildLifeMs);
+    Sleep(CPipeLateMs);
+  end;
   if AMode <> 'none' then
   begin
     Ctl:= TControlChannel.Create([], 'test', 'test');
@@ -79,6 +93,7 @@ begin
   try
     Writeln('ready ', GetCurrentProcessId);
     Flush(Output);
+    SetEvent(ChildEvent(EV_READY));
     if (AMode = 'honour') or (AMode = 'late') then
     begin
       if (WaitForSingleObject(Ctl.RequestEvent, CChildLifeMs) = WAIT_OBJECT_0) and Ctl.StandDownRequested then
@@ -121,55 +136,107 @@ begin
   end;
 end;
 
-{ Runs `<self> --t5cs3-standdown <mode>`, sets the cancel CCancelAfterMs later; returns the exit code. }
+{ Runs `<self> --t5cs3-standdown <mode>` and cancels it as soon as the child says that it is ready: how long this exe takes to start says nothing about the
+  stand-down. pMs counts from the cancel. Returns the exit code. }
 function RunCancelled(const AMode: string; AGraceMs: Integer; out AOutput: string; out AMs: Int64): Integer;
 begin
+  var Base: string:= Format('Local\dlt-standdown-%d-%d', [GetCurrentProcessId, GetTickCount]);
+  var Ready: THandle:= CreateEvent(nil, True, False, PChar(Base + EV_READY));
+  var Told: THandle:= CreateEvent(nil, True, False, PChar(Base + EV_CANCELLED));
   var Ev: THandle:= CreateEvent(nil, True, False, nil);
+  var CancelledAt: UInt64:= 0;
+  SetEnvironmentVariable(ENV_EVENTS, PChar(Base));
+  var Canceller: TThread:= TThread.CreateAnonymousThread(
+    procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-27 TESTS311: two waits and two events, nothing here raises
+    begin
+      if WaitForSingleObject(Ready, CReadyLimitMs) <> WAIT_OBJECT_0 then Exit; { CancelledAt stays 0: the child ended first, and the checks say so }
+      CancelledAt:= GetTickCount64;
+      SetEvent(Ev);
+      SetEvent(Told);
+    end);
+  Canceller.FreeOnTerminate:= False;
   try
-    TThread.CreateAnonymousThread(
-      procedure  // dl:ok exception-escapes-thread@0487 -- REVIEWED 2026-12-07 DTEST5C: test worker ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; an exception in it leaves its done flag unset and the waiting check fails
-      begin
-        Sleep(CCancelAfterMs);
-        SetEvent(Ev);  // dl:ok ignored-must-use-result@3e00 -- REVIEWED 2026-12-07 DTEST5C: test setup call ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts; a failure shows as the failed check that follows
-      end).Start;
-    var Watch: TStopwatch:= TStopwatch.StartNew;
+    Canceller.Start;
     Result:= RunCaptureStdout(Format('"%s" %s %s', [ParamStr(0), CHILD_SWITCH, AMode]), AOutput, 0, Ev, AGraceMs);
-    AMs:= Watch.ElapsedMilliseconds;
+    var Ended: UInt64:= GetTickCount64;
+    SetEvent(Ready); { a child that died before it was ready }
+    Canceller.WaitFor;
+    AMs:= if (CancelledAt = 0) or (CancelledAt > Ended) then High(Int64) else Ended - CancelledAt;
   finally
-    Sleep(CCancelAfterMs); { the timer thread has set the event before the handle goes }
+    Canceller.Free;
+    SetEnvironmentVariable(ENV_EVENTS, nil);
     CloseHandle(Ev);
+    CloseHandle(Told);
+    CloseHandle(Ready);
   end;
 end;
 
-procedure Tests;
+procedure TestHonour;
 var
   Output: string;
   Ms: Int64;
 begin
   var Code: Integer:= RunCancelled('honour', CGraceLongMs, Output, Ms);
   Check('S1a the child''s own exit code (1), not the cancelled code', Code = CExitRolledBack, Format('code=%d ms=%d out=%s', [Code, Ms, Output]));
-  Check('S1b its "cancelled -- rolled back" line is in the output', Pos('cancelled -- rolled back', Output) > 0, Output);  // dl:ok pos-for-contains@9985 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Check('S1c no kill line', Pos('killed', Output) = 0, Output);  // dl:ok pos-for-contains@20cd -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('S1b its "cancelled -- rolled back" line is in the output', Output.Contains('cancelled -- rolled back'), Output);
+  Check('S1c no kill line', not Output.Contains('killed'), Output);
   Check('S1d well inside the 10 s grace', Ms < CInsideLongMs, Format('ms=%d', [Ms]));
-  Code:= RunCancelled('ignore', CGraceShortMs, Output, Ms);
+end;
+
+procedure TestIgnore;
+var
+  Output: string;
+  Ms: Int64;
+begin
+  var Code: Integer:= RunCancelled('ignore', CGraceShortMs, Output, Ms);
   Check('S2a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
-  Check('S2b not before the grace ended (cancel at 1.5 s + 2 s grace)', Ms >= CCancelAfterMs + CGraceShortMs - CEarlyToleranceMs, Format('ms=%d', [Ms]));
+  Check('S2b not before the 2 s grace ended', (Ms >= CGraceShortMs - CEarlyToleranceMs) and (Ms < High(Int64)), Format('ms=%d', [Ms]));
   Check('S2c and not long after it', Ms < CLateBoundMs, Format('ms=%d', [Ms]));
-  Check('S2d the "did not stand down" line', Pos('did not stand down', Output) > 0, Output);  // dl:ok pos-for-contains@8fc1 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+  Check('S2d the "did not stand down" line', Output.Contains('did not stand down'), Output);
   Check('S2e the child is gone', (ChildPid(Output) <> 0) and not IsAlive(ChildPid(Output)), Format('pid=%d', [ChildPid(Output)]));
-  Code:= RunCancelled('none', CGraceShortMs, Output, Ms);
+end;
+
+procedure TestNoChannel;
+var
+  Output: string;
+  Ms: Int64;
+begin
+  var Code: Integer:= RunCancelled('none', CGraceShortMs, Output, Ms);
   Check('S3a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
-  Check('S3b after the grace', Ms >= CCancelAfterMs + CGraceShortMs - CEarlyToleranceMs, Format('ms=%d', [Ms]));
+  Check('S3b after the grace', (Ms >= CGraceShortMs - CEarlyToleranceMs) and (Ms < High(Int64)), Format('ms=%d', [Ms]));
   Check('S3c the child is gone', (ChildPid(Output) <> 0) and not IsAlive(ChildPid(Output)), Format('pid=%d', [ChildPid(Output)]));
-  Code:= RunCancelled('honour', 0, Output, Ms);
+end;
+
+procedure TestNoGrace;
+var
+  Output: string;
+  Ms: Int64;
+begin
+  var Code: Integer:= RunCancelled('honour', 0, Output, Ms);
   Check('S4a PROCRUN_CANCELLED_EXIT_CODE', Code = PROCRUN_CANCELLED_EXIT_CODE, Format('code=%d out=%s', [Code, Output]));
-  Check('S4b at once (no grace)', Ms < CCancelAfterMs + CAtOnceSlackMs, Format('ms=%d', [Ms]));
-  Check('S4c the plain cancelled line, no stand-down', (Pos('cancelled; the child process tree was killed', Output) > 0)  // dl:ok pos-for-contains@557f -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-    and (Pos('cancelled -- rolled back', Output) = 0), Output);  // dl:ok pos-for-contains@5d42 -- REVIEWED 2026-12-07 DTEST5C: ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
-  Code:= RunCancelled('late', CGraceLongMs, Output, Ms);
+  Check('S4b at once (no grace)', Ms < CAtOnceSlackMs, Format('ms=%d', [Ms]));
+  Check('S4c the plain cancelled line, no stand-down', Output.Contains('cancelled; the child process tree was killed')
+    and not Output.Contains('cancelled -- rolled back'), Output);
+end;
+
+procedure TestLateChannel;
+var
+  Output: string;
+  Ms: Int64;
+begin
+  var Code: Integer:= RunCancelled('late', CGraceLongMs, Output, Ms);
   Check('S5a a child without a pipe at the cancel is asked again: its own exit code', Code = CExitRolledBack, Format('code=%d ms=%d out=%s', [Code, Ms, Output]));
   Check('S5b its "cancelled -- rolled back" line is in the output', Output.Contains('cancelled -- rolled back'), Output);
-  Check('S5c inside the 10 s grace', Ms < CCancelAfterMs + CGraceLongMs, Format('ms=%d', [Ms]));
+  Check('S5c after the pipe came and inside the 10 s grace', (Ms >= CPipeLateMs) and (Ms < CGraceLongMs), Format('ms=%d', [Ms]));
+end;
+
+procedure Tests;
+begin
+  S3Timed('procrun stand-down 1', TestHonour);
+  S3Timed('procrun stand-down 2', TestIgnore);
+  S3Timed('procrun stand-down 3', TestNoChannel);
+  S3Timed('procrun stand-down 4', TestNoGrace);
+  S3Timed('procrun stand-down 5', TestLateChannel);
 end;
 
 procedure TDLT5cs3ProcrunStanddownTest.SetupFixture;

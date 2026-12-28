@@ -39,6 +39,7 @@ uses
   DLB.Parity,
   DLB.Prepare,
   DLB.Report,
+  DLB.SelfCheck,
   DLB.Tiers,
   DLB.Tree,
   DLT.UnitLists;
@@ -138,6 +139,7 @@ begin
     else if A.Name = '--quiet' then pOpt.Quiet:= True
     else if A.Name = '--update-checks' then pOpt.UpdateChecks:= True
     else if A.Name = '--checks-dir' then pOpt.ChecksDir:= A.Value
+    else if A.Name = '--plan-file' then pOpt.PlanFile:= A.Value
     else if A.Name = '--plan-only' then pOpt.PlanOnly:= True
     else if A.Name = '--engine-mode' then
     begin
@@ -215,6 +217,22 @@ begin
   Result:= TDLBTiers.Generate(O);
 end;
 
+{ is-current: 0 when this exe was built from the sources of the checkout, else 1; --stamp is for build_dlbattery.bat. }
+function IsCurrent(const pArgs: TArray<string>): Integer;
+begin
+  var Repo: string:= '';
+  var Started: string:= '';
+  var A: TArgs:= TArgs.Create(pArgs);
+  while A.Next do
+    if A.Name = '--repo' then Repo:= A.Value
+    else if A.Name = '--stamp' then Started:= A.Value
+    else A.Unknown;
+  var Dir: string:= TPath.Combine(RepoOf(Repo), 'tests\dltester\battery');
+  if Started = '' then Exit(if TDLBSelfCheck.IsCurrent(Dir) then 0 else 1);
+  if not TDLBSelfCheck.Stamp(Dir, Started) then TDLBReport.Say('NOTE: a source changed during the build; the next call builds again');
+  Result:= 0;
+end;
+
 function GenDproj(const pArgs: TArray<string>): Integer;
 begin
   var Repo: string:= '';
@@ -282,7 +300,7 @@ begin
     '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
     '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--timeout-min M] [--tester DLTester1]',
     '         [--update-checks]  write tests\dltester\checks\<category>.txt, the names whose loss makes a run red',
-    '         [--checks-dir DIR]  the lists are in DIR',
+    '         [--checks-dir DIR]  the lists are in DIR   [--plan-file FILE]  which category runs in parts or alone (battery\shard-plan.tsv)',
     '       DLBattery.exe build     build DLTester and stage it as an engine home',
     '         [--tester DLTester1] [--rebuild] [--no-eurekalog] [--eurekalog-dir <dir>]',
     '       DLBattery.exe prepare   make the untracked artifacts the battery needs',
@@ -292,6 +310,7 @@ begin
     '       DLBattery.exe gen-dproj rewrite the search path of DLTester1.dproj (index only)',
     '       DLBattery.exe unit-lists  repository units a program uses and does not list (area v280testprojects)',
     '         [--apply]  write the entries into the .dpr / .dpk / .dproj files',
+    '       DLBattery.exe is-current  exit 0 when this exe was built from the sources beside it, 1 when not (tests\battery.bat asks this)',
     '       DLBattery.exe --harvest-labels [--log-dir <dir>]... [--out <dir>]',
     '       DLBattery.exe --match-parity <area> [--labels <dir>] [--out <dir>]',
     '       every verb takes --repo <dir>; the default is the checkout the exe lies in',
@@ -321,6 +340,7 @@ begin
   else if First = 'tiers' then Verb:= Tiers
   else if First = 'gen-dproj' then Verb:= GenDproj
   else if First = 'unit-lists' then Verb:= UnitLists
+  else if First = 'is-current' then Verb:= IsCurrent
   else
   begin
     Verb:= Battery;

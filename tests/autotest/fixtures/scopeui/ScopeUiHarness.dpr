@@ -57,10 +57,18 @@ begin
     end;
 end;
 
+{ The refill runs in the debounce timer: wait until it has fired, not for a time (on a full machine it came after the time was over). }
 procedure SetSearch(const AText: string);
+const
+  LIMIT_MS = 60000;
+var
+  T0: UInt64;
 begin
   F.FEdtSearch.Text:= AText;
-  PumpFor(SEARCH_DEBOUNCE_MS + 250);
+  T0:= GetTickCount64;
+  while F.FSearchTimer.Enabled and (GetTickCount64 - T0 < LIMIT_MS) do PumpFor(20);
+  Check('the debounce timer fired', not F.FSearchTimer.Enabled);
+  PumpFor(50);
 end;
 
 procedure TestToggleSurvivesRefill;

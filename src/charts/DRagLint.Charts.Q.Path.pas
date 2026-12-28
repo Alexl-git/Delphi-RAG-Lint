@@ -44,7 +44,7 @@ uses
   System.RegularExpressions, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
   DRagLint.Charts.Question,
   DRagLint.Charts.Index, // dl:unit DRagLint.Charts.Index accepted -- the SQL text escaper, the name sort and the multi-row query travel with TChartsIndex, so the refusal texts and the sort order cannot drift from the other questions
-  DRagLint.Charts.Text, DRagLint.Charts.Dot, DRagLint.Charts.PsSort,
+  DRagLint.Charts.Text, DRagLint.Charts.CallCond, DRagLint.Charts.Trace.Shim, DRagLint.Charts.Dot, DRagLint.Charts.PsSort,
   DRagLint.Charts.Overload; { 2.8 ASK28: Name(types) / Name@line }
 
 const
@@ -59,6 +59,7 @@ const
   PEN_MID = 2;
   ROW_INK = '#1F2933';
   LINE_INK = '#8A94A6';
+  ONLY_CHARS = 60;
   AMB_INK = '#9A5408';
   FONT_MONO = 'Consolas';
   FONT_SANS = 'Segoe UI';
@@ -606,9 +607,15 @@ begin
   end;
 end;
 
+// the METHOD name only: the last '.'-segment (PS 253)
+function LastSegment(const pQ: string): string;
+begin
+  Result:= pQ.Substring(pQ.LastIndexOf('.') + 1);
+end;
+
 // one arrow per drawn pair, labelled with every call site and its grade (PS 230-246)
 procedure AppendEdges(pSb: TStringBuilder; pGraph: TPathGraph; pPairKeys: TList<string>;
-  pNodeOf: TDictionary<Int64, string>; var pSiteCount, pAmbCount, pClicks: Integer);
+  pNodeOf: TDictionary<Int64, string>; pConds: TCallConditions; var pSiteCount, pAmbCount, pClicks: Integer; var pConditional: TArray<string>);
 begin
   for var Key in pPairKeys do
   begin
@@ -630,6 +637,12 @@ begin
         var Ink:= if Amb then AMB_INK else ROW_INK;
         Et.Append(Format('<TR><TD HREF="%s" TITLE="%s"><FONT COLOR="%s">%s &#183; %s</FONT></TD></TR>',
           [RowHref(S.FilePath, S.Line), Tip, Ink, XmlText(Format('%s:%d', [Leaf, S.Line])), XmlText(S.Grade)]));
+        var Only:= pConds.OnlyWhen(S.FilePath, S.Line, LastSegment(pGraph.Name[Pr.Dst]));
+        if Only <> '' then
+        begin
+          Et.Append(Format('<TR><TD ALIGN="LEFT"><FONT COLOR="%s" POINT-SIZE="10">%s</FONT></TD></TR>', [AMB_INK, XmlText(TraceWord(Only, ONLY_CHARS))]));
+          pConditional:= pConditional + [Format('%s -> %s @%s:%d -- %s', [pGraph.Name[Pr.Src], pGraph.Name[Pr.Dst], Leaf, S.Line, Only])];
+        end;
         Inc(pClicks);
       end;
       Et.Append('</TABLE>');
@@ -641,11 +654,6 @@ begin
   end;
 end;
 
-// the METHOD name only: the last '.'-segment (PS 253)
-function LastSegment(const pQ: string): string;
-begin
-  Result:= pQ.Substring(pQ.LastIndexOf('.') + 1);
-end;
 
 /// <summary>Answers `path` for pArgs.Target -> the -To routine (Emit-Path.ps1).</summary>
 /// <param name="pArgs">The question; Target is routine A, Command.Get('To') routine B, Cap the number of shortest paths drawn.</param>
@@ -673,6 +681,7 @@ begin
   var PairKeys:= TList<string>.Create;
   var NodeOf:= TDictionary<Int64, string>.Create;
   var Loc: TDictionary<Int64, TPathLoc>:= nil;
+  var Conds: TCallConditions:= nil;
   var Sb:= TStringBuilder.Create;
   try
     { ---- 0. the selection ---- }
@@ -722,7 +731,8 @@ begin
       Sb.AppendLine('');
       var SiteCount:= 0;
       var AmbCount:= 0;
-      AppendEdges(Sb, Graph, PairKeys, NodeOf, SiteCount, AmbCount, Clicks);
+      Conds:= TCallConditions.Create(Index);
+      AppendEdges(Sb, Graph, PairKeys, NodeOf, Conds, SiteCount, AmbCount, Clicks, Result.Conditions);
       Sb.AppendLine('}');
 
       { ---- 5. lay out ---- }
@@ -739,6 +749,7 @@ begin
         TMetaField.Str('EnginePath', string.Join(' -> ', EnginePathNames)),
         TMetaField.Int('ClickTargets', Result.Layout.Anchors), TMetaField.Int('Expected', Clicks),
         TMetaField.Bool('AllClickable', Result.AllClickable),
+        TMetaField.StrList('Conditional', Result.Conditions),
         TMetaField.Int('ExportSvg', FileSizeOf(Result.Layout.Svg)),
         TMetaField.Int('ExportPng', FileSizeOf(Result.Layout.Png)),
         TMetaField.Int('ExportPdf', FileSizeOf(Result.Layout.Pdf))];
@@ -746,6 +757,7 @@ begin
       SiteRows.Free;
     end;
   finally
+    Conds.Free;
     Sb.Free;
     Loc.Free;
     NodeOf.Free;

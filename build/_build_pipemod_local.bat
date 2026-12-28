@@ -25,7 +25,7 @@ if not exist "%PM_DIR%\dl-data-%PM_KIND%.dproj" (
   echo BUILD_EXITCODE=2
   endlocal & exit /b 2
 )
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "%~dp0rsvars64.bat"
 cd /D "%PM_DIR%"
 msbuild /t:Build /p:Config=%PM_CFG% /p:Platform=%PM_PLAT% /v:minimal dl-data-%PM_KIND%.dproj
 set PM_RC=%errorlevel%
