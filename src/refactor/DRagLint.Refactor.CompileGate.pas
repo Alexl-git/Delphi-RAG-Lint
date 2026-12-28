@@ -1095,7 +1095,7 @@ var
 { What the project says about its output: asked from msbuild once per project, platform and content of the project file. }
 function OutputsOf(const pProject, pPlatform, pLogDir: string): TProjectOutputs;
 const
-  READ_LIMIT_MS = 5 * 60 * 1000;  // msbuild reads a project in about a second
+  READ_LIMIT_MS: Cardinal = 5 * 60 * 1000;  // msbuild reads a project in about a second; a shorter --build-timeout counts here too
 begin
   var Stamp: TDateTime;
   if not FileAge(pProject, Stamp) then Stamp:= 0;
@@ -1110,7 +1110,7 @@ begin
   TFile.WriteAllText(Probe, ProbeText(pProject, OutFile), TEncoding.UTF8);
   WriteBuildBat(Bat, Probe, Format('/t:%s /p:Config=Debug /p:Platform=%s /v:minimal "%s"', [CProbeTarget, pPlatform, Probe]), TPath.Combine(Dir, 'outputs.log'));
   var TimedOut: Boolean;
-  RunBounded('output folders of ' + ExtractFileName(pProject), 'cmd.exe /c ""' + Bat + '""', '', READ_LIMIT_MS, TimedOut);
+  RunBounded('output folders of ' + ExtractFileName(pProject), 'cmd.exe /c ""' + Bat + '""', '', Min(READ_LIMIT_MS, BuildTimeoutMs(pProject)), TimedOut);
   Result:= ReadOutputs(pProject, Dir, OutFile);
   GOutputs.Add(Key, Result);
   if (Length(Result.Events) > 0) and (Length(Result.Fixed) = 0) then
