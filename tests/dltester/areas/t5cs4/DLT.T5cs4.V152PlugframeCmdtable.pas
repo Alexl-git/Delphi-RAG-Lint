@@ -87,7 +87,7 @@ const
   { 2.8: Rebuild Library Index, added after the base commit (on purpose). Area v280viewer28 pins it. }
   REBUILD_LIBRARY_LINE = '\bInvokeRebuildLibraryIndex\b';
   { 2.9: two items of the Reports menu with their headings; 2.11: the components of the project. Added after the base commit (on purpose). }
-  REPORTS_29_LINE = '\bInvokeProject(Fonts|Maps|Components)\b|\bAddSectionHeader\(SubReports, ''(The forms|Kept by you)''\)';
+  REPORTS_29_LINE = '\bInvokeProject(Fonts|Maps|Components)\b|\bAddSectionHeader\(SubReports, ''(The forms|Kept by you|For testers)''\)';
 
 procedure Check(pCond: Boolean; const pWhat: string);
 begin
