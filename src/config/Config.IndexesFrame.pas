@@ -27,9 +27,7 @@ uses
   Vcl.Graphics,
   DRagLint.Index.Manifest,
   DRagLint.Index.Plan,
-  DRagLint.Index.Coverage,
-  DRagLint.Project.Resolver,
-  Config.EngineRunner;
+  DRagLint.Index.Coverage;
 
 type
   /// <summary>Typed pointer to TIndexManifest, used by BindManifest so the frame
@@ -834,6 +832,8 @@ type
 implementation
 
 uses
+  Config.EngineRunner,
+  DRagLint.Project.Resolver,
   DRagLint.UI.Theme;
 
 {$R *.dfm}
@@ -843,15 +843,15 @@ uses
 function TIndexesFrame.SplitSemicolon(const S: string): TArray<string>;
 var
   Parts: TArray<string>;
-  I, N: Integer;
+  N: Integer;
   T: string;
 begin
   Parts := S.Split([';']);
   SetLength(Result, Length(Parts));
   N := 0;
-  for I := 0 to High(Parts) do
+  for var Item in Parts do
   begin
-    T := Trim(Parts[I]);
+    T := Trim(Item);
     if T <> '' then
     begin
       Result[N] := T;
@@ -862,15 +862,13 @@ begin
 end;
 
 function TIndexesFrame.JoinSemicolon(const A: TArray<string>): string;
-var
-  I: Integer;
 begin
   Result := '';
-  for I := 0 to High(A) do
+  for var Item in A do
   begin
     if Result <> '' then
       Result := Result + '; ';
-    Result := Result + A[I];
+    Result := Result + Item;
   end;
 end;
 
@@ -1045,7 +1043,6 @@ var
   Plan:     TIndexPlan;
   Sec:      TPlanSection;
   Item:     TListItem;
-  I:        Integer;
 begin
   lvPlan.Items.BeginUpdate;
   try
@@ -1062,9 +1059,9 @@ begin
       Resolver.Free;
     end;
 
-    for I := 0 to High(Plan.Items) do
+    for var Elem in Plan.Items do
     begin
-      Sec  := Plan.Items[I];
+      Sec  := Elem;
       Item := lvPlan.Items.Add;
       Item.Caption    := Sec.Name;
       Item.SubItems.Add(PlanModeDisplayStr(Sec.Mode));

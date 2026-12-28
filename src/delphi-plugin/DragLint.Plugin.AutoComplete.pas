@@ -53,6 +53,9 @@ uses
     DragLint.Plugin.Editor
   ;
 
+const
+  PAUSE_MS = 220; { debounce: complete after a pause in typing }
+
 type
   TAutoCompleter = class
     private
@@ -169,7 +172,7 @@ procedure TAutoCompleter.OnTick(Sender: TObject);
 begin
   try
     if not FDirty then Exit;
-    if GetTickCount64 - FTick < 220 then Exit; { debounce: fire after a pause }
+    if GetTickCount64 - FTick < PAUSE_MS then Exit;
     FDirty:= False;
     if not LoadSettings.EnableCompletion then
     begin

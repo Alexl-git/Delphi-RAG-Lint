@@ -217,7 +217,7 @@ begin
   LDbs:= SplitSearchDbs(FDbArgs);
   if Length(LDbs) = 0 then
   begin
-    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;  // dl:ok empty-except@e961,try-except-swallowed@e961 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+    try FLblStatus.Caption:= 'No project index found - run Lint Buffer or set the DB in settings.'; except end;  // dl:ok empty-except@e961 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
     Exit;
   end;
   { 1.70: every database the old `query --name` call searched, one `sql` run each, project first and the slow
@@ -255,7 +255,7 @@ begin
       if (AGen <> FGen) or (FList = nil) then Exit;
       if AExitCode < 0 then
       begin
-        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede,try-except-swallowed@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= 'Failed to spawn drag-lint.exe'; except end;  // dl:ok empty-except@aede -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
         Exit;
       end;
       if (not AFallback) and SymbolSqlNeedsFallback(AOutput) then
@@ -266,13 +266,13 @@ begin
       if ParseSymbolSqlRows(AOutput, LRows) then AddRows(SearchDbLabel(LDb), LRows);
       if AIndex < High(LDbs) then
       begin
-        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a,try-except-swallowed@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('%d result(s) - still searching %s...', [FShown, SearchDbLabel(LDbs[AIndex + 1])]); except end;  // dl:ok empty-except@d73a -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
         RunDbAt(AGen, LDbs, AIndex + 1, LSql, LFallback, False);
       end
       else if FCut then
-        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263,try-except-swallowed@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('first %d results - list cut, type more letters', [FShown]); except end  // dl:ok empty-except@2263 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
       else
-        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;  // dl:ok empty-except@8993,try-except-swallowed@8993 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
+        try FLblStatus.Caption:= Format('%d result(s)', [FShown]); except end;  // dl:ok empty-except@8993 -- REVIEWED 2026-12-17 NITS: a theming fault while setting a caption must never reach the IDE (v0.49 rule of this unit)
     end);
 end;
 
@@ -333,12 +333,12 @@ end;
 
 procedure TSymbolSearchHandler.FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 begin
-  if Key = 13 then
+  if Key = VK_RETURN then
   begin
     Key:= 0;
     Accept;
   end
-  else if Key = 27 then
+  else if Key = VK_ESCAPE then
   begin
     Key    := 0;
     FResult:= '';

@@ -795,6 +795,11 @@ var
   GCurrentHover: TDragLintHoverForm = nil;
 
 const
+  CONTRAST_TEXT = 4.5; { WCAG AA: text }
+  CONTRAST_BOLD = 3.0; { WCAG AA: large or bold text }
+  BULLET        = '- '; { a list row of the hover text }
+
+const
   { the narrowest columns of the callers grid, in pixels at 96 dpi }
   UNIT_COL_W = 260;
   LINE_COL_W = 55;
@@ -1208,7 +1213,6 @@ var
   T          : string        ;
   BlankRun   : Boolean       ;
   SeenContent: Boolean       ;
-  I          : Integer       ;
 begin
   if Trim(AMarkdown) = '' then Exit('');
   Lines:= AMarkdown.Split([#10]);
@@ -1216,9 +1220,9 @@ begin
   try
     BlankRun   := False;
     SeenContent:= False;
-    for I:= 0 to High(Lines) do
+    for var Item in Lines do
     begin
-      L:= StringReplace(Lines[I], #13, '', [rfReplaceAll]);
+      L:= StringReplace(Item, #13, '', [rfReplaceAll]);
       L:= StringReplace(L, '`' , '', [rfReplaceAll]);
       L:= StringReplace(L, '**', '', [rfReplaceAll]);
       { unwrap whole-line italics only (don't disturb in-identifier underscores) }
@@ -1422,8 +1426,8 @@ begin
     " - line " separator, and a positive trailing integer so doc/blank lines
     (and ordinary "- bullet" prose) are left alone. }
   Body:= LineText.TrimLeft;
-  if not Body.StartsWith('- ') then Exit;
-  Body:= StripWikiIndicatorPrefix(Copy(Body, 3, MaxInt)); { bullet, then any Wiki: prefix }
+  if not Body.StartsWith(BULLET) then Exit;
+  Body:= StripWikiIndicatorPrefix(Copy(Body, Length(BULLET) + 1, MaxInt)); { bullet, then any Wiki: prefix }
 
   DashAt:= Pos(' - line ', Body);
   if DashAt <= 0 then Exit;
@@ -1464,8 +1468,8 @@ begin
     to that value's source line) -> show the hand cursor over it. }
   if FStructured and (ReturnLineForBodyLine(ALineText) > 0) then Exit(True);
   Body:= ALineText.TrimLeft;
-  if not Body.StartsWith('- ') then Exit;
-  Body:= StripWikiIndicatorPrefix(Copy(Body, 3, MaxInt));
+  if not Body.StartsWith(BULLET) then Exit;
+  Body:= StripWikiIndicatorPrefix(Copy(Body, Length(BULLET) + 1, MaxInt));
   DashAt:= Pos(' - line ', Body);
   if DashAt <= 0 then Exit;
   Result:= StrToIntDef(Trim(Copy(Body, DashAt + Length(' - line '), MaxInt)), 0) > 0;
@@ -1517,8 +1521,8 @@ begin
   if AText = '' then Exit;
   { 3.0 (large/bold) floor for the bold header name so hue is preserved more
     aggressively; 4.5 (body text) for everything else. }
-  if ABold then Safe:= EnsureReadable(AColor, Self.Color, 3.0)
-  else          Safe:= EnsureReadable(AColor, Self.Color, 4.5);
+  if ABold then Safe:= EnsureReadable(AColor, Self.Color, CONTRAST_BOLD)
+  else          Safe:= EnsureReadable(AColor, Self.Color, CONTRAST_TEXT);
   { v(hover-title): runs go to whichever rich edit is currently being filled --
     FTitle while EmitSignatureHeader writes the title band, FBody afterwards.
     Both share Self.Color, so the contrast guard above is correct for either. }
@@ -1766,10 +1770,10 @@ begin
       end
       else if Length(AModel.Returns) > 1 then
       begin
-        for I:= 0 to High(AModel.Returns) do
+        for var Item in AModel.Returns do
         begin
           Emit(sLineBreak + '  ', GetSyntaxColor(srMuted), False);
-          Emit('Result := ' + AModel.Returns[I], GetSyntaxColor(srName), False);
+          Emit('Result := ' + Item, GetSyntaxColor(srName), False);
         end;
         if AModel.ReturnsMore > 0 then
         begin
@@ -1935,7 +1939,7 @@ begin
     FBody.Clear;
     FBody.SelStart := 0;
     FBody.SelLength:= 0;
-    FBody.SelAttributes.Color:= EnsureReadable(FBody.Font.Color, Self.Color, 4.5);
+    FBody.SelAttributes.Color:= EnsureReadable(FBody.Font.Color, Self.Color, CONTRAST_TEXT);
     FBody.SelAttributes.Style:= [];
     FBody.SelText:= CleanSummary;
     IndentBrokenLines(FBody);
@@ -2283,7 +2287,7 @@ begin
     came up too narrow, raised a horizontal scrollbar, and lost height to it.
     Same two-space indent the renderer uses, so the measurement matches what is
     actually drawn. }
-  for I:= 0 to High(AModel.Diagnostics) do BodyCands:= BodyCands + ['  ' + AModel.Diagnostics[I]];
+  for var Item in AModel.Diagnostics do BodyCands:= BodyCands + ['  ' + Item];
   var Cands: TArray<string>:= [TitleCand] + BodyCands;
   { Bold: the signature header is drawn bold and is almost always the widest. }
   { Owner's rule, 2026-08-19: measure every output line for its REAL length,

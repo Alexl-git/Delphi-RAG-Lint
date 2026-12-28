@@ -376,13 +376,12 @@ end;
 procedure AddRefusals(AObj: TJSONObject; var AOutcome: TCycleFixOutcome);
 var
   Arr: TJSONArray;
-  I  : Integer   ;
 begin
   if not AObj.TryGetValue<TJSONArray>('refusals', Arr) then Exit;
-  for I:= 0 to Arr.Count - 1 do
-    if Arr[I] is TJSONObject then
+  for var Item in Arr do
+    if Item is TJSONObject then
       AOutcome.Refusals:= AOutcome.Refusals
-        + [RefusalText(TJSONObject(Arr[I]), AOutcome.BaselineErr)];
+        + [RefusalText(TJSONObject(Item), AOutcome.BaselineErr)];
 end;
 
 { ---- SCC rows --------------------------------------------------------------- }
@@ -443,15 +442,14 @@ var
   Rep     : TJSONArray    ;
   Cy      : TJSONObject   ;
   Verdicts: TArray<string>;
-  I       : Integer       ;
 begin
   SetLength(Verdicts, 0);
   if not ADoc.TryGetValue<TJSONArray>('cycles', Arr) then Exit;
   AOutcome.Verified:= Arr.Count > 0;
-  for I:= 0 to Arr.Count - 1 do
+  for var Item in Arr do
   begin
-    if (Arr[I] is not TJSONObject) then Continue;
-    Cy:= TJSONObject(Arr[I]);
+    if (Item is not TJSONObject) then Continue;
+    Cy:= TJSONObject(Item);
     if Cy.GetValue<string>('verdict', '') <> '' then
       Verdicts:= Verdicts + [Cy.GetValue<string>('verdict', '')];
     AddRefusals(Cy, AOutcome);

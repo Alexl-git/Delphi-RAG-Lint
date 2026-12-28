@@ -76,13 +76,13 @@ var
   /// engine's notes ("N of M indexed file(s) changed...", "(loaded defaults ...)") that are kept OUT of the
   /// parsed output. Set by the plugin to write them to the plugin log; nil in a headless run (dropped).</summary>
   /// <remarks>PLUGINFIX24. Called on the thread of the run, usually a worker. A hook that raises is dropped.</remarks>
-  GEngineStderrHook: TProc<string> = nil;  // dl:ok mutable-global-variable@91f2 -- REVIEWED 2026-12-23 PLUGINFIX24: the same plugin-set hook shape as GEngineMissingHook above (set once at plugin start, dropped by ReportEngineStderr when it raises); a getter would add nothing
+  GEngineStderrHook: TProc<string> = nil;  // the same plugin-set hook shape as GEngineMissingHook above (set once at plugin start, dropped by ReportEngineStderr when it raises); a getter would add nothing
 
   /// <summary>Told each source file that a JSON run had to leave out because another program holds it: path and reason.
   /// The rows for such files are taken out of the output, so no reader of findings or callers takes one for a result.</summary>
   /// <remarks>LOCK28 (2.8). Called on the thread of the run, usually a worker; must not raise. nil = nobody is told, the rows
   /// go all the same.</remarks>
-  GUnreadFileHook: TProc<string, string> = nil;  // dl:ok mutable-global-variable@6d9a -- REVIEWED 2026-12-25 LOCK28: the same plugin-set hook shape as GEngineStderrHook above
+  GUnreadFileHook: TProc<string, string> = nil;  // the same plugin-set hook shape as GEngineStderrHook above
 
 type
   /// <summary>Line callback for RunCaptureStreaming. TProc&lt;string&gt; allows
@@ -838,7 +838,7 @@ begin
   end;
 end;
 
-function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@59d4, cyclomatic-complexity@6c0c, too-many-locals@43b4, cognitive-complexity@a31c -- REVIEWED 2026-12-23 PLUGINFIX24: the stderr pipe of a JSON run (AErrOut) added one parameter, its handles and the second Drain to the SAME read loop -- both pipes must be polled in one loop or a full one blocks the child; REVIEWED 2026-11-29 NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
+function RunCore(const ACmdLine: string; out AOutput: string; ATimeoutMs: Integer;  // dl:ok too-many-parameters@59d4, cyclomatic-complexity@6c0c, too-many-locals@1215, cognitive-complexity@a31c -- REVIEWED 2026-12-23 PLUGINFIX24: the stderr pipe of a JSON run (AErrOut) added one parameter, its handles and the second Drain to the SAME read loop -- both pipes must be polled in one loop or a full one blocks the child; REVIEWED 2026-11-29 NITS-3: the one private body behind four public runners; each parameter is one of their distinct contracts (lane X-BT added the stand-down grace), and a record would carry the same nine fields; the branches are the read loop's stop reasons, kept in one place on purpose
   ACreationFlags: DWORD; AHandleOut: PHandle; APidOut: PDWORD; ACancel: THandle;
   const AOnChunk: TChunkProc; AStandDownGraceMs: Integer = 0; AErrOut: PString = nil): Integer;
 var

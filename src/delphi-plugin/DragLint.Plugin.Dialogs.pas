@@ -195,7 +195,7 @@ begin
     Prompt.Caption:= pPrompt;
     Prompt.SetBounds(Margin, Margin, Dlg.ClientWidth - (2 * Margin), Prompt.Height);
     Prompt.WordWrap:= True;
-    List:= pListClass.Create(Dlg);  // dl:ok maybe-object-leak@2b35 -- REVIEWED 2026-12-25 IDEFIX27: owned by the dialog, which the caller frees
+    List:= pListClass.Create(Dlg);  // owned by the dialog, which the caller frees
     List.Parent:= Dlg;
     FillAboveButtons(Dlg, List, Prompt.Top + Prompt.Height + Margin);
     for var Item: string in pItems do List.Items.Add(Item);

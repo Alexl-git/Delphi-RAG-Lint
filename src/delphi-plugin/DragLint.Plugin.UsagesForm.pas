@@ -559,7 +559,6 @@ var
   procedure AddRefGroup(const AKey, ACaption: string);
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Ln       : Integer    ;
     Cl       : Integer    ;
     O        : TJSONObject;
@@ -569,10 +568,10 @@ var
     if not Obj.TryGetValue<TJSONArray>(AKey, Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, Format('%s (%d)', [ACaption, Arr.Count]), '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Entry in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Entry is not TJSONObject) then Continue;
+      O:= TJSONObject(Entry);
       F:= '';
       Ln:= 0;
       Cl:= 0;
@@ -587,7 +586,6 @@ var
   procedure AddDeclGroup;
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Ln       : Integer    ;
     O        : TJSONObject;
     F        : string     ;
@@ -598,10 +596,10 @@ var
     if not Obj.TryGetValue<TJSONArray>('declarations', Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, Format('Declaration (%d)', [Arr.Count]), '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Elem in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Elem is not TJSONObject) then Continue;
+      O:= TJSONObject(Elem);
       F:= '';
       QN:= '';
       Kd:= '';
@@ -618,7 +616,6 @@ var
   procedure AddImpactGroup;
   var
     Arr      : TJSONArray ;
-    i        : Integer    ;
     Dp       : Integer    ;
     Ca       : Integer    ;
     Un       : Integer    ;
@@ -628,10 +625,10 @@ var
     if not Obj.TryGetValue<TJSONArray>('impact', Arr) then Exit;
     if Arr.Count = 0 then Exit;
     GroupNode:= AddNodeData(nil, 'Impact (transitive callers)', '', 0);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
       Dp:= 0;
       Ca:= 0;
       Un:= 0;
@@ -689,7 +686,6 @@ procedure TDragLintUsagesForm.ParseTextOutput(const AOutput: string);
   at the position before the symbol name (two spaces separator). }
 var
   Lines     : TStringList   ;
-  i         : Integer       ;
   Line      : string        ;
   Location  : string        ;
   CFile     : string        ;
@@ -710,9 +706,9 @@ begin
   CallerNode:= nil;
   try
     Lines.Text:= AOutput;
-    for i:= 0 to Lines.Count - 1 do
+    for var Item in Lines do
     begin
-      Line:= Lines[i];
+      Line:= Item;
       if Line = '' then Continue;
 
       { Context sub-line (indented) }
@@ -902,7 +898,6 @@ procedure TDragLintUsagesForm.ShowResult(AExitCode: Integer; const AOutput: stri
 var
   Output  : string ;
   Parsed  : Boolean;
-  i       : Integer;
 begin
   FTree.Items.BeginUpdate;
   try
@@ -951,8 +946,8 @@ begin
       AddNodeData(nil, Hint, '', 0);
     end; // if
 
-    for i:= 0 to FTree.Items.Count - 1 do
-      if FTree.Items[i].Level = 0 then FTree.Items[i].Expand(False);
+    for var Item in FTree.Items do
+      if Item.Level = 0 then Item.Expand(False);
   finally
     FTree.Items.EndUpdate;
   end; // try

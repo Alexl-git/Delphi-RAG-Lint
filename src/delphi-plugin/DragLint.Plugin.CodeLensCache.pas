@@ -598,19 +598,19 @@ begin
     (line, title) objects, merged the same way. An older engine sends neither. }
   Arr:= ReplyArray(TJSONObject(AReply), 'implementors');
   if Arr <> nil then
-    for var J:= 0 to Arr.Count - 1 do
-      if Arr[J] is TJSONObject then
+    for var Elem in Arr do
+      if Elem is TJSONObject then
       begin
-        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Arr[J]).GetValue<Integer>('line', -1));
-        AImpls[Hit]:= TJSONObject(Arr[J]).GetValue<Integer>('count', 0);
+        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Elem).GetValue<Integer>('line', -1));
+        AImpls[Hit]:= TJSONObject(Elem).GetValue<Integer>('count', 0);
       end;
   Arr:= ReplyArray(TJSONObject(AReply), 'exceptions');
   if Arr <> nil then
-    for var J:= 0 to Arr.Count - 1 do
-      if Arr[J] is TJSONObject then
+    for var Item in Arr do
+      if Item is TJSONObject then
       begin
-        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Arr[J]).GetValue<Integer>('line', -1));
-        AExcs[Hit]:= TJSONObject(Arr[J]).GetValue<string>('title', '');
+        var Hit:= LensLineIndex(ALines, ACounts, AImpls, AExcs, TJSONObject(Item).GetValue<Integer>('line', -1));
+        AExcs[Hit]:= TJSONObject(Item).GetValue<string>('title', '');
       end;
 end; // function
 

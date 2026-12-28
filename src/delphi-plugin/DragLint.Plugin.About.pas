@@ -69,6 +69,10 @@ uses
   , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
+const
+  INFO_TIMEOUT_MS = 8000;
+  SNIPPET_LENGTH  = 120; { characters of an answer that is no JSON }
+
 var
   { Index handed back by IOTAAboutBoxServices.AddPluginInfo; -1 = not
     registered (or already unregistered). Guards idempotency. }
@@ -230,7 +234,7 @@ begin
         begin
           Cmd:= '"' + ResolvedExe + '" info --json';
           try
-            ExitCode:= RunAndCaptureStdout(Cmd, Output, 8000);
+            ExitCode:= RunAndCaptureStdout(Cmd, Output, INFO_TIMEOUT_MS);
           except
             on E: Exception do
             begin
@@ -257,7 +261,7 @@ begin
             try
               if (JVal = nil) or (JVal is not TJSONObject) then
               begin
-                var Snippet: string:= Copy(Output, 1, 120);
+                var Snippet: string:= Copy(Output, 1, SNIPPET_LENGTH);
                 Block:= FormatErrorBlock(ResolvedExe, 'unparseable response: ' + Snippet);
               end
               else
@@ -267,7 +271,7 @@ begin
                   Block:= FormatLiveBlock(JObj);
                 except
                   on E: Exception do
-                    Block:= FormatErrorBlock(ResolvedExe, 'unparseable response: ' + Copy(Output, 1, 120));
+                    Block:= FormatErrorBlock(ResolvedExe, 'unparseable response: ' + Copy(Output, 1, SNIPPET_LENGTH));
                 end;
               end;
             finally

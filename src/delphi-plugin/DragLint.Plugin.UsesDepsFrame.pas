@@ -1307,7 +1307,6 @@ procedure TUsesDepsSection.FillFromDryRun(const AOutput: string);
 var
   Doc     : TJSONObject;
   Arr     : TJSONArray ;
-  I       : Integer    ;
   It      : TJSONObject;
   Row     : TUsesDepsRow;
   Actions : Integer    ;
@@ -1328,10 +1327,10 @@ begin
     if FVerb = uvUnitCleanup then Doc.TryGetValue<TJSONArray>('items', Arr)
     else                          Doc.TryGetValue<TJSONArray>('missing', Arr);
     if Arr <> nil then
-      for I:= 0 to Arr.Count - 1 do
+      for var Item in Arr do
       begin
-        if (Arr[I] is not TJSONObject) then Continue;
-        It := Arr[I] as TJSONObject;
+        if (Item is not TJSONObject) then Continue;
+        It := Item as TJSONObject;
         Row:= Default(TUsesDepsRow);
         Row.UnitName:= It.GetValue<string>('unit', '');
         if FVerb = uvProjectMembers then

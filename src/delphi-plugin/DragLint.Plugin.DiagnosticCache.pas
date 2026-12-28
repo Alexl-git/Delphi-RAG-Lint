@@ -342,7 +342,6 @@ var
   Arr     : TArray<TDragLintDiagnostic>;
   D       : TDragLintDiagnostic        ;
   DiagsArr: TJSONArray                 ;
-  i       : Integer                    ;
   Obj     : TJSONObject                ;
   RangeObj: TJSONObject                ;
   StartObj: TJSONObject                ;
@@ -356,10 +355,10 @@ begin
 
   List:= TList<TDragLintDiagnostic>.Create;
   try
-    for i:= 0 to DiagsArr.Count - 1 do
+    for var Item in DiagsArr do
     begin
-      if (DiagsArr[i] is not TJSONObject) then Continue;
-      Obj:= DiagsArr[i] as TJSONObject;
+      if (Item is not TJSONObject) then Continue;
+      Obj:= Item as TJSONObject;
 
       D.Line    := 0;
       D.StartCol:= 0;

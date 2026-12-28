@@ -226,6 +226,10 @@ uses
   Winapi.Windows, System.Win.Registry, System.Net.HttpClient,
   System.JSON, System.Math, System.StrUtils;
 
+const
+  VERSION_FIELDS = 4; { major.minor.patch.build }
+  HTTP_OK        = 200;
+
 function NormalizeVersionText(const AText: string): string;
 var
   S     : string ;
@@ -245,7 +249,7 @@ begin
   S:= Trim(S);
   if S = '' then Exit;
 
-  for I:= 0 to 3 do Nums[I]:= 0;
+  for I:= 0 to VERSION_FIELDS - 1 do Nums[I]:= 0;
   Parts:= S.Split(['.']);
   if Length(Parts) = 0 then Exit;
 
@@ -256,7 +260,7 @@ begin
   Digits:= Trim(Parts[0]);
   if (Digits = '') or not CharInSet(Digits[1], ['0'..'9']) then Exit;
 
-  for I:= 0 to Min(3, High(Parts)) do
+  for I:= 0 to Min(VERSION_FIELDS - 1, High(Parts)) do
   begin
     Digits:= Trim(Parts[I]);
     Nums[I]:= StrToIntDef(Digits, 0);
@@ -269,11 +273,11 @@ var
   Parts: TArray<string>;
   I    : Integer;
 begin
-  SetLength(Result, 4);
-  for I:= 0 to 3 do Result[I]:= 0;
+  SetLength(Result, VERSION_FIELDS);
+  for I:= 0 to VERSION_FIELDS - 1 do Result[I]:= 0;
   if ANormalized = '' then Exit;
   Parts:= ANormalized.Split(['.']);
-  for I:= 0 to Min(3, High(Parts)) do Result[I]:= StrToIntDef(Parts[I], 0);
+  for I:= 0 to Min(VERSION_FIELDS - 1, High(Parts)) do Result[I]:= StrToIntDef(Parts[I], 0);
 end;
 
 function CompareVersions(const A, B: string): Integer;
@@ -288,7 +292,7 @@ begin
   if (NA = '') or (NB = '') then Exit;
   VA:= SplitNums(NA);
   VB:= SplitNums(NB);
-  for I:= 0 to 3 do
+  for I:= 0 to VERSION_FIELDS - 1 do
     if VA[I] <> VB[I] then
       Exit(VA[I] - VB[I]);
 end;
@@ -461,7 +465,7 @@ begin
         AError:= 'no response';
         Exit;
       end;
-      if Resp.StatusCode <> 200 then
+      if Resp.StatusCode <> HTTP_OK then
       begin
         { 404 = no releases yet or renamed repo; 403 = rate limited. Both are
           UNKNOWN, and the status code is kept so the reason is diagnosable

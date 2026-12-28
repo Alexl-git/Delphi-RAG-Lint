@@ -148,13 +148,11 @@ begin
 end;
 
 function LinesOf(pArray: TJSONArray): TArray<string>;
-var
-  VI: Integer;
 begin
   Result := nil;
   if pArray <> nil then
-    for VI := 0 to pArray.Count - 1 do
-      Result := Result + [pArray[VI].Value];
+    for var Item in pArray do
+      Result := Result + [Item.Value];
 end;
 
 /// <summary>Applies hunks to the lines of an object.</summary>
@@ -283,18 +281,18 @@ begin
       end;
     VTexts := ArrOf(VRoot, 'dfmText');
     if VTexts <> nil then
-      for VI := 0 to VTexts.Count - 1 do
+      for var Elem in VTexts do
       begin
-        VItem := VTexts[VI] as TJSONObject;
+        VItem := Elem as TJSONObject;
         VText := Default(TGpdText);
         VText.ObjectName := StrOf(VItem, 'object');
         VText.ObjClass := StrOf(VItem, 'class');
         VText.Before := LinesOf(ArrOf(VItem, 'before'));
         VHunks := ArrOf(VItem, 'hunks');
         if VHunks <> nil then
-          for VJ := 0 to VHunks.Count - 1 do
+          for var Item in VHunks do
           begin
-            VHunkItem := VHunks[VJ] as TJSONObject;
+            VHunkItem := Item as TJSONObject;
             VHunk.Id := IntOf(VHunkItem, 'id');
             VHunk.From := IntOf(VHunkItem, 'from');
             VHunk.LineTo := IntOf(VHunkItem, 'to');

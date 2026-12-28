@@ -126,7 +126,7 @@ type
     Field: Integer;
   end;
 
-  TCsvDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@3ff0, high-response@3ff0 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: one IPipeModDriver (17 methods) plus the folder / mark helpers of that one connection; a split would only move private state between classes
+  TCsvDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFieldMeta) // dl:ok god-class@8567, high-response@8567 -- v167 PIPEMOD-CSV: one IPipeModDriver (17 methods) plus the folder / mark helpers of that one connection; a split would only move private state between classes
   private
     FContext: IPipeModContext;
     FDir: string;

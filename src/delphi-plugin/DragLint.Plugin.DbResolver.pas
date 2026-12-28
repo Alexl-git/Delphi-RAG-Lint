@@ -617,12 +617,11 @@ end;
 procedure AddUnique(var ADbs: TArray<string>; const APath: string);
 var
   Norm: string ;
-  I   : Integer;
 begin
   if APath = '' then Exit;
   Norm:= NormalizePath(APath);
-  for I:= 0 to High(ADbs) do
-    if NormalizePath(ADbs[I]) = Norm then Exit;
+  for var Item in ADbs do
+    if NormalizePath(Item) = Norm then Exit;
   SetLength(ADbs, Length(ADbs) + 1);
   ADbs[High(ADbs)]:= APath;
 end;

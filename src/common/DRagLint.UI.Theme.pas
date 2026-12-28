@@ -13,7 +13,7 @@ unit DRagLint.UI.Theme;
 interface
 
 uses
-  System.SysUtils, System.UITypes, Vcl.Graphics, Vcl.Forms;
+  System.UITypes, Vcl.Graphics, Vcl.Forms;
 
 type
   /// <summary>The visual mode in force.</summary>
@@ -118,7 +118,7 @@ function StyleNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-s
 /// <param name="pMode">The mode.</param>
 /// <returns>DL_DX_SKIN_LIGHT or DL_DX_SKIN_DARK; both are skins whose header, cell and background colours follow the
 /// light / dark VCL style pair, so a DevExpress grid never keeps a light header in dark mode.</returns>
-function DxSkinNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-symbol -- REVIEWED 2026-12-23 EXETHEME25B: the pure, tested part of the DevExpress follow-the-style contract (DLTester area v250exetheme25)
+function DxSkinNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-symbol@88a0 -- EXETHEME25B: the pure, tested part of the DevExpress follow-the-style contract (DLTester area v250exetheme25)
 /// <summary>Converts a LOGFONT lfHeight to points.</summary>
 /// <param name="pHeight">lfHeight: negative = character height in pixels, positive = cell height, 0 = default.</param>
 /// <param name="pDpi">The DPI the height was measured at; 0 or less is treated as 96.</param>
@@ -180,6 +180,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   Winapi.Windows, Winapi.Messages, System.Win.Registry, System.Classes, Vcl.Themes, Vcl.Styles
 {$IFDEF DL_DEVEX}
   , cxLookAndFeels, dxSkinsCore, dxSkinsDefaultPainters, dxSkinOffice2019White, dxSkinOffice2019Black

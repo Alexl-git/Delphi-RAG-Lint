@@ -216,7 +216,7 @@ end;
 
 function ParseNameJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; i: Integer; O: TJSONObject;
+  Root: TJSONValue; Arr: TJSONArray; O: TJSONObject;
   Nm, Kd, F: string; Ln: Integer; List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
@@ -229,10 +229,10 @@ begin
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
       Nm:= '';
       Kd:= '';
       F:= '';
@@ -252,7 +252,7 @@ end;
 
 function ParseTextJson(const AJson: string): TSearchRows;
 var
-  Root: TJSONValue; Arr: TJSONArray; i: Integer; O: TJSONObject;
+  Root: TJSONValue; Arr: TJSONArray; O: TJSONObject;
   Tx, Sr, F: string; Ln: Integer; List: TList<TSearchRow>;
 begin
   SetLength(Result, 0);
@@ -265,10 +265,10 @@ begin
   List:= TList<TSearchRow>.Create;
   try
     Arr:= TJSONArray(Root);
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
       Tx:= '';
       Sr:= '';
       F:= '';
@@ -291,13 +291,13 @@ var
   Root: TJSONValue; Obj: TJSONObject; List: TList<TSearchRow>;
 
   procedure AddGroup(const AKey, ACat: string);
-  var Arr: TJSONArray; i: Integer; O: TJSONObject; F, QN: string; Ln: Integer;
+  var Arr: TJSONArray; O: TJSONObject; F, QN: string; Ln: Integer;
   begin
     if not Obj.TryGetValue<TJSONArray>(AKey, Arr) then Exit;
-    for i:= 0 to Arr.Count - 1 do
+    for var Elem in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Elem is not TJSONObject) then Continue;
+      O:= TJSONObject(Elem);
       F:= '';
       QN:= '';
       Ln:= 0;
@@ -310,13 +310,13 @@ var
   end;
 
   procedure AddImpact;
-  var Arr: TJSONArray; i: Integer; O: TJSONObject; Dp, Ca, Un: Integer;
+  var Arr: TJSONArray; O: TJSONObject; Dp, Ca, Un: Integer;
   begin
     if not Obj.TryGetValue<TJSONArray>('impact', Arr) then Exit;
-    for i:= 0 to Arr.Count - 1 do
+    for var Item in Arr do
     begin
-      if (Arr[i] is not TJSONObject) then Continue;
-      O:= TJSONObject(Arr[i]);
+      if (Item is not TJSONObject) then Continue;
+      O:= TJSONObject(Item);
       Dp:= 0;
       Ca:= 0;
       Un:= 0;

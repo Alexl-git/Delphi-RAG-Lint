@@ -580,7 +580,7 @@ begin
   FreeAndNil(FQuery);
   FQuery := NewQuery(FReadTx, VSql, False);
   try
-    FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
+    FQuery.Open;  // the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
   except
     on E: EFDDBEngineException do
     begin

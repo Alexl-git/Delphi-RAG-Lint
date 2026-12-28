@@ -183,6 +183,9 @@ uses
   ;
 
 const
+  LOG_EVERY_TICKS = 20; { about every 5 s of the 250 ms timer }
+
+const
   DEBOUNCE_MS          = 700; { keystroke->lint (instant feedback) }
   SEMANTIC_DEBOUNCE_MS = 5000; { keystroke->semantic check (compiler; slower) }
   GHOST_IDLE_MS        = 3500; { keystroke->auto ghost-check (full-project compile of the unsaved buffer; heavy, so a longer pause) }
@@ -425,7 +428,6 @@ var
   Lines  : TStringList             ;
   Acc    : TList<TDragLintDiagItem>;
   D      : TDragLintDiagItem       ;
-  i      : Integer                 ;
   p       : Integer                ;
   LineNo  : Integer                ;
   ColNo   : Integer                ;
@@ -510,9 +512,9 @@ begin
   Lines:= TStringList.Create;
   try
     Lines.Text:= Output;
-    for i:= 0 to Lines.Count - 1 do
+    for var Item in Lines do
     begin
-      Line:= Lines[i];
+      Line:= Item;
       { A line that does not yield a real location is NOT a finding. It used to
         become one, on line 1 of the user's file. }
       if not TryParseFindingLine(Line, LineNo, ColNo, Tag, Rest) then
@@ -579,7 +581,6 @@ var
   DObj     : TJSONValue              ;
   D        : TDragLintDiagItem       ;
   Acc      : TList<TDragLintDiagItem>;
-  i        : Integer                 ;
 begin
   SetLength(Result, 0);
   if (ACtx.BufferPath = '') or (ACtx.ExePath = '') then Exit;
@@ -619,9 +620,9 @@ begin
         if JArr = nil then Exit;
         Acc:= TList<TDragLintDiagItem>.Create;
         try
-          for i:= 0 to JArr.Count - 1 do
+          for var Item in JArr do
           begin
-            JObj:= JArr[i];
+            JObj:= Item;
             if (JObj is not TJSONObject) then Continue;
             DObj:= TJSONObject(JObj);
             { 1.69: an error of ANOTHER file (the compile stopped there) is not an error of this unit: one note on line 1 names that file. }
@@ -864,13 +865,13 @@ begin
     { v0.47 diagnosis: prove the timer fires. Log the first 3 ticks, then every
       ~5s, with the gating state -- so a silent runner is visible in the log. }
     Inc(GHeartbeat);
-    if (GHeartbeat <= 3) or (GHeartbeat mod 20 = 0) then
+    if (GHeartbeat <= 3) or (GHeartbeat mod LOG_EVERY_TICKS = 0) then
       LiveLog(Format('runner: tick #%d busy=%s dirty=%s active=%s', [GHeartbeat, BoolToStr(FBusy, True), BoolToStr(FDirty, True), ExtractFileName(FLastActiveFile)]));
 
     Settings:= LoadSettings;
     if not Settings.AutoDiagnosticsOnSave then
     begin
-      if (GHeartbeat <= 3) or (GHeartbeat mod 20 = 0) then LiveLog('runner: SKIP -- AutoDiagnosticsOnSave is OFF');
+      if (GHeartbeat <= 3) or (GHeartbeat mod LOG_EVERY_TICKS = 0) then LiveLog('runner: SKIP -- AutoDiagnosticsOnSave is OFF');
       FDirty:= False;
       Exit;
     end;
@@ -986,7 +987,7 @@ begin
       end
       else
       begin
-        if GHeartbeat mod 20 = 0 then
+        if GHeartbeat mod LOG_EVERY_TICKS = 0 then
           LiveLog(Format('poll: SKIP -- [%s] is not ours to analyse (need a .pas outside the RAD Studio install)', [PollFile]));
       end; // if
     end; // if
@@ -1124,7 +1125,7 @@ begin
         QueueOwned(
           procedure
           var
-            ErrCount, WarnCount, j: Integer;
+            ErrCount, WarnCount: Integer;
           begin
             try
               { SUPERSEDED: an edit (or RequestRelint) arrived while this ran.
@@ -1147,9 +1148,9 @@ begin
                 RepaintEditViews;
                 ErrCount := 0;
                 WarnCount:= 0;
-                for j:= 0 to High(Diags) do
-                  if Diags[j].Severity = 1 then Inc(ErrCount)
-                  else if Diags[j].Severity = 2 then Inc(WarnCount);
+                for var Item in Diags do
+                  if Item.Severity = 1 then Inc(ErrCount)
+                  else if Item.Severity = 2 then Inc(WarnCount);
                 GLiveStatus:= Format('%d error(s), %d warning(s)', [ErrCount, WarnCount]);
               end;
             except

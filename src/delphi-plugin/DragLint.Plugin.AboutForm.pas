@@ -500,16 +500,14 @@ begin
 end;
 
 destructor TDragLintAboutForm.Destroy;
-var
-  I: Integer;
 begin
   FreeAndNil(FInfoRun);  { abandons the run in flight: its answer never reaches a dead form }
   ClearContent;   { frees FRowObjs' contents }
   FRowObjs.Free;
   if FWrappers <> nil then
   begin
-    for I:= 0 to FWrappers.Count - 1 do
-      FWrappers[I].Free;
+    for var Item in FWrappers do
+      Item.Free;
     FWrappers.Free;
   end;
   GAboutForm:= nil;

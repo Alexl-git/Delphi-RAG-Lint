@@ -152,13 +152,11 @@ begin
 end;
 
 function AppendUnique(var ADest: TDLCallerRows; const ARow: TDLCallerRow): Boolean;
-var
-  K: Integer;
 begin
   Result:= False;
   if ARow.FilePath = '' then Exit;
-  for K:= 0 to High(ADest) do
-    if SameSite(ADest[K], ARow) then Exit;
+  for var Item in ADest do
+    if SameSite(Item, ARow) then Exit;
   SetLength(ADest, Length(ADest) + 1);
   ADest[High(ADest)]:= ARow;
   Result:= True;
@@ -174,7 +172,6 @@ function SelectCallers(const AResolved, ANameRows: TDLCallerRows;
   const ATargetQName, AClassQual: string; out ASource: TDLCallerSource): TDLCallerRows;
 var
   I   : Integer      ;
-  J   : Integer      ;
   Acc : TDLCallerRows;
   Mine: TDLCallerRows;
 begin
@@ -196,8 +193,8 @@ begin
   if Length(Mine) > 0 then
   begin
     for I:= 0 to High(ANameRows) do
-      for J:= 0 to High(Mine) do
-        if SameCallSite(ANameRows[I], Mine[J]) then
+      for var Elem in Mine do
+        if SameCallSite(ANameRows[I], Elem) then
         begin
           AppendUnique(Acc, ANameRows[I]);
           Break;
@@ -234,8 +231,8 @@ begin
 
   { 4. The resolver produced nothing for this name at all, so we have no
        evidence either way. Stay permissive rather than assert a false zero. }
-  for I:= 0 to High(ANameRows) do
-    AppendUnique(Acc, ANameRows[I]);
+  for var Item in ANameRows do
+    AppendUnique(Acc, Item);
   ASource:= csUnresolvedAll;
   Result:= Capped(Acc);
 end;

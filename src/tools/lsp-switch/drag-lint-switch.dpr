@@ -180,14 +180,14 @@ end;
 
 { The profile key (Software\Embarcadero\BDS\37.0), or '' for a --reg-root that is not
   <profile>\LSP\UserDefined: then there are no editor options to look at. }
-function ProfileRoot: string;  // dl:ok dpr-declares-routine@84ca -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function ProfileRoot: string;
 begin
   Result:= if GRegLspRoot.EndsWith(REG_LSP_SUB, True)
     then GRegLspRoot.Substring(0, GRegLspRoot.Length - Length(REG_LSP_SUB)) else '';
 end;
 
 { False when the key or the value is absent; AValue is '' then. }
-function ReadText(const AKey, AName: string; out AValue: string): Boolean;  // dl:ok dpr-declares-routine@2068 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function ReadText(const AKey, AName: string; out AValue: string): Boolean;
 var
   R: TRegistry;
 begin
@@ -202,20 +202,20 @@ begin
   end;
 end;
 
-function PascalManager(out AValue: string): Boolean;  // dl:ok dpr-declares-routine@3695 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function PascalManager(out AValue: string): Boolean;
 begin
   Result:= ReadText(ProfileRoot + REG_PASCAL_SUB, VAL_MANAGER, AValue);
 end;
 
 { The IDE asks our entry for Pascal. }
-function IsSelected: Boolean;  // dl:ok dpr-declares-routine@0534 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function IsSelected: Boolean;
 var
   Manager: string;
 begin
   Result:= (ProfileRoot <> '') and PascalManager(Manager) and SameText(Manager, ENTRY_NAME);
 end;
 
-function HasEditorOptions: Boolean;  // dl:ok dpr-declares-routine@9285 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function HasEditorOptions: Boolean;
 var
   R: TRegistry;
 begin
@@ -229,7 +229,7 @@ begin
 end;
 
 { Remembers the current manager, then selects ours. Never remembers ours as the previous one. }
-procedure SelectManager;  // dl:ok dpr-declares-routine@7989 -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+procedure SelectManager;
 var
   R       : TRegistry;
   Previous: string   ;
@@ -255,7 +255,7 @@ end;
 
 { Puts the remembered manager back and forgets it. A manager that is no longer ours was chosen
   after --on and is left alone. Returns the line to print. }
-function RestoreManager: string;  // dl:ok dpr-declares-routine@9f8c -- REVIEWED 2026-12-16 MERGEPROXY: one-file RTL-only recovery tool by design (file header)
+function RestoreManager: string;
 var
   R       : TRegistry;
   Memory  : string   ;
@@ -459,7 +459,6 @@ end;
 procedure ReportDelphi;
 var
   Names     : TArray<string>;
-  I         : Integer       ;
   Key       : string        ;
   Exe       : string        ;
   Params    : string        ;
@@ -472,8 +471,8 @@ begin
   if Length(Names) = 0 then
     Writeln('    no custom LSP entries registered')
   else
-    for I:= 0 to High(Names) do
-      Writeln('    entry: ' + Names[I] + (if SameText(Names[I], ENTRY_NAME) then '   <-- ours' else ''));
+    for var Item in Names do
+      Writeln('    entry: ' + Item + (if SameText(Item, ENTRY_NAME) then '   <-- ours' else ''));
   Writeln('    drag-lint registered: ' + (if EntryExists then 'YES' else 'no'));
   Key:= GRegLspRoot + '\' + ENTRY_NAME;
   ReadText(Key, 'FileName', Exe);
@@ -551,13 +550,12 @@ end;
 function NewestBackup(const AMcpPath: string): string;
 var
   Files: TArray<string>;
-  I    : Integer;
 begin
   Result:= '';
   if not TDirectory.Exists(TPath.GetDirectoryName(AMcpPath)) then Exit;
   Files:= TDirectory.GetFiles(TPath.GetDirectoryName(AMcpPath), 'mcp.json.draglint-*.bak');
-  for I:= 0 to High(Files) do
-    if CompareText(Files[I], Result) > 0 then Result:= Files[I];
+  for var Item in Files do
+    if CompareText(Item, Result) > 0 then Result:= Item;
 end;
 
 function BackupName(const APath: string): string;
@@ -622,13 +620,13 @@ begin
   Result:= nil;
   if ATemplate <> '' then
   begin
-    if not TFile.Exists(ATemplate) then
-      Writeln('ERROR: no such file: ' + ATemplate)
-    else
+    if TFile.Exists(ATemplate) then
     begin
       Result:= ParseObject(TFile.ReadAllText(ATemplate));
       if Result = nil then Writeln('ERROR: template is not a JSON object: ' + ATemplate);
-    end;
+    end
+    else
+      Writeln('ERROR: no such file: ' + ATemplate);
     Exit;
   end;
   Src:= NewestBackup(APath);

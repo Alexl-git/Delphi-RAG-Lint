@@ -663,7 +663,7 @@ const
 constructor TDLPageFrame.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
-  BuildControls;
+  BuildControls;  // dl:ok virtual-method-in-constructor@d0bd -- the pattern of these pages: each page builds its controls here and none of them reads a field that its own constructor sets later
   FUnread:= TUnreadStrip.CreateIn(Self, TryAgainClick);
 end;
 
@@ -989,7 +989,7 @@ begin
   FCbScanLibraries:= DLNewCheck(GrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index');
 
   { --- Index databases --- }
-  GrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@af1b -- REVIEWED 2026-12-18 LSPMANIFEST: bottom padding in pixels, as on every group of this page
+  GrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@f279 -- LSPMANIFEST: bottom padding in pixels, as on every group of this page
   GY:= GH - 4;
   FCbIncludeLib  := DLNewCheck(GrpDbs, LM, GY, 'Include exe-relative library database');
   Inc(GY, CH);
@@ -1061,8 +1061,6 @@ begin
 end; // procedure
 
 procedure TDLIndexerOptionsFrame.LoadControls;
-var
-  I: Integer;
 begin
   FCbAutoIndex    .Checked:= FSettings.AutoIndex;
   FCbAutoReindex  .Checked:= FSettings.AutoReindexOnSave;
@@ -1071,7 +1069,7 @@ begin
   FMemoIndexDbs.Lines.BeginUpdate;
   try
     FMemoIndexDbs.Lines.Clear;
-    for I:= 0 to High(FSettings.IndexDbs) do FMemoIndexDbs.Lines.Add(FSettings.IndexDbs[I]);
+    for var Item in FSettings.IndexDbs do FMemoIndexDbs.Lines.Add(Item);
   finally
     FMemoIndexDbs.Lines.EndUpdate;
   end; // try
@@ -1082,7 +1080,6 @@ end; // procedure
 
 procedure TDLIndexerOptionsFrame.SaveControls(var ASettings: TDragLintSettings);
 var
-  I  : Integer;
   Line: string;
   N  : Integer;
 begin
@@ -1093,9 +1090,9 @@ begin
 
   SetLength(ASettings.IndexDbs, 0);
   N:= 0;
-  for I:= 0 to FMemoIndexDbs.Lines.Count - 1 do
+  for var Item in FMemoIndexDbs.Lines do
   begin
-    Line:= Trim(FMemoIndexDbs.Lines[I]);
+    Line:= Trim(Item);
     if Line = '' then Continue;
     SetLength(ASettings.IndexDbs, N + 1);
     ASettings.IndexDbs[N]:= Line;
@@ -1183,7 +1180,7 @@ begin
 
   { --- Doc generation (drag-lint.json) --- }
   Height:= Height + GH + EH + GM;
-  GrpDocs:= DLNewGroup(Self, DOC_GROUP_CAPTION, Y, GH + EH + 4);  // dl:ok magic-literal@386a -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
+  GrpDocs:= DLNewGroup(Self, DOC_GROUP_CAPTION, Y, GH + EH + 4);  // dl:ok magic-literal@3e85 -- v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
   GY:= GH - 4;
   DLNewLabel(GrpDocs, 'Max return cases (docs.max_return_cases):', LM, GY);
   FEdMaxReturnCases:= TSpinEdit.Create(GrpDocs);

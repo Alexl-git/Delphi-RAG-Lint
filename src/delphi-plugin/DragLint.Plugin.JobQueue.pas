@@ -459,7 +459,7 @@ var
   /// <summary>Runs what follows a job: OnDone and GReindexDoneHook. nil = at once, inside the synchronising of the threads.</summary>
   /// <remarks>The plugin sets RunInMessageLoop: an OnDone may open a box, and a box inside the synchronising can stop RAD
   /// Studio.</remarks>
-  GJobQueueDoneRunner: TProc<TProc> = nil;  // dl:ok mutable-global-variable@0ab0 -- REVIEWED 2026-12-27 W5-5: the plugin sets it once at start, like the hooks beside it
+  GJobQueueDoneRunner: TProc<TProc> = nil;  // the plugin sets it once at start, like the hooks beside it
 
 { Called on the MAIN thread when the count of live Busy jobs goes 0 -> 1 (True)
   and 1 -> 0 (False). The plugin sets the IDE's wait cursor here, so a user does
@@ -875,7 +875,7 @@ begin
   if not Assigned(GJobQueueDeferredHook) then Exit;
   try
     GJobQueueDeferredHook(AText);
-  except  // dl:ok try-except-swallowed@84ab -- this IS the log channel; a hook that raises is disabled, not retried
+  except  // this IS the log channel; a hook that raises is disabled, not retried
     on E: Exception do GJobQueueDeferredHook:= nil;
   end;
 end;
@@ -1119,7 +1119,7 @@ begin
         try
           GJobQueueDeferredHook(Format('JobQueue: deferred "%s" (key %s) -- engine held for %ds',
                                        [ATitle, AKey, SecsLeft]));
-        except  // dl:ok try-except-swallowed@31eb -- this IS the log channel; a hook that raises is disabled below, not retried
+        except  // this IS the log channel; a hook that raises is disabled below, not retried
           { A LOGGING hook that raises cannot be reported anywhere -- this IS
             the reporting channel -- so it is DISABLED rather than swallowed
             and retried. A hook that threw once will throw on every deferral,

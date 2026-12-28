@@ -148,10 +148,10 @@ type
   { a written table: committed batches (R payloads with every blob inline) }
   TFakeStoreTable = class
   public
-    Columns: TArray<TPipeModColumn>;  // dl:ok public-field@9198 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
-    Batches: TList<TBytes>;  // dl:ok public-field@0c65 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
-    Rows: Int64;  // dl:ok public-field@7054 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
-    FilePath: string;  // dl:ok public-field@3dac -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    Columns: TArray<TPipeModColumn>;  // implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    Batches: TList<TBytes>;  // implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    Rows: Int64;  // implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    FilePath: string;  // implementation-section record-like holder of the test fake (Inc on Rows needs a field)
     constructor Create;
     destructor Destroy; override;
   end;

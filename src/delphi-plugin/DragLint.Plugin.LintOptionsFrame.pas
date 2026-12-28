@@ -1064,7 +1064,7 @@ var
   NamingVal, ObjVal, ValsVal: TJSONValue;
   Naming: TJSONObject;
   Arr   : TJSONArray;
-  i, k  : Integer;
+  k  : Integer;
   Obj, Vals: TJSONObject;
   P     : TNamingPreset;
   Res   : TList<TNamingPreset>;
@@ -1104,21 +1104,21 @@ begin
       if ObjVal is TJSONArray then
       begin
         Arr:= TJSONArray(ObjVal);
-        for i:= 0 to Arr.Count - 1 do
-          if Arr[i] is TJSONObject then
+        for var Item in Arr do
+          if Item is TJSONObject then
           begin
-            Obj:= TJSONObject(Arr[i]);
+            Obj:= TJSONObject(Item);
             NameVal:= Obj.GetValue('name');
             if NameVal is TJSONString then
               P.Name:= NameVal.Value
             else
               P.Name:= '';
-            for k:= 0 to 7 do P.Values[k]:= '';
+            for k:= 0 to High(NAMING_PRESET_PARAMS) do P.Values[k]:= '';
             ValsVal:= Obj.GetValue('values');
             if ValsVal is TJSONObject then
             begin
               Vals:= TJSONObject(ValsVal);
-              for k:= 0 to 7 do
+              for k:= 0 to High(NAMING_PRESET_PARAMS) do
               begin
                 NameVal:= Vals.GetValue(NAMING_PRESET_PARAMS[k]);
                 if NameVal is TJSONString then
@@ -1145,7 +1145,7 @@ var
   Naming    : TJSONObject;
   PresetsVal: TJSONValue;
   Arr, NewArr: TJSONArray;
-  i, k      : Integer;
+  k      : Integer;
   ExistingObj, NewObj, ValsObj: TJSONObject;
   Nm        : string;
   NameVal   : TJSONValue;
@@ -1177,10 +1177,10 @@ begin
     if PresetsVal is TJSONArray then
     begin
       Arr:= TJSONArray(PresetsVal);
-      for i:= 0 to Arr.Count - 1 do
-        if Arr[i] is TJSONObject then
+      for var Item in Arr do
+        if Item is TJSONObject then
         begin
-          ExistingObj:= TJSONObject(Arr[i]);
+          ExistingObj:= TJSONObject(Item);
           NameVal:= ExistingObj.GetValue('name');
           if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
           if not SameText(Nm, APreset.Name) then
@@ -1189,7 +1189,7 @@ begin
     end;
 
     ValsObj:= TJSONObject.Create;
-    for k:= 0 to 7 do ValsObj.AddPair(NAMING_PRESET_PARAMS[k], APreset.Values[k]);
+    for k:= 0 to High(NAMING_PRESET_PARAMS) do ValsObj.AddPair(NAMING_PRESET_PARAMS[k], APreset.Values[k]);
     NewObj:= TJSONObject.Create;
     NewObj.AddPair('name', APreset.Name);
     NewObj.AddPair('values', ValsObj);
@@ -1218,7 +1218,6 @@ var
   Naming    : TJSONObject;
   PresetsVal: TJSONValue;
   Arr, NewArr: TJSONArray;
-  i         : Integer;
   ExistingObj: TJSONObject;
   Nm        : string;
   NameVal   : TJSONValue;
@@ -1251,10 +1250,10 @@ begin
 
     { Rebuild "presets" minus the named entry; do NOT append. }
     NewArr:= TJSONArray.Create;
-    for i:= 0 to Arr.Count - 1 do
-      if Arr[i] is TJSONObject then
+    for var Item in Arr do
+      if Item is TJSONObject then
       begin
-        ExistingObj:= TJSONObject(Arr[i]);
+        ExistingObj:= TJSONObject(Item);
         NameVal:= ExistingObj.GetValue('name');
         if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
         if not SameText(Nm, AName) then

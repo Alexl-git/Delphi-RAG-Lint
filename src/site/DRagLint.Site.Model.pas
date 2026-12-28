@@ -14,7 +14,7 @@ unit DRagLint.Site.Model;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Source;
+  System.Generics.Collections, DRagLint.Site.Html, DRagLint.Site.Source;
 
 const
   /// <summary>The page folder of unit pages, relative to the site root.</summary>
@@ -466,6 +466,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
   DRagLint.Doc.OwnText, DRagLint.Doc.FromBase, DRagLint.Doc.Cref,

@@ -326,6 +326,15 @@ uses
   , DragLint.Plugin.GraphWindow
   ;
 
+const
+  BYTES_PER_KB = 1024;
+  BYTES_PER_MB = 1024 * BYTES_PER_KB;
+  BYTES_PER_GB = 1024 * BYTES_PER_MB;
+  MEMORY_LOAD_WARN = 90;    { percent of physical memory in use }
+  COMMIT_WARN_MB   = 1200;  { a 32-bit IDE ends near 2 to 3 GB }
+  COMMIT_BAD_MB    = 1500;
+  HANDLES_WARN     = 20000;
+
 type
   { Declared locally rather than taken from Winapi.PsAPI: the extended
     (_EX) counters are not consistently exposed across Delphi versions, and this
@@ -444,12 +453,12 @@ end;
 function FormatBytes(ABytes: Int64): string;
 begin
   if ABytes < 0 then Exit('n/a');
-  if ABytes >= Int64(1024) * 1024 * 1024 then
-    Result:= Format('%.2f GB', [ABytes / (1024.0 * 1024.0 * 1024.0)])
-  else if ABytes >= 1024 * 1024 then
-    Result:= Format('%.1f MB', [ABytes / (1024.0 * 1024.0)])
+  if ABytes >= BYTES_PER_GB then
+    Result:= Format('%.2f GB', [ABytes / BYTES_PER_GB])
+  else if ABytes >= BYTES_PER_MB then
+    Result:= Format('%.1f MB', [ABytes / BYTES_PER_MB])
   else
-    Result:= Format('%d KB', [ABytes div 1024]);
+    Result:= Format('%d KB', [ABytes div BYTES_PER_KB]);
 end;
 
 { File size + last-write, with an age note. NEVER opens the database -- see the
@@ -835,7 +844,7 @@ begin
   MemStat.dwLength:= SizeOf(MemStat);
   if GlobalMemoryStatusEx(MemStat) then
   begin
-    if MemStat.dwMemoryLoad >= 90 then Sev:= dsWarn else Sev:= dsOk;
+    if MemStat.dwMemoryLoad >= MEMORY_LOAD_WARN then Sev:= dsWarn else Sev:= dsOk;
     Add(Result, Line('System RAM', Format('%s free of %s  (%d%% in use)',
       [FormatBytes(Int64(MemStat.ullAvailPhys)), FormatBytes(Int64(MemStat.ullTotalPhys)),
        MemStat.dwMemoryLoad]), Sev));
@@ -850,8 +859,8 @@ begin
     { The IDE is 32-bit: ~2 GB of user address space by default, ~3-4 GB when
       large-address-aware. Past roughly 1.5 GB private bytes it starts failing in
       ways that look like unrelated bugs, so this is a real health number. }
-    if Counters.PagefileUsage > Int64(1500) * 1024 * 1024 then Sev:= dsBad
-    else if Counters.PagefileUsage > Int64(1200) * 1024 * 1024 then Sev:= dsWarn
+    if Counters.PagefileUsage > COMMIT_BAD_MB * BYTES_PER_MB then Sev:= dsBad
+    else if Counters.PagefileUsage > COMMIT_WARN_MB * BYTES_PER_MB then Sev:= dsWarn
     else Sev:= dsOk;
     Add(Result, Line('IDE private bytes', FormatBytes(Int64(Counters.PagefileUsage)), Sev));
     Add(Result, Line('IDE working set', FormatBytes(Int64(Counters.WorkingSetSize))));
@@ -862,7 +871,7 @@ begin
   Handles:= 0;
   if GetProcessHandleCount(GetCurrentProcess, Handles) then
   begin
-    if Handles > 20000 then Sev:= dsWarn else Sev:= dsOk;
+    if Handles > HANDLES_WARN then Sev:= dsWarn else Sev:= dsOk;
     Add(Result, Line('IDE handles', IntToStr(Handles), Sev));
   end
   else

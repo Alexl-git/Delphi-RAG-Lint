@@ -133,7 +133,7 @@ var
   /// <summary>1.69 SHOW-GRAPH: draws a routine's butterfly as a graph (Editor.pas assigns DLShowButterflyAsGraph;
   /// same hook pattern as GButterflyNav). The Call Graph tab's Show as Graph button, its right-click item and the
   /// node-level "Show &lt;routine&gt; as Graph" call it with the qualified name and the depth chosen on the tab.</summary>
-  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;  // dl:ok mutable-global-variable@c27d -- REVIEWED 2026-12-15 v169 INT-ROLL6: a hook Editor.pas assigns once at wizard start, the GButterflyNav pattern: DockForm cannot use Editor (cycle)
+  GShowAsGraphHook: procedure(const AQName: string; ADepth: Integer) = nil;  // a hook Editor.pas assigns once at wizard start, the GButterflyNav pattern: DockForm cannot use Editor (cycle)
 
 implementation
 
@@ -446,7 +446,6 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
 
   procedure WalkArray(const AArr: TJSONArray; AParent: TTreeNode);
   var
-    i    : Integer    ;
     Obj  : TJSONObject;
     QN, F: string      ;
     Ln   : Integer     ;
@@ -456,10 +455,10 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
     Kids : TJSONArray  ;
   begin
     if AArr = nil then Exit;
-    for i:= 0 to AArr.Count - 1 do
+    for var Item in AArr do
     begin
-      if (AArr[i] is not TJSONObject) then Continue;
-      Obj:= AArr[i] as TJSONObject;
+      if (Item is not TJSONObject) then Continue;
+      Obj:= Item as TJSONObject;
       QN := Obj.GetValue<string>('qname', '');
       F  := Obj.GetValue<string>('file', '');
       Ln := Obj.GetValue<Integer>('line', 0);

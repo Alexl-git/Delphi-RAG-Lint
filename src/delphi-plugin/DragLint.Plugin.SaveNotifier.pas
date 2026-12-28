@@ -487,7 +487,6 @@ end; // constructor
 
 procedure RegisterSaveNotifierForModule(const AModule: IOTAModule);
 var
-  I       : Integer           ;
   Existing: TSavedRegistration;
 begin
   if AModule = nil then Exit;
@@ -498,9 +497,9 @@ begin
   begin
     TMonitor.Enter(GRegLock);
     try
-      for I:= 0 to GRegistrations.Count - 1 do
+      for var Item in GRegistrations do
       begin
-        Existing:= GRegistrations[I];
+        Existing:= Item;
         if Existing.Module = AModule then Exit;
       end;
     finally

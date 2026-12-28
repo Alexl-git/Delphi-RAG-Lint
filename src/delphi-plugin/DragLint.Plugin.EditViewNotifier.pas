@@ -227,15 +227,13 @@ begin
 end; // procedure
 
 function ViewAlreadyHasNotifier(const AView: IOTAEditView): Boolean;
-var
-  I: Integer;
 begin
   Result:= False;
   if (GViewRegistrations = nil) or (GViewRegLock = nil) then Exit;
   System.TMonitor.Enter(GViewRegLock);
   try
-    for I:= 0 to GViewRegistrations.Count - 1 do
-      if GViewRegistrations[I].View = AView then Exit(True);
+    for var Item in GViewRegistrations do
+      if Item.View = AView then Exit(True);
   finally
     System.TMonitor.Exit(GViewRegLock);
   end;
@@ -588,9 +586,9 @@ begin
     PaintSeverityGlyph(Canvas, Rect(GX, GY, GX + GlyphD, GY + GlyphD), MaxSev, GlyphFill);
 
     { ---- Wavy underline per diagnostic ---- }
-    for I:= 0 to High(Diags) do
+    for var Item in Diags do
     begin
-      D:= Diags[I];
+      D:= Item;
       if not SevEnabled(D.Severity) then Continue;
 
       StartX:= TextRect.Left + D.StartCol * CellSize.cx;

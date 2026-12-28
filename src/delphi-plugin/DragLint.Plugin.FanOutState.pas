@@ -648,7 +648,6 @@ var
   Arr    : TJSONArray ;
   Obj    : TJSONObject;
   Fp, Cl : TJSONObject;
-  i      : Integer    ;
   F      : TFanOutFinding;
   List   : TList<TFanOutFinding>;
 begin
@@ -713,10 +712,10 @@ begin
     begin
       List:= TList<TFanOutFinding>.Create;
       try
-        for i:= 0 to Arr.Count - 1 do
+        for var Item in Arr do
         begin
-          if (Arr[i] is not TJSONObject) then Continue;
-          Obj:= TJSONObject(Arr[i]);
+          if (Item is not TJSONObject) then Continue;
+          Obj:= TJSONObject(Item);
           F.FilePath := Obj.GetValue<string>('file', '');
           F.Line     := Obj.GetValue<Integer>('line', 0);
           F.Col      := Obj.GetValue<Integer>('col', 0);
