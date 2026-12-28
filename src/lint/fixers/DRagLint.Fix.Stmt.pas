@@ -1001,9 +1001,9 @@ begin
   else if Length(Els) > 1 then
   begin
     Outp:= Outp + [Ind + 'else', Ind + 'begin'];
-    for I:= 0 to High(Els) do
+    for var Item in Els do
     begin
-      Part:= NodeLines(Fx, Els[I], Ind + STEP);
+      Part:= NodeLines(Fx, Item, Ind + STEP);
       if not EnsureSemi(Part, True) then Exit;
       Insert(Part, Outp, Length(Outp));   { append }
     end;

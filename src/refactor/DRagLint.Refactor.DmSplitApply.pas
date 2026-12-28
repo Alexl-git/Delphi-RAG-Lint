@@ -42,7 +42,7 @@ unit DRagLint.Refactor.DmSplitApply;
 interface
 
 uses
-  System.SysUtils, DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@1a82 -- REVIEWED 2026-12-21 DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
+  DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@1a82 -- REVIEWED 2026-12-21 DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
 
 const
   /// <summary>Refusal: the index knows no data module of that name.</summary>
@@ -150,6 +150,7 @@ function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequ
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes, System.IOUtils, System.Hash, System.Math, System.DateUtils, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults,

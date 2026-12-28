@@ -4810,17 +4810,16 @@ end;
 { v159 ORMGEN2 S4: region 8K of a thin _SERVER unit (LoadKeys): the key check, then the key parameters }
 procedure TOrmGenerator.GenerateSection8K(pCode: TStringList);
 var
-  I: Integer;
   CurField: TOrmField;
   Names, Tests: TArray<string>;
   Name, Test: string;
 begin
   Names:= nil;
   Tests:= nil;
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var Item in FKeyFields do
   begin
-    Name:= FieldIdent(FKeyFields[I]);
-    Test:= KeySetTest(LocateField(FKeyFields[I]), Name, True);
+    Name:= FieldIdent(Item);
+    Test:= KeySetTest(LocateField(Item), Name, True);
     if Test <> '' then
     begin
       Names:= Names + [QuotedStr(Name)];

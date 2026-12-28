@@ -12,8 +12,5 @@ interface
 
 implementation
 
-uses
-  DRagLint.LSP.Feature.CallView  // dl:ok unused-unit-in-uses@2cc5 -- REVIEWED 2026-12-25 CALLVIEW28: the feature registers itself in its initialization section, as every unit in this list
-  ;
 
 end.

@@ -48,7 +48,6 @@ implementation
 uses
   DRagLint.Core.Encoding,
   System.SysUtils
-  , System.RegularExpressions
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.FixProof
   ;

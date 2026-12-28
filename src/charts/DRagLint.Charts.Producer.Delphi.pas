@@ -176,31 +176,6 @@ uses
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the engine version the header names is the product constant itself
   , DRagLint.Charts.Question // dl:unit DRagLint.Charts.Question accepted -- the bundler defaults and Ask-Report's refusal code travel with the question types
   , DRagLint.Charts.Ask, DRagLint.Charts.Index, DRagLint.Charts.Tools, DRagLint.Charts.Pairs
-  , DRagLint.Charts.Q.TouchesTables
-  , DRagLint.Charts.Q.ShownWhere
-  , DRagLint.Charts.Q.Deps
-  , DRagLint.Charts.Q.ClassSurface
-  , DRagLint.Charts.Q.EventWiring
-  , DRagLint.Charts.Q.TestedBy
-  , DRagLint.Charts.Q.ChangeImpact
-  , DRagLint.Charts.Q.CrossesBoundary
-  , DRagLint.Charts.Q.ProtocolTrace
-  , DRagLint.Charts.Q.Lifecycle
-  , DRagLint.Charts.Q.Effects
-  , DRagLint.Charts.Q.FeedsFrom
-  , DRagLint.Charts.Q.LandsWhere
-  , DRagLint.Charts.Q.Consumers
-  , DRagLint.Charts.Q.ExceptionPaths
-  , DRagLint.Charts.Q.WhoCalls
-  , DRagLint.Charts.Q.Butterfly
-  , DRagLint.Charts.Q.Hierarchy
-  , DRagLint.Charts.Q.Implementors
-  , DRagLint.Charts.Q.Wiring
-  , DRagLint.Charts.Q.Path
-  , DRagLint.Charts.Q.Architecture
-  , DRagLint.Charts.Q.Cycles
-  , DRagLint.Charts.Q.MemberAccess
-  , DRagLint.Charts.Q.RoundTrip
   ;
 
 const

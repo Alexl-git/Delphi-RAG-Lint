@@ -65,8 +65,7 @@ unit DRagLint.Charts.Trace.Walk;  // dl:ok unit-too-large@6ccb -- REVIEWED 2026-
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index
   , DRagLint.Charts.Source
   , DRagLint.Charts.Sql
@@ -1326,7 +1325,8 @@ function StreamFormat(const pRawLine: string): string;
 implementation
 
 uses
-  System.Generics.Defaults
+  System.SysUtils
+  , System.Generics.Defaults
   , System.RegularExpressions
   , System.DateUtils
   , System.Math
