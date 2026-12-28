@@ -463,7 +463,7 @@ end;
 procedure TOOScan.CheckMoney(const ARoot: TTSNode);
 const
   DECL_KINDS: array[0..3] of string = ('declField', 'declVar', 'declArg', 'declProp');
-  MONEY_WORDS = 'price|salary|money|invoice|revenue|payment|currency|account|customer|preis|betrag|rechnung|umsatz|zahlung|kunde|konto';
+  MONEY_WORDS = 'price|salary|money|invoice|revenue|payment|currency|account|customer|preis|betrag|rechnung|umsatz|zahlung|kunde|konto|\bpay(?!load)|\btax(?:es)?\b|\bcosts?\b';
 begin
   if IsTypeLibraryImport then Exit; { 2.9: the types are those of the library }
   var List:= TList<TTSNode>.Create;
