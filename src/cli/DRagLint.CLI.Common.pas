@@ -2134,7 +2134,7 @@ begin
     var Probe: ISymbolStore:= TSQLiteSymbolStore.Create(ADbPath, {AReadOnly=}True);
     Probe.IsSchemaCurrent(Found, Expected);
     Result:= Found = 0;
-  except  // dl:ok try-except-swallowed -- probe only: a file that cannot be opened is reported by the verb's own open
+  except  { probe only: a file that cannot be opened is reported by the verb's own open }
     on Exception do Result:= False;
   end;
 end;

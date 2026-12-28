@@ -53,6 +53,10 @@ type
     [Test] procedure Lint_ChangedDefinesReadAll;
     /// <summary>The hint that names the renewal command repeats the options too.</summary>
     [Test] procedure Hint_NamesTheOptions;
+    /// <summary>The MCP tool reindex keeps the stamp and reads the changed file only.</summary>
+    [Test] procedure Mcp_ReindexReadsTheChangedFileOnly;
+    /// <summary>The re-index the language server starts names the options. The child is a stub that writes its arguments down.</summary>
+    [Test] procedure Lsp_ReindexNamesTheOptions;
     /// <summary>A stored value that could leave its quotes is not put into a command line.</summary>
     [Test] procedure Mark_RoundTripAndBadValue;
   end;
@@ -62,7 +66,9 @@ implementation
 uses
   System.IOUtils,
   System.SysUtils,
+  Winapi.Windows,
   DLT.Paths,
+  DLT.T4f.Common,
   DLT.T4fs1.Sqlite,
   DLT.Temp,
   DRagLint.CLI.RenewHint,
@@ -75,6 +81,14 @@ const
   NEW_STAMP_S = 20;      { seconds the changed file is newer }
   MARK_SQL = 'UPDATE files SET parsed_at = 1';
   COUNT_SQL = 'SELECT count(*) FROM files WHERE parsed_at <> 1';
+  ENV_MARK = 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';
+  ENV_REINDEX = 'DRAGLINT_LSP_REINDEX_EXE';
+  CALL_ID = 2;
+  SESSION_MS = 180000;
+  STUB_WAIT_MS = 10000;
+  STUB_SLICE_MS = 100;
+  HOVER_LINE = 1;
+  HOVER_COL = 0;
 
 function TDLTV311tailsRenewalTest.Db: string;
 begin
@@ -197,6 +211,53 @@ begin
   ChangeOneUnit;
   var R: TDLRunResult:= Run(['query', '--name', 'P1', '--db', Db]);
   Assert.IsTrue(R.StdErr.Contains('App.dproj" --db') and R.StdErr.Contains(' --platform "Win32"'), R.StdErr);
+end;
+
+procedure TDLTV311tailsRenewalTest.Mcp_ReindexReadsTheChangedFileOnly;
+begin
+  Run(['index', '--project', 'App.dproj', '--db', Db, '--library-db', 'none', '--platform', 'Win32']);
+  var Stamp: string:= Meta(INDEXER_FINGERPRINT_META_KEY);
+  MarkRows;
+  ChangeOneUnit;
+  var Answers: TT4fRpcResult:= TT4fRpc.McpSession(TDLPaths.EngineExe, FTemp, Db, [
+    TT4fRpc.Msg(1, 'initialize', '{}'),
+    TT4fRpc.Msg(CALL_ID, 'tools/call', '{"name":"reindex","arguments":{"project":' + TT4fRpc.JStr(TPath.Combine(FTemp, 'App.dproj')) + '}}')], [], SESSION_MS);
+  try
+    Assert.IsNotNull(Answers.ResultOf(CALL_ID), 'the tool answers');
+    var Said: string:= Answers.ResultOf(CALL_ID).ToJSON;
+    Assert.AreEqual(Stamp, Meta(INDEXER_FINGERPRINT_META_KEY), Said);
+    Assert.AreEqual('1', FilesRead, Said);
+  finally
+    Answers.Free;
+  end;
+end;
+
+procedure TDLTV311tailsRenewalTest.Lsp_ReindexNamesTheOptions;
+begin
+  Run(['index', '--project', 'App.dproj', '--db', Db, '--library-db', 'none', '--platform', 'Win32', '--build-config', 'Release']);
+  var Stub: string:= TPath.Combine(FTemp, 'stub.cmd');
+  var Calls: string:= TPath.Combine(FTemp, 'calls.txt');
+  TFile.WriteAllText(Stub, '@echo %*>>"%~dp0calls.txt"'#13#10'@exit /b 0'#13#10, TEncoding.ASCII);
+  SetEnvironmentVariable(ENV_MARK, PChar(Db));
+  SetEnvironmentVariable(ENV_REINDEX, PChar(Stub));
+  try
+    var Uri: string:= TT4fRpc.FileUri(UnitFile(CHANGED));
+    TT4fRpc.LspSession(TDLPaths.EngineExe, FTemp, Db, [
+      TT4fLspReq.Req('initialize', '{"processId":null,"rootUri":null,"capabilities":{}}'),
+      TT4fLspReq.Note('textDocument/didOpen', '{"textDocument":{"uri":' + TT4fRpc.JStr(Uri) + ',"languageId":"pascal","version":1,"text":' +
+        TT4fRpc.JStr(TFile.ReadAllText(UnitFile(CHANGED))) + '}}'),
+      TT4fLspReq.Req('textDocument/hover', TT4fRpc.PosParams(Uri, HOVER_LINE, HOVER_COL))], [], SESSION_MS).Free;
+  finally
+    SetEnvironmentVariable(ENV_MARK, nil);
+    SetEnvironmentVariable(ENV_REINDEX, nil);
+  end;
+  { the stub is not a child the session waits for }
+  var Limit: UInt64:= GetTickCount64 + STUB_WAIT_MS;
+  while not TFile.Exists(Calls) and (GetTickCount64 < Limit) do
+    Sleep(STUB_SLICE_MS);
+  Assert.IsTrue(TFile.Exists(Calls), 'premise: the language server started a re-index');
+  var Said: string:= TFile.ReadAllText(Calls);
+  Assert.IsTrue(Said.Contains(' --platform "Win32" --build-config "Release"'), Said);
 end;
 
 procedure TDLTV311tailsRenewalTest.Mark_RoundTripAndBadValue;
