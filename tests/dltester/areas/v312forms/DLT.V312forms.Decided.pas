@@ -18,6 +18,7 @@ type
     FWork: string;
     FFound: string;
     FPossible: string;
+    FCovered: string;
   public
     /// <summary>Writes the project, indexes it and asks form-check once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -70,6 +71,12 @@ type
     [TestCase('AlignedLabelInPadding', 'lblInPadding|found|rows of its pixels are cut', '|')]
     [TestCase('AlignedLabelWithRoom', 'lblSmallMargins|none|', '|')]
     procedure Said(const pControl, pKind, pText: string);
+    /// <summary>dfm-controls-same-place names a label that lies wholly under a panel, also when its text is a place holder.</summary>
+    /// <param name="pControl">The label.</param>
+    [TestCase('Label', 'Label31')]
+    [TestCase('Gap', 'lblHole')]
+    [TestCase('Number', 'lblSumUnder')]
+    procedure IsCovered(const pControl: string);
     /// <summary>dfm-label-overlap runs without being asked for; the rules about cut texts and about controls on one place wait for it.</summary>
     /// <param name="pRule">The rule.</param>
     /// <param name="pIsOn">Is it on by default?</param>
@@ -231,6 +238,12 @@ begin
   Main.Add('Label31', 'TLabel', 'Label31', 8, 20, 13, True);
   Main.Add('pnlOver', 'TPanel', '', 0, 100, 20, False);
   Inc(Main.Top, ROW);
+  Main.Add('lblHole', 'TLabel', 'Rest   Ppk=', 8, 40, 13, True);
+  Main.Add('pnlHole', 'TPanel', '', 0, 100, 20, False);
+  Inc(Main.Top, ROW);
+  Main.Add('lblSumUnder', 'TLabel', '12:30', 8, 40, 13, True);
+  Main.Add('pnlSum', 'TPanel', '', 0, 100, 20, False);
+  Inc(Main.Top, ROW);
   Main.Fixed('lblBound', '{Binding of the customer}', 20);
   for var Name in ['TurnA', 'TurnB', 'TurnC', 'TurnD', 'Same', 'Often', 'Other', 'Blocks', 'Or', 'Gone', 'With', 'Moved'] do
     Main.Pair(Name);
@@ -277,7 +290,9 @@ begin
     begin
       for var Item in Form.GetValue<TJSONArray>('findings') do
         if Item.GetValue<string>('rule', '').StartsWith('dfm-text-cut') or Item.GetValue<string>('rule', '').StartsWith('dfm-label-overlap') then
-          FFound:= FFound + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL;
+          FFound:= FFound + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL
+        else if Item.GetValue<string>('rule', '') = 'dfm-controls-same-place' then
+          FCovered:= FCovered + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL;
       for var Item in Form.GetValue<TJSONArray>('possible') do
         if Item.GetValue<string>('rule', '').StartsWith('dfm-text-cut') or Item.GetValue<string>('rule', '').StartsWith('dfm-label-overlap') then
           FPossible:= FPossible + Item.GetValue<string>('control', '') + ' ' + Item.GetValue<string>('message', '') + EOL;
@@ -309,6 +324,11 @@ begin
   Assert.AreEqual(pKind, Kind, Found + Possible);
   if pText <> '' then
     Assert.Contains(Found + Possible, pText);
+end;
+
+procedure TDLTV312DecidedTest.IsCovered(const pControl: string);
+begin
+  Assert.Contains(LineOf(FCovered, pControl), 'lies wholly under');
 end;
 
 procedure TDLTV312DecidedTest.Runs(const pRule: string; pIsOn: Boolean);

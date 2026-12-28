@@ -16,7 +16,7 @@ drag-lint form-realign --project App.dproj --preview-json                    the
 
 It is made for a form whose font was changed, or that gets longer texts. A form as its author left it has almost nothing to repair: 2073 forms of
 seven public code bases gave two findings, and none could be repaired. After the font of the same kind of forms was changed to Segoe UI, 12 or 13
-pixels high, it repaired 96 of 236 findings in 68 forms (2.11).
+pixels high, it repaired 96 of 236 findings in 68 forms (2.11). The forms of 26 other sets, as their authors left them, have 300 such findings, and it can repair 189 (2.12): 169 forms only have to be larger by the window border. For 57 of the others code sets the place.
 
 ## What it repairs
 

@@ -133,6 +133,8 @@ const
   LABELS: array[0..1] of string = ('TLabel', 'TStaticText');
   { what TMargins has when the form file says nothing }
   DEFAULT_MARGIN = 3;
+  { frames and bevels of a parent on both sides, where the model does not know them }
+  LARGEST_BORDER = 24;
   SPEED_BUTTON = 'TSpeedButton';
   PICTURE_BUTTONS: array[0..1] of string = ('TBitBtn', SPEED_BUTTON);
   NOUNS: array[TVisualRole] of string = ('', '', '', 'label', 'static text', '', '', 'button', 'check box', 'group box', '', '', '', '', '', '', '', '',
@@ -252,6 +254,16 @@ begin
     pPlace.Room.Bottom:= pPlace.Bounds.Bottom;
 end;
 
+{ The place that a parent gives along one axis. pStored = the size in the form file: where it is that of the parent without a frame, it is the right one. }
+function GivenBy(pParentKnown, pInnerKnown: Boolean; pParentSize, pMargins, pStored: Integer): Integer;
+begin
+  if not pParentKnown then
+    Exit(MaxInt div 2);
+  Result:= pParentSize - pMargins;
+  if not pInnerKnown and (Result - pStored <= LARGEST_BORDER) then
+    Result:= pStored;
+end;
+
 { What the margins on two sides take of the parent. }
 function MarginsOf(const pObj: TVisualObject; const pSides: array of string): Integer;
 begin
@@ -276,9 +288,9 @@ begin
     Exit;
   var Whole:= if pObj.Parent.Inner.Known then pObj.Parent.Inner else pObj.Parent.Bounds;
   if MatchText(pObj.Align, ['alTop', 'alBottom']) then
-    pPlace.Room.Right:= Max(pPlace.Room.Right, pPlace.Room.Left + (if Whole.Known then Whole.Rect.Width - MarginsOf(pObj, ['Left', 'Right']) else MaxInt div 2))
+    pPlace.Room.Right:= Max(pPlace.Room.Right, pPlace.Room.Left + GivenBy(Whole.Known, pObj.Parent.Inner.Known, Whole.Rect.Width, MarginsOf(pObj, ['Left', 'Right']), Stored.Width))
   else if MatchText(pObj.Align, ['alLeft', 'alRight']) then
-    pPlace.Room.Bottom:= Max(pPlace.Room.Bottom, pPlace.Room.Top + (if Whole.Known then Whole.Rect.Height - MarginsOf(pObj, ['Top', 'Bottom']) else MaxInt div 2));
+    pPlace.Room.Bottom:= Max(pPlace.Room.Bottom, pPlace.Room.Top + GivenBy(Whole.Known, pObj.Parent.Inner.Known, Whole.Rect.Height, MarginsOf(pObj, ['Top', 'Bottom']), Stored.Height));
 end;
 
 { ---------- filters ---------- }

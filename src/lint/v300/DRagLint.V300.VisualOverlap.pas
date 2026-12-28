@@ -629,6 +629,13 @@ begin
     Exit;
   if pObj.Text('Caption') = '' then
     Exit;
+  { where nobody sees a label it does not matter which text it has }
+  if FRun.IsCovered(pForm, pObj) then
+  begin
+    Result.HasText:= True;
+    Result.Ink:= Result.Box;
+    Exit;
+  end;
   if not pObj.CaptionStays and not IsFixedText(pObj.Text('Caption')) then
   begin
     if not FPossible then
