@@ -113,7 +113,7 @@ begin
   for Suffix in ['-wal', '-shm'] do
     if TFile.Exists(ASrc + Suffix) then
     begin
-      if TFile.Exists(ADst + Suffix) then TFile.Delete(ADst + Suffix);  // dl:ok stat-gated-destructive@2cce -- REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
+      if TFile.Exists(ADst + Suffix) then TFile.Delete(ADst + Suffix);  // REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
       TFile.Move(ASrc + Suffix, ADst + Suffix);
     end;
 end;
