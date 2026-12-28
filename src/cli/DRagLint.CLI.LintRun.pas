@@ -878,7 +878,6 @@ var
   F         : TLintFinding                       ;
   LineTxt   : string                             ;
   Suppressed: Boolean                            ;
-  Markers   : TArray<TReviewMarker>              ;
   M         : TReviewMarker                      ;
   Want      : string                             ;
   SharedProjects: TDictionary<string, Integer>   ;
@@ -992,14 +991,10 @@ var
     AWant  := '';
     SLines:= LinesOf(ASiteFile);
     if (ASiteLine < 1) or (ASiteLine > Length(SLines)) then Exit;
-    for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[ASiteLine - 1]) do
-      if SameText(SM.RuleId, ARule) then
-      begin
-        Accounted.AddOrSetValue(MarkerKey(ASiteFile, ASiteLine, SM.RuleId), True);
-        AMarker:= SM;
-        AWant  := TReviewMarkers.HashWindow(SLines, ASiteLine - 1);
-        Exit(True);
-      end;
+    if not TReviewMarkers.Find(SLines[ASiteLine - 1], ARule, AMarker) then Exit;
+    Accounted.AddOrSetValue(MarkerKey(ASiteFile, ASiteLine, AMarker.RuleId), True);
+    AWant := TReviewMarkers.HashWindow(SLines, ASiteLine - 1);
+    Result:= True;
   end;
 
 begin
@@ -1062,10 +1057,8 @@ begin
           for var ML: Integer:= F.StartLine to MarkHi do
           begin
             if Suppressed then Break;
-            Markers:= TReviewMarkers.Parse(Lines[ML - 1]);
-            for M in Markers do
+            if TReviewMarkers.Find(Lines[ML - 1], F.RuleId, M) then
             begin
-              if not SameText(M.RuleId, F.RuleId) then Continue;
               Accounted.AddOrSetValue(MarkerKey(F.FilePath, ML, M.RuleId), True);
               { Window, not line. Hashing LineTxt alone made every bare-except
                 marker identical once that rule anchored on the `except` keyword:
@@ -1192,7 +1185,6 @@ begin
                            'cannot tell those apart. Re-review, then: allow --fix-line %d --fix-rule %s',
                            [M.RuleId, M.Hash, F.StartLine, Want, F.StartLine, M.RuleId]), M.RuleId);
               end;
-              Break;
             end;
           end;
         end;
@@ -4579,7 +4571,7 @@ begin
           if Trim(Tok) <> '' then Seen.AddOrSetValue(LowerCase(Trim(Tok)), True);
       end;
     end;
-    Result:= Seen.Keys.ToArray;
+    Result:= TReviewMarkers.WithDividedRules(Seen.Keys.ToArray);
   finally
     Seen.Free;
   end;

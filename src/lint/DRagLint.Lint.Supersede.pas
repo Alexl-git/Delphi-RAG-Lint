@@ -9,8 +9,8 @@ uses
   System.SysUtils,
   DRagLint.Core.Model;
 
-/// <summary>Drops every finding F whose rule is superseded (SupersedingRuleOf(F.RuleId) &lt;&gt; '') when a finding
-/// of the superseding rule exists in AFindings with the same file (case-insensitive) and start line.</summary>
+/// <summary>Drops every finding F whose rule gives way to another (PreferredRuleOf(F.RuleId) &lt;&gt; '') when a finding
+/// of that rule exists in AFindings with the same file (case-insensitive) and start line.</summary>
 /// <param name="AFindings">The run's findings BEFORE the review-marker pass, so a marked superseding finding still
 /// removes its twin.</param>
 /// <param name="ARuleLive">Optional: True when the run keeps the superseding rule's findings (enabled, not
@@ -43,14 +43,14 @@ begin
     for var F: TLintFinding in AFindings do
     begin
       Sites.Add(SiteKey(F.FilePath, F.StartLine, F.RuleId));
-      AnySuperseded:= AnySuperseded or (SupersedingRuleOf(F.RuleId) <> '');
+      AnySuperseded:= AnySuperseded or (PreferredRuleOf(F.RuleId) <> '');
     end;
     if not AnySuperseded then Exit;
     var Kept: TList<TLintFinding>:= TList<TLintFinding>.Create;
     try
       for var F: TLintFinding in AFindings do
       begin
-        var Sup: string:= SupersedingRuleOf(F.RuleId);
+        var Sup: string:= PreferredRuleOf(F.RuleId);
         if (Sup <> '') and Sites.Contains(SiteKey(F.FilePath, F.StartLine, Sup))
            and (not Assigned(ARuleLive) or ARuleLive(Sup)) then Continue;
         Kept.Add(F);

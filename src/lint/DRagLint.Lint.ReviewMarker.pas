@@ -588,6 +588,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IgnoreDirectiveCovers(const ALineText, ARuleId: string): Boolean; static;
+    /// <summary>The `dl:ok` mark of a line that decides about a finding: the one that names the rule, else one that names the rule the
+    /// finding belonged to before that rule was divided (unconnected-control for command-does-nothing).</summary>
+    /// <param name="ALineText">One source line.</param>
+    /// <param name="ARuleId">The rule of the finding; upper and lower case are equal.</param>
+    /// <param name="AMarker">The mark, with the name as it is written.</param>
+    /// <returns>False when the line has no such mark.</returns>
+    class function Find(const ALineText, ARuleId: string; out AMarker: TReviewMarker): Boolean; static;
+    /// <summary>The ids and, for each id a rule was divided from, the new rule: marks that name AIds can answer all of these.</summary>
+    /// <param name="AIds">Rule ids that marks name.</param>
+    /// <returns>AIds first, in their order.</returns>
+    class function WithDividedRules(const AIds: TArray<string>): TArray<string>; static;
     /// <summary>The suppression predicate of the CLI's ApplyLineMarkers, as a
     /// pure function: True when a finding of ARuleId spanning
     /// AStartLine..AEndLine is dropped by a marker in its file.</summary>
@@ -642,6 +653,25 @@ implementation
 
 uses
   System.RegularExpressions, System.StrUtils;
+
+type
+  { A rule that was divided: findings of OldId went to NewId. Marks written before keep their effect. }
+  TDividedRule = record
+    OldId: string;
+    NewId: string;
+  end;
+
+const
+  DIVIDED_RULES: array[0..0] of TDividedRule = (
+    (OldId: 'unconnected-control'; NewId: 'command-does-nothing')); { 2.11: buttons and menu items }
+
+{ Does a mark that names AMarked answer a finding of ARuleId by its former name? }
+function IsFormerName(const AMarked, ARuleId: string): Boolean;
+begin
+  Result:= False;
+  for var Divided in DIVIDED_RULES do
+    Result:= Result or (SameText(Divided.OldId, AMarked) and SameText(Divided.NewId, ARuleId));
+end;
 
 { ---------------------------------------------------------------------------
   Normalisation
@@ -1679,8 +1709,35 @@ begin
   Rest:= Trim(Copy(ALineText, MPos + Length(IGNORE_MARK), MaxInt));
   if Rest = '' then Exit(True);
   for Tok in Rest.Split([' ', ',', #9]) do
-    if SameText(Trim(Tok), ARuleId) then Exit(True);
+    if SameText(Trim(Tok), ARuleId) or IsFormerName(Trim(Tok), ARuleId) then Exit(True);
   Result:= False;
+end;
+
+class function TReviewMarkers.Find(const ALineText, ARuleId: string; out AMarker: TReviewMarker): Boolean;
+begin
+  AMarker:= Default(TReviewMarker);
+  Result:= False;
+  for var Marker in Parse(ALineText) do
+  begin
+    if SameText(Marker.RuleId, ARuleId) then
+    begin
+      AMarker:= Marker;
+      Exit(True);
+    end;
+    if not Result and IsFormerName(Marker.RuleId, ARuleId) then
+    begin
+      AMarker:= Marker;
+      Result:= True;
+    end;
+  end;
+end;
+
+class function TReviewMarkers.WithDividedRules(const AIds: TArray<string>): TArray<string>;
+begin
+  Result:= AIds;
+  for var Divided in DIVIDED_RULES do
+    if MatchText(Divided.OldId, AIds) and not MatchText(Divided.NewId, AIds) then
+      Result:= Result + [Divided.NewId];
 end;
 
 class function TReviewMarkers.Suppresses(const ALines: TArray<string>; const ARuleId: string;
@@ -1695,12 +1752,8 @@ begin
   MarkHi:= AStartLine;
   if (AEndLine > MarkHi) and (AEndLine <= Length(ALines)) then MarkHi:= AEndLine;
   for ML:= AStartLine to MarkHi do
-    for M in Parse(ALines[ML - 1]) do
-    begin
-      if not SameText(M.RuleId, ARuleId) then Continue;
-      if (M.Hash = '') or SameText(M.Hash, AExpectedHash) then Exit(True);
-      Break; { first marker for the rule on this line decides it, as in ApplyLineMarkers }
-    end;
+    { one mark of a line decides, as in ApplyLineMarkers }
+    if Find(ALines[ML - 1], ARuleId, M) and ((M.Hash = '') or SameText(M.Hash, AExpectedHash)) then Exit(True);
   Result:= False;
 end;
 
