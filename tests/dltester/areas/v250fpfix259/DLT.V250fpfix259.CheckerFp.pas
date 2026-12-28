@@ -290,7 +290,7 @@ begin
     if Json is TJSONArray then
       for var E: TJSONValue in TJSONArray(Json) do
         if (E.GetValue<string>('rule', '') = pRule) and (E.GetValue<Integer>('start_line', 0) = pLine)
-          and E.GetValue<string>('file', '').EndsWith(pFile, True) then Exit(True);
+          and E.GetValue<string>('file_path', '').EndsWith(pFile, True) then Exit(True);
   finally
     Json.Free;
   end;
