@@ -3841,6 +3841,7 @@ object OptionsForm: TOptionsForm
     Top = 8
     Width = 300
     Height = 100
+    Anchors = [akLeft, akTop, akRight, akBottom]
     object GeneralSheet: TTabSheet
       Caption = 'General'
     end
@@ -3861,6 +3862,7 @@ object OptionsForm: TOptionsForm
     Top = 8
     Width = 300
     Height = 100
+    Anchors = [akLeft, akTop, akRight, akBottom]
   end
 end
 ```
