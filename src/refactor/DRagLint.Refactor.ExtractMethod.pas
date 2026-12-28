@@ -1103,7 +1103,7 @@ var
     it) and a def. Mirrors TLiveness / ApplyItemBackward's use of
     CollectReadsAndCallDefs. }
   procedure CollectExprUses(const AExpr: TTSNode; var AMust: TArray<Boolean>);
-  var R, C: TList<Integer>; J, Ix: Integer;
+  var R, C: TList<Integer>; Ix: Integer;
   begin
     if AExpr.IsNull then Exit;
     R:= TList<Integer>.Create;
@@ -1694,7 +1694,7 @@ function EmitInternalDeletions(const ASel: TExtractSelection; AVars: TRoutineVar
   const ACV: TExtractVars; const ASrc: TBytes; const AFile: string;
   AEdits: TList<TTextEdit>; out ARefuse: string): Boolean;
 var
-  I, J, K: Integer;
+  J, K: Integer;
   ToMove: TList<Integer>;
   DeclVarsList: TList<TTSNode>;
   DV, KwVar, Child, Member: TTSNode;

@@ -12,5 +12,22 @@ interface
 
 implementation
 
+uses
+  DRagLint.LSP.Feature.DocumentSymbol
+  , DRagLint.LSP.Feature.Ping
+  , DRagLint.LSP.Feature.CodeLens
+  , DRagLint.LSP.Feature.ImplDecl
+  , DRagLint.LSP.Feature.Rename
+  , DRagLint.LSP.Feature.InactiveRegions
+  , DRagLint.LSP.Feature.SemanticTokens
+  , DRagLint.LSP.Feature.InlayHint
+  , DRagLint.LSP.Feature.CallHierarchy
+  , DRagLint.LSP.Feature.CallView
+  , DRagLint.LSP.Feature.TypeHierarchy
+  , DRagLint.LSP.Feature.TypeDefinition
+  , DRagLint.LSP.Feature.DocumentHighlight
+  , DRagLint.LSP.Feature.FoldingRange
+  , DRagLint.LSP.Feature.ExecuteCommand
+  ;
 
 end.

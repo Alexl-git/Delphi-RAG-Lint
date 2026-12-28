@@ -1320,7 +1320,6 @@ var
     Launchers: TDictionary<string, Boolean>;
     Paths    : TStringList                 ;
     QF       : TFDQuery                     ;
-    PIdx     : Integer                      ;
     Lines    : TArray<string>              ;
     LIdx     : Integer                      ;
     T        : string                      ;
