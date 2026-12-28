@@ -112,10 +112,11 @@ function FbIsDecFloat(pType: Integer): Boolean;
 /// <returns>16 or 34; 0 for another type.</returns>
 function FbDecFloatDigits(pType: Integer): Integer;
 
-/// <summary>2.11: the size of the integer that holds a whole number, NUMERIC or DECIMAL column.</summary>
+/// <summary>2.11: the largest number a NUMERIC, DECIMAL or whole number column holds; the smallest is one unit further from 0.</summary>
 /// <param name="pType">RDB$FIELD_TYPE.</param>
-/// <returns>16, 32, 64 or 128; 0 for a type that is none of these.</returns>
-function FbIntegerBits(pType: Integer): Integer;
+/// <param name="pScale">The digits behind the point.</param>
+/// <returns>The number with pScale digits behind the point, for example 327.67; '' for a type that is none of these.</returns>
+function FbLargestNumber(pType, pScale: Integer): string;
 
 /// <summary>2.11: whether the column is a FLOAT (REAL), which holds less than a Double.</summary>
 /// <param name="pType">RDB$FIELD_TYPE.</param>
@@ -264,18 +265,22 @@ begin
   end;
 end;
 
-function FbIntegerBits(pType: Integer): Integer;
+function FbLargestNumber(pType, pScale: Integer): string;
 const
-  BITS_PER_BYTE = 8;
+  LARGEST_INT128 = '170141183460469231731687303715884105727';
 begin
   case pType of
-    FB_TYPE_SHORT: Result := SizeOf(SmallInt) * BITS_PER_BYTE;
-    FB_TYPE_LONG: Result := SizeOf(Integer) * BITS_PER_BYTE;
-    FB_TYPE_INT64: Result := SizeOf(Int64) * BITS_PER_BYTE;
-    FB_TYPE_INT128: Result := 2 * SizeOf(Int64) * BITS_PER_BYTE;
+    FB_TYPE_SHORT: Result := High(SmallInt).ToString;
+    FB_TYPE_LONG: Result := High(Integer).ToString;
+    FB_TYPE_INT64: Result := High(Int64).ToString;
+    FB_TYPE_INT128: Result := LARGEST_INT128;
   else
-    Result := 0;
+    Exit('');
   end;
+  if pScale <= 0 then
+    Exit;
+  Result := Result.PadLeft(pScale + 1, '0');
+  Result := Result.Substring(0, Result.Length - pScale) + '.' + Result.Substring(Result.Length - pScale);
 end;
 
 function FbIsSingle(pType: Integer): Boolean;

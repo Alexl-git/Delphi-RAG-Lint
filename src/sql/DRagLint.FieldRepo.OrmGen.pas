@@ -113,6 +113,7 @@ type
     FFbType: Integer;
     FOctets: Boolean;
     FScale: Integer;
+    FReadOnly: Boolean;
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
@@ -197,6 +198,8 @@ type
     /// <summary>2.11: the digits behind the point (FIELD_SCALE without its sign); LoadTable sets it after Create. -1 when the repository
     /// does not know them.</summary>
     property Scale: Integer read FScale write FScale;
+    /// <summary>2.11: a COMPUTED BY column (COMPUTED_SOURCE); Load reads it and Save leaves it out. LoadTable sets it after Create.</summary>
+    property ReadOnly: Boolean read FReadOnly write FReadOnly;
     /// <summary>2.11: whether the row holds a DECFLOAT column as TBcd.</summary>
     /// <returns>True for FIELD_TYPE 24 or 25 with VAR_TYPE TBcd.</returns>
     function IsDecFloatBcd: Boolean;
@@ -1933,6 +1936,7 @@ uses
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmNames,
+  DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -1977,7 +1981,7 @@ const
     ('TMemoryStream', 'System.Classes'), ('TFiler', 'System.Classes'),
     ('NullBcd', 'Data.FmtBcd'));
   { 2.11: the routines of uMicColumnValues }
-  COLUMN_VALUE_ROUTINES: array [0 .. 4] of string = ('FitBcd', 'FitSingle', 'FitDecFloat', 'DecFloatToBcd', 'ClearClientError');
+  COLUMN_VALUE_ROUTINES: array [0 .. 5] of string = ('FitBcd', 'FitSingle', 'FitDec16', 'FitDec34', 'DecFloatToBcd', 'ClearClientError');
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -3245,13 +3249,14 @@ const
   FC_SUBTYPE = 18;
   FC_CHARSET = 19;
   FC_SCALE = 20;
+  FC_COMPUTED = 21;
 
   SQL_CHARSET =
     'COALESCE(NULLIF(TRIM(CHARSET), ''''), (SELECT D.CHARSET FROM DL_DOMAINS D WHERE D.DOMAIN_NAME = DL_FIELDS_INFO.DOMAIN_NAME))';
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -3294,7 +3299,8 @@ begin
     SchemaVersion:= RepoSchemaVersion(FRepo);
     { 2.6 ORMSAVE26: CHARSET came with schema 8; a column of a domain may have it in DL_DOMAINS only }
     Q.Open(Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
-      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL']), [pTableName]);
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL',
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_COMPUTED_SOURCE else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -3312,6 +3318,7 @@ begin
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
+        Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
         Field.Scale:= if Q.Fields[FC_SCALE].IsNull then -1 else Abs(Q.Fields[FC_SCALE].AsInteger);
         Field.Octets:= FbIsOctets(Field.FbType, Q.Fields[FC_SUBTYPE].AsInteger, Q.Fields[FC_CHARSET].AsString.Trim);
         Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
@@ -4666,9 +4673,10 @@ function FittedBcd(pField: TOrmField; const pName: string): string;
 begin
   Result:= 'Obj.' + pName;
   if FbIsDecFloat(pField.FbType) then
-    Exit(Format('FitDecFloat(%s, ''%s'', %d)', [Result, pName, FbDecFloatDigits(pField.FbType)]));
-  if (FbIntegerBits(pField.FbType) > 0) and (pField.Scale >= 0) then
-    Result:= Format('FitBcd(%s, ''%s'', %d, %d)', [Result, pName, FbIntegerBits(pField.FbType), pField.Scale]);
+    Exit(Format('FitDec%d(%s, ''%s'')', [FbDecFloatDigits(pField.FbType), Result, pName]));
+  var Largest: string:= if pField.Scale >= 0 then FbLargestNumber(pField.FbType, pField.Scale) else '';
+  if Largest <> '' then
+    Result:= Format('FitBcd(%s, ''%s'', ''%s'')', [Result, pName, Largest]);
 end;
 
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
@@ -4740,7 +4748,7 @@ begin
       Tests:= Tests + [Test];
     end;
   end;
-  pCode.Add(CheckKeysLine(Names, Tests, 'Load from'));
+  pCode.Add(CheckKeysLine(Names, Tests, 'Load'));
   for var LItem in FKeyFields do
   begin
     CurField:= LocateField(LItem);
@@ -4786,7 +4794,7 @@ begin
     end;
   end;
   if (Length(Names) > 0) or (pCode.Count = 0) then
-    pCode.Add(CheckKeysLine(Names, Tests, 'Save to'));
+    pCode.Add(CheckKeysLine(Names, Tests, 'Save'));
 end;
 
 function TOrmGenerator.UnitMap: TOrmUnitMap;
@@ -4870,6 +4878,12 @@ begin
   FDrafts:= Drafts;
 end;
 
+{ a stream column in the binary form: the class of the RTL, whose CopyFrom takes everything when it gets no count }
+function OwnStreamText(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText.Replace(STPicture, 'TMemoryStream'), '(\.CopyFrom\([\w.&]+), 0\);', '$1);');
+end;
+
 procedure TOrmGenerator.FinishUses(pUnit: TStrings);
 var
   Map: TOrmUnitMap;
@@ -4884,7 +4898,7 @@ begin
     if FStreamNotes <> nil then
       raise EOrmGenError.CreateFmt('%s: the new unit has no binary form: %s', [FLoadedTable, FStreamNotes[0]]);
     if ofoBinaryObjects in FForm then
-      Text:= Text.Replace(STPicture, 'TMemoryStream');
+      Text:= OwnStreamText(Text);
     pUnit.Text:= if ofoPublicBase in FForm then OrmPublicText(Text) else Text;
   end;
   Map:= UnitMap;
@@ -6007,7 +6021,7 @@ begin
   pCode.Add(Format('  if %s(Value, %s(f%s)) then', [BindRefName(pField.Bind.SameRef), ReadName, Name]));
   pCode.Add('    Exit;');
   pCode.Add(Format('  f%s:= %s(Value);', [Name, BindRefName(pField.Bind.WriteRef)]));
-  pCode.Add('  fModified:= True;');
+  pCode.Add('  FModified:= True;');
   pCode.Add('end;');
   pCode.Add(' ');
   pCode.Add(Format('function %s.Get%s: %s;', [pClass, pField.StoredName, pField.VAR_TYPE]));
@@ -6018,7 +6032,7 @@ begin
   pCode.Add(Format('procedure %s.Set%s(const Value: %s);', [pClass, pField.StoredName, pField.VAR_TYPE]));
   pCode.Add('begin');
   pCode.Add(Format('  f%s:= Value;', [Name]));
-  pCode.Add('  fModified:= True;');
+  pCode.Add('  FModified:= True;');
   pCode.Add('end;');
   pCode.Add(' ');
 end;
@@ -6050,7 +6064,7 @@ begin
       SectionCode.Add(Format('  f%s:= Copy(Value);', [CurField.GetCurrentFieldName]))
     else
       SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
-    SectionCode.Add('  fModified:= True;');
+    SectionCode.Add('  FModified:= True;');
     SectionCode.Add('end;'               );
     SectionCode.Add(' '                  );
   end; // for
@@ -6078,6 +6092,7 @@ begin
       end;
       SBKeys.Append(' )');
     end;
+    SectionCode.Add('     QRYLoad.SQL.Clear;');
     SectionCode.Add('     QRYLoad.SQL.Add(''SELECT '');');
 
     for CurField in FFieldList do
@@ -6217,6 +6232,8 @@ begin
   Result:= False;
   for var Field: TOrmField in FFieldList do
   begin
+    if Field.ReadOnly then
+      Continue;
     var Name: string:= SqlName(Field.FIELD_NAME);
     Result:= Result or (IsInstant(Field) and not IsKey(Field));
     Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, SqlName(pTable), Name])];
@@ -6273,6 +6290,8 @@ begin
 
     for CurField in FFieldList do
     begin
+      if CurField.ReadOnly then
+        Continue;
       if SBFields.Length > 1 then
         SBFields.Append(', ');
       if SBValues.Length > Length(VALUES_OPEN) then
@@ -6373,6 +6392,8 @@ begin
   I:= 0;
   for CurField in FFieldList do
   begin
+    if CurField.ReadOnly then
+      Continue;
     if CurField.VAR_TYPE = STPicture then
     begin
       { 2.7: a parameter is no TField -- the cast to TBlobField of 2.6 made Save fail with an access violation. An empty stream is
@@ -7052,7 +7073,7 @@ var
 
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
-  function KeepsForeign(const pId, pOld, pNew: string): Boolean;
+  function KeepsForeign(const pId, pOld, pNew, pShort: string): Boolean;
   var
     Foreign: TOrmForeignRegion;
     Columns: TArray<string>;
@@ -7061,12 +7082,12 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    { 2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region) }
-    var Generated: TArray<string>:= [pNew, pNew.Replace('&', '').Replace('"', '')];
-    { 2.11: up to 2.10 no number was checked for its column }
-    Generated:= Generated + [OrmWithoutColumnValues(pNew)];
-    { 2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
-    Generated:= Generated + [OldNilForm(pNew)];
+    var Generated: TArray<string>:= [pNew];
+    { 2.11: up to 2.10 without begin .. end around one statement, and no number was checked for its column.
+      2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region).
+      2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
+    for var Older: string in [pShort, OrmTextOf210(pShort)] do
+      Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
@@ -7131,7 +7152,9 @@ begin
       TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       if ofoBinaryObjects in FForm then
-        Body:= Body.Replace(STPicture, 'TMemoryStream');
+        Body:= OwnStreamText(Body);
+      var Short: string:= Body;
+      Body:= OrmWithBlocks(Short);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
       if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
@@ -7145,7 +7168,7 @@ begin
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body) then
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body, Short) then
       begin
         AddDraft(Region.Id, OldBody, Body, {pKept=}True);
         Continue;
@@ -7855,7 +7878,7 @@ begin
   TrimLineEnds(pLines);
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
-  Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);
+  Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmWithBlocks(OrmJoinLines(pLines))), Exists);
 end;
 
 { v161 ORMGEN4.2: the names pOld declares ('<name> =' at the start of a line) in its interface section outside the

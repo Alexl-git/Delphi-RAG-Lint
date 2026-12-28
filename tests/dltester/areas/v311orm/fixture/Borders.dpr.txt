@@ -453,12 +453,12 @@ begin
 end;
 
 { a number written by SQL, as another program may have stored it: Load gives pWant, '' = Load must fail }
-procedure CheckStored(const pColumn, pSql, pWant: string);
+procedure CheckStoredIn(const pTable: TTable; const pColumn, pSql, pWant: string);
 begin
   Inc(Key);
-  var Step: string:= Format('NUMS %s = %s', [pColumn, pSql]);
-  Connection.ExecSQL(Format('INSERT INTO NUMS (ID, %s) VALUES (%d, %s)', [pColumn, Key, pSql]));
-  var Table: TTable:= Nums;
+  var Table: TTable:= pTable;
+  var Step: string:= Format('%s %s = %s', [Table.Name, pColumn, pSql]);
+  Connection.ExecSQL(Format('INSERT INTO %s (ID, %s) VALUES (%d, %s)', [Table.Name, pColumn, Key, pSql]));
   var Row: TComponent:= Table.Make();
   Table.Dirty(Row);
   SetOrdProp(Row, 'ID', Key);
@@ -469,6 +469,30 @@ begin
     Found:= ValueText(Row, Context.GetType(Row.ClassType).GetProperty(pColumn));
   end;
   Report(Step, if Found = (if pWant = '' then 'Load failed' else pWant) then '' else Found);
+end;
+
+procedure CheckStored(const pColumn, pSql, pWant: string);
+begin
+  CheckStoredIn(Nums, pColumn, pSql, pWant);
+end;
+
+{ a third has more digits than any column }
+procedure CheckThird;
+var
+  Third: TBcd;
+begin
+  Third:= Bcd('0.' + StringOfChar('3', 63));
+  Inc(Key);
+  var Table: TTable:= Nums;
+  var Row: TComponent:= Table.Make();
+  TmcNUMS(Row).DF16:= Third;
+  TmcNUMS(Row).DF34:= Third;
+  TmcNUMS(Row).N3838:= Third;
+  SetOrdProp(Row, 'ID', Key);
+  Report('NUMS one third', if not Table.Save(Row) then Log.TakeLastError else
+    if Connection.ExecSQLScalar(Format('SELECT COUNT(*) FROM NUMS WHERE ID = %d AND DF16 = CAST(''0.%s'' AS DECFLOAT(16)) AND DF34 = CAST(''0.%s'' AS DECFLOAT(34)) AND N3838 = 0.%s',
+      [Key, StringOfChar('3', 16), StringOfChar('3', 34), StringOfChar('3', 38)])) = 1 then '' else
+      string(Connection.ExecSQLScalar(Format('SELECT DF16 || '' '' || DF34 || '' '' || N3838 FROM NUMS WHERE ID = %d', [Key]))));
 end;
 
 { a number with more digits behind the point than the column has is rounded as Firebird rounds it }
@@ -495,10 +519,11 @@ begin
   CheckStored('DF34', '1.234567890123456789012345678901234E+40', '12345678901234567890123456789012340000000');
   CheckStored('DF34', '1.5E-59', '0.' + StringOfChar('0', 58) + '15');
   CheckStored('DF34', '9.9E+59', '99' + StringOfChar('0', 58));
-  CheckStored('DF34', '1E-61', '');
+  CheckStored('DF34', '1E-63', '');
   CheckStored('DF34', '1E-6000', '');
   CheckStored('DF34', '-1E+6000', '');
   CheckStored('HUGE', '-170141183460469231731687303715884105728', '-170141183460469231731687303715884105728');
+  CheckThird;
   CheckRounded('1.234', '1.23');
   CheckRounded('1.235', '1.24');
   CheckRounded('-1.235', '-1.24');
@@ -615,6 +640,7 @@ begin
     begin
       TmcTIMES(pRow).STAMP_ZONE:= Zoned(Stamp(2026, 3, 29, 2, 30, 0, 0), 5, 45);
     end, 'STAMP_ZONE = TIMESTAMP ''2026-03-29 02:30:00 +05:45''');
+  CheckStoredIn(Times, 'STAMP_ZONE', 'TIMESTAMP ''2026-07-01 12:00:00 America/New_York''', '2026-7-1 12:0:0.0 -4:0');
   Refuse(Times, '30 February', procedure(const pRow: TComponent) begin TmcTIMES(pRow).STAMP:= Stamp(2026, 2, 30, 0, 0, 0, 0); end);
 end;
 
