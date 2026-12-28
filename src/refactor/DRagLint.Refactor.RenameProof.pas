@@ -2950,6 +2950,41 @@ begin
   end;
 end;
 
+{ True when every `with` between two lines names variables whose type is a record of the index: all its members are in the index then, and no library is
+  asked. A `with` of the lines that is not around the place counts too, so the answer may be False without need. }
+function WithTargetsAreRecords(pConn: TFDConnection; pFileId: Int64; const pFile: string; pFrom, pTo: Integer): Boolean;
+begin
+  var Code: TArray<string>:= BlankedCode(ReadSourceFileText(pFile)).Replace(#13#10, #10).Split([#10]);
+  var Part: string:= string.Join(#10, Copy(Code, pFrom - 1, pTo - pFrom + 1));
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pConn;
+    Q.SQL.Text:= 'SELECT COUNT(*), SUM(t.kind = ''record'' AND COALESCE(t.heritage, '''') = '''') FROM symbols t WHERE t.kind IN (' + CTypeKinds + ') AND t.name IN (' +
+      'SELECT v.signature FROM refs r JOIN symbols v ON v.id = r.symbol_id WHERE r.file_id = :f AND r.start_line = :l AND r.name_text = :n COLLATE NOCASE)';
+    Q.ParamByName('f').AsLargeInt:= pFileId;
+    var AtLine: TFDParam:= Q.ParamByName('l');
+    var Named: TFDParam:= Q.ParamByName('n');
+    AtLine.DataType:= ftInteger;
+    Named.DataType:= ftWideString;
+    Result:= False;
+    for var Hit: TMatch in TNameRegEx.Matches(Part, '\bwith\b\s*(.*?)\s*\bdo\b', [roIgnoreCase, roSingleLine]) do
+    begin
+      if Hit.Groups[1].Value.Contains(#10) then Exit(False);
+      AtLine.AsInteger:= pFrom + Copy(Part, 1, Hit.Index - 1).CountChar(#10);
+      for var Target: string in Hit.Groups[1].Value.Split([',']) do
+      begin
+        if not IsValidIdent(Trim(Target)) then Exit(False);
+        Named.AsWideString:= Trim(Target);
+        Q.Open;  // dl:ok query-in-loop -- one row by key for each target of a `with` in one routine
+        Result:= (Q.Fields[0].AsInteger = 1) and (Q.Fields[1].AsInteger = 1);
+        Q.Close;
+        if not Result then Exit;
+      end;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
 { True when a type of that index has a member of that name. }
 function HasMember(const pStore: ISymbolStore; const pName: string): Boolean;
 begin
@@ -3082,7 +3117,7 @@ begin
             end;
             if ToTarget and not ToOther then
             begin
-              if NoLibrary and not MemberNew then
+              if NoLibrary and not MemberNew and not WithTargetsAreRecords(Conn, Fid, pFile, Base[High(Base)].Line, Site.Line) then
                 AddRefusal(CRefuseNoLibrary, Site, Format('this occurrence is inside a `with`; whether a member of its target is named "%s" only a library index can tell, and none is open: pass --library-db', [pNewName]))
               else if MemberNew then
                 AddRefusal(CRefuseShadowedInWith, Site, Format('this occurrence is inside a `with`, and a member named "%s" exists: its target may answer first', [pNewName]))

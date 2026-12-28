@@ -100,6 +100,14 @@ type
     [TestCase('the target has no such member', 'Other|12:7 15:18', '|')]
     [TestCase('the target has the new name', 'Value|12:7', '|')]
     procedure LocalConstantInWith(const pMember, pPlaces: string);
+    /// <summary>A place under a `with` and no library: a record of the project has all its members in the index, a class has some in a library.</summary>
+    /// <param name="pTargets">The targets of the `with`.</param>
+    /// <param name="pRefused">True when the rename is refused.</param>
+    [Test]
+    [TestCase('a record', 'R|False', '|')]
+    [TestCase('a class', 'C|True', '|')]
+    [TestCase('a record and a class', 'R, C|True', '|')]
+    procedure WithAndNoLibrary(const pTargets: string; pRefused: Boolean);
     /// <summary>An inline variable of the main block of a program.</summary>
     [Test] procedure MainBlockOfAProgram;
     /// <summary>A field is no local: nothing is changed, and the answer says so.</summary>
@@ -265,6 +273,18 @@ begin
     '--library-db', TPath.Combine(FWork, 'lib.sqlite')], FWork);
   Assert.AreEqual(pPlaces.Contains(' '), Ran.StdOut.Contains('L15:'), Ran.Both);
   Assert.AreEqual(not pPlaces.Contains(' '), Ran.Both.Contains('shadowed-in-with'), Ran.Both);
+end;
+
+procedure TDLV312LocalScopeTest.WithAndNoLibrary(const pTargets: string; pRefused: Boolean);
+begin
+  var FileName: string:= TPath.Combine(FWork, 'Scopes.pas');
+  TFile.WriteAllText(FileName, Format('unit Scopes;^interface^type^ TRec = record^  A: Integer;^ end;^ TCls = class^  A: Integer;^ end;^implementation^' +
+    'procedure P;^var^  R: TRec; C: TCls;^  X: Integer;^begin^ with %s do A:= X;^end;^end.', [pTargets]).Replace('^', LINE_BREAK), TEncoding.ASCII);
+  var Db: string:= TPath.Combine(FWork, 'p.sqlite');
+  TDLEngine.Run(['index', FileName, '--db', Db, '--library-db', 'none'], FWork);
+  var Ran: TDLRunResult:= TDLEngine.Run(['rename', '--kind', 'param', '--in', FileName, '--line', '14', '--col', '3', '--to', 'Value', '--plan', '--db', Db, '--library-db', 'none'], FWork);
+  Assert.AreEqual(pRefused, Ran.Both.Contains('[no-library]'), Ran.Both);
+  Assert.AreEqual(not pRefused, Ran.StdOut.Contains('L16:'), Ran.Both);
 end;
 
 procedure TDLV312LocalScopeTest.AsmRegisterIsRefused;
