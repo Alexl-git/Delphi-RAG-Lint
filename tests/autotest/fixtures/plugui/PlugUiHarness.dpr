@@ -77,68 +77,27 @@ begin
   Check('light: match readable on background', ContrastRatio(M, B) >= 3.0, Format('%.2f', [ContrastRatio(M, B)]));
 end;
 
-procedure TestRefillRule;
+{ 2.11: the list has no controls per rule, so it follows every letter; a typing pause is not waited for. }
+procedure TestSearch;
 begin
-  Writeln('== search refill rule (N2) ==');
-  Check('changed text refills', SearchRefillNeeded('abc', 'abcd', True));
-  Check('trailing space does not refill', not SearchRefillNeeded('abc', 'abc ', True));
-  Check('no data never refills', not SearchRefillNeeded('', 'x', False));
-  Check('clear refills', SearchRefillNeeded('abc', '', True));
-end;
-
-procedure TestDebounce;
-var
-  N: Integer;
-begin
-  Writeln('== search debounce, clear button, wait cursor (N2) ==');
+  Writeln('== search, clear button (N2) ==');
   F.ShowCatalog(0, Json);
   PumpFor(100);
-  N:= F.FRenderCount;
+  var All: Integer:= F.FModel.ShownCount;
   F.FEdtSearch.Text:= 'a';
-  F.FEdtSearch.Text:= 'ab';
-  F.FEdtSearch.Text:= 'abc';
-  PumpFor(100);
-  Check('no refill while still inside the debounce window', F.FRenderCount = N, 'renders=' + IntToStr(F.FRenderCount - N));
-  PumpFor(SEARCH_DEBOUNCE_MS + 250);
-  Check('exactly one refill after the burst', F.FRenderCount = N + 1, 'renders=' + IntToStr(F.FRenderCount - N));
-  Check('wait cursor shown during the refill', F.FCursorInRender = crHourGlass);
-  Check('cursor restored afterwards', Screen.Cursor = crDefault);
+  F.FEdtSearch.Text:= 'ad';
+  F.FEdtSearch.Text:= 'address';
+  Check('the list follows without a wait', (F.FModel.ShownCount > 0) and (F.FModel.ShownCount < All), F.FModel.ShownCount.ToString + ' of ' + All.ToString);
+  Check('normal cursor', Screen.Cursor = crDefault);
   Check('clear button visible with text', F.FBtnSearchClear.Visible);
-  Check('applied filter is the typed text', F.FSearch = 'abc');
-
-  N:= F.FRenderCount;
-  F.FEdtSearch.Text:= 'abc ';
-  PumpFor(SEARCH_DEBOUNCE_MS + 250);
-  Check('trailing space triggers no refill', F.FRenderCount = N, 'renders=' + IntToStr(F.FRenderCount - N));
-
+  var Shown: Integer:= F.FModel.ShownCount;
+  F.FEdtSearch.Text:= 'address ';
+  Check('a trailing space changes nothing', F.FModel.ShownCount = Shown);
   F.FBtnSearchClear.Click;
   Check('clear button empties the box at once', F.FEdtSearch.Text = '');
   Check('clear button hides itself', not F.FBtnSearchClear.Visible);
-  PumpFor(100);
-  Check('clear is debounced too (no refill yet)', F.FRenderCount = N, 'renders=' + IntToStr(F.FRenderCount - N));
-  PumpFor(SEARCH_DEBOUNCE_MS + 250);
-  Check('clear refills once, showing all rules', (F.FRenderCount = N + 1) and (F.FSearch = ''), 'renders=' + IntToStr(F.FRenderCount - N));
+  Check('clear shows all rules', F.FModel.ShownCount = All);
 end;
-
-procedure TestClearSpeed;
-var
-  T0, T1, Fq: Int64;
-  Ms: Double;
-begin
-  Writeln('== clear speed (reported, not asserted) ==');
-  QueryPerformanceFrequency(Fq);
-  F.FSearch:= 'naming';
-  F.RenderCatalog(Json);
-  F.FSearch:= '';
-  QueryPerformanceCounter(T0);
-  F.RenderCatalog(Json);
-  F.Update;
-  Application.ProcessMessages;
-  QueryPerformanceCounter(T1);
-  Ms:= (T1 - T0) * 1000.0 / Fq;
-  Writeln(Format('  CLEAR_MS=%.0f', [Ms]));
-end;
-
 begin
   Application.Initialize;
   Json:= TFile.ReadAllText(ParamStr(1));
@@ -149,11 +108,8 @@ begin
     F.Show;
     Application.ProcessMessages;
     TestColors;
-    TestRefillRule;
-    TestDebounce;
-    TestClearSpeed;
+    TestSearch;
   finally
-    F.FDirty:= False;
     F.Free;
   end;
   if Failed > 0 then

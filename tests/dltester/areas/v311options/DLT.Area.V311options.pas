@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.V311options.RuleList,
   DLT.V311options.Style;
 
 end.

@@ -108,6 +108,11 @@ function RequireEngine(out pExe: string): Boolean;
 /// </remarks>
 function EngineExeOrEmpty: string;
 
+/// <summary>For a program that has chosen its engine itself (DL Console with --engine): every page of it asks this one.</summary>
+/// <param name="pExe">Full path; '' = back to the path of the settings.</param>
+/// <remarks>Main thread only, before the pages are shown.</remarks>
+procedure UseEngine(const pExe: string);
+
 implementation
 
 uses
@@ -124,6 +129,7 @@ var
     diagnostics worker as well as the IDE thread. }
   GLastLogged: string           = '';
   GLogLock   : TCriticalSection = nil;
+  GChosen    : string           = '';
 
 procedure LogOnce(const AHow, APath: string);
 var
@@ -149,7 +155,7 @@ function DragLintExe: string;
 var
   BplDir: string;
 begin
-  Result:= LoadSettings.ExePath;
+  Result:= if GChosen <> '' then GChosen else LoadSettings.ExePath;
   if (Result <> '') and FileExists(Result) then
   begin
     LogOnce('override', Result);
@@ -205,6 +211,12 @@ begin
   Result:= ResolveEngine(pExe);
   if not Result then pExe:= '';
 end;
+
+procedure UseEngine(const pExe: string);
+begin
+  GChosen:= pExe;
+end;
+
 function EngineExeOrEmpty: string;
 begin
   RequireEngine(Result);

@@ -90,7 +90,12 @@
             <Form>DLPageFrame</Form>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleListModel.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleExamples.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleList.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RuleDetails.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.RulesOptionsPage.pas"/>
         <DCCReference Include="DRagLint.Console.ProjectBar.pas">
             <Form>DLProjectBar</Form>
             <FormType>dfm</FormType>
