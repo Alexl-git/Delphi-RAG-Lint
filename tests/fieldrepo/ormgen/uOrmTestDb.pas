@@ -56,6 +56,7 @@ type
     FConn: TFDConnection;
     FTransaction: TFDTransaction;
     FUpdate: TFDTransaction;
+    procedure CreateFile(const pDbFile: string);
   public
     constructor Create;
     destructor Destroy; override;
@@ -87,9 +88,37 @@ begin
     raise EOrmTestDbError.CreateFmt('uOrmTestDb: %s is not set', [pName]);
 end;
 
+{ 2.11: a create that fails half way (the shared memory of all Firebirds of the computer is busy) leaves an empty file, and every later
+  connection then said 'Reached the end of the file'. So the file goes away, the reason is written down, and there is another attempt. }
+procedure TTestThreadStorage.CreateFile(const pDbFile: string);
+const
+  ATTEMPTS = 5;
+  PAUSE_MS = 500;
+begin
+  for var Attempt: Integer:= 1 to ATTEMPTS do
+    try
+      FConn.Open;
+      for var Ddl: string in TFile.ReadAllLines(EnvOrRaise('DL_ORMTEST_DDL')) do
+        if Ddl.Trim <> '' then
+          FConn.ExecSQL(Ddl);
+      Exit;
+    except
+      on E: Exception do
+      begin
+        Writeln('LOG create ', pDbFile, ', attempt ', Attempt, ': ', E.Message);
+        FConn.Close;
+        if TFile.Exists(pDbFile) then
+          TFile.Delete(pDbFile);
+        if Attempt = ATTEMPTS then
+          raise;
+        Sleep(PAUSE_MS);
+      end;
+    end;
+end;
+
 constructor TTestThreadStorage.Create;
 var
-  DbFile, Ddl: string;
+  DbFile: string;
   IsNew: Boolean;
 begin
   inherited Create;
@@ -107,11 +136,10 @@ begin
   FConn.ResourceOptions.EscapeExpand:= False;
   { the statements a test runs on the connection itself see what Save committed (the FB default is a snapshot) }
   FConn.TxOptions.Isolation:= xiReadCommitted;
-  FConn.Open;
   if IsNew then
-    for Ddl in TFile.ReadAllLines(EnvOrRaise('DL_ORMTEST_DDL')) do
-      if Ddl.Trim <> '' then
-        FConn.ExecSQL(Ddl);
+    CreateFile(DbFile)
+  else
+    FConn.Open;
   FTransaction:= TFDTransaction.Create(nil);
   FTransaction.Connection:= FConn;
   FUpdate:= TFDTransaction.Create(nil);

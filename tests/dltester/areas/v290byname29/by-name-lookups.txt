@@ -1,23 +1,23 @@
 # Lookups of a type, routine or constant by its bare name, anywhere in the project, that do not go through
 # DRagLint.Lint.InReach. One line for each routine: unit | routine | number of such lookups | harmless or limit -- reason.
 # harmless: a stranger of the name cannot change the answer. limit: it can, and the reason says why that stands.
+# A lookup that compares units with a uses clause itself asks IsHiddenFrom as well: a used unit hides its implementation section.
 Diagnostics.AstChecks | WritesOf | 1 | harmless -- takes only rows of the given file and line
 Diagnostics.AstChecks | AddFromStore | 1 | harmless -- asked for the class whose method is checked: the store prefers the class of the file itself
 Diagnostics.DeclParityChecks | TParityRun.ImplementsInterfaceMember | 1 | harmless -- takes only the class of the file itself
 Diagnostics.FlowChecks | TMethodArgModes.SymbolsOf | 1 | harmless -- several declarations of a type go to ScopedDeclaration, which judges each by the uses clause; the owner of a method is compared; the other callers ask SymbolsInSight
-Diagnostics.FlowChecks | Consider | 1 | harmless -- UnitRank judges each row by the uses clause
+Diagnostics.FlowChecks | Consider | 1 | harmless -- UnitRank judges each row by the uses clause, IsHiddenFrom by the section
 Diagnostics.ModernizeChecks | CallsRecordMethod | 1 | harmless -- a record method of the name anywhere keeps the loop quiet: a stranger can only withhold a finding
 Fix.Store | IsDeletableRoutine | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
-Fix.Store | IsInstanceType | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
-Fix.Store | FixClassNameCompare | 1 | harmless -- any call of the name stops the fix: a stranger can only withhold a fix
+Fix.Store | IsInstanceType | 1 | limit -- one class of the name in the project proves an instance; a record of that name in a library is not looked for, the comparison with ClassType then does not compile
 Lint.AncestorNotInProject | HasKind | 1 | harmless -- the question is whether any index has the name
 Lint.ClassMetrics | RTC | 1 | limit -- a count of coupled classes; asked for every reference of the project, the uses clause of each would cost more than the count is worth
-Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
-Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
+Lint.DeclBody | TDeclBodyReader.PrivateNames | 1 | harmless -- takes only a declaration of the file itself
+Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only the declaration at the file and line it was given
+Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, the interface of the used units
+Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- the calls of one registration routine; a call of a stranger only adds a text that is then accepted as a value
 Lint.DfmLoad | TDfmClasses.HasAliasBeside | 1 | harmless -- takes only an alias in the folder of the class, in a unit its own unit uses and not in the implementation part of another unit
-Lint.DfmLoad | TDfmClasses.Candidates | 1 | harmless -- asked only when no used unit has the class: nothing is taken while a used unit is in no index; else the name is all there is, a class of the VCL goes first and several others are all given back
+Lint.DfmLoad | TDfmClasses.Candidates | 1 | harmless -- asked only when no used unit has the class: nothing is taken while a used unit is in no index, nor a class of an implementation section; else the name is all there is, a class of the VCL goes first and several others are all given back
 Lint.DfmLoad | ValueOf | 1 | harmless -- InSight takes the constants of the own class, the own unit, the used units; all of the name only when none of these has one and every used unit is indexed
 Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
@@ -26,62 +26,62 @@ Lint.FixScope | HelperMayHaveFree | 1 | harmless -- asks for a unit by its name;
 Lint.FixTier | TFixNets.NamedByCounterpart | 1 | harmless -- any declaration of the name in the partner project keeps the finding from being removed
 Lint.FixUsesOrder | TReach.UnitFile | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 Lint.FixUsesOrder | StoreOfUnit | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
-Lint.FixUsesOrder | WhyNameMayChange | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.FixUsesOrder | WhyNameMayChange | 1 | harmless -- takes only the declarations of the one other unit
 Lint.MissingUses | UnitFid | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.MissingUses | KnownUnit | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.MissingUses | AddAncestors | 1 | harmless -- the ancestors of a project class inside the library: the two indexes share no ids, the project part goes by id
 Lint.MissingUses | HasUnknownAncestor | 1 | harmless -- a stranger with the name of an ancestor that no index holds only lets the rule speak, as it did before 2.9
 Lint.MissingUses | InfoOf | 1 | harmless -- finds the unit that the uses clause lacks, so the answer lies out of reach by design
 Lint.OpaqueToAnalysis | AnyCaseNamed | 2 | harmless -- fills a cache; ProjectType and VisibleProjectRoutine ask InReach about the answer
-Lint.ProjectRules | ProjChainMembers | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | MayActUnseen | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | AddMembers | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | IsOwnUnitOnly | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | StemsFor | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | UnitIsIndexed | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | AddExport | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | LookIn | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | InfoIn | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | FindIn | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | UsesOfUnit | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | InitDepVerdict | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ProjectRules | Add | 2 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.ReadNeverAssigned | TCollector.BoundCallee | 1 | harmless -- takes only rows of one known parent or file out of the answer
-Lint.RefTypeRules | TRefTypeScan.TypeRows | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
-Lint.RefTypeRules | TRefTypeScan.FactsOfName | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
-Lint.RefTypeRules | TRefTypeScan.OwnRefCountClasses | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
-Lint.RefTypeRules | TRefTypeScan.ClassNeverConstructed | 1 | harmless -- IsOutOfSight and SeesOwnClass judge the rows
-Lint.SchemaRules | TSchemaScan.TableExists | 1 | harmless -- limited to one form file
+Lint.ProjectRules | ProjChainMembers | 1 | harmless -- takes only the class of the form unit; else ProjUniqueClass asks InReach
+Lint.ProjectRules | MayActUnseen | 1 | harmless -- takes only overloads: the same qualified name in the same file
+Lint.ProjectRules | AddMembers | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | IsOwnUnitOnly | 1 | limit -- a call of a stranger of that name in another file withholds the advice to reduce the visibility
+Lint.ProjectRules | StemsFor | 1 | harmless -- nothing calls it
+Lint.ProjectRules | UnitIsIndexed | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | AddExport | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | LookIn | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | InfoIn | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | FindIn | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | UsesOfUnit | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | InitDepVerdict | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
+Lint.ProjectRules | Add | 2 | limit -- a call of a stranger of that name in the test project or in a project that shares the unit withholds unused-public-symbol
+Lint.ReadNeverAssigned | TCollector.BoundCallee | 1 | harmless -- takes only the overloads with the parent of the bound routine
+Lint.RefTypeRules | TRefTypeScan.TypeRows | 1 | harmless -- VisibleFacts, IsOutOfSight and SeesOwnClass judge the rows, by the uses clause and the section
+Lint.RefTypeRules | TRefTypeScan.FactsOfName | 1 | harmless -- all types of the name are merged; IsOutOfSight, and VisibleFacts when there are several, judge them
+Lint.RefTypeRules | TRefTypeScan.OwnRefCountClasses | 1 | limit -- descent is known by class names only; a stranger with the name of an ancestor and an _AddRef silences interface-holder-of-non-refcounted
+Lint.RefTypeRules | TRefTypeScan.ClassNeverConstructed | 1 | limit -- any mention of the name counts as a construction: with a stranger of the name a finding in a thread nobody builds is a warning, not a hint
+Lint.SchemaRules | TSchemaScan.TableExists | 1 | harmless -- the name of a table of the index, no Pascal name
 Lint.SchemaRules | TSchemaScan.FormFields | 1 | harmless -- limited to one form file
 Lint.TaintRules | TTaintWalker.SymbolsNamed | 1 | harmless -- a cache; the callers ask InReach, or take the descendants of one class
 Lint.UsesAudit | TUsesAuditor.UnitsDefining | 1 | harmless -- lists the units that declare the name; the audit compares them with the uses clause
 Lint.UsesCertainty | LookUp | 1 | harmless -- lists the units that declare the name; the check compares them with the uses clause
 V151.CMP | TCmpRun.OwnsRefCount | 1 | limit -- descent is known by class names only; a stranger with the name of an ancestor and an _AddRef silences interface-holder-of-non-refcounted
-V151.DFMA | AncestorMembers | 2 | harmless -- the first lookup takes the class of this file, the second an ancestor the index could not bind
-V151.DFMA | UnitOfModule | 2 | harmless -- the first lookup takes the class of this file, the second an ancestor the index could not bind
+V151.DFMA | AncestorMembers | 2 | limit -- the first lookup takes the class of this file; the second takes every class with the name of an ancestor the index could not bind, whose members can only withhold a finding
+V151.DFMA | UnitOfModule | 2 | harmless -- a form file names a data module by its variable, which the reader finds in any unit; two units with such a variable leave the answer open
 V151.DFMA.Support | FindUnitFile | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 V152.UNCONN.Support | UcControlsReferenced | 1 | harmless -- the uses of one field of a form; its id is passed along
 V154.FLOW.Support | TFlowRun.HeirHasInterfaces | 1 | harmless -- a stranger with the name of a descendant and with interfaces can only withhold a finding about an unused parameter mode
 V154.FLOW.Support | TFlowRun.MethodFixed | 1 | harmless -- a stranger with the name of a descendant and with interfaces can only withhold a finding about an unused parameter mode
-V154.SCHEMA.Support | NoCodeChanges | 2 | harmless -- any write to a field of that class and name counts as a change
-V154.SCHEMA.Support | IsFixed | 1 | harmless -- any write to a field of that class and name counts as a change
-V154.SqlText | TSqlTextScan.TableExists | 1 | harmless -- the inherited object of a form by the name of the form object
-V154.SqlText | TSqlTextScan.AskOutside | 1 | harmless -- the inherited object of a form by the name of the form object
+V154.SCHEMA.Support | NoCodeChanges | 2 | harmless -- limited to the class and the file of the form
+V154.SCHEMA.Support | IsFixed | 1 | limit -- an inherited object of that name with its own SQL counts in every form file, also in one that does not descend from this form: it can only withhold a finding
+V154.SqlText | TSqlTextScan.TableExists | 1 | harmless -- the name of a table of the index, no Pascal name
+V154.SqlText | TSqlTextScan.AskOutside | 1 | limit -- an inherited object of that name with its own SQL counts in every form file, also in one that does not descend from this form: it can only withhold a finding
 V156.FACTA.Support | TNoReturnRun.CompilerKnowsDirective | 1 | harmless -- a probe: does the index of the library know the directive at all
 V164.DI.Project | TDiProject.SymbolIdsNamed | 1 | harmless -- fills a cache; ClassesSeenFrom picks the classes in reach, the other callers look for an ancestor the index could not bind
 V164.RepoFacts | TableExists | 1 | harmless -- the name of a table or column of the index or of the database, no Pascal name
-V165.REPO.Ext2 | HasTable | 1 | limit -- the field repository names an enum without its unit
+V165.REPO.Ext2 | HasTable | 1 | harmless -- the name of a table of the repository, no Pascal name
 V165.REPO.Ext2 | EnumMembers | 1 | limit -- the field repository names an enum without its unit
 V167.RCF3 | UnitExports | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
 V167.RCG4 | TUnusedRun.CodeNames | 2 | harmless -- the component of one form class by class and name; a second form class of that name can only withhold a finding
-V167.RCG4.Support | AnyIn | 1 | harmless -- DeclaredInUsedUnit compares every row with the uses clause
-V167.RCG4.Support | TFormClassWalker.ByName | 2 | harmless -- DeclaredInUsedUnit compares every row with the uses clause
+V167.RCG4.Support | AnyIn | 1 | harmless -- DeclaredInUsedUnit compares every row with the uses clause; a class of an implementation section is none
+V167.RCG4.Support | TFormClassWalker.ByName | 2 | harmless -- DeclaredInUsedUnit compares every row with the uses clause; classes of an implementation section are not asked for
 V171.LocalTime | TLocalTimeScan.BareNowIsClock | 1 | harmless -- compares the unit of the routine with the source itself
-V171.RuleRes | Ask | 1 | harmless -- SeesUnitOf judges the rows
+V171.RuleRes | Ask | 1 | harmless -- SeesUnitOf judges the rows, by the uses clause and the section
 V200.RuleSec2 | OpenFrom | 1 | harmless -- the calls through one event; a stranger with an event of the name adds a way in, and each way is checked
 V210.EqualsRules | HasOwnEquals | 1 | limit -- descent is known by class names only; a stranger with the name of an ancestor and an Equals of its own silences the rule
 V210.LockRules | Holds | 1 | harmless -- compares the qualified name
-V210.NumFacts | TNumUnit.HiddenByProject | 1 | harmless -- looks for the unit in the source itself
+V210.NumFacts | TNumUnit.HiddenByProject | 1 | harmless -- looks for the unit in the source itself, and takes nothing of the implementation section of another unit
 V210.ThreadRules | TThreadChecks.IsCoClass | 1 | harmless -- the fixed name CreateRemote with the class as parent
 V270.ClassChain | TClassChain.TypeSymbol | 2 | harmless -- asked after InReach found a type of the project, or none in the library
 V270.DocCref | TCrefCheck.HasSimple | 1 | harmless -- a doc link may name a declaration of any unit
@@ -91,11 +91,9 @@ V270.FieldNeverRead |  | 1 | harmless -- limited to one file by its id
 V270.MemberHides | OwnClass | 1 | harmless -- takes only the class of the file itself
 V270.OverrideDefault |  | 1 | harmless -- limited to one file by its id
 V270.Support | TIndexReader.HasColumn | 1 | harmless -- the name of a table or column of the index or of the database, no Pascal name
-Diagnostics.LeakProof | IsMeant | 1 | harmless -- what the store returns counts only when UnitIsSeen says that the file uses its unit; else the library is asked
-Diagnostics.UnassignedProof | TypesOf | 1 | harmless -- every type found is checked with UnitIsSeen, or with the unit written before the name
+Diagnostics.UnassignedProof | TypesOf | 1 | harmless -- every type found is checked with UnitIsSeen and IsHiddenFrom, or with the unit written before the name
 V290.NewbComment |  | 1 | harmless -- the query reads the members of a type that a comment names; a comment may name a type of any unit
 V290.NewbComment | TCommentReader.IsOpenQuestion | 1 | harmless -- a comment may name a type of any unit, used or not
-Diagnostics.AstChecks | VisibleEnumValue | 1 | harmless -- it counts only the values of this file and of the units in its uses clauses
 Lint.FixScope | StoreHasHelper | 1 | harmless -- SeesHelper asks InReach for the helper and for each helper that inherits from it
 Lint.ThreadGuard | TThreadGuard.Watched | 1 | harmless -- takes only the class of the file itself
 Diagnostics.DeadCodeChecks | OnlyCalled | 1 | harmless -- takes only the routines of this file out of the answer
@@ -103,5 +101,4 @@ Diagnostics.DeadCodeChecks | DeclaredBelowStrings | 1 | limit -- the owners are 
 V311.CaptionRules | TCaptionRules.AsksForFile | 2 | harmless -- takes only the handler in the unit of this form or of an ancestor out of the answer
 V311.CaptionRules | TCaptionRules.StringsOf | 1 | harmless -- takes only rows of the given file and line
 V311.LayoutRules | TLayoutRules.IsOpened | 1 | harmless -- a count of the classes of that name: with a stranger only a call in the folder of the form counts, so it can only withhold a finding
-V311.FormCode |  | 1 | limit -- the ancestors of a form are known by class names only; a stranger with the name of one adds its unit to the code that is read for the form
 Diagnostics.FlowChecks | EveryMethodSets | 1 | limit -- asked when the type of the receiver is unknown: every routine of the name must set the parameter; a stranger can take that answer back, and when only strangers have the name the rule stays silent

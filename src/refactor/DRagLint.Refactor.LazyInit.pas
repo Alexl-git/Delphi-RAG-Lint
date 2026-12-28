@@ -92,7 +92,7 @@ implementation
 
 uses
   DRagLint.Core.JsonFile, { JsonDocText }
-  System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions,
+  System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, DRagLint.Core.DelphiName,
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Core.Model, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
@@ -176,7 +176,7 @@ begin
         if pHeavyLines.ContainsKey(L) then S.Heavy:= True;
       Found:= Found + [S];
     end;
-  for var M in TRegEx.Matches(Copy(pSource.Masked, pFrom, pTo - pFrom), '\b(begin|try|case|asm|end)\b|;', [roIgnoreCase]) do
+  for var M in TNameRegEx.Matches(Copy(pSource.Masked, pFrom, pTo - pFrom), '\b(begin|try|case|asm|end)\b|;', [roIgnoreCase]) do
   begin
     var Pos_:= pFrom + M.Index - 1;
     if M.Value = ';' then
@@ -315,7 +315,7 @@ begin
             var BL:= if Body.IsNull then 0 else Integer(Body.StartPoint.Row) + 1;
             var At:= 0;
             if (BL >= 1) and (BL < Length(pSource.Starts)) then
-              for var M in TRegEx.Matches(Copy(pSource.Masked, pSource.Starts[BL], pSource.LineEnd(BL) - pSource.Starts[BL]), '\bbegin\b', [roIgnoreCase]) do
+              for var M in TNameRegEx.Matches(Copy(pSource.Masked, pSource.Starts[BL], pSource.LineEnd(BL) - pSource.Starts[BL]), '\bbegin\b', [roIgnoreCase]) do
                 if M.Index <= Integer(Body.StartPoint.Column) + 1 then At:= pSource.Starts[BL] + M.Index - 1 + M.Length;
             if At = 0 then
             begin
@@ -325,7 +325,7 @@ begin
             end;
             var P:= Default(TEntryPoint);
             P.Line:= Integer(Proc.StartPoint.Row) + 1;
-            var H:= TRegEx.Match(Copy(pSource.Text, pSource.Starts[P.Line], pSource.LineEnd(P.Line) - pSource.Starts[P.Line]),
+            var H:= TNameRegEx.Match(Copy(pSource.Text, pSource.Starts[P.Line], pSource.LineEnd(P.Line) - pSource.Starts[P.Line]),
               '\b(procedure|function|constructor|destructor|operator)\s+([\w.]+)', [roIgnoreCase]);
             P.Name:= if H.Success then H.Groups[2].Value else Format('line %d', [P.Line]);
             P.InsertAt:= At;
@@ -392,8 +392,8 @@ begin
       Exit;
     end;
     Source:= TMaskedSource.Create(pPath);
-    var Keyword:= TRegEx.Matches(Source.Masked, '^[ \t]*initialization\b', [roIgnoreCase, roMultiLine]);
-    var Impl:= TRegEx.Match(Source.Masked, '^[ \t]*implementation\b', [roIgnoreCase, roMultiLine]);
+    var Keyword:= TNameRegEx.Matches(Source.Masked, '^[ \t]*initialization\b', [roIgnoreCase, roMultiLine]);
+    var Impl:= TNameRegEx.Match(Source.Masked, '^[ \t]*implementation\b', [roIgnoreCase, roMultiLine]);
     if (Keyword.Count <> 1) or not Impl.Success or (Keyword[0].Index < Impl.Index) then
     begin
       Refuse(Result, 'no-section', 'the unit has no initialization keyword after its implementation (the `begin ... end.` form is not taken)');
@@ -407,8 +407,8 @@ begin
       Refuse(Result, 'ifdef-around-section', 'the initialization keyword is inside a conditional region');
       Exit;
     end;
-    var FinalM:= TRegEx.Match(Source.Masked, '^[ \t]*finalization\b', [roIgnoreCase, roMultiLine]);
-    var EndM:= TRegEx.Matches(Source.Masked, '\bend\s*\.', [roIgnoreCase]);
+    var FinalM:= TNameRegEx.Match(Source.Masked, '^[ \t]*finalization\b', [roIgnoreCase, roMultiLine]);
+    var EndM:= TNameRegEx.Matches(Source.Masked, '\bend\s*\.', [roIgnoreCase]);
     if EndM.Count = 0 then
     begin
       Refuse(Result, 'no-section', 'the unit has no closing `end.`');
@@ -421,13 +421,13 @@ begin
       Refuse(Result, 'empty-section', 'there is nothing to move');
       Exit;
     end;
-    if TRegEx.IsMatch(Body, '\{\$(I|INCLUDE)\s', [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(Body, '\{\$(I|INCLUDE)\s', [roIgnoreCase]) then
     begin
       Refuse(Result, 'include-in-section', 'an included file''s statements cannot be seen or moved');
       Exit;
     end;
-    var Opens:= TRegEx.Matches(Body, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count;
-    var Closes:= TRegEx.Matches(Body, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count;
+    var Opens:= TNameRegEx.Matches(Body, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count;
+    var Closes:= TNameRegEx.Matches(Body, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count;
     if Opens <> Closes then
     begin
       Refuse(Result, 'unbalanced-ifdef', 'a conditional opens or closes across the section''s edge');
@@ -476,7 +476,7 @@ begin
       end;
       var EndAt:= EndM[EndM.Count - 1].Index;
       var FinalBody:= if BodyEnd < EndAt then Copy(Source.Text, BodyEnd + FinalM.Length, EndAt - BodyEnd - FinalM.Length) else '';
-      if TRegEx.Matches(FinalBody, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count <> TRegEx.Matches(FinalBody, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count then
+      if TNameRegEx.Matches(FinalBody, '\{\$(IFDEF|IFNDEF|IF|IFOPT)\b', [roIgnoreCase]).Count <> TNameRegEx.Matches(FinalBody, '\{\$(ENDIF|IFEND)\b', [roIgnoreCase]).Count then
       begin
         Refuse(Result, 'unbalanced-ifdef', 'a conditional opens or closes across the finalization section''s edge');
         Exit;
@@ -490,7 +490,7 @@ begin
       for var I:= High(Result.EntryPoints) downto 0 do
         Insert(Eol + Result.EntryPoints[I].Indent + Name + ';', Head, Result.EntryPoints[I].InsertAt);
       var ImplEnd:= Impl.Index + Impl.Length;
-      var UsesM:= TRegEx.Match(Copy(Source.Masked, ImplEnd, KeyStart - ImplEnd), '\A\s*uses\b[^;]*;', [roIgnoreCase]);
+      var UsesM:= TNameRegEx.Match(Copy(Source.Masked, ImplEnd, KeyStart - ImplEnd), '\A\s*uses\b[^;]*;', [roIgnoreCase]);
       Insert(Eol + Eol + 'procedure ' + Name + '; forward;', Head, ImplEnd + (if UsesM.Success then UsesM.Length else 0));
       var KeptFinal:= FinalBody.TrimRight;
       while StartsStr(#13, KeptFinal) or StartsStr(#10, KeptFinal) do KeptFinal:= Copy(KeptFinal, 2, MaxInt);

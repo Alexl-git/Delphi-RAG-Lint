@@ -612,6 +612,11 @@ function FieldVarLineGrade(pFieldByName, pBound: Boolean; const pCalls: TArray<s
 /// </remarks>
 function FieldVarSiteGrade(const pSite: TFieldVarWrite; const pDsName: string): TFieldVarGrade;
 
+/// <summary>True for a dataset that keeps its rows in memory: a Post there writes nothing to a database.</summary>
+/// <param name="pTypeName">The class of the dataset, e.g. TFDMemTable.</param>
+/// <returns>True when the name is one of the usual in-memory datasets; False for a query or table component.</returns>
+function IsMemoryDataSet(const pTypeName: string): Boolean;
+
 implementation
 
 uses
@@ -635,6 +640,7 @@ const
   RANK_UNLISTED = 99;
   MIN_UNIT_SEGMENTS = 3;
   UNKNOWN_ANCHOR = 'unknown:0';
+  MEMORY_DATASET_RX = '(?i)MemTable|MemData|MemoryTable|ClientDataSet|VirtualTable|VirtualData';
   RE_TARGET = '^[A-Za-z_][A-Za-z0-9_$]*(\.[A-Za-z_][A-Za-z0-9_$]*)+$';
   RE_FIELD_SIG = '(?i)^T\w*Field$';
   RE_READ = '(?i)\bread\s+([A-Za-z_][A-Za-z0-9_]*)';
@@ -649,6 +655,11 @@ const
   SYM_COLS = 's.id AS id, s.name AS name, s.signature AS sig, s.start_line AS line, f.path AS path, s.file_id AS fid, s.parent_id AS pid';
   RT_WRITE_PREFERENCE: array[0..6] of string = ('AfterPost', 'BeforePost', 'AfterInsert', 'OnUpdateRecord', 'OnUpdateError',
     'OnReconcileError', 'AfterDelete');
+
+function IsMemoryDataSet(const pTypeName: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(pTypeName, MEMORY_DATASET_RX);
+end;
 
 function LastSegment(const pText: string): string;
 begin
@@ -890,11 +901,11 @@ begin
   end;
   pR.Column:= UpperCase(pCol);
   pR.TableColumn:= pR.Table + '.' + pR.Column;
-  if Length(FSet.Names) = 0 then
+  if FSet.Table(pR.Table) = nil then
   begin
-    { one index and no SQL scripts in it: the field name of the binding is all there is to know the column by }
+    { no SQL scripts, or none that declares the table: the field name of the binding is all there is to know the column by }
     pR.Items.Add(NewTraceStep(KIND_STEP, 'READS ' + pR.TableColumn, pR.Items.Last.Anchor, GRADE_INFERRED, '',
-      'the field of the binding, not checked: no SQL-script index was given', ASK_COLUMN));
+      'the field of the binding, not checked: ' + WhyNotChecked(FSet, pR.Table), ASK_COLUMN));
     Exit;
   end;
   var Cs:= SqlColumnState(FCatalog, FSet, pR.Table, pCol, TServerSqlHit.None, '');

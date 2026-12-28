@@ -332,8 +332,10 @@ end;
 
 { ---- shared helpers -------------------------------------------------------- }
 
-{ The file's lines, read once per path; nil when it cannot be read. }
+{ The file's lines; nil when it cannot be read. The last MOST_KEPT_FILES files stay read. }
 function LinesOf(const APath: string; ACache: TDictionary<string, TArray<string>>): TArray<string>;
+const
+  MOST_KEPT_FILES = 500;
 begin
   if not ACache.TryGetValue(APath, Result) then
   begin
@@ -342,6 +344,7 @@ begin
     except  // dl:ok bare-except@8ac3 -- one unreadable file must cost its own findings, never abort the lint run
       Result:= nil;
     end;
+    if ACache.Count >= MOST_KEPT_FILES then ACache.Clear;
     ACache.Add(APath, Result);
   end;
 end;
@@ -995,6 +998,7 @@ begin
     for var F in PurityAllFacts(AStore) do Facts.AddOrSetValue(F.SymbolId, F);
     for var Sym in PurityRoutines(AStore) do
     begin
+      TAstParseCache.ClearAbove;
       var SF: TSymbolFacts;
       if (not Facts.TryGetValue(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeNotProven) then Continue;
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
@@ -2155,6 +2159,7 @@ begin
     end;
     for var Pair in ByFile do
     begin
+      TAstParseCache.ClearAbove;
       var Path: string:= AStore.GetFilePath(Pair.Key);
       if Path = '' then Continue;
       var PF: TParsedFile:= TAstParseCache.Get(Path);
@@ -2220,11 +2225,14 @@ type
   end;
 
   TLoopInvariantRun = class
+  strict private const
+    MOST_KEPT_ROWS = 100000; { a large library has millions of them }
   strict private
     FStore    : ISymbolStore;
     FFacts    : TDictionary<Int64, TSymbolFacts>;
     FNames    : TDictionary<string, TLoopNameClass>;   { of the file FFileId }
-    FRows     : TDictionary<string, TArray<TSymbol>>;  { every symbol of a name }
+    FRows     : TDictionary<string, TArray<TSymbol>>;  { every symbol of a name; emptied at MOST_KEPT_ROWS }
+    FKeptRows : Integer;
     FFileId   : Int64;
     FStateless: TDictionary<Int64, Boolean>;
     function ReadsNoState(const N: TTSNode; const ASrc: TBytes; ALocals: TDictionary<string, Boolean>): Boolean;
@@ -2348,6 +2356,12 @@ begin
   if not FRows.TryGetValue(ALowerName, Rows) then
   begin
     Rows:= FStore.FindSymbolsByExactName(ALowerName);
+    Inc(FKeptRows, Length(Rows));
+    if FKeptRows > MOST_KEPT_ROWS then
+    begin
+      FRows.Clear;
+      FKeptRows:= Length(Rows);
+    end;
     FRows.Add(ALowerName, Rows);
   end;
   for var S in (if ABare then BareInReach(FStore, FFileId, Rows) else InReach(FStore, FFileId, Rows)) do
@@ -2720,6 +2734,7 @@ begin
     Run.LoadFacts;
     for var Sym in PurityRoutines(AStore) do
     begin
+      TAstParseCache.ClearAbove;
       var SF: TSymbolFacts;
       if (not Run.SymbolFacts(Sym.Id, SF)) or (SF.EffectFree <> CEffectFreeProven) then Continue;
       if not ((Sym.Kind = skFunction) or ((Sym.Kind = skMethod) and SignatureReturnsValue(Sym.Signature))) then Continue;
@@ -2935,6 +2950,7 @@ begin
     for var SF in PurityAllFacts(AStore) do
     begin
       if SF.UiAffinity = '' then Continue;
+      TAstParseCache.ClearAbove;
       var U: TSymbol:= SymOf(SF.SymbolId);
       if (U.Id = 0) or MarshalsItself(AStore, U, LineCache) or OnlyReadsApplication(AStore, U, SF.UiAffinity, LineCache) then Continue;
       Visited.Clear;

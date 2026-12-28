@@ -74,6 +74,7 @@ uses
   DRagLint.Index.Freshness,
   DRagLint.CLI.ConfigAnchor,
   DRagLint.CLI.ReindexProgress,
+  DRagLint.CLI.RenewHint,
   DRagLint.CLI.ConsumerDbs;
 
 type
@@ -87,6 +88,10 @@ type
     Db       : string;
     /// <summary>The project file the refresh used ('' when none is known).</summary>
     Project  : string;
+    /// <summary>The options the index was built with, as the refresh repeats them; '' = none were typed.</summary>
+    BuildArgs: string;
+    /// <summary>The run named no library and the one the index was resolved with is gone: what to say; else ''.</summary>
+    LibraryGone: string;
     /// <summary>Indexed files whose mtime differed.</summary>
     Changed  : Integer;
     /// <summary>Indexed files compared.</summary>
@@ -135,7 +140,7 @@ end;
 { The line before the refresh: what starts now, why it may take long, how long it may take and how to skip it. }
 function RefreshStartsLine(const pOutcome: TStaleReindexOutcome; pLimitS: Integer): string;
 begin
-  Result:= NoticeHead(pOutcome) + Format('reindexing now, before linting (index --project "%s" --db "%s"). ', [pOutcome.Project, pOutcome.Db]);
+  Result:= NoticeHead(pOutcome) + Format('reindexing now, before linting (index --project "%s" --db "%s"%s). ', [pOutcome.Project, pOutcome.Db, pOutcome.BuildArgs]);
   if pOutcome.OldEngine <> '' then
     Result:= Result + Format('Extractor %s built this index and this engine has %s, so every file is read again: this can take minutes. ',
       [pOutcome.OldEngine, DRAGLINT_EXTRACTOR_VERSION]);
@@ -151,8 +156,8 @@ begin
   if not pOutcome.Stale then Exit('');
   Result:= NoticeHead(pOutcome);
   if pOutcome.Reindexed then
-    Result:= Result + (if pOutcome.OldEngine <> '' then 'reindexed completely' else if pOutcome.Unfinished <> '' then 'that run was finished' else 'reindexed incrementally') + Format(' before linting (index --project "%s" --db "%s", %d ms). ' +
-      '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms])
+    Result:= Result + (if pOutcome.OldEngine <> '' then 'reindexed completely' else if pOutcome.Unfinished <> '' then 'that run was finished' else 'reindexed incrementally') + Format(' before linting (index --project "%s" --db "%s"%s, %d ms). ' +
+      '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.BuildArgs, pOutcome.Ms])
   else
     Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
 end;
@@ -168,13 +173,11 @@ end;
 
 { True when pDb can be opened for writing; else pWhy says why. Opens and closes the file once, writing nothing. }
 function IndexWritable(const pDb: string; out pWhy: string): Boolean;
-const
-  INVALID_ATTRIBUTES = -1; { FileGetAttr: no such file }
 begin
   pWhy:= '';
   {$WARN SYMBOL_PLATFORM OFF} { the engine is Windows-only; the read-only attribute is what a frozen copy carries }
-  var Attributes: Integer:= FileGetAttr(pDb);
-  if (Attributes <> INVALID_ATTRIBUTES) and ((Attributes and faReadOnly) <> 0) then { a missing file is not a read-only one }
+  var Attr: Integer:= FileGetAttr(pDb);
+  if (Attr <> faInvalid) and ((Attr and faReadOnly) <> 0) then { a file that is gone meanwhile has every bit set }
   {$WARN SYMBOL_PLATFORM ON}
   begin
     pWhy:= 'the index file is read-only';
@@ -196,7 +199,7 @@ end;
   file of a refresh: a --project that exists, else the one project source the index holds. Opened without the
   freshness notes of OpenReadOnlyStore (they would advise a refresh this step is about to make). The store is released
   before return, so a child index never meets this run's read handle. }
-function ProbeProjectIndex(const pDb, pProject: string): TStaleReindexOutcome;
+function ProbeProjectIndex(const pDb, pProject: string; const pLibraryDbs: TArray<string>): TStaleReindexOutcome;
 begin
   Result:= Default(TStaleReindexOutcome);
   Result.Db:= pDb;
@@ -212,8 +215,10 @@ begin
   Result.Checked:= Rep.Checked;
   var BuiltBy: string:= FingerprintVersionLimb(Store.GetMetaValue(INDEXER_FINGERPRINT_META_KEY), EXTRACTOR_LIMB);
   if (BuiltBy <> '') and (CompareDottedVersions(BuiltBy, DRAGLINT_EXTRACTOR_VERSION) < 0) then Result.OldEngine:= BuiltBy;
-  if Result.Stale then
-    Result.Project:= if TFile.Exists(pProject) then pProject else ProjectFileOfStore(Store);
+  if not Result.Stale then Exit;
+  Result.BuildArgs:= StoredBuildArgs(Store, not NamesLibrary(pLibraryDbs));
+  if pLibraryDbs = nil then Result.LibraryGone:= LibraryGone(Store);
+  Result.Project:= if TFile.Exists(pProject) then pProject else BuiltFromProject(Store, ProjectFileOfStore(Store));
 end;
 
 { Runs the child index within pLimitS and prints how far it is; fills Reindexed, Ms and, when it failed, Reason. }
@@ -245,7 +250,7 @@ end;
 { Decides and, when it may, refreshes; prints the notice. }
 function RefreshStaleIndex(const pArgs: TArgs; const pVerb: string): TStaleReindexOutcome;
 begin
-  Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath);
+  Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath, pArgs.LibraryDbs);
   if not Result.Stale then Exit;
   var LimitS: Integer;
   TryReindexLimit(pArgs.ReindexLimit, Result, LimitS); { RunWithStaleReindex refused a bad one }
@@ -254,6 +259,8 @@ begin
     Result.Reason:= '--no-reindex'
   else if Result.Project = '' then
     Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>'
+  else if Result.LibraryGone <> '' then
+    Result.Reason:= Result.LibraryGone
   else if IndexWritable(Result.Db, Why) then
     RunRefresh(pArgs, pVerb, LimitS, Result)
   else

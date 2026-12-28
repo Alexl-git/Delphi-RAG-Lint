@@ -35,7 +35,6 @@ unit DRagLint.Analysis.SurfaceFingerprint;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -130,6 +129,10 @@ function SurfaceFingerprint(const pSymbols: TArray<TSymbol>;
                             const pInlineBodies: TArray<TInlineBody>): string;
 
 implementation
+
+uses
+  System.SysUtils;
+
 
 const
   { A separator that cannot occur inside any field it separates. Using '|'

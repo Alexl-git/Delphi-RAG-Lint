@@ -324,34 +324,6 @@ begin
   pSb.AppendLine('  }');
 end;
 
-{ Where a routine is called: the condition of the first call, '' as soon as one call has none. pAt: the place of that first call. }
-function OnlyOfCalls(pIndex: TChartsIndex; pConds: TCallConditions; const pRefs: TArray<Int64>; const pName: string; out pAt: string): string;
-begin
-  Result:= '';
-  pAt:= '';
-  var Ids: TArray<string>:= [];
-  for var Id in pRefs do
-    Ids:= Ids + [IntToStr(Id)];
-  if Ids = nil then
-    Exit;
-  var Rows:= pIndex.Query('SELECT f.path AS path, r.start_line AS line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.id IN (' +
-    string.Join(',', Ids) + ') ORDER BY r.start_line, r.start_col');
-  try
-    for var Row in Rows do
-    begin
-      var Only:= pConds.OnlyWhen(Row.S('path'), Row.I('line'), pName);
-      if Only = '' then
-        Exit('');
-      if Result <> '' then
-        Continue;
-      Result:= Only;
-      pAt:= Format('%s:%d', [FileNameOf(Row.S('path')), Row.I('line')]);
-    end;
-  finally
-    Rows.Free;
-  end;
-end;
-
 { Fills Only of every row and lists the rows that have one. }
 function ReadConditions(pIndex: TChartsIndex; pRows: TList<TCallRow>; const pRoot: string; pCallees: Boolean): TArray<string>;
 begin
@@ -364,7 +336,7 @@ begin
       var Called:= if pCallees then R.QName else if R.Parent < 0 then pRoot else pRows[R.Parent].QName;
       Called:= Called.Substring(Called.LastIndexOf('.') + 1);
       var At:= Format('%s:%d', [FileNameOf(R.FilePath), R.Line]);
-      R.Only:= if pCallees then OnlyOfCalls(pIndex, Conds, R.CallRefs, Called, At) else Conds.OnlyWhen(R.FilePath, R.Line, Called);
+      R.Only:= if pCallees then Conds.OnlyOfCalls(R.CallRefs, Called, At) else Conds.OnlyWhen(R.FilePath, R.Line, Called);
       pRows[K]:= R;
       if R.Only <> '' then
         Result:= Result + [Format('%s @%s -- %s', [R.QName, At, R.Only])];

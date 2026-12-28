@@ -73,8 +73,25 @@ function DefaultFormFont(pCompilerVersion: Integer): TVisualFontAnswer;
 /// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value: turns Font.Size into a height.</param>
 /// <param name="pDefault">The font of a form that stores none: DefaultFormFont.</param>
 /// <returns>Its own font; else that of its style controller; else that of the default style controller; else that of the nearest parent. A sub-property the file omits comes
-/// from the parent, because the VCL gives a new control the font of its parent before it reads its values.</returns>
+/// from the parent, because the VCL gives a new control the font of its parent before it reads its values. A DevExpress control with ParentFont = False and
+/// no font from any of these takes pDefault, not the font of its parent (measured with DevExpress for Delphi 13).</returns>
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
+
+/// <summary>The written values of a font property over another font.</summary>
+/// <param name="pObj">The object.</param>
+/// <param name="pPrefix">The property with its dot: TitleFont.</param>
+/// <param name="pPixelsPerInch">Of the form.</param>
+/// <param name="pBase">What counts where nothing is written.</param>
+/// <returns>The font.</returns>
+function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerInch: Integer; const pBase: TVisualFont): TVisualFont;
+
+/// <summary>The height of a line in the font of an object.</summary>
+/// <param name="pObj">The object.</param>
+/// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value.</param>
+/// <param name="pWhy">What was assumed about the font, or why the height is not known; '' = known for sure. No full stop.</param>
+/// <returns>Pixels; 0 = not known, because the font is not or is not installed here.</returns>
+/// <remarks>Thread-safe.</remarks>
+function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer;
 
 /// <summary>Measures and places the text of a label, static text, button, check box, radio button or group box.</summary>
 /// <param name="pMeter">Measures the text.</param>
@@ -91,6 +108,7 @@ uses
   System.Classes
 , System.SysUtils
 , System.StrUtils
+, System.SyncObjs
 , System.Math
   ;
 
@@ -157,7 +175,14 @@ begin
     Result.Height:= TVisualFont.HeightOfSize(Size, pPixelsPerInch);
 end;
 
+function FontUnder(const pObj: TVisualObject; const pPrefix: string; pPixelsPerInch: Integer; const pBase: TVisualFont): TVisualFont;
+begin
+  Result:= StoredFont(pObj, pPrefix, pPixelsPerInch, pBase);
+end;
+
 function EffectiveFont(const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualFontAnswer;
+const
+  DEVEXPRESS = 'Tcx';
 begin
   Result:= if pObj.Parent = nil then pDefault else EffectiveFont(pObj.Parent, pPixelsPerInch, pDefault);
   for var Prefix in [STYLE_FONT, OWN_FONT] do
@@ -179,10 +204,38 @@ begin
   end;
   if (pObj.DefaultController <> nil) and StoresFont(pObj.DefaultController, STYLE_FONT) then
     Exit(TVisualFontAnswer.Make(StoredFont(pObj.DefaultController, STYLE_FONT, pPixelsPerInch, Result.Font), pObj.DefaultController));
-  { ParentFont = False written without a font: the control keeps what it got from its parent. A class that never takes the font
-    of its parent starts with the default font of Delphi. }
-  if (pObj.Parent <> nil) and not pObj.Has('ParentFont') and (pObj.Flag('ParentFont') = vaNo) then
+  { ParentFont = False written without a font: a control of the VCL keeps what it got from its parent, one of DevExpress goes back to the
+    default font of Delphi. A class that never takes the font of its parent starts with that font. }
+  if (pObj.Parent <> nil) and (pObj.Flag('ParentFont') = vaNo) and (not pObj.Has('ParentFont') or StartsText(DEVEXPRESS, pObj.ClsName)) then
     Result:= pDefault;
+end;
+
+var
+  GMeter: TVisualTextMeter; { made at the first question: it lists the fonts of the machine }
+
+function SharedMeter: TVisualTextMeter;
+begin
+  if GMeter = nil then
+  begin
+    var Made:= TVisualTextMeter.Create;
+    if TInterlocked.CompareExchange<TVisualTextMeter>(GMeter, Made, nil) <> nil then
+      Made.Free; { another thread was faster }
+  end;
+  Result:= GMeter;
+end;
+
+function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pWhy: string): Integer;
+begin
+  Result:= 0;
+  var Font:= EffectiveFont(pObj, pPixelsPerInch, DefaultFormFont(0));
+  pWhy:= Font.Why;
+  if not Font.Known then
+    Exit;
+  var Size:= SharedMeter.Measure(Font.Font, '', TVisualTextStyle.Plain);
+  if Size.Measured then
+    Result:= Size.LineHeight
+  else
+    pWhy:= Font.Font.Name + ' is not installed here';
 end;
 
 { ---------- place ---------- }
@@ -331,5 +384,10 @@ begin
   end;
   Result.Known:= True;
 end;
+
+initialization
+
+finalization
+  GMeter.Free;
 
 end.

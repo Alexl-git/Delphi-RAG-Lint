@@ -32,7 +32,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
@@ -199,7 +199,7 @@ begin
   if (not S.Contains(TAB)) or HasHighChar(S) then Exit;
   LInfo:= LineInfo(ALines, AFinding.StartLine - 1);
   if LInfo.MlContent or LInfo.MlEdge or LInfo.TabInString then Exit;
-  var M: TMatch:= TRegEx.Match(AFinding.Message, RX_TAB_WIDTH);
+  var M: TMatch:= TNameRegEx.Match(AFinding.Message, RX_TAB_WIDTH);
   LWidth:= if M.Success then StrToIntDef(M.Groups[1].Value, DEFAULT_TAB_WIDTH) else DEFAULT_TAB_WIDTH;
   if LWidth < 1 then LWidth:= DEFAULT_TAB_WIDTH;
   Result:= [LineEdit(AFinding, S, ExpandTabs(S, LWidth))];

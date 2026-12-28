@@ -1233,6 +1233,7 @@ type
     /// ALowerNames -- compared ASCII-case-insensitively, as SameText compares.</summary>
     /// <param name="AFileIds">The files to read; empty returns nothing.</param>
     /// <param name="ALowerNames">The names, already lowered A-Z only.</param>
+    /// <param name="AEnclosingId">Only the refs inside this routine (2.11: found by its own index, not by reading the file's refs); 0 = all.</param>
     /// <returns>Matching refs (receiver_text read), by file, line and column.</returns>
     /// <remarks>
     /// Gitea drag-lint#39: `query unit-usage` read EVERY ref of every
@@ -1246,7 +1247,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.Checkpoint"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>): TArray<TReference>;
+    function FindRefsNamingInFiles(const AFileIds: TArray<Int64>; const ALowerNames: TArray<string>; AEnclosingId: Int64 = 0): TArray<TReference>;
     /// <returns><!-- drag-lint:auto type -->Int64</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->

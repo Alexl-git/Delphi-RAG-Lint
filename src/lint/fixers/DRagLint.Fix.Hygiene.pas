@@ -20,9 +20,10 @@ interface
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.StrUtils
   , System.Generics.Collections
   , DRagLint.Core.Model
@@ -171,7 +172,7 @@ var
   begin
     Result:= False;
     for var L:= Lo to Hi do
-      if TRegEx.IsMatch(ALines[L], APattern, [roIgnoreCase]) then Exit(True);
+      if TNameRegEx.IsMatch(ALines[L], APattern, [roIgnoreCase]) then Exit(True);
   end;
 
   { True when the declaration below the doc block (Hi + 1 ..) names a parameter no <param> tag in Lo..Hi
@@ -199,17 +200,17 @@ var
     if (Open < 0) or (Close < Open) then Exit;
     for var Group in Sig.Substring(Open + 1, Close - Open - 1).Split([';']) do
     begin
-      var Names:= TRegEx.Replace(Group.Split([':'])[0], '\[[^\]]*\]', '');
-      Names:= TRegEx.Replace(Names, '^\s*(const|var|out|constref)\s+', '', [roIgnoreCase]);
+      var Names:= TNameRegEx.Replace(Group.Split([':'])[0], '\[[^\]]*\]', '');
+      Names:= TNameRegEx.Replace(Names, '^\s*(const|var|out|constref)\s+', '', [roIgnoreCase]);
       for var N in Names.Split([',']) do
-        if (Trim(N) <> '') and not AnyLineMatches('<param\s+name\s*=\s*"' + TRegEx.Escape(Trim(N)) + '"') then
+        if (Trim(N) <> '') and not AnyLineMatches('<param\s+name\s*=\s*"' + TNameRegEx.Escape(Trim(N)) + '"') then
           Exit(True);
     end;
   end;
 
 begin
   Result:= nil;
-  Match:= TRegEx.Match(AFinding.Message, '^documented param "([^"]+)" not in signature');
+  Match:= TNameRegEx.Match(AFinding.Message, '^documented param "([^"]+)" not in signature');
   if not Match.Success then Exit;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   { the doc block: the contiguous /// lines holding the anchor, or ending right above it }
@@ -220,9 +221,9 @@ begin
   while IsDoc(Lo - 1) do Dec(Lo);
   while IsDoc(Hi + 1) do Inc(Hi);
   if SignatureHasUntaggedParam then Exit;
-  Opener:= '^\s*///\s*<param\s+name\s*=\s*"' + TRegEx.Escape(Match.Groups[1].Value) + '"[^>]*>';
+  Opener:= '^\s*///\s*<param\s+name\s*=\s*"' + TNameRegEx.Escape(Match.Groups[1].Value) + '"[^>]*>';
   for I:= Lo to Hi do
-    if TRegEx.IsMatch(ALines[I], Opener, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], Opener, [roIgnoreCase]) then
     begin
       J:= I;
       while (J <= Hi) and not ALines[J].Contains(PARAM_CLOSE) do
@@ -255,7 +256,7 @@ var
   E     : TTextEdit;
 begin
   Result:= nil;
-  Match:= TRegEx.Match(AFinding.Message, 'controlled by the \w+ at line (\d+)');
+  Match:= TNameRegEx.Match(AFinding.Message, 'controlled by the \w+ at line (\d+)');
   if not Match.Success then Exit;
   CtlNo:= StrToIntDef(Match.Groups[1].Value, 0);
   if (CtlNo < 1) or (CtlNo > ALines.Count) or (AFinding.StartLine < 1) or (AFinding.EndLine < AFinding.StartLine)
@@ -313,7 +314,7 @@ end;
 { True for a character that can continue a Delphi identifier. }
 function IsIdentChar(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '0'..'9', '_']) or (Ord(AChar) > Ord(High(AnsiChar)));
+  Result:= IsNameChar(AChar);
 end;
 
 { True when a word (identifier or keyword) starts at AIdx of ABody: not a digit, not the tail of a
@@ -549,7 +550,7 @@ var
   E       : TTextEdit;
 begin
   Result:= nil;
-  Match:= TRegEx.Match(AFinding.Message, '--fix-line (\d+) --fix-rule ([A-Za-z0-9_-]+)$');
+  Match:= TNameRegEx.Match(AFinding.Message, '--fix-line (\d+) --fix-rule ([A-Za-z0-9_-]+)$');
   if not Match.Success then Exit;
   FixLine:= StrToIntDef(Match.Groups[1].Value, 0);
   Rule   := Match.Groups[2].Value;
@@ -557,8 +558,8 @@ begin
      or IsRoutineMetricRule(Rule) then Exit;
   Line:= ALines[AFinding.StartLine - 1];
   if FindLineCommentCol(Line) = 0 then Exit;
-  Match:= TRegEx.Match(Copy(Line, FindLineCommentCol(Line), MaxInt),
-    MARKER_TOKEN + '\s+(?:[^@]*?[\s,])?' + TRegEx.Escape(Rule) + '@([^\s,]*)', [roIgnoreCase]);
+  Match:= TNameRegEx.Match(Copy(Line, FindLineCommentCol(Line), MaxInt),
+    MARKER_TOKEN + '\s+(?:[^@]*?[\s,])?' + TNameRegEx.Escape(Rule) + '@([^\s,]*)', [roIgnoreCase]);
   if not Match.Success then Exit;
   Hash:= Match.Groups[1];
   if not (TReviewMarkers.IsPlaceholderHash(Hash.Value) or TReviewMarkers.IsMalformedHash(Hash.Value)) then Exit;
@@ -587,7 +588,7 @@ var
   E    : TTextEdit;
 begin
   Result:= nil;
-  Match:= TRegEx.Match(AFinding.Message, '^dl:ok marker for "([^"]+)" no longer matches');
+  Match:= TNameRegEx.Match(AFinding.Message, '^dl:ok marker for "([^"]+)" no longer matches');
   if not Match.Success then Exit;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count) then Exit;
   Line:= ALines[AFinding.StartLine - 1];
@@ -596,12 +597,12 @@ begin
   Rules:= Copy(Line, CCol, MaxInt);
   { the FIRST comment of the line need not be the marker (`x := 1; // note  // dl:ok r@h`): then the pattern does
     not match, Groups holds group 0 only and indexing Groups[1] raised ERegularExpressionError out of lint-all --fix }
-  var MarkerMatch: TMatch:= TRegEx.Match(Rules, '^//\s*' + MARKER_TOKEN + '\s+(.*)$', [roIgnoreCase]);
+  var MarkerMatch: TMatch:= TNameRegEx.Match(Rules, '^//\s*' + MARKER_TOKEN + '\s+(.*)$', [roIgnoreCase]);
   if not MarkerMatch.Success then Exit;
   Rules:= MarkerMatch.Groups[1].Value;
   if Rules = '' then Exit;
   Rules:= Trim(Rules.Split([' -- '])[0]);
-  if not TRegEx.IsMatch(Rules, '^' + TRegEx.Escape(Match.Groups[1].Value) + '(@[0-9A-Za-z]*|:.*)?$', [roIgnoreCase]) then Exit;
+  if not TNameRegEx.IsMatch(Rules, '^' + TNameRegEx.Escape(Match.Groups[1].Value) + '(@[0-9A-Za-z]*|:.*)?$', [roIgnoreCase]) then Exit;
   if Trim(Copy(Line, 1, CCol - 1)) = '' then
   begin
     E:= NewEdit(AFinding, tekDeleteLines);

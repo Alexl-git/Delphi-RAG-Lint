@@ -41,7 +41,7 @@ procedure BranchLines(pTrace: TTrace; out pConditional, pSide, pLeftOut: TArray<
 implementation
 
 uses
-  System.StrUtils, System.Generics.Collections, DRagLint.Charts.Trace.Shim;
+  System.StrUtils, System.Generics.Collections, DRagLint.Charts.CallCond, DRagLint.Charts.Trace.Shim;
 
 const
   CONTROL_VERBS: array[0..4] of string = ('CALLS', 'ROUTES', 'ATTACHES', 'OPENS', 'OMITS');
@@ -240,7 +240,7 @@ begin
   for var K:= 1 to High(pConds) do
     Others:= Others + [pConds[K].Anchor];
   Result:= NewTraceFacet(FACET_ONLY, 'when ' + TraceWord(First.Text, ONLY_WORD_MAX), First.Anchor,
-    if Length(Others) = 0 then '' else Format('and %d more, at %s', [Length(Others), string.Join(', ', Others)]));
+    if Length(Others) = 0 then '' else MorePlaces(Others));
 end;
 
 procedure WriteBranchMarks(pTrace: TTrace);

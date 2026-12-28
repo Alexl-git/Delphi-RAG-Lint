@@ -56,6 +56,7 @@ object OrderForm: TOrderForm
     Width = 300
     Height = 150
     ActivePage = FirstPage
+    Anchors = [akLeft, akTop, akRight, akBottom]
     TabOrder = 2
     object FirstPage: TTabSheet
       Caption = 'First'

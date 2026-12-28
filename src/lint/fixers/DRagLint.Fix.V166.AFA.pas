@@ -29,7 +29,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , System.Math
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -90,7 +90,7 @@ begin
   LLast := AFinding.EndLine;
   if (LFirst < 2) or (LLast < LFirst) or (LLast > ALines.Count) then Exit;
   LHead:= ALines[LFirst - 2];
-  if HasComment(LHead) or not TRegEx.IsMatch(LHead, RX_HEAD, [roIgnoreCase]) then Exit;
+  if HasComment(LHead) or not TNameRegEx.IsMatch(LHead, RX_HEAD, [roIgnoreCase]) then Exit;
   if Trim(Copy(ALines[LFirst - 1], 1, AFinding.StartCol - 1)) <> '' then Exit;  { body shares the head line }
   LLastText:= ALines[LLast - 1];
   if Trim(Copy(LLastText, AFinding.EndCol, MaxInt)) <> '' then Exit;           { an else or a comment follows }
@@ -123,12 +123,12 @@ begin
   LInner:= ALines[LBegin];
   if (Trim(LInner) = '') or HasComment(LInner) then Exit;
   LElseNext:= ElseFollows(ALines, LEnd, Length(ALines[LEnd - 1]) + 1);
-  if LElseNext and TRegEx.IsMatch(LInner, RX_IF, [roIgnoreCase]) then
+  if LElseNext and TNameRegEx.IsMatch(LInner, RX_IF, [roIgnoreCase]) then
   begin
     NoteFixRefused(AFinding, 'the else behind the block would belong to the inner if');
     Exit;
   end;
-  if TRegEx.IsMatch(LInner, RX_INLINE_DECL, [roIgnoreCase]) then
+  if TNameRegEx.IsMatch(LInner, RX_INLINE_DECL, [roIgnoreCase]) then
   begin
     NoteFixRefused(AFinding, 'the block limits the life of a variable declared in it');
     Exit;
@@ -176,7 +176,7 @@ var
   M: TMatch;
 begin
   Result:= '';
-  M:= TRegEx.Match(ALine, RX_CTOR, [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALine, RX_CTOR, [roIgnoreCase]);
   if not M.Success then Exit;
   Result:= M.Groups[1].Value;
   var P: Integer:= LastDelimiter('.', Result);
@@ -192,13 +192,13 @@ var
 begin
   Result:= False;
   for I:= 0 to ALines.Count - 1 do
-    if TRegEx.IsMatch(ALines[I], '^\s*' + TRegEx.Escape(AClass) + '(?:<[^>]*>)?\s*=\s*class\b', [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], '^\s*' + TNameRegEx.Escape(AClass) + '(?:<[^>]*>)?\s*=\s*class\b', [roIgnoreCase]) then
     begin
       LStop:= Min(ALines.Count - 1, I + CLASS_SCAN_LIMIT);
       for var J: Integer:= I + 1 to LStop do
       begin
-        if TRegEx.IsMatch(ALines[J], '^\s*end\s*;', [roIgnoreCase]) then Exit;
-        if TRegEx.IsMatch(ALines[J], '^\s*' + TRegEx.Escape(AField) + '\s*(,|:)', [roIgnoreCase]) then Exit(True);
+        if TNameRegEx.IsMatch(ALines[J], '^\s*end\s*;', [roIgnoreCase]) then Exit;
+        if TNameRegEx.IsMatch(ALines[J], '^\s*' + TNameRegEx.Escape(AField) + '\s*(,|:)', [roIgnoreCase]) then Exit(True);
       end;
       Exit;
     end;
@@ -214,7 +214,7 @@ begin
   Result:= nil;
   LAt:= AFinding.StartLine;
   if not InRange(LAt, 2, ALines.Count) then Exit;
-  M:= TRegEx.Match(ALines[LAt - 1], RX_ASSIGN, [roIgnoreCase]);
+  M:= TNameRegEx.Match(ALines[LAt - 1], RX_ASSIGN, [roIgnoreCase]);
   if not M.Success then Exit;
   if not StatementCanGo(ALines, LAt, Length(LeadingBlanks(ALines[LAt - 1])) + 1, LWhy) then  { a one-statement branch body }
   begin
@@ -225,20 +225,20 @@ begin
   LCtor:= 0;
   for I:= LAt - 2 downto 0 do
   begin
-    if TRegEx.IsMatch(ALines[I], RX_CTOR, [roIgnoreCase]) then
+    if TNameRegEx.IsMatch(ALines[I], RX_CTOR, [roIgnoreCase]) then
     begin
       LCtor:= I + 1;
       Break;
     end;
-    if TRegEx.IsMatch(ALines[I], RX_OTHER_ROUTINE, [roIgnoreCase]) then Exit;
+    if TNameRegEx.IsMatch(ALines[I], RX_OTHER_ROUTINE, [roIgnoreCase]) then Exit;
   end;
   if LCtor = 0 then Exit;
   { top-level statement list: exactly the constructor's own begin is open }
   LDepth:= 0;
   for I:= LCtor to LAt - 2 do
   begin
-    Inc(LDepth, TRegEx.Matches(ALines[I], RX_OPENER, [roIgnoreCase]).Count);
-    Dec(LDepth, TRegEx.Matches(ALines[I], RX_CLOSER, [roIgnoreCase]).Count);
+    Inc(LDepth, TNameRegEx.Matches(ALines[I], RX_OPENER, [roIgnoreCase]).Count);
+    Dec(LDepth, TNameRegEx.Matches(ALines[I], RX_CLOSER, [roIgnoreCase]).Count);
   end;
   if LDepth <> 1 then Exit;
   LClass:= CtorClassName(ALines[LCtor - 1]);

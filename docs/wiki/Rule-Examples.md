@@ -902,7 +902,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 874. A 
 * [`dfm-button-heights`](Rule-Examples-visual#dfm-button-heights) - Buttons beside each other in the button row of a dialog have different heights; lint-all only
 * [`dfm-button-order`](Rule-Examples-visual#dfm-button-order) - The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
 * [`dfm-button-wrong-result`](Rule-Examples-visual#dfm-button-wrong-result) - A button says Cancel and closes the dialog with OK, or the reverse; lint-all only
-* [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only
+* [`dfm-caption-cut`](Rule-Examples-visual#dfm-caption-cut) - The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than the column; lint-all only
 * [`dfm-colour-fixed`](Rule-Examples-visual#dfm-colour-fixed) - A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 * [`dfm-colour-half-pair`](Rule-Examples-visual#dfm-colour-half-pair) - A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
 * [`dfm-colour-ignored-by-style`](Rule-Examples-visual#dfm-colour-ignored-by-style) - The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
@@ -910,7 +910,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 874. A 
 * [`dfm-command-no-ellipsis`](Rule-Examples-visual#dfm-command-no-ellipsis) - A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 * [`dfm-command-text-twice`](Rule-Examples-visual#dfm-command-text-twice) - Two items of one menu, or two buttons beside each other, have the same text and do different things; lint-all only
 * [`dfm-control-never-on`](Rule-Examples-visual#dfm-control-never-on) - A control is disabled or hidden in the form file, and no code names it: nobody can use it; lint-all only
-* [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part; lint-all only
+* [`dfm-control-outside-parent`](Rule-Examples-visual#dfm-control-outside-parent) - A control reaches past the edge of its parent, or lies wholly outside it, on a side where the parent does not grow with the window, so the user never sees that part, or a button does since the window frame of Windows 10 takes more room; lint-all only
 * [`dfm-control-overlap`](Rule-Examples-visual#dfm-control-overlap) - Two controls of one parent overlap by a narrow strip at their edges; lint-all only
 * [`dfm-controls-same-place`](Rule-Examples-visual#dfm-controls-same-place) - Two controls of one parent have the same place, or one lies inside the other, and no code shows or hides one of them; lint-all only
 * [`dfm-default-caption`](Rule-Examples-visual#dfm-default-caption) - The user reads a text of the designer: Button1, Label1, Edit1, Form1; lint-all only
@@ -941,7 +941,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 874. A 
 * [`dfm-tabs-single`](Rule-Examples-visual#dfm-tabs-single) - A page control has a single tab, and no code adds another; lint-all only
 * [`dfm-tabstop-off`](Rule-Examples-visual#dfm-tabstop-off) - Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 * [`dfm-target-too-small`](Rule-Examples-visual#dfm-target-too-small) - A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
-* [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only
+* [`dfm-text-cut`](Rule-Examples-visual#dfm-text-cut) - The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user sees a part of it; lint-all only
 * [`dfm-text-low-contrast`](Rule-Examples-visual#dfm-text-low-contrast) - The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 * [`dfm-window-too-big`](Rule-Examples-visual#dfm-window-too-big) - A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 * [`label-accelerator-without-focuscontrol`](Rule-Examples-visual#label-accelerator-without-focuscontrol) - A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing

@@ -306,7 +306,7 @@ markers, and -- since v14 -- typed local variables and parameters.
 | `modifiers` | TEXT | The member's VISIBILITY word -- `private` / `strict private` / `protected` / `public` / `published` -- plus a mirrored ` message` for a message handler. NOT directives: it never held `virtual`/`override` markers, despite what this row claimed until v22. Four consumers equality-match it as the visibility word, which is why v22 put directives in their own column rather than here. |
 | `directives` | TEXT | v22. Every routine directive, canonical lowercase, in declaration order, space-joined (`virtual overload stdcall`); `external` included. `'` when the routine declares none, and `'` for non-routine symbols. NULL only on a row written by a pre-v22 index. |
 | `vis_explicit` | INTEGER | v22. 1 when a visibility keyword was written for this member's section, 0 for the unlabelled leading section of a class or record -- which under `$M+` is PUBLISHED while `modifiers` says `public` for both. NULL on a pre-v22 row, read back as 1. |
-| `generic_params` | TEXT | v23. The generic parameter list exactly as written between `<` and `>` -- `T`, `K, V`, `T: class`, `I: IMicObject` -- for a generic class/interface/record/procedural type or a generic method. NULL (read back as `''`) for a non-generic symbol. `name` and `qualified_name` are BARE for a generic; the display form is `name<generic_params>`. Arity = the number of top-level comma-separated entries. |
+| `generic_params` | TEXT | v23. The generic parameter list as written between `<` and `>`, on one line and without comments (2.11; before: exactly as written) -- `T`, `K, V`, `T: class`, `I: IMicObject` -- for a generic class/interface/record/procedural type or a generic method. NULL (read back as `''`) for a non-generic symbol. `name` and `qualified_name` are BARE for a generic; the display form is `name<generic_params>`. Arity = the number of top-level comma-separated entries. |
 | `section` | TEXT | `''` \| `'interface'` \| `'implementation'` (usable-from-other-units test; NOT the same value set as `unit_uses.section`) |
 | `heritage` | TEXT (v11+) | Raw ancestor list text for class/interface symbols, e.g. `'TBar, IBaz'`; NULL for non-class/interface or no ancestors. Resolved into `type_ancestors` |
 | `is_virtual` | INTEGER (v12+) | 1 when the method is virtually dispatched (`virtual`/`dynamic`/`override`), else 0/NULL |
@@ -336,6 +336,25 @@ column was not stored at all (the reserved-word columns, e.g. MS1.SQL
 `IPCHART."ACTION"`, `FOLDERCOUNT."TABLE"`), and a column whose name merely
 STARTED with `UNIQUE`/`CHECK`/`CONSTRAINT` (e.g. `UNIQUE_FLAG`,
 `CONSTRAINT_NAME`) was dropped as if it were a table constraint.
+
+**CHECK and domain texts (2.11).** Each `CHECK (..)` of a `CREATE TABLE` list and of an `ALTER TABLE .. ADD
+[CONSTRAINT x] CHECK (..)` is a `sql_constraint` child of its table with the text in `signature`; one without a
+name is called `CHECK`. A CHECK written behind a column stays in that column's `signature`. A `sql_domain` has in
+`signature` what stands behind its name, without `AS`. Comments are left out and blanks folded. Only scripts are
+read (`MS*.SQL`, or every `.sql` with `--no-sql-ms`); what `ALTER DOMAIN` changes later is not applied. Every rule
+the script sets for the values of one table, its domains included:
+
+```sql
+SELECT c.name, c.signature AS declared, d.signature AS domain_text
+FROM symbols t
+JOIN symbols c ON c.parent_id = t.id AND c.kind IN ('sql_column', 'sql_constraint')
+LEFT JOIN symbols d ON d.kind = 'sql_domain' AND c.kind = 'sql_column'
+  AND d.name = substr(c.signature || ' ', 1, instr(c.signature || ' ', ' ') - 1) COLLATE NOCASE
+WHERE t.kind = 'sql_table' AND t.name = 'SALARY_HISTORY' COLLATE NOCASE
+ORDER BY c.start_line;
+-- OLD_SALARY | SALARY NOT NULL                                      | NUMERIC(15,2) DEFAULT 0 CHECK (VALUE > 0)
+-- CHECK      | CHECK (percent_change BETWEEN -50 AND 50)            |
+```
 
 There is **no `visibility` column.** Access-modifier / visibility
 information, where captured, lives in the free-form `modifiers` text; there

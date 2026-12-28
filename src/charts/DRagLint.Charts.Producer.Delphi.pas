@@ -210,7 +210,6 @@ const
   CROSSES_BOUNDARY = 'crosses-boundary';
   PROJECT_ARG = 'Project';
   { Ask-Report's own override flags, named in its pairing refusals }
-  ASK_REPORT_SERVER_FLAG = '-ServerDbPath';
   ASK_REPORT_SQL_FLAG = '-SqlDbPath';
   CRLF = #13#10;
 
@@ -278,7 +277,6 @@ begin
   Req.NeedServer:= QuestionReadsServerIndex(Req.Question);
   Req.NeedSql:= QuestionReadsSqlIndex(Req.Question);
   Req.WantOther:= SameText(Req.Question, CROSSES_BOUNDARY) or SameText(Req.Question, 'sent-not-handled') or SameText(Req.Question, 'architecture-delta');  { v156 CHB-2, G47 }
-  Req.ServerFlag:= ASK_REPORT_SERVER_FLAG;
   Req.SqlFlag:= ASK_REPORT_SQL_FLAG;
   if Req.NeedServer then Result.Server:= pOptions.ServerDbOverride;
   if Req.NeedSql then Result.Sql:= pOptions.SqlDbOverride;

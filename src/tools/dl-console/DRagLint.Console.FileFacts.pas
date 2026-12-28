@@ -10,6 +10,8 @@ uses
   DRagLint.Console.Results;
 
 const
+  /// <summary>Index of the name column of OutlineRows.</summary>
+  OUTLINE_NAME_CELL = 1;
   /// <summary>Index of the full-name column of OutlineRows.</summary>
   OUTLINE_QNAME_CELL = 3;
 
@@ -25,6 +27,13 @@ function OutlineRows(const pText, pFile: string; out pSet: TDLResultSet): Boolea
 /// <param name="pLine">1-based line.</param>
 /// <returns>The symbol with the smallest range around the line, body or declaration; '' when only the unit itself is around it.</returns>
 function SymbolAtLine(const pText: string; pLine: Integer): string;
+
+/// <summary>Where a unit holds the symbol of a name.</summary>
+/// <param name="pText">The answer of <c>outline --in U --json</c>.</param>
+/// <param name="pName">The name alone or the full name, in any case.</param>
+/// <param name="pCount">How many symbols of the unit have that name.</param>
+/// <returns>The 1-based line of its body, else of its declaration; 0 when the unit declares none, or several of them.</returns>
+function LineOfName(const pText, pName: string; out pCount: Integer): Integer;
 
 /// <summary>The query that lists the units a file uses.</summary>
 /// <param name="pFile">The file, as the index holds it (full path; upper and lower case are the same).</param>
@@ -171,6 +180,25 @@ begin
         Offer(Symbol.QName, Symbol.Line, Symbol.LastLine);
         Offer(Symbol.QName, Symbol.BodyLine, Symbol.LastBodyLine);
       end;
+end;
+
+function LineOfName(const pText, pName: string; out pCount: Integer): Integer;
+var
+  List: TArray<TSymbol>;
+  Symbol: TSymbol;
+begin
+  Result := 0;
+  pCount := 0;
+  if not Symbols(pText, List) then
+    Exit;
+  for Symbol in List do
+    if SameText(Symbol.Name, pName) or SameText(Symbol.QName, pName) then
+    begin
+      Inc(pCount);
+      Result := if Symbol.BodyLine > 0 then Symbol.BodyLine else Symbol.Line;
+    end;
+  if pCount > 1 then
+    Result := 0;
 end;
 
 function UsesQuery(const pFile: string): string;

@@ -67,7 +67,7 @@ same viewer, `drag-lint-view.exe`.
 
 1. Open a project; its index is what the chart is drawn from.
 2. **Question**: the same list as the plugin's Reports menu ([Diagrams and Charts](Diagrams-and-Charts) explains each one), and nine
-   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the [repair order](repair-order) (where to start with many findings; it runs lint-all, so it takes a while), the reference site, the [fonts](font-report) of the project, [Replace a font](font-replace), where you name the new font and, if you want, other **Sizes** (`8=9`), tick places and press **Replace selected**, the [code lists](code-list), and the [maps](codemap) you put together yourself: they change by clicking. The two font pages are read from the files: they need no index.
+   project pages: the interactive unit graph, the project explorer, the health report with its folder map, the [repair order](repair-order) (where to start with many findings; it runs lint-all, so it takes a while), the reference site, the [fonts](font-report) of the project, its [components](component-report), [Replace a font](font-replace), where you name the new font and, if you want, other **Sizes** (`8=9`), tick places and press **Replace selected**, the [code lists](code-list), and the [maps](codemap) you put together yourself: they change by clicking. The two font pages and the components are read from the files: they need no index, but the components show more with one.
 3. **Target**: the full name of the routine, field, type, unit or table, for example `Orders.TOrder.Post`. A project question needs none;
    *Call path* asks for a second routine.
 4. **Show**, or Enter in the target. The exact command line stands above the chart and the text answer below it.
@@ -78,7 +78,7 @@ same viewer, `drag-lint-view.exe`.
 | recentre in the chart | asks the same question about that symbol, in the same tab of the chart |
 | **Back**, **Forward** | walk through the charts you have seen |
 | **Refresh** | draws the chart on screen again, after you have edited and reindexed |
-| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer, the repair order and the fonts are pages without a picture: `.html` only |
+| **Save as...** | the picture as `.svg`, `.png` or `.pdf`, or the page as `.html`. The unit graph, the explorer, the repair order, the fonts and the components are pages without a picture: `.html` only |
 | **Browser** | opens the page in the default browser |
 | **Reindex** | appears when the index is older than the source: brings the index of this project up to date and asks again |
 
@@ -123,7 +123,8 @@ line says why, and you decide. The line that runs is always shown. The database 
 `dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
 the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
 command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
-an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --line $ROW --column $COL`, without quotes (tried there). A file that cannot be read is
+an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --line $ROW --column $COL`, without quotes (tried there). A macro that the
+IDE did not replace is named in the bottom line, and **Line** and **Column** show the place that was found, also from `--word` (2.11). A file that cannot be read is
 shown with the command line as it arrived (2.8). [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
 Delphi, VS Code and Claude Code.
 

@@ -17,7 +17,8 @@ const
 
 /// <summary>Runs the `form-colours` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, applied or taken back; 1 = nothing was written because a file is held, changed or cannot be
-/// written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag.</returns>
+/// written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag. The command line makes 2 of the 0 when a form was
+/// not read to its end (NameFormGaps).</returns>
 function RunFormColoursVerb: Integer;
 
 implementation
@@ -34,7 +35,8 @@ uses
   DRagLint.CLI.HelpText,
   DRagLint.Refactor.ColourRepair, // dl:unit DRagLint.Refactor.ColourRepair accepted -- the names of the reasons belong to the plan
   DRagLint.Refactor.ColourRepairApply,
-  DRagLint.Refactor.Preview;
+  DRagLint.Refactor.Preview,
+  DRagLint.Report.FormSource;
 
 const
   VERB_NAME = 'form-colours';
@@ -62,6 +64,7 @@ type
   { what a run did }
   TRunResult = record
     Items: TArray<TColourItem>;
+    Gaps: TArray<TFormGap>;
     Backups: TArray<string>;
     function Changed: Integer;
     function Applied: Boolean;
@@ -185,6 +188,8 @@ begin
     for var Obstacle:= Succ(coNone) to High(TColourObstacle) do
       if Stays[Obstacle] > 0 then
         Text.AppendFormat('stays, %s: %d', [COLOUR_OBSTACLES[Obstacle], Stays[Obstacle]]).AppendLine;
+    for var Gap in pRun.Gaps do
+      Text.AppendFormat('%s: %s', [Gap.Path, Gap.Reason]).AppendLine;
     for var Backup in pRun.Backups do
       Text.Append('backup: ').AppendLine(Backup);
     if pRun.Applied then
@@ -214,6 +219,7 @@ begin
     var Items:= TJSONArray.Create;
     var Backups:= TJSONArray.Create;
     Root.AddPair('items', Items).AddPair('backups', Backups);
+    AddGapsToJson(Root, pRun.Gaps);
     for var Item in pRun.Items do
       Items.AddElement(ItemJson(Item));
     for var Backup in pRun.Backups do
@@ -288,8 +294,8 @@ begin
     Scope.Code:= fcCode in pArgs.Given;
     Scope.IsOurs:= pArgs.Home.OwnFiles();
     var Run:= Default(TRunResult);
-    Run.Items:= PlanColourRepair(pArgs.Home.Ctx, Scope);
-    if (fcForm in pArgs.Given) and (Run.Items = nil) then
+    Run.Items:= PlanColourRepair(pArgs.Home.Ctx, Scope, Run.Gaps);
+    if (fcForm in pArgs.Given) and (Run.Items = nil) and (Run.Gaps = nil) then
       Writeln(ErrOutput, 'note: no form named ', pArgs.Values[fcForm], ' with a fixed colour');
     if fcApply in pArgs.Given then
       Run.Backups:= ApplyColours(Run.Items, pArgs.Journal);

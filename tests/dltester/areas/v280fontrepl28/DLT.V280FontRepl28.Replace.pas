@@ -67,7 +67,7 @@ type
     [Test] procedure HeldFileStopsAll;
     /// <summary>A read-only file is named the same way.</summary>
     [Test] procedure ReadOnlyFileStopsAll;
-    /// <summary>A damaged binary form is named, and the other forms are changed.</summary>
+    /// <summary>A damaged binary form is named and gives exit code 2, and the other forms are changed.</summary>
     [Test] procedure DamagedFormIsNamed;
     /// <summary>A charset the new font lacks is a warning; one it has is not.</summary>
     [Test] procedure CharsetWarning;
@@ -416,8 +416,9 @@ procedure TDLV280FontReplaceTest.DamagedFormIsNamed;
 begin
   var Bytes:= TFile.ReadAllBytes(PathOf('FrOld.dfm'));
   TFile.WriteAllBytes(PathOf('FrOld.dfm'), Copy(Bytes, 0, Length(Bytes) div 2));
-  ReadPlan(['--to', NEW_FONT, '--apply']);
+  ReadPlan(['--to', NEW_FONT, '--apply'], {pExit=} 2);
   Assert.Contains(FPlan.GetValue<TJSONArray>('unread').ToJSON, 'FrOld.dfm');
+  Assert.AreEqual<Integer>(0, FPlan.GetValue<TJSONArray>('held_files').Count, 'no other program holds it');
   Assert.Contains(TFontReplSample.FormText(PathOf('FrBin.dfm')), NEW_FONT);
 end;
 

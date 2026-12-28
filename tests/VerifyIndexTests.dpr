@@ -37,6 +37,7 @@ uses
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DeclText in '..\src\core\DRagLint.Core.DeclText.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
@@ -274,7 +275,9 @@ uses
   DRagLint.Query.VcsLines in '..\src\query\DRagLint.Query.VcsLines.pas',
   DRagLint.Report.AuthorNames in '..\src\report\DRagLint.Report.AuthorNames.pas',
   DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
-  DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
+  DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
+  DRagLint.CLI.LibraryReady in '..\src\cli\DRagLint.CLI.LibraryReady.pas',
+  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
 
 var
   Failed: Integer = 0;

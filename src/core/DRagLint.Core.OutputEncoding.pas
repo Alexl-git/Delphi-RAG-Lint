@@ -145,6 +145,26 @@ function EncodeForOutput(const pText: string): TBytes;
 /// </remarks>
 procedure InstallOutputEncoding(pEncoding: TOutputEncoding);
 
+type
+  /// <summary>Raised by a write to stdout when nobody reads the pipe any more.</summary>
+  /// <remarks>No Exception on purpose: a verb that turns every Exception into an error of its own lets this one through, and the command ends.</remarks>
+  TClosedPipe = class
+  end;
+
+  /// <summary>What a write to a closed stdout pipe does.</summary>
+  /// <remarks>cpaError: the I/O error of the RTL, the start value; for lsp and serve, whose stdout is the connection. cpaStop: TClosedPipe in the main
+  /// thread, the I/O error in another. cpaDrop: nothing.</remarks>
+  TClosedPipeAction = (cpaError, cpaStop, cpaDrop);
+
+/// <summary>Sets what a write to a closed stdout pipe does from now on.</summary>
+/// <param name="pAction">The action.</param>
+procedure SetClosedPipeAction(pAction: TClosedPipeAction);
+
+/// <summary>Whether a Windows error code says that nobody reads the pipe any more.</summary>
+/// <param name="pCode">The code.</param>
+/// <returns>True for ERROR_BROKEN_PIPE and ERROR_NO_DATA.</returns>
+function IsClosedPipeError(pCode: Integer): Boolean;
+
 /// <summary>The mode InstallOutputEncoding last selected (oeAscii before any
 /// call).</summary>
 /// <returns>The current mode.</returns>
@@ -416,6 +436,19 @@ begin
     if pSrc[I] >= ASCII_LIMIT then Exit(False);
 end;
 
+var
+  GClosedPipeAction: TClosedPipeAction = cpaError;
+
+procedure SetClosedPipeAction(pAction: TClosedPipeAction);
+begin
+  GClosedPipeAction:= pAction;
+end;
+
+function IsClosedPipeError(pCode: Integer): Boolean;
+begin
+  Result:= (pCode = ERROR_BROKEN_PIPE) or (pCode = ERROR_NO_DATA);
+end;
+
 function WriteAllRaw(pHandle: THandle; pSrc: PByte; pLen: Cardinal): Integer;
 var
   Done, Written: DWORD;
@@ -429,6 +462,11 @@ begin
     Inc(Done, Written);
   end;
 end;
+
+var
+  { The RTL's own write routine for a std stream, captured on first install;
+    the utf8 mode restores it. }
+  TextOutOriginal: Pointer = nil;
 
 { The InOutFunc of Output / ErrOutput in the ascii and utf16 modes: the RTL
   filled t.BufPtr with UTF-8 (CodePage = CP_UTF8); decode the complete
@@ -463,6 +501,19 @@ begin
   if Length(Dst) > 0 then Result:= WriteAllRaw(t.Handle, @Dst[0], Length(Dst));
 end;
 
+{ The InOutFunc of stdout: what the mode needs, and a write to a pipe nobody reads ends the command. Main thread only: a pool thread hands on nothing but an
+  Exception, and gets the I/O error. }
+function StdTextOut(var t: TTextRec): Integer;
+type
+  TTextOut = function(var pText: TTextRec): Integer;
+begin
+  Result:= if GEncoding = oeUtf8 then TTextOut(TextOutOriginal)(t) else ReencodingTextOut(t);
+  if not IsClosedPipeError(Result) then Exit;
+  t.BufPos:= 0;
+  if GClosedPipeAction = cpaDrop then Result:= 0
+  else if (GClosedPipeAction = cpaStop) and (GetCurrentThreadId = MainThreadID) then raise TClosedPipe.Create;
+end;
+
 { Opens a std Text file the way the RTL's first write would, so the InOutFunc
   set below is not overwritten by that lazy open later. }
 procedure EnsureOpen(var pText: Text);
@@ -483,9 +534,6 @@ const
   STD_TEXT_BUF_BYTES = 16384;
 
 var
-  { The RTL's own write routine for a std stream, captured on first install;
-    the utf8 mode restores it. }
-  TextOutOriginal: Pointer = nil;
   GStdBuf: array[0..1, 0..STD_TEXT_BUF_BYTES - 1] of Byte;
 
 procedure InstallOn(var pText: Text);
@@ -498,7 +546,8 @@ begin
   { Flushed just above, so the buffer is empty and may be swapped. }
   SetTextBuf(pText, GStdBuf[if @pText = @ErrOutput then 1 else 0], STD_TEXT_BUF_BYTES);
   SetTextCodePage(pText, CP_UTF8);
-  if GEncoding = oeUtf8 then TTextRec(pText).InOutFunc:= TextOutOriginal
+  if @pText = @Output then TTextRec(pText).InOutFunc:= @StdTextOut
+  else if GEncoding = oeUtf8 then TTextRec(pText).InOutFunc:= TextOutOriginal
   else TTextRec(pText).InOutFunc:= @ReencodingTextOut;
   { Flush at the end of every Write / Writeln statement, as the RTL does only for a
     CONSOLE (FlushFunc is a no-op for a pipe or file): with the larger buffer above a

@@ -8,6 +8,7 @@
     "TCustomControlBar": {"role": "bar"},
     "TCustomGroupBox": {"textPadding": [8, 0, 0, 0], "why": "measured"},
     "TCustomLabel": {"textPadding": [0, 0, 0, 0], "why": "TCustomLabel.DoDrawText draws into ClientRect"},
+    "TCustomSpeedButton": {"textPadding": [0, 0, 0, 0], "why": "without a glyph; measured, flat or not, Windows 11, 96 pixels per inch"},
     "TCustomStaticText": {"textPadding": [0, 0, 0, 0], "why": "measured; with AutoSize the control is 4 pixels wider and higher than its text"},
     "TCustomTabControl": {"clientInset": [4, 24, 4, 4], "why": "a tab font of 8 points; a larger one makes the strip higher"},
     "TDBImage": {"role": "decoration"},

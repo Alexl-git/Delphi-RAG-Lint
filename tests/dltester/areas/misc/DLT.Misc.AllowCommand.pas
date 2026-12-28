@@ -185,12 +185,12 @@ end;
 { This and RunL3 run for every test that asks: parity P4 wants every exe row to start the engine itself. }
 procedure TDLMiscAllowCommandTest.RunStale;
 begin
-  WriteFixture('  except');
+  WriteFixture('  except Sleep(4711);'); { both rules have a finding there; empty-except has none beside a comment }
   Allow(['--fix-line', '13', '--fix-rule', RULE, '--apply']);
-  Allow(['--fix-line', '13', '--fix-rule', 'empty-except', '--apply']);
+  Allow(['--fix-line', '13', '--fix-rule', 'magic-literal', '--apply']);
   FTwoMergedCount:= TRegEx.Matches(SrcLine(EXCEPT_ROW), 'dl:ok').Count;
   var Lines: TArray<string>:= TFile.ReadAllLines(FSrc);
-  Lines[EXCEPT_ROW - 1]:= TRegEx.Replace(Lines[EXCEPT_ROW - 1], '^\s*except', '  except Beep;');
+  Lines[EXCEPT_ROW - 1]:= TRegEx.Replace(Lines[EXCEPT_ROW - 1], '^\s*except', '  except Beep; ');
   TMisc.Put(FSrc, TMisc.Crlf(Lines));
   FStaleReported:= TMisc.Has(Rules, RULE);
   FStaleBefore:= MarkerOn(EXCEPT_ROW);
@@ -198,10 +198,10 @@ begin
   FStaleAfter:= MarkerOn(EXCEPT_ROW);
   FStaleCleared:= not TMisc.Has(Rules, RULE);
   for var P: string in FStaleBefore.Split([',']) do
-    if P.Trim.StartsWith('empty-except@') then
+    if P.Trim.StartsWith('magic-literal@') then
       FNeighbourOld:= P.Trim;
   for var P: string in FStaleAfter.Split([',']) do
-    if P.Trim.StartsWith('empty-except@') then
+    if P.Trim.StartsWith('magic-literal@') then
       FNeighbourNew:= P.Trim;
 end;
 

@@ -36,7 +36,6 @@ uses
   System.SysUtils,
   System.Classes,
   System.IOUtils,
-  System.JSON,
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces;
@@ -190,6 +189,7 @@ function CompileFindingAnchor(const pOptions: TLintTreeOptions): string;
 implementation
 
 uses
+  System.JSON,
   DRagLint.Core.DirWalk,
   DRagLint.Analysis.SurfaceAdapters,
   DRagLint.Analysis.SurfaceFingerprint,

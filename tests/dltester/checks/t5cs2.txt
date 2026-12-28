@@ -246,9 +246,8 @@
 	.synth-multivar-split: reason mentions multi-variable
 	.synth-multivar-split: refuses
 	.synth-multivar-split: source unchanged
-	.synth-no-private: reason mentions private section
-	.synth-no-private: refuses
-	.synth-no-private: source unchanged
+	.synth-no-private: a private section at the end of the class
+	.synth-no-private: accepted
 @TDLT5cs2LegacyCliFixturesTest.LegacyFixture
 	.T35_rename_dry
 	.T36_rename_apply

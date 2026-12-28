@@ -158,6 +158,8 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.DelphiName, { SameLibraryUnit }
+  DRagLint.Refactor.UnitDirectives,
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
@@ -314,7 +316,7 @@ end;
 function FirstWord(const pText: string): string;
 begin
   var I:= 1;
-  while (I <= Length(pText)) and CharInSet(pText[I], ['a'..'z', '0'..'9', '_', '.']) do Inc(I);
+  while (I <= Length(pText)) and (IsNameChar(pText[I]) or (pText[I] = '.')) do Inc(I);
   Result:= Copy(pText, 1, I - 1);
 end;
 
@@ -786,6 +788,10 @@ begin
     Refuse(mmrUnparsedSite, '%s: no implementation line or no final end.', [ExtractFileName(Tgt.Path)]);
   var Decl:= MovedPart(FStart, FEnd, not FIsRoutine);
   var Text:= LinesOf(Src, Decl.TextLo, Decl.TextHi);
+  var Moved: string:= Text;
+  if FIsRoutine and (FImplStart > 0) then Moved:= Moved + CCrLf + LinesOf(Src, FImplStart, FImplEnd);
+  var Reason: string:= MoveChangesMeaning(Moved, Src.Lines.Text, Tgt.Lines.Text);
+  if Reason <> '' then Refuse(mmrUnparsedSite, '%s cannot move: %s', [FReq.Symbol, Reason]);
   if not FIsRoutine then Text:= Decl.Keyword + CCrLf + Text;
   AddLineEdit(tekDeleteLines, FFileId, Decl.DelLo, Decl.DelHi, '', FName, FStart);
   AddLineEdit(tekInsertLines, FTargetId, Tgt.ImplLine - 1, 0, Block(Tgt, Tgt.ImplLine - 1, Text), CImpl, Tgt.ImplLine);
@@ -809,7 +815,8 @@ begin
       var U:= UnitText(N.FileId);
       var Have:= '';
       for var R in U.UsesRows do
-        if SameText(R.UnitName, N.UnitName) and ((Have = '') or (R.Section <> CImpl)) then Have:= R.Section;
+        if (if N.UnitFileId = 0 then SameLibraryUnit(R.UnitName, N.UnitName) else SameText(R.UnitName, N.UnitName)) and
+          ((Have = '') or (R.Section <> CImpl)) then Have:= R.Section;
       if Have = '' then Kept.Add(N)
       else if (N.Section = CIntf) and (Have = CImpl) then
         Refuse(mmrUnparsedSite, '%s uses %s in its implementation section; the move needs it in the interface',

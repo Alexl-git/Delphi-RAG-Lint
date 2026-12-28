@@ -18,7 +18,7 @@ TDLV300FormMergeTest.OtherPixelsPerInch
 	.second use of the frame, size from its file
 	.the form: one side from the heir, one from the ancestor
 TDLV300FormMergeTest.SameAsAlone
-TDLV300FormMergeTest.SideTabsStayNotKnown
+TDLV300FormMergeTest.SideTabsTakeALineOfTheFont
 @TDLV300FormMergeTest.StoredAreas
 	.a list of one number is no size
 	.another page of the control

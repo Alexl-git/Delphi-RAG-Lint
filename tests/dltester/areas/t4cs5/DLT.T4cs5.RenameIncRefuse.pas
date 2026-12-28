@@ -62,7 +62,7 @@ const
   ID_B_DECL = 'B declaration rewritten';
   ID_C_INDEX = 'C index exits 0';
   ID_C_EXIT = 'C rename of unit IncA exits 2';
-  ID_C_NAMES = 'C names shared\IncB.Uses.inc';
+  ID_C_NAMES = 'C says that IncA is a unit';
   ID_C_UNCHANGED = 'C sources unchanged';
 
 /// <summary>All check ids in the runner's order.</summary>
@@ -148,7 +148,7 @@ begin
     var CSnap: string:= S5Tree(CDir, True, Exts);
     var C: TDLProcResult:= S5Go(Fx, Fx.Work, ['rename', '--kind', 'symbol', '--name', 'IncA', '--to', 'IncZ', '--apply', '--db', CDb]);
     FRec.Add(ID_C_EXIT, C.ExitCode = 2, 'exit=' + IntToStr(C.ExitCode));
-    FRec.Add(ID_C_NAMES, C4Rx(C.Both, 'shared\\IncB\.Uses\.inc'), C.Both);
+    FRec.Add(ID_C_NAMES, C4Rx(C.Both, 'IncA. is a unit'), C.Both);
     FRec.Add(ID_C_UNCHANGED, S5Tree(CDir, True, Exts) = CSnap, '');
   finally
     Fx.Free;

@@ -613,6 +613,7 @@ uses
   DRagLint.Context.Bundler,
   System.SysUtils,
   DRagLint.CLI.RenewHint,
+  DRagLint.CLI.PathConditions, { the conditional list of shortest_path }
   DRagLint.Core.JsonFile, { JsonDocText }
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
@@ -851,7 +852,8 @@ end; // function
 /// <param name="AMaxDepth">Hop cap, already clamped to 1..CALL_PATH_DEFAULT_DEPTH.</param>
 /// <param name="ACallsOnly">True drops address-of edges (call-path --calls-only).</param>
 /// <param name="ARunTime">True counts messages, timers, events, forms, threads and datasets as steps and adds links.</param>
-/// <returns>{"from":..,"to":..,"found":B,"hops":N,"path":[qname,..]}; found false = an empty path and hops -1
+/// <returns>{"from":..,"to":..,"found":B,"hops":N,"path":[qname,..],"conditional":[..]}; conditional = the calls of the path that run only under a
+/// condition, as call-path --json gives them; found false = an empty path and hops -1
 /// (no path within the cap is an answer, not an error).</returns>
 /// <exception cref="Exception">Raised when AFrom or ATo names no symbol; HandleToolsCall answers it as isError.</exception>
 /// <remarks>Read-only.</remarks>
@@ -864,11 +866,13 @@ begin
   var ToIds: TArray<Int64>:= ResolveCallPathEndpoint(AStore, ATo);
   if Length(ToIds) = 0 then
     raise Exception.CreateFmt('shortest_path: symbol not found: %s', [ATo]);  // dl:ok raise-bare-exception@cfd9 -- HandleToolsCall's contract: every tool failure raises Exception and is mapped to an isError answer (GitHub #20)
-  var Route: TFlowRoute;
+  var Route: TFlowRoute:= Default(TFlowRoute);
   if ARunTime then Route:= FindFlowRoute(AStore, FromIds, ToIds, AMaxDepth)
   else
-    for var Id: Int64 in FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly) do
-      Route.Names:= Route.Names + [AStore.GetSymbolById(Id).QualifiedName];
+  begin
+    Route.CallIds:= FindShortestCallPath(AStore, FromIds, ToIds, AMaxDepth, ACallsOnly);
+    for var Id: Int64 in Route.CallIds do Route.Names:= Route.Names + [AStore.GetSymbolById(Id).QualifiedName];
+  end;
   var Obj: TJSONObject:= TJSONObject.Create;
   try
     var Arr: TJSONArray:= TJSONArray.Create;
@@ -879,6 +883,7 @@ begin
     Obj.AddPair('path', Arr);
     for var Name: string in Route.Names do Arr.Add(Name);
     if ARunTime then Obj.AddPair('links', Route.LinksJson);
+    Obj.AddPair('conditional', PathConditionsJson(ConditionsOnPath(AStore.DbPath, AStore, Route.CallIds, ACallsOnly and not ARunTime)));
     Result:= Obj.ToJSON;
   finally
     Obj.Free;
@@ -1134,7 +1139,9 @@ begin
   Tools.AddElement(ToolDescriptor(
       'shortest_path', 'The shortest call path from one routine to another: the fewest hops over resolved call '
         + 'edges (and interface -> implementing method), source first. found false with an empty path when none '
-        + 'exists within max_depth; an unknown name is an error. Same answer as drag-lint call-path --json.',
+        + 'exists within max_depth; an unknown name is an error. conditional lists the calls of the path that run only '
+        + 'under a condition (from, to, at, only_when). path, links and conditional are those of drag-lint call-path --json; '
+        + 'from, to and hops are added.',
       '{"type":"object","properties":{' + '"from":{"type":"string","description":"Source routine, bare or qualified name"},'
         + '"to":{"type":"string","description":"Target routine, bare or qualified name"},'
         + '"max_depth":{"type":"integer","description":"Hop cap 1..20 (optional, default 20)"},'

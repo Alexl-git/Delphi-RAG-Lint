@@ -184,10 +184,10 @@ begin
   if ACol < 1 then ACol:= 1;
 end;
 
-function StripCommentsAndStrings(const AText: string): string;
+function StripCommentsAndStrings(const AText: string; AKeepStrings: Boolean = False): string;
 { Replaces comments and string literals with spaces so the regex passes
   don't see SQL keywords that appear inside them. Length-preserving so
-  positions still map back to the original. }
+  positions still map back to the original. AKeepStrings (2.11): comments only. }
 var
   I         : Integer       ;
   N         : Integer       ;
@@ -232,14 +232,14 @@ begin
         begin
           if C2 = '''' then
           begin
-            Buf.Append('  ');
+            Buf.Append(if AKeepStrings then '''''' else '  ');
             Inc(I, 2);
             Continue;
           end
           else InString:= False;
         end;
         if (C = #13) or (C = #10) then Buf.Append(C)
-        else if C = '''' then Buf.Append('''')
+        else if AKeepStrings or (C = '''') then Buf.Append(C)
         else Buf.Append(' ');
       end
       else
@@ -336,10 +336,83 @@ begin
          or not CharInSet(AText[Length(AWord) + 1], ['A'..'Z','a'..'z','0'..'9','_','$']));
 end;
 
-procedure ParseColumnList(const AText: string; ATableIdx: Integer; const ATableName: string; AStartPos, AEndPos: Integer; AState: TSqlState);
+{ 2.11: every run of blanks outside a literal becomes one blank. }
+function FoldBlanks(const APlain: string): string;
+begin
+  var InLiteral: Boolean:= False;
+  var Pending: Boolean:= False;
+  var Used: Integer:= 0;
+  SetLength(Result, Length(APlain)); { a blank is only written for one that was read }
+  for var Ch: Char in APlain do
+  begin
+    if (Ch <= ' ') and not InLiteral then
+    begin
+      Pending:= Used > 0;
+      Continue;
+    end;
+    if Pending then
+    begin
+      Inc(Used);
+      Result[Used]:= ' ';
+    end;
+    Pending:= False;
+    if Ch = '''' then InLiteral:= not InLiteral;
+    Inc(Used);
+    Result[Used]:= Ch;
+  end;
+  SetLength(Result, Used);
+end;
+
+const
+  SQL_IDENT = '("(?:[^"]|"")+"|[A-Za-z_$][A-Za-z0-9_$]*)';
+  WORD_CHECK = 'CHECK';
+
+{ 2.11: adds the CHECK constraint whose word CHECK starts at ACheckPos: sql_constraint, text in the signature. AShape has
+  neither comments nor literals (brackets are searched there), APlain has the literals. An unnamed one is called CHECK. }
+procedure AddCheck(const AShape, APlain, ATable, AName: string; ACheckPos, AStartPos, ATableIdx: Integer; AState: TSqlState);  // dl:ok too-many-parameters@6d4d -- REVIEWED 2026-12-28 2.11: one statement in two forms, its table and two places in it; a record would have these two callers only
+var
+  Line, Col, EndLine, EndCol: Integer;
+begin
+  var OpenAt: Integer:= PosEx('(', AShape, ACheckPos);
+  var CloseAt: Integer:= FindMatchingParen(AShape, OpenAt);
+  if CloseAt = 0 then Exit;
+  ComputeLineCol(AShape, AStartPos, Line, Col);
+  ComputeLineCol(AShape, CloseAt + 1, EndLine, EndCol);
+  var Stored: string:= if AName = '' then WORD_CHECK else StoredIdent(AName);
+  AState.AddSymbol(skSqlConstraint, Stored, ATable + '.' + Stored, ATableIdx, Line, Col, EndLine, EndCol,
+    FoldBlanks(Copy(APlain, ACheckPos, CloseAt - ACheckPos + 1)));
+end;
+
+{ 2.11: ALTER TABLE t ADD [CONSTRAINT c] CHECK (..), also several in one statement. }
+procedure ParseAlterChecks(const AShape, APlain: string; AState: TSqlState);
+begin
+  var RxAdd: TRegEx:= TRegEx.Create('\bADD\s+(?:CONSTRAINT\s+' + SQL_IDENT + '\s+)?(CHECK)\s*\(', [roIgnoreCase]);
+  for var Alter: TMatch in TRegEx.Matches(AShape, '\bALTER\s+TABLE\s+' + SQL_IDENT + '\s[^;^]*', [roIgnoreCase]) do
+  begin
+    var Table: string:= StoredIdent(Alter.Groups[1].Value);
+    var TableIdx: Integer:= -1;
+    for var I: Integer:= 0 to AState.Symbols.Count - 1 do
+      if (AState.Symbols[I].Kind = skSqlTable) and SameText(AState.Symbols[I].Name, Table) then TableIdx:= I;
+    for var Add: TMatch in RxAdd.Matches(Alter.Value) do
+      AddCheck(AShape, APlain, Table, Add.Groups[1].Value, Alter.Index + Add.Groups[2].Index - 1, Alter.Index + Add.Index - 1,
+        TableIdx, AState);
+  end;
+end;
+
+{ 2.11: what a domain declares, from just after its name to the end of the statement, without AS. }
+function DomainText(const AShape, APlain: string; AFrom: Integer): string;
+begin
+  var Stop: TMatch:= TRegEx.Create('[;^]|\b(?:CREATE|ALTER|COMMIT|GO|SET\s+TERM)\b', [roIgnoreCase]).Match(AShape, AFrom);
+  Result:= FoldBlanks(Copy(APlain, AFrom, if Stop.Success then Stop.Index - AFrom else MaxInt));
+  if StartsWithSqlWord(Result, 'AS') then Result:= Trim(Copy(Result, Length('AS') + 1, MaxInt));
+end;
+
+procedure ParseColumnList(const AShape, AText: string; ATableIdx: Integer; const ATableName: string; AStartPos, AEndPos: Integer; AState: TSqlState);
 { Splits a comma-separated column-def list at the top level (respecting
   nested parens used in NUMERIC(10,2) etc.) and emits a sql_column per item.
-  ATableIdx is the table's symbol index for parent linkage. }
+  ATableIdx is the table's symbol index for parent linkage. 2.11: the list is
+  split on AShape (no comments, no literals), so a comma in a comment or in a
+  literal no longer starts a column; AText has the literals, no comments. }
 var
   Depth   : Integer;
   I       : Integer;
@@ -364,8 +437,14 @@ var
     if StartsWithSqlWord(Trimmed, 'PRIMARY KEY') then Exit;
     if StartsWithSqlWord(Trimmed, 'FOREIGN KEY') then Exit;
     if StartsWithSqlWord(Trimmed, 'UNIQUE'     ) then Exit;
-    if StartsWithSqlWord(Trimmed, 'CHECK'      ) then Exit;
-    if StartsWithSqlWord(Trimmed, 'CONSTRAINT' ) then Exit;
+    if StartsWithSqlWord(Trimmed, 'CHECK'      ) or StartsWithSqlWord(Trimmed, 'CONSTRAINT') then
+    begin
+      var Check: TMatch:= TRegEx.Match(Trimmed, '^(?:CONSTRAINT\s+' + SQL_IDENT + '\s+)?(CHECK)\s*\(', [roIgnoreCase]);
+      var First: Integer:= AItemStart + Length(Item) - Length(TrimLeft(Item));
+      if Check.Success then
+        AddCheck(AShape, AText, ATableName, Check.Groups[1].Value, First + Check.Groups[2].Index - 1, First, ATableIdx, AState);
+      Exit;
+    end;
     { Pull the first word as the column name; rest is the type/signature.
       D19 (1.19.0-alpha): a QUOTED name ("ACTION", "TABLE" -- the reserved
       words Firebird requires to be quoted) used to yield an empty word and
@@ -391,7 +470,7 @@ var
       early (2026-09-28, INBOX-sql-column-start-line-one-early). The leading
       blanks Trim removed are exactly what to skip. }
     ComputeLineCol(AText, AItemStart + (Length(Item) - Length(TrimLeft(Item))), ColLine, ColCol);
-    AState.AddSymbol(skSqlColumn, Name, ATableName + '.' + Name, ATableIdx, ColLine, ColCol, ColLine, ColCol + Length(Name), TypeText);
+    AState.AddSymbol(skSqlColumn, Name, ATableName + '.' + Name, ATableIdx, ColLine, ColCol, ColLine, ColCol + Length(Name), FoldBlanks(TypeText));
   end; // procedure
 
 begin
@@ -400,7 +479,7 @@ begin
   Start:= AStartPos;
   for I:= AStartPos to AEndPos do
   begin
-    case AText[I] of
+    case AShape[I] of
       '(': Inc(Depth);
       ')': Dec(Depth);
       ',': if Depth = 0 then
@@ -491,6 +570,7 @@ begin
   { Decode strict-ANSI fallback: project rule says .pas/.dfm are 7-bit ANSI,
     SQL is the same. UTF-8 decoder handles ASCII transparently. }
   Cleaned:= StripCommentsAndStrings(Raw);
+  var Plain: string:= StripCommentsAndStrings(Raw, True);
 
   State:= TSqlState.Create;
   try
@@ -502,7 +582,7 @@ begin
     RxView:= TRegEx.Create( '\bCREATE\s+(?:OR\s+ALTER\s+)?VIEW\s+([A-Za-z_$][A-Za-z0-9_$]*)', [roIgnoreCase]);
     RxProc:= TRegEx.Create( '\bCREATE\s+(?:OR\s+ALTER\s+)?PROCEDURE\s+([A-Za-z_$][A-Za-z0-9_$]*)', [roIgnoreCase]);
     RxExc:= TRegEx.Create( '\bCREATE\s+EXCEPTION\s+([A-Za-z_$][A-Za-z0-9_$]*)', [roIgnoreCase]);
-    RxDom:= TRegEx.Create( '\bCREATE\s+DOMAIN\s+([A-Za-z_$][A-Za-z0-9_$]*)', [roIgnoreCase]);
+    RxDom:= TRegEx.Create( '\bCREATE\s+DOMAIN\s+' + SQL_IDENT, [roIgnoreCase]);
     RxIdx:= TRegEx.Create( '\bCREATE\s+(?:UNIQUE\s+)?(?:ASC|DESC|ASCENDING|DESCENDING)?\s*INDEX\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+ON\s+([A-Za-z_$][A-Za-z0-9_$]*)', [roIgnoreCase]);
 
     { ---- CREATE TABLE + columns ---- }
@@ -522,9 +602,11 @@ begin
         EndCol:= Col + Length(Name);
       end;
       Idx:= State.AddSymbol(skSqlTable, Name, Name, -1, Line, Col, EndLine, EndCol);
-      if CloseP > OpenP then ParseColumnList(Raw, Idx, Name, OpenP + 1, CloseP - 1, State);
+      if CloseP > OpenP then ParseColumnList(Cleaned, Plain, Idx, Name, OpenP + 1, CloseP - 1, State);
       M:= M.NextMatch;
     end; // while
+
+    ParseAlterChecks(Cleaned, Plain, State);
 
     { ---- CREATE GENERATOR / SEQUENCE ---- }
     M:= RxGen.Match(Cleaned);
@@ -594,9 +676,10 @@ begin
     M:= RxDom.Match(Cleaned);
     while M.Success do
     begin
-      Name:= M.Groups[1].Value;
+      Name:= StoredIdent(M.Groups[1].Value);
       ComputeLineCol(Raw, M.Index, Line, Col);
-      State.AddSymbol(skSqlDomain, Name, Name, -1, Line, Col, Line, Col + Length(Name));
+      State.AddSymbol(skSqlDomain, Name, Name, -1, Line, Col, Line, Col + Length(Name),
+        DomainText(Cleaned, Plain, M.Index + M.Length));
       M:= M.NextMatch;
     end;
 

@@ -22,8 +22,8 @@ selection in the editor. The keyboard binding calls `InvokeExtractMethod`
 
 ## What it needs
 
-No index required -- the usage line has no `--db` flag; `extract-method`
-operates directly on the given file's line range.
+No index required: `extract-method` works on the given file's line range. With `--db <index>` it also knows which unit
+declares a type, and refuses a method whose heading would name a type of a unit that only the implementation section uses.
 
 ## Example
 
@@ -43,6 +43,29 @@ refactoring dialog: it names the selection (file and lines), asks for the `Metho
 runs `extract-method ... --preview-json` and shows the unit's change hunks (the new method and the call that replaces the
 selected lines); **Apply** runs the preview's own `--apply` line and the editor reloads the file from disk. Editing the name
 after Preview disables Apply until the next Preview.
+
+## Where the new method goes, and what is refused (2.11)
+
+A method stays a method of the same type, whatever its shape: a nested class, a generic class, a record, a helper. The new
+declaration goes to the end of the last `private` section, below the types of the class; a type without one gets one. A class
+method gives a class method, a `static` one a `static` one. A value that the routine returns stays `Result` in the new function.
+
+Exit code 2, nothing written, with the reason:
+
+| the selection | why |
+|---|---|
+| has the `begin` or the `end` of the block around it, or half of a statement | it is no list of statements |
+| uses a constant, a type or a nested routine that the routine declares for itself | the new routine could not see it |
+| declares an inline variable that the lines below use, or uses `var X: T;` of the lines above | the same |
+| needs a value whose type has no name (`array[0..1] of Integer`) | a parameter cannot have it |
+| reads `Result` before it sets it | the new function has a `Result` of its own |
+| stands in a method with type parameters of its own (`procedure Put<T>`) | the new routine would not know `T` |
+| has an `inherited` call, or a bare `raise` | it means something else, or nothing, in another routine |
+| calls a constructor of the object itself | only a constructor may do that so |
+| has an `{$IFDEF}` without its `{$ENDIF}`, or the reverse | one half of the condition would stay behind |
+| stands inside an `{$IFDEF}` | the new routine would stand outside it |
+| needs a value of a type that only the implementation section knows | the heading of a method stands in the interface section |
+| gives back more than one value | only one result is written |
 
 ## Compile gate (opt-in) and Cancel
 

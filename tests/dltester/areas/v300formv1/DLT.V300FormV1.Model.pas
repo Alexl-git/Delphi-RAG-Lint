@@ -212,11 +212,12 @@ begin
   Assert.AreEqual(
     'FullScroll Client: scroll bars take room in FullScroll' + sLineBreak +
     'HiddenGroup Inner: the caption line of a group box depends on its font' + sLineBreak +
-    'LeftSheet Bounds: TabPosition = tpLeft of LeftTabs changes the tabs' + sLineBreak +
+
     'SkinLabel Bounds: the form file stores no Width: with AutoSize the text gives it' + sLineBreak +
     'StrangeBox Client: the class TAcmeBox is not known' + sLineBreak, Lines);
   Assert.AreEqual('12', Obj('SkinLabel').Left.Value.ToString, 'the place of a label without a size is still known');
-  Assert.IsFalse(Obj('LeftEdit').OnForm.Known, 'nothing on a page without a place has a place on the form');
+  Assert.AreEqual('24,4,196,116', Show(Obj('LeftSheet').Bounds), 'tabs at a side take a line of Tahoma 8, 13, and 7, and stand 4 before the page');
+  Assert.AreEqual('250,164,330,185', Show(Obj('LeftEdit').OnForm));
   Assert.AreEqual('10,10,90,31', Show(Obj('LeftEdit').Bounds), 'but its place on the page is known');
 end;
 
