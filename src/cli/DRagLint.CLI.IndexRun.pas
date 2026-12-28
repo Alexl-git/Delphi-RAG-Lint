@@ -170,6 +170,7 @@ implementation
 
 uses
   DRagLint.CLI.RenewHint
+  , DRagLint.Core.BackupFile
   , DRagLint.CLI.StartWatch { 2.9: a wait before the database is open is named and has an end }
   , DRagLint.Core.JsonFile { JsonDocText }
   , DRagLint.Core.FileTime
@@ -6148,8 +6149,7 @@ begin
   end;
   if Length(AAdded) = 0 then Exit;
 
-  TFile.Copy(CfgPath, CfgPath + '.bak', True);
-  ARes.Backups:= [CfgPath + '.bak'];
+  ARes.Backups:= [KeepBackupOf(CfgPath)];
   TManifestIO.SaveEdits(OrigText, M, CfgPath);
   ARes.Edited:= [CfgPath];
   var Sibling: string:= PairedManifestPath(CfgPath);

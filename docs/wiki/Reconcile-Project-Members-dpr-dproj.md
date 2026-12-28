@@ -44,7 +44,7 @@ to the units that suit it. `--json` gives each MISSING item `owner`,
 `suggestedFix` and `folder`; a `{$I}` include is reported with `owner` include and `suggestedFix` none, never as a fix target. A listed unit under a library root is not an EXTRA.
 
 `--apply --to library` edits the manifest named by `--config`, or else the
-`drag-lint.json` beside the exe. It writes `<manifest>.bak` first and keeps
+`drag-lint.json` beside the exe. It writes `<manifest>.bak` first (`.2.bak` when that one is there) and keeps
 every key it does not model. If a `dll-win32` / `dll-win64` twin exists, it
 copies the result there too. The project files are not touched. The next
 `index --all` walks the new folder as a library root on every platform the

@@ -6,6 +6,7 @@ uses
   Winapi.Windows, System.SysUtils, System.IOUtils, System.Classes,
   DRagLint.Project.ContextFile,
   ProjectSetup.ContextJson in '..\ProjectSetup.ContextJson.pas',
+  DRagLint.Core.BackupFile in '..\..\..\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Core.ContextDefaults in '..\..\..\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Core.ControlChannel in '..\..\..\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\..\core\DRagLint.Core.DirWalk.pas',

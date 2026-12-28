@@ -10,6 +10,7 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   DRagLint.Project.ContextFile,
+  DRagLint.Core.BackupFile in '..\src\core\DRagLint.Core.BackupFile.pas',
   DRagLint.Core.ContextDefaults in '..\src\core\DRagLint.Core.ContextDefaults.pas',
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',

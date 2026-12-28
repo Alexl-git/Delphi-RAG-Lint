@@ -1387,6 +1387,7 @@ uses
   DLT.V311refact.ParamHeading in 'areas\v311refact\DLT.V311refact.ParamHeading.pas',
   DLT.V311refact.ExtractOwner in 'areas\v311refact\DLT.V311refact.ExtractOwner.pas',
   DLT.V311refact.Stress in 'areas\v311refact\DLT.V311refact.Stress.pas',
+  DLT.V311refact.Rework in 'areas\v311refact\DLT.V311refact.Rework.pas',
   DLT.V311refact.AllowNoFinding in 'areas\v311refact\DLT.V311refact.AllowNoFinding.pas',
   DLT.Area.V300legacy in 'areas\v300legacy\DLT.Area.V300legacy.pas',
   DLT.V300legacy.Scope in 'areas\v300legacy\DLT.V300legacy.Scope.pas',

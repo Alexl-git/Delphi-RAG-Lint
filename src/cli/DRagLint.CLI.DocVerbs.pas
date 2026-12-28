@@ -6,7 +6,8 @@ unit DRagLint.CLI.DocVerbs;
 interface
 
 uses
-  DRagLint.CLI.Common;
+  DRagLint.CLI.Common,
+  DRagLint.CLI.RuleScope; { TLineJudge }
 
 /// <summary>Runs the verb `document-all`.</summary>
 /// <param name="AArgs">The parsed command line.</param>
@@ -64,6 +65,11 @@ function DoDocDrift(const AArgs: TArgs): Integer;
 /// <returns>The exit code.</returns>
 function DoAllow(const AArgs: TArgs): Integer;
 
+/// <summary>The question of `rules disable --scope line`: has the line a finding of the rule?</summary>
+/// <param name="AArgs">The command line; the config, index and rule folders of it hold for the lint run.</param>
+/// <returns>The same answer that `allow` acts on.</returns>
+function LineJudgeFor(const AArgs: TArgs): TLineJudge;
+
 /// <summary>Runs the verb `doc-facts-self-test`.</summary>
 /// <param name="AArgs">The parsed command line.</param>
 /// <returns>The exit code.</returns>
@@ -74,6 +80,7 @@ implementation
 uses
   DRagLint.Core.Model
   , DRagLint.CLI.RenewHint
+  , DRagLint.Core.BackupFile
   , DRagLint.CLI.WriteTarget { which file a unit argument / a qualified name writes }
   , DRagLint.Core.JsonFile { JsonDocText }
   , Winapi.Windows
@@ -1210,7 +1217,7 @@ begin
       [F, Stats.TagsRemoved, Stats.TagsRenamed, Stats.EntriesDropped, Stats.LinesDropped]));
     if AArgs.Apply then
     begin
-      if not AArgs.NoBackup then TFile.WriteAllBytes(F + '.bak', Raw);
+      if not AArgs.NoBackup then KeepBackup(F, Raw);
       TFile.WriteAllBytes(F, Fmt.Encode(NewText, F));
     end;
   end;
@@ -2118,14 +2125,32 @@ begin
     else 'It reports it at line ' + string.Join(', ', Copy(Elsewhere, 0, MAX_SHOWN)) + (if Length(Elsewhere) > MAX_SHOWN then ', ...' else '') + '.';
 end;
 
+{ The refusal of a line without a finding, as `allow` and `rules disable --scope line` print it; '' when nothing is to refuse. }
+function MissingFindingText(const AArgs: TArgs; const AFile: string; AMarkLine: Integer; out AAnchor: Integer): string;
+begin
+  Result:= NoFindingReason(AArgs, AFile, AMarkLine, AAnchor);
+  if Result <> '' then
+    Result:= Format('Refusing to write: lint reports no "%s" at %s:%d, so a marker there would suppress nothing. %s',
+      [AArgs.FixRule, AFile, AArgs.FixLine, Result]);
+end;
+
 { Writes the refusal of a line without a finding. True when there is one to refuse. }
 function RefusedWithoutFinding(const AArgs: TArgs; const AFile: string; AMarkLine: Integer; out AAnchor: Integer): Boolean;
 begin
-  var Reason: string:= NoFindingReason(AArgs, AFile, AMarkLine, AAnchor);
-  Result:= Reason <> '';
-  if Result then
-    Writeln(Format('Refusing to write: lint reports no "%s" at %s:%d, so a marker there would suppress nothing. %s',
-      [AArgs.FixRule, AFile, AArgs.FixLine, Reason]));
+  var Text: string:= MissingFindingText(AArgs, AFile, AMarkLine, AAnchor);
+  Result:= Text <> '';
+  if Result then Writeln(Text);
+end;
+
+function LineJudgeFor(const AArgs: TArgs): TLineJudge;
+begin
+  var Asked: TArgs:= AArgs;
+  Result:= function(const pFile: string; pLine, pMarkLine: Integer; const pRuleId: string; out pAnchor: Integer): string
+    begin
+      Asked.FixRule:= pRuleId;
+      Asked.FixLine:= pLine;
+      Result:= MissingFindingText(Asked, pFile, pMarkLine, pAnchor);
+    end;
 end;
 
 function AllowLine(const AArgs: TArgs; AFindingKnown: Boolean): Integer; forward;
