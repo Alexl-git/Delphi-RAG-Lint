@@ -88,7 +88,7 @@
     "version": "2.4.0"
   },
   "features/change-signature.md": {
-    "hash": "63cc2ce287e76cfd26824f44c72853562d1b632df8c47c7b0a35082863b02f92",
+    "hash": "04e0f1b60d2ab5ff14964c49ce60c487979606cadd98cd228d569518f9a9378b",
     "version": "2.11.0"
   },
   "features/chart-engine-dot-lookup.md": {
@@ -308,7 +308,7 @@
     "version": "2.3.0"
   },
   "features/create-overload.md": {
-    "hash": "dd7008d89fe5fd385c0b278e9e87bf68a73da8a81b9d556840c1adcf4427db4a",
+    "hash": "5ef2dfdfd1b72d38f1dd5d8a6a9c36884634612e2d1625fd70fb54e17a444ae9",
     "version": "2.11.0"
   },
   "features/cycle-edge-in-include.md": {
@@ -1148,7 +1148,7 @@
     "version": "2.7.0"
   },
   "features/rename-symbol.md": {
-    "hash": "5ee27755df74ca42b4357c28a52f0292793b5f6d3323d9367e25d22d25b40a55",
+    "hash": "3b5c7fd248b005438d4b52af836fb5b3901e14586307b0b88f97414c122d8769",
     "version": "2.11.0"
   },
   "features/repair-order.md": {
