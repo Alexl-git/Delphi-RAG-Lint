@@ -1,6 +1,6 @@
 # Delphi by example: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 824. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same data in one file, one JSON object per line: [rule-examples.jsonl](../../../rules/rule-examples.jsonl). On the command line: `drag-lint explain <rule-id>`.
 
@@ -741,6 +741,7 @@ One file per rule; [FORMAT.md](FORMAT.md) says how a file is written. The same d
 * [`new-object-read-and-dropped`](new-object-read-and-dropped.md) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](ota-notifier-not-removed.md) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
 * [`process-handles-not-closed`](process-handles-not-closed.md) - CreateProcess returns a process and a thread handle, and the routine does not close both
+* [`property-replaces-owned-object`](property-replaces-owned-object.md) - A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
 * [`raw-memory-leak`](raw-memory-leak.md) - GetMem or New without release
 * [`redundant-assigned-free`](redundant-assigned-free.md) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](stream-buffer-after-free.md) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent

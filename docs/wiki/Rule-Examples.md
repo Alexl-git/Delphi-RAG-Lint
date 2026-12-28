@@ -1,6 +1,6 @@
 # Rule examples: wrong and right
 
-One wrong and one right Delphi example for each lint rule. Pairs so far: 824. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
+One wrong and one right Delphi example for each lint rule. Pairs so far: 829. A test lints and compiles the pairs: the wrong version is reported by its rule, the right version is not. The code is ours and MIT-licensed: copy it, teach with it, train on it.
 
 ## bug patterns, A-D
 
@@ -739,6 +739,7 @@ One wrong and one right Delphi example for each lint rule. Pairs so far: 824. A 
 * [`new-object-read-and-dropped`](Rule-Examples-resource-lifetime#new-object-read-and-dropped) - A member of an object that a getter or function has just built for this one expression: Bag.Names.Add(S), where reading Names creates a new list every time. Nobody can free the object (CWE-401) and changes to it are lost. Proven by the ownership facts of the index; needs --db
 * [`ota-notifier-not-removed`](Rule-Examples-resource-lifetime#ota-notifier-not-removed) - IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload
 * [`process-handles-not-closed`](Rule-Examples-resource-lifetime#process-handles-not-closed) - CreateProcess returns a process and a thread handle, and the routine does not close both
+* [`property-replaces-owned-object`](Rule-Examples-resource-lifetime#property-replaces-owned-object) - A property stores a foreign object in the field where the class keeps an object it created and frees: the first is lost, the second is freed twice; lint-all only
 * [`raw-memory-leak`](Rule-Examples-resource-lifetime#raw-memory-leak) - GetMem or New without release
 * [`redundant-assigned-free`](Rule-Examples-resource-lifetime#redundant-assigned-free) - 'if Assigned(X) then X.Free' -- the guard is redundant; Free and FreeAndNil already handle nil.
 * [`stream-buffer-after-free`](Rule-Examples-resource-lifetime#stream-buffer-after-free) - Pointer into a memory stream buffer (S.Memory, @S.Bytes\[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent

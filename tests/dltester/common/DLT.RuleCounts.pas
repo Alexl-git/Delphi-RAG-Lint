@@ -16,14 +16,14 @@ const
   /// dfm-invalid-property-value + dfm-class-not-component (OFF): 756; doc-cref-unresolved: 757; 2.8 PALGAP28 (rtl-result-discarded, dfm-tab-order-not-visual, start-value-lost-in-trygetvalue, all OFF): 760; main-thread-deadlock (OFF): 761; FONTLIC28 (four font-name rules + font-file-shipped, all OFF): 766; 2.9 taint-resource-injection (OFF): 767; 2.9 W37 (seven rules about names, parameters, calls and directives of one unit, all OFF): 774; 2.9 W38 (six rules proved on real code first, all OFF): 780; 2.9 five sample rules on the index (OFF): 785; 2.9 doc-example-does-not-compile (OFF): 786; 2.9 NEWRULE29-B (three rules that combine facts, all OFF): 789; 2.9 FLOWPREC29 (maybe-used-before-assignment, maybe-object-leak, OFF): 791; 2.9 NEWRULE29-A (three rules about calls and form files, all OFF): 794; 2.9 W43 (form-unit-not-marked, form-mark-without-form-file, both OFF): 796;
   /// 2.10 six rules from faults of our own: 811, seven colour rules: 818. 2.11 seven rules about calls of Windows and the RTL: 825.
   /// 2.11 five rules on properties, events, copy routines, arguments and dataset fields.</summary>
-  RULES_EXPECT_TOTAL = 825;
+  RULES_EXPECT_TOTAL = 830;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 PREC28 31 rules below 90 % right OFF: 515; 2.9 used-before-assignment, object-leak ON again: 517; 2.9 PREC29 56 rules below 80 % right OFF, 3 new rules ON: 463; dataset-active-in-form ON: 464; form-unit-not-marked and form-mark-without-form-file ON: 466; 2.9 unit-missing-from-uses ON again, dfm-component-unused ON: 468;
   /// 2.10 dfm-accelerator-twice, dfm-control-outside-parent ON: 470, comment-in-form-file, result-record-field-not-set, non-ascii-literal-in-ansi-file, modal-window-in-synchronize ON: 474, dfm-colour-half-pair ON: 475, dfm-text-low-contrast ON: 476.
   /// 2.11 file-read-locks-others, registry-read-needs-admin ON: 478.
   /// 2.11 event-never-fired, assign-misses-property ON.</summary>
-  RULES_EXPECT_ON = 478;
+  RULES_EXPECT_ON = 480;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',
