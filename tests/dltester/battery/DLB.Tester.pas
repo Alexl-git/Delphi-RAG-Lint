@@ -424,19 +424,20 @@ begin
   end;
 end;
 
-{ Long ones first, or the last of them runs alone at the end of the battery; then what must run alone; parity judges all others and is the last. }
+{ Long ones first, those of equal length as they were found (most fixtures first), or the last of them runs alone at the end of the battery; then what must run alone; parity judges all others and is the last. }
 procedure TDLBTesterRun.OrderShards;
 begin
   var Rank: TFunc<TDLBShard, Integer>:= function(pShard: TDLBShard): Integer
   begin
     Result:= if FP4 and (pShard.Name = PARITY_SHARD) then 2 else if RunsAlone(pShard) then 1 else 0;
   end;
+  var Found: TArray<TDLBShard>:= FShards.ToArray;
   FShards.Sort(TComparer<TDLBShard>.Construct(
     function(const A, B: TDLBShard): Integer
     begin
       Result:= CompareValue(Rank(A), Rank(B));
       if Result = 0 then Result:= CompareValue(B.Expected, A.Expected);
-      if Result = 0 then Result:= CompareText(A.Name, B.Name);
+      if Result = 0 then Result:= CompareValue(TArray.IndexOf<TDLBShard>(Found, A), TArray.IndexOf<TDLBShard>(Found, B));
     end));
 end;
 
