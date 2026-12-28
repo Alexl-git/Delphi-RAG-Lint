@@ -49,7 +49,7 @@ const
 function TimedSave(pEd: TGuiEditor; const pPattern: string; out pInvoked: Boolean; out pLine: string): Double;
 begin
   var Start: UInt64:= GetTickCount64;
-  pInvoked:= pEd.Menu('File|Save');
+  pInvoked:= not TGuiWin.Planted('latersaves') and pEd.Menu('File|Save');
   pEd.Wait(STEP_SEC,
     function: Boolean
     begin
