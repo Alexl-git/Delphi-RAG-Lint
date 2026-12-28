@@ -161,8 +161,8 @@ begin
     Exit;
   end;
   var Dialog: string;
-  var EndsPlain:= TRegEx.IsMatch(Caption, '[A-Za-z]{2}') and not TRegEx.IsMatch(Caption, '[.\x{2026}]\z');
-  if IsCommand and EndsPlain and pWants(RULE_NO_ELLIPSIS) and (pObj.Children.Count = 0) and not FCode.Sets(pForm, pObj, ['caption']) and AsksForFile(pForm, pObj, Dialog) then
+  var IsPlain:= (pObj.Children.Count = 0) and TRegEx.IsMatch(Caption, '[A-Za-z]{2}') and not TRegEx.IsMatch(Caption, '[.\x{2026}]\z');
+  if IsCommand and IsPlain and pWants(RULE_NO_ELLIPSIS) and not FCode.Sets(pForm, pObj, ['caption']) and AsksForFile(pForm, pObj, Dialog) then
     FReport(RULE_NO_ELLIPSIS, pForm, pObj.Line, Format('%s ("%s") starts with %s, where the user can still cancel: "%s..." says so.',
       [pObj.Key, Short(Caption), Dialog, Short(Caption)]));
 end;
