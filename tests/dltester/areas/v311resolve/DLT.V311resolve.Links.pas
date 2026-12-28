@@ -1,0 +1,168 @@
+unit DLT.V311resolve.Links;
+
+/// <summary>2.11 RESOLVE311: a reference that names a class of the library, a compiler routine called in a class with an ancestor
+/// in the library, the stored depth of a parse, and a walk up the callers that follows no guess.</summary>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>One index per fixture folder; every check reads one row of it or one answer.</summary>
+  [TestFixture]
+  [Category('v311resolve')]
+  TDLTV311resolveLinksTest = class
+  strict private
+    FRec: TC4Rec;
+    procedure CheckNames(AFx: TC4Fx);
+    procedure CheckDepth(AFx: TC4Fx);
+    procedure CheckWalk(AFx: TC4Fx);
+  public
+    /// <summary>Indexes the fixtures and records all checks once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One check.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure V311resolveLinksCheck(const pId: string);
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.Generics.Collections,
+  DRagLint.Core.Interfaces,
+  DRagLint.Storage.SQLite,
+  DRagLint.Query.CallerWalk;
+
+const
+  FIXTURES  = 'tests\dltester\areas\v311resolve\fixtures\';
+  SHOWN_OUT = 1500;   { characters of the tool output in a failure message }
+
+  { check id = file, line, kind and name of a reference, then what it is bound to }
+  CT_NAMES: TArray<string> = [
+    'intrinsic-in-library-class=UseNames 23 call Assigned System.@intrinsic.Assigned intrinsic',
+    'intrinsic-in-library-class-2=UseNames 23 call Inc System.@intrinsic.Inc intrinsic',
+    'class-name-read=UseNames 24 read TLibList Lib.Base.TLibList type',
+    'cast=UseNames 25 call TLibRect Lib.Base.TLibRect type',
+    'raised-class=UseNames 27 raise ELibError Lib.Base.ELibError type',
+    'handled-class=UseNames 29 handle ELibError Lib.Base.ELibError type',
+    { controls: the ancestor has a method of the name, a unit of the library declares it }
+    'ancestor-method=UseNames 36 call Inc Lib.Base.TLibCounter.Inc ',
+    'intrinsic-beside-method=UseNames 35 call Assigned System.@intrinsic.Assigned intrinsic',
+    'unit-routine=UseOdd 14 call Assigned Lib.Odd.Assigned '];
+  CT_DEPTH: TArray<string> = ['depth-stored', 'depth-second-deep-run', 'depth-shallow-run', 'depth-shallow-again', 'depth-old-rows'];
+  CT_WALK: TArray<string> = ['walk-certain', 'walk-guess', 'walk-guess-exists'];
+
+function IdsOf(const ARows: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var Row: string in ARows do Result:= Result + [Row.Split(['='])[0]];
+end;
+
+procedure TDLTV311resolveLinksTest.CheckNames(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
+  AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
+    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    ''' '' || COALESCE(r.external_target, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'') ORDER BY 1']).Out;
+  for var Row: string in CT_NAMES do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+{ Decls.pas reads nothing: its depth cannot be seen in its references. }
+procedure TDLTV311resolveLinksTest.CheckDepth(AFx: TC4Fx);
+const
+  AGAIN = 'Depth: re-parsed';
+
+  function Indexed(const AFlag: string): string;
+  begin
+    Result:= AFx.Run(['index', AFx.P('depth'), '--db', AFx.P('depth.sqlite'), AFlag]).Out;
+  end;
+
+  function Depths: string;
+  begin
+    Result:= AFx.Run(['sql', '--db', AFx.P('depth.sqlite'), '--query', 'SELECT ''['' || group_concat(COALESCE(deep, ''-''), '' '') || '']'' AS r FROM files']).Out;
+  end;
+
+begin
+  Indexed('--deep');
+  FRec.Add('depth-stored', Depths.Contains('[1 1]'), Depths);
+  var Second: string:= Indexed('--deep');
+  FRec.Add('depth-second-deep-run', not Second.Contains(AGAIN) and Second.Contains('skipped 2 up-to-date'), Copy(Second, 1, SHOWN_OUT));
+  var Shallow: string:= Indexed('--shallow');
+  FRec.Add('depth-shallow-run', Shallow.Contains(AGAIN + ' 2 file(s)') and Depths.Contains('[0 0]'), Copy(Shallow, 1, SHOWN_OUT));
+  Shallow:= Indexed('--shallow');
+  FRec.Add('depth-shallow-again', not Shallow.Contains(AGAIN), Copy(Shallow, 1, SHOWN_OUT));
+  { rows from before the column: the references answer, so the file without a read is parsed once more and then known }
+  Indexed('--deep');
+  var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(AFx.P('depth.sqlite'));
+  var Held: ISymbolStore:= Store;
+  { an older engine has no such column: then the other checks still answer }
+  if Store.GetConnection.ExecSQLScalar('SELECT count(*) FROM pragma_table_info(''files'') WHERE name = ''deep''') > 0 then
+    Store.GetConnection.ExecSQL('UPDATE files SET deep = NULL');
+  Held:= nil;
+  var Old: string:= Indexed('--deep');
+  FRec.Add('depth-old-rows', Old.Contains(AGAIN + ' 1 file(s)') and not Indexed('--deep').Contains(AGAIN), Copy(Old, 1, SHOWN_OUT));
+end;
+
+{ Take(FromNowhere) could be either overload; the edge names the first one, which is a guess. }
+procedure TDLTV311resolveLinksTest.CheckWalk(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('walk'), '--db', AFx.P('walk.sqlite'), '--deep']);
+  var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(AFx.P('walk.sqlite'));
+  var Held: ISymbolStore:= Store;
+  var Hops: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    var Guess: Integer:= Store.GetConnection.ExecSQLScalar('SELECT count(*) FROM call_edges WHERE confidence = ''ambiguous''');
+    FRec.Add('walk-guess-exists', Guess = 1, Guess.ToString);
+    var First: Int64:= Store.GetConnection.ExecSQLScalar('SELECT min(id) FROM symbols WHERE name = ''Take''');
+    WalkCallers(Store.GetConnection, [First], CALLER_WALK_DEPTH, 0, nil, Hops);
+    var Reached: string:= '';
+    for var Id: Int64 in Hops.Keys do Reached:= Reached + ' ' + Held.GetSymbolById(Id).Name + ' ';
+    FRec.Add('walk-certain', Reached.Contains(' Sure '), Reached);
+    FRec.Add('walk-guess', not Reached.Contains(' Doubtful '), Reached);
+  finally
+    Hops.Free;
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
+  try
+    for var Folder: string in ['lib', 'names', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    CheckNames(Fx);
+    CheckDepth(Fx);
+    CheckWalk(Fx);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLTV311resolveLinksTest.V311resolveLinksCheck(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+initialization
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + CT_DEPTH + CT_WALK);
+  TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
+
+end.

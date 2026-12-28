@@ -1,0 +1,20 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV311resolveLinksTest.V311resolveLinksCheck
+	.ancestor-method
+	.cast
+	.class-name-read
+	.depth-old-rows
+	.depth-second-deep-run
+	.depth-shallow-again
+	.depth-shallow-run
+	.depth-stored
+	.handled-class
+	.intrinsic-beside-method
+	.intrinsic-in-library-class
+	.intrinsic-in-library-class-2
+	.raised-class
+	.unit-routine
+	.walk-certain
+	.walk-guess
+	.walk-guess-exists

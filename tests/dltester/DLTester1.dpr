@@ -1208,6 +1208,8 @@ uses
   DLT.Area.V300r1 in 'areas\v300r1\DLT.Area.V300r1.pas',
   DLT.V300r1.Edits in 'areas\v300r1\DLT.V300r1.Edits.pas',
   DLT.V300r1.Names in 'areas\v300r1\DLT.V300r1.Names.pas',
+  DLT.Area.V311resolve in 'areas\v311resolve\DLT.Area.V311resolve.pas',
+  DLT.V311resolve.Links in 'areas\v311resolve\DLT.V311resolve.Links.pas',
   DLT.Area.V290w56 in 'areas\v290w56\DLT.Area.V290w56.pas',
   DLT.V290w56.Runner in 'areas\v290w56\DLT.V290w56.Runner.pas',
   DLT.V290w56.Memo in 'areas\v290w56\DLT.V290w56.Memo.pas',
