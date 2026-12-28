@@ -43,6 +43,7 @@ uses
   DRagLint.Sql.WideBind in '..\..\src\sql\DRagLint.Sql.WideBind.pas',
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.GridCopy in '..\..\src\sql\DRagLint.FieldRepo.GridCopy.pas',

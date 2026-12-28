@@ -19,6 +19,7 @@ uses
   System.Classes,
   System.IOUtils,
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.DfmWrite in '..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
@@ -68,7 +69,9 @@ uses
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
-  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas';
+  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
+  DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas';
 
 type
   { An index with only the data modules of the project; every other fact is "none". }

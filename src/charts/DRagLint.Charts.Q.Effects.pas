@@ -205,6 +205,7 @@ var
   Unnamed: Integer;
   Links: TArray<TLink>;
 begin
+  Result:= Default(TChartResult);
   var Index:= TChartsIndex.Create(pArgs.GuardedDb);
   var Sb:= TStringBuilder.Create;
   try

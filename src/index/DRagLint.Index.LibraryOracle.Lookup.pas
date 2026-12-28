@@ -148,6 +148,11 @@ type
     /// <param name="AValue">The enum value symbol.</param>
     /// <returns>False for a value of an enum nested in a type or routine.</returns>
     class function UnitLevelEnumValue(const AStem: string; const AValue: TSymbol): Boolean; static;
+    /// <summary>2.10: True when AValue is a value of an enum declared under SCOPEDENUMS ON; it is reached as Enum.Value only.</summary>
+    /// <param name="AStore">Index of the store that holds AValue.</param>
+    /// <param name="AValue">A symbol row; any other kind than an enum value answers False.</param>
+    /// <returns>True when a bare name cannot mean AValue.</returns>
+    function IsScopedValue(AStore: Integer; const AValue: TSymbol): Boolean;
     { 1.67 COND-ORACLE: the overlay rows (the project's copy) of the type FStores[AStore] row ALibId declares --
       same qualified name, in a copied file; [] when the project build of the unit does not declare it. }
     /// <summary><!-- drag-lint:auto sum -->1.67 COND-ORACLE: the overlay rows (the
@@ -1008,6 +1013,7 @@ begin
         if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name)
            and not ((S.Kind = skEnumValue) and (skEnumValue in AKinds) and UnitLevelEnumValue(UnitStemOf(Si, S.FileId), S)) then
           Continue;
+        if IsScopedValue(Si, S) then Continue;
         if S.Kind in AKinds then Add(Si, S, S.Name)
         else if AFollowAlias and (S.Kind = skTypeAlias) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
@@ -1066,6 +1072,13 @@ begin
         Break;
       end;
   if Result <> 1 then AHit:= Default(TLibCand);
+end;
+
+{ 2.10: the values of an enum declared under SCOPEDENUMS ON have no bare name. }
+function TLibraryOracleLookup.IsScopedValue(AStore: Integer; const AValue: TSymbol): Boolean;
+begin
+  Result:= (AValue.Kind = skEnumValue) and (AValue.ParentId > 0) and
+    ContainsText(FStores[AStore].GetSymbolById(AValue.ParentId).Directives, 'scopedenums');
 end;
 
 class function TLibraryOracleLookup.UnitLevelEnumValue(const AStem: string; const AValue: TSymbol): Boolean;

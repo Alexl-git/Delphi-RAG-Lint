@@ -16,6 +16,19 @@
         "missing-begin-end": { "allow-same-line": true },
         "nil-comparison": { "prefer": "equals" }
       }
+    },
+    "legacy": {
+      "_why": "For old programs that are kept running and not rewritten (2.10). Each default-on rule of the categories naming, structure, refactoring and modernize, and commented-out-code, was asked one question: can this finding be an error or hide one? The rules below answer no: the program does the same after the change. The list with a reason per rule is docs\\wiki\\house-profiles.md. with-statement, nested-with and with-multiple-items stay on.",
+      "disabled": [
+        "commented-out-code",
+        "field-name-prefix", "identifier-case-mismatch", "reserved-word-casing",
+        "consecutive-declaration-section", "dfm-default-component-name", "dpr-declares-routine", "empty-declaration-section",
+        "explicit-default-property-reference", "explicit-tobject-inheritance", "mixed-case-hex", "trailing-whitespace",
+        "boolean-assign-if", "collapsible-if", "free-then-nil-to-freeandnil", "local-used-only-in-nested-routine", "loop-control-flag",
+        "message-chain", "missing-const-param", "negated-condition-with-else", "pascal-style-result", "pos-for-contains", "prefer-case",
+        "redundant-begin-end", "redundant-field-init", "string-if-chain", "trivial-accessor", "use-last-element", "var-param-could-be-out",
+        "ifthen-to-if-expression", "index-loop-to-for-in", "is-not-operator", "legacy-initialization-section", "manual-min-max"
+      ]
     }
   }
 }

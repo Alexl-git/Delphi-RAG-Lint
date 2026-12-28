@@ -26,6 +26,7 @@ uses
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',
   DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
@@ -69,7 +70,9 @@ uses
   TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.Lint.TargetCompiler in '..\..\src\lint\DRagLint.Lint.TargetCompiler.pas',
-  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas';
+  DRagLint.V280.CompilerNeeds in '..\..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
+  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas',
+  DRagLint.Refactor.TextEdit in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas';
 
 const
   MAX_ASCII = 127;

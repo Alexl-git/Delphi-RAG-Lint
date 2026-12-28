@@ -7357,7 +7357,7 @@ begin
       every row they could return would be about a same-named routine. }
     if not LocalScoped then
       for var CallStore: ISymbolStore in Search do
-        ResolvedRows:= ResolvedRows + HoverResolvedCallers(CallStore, BareName, Comp.Sel);  // dl:ok concat-in-loop@79c9 -- arrays of rows, one joined block per open index (two or three), no string
+        ResolvedRows:= ResolvedRows + HoverResolvedCallers(CallStore, BareName, Comp.Sel);
     LapHoverTiming(HT, 'bundle-resolved-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
     for var CallStore: ISymbolStore in Search do
@@ -7370,7 +7370,7 @@ begin
           if R.EnclosingSymbolId = Comp.Sel.ParentId then NameRows:= NameRows + [R];
       end
       else
-        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);  // dl:ok concat-in-loop@8159 -- arrays of rows, one joined block per open index (two or three), no string
+        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);
     LapHoverTiming(HT, 'bundle-name-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
     if Length(ResolvedRows) > BUNDLE_MAX_CALLERS then Res.AddPair('resolvedCallersTotal', TJSONNumber.Create(Length(ResolvedRows)));
@@ -8018,7 +8018,11 @@ begin
     else if FFullRulesSuperseded then
       Writeln(ErrOutput, 'drag-lint lsp: full-rules superseded by a newer save, result discarded: ', APath)
     else
+    begin
       Writeln(ErrOutput, 'drag-lint lsp: full-rules fallback to the subset (stalled, failed run or invalid JSON): ', APath);
+      Own.AddElement(TLspCompletion.FullCheckMissing);
+      SendFindings(AUri, APath, Own.Clone as TJSONArray, MissingUses);
+    end;
     Writeln(ErrOutput, Format('drag-lint lsp: full-rules %s %d ms %d findings', [APath, GetTickCount64 - Started, Own.Count]));
   finally
     Own.Free;
@@ -8046,6 +8050,7 @@ begin
     the CLI's text, once per problem: on stderr and as a window/showMessage warning, the channel ContextNotice uses
     for a file's configuration faults. }
   var SettingsProblem: string:= TProjectSettings.LoadProblem(APath);
+  if SettingsProblem = '' then SettingsProblem:= TLspCompletion.ProfileProblem(APath); { 2.10: a profile name that does not exist }
   var SettingsKey: string:= 'settings|' + LowerCase(SettingsProblem);
   if (SettingsProblem <> '') and not FNoticed.ContainsKey(SettingsKey) then
   begin

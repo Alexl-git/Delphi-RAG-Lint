@@ -586,6 +586,10 @@ type
       FScopeTypeUsers        : TDictionary<Int64 , Boolean>;
       FScopeReshaped         : TDictionary<string, Boolean>;
       FScopeFollowRound      : Integer; { 0 = the first scoped pass of a run; N = its Nth follow-up }
+      { 2.10 R1: what a file NAMES in its uses clause or as an include and this run added, removed or re-read. The units and
+        includes that depend on it are in scope whole -- see AddDependentFiles. }
+      FScopeUnits            : TDictionary<string, Boolean>; { lower-case unit names that came or went }
+      FScopeIncludes         : TDictionary<string, Boolean>; { paths of the includes a rewritten or removed file had }
       /// <summary>True if ASQL returns at least one row. For EXISTS-style probes;
       /// pass a LIMIT 1 query so SQLite stops at the first hit.</summary>
       /// <param name="ASQL">A SELECT. Must not require parameters.</param>
@@ -1370,6 +1374,21 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure NoteScopeRemoval(AFileId: Int64);
+      /// <summary>2.10 R1: records that the unit in file APath came or went, for AddDependentFiles.</summary>
+      /// <param name="APath">Path of the added or removed file.</param>
+      procedure NoteScopeUnit(const APath: string);
+      /// <summary>2.10 R1: adds to temp.dl_scope_files the files whose names can mean something else although nobody wrote
+      /// them: the users of a unit that came or went, then the includes of every file in scope and of a file that is gone.</summary>
+      procedure AddDependentFiles;
+      /// <summary>2.10 R1: records the dependents of every symbol of a file that is about to be removed -- what
+      /// FinishSymbolClaims records for the removed symbols of a rewritten file.</summary>
+      /// <param name="AFileId">The file; its symbol rows must still be there.</param>
+      procedure NoteRemovedDependents(AFileId: Int64);
+      /// <summary>2.10 R1: records a property whose stored type changed: what a use of it means can be another member.</summary>
+      /// <param name="APropertyId">The property row.</param>
+      procedure NotePropertyRetyped(APropertyId: Int64);
+      /// <summary>2.10 R1: keeps the refs typed as a type of temp.dl_symid_ids for WidenDerivedScope.</summary>
+      procedure NoteRefsTypedAsIds;
       { 1.53.0 GH18 symbol-id reuse (private; see SYMBOL_ID_COLUMN_CLASSES above OpenFileTx). }
       /// <summary><!-- drag-lint:auto sum -->1.53.0 GH18 symbol-id reuse (private; see
       /// SYMBOL_ID_COLUMN_CLASSES above OpenFileTx).</summary>
@@ -1703,6 +1722,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure AddReceiverChainRefs;
+      /// <summary>2.10: puts the refs into the scope whose type is written as a name this run declared or withdrew.</summary>
+      /// <remarks>Reads FScopeTypesBefore and FScopeTypesAfter; writes temp.dl_scope_refs. No type came or went: no query runs.</remarks>
+      procedure AddRefsOfTypeNames;
+      /// <summary>2.10: puts the routine names given as arguments into the scope when the call around them is unbound and a routine
+      /// of its name came or went.</summary>
+      /// <remarks>Reads temp.dl_scope_names; writes temp.dl_scope_refs.</remarks>
+      procedure AddArgumentsByCallName;
       /// <summary><!-- drag-lint:auto sum -->Loads the routines AddDependentRefs works
       /// over.</summary>
       /// <param name="AIds"><!-- drag-lint:auto type -->const TEnumerable&lt;Int64&gt;</param>
@@ -1937,9 +1963,10 @@ type
         out ACandidates, ABound: Int64);
       /// <summary>2.9 W3-3: takes out of ds_field_accesses what only looks like the access of a dataset field:
       /// `Query.SQL.Clear`, `Pair.Value`. The parse goes by the member's name; here the receiver's type is known.</summary>
-      /// <param name="AResolver">Answers IsNoDataField.</param>
-      /// <returns>Rows deleted.</returns>
-      /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row. After
+      /// <param name="AResolver">Answers IsNoDataField and IsDataField.</param>
+      /// <returns>Rows taken out. They wait in ds_field_rejects and come back when a later run finds no proof any more.</returns>
+      /// <remarks>Only shape 'accessor', and only on proof: a receiver of unknown type keeps its row, but the read of
+      /// a form component (root 'other', 2.10) goes unless its type is proved to be a field. After
       /// ResolveRefReceivers, which it reads. An indexed step (`Items[I].Value`) has no typed receiver.</remarks>
       function PruneFieldAccesses(AResolver: TCallResolver): Integer;
       /// <summary>149 IC round 3: the scope of the two derived streams of a SCOPED calls
@@ -6924,6 +6951,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function MemoizePropertyType(ASymbolId: Int64; const ATypeName: string): Boolean;
+      function ForgetPropertyType(ASymbolId: Int64): Boolean;
       /// <summary>See ISymbolStore.FindPropertyFillCandidates.</summary>
       /// <param name="ASinceUnix">0 = all bare rows; else the change scope.</param>
       /// <returns>Bare re-published property rows, in id order.</returns>
@@ -7766,6 +7794,8 @@ begin
   FScopeChain      := TDictionary<string, Boolean>.Create;
   FScopeTypeUsers  := TDictionary<Int64 , Boolean>.Create;
   FScopeReshaped   := TDictionary<string, Boolean>.Create;
+  FScopeUnits      := TDictionary<string, Boolean>.Create;
+  FScopeIncludes   := TDictionary<string, Boolean>.Create;
   FScopeWhole      := False;
   FScopeWholeWhy   := '';
   FScopeMaxFiles   := -1;
@@ -9093,6 +9123,7 @@ begin
     Batch.Flush;
   end;
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
+  ExecWide(FConn, 'DELETE FROM ' + FIELD_REJECTS_TABLE + ' WHERE file_id = :f', [AToken.FileId]);
   if Length(AFacts.LoopFacts) > 0 then
   begin
     StartFor(EXT_INS_LOOP, 'loop_facts');
@@ -11556,6 +11587,8 @@ begin
   FScopeChain.Free;
   FScopeTypeUsers.Free;
   FScopeReshaped.Free;
+  FScopeUnits.Free;
+  FScopeIncludes.Free;
   FLateAncCache.Free;
   FAncestorScope.Free;
   FAncRows.Free;
@@ -12606,6 +12639,9 @@ begin
   FHasV169Alias       := -1;
   { 2.8: what each name is read for, probed by HasValueUses }
   TryExec(SCHEMA_DDL_VALUE_USES);
+  { 2.10: the rows of ds_field_accesses the resolver took out }
+  TryExec(StringReplace(SCHEMA_DDL_V156[V156_DDL_FIELD_ACCESSES], 'ds_field_accesses', FIELD_REJECTS_TABLE, []));
+  TryExec('CREATE INDEX IF NOT EXISTS idx_ds_field_rejects_sym ON ' + FIELD_REJECTS_TABLE + '(symbol_id)');
   FHasValueUses       := -1;
   { 1.69 EXT169-STORE (DFMOBJ-FIELD): dfm_objects.pas_symbol_id, probed by HasDfmPasSymbol. }
   for I:= Low(SCHEMA_DDL_V169_ALTER) to High(SCHEMA_DDL_V169_ALTER) do TryExec(SCHEMA_DDL_V169_ALTER[I]);
@@ -14586,7 +14622,7 @@ end;
   tests\autotest\run_v153_symid_fk_classes.ps1 parses this list and FAILS on a
   column that holds a symbol id and is not in it (spec A10). }
 const
-  SYMBOL_ID_COLUMN_CLASSES: array [0..49] of string = (
+  SYMBOL_ID_COLUMN_CLASSES: array [0..50] of string = (
     'attributes.symbol_id=E',                  { PutFileFacts, per file }
     'comment_facts.anchor_symbol_id=E',        { PutFileFacts, per file }
     'data_flows.symbol_id=E',                  { PutDataFlows; PersistGlobalArgWrites rebuilds its kinds whole }
@@ -14623,6 +14659,7 @@ const
     'init_deps.unit_symbol_id=D',              { RebuildInitDeps: whole rebuild }
     'symbol_extras.symbol_id=E',               { 1.56: PutExtFacts, per file (delete by file_id + insert) }
     'ds_field_accesses.symbol_id=E',           { 1.56: PutExtFacts, per file }
+    'ds_field_rejects.symbol_id=E',            { 2.10: PutExtFacts empties it per file; moved from ds_field_accesses }
     'loop_facts.symbol_id=E',                  { 1.56: PutExtFacts, per file }
     'call_literal_args.symbol_id=E',           { 1.56: PutExtFacts, per file }
     'string_exprs.symbol_id=E',                { 1.63: PutExtFacts, per file }
@@ -15036,6 +15073,50 @@ end;
   the facts, a containing-symbol probe) or at CommitFileTx, whichever is first:
   the string-literal pass asks FindContainingSymbol by POSITION and must not see
   a stale row. Idempotent; inside the file's savepoint. }
+{ A ref typed as a removed type keeps a ref_types row that names it and no id -- as a type
+  of another index looks. WidenDerivedScope re-derives these. }
+procedure TSQLiteSymbolStore.NoteRefsTypedAsIds;
+begin
+  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_typed(r INTEGER PRIMARY KEY)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_element_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_subscript_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+end;
+
+procedure TSQLiteSymbolStore.NoteRemovedDependents(AFileId: Int64);
+var
+  Q  : TFDQuery    ;
+  Ids: TList<Int64>;
+begin
+  Ids:= TList<Int64>.Create;
+  Q  := TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT id, name, kind FROM symbols WHERE file_id = :f';
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    var FId  : TField:= Q.Fields[0];
+    var FName: TField:= Q.Fields[1];
+    var FKind: TField:= Q.Fields[2];
+    while not Q.Eof do
+    begin
+      Ids.Add(FId.AsLargeInt);
+      var Lc: string:= LowerCase(FName.AsString);
+      if (Lc <> '') and not IsLocalScopedKind(FKind.AsString) then FScopeChain.AddOrSetValue(Lc, True);
+      if (Lc <> '') and IsTypeDeclaringKind(FKind.AsString) then FScopeReshaped.AddOrSetValue(Lc, True);
+      Q.Next;
+    end;
+    Q.Close;
+    if Ids.Count = 0 then Exit;
+    CollectTypeUsers(Ids);
+    FillSymIdSet(Ids); { CollectTypeUsers takes the typeless ones out }
+    NoteRefsTypedAsIds;
+  finally
+    Q.Free;
+    Ids.Free;
+  end;
+end;
+
 procedure TSQLiteSymbolStore.FinishSymbolClaims;
 var
   Claims: TSymbolClaimMap;
@@ -15103,12 +15184,7 @@ begin
   if Claims.FRemoved.Count > 0 then
   begin
     FillSymIdSet(Claims.FRemoved);
-    { A ref typed as a removed type keeps a ref_types row that names it and no id -- as a type
-      of another index looks. WidenDerivedScope re-derives these. }
-    FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_typed(r INTEGER PRIMARY KEY)');
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_element_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
-    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_subscript_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+    NoteRefsTypedAsIds;
     NoteGoneSymbolNames('id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('DELETE FROM symbols WHERE id IN (SELECT id FROM temp.dl_symid_ids)');
   end;
@@ -15271,6 +15347,46 @@ begin
                 'AND t.start_col = o.start_col');
 end;
 
+{ 2.10: a type name that one unit declares is taken for a type from anywhere (a unit list may be short), one that two units
+  declare is not. So a declaration that came or went decides what a name means in units that never saw it: the refs typed by
+  such a name go into temp.dl_scope_refs, and with them all refs of their routines, a member of such a value above all.
+  A widening like the two others, so `permissive` switches it off. }
+procedure TSQLiteSymbolStore.AddRefsOfTypeNames;
+
+  procedure Note(const AName: string);
+  begin
+    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_types(n) VALUES (?)', [AName], [ftWideString]);
+  end;
+
+begin
+  FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_types');
+  FConn.ExecSQL('CREATE TEMP TABLE dl_scope_types(n TEXT COLLATE NOCASE PRIMARY KEY)');
+  if RemovalsHatch <> 'permissive' then
+    for var N: string in FScopeTypesBefore.Keys do
+      if not FScopeTypesAfter.ContainsKey(N) then Note(N);
+  if AdditionsHatch <> 'permissive' then
+    for var N: string in FScopeTypesAfter.Keys do
+      if not FScopeTypesBefore.ContainsKey(N) then Note(N);
+  if CountOf('SELECT count(*) FROM temp.dl_scope_types') = 0 then Exit;
+  FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_scope_typed');
+  FConn.ExecSQL('CREATE TEMP TABLE dl_scope_typed AS SELECT ref_id AS r FROM ref_types WHERE type_symbol_id IN ' +
+    '(SELECT id FROM symbols WHERE name COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)) UNION ' +
+    'SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_types)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT r FROM temp.dl_scope_typed UNION SELECT id FROM refs WHERE enclosing_symbol_id IN ' +
+    '(SELECT o.enclosing_symbol_id FROM refs o WHERE o.id IN (SELECT r FROM temp.dl_scope_typed))');
+end;
+
+{ 2.10: whether a routine given as an argument is called or handed over depends on the parameter. A call that is bound to
+  nothing any more keeps no trace of the routine it had, so when a routine of its name came or went the arguments are read again. }
+procedure TSQLiteSymbolStore.AddArgumentsByCallName;
+begin
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT t.id FROM refs t WHERE t.kind = ''read'' AND t.enclosing_symbol_id IN ' +
+    '(SELECT o.enclosing_symbol_id FROM refs o WHERE o.name_text COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_names) ' +
+    'AND o.kind = ''call'' AND o.symbol_id IS NULL AND o.external_target IS NULL ' +
+    'AND NOT EXISTS (SELECT 1 FROM call_edges c WHERE c.ref_id = o.id)) ' +
+    'AND EXISTS (SELECT 1 FROM symbols s WHERE s.name = t.name_text COLLATE NOCASE AND s.kind IN (''function'', ''procedure'', ''method''))');
+end;
+
 { The one number a SELECT answers. }
 function TSQLiteSymbolStore.CountOf(const ASql: string): Int64;
 begin
@@ -15406,7 +15522,11 @@ begin
     Q.Close;
     if Ids.Count = 0 then Exit;
     FillDepRoutines(Ids);
-    AddDependentRefs;
+    { 2.10 R1: every ref of the routine, not only what AddDependentRefs names: the next step of a receiver chain and the
+      arguments of a call lean on the binding that moved as well. `permissive` keeps to what AddDependentRefs names. }
+    if AdditionsHatch = 'permissive' then AddDependentRefs
+    else FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_refs(r) SELECT id FROM refs ' +
+                       'WHERE enclosing_symbol_id IN (SELECT id FROM temp.dl_dep_routines)');
     FConn.ExecSQL('INSERT INTO temp.dl_scope_follow(r) SELECT r FROM temp.dl_scope_refs ' +
                   'WHERE r NOT IN (SELECT r FROM temp.dl_scope_done)');
   finally
@@ -15642,6 +15762,7 @@ begin
     if FQUpsertFile.RowsAffected = 0 then
     begin
       Inc(FScopeNewWrites);
+      if AdditionsHatch <> 'permissive' then NoteScopeUnit(NP);
       FQInsertFile.ParamByName('path'  ).AsWideString   := NP;
       FQInsertFile.ParamByName('mtime' ).AsLargeInt := AMtimeUnix;
       FQInsertFile.ParamByName('sha'   ).AsWideString   := ASha;
@@ -16581,6 +16702,44 @@ end; // procedure
   identifiers are case-insensitive, and refs.name_text stores whatever the source
   wrote. A binary comparison here would silently miss `TEdit` against `tedit` --
   the same defect the case-insensitive symbol lookup exists to prevent. }
+procedure TSQLiteSymbolStore.NoteScopeUnit(const APath: string);
+begin
+  if FScopeWhole then Exit;
+  var Name: string:= LowerCase(ChangeFileExt(ExtractFileName(APath), ''));
+  { a clause may leave out a namespace: System.Foo is used as Foo too }
+  while Name <> '' do
+  begin
+    FScopeUnits.AddOrSetValue(Name, True);
+    var Dot: Integer:= Pos('.', Name);
+    Name:= if Dot > 0 then Copy(Name, Dot + 1, MaxInt) else '';
+  end;
+end;
+
+procedure TSQLiteSymbolStore.AddDependentFiles;
+const
+  { an include can include another one: file_includes has a row for each of them, whatever its depth }
+  SQL_INCLUDES_OF_SCOPE = 'INSERT OR IGNORE INTO temp.dl_scope_files(f) SELECT h.id FROM file_includes fi ' +
+    'JOIN files h ON h.path = fi.inc_path COLLATE NOCASE WHERE fi.file_id IN (SELECT f FROM temp.dl_scope_files)';
+
+  procedure Fill(ANames: TDictionary<string, Boolean>);
+  begin
+    FConn.ExecSQL('DELETE FROM temp.dl_scope_dep');  // dl:ok sql-update-delete-without-where@0220 -- REVIEWED 2026-12-27 2.10 R1: this pass's scratch temp table
+    for var N: string in ANames.Keys do
+      FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_dep(n) VALUES (?)', [N], [ftWideString]);  // dl:ok query-in-loop@f403 -- REVIEWED 2026-12-27 2.10 R1: one row of a scratch temp table per name of this run
+  end;
+
+begin
+  if (FScopeUnits.Count = 0) and (FScopeIncludes.Count = 0) then Exit;
+  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_scope_dep(n TEXT COLLATE NOCASE PRIMARY KEY)');
+  Fill(FScopeUnits);
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_files(f) SELECT file_id FROM unit_uses ' +
+                'WHERE unit_name COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_dep)');
+  Fill(FScopeIncludes);
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_files(f) SELECT id FROM files ' +
+                'WHERE path COLLATE NOCASE IN (SELECT n FROM temp.dl_scope_dep)');
+  FConn.ExecSQL(SQL_INCLUDES_OF_SCOPE);
+end;
+
 function TSQLiteSymbolStore.MaterializeResolveScope: string;
 var
   QIns: TFDQuery;
@@ -16642,6 +16801,7 @@ begin
         filtered by scope -- whole-database work for a one-file scope. The set is the same: the
         pass inserts and deletes no refs row and never writes file_id or name_text, so the ids
         selected here are exactly the rows the predicate selects at every later use. }
+      if FScopeFollowRound = 0 then AddDependentFiles;
       FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_run_files');
       FConn.ExecSQL('CREATE TEMP TABLE dl_run_files (f INTEGER PRIMARY KEY)');
       FConn.ExecSQL('INSERT INTO temp.dl_run_files(f) SELECT f FROM temp.dl_scope_files');
@@ -16660,12 +16820,14 @@ begin
       var OfNames: Int64:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfFiles;
       var OfChain: Int64:= 0;
       var OfUsers: Int64:= 0;
-      if ((FSymIdFiles > 0) or FScopeAdopted) and (FScopeFollowRound = 0) and not TestScopeNoNames then
+      if ((FSymIdFiles > 0) or (FScopeRemovals > 0) or FScopeAdopted) and (FScopeFollowRound = 0) and not TestScopeNoNames then
       begin
         AddReceiverChainRefs;
         OfChain:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfNames - OfFiles;
         FillDepRoutines(FScopeTypeUsers.Keys);
         AddDependentRefs;
+        AddRefsOfTypeNames;
+        AddArgumentsByCallName;
         OfUsers:= CountOf('SELECT count(*) FROM temp.dl_scope_refs') - OfChain - OfNames - OfFiles;
       end;
       ScopeLine:= Format('calls      ... scope refs: %d in changed files, %d by name, %d by receiver text, %d by typed use in %d routine(s)',
@@ -16715,6 +16877,8 @@ begin
   FScopeChain        .Clear;
   FScopeTypeUsers    .Clear;
   FScopeReshaped     .Clear;
+  FScopeUnits        .Clear;
+  FScopeIncludes     .Clear;
   FScopeFollowRound  := 0;
   FConn.ExecSQL('DROP TABLE IF EXISTS temp.dl_symid_typed');
   FScopeWhole        := False;
@@ -16796,6 +16960,8 @@ begin
     FScopeChain      .Clear;
     FScopeTypeUsers  .Clear;
     FScopeReshaped   .Clear;
+    FScopeUnits      .Clear;
+    FScopeIncludes   .Clear;
     Exit;
   end;
   { 1.53.0 GH18: under symbol-id reuse (FClaims set by OpenFileTx) the names, the
@@ -16841,6 +17007,16 @@ begin
       if Claims <> nil then Claims.FIncBefore:= IncHere;
       if IncHere then FScopeIncludeTouched:= True;
     end;
+    { 2.10 R1: an include this file had is read by one host less when the file is gone or no longer names it }
+    Q.SQL.Text:= 'SELECT inc_path FROM file_includes WHERE file_id = :f';
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      FScopeIncludes.AddOrSetValue(Q.Fields[0].AsString, True);
+      Q.Next;
+    end;
+    Q.Close;
     { THE ONE MOMENT THE HERITAGE STILL EXISTS. A withdrawn type takes its
       symbols row -- and, by CASCADE, its type_ancestors rows -- with it, so by
       the time WidenScopeThroughRemovedTypes runs there is nothing left to ask
@@ -18352,7 +18528,9 @@ function TSQLiteSymbolStore.GetEnumValueSymbols: TArray<TEnumValueDecl>;
   resolver costs a GetSymbolById per candidate. The CASE collapses "parented by
   a unit" (and "parented by nothing", which a malformed index can produce) to 0,
   so OwnerTypeId > 0 means exactly "nested in a type" and the resolver needs no
-  second test.
+  second test. A list written at a FIELD, Mode: (moOne, moTwo), is no nested type:
+  its values stand beside the record or class (dcc32 37.0: moTwo compiles in another
+  unit, TRec.moTwo does not), or inside the routine that declares the record (2.10).
 
   No section filter and no visibility filter: R1/R2/R3 live in the resolver, so
   that the shadow arms and the candidate arm apply ONE visibility rule rather
@@ -18374,14 +18552,16 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text  := 'SELECT v.id, v.file_id, v.parent_id AS enum_id, v.name, ' +
                    '       v.qualified_name, v.section, v.start_line, v.end_line, ' +
-                   '       CASE WHEN o.kind IN (''class'',''record'',''interface'') ' +
+                   '       CASE WHEN o.kind IN (''class'',''record'',''interface'') AND e.kind <> ''field'' ' +
                    '            THEN o.id ELSE 0 END AS owner_type_id, ' +
-                   '       CASE WHEN o.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') ' +
-                   '            THEN o.id ELSE 0 END AS owner_routine_id, ' +
+                   '       CASE WHEN o.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN o.id ' +
+                   '            WHEN e.kind = ''field'' AND h.kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'') ' +
+                   '            THEN h.id ELSE 0 END AS owner_routine_id, ' +
                    '       CASE WHEN e.directives = ''scopedenums'' THEN 1 ELSE 0 END AS scoped ' +   { E14 }
                    'FROM symbols v ' +
                    'JOIN symbols e ON e.id = v.parent_id ' +
                    'LEFT JOIN symbols o ON o.id = e.parent_id ' +
+                   'LEFT JOIN symbols h ON h.id = o.parent_id ' +
                    'WHERE v.kind = ''enum_value''';
     Q.Open;
     { Bound ONCE after Open: this is the whole-index read, so a FieldByName per
@@ -18788,6 +18968,10 @@ begin
     begin
       Inc(FScopeRemovals); { a removal, not a write -- see FScopeRemovals }
       NoteScopeRemoval(AIds[I]);
+      if FScopeWhole or (RemovalsHatch = 'permissive') then Continue;
+      { 2.10 R1: a removed file is the claim map's "every symbol removed": its names and their users are dependents too }
+      NoteScopeUnit(GetFilePath(AIds[I]));  // dl:ok query-in-loop@6c49 -- REVIEWED 2026-12-27 2.10 R1: one path per removed file, before its delete
+      NoteRemovedDependents(AIds[I]);
     end;
   except
     on E: Exception do
@@ -18806,6 +18990,9 @@ begin
     begin
       DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }  // dl:ok query-in-loop@fb4b -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FTS5 literal-row clean-up per evicted file inside the single open transaction; the batch is the files being evicted and the FTS triggers need the rows still present per file
       NoteGoneSymbolNames('file_id = ' + IntToStr(LItem));  // dl:ok query-in-loop@0f72 -- REVIEWED 2026-12-20 FACTSPEED: one INSERT..SELECT per evicted file, beside its delete, before the cascade
+      { 2.10 R1: what schema_meta holds under the path of the file }
+      ExecWide(FConn, 'DELETE FROM schema_meta WHERE key IN (SELECT k.p || LOWER(f.path) FROM files f, (SELECT ? AS p UNION ALL SELECT ?) k ' +  // dl:ok query-in-loop@5aad -- REVIEWED 2026-12-27 2.10 R1: one DELETE per removed file beside its row
+                    'WHERE f.id = ?)', [FILE_INCLUDES_META_KEY, ANCESTOR_FILES_META_KEY, LItem]);
       ExecWide(FConn, 'DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }  // dl:ok query-in-loop@5cc0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one DELETE per evicted file inside the single open transaction, after its FTS clean-up on the line above; the cascade needs the FTS rows gone first, so the pair stays per file
     end;
     SettleSymbolNames;
@@ -23554,11 +23741,32 @@ begin
       Q.ParamByName('id' ).AsLargeInt:= ASymbolId;
       Q.ExecSQL;
       Result:= Q.RowsAffected > 0;
+      if Result then NotePropertyRetyped(ASymbolId);
     except  // dl:ok bare-except@79dc -- REVIEWED 2026-11-19 SLZ-MARK: probe or read on an old, absent or locked DB; the handler answers with the documented fallback, nothing is lost silently
       Result:= False; // best-effort memoization: a query must never fail on write error
     end;
   finally
     Q.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.ForgetPropertyType(ASymbolId: Int64): Boolean;
+begin
+  if FReadOnly or (ASymbolId <= 0) then Exit(False);
+  Result:= ExecWide(FConn, 'UPDATE symbols SET signature = '''' WHERE id = ? AND kind = ''property'' AND signature LIKE '': %''', [ASymbolId]) > 0;
+  if Result then NotePropertyRetyped(ASymbolId);
+end;
+
+procedure TSQLiteSymbolStore.NotePropertyRetyped(APropertyId: Int64);
+begin
+  if FScopeWhole or (FScopeFiles.Count + FScopeRemovals = 0) then Exit; { no scoped pass follows, or a first index }
+  FScopeChain.AddOrSetValue(LowerCase(GetSymbolById(APropertyId).Name), True);
+  var Ids: TList<Int64>:= TList<Int64>.Create;
+  try
+    Ids.Add(APropertyId);
+    CollectTypeUsers(Ids);
+  finally
+    Ids.Free;
   end;
 end;
 
@@ -23573,7 +23781,8 @@ begin
     Q.Connection:= FConn;
     // A bare row: no accessor, signature empty or a ': T' memo (the extractor
     // never writes a leading colon). Both texts are literals: no input in SQL.
-    if ASinceUnix <= 0 then
+    { 2.10 R1: when a type came, went or got another ancestor, any class below it can have another type for the property }
+    if (ASinceUnix <= 0) or (FScopeReshaped.Count > 0) or (FScopeRemovals > 0) then
       Q.SQL.Text:= 'SELECT s.* FROM symbols s WHERE s.kind = ''property'' ' +
         'AND COALESCE(s.prop_access, '''') = '''' ' +
         'AND (COALESCE(s.signature, '''') = '''' OR s.signature LIKE '': %'') ORDER BY s.id'
@@ -26405,6 +26614,9 @@ procedure TSQLiteSymbolStore.ResolveHelpers;
   never has heritage text (Delphi disallows record ancestors, and TryWalkHelper
   is the ONLY emitter that ever populates Heritage on a helper-shaped symbol),
   so is_helper is the load-bearing predicate here, not a redundant filter. }
+const
+  { what a helper can be for: a property or a variable of the name is no target }
+  HELPED_KINDS_SQL = '(''class'', ''interface'', ''record'', ''type'', ''enum'', ''classref'', ''form'')';
 type
   THelperRow = record Id, FileId: Int64; Kind, TName: string; end;
 var
@@ -26469,10 +26681,10 @@ begin
       Q.Next;
     end;
     Q.Close;
-    { 2. candidate type symbols (any kind) of those names only -- 2.1 FACTSPEED3: was every symbol of the index
+    { 2. candidate type symbols of those names only -- 2.1 FACTSPEED3: was every symbol of the index
       (2.3M rows on the library for a few hundred helpers). Only a UNIQUE candidate is ever taken (step 4), so the
       order within a name does not matter; NOCASE folds ASCII case exactly as the LowerCase key does. }
-    Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IS NOT NULL';
+    Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IN ' + HELPED_KINDS_SQL;
     for var Pair in NameToCands do
     begin
       Q.ParamByName('n').AsWideString:= Pair.Key;  // dl:ok field-by-name-in-loop@ebeb -- REVIEWED 2026-12-20 INT21: one lookup per helper target name (about 243 on the library) on the nocase index
@@ -27079,16 +27291,15 @@ end;
 procedure TSQLiteSymbolStore.ResolveLibraryReadRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string);
 const
-  { The candidates: a `read` no project stream bound, spelled like no declaration of this index
-    that a bare name can reach from ANY file -- a type, a unit-level value or routine, an enum
-    value: such a name is the project's, whatever declined it. A member, parameter or local of
-    the name counts only where the site can see it, which the resolver decides per site
-    (ORM3 declares a property APPLICATION on four classes; `Application` elsewhere is the VCL's).
+  { The candidates: a `read` no project stream bound. A name that is declared in this index where a bare
+    name can reach it from ANY file -- a type, a unit-level value or routine, an enum value -- is the
+    project's, whatever declined it, with one exception (2.10 R1): inside a class whose library ancestor has
+    a member of the name, that member is nearer. A member, parameter or local of the name counts only
+    where the site can see it. The resolver decides all of this per site (a property APPLICATION on four
+    classes of the project; `Application` elsewhere is the VCL's).
     1.69 E4W: an unbound `write` too -- the implicit-Self write of a library ancestor member
     (Tag := 2 in a TForm descendant); a write keeps only a VALUE target (see the loop). }
-  LIBREAD_UNIVERSE = 'refs.kind IN (''read'', ''write'') AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
-                     '(SELECT name FROM symbols WHERE name IS NOT NULL AND kind NOT IN (''property'', ''field'', ' +
-                     '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component''))';
+  LIBREAD_UNIVERSE = 'refs.kind IN (''read'', ''write'') AND refs.symbol_id IS NULL';
   { What this stream wrote on an earlier pass: no other writer puts a target on a `read` or a `write`
     (the resolve stream's kinds are calls and member accesses). }
   LIBREAD_WRITTEN  = 'refs.kind IN (''read'', ''write'') AND refs.external_target IS NOT NULL';
@@ -27725,6 +27936,12 @@ begin
 end;
 
 function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Integer;
+type
+  TRowKey = TPair<Int64, Integer>; { file, ordinal }
+const
+  KEPT = 'ds_field_accesses';
+var
+  Known: TDictionary<string, Boolean>;
 
   { The type that declares the library member the access is bound to; '' for a type above TField, which proves nothing. }
   function OwnerOf(const ATarget: string): string;
@@ -27733,50 +27950,98 @@ function TSQLiteSymbolStore.PruneFieldAccesses(AResolver: TCallResolver): Intege
     if MatchText(Result.Substring(Result.LastIndexOf('.') + 1), ['TObject', 'TPersistent', 'TComponent']) then Result:= '';
   end;
 
-begin
-  Result:= 0;
-  if not TableExists('ds_field_accesses') then Exit;
-  var Known: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
-  var Q  : TFDQuery:= TFDQuery.Create(nil);
-  var Del: TFDQuery:= TFDQuery.Create(nil);
-  try
-    Q.Connection  := FConn;
-    Del.Connection:= FConn;
-    Del.SQL.Text  := 'DELETE FROM ds_field_accesses WHERE file_id = :f AND ordinal = :o';
-    Q.SQL.Text    := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
-                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, '''') FROM ds_field_accesses a ' +
-                     'JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
+  { True when the row the query stands on is no access of a data field. A read through a component of the form stays only on
+    proof, `Edit1.Value` reads the same; any other row goes only on proof. }
+  function IsReject(AQ: TFDQuery): Boolean;
+  begin
+    var FileId: Int64  := AQ.Fields[0].AsLargeInt;
+    var TypeId: Int64  := AQ.Fields[2].AsLargeInt;
+    var Text  : string := AQ.Fields[3].AsString;
+    if (TypeId <= 0) and (Text = '') then Text:= OwnerOf(AQ.Fields[4].AsString);
+    if (TypeId <= 0) and (Text = '') then Text:= AQ.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
+    var Key    : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
+    var OnProof: Boolean:= AQ.Fields[6].AsInteger <> 0;
+    if OnProof then Key:= IntToStr(FileId) + '|' + Key;
+    if Known.TryGetValue(Key, Result) then Exit;
+    Result:= if OnProof then not AResolver.IsDataField(FileId, TypeId, Text) else AResolver.IsNoDataField(TypeId, Text);
+    Known.Add(Key, Result);
+  end;
+
+  { The rows of ATable that belong into the other one. Two refs may stand at the place of one access: one proof is enough,
+    whether it keeps the row or takes it out. }
+  function Misplaced(const ATable: string): TArray<TRowKey>;
+  begin
+    var Rejects: TDictionary<TRowKey, Boolean>:= TDictionary<TRowKey, Boolean>.Create;
+    var Q: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text  := 'SELECT a.file_id, a.ordinal, COALESCE(t.type_symbol_id, e.receiver_type_symbol_id, 0), ' +
+                     '  COALESCE(t.type_qname, ''''), COALESCE(r.external_target, ''''), COALESCE(r.receiver_type_text, ''''), ' +
+                     '  a.mode = ''' + DSFA_MODE_READ + ''' AND a.root_kind = ''' + DSFA_ROOT_OTHER + ''' AND a.with_ctx = '''' ' +
+                     'FROM ' + ATable + ' a LEFT JOIN refs r ON r.file_id = a.file_id AND r.start_line = a.line AND r.start_col = a.col ' +
                      'LEFT JOIN call_edges e ON e.ref_id = r.id LEFT JOIN ref_receivers v ON v.ref_id = r.id ' +
                      'LEFT JOIN ref_types t ON t.ref_id = v.receiver_ref_id WHERE a.shape = ''' + DSFA_SHAPE_ACCESSOR + '''';
-    Q.Open;
-    Q.FetchAll; // the rows are deleted below
-    var DelFile   : TFDParam:= Del.ParamByName('f');
-    var DelOrdinal: TFDParam:= Del.ParamByName('o');
-    while not Q.Eof do
-    begin
-      var TypeId: Int64  := Q.Fields[2].AsLargeInt;
-      var Text  : string := Q.Fields[3].AsString;
-      if (TypeId <= 0) and (Text = '') then Text:= OwnerOf(Q.Fields[4].AsString);
-      if (TypeId <= 0) and (Text = '') then Text:= Q.Fields[5].AsString; { may be a path, TQuery.SQL: no type of the name, no proof }
-      var Key   : string := if TypeId > 0 then IntToStr(TypeId) else LowerCase(Text);
-      var Other : Boolean;
-      if not Known.TryGetValue(Key, Other) then
+      Q.Open;
+      while not Q.Eof do
       begin
-        Other:= AResolver.IsNoDataField(TypeId, Text);
-        Known.Add(Key, Other);
+        var Row: TRowKey:= TRowKey.Create(Q.Fields[0].AsLargeInt, Q.Fields[1].AsInteger);
+        var Before: Boolean;
+        var IsOut: Boolean:= IsReject(Q);
+        if Rejects.TryGetValue(Row, Before) then IsOut:= if Q.Fields[6].AsInteger <> 0 then IsOut and Before else IsOut or Before;
+        Rejects.AddOrSetValue(Row, IsOut);
+        Q.Next;
       end;
-      if Other then
-      begin
-        DelFile.AsLargeInt  := Q.Fields[0].AsLargeInt;
-        DelOrdinal.AsInteger:= Q.Fields[1].AsInteger;
-        Del.ExecSQL;  // dl:ok query-in-loop@110e -- REVIEWED 2026-12-26 W33: a handful of rows is deleted, each decided by the resolver in memory
-        Inc(Result, Del.RowsAffected);
-      end;
-      Q.Next;
+      SetLength(Result, Rejects.Count);
+      var Count: Integer:= 0;
+      for var P: TPair<TRowKey, Boolean> in Rejects do
+        if P.Value = (ATable = KEPT) then
+        begin
+          Result[Count]:= P.Key;
+          Inc(Count);
+        end;
+      SetLength(Result, Count);
+    finally
+      Q.Free;
+      Rejects.Free;
     end;
+  end;
+
+  procedure MoveRows(const AFrom, ATo: string; const ARows: TArray<TRowKey>);
+  const
+    ONE_ROW = ' WHERE file_id = :f AND ordinal = :o';
+  begin
+    if Length(ARows) = 0 then Exit;
+    var Ins: TFDQuery:= TFDQuery.Create(nil);
+    var Del: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Ins.Connection:= FConn;
+      Del.Connection:= FConn;
+      Ins.SQL.Text  := 'INSERT OR REPLACE INTO ' + ATo + ' SELECT * FROM ' + AFrom + ONE_ROW;
+      Del.SQL.Text  := 'DELETE FROM ' + AFrom + ONE_ROW;
+      for var Statement: TFDQuery in [Ins, Del] do
+        for var Row: TRowKey in ARows do
+        begin
+          Statement.Params[0].AsLargeInt:= Row.Key;
+          Statement.Params[1].AsInteger := Row.Value;
+          Statement.ExecSQL;  // dl:ok query-in-loop@de2b -- REVIEWED 2026-12-27 2.10 R1: a prepared statement per row that moves, a few hundred at most
+        end;
+    finally
+      Ins.Free;
+      Del.Free;
+    end;
+  end;
+
+begin
+  Result:= 0;
+  if not (TableExists(KEPT) and TableExists(FIELD_REJECTS_TABLE)) then Exit;
+  Known:= TDictionary<string, Boolean>.Create;
+  try
+    var Rejected: TArray<TRowKey>:= Misplaced(KEPT);
+    var Regained: TArray<TRowKey>:= Misplaced(FIELD_REJECTS_TABLE);
+    MoveRows(KEPT, FIELD_REJECTS_TABLE, Rejected);
+    MoveRows(FIELD_REJECTS_TABLE, KEPT, Regained);
+    Result:= Length(Rejected);
   finally
-    Del.Free;
-    Q.Free;
     Known.Free;
   end;
 end;
@@ -27943,7 +28208,7 @@ end;
 
 procedure TSQLiteSymbolStore.WriteExternalStores(const AExtraStores: TArray<ISymbolStore>; AScoped: Boolean);
 const
-  KEY     = 'external_stores';
+  KEY     = EXTERNAL_STORES_META_KEY;
   PARTIAL = '"partial":true';
 begin
   if Length(AExtraStores) = 0 then
@@ -29162,7 +29427,7 @@ begin
       begin
         CollectPurityScope;
         FollowUp:= False;
-        if FSymIdFiles > 0 then
+        if (FSymIdFiles > 0) or (FScopeRemovals > 0) then
         begin
           CollectFollowUpRefs;
           FollowUp:= CountOf('SELECT count(*) FROM temp.dl_scope_follow') > 0;

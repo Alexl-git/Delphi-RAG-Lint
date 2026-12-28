@@ -1,4 +1,4 @@
-unit DRagLint.Doc.CoveredBy;  // dl:ok cycle-participant-unit -- HOVER300: split off Doc.SymbolFacts, which was in this cycle with the same code; it asks that unit for the capped list only
+unit DRagLint.Doc.CoveredBy;  // dl:ok cycle-participant-unit@5d9b -- HOVER300: split off Doc.SymbolFacts, which was in this cycle with the same code; it asks that unit for the capped list only
 
 /// <summary>The "Covered by:" fact of a routine: the tests that reach it.</summary>
 /// <remarks>Computed when a hover or a documentation block is built, never at index time: a test is indexed after or before the code it

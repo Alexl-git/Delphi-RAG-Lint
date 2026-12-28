@@ -20,8 +20,10 @@ type
 
   TCustomEdit = class(TWinControl)
   private
+    FOnChange: TNotifyEvent;
     FText: string;
   published
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
     property Text: string read FText write FText;
   end;
 

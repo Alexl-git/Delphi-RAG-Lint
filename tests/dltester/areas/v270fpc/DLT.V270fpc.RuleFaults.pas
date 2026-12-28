@@ -54,7 +54,7 @@ type
     [TestCase('checker', 'unused-local')]
     [TestCase('rule of a group', 'enum-raw-literal')]
     procedure CleanUnitExitsIncomplete(const pRule: string);
-    /// <summary>The summary line of lint-all counts the failed rule calls.</summary>
+    /// <summary>The summary lines of lint-all and lint name the failed rules and their files, also with no finding (2.10).</summary>
     [Test] procedure SummaryCountsFailures;
     /// <summary>These still end the run: no findings array, an exit code above 1.</summary>
     /// <param name="pClass">The exception class.</param>
@@ -201,7 +201,13 @@ end;
 procedure TDLV270RuleFaultsTest.SummaryCountsFailures;
 begin
   var Res: TDLProcResult:= Run('unused-local/EConvertError', ['lint-all', '--db', FDb, '--library-db', 'none']);
-  Assert.IsTrue((Res.StdOut + Res.StdErr).Contains('rule call(s) failed'), Res.StdOut + Res.StdErr);
+  Assert.Contains(Res.StdOut, 'incomplete: 1 rule(s) failed on 3 file(s): unused-local (App.dpr, uClean.pas, uFault.pas)');
+  { a group that runs together: every rule of it is lost and counted }
+  Res:= Run('unused-public-symbol', ['lint-all', '--db', FDb, '--library-db', 'none']);
+  Assert.Contains(Res.StdOut, 'incomplete: 3 rule(s) failed on ');
+  Assert.Contains(Res.StdOut, 'unused-public-symbol (');
+  Res:= Run('unused-local', ['lint', FFx.P('proj\uClean.pas'), '--rule', 'unused-local']);
+  Assert.Contains(Res.StdOut, '0 finding(s) -- incomplete: 1 rule(s) failed on 1 file(s): unused-local (uClean.pas)');
 end;
 
 procedure TDLV270RuleFaultsTest.FatalStaysFatal(const pClass: string; pExit: Integer);

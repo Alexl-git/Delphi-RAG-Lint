@@ -57,8 +57,9 @@ const
   CRLF = #13#10;
   FLAG_RX = '--[A-Za-z][A-Za-z0-9-]*';
   ALIAS_ROW_RX = '^\s{2}(-\S+)\s+also:\s+(.*)$';
-  EXPECTED_GLOBAL: array[0..10] of string = ('--config', '--db', '--dir', '--enable', '--in', '--no-create', '--platform', '--project',
-    '--rule', '--target-compiler', '--unit');
+  { 2.10: --rules-dir is read before the dispatch (UseRulesFolder), so that the data files of every command come from that folder }
+  EXPECTED_GLOBAL: array[0..11] of string = ('--config', '--db', '--dir', '--enable', '--in', '--no-create', '--platform', '--project',
+    '--rule', '--rules-dir', '--target-compiler', '--unit');
   // 1.70 INT-170: --verify-edits / --verify-strict are accepted by ParseArgs ONLY for rename and lint (MatchText(Result.Command,
   // ['rename', 'lint']) at the parse); the map does not model a parse-time verb guard, so it charges them to every verb that
   // shares the lint routine (lint-all, lint-project, check-ast), where the parser never sets them. Both are on lint's and

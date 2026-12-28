@@ -53,7 +53,8 @@ uses
   DRagLint.FieldRepo.FbTypes in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbTypes.pas',
   DRagLint.FieldRepo.Kinds in '..\..\..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
   DRagLint.FieldRepo.RegenDdl in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenDdl.pas',
-  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas';
+  DRagLint.Sql.FbConnString in '..\..\..\..\src\sql\DRagLint.Sql.FbConnString.pas',
+  DRagLint.Core.OutputEncoding in '..\..\..\..\src\core\DRagLint.Core.OutputEncoding.pas';
 
 const
   SOURCE_DDL =

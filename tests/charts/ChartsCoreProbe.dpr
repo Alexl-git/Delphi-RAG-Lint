@@ -243,7 +243,11 @@ uses
   DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
-  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas';
+  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Charts.BoxText in '..\..\src\charts\DRagLint.Charts.BoxText.pas',
+  DRagLint.Charts.FormData in '..\..\src\charts\DRagLint.Charts.FormData.pas',
+  DRagLint.Charts.LaneLayout in '..\..\src\charts\DRagLint.Charts.LaneLayout.pas';
 
 const
   EXIT_USAGE = 2;

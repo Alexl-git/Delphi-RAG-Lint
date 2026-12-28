@@ -678,10 +678,12 @@ begin
   if (ASrc.Toks.Count = 0) or (ASrc.Toks[0].Low = 'library') then Exit(False);
   if TRegEx.IsMatch(ASrc.Masked, '\b(?:AllocConsole|AttachConsole)\b', [roIgnoreCase]) then Exit(True);
   Result:= DprojConsoleTarget(ADproj, APlatform, AConfig);
+  var ConsoleMark: TRegEx:= TRegEx.Create('^\$APPTYPE\s+CONSOLE\b');
+  var GuiMark: TRegEx:= TRegEx.Create('^\$APPTYPE\s+GUI\b');
   for D in ASrc.Dirs do
-    if TRegEx.IsMatch(D.Text, '^\$APPTYPE\s+CONSOLE\b') then
+    if ConsoleMark.IsMatch(D.Text) then
       Result:= True
-    else if TRegEx.IsMatch(D.Text, '^\$APPTYPE\s+GUI\b') and (Length(ASrc.Enclosing(D.Pos)) = 0) then
+    else if GuiMark.IsMatch(D.Text) and (Length(ASrc.Enclosing(D.Pos)) = 0) then
       Result:= False;
 end;
 

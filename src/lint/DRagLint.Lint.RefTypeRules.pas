@@ -359,6 +359,7 @@ uses
   , System.RegularExpressions
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
+  , DRagLint.Diagnostics.LeakProof { TKnownClasses }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite
   , DRagLint.V220.TypeOnlyFacts { 2.2 LSPS4: DelphiLSP types for operands the index cannot type }
@@ -1766,6 +1767,15 @@ begin
   if Wants(UNSAFE_TYPECAST_RULE) then CheckUnsafeCast(ANode, Outer, Operand);
 end;
 
+{ True for a TComponent descendant; without a library the ancestors end at TForm or TWinControl, which are known components. }
+function IsComponentType(const AType: TTypeFacts): Boolean;
+begin
+  Result:= AType.HasAncestor(CLASS_COMPONENT);
+  if not Result then
+    for var Name: string in AType.Closure do
+      if TKnownClasses.IsComponent(Name) then Exit(True);
+end;
+
 procedure TRefTypeScan.CheckWith(const ANode: TTSNode);
 var
   Fact: TRefFact;
@@ -1789,7 +1799,7 @@ begin
     var Cls: TTypeFacts:= WrittenType(Callee.ChildByField(FIELD_LHS));
     if not Cls.IsClass then Continue;
     if Cls.HasAncestor(CLASS_THREAD) then Continue; { may free itself (FreeOnTerminate) }
-    if Cls.HasAncestor(CLASS_COMPONENT) and (not Args.IsNull) and (Args.NamedChildCount > 0)
+    if IsComponentType(Cls) and (not Args.IsNull) and (Args.NamedChildCount > 0)
        and not SameText(Text(Args.NamedChild(0)).Trim, NIL_WORD) then Continue; { an owner takes it }
     if TRegEx.IsMatch(Text(Body), FREE_WORDS_RX, [roIgnoreCase]) then Continue;
     if CountsReferences(Cls) and TRegEx.IsMatch(Text(Body), INTERFACE_CAST_RX) then Continue;  // dl:ok regex-created-in-loop@cca4 -- REVIEWED 2026-12-25 INT28: one short pattern on a few names of one routine or unit; TRegEx keeps the pattern beside its use

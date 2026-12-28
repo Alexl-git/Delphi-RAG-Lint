@@ -64,6 +64,7 @@ uses
   DRagLint.FieldRepo.GridModel in '..\..\src\sql\DRagLint.FieldRepo.GridModel.pas',
   DRagLint.FieldRepo.SchemaHookMicronite in '..\..\src\sql\DRagLint.FieldRepo.SchemaHookMicronite.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas',
   DRagLint.Lint.MarkerHash in '..\..\src\lint\DRagLint.Lint.MarkerHash.pas',
   DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
@@ -220,7 +221,8 @@ uses
   DRagLint.Storage.SQLite in '..\..\src\storage\DRagLint.Storage.SQLite.pas',
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
-  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas';
 
 const
   T_SMALL = 7;

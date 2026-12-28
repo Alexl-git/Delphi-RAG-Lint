@@ -52,7 +52,11 @@ bound guess) and a confidence. `--with-docs <dir|file|glob>` adds `.md` / `.txt`
 the units and symbols they name (an exact qualified name is certain, the only match of a name is inferred, an ambiguous
 name is counted and never guessed).
 
-**html** -- one self-contained page with the graph and a CSS-only toggle; nothing is loaded from the network.
+**dot** draws at most 60 units and 180 arrows, the ones with the most references, and says in the drawing how many it left out;
+`--node-limit N` sets another number, `--node-limit 0` draws all. The same holds for `--render`.
+
+**html** -- one self-contained page: a table of the units, a table of the links (heaviest first, 1000 rows each) and a field
+that keeps only the rows with a given text. Every link is in the data block of the page. Nothing is loaded from the network.
 
 **graphify** -- `--level unit|symbol`, `--root <dir>`, `--members`, `--with-report`. One `graph.json` in the node-link
 form graphify and other AI clients read: units, classes and routines with `imports`, `inherits`, `contains`, `method`,

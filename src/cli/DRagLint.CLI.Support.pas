@@ -271,6 +271,7 @@ function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<st
 /// file (--config; else lint.config of the project settings; else beside --project; else the nearest one above
 /// the file / the --db; else above the project the --db was indexed from; LAST the CWD), applies the named --profile,
 /// and composes --disable/--enable from the command line.</summary>
+/// <exception cref="EUnknownProfile">The profile that --profile, the project setting lint.profile or the config's "profile" key names does not exist.</exception>
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
 
 /// <summary>The files the document verbs leave out.</summary>
@@ -575,11 +576,17 @@ function ReconcileSuggestedFix(const AOwn: TOwnRoots; const AItem: TReconcileIte
 /// A library resolver that cannot be opened is not a lint failure: nil (nothing excluded).</remarks>
 function UnitNotInDprLibraryRoots(const AProjectFile: string): TArray<string>;
 
+/// <summary>The file of the built-in house-style profiles this run reads.</summary>
+/// <param name="AArgs">The run; --rules-dir names another rules folder.</param>
+/// <returns>house-profiles.json in the rules folder; the file need not exist.</returns>
+function HouseProfilesPath(const AArgs: TArgs): string;
+
 implementation
 
 uses
   DRagLint.CLI.RenewHint
   , DRagLint.Core.JsonFile { JsonDocText }
+  , DRagLint.Core.RuleFiles { RuleDataFile }
   , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: merging readers drop library rows of a file a project index holds as a conditional copy }
   , System.Classes
@@ -953,6 +960,11 @@ begin
   ACfg.SetDisabled(Dis);
 end;
 
+function HouseProfilesPath(const AArgs: TArgs): string;
+begin
+  Result:= RuleDataFile(HOUSE_PROFILES_FILE, AArgs.RulesDir);
+end;
+
 function LoadLintConfig(const AArgs: TArgs): TLintConfig;
 var
   Path: string;
@@ -972,7 +984,8 @@ begin
   try
   if (Path = '') and (ProjSettings <> nil) and (ProjSettings.AsString('lint.config') <> '') then Path:= TPath.Combine(SetAnchor, ProjSettings.AsString('lint.config'));
   Profile:= AArgs.Profile;
-  if (Profile = '') and (ProjSettings <> nil) then Profile:= ProjSettings.AsString('lint.profile');
+  if (Profile = '') and (ProjSettings <> nil) then Profile:= Trim(ProjSettings.AsString('lint.profile'));
+  var ProfileSource: string:= if AArgs.Profile <> '' then '--profile' else 'the setting lint.profile';
 
   { DISCOVER THE CONFIG BESIDE THE PROJECT, not only in the CWD.
     Before this, `lint-all --project C:\Projects\YADF\YADF.dproj` ignored
@@ -1073,13 +1086,20 @@ begin
   if (Path = '') and TFile.Exists('drag-lint-lint.json') then Path:= 'drag-lint-lint.json';
   NoteNoLintConfig(Path, AArgs.ProjectPath, AnchorDb);
   Result:= TLintConfig.Load(Path, Profile);
+  { 2.10 LEGACY300: the config's own "profile" key, below --profile and the project setting lint.profile }
+  if (Profile = '') and (Result.ActiveProfile <> '') then
+  begin
+    Profile:= Result.ActiveProfile;
+    ProfileSource:= '"profile" in ' + Path;
+    Result:= TLintConfig.Load(Path, Profile);
+  end;
   if IsComplianceProfile(Profile) and not Result.UserProfileFound then
     ApplyComplianceProfile(Result, Profile, AArgs.RulesDir)
   else if (Profile <> '') and not Result.UserProfileFound then
     { 2.3 HOUSEPROF23: a built-in house-style profile (dl-house, ...) from rules\house-profiles.json; a config
       profile of the same name wins, as for the compliance profiles }
-    Result.ApplyHouseProfile(TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir
-      else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
+    if not Result.ApplyHouseProfile(HouseProfilesPath(AArgs), Profile) then
+      raise EUnknownProfile.Create(Result.UnknownProfileText(Profile, ProfileSource, HouseProfilesPath(AArgs)));
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   { --fix-rule names its rule as --enable does: a rule that is off by default would have no finding to fix. A disabled one stays silent. }

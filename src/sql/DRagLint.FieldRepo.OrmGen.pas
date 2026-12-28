@@ -1924,6 +1924,8 @@ uses
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog,
+  DRagLint.Charts.Diff,
+  DRagLint.Refactor.TextEdit,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
   Winapi.Windows,
@@ -7175,8 +7177,44 @@ end;
 
 { plan / apply }
 
+{ update-orm plans a unit with CRLF ends, like the generated text: a unit with LF or mixed ends gets the same result }
+function OrmTextToPlan(const pText: string): string;
+begin
+  Result:= AdjustLineBreaks(pText, tlbsCRLF);
+end;
+
+{ each old line of the unit ends as before, a new one as the unit usually does (2.10; the regions had CRLF in any unit) }
+function OrmWithOwnLineEnds(const pOld, pPlanned: string): string;
+
+  function Items(pLines: TStrings): TArray<TDiffItem>;
+  begin
+    SetLength(Result, pLines.Count);
+    for var I: Integer:= 0 to pLines.Count - 1 do
+      Result[I]:= TDiffItem.Make('', pLines[I]);
+  end;
+
+begin
+  if OrmTextToPlan(pOld) = pOld then
+    Exit(pPlanned);
+  { KeepLineBreaks looks for a line from the last hit on; with many rewritten regions one far hit costs all lines before it }
+  var Old: TStringList:= TStringList.Create;
+  var Planned: TStringList:= TStringList.Create;
+  try
+    SplitKeepingLineBreaks(pOld, Old);
+    Planned.Text:= pPlanned;
+    for var Edit: TDiffEdit in MyersDiff(Items(Old), Items(Planned)) do
+      if Edit.Op = doEqual then
+        Planned.Objects[Edit.NewIndex]:= Old.Objects[Edit.OldIndex];
+    Result:= JoinKeepingLineBreaks(Planned, pOld);
+  finally
+    Planned.Free;
+    Old.Free;
+  end;
+end;
+
 function ChangeOf(const pFileName, pOldText, pNewText: string; pExists: Boolean): TOrmFileChange;
 begin
+  Result:= Default(TOrmFileChange); { FormKept: only the caller that updates an old form knows it }
   Result.FileName:= pFileName;
   Result.OldText:= pOldText;
   Result.NewText:= pNewText;
@@ -7353,6 +7391,7 @@ var
 
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
+    Before : string; { the text of the file; OldL is the same with CRLF ends }
     OldL   : string;
     NewL   : string;
     Id     : string;
@@ -7366,7 +7405,8 @@ var
       pSkipped.Add(pFile + ': file does not exist');
       Exit;
     end;
-    OldL:= ReadUnitText(pFile);
+    Before:= ReadUnitText(pFile);
+    OldL:= OrmTextToPlan(Before);
     SetFiles:= SetFiles + [pFile];
     AllFiles:= AllFiles + [pFile];
     Gen.Form:= OrmKeptForm(ClassText, OldL, pForm);
@@ -7406,7 +7446,7 @@ var
         pSkipped.Add(pFile + ': ' + Lost);
         Exit;
       end;
-      Change:= ChangeOf(pFile, OldL, NewL, True);
+      Change:= ChangeOf(pFile, Before, OrmWithOwnLineEnds(Before, NewL), True);
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
       Change.FormChanges:= Gen.FormChanges;
@@ -7475,7 +7515,7 @@ var
       pSkipped.Add(FileName + ': REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
       Exit;
     end;
-    Change:= ChangeOf(FileName, Old, Gen.UpdateRegions(Old, AllTables[0], False, Count), True);
+    Change:= ChangeOf(FileName, Old, OrmWithOwnLineEnds(Old, Gen.UpdateRegions(OrmTextToPlan(Old), AllTables[0], False, Count)), True);
     Change.UsesChanges:= Gen.UsesChanges;
     Change.FormChanges:= Gen.FormChanges;
     for var Note: string in Gen.StreamNotes do

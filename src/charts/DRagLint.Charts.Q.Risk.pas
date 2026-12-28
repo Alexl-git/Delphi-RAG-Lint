@@ -79,6 +79,7 @@ end;
 /// CoverageImported, CoverageSource, ClickTargets, Expected, AllClickable.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var Report:= LoadMetrics(pArgs.GuardedDb, DefaultMetricsOptions);
   var Cov: TCoverageData;
   var CovDb:= pArgs.Command.Get('CoverageDb'); { v210 N21: the test project's index holds the sidecars when --coverage-db names it }
@@ -125,7 +126,9 @@ begin
     var TestText:= LastTestResultText(CovDb);
     if TestText <> '' then
       Heading:= Heading + '; ' + TestText;
-    if (not Imported) or (TestText <> '') then
+    if Length(All) > Shown then
+      Heading:= Heading + Format('; %d more routine(s) not drawn (--cap %d), all are in risk.csv', [Length(All) - Shown, Cap]);
+    if (not Imported) or (TestText <> '') or (Length(All) > Shown) then
       Sb.AppendLine('  label="' + Heading + '"; labelloc=t;');
     Sb.AppendLine('  rankdir=TB; bgcolor="transparent"; nodesep=0.1; ranksep=0.15;');
     Sb.AppendLine('  node [shape=box, style="rounded,filled", fontname="Consolas", fontsize=12];');
@@ -173,6 +176,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(RISK_ID, Emit);
+  RegisterChartQuestion(RISK_ID, Emit, DEFAULT_CAP);
 
 end.

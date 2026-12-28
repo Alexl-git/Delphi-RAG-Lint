@@ -46,6 +46,7 @@ type
     [TestCase('TU-INHERITED-NESTED', 'TU-INHERITED-NESTED,TNest,uTuUse.TBase2.TNest')]
     [TestCase('NEG-AMBIGUOUS', 'NEG-AMBIGUOUS,TClash,uTuLib2.TClash')]
     [TestCase('NEG-QUALIFIED', 'NEG-QUALIFIED,TShared,uTuLib.TShared')]
+    [TestCase('NEG-LOCAL-TYPE', 'NEG-LOCAL-TYPE,TLoc,uTuUse.P.TLoc')] { 2.10: the routine's own type, never the class TLoc of the unit }
     procedure TypeUseBinds(const pMarker, pName, pWant: string);
     /// <summary>The type use at a marker stays unbound.</summary>
     /// <param name="pMarker">Fixture marker.</param>
@@ -53,7 +54,6 @@ type
     [Test]
     [TestCase('NEG-GENERIC', 'NEG-GENERIC,T')]
     [TestCase('NEG-IMPL-SECTION', 'NEG-IMPL-SECTION,TImplOnly')]
-    [TestCase('NEG-LOCAL-TYPE', 'NEG-LOCAL-TYPE,TLoc')]
     procedure TypeUseStaysUnbound(const pMarker, pName: string);
     /// <summary>The calls stage `type-uses:` line is present exactly once.</summary>
     [Test] procedure TypeUsesLogLinePresent;

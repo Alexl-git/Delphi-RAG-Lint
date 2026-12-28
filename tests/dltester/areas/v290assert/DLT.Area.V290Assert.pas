@@ -9,6 +9,7 @@ implementation
 uses
   DLT.V290Assert.Window,
   DLT.V290Assert.Nesting,
-  DLT.V290Assert.Growth;
+  DLT.V290Assert.Growth,
+  DLT.V290Assert.Parents;
 
 end.

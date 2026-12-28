@@ -233,6 +233,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LintConfigTargetCompiler(const AFile: string): string; static;
+      /// <summary>What is wrong with the profile name the editor's config of AFile asks for.</summary>
+      /// <param name="AFile">A source file.</param>
+      /// <returns>TLintConfig.ProfileProblem of the config BuildDiagnostics lints with; '' when the name exists, none is given or the config cannot be read.</returns>
+      class function ProfileProblem(const AFile: string): string; static;
       /// <summary>Builds the rule gate of target compiler pTarget from the rule catalog.</summary>
       /// <param name="pTarget">A CompilerVersion.</param>
       /// <returns>The gate; at DEFAULT_TARGET_COMPILER an inactive gate with Target
@@ -274,6 +278,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function DiagnosticsFromLintJson(const AJson: string): TJSONArray;
+      /// <summary>The diagnostic at the top of a file whose full check did not answer (2.10).</summary>
+      /// <returns>A new object; the caller owns it. Its code is DRagLint.Core.Notices.NOTICE_FULL_CHECK_MISSING.</returns>
+      class function FullCheckMissing: TJSONObject; static;
       /// <summary>Code actions for diagnostics on AFile in the given range. Returns
       /// a JSON array of CodeAction objects with edits to insert reviewed-markers.</summary>
       /// <param name="AFile">Path to the source file.</param>
@@ -1216,6 +1223,21 @@ begin
   Result:= BuildDiagnostics(ALinter, AFile, AStore, Default(TTargetRuleGate));
 end;
 
+{ The config BuildDiagnostics lints AFile with. }
+function EditorConfig(const AFile: string): TLintConfig;
+begin
+  Result:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
+end;
+
+class function TLspCompletion.ProfileProblem(const AFile: string): string;
+begin
+  try
+    Result:= EditorConfig(AFile).ProfileProblem;
+  except
+    on E: ELintConfigError do Result:= ''; { the lint of the file reports a malformed config itself }
+  end;
+end;
+
 class function TLspCompletion.LintConfigTargetCompiler(const AFile: string): string;
 begin
   Result:= TLintConfig.Load(DiscoverLintConfig(AFile), '').TargetCompiler;
@@ -1320,7 +1342,7 @@ begin
   { v0.77: honor an up-tree lint config so the IDE can disable noisy rules /
     override severities, matching the CLI. Empty path -> no-op default (keep all). }
   { 2.4 HOUSEPROFB24: the project setting lint.profile (a config or a built-in house-style profile) applies on the IDE path as --profile does in the CLI }
-  Cfg:= TLintConfig.LoadForIde(DiscoverLintConfig(AFile), TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), AFile);
+  Cfg:= EditorConfig(AFile);
 
   // --- Lint findings ---
   if Assigned(ALinter) then
@@ -1367,7 +1389,7 @@ begin
         if KeepRule(IndexRule.Id) then IndexIds:= IndexIds + [IndexRule.Id];
       if Length(IndexIds) > 0 then Findings:= Findings + TRuleGuard.Call(['index rules'], AFile, function: TArray<TLintFinding>
         begin
-          var IndexRun: TIndexRuleRun:= TIndexRuleRun.Create(AStore.DbPath, INDEX_RULES_LSP_MS);
+          var IndexRun: TIndexRuleRun:= TIndexRuleRun.Create(AStore.DbPath, INDEX_RULES_LSP_MS, {pWallTime=}True);
           try
             Result:= IndexRun.Findings(function(ARuleId: string): Boolean begin Result:= MatchText(ARuleId, IndexIds); end, ExpandFileName(AFile));
           finally
@@ -1589,6 +1611,16 @@ begin
   end; // if
 end; // function
 
+class function TLspCompletion.FullCheckMissing: TJSONObject;
+begin
+  var Rows: TJSONArray:= DiagnosticsFromLintJson('[{"rule":"' + NOTICE_FULL_CHECK_MISSING + '","severity":"info","message":' +
+    '"Incomplete: the full check of this file did not answer, so only the findings of the quick check are shown. Save again, or run drag-lint lint on the file."}]');
+  try
+    Result:= Rows.Remove(0) as TJSONObject;
+  finally
+    Rows.Free;
+  end;
+end;
 class function TLspCompletion.DiagnosticsFromLintJson(const AJson: string): TJSONArray;
 var
   Root    : TJSONValue;

@@ -105,6 +105,7 @@ implementation
 uses
   Winapi.Windows
   , System.SysUtils
+  , System.Types
   , System.Classes
   , System.IniFiles
   , Vcl.Controls
@@ -117,6 +118,7 @@ uses
   , Vcl.Menus
   , DesignIntf  { TEditState / TEditAction }
   , ToolsAPI
+  , DragLint.Plugin.ChartPlace
   , DragLint.Plugin.ChartView
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.LspClient
@@ -135,6 +137,8 @@ type
     procedure FontPlaces(const pPlan: string; const pIds: TArray<string>);
     procedure RealignForms(pSender: TObject);
     procedure CodeMapClick(const pEvent: TChartEvent);
+  protected
+    procedure Resize; override;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -172,6 +176,9 @@ const
 var
   GChartDockable: INTACustomDockableForm = nil;
   GChartForm: TCustomForm = nil;
+  GChartPlaced: Boolean = False;  { the form has the size it opens with; only from then on its size is the user's }
+  GChartRestored: Boolean = False;  { the desktop layout of the IDE placed the form }
+  GChartBounds: TRect;
   GChartRegistered: Boolean = False;
   GChartWatch: TChartFormWatch = nil;
   GChartFrame: TDragLintChartFrame = nil;  // dl:ok global-form-variable@764f -- a weak pointer to the IDE-owned frame, set and cleared by the frame itself
@@ -224,7 +231,33 @@ end;
 destructor TDragLintChartFrame.Destroy;
 begin
   if GChartFrame = Self then GChartFrame:= nil;
+  SaveChartBounds(CHART_PLACE_KEY, GChartBounds);
+  GChartPlaced:= False;
   inherited Destroy;  { frees FView, which ends the viewer }
+end;
+
+{ Is the chart form a window of its own: not docked, not maximized, not minimized? }
+function ChartFloats: Boolean;
+begin
+  Result:= (GChartForm <> nil) and (GChartForm.HostDockSite = nil) and (GChartForm.Parent = nil) and (GChartForm.WindowState = wsNormal);
+end;
+
+procedure TDragLintChartFrame.Resize;
+begin
+  inherited Resize;
+  if GChartPlaced and ChartFloats then GChartBounds:= GChartForm.BoundsRect;
+end;
+
+{ The first showing of the form: a place inside the monitor of the IDE, unless the form is docked or the IDE placed it. }
+procedure PlaceChartForm;
+begin
+  if GChartPlaced then Exit;
+  if ChartFloats and not GChartRestored then
+  begin
+    GChartBounds:= ChartWindowBounds(LoadChartBounds(CHART_PLACE_KEY), Screen.MonitorFromWindow(Application.MainFormHandle).WorkareaRect);
+    GChartForm.BoundsRect:= GChartBounds;
+  end;
+  GChartPlaced:= True;
 end;
 
 procedure TDragLintChartFrame.ShowBundle(const pBundle, pTitle: string; pMode: TChartTabMode; const pInFile: string);
@@ -329,6 +362,7 @@ end;
 
 procedure TDragLintChartDockable.LoadWindowState(ADesktop: TCustomIniFile; const ASection: string);
 begin
+  GChartRestored:= True;
 end;
 
 function TDragLintChartDockable.GetEditState: TEditState;
@@ -395,6 +429,7 @@ begin
   if GChartForm <> nil then
   begin
     if GChartForm.WindowState = wsMinimized then GChartForm.WindowState:= wsNormal;
+    PlaceChartForm;
     GChartForm.Show;
   end;
   if GChartFrame = nil then

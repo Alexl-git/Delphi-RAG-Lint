@@ -48,6 +48,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.RuleFiles, { RuleDataFile }
   System.SysUtils
 , System.IOUtils
 , System.JSON
@@ -205,7 +206,7 @@ var
   Path, Line, Lead: string;
 begin
   Result:= nil;
-  Path:= TPath.Combine(EffectiveRulesDir(pRulesDir), 'rule-examples.jsonl');
+  Path:= RuleDataFile('rule-examples.jsonl', pRulesDir);
   if not TFile.Exists(Path) then Exit;
   Lead:= '{"id":"' + pId + '",';
   for Line in TSourceFile.ReadAllLines(Path) do

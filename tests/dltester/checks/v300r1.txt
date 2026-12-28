@@ -1,5 +1,29 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+@TDLTV300r1EditsTest.V300r1EditsCheck
+	.edits-library-1
+	.edits-library-2
+	.edits-library-3
+	.edits-library-4
+	.edits-library-5
+	.edits-library-6
+	.edits-library-7
+	.edits-library-8
+	.edits-library-differs
+	.edits-library-scoped
+	.edits-plain-1
+	.edits-plain-2
+	.edits-plain-3
+	.edits-plain-4
+	.edits-plain-5
+	.edits-plain-6
+	.edits-plain-7
+	.edits-plain-8
+	.edits-plain-differs
+	.edits-plain-scoped
+	.twice-away
+	.twice-back
+	.twice-renamed
 @TDLTV300r1NamesTest.V300r1NamesCheck
 	.alias-beside
 	.alias-call
@@ -10,18 +34,52 @@
 	.both-short
 	.case-field
 	.case-parameter
+	.field-count
+	.field-read
+	.field-write
+	.helped-alias
+	.helped-member
+	.helped-private
+	.helped-scoped
+	.helped-target
 	.helper-chain
 	.helper-integer
+	.helper-of-builtin
 	.helper-record
 	.helper-self
 	.helper-string
+	.inline-enum
+	.inline-private
+	.inline-set
+	.libmember-call
+	.libmember-enum
+	.libmember-other-call
+	.libmember-other-read
+	.libmember-read
+	.libmember-write
 	.line-function
 	.line-getter
 	.line-many
 	.line-setter
 	.line-shared-first
 	.line-shared-second
+	.maker-effect
+	.reach-unused-unit
+	.reach-used-unit
+	.redeclared-type
+	.routine-field-array
+	.routine-field-pointer
+	.routine-field-record
+	.routine-outside-field
+	.routine-outside-type
+	.routine-type-array
+	.routine-type-cast
+	.routine-type-handler
+	.routine-type-handler-2
+	.routine-type-pointer
+	.routine-type-record
 	.same-name-leak
+	.unknown-unit
 	.utf-16
 	.utf-8
 	.utf-8-bom

@@ -81,6 +81,8 @@ type
     /// chosen by the arm that produced the row. Line survives as the CLI's
     /// `caller_line`. 0 when unknown.</remarks>
     CallSiteLine: Integer;
+    /// <summary>1-based column of the site on CallSiteLine; 0 when unknown. Filled for resolved rows only.</summary>
+    CallSiteCol : Integer;
     /// <summary>Id of the symbol whose body contains this reference; 0 at unit
     /// level. Filled by NameCallersForName, and on the rows of a resolved or an interface caller.</summary>
     /// <remarks>The scoping key for a PARAMETER or LOCAL, which cannot be
@@ -653,6 +655,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ModesOf(const ARC: TResolvedCaller): TArray<string>;
+    /// <summary>As ModesOf, and an argument the compiler intrinsics and the RTL take by reference counts as a write:
+    /// `SetLength(FItems, 3)`, `FreeAndNil(FList)`, `Include(FFlags, x)`.</summary>
+    /// <param name="ARow">One resolved caller row with Mode, FullPath, CallSiteLine, CallSiteCol and EnclosingSymbolId.</param>
+    /// <returns>As ModesOf; ['write'] for such an argument.</returns>
+    function ChangeModesOf(const ARow: TQueryCallerRow): TArray<string>;
   end;
 
 /// <summary>An IUseDirections over one store: a new one, or inside a use-directions run
@@ -921,6 +928,7 @@ begin
   Result.FilePath    := ARC.Location      ;  { file name only, by contract }
   Result.FullPath    := ARC.FullPath      ;  { ...and the openable one beside it }
   Result.CallSiteLine:= ARC.CallSiteLine  ;
+  Result.CallSiteCol := ARC.CallSiteCol   ;
   Result.Confidence  := ARC.Confidence    ;
   Result.Resolution  := ResolutionOfConfidence(ARC.Confidence);
   Result.Mode        := ARC.Mode          ;
@@ -1831,6 +1839,8 @@ type
     /// <param name="AName">The bare name the site mentions.</param>
     /// <returns>True when the index holds a write-through ref of that name at the same token.</returns>
     function IsWriteThrough(const ARC: TResolvedCaller; const AName: string): Boolean;
+    /// <summary>Is the site a whole argument that an intrinsic or RTL routine changes (`SetLength(FItems, 3)`)?</summary>
+    function IsIntrinsicWrite(const ARC: TResolvedCaller): Boolean;
   end;
 
 { One site as a dictionary key. }
@@ -1955,13 +1965,48 @@ begin
   FUse.Add(Key, Result);
 end;
 
-function TArgClassifier.AccessOf(const ARC: TResolvedCaller): string;
 const
   { compiler intrinsics and RTL routines with var / out parameters, 'name:parameters'; * = all }
   BY_REFERENCE: TArray<string> = ['setlength:0', 'fillchar:0', 'freeandnil:0', 'new:0', 'dispose:0', 'delete:0', 'insert:1', 'str:1', 'val:12',
     'move:1', 'initialize:0', 'finalize:0', 'getmem:0', 'reallocmem:0', 'read:*', 'readln:*', 'setstring:0', 'uniquestring:0', 'decodedate:123',
     'decodetime:1234', 'decodedatetime:1234567', 'blockread:1', 'assignfile:0', 'assign:0', 'trystrtoint:1', 'trystrtofloat:1', 'supports:2',
     'interlockedincrement:0', 'interlockeddecrement:0', 'interlockedexchange:0', 'atomicincrement:0', 'atomicdecrement:0', 'atomicexchange:0'];
+  { the intrinsics that change a set in place; kept apart: AccessOf answers 'var?' for them }
+  BY_REFERENCE_SET: TArray<string> = ['include:0', 'exclude:0'];
+
+{ Is argument AIdx of ACallee one of AKnown ('name:parameters')? AListed = the name is there at all. }
+function TakenByReference(const AKnown: TArray<string>; const ACallee: string; AIdx: Integer; out AListed: Boolean): Boolean;
+begin
+  AListed:= False;
+  Result:= False;
+  for var Known: string in AKnown do
+  begin
+    var Parts: TArray<string>:= Known.Split([':']);
+    if not SameText(Parts[0], ACallee) then Continue;
+    AListed:= True;
+    Exit((Parts[1] = '*') or Parts[1].Contains(AIdx.ToString));
+  end;
+end;
+
+{ A site that is a whole argument the RTL changes. A call with a receiver (`List.Delete(FIndex)`) is a method of the
+  same name, unless the receiver is the unit. }
+function TArgClassifier.IsIntrinsicWrite(const ARC: TResolvedCaller): Boolean;
+var
+  Callee: string;
+  CL, CC, Idx: Integer;
+  Listed: Boolean;
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(ARC.FullPath);
+  if (Length(Lines) = 0) or not LocateArgument(Lines, ARC.CallSiteLine, ARC.CallSiteCol, Callee, CL, CC, Idx) then Exit;
+  if not TakenByReference(BY_REFERENCE + BY_REFERENCE_SET, Callee, Idx, Listed) then Exit;
+  var Before: string:= TrimRight(Copy(Lines[CL - 1], 1, CC - 1));
+  if Before.EndsWith('.') and not (EndsText('System.', Before) or EndsText('SysUtils.', Before)) then Exit;
+  Result:= TargetOf(ARC, Callee, CL, CC).Id = 0; { a routine of the project with that name: Classify saw its parameter }
+end;
+
+function TArgClassifier.AccessOf(const ARC: TResolvedCaller): string;
+const
   { routines and casts that take every argument by value or const }
   BY_VALUE: TArray<string> = ['inttostr', 'inttohex', 'floattostr', 'floattostrf', 'formatfloat', 'currtostr', 'currtostrf', 'datetostr', 'timetostr',
     'datetimetostr', 'formatdatetime', 'strtoint', 'strtointdef', 'strtofloat', 'strtocurr', 'strtodate', 'strtotime', 'strtodatetime', 'booltostr',
@@ -1973,6 +2018,7 @@ const
 var
   Callee: string;
   CL, CC, Idx: Integer;
+  Listed: Boolean;
 begin
   Result:= ACCESS_MAYBE_BY_REFERENCE;
   if Classify(ARC) <> auNone then Exit(REF_ACCESS_VAR);
@@ -1980,11 +2026,8 @@ begin
   if (Length(Lines) = 0) or not LocateArgument(Lines, ARC.CallSiteLine, ARC.CallSiteCol, Callee, CL, CC, Idx) then Exit;
   if TargetOf(ARC, Callee, CL, CC).Id > 0 then Exit('read'); { Classify saw its parameter: by value or const }
   if MatchText(Callee, BY_VALUE) then Exit('read');
-  for var Known: string in BY_REFERENCE do
-  begin
-    var Parts: TArray<string>:= Known.Split([':']);
-    if SameText(Parts[0], Callee) then Exit(if (Parts[1] = '*') or Parts[1].Contains(Idx.ToString) then REF_ACCESS_VAR else 'read');
-  end;
+  if TakenByReference(BY_REFERENCE, Callee, Idx, Listed) then Result:= REF_ACCESS_VAR
+  else if Listed then Result:= 'read';
 end;
 
 function TArgClassifier.IsWriteThrough(const ARC: TResolvedCaller; const AName: string): Boolean;
@@ -2194,6 +2237,7 @@ type
     constructor Create(const AStore: ISymbolStore);
     destructor Destroy; override;
     function ModesOf(const ARC: TResolvedCaller): TArray<string>;
+    function ChangeModesOf(const ARow: TQueryCallerRow): TArray<string>;
   end;
 
 constructor TUseDirections.Create(const AStore: ISymbolStore);
@@ -2212,6 +2256,18 @@ function TUseDirections.ModesOf(const ARC: TResolvedCaller): TArray<string>;
 begin
   var Use: TArgUse:= if SameText(ARC.Mode, 'read') then FArgs.Classify(ARC) else auNone;
   Result:= ModesForUse(Use, ARC.Mode);
+end;
+
+function TUseDirections.ChangeModesOf(const ARow: TQueryCallerRow): TArray<string>;
+begin
+  var Site: TResolvedCaller:= Default(TResolvedCaller);
+  Site.Mode             := ARow.Mode;
+  Site.FullPath         := ARow.FullPath;
+  Site.CallSiteLine     := ARow.CallSiteLine;
+  Site.CallSiteCol      := ARow.CallSiteCol;
+  Site.EnclosingSymbolId:= ARow.EnclosingSymbolId;
+  Result:= ModesOf(Site);
+  if (Length(Result) = 1) and SameText(Result[0], 'read') and FArgs.IsIntrinsicWrite(Site) then Result:= ['write'];
 end;
 
 { The open use-directions run: its thread (0 = none) and one classifier per store. The store is

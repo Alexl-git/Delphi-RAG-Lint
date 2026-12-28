@@ -1,7 +1,7 @@
 # Smoke: interprocedural object-leak via the store. Indexing callers+helpers
 # lets check-ast see that UseButDontFree does NOT own `o` (leak at line 12),
 # while TakeAndFree frees it (clean at line 19). Validates the store harness.
-# The object is handed to another routine, so since 2.9 the leak is an unproved one: maybe-object-leak.
-maybe-object-leak callers.pas:12
+# Since 2.10 the leak is proved: the called routine is in the index and does not keep or free the object.
+object-leak callers.pas:12
 !maybe-object-leak callers.pas:19
 !object-leak callers.pas:19

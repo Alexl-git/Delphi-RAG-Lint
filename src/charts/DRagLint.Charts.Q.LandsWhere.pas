@@ -88,8 +88,8 @@ const
   ORM_CLASS_RX = '^(Tmc|Imc)(.+)$';
   DATASERVICE_RX = '^TDataService_(.+)_SERVER$';
   SELECTION_RX = '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+$';
-  { Measured 2026-09-23 against the live Firebird DB, VALIDATION ONLY (P16). }
-  SCHEMA_NOTE = '5 live tables are not in the scripts (2026-09-23)';
+  { true of every project: the live database is never read }
+  SCHEMA_NOTE = 'a table that no script creates is not known here';
   NOT_ORM = 'not an ORM object property (class is not Tmc<T>) and not a DFM-bound field';
   FIELD_NAME_PROP = 'FieldName';
   { a selection of more than <Form>.<Control> is a full qualified name }
@@ -511,7 +511,7 @@ begin
           Break;
         end;
       raise EChartsQuestion.CreateFmt('lands-where: no table named %s in the SQL index%s -- the name was derived from ' +
-        '%s by the Tmc<T> / Imc<T> naming convention. %s.', [Tn0, Declared, FSelSym.PName, SCHEMA_NOTE]);
+        '%s by the Tmc<T> / Imc<T> naming convention; %s.', [Tn0, Declared, FSelSym.PName, SCHEMA_NOTE]);
     end;
     Exit;
   end;
@@ -1425,6 +1425,7 @@ end;
 
 function TLandsWhereChart.Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   CheckRoles;
   SelectField(pArgs.Target);
   { ---- 2. index-wide numbers, measured on this run (R10: never quoted) ---- }
@@ -1471,7 +1472,7 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
   { New-DiagramArtifact refuses before the PS emitter is reached, SQL index first }
   if pArgs.SqlDbPath = '' then
-    raise EChartsQuestion.Create('lands-where needs -SqlDbPath: the SQL-script index clone (charts\scratch\db\SQL-drag-lint-sql.sqlite)');
+    raise EChartsQuestion.Create('lands-where needs -SqlDbPath: the index of the .SQL scripts');
   if pArgs.ServerDbPath = '' then
     raise EChartsQuestion.Create('lands-where needs -ServerDbPath: the SERVER clone (the index of the server program); ' +
       '-DbPath is the CLIENT clone');

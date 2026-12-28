@@ -1597,7 +1597,7 @@ end;
 { TFoo<T>.TBar.Create -> TFoo.TBar.Create }
 function WithoutGenerics(const AName: string): string;
 begin
-  Result:= TRegEx.Replace(AName, '<[^<>]*>', '');
+  Result:= if AName.Contains('<') then TRegEx.Replace(AName, '<[^<>]*>', '') else AName;
 end;
 
 function IsInterfaceName(const AName: string): Boolean;

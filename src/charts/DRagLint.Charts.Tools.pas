@@ -38,6 +38,9 @@ type
   /// </remarks>
   EChartsTool = class(Exception);
 
+  /// <summary>The tool is nowhere, and nobody named a place for it: the caller may go on without it.</summary>
+  EChartsToolAbsent = class(EChartsTool);
+
   /// <summary>One candidate of a tool walk (an element of the PS $Steps array).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -405,7 +408,7 @@ begin
   end;
   for var K:= 0 to Length(Looked) - 1 do
     Looked[K]:= Format('%d) %s', [K + 1, Looked[K]]);
-  raise EChartsTool.CreateFmt('%s not found. Looked, in order: %s. %s', [pWhat, string.Join('; ', Looked), pHint]);
+  raise EChartsToolAbsent.CreateFmt('%s not found. Looked, in order: %s. %s', [pWhat, string.Join('; ', Looked), pHint]);
 end;
 
 function DotOnPath: string;

@@ -53,6 +53,7 @@ begin
     var Shared: string:= Fx.P('repo\shared');
     TDirectory.CreateDirectory(TPath.Combine(App, '_D-RAG'));
     S8WriteAscii(TPath.Combine(App, 'App.dpr'), AppDprFull);
+    S8WriteAscii(TPath.Combine(App, 'App.dproj'), '<Project/>');  { a project with only a .dpr skips what lies outside its folder (2.10, area v300legacy) }
     S8WriteAscii(TPath.Combine(App, 'U1.pas'), U1Pas);
     S8WriteAscii(TPath.Combine(Shared, 'U2.pas'), U2Pas);
     var Db: string:= TT4fDb.Guard(TPath.Combine(App, '_D-RAG\App.sqlite'));
