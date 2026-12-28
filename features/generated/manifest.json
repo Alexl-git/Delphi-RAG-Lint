@@ -27286,10 +27286,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "c56ba86846db9fe2e4d22015c383f822e03731a1b885197e6deee12f25a8025d"
+        "build": "2.11.0",
+        "surfaceHash": "c43ff1f4bd35fce0993a47a8f140c0cb915e20c68b6a557c8bb0826cb86ee5c3"
       }
     },
     {
@@ -28019,10 +28019,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-23",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.4.0",
-        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
+        "build": "2.11.0",
+        "surfaceHash": "781a6a1dedaa1b824088077daf465b9c29fc3f2055fe1e4457a893b71dc9aecc"
       }
     },
     {
@@ -31571,10 +31571,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "3b3db65aa324dfd14c3ba0028d6844795ccaf590f0ac405013e8b89aaa2cf075"
+        "build": "2.11.0",
+        "surfaceHash": "4b553058bee41391ed43984e5616b48d86aee736651e1193104c37a59ddc0292"
       }
     },
     {
@@ -32297,7 +32297,7 @@
       "status": "shipped",
       "since": "1.33.0-alpha",
       "summary": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output",
-      "intro": "cycles --fix makes the edits a --plan playbook describes: a dry run that builds and stages the result, or --apply with .BCK backups, a build of the edited project, rollback on a compile error or a build timeout (no time limit by default; `--build-timeout <s>`; progress shown; Cancel stands down, rolls back, exit 1 cancelled -- rolled back; kill after 90 s) and a re-indexed verify. It moves shared types into a leaf unit, inverts a call through a pointer, or extracts an interface. A cycle it cannot cut is refused with one line per reason, never half-written. --rsvars names the Studio build environment.",
+      "intro": "cycles --fix makes the edits a --plan playbook describes: a dry run that builds and stages the result, or --apply with .BCK backups, a build of the result, rollback on a compile error or a build timeout (no time limit by default; `--build-timeout <s>`; progress shown; Cancel stands down, rolls back, exit 1 cancelled -- rolled back; kill after 90 s) and a re-indexed verify. It moves shared types into a leaf unit, inverts a call through a pointer, or extracts an interface. A cycle it cannot cut is refused with one line per reason, never half-written. --rsvars names the Studio build environment.",
       "help": {
         "what": "`drag-lint cycles --fix --project <X.dproj> --db <db>` makes the mechanical edits of the `--plan` playbook for ONE circular uses group: a dry run stages the result in a shadow tree, builds the untouched project as a baseline and prints a verdict (exit 0 mechanical, 1 refused). With `--apply` it writes the edits under .BCK backups, builds, reindexes and checks the new cycles output against the prediction, and rolls back on a compile error or build timeout.",
         "when": "Use it when the circular-uses report names a group the planner can cut, and you want the change made and verified by the compiler rather than by hand. Start with the dry run; the menu item `Fix Circular Uses Mechanically (dry run)...` and the tool window button do the same from the IDE.",
@@ -32469,10 +32469,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "4e99b24979cc16f7a6eb41b75443b8a5edce557150536e8bf33efd15e7e86839"
+        "build": "2.11.0",
+        "surfaceHash": "5e694cc93f1e084afe5dc7a3119a07b7f0af307508a30f3c4953e2b13f22bc8e"
       }
     },
     {
@@ -32614,10 +32614,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "8514be6b4b85c64c95cdd1cde8ae4f51a1064042b5cc6e954716c7fcb42d45a8"
+        "build": "2.11.0",
+        "surfaceHash": "8ee666d0ee7e46bec0d3655c8334a4bb0eb6138e4ae17ee31a31b06fe1f45372"
       }
     },
     {

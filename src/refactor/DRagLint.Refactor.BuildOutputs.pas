@@ -71,7 +71,7 @@ const
 
 var
   /// <summary>--build-in-project: a check build is the project's own build, with its folders and events. Set once by the command line.</summary>
-  GBuildInProject: Boolean = False;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-28 CYCLES312: a switch of the process, as GRsVars and GBuildTimeoutMs of the gate
+  GBuildInProject: Boolean = False;  // dl:ok mutable-global-variable@df82 -- REVIEWED 2026-12-28 CYCLES312: a switch of the process, as GRsVars and GBuildTimeoutMs of the gate
 
 /// <summary>The text of a project that writes the output properties of another one to a file.</summary>
 /// <param name="pProject">The .dproj to read, full path.</param>
@@ -85,17 +85,6 @@ function ProbeText(const pProject, pOutFile: string): string;
 /// <param name="pOutFile">The file; it need not exist (WasRead = False).</param>
 /// <returns>The outputs.</returns>
 function ReadOutputs(const pProject, pProbeDir, pOutFile: string): TProjectOutputs;
-
-/// <summary>The build steps of a project file that write and belong to its build.</summary>
-/// <param name="pText">The text of a .dproj or of a file it imports.</param>
-/// <returns>`the build step "X" (Exec)` for each target with a task that writes and that Build runs: it hooks into another target, has the name
-/// of a step of the build, or is named by another step.</returns>
-function WritingSteps(const pText: string): TArray<string>;
-
-/// <summary>Do compiler switches name an output folder (-E, -LE, -LN, -N0 and its family)?</summary>
-/// <param name="pSwitches">The value of DCC_AdditionalSwitches.</param>
-/// <returns>The first such switch; '' when there is none. -NS (namespaces) and -NV are no folders.</returns>
-function OutputSwitch(const pSwitches: string): string;
 
 /// <summary>Why a project cannot be built by msbuild: it has no .dproj.</summary>
 /// <param name="pProject">A .dproj, .dpr, .dpk, .dof or .bdsproj.</param>
@@ -148,7 +137,7 @@ begin
   for var Name in Names do
   begin
     Xml:= Xml + Format('<WriteLinesToFile File="%s" Lines="[%s]" Overwrite="%s"/>'#13#10 +
-      '<WriteLinesToFile File="%0:s" Lines="$(%1:s)" Condition="''$(%1:s)''!=''''"/>'#13#10, [Attribute(pOutFile), Name, Overwrite]);  // dl:ok concat-in-loop -- nine short pieces
+      '<WriteLinesToFile File="%0:s" Lines="$(%1:s)" Condition="''$(%1:s)''!=''''"/>'#13#10, [Attribute(pOutFile), Name, Overwrite]);  // dl:ok concat-in-loop@37ba -- nine short pieces
     Overwrite:= 'false';
   end;
   Result:= Xml + '</Target>'#13#10'</Project>'#13#10;
@@ -161,6 +150,7 @@ begin
     else ExtractFileName(pProject) + ' has no .dproj beside it, and the check build needs one: open the project in RAD Studio once, it writes the file';
 end;
 
+{ The first compiler switch that names an output folder (-E, -LE, -LN, -N0 and its family), '' when there is none. -NS and -NV are no folders. }
 function OutputSwitch(const pSwitches: string): string;
 begin
   { -E<dir>, -LE<dir>, -LN<dir>, -N<dir>, -N0<dir>, -NU/-NO/-NB/-NH/-NX<dir>; a switch can stand in quotes }
@@ -168,19 +158,24 @@ begin
   Result:= if Hit.Success then Trim(Hit.Value) else '';
 end;
 
+{ `the build step "X" (Exec)` for each target with a task that writes and that Build runs: it hooks into another target, has the name of a step
+  of the build, or is named by another step. }
 function WritingSteps(const pText: string): TArray<string>;
 begin
   Result:= nil;
+  var TaskRx:= TRegEx.Create('<(Exec|Copy|Move|Delete|RemoveDir|Touch|WriteLinesToFile|MSBuild)\b', [roIgnoreCase]);
+  var NameRx:= TRegEx.Create('\bName\s*=\s*["'']([^"'']*)', [roIgnoreCase]);
+  var HookRx:= TRegEx.Create('\b(Before|After)Targets\s*=', [roIgnoreCase]);
   var Text:= TRegEx.Replace(pText, '<!--.*?-->', '', [roSingleLine]);
   for var Step in TRegEx.Matches(Text, '<Target\b([^>]*[^>/])>(.*?)</Target>', [roSingleLine, roIgnoreCase]) do
   begin
     var Head:= Step.Groups[1].Value;
-    var Task:= TRegEx.Match(Step.Groups[2].Value, '<(Exec|Copy|Move|Delete|RemoveDir|Touch|WriteLinesToFile|MSBuild)\b', [roIgnoreCase]);
+    var Task:= TaskRx.Match(Step.Groups[2].Value);
     if not Task.Success then Continue;
-    var NameHit:= TRegEx.Match(Head, '\bName\s*=\s*["'']([^"'']*)', [roIgnoreCase]);
+    var NameHit:= NameRx.Match(Head);
     if not NameHit.Success then Continue;
     var Name:= NameHit.Groups[1].Value;
-    var Runs:= TRegEx.IsMatch(Head, '\b(Before|After)Targets\s*=', [roIgnoreCase]) or MatchText(Name, BUILD_STEPS) or
+    var Runs:= HookRx.IsMatch(Head) or MatchText(Name, BUILD_STEPS) or
       (TRegEx.Matches(Text, '(?<![\w.])' + TRegEx.Escape(Name) + '(?![\w.])', [roIgnoreCase]).Count > 1);
     if Runs then Result:= Result + [Format('the build step "%s" (%s)', [Name, Task.Groups[1].Value])];
   end;
@@ -221,7 +216,8 @@ begin
       else if Trim(Line) <> '' then
       begin
         var Old: string;
-        Values.AddOrSetValue(Name, if Values.TryGetValue(Name, Old) then Old + ';' + Trim(Line) else Trim(Line));
+        if Values.TryGetValue(Name, Old) then Old:= Old + ';';
+        Values.AddOrSetValue(Name, Old + Trim(Line));
       end;
     Result.ExeDir  := Value(P_EXE);
     Result.DcuDir  := Value(P_DCU);

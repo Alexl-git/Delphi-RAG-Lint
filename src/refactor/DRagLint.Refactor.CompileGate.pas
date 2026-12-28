@@ -1086,11 +1086,11 @@ begin
     Format('cd /d "%s"', [ExcludeTrailingPathDelimiter(ExtractFilePath(pProject))]),
     Format('msbuild %s > "%s" 2>&1', [pSwitches, pLog]),
     { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
-    Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [pLog])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
+    Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [pLog])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@415c -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
 end;
 
 var
-  GOutputs: TDictionary<string, TProjectOutputs>;  // dl:ok mutable-global-variable -- what msbuild said about each project of this run, so that it is asked once
+  GOutputs: TDictionary<string, TProjectOutputs>;  // what msbuild said about each project of this run, so that it is asked once
 
 { What the project says about its output: asked from msbuild once per project, platform and content of the project file. }
 function OutputsOf(const pProject, pPlatform, pLogDir: string): TProjectOutputs;

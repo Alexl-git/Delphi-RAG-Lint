@@ -4383,7 +4383,7 @@ function TCyclePlanner.LeavesHiddenUse(const pItem: TMoveItem; out pWhy: string)
 
 begin
   Result:= False;
-  if not (pItem.Sym.Kind in [skClass, skRecord]) or not (pItem.Kind in [mvDecl, mvWithBodies]) then Exit;
+  if (pItem.Sym.Kind not in [skClass, skRecord]) or (pItem.Kind not in [mvDecl, mvWithBodies]) then Exit;
   var F:= GetFile(pItem.Sym.FileId);
   for var M in FStore.FindAllChildSymbols(pItem.Sym.Id) do
   begin
@@ -4729,7 +4729,7 @@ end;
 function TCyclePlanner.ForwardLine(const pItem: TMoveItem): Integer;
 begin
   Result:= 0;
-  if not (pItem.Sym.Kind in [skClass, skInterface]) or (pItem.Kind = mvBase) then Exit;
+  if (pItem.Sym.Kind not in [skClass, skInterface]) or (pItem.Kind = mvBase) then Exit;
   var F:= GetFile(pItem.Sym.FileId);
   for var S in F.Syms do
     if (S.Kind = pItem.Sym.Kind) and SameText(S.Name, pItem.Sym.Name) and (S.StartLine < pItem.Decl.First) and
@@ -6465,10 +6465,10 @@ begin
     for var I:= 1 to pLine - 1 do
     begin
       if not pLines[I - 1].Contains('$') then Continue;
-      for var M in TNameRegEx.Matches(pLines[I - 1], '\{\$([^}]*)\}|\(\*\$(.*?)\*\)') do
+      for var M in TNameRegEx.Matches(pLines[I - 1], '(?:\{|\(\*)\$(.*?)(?:\}|\*\))') do
       begin
-        var Text:= Trim(M.Value.Substring(if M.Value.StartsWith('{') then 2 else 3).TrimRight(['}', ')', '*']));
-        if TNameRegEx.IsMatch(Text, '^IF', [roIgnoreCase]) then Outer.Push(Result)
+        var Text:= Trim(M.Groups[1].Value);
+        if TNameRegEx.IsMatch(Text, '^IF(?!END)', [roIgnoreCase]) then Outer.Push(Result)
         else if TNameRegEx.IsMatch(Text, '^(ENDIF|IFEND)', [roIgnoreCase]) then
         begin
           if Outer.Count > 0 then Result:= Outer.Pop;

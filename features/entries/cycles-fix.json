@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.33.0-alpha",
   "summary": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output",
-  "intro": "cycles --fix makes the edits a --plan playbook describes: a dry run that builds and stages the result, or --apply with .BCK backups, a build of the edited project, rollback on a compile error or a build timeout (no time limit by default; `--build-timeout <s>`; progress shown; Cancel stands down, rolls back, exit 1 cancelled -- rolled back; kill after 90 s) and a re-indexed verify. It moves shared types into a leaf unit, inverts a call through a pointer, or extracts an interface. A cycle it cannot cut is refused with one line per reason, never half-written. --rsvars names the Studio build environment.",
+  "intro": "cycles --fix makes the edits a --plan playbook describes: a dry run that builds and stages the result, or --apply with .BCK backups, a build of the result, rollback on a compile error or a build timeout (no time limit by default; `--build-timeout <s>`; progress shown; Cancel stands down, rolls back, exit 1 cancelled -- rolled back; kill after 90 s) and a re-indexed verify. It moves shared types into a leaf unit, inverts a call through a pointer, or extracts an interface. A cycle it cannot cut is refused with one line per reason, never half-written. --rsvars names the Studio build environment.",
   "help": {
     "what": "`drag-lint cycles --fix --project <X.dproj> --db <db>` makes the mechanical edits of the `--plan` playbook for ONE circular uses group: a dry run stages the result in a shadow tree, builds the untouched project as a baseline and prints a verdict (exit 0 mechanical, 1 refused). With `--apply` it writes the edits under .BCK backups, builds, reindexes and checks the new cycles output against the prediction, and rolls back on a compile error or build timeout.",
     "when": "Use it when the circular-uses report names a group the planner can cut, and you want the change made and verified by the compiler rather than by hand. Start with the dry run; the menu item `Fix Circular Uses Mechanically (dry run)...` and the tool window button do the same from the IDE.",
@@ -183,9 +183,9 @@
     "build": "1.33.0-alpha"
   },
   "verified": {
-    "date": "2026-12-26",
+    "date": "2026-12-28",
     "by": "ENGINE",
-    "build": "2.8.0",
-    "surfaceHash": "4e99b24979cc16f7a6eb41b75443b8a5edce557150536e8bf33efd15e7e86839"
+    "build": "2.11.0",
+    "surfaceHash": "5e694cc93f1e084afe5dc7a3119a07b7f0af307508a30f3c4953e2b13f22bc8e"
   }
 }

@@ -28,7 +28,8 @@ type
     [Setup] procedure Setup;
     /// <summary>Removes it.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>A program: the leaf unit has `IFixture = interface;` before its user and `{$SCOPEDENUMS ON}` before the enumerations.</summary>
+    /// <summary>A program: the leaf unit has `IFixture = interface;` before its user and `{$SCOPEDENUMS ON}` before the enumerations; a switch inside
+    /// a closed `{$IF} .. {$IFEND}` does not count.</summary>
     [Test] procedure Program_ForwardAndSwitches;
     /// <summary>A package with its units in a folder: the package file and the project file list the leaf unit with that folder.</summary>
     [Test] procedure Package_ListsTheUnit;
@@ -77,7 +78,7 @@ begin
     'function Weigh(const pFixture: IFixture; pLevel: TLevel; pOutcome: TOutcome): Integer;', 'begin', '  Result:= Ord(pLevel) + Ord(pOutcome);',
     '  if pFixture <> nil then Inc(Result, pFixture.First.Number);', 'end;', '', 'function Depth: Integer;', 'begin',
     '  Result:= Weigh(nil, TLevel.Error, TOutcome.Error);', 'end;', '', 'end.']);
-  WriteLines(pFolder + 'LfB.pas', ['unit LfB;', '', 'interface', '', 'type', '{$SCOPEDENUMS ON}', '  TLevel = (Info, Error);', '',
+  WriteLines(pFolder + 'LfB.pas', ['unit LfB;', '', 'interface', '', '{$SCOPEDENUMS ON}', '{$IF CompilerVersion < 20}', '{$SCOPEDENUMS OFF}', '{$IFEND}', '', 'type', '  TLevel = (Info, Error);', '',
     '  TOutcome = (Pass, Error);', '{$SCOPEDENUMS OFF}', '', '  IFixture = interface;', '', '  ITest = interface', '    function Fixture: IFixture;',
     '    function Number: Integer;', '  end;', '', '  IFixture = interface', '    function First: ITest;', '  end;', '', 'procedure Go;', '',
     'implementation', '', 'uses', '  LfA;', '', 'procedure Go;', 'begin', '  if Depth = 0 then Halt(1);', 'end;', '', 'end.']);
