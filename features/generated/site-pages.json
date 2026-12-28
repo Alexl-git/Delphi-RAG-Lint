@@ -620,7 +620,7 @@
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "2e1eee68e37d070d4d406196abcd499b023f1a04226b437634f7feecd1445b61",
+    "hash": "8d3379b1ebd8174fd27b88cd04d5dea8d798968718e00dddc230e4c77587d01a",
     "version": "2.11.0"
   },
   "features/form-colours.md": {
@@ -632,7 +632,7 @@
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "c094f2cb79e44976256e3c39dd9737ca0def5f93815d0482c55d2379fb82abfa",
+    "hash": "e37b832a8bdb0af7abb65797c9e11e3c1e7427f9d59db3caa7286e60da9e2add",
     "version": "2.11.0"
   },
   "features/format-whole-project-with-yadf.md": {
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "da8699d6559e421a1fce5bfedbf3f811ab79d6722becab285607b5977734693f",
+    "hash": "dd18000cf0f4fe560f8ae602cd2c5512f4bad2d954f39940264a24c3510a3840",
     "version": "2.11.0"
   },
   "features/v300-visual-colours.md": {
@@ -1952,7 +1952,7 @@
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "d56ee82f15c5bccbdef57f352fb7a4273547dff1ac8b6d463145c9fbf1af96d1",
+    "hash": "44a6ca020548f4f06c3aebd7acca5072f1ad1a222497a714a0fad188aaf27a14",
     "version": "2.11.0"
   },
   "features/v300-visual-ideas.md": {
@@ -1960,11 +1960,11 @@
     "version": "2.10.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "20e191cf435dc3e29da8ab5aa2cd070b4ec83d48eca121f6bcb55d687fed1876",
+    "hash": "97806953038aef4d9415629f4060709d484f89761f3d7e2b054d39a4710d9d2d",
     "version": "2.11.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "857b6bfcfd683dee5ecce7a28e4c58941ef0a407f69e4673fb86d0a20a2e0645",
+    "hash": "8a84cc65b333c26ee6641f2439d15304c7c1533da31ad5edd2da446cb8e998ea",
     "version": "2.11.0"
   },
   "features/v311-class-contract-rules.md": {
