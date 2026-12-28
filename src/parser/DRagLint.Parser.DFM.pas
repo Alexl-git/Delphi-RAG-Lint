@@ -381,8 +381,6 @@ begin
   References.Add(Ref);
 end;
 
-procedure WalkObject(const ANode: TTSNode; const AState: TDfmState; AParentSymbolIdx: Integer; const AParentQualifiedName: string; AIsRoot: Boolean); forward;
-
 { 149 EX2 (F5): one dfm_objects row for the object block ANode. AName / AClass are
   the strings its symbol was emitted with (contract with lane DF); the parent's name
   is the last segment of AParentQName ('' for the root), the depth the number of

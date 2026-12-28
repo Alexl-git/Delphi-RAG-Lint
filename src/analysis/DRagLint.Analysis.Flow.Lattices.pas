@@ -1267,21 +1267,6 @@ function AssignmentBaseIndex(const ANode: TTSNode; const ASrc: TBytes;
 procedure ApplyEntryDefs(const ABlock: TCfgBlock; AVars: TRoutineVarTable;
   var AMust, AMay: TArray<Boolean>; AValue: Boolean);
 
-/// <summary>Visits every bare identifier argument that a call re-points: one passed WHOLE to a var or out parameter, per
-/// AParamMode, of a call under ANode.</summary>
-/// <param name="ANode">Any node; its whole subtree is searched for calls, nested routines and anonymous methods excluded.</param>
-/// <param name="ASrc">Source bytes of the unit.</param>
-/// <param name="AParamMode">Callee parameter-mode lookup by bare callee name; nil makes this a no-op.</param>
-/// <param name="AIsTracked">Asked first for each identifier argument; False skips it without a signature lookup (the lookup
-/// is the expensive step). Nil = every identifier is asked.</param>
-/// <param name="AOnRebind">Called with the identifier node of each re-pointed argument.</param>
-/// <remarks>2.5 USEAFTERFREE25: the ONE statement of the refill rule, shared by double-free (ApplyCallArgRebinds) and
-/// use-after-free (DRagLint.Diagnostics.AstChecks). Only a KNOWN var / out mode counts (pmUnknown, by-value and const do
-/// not); System.Assigned is excluded (its untyped var only tests the argument); a named argument and a non-identifier
-/// (`P.Child`, `P[I]`) never count.</remarks>
-procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
-  const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
-
 /// <summary>Marks NOT-DANGLING (False in AMust and AMay) every routine var that ANode passes WHOLE (a bare
 /// identifier argument) to a call whose parameter at that position is var or out, per AParamMode.</summary>
 /// <param name="ANode">One CFG item's node; its whole subtree is searched for calls, nested routines and
@@ -1298,7 +1283,7 @@ procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AP
 /// keeps firing; so does `P.Free; if Assigned(P) then P.Free;` (System.Assigned's untyped var only tests P). Only a bare identifier argument counts; `P.Child` or `P[I]` is not P re-pointed. Pure apart
 /// from AMust / AMay.</remarks>
 procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;
-  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
+  const AParamMode: TParamModeLookup; const AMust, AMay: TArray<Boolean>);
 
 /// <summary>The variable an assignment gives a value to, also through a hard cast: <c>WordRec(V).Hi := 1</c>,
 /// <c>TMethod(E).Code := P</c>, <c>Cardinal(N) := 0</c>. Otherwise the answer of AssignmentBaseIndex.</summary>
@@ -2379,21 +2364,33 @@ end;
 
 procedure ApplyEntryDefs(const ABlock: TCfgBlock; AVars: TRoutineVarTable;
   var AMust, AMay: TArray<Boolean>; AValue: Boolean);
-var J, Idx: Integer;
+var Idx: Integer;
 begin
   { EntryDefs carry a NAME, not a position: a name declared in several blocks
     (B-14, one slot per declaration) is defined in every slot it owns. Only the
     block's own slot is live here; the others are out of scope and unread. }
-  for J := 0 to High(ABlock.EntryDefs) do
+  for var Item in ABlock.EntryDefs do
     for Idx := 0 to AVars.Count - 1 do
-      if (AVars.Get(Idx).Name = ABlock.EntryDefs[J])
-         or (Idx = AVars.IndexOf(ABlock.EntryDefs[J])) then { an alias name }
+      if (AVars.Get(Idx).Name = Item)
+         or (Idx = AVars.IndexOf(Item)) then { an alias name }
       begin
         AMust[Idx] := AValue;
         AMay[Idx] := AValue;
       end;
 end;
 
+/// <summary>Visits every bare identifier argument that a call re-points: one passed WHOLE to a var or out parameter, per
+/// AParamMode, of a call under ANode.</summary>
+/// <param name="ANode">Any node; its whole subtree is searched for calls, nested routines and anonymous methods excluded.</param>
+/// <param name="ASrc">Source bytes of the unit.</param>
+/// <param name="AParamMode">Callee parameter-mode lookup by bare callee name; nil makes this a no-op.</param>
+/// <param name="AIsTracked">Asked first for each identifier argument; False skips it without a signature lookup (the lookup
+/// is the expensive step). Nil = every identifier is asked.</param>
+/// <param name="AOnRebind">Called with the identifier node of each re-pointed argument.</param>
+/// <remarks>2.5 USEAFTERFREE25: the ONE statement of the refill rule, shared by double-free (ApplyCallArgRebinds) and
+/// use-after-free (DRagLint.Diagnostics.AstChecks). Only a KNOWN var / out mode counts (pmUnknown, by-value and const do
+/// not); System.Assigned is excluded (its untyped var only tests the argument); a named argument and a non-identifier
+/// (`P.Child`, `P[I]`) never count.</remarks>
 procedure ForEachRebindingArg(const ANode: TTSNode; const ASrc: TBytes; const AParamMode: TParamModeLookup;
   const AIsTracked: TFunc<TTSNode, Boolean>; const AOnRebind: TProc<TTSNode>);
 
@@ -2437,12 +2434,12 @@ begin
 end;
 
 procedure ApplyCallArgRebinds(const ANode: TTSNode; const ASrc: TBytes; AVars: TRoutineVarTable;  // dl:ok data-clump@8279 -- REVIEWED 2026-12-23 FPFIX25-3: (node, source, var table) is this unit's free-routine convention, shared by the 10 lattice helpers it names; a record for it is a unit-wide refactor
-  const AParamMode: TParamModeLookup; var AMust, AMay: TArray<Boolean>);
+  const AParamMode: TParamModeLookup; const AMust, AMay: TArray<Boolean>);
 var
   Must: TArray<Boolean>;
   May : TArray<Boolean>;
 begin
-  { a var parameter of this routine cannot be captured by the closures below, so work on copies and hand them back }
+  { TArray is a reference: Must / May are the caller's arrays under another name, so the writes below land there }
   Must := AMust;
   May  := AMay;
   ForEachRebindingArg(ANode, ASrc, AParamMode,
@@ -2459,7 +2456,6 @@ begin
       Must[Idx] := False;
       May[Idx] := False;
     end);
-  { TArray is a reference: Must / May alias AMust / AMay, so the writes above already landed }
 end;
 { ----- TDefiniteAssignment ----- }
 
@@ -2568,7 +2564,7 @@ end;
   producing a wrong fixpoint; DLTester DLT.D2b1.DefasgnGenMemo does exactly that. }
 function TDefiniteAssignment.TransferDirect(const ABlock: TCfgBlock; const AIn: TDefAsgnVal): TDefAsgnVal;
 var
-  I, J, Tgt, Idx: Integer; It: TCfgItem; Reads, CallDefs: TList<Integer>;
+  I, Tgt, Idx: Integer; It: TCfgItem; Reads, CallDefs: TList<Integer>;
 begin
   SetLength(Result.Must, FVars.Count);
   SetLength(Result.May, FVars.Count);
@@ -2579,9 +2575,8 @@ begin
   Reads := TList<Integer>.Create;
   CallDefs := TList<Integer>.Create;
   try
-    for I := 0 to ABlock.Items.Count - 1 do
+    for It in ABlock.Items do
     begin
-      It := ABlock.Items[I];
       Reads.Clear;
       CallDefs.Clear;
       if It.Node.NodeType = 'assignment' then
@@ -2591,8 +2586,8 @@ begin
         ApplyArrayHandOver(It.Node, FSrc, FVars, Reads, CallDefs);
         { a var passed to a call (or @x) may be a var/out param the callee assigns
           (e.g. SetLength(Result,..)); treat as assigned to suppress the finding }
-        for J := 0 to CallDefs.Count - 1 do begin Result.Must[CallDefs[J]] := True;
-        Result.May[CallDefs[J]] := True; end;
+        for var Item in CallDefs do begin Result.Must[Item] := True;
+        Result.May[Item] := True; end;
         { base index: a partial write (Result.f := / a[i] :=) still defines the base }
         Tgt := AssignmentDefIndex(It.Node, FSrc, FVars, FIsRecordMethodDef);
         if Tgt >= 0 then begin Result.Must[Tgt] := True;
@@ -2747,9 +2742,8 @@ begin
     frees a different object each pass. False, where definite-assignment
     writes True -- same fact, opposite polarity. }
   ApplyEntryDefs(ABlock, FVars, Result.Must, Result.May, False);
-  for var LItem in ABlock.Items do
+  for It in ABlock.Items do
   begin
-    It := LItem;
     if It.Opaque then Continue; { with-body: conservative, state unchanged }
     FreedV := DetectFreedVarKind(It.Node, FSrc, FVars, Kind);
     if FreedV >= 0 then
@@ -2857,7 +2851,7 @@ begin
       begin
         CollectReadsAndCallDefs(It.Node, FSrc, FVars, Reads, CallDefs);
         { for liveness a call argument IS a use (callee may read it) }
-        for J := 0 to Reads.Count - 1 do Result[Reads[J]] := True;
+        for var Item in Reads do Result[Item] := True;
         for var LItem in CallDefs do Result[LItem] := True;
       end;
     end;
@@ -3130,14 +3124,13 @@ end;
 
 function TEscape.Transfer(const ABlock: TCfgBlock; const AIn: TArray<Boolean>): TArray<Boolean>;
 var
-  I, Tgt, FreedV, SrcIdx: Integer; It: TCfgItem; Rhs: TTSNode;
+  Tgt, FreedV, SrcIdx: Integer; It: TCfgItem; Rhs: TTSNode;
   CA: TCallArgRef; Owns: Boolean;
 begin
   Result := Copy(AIn);
   begin
-    for I := 0 to ABlock.Items.Count - 1 do
+    for It in ABlock.Items do
     begin
-      It := ABlock.Items[I];
       FreedV := DetectFreedVar(It.Node, FSrc, FVars);
       if FreedV >= 0 then Result[FreedV] := False;            { freed }
       var Gone: Integer := EndsItsOwnLife(It.Node, FSrc, FVars, FKeeps);

@@ -59,22 +59,6 @@ uses
 function ExtractIncludeUses(const ASites: TArray<TPPIncludeSite>; const AParser: IParser;
   const AHostPath: string; AImplementationLine: Integer): TArray<TUnitUse>; overload;
 
-/// <summary>True when AText contains the word `uses` (any case) delimited by
-/// non-identifier characters -- the cheap gate before the include parse.</summary>
-/// <param name="AText">The include text.</param>
-/// <returns>True iff a standalone `uses` token occurs (comments not excluded:
-/// a false positive only costs one parse).</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.IncludeUses.ExtractIncludeUses/5 (DRagLint.Index.IncludeUses.pas)</para>
-/// <para>Calls: DRagLint.Index.IncludeUses.IsIdentChar, Pos, System.SysUtils.LowerCase/1</para>
-/// <para>Returns: True; False</para>
-/// <seealso cref="DRagLint.Index.IncludeUses.IsIdentChar"/>
-/// <seealso cref="System.SysUtils.LowerCase"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function HasUsesWord(const AText: string): Boolean;
-
 /// <summary>149 EX2 (F4): finds the depth-0 include sites that stand IN a uses
 /// list (`uses <$I x.inc>` (an include directive as the entry list), or after a comma of one) and patches the host's
 /// parse bytes so its uses clause still parses.</summary>
@@ -279,6 +263,20 @@ begin
   Result:= CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) or IsNameCharOutsideAscii(C);
 end;
 
+/// <summary>True when AText contains the word `uses` (any case) delimited by
+/// non-identifier characters -- the cheap gate before the include parse.</summary>
+/// <param name="AText">The include text.</param>
+/// <returns>True iff a standalone `uses` token occurs (comments not excluded:
+/// a false positive only costs one parse).</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.IncludeUses.ExtractIncludeUses/5 (DRagLint.Index.IncludeUses.pas)</para>
+/// <para>Calls: DRagLint.Index.IncludeUses.IsIdentChar, Pos, System.SysUtils.LowerCase/1</para>
+/// <para>Returns: True; False</para>
+/// <seealso cref="DRagLint.Index.IncludeUses.IsIdentChar"/>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HasUsesWord(const AText: string): Boolean;
 var
   Lowered: string ;

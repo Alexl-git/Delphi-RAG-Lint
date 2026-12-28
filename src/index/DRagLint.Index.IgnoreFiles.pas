@@ -271,7 +271,7 @@ begin
       end;
       Rule.Pattern:= Trimmed;
       // Precompute separator presence so IsIgnored need not re-scan per call.
-      Rule.HasSep:= (Pos('/', Trimmed) > 0) or (Pos('\', Trimmed) > 0);
+      Rule.HasSep:= (Trimmed.Contains('/')) or (Trimmed.Contains('\'));
       Result.Add(Rule);
     end; // for
   finally
@@ -311,7 +311,6 @@ end;
 
 function TIgnoreStack.IsIgnored(const APath: string; AIsDir: Boolean): Boolean;
 var
-  LayerIdx: Integer;
   Layer   : TLayer ;
   Rule    : TRule  ;
   Base    : string ;
@@ -324,12 +323,10 @@ begin
 
   // Scan outermost layer (index 0) to innermost (index Count-1);
   // last match wins.
-  for LayerIdx:= 0 to FLayers.Count - 1 do
+  for Layer in FLayers do
   begin
-    Layer:= FLayers[LayerIdx];
-    for var LItem in Layer do
+    for Rule in Layer do
     begin
-      Rule:= LItem;
       // Dir-only rules do not apply to plain files.
       if Rule.DirOnly and not AIsDir then Continue;
       // Match: try base name first; if pattern contains a separator also try
