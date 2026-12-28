@@ -1138,6 +1138,7 @@ type
     /// <param name="pCmdName">The cmd* constant the crossing carries.</param>
     /// <param name="pCtx">The context (the walk adds to its Seen).</param>
     /// <param name="pDepth">Call levels for the handler's walk.</param>
+    /// <param name="pRequestAt">Place of the call that sends the request (the key under which its payload was kept); '' = no payload is followed.</param>
     /// <returns>A new result the caller frees. Walked False with Stop set when no arm or no one implementation was found.</returns>
     /// <remarks>
     /// Port of Get-ServerHandling (Trace.Walk.ps1:1647) with Find-DispatchArm and Resolve-InterfaceImpl.

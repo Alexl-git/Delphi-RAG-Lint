@@ -2077,7 +2077,7 @@ begin
     end
     else
     begin
-      DeclClass:= Default(TTSNode);  // dl:ok overwrite-before-read@7df8 -- defensive reset of the node before the branch that fills it; kept for readability -- SLZ-S10 2026-11-22
+      DeclClass:= Default(TTSNode);
       PrivEndLine:= -1;
       NewSection := False;
       if UnitHasFreeRoutineNamed(PF.Tree.RootNode, ANewName, Src) then

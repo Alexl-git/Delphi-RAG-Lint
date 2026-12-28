@@ -35,6 +35,7 @@ uses
 /// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
 /// left out; nil = not reported.</param>
 /// <param name="pDomainBinds">2.6 ORMBIND26: domain bindings of this run; each replaces the saved one of its domain; nil = the saved ones.</param>
+/// <param name="pForm">Switches for the form of the generated code (TOrmFormOptions); [] = the form used before the switches.</param>
 /// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
 /// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4) -- each
 /// only when it is absent from its target folder, from every pSearchDirs folder and from the index (pResolver does
