@@ -20,7 +20,7 @@ type
     FPlan: string;
     FCodePlan: string;
     procedure Index(const pFolder: string);
-    function Colours(const pFolder: string; const pMore: TArray<string>; pExit: Integer = 0): string;
+    function Colours(const pFolder: string; const pMore: TArray<string>; pExit: Integer = 0; const pLibrary: string = ''): string;
     function NewCopy(const pName: string): string;
   public
     /// <summary>Indexes the library and the project once and makes both previews.</summary>
@@ -58,6 +58,11 @@ type
     [Test] procedure Code;
     /// <summary>A program with a VCL style: its colours of Windows do not follow it. A colour the style hides is not listed.</summary>
     [Test] procedure Styled;
+    /// <summary>Without a library index the controls that come with Delphi are known: the same colours change, and the class nobody knows
+    /// is named.</summary>
+    [Test] procedure WithoutLibrary;
+    /// <summary>--apply with nothing to change says so and does not ask for --apply.</summary>
+    [Test] procedure NothingToChange;
     /// <summary>--form looks at one form.</summary>
     [Test] procedure OneForm;
     /// <summary>Neither the text nor the JSON preview writes; the preview document holds the new lines.</summary>
@@ -96,9 +101,10 @@ begin
   Assert.AreEqual(0, TDLEngine.Run(['index', TPath.Combine(FWork, pFolder), '--db', TPath.Combine(FWork, pFolder + '.sqlite'), '--library-db', 'none'], FWork).ExitCode, 'index ' + pFolder);
 end;
 
-function TDLTV311ColourRepairTest.Colours(const pFolder: string; const pMore: TArray<string>; pExit: Integer): string;
+function TDLTV311ColourRepairTest.Colours(const pFolder: string; const pMore: TArray<string>; pExit: Integer; const pLibrary: string): string;
 begin
-  var Arguments: TArray<string>:= ['form-colours', '--db', TPath.Combine(FWork, pFolder + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  var LibraryDb:= if pLibrary <> '' then pLibrary else TPath.Combine(FWork, LIBRARY_NAME + '.sqlite');
+  var Arguments: TArray<string>:= ['form-colours', '--db', TPath.Combine(FWork, pFolder + '.sqlite'), '--library-db', LibraryDb];
   var Ran:= TDLEngine.Run(Arguments + pMore, FWork);
   Assert.AreEqual(pExit, Ran.ExitCode, Ran.Both);
   Result:= if pExit = 0 then Ran.StdOut else Ran.StdErr;
@@ -211,6 +217,25 @@ begin
   Assert.AreEqual('', ChangesOf(Plan));
   Assert.AreEqual('vcl-style', ReasonsOf(Plan, 'StaySkin.Color'));
   Assert.AreEqual('', ReasonsOf(Plan, 'HiddenSkin.Color'));
+end;
+
+procedure TDLTV311ColourRepairTest.WithoutLibrary;
+begin
+  var Plan:= Colours(APP, ['--json'], 0, 'none');
+  Assert.AreEqual(CHANGED, ChangesOf(Plan));
+  Assert.AreEqual('class-not-known', ReasonsOf(Plan, 'StayThing.Color'));
+  Assert.Contains(Plan, '"unknown_classes": ['#13#10'    "TMyThing"'#13#10'  ]');
+  Assert.Contains(Colours(APP, [], 0, 'none'), 'not known, and their own colours and a form they lie on stay: TMyThing'#13#10);
+end;
+
+procedure TDLTV311ColourRepairTest.NothingToChange;
+begin
+  var Said:= Colours(APP, ['--apply', '--form', 'uNavy.dfm']);
+  Assert.Contains(Said, 'nothing to change: no file written');
+  Assert.DoesNotContain(Said, 'add --apply');
+  Said:= Colours(APP, ['--form', 'uNavy.dfm']);
+  Assert.Contains(Said, 'preview: nothing to change');
+  Assert.DoesNotContain(Said, 'add --apply');
 end;
 
 procedure TDLTV311ColourRepairTest.OneForm;

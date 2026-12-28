@@ -2100,6 +2100,9 @@ begin
       { an assignment carries its target on lhs: (#in? @cap "assignment" "re") reads the variable written (WEAKHASH23) }
       if Nm.IsNull and (ANodeType = 'assignment') then
         Nm:= Cur.ChildByField('lhs');
+      { a section of a class has no name: its text starts with the visibility word (2.11) }
+      if Nm.IsNull and (ANodeType = 'declSection') then
+        Nm:= Cur;
       if not Nm.IsNull then
         try
           if TRegEx.IsMatch(NodeText(Nm, ASource), ANameRx) then Exit(True);
