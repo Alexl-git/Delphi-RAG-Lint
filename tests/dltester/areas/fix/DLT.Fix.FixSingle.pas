@@ -136,7 +136,7 @@ begin
   else
     Head:= ['lint', Target];
   if TFile.Exists(Bak) then
-    TFile.Delete(Bak);  // dl:ok stat-gated-destructive@eebe -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
+    TFile.Delete(Bak);  // REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   var Before: TArray<Byte>:= TFix.Bytes(Target);
   Result.Preview:= TFix.Rows(TDLEngine.Run(Head + ['--fix', '--fix-line', '7', '--fix-rule', RULE, '--json'], FWork).StdOut);
   var After: TArray<Byte>:= TFix.Bytes(Target);
@@ -144,7 +144,7 @@ begin
   Result.PreviewBak:= TFile.Exists(Bak);
   TDLWorkDir.CopyInto(Src, FWork);
   if TFile.Exists(Bak) then
-    TFile.Delete(Bak);  // dl:ok stat-gated-destructive@eebe -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
+    TFile.Delete(Bak);  // REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   Result.Apply:= TFix.Rows(TDLEngine.Run(Head + ['--fix', '--fix-line', '7', '--fix-rule', RULE, '--json', '--apply'],
     FWork).StdOut);
   var Lines: TArray<string>:= TFile.ReadAllLines(Target);

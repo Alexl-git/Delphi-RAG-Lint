@@ -4285,7 +4285,7 @@ begin
   if FEphemDbPath = '' then Exit;
   for var Suffix in TArray<string>.Create('', '-wal', '-shm') do
     try
-      if TFile.Exists(FEphemDbPath + Suffix) then TFile.Delete(FEphemDbPath + Suffix);  // dl:ok stat-gated-destructive@85f7 -- REVIEWED 2026-11-19 SLZ-MARK: own ephemeral temp DB; the exception is swallowed on purpose
+      if TFile.Exists(FEphemDbPath + Suffix) then TFile.Delete(FEphemDbPath + Suffix);  // REVIEWED 2026-11-19 SLZ-MARK: own ephemeral temp DB; the exception is swallowed on purpose
     except
       { see above -- deliberately swallowed }
     end;
@@ -4311,7 +4311,7 @@ begin
   FEphemDbPath:= TPath.Combine(TPath.GetTempPath,
     Format('drag-lint-lsp-ephem-%d-%d.sqlite', [GetCurrentProcessId, GEphemSeq]));
   try
-    if TFile.Exists(FEphemDbPath) then TFile.Delete(FEphemDbPath);  // dl:ok stat-gated-destructive@97a6 -- REVIEWED 2026-11-19 SLZ-MARK: own ephemeral temp DB; the exception is swallowed on purpose
+    if TFile.Exists(FEphemDbPath) then TFile.Delete(FEphemDbPath);  // REVIEWED 2026-11-19 SLZ-MARK: own ephemeral temp DB; the exception is swallowed on purpose
 
     var S: ISymbolStore:= TSQLiteSymbolStore.Create(FEphemDbPath);
     S.Migrate;

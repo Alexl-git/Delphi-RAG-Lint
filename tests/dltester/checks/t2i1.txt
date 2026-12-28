@@ -73,11 +73,11 @@
 	.disallowed-dfm-property:n
 	.name:plain
 	.off:db-component-on-form
+	.off:dfm-default-component-name
 	.off:dfm-hint-inactive
 	.on:dfm-action-and-onclick
 	.on:dfm-conflicting-accelerator
 	.on:dfm-conflicting-shortcut
-	.on:dfm-default-component-name
 	.on:dfm-duplicate-tab-order
 	.on:disallowed-dfm-property
 	.pol1
