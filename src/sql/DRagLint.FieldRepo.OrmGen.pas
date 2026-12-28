@@ -5248,8 +5248,8 @@ begin
     pSig:= pSig + 'const A' + FieldN + ': ' + ParamType;
     pTimestamp:= pTimestamp or SameText(CurField.VAR_TYPE, 'TSQLTimeStamp');
     var Value: string:= KeyArgument(CurField, 'Obj.' + FieldN);
-    pArgObj:= pArgObj + Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
-    pLogObj:= pLogObj + Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
+    pArgObj:= pArgObj + Value;  // dl:ok concat-in-loop@ae4b -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
+    pLogObj:= pLogObj + Value;  // dl:ok concat-in-loop@eb06 -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
     pArgDir:= pArgDir + 'A' + FieldN;
     pLogFmt:= pLogFmt + FieldN + '=' + FmtSpec;
     pLogDir:= pLogDir + 'A' + FieldN;

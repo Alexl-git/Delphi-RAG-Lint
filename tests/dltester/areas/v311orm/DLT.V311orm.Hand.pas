@@ -81,11 +81,11 @@ begin
     FRig:= TOrmRig.Create('v311hand');
     var Script: string:= FRig.Fx.Text('names.sql');
     FRig.Fx.Put('more.sql', TRegEx.Replace(Script, '(CREATE TABLE (?:"[^"]+"|\w+) \()', '$1'#13#10'  ADDED_NUMBER NUMERIC(9, 3),'#13#10'  ADDED_TEXT VARCHAR(10),'));
-    FRig.Seed(OLD_REPO, 'names.sql');
-    FRig.Seed(NEW_REPO, 'more.sql');
+    FRig.NewRepository(OLD_REPO, 'names.sql');
+    FRig.NewRepository(NEW_REPO, 'more.sql');
     FRig.Generate(OLD_REPO, START_DIR);
     FRig.Generate(NEW_REPO, FRESH_DIR);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-27 v311 ORM311: kept in FSetupError, every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-27 v311 ORM311: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
   end;
@@ -100,8 +100,9 @@ end;
 function TableUnits(const pDir: string): TArray<string>;
 begin
   Result:= nil;
+  var TableUnit: TRegEx:= TRegEx.Create(PAT_TABLE_UNIT);
   for var FileName: string in TDirectory.GetFiles(pDir) do
-    if TRegEx.IsMatch(FileName, PAT_TABLE_UNIT) then
+    if TableUnit.IsMatch(FileName) then
       Result:= Result + [FileName];
   Assert.IsTrue(Length(Result) > 0, 'no unit in ' + pDir);
 end;
@@ -221,10 +222,11 @@ begin
   TDirectory.Copy(FRig.Fx.P(Before), FRig.Fx.P(After));
   Update(After, [], EXIT_KEPT);
   var InRegions: Integer:= 0;
+  var AnyRegion: TRegEx:= TRegEx.Create(PAT_REGION);
   for var FileName: string in TableUnits(FRig.Fx.P(Before)) do
   begin
     var Text: string:= TFile.ReadAllText(FileName);
-    for var Region: TMatch in TRegEx.Matches(Text, PAT_REGION) do
+    for var Region: TMatch in AnyRegion.Matches(Text) do
       Inc(InRegions, Ord(Region.Value.Contains(MARK)));
     Assert.AreEqual('', Damage(Text, TFile.ReadAllText(FileName.Replace('\' + Before + '\', '\' + After + '\')), ''), TPath.GetFileName(FileName));
   end;
@@ -261,7 +263,7 @@ const
   LINE_BEFORE = '=== ';
 begin
   Assert.AreEqual('', FSetupError, 'setup');
-  FRig.Seed('nums.dlrepo', 'borders.sql');
+  FRig.NewRepository('nums.dlrepo', 'borders.sql');
   FRig.Generate('nums.dlrepo', 'nums');
   TDirectory.CreateDirectory(FRig.Fx.P(OF_210));
   for var Part: string in FRig.Fx.Text('nums210').Split([LINE_BEFORE], TStringSplitOptions.ExcludeEmpty) do

@@ -34,7 +34,7 @@ type
     /// <summary>A new repository with the tables of a script.</summary>
     /// <param name="pRepo">Repository file in the scratch folder.</param>
     /// <param name="pScript">Script in the scratch folder.</param>
-    procedure Seed(const pRepo, pScript: string);
+    procedure NewRepository(const pRepo, pScript: string);
     /// <summary>gen-orm and gen-dataservice into one folder, with the public base units, so in the binary stream form and the current save form.
     /// </summary>
     /// <param name="pRepo">Repository file in the scratch folder.</param>
@@ -70,7 +70,7 @@ begin
   Assert.AreEqual(pExitCode, Result.ExitCode, string.Join(' ', pArgs) + ': ' + Copy(Result.Both, 1, SHOWN_LEN));
 end;
 
-procedure TOrmRig.Seed(const pRepo, pScript: string);
+procedure TOrmRig.NewRepository(const pRepo, pScript: string);
 begin
   Verb(pRepo, ['init']);
   Verb(pRepo, ['seed-fb', '--ddl', FFx.P(pScript), '--apply']);

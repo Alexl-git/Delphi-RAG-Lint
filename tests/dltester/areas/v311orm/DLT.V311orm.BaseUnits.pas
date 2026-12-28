@@ -46,7 +46,7 @@ const
 procedure TDLV311OrmBaseUnits.Setup;
 begin
   FRig:= TOrmRig.Create('v311base');
-  FRig.Seed(REPO, 'names.sql');
+  FRig.NewRepository(REPO, 'names.sql');
   FRig.Generate(REPO, BASE_DIR);
   { only the base units stay }
   for var FileName: string in TDirectory.GetFiles(FRig.Fx.P(BASE_DIR)) do

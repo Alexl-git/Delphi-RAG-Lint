@@ -1,0 +1,29 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLV311OrmBaseUnits.FoundThroughTheIndex
+TDLV311OrmBaseUnits.MissingFileIsNamed
+TDLV311OrmBaseUnits.OldBaseIsRefused
+TDLV311OrmHand.LinesBesideRegions.1
+TDLV311OrmHand.LinesBesideRegions.2
+TDLV311OrmHand.LinesBesideRegions.3
+TDLV311OrmHand.LinesBesideRegions.4
+TDLV311OrmHand.LinesBesideRegions.5
+TDLV311OrmHand.LinesBesideRegions.6
+TDLV311OrmHand.LinesBesideRegions.7
+TDLV311OrmHand.LinesBesideRegions.8
+TDLV311OrmHand.LinesInRegions.11
+TDLV311OrmHand.LinesInRegions.12
+TDLV311OrmHand.LinesInRegions.13
+TDLV311OrmHand.LinesInRegions.14
+TDLV311OrmHand.LinesInRegions.15
+TDLV311OrmHand.LinesInRegions.16
+TDLV311OrmHand.LinesInRegions.17
+TDLV311OrmHand.LinesInRegions.18
+TDLV311OrmHand.OverwriteIsSeen
+TDLV311OrmHand.SecondRunChangesNothing
+TDLV311OrmHand.UnitsOf210
+TDLV311OrmLint.NoFindingOfAnyRule
+TDLV311OrmLint.ReservedWordAsPropertyName
+TDLV311OrmValues.BordersAreKept.current
+TDLV311OrmValues.BordersAreKept.legacy
+TDLV311OrmValues.NamesAndKeysWork

@@ -36,7 +36,7 @@ const
   REPO = 'l.dlrepo';
   UNITS = 'orm';
   LINT_TIMEOUT_MS = 600000;
-  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@9f43 -- REVIEWED 2026-12-27 v311 ORM311: the platform library is at this path on every machine of the team; read only
+  LIBRARY_FALLBACK = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
   { a row class has the members its table has columns; IThreadStorage is there for the program that has storages of its own; the texts of
     two SQL statements for two tables are equal by chance and change apart; a rule the project has no settings for }
   KEPT_RULES: array [0 .. 3] of string = ('own-class-member-count', 'speculative-generality', 'repeated-string-literal', 'rule-skipped-error');
@@ -115,7 +115,7 @@ begin
   FRig:= TOrmRig.Create('v311lint');
   try
     FRig.Fx.Put('all.sql', FRig.Fx.Text('borders.sql') + FRig.Fx.Text('names.sql'));
-    FRig.Seed(REPO, 'all.sql');
+    FRig.NewRepository(REPO, 'all.sql');
     FRig.Generate(REPO, UNITS);
     WriteProgram('Clean', UNITS);
     var Left: TArray<string>:= nil;

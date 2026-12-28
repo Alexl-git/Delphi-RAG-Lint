@@ -14,7 +14,7 @@ type
   [Category('v311orm')]
   TDLV311OrmValues = class
   strict private
-    procedure RunProgram(const pProgram, pScript, pSaveForm: string);
+    class procedure RunProgram(const pProgram, pScript, pSaveForm: string);
   public
     /// <summary>The largest and smallest numbers of every type, dates from year 1 to 9999, time zones, long and empty texts, letters outside
     /// the code page, BLOBs up to 5 MB. A value the column cannot hold is refused, and the connection works on.</summary>
@@ -39,13 +39,13 @@ const
   UNITS = 'orm';
   BIND_UNIT = 'uBindStamp';
 
-procedure TDLV311OrmValues.RunProgram(const pProgram, pScript, pSaveForm: string);
+class procedure TDLV311OrmValues.RunProgram(const pProgram, pScript, pSaveForm: string);
 var
   Rig: TOrmRig;
 begin
   Rig:= TOrmRig.Create('v311values');
   try
-    Rig.Seed(REPO, pScript);
+    Rig.NewRepository(REPO, pScript);
     Rig.Generate(REPO, UNITS);
     if pSaveForm = 'legacy' then
     begin
