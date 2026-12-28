@@ -53,6 +53,7 @@ type
   TNoAccess = record
     Classes: string;    { each between blanks }
     Accessors: string;  { without the As }
+    OnlyWrite: string;  { these raise for writing alone }
   end;
 
 const
@@ -63,7 +64,7 @@ const
     (Classes: ' tbooleanfield '; Accessors: ' integer largeint longword float single extended currency datetime sqltimestamp guid '),
     (Classes: ' tdatetimefield tdatefield ttimefield tsqltimestampfield '; Accessors: ' integer largeint longword boolean guid '),
     (Classes: ' tblobfield tgraphicfield '; Accessors: ' integer largeint longword boolean datetime float single extended currency guid '),
-    (Classes: ' tmemofield twidememofield '; Accessors: ' largeint longword boolean datetime float single extended currency guid '));
+    (Classes: ' tmemofield twidememofield '; Accessors: ' largeint longword boolean datetime float single extended currency guid '; OnlyWrite: ' integer '));
   AS_HEAD = 'As';
   FIELD_END = 'Field';
   KIND_INHERITED = 'inherited';
@@ -89,18 +90,18 @@ const
 type
   TFormDataset = class
   public
-    Fields: TDictionary<string, string>;  // dl:ok public-field -- REVIEWED 2026-12-27 a row that Load fills: name of the field -> its class
-    IsOpen: Boolean;                      // dl:ok public-field -- REVIEWED 2026-12-27 more fields can come in
+    Fields: TDictionary<string, string>;  { name of the field -> its class }
+    IsOpen: Boolean;  { more fields can come in }
     constructor Create;
     destructor Destroy; override;
   end;
 
   TFormRow = class
   public
-    Path, ClassName, Name: string;                    // dl:ok public-field -- REVIEWED 2026-12-27 a row that Load fills
-    IsOut: Boolean;                                   // dl:ok public-field -- REVIEWED 2026-12-27 inherits from another form, or two forms have the name
-    Components: TDictionary<string, string>;          // dl:ok public-field -- REVIEWED 2026-12-27 component -> class
-    Datasets: TObjectDictionary<string, TFormDataset>;  // dl:ok public-field -- REVIEWED 2026-12-27 the datasets with fields
+    Path, ClassName, Name: string;
+    IsOut: Boolean;  { inherits from another form, or two forms have the name }
+    Components: TDictionary<string, string>;  { component -> class }
+    Datasets: TObjectDictionary<string, TFormDataset>;  { the datasets with fields }
     constructor Create;
     destructor Destroy; override;
   end;
@@ -119,8 +120,7 @@ type
     FCode: TDictionary<string, string>;
     FFound: TList<TLintFinding>;
     procedure Load;
-    procedure AddForm(AForm: TFormRow; AIndex: TDictionary<string, TFormRow>; const AKey: string);
-    function CodeOf(APath: string): string;
+    function CodeOf(const APath: string): string;
     function PlaceOf(const AAccess: TAccess; const AText: string; out AForm: TFormRow; out AName: string): Boolean;
     function ChangesFields(AForm: TFormRow; const AAccess: TAccess; const ADataset: string): Boolean;
     procedure Add(const AAccess: TAccess; const ARule, AMessage: string);
@@ -138,7 +138,7 @@ begin
   var LClass: string:= ' ' + LowerCase(AFieldClass) + ' ';
   var LAccessor: string:= ' ' + LowerCase(AAccessor.Substring(Length(AS_HEAD))) + ' ';
   for var LRow: TNoAccess in NO_ACCESS do
-    if LRow.Classes.Contains(LClass) then Exit(LRow.Accessors.Contains(LAccessor));
+    if LRow.Classes.Contains(LClass) then Exit(LRow.Accessors.Contains(LAccessor) or (not AIsRead and LRow.OnlyWrite.Contains(LAccessor)));
   Result:= False;
 end;
 
@@ -192,7 +192,7 @@ begin
 end;
 
 { Two forms of one name: nobody knows which one is meant. }
-procedure TFieldRun.AddForm(AForm: TFormRow; AIndex: TDictionary<string, TFormRow>; const AKey: string);
+procedure AddForm(AForm: TFormRow; AIndex: TDictionary<string, TFormRow>; const AKey: string);
 var
   LOther: TFormRow;
 begin
@@ -252,7 +252,7 @@ begin
 end;
 
 { The unit in lower case without blanks. }
-function TFieldRun.CodeOf(APath: string): string;
+function TFieldRun.CodeOf(const APath: string): string;
 begin
   if FCode.TryGetValue(APath, Result) then Exit;
   Result:= LowerCase(ReadSourceFileText(APath)).Replace(' ', '');
@@ -263,6 +263,7 @@ end;
 function TFieldRun.PlaceOf(const AAccess: TAccess; const AText: string; out AForm: TFormRow; out AName: string): Boolean;
 begin
   Result:= False;
+  AForm:= nil;
   if MatchText(AAccess.RootKind, ['local', 'param', 'with']) or (AText = '') then Exit;
   AName:= LowerCase(AText);
   if AName.StartsWith(SELF_DOT) then AName:= AName.Substring(Length(SELF_DOT));

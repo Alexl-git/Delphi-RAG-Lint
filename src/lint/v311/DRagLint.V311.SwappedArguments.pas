@@ -75,19 +75,23 @@ end;
 { I and J of the first two arguments that name each other's parameter; False when there are none. }
 function FindSwap(AScope: TFlowScope; ARoutine: TPathRoutine; const AArgs: TArray<TTSNode>; const AParams: TArray<TNamedValue>; out AFirst, ASecond: Integer): Boolean;
 begin
+  AFirst:= 0;
+  ASecond:= 0;
   var LKeys: TArray<string>:= nil;
   SetLength(LKeys, Length(AArgs));
   for var I: Integer:= 0 to High(AArgs) do
     if MatchStr(AArgs[I].NodeType, [V210_IDENT, V210_DOT]) then LKeys[I]:= KeyOf(AScope.Text(ARoutine, AArgs[I]));
   for var I: Integer:= 0 to High(LKeys) do
     for var K: Integer:= I + 1 to High(LKeys) do
-      if (LKeys[I] <> '') and (LKeys[K] <> '') and (LKeys[I] <> LKeys[K]) and (LKeys[I] = AParams[K].Key) and (LKeys[K] = AParams[I].Key) and
-        (AParams[I].TypeName = AParams[K].TypeName) then
+    begin
+      var LCrosswise: Boolean:= (LKeys[I] = AParams[K].Key) and (LKeys[K] = AParams[I].Key);
+      if LCrosswise and (LKeys[I] <> '') and (LKeys[I] <> LKeys[K]) and (AParams[I].TypeName = AParams[K].TypeName) then
       begin
         AFirst:= I;
         ASecond:= K;
         Exit(True);
       end;
+    end;
   Result:= False;
 end;
 

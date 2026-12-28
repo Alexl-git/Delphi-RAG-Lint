@@ -57,7 +57,6 @@ type
     FMembers: TClassMembers;
     FScope: TFlowScope;
     FOfClass: TObjectDictionary<Int64, TList<TClassProperty>>;
-    function IsCopyRoutine(ARoutine: TPathRoutine): Boolean;
     function IsSetting(const AProperty: TClassProperty): Boolean;
     function IsState(const AProperty: TClassProperty): Boolean;
     function RawText(ARoutine: TPathRoutine): string;
@@ -68,6 +67,16 @@ type
     destructor Destroy; override;
     function Run: TArray<TLintFinding>;
   end;
+
+function ShortNameOf(ARoutine: TPathRoutine): string;
+begin
+  Result:= ARoutine.Name.Substring(ARoutine.Name.LastIndexOf('.') + 1);
+end;
+
+function IsCopyRoutine(ARoutine: TPathRoutine): Boolean;
+begin
+  Result:= MatchText(ShortNameOf(ARoutine), COPY_ROUTINES);
+end;
 
 constructor TGapRun.Create(AMembers: TClassMembers);
 var
@@ -93,16 +102,6 @@ destructor TGapRun.Destroy;
 begin
   FOfClass.Free;
   inherited Destroy;
-end;
-
-function ShortNameOf(ARoutine: TPathRoutine): string;
-begin
-  Result:= ARoutine.Name.Substring(ARoutine.Name.LastIndexOf('.') + 1);
-end;
-
-function TGapRun.IsCopyRoutine(ARoutine: TPathRoutine): Boolean;
-begin
-  Result:= MatchText(ShortNameOf(ARoutine), COPY_ROUTINES);
 end;
 
 function TGapRun.IsSetting(const AProperty: TClassProperty): Boolean;
@@ -156,14 +155,15 @@ function TGapRun.CopiedText(ARoutine: TPathRoutine; AClassId: Int64): string;
 var
   LTarget: TPathRoutine;
 begin
-  Result:= RawText(ARoutine);
+  var LTexts: TArray<string>:= [RawText(ARoutine)];
   for var LCall: TPathCall in ARoutine.Calls do
   begin
     if (LCall.TargetId = 0) or (LCall.TargetId = ARoutine.Id) or not FScope.Paths.Find(LCall.TargetId, LTarget) or
       not FScope.DescendsFrom(AClassId, LTarget.OwnerId) then Continue;
     if (LTarget.OwnerId = AClassId) and IsCopyRoutine(LTarget) then Exit('');
-    Result:= Result + sLineBreak + RawText(LTarget);
+    LTexts:= LTexts + [RawText(LTarget)];
   end;
+  Result:= string.Join(sLineBreak, LTexts);
 end;
 
 function TGapRun.Look(ARoutine: TPathRoutine; const AShort: string; AClassId: Int64; out AFinding: TLintFinding): Boolean;

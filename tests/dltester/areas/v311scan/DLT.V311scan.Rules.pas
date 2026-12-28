@@ -105,10 +105,11 @@ end;
 /// <summary>The lines of pUnit that end in pMark, in the form of FindingLines.</summary>
 function MarkedLines(const pUnit, pMark: string): string;
 begin
-  Result:= '';
+  var Marks: TArray<string>:= nil;
   var Text: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo(FIXTURE + '\' + pUnit + '.pas'));
   for var I: Integer:= 0 to High(Text) do
-    if Text[I].EndsWith(pMark) then Result:= Trim(Format('%s %s:%.4d', [Result, pUnit, I + 1]));
+    if Text[I].EndsWith(pMark) then Marks:= Marks + [Format('%s:%.4d', [pUnit, I + 1])];
+  Result:= string.Join(' ', Marks);
   Assert.IsTrue(Result <> '', pUnit + ' has marks');
 end;
 
