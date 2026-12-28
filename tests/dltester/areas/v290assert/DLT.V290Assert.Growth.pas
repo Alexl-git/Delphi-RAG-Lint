@@ -97,10 +97,10 @@ const
   GROWTH_RUNS = 3; { a run on a slow core of a full machine needs up to three times as long: the smallest of three counts }
   { How much longer than the index run of the same source a rule may take. Measured: the engine after / before the repair. }
   LINE_DOCS     = 0.25; { 0.03 / 2.3 }
-  LINE_CHAINIF  = 12.0; { 2.1 / 71 }
-  LINE_HUGE     = 6.0;  { 0.6 / over 800 }
+  LINE_CHAINIF  = 6.0;  { 2.1 / 40 to 71 }
+  LINE_HUGE     = 6.0;  { 0.6 / over 1000 }
   LINE_INNER    = 16.0; { 1.6 / 169 }
-  LINE_DEEPC    = 12.0; { 1.3 / about 107 }
+  LINE_DEEPC    = 12.0; { 1.3 / 138 }
   LINE_HEIRS    = 3.5;  { 0.8 / about 14 }
   LINE_INACTIVE = 9.0;  { 0.4 / about 200 }
   LINE_REACH    = 10.0; { 1.0 / about 107 }
@@ -362,6 +362,7 @@ end;
 
 function TDLV290AssertGrowthTest.RunInStep(const AArgs: TArray<string>; const AFolder: string; ALine: Double): TDLProcResult;
 begin
+  Result:= Default(TDLProcResult);
   var Rule: Int64:= High(Int64);
   var Load: Int64:= High(Int64);
   for var I: Integer:= 1 to GROWTH_RUNS do
