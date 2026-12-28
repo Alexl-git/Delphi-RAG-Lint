@@ -11236,10 +11236,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
+        "build": "2.11.0",
+        "surfaceHash": "dbd9ac0c7eebd9e651cb6c509425d2c468f846b7f34c60fad9ea1076c614fd5c"
       }
     },
     {
@@ -27682,10 +27682,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
+        "build": "2.11.0",
+        "surfaceHash": "5adc495f272871f4488eceb220032b9ca2fbb96720daa0eb47145356dcdeaa3e"
       }
     },
     {
@@ -27776,10 +27776,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
-        "surfaceHash": "907d019981311c7706049efc867b314e6b8bfb6e59f60c46fd123d1c3abb2fd5"
+        "build": "2.11.0",
+        "surfaceHash": "2ca645a07e8b09854424ce9334fab4b08bad819e20a3367d2fcb2ffa0c6417a7"
       }
     },
     {
@@ -27881,10 +27881,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+        "build": "2.11.0",
+        "surfaceHash": "1866edbb429b3179775c3b35720fb0c0a0a173426fc9353e54f15067e63fdff6"
       }
     },
     {
@@ -33313,10 +33313,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "edd5d2251c859fcf40910d87d5d8fefb254c2476031fa0578d508164682b730f"
+        "build": "2.11.0",
+        "surfaceHash": "8b428ceceeea447989d8dd4e3f0e16bad0976d712a5bb8567780123d9b659689"
       }
     },
     {

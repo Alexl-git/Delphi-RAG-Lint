@@ -174,7 +174,7 @@ Both branches assign the same target -- Delphi 13 allows X := if C then A else B
 
 Both branches do the same thing, assign one variable; only the value differs. The if expression of Delphi 13 says that in one line, and no branch can forget the assignment.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 
