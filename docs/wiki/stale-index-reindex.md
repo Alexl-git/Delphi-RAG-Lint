@@ -75,6 +75,15 @@ drag-lint: notice: stale-index -- 1 of 900 indexed file(s) had changed since the
 
 The commands of the RAD Studio plugin pass `--reindex-limit 600`, so that no menu item blocks the job queue for longer.
 **Lint All** shows the progress in the status bar of the drag-lint window and the notice above in the Messages view.
+
+## The library stays the same
+
+An index built with `--library-db` keeps the name of that library (`schema_meta.external_stores`). The refresh uses it
+again when the run names none, or names `none` (that is about what lint reads). Without it every call into the library
+would have to be resolved anew by the next `index` run. The same holds for `uses-fix`, `rename`, `convert-apply`, the
+language server and the MCP tool `reindex`. An index whose library comes from `libraryResolve` in `drag-lint.json` takes it
+from there.
+
 ## When it does NOT reindex
 
 The index is only reported, never written, when:
@@ -83,6 +92,7 @@ The index is only reported, never written, when:
 |---|---|
 | `--no-reindex` was passed | `--no-reindex` |
 | no project file is known (no `--project`, and the index names no single project source on this machine) | `no project file is known for this index; pass --project <file.dproj>` |
+| no `--library-db` was given, and the library the index was resolved with is gone | `its library <file> does not exist any more; name another one with --library-db` |
 | the index file is read-only (a frozen copy) | `the index file is read-only` |
 | the index file cannot be opened for writing | `the index file cannot be opened for writing: ...` |
 | the incremental index failed (for example another run holds the index) | `the incremental index failed, see the line above` |

@@ -153,6 +153,8 @@ action. Unless noted, line/col pairs are the source span of the declaration or r
 `resolver_fingerprint`, `indexed_at_unix`, `scan_type` (`project` | `library`),
 `project_tag` (sanitised project name), `index_build_options` (2.11: the project file's ending and the typed `--platform`, `--build-config`,
 `--target-compiler`, `--no-preprocess` of the last complete run, e.g. `ext=.dproj;platform=Win32`; a renewal repeats them),
+`external_stores` (JSON array, one object per library the calls were resolved with: `path`, `indexer_fingerprint`; a leading
+`partial` = a later run had no library and kept the older bindings; a renewal names the same library again),
 `out_of_closure_count`, `rebuild_in_progress`, `library_resolve_state`
 (empty when idle). `library_resolve_state` (JSON, present only for a `libraryResolve` section: `state` = `pending` when the resolve pass ran without a ready platform library, `bound` when it ran against one; absent = never opted in). See [[library-first-resolve]].
 
