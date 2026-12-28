@@ -22,8 +22,8 @@ selection in the editor. The keyboard binding calls `InvokeExtractMethod`
 
 ## What it needs
 
-No index required -- the usage line has no `--db` flag; `extract-method`
-operates directly on the given file's line range.
+No index required: `extract-method` works on the given file's line range. With `--db <index>` it also knows which unit
+declares a type, and refuses a method whose heading would name a type of a unit that only the implementation section uses.
 
 ## Example
 
@@ -63,6 +63,8 @@ Exit code 2, nothing written, with the reason:
 | has an `inherited` call, or a bare `raise` | it means something else, or nothing, in another routine |
 | calls a constructor of the object itself | only a constructor may do that so |
 | has an `{$IFDEF}` without its `{$ENDIF}`, or the reverse | one half of the condition would stay behind |
+| stands inside an `{$IFDEF}` | the new routine would stand outside it |
+| needs a value of a type that only the implementation section knows | the heading of a method stands in the interface section |
 | gives back more than one value | only one result is written |
 
 ## Compile gate (opt-in) and Cancel

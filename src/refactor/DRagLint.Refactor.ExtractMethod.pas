@@ -24,6 +24,7 @@ uses
   , TreeSitter
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Core.Interfaces { ISymbolStore }
   , DRagLint.Refactor.TextEdit
   ;
 
@@ -172,6 +173,7 @@ type
     /// <param name="ANewName">Name for the new method/procedure.</param>
     /// <param name="ARefuse">Set to a non-empty, specific reason when the
     /// extraction is refused; '' on success.</param>
+    /// <param name="AStore">The index, when there is one: it tells which unit declares a type of the new heading.</param>
     /// <returns>nil when refused (ARefuse non-empty); a non-empty edit array
     /// when the extraction succeeds (ARefuse = '').</returns>
     /// <remarks>
@@ -192,7 +194,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AFile: string; AFromLine, AToLine: Integer;
-      const ANewName: string; out ARefuse: string): TArray<TTextEdit>;
+      const ANewName: string; out ARefuse: string; const AStore: ISymbolStore = nil): TArray<TTextEdit>;
 
     /// <summary>Human-readable preview of the edit set, matching the other
     /// refactorings' dry-run rendering (delegates to TTextEditApplier).</summary>
@@ -298,6 +300,7 @@ uses
   DRagLint.Analysis.Liveness,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
+  DRagLint.Refactor.UnitDirectives,
   System.RegularExpressions,
   System.Classes,
   System.StrUtils,
@@ -1911,6 +1914,8 @@ begin
   var LastByte: Integer:= ByteOfLineEnd(ASrc, ASel.EndLine);
   if CutsConditional(TEncoding.UTF8.GetString(ASrc, FirstByte, LastByte - FirstByte)) then
     Exit('the selection has one part of a conditional ({$IFDEF} .. {$ENDIF}) and not the other');
+  if OpenConditionals(TEncoding.UTF8.GetString(ASrc, ASel.Proc.StartByte, FirstByte - Integer(ASel.Proc.StartByte))) > 0 then
+    Exit('the selection stands inside a conditional ({$IFDEF} .. {$ENDIF}), and the new routine would stand outside it');
   var Values: TArray<Integer>:= ACV.Inputs;
   if ACV.OutputIdx >= 0 then Values:= Values + [ACV.OutputIdx];
   for var Idx: Integer in Values do
@@ -1962,8 +1967,19 @@ begin
   end;
 end;
 
+{ A type in the heading of the new method that the interface section does not see; '' when there is none. }
+function HeadingFault(const AStore: ISymbolStore; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;
+begin
+  var Source: string:= TEncoding.UTF8.GetString(ASrc);
+  if TNameRegEx.IsMatch(BlankedCode(TEncoding.UTF8.GetString(ASrc, 0, ADeclClass.StartByte)), '^\s*implementation\b', [roIgnoreCase, roMultiLine]) then Exit('');
+  var Types: TArray<string>:= nil;
+  for var Idx: Integer in ACV.Inputs do Types:= Types + [AVars.Get(Idx).TypeText];
+  if ACV.OutputIdx >= 0 then Types:= Types + [AVars.Get(ACV.OutputIdx).TypeText];
+  Result:= HiddenInInterface(AStore, Source, Types);
+end;
+
 class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@bc7c, too-many-exit-points@bef0 -- REVIEWED 2026-12-27 INT29: now too-many-locals 27, more branches of the same kind, the reason stands; too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
-  const ANewName: string; out ARefuse: string): TArray<TTextEdit>;
+  const ANewName: string; out ARefuse: string; const AStore: ISymbolStore): TArray<TTextEdit>;
 var
   Sel     : TExtractSelection;
   PF      : TParsedFile;
@@ -2075,6 +2091,7 @@ begin
     var FirstByte: Integer:= ByteOfLineStart(Src, Sel.StartLine);
     var LastByte: Integer:= ByteOfLineEnd(Src, Sel.EndLine);
     ARefuse:= RoutineScopeFault(Sel, DeclClass, Vars, CV, Src);
+    if (ARefuse = '') and Sel.IsMethod then ARefuse:= HeadingFault(AStore, DeclClass, Vars, CV, Src);
     if ARefuse <> '' then Exit;
     var ClassWord: string:= '';
     var StaticWord: string:= '';

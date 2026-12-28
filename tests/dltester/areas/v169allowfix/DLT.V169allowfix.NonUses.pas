@@ -20,7 +20,7 @@ type
   TDLTV169AllowFixNonUsesTest = class
   strict private
     FWork: string;
-    function Allow(const pFile, pNeedle: string): TArray<string>;
+    function Allow(const pFile, pNeedle: string; const pRule: string = 'concat-in-loop'): TArray<string>;
     function Prepare(const pName, pBody: string): string;
   public
     /// <summary>Creates the scratch folder.</summary>
@@ -64,6 +64,7 @@ end.
 ''';
 
   RULE = 'concat-in-loop';
+  RULE_FOR = 'index-loop-to-for-in'; { reports the line of the "for" }
 
 procedure TDLTV169AllowFixNonUsesTest.SetupFixture;
 begin
@@ -81,10 +82,10 @@ begin
   TT2a1.Put(Result, Format(HEAD, [pName, pBody.Replace('@OK@', 'dl:ok')]));
 end;
 
-function TDLTV169AllowFixNonUsesTest.Allow(const pFile, pNeedle: string): TArray<string>;
+function TDLTV169AllowFixNonUsesTest.Allow(const pFile, pNeedle: string; const pRule: string): TArray<string>;
 begin
   var L: Integer:= TT2a1.LineOf(TT2a1.GetLines(pFile), pNeedle);
-  Assert.AreEqual(0, TDLEngine.Run(['allow', pFile, '--fix-line', IntToStr(L), '--fix-rule', RULE, '--apply'], FWork).ExitCode, 'allow exit');
+  Assert.AreEqual(0, TDLEngine.Run(['allow', pFile, '--fix-line', IntToStr(L), '--fix-rule', pRule, '--apply'], FWork).ExitCode, 'allow exit');
   Result:= TT2a1.GetLines(pFile);
 end;
 
@@ -105,8 +106,11 @@ end;
 procedure TDLTV169AllowFixNonUsesTest.ConsecutiveStatementMarkerKept;
 begin
   var F: string:= Prepare('nuB',
-    '  Str := Str + AItems[0];' + sLineBreak +
-    '  Str := Str + AItems[1]; // @OK@ concat-in-loop@0001 -- REVIEWED x: second');
+    '  for I := 1 to 3 do' + sLineBreak +
+    '  begin' + sLineBreak +
+    '    Str := Str + AItems[0];' + sLineBreak +
+    '    Str := Str + AItems[1]; // @OK@ concat-in-loop@0001 -- REVIEWED x: second' + sLineBreak +
+    '  end;');
   var Before: TArray<string>:= TT2a1.GetLines(F);
   var After: TArray<string>:= Allow(F, 'AItems[0]');
   var L: Integer:= TT2a1.LineOf(Before, 'AItems[1]');
@@ -123,10 +127,10 @@ begin
     '  end;' + sLineBreak +
     '  Str := Str + AItems[0]; // @OK@ concat-in-loop@0001 -- REVIEWED x: after block');
   var Before: TArray<string>:= TT2a1.GetLines(F);
-  var After: TArray<string>:= Allow(F, 'for I :=');
+  var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'after block');
   Assert.AreEqual(Before[L - 1], After[L - 1], 'the marker after the block end must stay byte for byte');
-  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE + '@'), 'POSITIVE CONTROL: anchor got a marker');
+  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE_FOR + '@'), 'POSITIVE CONTROL: anchor got a marker');
 end;
 
 procedure TDLTV169AllowFixNonUsesTest.OwnHashBodyMarkerKept;
@@ -138,10 +142,10 @@ begin
     '  end;');
   Allow(F, 'Str := Str + AItems[I]');
   var Before: TArray<string>:= TT2a1.GetLines(F);
-  var After: TArray<string>:= Allow(F, 'for I :=');
+  var After: TArray<string>:= Allow(F, 'for I :=', RULE_FOR);
   var L: Integer:= TT2a1.LineOf(Before, 'Str := Str + AItems[I]');
   Assert.AreEqual(Before[L - 1], After[L - 1], 'the body marker (own real hash) must stay byte for byte');
-  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE + '@'), 'POSITIVE CONTROL: anchor got a marker');
+  Assert.IsTrue(After[TT2a1.LineOf(After, 'for I :=') - 1].Contains('dl:ok ' + RULE_FOR + '@'), 'POSITIVE CONTROL: anchor got a marker');
 end;
 
 initialization

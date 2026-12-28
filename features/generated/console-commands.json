@@ -5879,7 +5879,7 @@
       "title": "extract-method",
       "about": "Pulls a run of statements out of a routine into a new method",
       "wikiPage": "extract-method",
-      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- pull a statement run into a new method",
       "params": [
         {
@@ -5909,6 +5909,12 @@
           "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
           "kind": "value",
           "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "help": "the index of the project: tells which unit declares a type of the new heading; optional.",
+          "kind": "db"
         },
         {
           "name": "--json",

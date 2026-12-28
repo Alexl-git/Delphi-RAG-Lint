@@ -3039,7 +3039,15 @@ begin
     Writeln(ErrOutput, 'ERROR: extract-method needs --file <F> --from-line <L1> --to-line <L2> --name <N>');
     Exit(2);
   end;
-  Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse);
+  var Store: ISymbolStore:= nil; { optional: it tells which unit declares a type of the new heading }
+  if (AArgs.DbPath <> '') and TFile.Exists(AArgs.DbPath) then
+  begin
+    var Opened: Boolean;
+    Store:= OpenReadOnlyStore(AArgs.DbPath, Opened);
+    if not Opened then Store:= nil;
+  end;
+  Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse, Store);
+  Store:= nil; { closed before the compile gate builds }
   { 2.1 F01: --preview-json -- the plan the applier / gate would write, or the refusal }
   if AArgs.PreviewJson then
   begin

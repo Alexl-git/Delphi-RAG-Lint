@@ -50,6 +50,18 @@ type
     [Test] procedure Extract_RefusesTheBeginOfTheBlock;
     /// <summary>One half of a conditional is no selection.</summary>
     [Test] procedure Extract_RefusesHalfOfAConditional;
+    /// <summary>The new routine would stand outside the conditional of the selection.</summary>
+    [Test] procedure Extract_RefusesTheInsideOfAConditional;
+    /// <summary>The heading of a method stands in the interface section, which does not see what only the implementation has.</summary>
+    /// <param name="pType">The type of the variable.</param>
+    /// <param name="pExit">The exit code.</param>
+    /// <param name="pExpected">The reason, or a part of the result.</param>
+    [Test]
+    [TestCase('of the implementation section', 'TInner,2,TInner is declared in the implementation section')]
+    [TestCase('of a unit the implementation uses', 'TWalker,2,comes from Walker')]
+    [TestCase('of a unit the interface uses', 'TShown,0,procedure Taken(')]
+    [TestCase('of the interface section', 'TOuter,0,procedure Taken(')]
+    procedure Extract_RefusesATypeTheInterfaceDoesNotSee(const pType: string; pExit: Integer; const pExpected: string);
     /// <summary>A `const` parameter and a loop variable that a call gets are no results of the selection.</summary>
     /// <param name="pStatement">The statement.</param>
     /// <param name="pExpected">The call that replaces it.</param>
@@ -245,6 +257,21 @@ begin
   Apply(['extract-method', '--in', FFile, '--from-line', '6', '--to-line', '8', '--name', 'Taken', '--apply', '--no-compile-gate'], EXIT_REFUSED, 'conditional');
 end;
 
+procedure TDLV311StressTest.Extract_RefusesTheInsideOfAConditional;
+begin
+  Put('Within', 'unit Within;~interface~implementation~procedure Go;~begin~  {$IFDEF ONE}~  Beep(1);~  {$ELSE}~  Beep(2);~  {$ENDIF}~  {$IFDEF TWO}~  Beep(3);~  {$ENDIF}~  Beep(4);~end;~end.~');
+  Extract('Beep(3)', 'Beep(3)', EXIT_REFUSED, 'inside a conditional');
+  Extract('Beep(4)', 'Beep(4)', 0, 'procedure Taken;');
+end;
+
+procedure TDLV311StressTest.Extract_RefusesATypeTheInterfaceDoesNotSee(const pType: string; pExit: Integer; const pExpected: string);
+begin
+  Put('Walker', 'unit Walker;~interface~type~  TWalker = class~  end;~implementation~end.~');
+  Put('Shown', 'unit Shown;~interface~type~  TShown = class~  end;~implementation~end.~');
+  Put('Heads', ('unit Heads;~interface~uses Shown;~type~  TOuter = class~  end;~  THeads = class~    procedure Go;~  end;~implementation~uses Walker;~type~  TInner = class~  end;~' +
+    'procedure THeads.Go;~var~  Item: @;~begin~  Item:= @.Create;~  Item.Free;~end;~end.~').Replace('@', pType));
+  ApplyIndexed(['extract-method', '--in', FFile, '--from-line', '20', '--to-line', '20', '--name', 'Taken', '--no-compile-gate'], pExit, pExpected);
+end;
 procedure TDLV311StressTest.Extract_CallChangesNoFixedVariable(const pStatement, pExpected: string);
 begin
   Put('Fixed', 'unit Fixed;~interface~implementation~uses System.SysUtils;~procedure Log(const S: string);~begin~end;~procedure Go(const Text: string);~var~  I: Integer;~begin~  Log(Text);~' +

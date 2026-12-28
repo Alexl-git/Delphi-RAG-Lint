@@ -1088,7 +1088,7 @@ Described in [Extract an interface from the members used (scratch + compile gate
 Pulls a run of statements out of a routine into a new method.
 
 ```text
-drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
+drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--db <db>] [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1098,6 +1098,7 @@ drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--
 | `--from-line` | `<L1>` | first line (1-based) of the range to extract. |  |
 | `--to-line` | `<L2>` | last line (1-based) of the range to extract. |  |
 | `--name` | `<N>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--db` | `<db>` | the index of the project: tells which unit declares a type of the new heading; optional. |  |
 | `--project` | `<X.dproj>` | the Delphi project (.dproj) whose compile closure and index database the command works on. |  |
 | `--platform` | `<p>` | target platform of the index or library, win32 or win64; default: the project's own platform. |  |
 | `--rsvars` | `<bat>` | path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found. |  |
