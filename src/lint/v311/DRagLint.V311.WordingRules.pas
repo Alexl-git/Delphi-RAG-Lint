@@ -40,7 +40,7 @@ uses
   System.StrUtils,
   System.RegularExpressions,
   DRagLint.V270.Support,
-  DRagLint.V311.MessageText;
+  DRagLint.V311.MessageText;  // dl:unit DRagLint.V311.MessageText accepted -- how many lines a call can take belongs to the unit that reads the call
 
 const
   CATEGORY_VISUAL = 'visual';

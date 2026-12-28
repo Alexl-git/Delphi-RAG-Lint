@@ -31,9 +31,9 @@ uses
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,
   DRagLint.V300.VisualRun,
-  DRagLint.V311.CaptionRules,
+  DRagLint.V311.CaptionRules,  // dl:unit DRagLint.V311.CaptionRules accepted -- the names of the rules belong to the unit that checks them
   DRagLint.V311.FormCode,
-  DRagLint.V311.LayoutRules,
+  DRagLint.V311.LayoutRules,  // dl:unit DRagLint.V311.LayoutRules accepted -- the names of the rules belong to the unit that checks them
   DRagLint.Visual.ClassFacts,
   DRagLint.Visual.Model;
 
