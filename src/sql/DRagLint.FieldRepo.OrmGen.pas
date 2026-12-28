@@ -7320,12 +7320,14 @@ begin
     var Routine: string:= '';
     var Names: TArray<string>:= nil;
     var Example: string:= '';
+    var HeaderLine: TRegEx:= TRegEx.Create(PAT_HEADER);
+    var CheckedLine: TRegEx:= TRegEx.Create(Checked);
     for var Line: string in OrmSplitLines(FreshText) do
     begin
-      var Header: TMatch:= TRegEx.Match(Line, PAT_HEADER);
+      var Header: TMatch:= HeaderLine.Match(Line);
       if Header.Success then
         Routine:= Header.Groups[1].Value;
-      if not TRegEx.IsMatch(Line, Checked) or Existing.ContainsKey(Norm(Line)) or MatchText(Routine, Names) then
+      if not CheckedLine.IsMatch(Line) or Existing.ContainsKey(Norm(Line)) or MatchText(Routine, Names) then
         Continue;
       Names:= Names + [Routine];
       if Example = '' then

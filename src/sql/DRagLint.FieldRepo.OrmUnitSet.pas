@@ -403,10 +403,11 @@ end;
 function PropertiesOf(const pBodies: TArray<string>): TArray<TOrmTypeChange>;
 begin
   Result:= nil;
+  var Prop: TRegEx:= TRegEx.Create(PAT_PROPERTY);
   var Seen: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
   try
     for var Body: string in pBodies do
-      for var M: TMatch in TRegEx.Matches(WithoutComments(Body), PAT_PROPERTY) do
+      for var M: TMatch in Prop.Matches(WithoutComments(Body)) do
         if Seen.TryAdd(M.Groups[1].Value, True) then
         begin
           var Item: TOrmTypeChange:= Default(TOrmTypeChange);
@@ -848,6 +849,7 @@ var
   Seen: TStringList;
 begin
   var First: string:= '';
+  var Unfetched: TRegEx:= TRegEx.Create(PAT_UNFETCHED);
   Seen:= TStringList.Create(TDuplicates.dupIgnore, {Sorted=}True, {CaseSensitive=}False);
   try
     for var Dir: string in pDirs do
@@ -860,7 +862,7 @@ begin
           if not ContainsText(Text, 'CmdNextID') then
             Continue;
           var Code: string:= CodeOnly(Text);
-          var Found: TMatch:= TRegEx.Match(Code, PAT_UNFETCHED);
+          var Found: TMatch:= Unfetched.Match(Code);
           if not Found.Success then
             Continue;
           if First = '' then
