@@ -4649,7 +4649,7 @@
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
       "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>",
-      "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)",
+      "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library). A unit is never renamed (its name is its file name; the verb changes text, it does not move files).",
       "params": [
         {
           "name": "--kind",
@@ -5735,8 +5735,8 @@
       "title": "change-signature",
       "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "wikiPage": "change-signature",
-      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
-      "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.\nAn ambiguous refusal that ends with 'hint: re-index with the platform library' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.",
+      "usage": "change-signature --name <QName[/N]> [--line <L>] (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; an unresolved reference carrying the routine's name refuses the plan when it could mean the routine. Overloads: /N is the parameter count; two with the same count are told apart by their types, \"Unit.TClass.Run(Integer, string)\", or by --line, a line of the heading or the body.  A used unit outside the index is searched in the folders of --project and read: it refuses the plan only when it names the routine; one that is found nowhere is printed as \"not seen\" (JSON notSeen).\nAn ambiguous refusal that ends with 'hint: re-index with the platform library' (also move-member, create-overload): the index was built without the library; run the printed command, then plan again.",
       "params": [
         {
           "name": "--name",
@@ -5744,6 +5744,12 @@
           "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
           "kind": "value",
           "required": true
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "help": "a line of the routine: its heading or any line of its body; picks one of several overloads.",
+          "kind": "int"
         },
         {
           "name": "--add",
@@ -16112,7 +16118,7 @@
       "title": "Create Overload: a second routine of the same name whose body calls the original",
       "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
       "wikiPage": "create-overload",
-      "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
+      "usage": "create-overload --name <QName[/N]> [--line <L>] --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
       "summary": "^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked\nsee wiki page: create-overload",
       "params": [
         {
@@ -16121,6 +16127,12 @@
           "help": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate.",
           "kind": "value",
           "required": true
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "help": "a line of the routine: its heading or any line of its body; picks one of several overloads.",
+          "kind": "int"
         },
         {
           "name": "--signature",

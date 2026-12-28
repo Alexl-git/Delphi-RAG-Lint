@@ -7,7 +7,7 @@ and you want every existing call to keep meaning exactly what it meant.
 ## Running it from the CLI
 
 ```
-drag-lint create-overload --name <QName[/N|(<types>)]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db>
+drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db>
                           (--plan | --apply --project <X.dproj> | --preview-json)
                           [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
                           [--no-compile-gate] [--no-backup] [--json]

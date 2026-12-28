@@ -265,12 +265,13 @@ Described in [callgraph](../../docs/wiki/callgraph.md).
 Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site.
 
 ```text
-drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site
+drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--name` | `<QName[/N]>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--line` | `<L>` | a line of the routine: its heading or any line of its body; picks one of several overloads. |  |
 | `--add` | `"<decl>=<default>"` | new parameter, written as declaration=default. |  |
 | `--position` | `<N>` | new 0-based position of the parameter. |  |
 | `--keep-default` |  | keep the old signature as a forwarding overload. |  |
@@ -646,12 +647,13 @@ Described in:
 Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate.
 
 ```text
-drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]
+drag-lint create-overload --name <QName[/N]> [--line <L>] --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--name` | `<QName[/N]>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
+| `--line` | `<L>` | a line of the routine: its heading or any line of its body; picks one of several overloads. |  |
 | `--signature` | `<parameter list>` | the parameter list of the new overload, quoted. |  |
 | `--body-args` | `<a,b>` | arguments passed on to the original routine, quoted. |  |
 | `--db` | `<db>` | the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs. |  |

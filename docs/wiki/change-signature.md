@@ -8,7 +8,7 @@ rewritten by the index instead of by hand.
 ## Running it from the CLI
 
 ```
-drag-lint change-signature --name <QName[/N|(<types>)]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json] [--no-backup] [--no-compile-gate] [--project <X.dproj>]
+drag-lint change-signature --name <QName[/N]> [--line <L>] (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json] [--no-backup] [--no-compile-gate] [--project <X.dproj>]
 ```
 
 Exactly one operation per run:
