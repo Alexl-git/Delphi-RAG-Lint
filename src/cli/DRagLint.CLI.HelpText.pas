@@ -3092,7 +3092,7 @@ begin
       '--no-hub-surface', '--plan', '--project', '--f2047', '--unit', '--fix',
       '--cycle', '--part', '--apply', '--no-backup', '--no-reindex', '--no-compile',
       '--shadow-out', '--rsvars', '--build-timeout', '--format', '--output', '--render',
-      '--library-db', '--platform', '--rules-dir', '--stall-exit-min', '--ctor-wide'];
+      '--library-db', '--platform', '--rules-dir', '--build-in-project', '--stall-exit-min', '--ctor-wide'];
   if pName = 'data' then
     Result := ['--kind', '--conn-file', '--conn-env', '--password-stdin', '--table', '--describe',
       '--output', '--to', '--job-dir', '--batch-rows', '--timeouts', '--apply',
@@ -3253,11 +3253,11 @@ begin
       '--labels', '--no-preprocess', '--library-db', '--build-config', '--no-budget', '--db',
       '--output', '--project-rules', '--stand-in-for', '--dl-only', '--diff', '--in',
       '--fix', '--apply', '--project', '--compile-gate', '--no-compile-gate', '--fix-line',
-      '--fix-rule', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--no-compile',
-      '--format', '--col', '--name', '--preview-json', '--enable', '--config',
-      '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit', '--verify-edits',
-      '--verify-strict', '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp', '--delphi-lsp-bits',
-      '--trace'];
+      '--fix-rule', '--no-backup', '--platform', '--rsvars', '--build-timeout', '--build-in-project',
+      '--no-compile', '--format', '--col', '--name', '--preview-json', '--enable',
+      '--config', '--repo', '--notices-file', '--notices-in-findings', '--no-reindex', '--reindex-limit',
+      '--verify-edits', '--verify-strict', '--delphi-lsp-config', '--max-dependants', '--timeout-ms', '--delphi-lsp',
+      '--delphi-lsp-bits', '--trace'];
   if pName = 'lint-all' then
     Result := ['--profile', '--target-compiler', '--db', '--project', '--build-config', '--rule',
       '--disable', '--json', '--labels', '--lint-third-party', '--no-preprocess', '--library-db',
