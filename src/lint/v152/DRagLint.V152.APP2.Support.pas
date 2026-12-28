@@ -567,6 +567,11 @@ type
     Build    : string;   // a constructor site: the class it builds; '' when no class of the index is named
   end;
 
+  { A symbol of the walk, asked for at every call site: a record of this size is not copied each time. }
+  TKeptSymbol = class
+    S: TSymbol;
+  end;
+
   { What the index says about a routine, asked once for each routine; both walks of a run share it. A walk visits a routine once for
     each class the object must have: on a large library that is far more visits than routines. }
   TReachMemo = class
@@ -581,7 +586,7 @@ type
     FAlikeOf : TDictionary<string, Integer>;
     FLinks   : TDictionary<Int64, TArray<TDispatchLink>>;
     FSites   : TDictionary<Int64, TArray<TReachSite>>;
-    FSymbols : TDictionary<Int64, TSymbol>;
+    FSymbols : TObjectDictionary<Int64, TKeptSymbol>;
     FFamilies: TObjectDictionary<string, TDictionary<string, Boolean>>;  // lower-case ancestor -> it and its descendants
     FLeads   : TDictionary<Int64, Boolean>;
     FServices: TDictionary<Int64, Boolean>;  // routine -> it is a method of a service
@@ -601,7 +606,7 @@ type
     function BasesOf(AId: Int64): TArray<TDispatchLink>;
     { The certain calls of a routine; an address taken (2.5: P:= AskLater) is no call. The array is the memo's own. }
     function SitesOf(AId: Int64): TArray<TReachSite>;
-    function SymbolOf(AId: Int64): TSymbol;
+    function SymbolOf(AId: Int64): TKeptSymbol;
     { 2.3 UIREACH23: the simple name of the class, record or interface that declares the routine AId; '' when it has none. }
     function OwnerClassOf(AId: Int64): string;
     function IsInherited(var ASite: TReachSite): Boolean;
@@ -632,7 +637,7 @@ begin
   FAlikeOf := TDictionary<string, Integer>.Create;
   FLinks   := TDictionary<Int64, TArray<TDispatchLink>>.Create;
   FSites   := TDictionary<Int64, TArray<TReachSite>>.Create;
-  FSymbols := TDictionary<Int64, TSymbol>.Create;
+  FSymbols := TObjectDictionary<Int64, TKeptSymbol>.Create([doOwnsValues]);
   FFamilies:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
   FLeads   := TDictionary<Int64, Boolean>.Create;
   FServices:= TDictionary<Int64, Boolean>.Create;
@@ -680,10 +685,11 @@ begin
   FSites.Add(AId, Result);
 end;
 
-function TReachMemo.SymbolOf(AId: Int64): TSymbol;
+function TReachMemo.SymbolOf(AId: Int64): TKeptSymbol;
 begin
   if FSymbols.TryGetValue(AId, Result) then Exit;
-  Result:= FStore.GetSymbolById(AId);
+  Result:= TKeptSymbol.Create;
+  Result.S:= FStore.GetSymbolById(AId);
   FSymbols.Add(AId, Result);
 end;
 
@@ -692,9 +698,9 @@ var
   S: TSymbol;
 begin
   Result:= '';
-  S:= SymbolOf(AId);
+  S:= SymbolOf(AId).S;
   if (S.Id = 0) or (S.ParentId = 0) then Exit;
-  S:= SymbolOf(S.ParentId);
+  S:= SymbolOf(S.ParentId).S;
   if (S.Id <> 0) and (S.Kind in [skClass, skRecord, skInterface]) then Result:= S.Name;
 end;
 
@@ -762,7 +768,7 @@ begin
   try
     for var Id: Int64 in FLeads.Keys do
     begin
-      var Ctor: TSymbol:= SymbolOf(Id);
+      var Ctor: TSymbol:= SymbolOf(Id).S;
       if Ctor.Kind <> skConstructor then Continue;
       var Sites: TArray<TReachSite>:= SitesOf(Id);
       for var I: Integer:= 0 to High(Sites) do
@@ -826,8 +832,10 @@ begin
     if Result then AEntry:= TPath.GetFileNameWithoutExtension(ACall.FullPath);
     Exit;
   end;
-  var Caller: TSymbol:= SymbolOf(ACall.EnclosingSymbolId);
-  if Caller.Id = 0 then Exit(False);
+  var Kept: TKeptSymbol:= SymbolOf(ACall.EnclosingSymbolId);
+  if Kept.S.Id = 0 then Exit(False);
+  if (Kept.S.Kind not in [skInitialization, skFinalization]) and FServices.TryGetValue(Kept.S.Id, Result) and not Result then Exit;
+  var Caller: TSymbol:= Kept.S;
   if Caller.Kind in [skInitialization, skFinalization] then
   begin
     // the section symbol of a unit: an entry when an entry program uses that unit
@@ -999,7 +1007,7 @@ var
     try
       while Steps[AStep].From >= 0 do
       begin
-        Text.Append(ShortQName(AMemo.SymbolOf(Steps[AStep].SymId).QualifiedName)).Append(if Steps[AStep].Dispatch then DISPATCH_ARROW else CHAIN_ARROW);
+        Text.Append(ShortQName(AMemo.SymbolOf(Steps[AStep].SymId).S.QualifiedName)).Append(if Steps[AStep].Dispatch then DISPATCH_ARROW else CHAIN_ARROW);
         AStep:= Steps[AStep].From;
       end;
       Text.Append(ShortQName(Seed.QName)).Append(if Seed.Dialog then CHAIN_ARROW + Seed.Lead else '');
@@ -1064,8 +1072,8 @@ begin
         if Need = '' then Need:= AMemo.OwnerClassOf(Step.SymId);
         Push(L.OtherId, Head, True, NeedId(Need));
       end;
-      IsCtor:= (Step.Need <> 0) and (AMemo.SymbolOf(Step.SymId).Kind = skConstructor);
-      StepName:= AMemo.SymbolOf(Step.SymId).Name;
+      IsCtor:= (Step.Need <> 0) and (AMemo.SymbolOf(Step.SymId).S.Kind = skConstructor);
+      StepName:= if IsCtor then AMemo.SymbolOf(Step.SymId).S.Name else '';
       var Sites: TArray<TReachSite>:= AMemo.SitesOf(Step.SymId);
       for var I: Integer:= 0 to High(Sites) do
       begin
@@ -1082,8 +1090,8 @@ begin
           Report(Call.FullPath, Call.CallSiteLine, Call.CallSiteCol, SeedOf(Head).Lead + ' is reachable from ' + Where + ': ' + Entry +
             CHAIN_ARROW + Chain + DispatchNote(Chain) + NO_DESKTOP);
         end
-        else if (AMemo.SymbolOf(Call.EnclosingSymbolId).Id <> 0)
-          and (AMemo.SymbolOf(Call.EnclosingSymbolId).Kind not in [skInitialization, skFinalization]) then
+        else if (AMemo.SymbolOf(Call.EnclosingSymbolId).S.Id <> 0)
+          and (AMemo.SymbolOf(Call.EnclosingSymbolId).S.Kind not in [skInitialization, skFinalization]) then
           Push(Call.EnclosingSymbolId, Head, False, NeedId(Need));
       end;
       Inc(Head);

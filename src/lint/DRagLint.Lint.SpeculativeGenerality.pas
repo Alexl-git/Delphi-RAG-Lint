@@ -101,12 +101,17 @@ type
     FMarked : TDictionary<Int64, TArray<Integer>>;   { file id -> the lines with a container marker }
     FTextPath: string;                               { the file FText belongs to }
     FText   : TArray<string>;
+    FRefsOf : Int64;                                 { the symbol FRefs belongs to: two questions about one base follow each other }
+    FRefs   : TArray<TReference>;
+    FClasses: TDictionary<string, TArray<string>>;   { name -> the classes below it: IDispatch is an ancestor of every import interface }
   public
     constructor Create(const AStore: ISymbolStore);
     destructor Destroy; override;
     function SymbolAt(const ASite: TMetricSite): Int64;
     function IsMarked(AFileId: Int64; ALine: Integer): Boolean;
     function HeritageEndLine(const ASite: TMetricSite): Integer;
+    function ReferencesTo(AId: Int64): TArray<TReference>;
+    function ClassesBelow(const AName: string): TArray<string>;
   end;
 
 { The last segment of a qualified type name. }
@@ -121,13 +126,32 @@ begin
   FStore := AStore;
   FIds   := TDictionary<string, Int64>.Create;
   FMarked:= TDictionary<Int64, TArray<Integer>>.Create;
+  FClasses:= TDictionary<string, TArray<string>>.Create;
 end;
 
 destructor TFileMemo.Destroy;
 begin
+  FClasses.Free;
   FMarked.Free;
   FIds.Free;
   inherited;
+end;
+
+function TFileMemo.ReferencesTo(AId: Int64): TArray<TReference>;
+begin
+  if AId <> FRefsOf then
+  begin
+    FRefs  := FStore.FindReferencesTo(AId);
+    FRefsOf:= AId;
+  end;
+  Result:= FRefs;
+end;
+
+function TFileMemo.ClassesBelow(const AName: string): TArray<string>;
+begin
+  if FClasses.TryGetValue(AName, Result) then Exit;
+  Result:= FStore.FindDescendantNamesOfKind(AName, KIND_CLASS);
+  FClasses.Add(AName, Result);
 end;
 
 { The symbol id of the type declared at ASite, 0 when the index has no such row. }
@@ -178,7 +202,7 @@ end;
   the single heir is then one member of a family (an ORM contract, a DI or mock seam), not speculation.
   FPFIX26-3: the family root may sit in a unit of a required package, which the index does not hold; the package
   source then says whether the name is an interface. Any other name the index did not resolve proves nothing. }
-function InSharedFamily(const AStore: ISymbolStore; const APackages: TRequiredPackages; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
+function InSharedFamily(const AStore: ISymbolStore; AMemo: TFileMemo; const APackages: TRequiredPackages; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
 begin
   Result:= False;
   var HeirShort: string:= ShortName(AHeir.Name);
@@ -190,16 +214,16 @@ begin
       if (Anc.SymbolId <= 0) or (AStore.GetFilePath(AStore.GetSymbolById(Anc.SymbolId).FileId) = '') then Continue;
     end
     else if not APackages.FindType(Anc.Name, Declared) or (Declared.Kind <> KIND_INTERFACE) then Continue;
-    for var Impl in AStore.FindDescendantNamesOfKind(Anc.Name, KIND_CLASS) do
+    for var Impl in AMemo.ClassesBelow(Anc.Name) do
       if not SameText(Impl, AHeir.Name) and not SameText(Impl, HeirShort) then Exit(True);
   end;
 end;
 
 { True when a reference to the interface sits on a source line that registers or resolves it through the container. }
-function IsContainerResolved(const AStore: ISymbolStore; AMemo: TFileMemo; ABaseId: Int64): Boolean;
+function IsContainerResolved(AMemo: TFileMemo; ABaseId: Int64): Boolean;
 begin
   Result:= False;
-  for var Ref: TReference in AStore.FindReferencesTo(ABaseId) do
+  for var Ref: TReference in AMemo.ReferencesTo(ABaseId) do
     if AMemo.IsMarked(Ref.FileId, Ref.StartLine) then Exit(True);
 end;
 
@@ -210,7 +234,7 @@ begin
   Result:= False;
   var HeirFile: Int64:= AStore.FindFileIdByPath(AHeir.FilePath);
   var LastLine: Integer:= AMemo.HeritageEndLine(AHeir);
-  for var Ref: TReference in AStore.FindReferencesTo(ABaseId) do
+  for var Ref: TReference in AMemo.ReferencesTo(ABaseId) do
     if (Ref.FileId <> HeirFile) or (Ref.StartLine < AHeir.Line) or (Ref.StartLine > LastLine) then Exit(True);
 end;
 
@@ -229,8 +253,8 @@ begin
   if not SameText(AItem.Kind, KIND_INTERFACE) then Exit;
   var BaseId: Int64:= AMemo.SymbolAt(AItem.Base);
   if BaseId <= 0 then Exit;
-  Result:= InSharedFamily(AStore, APackages, BaseId, AItem.Heir) or IsContainerResolved(AStore, AMemo, BaseId)
-    or (((Length(AStore.FindDescendantNamesOfKind(ShortName(AItem.Heir.Name), KIND_CLASS)) > 0) or IsLifetimeHandle(AStore, AItem))
+  Result:= InSharedFamily(AStore, AMemo, APackages, BaseId, AItem.Heir) or IsContainerResolved(AMemo, BaseId)
+    or (((Length(AMemo.ClassesBelow(ShortName(AItem.Heir.Name))) > 0) or IsLifetimeHandle(AStore, AItem))
       and IsHeld(AStore, AMemo, BaseId, AItem.Heir));
 end;
 

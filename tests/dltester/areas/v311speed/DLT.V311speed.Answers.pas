@@ -56,6 +56,7 @@ uses
   DLT.Engine,
   DLT.Json,
   DLT.Paths,
+  DLT.Process,
   DLT.WorkDir;
 
 const
@@ -104,7 +105,12 @@ end;
 
 function TDLTV311SpeedTest.LeakLines(const pUses, pText: string): string;
 begin
-  Result:= LinesOf(['lint', Put('U.pas', Format(LEAK_UNIT, [pUses, pText]))], RULE_LEAK);
+  TDLProcess.PlainDefaults:= True;  { else maybe-object-leak would count as object-leak }
+  try
+    Result:= LinesOf(['lint', Put('U.pas', Format(LEAK_UNIT, [pUses, pText]))], RULE_LEAK);
+  finally
+    TDLProcess.PlainDefaults:= False;
+  end;
 end;
 
 { The findings of lint-all on an index of the folder src. }
@@ -139,7 +145,7 @@ begin
     '  Total := 1; Both := Total; Other := Both; Below := Other; None := Below; Writeln(None);~end;~var~  Below: Integer;~end.~');
   var Text: string:= LintAllLines(RULE_HIDES);
   Assert.Contains(Text, '9 ');
-  Assert.AreEqual(3, Length(Text.Split([#10])), Text);
+  Assert.AreEqual<Integer>(3, Length(Text.Split([#10])), Text);
   Assert.IsFalse(Text.Contains('Below'), Text);
 end;
 
