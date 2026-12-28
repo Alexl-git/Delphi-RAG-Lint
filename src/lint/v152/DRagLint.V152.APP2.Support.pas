@@ -976,7 +976,7 @@ type
       From   : Integer;
       NeedUse: Integer;                // Need shl 1, and Dispatch
     end;
-  strict private const
+  const
     PIECE_BITS = 16;
     PIECE      = 1 shl PIECE_BITS;
   var

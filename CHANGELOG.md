@@ -27,6 +27,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A refresh before a lint, and one by uses-fix, rename, convert-apply, the language server or the MCP tool, reads the changed files only, also when the index was built with `--platform`, `--build-config`, `--target-compiler` or `--no-preprocess`, or from a `.dproj` of another Delphi version. Before, every file was read, twice.
 - Such a refresh uses the library the index was built with. When that library is gone, the index is not renewed and one line says so.
 - `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
+- The rule cache after an index of a project with the same routine names in many units is filled in seconds instead of minutes.
 - `index --workers N`: the resolve pass takes about as long as with one worker; small memory blocks come from a stock per thread.
 
 ### Forms (Form Check)

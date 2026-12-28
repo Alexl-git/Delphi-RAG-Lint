@@ -1918,6 +1918,7 @@ var
   begin
     Result:= False;
     Sig:= LowerCase(Trim(Rows[AK].Signature));
+    if not Sig.EndsWith('.' + LowerCase(Rows[AK].Name)) then Exit; { 2.11: else each of many equal names asked for the file of every other }
     for Q:= AFrom to ATo - 1 do
     begin
       if Q = AK then Continue;
