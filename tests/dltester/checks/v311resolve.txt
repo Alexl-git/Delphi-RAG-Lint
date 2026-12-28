@@ -80,6 +80,10 @@
 	.params-with-comment
 	.project-type-behind-unit
 	.raised-class
+	.root-answers-the-rest
+	.root-behind-own-constant
+	.root-behind-own-property
+	.root-behind-own-variable
 	.root-behind-unknown-parent
 	.root-of-class-without-parent
 	.routine-of-unused-unit
