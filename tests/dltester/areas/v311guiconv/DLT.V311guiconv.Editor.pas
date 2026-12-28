@@ -35,6 +35,8 @@ type
     function FileDialog(const pButton, pPath: string): string;
     procedure Quit;
   public
+    /// <summary>True: the editor uses the atom table of the tester also on the interactive station, for a test that looks into the table.</summary>
+    class var SharesAtoms: Boolean;
     /// <summary>Starts the editor and waits for its main window.</summary>
     /// <param name="pArgs">Its command line.</param>
     /// <exception cref="EOSError">It could not be started.</exception>
@@ -163,12 +165,17 @@ type
     FOks: TDictionary<string, Boolean>;
     FSkip: string;
     FWork: string;
+    procedure TakeOver;
   protected
     /// <summary>The script: starts editors, works them, calls Check.</summary>
     procedure Drive; virtual; abstract;
     /// <summary>Whether the run needs a clipboard of its own, which only a window station of its own has.</summary>
     /// <returns>False unless overridden.</returns>
     function NeedsClipboard: Boolean; virtual;
+    /// <summary>Whether the run needs modal windows that switch the editor off. The VCL does that to visible windows only, and in a window station of
+    /// its own no window counts as visible: the driver then runs on a hidden desktop of the interactive station.</summary>
+    /// <returns>False unless overridden.</returns>
+    function NeedsModal: Boolean; virtual;
     /// <summary>Records a check.</summary>
     /// <param name="pName">Its name in the PowerShell driver.</param>
     /// <param name="pOk">The verdict.</param>
@@ -233,7 +240,10 @@ uses
   Winapi.Messages,
   Winapi.TlHelp32,
   DLT.GuiDriver,
+  DLB.TestXml,
   DLT.GuiStop,
+  DLT.JobAtoms,
+  DLT.OwnStation,
   DLT.Paths,
   DLT.Process,
   DLT.V311guiconv.Clip,
@@ -296,6 +306,8 @@ begin
     TerminateProcess(FProcess, 1); // suspended: it has no window and no atom yet
     RaiseLastOSError(Error);
   end;
+  { the atom table of the user is not touched, however the editor ends }
+  if TDLGuiStop.Interactive and not SharesAtoms then TDLJobAtoms.OwnTable(FProcess);
   ResumeThread(Pi.hThread);
   CloseHandle(Pi.hThread);
   FMain:= if TGuiWin.Planted('nomain') then 0 else WaitCls(CLS_MAIN, STEP_SEC);
@@ -628,6 +640,29 @@ begin
   Result:= False;
 end;
 
+function TGuiFixture.NeedsModal: Boolean;
+begin
+  Result:= False;
+end;
+
+procedure TGuiFixture.TakeOver;
+const
+  MARK = 'Check.';
+begin
+  try
+    for var Item: TDLBTestCase in TDLOwnStation.OnHiddenDesktop(QualifiedClassName) do
+    begin
+      { V311RuleChainsCheck.double.refused (09) }
+      var Name: string:= Item.Name.Substring(Item.Name.IndexOf(MARK) + MARK.Length);
+      Name:= Name.Substring(0, Name.IndexOf(' ('));
+      Check(Name, Item.Verdict <> tvFail, if Item.Verdict = tvSkip then Item.Text else 'on a hidden desktop: ' + Item.Text);
+    end;
+  except
+    { every check that is missing then reports this text }
+    on E: Exception do FCrash:= Format('It ended with %s: %s', [E.ClassName, E.Message]);
+  end;
+end;
+
 function TGuiFixture.Check(const pName: string; pOk: Boolean; const pDetail: string): Boolean;
 begin
   FOks.AddOrSetValue(pName, pOk);
@@ -699,6 +734,11 @@ begin
   if NeedsClipboard and TDLGuiStop.Interactive then
   begin
     FSkip:= 'SKIP: it writes to the clipboard, and here that is the clipboard of the user; run it with --own-station';
+    Exit;
+  end;
+  if NeedsModal and not TDLGuiStop.Interactive then
+  begin
+    TakeOver;
     Exit;
   end;
   FWork:= TDLWorkDir.New('guidrive');

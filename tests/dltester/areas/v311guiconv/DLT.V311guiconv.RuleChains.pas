@@ -22,6 +22,7 @@ type
   protected
     /// <summary>The steps of the driver.</summary>
     procedure Drive; override;
+    function NeedsModal: Boolean; override;
   public
     /// <summary>Reports one check of the run.</summary>
     /// <param name="pId">Its name.</param>
@@ -117,10 +118,10 @@ begin
   if Dialog <> 0 then Press(pEd, Dialog, 'Keep');
   pEd.Idle;
 
-  { the second command comes in while the dialog of the first is up }
+  { two commands at once: the loop of the first dialog gets the second }
   pEd.Menu('Conversion|Rule chains...');
-  Dialog:= pEd.WaitCaption(CAPTION, STEP_SEC);
   var Again: Boolean:= not Planted('once') and pEd.Menu('Conversion|Rule chains...');
+  Dialog:= pEd.WaitCaption(CAPTION, STEP_SEC);
   TGuiWin.Pause(ABSENT_SEC * 500);
   var Off: Boolean:= not IsWindowEnabled(pEd.Main);
   var Count: Integer:= 0;
@@ -221,6 +222,11 @@ begin
   finally
     Ed.Free;
   end;
+end;
+
+function TV311GuiRuleChainsTest.NeedsModal: Boolean;
+begin
+  Result:= True;
 end;
 
 procedure TV311GuiRuleChainsTest.Drive;

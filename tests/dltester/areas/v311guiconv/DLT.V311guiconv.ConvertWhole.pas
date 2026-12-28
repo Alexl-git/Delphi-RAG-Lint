@@ -27,6 +27,7 @@ type
   protected
     /// <summary>The steps of the driver.</summary>
     procedure Drive; override;
+    function NeedsModal: Boolean; override;
   public
     /// <summary>Reports one check of the run.</summary>
     /// <param name="pId">Its name.</param>
@@ -221,13 +222,20 @@ begin
   Check('reindex.refused.no.project.file', FEd.Status = Format('[!] Reindex refused: the project index %s has no project file on disk -- expected %s.', [pDb, pProject]), FEd.Status);
 end;
 
+function TV311GuiConvertWholeTest.NeedsModal: Boolean;
+begin
+  Result:= True;
+end;
+
 procedure TV311GuiConvertWholeTest.Drive;
 begin
   var Db: string:= TGuiStage.Project(P('prj'), FIX_PAS, FIX_DFM);
   Check('fixture.index', TFile.Exists(Db));
   var Loose: string:= Put('prj\Loose.pas', LOOSE);
   var Pas: string:= P('prj\FixUnit.pas');
+  TGuiEditor.SharesAtoms:= True; // env.vcl.atoms looks for the names of the editor
   FEd:= TGuiEditor.Create([Put('rules\Fix.rules', BOOK), '--project-db', Db]);
+  TGuiEditor.SharesAtoms:= False;
   try
     if not Check('main.window', FEd.Main <> 0) then Exit;
     { without its two atoms no control finds itself and every button is dead }

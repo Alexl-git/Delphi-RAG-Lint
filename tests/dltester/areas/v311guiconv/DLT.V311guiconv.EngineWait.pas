@@ -20,6 +20,7 @@ type
   protected
     /// <summary>The steps of the driver.</summary>
     procedure Drive; override;
+    function NeedsModal: Boolean; override;
   public
     /// <summary>Reports one check of the run.</summary>
     /// <param name="pId">Its name.</param>
@@ -210,6 +211,11 @@ begin
   finally
     Ed.Free;
   end;
+end;
+
+function TV311GuiEngineWaitTest.NeedsModal: Boolean;
+begin
+  Result:= True;
 end;
 
 procedure TV311GuiEngineWaitTest.Drive;
