@@ -2975,7 +2975,7 @@ begin
       begin
         if not IsValidIdent(Trim(Target)) then Exit(False);
         Named.AsWideString:= Trim(Target);
-        Q.Open;  // dl:ok query-in-loop -- one row by key for each target of a `with` in one routine
+        Q.Open;  // dl:ok query-in-loop@225d -- one row by key for each target of a `with` in one routine
         Result:= (Q.Fields[0].AsInteger = 1) and (Q.Fields[1].AsInteger = 1);
         Q.Close;
         if not Result then Exit;
@@ -3094,6 +3094,9 @@ begin
           Q.Close;
           { the target may be of a library class: its members are not in this index }
           var NoLibrary: Boolean:= (pLibraries = nil) and not (IsUnderTemp(pFile) and (GetEnvironmentVariable(CSeamVar) = '1'));
+          LastLine:= 0;
+          for var Site: TRenameEdit in WithSites do LastLine:= Max(LastLine, Site.Line);
+          if NoLibrary then NoLibrary:= not WithTargetsAreRecords(Conn, Fid, pFile, Base[High(Base)].Line, LastLine); { Base is sorted by line, the last one first }
           for var Lib: ISymbolStore in pLibraries do MemberNew:= MemberNew or HasMember(Lib, pNewName);
           Q.SQL.Text:= 'SELECT symbol_id FROM refs WHERE file_id = :f AND start_line = :l AND start_col = :c';
           Q.ParamByName('f').DataType:= ftLargeint;
@@ -3117,7 +3120,7 @@ begin
             end;
             if ToTarget and not ToOther then
             begin
-              if NoLibrary and not MemberNew and not WithTargetsAreRecords(Conn, Fid, pFile, Base[High(Base)].Line, Site.Line) then
+              if NoLibrary and not MemberNew then
                 AddRefusal(CRefuseNoLibrary, Site, Format('this occurrence is inside a `with`; whether a member of its target is named "%s" only a library index can tell, and none is open: pass --library-db', [pNewName]))
               else if MemberNew then
                 AddRefusal(CRefuseShadowedInWith, Site, Format('this occurrence is inside a `with`, and a member named "%s" exists: its target may answer first', [pNewName]))
