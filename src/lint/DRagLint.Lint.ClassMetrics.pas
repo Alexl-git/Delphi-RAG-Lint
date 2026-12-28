@@ -116,6 +116,17 @@ type
     BestField: string ; { the dominant delegate field's name }
   end;
 
+  { What the passes read of a member. The whole symbol of every member of every class took a third of the memory of a run. }
+  TMember = record
+    Id           : Int64  ;
+    Name         : string ;
+    StartLine    : Integer;
+    StartCol     : Integer;
+    ImplStartLine: Integer;
+    IsClassMethod: Boolean;
+    constructor Create(const ASymbol: TSymbol);
+  end;
+
   TClassInfo = record
     Id         : Int64          ;
     Name       : string         ;
@@ -125,9 +136,9 @@ type
     DeclCol    : Integer        ;
     DeclEndLine: Integer        ;
     Heritage   : string         ;
-    Methods    : TArray<TSymbol>; { method-kind children }
-    Fields     : TArray<TSymbol>; { skField children }
-    Props      : TArray<TSymbol>; { skProperty children (FP-F2: feature-envy's own state) }
+    Methods    : TArray<TMember>; { method-kind children }
+    Fields     : TArray<TMember>; { skField children }
+    Props      : TArray<TMember>; { skProperty children (FP-F2: feature-envy's own state) }
     MethodIds  : TArray<Int64>  ; { N25: the Ids of Methods, sorted -- EnclosedByOwnMethod's binary search }
   end;
 
@@ -163,9 +174,24 @@ type
     Want : TDictionary<string, Boolean>          ; { rule id -> WantRule's answer }
     Cbo  : TDictionary<Int64, Integer>           ; { class id -> ComputeCBO's answer }
     Anc  : TDictionary<Int64, TArray<TTypeAncestor>>; { class id -> GetTransitiveAncestors }
+    RefCount: Integer;                             { references in Refs }
     constructor Create;
     destructor Destroy; override;
+    procedure EnterFile;
   end;
+
+const
+  MOST_KEPT_REFS = 300000; { some 100 MB }
+
+constructor TMember.Create(const ASymbol: TSymbol);
+begin
+  Id           := ASymbol.Id;
+  Name         := ASymbol.Name;
+  StartLine    := ASymbol.StartLine;
+  StartCol     := ASymbol.StartCol;
+  ImplStartLine:= ASymbol.ImplStartLine;
+  IsClassMethod:= ASymbol.IsClassMethod;
+end;
 
 constructor TFileProcs.Create;
 begin
@@ -189,6 +215,14 @@ begin
   Want := TDictionary<string, Boolean>.Create;
   Cbo  := TDictionary<Int64, Integer>.Create;
   Anc  := TDictionary<Int64, TArray<TTypeAncestor>>.Create;
+end;
+
+{ The passes go file by file. A small index keeps the references of all its files, a large one starts again. }
+procedure TRunCaches.EnterFile;
+begin
+  if RefCount <= MOST_KEPT_REFS then Exit;
+  Refs.Clear;
+  RefCount:= 0;
 end;
 
 destructor TRunCaches.Destroy;
@@ -375,6 +409,7 @@ var
     Result:= TFileRefs.Create;
     Caches.Refs.Add(AFileId, Result);
     Result.Refs:= AStore.GetReferencesFromFile(AFileId);
+    Inc(Caches.RefCount, Length(Result.Refs));
     var BareCalls: TArray<Int64>:= CallsWithoutParenthesesInFile(AStore, AFileId); { `N := FList.Count;` where Count is a method }
     var NT: Integer:= 0;
     var NC: Integer:= 0;
@@ -524,9 +559,9 @@ var
           begin
             Kids:= AStore.FindAllChildSymbols(S.Id);
             for K in Kids do
-              if IsMethodKind(K.Kind) then Info.Methods:= Info.Methods + [K]
-              else if K.Kind = skField then Info.Fields:= Info.Fields + [K]
-              else if K.Kind = skProperty then Info.Props:= Info.Props + [K];
+              if IsMethodKind(K.Kind) then Info.Methods:= Info.Methods + [TMember.Create(K)]
+              else if K.Kind = skField then Info.Fields:= Info.Fields + [TMember.Create(K)]
+              else if K.Kind = skProperty then Info.Props:= Info.Props + [TMember.Create(K)];
             SetLength(Info.MethodIds, Length(Info.Methods));
             for var MI:= 0 to High(Info.Methods) do Info.MethodIds[MI]:= Info.Methods[MI].Id;
             TArray.Sort<Int64>(Info.MethodIds);
@@ -741,9 +776,20 @@ var
     Tgts   : TList<Int64>                ;
     Tid    : Int64                       ;
     Cur    : Integer                     ;
+    LastFile: Int64                      ;
   begin
-    for Src in Inv.Values do
+    var ByFile: TArray<TClassInfo>:= Inv.Values.ToArray;
+    TArray.Sort<TClassInfo>(ByFile, TComparer<TClassInfo>.Construct(
+      function(const L, R: TClassInfo): Integer
+      begin
+        Result:= CompareValue(L.FileId, R.FileId);
+        if Result = 0 then Result:= CompareValue(L.Id, R.Id);
+      end));
+    LastFile:= 0;
+    for Src in ByFile do
     begin
+      if Src.FileId <> LastFile then Caches.EnterFile;
+      LastFile:= Src.FileId;
       Inc(FanInSrcTotal);
       { PERF3.1: `lint <file>` -- only a class in a file that names one of the
         file's classes can add to a Ca this run reads (see FanInSourceFiles). }
@@ -819,8 +865,8 @@ var
   function ComputeLCOM4(const AInfo: TClassInfo): Integer;
   var
     PF        : TParsedFile               ;
-    BodyM     : TArray<TSymbol>           ;
-    M         : TSymbol                   ;
+    BodyM     : TArray<TMember>           ;
+    M         : TMember                   ;
     FieldNames: TDictionary<string, Boolean>;
     ProcByLine: TDictionary<Integer, TTSNode>;
     ProcNodes : TList<TTSNode>            ;
@@ -981,8 +1027,8 @@ var
   function ComputeMiddleMan(const AInfo: TClassInfo): TMiddleManResult;
   var
     PF        : TParsedFile               ;
-    BodyM     : TArray<TSymbol>           ;
-    M         : TSymbol                   ;
+    BodyM     : TArray<TMember>           ;
+    M         : TMember                   ;
     FieldNames: TDictionary<string, Boolean>;
     ProcByLine: TDictionary<Integer, TTSNode>;
     ProcNodes : TList<TTSNode>            ;
@@ -1237,7 +1283,7 @@ var
     Foreign: TDictionary<Int64, TDictionary<Int64, Integer>>; { method id -> (foreign class id -> count) }
     ForByX : TDictionary<Int64, Integer>     ;
     Cur    : Integer                         ;
-    M      : TSymbol                          ;
+    M      : TMember                          ;
     OwnC, MaxF: Integer                       ;
     EnviedX: Int64                           ;
     Pair   : TPair<Int64, Integer>           ;
@@ -1550,8 +1596,16 @@ begin
 
     var Ordered: TArray<TClassInfo>:= ClassesToEmit;
 
-    for CI in Ordered do
+    var LastFile: Int64:= 0;
+    for CI in Ordered do  { file by file }
     begin
+      if CI.FileId <> LastFile then
+      begin
+        Caches.EnterFile;
+        Caches.Procs.Clear;
+        TAstParseCache.Clear;  { else the trees of all files stay until the end: 2 GB on the RTL }
+      end;
+      LastFile:= CI.FileId;
       if WantRule('too-many-children') then
       begin
         var N: Integer:= 0;

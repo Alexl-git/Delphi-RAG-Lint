@@ -517,8 +517,17 @@ begin
     ' section of unit ' + AInit.Name + ', which runs in ' + AInit.Runs;
 end;
 
+type
+  { What the walk needs of a call: it keeps the calls of every routine that leads to a dialog. }
+  TCallPlace = record
+    EnclosingSymbolId: Int64;
+    FullPath         : string;
+    CallSiteLine     : Integer;
+    CallSiteCol      : Integer;
+  end;
+
 { 1.67 IB-D: True when the call site is an `inherited` call -- a static call of the base, never a dispatch to an override. }
-function IsInheritedCall(const ALines: TArray<string>; const ACaller: TResolvedCaller): Boolean;
+function IsInheritedCall(const ALines: TArray<string>; const ACaller: TCallPlace): Boolean;
 var
   Line: string;
 begin
@@ -533,7 +542,7 @@ end;
 { 2.3 UIREACH23: the class a constructor call site builds, read from its source line -- 'TFoo' for `TFoo.Create(..)`;
   AInherited = True (and '') for an `inherited` call, which builds the enclosing constructor's class or a descendant;
   '' when the line names no class identifier at the site. }
-function ConstructedClassAt(const ALines: TArray<string>; const ACaller: TResolvedCaller; const ACtorName: string;
+function ConstructedClassAt(const ALines: TArray<string>; const ACaller: TCallPlace; const ACtorName: string;
   out AInherited: Boolean): string;
 var
   Line: string;
@@ -560,7 +569,7 @@ end;
 type
   { One certain call of a routine, with what its source line says; that is read when first asked for. }
   TReachSite = record
-    Call     : TResolvedCaller;
+    Call     : TCallPlace;
     InhKnown : Boolean;
     Inh      : Boolean;  // an `inherited` call
     BuildSeen: Boolean;
@@ -586,6 +595,7 @@ type
     FAlikeOf : TDictionary<string, Integer>;
     FLinks   : TDictionary<Int64, TArray<TDispatchLink>>;
     FSites   : TDictionary<Int64, TArray<TReachSite>>;
+    FPaths   : TDictionary<string, string>;          // one string for each file, not one for each call
     FSymbols : TObjectDictionary<Int64, TKeptSymbol>;
     FFamilies: TObjectDictionary<string, TDictionary<string, Boolean>>;  // lower-case ancestor -> it and its descendants
     FLeads   : TDictionary<Int64, Boolean>;
@@ -614,7 +624,7 @@ type
       follow it); otherwise ANewNeed is the class still required above the site ('' when the site builds an ANeed). }
     function CanBuild(var ASite: TReachSite; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
     { True when the call stands at an entry point: AWhere and AEntry are its words in the message. }
-    function EntryAt(const ACall: TResolvedCaller; out AWhere, AEntry: string): Boolean;
+    function EntryAt(const ACall: TCallPlace; out AWhere, AEntry: string): Boolean;
     { Finds the routines from which a walk without any condition on the class comes to an entry point. The others
       cannot give a finding, so the walk leaves them out. Every routine and call is looked at once. }
     procedure FindLeads(ASeeds: TList<TApp2Seed>);
@@ -637,6 +647,7 @@ begin
   FAlikeOf := TDictionary<string, Integer>.Create;
   FLinks   := TDictionary<Int64, TArray<TDispatchLink>>.Create;
   FSites   := TDictionary<Int64, TArray<TReachSite>>.Create;
+  FPaths   := TDictionary<string, string>.Create;
   FSymbols := TObjectDictionary<Int64, TKeptSymbol>.Create([doOwnsValues]);
   FFamilies:= TObjectDictionary<string, TDictionary<string, Boolean>>.Create([doOwnsValues]);
   FLeads   := TDictionary<Int64, Boolean>.Create;
@@ -650,6 +661,7 @@ begin
   FFamilies.Free;
   FSymbols.Free;
   FSites.Free;
+  FPaths.Free;
   FLinks.Free;
   FAlikeOf.Free;
   FAlike.Free;
@@ -678,7 +690,14 @@ begin
   for var C: TResolvedCaller in Calls do
     if (C.Mode = '') and (C.Confidence = CONF_CERTAIN) and (C.FullPath <> '') and (C.CallSiteLine > 0) and (C.EdgeKind = '') then
     begin
-      Result[Kept].Call:= C;
+      Result[Kept].Call.EnclosingSymbolId:= C.EnclosingSymbolId;
+      Result[Kept].Call.CallSiteLine     := C.CallSiteLine;
+      Result[Kept].Call.CallSiteCol      := C.CallSiteCol;
+      if not FPaths.TryGetValue(C.FullPath, Result[Kept].Call.FullPath) then
+      begin
+        FPaths.Add(C.FullPath, C.FullPath);
+        Result[Kept].Call.FullPath:= C.FullPath;
+      end;
       Inc(Kept);
     end;
   SetLength(Result, Kept);
@@ -822,7 +841,7 @@ begin
   Result:= IsInherited(ASite) and InFamily(ANeed, ASite.Build);
 end;
 
-function TReachMemo.EntryAt(const ACall: TResolvedCaller; out AWhere, AEntry: string): Boolean;
+function TReachMemo.EntryAt(const ACall: TCallPlace; out AWhere, AEntry: string): Boolean;
 begin
   AWhere:= '';
   AEntry:= '';
@@ -917,6 +936,125 @@ begin
   Result:= FLeads.ContainsKey(AId);
 end;
 
+type
+  { The visited pairs of the walk, tens of millions on a large library: one Int64 for each, where a dictionary takes three.
+    A key is above 0 and below FLAG. }
+  TVisitSet = class
+  strict private const
+    FLAG       = Int64(1) shl 62;      // reached directly
+    FIRST_BITS = 12;
+    MIX        = UInt64($9E3779B97F4A7C15);
+  strict private
+    FKeys : TArray<Int64>;
+    FBits : Integer;                   // Length(FKeys) is 1 shl FBits
+    FCount: Integer;
+    function PlaceOf(AKey: Int64): Integer;
+    procedure Grow;
+  public
+    constructor Create;
+    function Find(AKey: Int64; out ADirect: Boolean): Boolean;
+    procedure Put(AKey: Int64; ADirect: Boolean);
+  end;
+
+  TReachStep = record
+    SymId   : Int64;
+    From    : Integer;  // the step it was reached from; below 0: the seed -1 - From
+    Need    : Integer;  // 2.3 UIREACH23: in Needs, the class the object must have since the last dispatch link; 0 = any
+    Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
+  end;
+
+  { All steps in the order of the walk, in pieces: a list that doubles would hold three times the memory while it moves. }
+  TStepList = class
+  strict private type
+    TPacked = record
+      SymId  : Int64;
+      From   : Integer;
+      NeedUse: Integer;                // Need shl 1, and Dispatch
+    end;
+  strict private const
+    PIECE_BITS = 16;
+    PIECE      = 1 shl PIECE_BITS;
+  strict private
+    FPieces: TArray<TArray<TPacked>>;
+    FCount : Integer;
+    function Get(AIndex: Integer): TReachStep;
+  public
+    procedure Add(const AStep: TReachStep);
+    property Count: Integer read FCount;
+    property Items[AIndex: Integer]: TReachStep read Get; default;
+  end;
+
+constructor TVisitSet.Create;
+begin
+  inherited Create;
+  FBits:= FIRST_BITS;
+  SetLength(FKeys, 1 shl FBits);
+end;
+
+{ Where AKey stands or would stand. }
+function TVisitSet.PlaceOf(AKey: Int64): Integer;
+begin
+{$IFOPT Q+}{$DEFINE HAD_Q}{$Q-}{$ENDIF}
+  Result:= Integer((UInt64(AKey) * MIX) shr (64 - FBits));
+{$IFDEF HAD_Q}{$Q+}{$UNDEF HAD_Q}{$ENDIF}
+  while (FKeys[Result] <> 0) and (FKeys[Result] and not FLAG <> AKey) do Result:= (Result + 1) and High(FKeys);
+end;
+
+procedure TVisitSet.Grow;
+begin
+  var Old: TArray<Int64>:= FKeys;
+  FKeys:= nil;
+  Inc(FBits);
+  SetLength(FKeys, 1 shl FBits);
+  for var Key: Int64 in Old do
+    if Key <> 0 then FKeys[PlaceOf(Key and not FLAG)]:= Key;
+end;
+
+function TVisitSet.Find(AKey: Int64; out ADirect: Boolean): Boolean;
+begin
+  var Held: Int64:= FKeys[PlaceOf(AKey)];
+  Result := Held <> 0;
+  ADirect:= Held and FLAG <> 0;
+end;
+
+procedure TVisitSet.Put(AKey: Int64; ADirect: Boolean);
+begin
+  var At: Integer:= PlaceOf(AKey);
+  if FKeys[At] = 0 then
+  begin
+    Inc(FCount);
+    if FCount > Length(FKeys) div 4 * 3 then
+    begin
+      Grow;
+      At:= PlaceOf(AKey);
+    end;
+  end;
+  FKeys[At]:= if ADirect then AKey or FLAG else AKey;
+end;
+
+procedure TStepList.Add(const AStep: TReachStep);
+begin
+  if FCount = Length(FPieces) * PIECE then
+  begin
+    SetLength(FPieces, Length(FPieces) + 1);
+    SetLength(FPieces[High(FPieces)], PIECE);
+  end;
+  var Kept: ^TPacked:= @FPieces[FCount shr PIECE_BITS][FCount and (PIECE - 1)];
+  Kept.SymId  := AStep.SymId;
+  Kept.From   := AStep.From;
+  Kept.NeedUse:= AStep.Need shl 1 + Ord(AStep.Dispatch);
+  Inc(FCount);
+end;
+
+function TStepList.Get(AIndex: Integer): TReachStep;
+begin
+  var Kept: ^TPacked:= @FPieces[AIndex shr PIECE_BITS][AIndex and (PIECE - 1)];
+  Result.SymId   := Kept.SymId;
+  Result.From    := Kept.From;
+  Result.Need    := Kept.NeedUse shr 1;
+  Result.Dispatch:= Odd(Kept.NeedUse);
+end;
+
 { 1.67 IB-D (INBOX-151 #1): reports, under ARule, (1) a dialog shown directly in the initialization /
   finalization section of a unit an entry program uses, and (2) every call site at an entry point -- a program
   main block in AEntries.Programs, a method of a TService descendant, the initialization / finalization section symbol of a
@@ -937,18 +1075,11 @@ end;
 procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
   AMemo: TReachMemo; ASkip: TDictionary<string, Boolean>; const ARule: string;
   AAcc: TList<TLintFinding>);
-type
-  TReachStep = record
-    SymId   : Int64;
-    From    : Integer;  // the step it was reached from; below 0: the seed -1 - From
-    Need    : Integer;  // 2.3 UIREACH23: in Needs, the class the object must have since the last dispatch link; 0 = any
-    Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
-  end;
 const
   NEED_BITS = 24;  // the visited key: symbol id above, AlikeClass below
 var
-  Visited: TDictionary<Int64, Boolean>;  // symbol and class -> reached directly (False: only as a dispatch base)
-  Steps  : TList<TReachStep>;            // all steps in the order of the walk
+  Visited: TVisitSet;                    // symbol and class -> reached directly (False: only as a dispatch base)
+  Steps  : TStepList;                    // all steps in the order of the walk
   Emitted: TDictionary<string, Boolean>;
   Needs  : TList<string>;
   NeedIds: TDictionary<string, Integer>; // lower-case class name -> its place in Needs
@@ -980,11 +1111,11 @@ var
   begin
     if not AMemo.LeadsToEntry(AId) then
     begin
-      if AFrom < 0 then Visited.AddOrSetValue(VisitKey(AId, ANeed), True);  // a seed counts as reached all the same: its own calls give no finding
+      if AFrom < 0 then Visited.Put(VisitKey(AId, ANeed), True);  // a seed counts as reached all the same: its own calls give no finding
       Exit;
     end;
-    if Visited.TryGetValue(VisitKey(AId, ANeed), Was) and (Was or ADispatch) then Exit;
-    Visited.AddOrSetValue(VisitKey(AId, ANeed), not ADispatch);
+    if Visited.Find(VisitKey(AId, ANeed), Was) and (Was or ADispatch) then Exit;
+    Visited.Put(VisitKey(AId, ANeed), not ADispatch);
     S.SymId   := AId;
     S.From    := AFrom;
     S.Need    := ANeed;
@@ -1044,8 +1175,8 @@ var
 
 begin
   Emitted:= TDictionary<string, Boolean>.Create;
-  Visited:= TDictionary<Int64, Boolean>.Create;
-  Steps  := TList<TReachStep>.Create;
+  Visited:= TVisitSet.Create;
+  Steps  := TStepList.Create;
   Needs  := TList<string>.Create;
   NeedIds:= TDictionary<string, Integer>.Create;
   Alike  := TList<Integer>.Create;
@@ -1081,8 +1212,8 @@ begin
         Need:= Needs[Step.Need];
         // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
         if IsCtor and not AMemo.CanBuild(Sites[I], StepName, Needs[Step.Need], Need) then Continue;
-        var Call: TResolvedCaller:= Sites[I].Call;
-        if (Call.EnclosingSymbolId <> 0) and Visited.TryGetValue(VisitKey(Call.EnclosingSymbolId, NeedId(Need)), Direct) and Direct then Continue;
+        var Call: TCallPlace:= Sites[I].Call;
+        if (Call.EnclosingSymbolId <> 0) and Visited.Find(VisitKey(Call.EnclosingSymbolId, NeedId(Need)), Direct) and Direct then Continue;
         if AMemo.EntryAt(Call, Where, Entry) then
         begin
           if IsReported(Call.FullPath, Call.CallSiteLine) then Continue;

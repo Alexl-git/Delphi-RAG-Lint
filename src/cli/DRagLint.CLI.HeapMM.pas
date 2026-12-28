@@ -178,6 +178,8 @@ begin
   Result:= if HeapFree(GHeap, 0, P) then 0 else 1;
 end;
 
+{ A block that grows gets more than it asks for, as with the RTL manager: arrays and strings that grow by one element
+  would else be copied each time. }
 function HeapReallocMem(P: Pointer; ASize: NativeInt): Pointer;
 begin
 {$IFDEF WIN64}
@@ -185,14 +187,16 @@ begin
   begin
     var LHas: NativeInt:= (ClassOf(P) + 1) * STEP;
     if (ASize <= LHas) and (ASize > LHas div 4) then Exit(P);
-    Result:= HeapGetMem(ASize);
+    Result:= HeapGetMem(if (ASize > LHas) and (ASize < 2 * LHas) then 2 * LHas else ASize);
     if Result = nil then Exit;
     Move(P^, Result^, if ASize < LHas then ASize else LHas);
     HeapFreeMem(P);
     Exit;
   end;
 {$ENDIF}
-  Result:= HeapReAlloc(GHeap, 0, P, ASize);
+  var LHeld: NativeInt:= HeapSize(GHeap, 0, P);
+  if (ASize <= LHeld) and (ASize > LHeld div 2) then Exit(P);
+  Result:= HeapReAlloc(GHeap, 0, P, if ASize > LHeld then ASize + ASize div 4 else ASize);
 end;
 
 function HeapAllocMem(ASize: NativeInt): Pointer;
