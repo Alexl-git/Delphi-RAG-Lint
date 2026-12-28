@@ -16,7 +16,7 @@ path, as the CLI `drag-lint call-path --from A --to B --json` (both call
 
 The reply is JSON: `{"from":..,"to":..,"found":true,"hops":N,"path":["A","B",..],"conditional":[..]}`, source
 first. `conditional` (2.11) lists the calls of the path that run only under a condition, each with `from`, `to`, `at` and
-`only_when`; it is empty when every call always runs. `path`, `conditional` and, with `run_time`, `links` are those of
+`only_when` (or `condition_not_read`, when the source changed after it was indexed); it is empty when every call always runs. `path`, `conditional` and, with `run_time`, `links` are those of
 `call-path --json`. No path within the cap is an answer, not an error: `found` false, `hops` -1 and an
 empty `path`. A name that resolves to no symbol is an error answer (`isError` true) that names
 it; a missing `from` or `to` is a JSON-RPC invalid-params error. A bare name that matches

@@ -1138,7 +1138,7 @@ begin
       'shortest_path', 'The shortest call path from one routine to another: the fewest hops over resolved call '
         + 'edges (and interface -> implementing method), source first. found false with an empty path when none '
         + 'exists within max_depth; an unknown name is an error. conditional lists the calls of the path that run only '
-        + 'under a condition (from, to, at, only_when). path, links and conditional are those of drag-lint call-path --json; '
+        + 'under a condition (from, to, at, only_when; condition_not_read when the source changed after it was indexed). path, links and conditional are those of drag-lint call-path --json; '
         + 'from, to and hops are added.',
       '{"type":"object","properties":{' + '"from":{"type":"string","description":"Source routine, bare or qualified name"},'
         + '"to":{"type":"string","description":"Target routine, bare or qualified name"},'
