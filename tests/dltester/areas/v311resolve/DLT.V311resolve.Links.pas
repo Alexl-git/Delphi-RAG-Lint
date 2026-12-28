@@ -97,6 +97,7 @@ const
     'compiler-constant=UseReach 20 read maxint System.MaxInt value',
     'class-reference-member=UseReach 23 call Create Lib.Base.TLibList.Create ',
     { Twins.pas: three types of one name; and a record of its own beside the library type with parameters }
+    'twin-compared=UseDiffer 20 TDiffer @6',
     'twin-plain=Twins 23 TPair @9',
     'twin-one-parameter=Twins 24 TPair @13',
     'twin-two-parameters=Twins 25 TPair @17',

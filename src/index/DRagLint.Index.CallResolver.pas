@@ -18992,7 +18992,7 @@ var
       begin
         var P: Integer:= ASite.StartCol + Length(ASite.NameText);
         while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-        Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+        Result:= if (P <= Length(L)) and (L[P] = '<') and (Copy(L, P, 2) <> '<>') and (Copy(L, P, 2) <> '<=') then 1 else 0; { 2.11: `<>` compares }
       end;
     end;
   end;
@@ -21409,7 +21409,7 @@ var
     if not SameText(Copy(L, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit(-1);
     var P: Integer:= ARef.StartCol + Length(ARef.NameText);
     while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
-    Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+    Result:= if (P <= Length(L)) and (L[P] = '<') and (Copy(L, P, 2) <> '<>') and (Copy(L, P, 2) <> '<=') then 1 else 0; { 2.11: `<>` compares }
   end;
 
 begin

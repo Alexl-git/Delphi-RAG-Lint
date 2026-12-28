@@ -46,6 +46,7 @@
 	.root-of-class-without-parent
 	.routine-of-unused-unit
 	.system-unit-name
+	.twin-compared
 	.twin-one-parameter
 	.twin-plain
 	.twin-two-parameters
