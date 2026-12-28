@@ -454,14 +454,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadWirings (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines, DRagLint.Charts.Source.TSourceReader.ReadPath, DRagLint.Charts.Source.TSourceReader.SourceFresh, DRagLint.Charts.Source.TSourceReader.StrippedSourceLines, DRagLint.Charts.Trace.Calc.TCalcHandler.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent (+7 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines, DRagLint.Charts.Source.TSourceReader.ReadPath, DRagLint.Charts.Source.TSourceReader.SourceFresh, DRagLint.Charts.Source.TSourceReader.StrippedSourceLines, DRagLint.Charts.Trace.Calc.TCalcHandler.Create (+9 more)</para>
     /// <para>Reads: FIndex, FReader</para>
     /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Source.ReadLatin1"/>
-    /// <seealso cref="DRagLint.Charts.Source.SplitLines"/>
-    /// <seealso cref="DRagLint.Charts.Source.TSourceReader.ReadPath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReadHandler(const pW: TEventWiring): TCalcHandler;
@@ -475,7 +475,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Anchor.FieldVarPairs, DRagLint.Charts.Trace.Anchor.FieldVarSiteGrade, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FieldVarWriteRows, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Calls: Default, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Anchor.FieldVarPairs, DRagLint.Charts.Trace.Anchor.FieldVarSiteGrade, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FieldVarWriteRows, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 51 lines (full implementation)</para>
     /// <para>Reads: FResolver</para>
     /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
@@ -494,14 +494,14 @@ type
     /// / After* / Before* names a field set there.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler, DRagLint.Charts.Trace.Calc.TStable.Sort, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler, DRagLint.Charts.Trace.Calc.TStable.Sort, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2</para>
     /// <para>Reads: FIndex, FResolver</para>
     /// <para>SQL: reads REFS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring"/>
     /// <seealso cref="DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Calc.TStable.Sort"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReadWirings(const pDs: TTraceDataSet; pFacts: TCalcFacts);
@@ -514,14 +514,14 @@ type
     /// body sets.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, System.Generics.Collections.TList.GetItem, System.SysUtils.IntToStr/1</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TList.GetItem, System.SysUtils.IntToStr/1</para>
     /// <para>Reads: FIndex</para>
     /// <para>SQL: reads FILES, REFS, STRING_LITERALS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlInList"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
-    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
-    /// <seealso cref="System.SysUtils.IntToStr"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ReadCreating(const pDs: TTraceDataSet; const pCol: string; pFacts: TCalcFacts);
@@ -557,7 +557,7 @@ type
     /// copy is REFUSED by name: the handler read raises EChartsTrace with the PS text (AC-14), and so does Info / Apply.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Info (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows, DRagLint.Charts.Trace.Calc.TCalcFacts.Create, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadBindings, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadCreating, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadWirings, System.Generics.Collections.TDictionary.AddOrSetValue (+7 more)</para>
+    /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows, DRagLint.Charts.Trace.Calc.TCalcFacts.Create, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadBindings, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadCreating, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadWirings (+8 more)</para>
     /// <para>Returns: TCalcFacts.Create</para>
     /// <para>Reads: FIndex, FResolver, FCatalog, FSet</para>
     /// <para>SQL: reads SYMBOLS</para>
@@ -565,7 +565,7 @@ type
     /// <seealso cref="DRagLint.Charts.Columns.TServerSqlHit.None"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Facts(const pDs: TTraceDataSet; const pCol, pTable: string): TCalcFacts;
@@ -615,13 +615,13 @@ type
 /// Port of Resolve-CalcField / New-CalcInfo and the helpers they call (Trace.Walk.ps1:2075-2341).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Info (DRagLint.Charts.Trace.Calc.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Calc.FindCalcWrites, DRagLint.Charts.Trace.Calc.NewCalcInfo, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceNoteLocator, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.Charts.Trace.Calc.FindCalcWrites, DRagLint.Charts.Trace.Calc.NewCalcInfo, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceNoteLocator, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil; NewCalcInfo(pFacts, W, Ws); TCalcInfo.Create</para>
 /// <seealso cref="DRagLint.Charts.Trace.Calc.FindCalcWrites"/>
 /// <seealso cref="DRagLint.Charts.Trace.Calc.NewCalcInfo"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceNoteLocator"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+/// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveCalcField(pFacts: TCalcFacts): TCalcInfo;
@@ -634,7 +634,7 @@ function ResolveCalcField(pFacts: TCalcFacts): TCalcInfo;
 /// Port of New-CalcFieldItems (Trace.Walk.ps1:2497-2530). Pure. A binding reason every row shares is stated ONCE, in the note.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.FormA.NewTraceCond, DRagLint.Charts.Trace.FormA.NewTraceFacet, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceNoteText, DRagLint.Charts.Trace.Shim.TraceStopText, pCmdFor, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TList.Add, System.Generics.Collections.TObjectList.Create/0 (+6 more)</para>
+/// <para>Calls: DRagLint.Charts.Trace.FormA.NewTraceCond, DRagLint.Charts.Trace.FormA.NewTraceFacet, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceNoteText, DRagLint.Charts.Trace.Shim.TraceStopText, pCmdFor, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TList.Add, System.Generics.Collections.TObjectList.Create/0 (+7 more)</para>
 /// <para>Complexity: 28 (cyclomatic, outer body), 74 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceCond"/>
 /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceFacet"/>

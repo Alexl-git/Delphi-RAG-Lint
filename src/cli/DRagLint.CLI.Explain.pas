@@ -33,13 +33,13 @@ interface
 /// empty id.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Explain.GatherFacts, DRagLint.CLI.Explain.PrintJson, DRagLint.CLI.Explain.PrintText, DRagLint.CLI.Explain.ReportUnknown, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog, System.SysUtils.SameText/2, System.SysUtils.Trim, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Explain.GatherFacts, DRagLint.CLI.Explain.PrintJson, DRagLint.CLI.Explain.PrintText, DRagLint.CLI.Explain.ReportNotice, DRagLint.CLI.Explain.ReportUnknown, DRagLint.Core.Notices.IsNoticeRule, DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, System.SysUtils.Trim, Writeln</para>
 /// <para>Returns: EXIT_UNKNOWN; 0; ReportUnknown(Catalog, Trim(pRuleId), pJson)</para>
 /// <seealso cref="DRagLint.CLI.Explain.GatherFacts"/>
 /// <seealso cref="DRagLint.CLI.Explain.PrintJson"/>
 /// <seealso cref="DRagLint.CLI.Explain.PrintText"/>
+/// <seealso cref="DRagLint.CLI.Explain.ReportNotice"/>
 /// <seealso cref="DRagLint.CLI.Explain.ReportUnknown"/>
-/// <seealso cref="DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunExplain(const pRuleId, pRulesDir: string; pJson: Boolean): Integer;

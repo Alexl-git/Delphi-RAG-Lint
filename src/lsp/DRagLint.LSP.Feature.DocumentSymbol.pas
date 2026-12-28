@@ -64,7 +64,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.DocumentSymbol.BuildNode, DRagLint.LSP.Feature.DocumentSymbol.Wanted, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+11 more)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.StoresForFile, DRagLint.LSP.Feature.DocumentSymbol.BuildNode, DRagLint.LSP.Feature.DocumentSymbol.Wanted, System.Generics.Collections.TArray.Sort/1, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+14 more)</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Complexity: 15 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise); Exception (swallowed)</para>
@@ -82,6 +82,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -170,8 +171,8 @@ begin
     var P: Integer:= Pos(LowerCase(ASym.Name), LowerCase(Line), From);
     if P = 0 then Exit;
     var After: Integer:= P + Length(ASym.Name);
-    var BeforeOk: Boolean:= (P = 1) or not CharInSet(Line[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-    var AfterOk : Boolean:= (After > Length(Line)) or not CharInSet(Line[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    var BeforeOk: Boolean:= (P = 1) or not IsNameChar(Line[P - 1]);
+    var AfterOk : Boolean:= (After > Length(Line)) or not IsNameChar(Line[After]);
     if BeforeOk and AfterOk then
     begin
       Result:= P - 1;

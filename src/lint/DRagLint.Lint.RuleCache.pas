@@ -208,7 +208,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.IndexRun.WarmRuleCache (DRagLint.CLI.IndexRun.pas), DRagLint.CLI.LintRun.ResolveRuleCacheEntry (DRagLint.CLI.LintRun.pas)</para>
-    /// <para>Calls: DeleteFile, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.SweepOldEntries, DRagLint.Lint.RuleCache.TRuleCache.PathFor, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement (+8 more)</para>
+    /// <para>Calls: DeleteFile, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Lint.RuleCache.FindingToJson, DRagLint.Lint.RuleCache.SweepOldEntries, DRagLint.Lint.RuleCache.TRuleCache.PathFor, GetCurrentProcessId, GetLastError, MoveFileEx, PChar, System.JSON.TJSONAncestor.ToJSON/0 (+10 more)</para>
     /// <para>Returns: False; True</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Mutates: AWhy (out)</para>
@@ -231,7 +231,7 @@ type
     /// is left alone (a running writer owns it); so is this process's own. Never raises.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Common.AcquireIndexLock (DRagLint.CLI.Common.pas), DRagLint.CLI.OtherVerbs.DoWarmRuleCache (DRagLint.CLI.OtherVerbs.pas)</para>
-    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, OpenProcess, PChar, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
+    /// <para>Calls: Cardinal, CloseHandle, Copy, DeleteFile, DRagLint.Lint.RuleCache.TRuleCache.PathFor, GetCurrentProcessId, GetLastError, OpenProcess, PChar, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.StrToIntDef, WaitForSingleObject</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
@@ -260,7 +260,7 @@ uses
   , System.Diagnostics
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

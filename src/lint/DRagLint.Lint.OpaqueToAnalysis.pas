@@ -43,7 +43,7 @@ const
 /// resolved. Read-only; never raises on an unknown name. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol, DRagLint.Core.Model.CallEdgesOnly, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Judge, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.MatchText, System.SysUtils.Format/2</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnresolvedCallsFromSymbol, DRagLint.Core.Model.CallEdgesOnly, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create, DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Judge, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 50 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
@@ -59,6 +59,7 @@ function CollectOpaqueToAnalysis(const AStore, ALibStore: ISymbolStore;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -168,7 +169,7 @@ begin
   P:= Pos('<', Result);
   if P > 0 then Result:= Copy(Result, 1, P - 1);
   for var C in Result do
-    if not (CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_', '.'])) then Exit('');
+    if not (IsNameChar(C) or (C = '.')) then Exit('');
 end;
 
 constructor TOpaqueScan.Create(const AStore, ALib: ISymbolStore);

@@ -65,8 +65,7 @@ unit DRagLint.Charts.Trace.Walk;  // dl:ok unit-too-large@6ccb -- REVIEWED 2026-
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index
   , DRagLint.Charts.Source
   , DRagLint.Charts.Sql
@@ -128,7 +127,7 @@ type
   /// <summary>Which index a call reads: the CLIENT (near) or the SERVER (far) one (RT3).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ReaderOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts (DRagLint.Charts.Trace.Walk.pas) (+16 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ReaderOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts (DRagLint.Charts.Trace.Walk.pas) (+22 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTraceSide = (tsClient, tsServer);
@@ -137,7 +136,7 @@ type
   /// <remarks>
   /// Owns Refs and Lits. Cached by the walker per side and id; never free one the walker returned.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveHandlerByName (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveImplByName (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts (DRagLint.Charts.Trace.Walk.pas) (+11 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.MarkBareCalls (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveImplByName (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts (DRagLint.Charts.Trace.Walk.pas) (+15 more)</para>
   /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -226,7 +225,7 @@ type
   /// Owns Seen. The PS copies the hashtable per fill route with Seen cleared (Clone) and per dry walk with Seen copied
   /// (Clone(True)). Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceContext.Clone (DRagLint.Charts.Trace.Walk.pas) (+11 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceContext.Clone (DRagLint.Charts.Trace.Walk.pas) (+12 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -289,14 +288,15 @@ type
     /// <returns>A new context the caller frees.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.FillRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Trace.Walk.TTraceContext.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FillRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Trace.Walk.TTraceContext.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.GetEnumerator, System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext</para>
     /// <para>Returns: TTraceContext.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceContext.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetEnumerator"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceContext.Destroy"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TPairEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Clone(pWithSeen: Boolean = False): TTraceContext;
@@ -306,7 +306,7 @@ type
   /// <remarks>
   /// Owns both lists and what is in them. The caller frees it.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine (DRagLint.Charts.Trace.Walk.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.WithFolded (DRagLint.Charts.Trace.Walk.pas) ? (+4 more)</para>
   /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -333,6 +333,7 @@ type
     /// <para>constructor</para>
     /// <seealso cref="System.Generics.Collections.TObjectList.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TWalkResult.Destroy"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TWalkResult.FoldedText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -341,6 +342,7 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TWalkResult.Create"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TWalkResult.FoldedText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -441,7 +443,7 @@ type
   /// <remarks>
   /// Owns Walk and Ctx.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkAlso (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkRead (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.FillRoutes (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkRead (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FillRoutes (DRagLint.Charts.Trace.Walk.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -522,10 +524,10 @@ type
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveHandlerByName (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ServerHandling (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Walk, DRagLint.V167.RCG4</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TCallTarget = record
@@ -542,13 +544,13 @@ type
       /// Condition, Anchor, Routine</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.NewOmitStep (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
+      /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.LeaveOut (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas) (+2 more)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TOmitRec = record
@@ -568,10 +570,10 @@ type
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.BlockScope (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ElseNote (DRagLint.Charts.Trace.Walk.pas)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TElseScope = record
@@ -587,13 +589,13 @@ type
       /// <summary><!-- drag-lint:auto sum -->one step line's facts (the PS $info[$ln])</summary>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadBranches (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadLineInfo (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
+      /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.LeaveOut (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.MarkOnly (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadLineInfo (DRagLint.Charts.Trace.Walk.pas) (+2 more)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Walk, DRagLint.Doc.Harvest</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TLineInfo = class
@@ -615,10 +617,10 @@ type
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.PayloadText (DRagLint.Charts.Trace.Walk.pas)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Walk</para>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
       /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TPayload = record
@@ -655,10 +657,10 @@ type
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FibLiterals (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveHandlerByName (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ResolveImplByName (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts (DRagLint.Charts.Trace.Walk.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IndexOf(pSide: TTraceSide): TChartsIndex;
@@ -667,13 +669,13 @@ type
     /// then FNearReader.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.GuardCondition (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.TraceSource (DRagLint.Charts.Trace.Walk.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.GuardCondition (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.KeyIndexOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.MarkBareCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.TraceSource (DRagLint.Charts.Trace.Walk.pas)</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ReaderOf(pSide: TTraceSide): TSourceReader;
@@ -685,7 +687,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Walk.InNames, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Walk.InNames, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.InNames"/>
@@ -724,7 +726,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyOps (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FillRoutes (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+    /// <para>Calls: DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Join/2</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.IsKind"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -745,7 +747,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineCandidateCols (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+9 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0 (+10 more)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlInList"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
@@ -801,7 +803,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.AddBranchConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.AddExceptConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadGuards (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Shim.LiteralSourceText, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.IsEnum, DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.IsOp (+19 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.Shim.LiteralSourceText, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.IsEnum, DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.IsOp (+20 more)</para>
     /// <para>Complexity: 34 (cyclomatic, outer body), 72 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
@@ -820,13 +822,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCrossing (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Shim.ConcatAssignExpr, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.PayloadLits, DRagLint.Charts.Trace.Walk.SortedUniqueInts, DRagLint.Charts.Trace.Walk.StreamFormat, DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral, DRagLint.Charts.Trace.Walk.TTraceWalker.TraceSource, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
-    /// <para>Complexity: 12 (cyclomatic, outer body), 35 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Payload.ArgumentsOf, DRagLint.Charts.Trace.Payload.NamesKeys, DRagLint.Charts.Trace.Payload.StatementText, DRagLint.Charts.Trace.Shim.ConcatAssignExpr, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.PayloadLits, DRagLint.Charts.Trace.Walk.SortedUniqueInts, DRagLint.Charts.Trace.Walk.StreamFormat (+8 more)</para>
+    /// <para>Complexity: 19 (cyclomatic, outer body), 45 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Shim.ConcatAssignExpr"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.IsCall"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.PayloadLits"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Payload.ArgumentsOf"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Payload.NamesKeys"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Payload.StatementText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function PayloadText(pSide: TTraceSide; pF: TRoutineFacts; pLine: Integer; pCtx: TTraceContext): TPayload;
@@ -841,7 +843,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyEvent (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyOps (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.AddRtItem, DRagLint.Charts.Trace.Walk.MoveConds, DRagLint.Charts.Trace.Walk.MoveItems, System.SysUtils.Format/2</para>
+    /// <para>Calls: DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Walk.AddRtItem, DRagLint.Charts.Trace.Walk.MoveConds, DRagLint.Charts.Trace.Walk.MoveItems, DRagLint.Charts.Trace.Walk.WithFolded, System.SysUtils.Format/2</para>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceStep"/>
     /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.AddRtItem"/>
@@ -880,9 +882,9 @@ type
     /// <returns><!-- drag-lint:auto type -->Integer</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.AddExceptConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.HandlerRefs, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.IsEnum, DRagLint.Charts.Trace.Walk.IsOp, DRagLint.Charts.Trace.Walk.IsPipe, DRagLint.Charts.Trace.Walk.TTraceContext.Clone (+12 more)</para>
-    /// <para>Complexity: 24 (cyclomatic, outer body), 68 lines (full implementation)</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.AddExceptConds (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.LeaveOut (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Walk.Filter, DRagLint.Charts.Trace.Walk.HandlerRefs, DRagLint.Charts.Trace.Walk.IsCall, DRagLint.Charts.Trace.Walk.IsEnum, DRagLint.Charts.Trace.Walk.IsOp, DRagLint.Charts.Trace.Walk.IsPipe, DRagLint.Charts.Trace.Walk.IsRtlUnit (+13 more)</para>
+    /// <para>Complexity: 26 (cyclomatic, outer body), 71 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.Filter"/>
@@ -904,13 +906,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.LineYield (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine, System.Generics.Collections.TDictionary.Create/1</para>
+    /// <para>Calls: DRagLint.Charts.Trace.Walk.HasDataStep, DRagLint.Charts.Trace.Walk.IsRtlUnit, DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine, System.Generics.Collections.TDictionary.Create/1</para>
     /// <para>Mutates: pAny (out)</para>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.HasDataStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.IsRtlUnit"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     /// <param name="pPath">The file of the routine: a routine of the RTL that only computes is no step and yields nothing.</param>
@@ -922,8 +924,9 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.MergeTraceOmits (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.FormA.TraceCondProblem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.MergeOmits (DRagLint.Charts.Trace.Walk.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.FormA.TraceCondProblem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 40 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceStep"/>
     /// <seealso cref="DRagLint.Charts.Trace.FormA.TraceCondProblem"/>
@@ -943,13 +946,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.WriteStatementStop (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Text.FileNameOf, DRagLint.Charts.Trace.Walk.SplitAnchor, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Charts.Text.FileNameOf, DRagLint.Charts.Trace.Walk.SplitAnchor, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.SameText/2</para>
     /// <para>Mutates: pSelector (out), pSelLine (out)</para>
     /// <seealso cref="DRagLint.Charts.Text.FileNameOf"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.SplitAnchor"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.Generics.Collections.TList.GetEnumerator"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.TEnumerator.MoveNext"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WalkedCaseSelector(const pItems: TArray<TTraceItem>; pF: TRoutineFacts; pLine: Integer; out pSelector: string;
@@ -966,7 +969,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.AssignExprAt, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.JoinLast, DRagLint.Charts.Trace.Walk.OwnersOf (+17 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.AssignExprAt, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.IsKind, DRagLint.Charts.Trace.Walk.JoinLast, DRagLint.Charts.Trace.Walk.OwnersOf (+18 more)</para>
     /// <para>Complexity: 31 (cyclomatic, outer body), 108 lines (full implementation)</para>
     /// <para>Mutates: pAfter (out)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
@@ -1005,7 +1008,9 @@ type
     /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.FilesCount (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.SelectStop (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.WriteStatementStop (DRagLint.Charts.Trace.Walk.pas)</para>
     /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -1030,7 +1035,7 @@ type
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TObjectDictionary.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(pNear, pFar: TChartsIndex; pNearReader, pFarReader: TSourceReader; pCatalog: TSqlCatalog;
@@ -1040,10 +1045,10 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -1057,15 +1062,15 @@ type
     /// <remarks>
     /// Port of Get-RoutineFacts (Trace.Walk.ps1:906). The SQL is verbatim.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.OutwardIoCallee (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine (DRagLint.Charts.Trace.Walk.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Walk.TRoutineFacts.Create, DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
+    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.Create (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.KeyIndexOf (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.OutwardIoCallee (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.PassRequest (DRagLint.Charts.Trace.Walk.pas) (+2 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Walk.TRoutineFacts.Create, DRagLint.Charts.Trace.Walk.TTraceWalker.IndexOf, DRagLint.Charts.Trace.Walk.TTraceWalker.MarkBareCalls, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.GetItem, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.IntToStr/1</para>
     /// <para>Returns: TRoutineFacts.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Text.ShortName"/>
-    /// <seealso cref="DRagLint.Charts.Text.UnitNameOf"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TRoutineFacts.Create"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RoutineFacts(pSide: TTraceSide; pId: Integer; const pLikes: string): TRoutineFacts;
@@ -1079,7 +1084,7 @@ type
     /// <remarks>
     /// Port of Get-TraceSource (Trace.Walk.ps1:794).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadGuards (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ElseNote (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.GuardCondition (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.PayloadText (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.IsCached (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadGuards (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.ElseNote (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.FormatTraceLiteral (DRagLint.Charts.Trace.Walk.pas) (+8 more)</para>
     /// <para>Calls: DRagLint.Charts.Source.ReadLatin1, DRagLint.Charts.Source.SplitLines, DRagLint.Charts.Source.TSourceReader.ReadPath, DRagLint.Charts.Source.TSourceReader.SourceFresh, DRagLint.Charts.Source.TSourceReader.StrippedSourceLines, DRagLint.Charts.Text.FileNameOf, DRagLint.Charts.Trace.Walk.TTraceWalker.ReaderOf, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Exception.Create/1</para>
     /// <seealso cref="DRagLint.Charts.Source.ReadLatin1"/>
     /// <seealso cref="DRagLint.Charts.Source.SplitLines"/>
@@ -1122,7 +1127,7 @@ type
     /// <remarks>
     /// Port of Walk-Routine (Trace.Walk.ps1:1290).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkWrite (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyEvent (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyOps (DRagLint.Charts.Trace.Walk.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkWrite (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyEvent (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyOps (DRagLint.Charts.Trace.Walk.pas) (+4 more)</para>
     /// <para>Calls: DRagLint.Charts.Trace.Walk.TRoutineWalk.Create, DRagLint.Charts.Trace.Walk.TRoutineWalk.Run, DRagLint.Charts.Trace.Walk.TTraceWalker.RoutineFacts, DRagLint.Charts.Trace.Walk.TWalkResult.Create, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: TWalkResult.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
@@ -1139,14 +1144,15 @@ type
     /// <param name="pCmdName">The cmd* constant the crossing carries.</param>
     /// <param name="pCtx">The context (the walk adds to its Seen).</param>
     /// <param name="pDepth">Call levels for the handler's walk.</param>
+    /// <param name="pRequestAt">Place of the call that sends the request (the key under which its payload was kept); '' = no payload is followed.</param>
     /// <returns>A new result the caller frees. Walked False with Stop set when no arm or no one implementation was found.</returns>
     /// <remarks>
     /// Port of Get-ServerHandling (Trace.Walk.ps1:1647) with Find-DispatchArm and Resolve-InterfaceImpl.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WriteThroughCrossing (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText (+21 more)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.SortUniqueNames, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText (+30 more)</para>
     /// <para>Returns: TServerHandling.Create</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 96 lines (full implementation)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 116 lines (full implementation)</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
@@ -1167,14 +1173,14 @@ type
     /// Port of Get-DatabaseSteps (Trace.Walk.ps1:1726), Get-WalkedCaseSelector and Get-SelectStop.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WriteThroughCrossing (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.AddRtItem, DRagLint.Charts.Trace.Walk.StepsMatching, DRagLint.Charts.Trace.Walk.TDatabaseSteps.Create, DRagLint.Charts.Trace.Walk.TTraceWalker.SelectStop, DRagLint.Charts.Trace.Walk.TTraceWalker.WriteStatementStop, System.SysUtils.SameText/2</para>
+    /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Columns.WhyNotChecked, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, DRagLint.Charts.Trace.Shim.TraceStopText, DRagLint.Charts.Trace.Walk.AddRtItem, DRagLint.Charts.Trace.Walk.StepsMatching, DRagLint.Charts.Trace.Walk.TDatabaseSteps.Create, DRagLint.Charts.Trace.Walk.TTraceWalker.SelectStop, DRagLint.Charts.Trace.Walk.TTraceWalker.WriteStatementStop, System.Generics.Collections.TList.Last, System.SysUtils.SameText/2</para>
     /// <para>Returns: TDatabaseSteps.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Columns.SqlColumnState"/>
     /// <seealso cref="DRagLint.Charts.Columns.TServerSqlHit.None"/>
+    /// <seealso cref="DRagLint.Charts.Columns.WhyNotChecked"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote"/>
-    /// <seealso cref="DRagLint.Charts.Trace.FormA.NewTraceStep"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DatabaseSteps(const pServerItems: TArray<TTraceItem>; pCtx: TTraceContext; const pMode: string): TDatabaseSteps;
@@ -1188,7 +1194,7 @@ type
     /// Port of Get-FillRoutes (Trace.Walk.ps1:1925).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Walk.TTraceContext.Clone, DRagLint.Charts.Trace.Walk.TTraceWalker.LineLits, DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+11 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Walk.TTraceContext.Clone, DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes, DRagLint.Charts.Trace.Walk.TTraceWalker.LineLits, DRagLint.Charts.Trace.Walk.TTraceWalker.WalkRoutine, System.Generics.Collections.TDictionary.Add (+12 more)</para>
     /// <para>Returns: TObjectList&lt;TFillRoute&gt;.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
@@ -1245,12 +1251,12 @@ type
     /// Port of Merge-TraceOmits (Trace.Walk.ps1:1267). Fewer than two OMITS: nothing changes.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ReadThroughRoute (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkWrite (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Trace.Walk.TTraceWalker.NewOmitStep, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.Remove, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.IndexOf, System.Generics.Collections.TList.Remove, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.ToArray</para>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.NewOmitStep"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.GetItem"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Remove"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <para>Calls: DRagLint.Charts.Trace.Walk.TTraceWalker.MergeOmits</para>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.MergeOmits"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure MergeTraceOmits(pSection: TTraceSection);
@@ -1264,9 +1270,9 @@ type
     /// <para>Returns: CountRows(pSide, 'files')</para>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.CountRows"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddCallsStep"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AddLoaderRoutes"/>
     /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.AlsoRoutes"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.Create"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.DatabaseSteps"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Walk.TTraceWalker.ConstText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FilesCount(pSide: TTraceSide): Integer;
@@ -1277,14 +1283,14 @@ type
     /// Port of Get-IndexStamp (Emit-RoundTrip.ps1:95).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.AsOf (DRagLint.Charts.Q.RoundTrip.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, System.Generics.Collections.TList.GetItem, System.SysUtils.FormatDateTime/3, System.SysUtils.StrToInt64, System.SysUtils.TFormatSettings.Invariant, UnixToDateTime</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TIndexRow.S, System.Generics.Collections.TList.GetItem, System.SysUtils.FormatDateTime/3, System.SysUtils.StrToInt64, System.SysUtils.TFormatSettings.Invariant, UnixToDateTime</para>
     /// <para>Returns: STAMP_NONE; FormatDateTime(STAMP_FORMAT, UnixToDateTime(StrToInt64(Q[0].S('v')), True), TFormatSettings.Invariant)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
     /// <seealso cref="System.SysUtils.FormatDateTime"/>
     /// <seealso cref="System.SysUtils.StrToInt64"/>
-    /// <seealso cref="System.SysUtils.TFormatSettings.Invariant"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IndexStamp(pIndex: TChartsIndex): string; static;
@@ -1297,9 +1303,10 @@ type
 /// Port of Get-BoundaryLikes (Trace.Walk.ps1:894).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas)</para>
-/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.SqlText, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: DRagLint.Charts.Index.TChartsIndex.SqlText, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: string.Join(' OR ', Parts)</para>
 /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -1318,7 +1325,9 @@ function WithFolded(const pNote: string; pSub: TWalkResult): string;
 /// Port of Get-StreamFormat (Trace.Walk.ps1:973). Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TTraceWalker.PayloadText (DRagLint.Charts.Trace.Walk.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: ''; if (Length(A) &gt;= 2) and TRegEx.IsMatch(Last_, RE_IDENT, [roIgnoreCase]) then Last_</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function StreamFormat(const pRawLine: string): string;
@@ -1326,7 +1335,8 @@ function StreamFormat(const pRawLine: string): string;
 implementation
 
 uses
-  System.Generics.Defaults
+  System.SysUtils
+  , System.Generics.Defaults
   , System.RegularExpressions
   , System.DateUtils
   , System.Math

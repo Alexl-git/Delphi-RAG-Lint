@@ -11,7 +11,7 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Workspace.Config.pas) ?, DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas), DRagLint.Workspace.Config.TWorkspaceConfigIO.SaveToFile (DRagLint.Workspace.Config.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Workspace.Config.pas) ?, DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), DRagLint.CLI.Workspace.WorkspaceEntryDb (DRagLint.CLI.Workspace.pas) ?, DRagLint.CLI.Workspace.WorkspaceEntryFileCount (DRagLint.CLI.Workspace.pas) ?, DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (DRagLint.Workspace.Config.pas) (+2 more)</para>
   /// <para>Used in units: DRagLint.CLI.Workspace, DRagLint.Workspace.Config</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -49,15 +49,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: [drag-lint]DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas), [dclDragLintWizard]DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.SpawnIndexer (DragLint.Plugin.ProjectNotifier.pas)</para>
-      /// <para>Calls: Default, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, System.SysUtils.TEncoding.GetUTF8, TJSONArray, TJSONObject</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadUserText, System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetCount, System.JSON.TJSONArray.GetValue, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Exception.CreateFmt, TJSONArray, TJSONObject</para>
       /// <para>Complexity: 11 (cyclomatic, outer body), 47 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
       /// <seealso cref="System.JSON.TJSONAncestor.Value"/>
       /// <seealso cref="System.JSON.TJSONArray.GetCount"/>
       /// <seealso cref="System.JSON.TJSONArray.GetValue"/>
       /// <seealso cref="System.JSON.TJSONObject.GetValue"/>
-      /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadFromFile(const APath: string): TWorkspaceConfig; static;
@@ -66,14 +66,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.Workspace.DoWorkspace (DRagLint.CLI.Workspace.pas)</para>
-      /// <para>Calls: System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.TEncoding.GetUTF8</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadUserText, DRagLint.Core.JsonFile.WriteFileAtomic, DRagLint.Workspace.Config.EntryOf, DRagLint.Workspace.Config.SetMember, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.JSON.TJSONString.Create/1 (+6 more)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadUserText"/>
+      /// <seealso cref="DRagLint.Core.JsonFile.WriteFileAtomic"/>
+      /// <seealso cref="DRagLint.Workspace.Config.EntryOf"/>
+      /// <seealso cref="DRagLint.Workspace.Config.SetMember"/>
       /// <seealso cref="System.JSON.TJSONAncestor.Format"/>
-      /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
-      /// <seealso cref="System.JSON.TJSONArray.Create"/>
-      /// <seealso cref="System.JSON.TJSONBool.Create"/>
-      /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       /// <summary>Writes name, shared_db and projects; whatever else an existing file holds stays in it.</summary>

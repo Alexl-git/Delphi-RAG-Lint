@@ -46,7 +46,7 @@ implementation
 uses
   System.Generics.Collections,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.SysUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.RuleFiles, { RuleDataFile }

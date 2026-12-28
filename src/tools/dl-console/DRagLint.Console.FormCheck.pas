@@ -395,14 +395,14 @@ begin
   end;
   ShowPicture(FRunPage, 'Repair');
   Status(Format('%s: preview, nothing written: %d of %d finding(s) can be repaired in %d form file(s)%s', [FORM_CHECK_TITLE, Answer.Repaired, Answer.Findings,
-    Length(Answer.Files), if FAnswer.WhatIf = nil then '' else '; for the forms as they are, without the what-if']));
+    Length(Answer.Files), if FAnswer.WhatIf = nil then '' else '; for the forms as they are, without the what-if']) + LeftOutText(Answer));
 end;
 
 procedure TDLFormCheckPage.ApplyDone(pExit: Integer);
 begin
   FPreviewed := nil;
   var Answer: TDLRepairAnswer := RepairAnswerOf(pExit, FRunText);
-  Status(FORM_CHECK_TITLE + ': ' + if Answer.IsRead then Format('written: %d form file(s), a backup beside each; press Check for what is left', [Length(Answer.Backups)])
+  Status(FORM_CHECK_TITLE + ': ' + if Answer.IsRead then Format('written: %d form file(s), a backup beside each; press Check for what is left', [Length(Answer.Backups)]) + LeftOutText(Answer)
     else Answer.Problem);
 end;
 

@@ -12,7 +12,6 @@ unit DRagLint.FieldRepo.DataServiceGen;
 interface
 
 uses
-  System.SysUtils,
   System.Classes,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.OrmUses,
@@ -36,6 +35,7 @@ uses
 /// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
 /// left out; nil = not reported.</param>
 /// <param name="pDomainBinds">2.6 ORMBIND26: domain bindings of this run; each replaces the saved one of its domain; nil = the saved ones.</param>
+/// <param name="pForm">Switches for the form of the generated code (TOrmFormOptions); [] = the form used before the switches.</param>
 /// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
 /// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4) -- each
 /// only when it is absent from its target folder, from every pSearchDirs folder and from the index (pResolver does
@@ -45,14 +45,15 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.RefuseTypeless, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create (+13 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.ReadSourceFileText, DRagLint.FieldRepo.DataServiceGen.AddServerRegistration, DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere, DRagLint.FieldRepo.DataServiceGen.FinishClientDI, DRagLint.FieldRepo.DataServiceGen.FinishServerDI, DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart, DRagLint.FieldRepo.DataServiceGen.GenerateDIServerObjectStart, DRagLint.FieldRepo.DataServiceGen.MarkDIUnit, DRagLint.FieldRepo.DomainBind.LoadDomainBinds, DRagLint.FieldRepo.DomainBind.MergeDomainBinds (+25 more)</para>
 /// <para>Returns: L.ToArray</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 101 lines (full implementation)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.ReadSourceFileText"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AddServerRegistration"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.BaseUnitWhere"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishClientDI"/>
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.FinishServerDI"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
@@ -65,7 +66,7 @@ type
   /// upgrade-orm-headers).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas) (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.CLI.Repo.LoadAssignICallerSites (DRagLint.CLI.Repo.pas) ?, DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas) ?, DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas) (+13 more)</para>
   /// <para>Used in units: DRagLint.CLI.Repo, DRagLint.FieldRepo.DataServiceGen, DRagLint.FieldRepo.SchemaHookMicronite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -175,23 +176,23 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas), DRagLint.FieldRepo.SchemaHookMicronite.MicroniteOrmFollowUp (DRagLint.FieldRepo.SchemaHookMicronite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.AnyRefused, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions, DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan, DRagLint.FieldRepo.Schema.OpenRepository, System.Classes.TStringList.Create/0, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Split/2</para>
-/// <para>Returns: 1; if pOptions.Apply and AnyRefused(Skipped) then 1</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 53 lines (full implementation)</para>
+/// <para>Calls: DRagLint.FieldRepo.DataServiceGen.ActiveTimeStampBind, DRagLint.FieldRepo.DataServiceGen.ApplyFormSettings, DRagLint.FieldRepo.DataServiceGen.ExitCodeOf, DRagLint.FieldRepo.DataServiceGen.NameOlderForm, DRagLint.FieldRepo.DataServiceGen.PlanEvents, DRagLint.FieldRepo.DataServiceGen.PlanVerb, DRagLint.FieldRepo.DataServiceGen.ReportPlan, DRagLint.FieldRepo.DataServiceGen.RequireDir, DRagLint.FieldRepo.DataServiceGen.SaveSettings, DRagLint.FieldRepo.DataServiceGen.WarnOfLegacySave (+14 more)</para>
+/// <para>Returns: 1; ExitCodeOf(pOptions, Skipped)</para>
+/// <para>Complexity: 19 (cyclomatic, outer body), 78 lines (full implementation)</para>
 /// <para>Catches: EOrmGenError (swallowed); ERepoError (swallowed)</para>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.AnyRefused"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.PlanVerb"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ReportPlan"/>
-/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.RequireDir"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmAdopt.PlanAdoptRegions"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ActiveTimeStampBind"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ApplyFormSettings"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.ExitCodeOf"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.NameOlderForm"/>
+/// <seealso cref="DRagLint.FieldRepo.DataServiceGen.PlanEvents"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunOrmGenVerb(const pOptions: TOrmVerbOptions; pOut: TStrings): Integer;
 implementation
 
 uses
+  System.SysUtils,
   DRagLint.Core.Encoding,
-  DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.RuleCatalog, // dl:unit DRagLint.Lint.RuleCatalog accepted -- the default limit of method-too-long has one source
   DRagLint.Lint.MarkerHash,
   System.IOUtils,

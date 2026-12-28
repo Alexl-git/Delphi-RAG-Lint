@@ -23,8 +23,8 @@ type
   /// content.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.Strip.pas) ?, DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas) ?, DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ?, DRagLint.Doc.Strip.TDocStripper.StripFile (DRagLint.Doc.Strip.pas), DRagLint.Doc.Strip.TDocStripper.StripSymbolRegion (DRagLint.Doc.Strip.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch, DRagLint.Doc.Strip</para>
+  /// <para>Used by: declaration (DRagLint.Doc.Strip.pas) ?, DRagLint.CLI.DocVerbs.DoDocumentStripQName (DRagLint.CLI.DocVerbs.pas) ?, DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas) ?, DRagLint.Doc.Strip.TDocStripper.StripFile (DRagLint.Doc.Strip.pas), DRagLint.Doc.Strip.TDocStripper.StripSymbolRegion (DRagLint.Doc.Strip.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.Doc.Batch, DRagLint.Doc.Strip</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TStripResult = record
@@ -41,8 +41,8 @@ type
   /// hand-written multi-line &lt;remarks&gt; block is never touched.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas), DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Batch</para>
+  /// <para>Used by: DRagLint.CLI.DocVerbs.DoDocumentStripQName (DRagLint.CLI.DocVerbs.pas), DRagLint.Doc.Batch.DocumentOneUnit (DRagLint.Doc.Batch.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.Doc.Batch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocStripper = class
@@ -165,7 +165,7 @@ type
     /// no such region is found.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.DocVerbs.DoDocumentStripQName (DRagLint.CLI.DocVerbs.pas)</para>
     /// <para>Calls: Default, DRagLint.Core.Model.DocRegionFitsDecl, DRagLint.Core.Model.DocRegionInGapWindow, DRagLint.Doc.Harvest.EndPastBanners, DRagLint.Doc.Strip.BuildDeleteEdits, DRagLint.Doc.Strip.IsBlankSourceLine, DRagLint.Doc.Strip.IsDocLine, DRagLint.Doc.Strip.StripRegion, DRagLint.Doc.Strip.TryLoadLines, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.ToStringArray</para>
     /// <para>Returns: Default(TStripResult)</para>
     /// <para>Complexity: 11 (cyclomatic, outer body), 97 lines (full implementation)</para>

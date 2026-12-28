@@ -228,7 +228,7 @@ uses
   , System.StrUtils
   , System.Math
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.CommentBlock
@@ -461,7 +461,7 @@ begin
      or not TFile.Exists(AFinding.FilePath) then Exit;
   try
     Text:= ReadSourceFileText(AFinding.FilePath);
-  except  // dl:ok try-except-swallowed@61a2 -- REVIEWED 2026-12-23 DLAUTOFIX24: an unreadable file only drops the extra warning sentence; the finding stays
+  except  // an unreadable file only drops the extra warning sentence; the finding stays
     on E: EInOutError do Exit;
     on E: EFOpenError do Exit;
     on E: EArgumentException do Exit;
@@ -502,7 +502,7 @@ begin
   { an unreadable file reads as empty: the nets then prove nothing from it (a missing name, never a false net) }
   try
     if TFile.Exists(APath) then Result.Text:= ReadSourceFileText(APath);
-  except  // dl:ok try-except-swallowed@e2ba -- REVIEWED 2026-12-23 DLAUTOFIX24: an unreadable file reads as empty, so no net can claim anything from it
+  except  // an unreadable file reads as empty, so no net can claim anything from it
     on E: EInOutError do Result.Clear;
     on E: EFOpenError do Result.Clear;
     on E: EArgumentException do Result.Clear;

@@ -495,6 +495,8 @@ function LeafDefaultOf(const ATree: TPropTree; const AName: string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
+  DRagLint.Core.DelphiName,
   System.SysUtils,
   System.Classes,
   TreeSitter,
@@ -1102,7 +1104,7 @@ var
     AClose:= Pos('}', ATemplate, AAt + 1);
     if AClose = 0 then Exit(False);
     AName:= Copy(ATemplate, AAt + 1, AClose - AAt - 1);
-    Result:= IsValidIdent(AName, True);
+    Result:= HasNameForm(AName, True);
   end;
 
   function ValueOf(const AProp: string): string;
@@ -1180,7 +1182,7 @@ end;
   rule set THIS block runs -- already through WithoutUnreachableRules;
   AAllRules / AUnreachable are the whole book and its records, handed on
   unchanged when an owned part re-enters ReemitComponent for its own block. }
-function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@1e19, cyclomatic-complexity@c499, method-too-long@01d5, routine-nesting-depth@4566, data-clump@4566 -- SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried: the nested routines share ReemitBlock's locals and result; hoisting them is a refactor of its own, out of scope for a lint pass
+function ReemitBlock(const AFromBlock: string; const ARules: TConversionRuleSet;  // dl:ok cognitive-complexity@1e19, cyclomatic-complexity@c499, method-too-long@c6a1, routine-nesting-depth@4566, data-clump@4566 -- SLZ-S07: cognitive-complexity measured 76 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 43 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 318 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a) INTFIX-167 ITEM2: carried: the nested routines share ReemitBlock's locals and result; hoisting them is a refactor of its own, out of scope for a lint pass
   const AFrom, ATo: TClassRef; const ACastLib: TCastLib;
   const AAllRules: TConversionRuleSet; const AUnreachable: TArray<TUnreachablePath>): TReemitResult;
 var
@@ -2116,7 +2118,7 @@ var
       Result:= '';
       St:= TrimLeft(S);
       K:= 1;
-      while (K <= Length(St)) and CharInSet(St[K], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(K);
+      while (K <= Length(St)) and IsNameChar(St[K]) do Inc(K);
       if (K > 1) and (Trim(Copy(St, K, MaxInt)).StartsWith('=')) then Result:= Copy(St, 1, K - 1);
     end;
 

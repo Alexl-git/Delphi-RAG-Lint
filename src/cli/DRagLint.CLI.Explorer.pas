@@ -25,13 +25,13 @@ uses
 /// index. Not thread-safe; reads ParamStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Explorer.Execute, DRagLint.CLI.Explorer.ParseExplorerArgs, DRagLint.CLI.Explorer.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Explorer.Execute, DRagLint.CLI.Explorer.ParseExplorerArgs, DRagLint.CLI.Explorer.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.WriteUnknownOption, Writeln</para>
 /// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args)</para>
 /// <seealso cref="DRagLint.CLI.Explorer.Execute"/>
 /// <seealso cref="DRagLint.CLI.Explorer.ParseExplorerArgs"/>
 /// <seealso cref="DRagLint.CLI.Explorer.Usage"/>
 /// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
-/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <seealso cref="DRagLint.Core.CliError.WriteUnknownOption"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunExplorerVerb: Integer;

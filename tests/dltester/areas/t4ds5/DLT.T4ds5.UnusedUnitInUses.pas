@@ -73,7 +73,7 @@ begin
     TT5.Put(Fx, 'prj\uImplOnly.pas', TT5.Src(['unit uImplOnly;', '', 'interface', '', 'uses', '  Far.Lib;', '', 'procedure Go;', '',
       'implementation', '', 'procedure HiddenHelper;', 'begin', 'end;', '', 'procedure Go;', 'begin', '  HiddenHelper;', 'end;', '',
       'end.']));
-    TT5.Put(Fx, 'prj\uSkinUser.pas', TT5.Src(['unit uSkinUser;', '', 'interface', '', 'uses', '  dxSkinFake;', '', 'implementation', '',
+    TT5.Put(Fx, 'prj\uSkinUser.pas', TT5.Src(['unit uSkinUser;', '', 'interface', '', 'uses', '  dxSkinFake;', '', 'const', '  SKIN_USER = 1;', '', 'implementation', '',
       'end.']));
     TT5.Put(Fx, 'prj\uGeneric.pas', TT5.Src(['unit uGeneric;', '', 'interface', '', 'uses', '  Far.Lib;', '', 'procedure UseBox;', '',
       'implementation', '', 'procedure UseBox;', 'var', '  B: TBox<Integer>;', 'begin', '  B.Value := 1;', 'end;', '', 'end.']));
@@ -89,7 +89,7 @@ begin
       '    class destructor Destroy;', '  end;', '', 'implementation', '', 'class destructor TGone.Destroy;', 'begin', 'end;', '',
       'end.']));
     TT5.Put(Fx, 'prj\uHost.pas', TT5.Src(['unit uHost;', '', 'interface', '', 'uses',
-      '  uFinalOnly, uClassCtor, uCommentedCtor, uClassDtorGone;', '', 'implementation', '', 'end.']));
+      '  uFinalOnly, uClassCtor, uCommentedCtor, uClassDtorGone;', '', 'const', '  HOST = 1;', '', 'implementation', '', 'end.']));
     var LibDb: string:= Fx.P('lib.sqlite');
     var PrjDb: string:= Fx.P('prj.sqlite');
     TT5.Both(Fx, ['index', Fx.P('lib'), '--db', LibDb]);

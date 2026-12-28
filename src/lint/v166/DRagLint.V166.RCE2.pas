@@ -93,6 +93,7 @@ type
     /// <seealso cref="DRagLint.V166.RCE.Support.RceRoutines"/>
     /// <seealso cref="DRagLint.V166.RCE2.TRce2Run.Create"/>
     /// <seealso cref="DRagLint.V166.RCE2.TRce2Run.Run"/>
+    /// <seealso cref="DRagLint.V166.RCE2.TRce2Checks.EarlyCalcReads"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
@@ -201,7 +202,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Math
   , System.Generics.Defaults

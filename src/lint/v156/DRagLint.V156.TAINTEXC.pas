@@ -40,7 +40,7 @@ type
   /// Stateless between runs except for the one-shot configuration of UseConfig; class
   /// methods only. Not thread-safe (one store connection).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
+  /// <para>Used by: DRagLint.Lint.TaintRules.TTaintRules.Check/6 (DRagLint.Lint.TaintRules.pas)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -53,10 +53,12 @@ type
     /// Without it Check loads the built-in catalogues only (rules\taint-*.json beside the
     /// exe): entries of a lint config's `taint` object are then unknown to the exception check.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
+    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check/6 (DRagLint.Lint.TaintRules.pas)</para>
     /// <para>Calls: TTaintConfig</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.Check"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.InnerQueries"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.UseCache"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure UseConfig(const ACfg); static;
@@ -81,15 +83,15 @@ type
     /// TTaintRules.Check once itself (re-entrancy is cut by a guard) only when a handler hit has a
     /// joined raise site.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas)</para>
-    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig, DRagLint.V156.TAINTEXC.TExcRun.Create, DRagLint.V156.TAINTEXC.TExcRun.Execute</para>
+    /// <para>Called from: DRagLint.Lint.TaintRules.TTaintRules.Check/6 (DRagLint.Lint.TaintRules.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig, DRagLint.V156.TAINTEXC.TExcRun.Create, DRagLint.V156.TAINTEXC.TExcRun.Execute, TTaintReadCache</para>
     /// <para>Returns: nil; Run.Execute(AScopeFileIds)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows"/>
     /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.LoadConfig"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.TExcRun.Create"/>
     /// <seealso cref="DRagLint.V156.TAINTEXC.TExcRun.Execute"/>
-    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.UseConfig"/>
+    /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.InnerQueries"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>; static;

@@ -113,9 +113,10 @@ type
   /// member, or inside the body of the routine it names (1.67): another
   /// project's note on code this project's defines compile out is never deleted.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoDocDrift (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoLintProject (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Document.SameButForLegacyPure (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas),
-  /// [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ResetSharedFactsRunState (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DocVerbs.DoDocDrift (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocument (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocumentAll (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocumentProject (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.DocVerbs.DoDocumentUnit (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintProject (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Document.SameButForLegacyPure (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), [drag-lint]DRagLint.Doc.Drift.HiddenByExemption (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.OnlyLibraryCallsDrift (DRagLint.Doc.Drift.pas),
+  /// [drag-lint]DRagLint.Doc.Drift.OnlySiblingSeeAlsoDrift (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Facts.FormatHoverCalledFromLine (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Regions.JoinUsedInEntries (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.Regions.TDocFactsRenderer.RenderFactsBlock.JoinRefs (DRagLint.Doc.Regions.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ReconcileContent.SortedJoin (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.ResetSharedFactsRunState (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.WithoutLegacyPure (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas),
+  /// [drag-lint]DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Doc.Document, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.Regions, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedFacts = class
@@ -144,7 +145,7 @@ type
     /// marked `dl:shared`, where another project may legitimately have written
     /// it; on an unmarked unit it is a stale entry and still drift.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Drift.HiddenByExemption (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.OnlyLibraryCallsDrift (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.OnlySiblingSeeAlsoDrift (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.ProjectTags.SplitEntries, DRagLint.Doc.SharedFacts.CollapseWs, DRagLint.Doc.SharedFacts.InboundKeys, DRagLint.Doc.SharedFacts.InboundLabelsInText, DRagLint.Doc.SharedFacts.IsTruncated, DRagLint.Doc.SharedFacts.IsUncertainEntry, DRagLint.Doc.SharedFacts.ParaLabelCount, DRagLint.Doc.SharedFacts.ParseBlock, DRagLint.Doc.SharedFacts.Participates, DRagLint.Doc.SharedFacts.ReconciledDrift (+9 more)</para>
     /// <para>Returns: CollapseWs(StoredCmp) &lt;&gt; CollapseWs(FreshCmp); False</para>
     /// <para>Complexity: 27 (cyclomatic, outer body), 184 lines (full implementation)</para>
@@ -360,7 +361,7 @@ type
     /// because the merge keeps inbound entries only. Guard:
     /// DLTester DLT.Doc2.ReapCrossProject E1/E2.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Drift.HiddenByExemption (DRagLint.Doc.Drift.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
     /// <para>Calls: DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen, DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
     /// <para>Returns: False; UnmarkedRegenerationDropsUnvouchable(AStore, AUnitPath, AStored, AFresh)</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
@@ -475,10 +476,10 @@ type
     /// DLT.V220docrefuse.CalleeUnit; B7 of DLT.Doc2.ReapCrossProject is the
     /// compiled-out-call control.</para>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.OnlyLibraryCallsDrift (DRagLint.Doc.Drift.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.CalleeVouchable, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.UnitVouchable"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.CalleeVouchable"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
@@ -596,7 +597,7 @@ type
 /// that project's unit set -- a shared unit documented against two indexes ping-ponged its
 /// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas)</para>
 /// <para>Calls: System.SysUtils.FreeAndNil</para>
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->

@@ -20,14 +20,14 @@ uses
 /// Performs a top-directory-first search, then recursive if none found
 /// at the top level. Not thread-safe; call from the main thread only.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ReadPlatformFor (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.LoadManifestNameToDb (DRagLint.CLI.pas), DRagLint.CLI.ResolveReadDbsForFileWith (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.ConsumerDbs.PlatformFromDprojFile, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ReadPlatformFor (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.LintRun.LoadManifestNameToDb (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.OtherVerbs.ResolveReadDbsForFileWith (DRagLint.CLI.OtherVerbs.pas)</para>
+/// <para>Calls: DRagLint.CLI.ConsumerDbs.IsLibrarySection, DRagLint.CLI.ConsumerDbs.PlatformFromDprojFile, System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: ''; PlatformFromDprojFile(DprojFile)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.CLI.ConsumerDbs.IsLibrarySection"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.PlatformFromDprojFile"/>
 /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <!-- drag-lint:auto END -->
@@ -39,11 +39,11 @@ function DetectPlatformFromDproj(const AManifest: TIndexManifest; const ACwd: st
 /// <returns>'Win32', 'Win64', or '' when the file names neither.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.SectionLibraryPlatform (DRagLint.CLI.pas)</para>
-/// <para>Calls: Pos, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.ToLower/0, System.SysUtils.TStringHelper.Trim/0</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.IndexRun.SectionLibraryPlatform (DRagLint.CLI.IndexRun.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, Pos, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.TStringHelper.ToLower/0, System.SysUtils.TStringHelper.Trim/0</para>
 /// <para>Returns: ''; Xml.Substring(P1, P2 - P1 - 1).Trim</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <seealso cref="System.SysUtils.TStringHelper.ToLower"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Trim"/>
@@ -59,7 +59,7 @@ function PlatformFromDprojFile(const ADproj: string): string;
 /// <returns>The loaded manifest; never nil-like, an empty manifest when none is found.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.RepoEnumCand.ResolveDbs (DRagLint.CLI.RepoEnumCand.pas), DRagLint.CLI.RepoEnumGen.ResolveDbs (DRagLint.CLI.RepoEnumGen.pas), DRagLint.CLI.RepoFib.ResolveFibDb (DRagLint.CLI.RepoFib.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.LibrariesOfRun (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.MissingLibraryHint (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.OtherVerbs.ResolveCompileCheckDb (DRagLint.CLI.OtherVerbs.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.ManifestStartDir, DRagLint.Index.Manifest.TManifestIO.Load, System.SysUtils.GetCurrentDir</para>
 /// <para>Returns: TManifestIO.Load(AEngineDir, ManifestStartDir(AProjectPath)); TManifestIO.Load(AEngineDir, GetCurrentDir)</para>
 /// <seealso cref="DRagLint.CLI.Common.ResolveOwnProjectDb"/>
@@ -78,7 +78,7 @@ function LoadManifestForProject(const AEngineDir, AProjectPath: string): TIndexM
 /// <returns>The platform name; '' only when the manifest names no default either.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ResolveLibraryDbs (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ManifestNoteDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.MissingLibraryHint (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.Support.ResolveLibraryDbs (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConsumerDbs.DetectPlatformFromDproj, System.SysUtils.ExtractFilePath, System.SysUtils.GetCurrentDir</para>
 /// <para>Returns: ACheckPlatform; DetectPlatformFromDproj(AManifest, ExtractFilePath(TPath.GetFullPath(AProjectPath))); ''; DetectPlatformFromDproj(AManifest, GetCurrentDir); AManifest.Settings.DefaultPlatform</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -95,15 +95,15 @@ function ReadPlatformFor(const AManifest: TIndexManifest; const ACheckPlatform, 
 /// <param name="AProjDb">The project index the manifest names.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.UsagesDbForFile (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ReindexOwnerProject, DRagLint.CLI.ConsumerDbs.EngineIsDeployedForCreate, DRagLint.CLI.ConsumerDbs.NoteOnce, DRagLint.CLI.ConsumerDbs.TryAcquireCreateLock, Flush, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, Writeln</para>
+/// <para>Called from: DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs (DRagLint.CLI.ConsumerDbs.pas), DRagLint.CLI.QueryVerbs.UsagesDbForFile (DRagLint.CLI.QueryVerbs.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.ReindexOwnerProject, DRagLint.CLI.ConsumerDbs.EngineIsDeployedForCreate, DRagLint.CLI.ConsumerDbs.NoteOnce, DRagLint.CLI.ConsumerDbs.TryAcquireCreateLock, DRagLint.CLI.RenewHint.RenewIndexArgs, Flush, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, Writeln</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 29 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ReindexOwnerProject"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.EngineIsDeployedForCreate"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.NoteOnce"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.TryAcquireCreateLock"/>
-/// <seealso cref="System.SysUtils.ExpandFileName"/>
+/// <seealso cref="DRagLint.CLI.RenewHint.RenewIndexArgs"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
@@ -113,8 +113,8 @@ procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
 /// <returns>The databases, in reading order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas) (+24 more)</para>
-/// <para>Calls: DRagLint.CLI.Common.IsLibrarySectionDb, DRagLint.CLI.Common.LibrarySectionDbs, DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.AutoCreateMissingProjectDb, DRagLint.CLI.ConsumerDbs.LoadManifestForProject, DRagLint.CLI.ConsumerDbs.NoteOnce, DRagLint.CLI.ConsumerDbs.ReadPlatformFor, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.OrderDbsByMembership, DRagLint.Project.Resolver.TProjectResolver.Create (+6 more)</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.ComponentReport.FindIndexes (DRagLint.CLI.ComponentReport.pas), DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas) (+30 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.IsLibrarySectionDb, DRagLint.CLI.Common.LibrarySectionDbs, DRagLint.CLI.Common.ResolveOwnProjectDb, DRagLint.CLI.ConsumerDbs.AutoCreateMissingProjectDb, DRagLint.CLI.ConsumerDbs.ChooseLibrarySections, DRagLint.CLI.ConsumerDbs.LoadManifestForProject, DRagLint.CLI.ConsumerDbs.NoteOnce, DRagLint.CLI.ConsumerDbs.ReadPlatformFor, DRagLint.Index.DbSelect.TDbSelect.Resolve, DRagLint.Index.Manifest.OrderDbsByMembership (+8 more)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 136 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -122,7 +122,7 @@ procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
 /// <seealso cref="DRagLint.CLI.Common.LibrarySectionDbs"/>
 /// <seealso cref="DRagLint.CLI.Common.ResolveOwnProjectDb"/>
 /// <seealso cref="DRagLint.CLI.ConsumerDbs.AutoCreateMissingProjectDb"/>
-/// <seealso cref="DRagLint.CLI.ConsumerDbs.LoadManifestForProject"/>
+/// <seealso cref="DRagLint.CLI.ConsumerDbs.ChooseLibrarySections"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
@@ -132,7 +132,7 @@ function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
 /// <remarks>
 /// 1.66 INPROC: the notes are once per RUN; a CLI process ends with its run, an in-process host (DLTester, the IDE / MCP hosts) does not, so DRagLint.CLI.Run calls this after every command. Not thread-safe: one Run at a time.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ResetConsumerNotes;
@@ -182,7 +182,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils, System.Generics.Collections, Winapi.Windows, System.Classes, System.IOUtils,
-  System.NetEncoding, System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
+  System.DateUtils, System.SyncObjs, System.Math, System.Character, FireDAC.Stan.Async,
   FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.Project.Resolver, DRagLint.Index.DbSelect;
 
 const

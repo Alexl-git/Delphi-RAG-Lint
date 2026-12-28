@@ -192,17 +192,17 @@ begin
 
   if Length(Mine) > 0 then
   begin
-    for I:= 0 to High(ANameRows) do
+    for var Current in ANameRows do
       for var Elem in Mine do
-        if SameCallSite(ANameRows[I], Elem) then
+        if SameCallSite(Current, Elem) then
         begin
-          AppendUnique(Acc, ANameRows[I]);
+          AppendUnique(Acc, Current);
           Break;
         end;
     { No name row covered them -- show the resolved rows rather than nothing.
       Degraded (bare file name, no code text) but still the right symbol. }
     if Length(Acc) = 0 then
-      for I:= 0 to High(Mine) do AppendUnique(Acc, Mine[I]);
+      for var Item in Mine do AppendUnique(Acc, Item);
     ASource:= csResolved;
     Exit(Capped(Acc));
   end;

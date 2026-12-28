@@ -6,7 +6,6 @@ uses
   System.SysUtils
   , System.Classes
   , System.IOUtils
-  , System.Math
   , System.Types
   , System.Generics.Collections
   , TreeSitter
@@ -29,8 +28,8 @@ type
     AST during the parse the linter already does. }
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), declaration (DRagLint.Lint.Linter.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas)</para>
-  /// <para>Used in units: DRagLint.Lint.ExceptionUnitWriter, DRagLint.Lint.Linter</para>
+  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), declaration (DRagLint.Lint.Linter.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.AddHarvest (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Lint.ExceptionUnitWriter, DRagLint.Lint.Linter, DRagLint.Lint.ScanShard</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDragExcCand = record
@@ -40,8 +39,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), declaration (DRagLint.Lint.Linter.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas)</para>
-  /// <para>Used in units: DRagLint.Lint.ExceptionUnitWriter, DRagLint.Lint.Linter</para>
+  /// <para>Used by: declaration (DRagLint.Lint.ExceptionUnitWriter.pas), declaration (DRagLint.Lint.Linter.pas), DRagLint.Lint.ExceptionUnitWriter.PlanExceptionEntries (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.AddHarvest (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.Lint.ExceptionUnitWriter, DRagLint.Lint.Linter, DRagLint.Lint.ScanShard</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDragExcSite = record
@@ -64,9 +63,9 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Context.pas) ?, [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]declaration (DRagLint.MCP.Server.pas) ?, [drag-lint]DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.EnsureLinter (DRagLint.LSP.Server.pas),
-  /// [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Linter (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.MCP.Server.TMCPServer.Create (DRagLint.MCP.Server.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Completion, DRagLint.LSP.Context, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server, DRagLint.MCP.Server</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]declaration (DRagLint.LSP.Completion.pas) ?, [drag-lint]declaration (DRagLint.LSP.Context.pas) ?, [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), [drag-lint]DRagLint.CLI.LintJobs.ScanInProcesses (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]DRagLint.CLI.LintJobs.TakeOver (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]DRagLint.CLI.LintJobs.TLintWorker.StartScan (DRagLint.CLI.LintJobs.pas) ?, [drag-lint]DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/3 (DRagLint.LSP.Completion.pas) ?,
+  /// [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLSPServer.EnsureLinter (DRagLint.LSP.Server.pas), [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Linter (DRagLint.LSP.Server.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.DocVerbs, [drag-lint]DRagLint.CLI.LintJobs, [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.LSP.Context, [drag-lint]DRagLint.LSP.Proxy.Merge, [drag-lint]DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLinter = class
@@ -100,14 +99,14 @@ type
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas)</para>
+      /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.WantsPascal (DRagLint.Lint.Linter.pas)</para>
       /// <para>Calls: System.StrUtils.MatchText, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
       /// <para>Reads: FDisabledRuleIds, FOnlyRuleId</para>
       /// <seealso cref="System.StrUtils.MatchText"/>
       /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Wants(const ARuleId: string): Boolean;
@@ -159,15 +158,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.LintFile (DRagLint.Lint.Linter.pas), DRagLint.Lint.Linter.TLinter.LintFolder (DRagLint.Lint.Linter.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented, DRagLint.Core.FormText.IsBinaryForm, DRagLint.Lint.Linter.SqlConcatIsDigitsOnly, DRagLint.Lint.Linter.TLinter.HarvestExceptions, DRagLint.Lint.Linter.TLinter.QueryRulesFor (+16 more)</para>
-      /// <para>Complexity: 24 (cyclomatic, outer body), 139 lines (full implementation)</para>
-      /// <para>Reads: FOnlyRuleId, FDisabledRuleIds, FExcUnit, FQueryRules, FLanguage</para>
-      /// <para>Touches: file system</para>
+      /// <para>Calls: Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Core.FormText.IsBinaryForm, DRagLint.Core.FormText.ReadFormBytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.CheckDfmCredentials, DRagLint.Lint.Linter.CollectDfmParseErrors, DRagLint.Lint.Linter.EmptyBranchIsCommented (+35 more)</para>
+      /// <para>Complexity: 34 (cyclomatic, outer body), 189 lines (full implementation)</para>
+      /// <para>Reads: FOnlyRuleId, FDisabledRuleIds, FLanguage, FExcUnit, FManyFiles, FBatch, FQueryRules   Writes: FBatch</para>
+      /// <para>Catches: ETreeTooDeep (swallowed); Exception (re-raise); Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
-      /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess"/>
-      /// <seealso cref="DRagLint.Lint.Linter.CheckDfmCredentials"/>
-      /// <seealso cref="DRagLint.Lint.Linter.CollectDfmParseErrors"/>
-      /// <seealso cref="DRagLint.Lint.Linter.EmptyBranchIsCommented"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.Report"/>
+      /// <seealso cref="DRagLint.Core.FormText.IsBinaryForm"/>
+      /// <seealso cref="DRagLint.Core.FormText.ReadFormBytes"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function CheckFileImpl(const AFilePath: string): TArray<TLintFinding>;
@@ -176,29 +175,28 @@ type
       /// <param name="ARulesDir"><!-- drag-lint:auto type -->const string = ''</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas) (+2 more)</para>
+      /// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.EnsureLinter (DRagLint.LSP.Proxy.Merge.pas) (+1 more)</para>
       /// <para>Calls: DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred, DRagLint.Parser.Delphi13.tree_sitter_delphi13, ParamStr</para>
       /// <para>constructor</para>
       /// <para>Reads: FLanguage   Writes: FLanguage, FQueryRules</para>
-      /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred"/>
       /// <seealso cref="DRagLint.Parser.Delphi13.tree_sitter_delphi13"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ARulesDir: string = '');
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Reads: FQueryRules</para>
+      /// <para>Reads: FBatch, FQueryRules</para>
       /// <para>Pure</para>
       /// <para>Directives: override</para>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.ExternalRuleCount"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -210,15 +208,15 @@ type
       /// <returns>All findings for the file; empty array if clean.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
       /// <para>Calls: DRagLint.Lint.Linter.TLinter.CheckFileImpl</para>
       /// <para>Returns: CheckFileImpl(AFilePath)</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Destroy"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function LintFile(const AFilePath: string): TArray<TLintFinding>                          ;
@@ -237,7 +235,7 @@ type
       /// unit from the bare raise, so no per-file answer can be correct. No-op
       /// when ExceptionsUnit is empty.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
       /// <para>Calls: DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
       /// <para>Complexity: 17 (cyclomatic, outer body), 84 lines (full implementation)</para>
       /// <para>Reads: FExcUnit, FExcCand, FExcSites</para>
@@ -256,16 +254,16 @@ type
       /// All.ToArray.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Lint.Linter.TLinter.CheckFileImpl, FWalkFilter, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, Writeln</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.Report, DRagLint.Lint.Linter.TLinter.CheckFileImpl, DRagLint.Lint.RuleGuard.NoteRuleSkipped, FWalkFilter, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
       /// <para>Reads: FWalkFilter</para>
-      /// <para>Catches: Exception (swallowed)</para>
+      /// <para>Catches: ESettingsUnreadable (re-raise); ESourceUnreadable (empty); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.Report"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
+      /// <seealso cref="DRagLint.Lint.RuleGuard.NoteRuleSkipped"/>
       /// <seealso cref="System.Generics.Collections.TList.Add"/>
       /// <seealso cref="System.Generics.Collections.TList.Create"/>
-      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
-      /// <seealso cref="System.SysUtils.Format"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function LintFolder(const APath: string; ARecursive: Boolean = True): TArray<TLintFinding>;
@@ -323,14 +321,14 @@ type
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: Length(FQueryRules).</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas)</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas)</para>
       /// <para>Reads: FQueryRules</para>
-      /// <para>Pure</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Destroy"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ExternalRuleCount: Integer                                                       ;
@@ -340,14 +338,14 @@ type
       /// <returns><!-- drag-lint:auto type -->TArray&lt;string&gt;</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
       /// <para>Reads: FQueryRules</para>
       /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Lint.Linter.TLinter.AddHarvest"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.CheckFileImpl"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Create"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.Destroy"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.EnrichExceptionFindings"/>
-      /// <seealso cref="DRagLint.Lint.Linter.TLinter.ExternalRuleCount"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function DefaultDisabledRuleIds: TArray<string>                                          ;
@@ -368,16 +366,15 @@ type
       /// harvest is best-effort enrichment, and refusing to write the unit
       /// because one unrelated unit is malformed would be the wrong trade.</para>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.BuildExceptionRewriteEdits (DRagLint.CLI.pas), DRagLint.CLI.DoExceptionsSync (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.TLinter.HarvestExceptions, Integer, Move, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.Parse, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
+      /// <para>Called from: DRagLint.CLI.DocVerbs.DoExceptionsSync (DRagLint.CLI.DocVerbs.pas), DRagLint.CLI.LintRun.BuildExceptionRewriteEdits (DRagLint.CLI.LintRun.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess, DRagLint.Lint.Linter.TLinter.HarvestExceptions, Integer, Move, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.Parse, TreeSitter.TTSParser.SetLanguage, TreeSitter.TTSTree.RootNode</para>
       /// <para>Reads: FExcUnit, FLanguage</para>
       /// <para>Catches: Exception (empty)</para>
-      /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
       /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess"/>
       /// <seealso cref="DRagLint.Lint.Linter.TLinter.HarvestExceptions"/>
       /// <seealso cref="System.SysUtils.ExtractFileExt"/>
-      /// <seealso cref="System.SysUtils.SameText"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HarvestFile(const AFilePath: string);
@@ -408,7 +405,7 @@ type
 /// half could be recovered by sharing the cache -- and the split had never been
 /// measured. Not thread-safe; lint-all is single-threaded here.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Returns: GLintParseTicks</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -418,7 +415,7 @@ function LinterParseTicks: Int64;
 /// <returns>Call count, for the ms/file figure beside LinterParseTicks.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Returns: GLintParseCount</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -436,12 +433,13 @@ function LinterParseCount: Int64;
 /// append a duplicate class on every run.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ExceptionUnitWriter.ParseExceptionBlock (DRagLint.Lint.ExceptionUnitWriter.pas), DRagLint.Lint.Linter.TLinter.HarvestExceptions (DRagLint.Lint.Linter.pas)</para>
-/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Split/2</para>
+/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: string.Join(' ', Keep)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -457,6 +455,7 @@ function DfmCredentialFindings(const AFilePath: string): TArray<TLintFinding>;
 implementation
 
 uses
+  System.Math,
   DRagLint.Core.Encoding,
   DRagLint.Core.FormText,
   DRagLint.Parser.Delphi13,
@@ -464,7 +463,7 @@ uses
   DRagLint.Lint.RuleGuard,
   DRagLint.Diagnostics.ParseCache,
   System.Diagnostics, { TStopwatch -- the parse-vs-query split below }
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.StrUtils; { MatchText -- DisabledRuleIds }
 
 { FPBATCH2 class 1 (v154): sql-injection-concat is a syntactic candidate generator
@@ -1241,16 +1240,16 @@ begin
     if not CharInSet(T[I], ['a'..'z', '0'..'9']) then T[I]:= ' ';
   Parts:= T.Split([' '], TStringSplitOptions.ExcludeEmpty);
   SetLength(Keep, 0);
-  for I:= 0 to High(Parts) do
+  for var Item in Parts do
   begin
     Skip:= False;
     for K:= Low(STOPWORDS) to High(STOPWORDS) do
-      if Parts[I] = STOPWORDS[K] then
+      if Item = STOPWORDS[K] then
       begin
         Skip:= True;
         Break;
       end;
-    if not Skip then Keep:= Keep + [Parts[I]];
+    if not Skip then Keep:= Keep + [Item];
   end;
   Result:= string.Join(' ', Keep);
 end;
@@ -1973,10 +1972,10 @@ begin
       end;
     Cls:= '';
     if Key <> '' then
-      for K:= 0 to High(FExcCand) do
-        if FExcCand[K].Msg = Key then
+      for var Item in FExcCand do
+        if Item.Msg = Key then
         begin
-          Cls:= FExcCand[K].ClsName;
+          Cls:= Item.ClsName;
           Break;
         end;
     if Cls <> '' then

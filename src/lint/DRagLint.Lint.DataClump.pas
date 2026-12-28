@@ -38,7 +38,7 @@ const
 /// dropped from a group first; the metrics section still lists the whole group. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.DataClump.FreeCarriers, DRagLint.Query.Metrics.DefaultMetricsOptions, DRagLint.Query.Metrics.LoadMetrics, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.DbPath, DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Model.TLintFinding.SortByLocation, DRagLint.Lint.DataClump.FreeCarriers, DRagLint.Query.Metrics.DefaultMetricsOptions, DRagLint.Query.Metrics.LoadMetrics, System.Generics.Collections.THashSet.Add, System.Generics.Collections.THashSet.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Format/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: nil; Findings.ToArray</para>
 /// <para>Catches: EMetricsError (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -209,7 +209,7 @@ begin
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
   try
     Report:= LoadMetrics(AStore.DbPath, DefaultMetricsOptions);
-  except  // dl:ok try-except-swallowed@0ba3 -- REVIEWED 2026-12-01 Q2RULES: an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
+  except  // an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
     on EMetricsError do Exit;
   end;
   Findings:= TList<TLintFinding>.Create;

@@ -4,8 +4,8 @@ unit DRagLint.Lint.UsesCertainty;
 /// uses-movable-to-implementation finding. certain = the fixer may act; possible = a warning (unused) or hint
 /// (movable) that names its reason codes, never auto-fixed.</summary>
 /// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
-/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order, shared-unit
-/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). shadowing is about names a unit gives: a
+/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, include-not-found,
+/// init-order, shared-unit (unused); interposer, shadowing, inactive-branch, include-not-found, dfm-streamed (movable). shadowing is about names a unit gives: a
 /// name bound to a member of a type counts only when the moved unit has a helper with that member. An unused import whose unit stays linked
 /// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
 /// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
@@ -22,6 +22,7 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Core.Model,
+  DRagLint.Lint.DirectiveNames,
   DRagLint.Lint.SharedScope;
 
 const
@@ -45,6 +46,7 @@ type
         IncludeSuffix: string;
         Inactive     : string;   { inactive-branch evidence ('' = none) }
         Dfm          : string;   { dfm-streamed classes ('' = none) }
+        Unread       : string;   { an include file of the host that was not found ('' = none) }
         HostHasInit  : Boolean;
         DeadByFacts  : Boolean;
         SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
@@ -111,6 +113,8 @@ type
       FHostLines  : TObjectDictionary<Int64, TList<string>>;
       FHostInit   : TDictionary<Int64, Boolean>;
       FProjDirs   : TList<string>;
+      FHidden     : THiddenNames;    { of the host asked last: findings come host by host }
+      FHiddenOf   : Int64;
     function IsOutsideProject(const APath: string): Boolean;
     function FindUnit(const AName: string): TUnitAt;
     function Canon(const AName: string): string;
@@ -125,6 +129,7 @@ type
     function InactiveEvidence(AHostFid: Int64; AMaxLine: Integer; const AUnitName: string;
       const AExports: TDictionary<string, Boolean>): string;
     function HostHasInit(AHostFid: Int64): Boolean;
+    function UnreadInclude(AHostFid: Int64; AMaxLine: Integer): string;
     function BoundToMember(const ARef: TReference): Boolean;
     class function KeyOf(const AFinding: TLintFinding): string; static;
   public
@@ -171,12 +176,14 @@ uses
   System.StrUtils,
   System.Math,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Core.Versions,
   DRagLint.Refactor.TextEdit;
 
 const
   RULE_UNUSED   = 'unused-unit-in-uses';
+  UNREAD_CODE   = 'include-not-found';
+  UNREAD_TEXT   = ' was not found, and it can name something of the unit';
   MIN_RESOLVER  = '1.20.0-alpha';   { section refs carry enclosing_symbol_id from this resolver on }
   RESOLVER_KEY  = 'resolver_fingerprint';
   RESOLVER_LIMB = 'r=';
@@ -628,6 +635,17 @@ begin
   FHostInit.Add(AHostFid, Result);
 end;
 
+{ The include file of the host, above AMaxLine, that was not found; '' = none. }
+function TUsesCertainty.UnreadInclude(AHostFid: Int64; AMaxLine: Integer): string;
+begin
+  if FHiddenOf <> AHostFid then
+  begin
+    FHiddenOf:= AHostFid;
+    FHidden  := THiddenNames.OfIndexed(FStore, AHostFid);
+  end;
+  Result:= FHidden.UnreadIn(1, AMaxLine);
+end;
+
 procedure TUsesCertainty.AddUnused(const AFinding: TLintFinding; AHostFid: Int64; const AUnitName,
   AIncludeSuffix: string; const AExports: TDictionary<string, Boolean>; ADeadByFacts: Boolean);
 var
@@ -642,6 +660,7 @@ begin
   C.Inactive     := InactiveEvidence(AHostFid, MaxInt, AUnitName, AExports);
   C.Dfm          := DfmClassesOf(AExports);
   C.SharedHost   := IsOutsideProject(AFinding.FilePath);
+  C.Unread       := UnreadInclude(AHostFid, MaxInt);
   FCands.AddOrSetValue(KeyOf(AFinding), C);
   var Host: string:= LowerCase(ChangeFileExt(ExtractFileName(AFinding.FilePath), ''));
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
@@ -660,6 +679,7 @@ begin
     var Reasons: string:= '';
     var Why: string:= '';
     if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
+    if C.Unread <> '' then AddReason(Reasons, UNREAD_CODE, C.Unread + UNREAD_TEXT);
     var KeptBy: string:= '';
     if C.SharedHost then
     begin
@@ -741,7 +761,7 @@ begin
   Result:= (Length(Hits) > 0) and (Hits[0].Kind in MEMBER_KINDS);
 end;
 
-function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@6523 -- REVIEWED 2026-12-23 INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
+function TUsesCertainty.ClassifyMovable(const AFinding: TLintFinding;  // dl:ok cyclomatic-complexity@e1c6 -- INTFP24: movable-unit certainty table, one branch per evidence kind; split = 2.5 refactor row
   const AExports: TDictionary<string, Boolean>): TLintFinding;
 begin
   Result:= AFinding;
@@ -800,6 +820,8 @@ begin
   begin
     var Inactive: string:= InactiveEvidence(HostFid, ImplAt, UnitName, AExports);
     if Inactive <> '' then AddReason(Reasons, 'inactive-branch', Inactive);
+    var Unread: string:= UnreadInclude(HostFid, ImplAt);
+    if Unread <> '' then AddReason(Reasons, UNREAD_CODE, Unread + UNREAD_TEXT);
   end;
   { check 3: the host's sibling .dfm streams a class of the unit }
   var DfmPath: string:= ChangeFileExt(AFinding.FilePath, '.dfm');

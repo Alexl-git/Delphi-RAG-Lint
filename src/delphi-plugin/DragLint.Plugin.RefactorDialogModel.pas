@@ -282,6 +282,13 @@ function CanApplyPreview(const pDoc: TRefactorPreviewDoc; const pPreviewedValues
 /// 'No preview: ...' for output that is not a preview.</returns>
 function PreviewBanner(const pDoc: TRefactorPreviewDoc; pExitCode: Integer): string;
 
+/// <summary>The one line about an apply run.</summary>
+/// <param name="pExitCode">Its exit code.</param>
+/// <param name="pOutput">What it printed.</param>
+/// <returns>'Applied.' for 0. For a form command that wrote and could not read another form file, which ends with 2: what was written and the form files
+/// that were not read, the first three with the reason. Else 'Apply ended with exit code N -- see the output.'</returns>
+function ApplyBanner(pExitCode: Integer; const pOutput: string): string;
+
 /// <summary>The file list row of one previewed file.</summary>
 /// <param name="pFile">The file.</param>
 /// <returns>'&lt;name&gt;  (N hunk(s), +A -R)'; a created file (2.2 D07): '&lt;name&gt;  (new, +A)'.</returns>
@@ -533,6 +540,34 @@ function HunkCount(const pDoc: TRefactorPreviewDoc): Integer;
 begin
   Result:= 0;
   for var F: TRefactorPreviewFile in pDoc.Files do Inc(Result, Length(F.Hunks));
+end;
+
+function ApplyBanner(pExitCode: Integer; const pOutput: string): string;
+const
+  FILES_NOT_READ = 2;
+  WRITTEN = 'applied: ';
+  { how form-realign, form-colours and font-replace begin the line about such a file }
+  LEFT_OUT: array[0..1] of string = ('could not be read: ', 'not read to its end: ');
+  NAMED = 3;
+begin
+  if pExitCode = 0 then Exit('Applied.');
+  Result:= Format('Apply ended with exit code %d -- see the output.', [pExitCode]);
+  if pExitCode <> FILES_NOT_READ then Exit;
+  var Written_: string:= '';
+  var Names: TArray<string>:= nil;
+  var Count: Integer:= 0;
+  for var Line in pOutput.Split([#13, #10], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    if Line.StartsWith(WRITTEN) then Written_:= Line.Substring(WRITTEN.Length).TrimRight([' ', '.']);
+    for var Head in LEFT_OUT do
+      if Line.StartsWith(Head) then
+      begin
+        Inc(Count);
+        if Count <= NAMED then Names:= Names + [Line];
+      end;
+  end;
+  if (Written_ = '') or (Count = 0) then Exit;
+  Result:= Format('Applied: %s. %d form file(s) could not be read, or not to the end: %s%s.', [Written_, Count, string.Join('; ', Names), if Count > NAMED then Format(' and %d more', [Count - NAMED]) else '']);
 end;
 
 function PreviewBanner(const pDoc: TRefactorPreviewDoc; pExitCode: Integer): string;

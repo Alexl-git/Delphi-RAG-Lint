@@ -90,8 +90,8 @@ type
   /// recovered from the nearest visibility-bearing sibling instead of being
   /// fabricated.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Convert.DoConvertScaffold.NodeOfPath (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoPropTree.PassesMinVisibility (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas) (+20 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.DfmReemit, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.PropCache, DRagLint.Convert.PropTree</para>
+  /// <para>Used by: declaration (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoPropTree.PassesMinVisibility (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas) (+24 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.DfmReemit, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.PropCache, DRagLint.Convert.PropTree, DRagLint.Report.ScaffoldUsed</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPropNode = record
@@ -170,8 +170,8 @@ type
   /// future field is added) is deterministically False/0/'' rather than
   /// whatever garbage happened to be on the stack.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.Create (DRagLint.Convert.Apply.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.PropCache, DRagLint.Convert.PropTree</para>
+  /// <para>Used by: DRagLint.CLI.Convert.DoConvertReemit (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoConvertValidate (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), DRagLint.Convert.Apply.TConvertTreeCache.Create (DRagLint.Convert.Apply.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.PropCache, DRagLint.Convert.PropTree, DRagLint.Report.ComponentFit, DRagLint.Report.ScaffoldUsed</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPropTreeOptions = record
@@ -212,7 +212,8 @@ type
   /// True when the Depth cap stopped a class-typed expansion that would otherwise
   /// have recursed further.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Convert.DfmReemit.pas), [drag-lint]declaration (DRagLint.Convert.GlyphVacuum.pas), [drag-lint]declaration (DRagLint.Convert.PropCache.pas), [drag-lint]DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), [drag-lint]DRagLint.CLI.Convert.DoConvertScaffold.NodeOfPath (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.DoConvertScaffold.SortedPaths (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.DoConvertScaffold.TypeOfPath (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), [drag-lint]DRagLint.Convert.DfmReemit.LeafDefaultOf/3 (DRagLint.Convert.DfmReemit.pas) ?, [drag-lint]DRagLint.Convert.GlyphVacuum.CountRuntimeRefs (DRagLint.Convert.GlyphVacuum.pas), [drag-lint]DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas) ?, [drag-lint]DRagLint.Convert.PropCache.TPropMemberCache.BuildTree (DRagLint.Convert.PropCache.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Convert.pas) ?, [drag-lint]declaration (DRagLint.Convert.DfmReemit.pas), [drag-lint]declaration (DRagLint.Convert.GlyphVacuum.pas), [drag-lint]declaration (DRagLint.Convert.PropCache.pas), [drag-lint]DRagLint.CLI.Convert.AddRules (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.DoConvertScaffold (DRagLint.CLI.Convert.pas), [drag-lint]DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas), [drag-lint]DRagLint.CLI.Convert.LowerDepthToFit (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.MissingClassText (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.NotListedNotes (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.SortedPaths (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.CLI.Convert.TTreeLookup.Create (DRagLint.CLI.Convert.pas) ?, [drag-lint]DRagLint.Convert.DfmReemit.LeafDefaultOf/3 (DRagLint.Convert.DfmReemit.pas) ?,
+  /// [drag-lint]DRagLint.Convert.GlyphVacuum.CountRuntimeRefs (DRagLint.Convert.GlyphVacuum.pas), [drag-lint]DRagLint.Convert.PropCache.BuildPropTree (DRagLint.Convert.PropCache.pas) ?, [drag-lint]DRagLint.Convert.PropCache.TPropMemberCache.BuildTree (DRagLint.Convert.PropCache.pas)</para>
   /// <para>Used in units: ConvRules.Engine, ConvRules.MainForm, ConvRules.MappingForm, ConvRules.Mappings, ConvRulesModelTests, [drag-lint]DRagLint.CLI.Convert, [drag-lint]DRagLint.Convert.DfmReemit, [drag-lint]DRagLint.Convert.GlyphVacuum, [drag-lint]DRagLint.Convert.PropCache</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -500,10 +501,10 @@ type
     /// limitation.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, System.SysUtils.Trim</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Model.VisibilityOfModifiers</para>
     /// <para>Reads: FStore</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
-    /// <seealso cref="System.SysUtils.Trim"/>
+    /// <seealso cref="DRagLint.Core.Model.VisibilityOfModifiers"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.BodyOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClassChain"/>
     /// <seealso cref="DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds"/>
@@ -773,9 +774,9 @@ type
     /// BuildPropTree's Walk, or TPropMemberCache, which descends one path segment at a time.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Convert.PropCache.TPropMemberCache.MembersOfSym (DRagLint.Convert.PropCache.pas)</para>
-    /// <para>Calls: Default, DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds, DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields, DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers, DRagLint.Convert.PropTree.TPropMemberResolver.IsComponentType, DRagLint.Convert.PropTree.TPropMemberResolver.PropagateBareType, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveConstVisibilityByProximity, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (+13 more)</para>
-    /// <para>Complexity: 29 (cyclomatic, outer body), 278 lines (full implementation)</para>
-    /// <para>Reads: FStore, FOpts</para>
+    /// <para>Calls: Default, DRagLint.Convert.PropTree.HiddenOf, DRagLint.Convert.PropTree.ParseTypeToken, DRagLint.Convert.PropTree.TPropMemberResolver.ClosureClassIds, DRagLint.Convert.PropTree.TPropMemberResolver.CollectFields, DRagLint.Convert.PropTree.TPropMemberResolver.CollectMembers, DRagLint.Convert.PropTree.TPropMemberResolver.IsComponentType, DRagLint.Convert.PropTree.TPropMemberResolver.PropagateBareType, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveConstVisibilityByProximity, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDefaultFor (+15 more)</para>
+    /// <para>Complexity: 31 (cyclomatic, outer body), 281 lines (full implementation)</para>
+    /// <para>Reads: FStore</para>
     /// <para>Mutates: AMembers (out), ATypes (out), AIsCompRef (out), AHidden (out)</para>
     /// <seealso cref="DRagLint.Convert.PropTree.HiddenOf"/>
     /// <seealso cref="DRagLint.Convert.PropTree.ParseTypeToken"/>
@@ -884,7 +885,7 @@ function ResolvePropertyDeclaredType(const AStore: ISymbolStore;
 /// INSTANCE, and a reopened store can reuse a freed instance's address over
 /// changed rows. Thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.LSP.Server.TLSPServer.ReindexFinished (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.IndexStateFor (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ReopenDb (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->
@@ -895,8 +896,8 @@ type
   /// <summary>What one FillBarePropertyTypes pass did.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.RunLinkStages (DRagLint.CLI.pas) ?, DRagLint.Convert.PropTree.FillBarePropertyTypes (DRagLint.Convert.PropTree.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Convert.PropTree</para>
+  /// <para>Used by: declaration (DRagLint.Convert.PropTree.pas) ?, DRagLint.CLI.IndexRun.RunLinkStages (DRagLint.CLI.IndexRun.pas) ?, DRagLint.Convert.PropTree.FillBarePropertyTypes (DRagLint.Convert.PropTree.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Convert.PropTree</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPropTypeFillStats = record
@@ -938,10 +939,10 @@ type
 /// DRAGLINT_EXTRACTOR_VERSION bump. Not thread-safe; call from the indexing
 /// thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RunLinkStages (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge, DRagLint.Convert.PropTree.FillBarePropertyTypes.RowOn, DRagLint.Convert.PropTree.FullPropTypeOf, DRagLint.Convert.PropTree.SignatureDeclaresType, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.FindPropertyFillCandidates, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById (+10 more)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.RunLinkStages (DRagLint.CLI.IndexRun.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge, DRagLint.Convert.PropTree.FillBarePropertyTypes.RowOn, DRagLint.Convert.PropTree.FullPropTypeOf, DRagLint.Convert.PropTree.SignatureDeclaresType, DRagLint.Convert.PropTree.TPropMemberResolver.Create, DRagLint.Convert.PropTree.TPropMemberResolver.ResolveDeclaredPropertyType, DRagLint.Core.Interfaces.ISymbolStore.FindPropertyFillCandidates, DRagLint.Core.Interfaces.ISymbolStore.ForgetPropertyType (+11 more)</para>
 /// <para>Returns: Default(TPropTypeFillStats)</para>
-/// <para>Complexity: 20 (cyclomatic, outer body), 129 lines (full implementation)</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 133 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Convert.PropTree.FillBarePropertyTypes.CanBridge"/>
 /// <seealso cref="DRagLint.Convert.PropTree.FillBarePropertyTypes.RowOn"/>
 /// <seealso cref="DRagLint.Convert.PropTree.FullPropTypeOf"/>
@@ -965,6 +966,7 @@ const
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.IOUtils,  { TFile -- still used elsewhere in this unit }
   System.StrUtils; { PosEx, MatchStr }
 
@@ -1276,9 +1278,9 @@ end;
 // inside 'nodefault' or 'DefaultDrawing' does not match).
 function IsWholeWordAt(const ALow: string; APos, ALen: Integer): Boolean;
 begin
-  Result:= ((APos = 1) or (not CharInSet(ALow[APos - 1], ['a'..'z', '0'..'9', '_']))) and
+  Result:= ((APos = 1) or (not IsNameChar(ALow[APos - 1]))) and
            ((APos + ALen > Length(ALow)) or
-            (not CharInSet(ALow[APos + ALen], ['a'..'z', '0'..'9', '_'])));
+            (not IsNameChar(ALow[APos + ALen])));
 end;
 
 function HasWholeWord(const ALow, AWord: string): Boolean;

@@ -270,21 +270,21 @@ begin
     // what the verb says it does
     R:= RunEngine(['ide-release', '--seconds', '60']);
     FRec.Add(ID_RT1, ProseOk(R.StdOut, ['status tick'], []), R.StdOut);
-    FRec.Add(ID_RT2, ProseOk(R.StdOut, [], ['respawn', 'stage-engine.ps1']), R.StdOut);
+    FRec.Add(ID_RT2, ProseOk(R.StdOut, [], ['respawn', 'drag-lint shutdown']), R.StdOut);
     RunEngine(['ide-release', '--resume']);
     var HelpLine: string:= '';
     for var L: string in RunEngine(['--help']).StdOut.Split([#10]) do
       if TRegEx.IsMatch(L, '^\s*drag-lint ide-release') then HelpLine:= HelpLine + (if HelpLine = '' then '' else #10) + L.TrimRight([#13]);  // dl:ok concat-in-loop@012c, regex-created-in-loop@012c -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant; test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     FRec.Add(ID_HLP0, HelpLine <> '', '^\s*drag-lint ide-release');
     FRec.Add(ID_HLP1, ProseOk(HelpLine, ['status tick'], []), HelpLine);
-    FRec.Add(ID_HLP2, ProseOk(HelpLine, [], ['respawn', 'stage-engine.ps1']), HelpLine);
+    FRec.Add(ID_HLP2, ProseOk(HelpLine, [], ['respawn', 'drag-lint shutdown']), HelpLine);
     AddProse(FRec);
     // positive control: the predicates can still say FAIL
     var Planted: string:= 'the plugin stops its drag-lint.exe children on its next status tick';
     FRec.Add(ID_PC1, not ProseOk(Planted, ['status tick'], []), 'banned-token predicate is live');
     FRec.Add(ID_PC2, not ProseOk(Planted, [], ['respawn']), 'required-token predicate is live');
-    FRec.Add(ID_PC3, ProseOk('will not respawn drag-lint.exe; build\stage-engine.ps1 kills the holder', ['status tick', 'stop its'],
-      ['respawn', 'stage-engine.ps1']), 'the predicates are not stuck on false');
+    FRec.Add(ID_PC3, ProseOk('will not respawn drag-lint.exe; drag-lint shutdown stops the holder', ['status tick', 'stop its'],
+      ['respawn', 'drag-lint shutdown']), 'the predicates are not stuck on false');
     AddStaging(FRec);
   finally
     RunEngine(['ide-release', '--resume']);

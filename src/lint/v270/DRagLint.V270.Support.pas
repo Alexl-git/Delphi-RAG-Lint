@@ -137,8 +137,6 @@ uses
   ;
 
 const
-  IDENT_START = ['A'..'Z', 'a'..'z', '_'];
-  IDENT_PART  = ['A'..'Z', 'a'..'z', '_', '0'..'9'];
   MAX_ALIAS_HOPS = 4;   { type A = B; B = C; ..: a cycle ends here }
   PROC_HEADS: array[0..2] of string = ('procedure', 'function', 'reference');
   { Types the compiler declares, and the RTL names for them. }
@@ -156,9 +154,9 @@ begin
   while I <= Length(AText) do
   begin
     var From: Integer:= I;
-    while (I <= Length(AText)) and CharInSet(AText[I], IDENT_PART) do Inc(I);
+    while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
     if I = From then Inc(I)
-    else if CharInSet(AText[From], IDENT_START) then Result:= Result + [Copy(AText, From, I - From)];
+    else if IsNameStart(AText[From]) then Result:= Result + [Copy(AText, From, I - From)];
   end;
 end;
 
@@ -172,7 +170,7 @@ begin
   if not TFile.Exists(APath) then Exit;
   try
     Text:= TSourceFile.ReadAllText(APath, TEncoding.ANSI);
-  except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-12-24 NEWRULE27-A: a source that cannot be read leaves Readable False, and the rule stays silent
+  except  // a source that cannot be read leaves Readable False, and the rule stays silent
     on EStreamError do Exit;   { locked or gone: Readable stays False, every rule here then stays silent }
     on EInOutError do Exit;
   end;
@@ -206,7 +204,7 @@ begin
     while P > 0 do
     begin
       var After: Integer:= P + Length(Low);
-      if ((P = 1) or not CharInSet(Line[P - 1], IDENT_PART)) and ((After > Length(Line)) or not CharInSet(Line[After], IDENT_PART)) then
+      if ((P = 1) or not IsNameChar(Line[P - 1])) and ((After > Length(Line)) or not IsNameChar(Line[After])) then
       begin
         var At: TWordAt:= Default(TWordAt);
         At.Line:= L + 1;

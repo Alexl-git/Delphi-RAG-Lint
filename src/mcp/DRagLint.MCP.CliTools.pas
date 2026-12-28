@@ -28,7 +28,7 @@ type
   /// <remarks>
   /// The server answers it as that call's isError result and keeps serving.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.MCP.CliTools.CheckReindexTarget (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunReindex (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas)</para>
+  /// <para>Used by: DRagLint.MCP.CliTools.CheckReindexTarget (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunLintTool (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunReindex (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas)</para>
   /// <para>Used in units: DRagLint.MCP.CliTools</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -80,13 +80,14 @@ function CliToolSchema(const pTool: string): string;
 /// that short. Note says what was left out.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunPreview, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.SpecOf, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.MCP.AnswerCut.CutDocument, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.IsDocument, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunPreview, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.SpecOf, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: Default(TCliToolAnswer)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 29 lines (full implementation)</para>
+/// <seealso cref="DRagLint.MCP.AnswerCut.CutDocument"/>
 /// <seealso cref="DRagLint.MCP.CliTools.ArgsError"/>
 /// <seealso cref="DRagLint.MCP.CliTools.Bounded"/>
+/// <seealso cref="DRagLint.MCP.CliTools.IsDocument"/>
 /// <seealso cref="DRagLint.MCP.CliTools.LimitOf"/>
-/// <seealso cref="DRagLint.MCP.CliTools.RunPreview"/>
-/// <seealso cref="DRagLint.MCP.CliTools.RunReindex"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;

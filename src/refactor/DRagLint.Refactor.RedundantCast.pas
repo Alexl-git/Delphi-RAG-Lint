@@ -16,8 +16,8 @@ type
   /// <summary>The flags of one `lint --fix --fix-rule redundant-cast` run.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.CLI.DoRedundantCastFix (DRagLint.CLI.pas), DRagLint.Refactor.RedundantCast.PlanRedundantCasts (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.Refactor.RedundantCast.TCastPlanner.Create (DRagLint.Refactor.RedundantCast.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Refactor.RedundantCast</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.CLI.LintRun.DoRedundantCastFix (DRagLint.CLI.LintRun.pas), DRagLint.Refactor.RedundantCast.PlanRedundantCasts (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas) ?, DRagLint.Refactor.RedundantCast.TCastPlanner.Create (DRagLint.Refactor.RedundantCast.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Refactor.RedundantCast</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRedundantCastOptions = record
@@ -110,8 +110,8 @@ type
   /// Masked has the length of Text, so an offset means the same in both. Comments become spaces, string
   /// literals #1; line breaks stay. Line numbers are 1-based, as in the index.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) (+12 more)</para>
-  /// <para>Used in units: DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.LazyInit, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast</para>
+  /// <para>Used by: DRagLint.Refactor.ChangeSignature.ParamsOfSignature (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.BuildNew (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.Source (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.ParamsOfText (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.ResultOfSignature (DRagLint.Refactor.CreateOverload.pas) (+62 more)</para>
+  /// <para>Used in units: DRagLint.Refactor.ChangeSignature, DRagLint.Refactor.CreateOverload, DRagLint.Refactor.DmSplitApply, DRagLint.Refactor.ExtractInterface, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Refactor.ExtractSuperclass, DRagLint.Refactor.LazyInit, DRagLint.Refactor.NarrowParam, DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TMaskedSource = class
@@ -122,8 +122,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Refactor.RedundantCast.TMaskedSource.Create (DRagLint.Refactor.RedundantCast.pas), DRagLint.Refactor.RedundantCast.TMaskedSource.CreateFromText (DRagLint.Refactor.RedundantCast.pas)</para>
-    /// <para>Calls: Copy, Directive, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.SkipComment, MatchStr, PosEx, System.SysUtils.CharInSet/2, UniqueString, UpperCase</para>
-    /// <para>Complexity: 17 (cyclomatic, outer body), 79 lines (full implementation)</para>
+    /// <para>Calls: Copy, Directive, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.SkipComment, MatchStr, NamePattern, PosEx, System.SysUtils.CharInSet/2, UniqueString, UpperCase</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 81 lines (full implementation)</para>
     /// <para>Reads: Text, Masked   Writes: Masked</para>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.Blank"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan.NewLine"/>
@@ -152,16 +152,15 @@ type
     /// <param name="pPath">The file.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas) (+2 more)</para>
-    /// <para>Calls: DRagLint.Refactor.RedundantCast.TMaskedSource.Scan, DRagLint.Report.CyclePlan.DecodeSource</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.Source (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.Source (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlaceOwnUnit (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas) (+7 more)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TryReadSourceBytes, DRagLint.Refactor.RedundantCast.TMaskedSource.Scan, DRagLint.Report.CyclePlan.DecodeSource</para>
     /// <para>constructor</para>
     /// <para>Reads: Enc   Writes: Path, Text</para>
-    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TryReadSourceBytes"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.Scan"/>
     /// <seealso cref="DRagLint.Report.CyclePlan.DecodeSource"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.CreateFromText"/>
     /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.LineEnd"/>
-    /// <seealso cref="DRagLint.Refactor.RedundantCast.TMaskedSource.LineOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pPath: string);
@@ -169,7 +168,7 @@ type
     /// <param name="pText">The text.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.NarrowParam.RetypeHeaders.RetypeIn (DRagLint.Refactor.NarrowParam.pas)</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.ParamsOfSignature (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.BuildNew (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.ParamsOfText (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.ResultOfSignature (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.BodyArg (DRagLint.Refactor.CreateOverload.pas) (+12 more)</para>
     /// <para>Calls: DRagLint.Refactor.RedundantCast.TMaskedSource.Scan</para>
     /// <para>constructor</para>
     /// <para>Writes: Text</para>
@@ -187,7 +186,7 @@ type
     /// <returns>The 1-based offset; 0 when there is no such line.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.HeritageEdit (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MapsInterface (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.MethodText (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.NamesClassScope (DRagLint.Refactor.ExtractInterface.pas) (+11 more)</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.PlanSite (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.ReadHeader (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.CheckSite (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.ReadHeader (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas) (+23 more)</para>
     /// <para>Returns: Starts[pLine] + pCol - 1</para>
     /// <para>Reads: Starts</para>
     /// <para>Effect-free (proven)</para>
@@ -204,7 +203,7 @@ type
     /// <returns>The offset.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.Build (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.QuietAddRef (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.FindEntryPoints (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.LazyInit.SplitStatements (DRagLint.Refactor.LazyInit.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.AddSpanEdit (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.LineText (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.PlanEdits (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.DmSplitApply.TSplitBuilder.LoadMembers (DRagLint.Refactor.DmSplitApply.pas), DRagLint.Refactor.DmSplitApply.TSplitBuilder.SplitUnit (DRagLint.Refactor.DmSplitApply.pas) (+12 more)</para>
     /// <para>Calls: System.SysUtils.CharInSet/2</para>
     /// <para>Reads: Starts, Text</para>
     /// <para>Effect-free (proven)</para>
@@ -221,7 +220,7 @@ type
     /// <returns>The 1-based line.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.LazyInit.SplitStatements (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.ScanBody (DRagLint.Refactor.NarrowParam.pas)</para>
+    /// <para>Called from: DRagLint.Refactor.ChangeSignature.KeyAt (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.AddSpanEdit (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.ChangeSignature.TSigPlanner.PlanHeader (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.ArgStays (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.PlanEdits (DRagLint.Refactor.CreateOverload.pas) (+12 more)</para>
     /// <para>Returns: Lo</para>
     /// <para>Reads: Starts</para>
     /// <para>Effect-free (proven)</para>
@@ -292,17 +291,17 @@ function PlanRedundantCasts(const pStore: ISymbolStore; const pLibraries: TArray
 /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->via DRagLint.Refactor.CompileGate.ApplyGated: nothing staged for %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoRedundantCastFix (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError, DRagLint.Refactor.RedundantCast.SiteToJson, System.JSON.TJSONAncestor.Format/1 (+13 more)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoRedundantCastFix (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: Cardinal, Default, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.FreshScratchName, DRagLint.Refactor.RedundantCast.BuildGateFiles, DRagLint.Refactor.RedundantCast.PlanRedundantCasts, DRagLint.Refactor.RedundantCast.PrintPlanText, DRagLint.Refactor.RedundantCast.RunRedundantCastFix.SayError, DRagLint.Refactor.RedundantCast.SiteToJson (+13 more)</para>
 /// <para>Returns: CExitOk; CExitError; CExitRefused; if Gate.RollbackFailed then CExitError</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 121 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); ENoRefTypes (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.FreshScratchName"/>
 /// <seealso cref="DRagLint.Refactor.RedundantCast.BuildGateFiles"/>
 /// <seealso cref="DRagLint.Refactor.RedundantCast.PlanRedundantCasts"/>
-/// <seealso cref="DRagLint.Refactor.RedundantCast.PrintPlanText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;
@@ -316,10 +315,10 @@ function RunRedundantCastFix(const pStore: ISymbolStore; const pLibraries: TArra
 /// <exception cref="EFileNotFoundException"><!-- drag-lint:auto exc -->via DRagLint.Core.FileTime.FileMTimeUnix: Cannot read the last-write time of %s</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.LazyInit.PlanSection (DRagLint.Refactor.LazyInit.pas), DRagLint.Refactor.NarrowParam.TNarrowPlanner.FileCurrent (DRagLint.Refactor.NarrowParam.pas), DRagLint.Refactor.RedundantCast.TCastPlanner.StampOk (DRagLint.Refactor.RedundantCast.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
-/// <para>Returns: pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(TFile.ReadAllBytes(pPath))))</para>
-/// <para>Touches: file system</para>
+/// <para>Called from: DRagLint.Refactor.ChangeSignature.TSigPlanner.CheckFresh (DRagLint.Refactor.ChangeSignature.pas), DRagLint.Refactor.CreateOverload.TOverloadPlanner.CheckFresh (DRagLint.Refactor.CreateOverload.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.PlanRetype (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractInterface.TIfacePlanner.RefuseClass (DRagLint.Refactor.ExtractInterface.pas), DRagLint.Refactor.ExtractSuperclass.TXsPlanner.CheckBaseUnit (DRagLint.Refactor.ExtractSuperclass.pas) (+6 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TryReadSourceBytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+/// <para>Returns: pStore.FileIsUpToDate(pPath, FileMTimeUnix(pPath), THashSHA2.GetHashString(TEncoding.ANSI.GetString(LBytes)))</para>
+/// <seealso cref="DRagLint.Core.Encoding.TryReadSourceBytes"/>
 /// <seealso cref="DRagLint.Core.FileTime.FileMTimeUnix"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FileIsUpToDate"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>

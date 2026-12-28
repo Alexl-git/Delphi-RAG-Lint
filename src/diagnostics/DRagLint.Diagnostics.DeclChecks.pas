@@ -35,8 +35,8 @@ type
   /// missing-const-param also skips a method that may implement an interface method;
   /// method-could-be-static also skips a method declared with an RTTI attribute.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDeclChecker = class
@@ -50,7 +50,7 @@ type
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.DeclChecks.TDeclRun.Create, DRagLint.Diagnostics.DeclChecks.TDeclRun.Run, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, TreeSitter.TTSTree.RootNode</para>
     /// <para>Returns: nil; Run.Run(PF.Tree.RootNode)</para>
     /// <para>Directives: static</para>
@@ -67,6 +67,7 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Lint.InReach,
   System.SysUtils
   , System.StrUtils
@@ -287,7 +288,7 @@ begin
   Result:= (Length(T) > 1) and (T[1] = 'I') and CharInSet(T[2], ['A'..'Z']);
   if not Result then Exit;
   for I:= 2 to Length(T) do
-    if not CharInSet(T[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(T[I]) then Exit(False);
 end;
 
 class function TDeclRun.IsManagedType(const AType: string): Boolean;

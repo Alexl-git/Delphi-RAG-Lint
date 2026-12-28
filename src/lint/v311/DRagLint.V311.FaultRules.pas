@@ -60,7 +60,7 @@ const
     (Id: RULE_RESIZE_EMPTY; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The window can be made larger, but its grid, list or memo keeps its size; lint-all only'; IsOn: True),
     (Id: RULE_OFF_SCREEN; Category: CATEGORY_VISUAL; Severity: WARNING; Title: 'A form with Position = poDesigned was saved at a place outside the screen; lint-all only'; IsOn: False),
     (Id: RULE_NOT_SCALED; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'One form has Scaled = False, the others of the program do not: with large fonts it stays small beside them; lint-all only'; IsOn: False),
-    (Id: RULE_INPUT_RAW; Category: CATEGORY_BUG; Severity: HINT; Title: 'StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only'; IsOn: True),
+    (Id: RULE_INPUT_RAW; Category: CATEGORY_BUG; Severity: HINT; Title: 'StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only'; IsOn: False),
     (Id: RULE_INDEX_RAW; Category: CATEGORY_BUG; Severity: WARNING; Title: 'Items[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only'; IsOn: False),
     (Id: RULE_AMPERSAND; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'A caption takes a file name or a name from the database and swallows its ampersand: R&D reads RD; lint-all only'; IsOn: False),
     (Id: RULE_DATE_ORDER; Category: CATEGORY_VISUAL; Severity: HINT; Title: 'The screen shows day and month in a fixed order, whatever the country setting says; lint-all only'; IsOn: True),

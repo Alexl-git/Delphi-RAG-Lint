@@ -254,7 +254,7 @@ end;
 procedure TDLV300TailsBTest.Battery_NoBuildBuildsNothing;
 begin
   TFile.Copy(TDLPaths.Repo('tests\battery.bat'), TPath.Combine(FWork, 'battery.bat'));
-  Put('dltester\battery\build_dlbattery.bat', '@echo built> "' + TPath.Combine(FWork, 'built.txt') + '"~');
+  Put('dltester\battery\build_dlbattery.bat', '@echo built> "' + TPath.Combine(FWork, 'built.txt') + '"~@exit /b 0~'); // as the real one: its own exit code
   var Driver: string:= TPath.Combine(FWork, 'dltester\battery\Win64\Debug\DLBattery.exe');
   TDirectory.CreateDirectory(ExtractFileDir(Driver));
   TFile.Copy(TPath.Combine(TDLPaths.ExeDir, 'stub-engine.exe'), Driver);

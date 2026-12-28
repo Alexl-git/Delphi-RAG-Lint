@@ -18,8 +18,8 @@ interface
 /// <remarks>
 /// Never raises; a Graphviz failure is the exit code 3, so the plugin can fall back to the .dot file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoCycles (DRagLint.CLI.pas), DRagLint.CLI.DoHealthReport (DRagLint.CLI.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.Charts.Dot.DotLayout, DRagLint.Charts.Tools.DragLintSettingsPath, DRagLint.Charts.Tools.ResolveGraphvizDot, DRagLint.CLI.GraphRender.InlineSvg, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TUTF8Encoding.Create/1, Writeln</para>
+/// <para>Called from: DRagLint.CLI.CallGraph.DoButterfly (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.CallGraph.DoReverseCallTree (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.CLI.OtherVerbs.DoHealthReport (DRagLint.CLI.OtherVerbs.pas), DRagLint.CLI.UsesVerbs.DoCycles (DRagLint.CLI.UsesVerbs.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.Charts.Dot.DotLayout, DRagLint.Charts.Tools.DragLintSettingsPath, DRagLint.Charts.Tools.ResolveGraphvizDot, DRagLint.CLI.GraphRender.InlineSvg, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, ParamStr, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TUTF8Encoding.Create/1, Writeln</para>
 /// <para>Returns: 0; EXIT_NO_GRAPHVIZ</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
@@ -27,7 +27,7 @@ interface
 /// <seealso cref="DRagLint.Charts.Tools.DragLintSettingsPath"/>
 /// <seealso cref="DRagLint.Charts.Tools.ResolveGraphvizDot"/>
 /// <seealso cref="DRagLint.CLI.GraphRender.InlineSvg"/>
-/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderGraphBundle(const pDotText, pDir, pTitle: string): Integer;

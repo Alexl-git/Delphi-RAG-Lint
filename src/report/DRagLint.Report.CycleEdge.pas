@@ -44,7 +44,7 @@ type
   /// <summary>One reference of unit A that binds to unit B.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CarryUse (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CheckShape (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TSurfaceBuilder.AddRef (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.TakeCtor (DRagLint.Report.CyclePlan.pas) (+17 more)</para>
+  /// <para>Used by: DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CarryUse (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CheckShape (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TSurfaceBuilder.AddRef (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.TakeCtor (DRagLint.Report.CyclePlan.pas) (+18 more)</para>
   /// <para>Used in units: DRagLint.Report.CycleEdge, DRagLint.Report.CyclePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -549,7 +549,10 @@ const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.TSurfaceBuilder.TakeBareRef (DRagLint.Report.CycleEdge.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3</para>
 /// <para>Returns: erOther</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassifyTypeUse(const pLineText, pName: string): TEdgeRefKind;
@@ -570,13 +573,13 @@ function ClassifyTypeUse(const pLineText, pName: string): TEdgeRefKind;
 /// visible index row declares (e.g. Integer) gets DeclStem ''.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.RoutineSlice (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CheckMethod (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TSurfaceBuilder.Finish (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.EvaluateEdge (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.ProbeInversionMoves (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray (+7 more)</para>
 /// <para>Returns: L.ToArray</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SignatureTypes(const pSource: IEdgeSurfaceSource; pDeclFid: Int64; pDeclLine: Integer;
@@ -661,13 +664,13 @@ function BuildEdgeSurface(const pSource: IEdgeSurfaceSource; const pFromFid: Int
 /// Loader and cyclefix fixture sets). Reads the index only; not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.TCyclePlanner.EdgeSurfacesOf (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Report.CycleEdge.BuildEdgeSurface, DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedNamesOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedRefsFromFile, DRagLint.Report.CycleEdge.RefsAt, DRagLint.Report.CycleEdge.TSurfaceBuilder.CollectRefs, DRagLint.Report.CycleEdge.TSurfaceBuilder.Create, DRagLint.Report.CycleEdge.TSurfaceBuilder.TargetKeys, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+13 more)</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 67 lines (full implementation)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Index.CallSites.CallsWithoutParenthesesInFile, DRagLint.Report.CycleEdge.BuildEdgeSurface, DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedNamesOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedRefsFromFile, DRagLint.Report.CycleEdge.RefsAt, DRagLint.Report.CycleEdge.TSurfaceBuilder.CollectRefs, DRagLint.Report.CycleEdge.TSurfaceBuilder.Create, DRagLint.Report.CycleEdge.TSurfaceBuilder.TargetKeys, System.Generics.Collections.TDictionary.Add (+17 more)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 69 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
+/// <seealso cref="DRagLint.Index.CallSites.CallsWithoutParenthesesInFile"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.BuildEdgeSurface"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedNamesOfStem"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceCache.CachedRefsFromFile"/>
-/// <seealso cref="DRagLint.Report.CycleEdge.RefsAt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildEdgeSurfaces(const pSource: IEdgeSurfaceSource; const pFromFid: Int64;
@@ -741,15 +744,15 @@ function EdgeSurfaceToJson(const pS: TEdgeSurface): TJSONObject;
 /// final `end.` is replaced by the section plus `end.`.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.PlanRoutinesInversion (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.SettleInversionNames (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.AssignmentEdit, DRagLint.Report.CycleEdge.CallRefusal, DRagLint.Report.CycleEdge.CodeStarts, DRagLint.Report.CycleEdge.DeclConvention, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FidOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FileLines, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store, DRagLint.Report.CycleEdge.LineOf (+19 more)</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.AssignmentEdit, DRagLint.Report.CycleEdge.CallRefusal, DRagLint.Report.CycleEdge.CodeStarts, DRagLint.Report.CycleEdge.DeclConvention, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FidOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FileLines, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store (+20 more)</para>
 /// <para>Returns: Default(TRecipeSteps)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 92 lines (full implementation)</para>
 /// <para>Mutates: pRefusal (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.AssignmentEdit"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.CallRefusal"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.CodeStarts"/>
-/// <seealso cref="DRagLint.Report.CycleEdge.DeclConvention"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanRoutineInversion(const pSource: IEdgeSurfaceSource; const pSurface: TEdgeSurface;
@@ -775,15 +778,15 @@ function PlanRoutineInversion(const pSource: IEdgeSurfaceSource; const pSurface:
 /// With one routine and nothing moved the result equals PlanRoutineInversion's.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.TCyclePlanner.PlanInversion (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.PlanMemberHandOver (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.AssignmentEdit, DRagLint.Report.CycleEdge.CodeStarts, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FidOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FileLines, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store, DRagLint.Report.CycleEdge.LineOf, DRagLint.Report.CycleEdge.PlanRoutineInversion, DRagLint.Report.CycleEdge.ReplaceInCode (+15 more)</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.AssignmentEdit, DRagLint.Report.CycleEdge.CodeStarts, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FidOfStem, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FileLines, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store, DRagLint.Report.CycleEdge.LineOf, DRagLint.Report.CycleEdge.PlanRoutineInversion (+16 more)</para>
 /// <para>Returns: Default(TRecipeSteps); PlanRoutineInversion(pSource, pSurface, pRefusal); Parts[0]</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 68 lines (full implementation)</para>
 /// <para>Mutates: pRefusal (out)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.AssignmentEdit"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.CodeStarts"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FidOfStem"/>
-/// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.FileLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanRoutinesInversion(const pSource: IEdgeSurfaceSource; const pSurface: TEdgeSurface;
@@ -796,10 +799,11 @@ function PlanRoutinesInversion(const pSource: IEdgeSurfaceSource; const pSurface
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.TMemberPlan.IfaceDecl (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.Run (DRagLint.Report.CycleEdge.pas)</para>
-/// <para>Calls: Copy, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.UpperCase/1</para>
+/// <para>Calls: Copy, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.Join/2, System.SysUtils.UpperCase/1</para>
 /// <para>Returns: '{' + string.Join('-', Parts) + '}'</para>
 /// <seealso cref="System.SysUtils.TEncoding.GetBytes"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <seealso cref="System.SysUtils.UpperCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -978,13 +982,13 @@ function MemberSurfaceDecls(const pSurfaces: TArray<TMemberSurface>): TArray<str
 /// scope-rooted prefix that names no unit; the two cannot drift.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.ProjectUnitScopes (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.Create (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.PlanMemberHandOver (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Matches/3, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsStr, System.SysUtils.Trim</para>
 /// <para>Returns: L.ToArray</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Contains"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
-/// <seealso cref="System.StrUtils.ContainsStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EffectiveUnitScopes(const pDprojText: string): TArray<string>;
@@ -1031,14 +1035,14 @@ function BareUsesBinding(const pBare: string; const pScopes: TArray<string>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.CollectCircularUsesDetailed.MapBareNames (DRagLint.Lint.ProjectRules.pas), DRagLint.Report.CyclePlan.BuildCycleGraph (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.EffectiveUnitScopes, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.StringReplace</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Report.CycleEdge.EffectiveUnitScopes, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.StringReplace</para>
 /// <para>Returns: EffectiveUnitScopes(Text)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.EffectiveUnitScopes"/>
 /// <seealso cref="System.StrUtils.MatchText"/>
-/// <seealso cref="System.SysUtils.ChangeFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProjectUnitScopes(const pStore: ISymbolStore): TArray<string>;
@@ -1113,7 +1117,8 @@ function CodeOf(const pLine: string; pStart: TCodeStart): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.PlanRoutineInversion (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.PlanRoutinesInversion (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CheckTypeDecls (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.RewriteLine (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.BuildSwitches (DRagLint.Report.CyclePlan.pas) (+1 more)</para>
-/// <para>Calls: Copy, DRagLint.Report.CycleEdge.CodeOf, System.StrUtils.ContainsStr, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Report.CycleEdge.CodeOf, System.StrUtils.ContainsStr, System.SysUtils.TStringHelper.Replace/2</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.CodeOf"/>
 /// <seealso cref="System.StrUtils.ContainsStr"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
@@ -1130,14 +1135,14 @@ function ReplaceInCode(const pLine: string; pStart: TCodeStart; const pPattern, 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.MetaclassSteps (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.TakeCtor (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Report.CycleEdge.CodeOnlyLines, DRagLint.Report.CycleEdge.LastKeywordLine, DRagLint.Report.CycleEdge.LineOf, System.SysUtils.Format/2, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Report.CycleEdge.CodeOnlyLines, DRagLint.Report.CycleEdge.LastKeywordLine, DRagLint.Report.CycleEdge.LineOf, System.SysUtils.Format/2, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Substring/1</para>
 /// <para>Returns: ''</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 19 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.CodeOnlyLines"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.LastKeywordLine"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.LineOf"/>
-/// <seealso cref="System.SysUtils.Format"/>
-/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function InitOrderWhy(const pLines: TArray<string>; const pRef: TEdgeRef; const pUnit: string): string;

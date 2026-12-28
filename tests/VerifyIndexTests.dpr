@@ -38,6 +38,7 @@ uses
   DRagLint.Core.DeclText in '..\src\core\DRagLint.Core.DeclText.pas',
   DRagLint.Core.DirWalk in '..\src\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.Encoding in '..\src\core\DRagLint.Core.Encoding.pas',
   DRagLint.Core.RuleFiles in '..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FileTime in '..\src\core\DRagLint.Core.FileTime.pas',
@@ -280,7 +281,29 @@ uses
   DRagLint.Report.RoutineHistory in '..\src\report\DRagLint.Report.RoutineHistory.pas',
   DRagLint.Report.RoutineHistoryStore in '..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
   DRagLint.CLI.LibraryReady in '..\src\cli\DRagLint.CLI.LibraryReady.pas',
-  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas';
+  DRagLint.Refactor.UnitDirectives in '..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
+  DRagLint.Diagnostics.OncePerCause in '..\src\diagnostics\DRagLint.Diagnostics.OncePerCause.pas',
+  DRagLint.Lint.DeclBody in '..\src\lint\DRagLint.Lint.DeclBody.pas',
+  DRagLint.Core.Indexer in '..\src\core\DRagLint.Core.Indexer.pas',
+  DRagLint.Index.CommentFacts in '..\src\index\DRagLint.Index.CommentFacts.pas',
+  DRagLint.Index.DataFlowFacts in '..\src\index\DRagLint.Index.DataFlowFacts.pas',
+  DRagLint.Index.NonUnit in '..\src\index\DRagLint.Index.NonUnit.pas',
+  DRagLint.Index.PPUnitSource in '..\src\index\DRagLint.Index.PPUnitSource.pas',
+  DRagLint.Lint.DirectiveNames in '..\src\lint\DRagLint.Lint.DirectiveNames.pas',
+  DRagLint.Lint.InitSections in '..\src\lint\DRagLint.Lint.InitSections.pas',
+  DRagLint.Parser.SecretMask in '..\src\parser\DRagLint.Parser.SecretMask.pas',
+  DRagLint.Parser.TextDoc in '..\src\parser\DRagLint.Parser.TextDoc.pas',
+  DRagLint.Query.HappensBefore.Events in '..\src\query\DRagLint.Query.HappensBefore.Events.pas',
+  DRagLint.Query.HappensBefore.Fields in '..\src\query\DRagLint.Query.HappensBefore.Fields.pas',
+  DRagLint.Query.HappensBefore.Handlers in '..\src\query\DRagLint.Query.HappensBefore.Handlers.pas',
+  DRagLint.Query.HappensBefore.Intra in '..\src\query\DRagLint.Query.HappensBefore.Intra.pas',
+  DRagLint.Query.HappensBefore in '..\src\query\DRagLint.Query.HappensBefore.pas',
+  DRagLint.Query.HappensBefore.Pump in '..\src\query\DRagLint.Query.HappensBefore.Pump.pas',
+  DRagLint.Query.HappensBefore.Receiver in '..\src\query\DRagLint.Query.HappensBefore.Receiver.pas',
+  DRagLint.Query.HappensBefore.Render in '..\src\query\DRagLint.Query.HappensBefore.Render.pas',
+  DRagLint.Query.HappensBefore.Roots in '..\src\query\DRagLint.Query.HappensBefore.Roots.pas',
+  DRagLint.Query.HappensBefore.Types in '..\src\query\DRagLint.Query.HappensBefore.Types.pas',
+  DRagLint.Query.HoverModel in '..\src\query\DRagLint.Query.HoverModel.pas';
 
 var
   Failed: Integer = 0;

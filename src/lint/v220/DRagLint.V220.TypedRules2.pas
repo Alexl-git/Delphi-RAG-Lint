@@ -117,7 +117,7 @@ uses
   DRagLint.Lint.InReach,
     System.Classes
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite

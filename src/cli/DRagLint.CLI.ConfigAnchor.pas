@@ -17,7 +17,7 @@ uses
 /// <returns>pDbPath, or '' when a file names the run (the file is the more specific anchor).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Returns: if pFile = '' then pDbPath</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -31,7 +31,7 @@ function DbWhenNoFile(const pDbPath, pFile: string): string;
 /// <returns>The folder, or ''.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.Project.Settings.TProjectSettings.ResolveAnchor</para>
 /// <para>Returns: pAnchor; TProjectSettings.ResolveAnchor('', IndexedProjectFile(pDbPath), '', '')</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.IndexedProjectFile"/>
@@ -48,7 +48,7 @@ function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 /// <returns>The config path, or '' when there is none.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigOfIndex (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConfigAnchor.IndexedProjectFile, DRagLint.CLI.RuleScope.FindConfigAbove, System.SysUtils.ExtractFilePath, System.SysUtils.StringReplace</para>
 /// <para>Returns: if ProjectFile = '' then ''</para>
 /// <para>Touches: file system</para>
@@ -72,7 +72,7 @@ function ConfigOfIndex(const pDbPath: string): string;
 /// <remarks>
 /// Opens the index once per pDbPath (the answer is cached). Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LintAnchorDir (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.ConfigAnchor.ConfigPathOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.ConfigAnchor.SettingsAnchorOr (DRagLint.CLI.ConfigAnchor.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.LoadSiblingNameToDb (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Support.LintAnchorDir (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts</para>
 /// <para>Returns: GProjectFile</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>
@@ -93,7 +93,7 @@ function ProjectFileOfStore(const pStore: ISymbolStore): string;
 /// <returns>The config path, or '' when there is none up to the drive root.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.RuleScope.FindConfigAbove, System.SysUtils.ExtractFilePath, System.SysUtils.StringReplace</para>
 /// <para>Returns: FindConfigAbove(if TDirectory.Exists(Full) then Full else ExtractFilePath(Full))</para>
 /// <para>Touches: file system</para>
@@ -114,7 +114,7 @@ function ConfigAboveAnchor(const pAnchor: string): string;
 /// has no config, and under --quiet / --json / --format sarif (TManifestIO.QuietNoManifest). Not
 /// thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: DRagLint.CLI.ConfigAnchor.LoadIndexFacts, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFilePath, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, Writeln</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.ConfigAnchor.LoadIndexFacts"/>

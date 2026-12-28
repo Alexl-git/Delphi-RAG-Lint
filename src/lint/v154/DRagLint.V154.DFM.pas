@@ -88,17 +88,16 @@ type
     /// dfm-hint-inactive and db-component-on-form; silent for those when the source cannot be read.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDbTransport, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy, DRagLint.V154.DFM.CheckHintInactive (+8 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.FormText.ReadFormBytes, DRagLint.V151.Api.TV151FileCtx.Wants, DRagLint.V151.DFMB.Support.TDfmModel.Parse, DRagLint.V154.DFM.CheckAccelerators, DRagLint.V154.DFM.CheckActionOnClick, DRagLint.V154.DFM.CheckDbOnForm, DRagLint.V154.DFM.CheckDbTransport, DRagLint.V154.DFM.CheckDefaultNames, DRagLint.V154.DFM.CheckDefaultPolicy (+10 more)</para>
     /// <para>Returns: nil; Run.Found.ToArray</para>
-    /// <para>Complexity: 13 (cyclomatic, outer body), 30 lines (full implementation)</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 31 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.FormText.ReadFormBytes"/>
     /// <seealso cref="DRagLint.V151.Api.TV151FileCtx.Wants"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Parse"/>
     /// <seealso cref="DRagLint.V154.DFM.CheckAccelerators"/>
     /// <seealso cref="DRagLint.V154.DFM.CheckActionOnClick"/>
-    /// <seealso cref="DRagLint.V154.DFM.CheckDbOnForm"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
@@ -144,7 +143,7 @@ uses
   System.Classes
   , System.Generics.Defaults
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.Config
   , DRagLint.V151.Dfm.Common  { TDfmProp }
   , DRagLint.V151.DFMB.Support

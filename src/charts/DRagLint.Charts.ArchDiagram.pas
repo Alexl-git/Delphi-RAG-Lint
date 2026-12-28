@@ -190,12 +190,13 @@ function MeasureLayers(const pNames: TArray<string>; const pWeight: TArray<TArra
 /// components of the forward arrows. Inside a row: two barycentre sweeps, ties by name.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Graph.DoArchDiagram (DRagLint.CLI.Graph.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MeasureLayers, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.Index.TChartsIndex.AllRows (+22 more)</para>
+/// <para>Calls: Default, DRagLint.Charts.ArchDiagram.CommonRootOf, DRagLint.Charts.ArchDiagram.CountOf, DRagLint.Charts.ArchDiagram.DegreeOf, DRagLint.Charts.ArchDiagram.MeasureLayers, DRagLint.Charts.ArchDiagram.MetaValue, DRagLint.Charts.ArchDiagram.SegmentsFrom, DRagLint.Charts.ArchDiagram.SortedUnits, DRagLint.Charts.ArchDiagram.SortedZoneNames, DRagLint.Charts.Index.TChartsIndex.AllRows (+24 more)</para>
 /// <para>Returns: Default(TArchModel)</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 138 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CommonRootOf"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.CountOf"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.DegreeOf"/>
+/// <seealso cref="DRagLint.Charts.ArchDiagram.MeasureLayers"/>
 /// <seealso cref="DRagLint.Charts.ArchDiagram.MetaValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

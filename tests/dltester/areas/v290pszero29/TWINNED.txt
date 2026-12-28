@@ -7,4 +7,3 @@ run_charts_cycles_fixit.ps1 -> DLT.V290pszero29.CyclesFixit DELETED 2.9 PSZERO29
 run_publish_release_guard.ps1 -> DLT.V290pszero29.PublishRelease DELETED 2.9 PSZERO29 (31 checks = 31 tests; the order check also fails when no step is printed)
 run_reparse_libraries_guard.ps1 -> DLT.V290pszero29.ReparseLibraries DELETED 2.9 PSZERO29 (38 checks = 38 tests)
 run_v152_PS5STDERR.ps1 -> DLT.V290pszero29.Ps5Stderr DELETED 2.9 PSZERO29 (17 checks = 17 tests; it now scans the one script that stays)
-# run_encoding_guard.ps1 stays: owner ruling (PLAN-240 D5), the encoding gate of the battery; its behaviour is tested by area t220psfhelp.

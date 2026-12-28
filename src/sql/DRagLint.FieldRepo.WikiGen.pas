@@ -117,7 +117,7 @@ const
 /// Optional columns (NOTES, DOMAIN_NAME) are used when the repository has them.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoWiki.Generate (DRagLint.CLI.RepoWiki.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.WikiGen.CompareUpper, DRagLint.FieldRepo.WikiGen.Fld, DRagLint.FieldRepo.WikiGen.KindText, DRagLint.FieldRepo.WikiGen.OneLine, DRagLint.FieldRepo.WikiGen.ReadDescriptions, DRagLint.FieldRepo.WikiGen.SkipDefault, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+13 more)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.WikiGen.CompareUpper, DRagLint.FieldRepo.WikiGen.Fld, DRagLint.FieldRepo.WikiGen.KindText, DRagLint.FieldRepo.WikiGen.OneLine, DRagLint.FieldRepo.WikiGen.ReadDescriptions, DRagLint.FieldRepo.WikiGen.SkipDefault, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue (+19 more)</para>
 /// <para>Returns: VOut.ToArray</para>
 /// <para>SQL: reads DL_FIELDS_INFO</para>
 /// <seealso cref="DRagLint.FieldRepo.WikiGen.CompareUpper"/>

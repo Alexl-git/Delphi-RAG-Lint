@@ -30,8 +30,8 @@ type
   /// `Weak` holds the ids (a subset of Cwe + Cert + Misra) whose fit is only plausible;
   /// every id not listed there is confident (the rule's title IS the weakness).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]declaration (DRagLint.Output.Sarif.pas) ?, [drag-lint]DRagLint.CLI.ComplianceToJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Lint.Compliance.ComplianceProfileSelects (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Create (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.TryGet (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Output.Sarif.StdIds (DRagLint.Output.Sarif.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Compliance, DRagLint.Lint.RuleCatalog, DRagLint.Output.Sarif</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas) ?, [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]declaration (DRagLint.Lint.RuleCatalog.pas) ?, [drag-lint]declaration (DRagLint.Output.Sarif.pas) ?, [drag-lint]DRagLint.CLI.LintRun.ComplianceToJson (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas) ?, [drag-lint]DRagLint.Lint.Compliance.ComplianceProfileSelects (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Create (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.TryGet (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Output.Sarif.StdIds (DRagLint.Output.Sarif.pas) ?</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Lint.Compliance, [drag-lint]DRagLint.Lint.RuleCatalog, [drag-lint]DRagLint.Output.Sarif</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TComplianceLabels = record
@@ -45,7 +45,7 @@ type
     /// <returns>True when the rule carries no CWE, CERT or MISRA id.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ComplianceToJson (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.Compliance.TComplianceLabels.Suffix (DRagLint.Lint.Compliance.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ComplianceToJson (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.Lint.Compliance.TComplianceLabels.Suffix (DRagLint.Lint.Compliance.pas)</para>
     /// <para>Returns: (Length(Cwe) + Length(Cert) + Length(Misra)) = 0</para>
     /// <para>Reads: Cwe, Cert, Misra</para>
     /// <para>Effect-free (proven)</para>
@@ -69,11 +69,12 @@ type
     /// <returns>The text suffix ` [CWE-476 EXP34-C]` (leading space), or '' when empty.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceLabels.IsEmpty</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceLabels.IsEmpty, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: ' [' + string.Join(' ', AllIds) + ']'</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceLabels.AllIds"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceLabels.IsEmpty"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Suffix: string;
@@ -84,8 +85,8 @@ type
   /// Not thread-safe while loading; <see cref="Shared"/> is meant for the single
   /// CLI thread. The caller of <see cref="Load"/> owns the returned table.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.CLI.DoRules (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), [drag-lint]DRagLint.Lint.Compliance.initialization (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.Compliance, DRagLint.Lint.RuleCatalog</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Lint.Compliance.initialization (DRagLint.Lint.Compliance.pas) ?, [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Load (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas), [drag-lint]DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Lint.Compliance, [drag-lint]DRagLint.Lint.RuleCatalog</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TComplianceTable = class
@@ -105,7 +106,7 @@ type
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
+    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create;
@@ -117,6 +118,7 @@ type
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp"/>
+    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     destructor Destroy; override;
@@ -129,15 +131,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Lint.Compliance.TComplianceTable.Shared (DRagLint.Lint.Compliance.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp, ParamStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TEnumerator.DoGetCurrent (+10 more)</para>
+    /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadSettings, DRagLint.Core.RuleFiles.RuleDataFile, DRagLint.Lint.Compliance.IsCertId, DRagLint.Lint.Compliance.IsCweId, DRagLint.Lint.Compliance.IsMisraId, DRagLint.Lint.Compliance.ReadIds, DRagLint.Lint.Compliance.TComplianceLabels.AllIds, DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp, ParamStr (+11 more)</para>
     /// <para>Returns: TComplianceTable.Create</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadSettings"/>
+    /// <seealso cref="DRagLint.Core.RuleFiles.RuleDataFile"/>
     /// <seealso cref="DRagLint.Lint.Compliance.IsCertId"/>
     /// <seealso cref="DRagLint.Lint.Compliance.IsCweId"/>
     /// <seealso cref="DRagLint.Lint.Compliance.IsMisraId"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.ReadIds"/>
-    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceLabels.AllIds"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Load(const ARulesDir: string): TComplianceTable;
@@ -148,7 +150,7 @@ type
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoRules (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoRules (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
     /// <para>Calls: DRagLint.Lint.Compliance.TComplianceTable.Create, DRagLint.Lint.Compliance.TComplianceTable.Load, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: T</para>
     /// <para>Catches: EComplianceError (swallowed)</para>
@@ -167,10 +169,10 @@ type
     /// <returns>True when the rule has an entry (even an empty `{}`).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog (DRagLint.Lint.RuleCatalog.pas)</para>
     /// <para>Calls: Default, System.Generics.Collections.TDictionary.TryGetValue</para>
     /// <para>Returns: FMap.TryGetValue(AId, ALabels)</para>
-    /// <para>Reads: FMap</para>
+    /// <para>Reads: FMap, FOwasp</para>
     /// <para>Mutates: ALabels (out)</para>
     /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Count"/>
@@ -184,11 +186,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Returns: FMap.Count</para>
-    /// <para>Reads: FMap, FOwasp</para>
+    /// <para>Reads: FMap</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Create"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Destroy"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Load"/>
+    /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.LoadOwasp"/>
     /// <seealso cref="DRagLint.Lint.Compliance.TComplianceTable.Shared"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -213,7 +216,7 @@ const
 /// <returns>True when AName is one of COMPLIANCE_PROFILE_NAMES.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.LoadLintConfig (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.LoadLintConfig (DRagLint.CLI.Support.pas), DRagLint.Lint.Config.TLintConfig.LoadForIde (DRagLint.Lint.Config.pas)</para>
 /// <para>Calls: System.StrUtils.MatchText</para>
 /// <para>Returns: MatchText(AName, COMPLIANCE_PROFILE_NAMES)</para>
 /// <seealso cref="System.StrUtils.MatchText"/>
@@ -226,7 +229,7 @@ function IsComplianceProfile(const AName: string): Boolean;
 /// (cwe-top25: >= 1 CWE id that is in CWE_TOP25_2025). False for an unknown profile name.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.ApplyComplianceProfile (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Support.ApplyComplianceProfile (DRagLint.CLI.Support.pas)</para>
 /// <para>Calls: System.StrUtils.MatchStr, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; Length(ALabels.Cwe) &gt; 0; Length(ALabels.Cert) &gt; 0; Length(ALabels.Misra) &gt; 0</para>
 /// <seealso cref="System.StrUtils.MatchStr"/>
@@ -268,7 +271,7 @@ uses
   System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
-  System.IOUtils, System.JSON, System.RegularExpressions;
+  System.IOUtils, System.JSON, System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   RE_CWE   = '^CWE-\d+$';

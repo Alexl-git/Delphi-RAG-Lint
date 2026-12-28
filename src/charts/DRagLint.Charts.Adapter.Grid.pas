@@ -28,8 +28,8 @@ type
   /// <summary>One row of a grid: its label, where the label clicks through to, and its cells.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Adapter.Grid, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.DepMatrix, DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Adapter.Grid.GridDot (DRagLint.Charts.Adapter.Grid.pas) ?, DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas), DRagLint.Charts.Q.KnowledgeMap.ChartText (DRagLint.Charts.Q.KnowledgeMap.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Adapter.Grid, DRagLint.Charts.Q.ChangeCoupling, DRagLint.Charts.Q.DepMatrix, DRagLint.Charts.Q.KnowledgeMap, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGridRow = record
@@ -51,7 +51,7 @@ type
 /// <remarks>
 /// Pure; every text is XML-escaped. Rows shorter than pColumns are padded, never truncated.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.ChangeCoupling.Emit (DRagLint.Charts.Q.ChangeCoupling.pas), DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas), DRagLint.Charts.Q.KnowledgeMap.ChartText (DRagLint.Charts.Q.KnowledgeMap.pas)</para>
 /// <para>Calls: Default, DRagLint.Charts.Adapter.Grid.CellOpen, DRagLint.Charts.Text.XmlText, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: Sb.ToString</para>
 /// <seealso cref="DRagLint.Charts.Adapter.Grid.CellOpen"/>

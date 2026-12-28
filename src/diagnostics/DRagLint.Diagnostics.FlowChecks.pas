@@ -286,6 +286,7 @@ function MakeParamModeLookup(const AStore, ALibStore: ISymbolStore; AFileId: Int
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.CodeTokens, { NameAsWritten }
   DRagLint.Diagnostics.ParseCache,
@@ -296,6 +297,7 @@ uses
   System.Classes, { TThread: the run memo belongs to the thread that opened it }
   DRagLint.V156.FACTA.Support,
   DRagLint.Diagnostics.LeakProof,
+  DRagLint.Diagnostics.OncePerCause,
   DRagLint.Diagnostics.UnassignedProof,
   DRagLint.Lint.InReach,
   DRagLint.Lint.RefTypeRules; { TExprTypeReader: the receiver's static type, index fact F1 }
@@ -809,7 +811,7 @@ begin
   { 2.8 PREC28-B: an alias of a string (TFileName) starts empty as well; the bare spelling never comes here }
   if (ADepth > 0) and MatchStr(T, ['string', 'unicodestring', 'ansistring', 'widestring', 'rawbytestring', 'utf8string']) then Exit(True);
   if T.StartsWith('array') and Trim(Copy(T, Length('array') + 1, MaxInt)).StartsWith('of ') then Exit(True);
-  if (T = '') or not CharInSet(T[1], ['a'..'z', '_']) then Exit;  { ^T, (a, b), 1 .. 2 }
+  if (T = '') or not IsNameStart(T[1]) then Exit;  { ^T, (a, b), 1 .. 2 }
   var Head: string:= T.Split(['<'])[0];
   var Leaf: string:= Trim(Copy(Head, LastDelimiter('.', Head) + 1, MaxInt));
   if Leaf.IndexOfAny([' ', '[']) >= 0 then Exit;  { a static array, a set, a procedural type }
@@ -2586,7 +2588,7 @@ var
       if NestedRoutineMentionsFlag(N.Child(I)) then Exit(True);
   end;
 
-  procedure Walk(const N: TTSNode);  // dl:ok deep-nesting@9f3d, too-many-exit-points@e0d0 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Walk(const N: TTSNode);  // dl:ok deep-nesting@9f3d, too-many-exit-points@f8c1 -- SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I       : Integer;
     Par     : TTSNode;
@@ -3182,7 +3184,7 @@ begin
   begin
     if P = 1 then Exit(True);
     Ch := S[P - 1];
-    if not (CharInSet(Ch, ['a'..'z', '0'..'9', '_'])) then Exit(True);
+    if not (IsNameChar(Ch)) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;
@@ -5839,8 +5841,8 @@ begin
   P := Pos(AWhat, S);
   while P > 0 do
   begin
-    if ((P = 1) or (not CharInSet(S[P - 1], ['a'..'z', '0'..'9', '_'])))
-       and ((P + L > N) or (not CharInSet(S[P + L], ['a'..'z', '0'..'9', '_']))) then Exit(True);
+    if ((P = 1) or (not IsNameChar(S[P - 1])))
+       and ((P + L > N) or (not IsNameChar(S[P + L]))) then Exit(True);
     P := Pos(AWhat, S, P + 1);   { 3-arg System.Pos -- no StrUtils dependency }
   end;
 end;
@@ -7340,7 +7342,6 @@ begin
       var
         Key, Sig: string;
         Syms: TArray<TSymbol>;
-        Parts: TArray<TParamPart>;
         M, Seen, MethodSeen: TParamMode;
         Any, MethodAny: Boolean;
         I: Integer;
@@ -7858,7 +7859,7 @@ begin
   for var I: Integer := 0 to ANode.NamedChildCount - 1 do AddReadsBeforeWrite(ANode.NamedChild(I), ASrc, AVars, AHere, AReads);
 end;
 
-class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@f1c4, routine-nesting-depth@efa5, cognitive-complexity@b594, method-too-long@9160, deep-nesting@a3f9 -- REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
+class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok too-many-exit-points@41e9, cyclomatic-complexity@822f, routine-nesting-depth@efa5, cognitive-complexity@d10f, method-too-long@d062, deep-nesting@a3f9 -- W51, W33 (re-read after its edit, the reason stands) SELFLZ25: the per-file entry of the flow rules: its nested routines share the parsed file, the findings list and the per-file memos by closure; splitting it means passing that state around, a separate design step
   AFileId: Int64; const ALibStore: ISymbolStore;
   const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
@@ -7873,8 +7874,9 @@ var
   NeedLive    : Boolean; { the liveness solve }
   NeedMembers : Boolean; { the straight-line member checks }
   Findings: TList<TLintFinding>;
+  Causes  : TList<string>;       { one per finding: '' or rule, routine and variable; see OncePerCause }
+  InProc  : Cardinal;            { start of the routine being checked }
   Procs: TArray<TTSNode>;
-  PI: Integer;
   OwnsOracle: TCallArgOwns;
   RecMethodDef: TRecordMethodDefPredicate;
   ParamMode   : TParamModeLookup;
@@ -7896,7 +7898,9 @@ var
     Result := (not Assigned(AKeep)) or AKeep(ARule);
   end;
 
-  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer);
+  { AVarIx: 2.11, the variable a read is about. One missing assignment makes every read of it wrong, so the reads of one variable
+    in one routine become one finding. -1 = the finding stands for itself. }
+  procedure Emit(const ARule, ASev, AMsg: string; ALine, ACol: Integer; AVarIx: Integer = -1);
   var F: TLintFinding;
   begin
     F := Default(TLintFinding);
@@ -7921,10 +7925,15 @@ var
         if ((Findings[K].RuleId = RULE_UBA) or (Findings[K].RuleId = RULE_MAYBE_UBA)) and (Findings[K].StartLine = F.StartLine) and (Findings[K].StartCol = F.StartCol)
            and (Copy(Findings[K].Message, 1, Pos('" ', Findings[K].Message)) = Copy(F.Message, 1, Pos('" ', F.Message))) then
         begin
-          if Findings[K].Message.Contains(' is used before ') then Findings[K] := F;
+          if Findings[K].Message.Contains(' is used before ') then
+          begin
+            Findings[K] := F;
+            Causes[K] := Format('%s|%d|%d', [ARule, InProc, AVarIx]);
+          end;
           Exit;
         end;
     Findings.Add(F);
+    Causes.Add(if AVarIx < 0 then '' else Format('%s|%d|%d', [ARule, InProc, AVarIx]));
   end;
 
   { v151 WID-FLOW: SL_FIELD / SL_UNSAFE / SL_UNKNOWN for a member name, from
@@ -8010,7 +8019,7 @@ var
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
     component (an owner), an exception (exception-constructed-but-not-raised
     reports it) or a reference-counted object. Unknown -> False. }
-  function SlLeakingClass(const ATypeName: string): Boolean;  // dl:ok too-many-exit-points@effd -- REVIEWED 2026-11-14: each Exit is one way the leak is not proven (managed ancestor, unknown chain)
+  function SlLeakingClass(const ATypeName: string): Boolean;  // dl:ok too-many-exit-points@2c63 -- each Exit is one way the leak is not proven (managed ancestor, unknown chain)
   const
     MANAGED: array[0..3] of string = ('tthread', 'tcomponent', 'exception', 'tinterfacedobject');
   var
@@ -8291,7 +8300,7 @@ var
     end;
   end;
 
-  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@2f77, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- REVIEWED 2026-12-27 INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
+  procedure CheckRoutine(const AProc: TTSNode);  // dl:ok too-many-locals@9641, method-too-long@c987, deep-nesting@c041, cyclomatic-complexity@c066, cognitive-complexity@1516 -- INT29: now method-too-long 993, cyclomatic-complexity 282, cognitive-complexity 930, more branches of the same kind, the reason stands W51, W33 (re-read after its edit, the reason stands); first 2026-11-21, re-read 2026-12-15 to 2026-12-24: one dispatch over statement kinds; restructuring it risks the checker behaviour and gains less
   var
     Cfg: TCfg; Vars: TRoutineVarTable; Ana: IDataFlowAnalysis<TDefAsgnVal>;
     AIn, AOut: TArray<TDefAsgnVal>; ExitVal: TDefAsgnVal;
@@ -8350,10 +8359,10 @@ var
         var Col: Integer:= Integer(AIt.Node.StartPoint.Column) + 1;
         if ReadProved(Cfg, Vars, B, I, C) then
           Emit(RULE_UBA, 'error',
-            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col)
+            Format('Local "%s" is passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C)
         else
           Emit(RULE_MAYBE_UBA, 'warning',
-            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col);
+            Format('Local "%s" may be passed by value to a method before it is assigned.', [Loc.Name]), Row, Col, C);
       end;
     end;
 
@@ -8442,6 +8451,7 @@ var
     end;
 
   begin
+    InProc := AProc.StartByte;
     TickAt := TStopwatch.GetTimeStamp;
     TickEx := 0;
     Scans := nil;
@@ -8649,7 +8659,7 @@ var
                       in principle (a cast, a later enum member) but is not what the analysis sees. }
                     Emit(RULE_MAYBE_UBA, 'hint',
                       Format('%s "%s" may be used before it is assigned: only when the case at line %d matches none of its arms (it has no else).',
-                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL)
+                             [UbaNoun(V), V.Name, CaseLine]), ROW, COL, RIx)
                   else if Perhaps then
                   begin
                     { A recognised witness-flag pairing says POSSIBLE and names the
@@ -8687,21 +8697,21 @@ var
                                'which looks like a witness flag set where "%s" is assigned. Verify that pairing: ' +
                                'the flag must itself be initialised, never set except beside an assignment to "%s", ' +
                                'and never set from a nested routine.',
-                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL)
+                               [LowerCase(UbaNoun(V)), V.Name, WitnessFlag, V.Name, V.Name]), ROW, COL, RIx)
                     else
                       Emit(RULE_MAYBE_UBA, 'warning',
-                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL);
+                        Format('%s "%s" may be used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx);
                   end
                   else if FirstPass then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned: on the first pass of the loop nothing has set it.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else if ReadProved(Cfg, Vars, B, I, RIx) then
                     Emit(RULE_UBA, 'error',
-                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL)
+                      Format('%s "%s" is used before it is assigned.', [UbaNoun(V), V.Name]), ROW, COL, RIx)
                   else
                     Emit(RULE_MAYBE_UBA, 'warning',
                       Format('%s "%s" may be used before it is assigned: no path assigns it in plain sight, but something before may set it.',
-                        [UbaNoun(V), V.Name]), ROW, COL);
+                        [UbaNoun(V), V.Name]), ROW, COL, RIx);
                 end;
               end;
             if WantByValue then CheckByValueArgs(It);
@@ -8747,11 +8757,11 @@ var
                   if CurMay[Dr.VarIdx] then
                     Emit('not-assigned-interface', 'info',
                       Format('Interface variable "%s" may be used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col)
+                      Dr.Row, Dr.Col, Dr.VarIdx)
                   else
                     Emit('not-assigned-interface', 'warning',
                       Format('Interface variable "%s" is used before it is assigned (nil dereference).', [V.Name]),
-                      Dr.Row, Dr.Col);
+                      Dr.Row, Dr.Col, Dr.VarIdx);
                 end;
               end;
             end;
@@ -9440,6 +9450,7 @@ begin
   PF := TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Findings := TList<TLintFinding>.Create;
+  Causes := TList<string>.Create;
   { C1b: this now clears ONLY the store-free managed-type fallback. With a store
     every oracle memo belongs to the store and deliberately OUTLIVES this Check
     -- that is the whole change. What made C1a's per-file clear necessary (a
@@ -9455,7 +9466,7 @@ begin
       function(const ACalleeName: string; AArgIdx: Integer): Boolean
       var
         Key, CPath, PName: string; Ambig, Have: Boolean; Syms: TArray<TSymbol>;
-        RSym: TSymbol; I: Integer; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@04fb -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        RSym: TSymbol; FId: Int64; CPF: TParsedFile; DP: TTSNode;  // dl:ok local-field-prefix@6e41 -- SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         T0: Int64; Miss, Cached, Verifying: Boolean;
         Owns: TDictionary<string, Boolean>;
         NamedProcs: TArray<TNamedProc>;
@@ -9484,14 +9495,14 @@ begin
         Ambig := False;
         FId := -1;
         RSym := Default(TSymbol);
-        for I := 0 to High(Syms) do
-          if Syms[I].Kind in [skProcedure, skFunction, skMethod] then
+        for var Elem in Syms do
+          if Elem.Kind in [skProcedure, skFunction, skMethod] then
           begin
-            if not Have then begin FId := Syms[I].FileId;
-            RSym := Syms[I];
+            if not Have then begin FId := Elem.FileId;
+            RSym := Elem;
             Have := True; end
-            else if Syms[I].FileId <> FId then Ambig := True;
-            if Syms[I].ImplStartLine > 0 then RSym := Syms[I]; { prefer the bodied one }
+            else if Elem.FileId <> FId then Ambig := True;
+            if Elem.ImplStartLine > 0 then RSym := Elem; { prefer the bodied one }
           end;
         if (not Have) or Ambig then Exit; { unresolved / cross-file -> conservative }
         CPath := AStore.GetFilePath(RSym.FileId);
@@ -9695,8 +9706,8 @@ begin
     end;
   try
     Procs := CfgFindProcs(PF.Tree.RootNode);
-    for PI := 0 to High(Procs) do CheckRoutine(Procs[PI]);
-    Result := Findings.ToArray;
+    for var Item in Procs do CheckRoutine(Item);
+    Result := OncePerCause(Findings.ToArray, Causes.ToArray);
   finally
     Care.Free;
     CalleeProcs.Free;
@@ -9706,6 +9717,7 @@ begin
     SameUnitRecMethods.Free;
     SlFacts.Free;
     SlKinds.Free;
+    Causes.Free;
     Findings.Free;
     { 1.66 INPROC: every closure above lives in ONE frame, and ParamMode (via StoreModes) and
       ArgMode (via ParamMode) hold closures of that same frame -- a reference cycle that kept the

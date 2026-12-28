@@ -71,15 +71,15 @@ type
     /// <param name="AParams">{textDocument:{uri}}; a missing uri answers [].</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.CallerCounts, DRagLint.LSP.Context.ILspServerContext.ExceptionLenses, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Context.ILspServerContext.Stores, DRagLint.LSP.Feature.CodeLens.BuildLens, DRagLint.Query.Implementors.ImplementorCountsForFile, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1</para>
+    /// <para>Calls: DRagLint.LSP.Context.ILspServerContext.CallerCounts, DRagLint.LSP.Context.ILspServerContext.ExceptionLenses, DRagLint.LSP.Context.ILspServerContext.FileFromUri, DRagLint.LSP.Context.ILspServerContext.ImplementorCounts, DRagLint.LSP.Context.ILspServerContext.Reply, DRagLint.LSP.Feature.CodeLens.BuildLens, DRagLint.LSP.Feature.CodeLens.ImplTitle, DRagLint.LSP.Feature.CodeLens.Title, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONObject.GetValue, System.JSON.TJSONValue.GetValue/1</para>
     /// <para>Overrides: DRagLint.LSP.Context.TLspFeature.Handle</para>
     /// <para>Catches: Exception (re-raise)</para>
     /// <para>Directives: override</para>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.CallerCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ExceptionLenses"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.FileFromUri"/>
+    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.ImplementorCounts"/>
     /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Reply"/>
-    /// <seealso cref="DRagLint.LSP.Context.ILspServerContext.Stores"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Handle(const ACtx: ILspServerContext; const AMethod: string; const AId: TJSONValue; const AParams: TJSONObject); override;

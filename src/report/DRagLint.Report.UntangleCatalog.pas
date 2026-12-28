@@ -94,12 +94,12 @@ type
 /// path of the index once per call; holds no state.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CyclePlan.TCyclePlanner.AssignLeafNames (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.InversionLeaf (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.PlanMemberHandOver (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Report.UntangleCatalog.InterfaceUses, DRagLint.Report.UntangleCatalog.IsUnder, DRagLint.Report.UntangleCatalog.LastInterfaceLine, DRagLint.Report.UntangleCatalog.NormPath, DRagLint.Report.UntangleCatalog.StemOf, DRagLint.Report.UntangleCatalog.UsedMember (+15 more)</para>
+/// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetUnitFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.Report.UntangleCatalog.InterfaceUses, DRagLint.Report.UntangleCatalog.IsUnder, DRagLint.Report.UntangleCatalog.LastInterfaceLine, DRagLint.Report.UntangleCatalog.NormPath, DRagLint.Report.UntangleCatalog.StemOf, DRagLint.Report.UntangleCatalog.UsedMember (+16 more)</para>
 /// <para>Returns: Default(TUntangleLeaf)</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 71 lines (full implementation)</para>
 /// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitFileIds"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile"/>
 /// <seealso cref="DRagLint.Report.UntangleCatalog.InterfaceUses"/>
 /// <seealso cref="DRagLint.Report.UntangleCatalog.IsUnder"/>

@@ -59,15 +59,15 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Create (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ResolveStore (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2</para>
+      /// <para>Calls: DRagLint.CLI.RenewHint.RenewIndexArgs, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Storage.Schema.IsSchemaReadable, DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create, System.SysUtils.Format/2</para>
       /// <para>Mutates: AError (out)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.CLI.RenewHint.RenewIndexArgs"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
       /// <seealso cref="DRagLint.Storage.Schema.IsSchemaReadable"/>
       /// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.Create"/>
       /// <seealso cref="System.SysUtils.Format"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function OpenStore(const ADbPath: string; out AError: string): ISymbolStore; static;
@@ -80,13 +80,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ResolveStore (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.StoreForQName (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Index.Freshness.FreshnessNote, DRagLint.Index.Freshness.ProbeIndexFreshness, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2, System.SysUtils.StrToUInt64Def</para>
+      /// <para>Calls: DRagLint.CLI.RenewHint.StaleIndexNote, DRagLint.Core.IndexRunState.IndexRunNote, DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue, DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent, DRagLint.Index.Freshness.ProbeIndexFreshness, DRagLint.Storage.IndexAge.IsOlderIndex, DRagLint.Storage.IndexAge.OlderIndexSentence, GetTickCount64, System.SysUtils.GetEnvironmentVariable, System.SysUtils.SameText/2, System.SysUtils.StrToUInt64Def</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 28 lines (full implementation)</para>
       /// <para>Reads: FProbeDb, FProbeTick, FProbeNote   Writes: FProbeDb, FProbeTick, FProbeNote</para>
-      /// <seealso cref="DRagLint.Index.Freshness.FreshnessNote"/>
+      /// <seealso cref="DRagLint.CLI.RenewHint.StaleIndexNote"/>
+      /// <seealso cref="DRagLint.Core.IndexRunState.IndexRunNote"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetMetaValue"/>
+      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.IsSchemaCurrent"/>
       /// <seealso cref="DRagLint.Index.Freshness.ProbeIndexFreshness"/>
-      /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
-      /// <seealso cref="System.SysUtils.SameText"/>
-      /// <seealso cref="System.SysUtils.StrToUInt64Def"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function NoteFor(const ADbPath: string; const AStore: ISymbolStore): string;
@@ -101,9 +102,9 @@ type
       /// <para>Effect-free (proven)</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DfmCallerSection"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DlOnlyFor"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function NoStoreMessage: string;
@@ -118,14 +119,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByNameWithContext, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.MCP.Server.TMCPServer.FormatReferences, DRagLint.MCP.Server.TMCPServer.FormatReferencesWithContext, DRagLint.Query.Callers.CollapseRefsAtSameSite, DRagLint.Query.Callers.DropRefsThatCannotBeCallers, DRagLint.Query.Callers.ResolvedCallersForName (+13 more)</para>
-      /// <para>Complexity: 19 (cyclomatic, outer body), 89 lines (full implementation)</para>
+      /// <para>Calls: Copy, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByNameWithContext, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.MCP.Server.TMCPServer.DfmCallerSection, DRagLint.MCP.Server.TMCPServer.FormatReferences, DRagLint.MCP.Server.TMCPServer.FormatReferencesWithContext, DRagLint.Query.Callers.CallRefsOnly, DRagLint.Query.Callers.CallRowsOnly (+16 more)</para>
+      /// <para>Complexity: 25 (cyclomatic, outer body), 99 lines (full implementation)</para>
       /// <para>Reads: FStore</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByNameWithContext"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FormatReferences"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DfmCallerSection"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindCallersText(const AName: string; AContext: Integer; ACallsOnly: Boolean): string;
@@ -158,16 +159,16 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+88 more)</para>
-      /// <para>Complexity: 190 (cyclomatic, outer body), 757 lines (full implementation)</para>
-      /// <para>Reads: FStore, FDbPaths, FMoreStores, FCallNote   Writes: FCallNote, FProbeDb</para>
-      /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed)</para>
+      /// <para>Calls: Copy, Default, DRagLint.CLI.Unreadable.AnswerWithSkippedFiles, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+99 more)</para>
+      /// <para>Complexity: 213 (cyclomatic, outer body), 807 lines (full implementation)</para>
+      /// <para>Reads: FStore, FDbPaths, FMoreStores, FDlOnlyStores, FCallNote   Writes: FDlOnly, FCallNote, FProbeDb, FDlOnlyStores</para>
+      /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed); Exception (swallowed)</para>
       /// <para>Touches: file system</para>
+      /// <seealso cref="DRagLint.CLI.Unreadable.AnswerWithSkippedFiles"/>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.RenderJson"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName"/>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DispatchToolsCall(const AId: TJSONValue; const AParams: TJSONObject);
@@ -186,7 +187,7 @@ type
       /// <seealso cref="System.SysUtils.TEncoding.GetUTF8"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DfmCallerSection"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class procedure SendRaw(const AText: string); static;
@@ -254,14 +255,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Run (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONObject.GetValue, System.SysUtils.Format/2</para>
+      /// <para>Calls: DRagLint.CLI.Unreadable.BeginRequestWatch, DRagLint.CLI.Unreadable.EndRequestWatch, DRagLint.MCP.Server.TMCPServer.DispatchToolsCall, DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.TextContent, System.JSON.TJSONBool.Create, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.GetValue/1, System.StrUtils.MatchText, System.StrUtils.StartsText, System.SysUtils.Format/2</para>
       /// <para>Writes: FCallNote, FLastStoreError</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
+      /// <seealso cref="DRagLint.CLI.Unreadable.BeginRequestWatch"/>
+      /// <seealso cref="DRagLint.CLI.Unreadable.EndRequestWatch"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.SendResult"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.TextContent"/>
-      /// <seealso cref="System.JSON.TJSONBool.Create"/>
-      /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure HandleToolsCall(const AId: TJSONValue; const AParams: TJSONObject);
@@ -273,6 +274,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsList (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ToolDescriptor/1 (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3</para>
+      /// <para>Overload 1 of 2</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
       /// <para>Directives: overload; static</para>
@@ -346,14 +348,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
+      /// <para>Calls: DRagLint.Core.Notices.PartitionNotices, DRagLint.Lint.RuleGuard.RuleSkipSummarySuffix, System.SysUtils.Format/2, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Notices.PartitionNotices"/>
+      /// <seealso cref="DRagLint.Lint.RuleGuard.RuleSkipSummarySuffix"/>
       /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="System.SysUtils.TStringBuilder.AppendLine"/>
       /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
-      /// <seealso cref="System.SysUtils.TStringBuilder.ToString"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatFindings  (const AFindings: TArray<TLintFinding>): string; static;
@@ -381,14 +383,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.JsonEscape, DRagLint.Core.Model.TSymbolKindHelper.ToText, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.JsonEscape, DRagLint.Core.Model.TSymbolKindHelper.ToText, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="DRagLint.Core.Model.TSymbolKindHelper.ToText"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatSymbolsAsJsonArray(const ASymbols: TArray<TSymbol>; const AStore: ISymbolStore): string; static;
@@ -398,14 +400,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.FindCallersText (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Reads: FStore</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FormatReferencesWithContext(const ARefs: TArray<TReference>): string                   ;
@@ -417,14 +419,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatImpactAsJson (const AQName: string; const ALevels: TArray<TImpactLevel>): string; static;
@@ -436,14 +438,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatSurfaceAsJson(const AQName: string; const ALines : TArray<TSurfaceLine>): string; static;
@@ -455,14 +457,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatSliceAsJson  (const AQName: string; const AChunks: TArray<TSliceChunk >): string; static;
@@ -472,14 +474,14 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1</para>
+      /// <para>Calls: DRagLint.Core.Model.JsonEscape, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
       /// <para>Pure</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
       /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <seealso cref="System.SysUtils.TStringHelper.Join"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function FormatRenameEditsAsJson(const AEdits: TArray<TRenameEdit>): string                     ; static;
@@ -573,6 +575,7 @@ type
       /// <seealso cref="System.SysUtils.Format"/>
       /// <seealso cref="System.SysUtils.SameText"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Destroy"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DfmCallerSection"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>);
@@ -581,10 +584,10 @@ type
       /// <para>Writes: FMoreStores, FStore</para>
       /// <para>Directives: override</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.Create"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DfmCallerSection"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DispatchToolsCall"/>
+      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.DlOnlyFor"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindCallersText"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FindSymbolsInAll"/>
-      /// <seealso cref="DRagLint.MCP.Server.TMCPServer.FormatDocAsJson"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
@@ -1891,7 +1894,6 @@ var
   Name      : string              ;
   QName     : string              ;
   Symbols   : TArray<TSymbol>     ;
-  Findings  : TArray<TLintFinding>;
   LintPath  : string              ;
 begin
   if (AParams = nil) or (AParams.GetValue('name') = nil) then

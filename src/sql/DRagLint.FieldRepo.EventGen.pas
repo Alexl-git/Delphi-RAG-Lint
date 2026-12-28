@@ -220,10 +220,11 @@ function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pF
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
+/// <para>Calls: DRagLint.FieldRepo.EventGen.AddRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.Sql.WideBind.OpenWide, System.SysUtils.Exception.CreateFmt, System.SysUtils.SameText/2</para>
 /// <para>Returns: nil</para>
 /// <seealso cref="DRagLint.FieldRepo.EventGen.AddRow"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
@@ -238,7 +239,8 @@ function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.LoadRequest (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: System.SysUtils.Trim</para>
+/// <para>Calls: DRagLint.Sql.WideBind.OpenWide, System.SysUtils.Trim</para>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -560,7 +562,7 @@ begin
   try
     for VBytes in pForm.AncestorDfms do
       FChain := FChain + [TDfmDocument.Create(VBytes, 'an ancestor of ' + pForm.DfmFile)];
-  except  // dl:ok try-except-swallowed@f171 -- REVIEWED 2026-12-16 TTDFM-INHERIT: not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
+  except  // not lost -- the chain ends at an ancestor DFM nobody can read, as at one that is not found; FieldOf then says which columns are not checked
     on EDfmWriteError do
       Exit;
   end;
@@ -752,7 +754,7 @@ begin
     try
       FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
       FUnit.Declarations(FFormClass);
-    except  // dl:ok try-except-swallowed@4259 -- REVIEWED 2026-11-30 FR2-EVENTS: not swallowed -- the message becomes the Blocked reason of every change of the plan
+    except  // not swallowed -- the message becomes the Blocked reason of every change of the plan
       on E: EDfmWriteError do
         FUnitProblem := E.Message;
     end;

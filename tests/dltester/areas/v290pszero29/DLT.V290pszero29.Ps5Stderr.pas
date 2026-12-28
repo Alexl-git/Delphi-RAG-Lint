@@ -4,9 +4,9 @@ unit DLT.V290pszero29.Ps5Stderr;
 /// redirected stderr (5.1 turns each stderr line into a terminating error), ConvertFrom-Json is enumerated, the handle of
 /// Start-Process -PassThru is cached, a wrapped call behind a pipe forwards its input. The shapes themselves are run under 5.1.</summary>
 /// <remarks>Twin of tests\autotest\run_v152_PS5STDERR.ps1: 17 checks = 17 tests, the same labels. PowerShell's own parser gives the
-/// syntax tree of every script as plain rows; the four scans over it are Delphi, each with its control text. What is left to scan is
-/// run_encoding_guard.ps1 (owner ruling: it stays PowerShell); the shells are started through DLT.T220psfhelp.Common, whose
-/// row in parity\PWSH-SPAWN-ALLOWED.txt covers that script. Category v290pszero29.</remarks>
+/// syntax tree of every script as plain rows; the four scans over it are Delphi, each with its control text. Since 2.11 no script is
+/// left there, so the four scans of tests\ have only their control texts; the shells are started through DLT.T220psfhelp.Common, whose
+/// row in parity\PWSH-SPAWN-ALLOWED.txt covers them. Category v290pszero29.</remarks>
 
 interface
 

@@ -47,7 +47,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.Encoding
   , DRagLint.Report.FontCode // dl:unit DRagLint.Report.FontCode accepted -- the extensions of font files are declared once
   , DRagLint.Report.FontFile

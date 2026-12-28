@@ -158,7 +158,7 @@ function PATypeName(pType: TPAFieldType): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.MissingValue (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.Prepare.TPrepareRun.ParamDataLines (DRagLint.FieldRepo.ParamArray.Prepare.pas)</para>
-/// <para>Returns: pftString; pftInteger; pftByte; pftBlob; pftFloat; pftTimeStamp; pType; pftVariant</para>
+/// <para>Returns: pftString; pftInteger; pftByte; pftBlob; pftFloat; pftTimeStamp</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -170,7 +170,7 @@ function PAGeneralType(pType: TPAFieldType): TPAFieldType;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Returns: 'AsString'; 'AsInteger'; 'AsLargeInt'; 'AsFloat'; 'AsCurrency'; 'AsBcd'; 'AsFMTBcd'; 'AsBoolean'; 'AsDate'; 'AsTime'; 'AsDateTime'; 'AsDateTimeOffset'; 'AsByte'; 'AsBlob'; 'AsStream'; 'AsGUID'; 'AsVariant'</para>
+/// <para>Returns: 'AsString'; 'AsInteger'; 'AsLargeInt'; 'AsFloat'; 'AsCurrency'; 'AsBcd'</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -183,7 +183,7 @@ function PASourceAccessor(pType: TPAFieldType): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.ParamArray.AddPairLine (DRagLint.FieldRepo.ParamArray.pas), DRagLint.FieldRepo.ParamArray.PABuildBlock (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Returns: 'AsWideStrings'; 'AsIntegers'; 'AsBytes'; 'AsLargeInts'; 'AsFloats'; 'AsCurrencys'; 'AsBcds'; 'AsFMTBcds'; 'AsBooleans'; 'AsDates'; 'AsSQLTimeIntervals'; 'AsSQLTimeStamps'; 'AsSQLTimeStampOffsets'; 'AsBlobs'; 'AsStreams'; 'AsGUIDs'; 'AsVariants'</para>
+/// <para>Returns: 'AsWideStrings'; 'AsIntegers'; 'AsBytes'; 'AsLargeInts'; 'AsFloats'; 'AsCurrencys'</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
@@ -307,13 +307,13 @@ function PABuildBlock(const pQueryName, pTableName: string; const pSrc, pDst: TP
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PARunProject (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.CountLines, DRagLint.FieldRepo.ParamArray.FindInsertPos, DRagLint.FieldRepo.ParamArray.InsertText, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.SysUtils.Format/2</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.CountLines, DRagLint.FieldRepo.ParamArray.FindPlace, System.Classes.TStringList.Add, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.SetTextStr, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.SysUtils.Format/2</para>
 /// <para>Returns: ''; LOut.Text</para>
 /// <seealso cref="DRagLint.FieldRepo.ParamArray.CountLines"/>
-/// <seealso cref="DRagLint.FieldRepo.ParamArray.FindInsertPos"/>
-/// <seealso cref="DRagLint.FieldRepo.ParamArray.InsertText"/>
+/// <seealso cref="DRagLint.FieldRepo.ParamArray.FindPlace"/>
 /// <seealso cref="System.Classes.TStringList.Add"/>
 /// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.GetCount"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PABuildPlan(const pUnitName, pSource, pBlock: string; const pDfm: string = ''): string;
@@ -331,11 +331,10 @@ function PABuildPlan(const pUnitName, pSource, pBlock: string; const pDfm: strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoParamArray.AnalyseUnit (DRagLint.CLI.RepoParamArray.pas), DRagLint.FieldRepo.ParamArray.PARunProject (DRagLint.FieldRepo.ParamArray.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.FindInsertPos, DRagLint.FieldRepo.ParamArray.InsertText, pGate</para>
-/// <para>Returns: pasNoInsertPoint; pasRefusedByGate; pasApplied</para>
+/// <para>Calls: Copy, DRagLint.FieldRepo.ParamArray.FindPlace, pGate</para>
+/// <para>Returns: LPlace.Status; pasRefusedByGate; pasApplied</para>
 /// <para>Mutates: pNewSource (out)</para>
-/// <seealso cref="DRagLint.FieldRepo.ParamArray.FindInsertPos"/>
-/// <seealso cref="DRagLint.FieldRepo.ParamArray.InsertText"/>
+/// <seealso cref="DRagLint.FieldRepo.ParamArray.FindPlace"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PAApplyPlan(const pSource, pBlock: string; const pGate: TPAGate;
