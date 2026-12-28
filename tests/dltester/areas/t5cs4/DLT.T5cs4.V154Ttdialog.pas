@@ -31,6 +31,7 @@ type
 implementation
 
 uses
+  DLT.Compiler,
   DLT.T2c4.Common,
   System.SysUtils,
   System.Math,
@@ -49,7 +50,7 @@ uses
 const
   CHECKS = 144;
   FORMS_PASS_LINE = 'Summary: pass=74 fail=0';  { the runner's pin of FieldSelectForms.exe's last line }
-  DCC64 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@2bb0 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as DLT.CR.BindNearestDcc and the runner's rsvars call; the F0/F1 checks fail (not skip) without it
+  DCC64 = STUDIO_DCC64;
   FORMS_TIMEOUT_MS = 300000;
   TAIL_CHARS = 300;  { how much of the compiler output a failed build reports }
   BODY_INDEX = 4;        { the runner's @(...tableFields)[4].body }

@@ -880,7 +880,6 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
-  System.Hash,
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.Core.FileTime,

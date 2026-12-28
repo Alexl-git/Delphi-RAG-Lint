@@ -31,6 +31,12 @@ type
     function Text: string;
   end;
 
+  /// <summary>On a fixture whose tests each do their own long work: --part:2/5 deals its tests one by one, the other fixtures of the category stay whole.</summary>
+  /// <remarks>Not for a fixture whose work is its set-up: that would run in every part. A unit that does not use DLT.Parts gets a compiler warning only
+  /// and stays whole.</remarks>
+  DealTestsAttribute = class(TCustomAttribute)
+  end;
+
   /// <summary>Deals names to parts in the order they come.</summary>
   /// <remarks>The same name always belongs to the same part.</remarks>
   TDLDealer = class
@@ -54,7 +60,7 @@ type
   strict private
     class var FOption: string;
     class constructor Create;
-  strict private
+  var
     FInner: ITestFilter;
     FDealer: TDLDealer;
     FByTest: Boolean;
@@ -72,6 +78,13 @@ type
     /// <param name="pTest">The test DUnitX asks about.</param>
     /// <returns>True to run the test.</returns>
     function Match(const pTest: ITest): Boolean;
+    /// <summary>The name by which a test is dealt.</summary>
+    /// <param name="pClass">Class of the fixture; nil is a fixture without DealTests.</param>
+    /// <param name="pFixture">Full name of the fixture.</param>
+    /// <param name="pTest">Name of the test.</param>
+    /// <param name="pByTest">True: every fixture is dealt test by test.</param>
+    /// <returns>The fixture, or fixture and test.</returns>
+    class function DealtName(pClass: TClass; const pFixture, pTest: string; pByTest: Boolean): string; static;
     /// <summary>Wraps TDUnitX.Filter when `--part` was given. Call after the name filters and before TDLEmptyRun.Install.</summary>
     /// <exception cref="EArgumentException">The value of --part is no part.</exception>
     class procedure Install; static;
@@ -81,6 +94,8 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
+  System.Rtti,
   System.RegularExpressions,
   DUnitX.CommandLine.Options,
   DUnitX.TestFramework;
@@ -99,7 +114,7 @@ begin
   pPart.Index:= M.Groups[1].Value.ToInteger;
   pPart.Count:= M.Groups[2].Value.ToInteger;
   pPart.ByTest:= pText.EndsWith(BY_TEST);
-  Result:= (pPart.Index >= 1) and (pPart.Index <= pPart.Count);
+  Result:= InRange(pPart.Index, 1, pPart.Count);
 end;
 
 function TDLPart.Text: string;
@@ -163,10 +178,20 @@ begin
   Result:= False;
 end;
 
+class function TDLPartFilter.DealtName(pClass: TClass; const pFixture, pTest: string; pByTest: Boolean): string;
+begin
+  if not pByTest and (pClass <> nil) then
+  begin
+    var Rtti: TRttiContext:= TRttiContext.Create;
+    pByTest:= Rtti.GetType(pClass).HasAttribute<DealTestsAttribute>;
+  end;
+  Result:= if pByTest then pFixture + '|' + pTest else pFixture;
+end;
+
 function TDLPartFilter.Match(const pTest: ITest): Boolean;
 begin
   if Assigned(FInner) and not FInner.Match(pTest) then Exit(False);
-  Result:= FDealer.Mine(if FByTest then pTest.Fixture.FullName + '|' + pTest.Name else pTest.Fixture.FullName);
+  Result:= FDealer.Mine(DealtName(pTest.Fixture.TestClass, pTest.Fixture.FullName, pTest.Name, FByTest));
 end;
 
 class procedure TDLPartFilter.Install;

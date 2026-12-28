@@ -64,6 +64,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.Hash,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir;
@@ -74,7 +75,7 @@ const
   APPLY_MS = 600000;
   INVALID_PARAMS = -32602;
   EXIT_REFUSED = 2;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = STUDIO_RSVARS;
   UNIT_GOLD = 'XvUnit.TGold';
   GOLD_MEMBERS = 'FCount,Calc,Count';
   R_INIT = 1;

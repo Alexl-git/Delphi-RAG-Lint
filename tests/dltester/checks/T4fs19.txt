@@ -20,6 +20,7 @@
 @TDLT4fs19DltesterShardsTest.T1S19ShardsCheck
 	(a) --plan-only exits 0
 	(a) an --include shard exists for every category found in the sources
+	(a) an area that is split runs every part from 1 to N, each once
 	(a) exactly one catch-all --exclude shard
 	(a) shard count = categories + 1 catch-all
 	(a) the catch-all excludes every category
@@ -37,6 +38,7 @@
 	(d) an area that drives windows gets --own-station, one that does not gets none
 	.control: --categories selftest plans exactly one shard and no catch-all
 	.control: --include selftest stays ONE filtered shard (the original single-process path)
+	.control: a part planned twice and one left out are found
 	.setup: the area sources declare categories
 @TDLT4fs19Fpf3OracleTest.T1S19Fpf3OracleCheck
 	.fires uFpf3Oracle.pas:45 inherited-order

@@ -201,11 +201,12 @@ uses
   System.RegularExpressions,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
+  DLT.Compiler,
   DLT.Process,
   DLT.WorkDir;
 
 const
-  BIN = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\';
+  BIN = STUDIO_BIN64;
   BINARY_MARK = $FF;
   FIELDS_HEAD =
     '    SQL.Strings = ('#13#10 +

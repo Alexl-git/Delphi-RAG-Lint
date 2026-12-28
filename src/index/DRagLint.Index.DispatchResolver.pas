@@ -588,7 +588,6 @@ uses
   System.Generics.Defaults, { 1.69 CLASSREF-LIB: TComparer -- library params in declaration order }
   DRagLint.Core.FileTime,
   System.IOUtils,
-  System.Hash,
   System.StrUtils,
   Data.DB,
   FireDAC.Stan.Param,
@@ -1235,7 +1234,7 @@ function TDispatchResolver.LibraryClassByName(const AName: string; ASiteFile: In
 var
   Q      : TFDQuery;
   SiteUses  : TList<string>;
-  BestPos: Integer;
+  BestPos: NativeInt;
   Hits   : Integer;
 begin
   Result := '';

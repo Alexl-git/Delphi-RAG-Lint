@@ -41,6 +41,7 @@ uses
   System.Hash,
   System.Generics.Collections,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s5.Common,
@@ -182,7 +183,7 @@ begin
   var Host: string:= Format('127.%d.%d.%d', [Random(RANDOM_SPAN) + RANDOM_BASE, Random(RANDOM_SPAN) + RANDOM_BASE, Random(RANDOM_SPAN) + RANDOM_BASE]);
   var Flag: string:= pFx.P(pTag + '-parked.flag');
   var Bat: string:= pFx.P(pTag + '-rsvars.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + T4E_RSVARS + '"'#13#10'if not exist "' + pP.Dir + '\*.BCK*" goto :eof'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'if not exist "' + pP.Dir + '\*.BCK*" goto :eof'#13#10 +
     'echo.> "' + Flag + '"'#13#10'ping -n 300 ' + Host + ' > nul'#13#10, TEncoding.ASCII);
   Result.Parked:= False;
   Result.Code:= -1;
