@@ -152,6 +152,8 @@ type
     Units: TArray<TFontUnitRow>;
     /// <summary>One line per file that could not be read.</summary>
     Problems: TArray<string>;
+    /// <summary>Paths of the files that could be opened, but are damaged or no form. The other files of Problems are held by another program.</summary>
+    Damaged: TArray<string>;
     /// <summary>Number of places of one kind.</summary>
     /// <param name="pKind">The kind to count.</param>
     /// <returns>The count.</returns>
@@ -697,7 +699,10 @@ begin
     if Reader.Binary then
       Inc(pReport.BinaryForms);
     for var Gap in NameFormGaps(if Reader.Gap.Exists then [Reader.Gap] else nil, nil) do
+    begin
       pReport.Problems:= pReport.Problems + [pPath + ': ' + Gap.Reason];
+      pReport.Damaged:= pReport.Damaged + [pPath];
+    end;
   finally
     Reader.Free;
   end;
@@ -725,8 +730,12 @@ begin
         end;
       except
         on E: Exception do  // one unreadable file is named and must not cost the report of the others
+        begin
           for var Gap in NameFormGaps([TFormGap.Make(Path, E.Message, False)], nil) do
             Result.Problems:= Result.Problems + [Path + ': ' + Gap.Reason];
+          if E is not ESourceUnreadable then
+            Result.Damaged:= Result.Damaged + [Path];
+        end;
       end;
     end;
     AddCodePlaces(CodeUnits, Places);

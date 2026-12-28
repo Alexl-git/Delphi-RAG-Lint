@@ -418,6 +418,7 @@ begin
   TFile.WriteAllBytes(PathOf('FrOld.dfm'), Copy(Bytes, 0, Length(Bytes) div 2));
   ReadPlan(['--to', NEW_FONT, '--apply'], {pExit=} 2);
   Assert.Contains(FPlan.GetValue<TJSONArray>('unread').ToJSON, 'FrOld.dfm');
+  Assert.AreEqual<Integer>(0, FPlan.GetValue<TJSONArray>('held_files').Count, 'no other program holds it');
   Assert.Contains(TFontReplSample.FormText(PathOf('FrBin.dfm')), NEW_FONT);
 end;
 

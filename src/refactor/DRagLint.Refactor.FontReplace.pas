@@ -938,7 +938,7 @@ procedure TPlanner.FindHeldFiles;
 
 begin
   for var Path in FFiles do
-    if TSourceFile.WasUnreadable(Path) then
+    if TSourceFile.WasUnreadable(Path) and not MatchText(Path, FReport.Damaged) then
       Add(Path, 'another program holds it, so it was not even read');
   for var Output in FPlan.Outputs do
   begin

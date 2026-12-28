@@ -230,7 +230,7 @@ begin
     var Items:= Doc.GetValue<TJSONArray>('forms[0].not_judged');
     Assert.IsTrue(Items.Count > 0);
     Assert.Contains(Items.ToJSON, 'NoFont');
-    Assert.DoesNotContain(Items.ToJSON, 'GoodEdit');
+    Assert.DoesNotContain(Items.ToJSON, 'FourButton');
   finally
     Doc.Free;
   end;

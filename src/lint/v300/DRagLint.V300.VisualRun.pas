@@ -526,7 +526,7 @@ begin
   if pObj.Incomplete then
     Exit(Unknown('the form or frame the control comes from was not found'));
   if not MatchText(pObj.ClsName, MEASURED) then
-    Exit(Unknown('how ' + pObj.ClsName + ' draws its text was not measured'));
+    Exit(Unknown(if pObj.Facts.Role = vrDataText then 'its text is data of the program' else 'how ' + pObj.ClsName + ' draws its text was not measured'));
   var Pixels:= pForm.PixelsPerInch;
   if not Pixels.Known then
     Exit(Unknown(Pixels.Why));
