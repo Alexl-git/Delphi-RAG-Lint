@@ -122,7 +122,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `write-only-local`: the fix takes the comment that speaks of the deleted store alone. `extract-interface --own-unit` keeps the line end of every line it does not change.
 - Font report page: a component whose header has blanks before the colon is found.
 - Settings files: one lock per file, however its path is written (SUBST or mapped drive, UNC, junction, short name).
-## v2.9.0 -- unreleased
+## v2.9.0 -- 2026-12-27
 
 ### IDE plugin and DL Console
 - Rules of your own have a window: DL Console, tab **Own rules**, in the IDE `drag-lint > Rules > New Rule from a Query...`. It shows the tables of the index, tries a query, opens the rows and saves the query as a rule.
