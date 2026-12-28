@@ -118,6 +118,8 @@ begin
     for VEntry in pChange.FormChanges do
       VForm.Add(VEntry);
   end;
+  if pChange.FormKept then
+    Result.AddPair('stream_form_kept', TJSONBool.Create(True));
   if pWithDiff then
     Result.AddPair('diff', OrmChangeDiff(pChange));
 end;

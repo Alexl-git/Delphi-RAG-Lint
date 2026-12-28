@@ -139,6 +139,7 @@ uses
   DRagLint.Diagnostics.ParseCache in '..\..\src\diagnostics\DRagLint.Diagnostics.ParseCache.pas',
   DRagLint.Diagnostics.TestUnits in '..\..\src\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Diagnostics.TextOrigin in '..\..\src\diagnostics\DRagLint.Diagnostics.TextOrigin.pas',
+  DRagLint.Doc.CoveredBy in '..\..\src\doc\DRagLint.Doc.CoveredBy.pas',
   DRagLint.Doc.Facts in '..\..\src\doc\DRagLint.Doc.Facts.pas',
   DRagLint.Doc.GitSince in '..\..\src\doc\DRagLint.Doc.GitSince.pas',
   DRagLint.Doc.Harvest in '..\..\src\doc\DRagLint.Doc.Harvest.pas',
@@ -241,7 +242,8 @@ uses
   DRagLint.Index.AnonScopes in '..\..\src\index\DRagLint.Index.AnonScopes.pas',
   DRagLint.Index.IndexFacts in '..\..\src\index\DRagLint.Index.IndexFacts.pas',
   DRagLint.Lint.OutArgument in '..\..\src\lint\DRagLint.Lint.OutArgument.pas',
-  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas';
+  DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas';
 
 const
   EXIT_USAGE = 2;

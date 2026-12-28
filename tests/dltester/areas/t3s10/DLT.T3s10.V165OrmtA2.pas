@@ -90,7 +90,7 @@ begin
     var C: string:= Fx.P('cli');
     for var D: string in [O, S, C] do
       TDirectory.CreateDirectory(D);
-    var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O, '--table', 'SHAPES,EK', '--apply', '--no-backup']);
+    var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', Rp, '--code-dir', O, '--table', 'SHAPES,EK', '--apply', '--no-backup']);
     FRec.Add(ID_WROTE, (R.Code = 0) and TFile.Exists(TPath.Combine(O, 'uSHAPES.PAS')) and TFile.Exists(TPath.Combine(O, 'uEK.PAS')), R.Out);
     var U: string:= TT10.ReadText(TPath.Combine(O, 'uSHAPES.PAS'));
     var R7: string:= TT10.Region(U, '7');
@@ -118,7 +118,7 @@ begin
     FRec.Add(ID_A13, (Miss3 = '') and (C4Cnt(R3, '(?m)^    \S') = 11), 'missing: ' + Miss3 + ' | ' + R3);  // dl:ok magic-literal@efbe -- REVIEWED 2026-12-06 DTEST3: expected count or literal copied 1:1 from the runner check this test twins
     FRec.Add(ID_A14, not C4Rx(R3, 'StrToDateTime'), R3);
 
-    R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--repo', Rp, '--server-dir', S, '--client-dir', C, '--code-dir', O, '--table', 'SHAPES,EK', '--apply', '--no-backup']);
+    R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', Rp, '--server-dir', S, '--client-dir', C, '--code-dir', O, '--table', 'SHAPES,EK', '--apply', '--no-backup']);
     var Base: string:= TT10.ReadText(TPath.Combine(S, 'uMicServerDataService.PAS'));
     FRec.Add(ID_A15, (R.Code = 0) and C4Rx(Base, 'Result:= not FQryLoad\.IsEmpty;\r\n\s+if Result then\r\n\s+ReadRow\(pObj\);') and not C4Rx(Base, 'RecordCount > 0'), R.Out);
     var Ek: string:= TT10.ReadText(TPath.Combine(S, 'uEK_SERVER.PAS'));

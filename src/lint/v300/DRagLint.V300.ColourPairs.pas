@@ -121,8 +121,8 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.IOUtils,
   Vcl.Graphics,
+  DRagLint.Core.Encoding,
   DRagLint.Hover.Contrast,
   DRagLint.Visual.Colours; // dl:unit DRagLint.Visual.Colours accepted -- the contrast limits travel with the colour functions this unit calls
 
@@ -200,7 +200,7 @@ begin
   var ProjectFile:= ChangeFileExt(pPath, EXT_PROJECT);
   if not FileExists(ProjectFile) then
     Exit;
-  var Text:= TFile.ReadAllText(ProjectFile);
+  var Text:= TSourceFile.TextOrSkip(ProjectFile);
   var At:= Text.IndexOf(STYLES_TAG);
   var Styled: Boolean:= (At >= 0) and (Text.Substring(At + STYLES_TAG.Length, 1) <> '<');
   var Folder:= LowerCase(ExtractFilePath(pPath));

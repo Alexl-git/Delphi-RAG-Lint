@@ -1453,7 +1453,11 @@
 # 2026-12-26 INT28 hash-only re-pin, 2.8.0 not released: AncestorScope opens the source through TSourceFile (retry, report) instead of TFile; the text read is the same.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: ManifestWrite keeps the BOM state of a manifest, Reconcile the bytes of a project file; no parse, no emitted row changes.
 # 2026-12-26 INT29 hash-only re-pin, 2.9.0 not released: the call resolver compares child names in place (speed); edges and references of RTL + VCL are the same as before.
-2.9.0|3fa5957bb31eb9159f613f873bd2c5e69ebebc91445982242c27e768dc56e5db
+# superseded: 2.9.0|3fa5957bb31eb9159f613f873bd2c5e69ebebc91445982242c27e768dc56e5db
+#   2026-12-27 (same version, no bump): the reader of Covered by moved from Doc.SymbolFacts to Doc.CoveredBy, which is asked at render time only; 19 files indexed with and without the change gave 87 of 87 tables identical apart from times.
+2.10.0|c7700c6343380672725619d65019b3c6d0df305c6949e566299e0e70660bfd12
+# superseded: 2.9.0|b74d551d835fc53fe57b3ecf014800ca9f87422efdc830fb36c72bdbe24f1883
+#   2026-12-27 2.9.0 -> 2.10.0 (INT30, ONE bump for the 2.10 lanes): R6 (packed set of, a unit finished by its include, C / C++ includes left out, deep nesting named), R4 (names with letters outside ASCII), CHARTS300 (both type arguments of RegisterType), R1b (read rows of ds_field_accesses, ds_field_rejects); HOVER300 moved code only; the 2.10 resolver group rides the same re-parse.
 #   2026-12-26 (same unreleased 2.9.0, no bump): Index.Manifest and ManifestWrite read and save the manifest under a lock between processes; nothing that is extracted changes.
 # superseded: 2.9.0|d15a98cf1b5d7cbaec77ed3ee40f3327ec78d856094f5c906871b79625a84b2a
 #   2026-12-26 (same unreleased 2.9.0, no bump): Index.Manifest keeps the first exception as the inner one when a manifest is no valid JSON; nothing that is extracted changes.

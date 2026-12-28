@@ -107,6 +107,8 @@ uses
   , DRagLint.Preprocess.Decls { 2.3 G1UNITSRC: IPPUnitSource, PPUnitSource / PPSetUnitSource (BuildPlanItem) }
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
+  , DRagLint.CLI.WriteFlags { 2.10: IgnoredWriteFlag }
+    , DRagLint.Core.RuleFiles { 2.10: UseRulesFolder }
   , DRagLint.CLI.Unreadable { 2.7 LOCK27: a file that cannot be read is named, never silently left out }
   , DRagLint.CLI.StaleReindex { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Index.Manifest
@@ -177,7 +179,7 @@ const
   /// DLT.T1682.EnvHelpTableRunner (tests\dltester\areas\t1682): every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..140] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..143] of TEnvVarHelp = (
     (Name: 'DRAGLINT_AI_DESCRIBE';                    Purpose: 'organisation kill switch of the AI chart description layer: 0 disables it whatever the settings say'),
     (Name: 'DRAGLINT_AI_KEY';                         Purpose: 'API key the AI chart description layer falls back on when the credential store has none (CI, headless)'),
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
@@ -223,17 +225,20 @@ const
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
     (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';            Purpose: 'lint <dir> progress line to stderr at most every N seconds (default 10; 0 = one line per file); also the pace of the lines while lint refreshes a stale index'),
+    (Name: 'DRAGLINT_LINT_JOBS';                      Purpose: 'lint-all without --jobs: number of scan processes (1 = this process does everything; unset = one for each 40 files, at most 8)'),
     (Name: 'DRAGLINT_LSP_REINDEX_EXE';                Purpose: 'test hook: the exe the LSP reindex runs'),
     (Name: 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';       Purpose: 'test hook: LSP marks its answer incomplete'),
     (Name: 'DRAGLINT_LSP_TEST_RAISE';                 Purpose: 'test hook: LSP raises inside a request'),
     (Name: 'DRAGLINT_MANIFEST';                       Purpose: 'explicit drag-lint.json manifest path (what --manifest sets for the process)'),
     (Name: 'DRAGLINT_MARKER_ACCOUNT_OUT';             Purpose: 'internal to lint-all --shared-db: the file a peer writes its marker account to'),
     (Name: 'DRAGLINT_MCP_PROBE_TTL_MS';               Purpose: 'MCP: staleness-probe window per DB in ms'),
+    (Name: 'DRAGLINT_MERGE_TEST_ANSWER_GATE';         Purpose: 'test hook: the LSP proxy holds an answer job on the named Windows event'),
     (Name: 'DRAGLINT_MERGE_TEST_ANSWER_INLINE';       Purpose: 'test hook: merge answers inline'),
     (Name: 'DRAGLINT_LINT_SCAN_WORKER';               Purpose: 'internal: lint-all --jobs N sets it for each scan process it starts (folder|number)'),
     (Name: 'DRAGLINT_MERGE_TEST_EMPTY_REPLACEMENT';   Purpose: 'test hook: merge gets an empty replacement'),
     (Name: 'DRAGLINT_MERGE_TEST_FASTPATH';            Purpose: 'test hook: merge fast path'),
     (Name: 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY';   Purpose: 'test hook: the LSP proxy computes hover only after DelphiLSP''s reply is forwarded (1 = on)'),
+    (Name: 'DRAGLINT_MERGE_TEST_HOVER_GATE';          Purpose: 'test hook: the LSP proxy holds a hover job on the named Windows event'),
     (Name: 'DRAGLINT_MERGE_TEST_LINT_DELAY_MS';       Purpose: 'test hook: every LSP diagnostics lint sleeps N ms first'),
     (Name: 'DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS';   Purpose: 'test hook: the LSP proxy delays each server-to-client write by N ms'),
     (Name: 'DRAGLINT_MIGRATE_NOTED';                  Purpose: 'any value silences the layout-v2 "run manifest migrate --apply" note (printed once per manifest per machine); the engine sets it after printing the note, so its children stay quiet'),
@@ -2630,6 +2635,14 @@ begin
       Writeln(ErrOutput, Format('ERROR: --unit given more than once (%s). document takes ONE --unit per run -- ' +
         'run it once per unit, reindexing between runs that --apply, or use document --project <file.dproj> for every unit.',
         [Args.DocUnitConflict]));
+      Exit(2);
+    end;
+
+    UseRulesFolder(Args.RulesDir);
+    var Ignored: string:= IgnoredWriteFlag(Args); { 2.10: a flag about writing that the command would not obey }
+    if Ignored <> '' then
+    begin
+      Writeln(ErrOutput, Ignored);
       Exit(2);
     end;
 

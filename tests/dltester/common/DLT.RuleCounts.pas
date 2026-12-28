@@ -19,8 +19,8 @@ const
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
   /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545; 2.3 INT23F LABELFOCUS23 label-accelerator-without-focuscontrol ON: 546; 2.5 STYLEDEFAULTS25 property-accessor-name + method-could-be-static OFF: 544; 2.7 field-written-never-read ON: 545, doc-cref-unresolved ON: 546; 2.8 PREC28 31 rules below 90 % right OFF: 515; 2.9 used-before-assignment, object-leak ON again: 517; 2.9 PREC29 56 rules below 80 % right OFF, 3 new rules ON: 463; dataset-active-in-form ON: 464; form-unit-not-marked and form-mark-without-form-file ON: 466; 2.9 unit-missing-from-uses ON again, dfm-component-unused ON: 468;
-  /// 2.10 dfm-accelerator-twice, dfm-control-outside-parent ON: 470, comment-in-form-file, result-record-field-not-set, non-ascii-literal-in-ansi-file ON: 473, dfm-colour-half-pair ON: 474, dfm-text-low-contrast ON: 475.</summary>
-  RULES_EXPECT_ON = 475;
+  /// 2.10 dfm-accelerator-twice, dfm-control-outside-parent ON: 470, comment-in-form-file, result-record-field-not-set, non-ascii-literal-in-ansi-file, modal-window-in-synchronize ON: 474, dfm-colour-half-pair ON: 475, dfm-text-low-contrast ON: 476.</summary>
+  RULES_EXPECT_ON = 476;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
   RULES_OFF_SINCE_28: array[0..30] of string = ('assert-call', 'case-magic-numbers', 'classname-string-compare', 'const-casing',

@@ -193,6 +193,7 @@ uses
   DRagLint.Diagnostics.ParseCache in '..\..\src\diagnostics\DRagLint.Diagnostics.ParseCache.pas',
   DRagLint.Diagnostics.TestUnits in '..\..\src\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Diagnostics.TextOrigin in '..\..\src\diagnostics\DRagLint.Diagnostics.TextOrigin.pas',
+  DRagLint.Doc.CoveredBy in '..\..\src\doc\DRagLint.Doc.CoveredBy.pas',
   DRagLint.Doc.Facts in '..\..\src\doc\DRagLint.Doc.Facts.pas',
   DRagLint.Doc.GitSince in '..\..\src\doc\DRagLint.Doc.GitSince.pas',
   DRagLint.Doc.Harvest in '..\..\src\doc\DRagLint.Doc.Harvest.pas',
@@ -339,7 +340,8 @@ uses
   DRagLint.Report.KnowledgeHtml in '..\..\src\report\DRagLint.Report.KnowledgeHtml.pas',
   DRagLint.Report.KnowledgeText in '..\..\src\report\DRagLint.Report.KnowledgeText.pas',
   DRagLint.Report.RoutineHistory in '..\..\src\report\DRagLint.Report.RoutineHistory.pas',
-  DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas';
+  DRagLint.Report.RoutineHistoryStore in '..\..\src\report\DRagLint.Report.RoutineHistoryStore.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas';
 
 const
   EXIT_FAILED = 1;

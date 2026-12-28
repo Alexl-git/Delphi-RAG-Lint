@@ -174,7 +174,7 @@ begin
     FRec.Add('apply: exit 0', R.ExitCode = 0, Format('exit %d out [%s] err [%s]', [R.ExitCode, R.StdOut, R.StdErr]));
     FRec.Add('apply: status applied', C4Rx(R.StdOut, 'uFolders: applied'), R.StdOut);
     var Txt: string:= TFile.ReadAllText(W + '\uFolders.pas');
-    FRec.Add('apply: the commented block is in the unit', TRegEx.IsMatch(Txt, '\{\r\nconst\r\n  STEPSIZE = 20000;.*\r\n\}\r\nend\.', [roSingleLine]));
+    FRec.Add('apply: the commented block is in the unit', TRegEx.IsMatch(Txt, '\{\r\nconst\r\n  STEPSIZE = 20000;.*\r\n\}\r\n// endregion DL-PARAM-ARRAY\r\nend\.', [roSingleLine]));
     FRec.Add('apply: the backup .BCK1 exists', TFile.Exists(W + '\uFolders.pas.BCK1'));
     FRec.Add('apply: the excluded unit is untouched', THashSHA2.GetHashStringFromFile(W + '\uTestHelper.pas') = Helper);
     FRec.Add('apply: the gate built the project (compile gate lines)', C4Rx(R.StdErr, 'compile gate'), R.StdErr);

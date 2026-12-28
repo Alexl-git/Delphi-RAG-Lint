@@ -144,7 +144,7 @@ begin
     Obj:= Obj + ['Test.BinRoundTrip.' + T + '.pas'];
   for var T: string in ['BINALL', 'EN', 'DT', 'NUL', 'WIDE'] do
     Srv:= Srv + ['Test.ServerLoad.' + T + '.pas'];
-  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
+  var R: TOrmRun:= TT10.Run(pFx, ['repo', 'gen-orm-tests', '--stream-form', 'both', '--repo', pRp, '--tests-dir', pTd, '--table', TABLES, '--apply', '--no-backup']);
   var Have: Integer:= 0;
   for var U: string in Obj + Srv do
     if TFile.Exists(TPath.Combine(pTd, U)) then
@@ -335,10 +335,10 @@ begin
       var Td: string:= Fx.P('tests');
       for var D: string in [O, Srv, Cli, Td] do
         TDirectory.CreateDirectory(D);
-      var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--repo', Rp, '--code-dir', O, '--table', TABLES, '--apply', '--no-backup']);
+      var R: TOrmRun:= TT10.Run(Fx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', Rp, '--code-dir', O, '--table', TABLES, '--apply', '--no-backup']);
       if (R.Code <> 0) or not TFile.Exists(TPath.Combine(O, 'uNUL.PAS')) then
         raise ET4e10.Create('gen-orm failed: ' + R.Out);
-      R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--repo', Rp, '--server-dir', Srv, '--client-dir', Cli, '--code-dir', O, '--table', 'EN,NUL',
+      R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--stream-form', 'both', '--repo', Rp, '--server-dir', Srv, '--client-dir', Cli, '--code-dir', O, '--table', 'EN,NUL',
         '--save-form', 'current', '--apply', '--no-backup']);
       if (R.Code <> 0) or not TFile.Exists(TPath.Combine(Srv, 'uNUL_SERVER.PAS')) then
         raise ET4e10.Create('gen-dataservice failed: ' + R.Out);

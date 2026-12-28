@@ -1,0 +1,100 @@
+unit uLATER_SERVER;
+
+// LATER SERVER-side data service: IDataService<ImcLATER> through FireDAC on TMicServerDataService
+// (uMicServerDataService), which owns the connection, the transactions, the logging and the
+// Load / Save / NextID flow. This unit holds the per-table parts only.
+
+interface
+
+uses
+  uMicServerDataService,
+  iLATER,
+  Spring.Container.Common,
+  IuMicObject,
+  iLoggingServiceP;
+
+type
+  /// <summary>Server-side data service of table LATER.</summary>
+  TDataService_LATER_SERVER = class(TMicServerDataService<ImcLATER>)
+  protected
+    procedure PrepareLoadSql; override;
+    procedure PrepareSaveSql; override;
+    procedure LoadKeys(const pObj: ImcLATER); override;
+    procedure ReadRow(const pObj: ImcLATER); override;
+    procedure SaveKeys(const pObj: ImcLATER); override;
+    procedure WriteParams(const pObj: ImcLATER); override;
+  public
+    /// <summary>The service on a thread storage; Spring4D injects both.</summary>
+    /// <param name="pThreadStorage">Connection and transactions of the calling thread.</param>
+    /// <param name="ALog">The log.</param>
+    [InjectAttribute]
+    constructor Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+  end;
+
+implementation
+
+uses
+  System.Classes,
+  FireDAC.Stan.Param,
+  uBindFx;
+
+procedure TDataService_LATER_SERVER.PrepareLoadSql;
+begin
+{$REGION 'DB-RAD 8A hash=4b21505bfe1023f5'}
+     FQryLoad.SQL.Add('SELECT ');
+     FQryLoad.SQL.Add('  ID AS ID,  MODIFIED AS MODIFIED,  NOTE AS NOTE');
+     FQryLoad.SQL.Add('FROM LATER');
+     FQryLoad.SQL.Add('  WHERE ( (ID = :ID)  )');
+      FQryLoad.Prepare;
+{$ENDREGION 'DB-RAD 8A'}
+end;
+
+procedure TDataService_LATER_SERVER.PrepareSaveSql;
+begin
+{$REGION 'DB-RAD 9A hash=18bd08079a3a40be'}
+    FQrySave.CommandText.Add('UPDATE OR INSERT INTO LATER');
+    FQrySave.CommandText.Add('  (ID, MODIFIED, NOTE)');
+    FQrySave.CommandText.Add('  VALUES (:ID, :MODIFIED, :NOTE)');
+      FQrySave.Prepare;
+{$ENDREGION 'DB-RAD 9A'}
+end;
+
+procedure TDataService_LATER_SERVER.LoadKeys(const pObj: ImcLATER);
+begin
+{$REGION 'DB-RAD 8K hash=2719ae2470dc3d24'}
+  CheckKeys(['ID'], [pObj.ID > 0], 'Load from');
+  FQryLoad.ParamByName('ID').AsInteger:= pObj.ID;
+{$ENDREGION 'DB-RAD 8K'}
+end;
+
+procedure TDataService_LATER_SERVER.ReadRow(const pObj: ImcLATER);
+begin
+{$REGION 'DB-RAD 8 hash=fcf5e2d25d149dd9'}
+      pObj.ID:= FQryLoad.Fields[0].AsInteger ;
+      pObj.MODIFIED:= FQryLoad.Fields[1].AsFloat ;
+      pObj.NOTE:= FQryLoad.Fields[2].AsString ;
+{$ENDREGION 'DB-RAD 8'}
+end;
+
+procedure TDataService_LATER_SERVER.SaveKeys(const pObj: ImcLATER);
+begin
+{$REGION 'DB-RAD 9K hash=422ba01a53c8371d'}
+  CheckKeys(['ID'], [pObj.ID > 0], 'Save to');
+{$ENDREGION 'DB-RAD 9K'}
+end;
+
+procedure TDataService_LATER_SERVER.WriteParams(const pObj: ImcLATER);
+begin
+{$REGION 'DB-RAD 9 hash=fb59bacef7feb799'}
+      FQrySave.Params[0].AsInteger:= pObj.ID ;
+      SaveSpan(FQrySave.Params[1], pObj.MODIFIED);
+      FQrySave.Params[2].AsString:= pObj.NOTE ;
+{$ENDREGION 'DB-RAD 9'}
+end;
+
+constructor TDataService_LATER_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+begin
+  inherited Create(pThreadStorage, ALog, 'LATER', 'LATER', '');
+end;
+
+end.

@@ -501,7 +501,8 @@ begin
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   if LLoop then Result:= TRcdChecks.CheckLoopIndex(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
-  if LFocus then Result:= Result + TRcdChecks.CheckSetFocus(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, CreateHandlers(ACtx));
+  { 2.10: the handlers cost one read of the facts for each routine of the file; a file without the name has nothing to report }
+  if LFocus and TEncoding.ANSI.GetString(LParsed.Src).Contains('SetFocus', True) then Result:= Result + TRcdChecks.CheckSetFocus(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, CreateHandlers(ACtx));
 end;
 
 class function TV165RCDRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@6b6a -- REVIEWED 2026-12-02 v165 RC-D: fixed TV151 frame hook signature; the lane has no check here

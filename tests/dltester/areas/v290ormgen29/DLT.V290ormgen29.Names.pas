@@ -139,8 +139,8 @@ begin
     Seed(REPO, SCHEMA);
     TypeAsByte(REPO);
     Units(BINARY_DIR, ['--base-units', 'on'], REPO);
-    Units(BOTH_DIR, [], REPO);
-    Good(['gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--apply']);
+    Units(BOTH_DIR, ['--stream-form', 'both'], REPO);
+    Good(['gen-orm-tests', '--repo', FFx.P(REPO), '--tests-dir', FFx.P(BOTH_DIR), '--stream-form', 'both', '--apply']);
   except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-25 v290 ORMGEN29: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
@@ -302,7 +302,7 @@ begin
   FFx.Put(MODIFIED_SCHEMA, string.Join(sLineBreak, Tables));
   Seed(MODIFIED_REPO, MODIFIED_SCHEMA);
   Units('modified', ['--base-units', 'on'], MODIFIED_REPO);
-  Units('modifiedboth', [], MODIFIED_REPO);
+  Units('modifiedboth', ['--stream-form', 'both'], MODIFIED_REPO);
 end;
 
 procedure TDLV290OrmNames.ModifiedColumnsCompile;

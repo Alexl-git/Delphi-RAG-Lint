@@ -45,6 +45,8 @@ uses
   System.SysUtils, System.IOUtils, System.RegularExpressions, DLT.Process;
 
 const
+  { the older stream form beside the binary one: regions 10 / 11 are compared too }
+  FORM_BOTH: TArray<string> = ['--stream-form', 'both'];
   AREA = 'v260ormdur26';
   BIND = 'D_DURATION:type=System.TimeSpan.TTimeSpan;read=uBindFx.DaysToSpan;write=uBindFx.SpanToDays;same=uBindFx.SameSpan';
   U_PAS = '\orm\uDUR26.PAS';
@@ -72,8 +74,8 @@ procedure TDLV260OrmDur26.SetupFixture;
 begin
   try
     FRig:= TBindRig.Create(AREA, AREA, 'dur.sql');
-    FRig.Generate('base', []);
-    FRig.Generate('bound', [OPT_BIND, BIND, '--save']);
+    FRig.Generate('base', FORM_BOTH);
+    FRig.Generate('bound', FORM_BOTH + [OPT_BIND, BIND, '--save']);
   except  // dl:ok try-except-swallowed@836a -- REVIEWED 2026-12-23 v260 ORMDESIGN26: kept in FSetupError, every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.ClassName + ': ' + E.Message;
@@ -120,10 +122,10 @@ begin
   Assert.AreEqual('', FSetupError, 'setup');
   Rig:= TBindRig.Create(AREA + 'n', AREA, 'dur.sql');
   try
-    Rig.Generate('bound', [OPT_BIND, BIND, '--save']);
+    Rig.Generate('bound', FORM_BOTH + [OPT_BIND, BIND, '--save']);
     Assert.IsTrue(IsProperty(Rig.Text('bound' + U_PAS), 'RUN_TIME', 'TTimeSpan'), 'control: bound first');
-    Rig.Generate('off', [OPT_BIND, 'D_DURATION:none', '--save']);
-    Rig.Generate('later', []);
+    Rig.Generate('off', FORM_BOTH + [OPT_BIND, 'D_DURATION:none', '--save']);
+    Rig.Generate('later', FORM_BOTH);
     for var Dir: string in ['off', 'later'] do
       for var F: string in [U_PAS, '\orm\iDUR26.PAS', S_PAS, '\cli\uDUR26_CLIENT.PAS'] do
         Assert.AreEqual(NoGuid(FRig.Text('base' + F)), NoGuid(Rig.Text(Dir + F)), Dir + F);
@@ -151,7 +153,7 @@ begin
   FRig.Fx.Put('again.sql', Script);
   var R: TDLProcResult:= FRig.Verb('refresh-schema', ['--ddl', FRig.P('again.sql'), '--apply']);
   Assert.AreEqual(0, R.ExitCode, 'refresh-schema: ' + Copy(R.Both, 1, MSG_LEN));
-  FRig.Generate('again', []);
+  FRig.Generate('again', FORM_BOTH);
   Assert.IsTrue(IsProperty(FRig.Text('again' + U_PAS), 'RUN_TIME', 'TTimeSpan'), 'the binding is lost after a DDL round trip');
   Assert.AreEqual(FRig.Text('bound' + U_PAS), FRig.Text('again' + U_PAS));
 
@@ -162,7 +164,7 @@ begin
   Assert.AreEqual(0, R.ExitCode, 'seed-fb: ' + Copy(R.Both, 1, MSG_LEN));
   Assert.AreEqual(Script, Ddl(FRig, Second, 'ddl2'), 'the script of the second repository');
   TDirectory.CreateDirectory(FRig.P('second\orm'));
-  R:= FRig.VerbOn(Second, 'gen-orm', ['--code-dir', FRig.P('second\orm'), '--apply', '--no-backup', '--no-manifest', OPT_BIND, BIND]);  // dl:ok split-variable@c13b -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
+  R:= FRig.VerbOn(Second, 'gen-orm', FORM_BOTH + ['--code-dir', FRig.P('second\orm'), '--apply', '--no-backup', '--no-manifest', OPT_BIND, BIND]);  // dl:ok split-variable@d722 -- REVIEWED 2026-12-24 SELFLZ26: the result of the call above, asserted on the next line
   Assert.AreEqual(0, R.ExitCode, 'gen-orm: ' + Copy(R.Both, 1, MSG_LEN));
   Assert.AreEqual(FRig.Text('bound' + U_PAS), FRig.Text('second' + U_PAS), 'the unit of the second repository');
 end;

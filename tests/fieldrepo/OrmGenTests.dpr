@@ -58,6 +58,7 @@ uses
   DRagLint.FieldRepo.FbTypes in '..\\..\\src\\sql\\DRagLint.FieldRepo.FbTypes.pas',
   DRagLint.FieldRepo.DomainBind in '..\..\src\sql\DRagLint.FieldRepo.DomainBind.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
   DRagLint.Core.FormText in '..\..\src\core\DRagLint.Core.FormText.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
@@ -125,6 +126,8 @@ uses
   DRagLint.Diagnostics.TestUnits in '..\..\src\diagnostics\DRagLint.Diagnostics.TestUnits.pas',
   DRagLint.Diagnostics.TextOrigin in '..\..\src\diagnostics\DRagLint.Diagnostics.TextOrigin.pas',
   DRagLint.Diagnostics.UnassignedProof in '..\..\src\diagnostics\DRagLint.Diagnostics.UnassignedProof.pas',
+  DRagLint.Doc.CoveredBy in '..\..\src\doc\DRagLint.Doc.CoveredBy.pas',
+  DRagLint.Query.CallerWalk in '..\..\src\query\DRagLint.Query.CallerWalk.pas',
   DRagLint.Doc.Facts in '..\..\src\doc\DRagLint.Doc.Facts.pas',
   DRagLint.Doc.GitSince in '..\..\src\doc\DRagLint.Doc.GitSince.pas',
   DRagLint.Doc.Harvest in '..\..\src\doc\DRagLint.Doc.Harvest.pas',
@@ -1461,6 +1464,7 @@ begin
     try
       LOpt := Default(TOrmVerbOptions);
       LOpt.Sub := 'gen-orm';
+  LOpt.StreamForm := 'both'; { 2.10: not the default any more }
       LOpt.RepoPath := LFile;
       LOpt.CodeDir := LDir;
       LOpt.Tables := 'LOTS';
@@ -1620,6 +1624,7 @@ begin
   try
     vOpt := Default(TOrmVerbOptions);
     vOpt.Sub := 'update-orm';
+  vOpt.StreamForm := 'both'; { 2.10: not the default any more }
     vOpt.RepoPath := pRepoFile;
     vOpt.CodeDir := vCode;
     vOpt.Tables := 'ORDERS';

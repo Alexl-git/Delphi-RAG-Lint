@@ -6,7 +6,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.10.0 -- unreleased
 
 ### Rules
-- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles) and `comment-in-form-file` are on; `modal-window-in-synchronize`, `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- Six new rules from faults of our own: `result-record-field-not-set` (a function returns a record with a field it never set), `non-ascii-literal-in-ansi-file` (a text that changes with the code page of the computer that compiles), `comment-in-form-file` and `modal-window-in-synchronize` are on; `dataset-event-reenters` and `regex-compiled-per-call` are off.
+- Seven new rules for colours that break a dark style or skin. One is on: `dfm-colour-half-pair` reports a fixed background without a fixed text colour, or the reverse. Off: `dfm-colour-pair-mixed`, `dfm-colour-ignored-by-style`, `dfm-skin-differs`, `colour-fixed-in-code`, `paint-colour-half-pair`, `paint-colour-not-styled`. `dfm-colour-fixed` now names the system colour that fits; `dfm-text-low-contrast` uses 4.5 : 1 for text of normal size.
 - `object-leak` finds a leaked object of a well-known RTL / VCL class without a platform library index; projects of old Delphi versions had no leak finding at all.
 - `datamodule-form-global` knows the DevExpress and JEDI form bases without a library; `read-never-assigned` knows `Application.CreateForm`; `with-on-temporary` knows that a component with an owner is owned; a routine that frees its parameter by `with L do Free` takes it.
 - The note "no platform library" names eight more rules as degraded, `object-leak` among them.
@@ -48,6 +49,14 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `dfm-control-outside-parent` uses the stored size of a tab sheet, reports a frame placed smaller than its content once, and takes part in the what-if of `form-check` and `font-replace`.
 
 ### Index: which class, which routine (indexes are built again once)
+- An index brought up to date is the same as one made new: six cases where it kept or lost a binding are repaired, among them a changed library index and a used unit that was deleted or came back.
+- A member that a class inherits from the library is taken before a name of the same spelling in a used unit (`ColCount` in a grid, `EnableControls` in a dataset).
+- `property Font;` without a type has the type of the ancestor's property, and `Font.Assign` is bound.
+- A type declared in a routine is taken before the one of a used unit.
+- A value of the library is bound although a unit the file does not use declares the name (`rfReplaceAll`, `tkInteger`, `sLineBreak`); values of a list written at a field are bound from other units; a value of a scoped enumeration of the library is never what a bare name means.
+- `with TOpenDialog.Create(..) do Filter:= FFilter`: the field of the own class is meant, not a private member of the library class.
+- A read through a field component of a form (`X:= QueryNAME.AsInteger`) is in the list of field accesses.
+- Library constructors called without parentheses use the effects the library index holds; more routines are free of effects.
 - `query ancestors`, call edges and all rules follow a class through a type alias in its heritage, and of two copies of a unit take the one beside the file.
 - Rules that ask "is this class a TComponent" look at the class the file can name, not at every class of that name.
 - `B.Append('x')` is no longer bound to a class helper of the project that has an `Append` overload for another type.
@@ -55,10 +64,27 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `var X:= T.Create` behind a comment with letters outside ASCII on the same line has its type; so has every inline variable of a UTF-16 file.
 - Names with letters outside ASCII are read whole: a project index holds units of such names, `reconcile-project` reports them when they are missing, calls through such a member or variable are bound, and `document` writes them whole in `Calls:`.
 
+### Field repository and ORM generator
+- **Changes that scripts will notice: new ORM units have the binary stream form only.** Without `--stream-form` and without the repository setting, `gen-orm`, `gen-dataservice` and `gen-orm-tests` write no `Writer` / `Reader` and nothing needs `MStreams` (`--stream-form both` writes them as before). `update-orm` leaves every existing unit in the form it has, adds new columns in that form and says how many units hold the older one; `--stream-form binary` changes them, as in 2.7. `--save --stream-form both` is now stored; before 2.10 it cleared the setting, so save it once more in a repository that is to keep both forms.
+- **Changes that scripts will notice: generated files keep characters above 127.** `regen-plan`, `repo ddl`, `alter-table --to-bytetag`, `gen-const`, `enum-gen`, `gen-fib-consumer` and `gen-memtable` wrote them as `?`; so did `gen-orm` / `update-orm` in a text default, now `'Stra'#$00DF'e'`. SQL and plan files are now UTF-8 without a mark, and their first line says to run them with `isql -ch UTF8`; Pascal units are UTF-8 with a mark. A file without such a character has the same bytes as before. `alter-table --to-bytetag` no longer refuses a column with such a name; a plan of 2.9 that holds a `?` for such a character stays as it is: make it again.
+- `update-orm` over units of 2.8: a domain binding of a column whose property got another name in 2.9 (`MODIFIED` is `MODIFIED_2` now) was lost without a word. The units are left as they are and the output names the column and the option that keeps the binding.
+- `update-orm` without an index (`--db`): a unit that gets its first bytes, time stamp or list column gets the unit of that type in its `uses` clause; without it the unit did not compile. A `uses` clause that a section did not have is written right after `interface` or `implementation`, not behind the first declaration.
+- `repo gen-param-array` is repeatable. Every run added its block once more; now the block stands between two `// region DL-PARAM-ARRAY` lines. The same input changes nothing (`up-to-date`), another input replaces the block, and a block you changed by hand is kept (`edited-block`, exit 1). Copies without marks that earlier versions left become one block.
+
 ### Language server
+- With `--full-rules` the server shows the findings of its own quick pass at once and replaces them when the full check is done. Before, the quick pass was made and thrown away.
+- The quick pass on save of a large unit takes about half the time (one unit measured).
+- Hover and documentation: `Covered by` names the tests that reach the routine through resolved calls, and knows tests by `[Test]` and `[TestCase]`. A test that only calls something of the same name is marked `(same name only)`. Blocks written before get other `Covered by` lines at the next `document --apply`.
 - Hover, completion and go to definition no longer wait for a references search or a lint that is still running: `lsp --proxy` answers them on a thread and database connections of their own. A hover is not answered any more with a text that was computed before your last edit.
 
 ### Fixes
+- **Change that scripts will notice:** a command that writes source files refuses a flag about writing that it would ignore, with exit code 2 and nothing written. Before, `lint --fix --apply --dry-run`, `find-unit --apply --dry-run`, `safe-delete --apply --dry-run` and `allow --apply --dry-run` wrote the files.
+- `lint --fix --apply` says after the write what happened to each fix: applied, refused, or taken back; `--json` has the new field `write_state`.
+- `--rules-dir` also moves the data files of the rules (`taint-*.json`, `builtin-symbols.txt` and others); a file missing there is read from beside the engine and named.
+- `concat-in-loop` (off) no longer reports arrays.
+- `lint-all` without `--jobs` takes one process for each 40 files, at most 8, and leaves a quarter of the processors free; the report is the same. `DRAGLINT_LINT_JOBS=1` keeps one process.
+- `lint` of a large unit runs its query rules in one walk.
+- RAD Studio: the hover card is no wider than 1000 pixels at 100 % scaling and 60 % of the monitor. Longer lines are wrapped; the hint of a caller row shows the whole line of code and its path.
 - 2.9.0 could skip the memory rules (`handle-leak`, `raw-memory-leak` and five more), `null-compare` or the thread rules for a whole file with "Index out of bounds (1)". A memory rule that fails now costs only the routine it failed in.
 - Fewer false findings of `exception-escapes-thread`, `managed-type-raw-memory`, `dataset-open-without-close` and `taint-sql-injection`.
 - `contradictory-condition`, `virtual-method-in-constructor` and `speculative-generality` no longer take minutes on very large code; three kinds of odd files (raw ANSI text, a control character in a path of a `.dpr`, a column over 32767) no longer cost a rule.

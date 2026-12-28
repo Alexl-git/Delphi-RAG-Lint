@@ -73,7 +73,7 @@ begin
     R:= TT3.Go(Fx, ['repo', 'restore', '--repo', Fx.P('r.dlrepo'), '--in', Fx.P('r.txt')]);
     Assert.AreEqual(0, Integer(R.ExitCode), R.Both);
     TDirectory.CreateDirectory(Fx.P('orm'));
-    R:= TT3.Go(Fx, ['repo', 'gen-orm', '--repo', Fx.P('r.dlrepo'), '--code-dir', Fx.P('orm'), '--table', TABLE, '--apply',
+    R:= TT3.Go(Fx, ['repo', 'gen-orm', '--stream-form', 'both', '--repo', Fx.P('r.dlrepo'), '--code-dir', Fx.P('orm'), '--table', TABLE, '--apply',
       '--no-backup', '--no-manifest']);
     Assert.AreEqual(0, Integer(R.ExitCode), R.Both);
     FUnit:= TFile.ReadAllText(TPath.Combine(Fx.P('orm'), 'u' + TABLE + '.PAS'), TEncoding.ASCII);
