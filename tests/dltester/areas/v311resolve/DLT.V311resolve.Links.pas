@@ -82,7 +82,19 @@ const
     'type-with-parameters=UseHidden 8 type_use TLibBag Lib.Bags.TLibBag type',
     'type-without-parameters=UseHidden 8 type_use TLibBag Near.TLibBag ',
     'class-reference-type=UseHidden 8 type_use TLibClass Lib.Bags.TLibClass type',
-    'type-of-implementation=UseHidden 8 type_use TLibPanel Lib.Base.TLibPanel type'];
+    'type-of-implementation=UseHidden 8 type_use TLibPanel Lib.Base.TLibPanel type',
+    { UseReach.pas: the library has a Base and an FMX.Base; unit Far, which it does not use, has a Quiet }
+    'variable-of-two-scopes=UseReach 17 read LibApp Lib.Base.LibApp value',
+    'member-of-two-scopes=UseReach 17 call Paint Lib.Base.TLibPanel.Paint ',
+    'routine-of-unused-unit=UseReach 18 call Quiet Lib.Plain.Quiet ',
+    'project-type-behind-unit=UseReach 19 TNode @6',
+    'compiler-constant=UseReach 20 read MaxInt System.MaxInt value',
+    'class-reference-member=UseReach 23 call Create Lib.Base.TLibList.Create ',
+    { Twins.pas: three types of one name; and a record of its own beside the library type with parameters }
+    'twin-plain=Twins 23 TPair @9',
+    'twin-one-parameter=Twins 24 TPair @13',
+    'twin-two-parameters=Twins 25 TPair @17',
+    'own-plain-type-hides-no-generic=Twins 27 type_use TLibBag Lib.Bags.TLibBag type'];
   { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
   CT_TWINS: TArray<string> = [
     'alias-of-own-name=41 Signal 8',
@@ -102,9 +114,9 @@ begin
   AFx.Run(['index', AFx.P('lib'), '--db', AFx.P('lib.sqlite'), '--deep']);
   AFx.Run(['index', AFx.P('names'), '--db', AFx.P('names.sqlite'), '--deep', '--library-db', AFx.P('lib.sqlite')]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P('names.sqlite'), '--limit', '0', '--query',
-    'SELECT ''['' || CASE WHEN f.path LIKE ''%UseOdd%'' THEN ''UseOdd'' WHEN f.path LIKE ''%UseLoops%'' THEN ''UseLoops'' WHEN f.path LIKE ''%UseQual%'' THEN ''UseQual'' WHEN f.path LIKE ''%UseConst%'' THEN ''UseConst'' WHEN f.path LIKE ''%UseHidden%'' THEN ''UseHidden'' ELSE ''UseNames'' END || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
-    ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
-    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'', ''type_use'') ORDER BY 1']).Out;
+    'SELECT ''['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.kind || '' '' || r.name_text || ' +
+    ''' '' || COALESCE(r.external_target, t.qualified_name, ''-'') || '' '' || COALESCE(r.external_kind, '''') || ''] ['' || replace(replace(f.path, ''' + AFx.P('names') + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' @'' || COALESCE(s.start_line, 0) || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols t ON t.id = c.target_symbol_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'', ''member-access'', ''type_use'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);

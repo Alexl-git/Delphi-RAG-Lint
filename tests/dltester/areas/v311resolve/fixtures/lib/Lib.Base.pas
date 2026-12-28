@@ -28,6 +28,9 @@ type
     procedure Inc(var AValue: Integer);
   end;
 
+var
+  LibApp: TLibPanel;
+
 implementation
 
 constructor ELibError.Create(const AText: string);

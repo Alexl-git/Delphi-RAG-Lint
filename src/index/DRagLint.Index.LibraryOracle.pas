@@ -1170,7 +1170,7 @@ begin
   for var H: TLibCand in HelperCands(ALeaf) do
   begin
     var InOwnCopy: Boolean:= (H.Store = FOverlay) and (OwnUnit = H.UnitStem);
-    if InUses(H.UnitStem, AVisible) and ScopeVisible(H.UnitStem, AVisible) and (InOwnCopy or not H.ImplOnly) then
+    if Reaches(H.UnitStem, AVisible) and (InOwnCopy or not H.ImplOnly) then
       Result:= Result + [H];
   end;
 end;
@@ -1770,7 +1770,7 @@ begin
         Pending:= '';
         Exit(Count(Finish(C.Name), AReason));
       end
-      else if T.UnitStem.EndsWith('.' + Prefix) and InUses(T.UnitStem, Visible) then Short:= Short + [T];
+      else if T.UnitStem.EndsWith('.' + Prefix) and Reaches(T.UnitStem, Visible) then Short:= Short + [T];
     { 2.11: `Graphics.TBitmap.Create` -- the unit by its name without the unit scope. }
     if Length(Short) = 1 then
     begin
@@ -1800,7 +1800,7 @@ var
     Result:= 0;
     AQName:= '';
     for var R: TLibCand in ACands do
-      if InUses(R.UnitStem, AVisible) then
+      if Reaches(R.UnitStem, AVisible) then
       begin
         Inc(Result);
         AQName:= R.QName;
@@ -1860,7 +1860,7 @@ var
     Result:= 0;
     AHit  := Default(TLibCand);
     for var C: TLibCand in ANamed do
-      if InUses(C.UnitStem, AVisible) then
+      if Reaches(C.UnitStem, AVisible) then
       begin
         Inc(Result);
         AHit:= C;
@@ -1950,7 +1950,7 @@ var
     var UnitLc: string:= LowerCase(AUnit);
     for var K: TLibCand in AAll do
     begin
-      if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
+      if K.ClassRef or not Reaches(K.UnitStem, Visible) then Continue;
       if (UnitLc <> '') and (K.UnitStem <> UnitLc) and not K.UnitStem.EndsWith('.' + UnitLc) then Continue;
       var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
       { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }

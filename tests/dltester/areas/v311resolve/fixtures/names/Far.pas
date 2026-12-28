@@ -7,6 +7,12 @@ type
     Top: Integer;
   end;
 
+procedure Quiet;
+
 implementation
+
+procedure Quiet;
+begin
+end;
 
 end.
