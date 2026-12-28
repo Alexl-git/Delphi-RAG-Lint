@@ -15,9 +15,9 @@ Lint.DeclBody | TDeclBodyReader.PrivateName | 1 | harmless -- takes only rows of
 Lint.DeclBody | TDeclBodyReader.BodyOf | 1 | harmless -- takes only rows of one known parent or file out of the answer
 Lint.DfmLoad | TDfmClasses.TypeCandidates | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
 Lint.DfmLoad | TDfmClasses.IsValueAlias | 1 | harmless -- sorts the answer by scope itself: own class, own unit, used units
-Lint.DfmLoad | TDfmClasses.HasAliasBeside | 1 | harmless -- takes only an alias in the folder of the class and in a unit its own unit uses
-Lint.DfmLoad | TDfmClasses.Candidates | 1 | limit -- asked only when no used unit has the class or none is known; a class of the VCL goes first, several others are all given back
-Lint.DfmLoad | ValueOf | 1 | harmless -- all constants of the name must have the same value, else the default counts as not known
+Lint.DfmLoad | TDfmClasses.HasAliasBeside | 1 | harmless -- takes only an alias in the folder of the class, in a unit its own unit uses and not in the implementation part of another unit
+Lint.DfmLoad | TDfmClasses.Candidates | 1 | harmless -- asked only when no used unit has the class: nothing is taken while a used unit is in no index; else the name is all there is, a class of the VCL goes first and several others are all given back
+Lint.DfmLoad | ValueOf | 1 | harmless -- InSight takes the constants of the own class, the own unit, the used units; all of the name only when none of these has one and every used unit is indexed
 Lint.DfmLoad | Verdict | 1 | limit -- the form reader takes the class that was registered at run time, in any unit; two classes of one name leave the answer open
 Lint.FixProof | TProof.Subscripts | 1 | harmless -- all declarations of the name must agree, else no fix
 Lint.FixScope | IsRtlName | 1 | harmless -- asks for a unit by its name; a project has one unit of a name
@@ -97,5 +97,6 @@ V290.NewbComment |  | 1 | harmless -- the query reads the members of a type that
 V290.NewbComment | TCommentReader.IsOpenQuestion | 1 | harmless -- a comment may name a type of any unit, used or not
 Diagnostics.AstChecks | VisibleEnumValue | 1 | harmless -- it counts only the values of this file and of the units in its uses clauses
 Lint.FixScope | StoreHasHelper | 1 | harmless -- SeesHelper asks InReach for the helper and for each helper that inherits from it
+Lint.ThreadGuard | TThreadGuard.Watched | 1 | harmless -- takes only the class of the file itself
 Diagnostics.DeadCodeChecks | OnlyCalled | 1 | harmless -- takes only the routines of this file out of the answer
 Diagnostics.DeadCodeChecks | DeclaredBelowStrings | 1 | limit -- the owners are compared by name along the ancestors; a stranger with the name of an ancestor keeps the rule silent

@@ -158,6 +158,7 @@ begin
   { a frame is one also when an old file calls it object: its constructor reads its file }
   var IsFrame:= pSource.Sources[pObject] <> nil;
   Result:= FForm.AddObject(pParent, Name, if NoName then Row.Name else Row.ClassName, if IsFrame then KIND_INLINE else Row.ObjKind);
+  Result.DeclaredIn:= pSource.Path;
   if Name <> '' then
     FByKey.AddOrSetValue(LowerCase(Result.Key), Result);
   if SameText(Row.ObjKind, KIND_INHERITED) then
