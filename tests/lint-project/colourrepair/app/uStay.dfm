@@ -41,4 +41,51 @@ object StayForm: TStayForm
     Height = 2
     Color = clWhite
   end
+  object StayPaper: TPanel
+    Left = 8
+    Top = 260
+    Width = 121
+    Height = 21
+    Color = clWhite
+  end
+  object StayChosen: TPanel
+    Left = 8
+    Top = 290
+    Width = 121
+    Height = 21
+    Caption = 'Colour'
+    Color = clWhite
+  end
+  object FixRedTest: TEdit
+    Left = 8
+    Top = 320
+    Width = 121
+    Height = 21
+    Color = clWhite
+  end
+  object StayLogo: TPanel
+    Left = 8
+    Top = 350
+    Width = 200
+    Height = 40
+    Caption = 'Welcome'
+    Color = clWhite
+    object Logo: TImage
+      Left = 0
+      Top = 0
+      Width = 40
+      Height = 40
+    end
+  end
+  object StayRed: TLabel
+    Left = 8
+    Top = 400
+    Width = 60
+    Height = 13
+    Caption = 'Red'
+    Color = clRed
+    Font.Color = clBlack
+    ParentColor = False
+    ParentFont = False
+  end
 end

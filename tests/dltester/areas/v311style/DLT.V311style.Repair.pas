@@ -33,10 +33,12 @@ type
     [Test]
     [TestCase('Yellow', 'StayYellow.Color,real-colour')]
     [TestCase('BlackOnYellow', 'StayYellow.Font.Color,pair')]
+    [TestCase('BlackOnRedLabel', 'StayRed.Font.Color,pair')]
     [TestCase('OtherGrey', 'StaySilver.Color,looks-different')]
     [TestCase('Meaning', 'StayErrorEdit.Color,meaning')]
     [TestCase('OwnerDraw', 'StayDrawn.Color,draws-itself')]
     [TestCase('Line', 'StayLine.Color,picture')]
+    [TestCase('AroundAPicture', 'StayLogo.Color,picture')]
     [TestCase('NavyOnTheForm', 'NavyForm.Color,pair')]
     [TestCase('UnknownClass', 'StayThing.Color,class-not-known')]
     [TestCase('AroundUnknown', 'ThingForm.Color,background-not-known')]
@@ -47,6 +49,9 @@ type
     [TestCase('CodeCompares', 'StayCompared.Color,code-reads-colour')]
     [TestCase('OtherUnit', 'StayOther.Color,code-sets-colour')]
     [TestCase('Cast', 'StaySender.Color,code-sets-colour')]
+    [TestCase('CodeReads', 'StayChosen.Color,code-reads-colour')]
+    [TestCase('NoText', 'StayPaper.Color,no-text')]
+    [TestCase('CodeInTheBase', 'StayBase.Color,code-sets-colour')]
     [TestCase('CodeYellow', 'CodeNote.Font.Color,pair')]
     procedure Stays(const pColour, pReason: string);
     /// <summary>With --code the statement and the value of the form change together; a routine called ShowWarning keeps both.</summary>
@@ -84,7 +89,7 @@ const
   LIBRARY_NAME = 'lib';
   APP = 'app';
   STYLED_APP = 'styled';
-  CHANGED = 'FixBase.Color FixEdit.Color FixEdit.Font.Color FixFace.Color FixLabel.Font.Color FixNumber.Color FixSender.Color PlainForm.Color PlainForm.Font.Color';
+  CHANGED = 'FixBase.Color FixEdit.Color FixEdit.Font.Color FixFace.Color FixHeir.Color FixLabel.Font.Color FixNumber.Color FixRedTest.Color FixSender.Color PlainForm.Color PlainForm.Font.Color';
 
 procedure TDLTV311ColourRepairTest.Index(const pFolder: string);
 begin
@@ -202,7 +207,7 @@ end;
 procedure TDLTV311ColourRepairTest.Styled;
 begin
   Index(STYLED_APP);
-  var Plan:= Colours(STYLED_APP, ['--json']);
+  var Plan:= Colours(STYLED_APP, ['--json', '--code']);
   Assert.AreEqual('', ChangesOf(Plan));
   Assert.AreEqual('vcl-style', ReasonsOf(Plan, 'StaySkin.Color'));
   Assert.AreEqual('', ReasonsOf(Plan, 'HiddenSkin.Color'));
@@ -230,7 +235,7 @@ begin
   var Before:= BytesOf(Folder);
   Assert.Contains(Colours(APP, []), 'preview: nothing written');
   Assert.Contains(Colours(APP, ['--all']), 'StayYellow.Color: clYellow  STAYS: ');
-  Assert.Contains(Colours(APP, ['--preview-json', '--code']), 'CodeSet.Color:= clWindow;');
+  Assert.Contains(Colours(APP, ['--preview-json', '--code']), 'CodeSet.Color:= clWindow');
   Assert.AreEqual(Before, BytesOf(Folder));
 end;
 

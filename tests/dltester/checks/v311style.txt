@@ -1,0 +1,32 @@
+# The checks of one DLTester category. One that is listed here and has no result makes the run red.
+# Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
+TDLTV311ColourRepairTest.BinaryStaysBinary
+TDLTV311ColourRepairTest.Changes
+TDLTV311ColourRepairTest.Code
+TDLTV311ColourRepairTest.OneForm
+TDLTV311ColourRepairTest.PreviewWritesNothing
+@TDLTV311ColourRepairTest.Stays
+	.AroundAPicture
+	.AroundUnknown
+	.BlackOnYellow
+	.Cast
+	.CodeCompares
+	.CodeInTheBase
+	.CodeReads
+	.CodeToo
+	.CodeUnknown
+	.CodeWith
+	.CodeYellow
+	.Line
+	.Meaning
+	.NavyInAnHeir
+	.NavyOnTheForm
+	.NoText
+	.OtherGrey
+	.OtherUnit
+	.OwnerDraw
+	.UnknownClass
+	.Yellow
+TDLTV311ColourRepairTest.Styled
+TDLTV311ColourRepairTest.Usage
+TDLTV311ColourRepairTest.WriteAndUndo

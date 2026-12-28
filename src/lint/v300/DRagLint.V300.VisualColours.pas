@@ -307,7 +307,8 @@ function OwnColoursShown(const pObj: TVisualObject; pStyled: Boolean): TShownCol
 const
   ELEMENTS = 'StyleElements';
   LABELS: array[0..1] of string = ('TLabel', 'TDBText');
-  CHECKS: array[0..2] of string = ('TCheckBox', 'TRadioButton', 'TDBCheckBox');
+  { the theme or the style draws them }
+  CHECKS: array[0..3] of string = ('TCheckBox', 'TRadioButton', 'TDBCheckBox', 'TButton');
   COMBOS: array[0..1] of string = ('TComboBox', 'TDBComboBox');
   CELL_GRIDS: array[0..1] of string = ('TStringGrid', 'TDrawGrid');
   { without seClient they show Color, and the text is still the one of the style }
@@ -325,13 +326,17 @@ begin
     { gdsThemed is the default since Delphi 2010; a grid without the property shows its Color }
     if (MatchText(pObj.ClsName, CELL_GRIDS) or SameText(pObj.ClsName, 'TDBGrid')) and ClientOn and not FlatGrid and (pObj.Facts.Publishes('DrawingStyle') <> vaNo) then
       Exclude(Result, scBack);
+    if MatchText(pObj.ClsName, LABELS) and SameText(pObj.Text('Transparent'), 'True') then
+      Exclude(Result, scBack);
     Exit;
   end;
+  if MatchText(pObj.ClsName, CHECKS) then
+    Exit(if ClientOn and not FontOn then [scText] else []);
   var IsLabel:= MatchText(pObj.ClsName, LABELS);
-  if not (if IsLabel then SameText(pObj.Text('Transparent'), 'False') else not ClientOn) or MatchText(pObj.ClsName, CHECKS) or
+  if not (if IsLabel then SameText(pObj.Text('Transparent'), 'False') else not ClientOn) or
     (MatchText(pObj.ClsName, CELL_GRIDS) and FlatGrid) then
     Exclude(Result, scBack);
-  if FontOn and (ClientOn or IsLabel or MatchText(pObj.ClsName, CHECKS) or MatchText(pObj.ClsName, BACK_ONLY)) then
+  if FontOn and (ClientOn or IsLabel or MatchText(pObj.ClsName, BACK_ONLY)) then
     Exclude(Result, scText);
 end;
 

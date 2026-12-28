@@ -12,6 +12,12 @@ type
     StayErrorEdit: TEdit;
     StayDrawn: TListBox;
     StayLine: TPanel;
+    StayPaper: TPanel;
+    StayChosen: TPanel;
+    FixRedTest: TEdit;
+    StayLogo: TPanel;
+    Logo: TImage;
+    StayRed: TLabel;
     procedure StayDrawnDrawItem(Control: TWinControl; Index: Integer);
   end;
 
@@ -24,7 +30,9 @@ implementation
 
 procedure TStayForm.StayDrawnDrawItem(Control: TWinControl; Index: Integer);
 begin
+  if FixRedTest.Color = clRed then
+    Exit;
+  StayDrawn.Canvas.Brush.Color:= StayChosen.Color;
 end;
-
 
 end.

@@ -18,7 +18,7 @@ type
   /// <summary>Why a colour stays as it is.</summary>
   /// <remarks>coNone: it is changed.</remarks>
   TColourObstacle = (coNone, coMeaning, coRealColour, coLooksDifferent, coDevExpress, coVclStyle, coPicture, coClassNotKnown, coDrawsItself, coColumns,
-    coTransparentColour, coCode, coCodeReads, coIndexOld, coBackground, coPair);
+    coTransparentColour, coCode, coCodeReads, coIndexOld, coNoText, coBackground, coPair);
 
   /// <summary>One fixed colour.</summary>
   TColourItem = record
@@ -58,7 +58,7 @@ type
 const
   /// <summary>The obstacles as scripts read them.</summary>
   COLOUR_OBSTACLES: array[TColourObstacle] of string = ('', 'meaning', 'real-colour', 'looks-different', 'devexpress', 'vcl-style', 'picture', 'class-not-known', 'draws-itself',
-    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'background-not-known', 'pair');
+    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'no-text', 'background-not-known', 'pair');
 
 /// <summary>Plans the repair of the fixed colours of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
@@ -104,10 +104,10 @@ const
   ANY_CONTROL: array[0..5] of string = ('TControl', 'TWinControl', 'TGraphicControl', 'TComponent', 'TObject', 'TPersistent');
   { the object of a colour that is no control }
   NOT_A_CONTROL = '(^|\.)(\w*(canvas|pen|brush|bitmap|bmp|chart|series|font|attributes|params|astyle|range|cell|interior|acanvas|afont|column|title|columns\[.*\]|items\[.*\]))$';
-  { group 1: the object; what is done with the colour cannot be done with a colour of Windows, or gives another answer }
+  { the object, and what stands on the other side of a comparison; what is done with the colour cannot be done with a colour of Windows, or gives another answer }
   COMPARED: array[0..3] of string = (
-    '([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\s*(?:=|<>|\band\s*\$|\bshr\b|\bxor\b)',
-    '(?:(?<!:)=|<>)\s*([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\b(?!\s*[\(\w])',
+    '([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\s*(?:=|<>|\band\s*\$|\bshr\b|\bxor\b)\s*(\w*)',
+    '(\w*)\s*(?:(?<!:)=|<>)\s*([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\b(?!\s*[\(\w])',
     '\bcase\s+([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\s+of\b',
     '\bGet[RGB]Value\(\s*([\w\.\(\)\[\]]*?)\.?\b(?:Font\.)?Color\b');
 
@@ -175,6 +175,7 @@ type
     function MeaningOf(const pObj: TVisualObject): string;
     procedure AddPairs(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure VisitForm(const pForm: TVisualForm);
+    procedure DropWithoutText;
     procedure DropUnreadable;
     function DropGroups: Boolean;
   public
@@ -351,7 +352,20 @@ begin
   end;
   for var Pattern in COMPARED do
     for var Match in TRegEx.Matches(Code, Pattern, [roIgnoreCase]) do
-      Result.Compared:= Result.Compared + [LowerCase(Match.Groups[1].Value)];
+    begin
+      var Owner:= Match.Groups[1].Value;
+      var Other:= if Match.Groups.Count > 2 then Match.Groups[2].Value else '';
+      if Pattern = COMPARED[1] then
+      begin
+        Owner:= Match.Groups[2].Value;
+        Other:= Match.Groups[1].Value;
+      end;
+      { = clRed gives the same answer before and after }
+      var Value: TColor;
+      if FixedColour(Other, Value) and not IsGrey(Value) then
+        Continue;
+      Result.Compared:= Result.Compared + [LowerCase(Owner)];
+    end;
 end;
 
 { The node of a colour a form file stores. }
@@ -405,7 +419,8 @@ begin
     Exit(False);
   if pObj.Parent = nil then
     Exit(MatchText(Owner, ['', 'self', pObj.ObjName]));
-  Result:= MatchText(Owner, [pObj.ObjName, pObj.Key]);
+  { with ColorDialog1 do Panel1.Color:= Color gives colordialog1.panel1 }
+  Result:= (pObj.ObjName <> '') and (MatchText(Owner, [pObj.ObjName, pObj.Key]) or EndsText('.' + pObj.ObjName, Owner));
 end;
 
 { The class an object in code is known by: TEdit(Sender), (Sender as TEdit), a variable with a declaration; '' = not known. }
@@ -441,7 +456,7 @@ end;
 { The two halves of a control are asked for by every text on it. }
 function TPlanner.CodeSides(const pForm: TVisualForm; const pObj: TVisualObject; pHalf: TShownColour): TArray<TSide>;
 begin
-  var Key:= Format('%d|%s', [pObj.Index, PROPS[pHalf]]);
+  var Key:= Format('%p|%s', [Pointer(pObj), PROPS[pHalf]]);
   if FSides.TryGetValue(Key, Result) then
     Exit;
   Result:= ReadCodeSides(pForm, pObj, pHalf);
@@ -552,6 +567,10 @@ begin
     Result:= Result + [SideOf(Source)];
     IsOwn:= IsOwn and ((Source.Obj = pObj) or ((Source.Obj = nil) and (pObj.Facts.Role = vrEdit)));
   end;
+  { without the property a label is transparent with a theme of Windows and opaque without: both must work }
+  var Own: TVisualProp;
+  if (pObj.Facts.Role in [vrLabel, vrDataText]) and not pObj.Has('Transparent') and pObj.Find(COLOUR, Own) then
+    Result:= Result + [TSide.Make(Own.Text, NodeOf(pObj, Own))];
   if not IsCx(pObj) then
     Result:= Result + CodeSides(pForm, pObj, scBack);
   if IsOwn then
@@ -573,6 +592,19 @@ begin
       Exit(Prop.Name);
 end;
 
+{ Is the colour read, apart from a comparison with a real colour? }
+function ReadsMoreThanCompare(const pCode: string; const pRead: TRegEx): Boolean;
+begin
+  Result:= False;
+  for var Match in pRead.Matches(pCode) do
+  begin
+    var Behind:= TRegEx.Match(pCode.Substring(Match.Index + Match.Length - 1, 60), '^\s*(?:=|<>)\s*(\w+)');
+    var Value: TColor;
+    if not (Behind.Success and FixedColour(Behind.Groups[1].Value, Value) and not IsGrey(Value)) then
+      Exit(True);
+  end;
+end;
+
 { What code does with the colour. }
 procedure TPlanner.JudgeCode(const pForm: TVisualForm; const pObj: TVisualObject; pHalf: TShownColour; const pNode: TNode);
 begin
@@ -589,6 +621,12 @@ begin
         pNode.Refuse(coCodeReads, ExtractFileName(CodeUnit) + ' compares or splits the colour, and clWindow is another value than clWhite');
     end;
   end;
+  { a value the program works with: the colour field of a dialog }
+  var IsRead:= TRegEx.Create(Format('\b%s\s*\.\s*%s\b(?!\s*:=)', [TRegEx.Escape(pObj.ObjName), if pHalf = scText then '(?:Font\s*\.\s*)Color' else 'Color']), [roIgnoreCase]);
+  if pObj.ObjName <> '' then
+    for var CodeUnit in UnitsBeside(pForm, pObj) do
+      if ReadsMoreThanCompare(FChanges.CodeOf(CodeUnit), IsRead) then
+        pNode.Refuse(coCodeReads, ExtractFileName(CodeUnit) + ' reads the colour');
   for var Side in CodeSides(pForm, pObj, pHalf) do
     if Side.Name = '' then
       pNode.Refuse(coCode, 'code changes the colour, and to which value is not known')
@@ -609,14 +647,18 @@ begin
     pNode.Refuse(coMeaning, Format(MEANS_SOMETHING, [Meant]));
   if not IsGrey(Value) then
     pNode.Refuse(coRealColour, 'a real colour, no colour of Windows');
+  if IsCx(pObj) or StartsText('Tcx', pObj.ClsName) or StartsText('Tdx', pObj.ClsName) then
+    pNode.Refuse(coDevExpress, 'a skin of DevExpress does not follow the colours of Windows: remove the value and let the skin decide');
   if pNode.Item.NewValue = '' then
     pNode.Refuse(coLooksDifferent, 'no colour of Windows has this value for this role');
-  if IsCx(pObj) then
-    pNode.Refuse(coDevExpress, 'a skin of DevExpress does not follow the colours of Windows: remove the value and let the skin decide');
   if FPrograms.SourceOf(pForm.Path) = csVclStyle then
     pNode.Refuse(coVclStyle, 'the program has a VCL style, and a colour of Windows does not follow it: let StyleElements decide');
   if (pObj.Facts.Role in [vrDecoration, vrGraphic]) or IsLineOrPicture(pObj) then
     pNode.Refuse(coPicture, 'a line, a picture or a chart, not the background of a text');
+  if pHalf = scBack then
+    for var Child in pObj.Children do
+      if EndsText('Image', Child.ClsName) then
+        pNode.Refuse(coPicture, Format('the picture %s lies on it, and its own background can be the same colour', [ShownName(Child)]));
   if pObj.Facts.Role = vrUnknown then
     pNode.Refuse(coClassNotKnown, Format('what %s does with the colour is not known', [pObj.ClsName]));
   var Event:= PaintEvent(pObj);
@@ -694,10 +736,14 @@ begin
         NodeOf(Obj, Prop).Listed:= False;
       Judge(pForm, Obj, Half, NodeOf(Obj, Prop));
     end;
-    for var Half in Shown do
+    for var Half in [scBack, scText] do
       for var Side in CodeSides(pForm, Obj, Half) do
-        if Side.Node <> nil then
-          Judge(pForm, Obj, Half, Side.Node);
+        if Side.Node = nil then
+          Continue
+        else if Half in Shown then
+          Judge(pForm, Obj, Half, Side.Node)
+        else
+          Side.Node.Listed:= False;
     AddPairs(pForm, Obj);
   end;
   var Source:= FRun.Tree.FormOf(pForm.Path);
@@ -740,6 +786,23 @@ begin
   end;
 end;
 
+{ A colour that meets no text: a field that shows a colour, the paper of a preview, a frame around a picture. What it is for is not known. }
+procedure TPlanner.DropWithoutText;
+begin
+  var Met:= TDictionary<TNode, Boolean>.Create;
+  try
+    for var Pair in FPairs do
+      for var Side in [Pair.Text, Pair.Back] do
+        if Side.Node <> nil then
+          Met.AddOrSetValue(Side.Node, True);
+    for var Node in FNodes.Values do
+      if Node.Listed and Node.Item.Changes and not Met.ContainsKey(Node) then
+        Node.Refuse(coNoText, 'no text lies on it or takes it, so what the colour is for is not known');
+  finally
+    Met.Free;
+  end;
+end;
+
 procedure TPlanner.DropUnreadable;
 begin
   var Again: Boolean;
@@ -758,9 +821,8 @@ begin
       end
       else
       begin
-        var After:= IsGood(Pair.Text.After, Pair.Back.After);
-        var Mixes: Boolean:= SystemColour(Pair.Text.After) and SystemColour(Pair.Back.After) and not After;
-        if After or not (Mixes or IsGood(Pair.Text.Name, Pair.Back.Name)) then
+        { on a background that keeps a colour of its own the text keeps its own too, also where both could be read }
+        if IsGood(Pair.Text.After, Pair.Back.After) and not (Pair.Text.Moves and FixedColour(Pair.Back.After)) then
           Continue;
         Why:= Format('%s has the text %s on %s: only one of the two would follow Windows', [Pair.Where, Pair.Text.Name, Pair.Back.Name]);
       end;
@@ -776,6 +838,7 @@ end;
 function TPlanner.Plan: TArray<TColourItem>;
 begin
   FRun.ForEach(VisitForm);
+  DropWithoutText;
   DropUnreadable;
   Result:= nil;
   for var Node in FNodes.Values do

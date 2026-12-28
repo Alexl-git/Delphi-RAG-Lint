@@ -1311,6 +1311,30 @@ drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sql
 
 Described in [Form Check](../../docs/wiki/form-check.md).
 
+### form-colours
+
+Turns fixed colours that are the colour of Windows for their role into its name, in forms and code, with a preview and an undo.
+
+```text
+drag-lint form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--project` | `<x.dproj>` | the project whose forms are looked at; its index must exist. |  |
+| `--db` | `<file.sqlite>` | the index itself, instead of --project. |  |
+| `--library-db` | `<file.sqlite>` | the index of the component libraries, or none; without it the one of the settings is used. |  |
+| `--form` | `<x.dfm[;y.dfm]>` | only these forms, by path or by file name, with a semicolon between them. |  |
+| `--code` |  | look at statements in the units of the forms too; a form and its code change together. |  |
+| `--all` |  | list every fixed colour that stays, with its reason. |  |
+| `--apply` |  | write the change; without it the command is a preview and touches nothing. |  |
+| `--undo` |  | give the files of the last --apply their old bytes; refused when one was changed since. |  |
+| `--json` |  | print the plan as JSON on stdout instead of the text form, for scripts and agents. |  |
+| `--preview-json` |  | print the changed lines as a refactor-preview/1 document. |  |
+| `--output` | `<file>` | write to a file instead of stdout. |  |
+
+Described in [form-colours](../../docs/wiki/form-colours.md).
+
 ### form-realign
 
 Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo.

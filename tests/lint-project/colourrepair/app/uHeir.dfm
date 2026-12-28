@@ -10,4 +10,11 @@ inherited HeirForm: THeirForm
       ParentFont = False
     end
   end
+  object FixHeir: TEdit
+    Left = 8
+    Top = 230
+    Width = 121
+    Height = 21
+    Color = clWhite
+  end
 end

@@ -18,4 +18,11 @@ object BaseForm: TBaseForm
     Height = 21
     Color = clWhite
   end
+  object StayBase: TEdit
+    Left = 8
+    Top = 200
+    Width = 121
+    Height = 21
+    Color = clWhite
+  end
 end

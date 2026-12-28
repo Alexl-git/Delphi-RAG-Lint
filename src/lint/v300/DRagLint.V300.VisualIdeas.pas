@@ -470,8 +470,8 @@ begin
   if FCtx.Wants(RULE_PAIR_MIXED) then
     AddHits(RULE_PAIR_MIXED, pForm, FPairs.MixedPairs(pForm), '%d system colour(s) of two different pairs', 'Windows promises contrast only inside a pair.');
   if FCtx.Wants(RULE_COLOUR_IGNORED) then
-    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws the control in its own colours. Take the element ' +
-      'out of StyleElements and set both colours, or remove the colour.');
+    AddHits(RULE_COLOUR_IGNORED, pForm, FPairs.Ignored(pForm), '%d colour(s) that a VCL style of the program hides', 'The style draws this part of the control in its own ' +
+      'colours. Remove the colour, or take the element out of StyleElements where the control then shows it, and set both colours.');
   if FCtx.Wants(RULE_SKIN_DIFFERS) then
     AddHits(RULE_SKIN_DIFFERS, pForm, FPairs.OwnSkins(pForm), '%d control(s) with a skin setting of their own', 'They keep it when the user chooses another skin.');
 end;

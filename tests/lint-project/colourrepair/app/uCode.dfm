@@ -59,4 +59,11 @@ object CodeForm: TCodeForm
     Font.Color = clBlack
     ParentFont = False
   end
+  object StayOnly: TEdit
+    Left = 8
+    Top = 248
+    Width = 121
+    Height = 21
+    Color = clYellow
+  end
 end

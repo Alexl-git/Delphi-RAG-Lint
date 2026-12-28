@@ -15,6 +15,7 @@ type
     StayOther: TEdit;
     CodeOnly: TEdit;
     CodeNote: TEdit;
+    StayOnly: TEdit;
     procedure Check(pValid: Boolean);
     procedure ShowWarning;
     procedure Other(pColour: TColor);
@@ -53,6 +54,7 @@ end;
 procedure TCodeForm.Note;
 begin
   CodeNote.Color:= clYellow;
+  StayOnly.Font.Color:= clBlack;
 end;
 
 end.

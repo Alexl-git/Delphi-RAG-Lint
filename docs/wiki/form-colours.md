@@ -37,12 +37,13 @@ With `--code` the same holds for `Edit1.Color:= clWhite;` and `Edit1.Font.Color:
 | `pair` | Only one half could change. Black on a yellow note stays black; a white form with a navy label stays white, because navy cannot be read on a dark window. |
 | `background-not-known` | A picture, or a control nobody knows, lies behind the text. |
 | `code-sets-colour` | Code sets the colour: to a value that is not known, in a `with` statement, from another unit, or through `TEdit(Sender)`. Without `--code`: code sets it at all. |
-| `code-reads-colour` | Code compares the colour, as in `if Edit1.Color = clWhite`. `clWindow` is another value. |
+| `code-reads-colour` | Code reads the colour, as in `if Edit1.Color = clWhite` or `ColorDialog1.Color:= Panel1.Color`. `clWindow` is another value. |
+| `no-text` | No text lies on it: the field that shows a chosen colour, the paper of a preview, a frame around a picture. |
 | `devexpress` | A skin of DevExpress does not follow the colours of Windows. Remove the value and let the skin decide. |
 | `vcl-style` | The program has a VCL style. A colour of Windows does not follow it either. |
 | `draws-itself` | An event paints the control. |
 | `columns` | The columns of a grid have colours of their own. |
-| `picture`, `class-not-known`, `transparent-colour`, `index-old` | A line or picture; a class of which nothing is known; a form with `TransparentColor`; a unit that is newer than the index. |
+| `picture`, `class-not-known`, `transparent-colour`, `index-old` | A line or a picture, or a container with a picture on it; a class of which nothing is known; a form with `TransparentColor`; a unit that is newer than the index. |
 
 A form that inherits is looked at together with its ancestor, and a frame with the forms it lies on: a white panel stays white when one of the heirs puts a navy label on it.
 
@@ -51,5 +52,9 @@ A form that inherits is looked at together with its ancestor, and a frame with t
 `--apply` writes all files or none, with a backup beside each, reads them again and compares every value with the plan. A binary `.dfm` stays binary, a unit keeps its encoding. `--undo` gives the files their old bytes; it refuses when one was changed since.
 
 The JSON has the schema `form-colours/1`: `items` with `file`, `line`, `control`, `property`, `old`, `new`, `changes`, `reason` and `sentence`.
+
+## Measured on real code
+
+On copies of three sets of code (two component libraries with their demos, and samples of RAD Studio) every changed line was read together with the controls around it: 108 changes, 103 right, 4 not certain, 1 without use. The 4 were a white header around a logo and three labels with a red `Color`; both kinds now stay. `--undo` gave every file its old bytes. In 25 sets of code, with `--code`, 172 of 3948 fixed colours become a colour of Windows; most of the others are real colours.
 
 See also [Colours for light and dark](visual-colours).

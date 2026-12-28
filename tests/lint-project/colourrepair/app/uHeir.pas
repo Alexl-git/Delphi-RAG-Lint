@@ -8,6 +8,7 @@ uses
 type
   THeirForm = class(TBaseForm)
     LabelHeir: TLabel;
+    FixHeir: TEdit;
   end;
 
 implementation

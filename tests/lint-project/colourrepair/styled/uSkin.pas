@@ -9,6 +9,7 @@ type
   TSkinForm = class(TForm)
     StaySkin: TEdit;
     HiddenSkin: TEdit;
+    procedure Fill;
   end;
 
 var
@@ -18,5 +19,10 @@ implementation
 
 {$R *.dfm}
 
+procedure TSkinForm.Fill;
+begin
+  HiddenSkin.Color:= clWhite;
+  HiddenSkin.Font.Color:= clBlack;
+end;
 
 end.

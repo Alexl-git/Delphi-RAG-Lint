@@ -9,6 +9,8 @@ type
   TBaseForm = class(TForm)
     StayPanel: TPanel;
     FixBase: TEdit;
+    StayBase: TEdit;
+    procedure Paint(pColour: TColor); reintroduce;
   end;
 
 var
@@ -17,6 +19,11 @@ var
 implementation
 
 {$R *.dfm}
+
+procedure TBaseForm.Paint(pColour: TColor);
+begin
+  StayBase.Color:= pColour;
+end;
 
 
 end.
