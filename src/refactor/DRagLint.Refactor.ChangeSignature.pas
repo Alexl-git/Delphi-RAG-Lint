@@ -718,8 +718,9 @@ begin
     var Q:= Query('SELECT COALESCE(s.modifiers, ''''), COALESCE(s.section, ''''), COALESCE(p.section, ''''), COALESCE(p.modifiers, '''') FROM symbols s ' +
       'LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.id = :a', [M.Id]);
     try
-      Result:= Result and not Q.Eof and (HasWord(Q.Fields[0].AsString, 'private') or SameText(Q.Fields[1].AsString, 'implementation') or
-        SameText(Q.Fields[2].AsString, 'implementation') or HasWord(Q.Fields[3].AsString, 'private'));
+      var IsPrivate: Boolean:= HasWord(Q.Fields[0].AsString, 'private') or HasWord(Q.Fields[3].AsString, 'private');
+      var IsHidden: Boolean:= SameText(Q.Fields[1].AsString, 'implementation') or SameText(Q.Fields[2].AsString, 'implementation');
+      Result:= Result and not Q.Eof and (IsPrivate or IsHidden);
     finally
       Q.Free;
     end;
@@ -893,7 +894,7 @@ procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArr
 
   procedure Compare(pConn: TFDConnection; pSibling: Int64; const pItems: TArray<TParamItem>; const pPlace: string);
   begin
-    for var Count: Integer:= 0 to Length(pNew) do
+    for var Count: Integer:= 0 to Length(pNew) do  // dl:ok off-by-one-count -- Count is a number of arguments, not an index
     begin
       if not Takes(pNew, Count) or TookBefore(Count) or not Takes(pItems, Count) or not CouldSwap(pItems, Count) then Continue;
       var Call: string:= CallOf(pConn, pSibling);
@@ -917,8 +918,8 @@ procedure TSigPlanner.CheckRebinding(const pM: TCsMember; const pOld, pNew: TArr
       begin
         var Own: Boolean:= (pConn = FConn) and FFamily.Contains(Q.Fields[0].AsLargeInt);
         var Same: Boolean:= (pConn = FConn) and (Q.Fields[4].AsLargeInt = pM.ParentId);
-        var InSet: Boolean:= Same or HasWord(pM.Directives, 'overload') and (Scopes.ContainsKey(Q.Fields[4].AsLargeInt) or
-          MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']) and HasWord(Q.Fields[6].AsString, 'overload'));
+        var OfUnits: Boolean:= MatchText(pM.ParentKind, ['', 'unit']) and MatchText(Q.Fields[5].AsString, ['', 'unit']) and HasWord(Q.Fields[6].AsString, 'overload');
+        var InSet: Boolean:= Same or HasWord(pM.Directives, 'overload') and (OfUnits or Scopes.ContainsKey(Q.Fields[4].AsLargeInt));
         var Items: TArray<TParamItem>;
         if not Own and InSet and ParamsOfSignature(Q.Fields[1].AsString, Items) then
           Compare(pConn, Q.Fields[0].AsLargeInt, Items, Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger]));

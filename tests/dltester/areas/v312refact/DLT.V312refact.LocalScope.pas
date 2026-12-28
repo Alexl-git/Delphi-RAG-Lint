@@ -46,6 +46,10 @@ type
     [TestCase('a parameter of a procedural type', 'procedure P;^var ~X: Integer; F: procedure(X: Integer);^begin^ Foo(~X);^end;', '#')]
     [TestCase('an inherited method', 'procedure T.X;^var ~X: Integer;^begin^ ~X:= 1;^ inherited X;^end;', '#')]
     [TestCase('a forward heading', 'procedure P;^ procedure Q(~X: Integer); forward;^ procedure Q(~X: Integer); begin Foo(~X); end;^begin^ Q(1);^end;', '#')]
+    [TestCase('a record constant that names itself', 'procedure P;^const ~X: record V, Q: Pointer; end = (V: @~X.Q; Q: nil);^begin^ Foo(~X.V);^end;', '#')]
+    [TestCase('the implicit result of a nested function', 'procedure P(var ~Result);^ function F: Integer; begin Result:= 1; end;^ procedure Q; begin Foo(~Result); end;^begin^ Foo(~Result);^end;', '#')]
+    [TestCase('the implicit result of an anonymous function', 'procedure P(var ~Result);^var F: TF;^begin^ F:= function(A: Integer): Integer begin Result:= A; end;^ Foo(~Result);^end;', '#')]
+    [TestCase('a generic type of the same name', 'procedure P(~X: Pointer);^begin^ Foo(X<Pointer>(~X));^end;', '#')]
     procedure Places(const pBody: string);
     /// <summary>The heading of the class belongs to the parameter of the method, not to that of an anonymous method.</summary>
     /// <param name="pHeading">The parameter in the heading, with its mark.</param>

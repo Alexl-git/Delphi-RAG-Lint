@@ -63,6 +63,7 @@ type
     procedure CollectChildren(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
     procedure CollectDeclaration(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
     procedure CollectLoop(const ANode: TTSNode; const ARoutine: TByteSpan; AWith: Integer);
+    function HasResult(const AHead: TTSNode): Boolean;
     procedure CollectRoutine(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer);
     procedure Collect(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer; AInClass: Boolean);
   public
@@ -104,12 +105,15 @@ function IsAsmWord(const AName: string): Boolean;
 implementation
 
 uses
+  System.Math,
   System.StrUtils;
 
 const
   NODE_IDENTIFIER = 'identifier';
   NODE_ROUTINE = 'defProc';
   NODE_INLINE_VAR = 'varAssignDef';
+  NAME_RESULT = 'Result';
+  HEAD_WORDS = 64; { bytes that hold class function }
   FIELD_NAME = 'name';
   FIELD_TYPE = 'type';
   FIELD_ARGS = 'args';
@@ -260,7 +264,8 @@ begin
   if Kind = 'constInline' then AddDeclaration(NameNode, ABlock, Integer(ANode.EndByte))
   else if (Kind = 'declEnumValue') or not AInClass and MatchStr(Kind, ['declType', 'declLabel', 'declProc']) then
     AddDeclaration(NameNode, ARoutine, Names)
-  else if (Kind = 'declConst') and not AInClass then AddDeclaration(NameNode, ARoutine, Integer(ANode.EndByte));
+  else if (Kind = 'declConst') and not AInClass then { the value of a typed constant may name the constant }
+    AddDeclaration(NameNode, ARoutine, Integer(if TypeNode.IsNull then ANode.EndByte else TypeNode.EndByte));
 
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
   begin
@@ -294,6 +299,14 @@ begin
   end;
 end;
 
+{ True for a function: `Result` is a variable of its own there, also when the heading of the body does not repeat the type. }
+function TLocalNameMap.HasResult(const AHead: TTSNode): Boolean;
+begin
+  var Start: Integer:= Integer(AHead.StartByte);
+  var Words: TArray<string>:= TEncoding.UTF8.GetString(FSource, Start, Min(HEAD_WORDS, Integer(AHead.EndByte) - Start)).Split([' ', #9, #10, #13, '(', ':'], TStringSplitOptions.ExcludeEmpty);
+  Result:= (Words <> nil) and MatchText(Words[if (Length(Words) > 1) and SameText(Words[0], 'class') then 1 else 0], ['function', 'operator']);
+end;
+
 { A routine or an anonymous method. The name of a nested routine belongs to the routine around it. }
 procedure TLocalNameMap.CollectRoutine(const ANode: TTSNode; const ABlock, ARoutine: TByteSpan; AWith: Integer);
 begin
@@ -311,6 +324,7 @@ begin
     var NameNode: TTSNode:= Header.ChildByField(FIELD_NAME);
     if not NameNode.IsNull then AddDeclaration(NameNode, ARoutine, Integer(NameNode.EndByte));
   end;
+  if SameText(FName, NAME_RESULT) and HasResult(HeadNode) then Declare(Own, HeadEnd);
   CollectArgs(Args, Own, ABlock, ARoutine, HeadEnd, AWith, True);
   Collect(ResultType, ABlock, ARoutine, AWith, False);
   for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
@@ -337,6 +351,12 @@ begin
   else if (Kind = 'declClass') or (Kind = 'declIntf') or (Kind = 'declHelper') then CollectChildren(ANode, ABlock, ARoutine, AWith, True)
   else if Kind = 'asmBody' then FAsm.Add(TByteSpan.Of_(ANode))
   else if (Kind = 'exprDot') or (Kind = 'genericDot') then Collect(ANode.ChildByField('lhs'), ABlock, ARoutine, AWith, AInClass) { the right side is a member }
+  else if Kind = 'exprTpl' then { no local is generic }
+  begin
+    var Entity: TTSNode:= ANode.ChildByField('entity');
+    for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+      if Entity.IsNull or not (ANode.NamedChild(I) = Entity) or (Entity.NodeType <> NODE_IDENTIFIER) then Collect(ANode.NamedChild(I), ABlock, ARoutine, AWith, AInClass);
+  end
   else if Kind = 'inherited' then Exit { the name behind it is a member of the ancestor }
   else if Kind = 'with' then
   begin

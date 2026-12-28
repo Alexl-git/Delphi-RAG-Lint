@@ -211,7 +211,7 @@ implementation
 uses
   System.SysUtils, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Sql.WideBind, DRagLint.Query.Implementors,
-  System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.NameRegEx, DRagLint.Core.Encoding;
+  System.Math, System.RegularExpressions, System.IOUtils, DRagLint.Core.DelphiName, DRagLint.Core.Encoding;
 
 const
   { type families: a literal of one family is never assignment-compatible with a type of another }
@@ -385,7 +385,7 @@ begin
     while not Q.Eof do
     begin
       var Own: TArray<string>:= nil;
-      var P:= OpenCsQuery(pConn, 'SELECT COALESCE(signature, '''') FROM symbols WHERE parent_id = :a AND kind = ''param'' ORDER BY id', [Q.Fields[0].AsLargeInt]);  // dl:ok query-in-loop -- one row set by key for each overload of one name, mostly one or two
+      var P:= OpenCsQuery(pConn, 'SELECT COALESCE(signature, '''') FROM symbols WHERE parent_id = :a AND kind = ''param'' ORDER BY id', [Q.Fields[0].AsLargeInt]);
       try
         while not P.Eof do
         begin
@@ -398,7 +398,7 @@ begin
       var Fits: Boolean:= (Arity < 0) or (Arity = Length(Own));
       for var I: Integer:= 0 to High(Types) do Fits:= Fits and (PlainType(Own[I]) = Types[I]);
       if pLine > 0 then
-        Fits:= Fits and ((pLine = Q.Fields[5].AsInteger) or (pLine >= Q.Fields[6].AsInteger) and (pLine <= Q.Fields[7].AsInteger));
+        Fits:= Fits and ((pLine = Q.Fields[5].AsInteger) or InRange(pLine, Q.Fields[6].AsInteger, Q.Fields[7].AsInteger));
       var Place: string:= Format('%s:%d (%s)', [ExtractFileName(Q.Fields[4].AsString), Q.Fields[5].AsInteger, string.Join(', ', Own)]);
       Known:= Known + [Place];
       if Fits then
