@@ -171,6 +171,7 @@ uses
   System.NetEncoding,
   System.RegularExpressions,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Paths,
   DLT.WorkDir;
 
@@ -182,7 +183,7 @@ const
   BATCH_WAIT_MS = 60_000;
   BUILD_MS = 600_000;
   POLL_MS = 200;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 PS25-09: the RAD Studio 37.0 environment script every build wrapper calls (test harness only)
+  RSVARS = STUDIO_RSVARS;
   ENV_MANIFEST = 'DRAGLINT_MANIFEST';
   ENV_FAULTS = 'DL_DATA_FAKE_FAULTS';
   QUERY_LIMITED = $1000;  { PROCESS_QUERY_LIMITED_INFORMATION, not in this RTL }
@@ -202,7 +203,7 @@ end;
 procedure TPmKit.Build(const pBat, pArgs: string);
 begin
   var Wrapper: string:= TPath.Combine(FScratch, 'build-' + TDLWorkDir.UniqueTag + '.bat');
-  TFile.WriteAllText(Wrapper, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'call "' + pBat + '" ' + pArgs + #13#10, TEncoding.ASCII);
+  TFile.WriteAllText(Wrapper, '@echo off'#13#10 + StudioCall + #13#10'call "' + pBat + '" ' + pArgs + #13#10, TEncoding.ASCII);
   TDLProcess.Run('cmd.exe', ['/c', Wrapper], '', BUILD_MS);
 end;
 

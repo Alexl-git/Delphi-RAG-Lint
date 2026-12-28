@@ -366,7 +366,7 @@ begin
     '<DCC_ExeOutput>' + Abs + '</DCC_ExeOutput>'), TEncoding.ASCII);
   var Wrap: string:= TPath.Combine(Fx.P('rs'), 'rsvars.bat');
   TDirectory.CreateDirectory(Fx.P('rs'));
-  TFile.WriteAllText(Wrap, '@echo off'#13#10'if exist "%~dp0once" (set PATH=) else (echo x> "%~dp0once" & call "' + T4E_RSVARS + '")'#13#10,
+  TFile.WriteAllText(Wrap, '@echo off'#13#10'if exist "%~dp0once" (set PATH=) else (echo x> "%~dp0once" & call "' + TDLPaths.Repo('build\rsvars64.bat') + '")'#13#10,
     TEncoding.ASCII);
   var G7: TC4Res:= R.RunJson(['extract-interface', '--db', F.Db, '--project', F.Proj, '--library-db', 'none', '--format', 'json', '--class', 'TEiWidget',
     '--apply', '--rsvars', Wrap], True);

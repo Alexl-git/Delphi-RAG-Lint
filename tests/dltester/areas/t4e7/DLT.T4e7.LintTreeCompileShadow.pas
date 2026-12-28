@@ -37,6 +37,7 @@ type
 implementation
 
 uses
+  DLT.Compiler,
   DLT.Temp,
   System.SysUtils,
   System.IOUtils,
@@ -47,7 +48,7 @@ uses
   DLT.T4e7.Common;
 
 const
-  DCC32 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc32.exe'; // dl:ok hardcoded-absolute-path@9d76 -- REVIEWED 2026-12-06 DTEST4E t4e7: the dcc32 path the runner probes for its SKIP
+  DCC32 = STUDIO_BIN64 + 'dcc32.exe';
   C_ENGINE = 'engine present';
   C_BASE = 'baseline captured';
   C_STALE = 'a STALE TreeB.dcu exists before tier 3 runs';

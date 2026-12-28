@@ -108,10 +108,11 @@ uses
   System.IOUtils,
   System.Math,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Process;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-03 DTEST1b: the installed Delphi rsvars.bat as in the old runner; the compile check passes when it is absent
+  RSVARS = STUDIO_RSVARS;
   COMPILE_TIMEOUT_MS = 180000;
 
 function Tri(pObj: TJSONObject; const pName: string): TFixTri;
@@ -250,7 +251,7 @@ begin
   if not TFile.Exists(RSVARS) then
     Exit(True);
   var Bat: string:= TPath.Combine(pDir, '_dcc.bat');
-  TFile.WriteAllText(Bat, '@echo off' + sLineBreak + 'call "' + RSVARS + '" >nul' + sLineBreak +
+  TFile.WriteAllText(Bat, '@echo off' + sLineBreak + StudioCall + sLineBreak +
     'cd /d "' + pDir + '"' + sLineBreak +
     'dcc64 ' + pFlags + ' -NSSystem;Winapi;Vcl -NU"' + pDir + '" "' + pUnit + '"' + sLineBreak, TEncoding.ASCII);
   var R: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir, COMPILE_TIMEOUT_MS);

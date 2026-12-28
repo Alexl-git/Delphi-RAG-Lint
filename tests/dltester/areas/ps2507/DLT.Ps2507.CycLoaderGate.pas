@@ -35,6 +35,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Process,
   DLT.Paths,
   DLT.T4f.Common;
@@ -46,7 +47,7 @@ const
   ID_L3 = 'l3';
   ENV_LOADER = 'DL_PS2507_CYC_LOADER';
   ENV_LIBDB = 'DL_PS2507_CYC_LIBDB';
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = STUDIO_RSVARS;
   DCC_NAMESPACE = 'set DCC_Namespace=System.Win;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;Web;Soap;Xml;Bde;Data.Win;Xml.Win';
   DCC_UNIT_PATH = 'set DCC_UnitSearchPath=C:\Projects\spring4d\Source';
   APPLY_TIMEOUT_MS = 2_700_000;
@@ -72,7 +73,7 @@ begin
   for var D: string in ['DOC', 'DCU', 'EXE'] do
     TDirectory.CreateDirectory(TPath.Combine(pRoot, 'Win32\Debug\' + D));
   pWrap:= TPath.Combine(pWork, 'rsvars-loader.bat');
-  TFile.WriteAllText(pWrap, '@echo off'#13#10'call "' + RSVARS + '"'#13#10 + DCC_NAMESPACE + #13#10 + DCC_UNIT_PATH + #13#10, TEncoding.ASCII);
+  TFile.WriteAllText(pWrap, '@echo off'#13#10 + StudioCall + #13#10 + DCC_NAMESPACE + #13#10 + DCC_UNIT_PATH + #13#10, TEncoding.ASCII);
 end;
 
 procedure TDLPs2507CycLoaderGateTest.SetupFixture;

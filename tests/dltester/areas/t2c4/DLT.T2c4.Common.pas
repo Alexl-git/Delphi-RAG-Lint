@@ -302,6 +302,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
+  DLT.Compiler,
   DLT.Engine,
   DLT.Paths,
   DLT.Process,
@@ -310,7 +311,7 @@ uses
   DLT.WorkDir;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-03 DTEST2c: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = STUDIO_RSVARS;
 
 var
   GIds: TDictionary<string, TArray<string>>;
@@ -743,7 +744,7 @@ begin
   Put(pProg + '.dpr', 'program ' + pProg + ';'#10#10'uses'#10'  ' + UList + ';'#10#10'begin'#10'end.'#10);
   TDirectory.CreateDirectory(P('bin_' + pProg));
   TDirectory.CreateDirectory(P('dcu_' + pProg));
-  Put('compile_' + pProg + '.bat', '@echo off'#10'call "' + RSVARS + '"'#10'cd /d "' + FWork + '"'#10 +
+  Put('compile_' + pProg + '.bat', '@echo off'#10 + StudioCall + #10'cd /d "' + FWork + '"'#10 +
     'dcc64 -Q -B -NSSystem -E"' + FWork + '\bin_' + pProg + '" -NU"' + FWork + '\dcu_' + pProg + '" ' + pProg + '.dpr'#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#10);
   Result:= TDLProcess.Run('cmd.exe', ['/c', P('compile_' + pProg + '.bat')], FWork).StdOut;
@@ -754,7 +755,7 @@ begin
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'bin'));
   TDirectory.CreateDirectory(TPath.Combine(pDir, 'dcu'));
   var Bat: string:= TPath.Combine(pDir, 'c.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + pDir + '"'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + pDir + '"'#13#10 +
     'dcc64 -Q -B -NSSystem -E"' + pDir + '\bin" -NU"' + pDir + '\dcu" ' + pDpr + #13#10'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir).StdOut;
 end;
@@ -770,7 +771,7 @@ begin
   TDirectory.CreateDirectory(Dir);
   TFile.Copy(TDLPaths.Repo('tests\tools\checkers\' + pName + '.dpr'), TPath.Combine(Dir, pName + '.dpr'), True);
   var Bat: string:= TPath.Combine(Dir, 'build.bat');
-  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + Dir + '"'#13#10'dcc64 -Q -B -NS' + pNamespaces + ' ' + pName + '.dpr'#13#10 +
+  TFile.WriteAllText(Bat, '@echo off'#13#10 + StudioCall + #13#10'cd /d "' + Dir + '"'#13#10'dcc64 -Q -B -NS' + pNamespaces + ' ' + pName + '.dpr'#13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
   TDLProcess.Run('cmd.exe', ['/c', Bat], Dir);
   var Exe: string:= TPath.Combine(Dir, pName + '.exe');

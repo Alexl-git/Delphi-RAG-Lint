@@ -52,12 +52,13 @@ uses
   System.Classes,
   System.IOUtils,
   System.SyncObjs,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.Temp;
 
 const
-  DCC64 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';
+  DCC64 = STUDIO_DCC64;
   NAMESPACES = '-NSSystem;System.Win;Winapi;Vcl;Data;Xml';
   LIST_FILE = 'tests\dltester\areas\v280testprojects\NOT-BUILT.tsv';
   WORKERS = 4;
