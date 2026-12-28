@@ -201,7 +201,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , System.Math
   , System.Generics.Defaults

@@ -27,9 +27,11 @@ const
   /// 2.11 file-read-locks-others, registry-read-needs-admin ON: 478.
   /// 2.11 event-never-fired, assign-misses-property ON.
   /// 2.11 dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question, msg-destructive-default ON.
-  /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.
+  /// 2.11 dfm-default-caption, dfm-resize-leaves-empty, message-box-in-loop, command-does-nothing, dfm-control-never-on, date-order-fixed-on-screen ON.
   /// 2.11 dfm-dialog-position ON.
-  /// 2.11 OPTIONS311 ten rules of pure style OFF.</summary>
+  /// 2.11 OPTIONS311 ten rules of pure style OFF.
+  /// 2.11 OPEN311 input-text-not-checked OFF: 14 of 20 right in a second reading.
+  /// 2.11 property-references-itself ON again: 21 of 22 right (owner 2026-12-28).</summary>
   RULES_EXPECT_ON = 484;
   /// <summary>Rules that 2.8 switched off because fewer than 90 % of their findings were right (PREC28). Tests
   /// written before count on them: TDLProcess.WithRulesBefore28 enables them for lint / lint-all.</summary>
@@ -41,7 +43,7 @@ const
     'property-getter-with-effect', 'parameter-type-too-wide', 'taint-path-traversal', 'taint-command-injection', 'maybe-used-before-assignment',
     'maybe-object-leak', 'outputdebugstring', 'writeln-in-source', 'unsafe-string-api', 'pchar-arithmetic');
   /// <summary>Rules that 2.9 switched off for the same reason (PREC29). WithRulesBefore28 enables them too.</summary>
-  RULES_OFF_SINCE_29: array[0..54] of string = (
+  RULES_OFF_SINCE_29: array[0..53] of string = (
     'bare-except', 'begin-end-pair-not-in-finally', 'concat-in-loop', 'contradictory-condition', 'dataset-open-without-close',
     'deep-nesting', 'default-encoding-io', 'empty-except', 'empty-procedure-body', 'exception-escapes-thread',
     'field-by-name-in-loop', 'field-free-without-nil', 'file-exists-toctou', 'first-char-address', 'float-equality-comparison',
@@ -49,7 +51,7 @@ const
     'inherited-without-ancestor', 'inherited-wrong-method', 'interface-holder-of-non-refcounted', 'is-always-true', 'is-prefix-not-boolean',
     'local-shadows-field', 'managed-type-raw-memory', 'manual-inrange', 'missing-begin-update',
     'missing-inherited-ctor', 'nil-check-after-dereference', 'not-assigned-interface',
-    'not-implemented-stub', 'null-compare', 'overwrite-before-read', 'property-references-itself',
+    'not-implemented-stub', 'null-compare', 'overwrite-before-read',
     'public-field', 'raw-memory-leak', 'redundant-assigned-free', 'redundant-continue-exit',
     'same-variable-two-var-params', 'sleep-in-vcl', 'sql-select-star', 'stat-gated-destructive', 'stream-read-result-ignored',
     'suboptimal-math', 'taint-sql-injection', 'too-many-locals', 'type-name-prefix',

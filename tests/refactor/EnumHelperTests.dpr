@@ -22,6 +22,7 @@ uses
   DRagLint.Refactor.TextEdit  in '..\..\src\refactor\DRagLint.Refactor.TextEdit.pas',
   DRagLint.Refactor.EnumHelper in '..\..\src\refactor\DRagLint.Refactor.EnumHelper.pas',
   DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Refactor.UnitDirectives in '..\..\src\refactor\DRagLint.Refactor.UnitDirectives.pas',
   DRagLint.Analysis.Purity in '..\..\src\analysis\DRagLint.Analysis.Purity.pas',
   DRagLint.Core.ControlChannel in '..\..\src\core\DRagLint.Core.ControlChannel.pas',

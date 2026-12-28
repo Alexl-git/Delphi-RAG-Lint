@@ -168,7 +168,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support

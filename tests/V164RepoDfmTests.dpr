@@ -88,7 +88,9 @@ uses
   DRagLint.Index.AncestorScope in '..\src\index\DRagLint.Index.AncestorScope.pas',
   DRagLint.Lint.TargetCompiler in '..\src\lint\DRagLint.Lint.TargetCompiler.pas',
   DRagLint.V280.CompilerNeeds in '..\src\lint\v280\DRagLint.V280.CompilerNeeds.pas',
-  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas';
+  DRagLint.Index.AnonScopes in '..\src\index\DRagLint.Index.AnonScopes.pas',
+  DRagLint.Core.DelphiName in '..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\src\core\DRagLint.Core.NameRegEx.pas';
 
 const
   TAB = #9;

@@ -38,7 +38,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V270.Support,
   DRagLint.V311.MessageText;  // dl:unit DRagLint.V311.MessageText accepted -- how many lines a call can take belongs to the unit that reads the call
 

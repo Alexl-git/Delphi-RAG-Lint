@@ -123,10 +123,12 @@ type
     /// <param name="pMarked">Is the first conversion marked with the older name?</param>
     /// <param name="pExpected">Findings of the new rule, of the older one, stale marks, unused marks.</param>
     [Test]
-    [TestCase('BothOn', '{"enabled": ["unchecked-conversion"]}|False|2 2 0 0', '|')]
+    [TestCase('BothOn', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|False|2 2 0 0', '|')]
     [TestCase('NewOff', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|False|0 4 0 0', '|')]
-    [TestCase('Default', '{}|False|2 0 0 0', '|')]
-    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion"]}|True|1 2 0 0', '|')]
+    [TestCase('NewOnly', '{"enabled": ["input-text-not-checked"]}|False|2 0 0 0', '|')]
+    [TestCase('OnlyOldOn', '{"enabled": ["unchecked-conversion"]}|False|0 4 0 0', '|')]
+    [TestCase('Default', '{}|False|0 0 0 0', '|')]
+    [TestCase('BothOnMarked', '{"enabled": ["unchecked-conversion", "input-text-not-checked"]}|True|1 2 0 0', '|')]
     [TestCase('NewOffMarked', '{"enabled": ["unchecked-conversion"], "disabled": ["input-text-not-checked"]}|True|0 3 0 0', '|')]
     procedure ConversionOnce(const pConfig: string; const pMarked: Boolean; const pExpected: string);
   end;
@@ -160,7 +162,7 @@ const
     'dfm-resize-leaves-empty', 'dfm-form-off-screen', 'dfm-form-not-scaled', 'input-text-not-checked', 'item-index-not-checked', 'ampersand-in-caption',
     'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored', 'command-does-nothing');
   NEIGHBOURS = ',unconnected-control,locale-sensitive-conversion';
-  ON_RULES: TArray<string> = ['dfm-default-caption', 'dfm-control-never-on', 'date-order-fixed-on-screen', 'dfm-resize-leaves-empty', 'input-text-not-checked', 'message-box-in-loop', 'command-does-nothing'];
+  ON_RULES: TArray<string> = ['dfm-default-caption', 'dfm-control-never-on', 'date-order-fixed-on-screen', 'dfm-resize-leaves-empty', 'message-box-in-loop', 'command-does-nothing'];
 
 function TDLTV311UiFaultsTest.LintAll(const pProject: string; const pEnable, pLibrary: Boolean): string;
 begin

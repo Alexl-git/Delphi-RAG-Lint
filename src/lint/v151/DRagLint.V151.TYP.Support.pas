@@ -61,7 +61,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , TreeSitter
   , DRagLint.Core.Interfaces

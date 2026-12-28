@@ -80,7 +80,7 @@ begin
     LibUnit(Fx, 'dxSkinFakeReg', 'uLonely2', '', 'uLonely2Export;');
     LibUnit(Fx, 'uIncomplete', 'uLonely3', '', 'uLonely3Export;'#10'  SomethingNobodyDeclares;');
     Fx.Put('prj\uConsumer.pas', 'unit uConsumer;'#10#10'interface'#10#10'uses'#10'  uRegistry;'#10#10'procedure Go;'#10#10'implementation'#10#10'procedure Go;'#10'begin'#10'  uRegistryExport;'#10'end;'#10#10'end.'#10);
-    Fx.Put('prj\uHost.pas', 'unit uHost;'#10#10'interface'#10#10'uses'#10'  uReg, uOrphanReg, dxSkinFakeReg, uIncomplete;'#10#10'implementation'#10#10'end.'#10);
+    Fx.Put('prj\uHost.pas', 'unit uHost;'#10#10'interface'#10#10'uses'#10'  uReg, uOrphanReg, dxSkinFakeReg, uIncomplete;'#10#10'var'#10'  Started: Boolean;'#10#10'procedure Start;'#10#10'implementation'#10#10'procedure Start;'#10'begin'#10'  Started:= True;'#10'end;'#10#10'end.'#10);
     var Lib: string:= Fx.P('lib');
     var Prj: string:= Fx.P('prj');
     var LibDb: string:= Fx.P('lib.sqlite');

@@ -169,11 +169,12 @@ uses
   FireDAC.Comp.Client
   , DRagLint.Project.TargetStudio { ResolveTargetStudio: the project's Delphi, for the .dcu search (GH #13) }
   , DRagLint.Storage.FileMembership { ConnectReadOnly: the shared reader open }
-  , System.RegularExpressions { v151 EXCL: CheckNonUsesLinks text scan }
+  , System.RegularExpressions, DRagLint.Core.NameRegEx { v151 EXCL: CheckNonUsesLinks text scan }
   , DRagLint.Lint.ProjectChecks.Parse
   , DRagLint.Project.Resolver
   , DRagLint.Project.RequiredPackages { FPFIX26-3: units a required package contains }
   , DRagLint.Lint.SchemaRules { IndexRecordedProject: the package when the caller names no project }
+  , DRagLint.Diagnostics.OncePerCause { FewNames }
   , DRagLint.V290.UsesReach { 2.9: a unit named in a uses clause is reached, also when the closure has no file for it }
   ;
 
@@ -872,6 +873,9 @@ begin
         Result := LibUnits.ContainsKey(AN);
       end);
 
+    var FirstUse: TDictionary<string, Integer> := TDictionary<string, Integer>.Create; { missing unit -> its finding }
+    var Users: TObjectDictionary<string, TStringList> := TObjectDictionary<string, TStringList>.Create([doOwnsValues]); { missing unit -> the other files }
+    try
     for FileId in AllFileIds do
     begin
       SrcPath := AStore.GetFilePath(FileId);
@@ -896,6 +900,16 @@ begin
         for var LegacyDir: string in Legacy.UnitPaths do
           HasDcu:= HasDcu or TFile.Exists(TPath.Combine(LegacyDir, Legacy.AliasTarget(U.UnitName) + '.dcu'));
         if HasDcu then Continue;
+        { 2.11: a missing unit is one fault, however many files use it: the first gets the finding, which counts the others }
+        var MissingKey: string := NormUnit(U.UnitName) + (if InFile <> '' then '|in' else ''); { 2.12: the line that names the missing file is where to repair it }
+        var FirstAt: Integer;
+        if FirstUse.TryGetValue(MissingKey, FirstAt) then
+        begin
+          if not SameText(SrcPath, Findings[FirstAt].FilePath) and (Users[MissingKey].IndexOf(SrcPath) < 0) then Users[MissingKey].Add(SrcPath);
+          Continue;
+        end;
+        FirstUse.Add(MissingKey, Findings.Count);
+        Users.Add(MissingKey, TStringList.Create);
         F := Default(TLintFinding);
         F.RuleId   := 'used-unit-not-resolvable';
         F.Severity := 'warning';
@@ -916,6 +930,19 @@ begin
         F.EndCol    := if U.FromInclude then 1 else U.EndCol;
         Findings.Add(F);
       end;
+    end;
+    for var Missing: TPair<string, Integer> in FirstUse do
+      if Users[Missing.Key].Count > 0 then
+      begin
+        var Others: TArray<string> := nil;
+        for var Other: string in Users[Missing.Key] do Others := Others + [ExtractFileName(Other)];
+        F := Findings[Missing.Value];
+        F.Message := F.Message + Format(' Also used in %s.', [FewNames(Others)]);
+        Findings[Missing.Value] := F;
+      end;
+    finally
+      Users.Free;
+      FirstUse.Free;
     end;
     Result := Findings.ToArray;
   finally

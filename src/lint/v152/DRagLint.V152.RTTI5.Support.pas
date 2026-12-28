@@ -79,6 +79,7 @@ function AnonymousFieldMessage(const AField: TAnonField): string;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.Generics.Collections
   ;
@@ -148,7 +149,7 @@ end;
 
 function IsIdentStart(AChar: Char): Boolean;
 begin
-  Result:= CharInSet(AChar, ['A'..'Z', 'a'..'z', '_', '&']);
+  Result:= (IsNameStart(AChar) or (AChar = '&'));
 end;
 
 function IsIdentChar(AChar: Char): Boolean;

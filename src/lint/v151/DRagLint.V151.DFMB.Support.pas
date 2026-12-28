@@ -257,7 +257,7 @@ uses
   System.Classes
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.LSP.SyntaxTree

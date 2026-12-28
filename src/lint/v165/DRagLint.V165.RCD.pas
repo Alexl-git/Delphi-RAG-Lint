@@ -179,7 +179,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.Classes
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA

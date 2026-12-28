@@ -149,7 +149,7 @@ uses
   System.SysUtils,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils                  { MatchText }
   , DRagLint.Core.Encoding          { EnsureUtf8Bytes }
   , DRagLint.Diagnostics.ParseCache  { TAstParseCache.ApplyPreprocess -- the transform the rules read }
@@ -279,7 +279,7 @@ end;
 function IsPlainWord(const AName: string): Boolean;
 begin
   for var C: Char in AName do
-    if not CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(C) then Exit(False);
   Result:= AName <> '';
 end;
 
@@ -293,7 +293,7 @@ begin
   while I <= Length(ALower) do
   begin
     var First: Integer:= I;
-    while (I <= Length(ALower)) and CharInSet(ALower[I], ['a'..'z', '0'..'9', '_']) do Inc(I);
+    while (I <= Length(ALower)) and IsNameChar(ALower[I]) do Inc(I);
     if I = First then Inc(I)
     else
     begin
@@ -578,9 +578,9 @@ begin
     if Close = 0 then Exit;
     var Body: string:= Trim(Copy(ATemplate, I + 1, Close - I - 1));
     var J: Integer:= 1;
-    while (J <= Length(Body)) and CharInSet(Body[J], ['A'..'Z', 'a'..'z', '_', '0'..'9']) do Inc(J);
+    while (J <= Length(Body)) and IsNameChar(Body[J]) do Inc(J);
     var Ident: string:= Copy(Body, 1, J - 1);
-    if (Ident <> '') and CharInSet(Ident[1], ['A'..'Z', 'a'..'z', '_']) then Result:= Result + [Ident];
+    if (Ident <> '') and IsNameStart(Ident[1]) then Result:= Result + [Ident];
     I:= Close + 1;
   end;
 end;

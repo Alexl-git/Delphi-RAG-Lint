@@ -41,7 +41,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V270.Support,
   DRagLint.V311.MessageText; // dl:unit DRagLint.V311.MessageText accepted -- the rules read the calls that this unit cuts out of the source
 

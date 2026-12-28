@@ -821,7 +821,7 @@ uses
   , DRagLint.Lint.InReach
   , System.IOUtils
   , DRagLint.Core.Encoding
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   ;
 

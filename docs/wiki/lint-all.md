@@ -42,6 +42,21 @@ stale index lints code that no longer exists. A second `--db` is the library slo
 - Run both `lint <file>` and `lint-all` before calling code lint-clean; the per-file run misses the project-wide rules.
 - `--fix` can rewrite many files at once: read the preview first.
 
+## One cause, one finding (2.11)
+A cause that one change repairs is reported once, with the number or the names of the places:
+- `used-before-assignment`, `maybe-used-before-assignment`, `not-assigned-interface`: once per variable and routine.
+- `foreign-form-control-access`: once per unit and form. `component-palette-icon`: once per unit. `legacy-tlist`: once per list and unit.
+- `used-unit-not-resolvable`: once per missing unit; the other files that use it stand in the message.
+- `duplicate-unit-on-search-path`: once per name. In the index of a folder, copies that each lie beside a program of their own
+  (the `Unit1` of every demo) are no conflict.
+- `unused-global`: five or more unused interface constants of one unit are one finding.
+- `duplicate-code` leaves out two files of the same name: `duplicate-unit-on-search-path` says it already.
+- An unused component of a data module is reported by `datamodule-component-unused` only, not a second time by `dfm-component-unused`.
+
+The text report also prints the same sentence only once per file when it would stand there five times or more: the line ends with
+`the same at lines ...`, and a note says how many findings are printed that way. The counts, `--json`, SARIF and the exit code
+still hold every finding.
+
 Rules of your own, written as a query on the index, run here too: see [own-rules](own-rules).
 
 ## Per-rule examples

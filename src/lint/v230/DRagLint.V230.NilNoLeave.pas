@@ -31,7 +31,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.V151.CMP.Support
   ;
