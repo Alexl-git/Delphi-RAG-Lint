@@ -1823,6 +1823,9 @@ type
     /// <returns>Qualified name of the member, empty when no library ancestor declares the name visibly.</returns>
     /// <remarks>The last answer is kept: the streams of one pass ask for the same ref one after the other.</remarks>
     function LibraryAncestorMember(const ARef: TReference; out AKind: TSymbolKind; out ASignatures: TArray<string>): string;
+    { 2.11: the type of the bare name ASite.NameText when it is a value of the library class the class around ends in
+      (`with Canvas do` in a TGraphicControl); '' when it is none, or the project declares the name nearer. }
+    function LibraryAncestorValueText(const ASite: TReference): string;
     /// <summary>2.10 R1: True when ATargetId is a unit-level name and LibraryAncestorMember answers ARef.</summary>
     /// <param name="ARef">The bare read or write.</param>
     /// <param name="ATargetId">What the unit scope answered; 0 is never hidden.</param>
@@ -6305,6 +6308,8 @@ const
   NESTED_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skEnum, skTypeAlias]; // a type nested in a class
   // Method-shaped children we accept as a call target on a resolved type.
   METHOD_KINDS: TSymbolKindSet = [skMethod, skProcedure, skFunction, skConstructor, skDestructor];
+  { 2.11: what owns the variables of code outside a routine: a unit's sections and, for its main block, a program. }
+  SECTION_KINDS: TSymbolKindSet = [skInitialization, skFinalization, skProgram];
   // The `overload` token inside a space-padded symbols.directives value.
   DIRECTIVE_OVERLOAD_TOKEN = ' overload ';
   // The `override` token: an override hides nothing but its overridden twin.
@@ -12028,6 +12033,7 @@ begin
                 Probe.StartCol := E.Col;
                 Probe.NameText := E.Head;
                 Txt:= LibraryFunctionResultText(Probe, E.Head);
+                if Txt = '' then Txt:= LibraryAncestorValueText(Probe);
                 if not WithLibraryTypeText(Txt) then Txt:= '';
               end;
             end;
@@ -16228,6 +16234,7 @@ begin
       the first non-routine parent, which is the owning type when there is one
       (EnclosingClassChainDeclares' outermost-routine rule). }
     Depth:= 0;
+    if S.Kind in SECTION_KINDS then Result.Chain:= [S.Id]; { 2.11: the one level of a section or main block }
     while (S.Id > 0) and (S.Kind in METHOD_KINDS) and (Depth < MAX_LEXICAL_DEPTH) do
     begin
       Inc(Depth);
@@ -19296,6 +19303,7 @@ begin
       for Id in Scope.Chain do
       begin
         if Id = Parent then Break;
+        if SymbolById(Id).Kind = skProgram then Continue; { its text holds the locals of every routine of the program }
         { 1.67 EXT-CATCH UBA-1: the text of a level ScopeWriteTarget looked past declares the
           name in the very declaration the read sits in -- the listed inline var, not yet in scope. }
         if LocalDeclNamesOf(Id, ARef.FileId).Contains('|' + Lc + '|') and not TArray.Contains<Int64>(Pending, Id) then
@@ -21100,6 +21108,17 @@ begin
   AKind      := Known.Kind;
   ASignatures:= Known.Signatures;
   Result     := Known.QName;
+end;
+
+function TCallResolver.LibraryAncestorValueText(const ASite: TReference): string;
+var
+  Kind: TSymbolKind;
+  Sigs: TArray<string>;
+begin
+  Result:= '';
+  if (LibraryAncestorMember(ASite, Kind, Sigs) = '') or ProjectDeclaresBare(ASite, ASite.NameText) then Exit;
+  Result:= FOracle.MemberResultText(LibraryScopeType(ASite.EnclosingSymbolId), ASite.NameText, FileUsesUnits(ASite.FileId), FileUsesUnits(ASite.FileId), False);
+  if Result.Contains('<') then Result:= ''; { its arguments would be lost as a leaf name }
 end;
 
 function TCallResolver.LibraryAncestorHasRoutine(const ACallRef: TReference): Boolean;

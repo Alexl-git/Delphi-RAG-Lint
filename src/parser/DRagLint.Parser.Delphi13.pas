@@ -2010,6 +2010,8 @@ end; // procedure
 
 // v0.40.4: walk a unit's interface or implementation section, looking for a
 // declUses child and emitting its entries under the appropriate section.
+procedure WalkSectionBody(const ANode: TTSNode; const AState: TWalkState; AOwnerIdx, AParentIdx: Integer; const AParentQName: string); forward;
+
 procedure WalkSection(const ASectionNode: TTSNode; const AState: TWalkState; ASection: TUnitUseSection);
 var
   i    : Integer;
@@ -2075,19 +2077,19 @@ begin
     Child:= ANode.NamedChild(i);
     if Child.NodeType      = 'interface' then AState.CurrentSection:= 'interface'
     else if Child.NodeType = 'implementation' then AState.CurrentSection:= 'implementation';
-    Walk(Child, AState, UnitIdx, UnitName);
+    { v0.41: the initialization / finalization sections are named unit-child markers (they carry no identifier of their
+      own), placed in the implementation section conceptually -- they run after it. 2.11: emitted before their body is
+      walked, because they own its variables. }
+    var IsInit: Boolean:= Child.NodeType = 'initialization';
+    if IsInit or (Child.NodeType = 'finalization') then
+    begin
+      AState.CurrentSection:= 'implementation';
+      WalkSectionBody(Child, AState, AState.Emit(if IsInit then skInitialization else skFinalization, Child.NodeType,
+        UnitName + '.' + Child.NodeType, UnitIdx, Child), UnitIdx, UnitName);
+    end
+    else Walk(Child, AState, UnitIdx, UnitName);
   end;
 
-  { v0.41: emit initialization / finalization sections as named unit-child
-    markers (they carry no identifier of their own).  Placed in the
-    implementation section conceptually -- they run after it. }
-  AState.CurrentSection:= 'implementation';
-  for i:= 0 to ANode.NamedChildCount - 1 do
-  begin
-    Child:= ANode.NamedChild(i);
-    if Child.NodeType      = 'initialization' then AState.Emit(skInitialization, 'initialization', UnitName + '.initialization', UnitIdx, Child)
-    else if Child.NodeType = 'finalization' then AState.Emit(skFinalization, 'finalization', UnitName + '.finalization', UnitIdx, Child);
-  end;
   AState.CurrentSection:= '';
 end; // procedure
 
@@ -4017,7 +4019,7 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       routine, like its locals above, so `O.Field` inside the lambda has a typed receiver and a rename
       of pA reaches it. Guard: DLTester DLT.T4bs5.ExtpRefs A1/A2. }
     if ANode.NodeType = 'lambda' then EmitRoutineParams(ANode, AState, ARoutineIdx, ARoutineQualifiedName);
-    if ANode.NodeType = 'constInline' then
+    if (ANode.NodeType = 'constInline') and (AState.Symbols[ARoutineIdx].Kind <> skProgram) then
       EmitInlineConst(ANode); // no Exit: its value can hold an anonymous method with declarations of its own
     if IsInlineDecl(ANode.NodeType) or (ANode.NodeType = 'declVar') then
     begin
@@ -4044,9 +4046,33 @@ begin
     for j:= 0 to Section.NamedChildCount - 1 do
       if Section.NamedChild(j).NodeType = 'declVar' then EmitDeclVar(Section.NamedChild(j), True);
   end;
+  if ADefProcNode.NodeType <> 'defProc' then
+  begin
+    WalkBodyForInlineDecls(ADefProcNode, 0); // 2.11: a section or a main block (WalkSectionBody) is its own body
+    Exit;
+  end;
   var Body:= ADefProcNode.ChildByField('body');
   if not Body.IsNull then WalkBodyForInlineDecls(Body, 0);
 end; // procedure
+
+{ 2.11: walks an initialization or finalization section or a program's main block. Its inline variables, handler variables
+  and the parameters and locals of its anonymous methods become symbols of AOwnerIdx (the section, the program), as a
+  routine's do; before, they had none, so nothing called on them was resolved. A program's inline constant stays without
+  one: it would be read as a constant of the whole program. The storage gives the references of a main block the program
+  as scope (ScopeMainBlock); their enclosing_symbol_id stays empty. }
+procedure WalkSectionBody(const ANode: TTSNode; const AState: TWalkState; AOwnerIdx, AParentIdx: Integer; const AParentQName: string);
+begin
+  EmitRoutineLocals(ANode, AState, AOwnerIdx, AState.Symbols[AOwnerIdx].QualifiedName);
+  var SavedRoutineIdx: Integer:= AState.CurrentRoutineIdx;
+  AState.CurrentRoutineIdx:= AOwnerIdx;
+  Inc(AState.RoutineDepth);
+  try
+    Walk(ANode, AState, AParentIdx, AParentQName);
+  finally
+    Dec(AState.RoutineDepth);
+    AState.CurrentRoutineIdx:= SavedRoutineIdx;
+  end;
+end;
 
 function IsResolveVerb(const AName: string): Boolean;
 begin
@@ -4928,7 +4954,10 @@ begin
         `requires` names packages, not units, and stays out. }
       else if (NodeType = 'package') and (SectChild.NodeType = 'declContains') then WalkUsesClause(SectChild, AState, uusPackage);
     end;
-    for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, ProgQName);
+    for i:= 0 to ANode.NamedChildCount - 1 do
+      if (ANode.NamedChild(i).NodeType = 'block') and (AParentSymbolIdx >= 0) then
+        WalkSectionBody(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentSymbolIdx, ProgQName)
+      else Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, ProgQName);
     Exit;
   end; // if
 
