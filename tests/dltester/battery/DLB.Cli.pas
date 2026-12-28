@@ -32,6 +32,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  System.Math,
   DLB.Battery,
   DLB.Build,
   DLB.Engine,
@@ -133,6 +134,7 @@ begin
     else if A.Name = '--no-build' then pOpt.NoBuild:= True
     else if A.Name = '--timeout-min' then pOpt.TimeoutMin:= A.IntValue
     else if A.Name = '--shard-jobs' then pOpt.ShardJobs:= A.IntValue
+    else if A.Name = '--workers' then pOpt.Workers:= Max(1, A.IntValue)
     else if A.Name = '--categories' then pOpt.Categories:= SplitPatterns([A.Value])
     else if A.Name = '--exclude-categories' then pOpt.ExcludeCategories:= SplitPatterns([A.Value])
     else if A.Name = '--own-station' then pOpt.OwnStation:= SplitPatterns([A.Value])
@@ -295,10 +297,10 @@ begin
     'usage: DLBattery.exe [battery options]     run the battery: the run_*.ps1 runners and every DLTester shard',
     '         [--tier release|weekly|all] [--include a,b] [--exclude c] [--skip-verified <file>] [--list] [--jobs N] [--timeout-sec N]',
     '         [--heartbeat-min M] [--log-dir <dir>] [--skip-prepare] [--allow-missing-prereqs] [--strict-inputs] [--old-exe <exe>] [--pwsh <exe>]',
-    '         [--tester DLTester1] [--no-build] [--shard-jobs N] [--shard-timeout-min M] [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none]',
+    '         [--tester DLTester1] [--no-build] [--shard-jobs N] [--workers N] [--shard-timeout-min M] [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none]',
     '       DLBattery.exe run       run DLTester only: all shards, or one process with --include / --run',
     '         [--include a,b] [--run <unit.class.test>] [--exe <drag-lint.exe>] [--engine-mode exe|inproc] [--no-build] [--plan-only] [--quiet]',
-    '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--timeout-min M] [--tester DLTester1]',
+    '         [--categories a,b] [--exclude-categories a,b] [--own-station a,b|all|none] [--shard-jobs N] [--workers N] [--timeout-min M] [--tester DLTester1]',
     '         [--update-checks]  write tests\dltester\checks\<category>.txt, the names whose loss makes a run red',
     '         [--checks-dir DIR]  the lists are in DIR   [--plan-file FILE]  which category runs in parts or alone (battery\shard-plan.tsv)',
     '       DLBattery.exe build     build DLTester and stage it as an engine home',

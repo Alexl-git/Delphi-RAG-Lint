@@ -2,6 +2,7 @@
 # a category without a row runs whole, in the middle of the queue.
 # Columns (TAB): category <TAB> parts <TAB> seconds of the whole category on a full machine (the long ones start first)
 #  parts  a number = that many processes, a fixture stays whole; "3 test" = its tests are dealt one by one; "alone" = nothing else of the run beside it
+#         With a plain number a fixture that carries [DealTests] (DLT.Parts) is still dealt test by test: for one long fixture beside others whose work is the set-up.
 v300writers	5 test	836
 t4fs13	5	796
 t4e7	5	680
@@ -10,12 +11,12 @@ lint	4 test	627
 t4e6	4	625
 t4e2	4	621
 v270claims27b	4	612
-fix	4	590
+fix	8	590
 t3s5	4	590
 t4e10	4	566
 t4e3	4	542
 t170ai	3	359
-t2i1	2	325
+t2i1	3	325
 T4fs16	2	316
 t4fs8	2	314
 t170ag	2	311
@@ -28,12 +29,12 @@ t5cs2	2	253
 t3s8	2	246
 t4fs3	2	245
 v290pszero29	alone	242
-dlbattery	1	234
+dlbattery	2	234
 t4fs12	2	297
-t4fs11	2	291
-t4e9	1	228
+t4fs11	3	291
+t4e9	2	228
 t3s4	2	372
-t4e8	1	206
+t4e8	2	206
 v280company28	1	202
 v280d5fix28	1	200
 v280prec28b	1	196
@@ -46,9 +47,9 @@ t3s7	1	178
 t4fs9	1	178
 hyg	1	176
 t5bs1	1	175
-callresolve	1	173
+callresolve	2	173
 v290ormgen29	1	171
-t3s6	1	171
+t3s6	2	171
 v170bb	1	165
 ps2507	1	162
 v280idedpi28	1	162
@@ -58,7 +59,7 @@ v290lintspeed29b	1	156
 pipemod	1	154
 v171reparsea	1	153
 t170a	1	148
-t5as5	1	146
+t5as5	2	146
 v210teamexport	1	143
 t4cs3	1	141
 t4fs14	1	139
@@ -69,8 +70,8 @@ ps2511c	1	132
 v169store	1	131
 t3s5b	1	129
 t4as5	1	128
-t2h1	1	127
-t4fs1	1	124
+t2h1	2	127
+t4fs1	2	124
 v290fev29d	1	123
 v290byname29	1	122
 v270console27	1	122

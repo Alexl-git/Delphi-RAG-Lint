@@ -55,7 +55,8 @@ uses
   DLT.Compiler,
   DLT.Paths,
   DLT.Process,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.Workers;
 
 const
   DCC64 = STUDIO_DCC64;
@@ -121,37 +122,16 @@ begin
   var Builds: TArray<TTPBuild>;
   SetLength(Builds, Length(pProjects));
   var Units: string:= UnitPath;
-  var Next: Integer:= -1;
-  var Threads: TArray<TThread>:= nil;
-  var Work: TProc:= procedure
+  TDLWorkers.Run(Length(pProjects), WORKERS,
+    procedure(pIndex: Integer)
     begin
-      var I: Integer:= TInterlocked.Increment(Next);
-      while I <= High(pProjects) do
-      begin
-        try
-          Builds[I]:= Compile(TDLPaths.Repo(pProjects[I].Replace('/', '\')), Units, TPath.Combine(pWork, IntToStr(I)));
-        except
-          on E: Exception do Builds[I].Error:= E.ClassName + ': ' + E.Message;  // Ok stays False: reported, not lost with the thread
-        end;
-        Builds[I].Project:= pProjects[I];
-        I:= TInterlocked.Increment(Next);
+      try
+        Builds[pIndex]:= Compile(TDLPaths.Repo(pProjects[pIndex].Replace('/', '\')), Units, TPath.Combine(pWork, IntToStr(pIndex)));
+      except
+        on E: Exception do Builds[pIndex].Error:= E.ClassName + ': ' + E.Message;  // Ok stays False: reported, not lost with the thread
       end;
-    end;
-  try
-    for var N: Integer:= 1 to WORKERS do
-    begin
-      var T: TThread:= TThread.CreateAnonymousThread(Work);
-      T.FreeOnTerminate:= False;
-      Threads:= Threads + [T];
-      T.Start;
-    end;
-  finally
-    for var T: TThread in Threads do
-    begin
-      T.WaitFor;
-      T.Free;
-    end;
-  end;
+      Builds[pIndex].Project:= pProjects[pIndex];
+    end);
   Result:= Builds;
 end;
 

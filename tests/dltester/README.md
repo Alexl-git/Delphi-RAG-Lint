@@ -129,6 +129,12 @@ A test that asserts "finding X is absent" passes as well when the rule is off or
   `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
 
+## Jobs inside a test
+
+A test that starts engines or compilers side by side uses `TDLWorkers.Run` (`common\DLT.Workers.pas`), not a thread pool: it multiplies with the shards beside it.
+The limit for one tester is `DLTESTER_WORKERS`. `DLBattery.exe` sets it: `--workers N`, else the value it was started with, else the processors divided by
+`--shard-jobs`; with `--shard-jobs 1`, and for a tester started by hand, it is 4.
+
 ## Time limits
 
 A fixed limit that is missed on a full machine says nothing about the product. Two helpers in `common\DLT.UnderLoad.pas`; do not raise a limit instead:

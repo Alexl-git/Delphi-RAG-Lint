@@ -16,11 +16,13 @@ unit DLT.Fix.V167Rcf2;
 interface
 
 uses
-  DUnitX.TestFramework;
+  DUnitX.TestFramework,
+  DLT.Parts;
 
 type
   /// <summary>run_v167_RCF2.ps1 twin: one rule case and one fixer case per rule id.</summary>
   [TestFixture]
+  [DealTests]
   [Category('fix')]
   TDLFixV167Rcf2Test = class
   public
