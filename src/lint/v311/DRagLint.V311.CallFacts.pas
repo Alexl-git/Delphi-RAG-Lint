@@ -140,19 +140,29 @@ begin
       if AUnit.Name(LPart) = AName then Exit(True);
 end;
 
+// The node in ARoutine that declares AName; a null node when there is none.
+function DeclarationIn(const AUnit: TV210Unit; const ARoutine: TTSNode; const AName: string): TTSNode;
+begin
+  for var LKind: string in DECLARATIONS do
+    for var LDecl: TTSNode in NodesOf(ARoutine, LKind) do
+      for var LPart: TTSNode in V210Children(LDecl) do
+        if (LPart.NodeType = V210_IDENT) and SameText(AUnit.Text(LPart), AName) then Exit(LDecl);
+  Result:= Default(TTSNode);
+end;
+
 function DeclaredType(const AUnit: TV210Unit; const AName: string; const AAt: TTSNode): string;
 begin
-  Result:= '';
   var LUp: TTSNode:= AAt.Parent;
   while not LUp.IsNull do
   begin
     if LUp.NodeType = V210_ROUTINE then
-      for var LKind: string in DECLARATIONS do
-        for var LDecl: TTSNode in NodesOf(LUp, LKind) do
-          for var LPart: TTSNode in V210Children(LDecl) do
-            if (LPart.NodeType = V210_IDENT) and SameText(AUnit.Text(LPart), AName) then Exit(AUnit.Low(LDecl.ChildByField(F_TYPE)).Replace(' ', ''));
+    begin
+      var LDecl: TTSNode:= DeclarationIn(AUnit, LUp, AName);
+      if not LDecl.IsNull then Exit(AUnit.Low(LDecl.ChildByField(F_TYPE)).Replace(' ', ''));
+    end;
     LUp:= LUp.Parent;
   end;
+  Result:= '';
 end;
 
 function WithoutCast(const AUnit: TV210Unit; const ANode: TTSNode): TTSNode;

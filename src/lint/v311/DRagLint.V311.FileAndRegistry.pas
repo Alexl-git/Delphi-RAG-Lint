@@ -39,7 +39,7 @@ uses
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.QueryShapes
-  , DRagLint.V311.CallFacts
+  , DRagLint.V311.CallFacts  // dl:unit DRagLint.V311.CallFacts accepted -- the node name belongs to the helper that reads such nodes
   ;
 
 const
@@ -61,7 +61,6 @@ const
   M_OPEN = 'openkey';
   ROOT_ITSELF: array[0..1] of string = ('''''', '''\''');
   VALUE_FALSE = 'false';
-  VALUE_TRUE = 'true';
   FREE_CALL = 'freeandnil';
   ROOTS: array[0..1] of string = ('hkey_local_machine', 'hkey_classes_root');
   WRITING: array[0..8] of string = ('write', 'delete', 'create', 'rename', 'move', 'load', 'restore', 'replace', 'unload');

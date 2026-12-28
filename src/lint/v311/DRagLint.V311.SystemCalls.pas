@@ -7,10 +7,8 @@ interface
 
 uses
   System.Generics.Collections
-  , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.V151.Api
-  , DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
   ;
 
 type
@@ -30,9 +28,10 @@ type
 implementation
 
 uses
-  DRagLint.V311.FileAndRegistry
-  , DRagLint.V311.ProcessHandles
-  , DRagLint.V311.ResultTests
+  DRagLint.V210.Ast  // dl:unit DRagLint.V210.Ast accepted -- the unit holds the names of the syntax nodes every tree rule reads
+  , DRagLint.V311.FileAndRegistry  // dl:unit DRagLint.V311.FileAndRegistry accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V311.ProcessHandles  // dl:unit DRagLint.V311.ProcessHandles accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V311.ResultTests  // dl:unit DRagLint.V311.ResultTests accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 class procedure TV311SystemCallRules.Catalog(const ADecls: TList<TV151RuleDecl>);
