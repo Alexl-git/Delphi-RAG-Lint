@@ -4261,6 +4261,8 @@ var
       var OneOfThem: string:= '(?<![\w.])(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|' + TRegEx.Escape(Trim(NodeStr(R))) + ')(?![\w.])';
       if TRegEx.IsMatch(NodeStr(AProc.ChildByField('body')), OneOfThem + '\s*[-+*/]|[-+*/]\s*' + OneOfThem, [roIgnoreCase]) then Exit(False);
       var OfL: string:= MemberName(L, L.NodeType = 'identifier');
+      { FieldByName('A').AsFloat = FieldByName('B').AsFloat: the name says how the value is read, not which value it is }
+      if TRegEx.IsMatch(OfL, '^As(?:Float|Double|Single|Extended|Currency|DateTime|BCD|FMTBCD)$', [roIgnoreCase]) then Exit(False);
       if TRegEx.IsMatch(OfL, '^(?:[XYZ]|Center|Radius|Left|Top|Right|Bottom|Width|Height)$|Total|Sum|Average|Mean|Area|Length|Distance|Angle', [roIgnoreCase])
         and not (StartsText('Value.', Trim(NodeStr(L))) or StartsText('Value.', Trim(NodeStr(R)))) then Exit(False);
       Result:= (OfL <> '') and SameText(OfL, MemberName(R, R.NodeType = 'identifier')) and ((L.NodeType = 'exprDot') or (R.NodeType = 'exprDot'));
