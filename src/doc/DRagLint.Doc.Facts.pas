@@ -1210,7 +1210,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
 implementation
 
 uses
-  DRagLint.Core.FileTime, // SourceStampOf
+  DRagLint.Core.FileTime, // KeptSourceStampOf
   DRagLint.Doc.GitSince, // uses-movable: only the implementation reads it (SLZ-S07 owed, INT-W2b)
   DRagLint.Hover.Returns,
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol -- handler spans meet refs' CHARACTER columns
@@ -3440,7 +3440,7 @@ begin
   Result:= nil;
   if AFilePath = '' then Exit;
   GSrcFilesRead.Add(AFilePath); { asked for = depended on, whether or not the read succeeds }
-  Stamp:= SourceStampOf(AFilePath); { 2.11: one question to the system for each call; the date alone took three }
+  Stamp:= KeptSourceStampOf(AFilePath); { 2.12: one question to the system for each file of a run }
   if not Stamp.Valid then Exit; { missing/unreadable -- same tolerant contract as the reads it replaces }
   Slot:= -1;
   for var I: Integer:= 0 to High(GSrcCache) do
@@ -3571,7 +3571,7 @@ function UnitIsShared(const AFilePath: string): Boolean;
 begin
   Result:= False;
   if AFilePath = '' then Exit;
-  var Stamp: TSourceStamp:= SourceStampOf(AFilePath);
+  var Stamp: TSourceStamp:= KeptSourceStampOf(AFilePath);
   if not Stamp.Valid then Exit; { missing/unreadable -- unmarked, which is the no-change answer }
   if (GShrCachePath = AFilePath) and (GShrCacheStamp.Written = Stamp.Written) and (GShrCacheStamp.Size = Stamp.Size) then Exit(GShrCacheValue);
   GShrCacheValue:= TSharedUnit.IsShared(AFilePath);

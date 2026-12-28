@@ -215,6 +215,21 @@ type
 /// stat can equal, so the memo can only miss, never answer for other bytes.</remarks>
 function SourceStampOf(const APath: string): TSourceStamp;
 
+/// <summary>SourceStampOf, asked once per file between BeginStampMemo and EndStampMemo of the calling thread; outside of them the
+/// same as SourceStampOf.</summary>
+/// <param name="APath">Full path of the file.</param>
+/// <returns>The stamp of the first question of the run. A file that is changed during the run is seen as it was then.</returns>
+/// <remarks>For readers that keep what they read, as doc-drift. Not for SourceSha256: that one needs a stamp taken directly before the
+/// read.</remarks>
+function KeptSourceStampOf(const APath: string): TSourceStamp;
+
+/// <summary>Begins the memo of KeptSourceStampOf for the calling thread; an open one is forgotten.</summary>
+procedure BeginStampMemo;
+
+/// <summary>Ends the memo of the calling thread.</summary>
+/// <returns>How many questions the memo answered without the system; 0 without a memo.</returns>
+function EndStampMemo: Int64;
+
 /// <summary>2.3 SHA2X23: the SHA-256 hex of a source file's ANSI text, hashed once per (path, stamp) and shared.</summary>
 /// <param name="APath">Full path (case-insensitive key).</param>
 /// <param name="AStamp">SourceStampOf(APath), taken before AText was read.</param>
@@ -476,6 +491,55 @@ begin
     Result.Written:= (UInt64(Attr.ftLastWriteTime.dwHighDateTime) shl DWORD_BITS) or Attr.ftLastWriteTime.dwLowDateTime;
     Result.Size   := (Int64(Attr.nFileSizeHigh) shl DWORD_BITS) or Attr.nFileSizeLow;
   end;
+end;
+
+type
+  TStampMemo = class
+  public
+    Stamps: TDictionary<string, TSourceStamp>;
+    Reused: Int64;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+threadvar
+  GStampMemo: TStampMemo; { nil outside a run }
+
+constructor TStampMemo.Create;
+begin
+  inherited Create;
+  Stamps:= TDictionary<string, TSourceStamp>.Create;
+end;
+
+destructor TStampMemo.Destroy;
+begin
+  Stamps.Free;
+  inherited Destroy;
+end;
+
+function KeptSourceStampOf(const APath: string): TSourceStamp;
+begin
+  if GStampMemo = nil then Exit(SourceStampOf(APath));
+  if GStampMemo.Stamps.TryGetValue(APath, Result) then
+  begin
+    Inc(GStampMemo.Reused);
+    Exit;
+  end;
+  Result:= SourceStampOf(APath);
+  GStampMemo.Stamps.Add(APath, Result);
+end;
+
+procedure BeginStampMemo;
+begin
+  EndStampMemo;
+  GStampMemo:= TStampMemo.Create;
+end;
+
+function EndStampMemo: Int64;
+begin
+  if GStampMemo = nil then Exit(0);
+  Result:= GStampMemo.Reused;
+  FreeAndNil(GStampMemo);
 end;
 
 function SourceSha256(const APath: string; const AStamp: TSourceStamp; const AText: string): string;

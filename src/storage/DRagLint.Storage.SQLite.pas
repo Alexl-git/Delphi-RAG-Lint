@@ -1625,6 +1625,8 @@ type
       /// <param name="APath">As IncludeOriginsChanged.</param>
       /// <returns>False also when the kept statement cannot be made (an index of an older schema): ask the queries.</returns>
       function NoIncludeRecorded(const APath: string): Boolean;
+      { 2.12: the table is there and holds no row now; asked again each time, because an index run fills it. False also when it could not be asked. }
+      function HasNoRow(const ATable: string): Boolean;
       /// <summary>1.70 LIBSPEED: finalizes the statements of RawSymbolRows / GetFilePath. Runs on every close of
       /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
       /// <param name="Sender">The connection; unused.</param>
@@ -17763,12 +17765,12 @@ begin
   Result:= nil;
   if not HasMemberAccesses then Exit;
   List:= TList<TAccessorEchoUse>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
     { Same joins as FindResolvedCallers' member arm, so encl_qname / file_path
       -- and hence Doc.Facts' Display|Location fold key -- agree with it. }
-    Q.SQL.Text:=
+    Q:= CachedQuery(
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ' +
       'ma.mode, ma.member_symbol_id, m.name AS member_name ' +
       'FROM member_accesses ma ' +
@@ -17777,7 +17779,7 @@ begin
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
       'WHERE ma.accessor_symbol_id = :x AND ma.accessor_kind = ''method'' ' +
-      'ORDER BY m.name, encl_qname';
+      'ORDER BY m.name, encl_qname', Owned);
     Q.ParamByName('x').AsLargeInt:= AAccessorSymbolId;
     Q.Open;
     var FMember: TField:= Q.FieldByName('member_symbol_id'   );
@@ -17806,7 +17808,7 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end;
 end;
@@ -19774,12 +19776,13 @@ var
   List: TList<TDiBindingRow>;
   B   : TDiBindingRow       ;
 begin
+  if HasNoRow('di_bindings') then Exit(nil);
   List:= TList<TDiBindingRow>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
-                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col';
+    Q:= CachedQuery('SELECT * FROM di_bindings WHERE impl_name = :impl COLLATE NOCASE ' +
+                 'ORDER BY ' + SQL_BY_FILE_PATH + ', start_line, start_col', Owned);
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
     var LIdField := Q.FieldByName('id'            );
@@ -19808,7 +19811,7 @@ begin
     end;
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end; // try
 end; // function
@@ -19831,6 +19834,7 @@ var
   Cols : TList<string>         ;
   RelId: Int64                 ;
 begin
+  if HasNoRow('orm_links') then Exit(nil);
   List:= TList<TOrmDatasetLink>.Create;
   Q   := TFDQuery.Create(nil);
   QC  := TFDQuery.Create(nil);
@@ -20871,6 +20875,14 @@ begin
   Result:= not St.HasRow(Asked) and Asked;
 end;
 
+function TSQLiteSymbolStore.HasNoRow(const ATable: string): Boolean;
+begin
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, 'SELECT 1 FROM ' + ATable + ' LIMIT 1');
+  if St = nil then Exit(False);
+  var Asked: Boolean;
+  Result:= not St.HasRow(Asked) and Asked;
+end;
+
 procedure TSQLiteSymbolStore.DropRawStatements(Sender: TObject);
 begin
   FreeAndNil(FRawStmts);
@@ -21653,9 +21665,9 @@ var
   R   : TReference       ;
 begin
   List:= TList<TReference>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
+  var Owned: Boolean:= False;
   try
-    Q.Connection:= FConn;
     // Match any reference kind (call, event-binding, type_use, ...). "callers"
     // is a slight misnomer - the semantic is "every site that references
     // this name" - but it's what users mean when they say find-callers.
@@ -21682,7 +21694,7 @@ begin
     { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
     var EdgeByCol: string:= (if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '') +
       (if HasCallEdgeKind then ', ce.edge_kind AS edge_is' else ''); { 2.6 ADDREDGE26: 'address' or NULL }
-    Q.SQL.Text:=
+    var Sql: string:=
       if HasMemberAccesses then
         'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
@@ -21692,6 +21704,7 @@ begin
         'SELECT refs.*, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' + DlOnlyEdgeFilter('ce') +
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id';
+    Q:= CachedQuery(Sql, Owned);
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
     var LIdField := Q.FieldByName('id');
@@ -21779,7 +21792,7 @@ begin
     end; // while
     Result:= List.ToArray;
   finally
-    Q.Free;
+    if Owned then Q.Free else if Q <> nil then Q.Close; { kept, see CachedQuery }
     List.Free;
   end; // try
 end; // function
@@ -22214,6 +22227,17 @@ begin
   Result:= Default(TSymbolFacts);
   Result.SymbolId:= ASymbolId;
   Result.EffectFree:= -1; { an ABSENT row is "not computed" too, never 0 = "not proven" }
+  { 2.12: asked for every routine doc-drift reads; the query below is for a connection without a SQLite handle }
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts, 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts WHERE symbol_id = ?1');
+  if (St <> nil) and St.BindIntAt(1, ASymbolId) then
+  begin
+    var Rows: TList<TSymbolFacts>:= TList<TSymbolFacts>.Create;
+    try
+      if St.FactRows(Rows) then Exit(if Rows.Count = 0 then Result else Rows[0]);
+    finally
+      Rows.Free;
+    end;
+  end;
   if FQGetSymbolFacts.Active then FQGetSymbolFacts.Close;
   FQGetSymbolFacts.ParamByName('sid').AsLargeInt:= ASymbolId;
   FQGetSymbolFacts.Open;

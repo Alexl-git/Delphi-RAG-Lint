@@ -301,6 +301,7 @@ implementation
 uses
   System.SysUtils,
   DRagLint.Core.Encoding, { TSourceFile }
+  DRagLint.Core.FileTime, { KeptSourceStampOf }
   System.Math,
   System.IOUtils, System.Generics.Collections,
   DRagLint.Doc.Facts, DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
@@ -1085,7 +1086,7 @@ var
   GExistingDocLock   : TObject = nil;
   GExistingDocStore  : Pointer = nil;
   GExistingDocPath   : string;
-  GExistingDocStamp  : TDateTime;
+  GExistingDocStamp  : TSourceStamp;
   GExistingDocSrc    : string;
   GExistingDocSyms   : TArray<TSymbol>;
   GExistingDocStarts : TArray<Integer>;
@@ -1118,7 +1119,7 @@ end;
 
 { Fills the one-file memo for (AStore, APath, AStamp) unless it already holds
   it. Caller holds GExistingDocLock. }
-procedure LoadExistingDocFile(const AStore: ISymbolStore; const APath: string; AStamp: TDateTime);
+procedure LoadExistingDocFile(const AStore: ISymbolStore; const APath: string; const AStamp: TSourceStamp);
 var
   Src  : string;
   Syms : TArray<TSymbol>;
@@ -1126,7 +1127,7 @@ var
 begin
   Inc(GExistingDocCalls);
   if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
-     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;
+     SameText(GExistingDocPath, APath) and (GExistingDocStamp.Written = AStamp.Written) and (GExistingDocStamp.Size = AStamp.Size) then Exit;
   Inc(GExistingDocReads);
   Src:= TSourceFile.ReadAllText(APath);
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
@@ -1159,12 +1160,14 @@ begin
   AHasDoc:= False;
 
   Path:= AStore.GetFilePath(ASym.FileId);
-  if (Path = '') or not TFile.Exists(Path) then Exit;
+  if Path = '' then Exit;
+  var Stamp: TSourceStamp:= KeptSourceStampOf(Path);
+  if not Stamp.Valid then Exit;
   AFound:= True;
 
   TMonitor.Enter(GExistingDocLock);
   try
-    LoadExistingDocFile(AStore, Path, TFile.GetLastWriteTime(Path));
+    LoadExistingDocFile(AStore, Path, Stamp);
 
     // N-17: a block above a line holding two declarations belongs to neither --
     // BuildForSymbol skips them, so the checker must not grade it either (else
