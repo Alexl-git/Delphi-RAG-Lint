@@ -164,9 +164,9 @@ end;
 function WritingSteps(const pText: string): TArray<string>;
 begin
   Result:= nil;
-  var TaskRx:= TRegEx.Create('<(Exec|Copy|Move|Delete|RemoveDir|Touch|WriteLinesToFile|MSBuild)\b', [roIgnoreCase]);
-  var NameRx:= TRegEx.Create('\bName\s*=\s*["'']([^"'']*)', [roIgnoreCase]);
-  var HookRx:= TRegEx.Create('\b(Before|After)Targets\s*=', [roIgnoreCase]);
+  var TaskRx:= TNameRegEx.Create('<(Exec|Copy|Move|Delete|RemoveDir|Touch|WriteLinesToFile|MSBuild)\b', [roIgnoreCase]);
+  var NameRx:= TNameRegEx.Create('\bName\s*=\s*["'']([^"'']*)', [roIgnoreCase]);
+  var HookRx:= TNameRegEx.Create('\b(Before|After)Targets\s*=', [roIgnoreCase]);
   var Text:= TRegEx.Replace(pText, '<!--.*?-->', '', [roSingleLine]);
   for var Step in TRegEx.Matches(Text, '<Target\b([^>]*[^>/])>(.*?)</Target>', [roSingleLine, roIgnoreCase]) do
   begin

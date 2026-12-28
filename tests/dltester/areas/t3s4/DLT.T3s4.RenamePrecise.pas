@@ -55,7 +55,7 @@ end;
 function LocalRename(var pRun: TRnRun; const pLab: TRnLab; pLine: Integer; const pTo: string; const pExtra: array of string; pUngated: Boolean): TDLProcResult;
 begin
   var A: TArray<string>:= ['rename', '--kind', 'param', '--in', UseOf(pLab), '--line', IntToStr(pLine), '--col', '3', '--to', pTo, '--project', pLab.Dproj,
-    '--build-timeout', '600', '--apply', '--no-backup'];
+    '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup'];
   for var S: string in pExtra do
     A:= A + [S];
   Result:= (if pUngated then TT3s4.EngUngated(pRun.Fx, A) else TT3s4.Eng(pRun.Fx, A));

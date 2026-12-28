@@ -378,7 +378,7 @@ begin
   if pMinEdits > 0 then
     pRun.Rec.Add(pName + ' plan: at least ' + IntToStr(pMinEdits) + ' edits', Length(Pl.EditFiles) >= pMinEdits, 'edits=' + IntToStr(Length(Pl.EditFiles)));
   EngUngated(pRun.Fx, ['rename', '--kind', 'symbol', '--name', pQ, '--to', pTo, '--db', Result.Db, '--library-db', pRun.Lib,
-    '--project', Result.Dproj, '--build-timeout', '600', '--apply', '--no-backup']);
+    '--project', Result.Dproj, '--build-timeout', '600', '--build-in-project', '--apply', '--no-backup']);
 end;
 
 class function TT3s4.BuildLab(const pRoot, pProject: string; out pDetail: string): Boolean;
