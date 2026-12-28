@@ -3224,6 +3224,9 @@ begin
       '--apply', '--undo', '--json', '--preview-json', '--html', '--output'];
   if pName = 'format' then
     Result := ['--yadf-path', '--dry-run', '--diff'];
+  if pName = 'format-method' then
+    Result := ['--in', '--line', '--qname', '--range', '--file-name', '--ini',
+      '--no-ini', '--formatter', '--apply', '--json'];
   if pName = 'forms-csv' then
     Result := ['--project', '--db', '--output', '--root', '--unproved'];
   if pName = 'gain' then
@@ -3481,6 +3484,8 @@ begin
     Result := ['--project', '--db', '--sites', '--sites-file', '--max-sites', '--budget-s',
       '--timeout-ms', '--in-flight', '--facts', '--rebuild', '--delphi-lsp-config', '--delphi-lsp',
       '--delphi-lsp-bits', '--trace', '--dry-run', '--json'];
+  if pName = 'undo-change' then
+    Result := ['--in', '--json'];
   if pName = 'unwith' then
     Result := ['--preview-json', '--db', '--in', '--line', '--plan', '--apply',
       '--project', '--platform', '--rsvars', '--build-timeout', '--library-db', '--exclude-under',
