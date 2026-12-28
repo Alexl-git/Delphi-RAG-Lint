@@ -16,7 +16,7 @@ unit DRagLint.Index.CallResolver;
 interface
 
 uses
-  DRagLint.Index.OverloadChoice, // TValueFact
+  DRagLint.Index.OverloadChoice, // dl:ok uses-global-census -- the four limits are part of the contract of the choice; TValueFact comes from it too
   System.SysUtils,
   System.Classes,
   System.IOUtils,

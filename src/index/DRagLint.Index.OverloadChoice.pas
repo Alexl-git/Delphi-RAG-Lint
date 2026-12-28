@@ -137,8 +137,6 @@ const
   FLOAT_KINDS   = [vkSingle, vkDouble, vkExtended, vkCurrency, vkDateTime];
   { a conversion operator or a type nothing is known of can take anything }
   OPEN_KINDS    = [vkUnknown];
-  CLASS_KINDS   = [vkRoot, vkClass];
-  FACE_KINDS    = [vkRootInterface, vkInterface];
   ROUTINE_TYPES = [vkProcedure, vkMethodPointer, vkReference];
   ARRAY_KINDS   = [vkDynArray, vkOpenArray, vkOpenConst];
 
