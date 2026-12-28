@@ -6245,6 +6245,7 @@ type
 implementation
 
 uses
+  DRagLint.Index.LibraryOracle.Lookup, // dl:unit DRagLint.Index.LibraryOracle.Lookup accepted -- WithPlainNames is one rule for both sides
   DRagLint.Index.AncestorScope, // IsEmbarcaderoUnitName
   DRagLint.Preprocess.Profile, // DprojUnitScopes
   DRagLint.Core.FileTime,
@@ -7981,7 +7982,7 @@ begin
   if AParentId <= 0 then Exit(nil);
   if FChildCache.TryGetValue(AParentId, Result) then Exit;
   Result:= TList<TSymbol>.Create;
-  Arr   := FStore.FindAllChildSymbols(AParentId);
+  Arr   := WithPlainNames(FStore.FindAllChildSymbols(AParentId));
   for S in Arr do Result.Add(S);
   FChildCache.Add(AParentId, Result);
 end;

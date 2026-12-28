@@ -722,6 +722,11 @@ type
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
+/// <summary>2.11: the declarations of a level, and each one whose name is escaped (`&For`) a second time under the plain
+/// name, since `TParallel.For(..)` and `TParallel.&For(..)` name the same member.</summary>
+/// <param name="ASymbols">Declarations as an index stores them.</param>
+/// <returns>ASymbols, then the added rows (the same Id, another Name).</returns>
+function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
 function NormalizeTypeLeaf(const ATypeText: string): string;  // dl:ok duplicate-global-decl@8a7f -- REVIEWED 2026-12-23 ORACLESPLIT24: DRagLint.Index.LibraryOracle keeps a forwarder / re-export so its public surface is unchanged (CallResolver uses it)
 
 /// <summary>True for an ancestor every class or interface has whether or not it is indexed.</summary>
@@ -781,6 +786,20 @@ const
   MAX_ALIAS_HOPS = 3;
   { 1.67 COND-ORACLE: how many library <-> copy store crossings VisitLinks follows in one chain. }
   MAX_COPY_HOPS = 8;
+
+function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+const
+  ESCAPE = '&';
+begin
+  Result:= ASymbols;
+  for var S: TSymbol in ASymbols do
+    if S.Name.StartsWith(ESCAPE) and (S.Name.LastIndexOf(ESCAPE) = 0) then { `&&op_Equality` has no plain name }
+    begin
+      var Plain: TSymbol:= S;
+      Plain.Name:= S.Name.Substring(1);
+      Result:= Result + [Plain];
+    end;
+end;
 
 function IsIdent(const S: string): Boolean;
 begin
@@ -1312,7 +1331,7 @@ function TLibraryOracleLookup.Kids(AStore: Integer; AId: Int64): TArray<TSymbol>
 begin
   var K: string:= Key(AStore, AId);
   if FKids.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].FindAllChildSymbols(AId);
+  Result:= WithPlainNames(FStores[AStore].FindAllChildSymbols(AId));
   FKids.Add(K, Result);
 end;
 
