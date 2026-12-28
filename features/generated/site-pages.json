@@ -608,32 +608,32 @@
     "version": "2.8.0"
   },
   "features/font-replace.md": {
-    "hash": "938076d135537c852bf8e63721f05057adb77c2506e6a2c15e0af592e2fce129",
-    "version": "2.9.0"
+    "hash": "e76c01b95a16104db5ce9f41bfacdc39e30d2e4aceb6fcb86cabc14fb3707632",
+    "version": "2.11.0"
   },
   "features/font-report.md": {
-    "hash": "9a8de15e618a520f950af6817625e382248056fb07b4885901aef4e53a7a6a39",
-    "version": "2.10.0"
+    "hash": "1899d7e0e9afdab34e08764e4405622f28f4f7d70545e057e6d4d41d94de9aaa",
+    "version": "2.11.0"
   },
   "features/for-pascal-analyzer-users.md": {
     "hash": "c9d5690850da48ff77c07e71e20710f6d4f3558ddab6cbda5c0cc6bbe351b101",
     "version": "2.8.0"
   },
   "features/form-check.md": {
-    "hash": "dd4b2dddd2687f7f5bd0b1aa06270948e6a37a29727c9f8bbde1cf2ca71d78a1",
-    "version": "2.9.0"
+    "hash": "a015e0360c1f009717d7c0e946d3ba220b239465246ce2c7c4fa9930b80d9480",
+    "version": "2.11.0"
   },
   "features/form-colours.md": {
-    "hash": "03652a12dc6e6843fb215378613c25ff5a1893814ff435dc00a992aea4a9e227",
-    "version": "2.10.0"
+    "hash": "e4483801106cf923c8ddd57789770010879429e4c8a5f7230505a6fc578e3f36",
+    "version": "2.11.0"
   },
   "features/form-no-ui-path.md": {
     "hash": "f00935da2bf8d133fa4c7041acb584ad1f13f2029a68579ca0e97fc87eae92ab",
     "version": "2.9.0"
   },
   "features/form-realign.md": {
-    "hash": "d0baba99d576c0b87c18c9b0c4bb5ae8d7dc914bd781859e4597b4b2300064fc",
-    "version": "2.10.0"
+    "hash": "c094f2cb79e44976256e3c39dd9737ca0def5f93815d0482c55d2379fb82abfa",
+    "version": "2.11.0"
   },
   "features/format-whole-project-with-yadf.md": {
     "hash": "64b9f791a9e6ccf897eedb7dc7c87ecde513c4a5ecd3eb02dbb6fb83b4265d37",
@@ -1944,7 +1944,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "b6024189c00769e173871a660ed40c9f3303df9e95ef7820393b1d4bda23215d",
+    "hash": "da8699d6559e421a1fce5bfedbf3f811ab79d6722becab285607b5977734693f",
     "version": "2.11.0"
   },
   "features/v300-visual-colours.md": {
@@ -1952,20 +1952,20 @@
     "version": "2.10.0"
   },
   "features/v300-visual-cut.md": {
-    "hash": "f51abd5916d2cdbe6b7d4b66bf4be11096f7e50a16fc76ee8332aacdbba71390",
-    "version": "2.9.0"
+    "hash": "bca8a31da1f19b19493367b50e4e01a647b6e522d4982b20a88889bd52c2da47",
+    "version": "2.11.0"
   },
   "features/v300-visual-ideas.md": {
     "hash": "ca245d10b98dea7ed1b4893806c8ce58b2524386182f79352c5fe20794be81c7",
     "version": "2.10.0"
   },
   "features/v300-visual-outside.md": {
-    "hash": "09bc26b1bf7d39a44b23010159ebff2fdd2aa3ff147080244a2e042f6f02121b",
-    "version": "2.9.0"
+    "hash": "20e191cf435dc3e29da8ab5aa2cd070b4ec83d48eca121f6bcb55d687fed1876",
+    "version": "2.11.0"
   },
   "features/v300-visual-overlap.md": {
-    "hash": "381817b50141be64ec1e570cf066d3880df6e9cb9bc1ea523b86287e6b485ab0",
-    "version": "2.9.0"
+    "hash": "a745594d6c0766bfb828e709d84238fbc098907b2de71e1e83fe27bfa1c7f372",
+    "version": "2.11.0"
   },
   "features/v311-class-contract-rules.md": {
     "hash": "457c70097131ca6db38297b48c6e8b2a6508bbb0b2bd38b612c318d4fc899567",

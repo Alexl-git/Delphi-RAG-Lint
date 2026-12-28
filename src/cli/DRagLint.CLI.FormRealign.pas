@@ -17,7 +17,8 @@ const
 
 /// <summary>Runs the `form-realign` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, applied or taken back, also when findings are refused; 1 = nothing was written because a file is
-/// held, changed or cannot be written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag.</returns>
+/// held, changed or cannot be written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag. The command line
+/// makes 2 of the 0 when a form was not read to its end (NameFormGaps).</returns>
 function RunFormRealignVerb: Integer;
 
 implementation
@@ -37,7 +38,8 @@ uses
   DRagLint.Refactor.FormRealignApply,
   DRagLint.Refactor.FormRealignProject,
   DRagLint.Refactor.Preview,
-  DRagLint.Report.FormRealignHtml;
+  DRagLint.Report.FormRealignHtml,
+  DRagLint.Report.FormSource;
 
 const
   VERB_NAME = 'form-realign';
@@ -68,6 +70,7 @@ type
   { what a run did }
   TRunResult = record
     Plans: TArray<TRealignFormPlan>;
+    Gaps: TArray<TFormGap>;
     Backups: TArray<string>;
     Applied: Boolean;
     function Findings: Integer;
@@ -166,7 +169,7 @@ begin
 end;
 
 { '' when the flags fit together. }
-function ArgsProblem(var pArgs: TRealignArgs): string;  // dl:ok too-many-exit-points@a183 -- REVIEWED 2026-12-27 INT30: one guard with its own message per pair of options that exclude each other
+function ArgsProblem(var pArgs: TRealignArgs): string;
 begin
   if [rfApply, rfUndo] <= pArgs.Given then
     Exit('--apply and --undo exclude each other');
@@ -228,6 +231,9 @@ begin
   try
     Text.AppendFormat('%s: %s', [VERB_NAME, pArgs.Source]).AppendLine;
     Text.AppendFormat('findings: %d in %d form(s), %d can be repaired, %d not', [pRun.Findings, Length(pRun.Plans), pRun.Repaired, pRun.Findings - pRun.Repaired]).AppendLine;
+    Text.AppendFormat('counted: %s (only buttons at the border of a window); form-check has more rules, their findings are not repaired here', [string.Join(', ', RealignRules)]).AppendLine;
+    for var Gap in pRun.Gaps do
+      Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Form in pRun.Plans do
       AddForm(Text, Form.Plan);
     Text.AppendLine;
@@ -274,6 +280,10 @@ begin
   try
     Root.AddPair('schema', SCHEMA).AddPair('source', pArgs.Source).AddPair('applied', TJSONBool.Create(pRun.Applied));
     Root.AddPair('findings', TJSONNumber.Create(pRun.Findings)).AddPair('repaired', TJSONNumber.Create(pRun.Repaired));
+    var Rules:= TJSONArray.Create;
+    Root.AddPair('rules', Rules);
+    for var Rule in RealignRules do
+      Rules.Add(Rule);
     var Forms:= TJSONArray.Create;
     var Backups:= TJSONArray.Create;
     Root.AddPair('forms', Forms).AddPair('backups', Backups);
@@ -281,6 +291,7 @@ begin
       Forms.AddElement(FormJson(Form.Plan));
     for var Backup in pRun.Backups do
       Backups.Add(Backup);
+    AddGapsToJson(Root, pRun.Gaps);
     Result:= JsonDocText(Root, JSON_INDENT) + sLineBreak;
   finally
     Root.Free;
@@ -352,15 +363,15 @@ begin
     if not pArgs.Home.Open then
       Exit(EXIT_USAGE);
     var Run:= Default(TRunResult);
-    Run.Plans:= PlanProjectRealign(pArgs.Home.Ctx, pArgs.Limits, pArgs.Values[rfForm], pArgs.Home.OwnFiles());
-    if (rfForm in pArgs.Given) and (Run.Plans = nil) then
+    Run.Plans:= PlanProjectRealign(pArgs.Home.Ctx, pArgs.Limits, pArgs.Values[rfForm], pArgs.Home.OwnFiles(), Run.Gaps);
+    if (rfForm in pArgs.Given) and (Run.Plans = nil) and (Run.Gaps = nil) then
       Writeln(ErrOutput, 'note: no form named ', pArgs.Values[rfForm], ' with a finding that can be looked at');
     if rfApply in pArgs.Given then
     begin
       Run.Backups:= ApplyRealign(OnlyPlans(Run.Plans), pArgs.Journal);
       Run.Applied:= Run.Backups <> nil;
     end;
-    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
+    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans, Run.Gaps) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
       else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);
     if [rfJson, rfHtml] <= pArgs.Given then
     begin

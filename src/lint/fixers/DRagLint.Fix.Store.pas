@@ -35,7 +35,7 @@ uses
   System.SysUtils, System.Classes, System.RegularExpressions, DRagLint.Core.DelphiName, System.StrUtils,
   System.Generics.Collections, System.Math,
   DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit, DRagLint.Lint.Autofix, DRagLint.Lint.FixProof,
-  DRagLint.Lint.SharedUnit, DRagLint.Fix.ProjectWide,
+  DRagLint.Lint.SharedUnit, DRagLint.Lint.InReach, DRagLint.Fix.ProjectWide,
   DRagLint.Doc.Harvest; { IsBannerSlashLine }
 
 const
@@ -487,6 +487,14 @@ begin
   Result:= Classes = 1;
 end;
 
+{ A library has a class of that name: the text of a comparison can mean it as well. }
+function IsLibraryClass(const AName: string): Boolean;
+begin
+  Result:= False;
+  for var Lib: ISymbolStore in FixProofLibraries do
+    Result:= Result or (Lib.FindSymbolsByNameOfKinds(AName, [skClass]) <> nil);
+end;
+
 { classname-string-compare, per FILE (one uses entry however many sites need
   it): `X.ClassName = 'TFoo'` -> `X.ClassType = TFoo` (`<>` likewise). The
   same exact-class test by identity instead of by name -- RISKY, because a
@@ -552,6 +560,9 @@ begin
         for var S: TSymbol in Store.FindSymbolsByFile(TPath) do
           if S.Kind = skUnit then UnitNm:= S.Name;
         if UnitNm = '' then Continue;
+        { 2.11: a class this file does not see beside one of a library: nothing says which of them the text means }
+        var FileSymbols: TArray<TSymbol>:= Store.FindSymbolsByFile(APath);
+        if (FileSymbols <> nil) and (InReach(Store, FileSymbols[0].FileId, [Target]) = nil) and IsLibraryClass(M.Groups['cls'].Value) then Continue;
       end;
       E:= Default(TTextEdit);
       E.FilePath  := APath;

@@ -11217,7 +11217,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag."]
+          "help": ["  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change \"<Old[:size]=New[:size]>\"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]", "                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)", "                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.", "                               <form> is a form file or its unit; --form <name> picks a form of --project or --db by its name or unit name. Without --html and --json: text.", "                               --font-change \"Tahoma:8=Segoe UI:9\", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.", "                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.", "                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; not_judged: controls no rule could judge, with the reason; page with --pages; texts {measured, height_only, not_measured, reasons[]}: how many texts were compared with their control, and why not the others; what_if, new_findings, change, touched, gone, notes with a what-if.", "                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -11236,10 +11236,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "5f0e4f8a5c465e8b22eea5111e9b1a79b75adccfd9424aaead0eb80da0eb8e8c"
+        "build": "2.11.0",
+        "surfaceHash": "dbd9ac0c7eebd9e651cb6c509425d2c468f846b7f34c60fad9ea1076c614fd5c"
       }
     },
     {
@@ -27671,7 +27671,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag."]
+          "help": ["  drag-lint font-replace       (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) --from \"<font>\" --to \"<font>\" [--size-map \"<old=new,...>\"] [--include-alike] [--select <file>] [--db <index>] [--library-db <index>] [--fail-on-new-visual] [--apply] [--json | --preview-json | --html] [--output <file>]", "                               replace one font by another in the forms (.dfm, text and binary) and the code of a project; a preview unless --apply is given (needs no index)", "                               Every place is shown with path:line, the old and the new font. A place is changed where the name is written: the form, the string literal", "                               or the constant. Inherited forms and frames that take the new font are named, and so are the ones that set a font of their own.", "                               Sizes stay as they are. --size-map \"8=9,10=10\" (points, old=new) also changes the size where the old font and that size are set together.", "                               Listed as \"cannot decide\", never changed: a name made at run time, a font copied from another font, the name in any other text.", "                               A constant that is also used for something else is only changed when its id is chosen.", "                               --include-alike also replaces spellings that differ in case or spaces. --select <file> changes exactly the ids in the file; its line", "                               \"# plan <id>\" comes from the preview, and a file that changed since then stops the run.", "                               Warnings are what Windows on this machine proves: a character set or a character the new font lacks, a caption that no longer fits.", "                               With an index of the project (--db, or the one of --project) and a library index every form that takes the font is tried with it: texts that are", "                               cut then and not now are warnings, inherited forms included. --fail-on-new-visual writes nothing (exit 2) when there are some, or when it cannot check.", "                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.", "                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).", "                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,", "                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27687,10 +27687,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "85dda70a5572b3236165ef19605cedc687c8a6d057fa07cf4dea932fbf26d97c"
+        "build": "2.11.0",
+        "surfaceHash": "5adc495f272871f4488eceb220032b9ca2fbb96720daa0eb47145356dcdeaa3e"
       }
     },
     {
@@ -27766,7 +27766,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-colours       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]", "                               turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given", "                               Nothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.", "                               A text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.", "                               Stays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.", "                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).", "                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-colours       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]", "                               turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given", "                               Nothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.", "                               A text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.", "                               Stays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.", "                               --code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).", "                               --json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.", "                               Exit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27781,10 +27781,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
-        "surfaceHash": "907d019981311c7706049efc867b314e6b8bfb6e59f60c46fd123d1c3abb2fd5"
+        "build": "2.11.0",
+        "surfaceHash": "2ca645a07e8b09854424ce9334fab4b08bad819e20a3367d2fcb2ffa0c6417a7"
       }
     },
     {
@@ -27795,9 +27795,9 @@
       "status": "experimental",
       "since": "2.10.0",
       "summary": "Gives cut texts and labels under a field the room they need: moves controls apart and widens the frame around them, with a preview and an undo",
-      "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit.",
+      "intro": "Use this after Form Check has reported cut texts. form-realign moves labels and fields apart, keeps columns together, and widens the group box or panel around them. It checks its own plan before it shows it: nothing else may become cut or overlap. What it cannot repair is listed with the reason. The form itself keeps its size unless you give a limit, with one exception: a form that is too small only because of the window border gets the lost pixels back.",
       "help": {
-        "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text and every label that runs under a field, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
+        "what": "`drag-lint form-realign --project <x.dproj>` shows, for every cut text, every label that runs under a field and every button that the window border cuts off, how it can be repaired and which numbers in the `.dfm` change. With `--apply` it writes them: all forms or none, with a backup beside each. `--undo` gives the forms their old bytes again.",
         "when": "Use it when `dfm-text-cut` or `dfm-caption-cut` has reported a form, for example after a change of the font.",
         "example": "```text\ndrag-lint form-realign --project App.dproj --html --output realign.html\ndrag-lint form-realign --project App.dproj --apply\ndrag-lint form-realign --project App.dproj --undo\n```\n\nThe first command draws each form before and after and writes nothing in the project. The second one writes the forms, the third one takes it back. In RAD Studio, choose **drag-lint > Form Check > Realign preview**; the button in the page writes.",
         "flags": "`--form <x.dfm>` looks at one form. `--max-client-width` and `--max-client-height` allow the form to grow up to a size. `--apply` writes, `--undo` takes the last run back. `--json`, `--preview-json` or `--html` choose another format."
@@ -27871,7 +27871,7 @@
             }
           ],
           "helpOrder": 143,
-          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag."]
+          "help": ["  drag-lint form-realign       (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--max-client-width <px>] [--max-client-height <px>] [--apply | --undo] [--json | --preview-json | --html] [--output <file>]", "                               gives texts that are cut, and labels that run under a field, the room they need: moves labels and fields apart and widens the frame around them; a preview unless --apply is given", "                               Moves, in this order: into free room; everything behind a line moves away, columns stay columns; the group box, panel or panel of a TDBCtrlGrid around it grows. A form whose buttons are cut off by the window border gets the lost pixels back in Width and Height.", "                               The plan is checked before it is shown: the finding is gone, no finding and no overlap is new, nothing else moved. What cannot be repaired is listed with its reason.", "                               Refused, for example: code that sets places or sizes, a form that inherits and sets its own, a class that is not known, a control across the line.", "                               The form itself keeps its size. --max-client-width / --max-client-height let ClientWidth / ClientHeight grow up to that many pixels.", "                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.", "                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.", "                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.", "                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -27886,10 +27886,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-27",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.9.0",
-        "surfaceHash": "19d464788f3b8dd88f70d8fa526645e6379ee2c5a21709e33dbe87eb8b82340e"
+        "build": "2.11.0",
+        "surfaceHash": "1866edbb429b3179775c3b35720fb0c0a0a173426fc9353e54f15067e63fdff6"
       }
     },
     {
@@ -33304,7 +33304,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag."]
+          "help": ["  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]", "                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)", "                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code", "                               (X.Font.Name := a literal or a string constant). A font the source does not tell is listed as computed, copied or", "                               without a name, never left out.", "                               Only places that SET a font count: a control with ParentFont = True, or one that takes the font of its ancestor form, is not a place.", "                               Each font with its origin: Windows 10 and 11, new in 11, optional feature, Office, or in no Microsoft list.", "                               Marks: not installed on this machine, names that differ only in case or spaces, fonts used in one place only.", "                               --project reads the project's own units and the .dfm beside each; a .dpr needs no .dproj (Delphi 5). --root reads every Delphi file of a folder.", "                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:", "                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.", "                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.", "                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others."]
         }
       ],
       "audience": "both",
@@ -33327,10 +33327,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-26",
+        "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.8.0",
-        "surfaceHash": "edd5d2251c859fcf40910d87d5d8fefb254c2476031fa0578d508164682b730f"
+        "build": "2.11.0",
+        "surfaceHash": "8b428ceceeea447989d8dd4e3f0e16bad0976d712a5bb8567780123d9b659689"
       }
     },
     {
@@ -50316,7 +50316,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The caption of a button, check box, radio button or group box is wider than the control allows; lint-all only (visual, hint)",
+        "summary": "The caption of a button, check box, radio button or group box is wider than the control allows, or the title of a grid column is wider than th... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -51456,7 +51456,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The text of a label or static text is wider or higher than the control, so the user sees a part of it; lint-all only (visual, hint)",
+        "summary": "The text of a label or static text is wider or higher than the control, or an edit or data field is lower than a line of its font, so the user... (visual, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

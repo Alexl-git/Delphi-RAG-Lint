@@ -155,6 +155,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
+  DRagLint.Console.FormCheckData,
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt,
   DRagLint.Console.Show,
@@ -725,6 +726,13 @@ begin
   begin
     FRetryArgs := ''; { a refused step has its page, which says why }
     AnswerArrived;
+    Exit;
+  end;
+  if (pExit = FILES_NOT_READ) and FRunText.Contains(NOT_READ_MARK) and (FRunPage <> '') and FRunText.Contains('-> ' + FRunPage) then
+  begin
+    { the engine wrote the page and names the files it could not read }
+    AnswerArrived;
+    Status('shown: ' + FLastPage + '; not every file was read, see the text below the chart');
     Exit;
   end;
   if pExit = EXIT_STALE then

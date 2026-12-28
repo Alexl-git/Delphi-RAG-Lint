@@ -1,6 +1,6 @@
 object Pages: TPages
   BorderStyle = bsDialog
-  ClientHeight = 300
+  ClientHeight = 530
   ClientWidth = 400
   Font.Height = -11
   Font.Name = 'Tahoma'
@@ -76,12 +76,34 @@ object Pages: TPages
       Height = 25
     end
   end
+  object TopTabs: TPageControl
+    Left = 330
+    Top = 0
+    Width = 68
+    Height = 58
+    ActivePage = TopPage
+    object TopPage: TTabSheet
+      object HitCalculated: TButton
+        Left = 10
+        Top = 4
+        Width = 55
+        Height = 25
+      end
+      object OkCalculated: TButton
+        Left = 5
+        Top = 5
+        Width = 55
+        Height = 25
+      end
+    end
+  end
   object Tabs: TPageControl
     Left = 0
-    Top = 0
-    Width = 208
-    Height = 128
+    Top = 412
+    Width = 228
+    Height = 108
     ActivePage = Plain
+    TabPosition = tpLeft
     object Plain: TTabSheet
       object OkInDoubt: TButton
         Left = 130
@@ -102,6 +124,14 @@ object Pages: TPages
         Height = 25
       end
     end
+  end
+  object FilledTabs: TPageControl
+    Left = 0
+    Top = 302
+    Width = 228
+    Height = 108
+    ActivePage = Filled
+    TabPosition = tpLeft
     object Filled: TTabSheet
       object Back: TPanel
         Left = 0

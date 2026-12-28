@@ -12,13 +12,14 @@ interface
 
 uses
   System.SysUtils,
+  DRagLint.Report.FormSource,
   DRagLint.V151.Api;
 
 type
   /// <summary>Why a colour stays as it is.</summary>
   /// <remarks>coNone: it is changed.</remarks>
   TColourObstacle = (coNone, coMeaning, coRealColour, coLooksDifferent, coDevExpress, coVclStyle, coPicture, coClassNotKnown, coDrawsItself, coColumns,
-    coTransparentColour, coCode, coCodeReads, coIndexOld, coNoText, coBackground, coPair);
+    coTransparentColour, coCode, coCodeReads, coIndexOld, coNoText, coBackground, coPair, coFormFile);
 
   /// <summary>One fixed colour.</summary>
   TColourItem = record
@@ -58,14 +59,15 @@ type
 const
   /// <summary>The obstacles as scripts read them.</summary>
   COLOUR_OBSTACLES: array[TColourObstacle] of string = ('', 'meaning', 'real-colour', 'looks-different', 'devexpress', 'vcl-style', 'picture', 'class-not-known', 'draws-itself',
-    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'no-text', 'background-not-known', 'pair');
+    'columns', 'transparent-colour', 'code-sets-colour', 'code-reads-colour', 'index-old', 'no-text', 'background-not-known', 'pair', 'form-file');
 
 /// <summary>Plans the repair of the fixed colours of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pScope">What to look at. The other forms still count: one that inherits must stay readable too.</param>
+/// <param name="pGaps">Receives those of the forms asked for that were not read or only partly. They are named by NameFormGaps too.</param>
 /// <returns>Every fixed colour a user can see, sorted by file and line. Nothing is written.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pGaps: TArray<TFormGap>): TArray<TColourItem>;
 
 implementation
 
@@ -183,6 +185,7 @@ type
     constructor Create(const pCtx: TV151ProjectCtx; const pScope: TColourScope);
     destructor Destroy; override;
     function Plan: TArray<TColourItem>;
+    function Gaps: TArray<TFormGap>;
   end;
 
 { ---------- values ---------- }
@@ -383,6 +386,10 @@ begin
   Result.Item.Prop:= pProp.Name;
   Result.Item.OldValue:= pProp.Text;
   Result.Listed:= FixedColour(pProp.Text) and IsAsked(pProp.Path);
+  if FRun.Tree.HasGap(pProp.Path) then
+    Result.Refuse(coFormFile, 'the form file was not read to its end, so what else is in the form is not known')
+  else if FRun.Tree.FormOf(pProp.Path).Utf16 then
+    Result.Refuse(coFormFile, 'the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first');
 end;
 
 { The node of a statement. }
@@ -859,11 +866,21 @@ begin
     end));
 end;
 
-function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope): TArray<TColourItem>;
+function TPlanner.Gaps: TArray<TFormGap>;
+begin
+  Result:= NameFormGaps(FRun.Tree.Gaps,
+    function(pPath: string): Boolean
+    begin
+      Result:= IsAsked(pPath);
+    end);
+end;
+
+function PlanColourRepair(const pCtx: TV151ProjectCtx; const pScope: TColourScope; out pGaps: TArray<TFormGap>): TArray<TColourItem>;
 begin
   var Planner:= TPlanner.Create(pCtx, pScope);
   try
     Result:= Planner.Plan;
+    pGaps:= Planner.Gaps;
   finally
     Planner.Free;
   end;

@@ -31,6 +31,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `index --workers N`: the resolve pass takes about as long as with one worker; small memory blocks come from a stock per thread.
 
 ### Forms (Form Check)
+- **Form Check finds more texts that do not fit:** labels of fixed size and `TDBText` that are too low, labels under a neighbour, edits, data fields, picture buttons and grid titles. Of 63 labels that lose lines it names 56 (2.10: 36), of 27 data texts all (2.10: none). It counts the texts it could not measure and says why.
+- **Buttons cut off by the border of the window** are found on a form that stores its outer size, and `form-realign` gives the window the lost pixels.
+- New options `smallest_cut`, `smallest_overlap`, `border_distance`. Page controls, frames and heirs of another size are placed as the VCL does.
+- `form-check`, `form-realign`, `form-colours`, `font-report`, `font-replace` and `lint-all` name each form file they could not read, or read in part only, with the reason; the form commands end with exit code 2 then. Before, the answer was "0 findings in 0 forms". Forms in UTF-16 and UTF-8 are read.
+- A class in the implementation section of another unit no longer hides the right one. `font-replace` no longer takes a damaged form for one that another program holds.
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
 - With several forms of one class name (`TForm1`) the rules of 2.11 that compare a form with its code read the unit of that form.
 
