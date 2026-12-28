@@ -259,6 +259,7 @@ function RenderNewExceptionUnit(const AUnitName, ARootUnit, ABody: string): stri
 implementation
 
 uses
+  System.Math,
   DRagLint.Core.Encoding,
   DRagLint.Lint.ExceptionNaming;
 
@@ -516,7 +517,7 @@ var
 
   function GoesOnAt(AIndex: Integer): Boolean;
   begin
-    Result:= (AIndex >= 1) and (AIndex <= Length(ALine)) and (IsNameChar(ALine[AIndex]) or (ALine[AIndex] = '.'));
+    Result:= InRange(AIndex, 1, Length(ALine)) and (IsNameChar(ALine[AIndex]) or (ALine[AIndex] = '.'));
   end;
 
 begin

@@ -75,7 +75,6 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.RegularExpressions,
-  DRagLint.Core.NameRegEx,
   System.StrUtils,
   Vcl.Graphics,
   DRagLint.Core.DelphiName,
