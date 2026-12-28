@@ -8,6 +8,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Rules
 - Seven new rules about calls of Windows and the RTL. On: `file-read-locks-others` (a file opened for reading that no other program can open meanwhile) and `registry-read-needs-admin` (a machine key opened for writing and only read, which fails for an ordinary user). Off: `process-handles-not-closed`, `handle-tested-wrongly`, `count-never-negative`, `indexof-skips-first`, `key-state-tested-wrongly`.
 - Five new rules about what a class promises, lint-all only. On: `event-never-fired` (no code calls the event) and `assign-misses-property` (`Assign`, `AssignTo`, `CopyFrom` or `Clone` leaves out a published property). Off: `property-replaces-owned-object`, `arguments-in-swapped-order` and `dataset-field-unknown`. See docs/wiki/class-contract-rules.md.
+- Nineteen new rules from the UI guidelines for Windows, lint-all only. On: `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `msg-ok-cancel-question` (a question with OK and Cancel), `msg-destructive-default` (Enter confirms a deletion). Off: `dfm-default-twice`, `dfm-destructive-default`, `dfm-button-order`, `dfm-button-heights`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt`, `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small`, `msg-question-buttons`, `devexpress-with-vcl-style`. The measured share of right findings of each rule stands in `drag-lint explain <id>`.
 
 ## v2.10.0 -- 2026-12-28
 

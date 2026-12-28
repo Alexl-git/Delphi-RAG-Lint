@@ -22,6 +22,12 @@ Alt+letter that does not go where the form suggests. They read the form files; n
 | `paint-colour-half-pair` | hint | OFF | an owner-draw handler sets one of two colours ([colours for light and dark](visual-colours)) |
 | `paint-colour-not-styled` | hint | OFF | painting with `clWindow` in a program with a VCL style ([colours for light and dark](visual-colours)) |
 | `dfm-mixed-fonts` | hint | OFF | several fonts or sizes on one form ([letters, colours and fonts](visual-ideas)) |
+| `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-default-twice`, `dfm-destructive-default` | hint | ON, ON, OFF, OFF | Enter and Esc in a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-button-order`, `dfm-button-heights` | hint | OFF | the row of buttons of a dialog ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt` | hint | ON, ON, OFF, OFF, OFF | hints, labels and keys ([rules from the UI guidelines](ui-guideline-rules)) |
+| `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small` | hint | OFF | menus, choices and sizes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `msg-destructive-default`, `msg-ok-cancel-question`, `msg-question-buttons` | hint | ON, ON, OFF | the buttons of message boxes ([rules from the UI guidelines](ui-guideline-rules)) |
+| `devexpress-with-vcl-style` | hint | OFF | a VCL style in a program with DevExpress controls ([rules from the UI guidelines](ui-guideline-rules)) |
 | `dfm-duplicate-tab-order` | info | ON | two siblings store the same `TabOrder` ([form-file rules](v154-dfm-form-rules)) |
 | `dfm-tab-order-not-visual` | hint | OFF | the Tab key goes back up a column or back to the left in a row ([form-file rules](v154-dfm-form-rules)) |
 | `label-accelerator-without-focuscontrol` | info | ON | a label shows an Alt+letter and has no `FocusControl` |

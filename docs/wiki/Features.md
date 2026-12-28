@@ -335,6 +335,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [RTL string and path lint rules](v151-rtlstr-rules) | `lint` | experimental |
 | [RTTI unavailable (lint rule)](rtti-unavailable) | `lint-all` |  |
 | [Rule defaults measured in 1.68](rule-defaults-168) | `rules`; `explain` |  |
+| [Rules from the UI guidelines for Windows (nineteen rules)](ui-guideline-rules) | `lint-all` |  |
 | [Rules of your own](own-rules) | `rule-check`; `rule-allow`; drag-lint > Rules > New Rule from a Query... |  |
 | [Run AST Checks](Run-AST-Checks) | About window: Run AST Checks; `check-ast` |  |
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |

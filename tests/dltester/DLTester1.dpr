@@ -1628,6 +1628,8 @@ uses
   DLT.Area.V300formv8 in 'areas\v300formv8\DLT.Area.V300formv8.pas',
   DLT.V300formv7.Overlap in 'areas\v300formv7\DLT.V300formv7.Overlap.pas',
   DLT.Area.V300formv7 in 'areas\v300formv7\DLT.Area.V300formv7.pas',
+  DLT.V311uirules.UiGuide in 'areas\v311uirules\DLT.V311uirules.UiGuide.pas',
+  DLT.Area.V311uirules in 'areas\v311uirules\DLT.Area.V311uirules.pas',
   DLT.V300formv13.Ideas in 'areas\v300formv13\DLT.V300formv13.Ideas.pas',
   DLT.Area.V300formv13 in 'areas\v300formv13\DLT.Area.V300formv13.pas',
   DLT.V300style.Colours in 'areas\v300style\DLT.V300style.Colours.pas',

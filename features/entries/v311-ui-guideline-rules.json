@@ -1,0 +1,41 @@
+{
+  "id": "v311-ui-guideline-rules",
+  "title": "Rules from the UI guidelines for Windows (nineteen rules)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.11.0",
+  "summary": "Finds dialogs that Esc or Enter does not serve, picture buttons without a hint, missing Alt keys and message boxes whose buttons do not fit the question",
+  "intro": "Read this to see which advice each rule follows, which rules are on, what they leave alone, and what they found in real programs.",
+  "help": {
+    "what": "Nineteen lint rules in the category visual, made from published advice for Windows programs. Six are on: dfm-dialog-no-escape, dfm-dialog-no-default, dfm-icon-button-no-hint, dfm-access-key-missing, msg-ok-cancel-question and msg-destructive-default. They read the forms with their ancestors and frames, and count what code sets.",
+    "when": "Use them before a release, and when you take over a program with many old dialogs. No form has to be opened.",
+    "example": "drag-lint lint-all --db App.sqlite --enable dfm-button-order,dfm-input-no-label",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index, --library-db the index of the component libraries: without it the class of a control is unknown and the rules say less. --json prints the findings as JSON."
+  },
+  "wikiPage": "ui-guideline-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --enable dfm-button-order,dfm-input-no-label"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which dialogs does Esc not close?",
+      "command": "drag-lint lint-all --db <db> --rule dfm-dialog-no-escape"
+    },
+    {
+      "ask": "Where does Enter confirm a deletion?",
+      "command": "drag-lint lint-all --db <db> --rule msg-destructive-default"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-27",
+    "by": "ENGINE",
+    "build": "2.9.0",
+    "surfaceHash": "d467006fbd40c897b836ba18fef82dd9de360e4541a91fe50beef5bdc9a20535"
+  }
+}
