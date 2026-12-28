@@ -99,3 +99,7 @@ Lint.FixScope | StoreHasHelper | 1 | harmless -- SeesHelper asks InReach for the
 Lint.ThreadGuard | TThreadGuard.Watched | 1 | harmless -- takes only the class of the file itself
 Diagnostics.DeadCodeChecks | OnlyCalled | 1 | harmless -- takes only the routines of this file out of the answer
 Diagnostics.DeadCodeChecks | DeclaredBelowStrings | 1 | limit -- the owners are compared by name along the ancestors; a stranger with the name of an ancestor keeps the rule silent
+V311.CaptionRules | TCaptionRules.AsksForFile | 2 | harmless -- takes only the handler in the unit of this form or of an ancestor out of the answer
+V311.CaptionRules | TCaptionRules.StringsOf | 1 | harmless -- takes only rows of the given file and line
+V311.LayoutRules | TLayoutRules.IsOpened | 1 | harmless -- a count of the classes of that name: with a stranger only a call in the folder of the form counts, so it can only withhold a finding
+V311.FormCode |  | 1 | limit -- the ancestors of a form are known by class names only; a stranger with the name of one adds its unit to the code that is read for the form
