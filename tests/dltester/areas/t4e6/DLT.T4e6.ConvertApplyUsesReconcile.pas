@@ -9,7 +9,8 @@ unit DLT.T4e6.ConvertApplyUsesReconcile;
 /// into a scratch PROJECT --db there. FIXDCC: the dcc64 compiles (C1 / C2 / C3) and the DfmLoadCheck build go through
 /// TT4e6.GatedBat (one TT4eDcc slot), in the scratch folder; the checker is built per run in the scratch folder instead of the
 /// runner's shared C:\TEMP cache. 'info --json' gets --db on the scratch DB (the private engine has no manifest).
-/// 114 checks -> 114 tests (the A1 / X / C3 / C2 / I2 loops expand to one id per fixed case). A missing engine exe is the
+/// The script is one long set-up, so its three independent parts are three fixtures, each with files and an index of its own: the dry runs,
+/// the casts / re-index / batches, and the written units. 114 checks -> 114 tests (the A1 / X / C3 / C2 / I2 loops expand to one id per fixed case). A missing engine exe is the
 /// runner's FATAL exit 2: every id is recorded as not reached. Category t4e6.</remarks>
 
 interface
@@ -20,10 +21,8 @@ uses
   DLT.T4e6.Common;
 
 type
-  /// <summary>run_convert_apply_uses_reconcile.ps1 twin.</summary>
-  [TestFixture]
-  [Category('t4e6')]
-  TDLT4e6ConvertApplyUsesReconcileTest = class
+  /// <summary>run_convert_apply_uses_reconcile.ps1 twin: the files, the helpers and the parts of the script. No test of its own.</summary>
+  TDLT4e6UsesReconcileBase = class
   strict private
     FRec: TC4Rec;
     FFx: TT4e6Fx;
@@ -74,15 +73,11 @@ type
     procedure WriteForms;
     /// <summary>Writes the books and the castlib.</summary>
     procedure WriteBooks;
-    /// <summary>The dry-run contract checks (V .. A7-9 control).</summary>
-    procedure DryRunChecks;
     /// <summary>A1 loop, N1, R, I1, B1.</summary>
     procedure CastAndReindexChecks;
     /// <summary>B2: batch --apply equals single runs.</summary>
     /// <param name="pB2">The B2 batch arguments.</param>
     procedure BatchApplyChecks(const pB2: array of string);
-    /// <summary>X / L / C / I2 / K.</summary>
-    procedure ApplyCompileChecks;
     /// <summary>The runner's Dcc: writes a program using the units and compiles it (gated).</summary>
     /// <param name="pDpr">Program file text.</param>
     /// <param name="pUnits">Unit names the program uses.</param>
@@ -92,16 +87,71 @@ type
     /// <param name="pPaths">Files to check.</param>
     /// <returns>The helper result.</returns>
     function DfmLoads(const pPaths: TArray<string>): TArray<string>;
+  protected
+    /// <summary>The dry-run contract checks (V .. A7-9 control).</summary>
+    procedure DryRunChecks;
+    /// <summary>A1 loop, N1, R, I1, B1 and B2.</summary>
+    procedure CastAndBatchChecks;
+    /// <summary>X / L / C / I2 / K.</summary>
+    procedure ApplyCompileChecks;
+    /// <summary>The check ids of this part, in the order of the script.</summary>
+    /// <returns>The ids.</returns>
+    function PartIds: TArray<string>; virtual; abstract;
+    /// <summary>Runs this part.</summary>
+    procedure RunPart; virtual; abstract;
+    /// <summary>Asserts one recorded check.</summary>
+    /// <param name="pId">Check id.</param>
+    procedure AssertCheck(const pId: string);
   public
-    /// <summary>Writes the fixture and runs the whole runner script once.</summary>
+    /// <summary>Writes the fixture and runs its part of the runner script once.</summary>
     [SetupFixture] procedure SetupFixture;
     /// <summary>Frees the recorder.</summary>
     [TearDownFixture] procedure TearDownFixture;
+  end;
+
+  /// <summary>The dry runs: which rows, warnings and refusals a unit gets.</summary>
+  [TestFixture]
+  [Category('t4e6')]
+  TDLT4e6ConvertApplyUsesReconcileTest = class(TDLT4e6UsesReconcileBase)
+  protected
+    function PartIds: TArray<string>; override;
+    procedure RunPart; override;
+  public
     /// <summary>One test per Check of the runner.</summary>
     /// <param name="pId">Check id.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
     procedure TT4e6ConvertApplyUsesReconcileCheck(const pId: string);
+  end;
+
+  /// <summary>The refused casts, the refresh of the project index, and batches against single runs.</summary>
+  [TestFixture]
+  [Category('t4e6')]
+  TDLT4e6UsesReconcileBatchTest = class(TDLT4e6UsesReconcileBase)
+  protected
+    function PartIds: TArray<string>; override;
+    procedure RunPart; override;
+  public
+    /// <summary>One test per Check of the runner.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure TT4e6UsesReconcileBatchCheck(const pId: string);
+  end;
+
+  /// <summary>The written units: they compile, their forms load, and a second run finds nothing to do.</summary>
+  [TestFixture]
+  [Category('t4e6')]
+  TDLT4e6UsesReconcileWrittenTest = class(TDLT4e6UsesReconcileBase)
+  protected
+    function PartIds: TArray<string>; override;
+    procedure RunPart; override;
+  public
+    /// <summary>One test per Check of the runner.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure TT4e6UsesReconcileWrittenCheck(const pId: string);
   end;
 
 implementation
@@ -175,7 +225,7 @@ begin
   Result:= 'I2 second run on the converted ' + pForm + ': no uses add/remove/moved row, no ambiguity warning';
 end;
 
-function Ids: TArray<string>;
+function DryRunIds: TArray<string>;
 begin
   Result:= ['V the fixture PROJECT index was built',
     'W1 every TOld converts: LibOld REMOVED (remove row, source rule)',
@@ -223,6 +273,11 @@ begin
     'N06 the dry run leaves CvIForm.pas and its include byte-identical',
     'A7-9 TShared (interface field) declared by LibOldS (removed) and LibDupI (implementation uses only): dangling, section interface',
     'A7-9 control: TShared referenced only in the implementation, LibDupI in the implementation uses: NOT dangling'];
+end;
+
+function BatchIds: TArray<string>;
+begin
+  Result:= nil;
   for var I: Integer:= Low(CAST_CASES) to High(CAST_CASES) do
     Result:= Result + [IdA1a(CAST_CASES[I, 0], CAST_CASES[I, 2]), IdA1b(CAST_CASES[I, 0])];
   Result:= Result + ['N1 --no-reconcile-uses: uses_reconcile off, plain remove row, no needed_by, no dangling warning',
@@ -239,6 +294,11 @@ begin
     'B2 ... Desc2Form''s batch entry equals its single run made after BaseForm was applied',
     'B2 ... and the written Desc2Form.pas / .dfm are byte-identical',
     'B2 positive control: the same batch with --no-reindex gives a DIFFERENT Desc2Form entry (the comparison can fail)'];
+end;
+
+function WrittenIds: TArray<string>;
+begin
+  Result:= nil;
   for var I: Integer:= Low(APPLY_CASES) to High(APPLY_CASES) do
     Result:= Result + [IdX(APPLY_CASES[I, 0])];
   Result:= Result + ['X O1Form --apply --only Old1 exits 0',
@@ -461,9 +521,9 @@ begin
   Result:= 'function ' + pCls + '.Up(const S: string): string;'#10'begin'#10'  Result:= S.OldUpper;'#10'end;';
 end;
 
-{ TDLT4e6ConvertApplyUsesReconcileTest }
+{ TDLT4e6UsesReconcileBase }
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.Check(const pTag: string; pOk: Boolean; const pDetail: string);
+procedure TDLT4e6UsesReconcileBase.Check(const pTag: string; pOk: Boolean; const pDetail: string);
 begin
   if (FNext > High(FIds)) or not FIds[FNext].StartsWith(pTag) then
     raise EUsesRecDrift.Create('t4e6 uses-reconcile twin: check order drift at #' + FNext.ToString + ' (' + pTag + ')');
@@ -471,7 +531,7 @@ begin
   Inc(FNext);
 end;
 
-function TDLT4e6ConvertApplyUsesReconcileTest.RunR(const pUnit, pRules: string; const pExtra: TArray<string>): TC4Res;
+function TDLT4e6UsesReconcileBase.RunR(const pUnit, pRules: string; const pExtra: TArray<string>): TC4Res;
 begin
   var A: TArray<string>:= ['convert-apply', '--unit', FFx.P(pUnit), '--rules', FFx.P(pRules), '--db', FDb, '--castlib',
     FFx.P('fx.castlib')];
@@ -479,19 +539,19 @@ begin
   Result:= FFx.Run(A);
 end;
 
-function TDLT4e6ConvertApplyUsesReconcileTest.JR(const pUnit, pRules: string; const pExtra: TArray<string>): TC4Res;
+function TDLT4e6UsesReconcileBase.JR(const pUnit, pRules: string; const pExtra: TArray<string>): TC4Res;
 begin
   var A: TArray<string>:= ['--format', 'json'];
   A:= A + pExtra;
   Result:= RunR(pUnit, pRules, A);
 end;
 
-function TDLT4e6ConvertApplyUsesReconcileTest.Txt(const pName: string): string;
+function TDLT4e6UsesReconcileBase.Txt(const pName: string): string;
 begin
   Result:= FFx.Text(pName);
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.Form(const pName, pIntfUses: string; const pFields: array of string;  // dl:ok too-many-parameters@4fbf -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's Form(Name, IntfUses, Fields, ImplUses, Decls, Body, Objs, Base) signature, kept so each fixture line reads like the .ps1
+procedure TDLT4e6UsesReconcileBase.Form(const pName, pIntfUses: string; const pFields: array of string;  // dl:ok too-many-parameters@4fbf -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's Form(Name, IntfUses, Fields, ImplUses, Decls, Body, Objs, Base) signature, kept so each fixture line reads like the .ps1
   const pImplUses: string; const pDecls: array of string; const pBody: string; const pObjs: array of string; const pBase: string);
 begin
   var F: string:= 'unit ' + pName + ';'#10#10'interface'#10#10'uses'#10'  ' + pIntfUses + ';'#10#10'type'#10'  T' + pName +
@@ -513,12 +573,12 @@ begin
   FFx.Put(pName + '.dfm', D + 'end'#10);
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.Std(const pName, pIntfUses: string);
+procedure TDLT4e6UsesReconcileBase.Std(const pName, pIntfUses: string);
 begin
   Form(pName, pIntfUses, ['Old1: TOld;'], '', [], '', [Obj('Old1', 'TOld')]);
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.WriteLibs;
+procedure TDLT4e6UsesReconcileBase.WriteLibs;
 begin
   FFx.Put('LibOld.pas', '''
     unit LibOld;
@@ -740,7 +800,7 @@ begin
   FFx.Put('LibAmbB.pas', TRegEx.Replace(Txt('LibAmbA.pas'), 'unit LibAmbA;', 'unit LibAmbB;', [roIgnoreCase]));
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.WriteLibsMore;
+procedure TDLT4e6UsesReconcileBase.WriteLibsMore;
 begin
   // A7-7: TSolo is declared at UNIT level in LibSolo only; LibNest declares a class-level (nested) TSolo.
   FFx.Put('LibSolo.pas', TRegEx.Replace(TRegEx.Replace(Txt('LibTieA.pas'), 'unit LibTieA;', 'unit LibSolo;', [roIgnoreCase]),
@@ -834,7 +894,7 @@ begin
     ''');
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.WriteForms;
+procedure TDLT4e6UsesReconcileBase.WriteForms;
 const
   MARK = 'COPYRIGHT_MARK';
   MARK2 = 'EIGHT_MARKS';
@@ -926,7 +986,7 @@ begin
     'begin'#10'end.');
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.WriteBooks;
+procedure TDLT4e6UsesReconcileBase.WriteBooks;
 const
   CAP = '#link Caption <- Caption'#10;
   PIC = '#convert TPicOld -> TPicNew'#10'#link Glyph <- Picture : ';
@@ -957,7 +1017,7 @@ begin
     'cast CastNf'#10'  accepts TSrcPic'#10'  yields  TDstGlyph'#10'  pas     ''{dst}.Assign(NoSuchPic({src}));'''#10'end');
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.DryRunChecks;  // dl:ok cyclomatic-complexity@47ad, cognitive-complexity@663d -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- one straight-line Check per runner Check; the count is the copied and-chains, no branching
+procedure TDLT4e6UsesReconcileBase.DryRunChecks;  // dl:ok cyclomatic-complexity@47ad, cognitive-complexity@663d -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- one straight-line Check per runner Check; the count is the copied and-chains, no branching
 begin
   FFx.IndexProject(FFx.P('P.dpr'), FDb);
   Check('V ', TFile.Exists(FDb));
@@ -1140,7 +1200,7 @@ begin
     not HasKind(R, DANGLING), R.Out);
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.CastAndReindexChecks;  // dl:ok cyclomatic-complexity@164a -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's X / L / C / I2 / K sequence; the count is the copied and-chains
+procedure TDLT4e6UsesReconcileBase.CastAndReindexChecks;  // dl:ok cyclomatic-complexity@164a -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin copies the runner one for one -- the runner's X / L / C / I2 / K sequence; the count is the copied and-chains
 begin
   // 1.27.0: a cast link writes NO .pas access site; A1 pins the per-site refusal and the ABSENCE of reconcile adds.
   var R: TC4Res;
@@ -1204,7 +1264,7 @@ begin
     SameText(JTxt(UnitAt(B.J, 0), 'uses'), JTxt(SingleW2, 'uses')) and SameText(JTxt(UnitAt(B.J, 1), 'uses'), JTxt(S2, 'uses')), B.Out);
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.BatchApplyChecks(const pB2: array of string);
+procedure TDLT4e6UsesReconcileBase.BatchApplyChecks(const pB2: array of string);
 
   function ApplyJ(const pDir: string; const pUnits: array of string; const pExtra: TArray<string> = nil): TJSONValue;
   begin
@@ -1238,14 +1298,14 @@ begin
   Check('B2 positive', (Cb <> nil) and SameText(PStr(Cb, 'units[1].uses_reindex.status'), 'off') and not SameText(Nc, Ns), 'control: ' + Nc);
 end;
 
-function TDLT4e6ConvertApplyUsesReconcileTest.Dcc(const pDpr: string; const pUnits: array of string): string;
+function TDLT4e6UsesReconcileBase.Dcc(const pDpr: string; const pUnits: array of string): string;
 begin
   FFx.Put(pDpr + '.dpr', 'program ' + pDpr + ';'#10#10'uses'#10'  ' + string.Join(', ', pUnits) + ';'#10#10'begin'#10'end.');
   var W: string:= FFx.Work;
   Result:= TT4e6.GatedBat(W, ['cd /d "' + W + '"', 'dcc64 -Q -B -NSSystem;Scope -E"' + W + '\bin" -NU"' + W + '\dcu" ' + pDpr + '.dpr']).StdOut;
 end;
 
-function TDLT4e6ConvertApplyUsesReconcileTest.DfmLoads(const pPaths: TArray<string>): TArray<string>;
+function TDLT4e6UsesReconcileBase.DfmLoads(const pPaths: TArray<string>): TArray<string>;
 begin
   var Dir: string:= FFx.P('dfmloadcheck');
   TDirectory.CreateDirectory(Dir);
@@ -1258,8 +1318,11 @@ begin
   Result:= ErrLines(TDLProcess.Run(Exe, pPaths).Both, '^FAIL ');
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.ApplyCompileChecks;  // dl:ok method-order@ff03 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin keeps the runner script order and shape so twin and runner read side by side
+procedure TDLT4e6UsesReconcileBase.ApplyCompileChecks;  // dl:ok method-order@ff03 -- REVIEWED 2026-12-06 DTEST4E t4e6: the twin keeps the runner script order and shape so twin and runner read side by side
 begin
+  FFx.IndexProject(FFx.P('P.dpr'), FDb);
+  RunR('W1Form.pas', OLD_RULES, ['--apply', '--no-backup']);
+  RunR('W4Form.pas', OLD_RULES, ['--apply', '--no-backup', '--no-reindex']);
   var Written: TArray<string>:= [FFx.P('W1Form.dfm'), FFx.P('W4Form.dfm')];
   var R: TC4Res;
   for var I: Integer:= Low(APPLY_CASES) to High(APPLY_CASES) do
@@ -1326,10 +1389,25 @@ begin
   Check('K ', (Info.J <> nil) and C4IsTrue(Info.J, 'capabilities.uses_reconcile'));
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.SetupFixture;
+procedure TDLT4e6UsesReconcileBase.CastAndBatchChecks;
+begin
+  // B2: three untouched copies of the fixture, taken before anything is applied.
+  var B2: TArray<string>:= [FFx.P('b2batch'), FFx.P('b2single'), FFx.P('b2ctl')];
+  for var D: string in B2 do
+  begin
+    TDirectory.CreateDirectory(D);
+    for var F: string in TDirectory.GetFiles(FFx.Work) do
+      TFile.Copy(F, TPath.Combine(D, TPath.GetFileName(F)), True);
+  end;
+  FFx.IndexProject(FFx.P('P.dpr'), FDb);
+  CastAndReindexChecks;
+  BatchApplyChecks(B2);
+end;
+
+procedure TDLT4e6UsesReconcileBase.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
-  FIds:= Ids;
+  FIds:= PartIds;
   FNext:= 0;
   if not TFile.Exists(TDLPaths.EngineExe) then
   begin
@@ -1345,18 +1423,7 @@ begin
       WriteLibsMore;
       WriteForms;
       WriteBooks;
-      // B2: three untouched copies of the fixture, taken before anything is applied.
-      var B2: TArray<string>:= [FFx.P('b2batch'), FFx.P('b2single'), FFx.P('b2ctl')];
-      for var D: string in B2 do
-      begin
-        TDirectory.CreateDirectory(D);
-        for var F: string in TDirectory.GetFiles(FFx.Work) do
-          TFile.Copy(F, TPath.Combine(D, TPath.GetFileName(F)), True);
-      end;
-      DryRunChecks;
-      CastAndReindexChecks;
-      BatchApplyChecks(B2);
-      ApplyCompileChecks;
+      RunPart;
     except
       on E: Exception do
         TT4e6.NotReached(FRec, FIds, FNext, E.ClassName + ': ' + E.Message);
@@ -1366,18 +1433,73 @@ begin
   end;
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.TearDownFixture;
+procedure TDLT4e6UsesReconcileBase.TearDownFixture;
 begin
   FRec.Free;
 end;
 
-procedure TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck(const pId: string);
+procedure TDLT4e6UsesReconcileBase.AssertCheck(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
+{ TDLT4e6ConvertApplyUsesReconcileTest }
+
+function TDLT4e6ConvertApplyUsesReconcileTest.PartIds: TArray<string>;
+begin
+  Result:= DryRunIds;
+end;
+
+procedure TDLT4e6ConvertApplyUsesReconcileTest.RunPart;
+begin
+  DryRunChecks;
+end;
+
+procedure TDLT4e6ConvertApplyUsesReconcileTest.TT4e6ConvertApplyUsesReconcileCheck(const pId: string);
+begin
+  AssertCheck(pId);
+end;
+
+{ TDLT4e6UsesReconcileBatchTest }
+
+function TDLT4e6UsesReconcileBatchTest.PartIds: TArray<string>;
+begin
+  Result:= BatchIds;
+end;
+
+procedure TDLT4e6UsesReconcileBatchTest.RunPart;
+begin
+  CastAndBatchChecks;
+end;
+
+procedure TDLT4e6UsesReconcileBatchTest.TT4e6UsesReconcileBatchCheck(const pId: string);
+begin
+  AssertCheck(pId);
+end;
+
+{ TDLT4e6UsesReconcileWrittenTest }
+
+function TDLT4e6UsesReconcileWrittenTest.PartIds: TArray<string>;
+begin
+  Result:= WrittenIds;
+end;
+
+procedure TDLT4e6UsesReconcileWrittenTest.RunPart;
+begin
+  ApplyCompileChecks;
+end;
+
+procedure TDLT4e6UsesReconcileWrittenTest.TT4e6UsesReconcileWrittenCheck(const pId: string);
+begin
+  AssertCheck(pId);
+end;
+
 initialization
-  TC4Registry.Add('TT4e6ConvertApplyUsesReconcileCheck', Ids);
+  TC4Registry.Add('TT4e6ConvertApplyUsesReconcileCheck', DryRunIds);
+  TC4Registry.Add('TT4e6UsesReconcileBatchCheck', BatchIds);
+  TC4Registry.Add('TT4e6UsesReconcileWrittenCheck', WrittenIds);
   TDUnitX.RegisterTestFixture(TDLT4e6ConvertApplyUsesReconcileTest);
+  TDUnitX.RegisterTestFixture(TDLT4e6UsesReconcileBatchTest);
+  TDUnitX.RegisterTestFixture(TDLT4e6UsesReconcileWrittenTest);
 
 end.

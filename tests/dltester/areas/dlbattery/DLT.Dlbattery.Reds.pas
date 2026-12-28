@@ -25,6 +25,7 @@ type
     [TestCase('Brackets', 'Failure;Expected [a[0]] but got [b[1]] x;a[0];b[1];x', ';')]
     [TestCase('Empty', 'Failure;Expected [] but got [folder] left;;folder;left', ';')]
     [TestCase('Array', 'Failure;Arrays are different at position [2]. Expected [a] but got [b] ;a;b;Arrays are different at position [2].', ';')]
+    [TestCase('NotEqual', 'Failure;Expected [0] equals actual [0] the bar is gone;not [0];0;the bar is gone', ';')]
     [TestCase('IsTrue', 'Failure;Condition is False when True expected. [the menu is there];True;False;the menu is there', ';')]
     [TestCase('IsFalse', 'Failure;Condition is True when False expected. it lives;False;True;it lives', ';')]
     [TestCase('Contains', 'Failure;[abc] does not contain [x] why;contain [x];abc;why', ';')]

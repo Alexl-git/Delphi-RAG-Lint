@@ -84,6 +84,7 @@ type
     FSeen: TDictionary<Cardinal, THandle>;
     procedure Note;
     procedure Ask;
+    procedure EndTheRun;
   protected
     procedure Execute; override;
   public
@@ -157,13 +158,8 @@ begin
   end;
 end;
 
-procedure TWatcher.Execute;
-var
-  Wait: array[0..1] of THandle;
+procedure TWatcher.EndTheRun;
 begin
-  Wait[0]:= FDone;
-  Wait[1]:= FRequest;
-  if WaitForMultipleObjects(Length(Wait), @Wait[0], False, INFINITE) = WAIT_OBJECT_0 then Exit;
   TDLBReport.Say(Format('STOP requested: nothing more is started, each tester has %d s to end its test', [FBlock.GraceSec]));
   TDLBChild.Close;
   var Until_: UInt64:= GetTickCount64 + UInt64(FBlock.GraceSec) * MS_PER_SEC;
@@ -176,6 +172,20 @@ begin
     Note;
     TDLBChild.KillAll; { again and again: a child that was being started a moment ago is in its job only now }
     Sleep(SLICE_MS);
+  end;
+end;
+
+procedure TWatcher.Execute;
+var
+  Wait: array[0..1] of THandle;
+begin
+  Wait[0]:= FDone;
+  Wait[1]:= FRequest;
+  if WaitForMultipleObjects(Length(Wait), @Wait[0], False, INFINITE) = WAIT_OBJECT_0 then Exit;
+  try
+    EndTheRun;
+  except
+    on E: Exception do TDLBReport.Say(Format('the stop failed, %s: %s', [E.ClassName, E.Message]));
   end;
 end;
 

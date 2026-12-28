@@ -27,6 +27,7 @@ TDLTDlbatteryPartsTest.BuildGoesThroughTheGate
 TDLTDlbatteryPartsTest.DriverIsCurrentByContent
 TDLTDlbatteryPartsTest.EveryNameBelongsToOnePart
 TDLTDlbatteryPartsTest.HeldLogIsRead
+TDLTDlbatteryPartsTest.LintAllKeepsTheLimit
 TDLTDlbatteryPartsTest.LongOnesStartFirst
 TDLTDlbatteryPartsTest.MarkedFixtureIsDealtByTest
 TDLTDlbatteryPartsTest.PartIsReadOrRefused
@@ -52,6 +53,7 @@ TDLTDlbatteryRedsTest.RedsAreListedAtTheEnd
 	.IsTrue
 	.Lost
 	.Nil
+	.NotEqual
 	.Other
 TDLTDlbatteryRulesTest.CasesAreCountedOnce
 TDLTDlbatteryRulesTest.CutOffFileIsNotComplete

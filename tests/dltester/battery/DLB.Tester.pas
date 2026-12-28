@@ -101,7 +101,7 @@ type
     /// <summary>Elapsed seconds.</summary>
     Seconds: Double;  // dl:ok public-field@6efb -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Why it died; '' when it ended by itself.</summary>
-    Why: string;  // dl:ok public-field@6efb -- REVIEWED 2026-12-28 TESTS312: plain data carrier of the test driver, no invariant to guard
+    Why: string;  // dl:ok public-field@f719 -- REVIEWED 2026-12-28 TESTS312: plain data carrier of the test driver, no invariant to guard
     /// <summary>The test cases.</summary>
     Cases: TArray<TDLBTestCase>;  // dl:ok public-field@5656 -- REVIEWED 2026-12-24 PSINFRA26: plain data carrier of the test driver, no invariant to guard
     /// <summary>Ends the process when it still runs.</summary>
@@ -540,7 +540,9 @@ begin
   if (FMode = MODE_INPROC) and (FOpt.Exe <> '') then
     Say('NOTE: --engine-mode inproc: --exe is not the engine of TDLEngine.Run, only of the process-route tests');
   SetEnv('DLTESTER_ENGINE_MODE', FMode);
-  SetEnv(WORKERS_ENV, WorkersFor(FOpt, GetEnvironmentVariable(WORKERS_ENV), CPUCount).ToString);
+  var Workers: string:= WorkersFor(FOpt, GetEnvironmentVariable(WORKERS_ENV), CPUCount).ToString;
+  SetEnv(WORKERS_ENV, Workers);
+  if GetEnvironmentVariable(LINT_JOBS_ENV) = '' then SetEnv(LINT_JOBS_ENV, Workers); // the scan processes of one lint-all, 8 without it
   FSharded:= (Length(FOpt.Include) = 0) and (FOpt.Run = '');
   Result:= if FSharded then PlanSharded else PlanNarrowed;
 end;

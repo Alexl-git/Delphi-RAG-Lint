@@ -185,7 +185,7 @@ var
   Before: DWORD;
   Done: NativeUInt;
 begin
-  Result:= VirtualProtectEx(pProcess, pEntry, pSize, PAGE_EXECUTE_READWRITE, Before);  // dl:ok writable-executable-memory@5374 -- REVIEWED 2026-12-28 GUITEST311: other threads run code of this page while the entry is replaced, so it must stay executable; for the length of one write
+  Result:= VirtualProtectEx(pProcess, pEntry, pSize, PAGE_EXECUTE_READWRITE, Before);  // dl:ok writable-executable-memory@0a9b -- REVIEWED 2026-12-28 GUITEST311: other threads run code of this page while the entry is replaced, so it must stay executable; for the length of one write
   if not Result then Exit;
   Result:= WriteProcessMemory(pProcess, pEntry, pJump, pSize, Done);
   VirtualProtectEx(pProcess, pEntry, pSize, Before, Before);
@@ -243,7 +243,7 @@ begin
 end;
 
 { Silences a program of 32 bits. False = it stays as it is: not ready yet, or done before. }
-function SilenceSmall(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@0984 -- REVIEWED 2026-12-28 TESTS312: Windows can refuse each step, and the process then stays as it is
+function SilenceSmall(pProcess: THandle): Boolean;
 var
   Before: DWORD;
   Counter: TSmallCounter;
@@ -261,7 +261,7 @@ begin
   Counter.PushHandle:= SMALL_PUSH;
   Counter.Semaphore:= Cardinal(Handle);
   Counter.LoadRelease:= SMALL_LOAD;
-  Counter.Release:= Cardinal(Release);
+  Counter.Release:= Cardinal(Release); // dl:ok nativeint-truncation -- REVIEWED 2026-12-28 TESTS312: an address in a 32-bit process
   Move(SMALL_LEAVE, Counter.Leave, SizeOf(SMALL_LEAVE));
   var Code: Pointer:= VirtualAllocEx(pProcess, nil, SizeOf(Counter), MEM_COMMIT or MEM_RESERVE, PAGE_READWRITE);
   if (Code = nil) or not WriteProcessMemory(pProcess, Code, @Counter, SizeOf(Counter), Done) then Exit;
@@ -272,7 +272,7 @@ begin
 end;
 
 { Silences one process. False = it stays as it is: not ready yet, or done before. }
-function Silence(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@0984 -- REVIEWED 2026-12-28 GUITEST311: Windows can refuse each step, and the process then stays as it is
+function Silence(pProcess: THandle): Boolean;  // dl:ok too-many-exit-points@3654 -- REVIEWED 2026-12-28 GUITEST311: Windows can refuse each step, and the process then stays as it is
 var
   Before: DWORD;
   Counter: TCounter;

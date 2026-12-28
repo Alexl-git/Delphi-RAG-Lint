@@ -21,7 +21,7 @@ type
     FRun: TDLBChild;
     FHandles: TArray<THandle>;
     procedure Start(const pArgs: TArray<string>; pSlowMs: Integer);
-    function RunPids: TArray<Cardinal>;
+    class function RunPids: TArray<Cardinal>;
     procedure WaitForTester;
     procedure Hold;
     function Output: string;
@@ -100,7 +100,7 @@ begin
 end;
 
 { The only job of this process is that of the run. }
-function TDLTDlbatteryStopTest.RunPids: TArray<Cardinal>;
+class function TDLTDlbatteryStopTest.RunPids: TArray<Cardinal>;
 begin
   Result:= TDLBChild.LivePids;
 end;

@@ -58,6 +58,7 @@ const
   { the texts of DUnitX.ResStrs }
   RX_EQUAL = '^(.*?)Expected (?:creation datetime )?\[(.*?)\] but got \[(.*?)\](?=\s|$)(.*)$';
   RX_HOLDS = '^\[(.*)\] does not (contain|start with|end with|match) \[(.*?)\](?=\s|$)(.*)$';
+  RX_OTHER = '^Expected \[(.*?)\] equals actual \[(.*?)\](?=\s|$)(.*)$'; // a test that wants another value than this one
   RX_TRUTH = '^Condition is (True|False) when (True|False) expected\.(.*)$';
   RX_NIL = '^(\w+) is (Not )?(Nil|Null|Empty) when (Not )?(?:Nil|Null|Empty) expected\.(.*)$';
   EXPECTED_AT = 2;
@@ -70,7 +71,7 @@ begin
   if Result.StartsWith('[') and Result.EndsWith(']') then Result:= Result.Substring(1, Result.Length - Length('[]')).Trim;
 end;
 
-class function TDLBReds.Split(const pOutcome, pText: string): TDLBRedText;
+class function TDLBReds.Split(const pOutcome, pText: string): TDLBRedText;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-28 TESTS312: one guard for each form of the DUnitX texts
 begin
   Result:= Default(TDLBRedText);
   Result.Got:= pText;
@@ -87,6 +88,14 @@ begin
     Result.Expected:= M.Groups[EXPECTED_AT].Value;
     Result.Got:= M.Groups[GOT_AT].Value;
     Result.Note:= (M.Groups[1].Value + M.Groups[NOTE_AT].Value).Trim;
+    Exit;
+  end;
+  M:= TRegEx.Match(pText, RX_OTHER, [roSingleLine]);
+  if M.Success then
+  begin
+    Result.Expected:= Format('not [%s]', [M.Groups[1].Value]);
+    Result.Got:= M.Groups[2].Value;
+    Result.Note:= M.Groups[3].Value.Trim;
     Exit;
   end;
   M:= TRegEx.Match(pText, RX_TRUTH, [roSingleLine]);
@@ -136,7 +145,7 @@ begin
   for var F: string in TDirectory.GetFiles(Areas, '*.pas', TSearchOption.soAllDirectories) do
   begin
     var Text: string:= TFile.ReadAllText(F, TEncoding.ANSI);
-    if Pos(Part[0], Text) = 0 then Continue;
+    if not Text.Contains(Part[0]) then Continue;
     var At: Integer:= LineOf(Text, Method);
     if At > 0 then Exit(Format('%s:%d', [ExtractRelativePath(IncludeTrailingPathDelimiter(pRepo), F), At]));
     At:= LineOf(Text, '^[ \t]*' + Part[0] + '\s*=\s*class\b');
