@@ -1388,7 +1388,7 @@ const
     'FROM symbols s JOIN files f ON f.id = s.file_id LEFT JOIN symbol_facts sf ON sf.symbol_id = s.id WHERE s.id = %d';
   SQL_FACT_REFS = 'SELECT r.id AS rid, r.kind AS kind, r.name_text AS nm, r.receiver_text AS recv, r.start_line AS line, ' +
     'r.start_col AS col, r.end_col AS ecol, t.id AS tid, t.kind AS tkind, t.name AS tname, t.qualified_name AS tq, ' +
-    't.impl_start_line AS tistart, t.start_line AS tdecl, tf.path AS tpath, t.file_id AS tfid, t.signature AS tsig, ' +
+    't.impl_start_line AS tistart, t.start_line AS tdecl, tf.path AS tpath, t.file_id AS tfid, t.signature AS tsig, '''' AS bare, ' +
     '(SELECT 1 FROM symbols u WHERE u.file_id = t.file_id AND u.kind = ''unit'' AND (%s)) AS tpipe FROM refs r ' +
     'LEFT JOIN symbols t ON t.id = COALESCE((SELECT ce.target_symbol_id FROM call_edges ce WHERE ce.ref_id = r.id), r.symbol_id) ' +
     'LEFT JOIN files tf ON tf.id = t.file_id WHERE r.file_id = %d AND r.start_line BETWEEN %d AND %d ' +
