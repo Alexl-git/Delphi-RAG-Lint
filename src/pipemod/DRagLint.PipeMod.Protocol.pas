@@ -244,8 +244,8 @@ type
   /// <remarks>
   /// Msg must be 7-bit ASCII and must never carry a credential; Native is scrubbed before it is sent.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.PipeMod.Client.OsCheck (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Died (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.ErrorOf (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.NextFrame (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Request (DRagLint.PipeMod.Client.pas) (+82 more)</para>
-  /// <para>Used in units: DRagLint.CLI.Data, DRagLint.PipeMod.Client, DRagLint.PipeMod.CsvText, DRagLint.PipeMod.Driver, DRagLint.PipeMod.Job, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.Protocol, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Registry, DRagLint.PipeMod.Wire</para>
+  /// <para>Used by: DRagLint.PipeMod.Client.OsCheck (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.DescribeMeta (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Died (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.ErrorOf (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPipeModClient.Finish (DRagLint.PipeMod.Client.pas) (+90 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Data, DRagLint.CLI.RepoImportFields, DRagLint.PipeMod.Client, DRagLint.PipeMod.CsvText, DRagLint.PipeMod.Driver, DRagLint.PipeMod.Job, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.Protocol, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Registry, DRagLint.PipeMod.Wire</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EPipeModError = class(Exception)
@@ -427,7 +427,7 @@ function PmErrorMessage(pId: Int64; const pError: EPipeModError; const pSecrets:
 /// <remarks>
 /// Also masks 'password=...' / 'pwd=...' key values up to the next ';' or end of text.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.PipeMod.Client.TPipeModClient.Scrub (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPmModuleProcess.AddStderrLine (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.ModuleMain.RunCli (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmCliContext.Log (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmCliContext.Warning (DRagLint.PipeMod.ModuleMain.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.CLI.RepoImportFields.RunRepoImportFieldsVerb (DRagLint.CLI.RepoImportFields.pas), DRagLint.PipeMod.Client.TPipeModClient.Scrub (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.Client.TPmModuleProcess.AddStderrLine (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.ModuleMain.RunCli (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmCliContext.Log (DRagLint.PipeMod.ModuleMain.pas) (+6 more)</para>
 /// <para>Calls: DRagLint.PipeMod.Protocol.MaskKeyValues, DRagLint.PipeMod.Protocol.PmAscii, System.SysUtils.StringReplace</para>
 /// <seealso cref="DRagLint.PipeMod.Protocol.MaskKeyValues"/>
 /// <seealso cref="DRagLint.PipeMod.Protocol.PmAscii"/>

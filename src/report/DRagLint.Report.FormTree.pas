@@ -250,7 +250,7 @@ begin
         var CodeUnit:= TFontCodeUnit.Create(Path, ReadSourceFileText(Path));
         FUnits.Add(UnitKey(Path), CodeUnit);
         AddUnit(CodeUnit);
-      except  // dl:ok try-except-swallowed@7f76 -- REVIEWED 2026-12-25 FONTREPL28: the font report over the same files names it
+      except  // the font report over the same files names it
         on EInOutError do
           Continue;
       end;

@@ -31,16 +31,16 @@ const
 /// in the project cannot overwrite its real exe. A unit reached by an absolute search path builds from the original: that is
 /// why ApplyGated still follows. Never raises for a build or copy failure. Not thread-safe (the gate's globals).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch (DRagLint.Refactor.VerbShape.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.ScratchGate.BuildMirror, DRagLint.Refactor.ScratchGate.FoldersToMirror, DRagLint.Refactor.ScratchGate.MirrorProject, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetEnumerator, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.IncludeTrailingPathDelimiter</para>
+/// <para>Called from: DRagLint.Refactor.VerbShape.ApplyFilesThroughScratch (DRagLint.Refactor.VerbShape.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DirWalk.CreateFolderIfMissing, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.CompileGate.CompilerAvailable, DRagLint.Refactor.ScratchGate.BuildMirror, DRagLint.Refactor.ScratchGate.FoldersToMirror, DRagLint.Refactor.ScratchGate.MirrorProject, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0 (+7 more)</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(pReq)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DirWalk.CreateFolderIfMissing"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>
 /// <seealso cref="DRagLint.Refactor.CompileGate.CompilerAvailable"/>
 /// <seealso cref="DRagLint.Refactor.ScratchGate.BuildMirror"/>
 /// <seealso cref="DRagLint.Refactor.ScratchGate.FoldersToMirror"/>
-/// <seealso cref="DRagLint.Refactor.ScratchGate.MirrorProject"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TGateOutcome;
@@ -64,6 +64,7 @@ function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TG
 /// <para>Called from: DRagLint.LSP.Feature.Rename.CompileGateReason (DRagLint.LSP.Feature.Rename.pas)</para>
 /// <para>Calls: Copy, Default, DRagLint.Refactor.CompileGate.ApplyGated, DRagLint.Refactor.ScratchGate.FoldersOf, DRagLint.Refactor.ScratchGate.IntoMirror, DRagLint.Refactor.ScratchGate.MirrorProject, DRagLint.Refactor.ScratchGate.OutOfMirror, System.SysUtils.IncludeTrailingPathDelimiter, Writeln</para>
 /// <para>Returns: Default(TGateOutcome); ApplyGated(MReq)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 57 lines (full implementation)</para>
 /// <para>Catches: ECompileGateCancelled (swallowed); EInOutError (swallowed); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Refactor.CompileGate.ApplyGated"/>

@@ -136,8 +136,10 @@ function V152ParseExemptList(const AText: string): TArray<string>;  // dl:ok unu
 /// A missing shipped file is an empty list, never an error. Reads one small file per call.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList, DRagLint.V152.DEFAULTS.V152ParseExemptList, ParamStr, System.SysUtils.TEncoding.GetANSI</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/2, DRagLint.Core.RuleFiles.RuleDataFile, DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList, DRagLint.V152.DEFAULTS.V152ParseExemptList, System.SysUtils.TEncoding.GetANSI</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
+/// <seealso cref="DRagLint.Core.RuleFiles.RuleDataFile"/>
 /// <seealso cref="DRagLint.Lint.Config.TLintConfig.FormObjectUseDefaultList"/>
 /// <seealso cref="DRagLint.V152.DEFAULTS.V152ParseExemptList"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>

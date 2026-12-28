@@ -122,7 +122,7 @@ const
 /// wrong reason. Empty surfaces print nothing at all, as before.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: DRagLint.CLI.ConvertApplyJson.PrintApplyReport.Block, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.ConvertApplyJson.PrintApplyReport.Block, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.Join/2, Writeln</para>
 /// <para>Complexity: 32 (cyclomatic, outer body), 127 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.ConvertApplyJson.PrintApplyReport.Block"/>
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>

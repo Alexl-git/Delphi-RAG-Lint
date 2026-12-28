@@ -87,7 +87,7 @@ type
 /// <returns>False when either is ''. Pure.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ReindexCommand (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.FindReportPair (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.PairOtherIndexes (DRagLint.Charts.Pairs.pas)</para>
+/// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.AskVerb.TAskRun.ReindexCommand (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.FindReportPair (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.PairOtherIndexes (DRagLint.Charts.Pairs.pas) (+3 more)</para>
 /// <para>Calls: System.SysUtils.ExpandFileName, System.SysUtils.SameText/2</para>
 /// <para>Returns: (pA &lt;&gt; '') and (pB &lt;&gt; '') and SameText(ExpandFileName(pA), ExpandFileName(pB))</para>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
@@ -120,14 +120,14 @@ function ResolveReportPairsFile(const pScriptPath: string = ''): string;  // dl:
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.RunAskCore (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
-/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONObject</para>
+/// <para>Calls: Default, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.ResolveReportPairsFile, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.JSON.TJSONValue.TryGetValue/1, TJSONObject</para>
 /// <para>Returns: Default(TReportPairs)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Pairs.EReportPairStop.CreateCode"/>
 /// <seealso cref="DRagLint.Charts.Pairs.ResolveReportPairsFile"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadReportPairs(const pFile: string; const pScriptPath: string = ''): TReportPairs;
@@ -173,10 +173,11 @@ function AskEngine(const pEngine: string; const pArgs: array of string; out pExi
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveProject (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Pairs.CheckConfigured (DRagLint.Charts.Pairs.pas)</para>
-/// <para>Calls: System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, TJSONArray</para>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <para>Calls: System.JSON.TJSONAncestor.Value, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, TJSONArray</para>
+/// <seealso cref="System.JSON.TJSONAncestor.Value"/>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function JsonStrings(const pValue: TJSONValue): TArray<string>;
@@ -274,7 +275,7 @@ type
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.AskVerb.TAskRun.ResolveOthers (DRagLint.Charts.AskVerb.pas), DRagLint.Charts.Producer.Delphi.PairedIndexes (DRagLint.Charts.Producer.Delphi.pas)</para>
 /// <para>Calls: DRagLint.Charts.Pairs.CheckConfigured, DRagLint.Charts.Pairs.EReportPairStop.CreateCode, DRagLint.Charts.Pairs.FindReportPair, DRagLint.Charts.Pairs.RefuseUnpaired, DRagLint.Charts.Pairs.SameIndexPath, System.SysUtils.Format/2</para>
-/// <para>Complexity: 15 (cyclomatic, outer body), 35 lines (full implementation)</para>
+/// <para>Complexity: 17 (cyclomatic, outer body), 42 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Charts.Pairs.CheckConfigured"/>
 /// <seealso cref="DRagLint.Charts.Pairs.EReportPairStop.CreateCode"/>
 /// <seealso cref="DRagLint.Charts.Pairs.FindReportPair"/>

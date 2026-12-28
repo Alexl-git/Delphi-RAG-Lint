@@ -1025,7 +1025,7 @@ begin
   Result:= TRegEx.IsMatch(Text, NEW_OPERATORS, [roIgnoreCase]);
 end;
 
-function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@09cf -- REVIEWED 2026-12-27 INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands; REVIEWED 2026-12-26 SELFLZ29: grown to too-many-exit-points 12, the reason stands; REVIEWED 2026-12-25: a dispatch, one Exit per named shape
+function IsHarmlessShape(const AShape: string; const ANode: TTSNode; const ASource, ARawSource: TBytes; const AOther: string): Boolean;  // dl:ok too-many-exit-points@2062 -- INT29: now too-many-exit-points 14, more branches of the same kind, the reason stands SELFLZ29: grown to too-many-exit-points 12, the reason stands; a dispatch, one Exit per named shape
 begin
   if ANode.IsNull then Exit(False);
   if AShape = 'leaves-loop' then Exit(MutationsLeaveLoop(ANode, ASource));

@@ -262,10 +262,10 @@ function FbDatabaseFile(const pConnection: string): string;
 /// that is dropped. It is opened without its database triggers. Messages hold no password of their own; the caller scrubs what the driver adds. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.MakeBackup (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal, DRagLint.FieldRepo.FbBackup.ReadSource, DRagLint.FieldRepo.FbBackup.Recorded, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, DRagLint.FieldRepo.FbBackup.VerifyByRestore, DRagLint.FieldRepo.FbBackup.WriteBackup, Int64, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.BackupManifest.ReadBackupManifest, DRagLint.FieldRepo.FbBackup.DatabaseFile, DRagLint.FieldRepo.FbBackup.OpenLocal, DRagLint.FieldRepo.FbBackup.ReadSource, DRagLint.FieldRepo.FbBackup.Recorded, DRagLint.FieldRepo.FbBackup.RemoteNameProblem, DRagLint.FieldRepo.FbBackup.RemoteVerifyProblem, DRagLint.FieldRepo.FbBackup.VerifyByRestore, DRagLint.FieldRepo.FbBackup.WriteBackup, Int64, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.Exception.RaiseOuterException</para>
 /// <para>Returns: Default(TFrBackupResult)</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 44 lines (full implementation)</para>
-/// <para>Catches: Exception (raises EFrBackupError)</para>
+/// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.FieldRepo.BackupManifest.ReadBackupManifest"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.DatabaseFile"/>
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.OpenLocal"/>

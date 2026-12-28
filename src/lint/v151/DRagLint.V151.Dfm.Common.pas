@@ -20,8 +20,8 @@ type
   /// <remarks>
   /// Col is 1-based and set by the DFM-B parser; DFM-A leaves it 0.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmObj.Create (DRagLint.V151.DFMB.Support.pas) ? (+5 more)</para>
-  /// <para>Used in units: DRagLint.Index.RepoCopy, DRagLint.V151.Dfm.Common, DRagLint.V151.DFMA.Support, DRagLint.V151.DFMB.Support, DRagLint.V152.UNCONN.Support, DRagLint.V156.DFMR.Support</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMB.Support.CheckDisallowed (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmObj.Create (DRagLint.V151.DFMB.Support.pas) ? (+9 more)</para>
+  /// <para>Used in units: DRagLint.Index.RepoCopy, DRagLint.V151.Dfm.Common, DRagLint.V151.DFMA.Support, DRagLint.V151.DFMB.Support, DRagLint.V152.UNCONN, DRagLint.V152.UNCONN.Support, DRagLint.V154.DFM, DRagLint.V156.DFMR.Support, DRagLint.V290.NewaActiveData</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmProp = record
@@ -40,7 +40,7 @@ type
   /// belong to the frame class, not to the form class.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V152.UNCONN.Support.PropWires (DRagLint.V152.UNCONN.Support.pas) ? (+3 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V152.UNCONN.Support.ShowsText (DRagLint.V152.UNCONN.Support.pas) ? (+7 more)</para>
   /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN, DRagLint.V152.UNCONN.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

@@ -80,8 +80,8 @@ type
   /// Stateless; class methods only. Project-wide only: the per-file entry points of the lane are the
   /// dispatch's NoFileCheck / NoBytesCheck.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V167.RCG4.TUnusedRun.DataRuleSaysIt (DRagLint.V167.RCG4.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch, DRagLint.V167.RCG4</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV167DataModuleRules = class
@@ -97,6 +97,7 @@ type
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="DRagLint.V167.DataModule.IntParam"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V167.DataModule.TV167DataModuleRules.AddUnused"/>
     /// <seealso cref="DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>

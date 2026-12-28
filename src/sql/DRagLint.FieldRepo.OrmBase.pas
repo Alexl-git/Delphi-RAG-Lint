@@ -32,7 +32,7 @@ const
 /// The uses clauses are written as the template needs them; the generator recomputes them
 /// (DRagLint.FieldRepo.OrmUses) like every unit it writes.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.KnowBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmBase.AddAll</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmBase.AddAll"/>
 /// <!-- drag-lint:auto END -->
@@ -44,7 +44,7 @@ procedure GenerateServerBaseUnit(pOut: TStrings);
 /// <param name="pOut">Receives the unit's lines; not cleared.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.KnowBaseUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateBaseUnit (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmBase.AddAll</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmBase.AddAll"/>
 /// <!-- drag-lint:auto END -->

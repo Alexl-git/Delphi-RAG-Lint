@@ -18,8 +18,8 @@ type
   /// <summary>One project-owned source file and its optional sibling form file (.dfm or .fmx).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Project.Coherence.pas), declaration (DRagLint.Project.Members.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.Project.Coherence.ComputeCoherence (DRagLint.Project.Coherence.pas), DRagLint.Project.Members.PairDfmSiblings (DRagLint.Project.Members.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.Coherence, DRagLint.Project.Members</para>
+  /// <para>Used by: declaration (DRagLint.Project.Coherence.pas), declaration (DRagLint.Project.Members.pas), DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.Project.Coherence.ComputeCoherence (DRagLint.Project.Coherence.pas), DRagLint.Project.Members.PairDfmSiblings (DRagLint.Project.Members.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.IndexRun, DRagLint.Project.Coherence, DRagLint.Project.Members</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TProjectMember = record
@@ -40,7 +40,7 @@ type
 /// <returns>One TProjectMember per input path, in the same order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoReconcileProject (DRagLint.CLI.IndexRun.pas), DRagLint.Refactor.MultiProjectRename.MissingMembers (DRagLint.Refactor.MultiProjectRename.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.SameText"/>

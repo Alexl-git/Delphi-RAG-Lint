@@ -15,8 +15,8 @@ type
   /// title, category and default severity, and the compliance labels.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Create (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Map (DRagLint.CLI.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Output.Sarif</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.LintRun.pas), [drag-lint]declaration (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.CLI.LintRun.SarifMetaLookup (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.TSarifMetaMap.Create (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.TSarifMetaMap.Map (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.Output.Sarif</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSarifRuleMeta = record
@@ -33,7 +33,7 @@ type
   /// <returns>False when the rule is unknown (it is then emitted as a bare `{id}`).</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Output.Sarif.pas), DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Output.Sarif.pas), DRagLint.CLI.LintRun.SarifMetaLookup (DRagLint.CLI.LintRun.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSarifMetaLookup = reference to function(const ARuleId: string; out AMeta: TSarifRuleMeta): Boolean;
@@ -41,8 +41,8 @@ type
   /// code-scanning ingestion. Pure: no I/O, no global state.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSarifWriter = class
@@ -162,17 +162,17 @@ type
     /// <remarks>
     /// Weak labels are emitted like confident ones: SARIF has no per-relationship confidence.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/2 (DRagLint.Output.Sarif.pas)</para>
-    /// <para>Calls: ALookup, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.BuildResult, DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject, DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies, System.Classes.TStringList.Add, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+11 more)</para>
-    /// <para>Returns: Root.Format(2)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/2 (DRagLint.Output.Sarif.pas)</para>
+    /// <para>Calls: ALookup, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.BuildResult, DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject, DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies, System.Classes.TStringList.Add, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0 (+11 more)</para>
+    /// <para>Returns: JsonDocText(Root)</para>
     /// <para>Overload 2 of 2</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 92 lines (full implementation)</para>
     /// <para>Directives: overload; static</para>
+    /// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
     /// <seealso cref="DRagLint.Output.Sarif.StdIds"/>
     /// <seealso cref="DRagLint.Output.Sarif.TaxonId"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildResult"/>
     /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject"/>
-    /// <seealso cref="DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ToJson(const AFindings: TArray<TLintFinding>; const AToolVersion: string;

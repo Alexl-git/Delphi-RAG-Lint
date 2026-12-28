@@ -43,7 +43,7 @@ const
 /// Reads ParamStr itself. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.MigrateReports.CollectReports, DRagLint.CLI.MigrateReports.CountOf, DRagLint.CLI.MigrateReports.ParseOptions, DRagLint.CLI.MigrateReports.PrintJson, DRagLint.CLI.MigrateReports.PrintText, Writeln</para>
+/// <para>Calls: DRagLint.CLI.MigrateReports.CollectReports, DRagLint.CLI.MigrateReports.CountOf, DRagLint.CLI.MigrateReports.ParseOptions, DRagLint.CLI.MigrateReports.PrintJson, DRagLint.CLI.MigrateReports.PrintText, DRagLint.Core.CliError.WriteOptionsOf, Writeln</para>
 /// <para>Returns: EXIT_OK; EXIT_USAGE; if CountOf(Reports, ocFailed) &gt; 0 then EXIT_FAILED</para>
 /// <seealso cref="DRagLint.CLI.MigrateReports.CollectReports"/>
 /// <seealso cref="DRagLint.CLI.MigrateReports.CountOf"/>

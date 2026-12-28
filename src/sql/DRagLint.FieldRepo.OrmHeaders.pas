@@ -41,7 +41,8 @@ const
 /// Pure text function. A second call on its own result changes nothing.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.UpgradeAssign, DRagLint.FieldRepo.OrmHeaders.UpgradeReader</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.ReviewRegisterLine, DRagLint.FieldRepo.OrmHeaders.UpgradeAssign, DRagLint.FieldRepo.OrmHeaders.UpgradeReader</para>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.ReviewRegisterLine"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UpgradeAssign"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UpgradeReader"/>
 /// <!-- drag-lint:auto END -->
@@ -63,14 +64,14 @@ function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): st
 /// 'const pValue' (2.3); a converted pair whose i unit still reads 'const IValue' gets pValue, the u unit unchanged.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/3</para>
-/// <para>Complexity: 14 (cyclomatic, outer body), 45 lines (full implementation)</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.RenameIntfParam, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/3</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 49 lines (full implementation)</para>
 /// <para>Mutates: pNewIntf (out), pNewUnit (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.IntfState"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmHeaders.RenameIntfParam"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Splice"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.UnitState"/>
-/// <seealso cref="System.Classes.TStrings.Add"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasIntf: Boolean; pNotes: TStrings;
@@ -184,7 +185,7 @@ function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCalle
 /// <remarks>
 /// Inside it a column named like the parameter hides the parameter.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.One (DRagLint.FieldRepo.OrmGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.PlanUpdateOrm.EarlyRefusal (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmHeaders.Rx, System.SysUtils.Format/2</para>
 /// <para>Returns: Rx(Format('\bwith\s+%s\s+as\s+%s%s\s+do\b', [pParam, CLASS_PREFIX, pIdent])).IsMatch(pText)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmHeaders.Rx"/>
