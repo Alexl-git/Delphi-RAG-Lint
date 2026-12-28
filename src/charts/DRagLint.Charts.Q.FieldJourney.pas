@@ -625,7 +625,7 @@ begin
       '       COALESCE(s.qualified_name, '''') AS q' + sLineBreak +
       '  FROM refs r JOIN files f ON f.id = r.file_id' + sLineBreak +
       '  LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id' + sLineBreak +
-      ' WHERE r.kind = ''call'' AND r.name_text IN (' + TChartsIndex.SqlInList(Arr(SAVE_CALLS)) + ')' + sLineBreak +
+      ' WHERE ' + TChartsIndex.CallRefSql('r') + ' AND r.name_text IN (' + TChartsIndex.SqlInList(Arr(SAVE_CALLS)) + ')' + sLineBreak +
       ' ORDER BY f.path, r.start_line');
     try
       for var R in Rows do

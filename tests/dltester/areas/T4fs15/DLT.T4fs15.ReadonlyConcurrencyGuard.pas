@@ -121,7 +121,7 @@ end;
 procedure ResetDb(const pD: TDb);
 begin
   for var Side: string in [pD.Db + '-wal', pD.Db + '-shm'] do
-    if TFile.Exists(Side) then TFile.Delete(Side);  // dl:ok stat-gated-destructive@8cab -- REVIEWED 2026-12-09 DTEST4F: scratch -wal/-shm cleanup on a local temp DB, no network stat
+    if TFile.Exists(Side) then TFile.Delete(Side);  // REVIEWED 2026-12-09 DTEST4F: scratch -wal/-shm cleanup on a local temp DB, no network stat
   TFile.Copy(pD.Pristine, pD.Db, True);
   if TFile.Exists(pD.Pristine + '-wal') then TFile.Copy(pD.Pristine + '-wal', pD.Db + '-wal', True);
 end;

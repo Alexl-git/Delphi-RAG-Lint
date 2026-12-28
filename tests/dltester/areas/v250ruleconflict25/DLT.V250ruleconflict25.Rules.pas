@@ -18,11 +18,11 @@ type
   TDLV250RuleConflict25Test = class
   public
     /// <summary>With every off-by-default rule enabled, a bracketed one-statement if body raises neither
-    /// begin-end rule, while the bare body raises missing-begin-end (positive control); with the default rules
+    /// begin-end rule, while the bare body raises missing-begin-end (positive control); with redundant-begin-end alone
     /// the bracketed body raises redundant-begin-end (control: the rule is live, it only stands down).</summary>
     [Test] procedure AllRulesSingleStatementIfHasCleanSpelling;
     /// <summary>rules --json carries yields_to = missing-begin-end on redundant-begin-end, and on no other rule;
-    /// every yields_to names a known rule that is off by default, and the rule that yields is on by default.</summary>
+    /// every yields_to names a known rule that is off by default. Since 2.11 the rule that yields is off by default too.</summary>
     [Test] procedure RulesJsonNamesTheRuleThatStandsDown;
   end;
 
@@ -144,9 +144,9 @@ begin
   Assert.IsFalse(Hit(LAll, RULE_REDUNDANT, BRACKETED_BEGIN), 'all rules: bracketed body has no redundant-begin-end: ' + LAll);
   Assert.IsFalse(Hit(LAll, RULE_MISSING, BRACKETED_BEGIN), 'all rules: bracketed body has no missing-begin-end: ' + LAll);
   Assert.IsTrue(LAll.Contains(' ' + RULE_MISSING + ':'), 'positive control, all rules: the bare body fires missing-begin-end: ' + LAll);
-  var LDefault: string:= LintFixture('');
-  Assert.IsTrue(Hit(LDefault, RULE_REDUNDANT, BRACKETED_BEGIN), 'control, default rules: redundant-begin-end fires: ' + LDefault);
-  Assert.IsFalse(LDefault.Contains(' ' + RULE_MISSING + ':'), 'control, default rules: missing-begin-end is off: ' + LDefault);
+  var LDefault: string:= LintFixture('redundant-begin-end');
+  Assert.IsTrue(Hit(LDefault, RULE_REDUNDANT, BRACKETED_BEGIN), 'control, the rule alone: redundant-begin-end fires: ' + LDefault);
+  Assert.IsFalse(LDefault.Contains(' ' + RULE_MISSING + ':'), 'control, the rule alone: missing-begin-end is off: ' + LDefault);
 end;
 
 procedure TDLV250RuleConflict25Test.RulesJsonNamesTheRuleThatStandsDown;
@@ -168,7 +168,6 @@ begin
       begin
         LRedundantTo:= LTo;
       end;
-      Assert.IsTrue(LRule.GetValue<Boolean>('default_enabled'), LId + ' yields, so it is on by default');
       var LWinnerOff: Boolean:= False;
       var LWinnerFound: Boolean:= False;
       for var LOther: TJSONValue in LRules do

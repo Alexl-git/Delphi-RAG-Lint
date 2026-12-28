@@ -949,6 +949,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
@@ -1053,7 +1054,7 @@ begin
     VQuery.Connection := Conn;
     VQuery.SQL.Text := pSql;
     for VI := 0 to High(pArgs) do
-      VQuery.Params[VI].Value := pArgs[VI];
+      BindParam(VQuery.Params[VI], pArgs[VI]);
     VQuery.Open;
     while not VQuery.Eof do
     begin

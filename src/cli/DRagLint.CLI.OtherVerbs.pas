@@ -4069,7 +4069,7 @@ begin
     begin
       { stale/incomplete journal -> drop it }
       try TFile.Delete(J); except end;  // dl:ok try-except-swallowed@e57f, empty-except@e57f -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
-      try if (OrigBak <> '') and TFile.Exists(OrigBak) then TFile.Delete(OrigBak); except end;  // dl:ok stat-gated-destructive@5a5f, try-except-swallowed@5a5f, empty-except@5a5f -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+      try if (OrigBak <> '') and TFile.Exists(OrigBak) then TFile.Delete(OrigBak); except end;  // dl:ok try-except-swallowed@5a5f, empty-except@5a5f -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
     end;
   end; // for
   Writeln(Format('ghost-recover: %d file(s) restored.', [Recovered]));

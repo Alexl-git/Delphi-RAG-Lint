@@ -881,6 +881,52 @@ end;
 
 `strict private` came with Delphi 2005. In older versions write `private`.
 
+## event-never-fired
+
+An event of a class that no code calls: a handler can be assigned and never runs; lint-all only
+
+You double-click the event in the Object Inspector, write the handler, and nothing happens. The property is there, the field is there, and the line that calls it was forgotten. Call the event at the place it is named after, or remove the property.
+
+Default: ON, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+type
+  TLoader = class
+  private
+    FOnDone: TNotifyEvent;
+  public
+    procedure Load;
+    property OnDone: TNotifyEvent read FOnDone write FOnDone;
+  end;
+
+procedure TLoader.Load;
+begin
+  Writeln('loaded');
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TLoader = class
+  private
+    FOnDone: TNotifyEvent;
+  public
+    procedure Load;
+    property OnDone: TNotifyEvent read FOnDone write FOnDone;
+  end;
+
+procedure TLoader.Load;
+begin
+  Writeln('loaded');
+  if Assigned(FOnDone) then
+    FOnDone(Self);
+end;
+```
+
 ## except-handler-order
 
 A later exception handler is shadowed by an earlier one
@@ -1429,6 +1475,46 @@ end;
 **Delphi 5**
 
 `strict private` came with Delphi 2005. In older versions write `private`.
+
+## file-read-locks-others
+
+A file is opened with fmOpenRead and no share mode: no other program can open it meanwhile, and the line fails when another program has it open
+
+`fmOpenRead` without a share mode opens the file for this program alone. While it is open, nobody else can open it, and the line itself fails when another program has the file open, even for reading. `fmShareDenyWrite` lets others read. `fmShareDenyNone` also reads a file that another program still writes, such as a log.
+
+Default: ON, warning. The code uses `System.Classes, System.SysUtils`.
+
+**Wrong**
+
+```pascal
+procedure ReadPrices(const AFile: string; AList: TStrings);
+var
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(AFile, fmOpenRead);
+  try
+    AList.LoadFromStream(Stream);
+  finally
+    Stream.Free;
+  end;
+end;
+```
+
+**Right**
+
+```pascal
+procedure ReadPrices(const AFile: string; AList: TStrings);
+var
+  Stream: TFileStream;
+begin
+  Stream := TFileStream.Create(AFile, fmOpenRead or fmShareDenyWrite);
+  try
+    AList.LoadFromStream(Stream);
+  finally
+    Stream.Free;
+  end;
+end;
+```
 
 ## filename-compare-case
 
@@ -2750,6 +2836,42 @@ type
   end;
 ```
 
+## handle-tested-wrongly
+
+The result of a handle function is tested against the wrong value: CreateFile fails with INVALID\_HANDLE\_VALUE and not with 0, CreateMutex with 0 and not with INVALID\_HANDLE\_VALUE
+
+Windows has two ways to say that a handle function failed. CreateFile and FindFirstFile return INVALID_HANDLE_VALUE, which is -1. CreateMutex, CreateEvent, OpenProcess and LoadLibrary return 0. A test for the other value never sees the failure, and the program works on with a handle that is none. Off by default: 9 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function CanRead(const AFile: string): Boolean;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFile), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  Result := Handle <> 0;
+  if Result then
+    CloseHandle(Handle);
+end;
+```
+
+**Right**
+
+```pascal
+function CanRead(const AFile: string): Boolean;
+var
+  Handle: THandle;
+begin
+  Handle := CreateFile(PChar(AFile), GENERIC_READ, FILE_SHARE_READ, nil, OPEN_EXISTING, 0, 0);
+  Result := Handle <> INVALID_HANDLE_VALUE;
+  if Result then
+    CloseHandle(Handle);
+end;
+```
+
 ## handler-type-never-raised
 
 Exception handler for a project type that nothing raises or builds
@@ -3209,6 +3331,32 @@ begin
 end;
 ```
 
+## indexof-skips-first
+
+IndexOf of a list compared with > 0: the first entry has the index 0 and counts as not found
+
+`IndexOf` of a list returns 0 for the first entry and -1 for none. `> 0` finds every entry but the first. `Pos` is different: it counts from 1 and returns 0 for none, and that is where the habit comes from. Off by default: 4 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `System.Classes`.
+
+**Wrong**
+
+```pascal
+function IsBlocked(const ABlocked: TStrings; const AUser: string): Boolean;
+begin
+  Result := ABlocked.IndexOf(AUser) > 0;
+end;
+```
+
+**Right**
+
+```pascal
+function IsBlocked(const ABlocked: TStrings; const AUser: string): Boolean;
+begin
+  Result := ABlocked.IndexOf(AUser) >= 0;
+end;
+```
+
 ## infinite-loop-no-exit
 
 Loop with a constant-true condition has no Exit/Break/raise -- it can never terminate
@@ -3656,6 +3804,127 @@ begin
 end;
 ```
 
+## input-text-not-checked
+
+StrToInt, StrToFloat or StrToDate on the text of an input control without a check: a typing mistake raises an exception; lint-all only
+
+The user types "12 pcs" and gets "'12 pcs' is not a valid integer value". What the program had already done before that line stays half done.
+
+Default: ON, hint.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    CountEdit: TEdit;
+    SaveButton: TButton;
+    procedure SaveButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.SaveButtonClick(Sender: TObject);
+begin
+  Tag := StrToInt(CountEdit.Text);
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object CountEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object SaveButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'Save'
+    TabOrder = 1
+    OnClick = SaveButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, System.SysUtils, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    CountEdit: TEdit;
+    SaveButton: TButton;
+    procedure SaveButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.SaveButtonClick(Sender: TObject);
+var
+  LCount: Integer;
+begin
+  if TryStrToInt(CountEdit.Text, LCount) then
+    Tag := LCount
+  else
+    CountEdit.SetFocus;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object CountEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object SaveButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'Save'
+    TabOrder = 1
+    OnClick = SaveButtonClick
+  end
+end
+```
+
+**Delphi 5**
+
+Delphi 5 has no TryStrToInt. Use Val(CountEdit.Text, Count, ErrorAt) and look at ErrorAt, or StrToIntDef with a value that cannot be typed.
+
 ## integer-division-to-float
 
 Integer `div` assigned to a floating-point variable -- the fraction is lost before the assignment; use `/` if a real quotient was meant.
@@ -3933,6 +4202,145 @@ end
 **Delphi 5**
 
 `strict private` came with Delphi 2005 and `Start` with Delphi 2010. In older versions write `private` and `Resume`, and call `LoadFromFile` without the encoding, which came with Delphi 2009.
+
+## item-index-not-checked
+
+Items\[ItemIndex] in an event without a look at -1: an exception when nothing is selected; lint-all only
+
+The user presses Open before he has chosen a line and gets "List index out of bounds (-1)".  Off by default: 14 findings in 25 sets of real source are too few to judge the rule (14 read, 11 right and worth a change).
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    OpenButton: TButton;
+    procedure OpenButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OpenButtonClick(Sender: TObject);
+begin
+  Caption := OrderList.Items[OrderList.ItemIndex];
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderList: TListBox
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 97
+    TabOrder = 0
+  end
+  object OpenButton: TButton
+    Left = 8
+    Top = 112
+    Width = 75
+    Height = 25
+    Caption = 'Open'
+    TabOrder = 1
+    OnClick = OpenButtonClick
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Orders.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    OpenButton: TButton;
+    procedure OpenButtonClick(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.OpenButtonClick(Sender: TObject);
+begin
+  if OrderList.ItemIndex >= 0 then
+    Caption := OrderList.Items[OrderList.ItemIndex];
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  Caption = 'Orders'
+  Position = poScreenCenter
+  object OrderList: TListBox
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 97
+    TabOrder = 0
+  end
+  object OpenButton: TButton
+    Left = 8
+    Top = 112
+    Width = 75
+    Height = 25
+    Caption = 'Open'
+    TabOrder = 1
+    OnClick = OpenButtonClick
+  end
+end
+```
+
+## key-state-tested-wrongly
+
+GetKeyState or GetAsyncKeyState compared with 0 or 1: only the sign says that the key is down, the lowest bit is something else
+
+The sign of the result says that the key is down. The lowest bit says something else: whether the key was pressed an odd number of times. After one press and release of Shift, `GetKeyState(VK_SHIFT)` is 1, and `<> 0` still reports it as held. Off by default: 5 findings in 23 code bases, all of them right, too few for a figure.
+
+Default: OFF, warning. The code uses `Winapi.Windows`.
+
+**Wrong**
+
+```pascal
+function IsShiftDown: Boolean;
+begin
+  Result := GetKeyState(VK_SHIFT) <> 0;
+end;
+```
+
+**Right**
+
+```pascal
+function IsShiftDown: Boolean;
+begin
+  Result := GetKeyState(VK_SHIFT) < 0;
+end;
+```
 
 ## large-magic-number
 
@@ -5725,6 +6133,327 @@ function MayOpen(AIsOwner, AIsAdmin, AIsLocked: Boolean): Boolean;
 begin
   Result := (AIsAdmin or AIsOwner) and not AIsLocked;
 end;
+```
+
+## modal-form-not-freed
+
+A dialog is created with an owner, shown and not freed: every call leaves one more in memory; lint-all only
+
+The owner frees the dialog, but only when the program ends. After a day of work there are 200 hidden dialogs in memory, each with its window handles.  Off by default: 1 finding in 25 sets of real source is too few to judge the rule.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+unit Ask.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAskForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+function AskName(const AOld: string): string;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Vcl.Controls;
+
+function AskName(const AOld: string): string;
+var
+  LForm: TAskForm;
+begin
+  Result := AOld;
+  LForm := TAskForm.Create(Application);
+  if LForm.ShowModal = mrOk then
+    Result := LForm.NameEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object AskForm: TAskForm
+  BorderStyle = bsDialog
+  Caption = 'Name'
+  Position = poScreenCenter
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+  object CancelButton: TButton
+    Left = 88
+    Top = 40
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 2
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ask.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAskForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+function AskName(const AOld: string): string;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Vcl.Controls;
+
+function AskName(const AOld: string): string;
+var
+  LForm: TAskForm;
+begin
+  Result := AOld;
+  LForm := TAskForm.Create(nil);
+  try
+    if LForm.ShowModal = mrOk then
+      Result := LForm.NameEdit.Text;
+  finally
+    LForm.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object AskForm: TAskForm
+  BorderStyle = bsDialog
+  Caption = 'Name'
+  Position = poScreenCenter
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+  object CancelButton: TButton
+    Left = 88
+    Top = 40
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 2
+  end
+end
+```
+
+## modal-result-ignored
+
+A dialog has OK and Cancel, and no code looks which one was pressed; lint-all only
+
+The user presses Cancel, and the name is taken all the same.  Off by default: 1 finding in 25 sets of real source is too few to judge the rule.
+
+Default: OFF, warning.
+
+**Wrong**
+
+```pascal
+unit Ask.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAskForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+function AskName(const AOld: string): string;
+
+implementation
+
+{$R *.dfm}
+
+function AskName(const AOld: string): string;
+var
+  LForm: TAskForm;
+begin
+  Result := AOld;
+  LForm := TAskForm.Create(nil);
+  try
+    LForm.ShowModal;
+    Result := LForm.NameEdit.Text;
+  finally
+    LForm.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object AskForm: TAskForm
+  BorderStyle = bsDialog
+  Caption = 'Name'
+  Position = poScreenCenter
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+  object CancelButton: TButton
+    Left = 88
+    Top = 40
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 2
+  end
+end
+```
+
+**Right**
+
+```pascal
+unit Ask.Form;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TAskForm = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+function AskName(const AOld: string): string;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  Vcl.Controls;
+
+function AskName(const AOld: string): string;
+var
+  LForm: TAskForm;
+begin
+  Result := AOld;
+  LForm := TAskForm.Create(nil);
+  try
+    if LForm.ShowModal = mrOk then
+      Result := LForm.NameEdit.Text;
+  finally
+    LForm.Free;
+  end;
+end;
+
+end.
+```
+
+```dfm
+object AskForm: TAskForm
+  BorderStyle = bsDialog
+  Caption = 'Name'
+  Position = poScreenCenter
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    TabOrder = 0
+  end
+  object OkButton: TButton
+    Left = 8
+    Top = 40
+    Width = 75
+    Height = 25
+    Caption = 'OK'
+    Default = True
+    ModalResult = 1
+    TabOrder = 1
+  end
+  object CancelButton: TButton
+    Left = 88
+    Top = 40
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
+    TabOrder = 2
+  end
+end
 ```
 
 ## modal-window-in-synchronize

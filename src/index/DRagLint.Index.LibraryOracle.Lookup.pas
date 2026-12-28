@@ -58,6 +58,8 @@ type
       HelpsId : Int64;          // 2.3 XRES23H: a HELPER's helped type as its store resolved it (0 = known by name only)
       Helps   : string;         // 2.3 XRES23J: a HELPER's helped type name, lower case as looked up ('' = not a helper)
       ImplOnly: Boolean;        // 2.3 XRESHELP23: a HELPER declared in its unit's implementation section
+      ClassRef: Boolean;        // 2.11: reached through `class of`: right for a member, not for the name of the type
+      SeenIn  : TArray<string>; // 2.11: the units that declare the name looked up; with an alias not UnitStem, the unit of its target
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -544,7 +546,7 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>; static;
+    function VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
     /// <summary><!-- drag-lint:auto sum -->How many qualified routines named AMember live
     /// in a unit the file uses whose name is AChain, written whole (`System.SysUtils`) or
     /// as the suffix InUses accepts (`SysUtils`).</summary>
@@ -704,6 +706,25 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ScopeVisible(const AStem: string; const AUses: TArray<string>): Boolean;
+    /// <summary>2.11: whether one entry of a uses list names a library unit, by its full name or through a unit scope.</summary>
+    /// <param name="AStem">The unit, lower case.</param>
+    /// <param name="AUses">The uses, lower case.</param>
+    /// <returns>InUses, and for a unit of FMX also ScopeVisible.</returns>
+    /// <remarks>`Forms` means Vcl.Forms and not FMX.Forms where the project names no scope FMX. The other scopes are not asked: a folder
+    /// index knows the scopes of some of its projects only.</remarks>
+    function Reaches(const AStem: string; const AUses: TArray<string>): Boolean;
+    /// <summary>2.11: whether a uses list reaches a candidate by the name that was looked up.</summary>
+    /// <param name="ACand">The candidate; an alias counts for the unit that declares the alias.</param>
+    /// <param name="AUses">The uses, lower case.</param>
+    /// <param name="AStrict">True: InUses and ScopeVisible for every unit; False: Reaches.</param>
+    /// <returns>True when one of its SeenIn is reached.</returns>
+    function Seen(const ACand: TLibCand; const AUses: TArray<string>; AStrict: Boolean = False): Boolean;
+    /// <summary>2.11: whether a qualifier names a unit that declares the name looked up.</summary>
+    /// <param name="ACand">The candidate.</param>
+    /// <param name="AQualifier">The text before the last dot, lower case.</param>
+    /// <param name="AWhole">True: only the full unit name; False: also its end behind a dot.</param>
+    /// <returns>True when one of its SeenIn matches.</returns>
+    class function InUnit(const ACand: TLibCand; const AQualifier: string; AWhole: Boolean = False): Boolean; static;
   end;
 
 /// <summary>A declared type text reduced to the name the oracle and refs.receiver_type_text
@@ -722,6 +743,11 @@ type
 /// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
+/// <summary>2.11: the declarations of a level, and each one whose name is escaped (`&For`) a second time under the plain
+/// name, since `TParallel.For(..)` and `TParallel.&For(..)` name the same member.</summary>
+/// <param name="ASymbols">Declarations as an index stores them.</param>
+/// <returns>ASymbols, then the added rows (the same Id, another Name).</returns>
+function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
 function NormalizeTypeLeaf(const ATypeText: string): string;  // dl:ok duplicate-global-decl@8a7f -- REVIEWED 2026-12-23 ORACLESPLIT24: DRagLint.Index.LibraryOracle keeps a forwarder / re-export so its public surface is unchanged (CallResolver uses it)
 
 /// <summary>True for an ancestor every class or interface has whether or not it is indexed.</summary>
@@ -761,10 +787,12 @@ const
   /// <summary>The kinds a value lookup accepts: var, const and (1.69) a unit-level enum value.</summary>
   VALUE_KINDS: TOracleKindSet = [skVarDecl, skConstDecl, skEnumValue]; { 1.69 149-RB2 (b): + a unit-level enum's values }
   /// <summary>1.69 B1018-B-31: what a type_use may name besides TYPE_KINDS -- an enum, and a `type` row (set,
-  /// subrange, `type string`, plain alias), taken as itself (not followed).</summary>
-  WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias];
+  /// subrange, `type string`, plain alias), taken as itself (not followed); 2.11: a class reference (TClass).</summary>
+  WIDE_TYPE_KINDS: TOracleKindSet = [skEnum, skTypeAlias, skClassRef];
   /// <summary>The kinds a unit-level routine lookup accepts.</summary>
   ROUTINE_KINDS: TOracleKindSet = [skProcedure, skFunction];
+  /// <summary>2.11: the unit scope a project must name before a short unit name means one of its units.</summary>
+  FMX_SCOPE = 'fmx.';
   /// <summary>Decline reason: the type name means more than one library type.</summary>
   R_AMBIGUOUS = 'ambiguous-type';
   /// <summary>Decline reason: no library type of the name.</summary>
@@ -781,6 +809,20 @@ const
   MAX_ALIAS_HOPS = 3;
   { 1.67 COND-ORACLE: how many library <-> copy store crossings VisitLinks follows in one chain. }
   MAX_COPY_HOPS = 8;
+
+function WithPlainNames(const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+const
+  ESCAPE = '&';
+begin
+  Result:= ASymbols;
+  for var S: TSymbol in ASymbols do
+    if S.Name.StartsWith(ESCAPE) and (S.Name.LastIndexOf(ESCAPE) = 0) then { `&&op_Equality` has no plain name }
+    begin
+      var Plain: TSymbol:= S;
+      Plain.Name:= S.Name.Substring(1);
+      Result:= Result + [Plain];
+    end;
+end;
 
 function IsIdent(const S: string): Boolean;
 begin
@@ -933,6 +975,7 @@ begin
   Result.Kind    := ARows[0].Kind;
   Result.Sig     := ARows[0].Signature;
   Result.Spelling:= ARows[0].Name;
+  Result.SeenIn  := [Result.UnitStem];
   for var P: TSymbol in ARows do Result.Ids:= Result.Ids + [P.Id];
 end;
 
@@ -967,12 +1010,15 @@ function TLibraryOracleLookup.Collect(const AName: string; AKinds: TOracleKindSe
 var
   ByQName: TDictionary<string, Integer>;
 
-  procedure Add(AStore: Integer; const S: TSymbol; const ASpelling: string);
+  { ASeen: the unit that declares the name looked up }
+  procedure Add(AStore: Integer; const S: TSymbol; const ASpelling, ASeen: string; AClassRef: Boolean = False);
   var
     Ix: Integer;
   begin
     if ByQName.TryGetValue(LowerCase(S.QualifiedName), Ix) then
     begin
+      if not MatchStr(ASeen, Result[Ix].SeenIn) then Result[Ix].SeenIn:= Result[Ix].SeenIn + [ASeen];
+      Result[Ix].ClassRef:= Result[Ix].ClassRef and AClassRef;
       if Result[Ix].Store = AStore then Result[Ix].Ids:= Result[Ix].Ids + [S.Id];
       Exit;
     end;
@@ -986,6 +1032,8 @@ var
     C.Kind    := S.Kind;
     C.Sig     := S.Signature;
     C.Spelling:= ASpelling;
+    C.ClassRef:= AClassRef;
+    C.SeenIn  := [ASeen];
     ByQName.Add(LowerCase(S.QualifiedName), Length(Result));
     Result:= Result + [C];
   end;
@@ -993,7 +1041,7 @@ var
 begin
   Result := [];
   var Wanted: TSymbolKindFilter:= AKinds;
-  if AFollowAlias then Include(Wanted, skTypeAlias);
+  if AFollowAlias then Wanted:= Wanted + [skTypeAlias, skClassRef]; { 2.11: `class of T` has the class members of T }
   ByQName:= TDictionary<string, Integer>.Create;
   try
     for var Si:= 0 to High(FStores) do
@@ -1014,8 +1062,8 @@ begin
            and not ((S.Kind = skEnumValue) and (skEnumValue in AKinds) and UnitLevelEnumValue(UnitStemOf(Si, S.FileId), S)) then
           Continue;
         if IsScopedValue(Si, S) then Continue;
-        if S.Kind in AKinds then Add(Si, S, S.Name)
-        else if AFollowAlias and (S.Kind = skTypeAlias) then
+        if S.Kind in AKinds then Add(Si, S, S.Name, UnitStemOf(Si, S.FileId))
+        else if AFollowAlias and (S.Kind in [skTypeAlias, skClassRef]) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
           begin
             { Followed ONCE, through the alias's own ordinal-0 edge; an alias
@@ -1024,9 +1072,9 @@ begin
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
               if T.Kind not in AKinds then Break;
-              if Admits(Si, T.FileId) then Add(Si, T, S.Name) { spelled as the alias }
+              if Admits(Si, T.FileId) then Add(Si, T, S.Name, UnitStemOf(Si, S.FileId), S.Kind = skClassRef) { spelled as the alias }
               else
-                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P, S.Name); { the target's copy }
+                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P, S.Name, UnitStemOf(Si, S.FileId), S.Kind = skClassRef); { the target's copy }
             end;
             Break;
           end;
@@ -1101,7 +1149,7 @@ begin
   var Cands : TArray<TLibCand>:= [];
   for var C: TLibCand in Cached(FWideTypes, Leaf, WIDE_TYPE_KINDS, False) do
     if (C.Kind = skEnum)
-       and (if Prefix = '' then InUses(C.UnitStem, AVisible) else (C.UnitStem = Prefix) or C.UnitStem.EndsWith('.' + Prefix)) then
+       and (if Prefix = '' then Reaches(C.UnitStem, AVisible) else (C.UnitStem = Prefix) or C.UnitStem.EndsWith('.' + Prefix)) then
       Cands:= Cands + [C];
   if not Pick(Cands, AVisible, E, Why, nil, Leaf) then Exit;
   for var S: TSymbol in FStores[E.Store].FindSymbolsByNameOfKinds(AMember, [skEnumValue]) do
@@ -1137,7 +1185,7 @@ begin
   end;
   Hits:= 0;
   for var C: TLibCand in ACands do
-    if InUses(C.UnitStem, AUses) and ScopeVisible(C.UnitStem, AUses) then
+    if Seen(C, AUses, True) then
     begin
       Inc(Hits);
       ACand:= C;
@@ -1147,7 +1195,7 @@ begin
   begin
     Hits:= 0;
     for var C: TLibCand in ACands do
-      if InUses(C.UnitStem, FOwnUses + ['system', 'sysinit']) then
+      if Seen(C, FOwnUses + ['system', 'sysinit']) then
       begin
         Inc(Hits);
         ACand:= C;
@@ -1161,7 +1209,7 @@ begin
     Hits:= 0;
     for var C: TLibCand in ACands do
       for var U:= High(ADeclUses) downto 0 do
-        if NamesUnit(C.UnitStem, ADeclUses[U]) then
+        if Seen(C, [ADeclUses[U]]) then
         begin
           if U > Best then
           begin
@@ -1182,9 +1230,14 @@ begin
   end;
 end;
 
+function TLibraryOracleLookup.Reaches(const AStem: string; const AUses: TArray<string>): Boolean;
+begin
+  Result:= InUses(AStem, AUses) and (not AStem.StartsWith(FMX_SCOPE) or ScopeVisible(AStem, AUses));
+end;
+
 function TLibraryOracleLookup.ScopeVisible(const AStem: string; const AUses: TArray<string>): Boolean;
 begin
-  if FNamespaces = nil then Exit(True);
+  if (FNamespaces = nil) and not AStem.StartsWith(FMX_SCOPE) then Exit(True);
   for var U: string in AUses do
   begin
     if U = AStem then Exit(True);
@@ -1290,7 +1343,7 @@ begin
   var Q: string:= LowerCase(Trim(Copy(Plain, 1, Dot)));
   Result:= [];
   for var C: TLibCand in ACands do
-    if (C.UnitStem = Q) or C.UnitStem.EndsWith('.' + Q) then Result:= Result + [C];
+    if InUnit(C, Q) then Result:= Result + [C];
 end;
 
 function TLibraryOracleLookup.IsDynArrayType(const ATypeText: string; const AUses: TArray<string>;
@@ -1312,7 +1365,7 @@ function TLibraryOracleLookup.Kids(AStore: Integer; AId: Int64): TArray<TSymbol>
 begin
   var K: string:= Key(AStore, AId);
   if FKids.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].FindAllChildSymbols(AId);
+  Result:= WithPlainNames(FStores[AStore].FindAllChildSymbols(AId));
   FKids.Add(K, Result);
 end;
 
@@ -1449,11 +1502,28 @@ begin
           end;
 end;
 
-class function TLibraryOracleLookup.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
+function TLibraryOracleLookup.Seen(const ACand: TLibCand; const AUses: TArray<string>; AStrict: Boolean): Boolean;
+begin
+  Result:= False;
+  for var Stem: string in ACand.SeenIn do
+  begin
+    Result:= if AStrict then InUses(Stem, AUses) and ScopeVisible(Stem, AUses) else Reaches(Stem, AUses);
+    if Result then Exit;
+  end;
+end;
+
+class function TLibraryOracleLookup.InUnit(const ACand: TLibCand; const AQualifier: string; AWhole: Boolean): Boolean;
+begin
+  Result:= False;
+  for var Stem: string in ACand.SeenIn do
+    if (Stem = AQualifier) or (not AWhole and Stem.EndsWith('.' + AQualifier)) then Exit(True);
+end;
+
+function TLibraryOracleLookup.VisibleOf(const ACands: TArray<TLibCand>; const AUses: TArray<string>): TArray<TLibCand>;
 begin
   Result:= [];
   for var C: TLibCand in ACands do
-    if InUses(C.UnitStem, AUses) then Result:= Result + [C];
+    if Seen(C, AUses) then Result:= Result + [C];
 end;
 
 { How many qualified routines named AMember live in a unit the file uses whose name is AChain,

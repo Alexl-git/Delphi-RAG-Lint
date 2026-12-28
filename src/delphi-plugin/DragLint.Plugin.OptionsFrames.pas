@@ -187,7 +187,7 @@ type
     /// <summary>For the OK button of the options dialog: may it close?</summary>
     /// <returns>False when a changed value cannot be written into its file and the user wants to stay on the page.</returns>
     /// <remarks>Asks only when something would be lost; after "close anyway" the next Save leaves the file alone.</remarks>
-    function MayClose: Boolean;
+    function MayClose: Boolean; virtual;
   end;
 
   /// <summary>Tools->Options "General" page: exe/db paths, workspace mode, and the

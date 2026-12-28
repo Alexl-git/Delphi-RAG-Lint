@@ -895,7 +895,6 @@ var
   F         : TLintFinding                       ;
   LineTxt   : string                             ;
   Suppressed: Boolean                            ;
-  Markers   : TArray<TReviewMarker>              ;
   M         : TReviewMarker                      ;
   Want      : string                             ;
   SharedProjects: TDictionary<string, Integer>   ;
@@ -1009,14 +1008,10 @@ var
     AWant  := '';
     SLines:= LinesOf(ASiteFile);
     if (ASiteLine < 1) or (ASiteLine > Length(SLines)) then Exit;
-    for var SM: TReviewMarker in TReviewMarkers.Parse(SLines[ASiteLine - 1]) do
-      if SameText(SM.RuleId, ARule) then
-      begin
-        Accounted.AddOrSetValue(MarkerKey(ASiteFile, ASiteLine, SM.RuleId), True);
-        AMarker:= SM;
-        AWant  := TReviewMarkers.HashWindow(SLines, ASiteLine - 1);
-        Exit(True);
-      end;
+    if not FindMark(SLines[ASiteLine - 1], ARule, AMarker) then Exit;
+    Accounted.AddOrSetValue(MarkerKey(ASiteFile, ASiteLine, AMarker.RuleId), True);
+    AWant := TReviewMarkers.HashWindow(SLines, ASiteLine - 1);
+    Result:= True;
   end;
 
 begin
@@ -1046,7 +1041,7 @@ begin
         { Legacy blanket directive, on its original naive scan. The predicate
           (and the dl:ok hash below) is shared with the LSP (TReviewMarkers.
           Suppresses), so the gutter and `lint` cannot disagree (C2). }
-        Suppressed:= TReviewMarkers.IgnoreDirectiveCovers(LineTxt, F.RuleId);
+        Suppressed:= IgnoredByDirective(LineTxt, F.RuleId);
 
         { The accountable form.
 
@@ -1079,10 +1074,8 @@ begin
           for var ML: Integer:= F.StartLine to MarkHi do
           begin
             if Suppressed then Break;
-            Markers:= TReviewMarkers.Parse(Lines[ML - 1]);
-            for M in Markers do
+            if FindMark(Lines[ML - 1], F.RuleId, M) then
             begin
-              if not SameText(M.RuleId, F.RuleId) then Continue;
               Accounted.AddOrSetValue(MarkerKey(F.FilePath, ML, M.RuleId), True);
               { Window, not line. Hashing LineTxt alone made every bare-except
                 marker identical once that rule anchored on the `except` keyword:
@@ -1209,7 +1202,6 @@ begin
                            'cannot tell those apart. Re-review, then: allow --fix-line %d --fix-rule %s',
                            [M.RuleId, M.Hash, F.StartLine, Want, F.StartLine, M.RuleId]), M.RuleId);
               end;
-              Break;
             end;
           end;
         end;
@@ -4634,7 +4626,7 @@ begin
           if Trim(Tok) <> '' then Seen.AddOrSetValue(LowerCase(Trim(Tok)), True);
       end;
     end;
-    Result:= Seen.Keys.ToArray;
+    Result:= WithDividedRules(Seen.Keys.ToArray);
   finally
     Seen.Free;
   end;
@@ -6541,7 +6533,7 @@ begin
       TraceLintChecker('lifetimeshape');
       if GateDue(Guard, GateRule, GateKept, LINT_GATE_LIFETIME_SHAPE) then
         for F in TLifetimeShapeChecker.Check(EffPath, FlowStore, FlowFid,
-            (NarrowRule = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do
+            (NarrowRule = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.IsNamedByRun(IDENTIFIER_CASE_MISMATCH_RULE)) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v151 lane FRAME: the v151 rule lanes (DRagLint.V151.Dispatch) -- .pas, its raw
         bytes and its sibling .dfm. Wants is False while no lane declares a rule. }
@@ -8944,7 +8936,7 @@ begin
           for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, ScanFid) do ScanList.Add(F);
         if GateDue(Guard, Nr, FlowKeep, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, ScanFid,
-              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
+              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.IsNamedByRun(IDENTIFIER_CASE_MISMATCH_RULE)) do ScanList.Add(F);
         ScanMark(36);  // dl:ok large-magic-number@e974 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if Guard.Open(V151Ids, V151Wanted, {ASelfGuarded=}True) then

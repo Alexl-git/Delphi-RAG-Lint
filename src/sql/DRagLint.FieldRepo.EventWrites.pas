@@ -41,6 +41,7 @@ function ClientOnlyWrites(pRepo: TFDConnection; const pIndexFile: string; const 
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
@@ -136,7 +137,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FIndex;
-    VQuery.Open(SQL_FORMS, [pName]);
+    OpenWide(VQuery, SQL_FORMS, [pName]);
     while not VQuery.Eof do
     begin
       if SameText(VQuery.Fields[0].AsString, ChangeFileExt(pUnit, DFM_EXT)) then
@@ -263,7 +264,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pIndex;
-    VQuery.Open(SQL_PROPERTY, [pRule.Item]);
+    OpenWide(VQuery, SQL_PROPERTY, [pRule.Item]);
     VPath := VQuery.FieldByName('PATH');
     VLine := VQuery.FieldByName('LINE');
     VClassName := VQuery.FieldByName('CLASS');

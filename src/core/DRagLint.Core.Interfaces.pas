@@ -453,6 +453,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RecordFileSize(const APath: string; ASize: Int64; ASettled: Boolean = True);
+    /// <summary>2.11: keeps whether the file was parsed with usage references (a deep scan) or without them.</summary>
+    /// <param name="AFileId">files.id, inside the file's own transaction.</param>
+    /// <param name="ADeep">TParseResult.Deep of the parse whose rows are being written.</param>
+    procedure RecordFileDepth(AFileId: Int64; ADeep: Boolean);
+    /// <summary>2.11: True when the stored rows of the file come from a deep scan.</summary>
+    /// <param name="AFileId">files.id of a Pascal source.</param>
+    /// <returns>What RecordFileDepth kept; for a row written before 2.11, whether the file has a `read` or
+    /// `member-access` reference, which only a deep scan stores.</returns>
+    /// <remarks>So a deep file that reads nothing (declarations only) counts as shallow until it is indexed again.</remarks>
+    function FileIsDeep(AFileId: Int64): Boolean;
     /// <summary>Content-hash skip: True when APath is stored with this sha256, whatever its mtime.</summary>
     /// <param name="APath">The file, as for FileIsUpToDate.</param>
     /// <param name="ASha">sha256 of the file's current raw bytes.</param>
@@ -4383,6 +4393,8 @@ type
     // program / package / library or a unit without one. Lets the indexer give a
     // {$I} uses clause the host section its directive sits in.
     ImplementationLine: Integer;
+    // 2.11: the parse stored usage references too (files.deep); Delphi parser only.
+    Deep: Boolean;
     // 149 EX2 (schema v24): file facts. DfmObjects is filled by the DFM parser;
     // Includes and PpRegions by the indexer from the preprocess report (a
     // parser never sees an include). All three go to ISymbolStore.PutFileFacts.

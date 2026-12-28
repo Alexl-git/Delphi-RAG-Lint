@@ -36,7 +36,7 @@ uses
   System.JSON,
   System.Classes,
   Winapi.Windows,
-  Winapi.Winsock2,
+  DLT.OwnHosts,
   DLT.Process,
   DLT.Paths,
   DLT.T4as5.Common;
@@ -46,35 +46,6 @@ const
   BAD_NAMES: array[0..7] of string = ('a\b', 'a/b', 'C:x', '..\x', '   ', '.fbk', 'a*b', 'a.');
   NO_FB = 'SKIP: no Firebird 4 on this machine';
 
-// This computer's name and its IPv4 addresses (the runner's own-host list).
-function OwnHosts: TArray<string>;
-var
-  Wsa: TWSAData;
-  Name: array[0..255] of AnsiChar;
-begin
-  Result:= [GetEnvironmentVariable('COMPUTERNAME')];
-  if WSAStartup(MakeWord(2, 2), Wsa) <> 0 then
-    Exit;
-  try
-    if gethostname(@Name[0], SizeOf(Name)) = 0 then
-    begin
-      var He: PHostEnt:= gethostbyname(@Name[0]);
-      if (He <> nil) and (He.h_addrtype = AF_INET) and (He.h_length = 4) then  // dl:ok magic-literal@3f10 -- REVIEWED 2026-12-07 DTEST4A: expected fixture line number or literal copied from the runner check
-      begin
-        var P: PPAnsiChar:= PPAnsiChar(He.h_addr_list);
-        while (P <> nil) and (P^ <> nil) do
-        begin
-          var B: PByte:= PByte(P^);
-          Result:= Result + [Format('%d.%d.%d.%d', [B[0], B[1], B[2], B[3]])];
-          Inc(P);
-        end;
-      end;
-    end;
-  finally
-    WSACleanup;
-  end;
-end;
-
 function CheckIds: TArray<string>;
 begin
   Result:= nil;
@@ -82,9 +53,8 @@ begin
     Result:= Result + ['B1.' + IntToStr(I + 1) + ' a bad name ''' + BAD_NAMES[I] + ''' is refused by both verbs, nothing written'];
   Result:= Result + ['B1x list and purge do not take --backup-name', 'B5a remote + default verify -> exit 1, names --verify quick, no password, nothing recorded',
     'B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password'];
-  for var H: string in OwnHosts do
-    Result:= Result + ['B6 own name / address ''' + H + ''' counts as local: not refused as another machine'];
-  Result:= Result + ['B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded',
+  { one check for all of them: this runs while the program starts, and a name question to the network there hung the start }
+  Result:= Result + ['B6 this computer''s own name and addresses count as local: not refused as another machine', 'B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded',
     'B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened', 'B5d list works with no remote entries',
     'B2a the default name', 'B2b --backup-name mine -> mine.fbk beside the database, recorded as chosen', 'B2c the same name again -> exit 1, the file is untouched, nothing more recorded',
     'B2d --backup-dir still picks the folder', 'B3 purge deletes the old-form, the default-named and the chosen-name backups; the newest stays (purge is per database, whatever the folder)',
@@ -210,12 +180,13 @@ begin
     FRec.Add('B5b remote + --verify quick is attempted (the host is unreachable: a connection error, not a refusal for the host), no password',
       (R.ExitCode = 1) and not TT45.Rx(R.Both, 'add --verify quick') and NotPw(R.Both) and not TFile.Exists(Manifest), R.Both);
     // Q16 A: this computer's own name and its own IP addresses are local, like localhost
+    var Refused: string:= '';
     for var H: string in OwnHosts do
     begin
       R:= Run(['repo', 'backup', '--connection', 'Server=' + H + ';Database=C:\x.fdb;User_Name=SYSDBA;Password=' + PW]);
-      FRec.Add('B6 own name / address ''' + H + ''' counts as local: not refused as another machine',
-        not TT45.Rx(R.Both, 'not on this machine') and not TT45.Rx(R.Both, 'add --verify quick') and NotPw(R.Both), R.Both);
+      if TT45.Rx(R.Both, 'not on this machine') or TT45.Rx(R.Both, 'add --verify quick') or not NotPw(R.Both) then Refused:= Refused + H + ': ' + R.Both + #10;
     end;
+    FRec.Add('B6 this computer''s own name and addresses count as local: not refused as another machine', (Length(OwnHosts) > 1) and (Refused = ''), Refused);
     R:= Run(['repo', 'backup', '--connection', Far, '--verify', 'quick', '--backup-name', 'mine']);
     FRec.Add('B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded',
       (R.ExitCode = 1) and TT45.Rx(R.Both, 'automatic') and TT45.Rx(R.Both, 'srv\.invalid') and NotPw(R.Both) and not TFile.Exists(Manifest), R.Both);

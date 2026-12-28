@@ -2896,20 +2896,14 @@ begin
   FLibCallees.Add(LowerKey(AQName), Result);
 end;
 
-{ 2.3.1 RTLFACTS23: True when the library file AFileId carries usage facts -- a read or member-access
-  ref, which only an `index --deep` parse emits. A shallow (library-mode) parse records calls and a few
+{ 2.3.1 RTLFACTS23: True when the library file AFileId carries usage facts, which only an `index --deep`
+  parse stores (ISymbolStore.FileIsDeep). A shallow (library-mode) parse records calls and a few
   write refs (1479 in the 2.2 Win64 platform library, 0 read, 0 member), so a write ref proves nothing:
   the routine's reads were never seen and its effect_free = 1 is no proof. Cached per file. }
 function TPurityRun.LibFileIsDeep(AFileId: Int64): Boolean;
 begin
   if FLibDeep.TryGetValue(AFileId, Result) then Exit;
-  Result:= False;
-  for var R: TReference in TPurityStage.LibraryEffects.GetReferencesFromFile(AFileId) do
-    if (R.Kind = REF_KIND_READ) or (R.Kind = REF_KIND_MEMBER) then
-    begin
-      Result:= True;
-      Break;
-    end;
+  Result:= TPurityStage.LibraryEffects.FileIsDeep(AFileId);
   FLibDeep.Add(AFileId, Result);
 end;
 
@@ -2923,7 +2917,7 @@ begin
     FLibRoutine:= ARoutineId;
     FLibTargets.Clear;
     for var R: TReference in FStore.GetUnresolvedCallsFromSymbol(ARoutineId) do
-      if R.ExternalTarget <> '' then FLibTargets.AddOrSetValue(R.Id, R.ExternalTarget);
+      if (R.ExternalTarget <> '') and (R.ExternalKind <> EXTERNAL_KIND_TYPE) then FLibTargets.AddOrSetValue(R.Id, R.ExternalTarget);
   end;
   if FLibTargets.TryGetValue(ARef.Id, Result) then Exit;
   { 1.51.1 B04: a paren-less library call is a `read` ref; it carries its own target. }

@@ -122,6 +122,7 @@ function WordsOf(const AText: string): TArray<string>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.SysUtils
   , System.Classes
@@ -265,8 +266,7 @@ begin
     Result.FetchOptions.Unidirectional:= True;
     Result.SQL.Text:= ASql;
     for var I: Integer:= 0 to High(AArgs) do
-      if VarIsStr(AArgs[I]) then Result.ParamByName('p' + IntToStr(I)).AsString:= AArgs[I]
-      else Result.ParamByName('p' + IntToStr(I)).AsLargeInt:= AArgs[I];
+      if VarIsStr(AArgs[I]) then BindText(Result.ParamByName('p' + IntToStr(I)), AArgs[I]) else Result.ParamByName('p' + IntToStr(I)).AsLargeInt:= AArgs[I];
     Result.Open;
   except
     Result.Free;

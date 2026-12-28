@@ -60,6 +60,13 @@ type
     /// <param name="pCmd">The command line.</param>
     /// <returns>Exit code and output; the last output line is BUILD_EXITCODE=n of the command.</returns>
     class function Run(const pWork, pName, pDir, pCmd: string): TDLBStep; static;  // dl:ok primitive-obsession@1c22 -- REVIEWED 2026-12-24 SELFLZ26: parts of one run, named at the parameter
+    /// <summary>The command that runs a build script, through the build gate of the machine when there is one.</summary>
+    /// <param name="pGate">Value of DL_BUILD_GATE: a PowerShell script with -Exe, -Arguments and -Dir that waits for a free slot; '' = no gate.</param>
+    /// <param name="pBat">The script.</param>
+    /// <param name="pDir">Its working folder.</param>
+    /// <returns>Program, then its arguments.</returns>
+    /// <exception cref="EDLBBuildInput">The gate is named and does not exist: building past it would take the slots others wait for.</exception>
+    class function CommandOf(const pGate, pBat, pDir: string): TArray<string>; static;
     /// <summary>Reads search path and scopes of a project for Win64, the way MSBuild evaluates them.</summary>
     /// <param name="pDproj">The .dproj.</param>
     /// <returns>The paths; a later property group that ends in $(Prop) goes in front of the earlier value.</returns>
@@ -105,15 +112,16 @@ uses
   Winapi.Windows,
   DLB.Engine,
   DLB.Report,
-  DLB.Spawn;
+  DLB.Spawn,
+  DLT.Compiler;
 
 const
   EXIT_OK = 0;
   EXIT_FAILED = 1;
   EXIT_INPUT = 2;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EUREKA_DIR = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7';  // dl:ok hardcoded-absolute-path@9929 -- REVIEWED 2026-12-24 PSINFRA26: a deliberate developer machine default of the test driver
   EXIT_MARK = 'BUILD_EXITCODE=';
+  GATE_ENV = 'DL_BUILD_GATE';
   ERROR_RX = '\) Error: E\d+|Fatal: F\d+';
   ERRORS_SHOWN = 25;
   MAX_CMD = 32000; { CreateProcess takes 32767 characters }
@@ -163,19 +171,30 @@ begin
   Result.EurekaLogDir:= EUREKA_DIR;
 end;
 
+class function TDLBBuild.CommandOf(const pGate, pBat, pDir: string): TArray<string>;
+begin
+  if pGate = '' then Exit(TArray<string>.Create('cmd.exe', '/c', pBat));
+  if not TFile.Exists(pGate) then raise EDLBBuildInput.CreateFmt('%s names a build gate that does not exist: %s', [GATE_ENV, pGate]);
+  Result:= ['pwsh.exe', '-NoProfile', '-File', pGate, '-Exe', 'cmd.exe', '-Arguments', '/c ' + InQuotes(pBat), '-Dir', pDir];
+end;
+
 class function TDLBBuild.Run(const pWork, pName, pDir, pCmd: string): TDLBStep;  // dl:ok data-clump@dc77 -- REVIEWED 2026-12-24 SELFLZ26: the parts of one build step, named at the parameter
 begin
   TDirectory.CreateDirectory(pWork);
   var Bat: string:= TPath.Combine(pWork, pName + '.bat');
   Result.LogFile:= TPath.Combine(pWork, pName + '.log');
-  TFile.WriteAllText(Bat, string.Join(#13#10, ['@echo off', 'call ' + InQuotes(RSVARS) + ' >NUL', 'cd /d ' + InQuotes(pDir), pCmd,
+  TFile.WriteAllText(Bat, string.Join(#13#10, ['@echo off', StudioCall, 'cd /d ' + InQuotes(pDir), pCmd,
     'echo ' + EXIT_MARK + '%ERRORLEVEL%', '']), TEncoding.ASCII);
+  var Gate: string:= GetEnvironmentVariable(GATE_ENV);
+  var Cmd: TArray<string>:= CommandOf(Gate, Bat, pDir);
   var C: TDLBChild:= TDLBChild.Create;
   try
-    C.Start('cmd.exe', ['/c', Bat], pDir, Result.LogFile, Result.LogFile + '.err');
+    SetEnvironmentVariable(GATE_ENV, nil); { a build inside the build would wait for a second slot while it holds one }
+    C.Start(Cmd[0], Copy(Cmd, 1), pDir, Result.LogFile, Result.LogFile + '.err');
     C.Wait(INFINITE);
     Result.ExitCode:= C.ExitCode;
   finally
+    if Gate <> '' then SetEnvironmentVariable(GATE_ENV, PChar(Gate));
     C.Free;
   end;
   Result.Text:= TFile.ReadAllText(Result.LogFile, TEncoding.ANSI);
@@ -230,6 +249,7 @@ begin
   var Log: string:= TPath.Combine(pOut, 'ecc32_' + pOpt.Tester + '.log');
   var C: TDLBChild:= TDLBChild.Create;
   try
+    C.OwnAtoms:= True; { ecc32 leaves its names in the table when it ends }
     C.Start(TPath.Combine(pOpt.EurekaLogDir, 'Bin64\ecc32.exe'), ['--el_alter_exe=' + TPath.Combine(pHere, pOpt.Tester + '.dproj') + ';' + pExe,
       '--el_buildconfig=Debug', '--el_platform=Win64'], pOut, Log, Log + '.err');
     C.Wait(INFINITE);
@@ -249,7 +269,7 @@ begin
     [TPath.Combine(pOut, 'dcu-stub'), pOut, TPath.Combine(pRepo, 'tests\tools\stub-engine\StubEngine.dpr')]));
   if not S.Text.Contains(EXIT_MARK + '0') then Exit(FailBuild('stub-engine (log ' + S.LogFile + ')'));
   var Target: string:= TPath.Combine(pOut, 'stub-engine.exe');
-  if TFile.Exists(Target) then TFile.Delete(Target);  // dl:ok stat-gated-destructive@549e -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+  if TFile.Exists(Target) then TFile.Delete(Target);  // REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TFile.Move(TPath.Combine(pOut, 'StubEngine.exe'), Target);
 end;
 
@@ -322,7 +342,7 @@ begin
   var CliDpr: string:= TPath.Combine(pOpt.Repo, 'src\cli\drag-lint.dpr');
   var OutDir: string:= TPath.Combine(Here, 'Win64\Debug');
   var UseEl: Boolean:= not pOpt.NoEurekaLog and (GetEnvironmentVariable('DL_EUREKALOG') <> '0');
-  var Needed: TArray<string>:= [TPath.Combine(Here, pOpt.Tester + '.dpr'), CliDpr, RSVARS];
+  var Needed: TArray<string>:= [TPath.Combine(Here, pOpt.Tester + '.dpr'), CliDpr, STUDIO_RSVARS];
   if UseEl then Needed:= Needed + [TPath.Combine(pOpt.EurekaLogDir, 'Bin64\ecc32.exe')];
   for var F: string in Needed do
     if not TFile.Exists(F) then
@@ -372,7 +392,7 @@ begin
   if Result <> EXIT_OK then Exit;
   TDLBEngine.StageCompanions(pOpt.Repo, OutDir);
   var Stray: string:= TPath.Combine(OutDir, 'drag-lint.json');
-  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }  // dl:ok stat-gated-destructive@7dd6 -- REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
+  if TFile.Exists(Stray) then TFile.Delete(Stray); { a tester run is hermetic: no machine manifest beside it }  // REVIEWED 2026-12-24 PSINFRA26: scratch or build output of this run; a false stat only leaves a file that the next run replaces
   TDLBReport.Say(Format('DLTESTER_BUILD seconds=%s exe=%s', [TDLBReport.N1(Sw.ElapsedMilliseconds / MS_PER_SEC), Exe]));
 end;
 

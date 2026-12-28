@@ -412,7 +412,7 @@ begin
     Writeln(Format('No wiki topic matches "%s". %d topic(s) were searched.',
                    [AArgs.Term, Length(Topics)]));
     if Length(Topics) = 0 then
-      Writeln('Nothing in the resolved index set carries a dl:wiki block yet -- see docs\wiki\Wiki-Blocks-Authoring.md.');
+      Writeln('Nothing in the resolved index set carries a dl:wiki block yet -- see docs\Wiki-Blocks-Authoring.md beside the program.');
   end
   else
   begin

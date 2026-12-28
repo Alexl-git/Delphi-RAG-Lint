@@ -194,7 +194,7 @@ schema bump, and long writes beside the indexer.
 | no DelphiLSP.exe (no RAD Studio, build server) | `typefacts` exits 2 `NOT CHECKED: no DelphiLSP`; T-rules silent; `lint-all` coverage line `typed rules: no facts (DelphiLSP not run)` -- never a silent clean |
 | no / unreadable `.delphilsp.json` (project never opened in the IDE) | same, names the missing file and the one-click fix (open the project once in RAD Studio) |
 | Community Edition | UNMEASURED. CE ships code insight; whether bin64\DelphiLSP.exe exists and answers headless without a full licence is not known (owner question Q4). Design: detect by a handshake, never by edition name |
-| licence prompt / DelphiLSP refuses to start (ALEX10 move, open with Embarcadero) | handshake timeout -> NOT CHECKED, one stderr line |
+| licence prompt / DelphiLSP refuses to start (the big test machine move, open with Embarcadero) | handshake timeout -> NOT CHECKED, one stderr line |
 | project does not compile | DelphiLSP still answers names in compiling regions; units it cannot parse answer null -> `null` outcome, rule silent there; 1.71 did not measure non-compiling code (S1 adds one fixture) |
 | DelphiLSP access violation at shutdown (1.71) | answers already stored are kept; exit code of the child is ignored after `shutdown` was sent |
 | timeouts | 3.1 / 3.4; INCOMPLETE with counts |

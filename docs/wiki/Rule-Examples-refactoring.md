@@ -71,7 +71,7 @@ Nested if without else can be collapsed into one condition: if A and B then ...
 
 Two ifs, one question. One condition is shorter and takes away a level of indentation.
 
-Default: ON, hint. The code uses `System.Classes`.
+Default: OFF, hint. The code uses `System.Classes`.
 
 **Wrong**
 
@@ -813,7 +813,7 @@ end;
 
 The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch.
 
-A line added later under the if looks as if it belonged to it, but runs always. The opposite opinion, redundant-begin-end, is on by default; a project chooses one of the two. Checked with this lint configuration: `{"disabled": ["redundant-begin-end"]}`.
+A line added later under the if looks as if it belonged to it, but runs always. The opposite opinion, redundant-begin-end, belongs to the profile style; a project chooses one of the two. Checked with this lint configuration: `{"disabled": ["redundant-begin-end"]}`.
 
 Default: OFF, hint.
 
@@ -1164,7 +1164,7 @@ begin..end around a single statement; the brackets can be removed.
 
 The brackets around a single statement add two lines and no meaning.
 
-Default: ON, hint.
+Default: OFF, hint.
 
 **Wrong**
 

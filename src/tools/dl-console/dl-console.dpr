@@ -32,7 +32,9 @@ uses
   EMapWin32,
   EAppVCL,
   EDialogWinAPIEurekaLogDetailed,
+  DRagLint.Core.EurekaLogStart in '..\..\core\DRagLint.Core.EurekaLogStart.pas', { directly before ExceptionLog7: no thread at the start }
   ExceptionLog7,
+  DRagLint.Core.EurekaLogStarted in '..\..\core\DRagLint.Core.EurekaLogStarted.pas', { directly behind it }
   {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
@@ -66,7 +68,13 @@ uses
   DRagLint.Console.SettingsTab in 'DRagLint.Console.SettingsTab.pas',
   DRagLint.Console.HostContext in 'DRagLint.Console.HostContext.pas',
   DragLint.Plugin.OptionsFrames in '..\..\delphi-plugin\DragLint.Plugin.OptionsFrames.pas' {DLPageFrame: TFrame},
+  DragLint.Plugin.RuleSubjects in '..\..\delphi-plugin\DragLint.Plugin.RuleSubjects.pas',
+  DragLint.Plugin.RuleListModel in '..\..\delphi-plugin\DragLint.Plugin.RuleListModel.pas',
+  DragLint.Plugin.RuleExamples in '..\..\delphi-plugin\DragLint.Plugin.RuleExamples.pas',
+  DragLint.Plugin.RuleList in '..\..\delphi-plugin\DragLint.Plugin.RuleList.pas',
+  DragLint.Plugin.RuleDetails in '..\..\delphi-plugin\DragLint.Plugin.RuleDetails.pas',
   DragLint.Plugin.LintOptionsFrame in '..\..\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas',
+  DragLint.Plugin.RulesOptionsPage in '..\..\delphi-plugin\DragLint.Plugin.RulesOptionsPage.pas',
   DRagLint.Console.ProjectBar in 'DRagLint.Console.ProjectBar.pas' {DLProjectBar: TFrame},
   DRagLint.Console.CommandList in 'DRagLint.Console.CommandList.pas' {DLCommandList: TFrame},
   DRagLint.Console.SearchBox in 'DRagLint.Console.SearchBox.pas' {DLSearchBox: TFrame},

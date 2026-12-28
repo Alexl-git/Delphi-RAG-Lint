@@ -201,6 +201,11 @@
         <DCCReference Include="..\lint\DRagLint.Lint.Config.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ConfigWriter.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleSubjects.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleListModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleExamples.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleList.pas"/>
+        <DCCReference Include="DragLint.Plugin.RuleDetails.pas"/>
         <DCCReference Include="DragLint.Plugin.LintOptionsFrame.pas"/>
         <DCCReference Include="DragLint.Plugin.CycleFix.pas"/>
         <DCCReference Include="DragLint.Plugin.UsesDepsFrame.pas"/>
@@ -232,6 +237,7 @@
         <DCCReference Include="DragLint.Plugin.AiDescribeModel.pas"/>
         <DCCReference Include="DragLint.Plugin.AiDescribeIde.pas"/>
         <DCCReference Include="DragLint.Plugin.AiOptionsFrame.pas"/>
+        <DCCReference Include="DragLint.Plugin.RulesOptionsPage.pas"/>
         <DCCReference Include="DragLint.Plugin.About.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="..\charts\DRagLint.CodeMap.Steps.pas"/>

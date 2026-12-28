@@ -698,7 +698,7 @@ begin
   if VFresh then
   begin
     if TFile.Exists(VWork) then
-      TFile.Delete(VWork);  // dl:ok stat-gated-destructive@af2f -- LINTFIX-A: VWork is our own `.restoring` scratch file; a failed stat only skips the delete, and the create that follows reports the real error
+      TFile.Delete(VWork);  // LINTFIX-A: VWork is our own `.restoring` scratch file; a failed stat only skips the delete, and the create that follows reports the real error
     VVersion := SqlScriptVersion(pInFile);
     CreateRepository(VWork, if VVersion = 0 then REPO_SCHEMA_VERSION else VVersion);
   end;
@@ -711,7 +711,7 @@ begin
     end;
   except
     if VFresh and TFile.Exists(VWork) then
-      TFile.Delete(VWork);  // dl:ok stat-gated-destructive@af2f -- LINTFIX-A: VWork is our own `.restoring` scratch file, removed on a failed restore; a failed stat only leaves it for the next restore, which deletes it first
+      TFile.Delete(VWork);  // LINTFIX-A: VWork is our own `.restoring` scratch file, removed on a failed restore; a failed stat only leaves it for the next restore, which deletes it first
     raise;
   end;
   if VFresh then

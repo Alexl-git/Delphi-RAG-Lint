@@ -356,7 +356,7 @@ begin
   if E.HaveOvlFT then
   try TFile.AppendAllText(E.Journal, 'ovlft=' + IntToStr(FileTimeToI64(E.OvlFT)) + sLineBreak); except end;  // dl:ok try-except-swallowed@f795, empty-except@f795 -- v167 LOOPZERO-DL: best-effort journal append: the overlay still works without the ovlft line, and a journal write error must not abort the compile check
   if (E.DcuPath <> '') and TFile.Exists(E.DcuPath) then
-  try TFile.Delete(E.DcuPath); except end;  // dl:ok stat-gated-destructive@d5d0, empty-except@d5d0, try-except-swallowed@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  try TFile.Delete(E.DcuPath); except end;  // dl:ok empty-except@d5d0, try-except-swallowed@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
 end; // procedure
 
 { Restore one overlay: put the original content + EXACT timestamp back (verified),
@@ -424,11 +424,11 @@ begin
     RestoreDone:= False;
   end; // try
   if (E.DcuPath <> '') and TFile.Exists(E.DcuPath) then
-  try TFile.Delete(E.DcuPath); except end;  // dl:ok empty-except@d5d0, try-except-swallowed@d5d0, stat-gated-destructive@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
+  try TFile.Delete(E.DcuPath); except end;  // dl:ok empty-except@d5d0, try-except-swallowed@d5d0 -- REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
   if RestoreDone then
   begin
-    try if TFile.Exists(E.Journal) then TFile.Delete(E.Journal); except end;  // dl:ok try-except-swallowed@6637, stat-gated-destructive@6637, empty-except@6637 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
-    try if TFile.Exists(E.OrigBak) then TFile.Delete(E.OrigBak); except end;  // dl:ok empty-except@84b0, try-except-swallowed@84b0, stat-gated-destructive@84b0 -- REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
+    try if TFile.Exists(E.Journal) then TFile.Delete(E.Journal); except end;  // dl:ok try-except-swallowed@6637, empty-except@6637 -- REVIEWED 2026-11-19 SLZ-MARK: best-effort cleanup or timestamp restore of the check's own overlay, journal or temp file; it must not fail the check and a failure only leaves a stale file
+    try if TFile.Exists(E.OrigBak) then TFile.Delete(E.OrigBak); except end;  // dl:ok empty-except@84b0, try-except-swallowed@84b0 -- REVIEWED 2026-11-19 SLZ-MARK: own .dcu, journal or -wal/-shm sidecar inside try/except; a failed stat only leaves a stale file
   end
   else Writeln('ghost-check: WARNING -- could not safely restore ', E.RealPath, '; recovery journal kept (run ghost-recover or restart the IDE).');
 end; // procedure

@@ -212,7 +212,7 @@ procedure RemoveDb(const pDb: string);
 begin
   for var Suffix: string in ['', '-wal', '-shm'] do
     if TFile.Exists(pDb + Suffix) then
-      TFile.Delete(pDb + Suffix);  // dl:ok stat-gated-destructive@c727 -- REVIEWED 2026-12-09 DTEST4F: the runner's own Test-Path + Delete of its scratch DB side files; TFile.Delete raises on a real failure
+      TFile.Delete(pDb + Suffix);  // REVIEWED 2026-12-09 DTEST4F: the runner's own Test-Path + Delete of its scratch DB side files; TFile.Delete raises on a real failure
 end;
 
 /// <summary>The runner's Copy-Db: the main file only, over a removed target.</summary>

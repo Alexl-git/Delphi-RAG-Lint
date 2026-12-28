@@ -317,7 +317,7 @@ begin
   Result := ['Flag aliases:',
     '  Every verb line above names the CANONICAL spelling of a flag. Each alias below is accepted',
     '  wherever its canonical flag is and means exactly the same, so scripts that use one keep',
-    '  working; write the canonical spelling. Policy: docs\CLI-FLAG-ALIASES.md.'];
+    '  working; write the canonical spelling.'];
   for lA in pAliases do
     Result := Result + [USAGE_INDENT + lA.Canonical.PadRight(ALIAS_CANON_WIDTH) + ' also: ' + string.Join(', ', lA.Aliases)];
   Result := Result + [''];

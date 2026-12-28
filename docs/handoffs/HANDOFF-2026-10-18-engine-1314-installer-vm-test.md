@@ -2,7 +2,7 @@
 
 Supersedes HANDOFF-2026-10-18-engine-charts-merged-installer-next.md (its steps are all done).
 Session ends because the owner moves DL + YADF to a NEW Claude account (VS Code profile "DL",
-config dir C:\Users\alexanderl\.claude-dl -- see memory project_billing_split_orm3_dl.md).
+config dir %USERPROFILE%\.claude-dl -- see memory project_billing_split_orm3_dl.md).
 
 ## Status
 - main = origin/main (pushed 66cb006e..7f437dca, plus this handoff commit). Contains 1.31.4, the

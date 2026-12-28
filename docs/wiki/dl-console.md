@@ -54,7 +54,7 @@ without asking**. Tick the box and press Run, and the console never asks again; 
 (`%LOCALAPPDATA%\DragLint\console-history.json`). Take it back any time with **Options > Ask before a command that
 changes files** (ticked = the console asks). A command that only reads never asks.
 
-The **Settings** tab (also **Options > Settings...**) holds the same switch, ticked = asks, and the IDE plugin's four option pages (General, Indexer, Linter, Editor). The pages read and write the plugin's own settings, so a value saved in the console is the value the IDE plugin uses, and the other way round; **Save plugin settings** writes them, **Reload** reads them again. Unticking the switch there is the permanent yes; ticking it takes it back.
+The **Settings** tab (also **Options > Settings...**) holds the same switch, ticked = asks, and the IDE plugin's option pages (General, Indexer, Linter, Lint rules, Editor). **Lint rules** (2.11) is the list of all rules with a search field, see [drag-lint Options](drag-lint-Options); it has its own Save and Cancel. The pages read and write the plugin's own settings, so a value saved in the console is the value the IDE plugin uses, and the other way round; **Save plugin settings** writes them, **Reload** reads them again. Unticking the switch there is the permanent yes; ticking it takes it back.
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
@@ -123,7 +123,7 @@ line says why, and you decide. The line that runs is always shown. The database 
 `dl-console --file <unit> --line <n>` opens the Current file tab at that place. The console finds the project from the index that holds
 the file, so an editor needs to know nothing else. When a console window is already open, the new start hands the place (or the `--show`
 command) to it and ends; `--new-window` opens a second one. Only the project, the file, the place and the command are handed over, never
-an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --word "$CURTOKEN"` (tried there). A file that cannot be read is
+an engine or an editor. In Delphi 5 the parameter line is `--file $EDNAME --line $ROW --column $COL`, without quotes (tried there). A file that cannot be read is
 shown with the command line as it arrived (2.8). [Using drag-lint without the Delphi IDE](Using-drag-lint-without-the-Delphi-IDE) shows the settings for an old
 Delphi, VS Code and Claude Code.
 

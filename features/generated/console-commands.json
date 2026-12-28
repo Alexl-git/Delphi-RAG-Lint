@@ -4045,7 +4045,7 @@
       "about": "Asks a running drag-lint Delphi IDE plugin not to respawn its drag-lint.exe child processes for a while -- and to drop the running one on its next request",
       "wikiPage": "ide-release",
       "usage": "ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json]",
-      "summary": "(writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
+      "summary": "(writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- drag-lint shutdown --all --wait 30 stops the engines that run. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)",
       "writes": true,
       "params": [
         {
@@ -4418,7 +4418,7 @@
       "about": "Looks up the dl:wiki concept topics a team has written into their own doc comments, and routes a human phrase to the code that implements it",
       "wikiPage": "wiki",
       "usage": "wiki --term \"<phrase>\" | --list | --check [--json] [--db <file.sqlite>]",
-      "summary": "(dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\wiki\\Wiki-Blocks-Authoring.md)",
+      "summary": "(dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias (\"the scheduler\") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\\Wiki-Blocks-Authoring.md beside the program)",
       "params": [
         {
           "name": "--term",
@@ -7543,8 +7543,8 @@
       "title": "convert-scaffold",
       "about": "Auto-generates a valid conversion-rules file from the real property trees of a from-type and a to-type",
       "wikiPage": "convert-scaffold",
-      "usage": "convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]",
-      "summary": "(auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --progress-interval S: see PROGRESS below)\nPROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)",
+      "usage": "convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] [--depth N] [--rules <file>] [--progress-interval S] --db PATH [--db ...]",
+      "summary": "(auto-generate a VALID conversion-rules file from the real F/T property trees, expanded to --depth N, else the --rules book's #depth N, else 5 (a bad value exits 2): concrete #link where 1 source matches by leaf-name+type, ??? for ambiguities, DROPPED notes for orphaned F props; --surface picks the TO-side target bar, default dfm=published-properties-only, pas=published+public incl. public fields; is_writable=false targets are never auto-linked on either surface; --only-used: only the properties the forms and the code of --project (or of the first --db) use, no #default lines; --surface dfm does not go below Parent, HostDockSite, Canvas and ActionLink, --all-paths does; --progress-interval S: see PROGRESS below)\nPROGRESS (proptree, convert-scaffold): --progress-interval S (whole seconds; default 0 = OFF) writes one JSON line to STDERR at most every S seconds while the tree is built -- {\"progress\":{\"elapsed_s\":12.3,\"verb\":\"proptree\",\"class\":\"<qname>\",\"depth\":2,\"max_depth\":5,\"classes_done\":41,\"classes_queued\":7,\"nodes\":3114}} -- stdout is unchanged; S not decimal digits (x, -1, +3) or missing exits 2; every stderr line is flushed BEFORE the stdout document, which is written in one piece (a merged pipe reads notes, then the whole document); convert-apply / convert-validate reject --progress-interval as an unknown argument (exit 3) -- convert-apply takes --progress instead (1.33.0: one line per finished unit, see convert-apply); cancel = kill the process (the default write-back is kill-safe: each memoized type is its own SQLite statement)",
       "params": [
         {
           "name": "--from",
@@ -7565,6 +7565,22 @@
           "arg": "<file>",
           "help": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input.",
           "kind": "path-file"
+        },
+        {
+          "name": "--only-used",
+          "help": "write rules only for the properties that the form files and the code of the project set or read.",
+          "kind": "switch"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project --only-used reads (.dproj, .dpr or .dpk); default: the project of the first --db.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--all-paths",
+          "help": "for form files, also list what is below Parent, HostDockSite, Canvas and ActionLink, which no form file can set.",
+          "kind": "switch"
         },
         {
           "name": "--surface",
@@ -7970,7 +7986,7 @@
       "about": "Report what the build does: defines that are on and what sets each, imports, output paths and packages",
       "wikiPage": "Features",
       "usage": "project-facts --dproj PATH [--platform win32|win64] [--config Release|Debug] [--db PATH] [--json]",
-      "summary": "(what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)\nOutput/CI (lint, lint-all, check-ast):\n--format sarif            emit SARIF 2.1.0 (in addition to text|json)\n--fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).\nWithout it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.\n--config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)\n--enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)\n--profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins\n--target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)\n--baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)\n--write-baseline <file>   record current findings as the baseline and exit 0\n--changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk\nagainst <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working\ncopy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the\nscan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several\nchangesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts.",
+      "summary": "(what the BUILD does: defines ON and what sets each, <Import>s, output paths, packages; flags a post-processor define with no build step imported)\nOutput/CI (lint, lint-all, check-ast):\n--format sarif            emit SARIF 2.1.0 (in addition to text|json)\n--fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).\nWithout it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.\n--config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)\n--enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)\n--profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set), style (2.11: the ten rules of style that were on by default until 2.10), legacy (2.10: for old programs, no rules of pure style); a config profile of the same name wins\n--target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project's ProjectVersion (index --all: each section's own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)\n--baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)\n--write-baseline <file>   record current findings as the baseline and exit 0\n--changed-since <rev>     lint-all only: keep the findings on lines changed since a git or hg revision (the working copy on disk\nagainst <rev>; a file the revision does not hold counts whole; a renamed file is a new file). The working\ncopy is the one holding --project's folder, else the current directory. Refused with exit 2 BEFORE the\nscan, never guessed: unknown revision, no .git/.hg, both in one folder, an hg revset naming several\nchangesets, git/hg not on PATH. Text mode prints one note line with the kept and dropped counts.",
       "params": [
         {
           "name": "--dproj",
@@ -9223,7 +9239,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "usage": "repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
       "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: new units have the binary form only, --stream-form both adds Writer / Reader (MStreams); --base-units on also writes the small public base units the classes need (binary form, no design-time pair); new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: one RegisterComponents call over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
@@ -9272,6 +9288,13 @@
           "name": "--base-units",
           "arg": "on|off",
           "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
+          "name": "--begin-end",
+          "arg": "on|off",
+          "help": "2.11: on puts one statement behind then, else and do between begin and end in the generated code, as the rule missing-begin-end asks; off (the default) leaves it bare, as redundant-begin-end asks. update-orm changes the regions, never the lines beside them. With --save --apply it becomes the repository setting begin_end; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9352,7 +9375,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "usage": "repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--overwrite-edited <id,...|all>] [--legacy-exit-codes] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
       "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: without --stream-form every existing unit keeps the form it has, the output counts the older ones; 2.7: --stream-form binary removes Writer / Reader (regions 10 / 11) and MStreams from existing units, services changes only the data services; methods with hand code stay and are named, exit 4; rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a unit nothing needs is removed (uses -X; 2.4: any unit the index or the generator's table knows, not only the TableTools ones (a unit no index knows is kept); a unit linked for its initialization (FireDAC.Phys*, Vcl.Imaging.*) and System.SysUtils in a unit with statements are kept) only when every name the unit uses resolves and none needs it; without --db the unit regions 10 / 11 call (uMicStreamFields) is still added, nothing is removed and the run prints uses clauses not cleaned: no index (--db) once; and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 5 with --apply (a dry run lists them, exit 0); 2.6: when a kept region or a refused unit needs the same change as another region of the table's i/u/_SERVER/_CLIENT units, none of them is written and one REFUSED, the unit set of table line says which region, why and what to do (exit 5); hand code outside the regions that uses a member no longer generated (AssignI) is listed as hand code <file>(<line>) and changes no exit code; --legacy-exit-codes: 1 in place of 4 and 5, as up to 2.5; each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 4 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 2.5: an enumeration of a one-byte (BINARY(1)) column is bound with Set1Byte in BOTH forms -- save and the Load key -- since .AsByte raises FireDAC [Stan]-19 on such a parameter, and the older .AsByte:= Obj.X.ToByte line of a region without a hash is read as generator output and replaced; 2.5: --timestamp-bind <Unit>.<Routine> (opt-in) binds each TSQLTimeStamp parameter of region 9 with <Routine>(QRYSave.Params[n], Obj.X) and adds <Unit> to the uses clause, and an unhashed region 9 already calling it is no longer hand code; --save (with --apply) stores the value as the repository setting timestamp_bind, which every later update-orm / gen-dataservice run without the option uses; 2.6: --domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\" (repeatable; keys type, read, write, same, reset, save, or <DOMAIN>:none) gives every column of a domain a property type of your own (stored value in X_Stored), a reset function or a save routine; --save (with --apply) keeps it; --timestamp-bind none overrides it for one run (with --save it clears the setting); with neither option nor setting update-orm REFUSES a unit whose region 9 already calls a bind routine instead of reverting it to .AsSQLTimeStamp; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
       "params": [
         {
@@ -9426,6 +9449,13 @@
           "name": "--base-units",
           "arg": "on|off",
           "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
+          "name": "--begin-end",
+          "arg": "on|off",
+          "help": "2.11: on puts one statement behind then, else and do between begin and end in the generated code, as the rule missing-begin-end asks; off (the default) leaves it bare, as redundant-begin-end asks. update-orm changes the regions, never the lines beside them. With --save --apply it becomes the repository setting begin_end; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9612,7 +9642,7 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--apply [--no-backup]]",
+      "usage": "repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--apply [--no-backup]]",
       "summary": "(2.10: --stream-form both adds the MStreams test; 1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)",
       "params": [
         {
@@ -9665,6 +9695,13 @@
           "values": ["on", "off"]
         },
         {
+          "name": "--begin-end",
+          "arg": "on|off",
+          "help": "2.11: on puts one statement behind then, else and do between begin and end in the generated code, as the rule missing-begin-end asks; off (the default) leaves it bare, as redundant-begin-end asks. update-orm changes the regions, never the lines beside them. With --save --apply it becomes the repository setting begin_end; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
           "name": "--apply",
           "help": "write the change; without it the command is a dry run that prints what it would do and touches nothing.",
           "kind": "switch",
@@ -9694,8 +9731,8 @@
       "title": "Field repository",
       "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
       "wikiPage": "field-repository",
-      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
-      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; was DIContainerConfig); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+      "usage": "repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--timestamp-bind <Unit>.<Routine>|none] [--domain-bind \"<DOMAIN>:<key>=<Unit>.<Name>;...\"] [--stream-form both|services|binary] [--base-units on|off] [--begin-end on|off] [--field-events on|off] [--save] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
+      "summary": "(2.9: --field-events on writes stored field events marked server or both into the units: Calc<Field>, CalcFields and EventRow into Tmc<T>, Validate<Field> and the other events into u<T>_SERVER, ValidateRow before every Save; off removes them; a method changed by hand is kept and named; 2.10: the object is sent with WriteTo / ReadFrom, with --stream-form both through Writer / Reader; --base-units on writes the server units and their public base units only, --client-dir is not needed; new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units (1.67: the server DI unit is unit uDIContainerConfig; 2.11: the client one is unit uDIContainerConfig_Client); the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (the shared COMMON folder) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
       "params": [
         {
           "name": "--repo",
@@ -9769,6 +9806,13 @@
           "name": "--base-units",
           "arg": "on|off",
           "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "kind": "enum",
+          "values": ["on", "off"]
+        },
+        {
+          "name": "--begin-end",
+          "arg": "on|off",
+          "help": "2.11: on puts one statement behind then, else and do between begin and end in the generated code, as the rule missing-begin-end asks; off (the default) leaves it bare, as redundant-begin-end asks. update-orm changes the regions, never the lines beside them. With --save --apply it becomes the repository setting begin_end; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -13841,6 +13885,108 @@
       ]
     },
     {
+      "verb": "component-report",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "component-report",
+      "title": "component-report",
+      "about": "Counts the components on the forms by class, library or unit, with the properties really set, and checks whether another class can take their place",
+      "wikiPage": "component-report",
+      "usage": "component-report (--project <x.dproj|x.dpr|x.dpk> | --db <file.sqlite> | --root <folder>) [--library-db <file.sqlite|none>] [--class <A,B>] [--by-library | --by-unit] [--units] [--places] [--fit <class>] [--json] [--output <file>]",
+      "summary": "which components are on the forms: per class the number of components and forms, the properties the form files set and how often,\nthe events with a handler, what the code sets and reads, and components created only in code (read-only)\nReads text and binary .dfm files; a .dpr needs no .dproj (Delphi 5). In a descendant form a property counts where it is set; blocks that\nonly change an inherited component are counted apart. The form files need no index; code, unit and library do, and what an index\nwould have told is listed under `not known`.\n--class limits the classes and shows all their properties; --by-library / --by-unit group them; --places adds path:line.\n--units lists units of the uses clauses that give a unit no component and no type (a routine, a constant or start-up code may need them).\n--fit <class> (with --class) compares each used property and event with that class: not there, not published, an event with other\nparameters, or another type. --json has the schema component-report/1.\nExit 0 = written (with --fit: all of it fits); 1 = --fit found something that does not fit; 2 = usage, or an index or class not found; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr|x.dpk>",
+          "help": "the project whose own forms and units are read; a .dpr needs no .dproj.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the project index, and after it more indexes; without --project the form files are those the index names.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--root",
+          "arg": "<folder>",
+          "help": "read every form file below a folder instead of a project.",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite|none>",
+          "help": "the library index for units, libraries and --fit; none = work without one.",
+          "kind": "db"
+        },
+        {
+          "name": "--class",
+          "arg": "<A,B>",
+          "help": "only these classes, with all their properties.",
+          "kind": "value"
+        },
+        {
+          "name": "--by-library",
+          "help": "group the classes by the library their unit belongs to.",
+          "kind": "switch"
+        },
+        {
+          "name": "--by-unit",
+          "help": "group the classes by their unit.",
+          "kind": "switch"
+        },
+        {
+          "name": "--units",
+          "help": "list the units of the uses clauses that give a unit no component and no type.",
+          "kind": "switch"
+        },
+        {
+          "name": "--places",
+          "help": "add every place: file, line, component and handler.",
+          "kind": "switch"
+        },
+        {
+          "name": "--fit",
+          "arg": "<class>",
+          "help": "check whether this class has the used properties and events of the classes given with --class.",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "help": "print the result as JSON (schema component-report/1) for scripts and agents.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--db"],
+            ["--root"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--by-library"],
+            ["--by-unit"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "datamodule split",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
@@ -14392,6 +14538,99 @@
           "alternatives": [
             ["--db"],
             ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "form-colours",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "form-colours",
+      "title": "form-colours",
+      "about": "Turns fixed colours that are the colour of Windows for their role into its name, in forms and code, with a preview and an undo",
+      "wikiPage": "form-colours",
+      "usage": "form-colours (--project <x.dproj> | --db <file.sqlite>) [--library-db <file.sqlite>] [--form <x.dfm[;y.dfm]>] [--code] [--all] [--apply | --undo] [--json | --preview-json] [--output <file>]",
+      "summary": "turns fixed colours that are the colour of Windows for their role into its name: a white background into clWindow, a black text into clWindowText, $F0F0F0 into clBtnFace; a preview unless --apply is given\nNothing looks different with the standard theme; a high-contrast theme then changes text and background together. Only equal values are changed, no other grey.\nA text and the background behind it are looked at together, also in forms that inherit: black on yellow stays. Every other fixed colour stays and has a reason; --all lists them.\nStays, for example: a real colour, a name that means something (error, warning, status), DevExpress controls, a program with a VCL style, code that sets or compares the colour.\n--code changes statements such as Edit1.Color:= clWhite in the units of the forms too. --form looks at these forms only (path or file name).\n--json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.\n--apply writes all files or none, with a backup beside each, and compares every value with the plan afterwards. --undo gives the files of the last --apply their old bytes.\nExit 0 = shown, applied or taken back; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "help": "the project whose forms are looked at; its index must exist.",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "help": "the index itself, instead of --project.",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file.sqlite>",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "kind": "db"
+        },
+        {
+          "name": "--form",
+          "arg": "<x.dfm[;y.dfm]>",
+          "help": "only these forms, by path or by file name, with a semicolon between them.",
+          "kind": "path-file"
+        },
+        {
+          "name": "--code",
+          "help": "look at statements in the units of the forms too; a form and its code change together.",
+          "kind": "switch"
+        },
+        {
+          "name": "--all",
+          "help": "list every fixed colour that stays, with its reason.",
+          "kind": "switch"
+        },
+        {
+          "name": "--apply",
+          "help": "write the change; without it the command is a preview and touches nothing.",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--undo",
+          "help": "give the files of the last --apply their old bytes; refused when one was changed since.",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "help": "--json: schema form-colours/1. --preview-json: the changed lines, schema refactor-preview/1.",
+          "kind": "switch"
+        },
+        {
+          "name": "--preview-json",
+          "help": "print the changed lines as a refactor-preview/1 document.",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "help": "write to a file instead of stdout.",
+          "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--project"],
+            ["--db"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--undo"]
           ]
         }
       ]

@@ -250,8 +250,7 @@
 	.B5c alter-table --apply on a remote server without --verify quick -> exit 1 before anything is opened
 	.B5d list works with no remote entries
 	.B5e remote + --backup-name -> exit 1 before connecting, says the automatic name is used, nothing recorded
-	.B6 own name / address '192.168.187.160' counts as local: not refused as another machine
-	.B6 own name / address 'ALEX10' counts as local: not refused as another machine
+	.B6 this computer's own name and addresses count as local: not refused as another machine
 @TDLT4as5V165SubfixParenIndexTest.T5SubfixCheck
 	.CONTROL dynamic array no paren: .CharClass bound to REWClassConv.CharClass (receiver typed)
 	.CONTROL dynamic array no paren: IDs[..] has a subscript type

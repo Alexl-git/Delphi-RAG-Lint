@@ -98,6 +98,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
@@ -325,7 +326,7 @@ begin
   try
     Q.Connection:= TSQLiteSymbolStore(FStore).GetConnection;
     Q.SQL.Text  := ASql;
-    for I:= 0 to High(AKinds) do Q.ParamByName(SQL_PARAM + IntToStr(I)).AsString:= AKinds[I];
+    for I:= 0 to High(AKinds) do BindText(Q.ParamByName(SQL_PARAM + IntToStr(I)), AKinds[I]);
     Q.Open;
     while not Q.Eof do
     begin

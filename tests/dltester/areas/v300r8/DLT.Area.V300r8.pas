@@ -8,6 +8,7 @@ implementation
 
 uses
   DLT.V300r8.OwnFirst,
+  DLT.V300r8.RuleTime,
   DLT.V300r8.AutoJobs;    // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
