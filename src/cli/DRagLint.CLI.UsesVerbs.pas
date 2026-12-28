@@ -1811,7 +1811,8 @@ begin
           if R.StartLine < ImplLine then RefIntf.AddOrSetValue(U, True)
           else RefImpl.AddOrSetValue(U, True);
         end;
-      for var Hidden: THiddenName in THiddenNames.OfIndexed(Store, Fid).Names do
+      var Unseen: THiddenNames:= THiddenNames.OfIndexed(Store, Fid);
+      for var Hidden: THiddenName in Unseen.Names + Unseen.LeftOut do
         for U in UnitsDefining(Hidden.Name) do
           if Hidden.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
           else RefImpl.AddOrSetValue(U, True);
@@ -2190,6 +2191,10 @@ var
       for var S: TSymbol in LibStore.FindSymbolsByExactName(One.Name) do
         if SameText(UnitStemOf(LibStore.GetFilePath(S.FileId)), AUnitName) then
           Exit(Format('line %d asks for %s in a directive or an include file, and the compiler is silent when it is gone', [One.Line, One.Name]));
+    for var One: THiddenName in Hidden.LeftOut do
+      for var S: TSymbol in LibStore.FindSymbolsByExactName(One.Name) do
+        if SameText(UnitStemOf(LibStore.GetFilePath(S.FileId)), AUnitName) then
+          Exit(Format('line %d uses %s in a branch this build leaves out, and the trial build cannot see it', [One.Line, One.Name]));
   end;
 
   function TryEdit(const AUnitName: string; AEntryLine: Integer; const AKind: string; out AWhy: string): Boolean;
@@ -2560,7 +2565,7 @@ begin
     end;
     { 2.11: the compiler is silent when a name in an IF directive goes, so no trial build shows that the unit is needed }
     Hidden:= THiddenNames.OfIndexed(Store, FileId);
-    for var One: THiddenName in Hidden.Names do
+    for var One: THiddenName in Hidden.Names + Hidden.LeftOut do
       for U in UnitsDefining(One.Name) do
         if One.Line < ImplLine then RefIntf.AddOrSetValue(U, True)
         else RefImpl.AddOrSetValue(U, True);

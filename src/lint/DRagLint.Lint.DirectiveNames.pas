@@ -35,6 +35,9 @@ type
   public
     /// <summary>Every name, in source order; a name can come more than once.</summary>
     Names: TArray<THiddenName>;
+    /// <summary>The words of the branches this build leaves out, in source order; empty without the index, which knows
+    /// the branches. Another build needs what they name.</summary>
+    LeftOut: TArray<THiddenName>;
     /// <summary>Include files that were not found: they can name anything.</summary>
     Unread: TArray<TUnreadInclude>;
     /// <summary>Reads a file that has no index row at hand.</summary>
@@ -87,9 +90,10 @@ type
       FLeftOut: TArray<TPpRegionRow>;   { the branches of the asking file this build leaves out }
       FSeen   : TList<string>;
       FNames  : TList<THiddenName>;
+      FOther  : TList<THiddenName>;   { the words of the left-out branches }
       FUnread : TList<TUnreadInclude>;
     function Find(const AName, ABeside: string; out APath: string): Boolean;
-    procedure Note(const AText: string; ALine: Integer);
+    procedure Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
     function IsLeftOut(ALine: Integer): Boolean;
     procedure Take(const AArgument, ABeside: string; ALine: Integer);
     procedure Walk(const AFile: string; AHostLine: Integer);
@@ -107,12 +111,14 @@ begin
   FLeftOut:= ARegions;
   FSeen   := TList<string>.Create;
   FNames  := TList<THiddenName>.Create;
+  FOther  := TList<THiddenName>.Create;
   FUnread := TList<TUnreadInclude>.Create;
 end;
 
 destructor THiddenNameReader.Destroy;
 begin
   FUnread.Free;
+  FOther.Free;
   FNames.Free;
   FSeen.Free;
   inherited;
@@ -134,7 +140,7 @@ begin
   Result:= False;
 end;
 
-procedure THiddenNameReader.Note(const AText: string; ALine: Integer);
+procedure THiddenNameReader.Note(const AText: string; ALine: Integer; ATo: TList<THiddenName>);
 begin
   var One: THiddenName;
   One.Line:= ALine;
@@ -142,7 +148,7 @@ begin
     if not M.Value.StartsWith('''') then
     begin
       One.Name:= M.Value;
-      FNames.Add(One);
+      ATo.Add(One);
     end;
 end;
 
@@ -175,7 +181,7 @@ begin
 end;
 
 { AHostLine = 0: AFile is the asking file, whose code the parser sees; only its directives count. In a file it takes in
-  every word of the code counts. }
+  every word of the code counts. The words of the asking file's own left-out branches are kept apart. }
 procedure THiddenNameReader.Walk(const AFile: string; AHostLine: Integer);
 begin
   var Key: string:= LowerCase(AFile);
@@ -197,11 +203,12 @@ begin
     if M.Value.StartsWith('{$') or M.Value.StartsWith('(*$') then
     begin
       if M.Groups.Count <= Group + 1 then Continue;
-      if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place)
+      if MatchText(M.Groups[Group].Value, ['IF', 'ELSEIF']) then Note(M.Groups[Group + 1].Value, Place, FNames)
       else if MatchText(M.Groups[Group].Value, ['I', 'INCLUDE']) then Take(M.Groups[Group + 1].Value, AFile, Place);
     end
-    else if (AHostLine > 0) and CharInSet(M.Value[1], ['A'..'Z', 'a'..'z', '_']) then
-      Note(M.Value, Place);
+    else if CharInSet(M.Value[1], ['A'..'Z', 'a'..'z', '_']) then
+      if AHostLine > 0 then Note(M.Value, Place, FNames)
+      else if IsLeftOut(Line) then Note(M.Value, Line, FOther);
   end;
 end;
 
@@ -211,6 +218,7 @@ begin
   if not TFile.Exists(FHost) then Exit;
   Walk(FHost, 0);
   Result.Names := FNames.ToArray;
+  Result.LeftOut:= FOther.ToArray;
   Result.Unread:= FUnread.ToArray;
 end;
 

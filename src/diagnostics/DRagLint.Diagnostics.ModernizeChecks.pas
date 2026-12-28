@@ -54,6 +54,7 @@ uses
   DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
+  , System.RegularExpressions
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Analysis.Flow.Lattices
@@ -279,6 +280,30 @@ begin
     if ReadsAfter(ASrc, N.NamedChild(I), AName, AFromByte) then Exit(True);
 end;
 
+{ True when an element of the container AName is a static array: with an inferred type the compiler has no elements for the
+  variable of the for-in loop, LPair[0] is E2157. The declaration is read from the file; the element type also from the index. }
+function ElementIsStaticArray(const ASource, AName: string; const AStore: ISymbolStore): Boolean;
+const
+  DECLARED = '(?<![\w.])%s\s*(?:,[\w\s,]*)?:\s*(?:(array)\s*(\[[^\]]*\])?\s*of\s+(array\s*\[|[\w.]+)|[\w.]+<\s*([\w.]+)\s*>)';
+  OUTER    = 2; { groups: the index range of the outer array }
+  ELEMENT  = 3; { and its element; the type argument of a generic list or array is the group behind it }
+  STATIC   = '^\s*(?:packed\s+)?array\s*\[';
+begin
+  Result:= False;
+  var Leaf: string:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
+  for var M: TMatch in TRegEx.Matches(ASource, Format(DECLARED, [TRegEx.Escape(Leaf)]), [roIgnoreCase]) do
+  begin
+    if (M.Groups.Count > OUTER) and M.Groups[OUTER].Value.Contains(',') then Exit(True);
+    var Element: string:= M.Groups[M.Groups.Count - 1].Value;
+    if (M.Groups.Count = ELEMENT + 1) and StartsText('array', Element) then Exit(True);
+    Element:= Copy(Element, LastDelimiter('.', Element) + 1, MaxInt);
+    if TRegEx.IsMatch(ASource, '(?<![\w.])' + TRegEx.Escape(Element) + '\s*=\s*(?:packed\s+)?array\s*\[', [roIgnoreCase]) then Exit(True);
+    if AStore <> nil then
+      for var S: TSymbol in AStore.FindSymbolsByExactName(Element) do
+        if TRegEx.IsMatch(S.Signature, STATIC, [roIgnoreCase]) then Exit(True);
+  end;
+end;
+
 class function TModernizeChecker.Check(const AFile: string; const ACfg: TLintConfig; // dl:ok unused-parameter@2dbb -- fixed signature shared by every built-in checker; this rule is AST-only
   const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;
 var
@@ -322,6 +347,7 @@ var
     Ctx.Store:= AStore;
     ScanBody(BodyN, Ctx);
     if Ctx.Bad or (Ctx.UseCount = 0) then Exit;
+    if ElementIsStaticArray(TEncoding.UTF8.GetString(PF.Src), Ctx.Container, AStore) then Exit;
     if not IsInline then
     begin
       Scope:= F.Parent;

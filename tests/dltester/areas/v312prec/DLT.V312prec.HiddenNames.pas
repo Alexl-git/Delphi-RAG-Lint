@@ -78,6 +78,7 @@ begin
     Assert.IsTrue(Text.Contains('  ' + Name), Name + ' stays');
   Assert.IsFalse(Text.Contains('uIdle'), 'the unit nobody needs goes');
   Assert.AreEqual(Far, TFile.ReadAllText(TPath.Combine(FWork, 'src\uFarUser.pas')), 'the unit with the missing include file stays as it was');
+  Assert.IsTrue(TFile.ReadAllText(TPath.Combine(FWork, 'src\uTwoWays.pas')).Contains('uFar;'), 'a unit that a left-out branch uses stays');
 end;
 
 procedure TDLTV312HiddenNamesTest.ADeclarationADirectiveNamesStays;
@@ -105,6 +106,8 @@ begin
   Assert.IsFalse(Audit.Contains('uTop'), 'the interface asks for uTop');
   var Sweep: string:= TDLEngine.Run(['uses-fix', '--project', 'none.dproj', '--db', FDb, '--in', 'uUser.pas', '--remove-unused'], FWork).StdOut;
   Assert.IsTrue(Sweep.Contains('4 move(s), 1 unused candidate(s)'), 'uses-fix without a unit: ' + Sweep);
+  Sweep:= TDLEngine.Run(['uses-fix', '--project', 'none.dproj', '--db', FDb, '--in', 'uTwoWays.pas', '--remove-unused'], FWork).StdOut;
+  Assert.IsFalse(Sweep.Contains('uFar'), 'uses-fix and a unit that a left-out branch uses: ' + Sweep);
 end;
 
 initialization
