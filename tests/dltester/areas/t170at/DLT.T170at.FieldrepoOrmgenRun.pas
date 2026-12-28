@@ -251,7 +251,8 @@ begin
     Result.Error:= 'the index made no db';
     Exit;
   end;
-  var R: TDLProcResult:= RunEng(['lint-all', '--db', Db, '--library-db', FLib, '--enable', ENABLE_RULES, '--json']);
+  var R: TDLProcResult:= RunEng(['lint-all', '--db', Db, '--library-db', FLib, '--profile', 'style',
+    '--enable', ENABLE_RULES, '--json']); { style: the generated code keeps to the ten rules that are off since 2.11, too }
   var Arr: TJSONArray:= TJSONObject.ParseJSONValue(R.StdOut) as TJSONArray;
   if Arr = nil then
   begin
