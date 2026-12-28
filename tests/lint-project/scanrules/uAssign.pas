@@ -18,6 +18,8 @@ type
     FOnChange: TNotifyEvent;
   public
     procedure Assign(Source: TPersistent); override;
+    { reported once, in Assign }
+    function Clone: TFontData;
     procedure Draw;
     property Name: string read FName write FName;
     property Size: Integer read FSize write FSize;
@@ -71,6 +73,12 @@ begin
   FName := TFontData(Source).Name;
   Size := TFontData(Source).Size;
   FColor := TFontData(Source).FColor;
+end;
+
+function TFontData.Clone: TFontData;
+begin
+  Result := TFontData.Create;
+  Result.Assign(Self);
 end;
 
 procedure TFontData.Draw;

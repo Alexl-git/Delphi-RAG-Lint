@@ -7,7 +7,7 @@ unit DRagLint.V311.AssignGaps;
   them and more than it leaves out. A property counts as copied when the body, a comment in it, or a method of the class that the body calls has its
   name or the name of its field, and when the setter of a copied property writes its field.
 
-  SILENT for events, for Tag, Owner and Parent, for references to components and interfaces, and for a field that other methods of the class
+  SILENT for events, for Tag, Owner, Parent, Dirty and Modified, for references to components and interfaces, and for a field that other methods of the class
   write: that is a state, no setting. }
 
 interface
@@ -42,7 +42,7 @@ uses
 
 const
   COPY_ROUTINES: array[0..3] of string = ('Assign', 'AssignTo', 'CopyFrom', 'Clone');
-  NO_SETTINGS: array[0..4] of string = ('Tag', 'Owner', 'Parent', 'Name', 'Data');
+  NO_SETTINGS: array[0..7] of string = ('Tag', 'Owner', 'Parent', 'Name', 'Data', 'Dirty', 'Modified', 'Changed');
   { routines that set a start value or read it back: they do not make a field a state }
   LOADERS: array[0..5] of string = ('Load', 'Read', 'Reset', 'Clear', 'Init', 'Default');
   VISIBLE: array[0..1] of string = ('public', 'published');
@@ -57,6 +57,7 @@ type
     FMembers: TClassMembers;
     FScope: TFlowScope;
     FOfClass: TObjectDictionary<Int64, TList<TClassProperty>>;
+    function IsCopyRoutine(ARoutine: TPathRoutine): Boolean;
     function IsSetting(const AProperty: TClassProperty): Boolean;
     function IsState(const AProperty: TClassProperty): Boolean;
     function RawText(ARoutine: TPathRoutine): string;
@@ -94,6 +95,16 @@ begin
   inherited Destroy;
 end;
 
+function ShortNameOf(ARoutine: TPathRoutine): string;
+begin
+  Result:= ARoutine.Name.Substring(ARoutine.Name.LastIndexOf('.') + 1);
+end;
+
+function TGapRun.IsCopyRoutine(ARoutine: TPathRoutine): Boolean;
+begin
+  Result:= MatchText(ShortNameOf(ARoutine), COPY_ROUTINES);
+end;
+
 function TGapRun.IsSetting(const AProperty: TClassProperty): Boolean;
 begin
   if not AProperty.ReadsField or (AProperty.WriteId = 0) or not MatchText(AProperty.Visibility, VISIBLE) or MatchText(AProperty.Name, NO_SETTINGS) then Exit(False);
@@ -123,8 +134,8 @@ begin
     if not LUse.IsWrite and (LUse.Mode <> 'readwrite') and (LUse.Mode <> 'var') then Continue;
     if (LUse.RoutineId = 0) or (LUse.RoutineId = AProperty.WriteId) then Continue;
     if not FScope.Paths.Find(LUse.RoutineId, LRoutine) then Exit(True);
-    var LName: string:= LRoutine.Name.Substring(LRoutine.Name.LastIndexOf('.') + 1);
-    if MatchText(LName, COPY_ROUTINES) or StartsText('Create', LName) then Continue;
+    var LName: string:= ShortNameOf(LRoutine);
+    if IsCopyRoutine(LRoutine) or StartsText('Create', LName) then Continue;
     var LIsLoader: Boolean:= False;
     for var LLoader: string in LOADERS do LIsLoader:= LIsLoader or StartsText(LLoader, LName);
     if not LIsLoader then Exit(True);
@@ -139,15 +150,20 @@ begin
   Result:= if LBody.IsNull then '' else LowerCase(FScope.Text(ARoutine, LBody));
 end;
 
-{ The body, and the bodies of the methods of the class it calls directly or by setting a property. }
+{ The body, and the bodies of the methods of the class it calls directly or by setting a property.
+  '' when one of them is a copy routine of the same class: that one is looked at itself. }
 function TGapRun.CopiedText(ARoutine: TPathRoutine; AClassId: Int64): string;
 var
   LTarget: TPathRoutine;
 begin
   Result:= RawText(ARoutine);
   for var LCall: TPathCall in ARoutine.Calls do
-    if (LCall.TargetId <> 0) and (LCall.TargetId <> ARoutine.Id) and FScope.Paths.Find(LCall.TargetId, LTarget) and FScope.DescendsFrom(AClassId, LTarget.OwnerId) then
-      Result:= Result + sLineBreak + RawText(LTarget);
+  begin
+    if (LCall.TargetId = 0) or (LCall.TargetId = ARoutine.Id) or not FScope.Paths.Find(LCall.TargetId, LTarget) or
+      not FScope.DescendsFrom(AClassId, LTarget.OwnerId) then Continue;
+    if (LTarget.OwnerId = AClassId) and IsCopyRoutine(LTarget) then Exit('');
+    Result:= Result + sLineBreak + RawText(LTarget);
+  end;
 end;
 
 function TGapRun.Look(ARoutine: TPathRoutine; const AShort: string; AClassId: Int64; out AFinding: TLintFinding): Boolean;
@@ -179,10 +195,7 @@ var
 begin
   Result:= nil;
   for var LRoutine: TPathRoutine in FScope.Paths.Routines do
-  begin
-    var LShort: string:= LRoutine.Name.Substring(LRoutine.Name.LastIndexOf('.') + 1);
-    if MatchText(LShort, COPY_ROUTINES) and Look(LRoutine, LShort, LRoutine.OwnerId, LFinding) then Result:= Result + [LFinding];
-  end;
+    if IsCopyRoutine(LRoutine) and Look(LRoutine, ShortNameOf(LRoutine), LRoutine.OwnerId, LFinding) then Result:= Result + [LFinding];
 end;
 
 function AssignsThatMissProperty(AMembers: TClassMembers): TArray<TLintFinding>;

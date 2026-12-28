@@ -1,0 +1,35 @@
+{
+  "id": "v311-class-contract-rules",
+  "title": "Forgotten events, incomplete Assign, replaced objects: six rules",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.11.0",
+  "summary": "Reports an event nobody calls, an Assign that leaves out a property, a property that replaces an owned object, and three faults in calls and dataset fields",
+  "intro": "Read this to see what the six rules report, what keeps each of them silent, and what they found in real code.",
+  "help": {
+    "what": "Six lint rules without an automatic fix; all run in lint-all only, because they need every use of a property, a field or a routine. ON: property-replaces-owned-object, event-never-fired, assign-misses-property. OFF: arguments-in-swapped-order, dataset-field-unknown, field-accessor-unsupported.",
+    "when": "The first three need no setting. Use arguments-in-swapped-order once after you changed the order of parameters. Use the two field rules on a program with fields from the Fields Editor.",
+    "example": "drag-lint lint-all --db App.sqlite --rule event-never-fired",
+    "flags": "--enable `<id>` adds a rule to the default set; --rule `<id>` runs one rule only. --db names the index. --json prints the findings as JSON."
+  },
+  "wikiPage": "class-contract-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule event-never-fired"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which events does no code call?",
+      "command": "drag-lint lint-all --db <db> --rule event-never-fired"
+    },
+    {
+      "ask": "Which Assign methods forget a property?",
+      "command": "drag-lint lint-all --db <db> --rule assign-misses-property"
+    }
+  ]
+}
