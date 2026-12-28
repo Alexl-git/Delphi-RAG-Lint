@@ -66,6 +66,26 @@ type
     [TestCase('code in a comment', 'commented-out-code')]
     [TestCase('a raise without the inner one', 'raise-in-except-without-inner')]
     procedure WideName_GivesTheSameFindings(const pRule: string);
+    /// <summary>move-member --to-class writes a unit that compiles, or refuses and says why.</summary>
+    /// <param name="pArgs">The member, the class and the field.</param>
+    /// <param name="pRefusal">What the refusal says; empty: the move is written.</param>
+    /// <param name="pText">A line the unit of the class has afterwards.</param>
+    [Test]
+    [TestCase('a unit name with a dot', 'Child.TChild.FList Base.TBase||uses Classes, Generics.Collections;', '|')]
+    [TestCase('a var parameter on a line of its own', 'Child.TChild.Fill Base.TOther FOther||  FOther.Fill(A, B, C);', '|')]
+    [TestCase('a type below the class', 'Child.TChild.FLate Child.TNear|FLate names TLate, declared below TNear|', '|')]
+    [TestCase('a type below the class, declared forward', 'Child.TChild.FEarly Child.TNear||    FEarly: TEarly;', '|')]
+    [TestCase('the last name of a declaration', 'Child.TChild.FTwo Child.TNear|shares its declaration with the name above it|', '|')]
+    [TestCase('the first name of a declaration', 'Child.TChild.FOne Child.TNear|FOne uses FTwo|', '|')]
+    procedure MoveToClass_IsWholeOrRefused(const pArgs, pRefusal, pText: string);
+    /// <summary>A routine of a unit that links an object file is not deleted; the same unit without it loses the routine.</summary>
+    /// <param name="pLink">The directive.</param>
+    /// <param name="pExit">The exit code.</param>
+    [Test]
+    [TestCase('an object file', '{$L part.obj},2')]
+    [TestCase('the long form', '{$LINK part.obj},2')]
+    [TestCase('another directive', '{$LONGSTRINGS ON},0')]
+    procedure SafeDelete_AndObjectFiles(const pLink: string; pExit: Integer);
   end;
 
 implementation
@@ -237,6 +257,43 @@ begin
   Assert.AreEqual(Plain, FindingLines(Path, pRule, #$00E4));
 end;
 
-initialization  TDUnitX.RegisterTestFixture(TDLV311ReworkTest);
+procedure TDLV311ReworkTest.MoveToClass_IsWholeOrRefused(const pArgs, pRefusal, pText: string);
+const
+  BASE_UNIT  = 'unit Base;~interface~uses Classes;~type~  TBase = class~  private~    FOld: TStream;~  end;~  TOther = class~  end;~implementation~end.~';
+  CHILD_UNIT = 'unit Child;~interface~uses Base, Generics.Collections;~type~  TEarly = class;~  TNear = class(TBase)~  end;~  TLate = class~  end;~  TEarly = class~  end;~' +
+    '  TChild = class(TNear)~  public~    FList: TList<Integer>;~    FLate: TLate;~    FEarly: TEarly;~    FOne,~    FTwo: Integer;~    FOther: TOther;~    procedure Fill(A: Integer;~      const B: Integer;~      var C: Integer);~  end;~' +
+    'implementation~procedure TChild.Fill(A: Integer;~      const B: Integer;~      var C: Integer);~begin~  C:= A + B;~end;~end.~';
+begin
+  Put('Base.pas', BASE_UNIT);
+  Put('Child.pas', CHILD_UNIT);
+  var Db: string:= TPath.Combine(FWork, 'm.sqlite');
+  TDLEngine.Run(['index', FWork, '--db', Db, '--library-db', 'none'], FWork);
+  var Parts: TArray<string>:= pArgs.Split([' ']);
+  var Args: TArray<string>:= ['move-member', '--name', Parts[0], '--to-class', Parts[1], '--db', Db, '--library-db', 'none', '--apply', '--no-compile-gate'];
+  if Length(Parts) > 2 then Args:= Args + ['--via', Parts[2]];
+  var Run: TDLRunResult:= TDLEngine.Run(Args, FWork);
+  if pRefusal = '' then
+  begin
+    Assert.AreEqual(0, Run.ExitCode, Run.Both);
+    Assert.Contains(TFile.ReadAllText(TPath.Combine(FWork, 'Base.pas')) + TFile.ReadAllText(TPath.Combine(FWork, 'Child.pas')), pText);
+    Exit;
+  end;
+  Assert.AreNotEqual(0, Run.ExitCode, Run.Both);
+  Assert.Contains(Run.Both, pRefusal);
+  Assert.AreEqual(CHILD_UNIT.Replace('~', LINE_END), TFile.ReadAllText(TPath.Combine(FWork, 'Child.pas')));
+end;
+
+procedure TDLV311ReworkTest.SafeDelete_AndObjectFiles(const pLink: string; pExit: Integer);
+begin
+  var Path: string:= Put('Linked.pas', 'unit Linked;~interface~implementation~' + pLink + '~procedure Called;~begin~end;~end.~');
+  var Db: string:= TPath.Combine(FWork, 'l.sqlite');
+  TDLEngine.Run(['index', FWork, '--db', Db, '--library-db', 'none'], FWork);
+  var Run: TDLRunResult:= TDLEngine.Run(['safe-delete', '--name', 'Linked.Called', '--db', Db, '--library-db', 'none', '--apply', '--no-compile-gate'], FWork);
+  Assert.AreEqual(pExit, Run.ExitCode, Run.Both);
+  Assert.AreEqual(pExit <> 0, TFile.ReadAllText(Path).Contains('procedure Called;'));
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLV311ReworkTest);
 
 end.

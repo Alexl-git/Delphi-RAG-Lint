@@ -12,6 +12,12 @@ drag-lint form-realign --project App.dproj --preview-json                    the
 
 `--form uOrder.dfm;uClient.dfm` looks at these forms only. The [Form Check](form-check) page of the DL Console shows the preview and writes it after a question.
 
+## When it helps
+
+It is made for a form whose font was changed, or that gets longer texts. A form as its author left it has almost nothing to repair: 2073 forms of
+seven public code bases gave two findings, and none could be repaired. After the font of the same kind of forms was changed to Segoe UI, 12 or 13
+pixels high, it repaired 96 of 236 findings in 68 forms (2.11).
+
 ## What it repairs
 
 - `dfm-text-cut` and `dfm-caption-cut`: a caption that does not fit into its control.

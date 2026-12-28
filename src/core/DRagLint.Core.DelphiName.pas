@@ -68,10 +68,11 @@ type
   strict private
     FPattern: string;
     FOptions: TRegExOptions;
-    FByKind: array[0..2] of TRegEx; { by the kind of the text, made at the first one }
-    FMade: array[0..2] of Boolean;
+    FByKind: array[0..3] of TRegEx; { by TNameText, made at the first one }
+    FMade: array[0..3] of Boolean;
+    function Compiled(AKind: Integer): TRegEx;
     function ForText(const AText: string): TRegEx;
-    class function PatternFor(const AText, APattern: string): string; static;
+    class function PatternFor(const AText, APattern: string; AOptions: TRegExOptions): string; static;
   public
     /// <summary>A pattern for many texts; it is compiled at the first one.</summary>
     /// <param name="APattern">The pattern.</param>
@@ -278,12 +279,27 @@ begin
 end;
 
 type
-  { What a text needs: the pattern as it is written; PCRE's own knowledge of letters, which is fast; the exact pattern. }
-  TNameText = (ntPlain, ntLetters, ntExact);
+  { What a text needs: the pattern as it is written; PCRE's own knowledge of letters, which is exact for it and faster; the exact pattern;
+    no search at all, because the masked text does not have the pattern. }
+  TNameText = (ntPlain, ntLetters, ntExact, ntNever);
+
+const
+  LETTER_MASK = '_'; { counts to a word, and stands in no class of letters }
+  SIGN_MASK   = #1;  { counts to nothing }
+  NEVER_FOUND = '\A(?!)';
+
+{ Whether every character is in ASCII. }
+function IsPlainText(const AText: string): Boolean;
+begin
+  for var Ch: Char in AText do
+    if Ch > MAX_ASCII then Exit(False);
+  Result:= True;
+end;
 
 { PCRE counts letters and digits of every alphabet to a word, but no sign (a currency sign, a combining mark), which the compiler takes in a
-  name. A sign that touches no name (a bullet or a copyright sign in a comment) makes no difference. }
-function KindOfText(const AText: string): TNameText;
+  name. A sign that touches no name (a bullet or a copyright sign in a comment) makes no difference.
+  AMasked: the text with an ASCII character for each other one. A pattern that is not found in it as it is written is not in the text. }
+function KindOfText(const AText: string; out AMasked: string): TNameText;
 
   function InWord(AIndex: Integer): Boolean;
   begin
@@ -291,12 +307,19 @@ function KindOfText(const AText: string): TNameText;
   end;
 
 begin
-  Result:= ntPlain;
+  Result := ntPlain;
+  AMasked:= AText;
   for var I: Integer:= 1 to Length(AText) do
     if AText[I] > MAX_ASCII then
     begin
-      if not AText[I].IsLetterOrDigit and (InWord(I - 1) or InWord(I + 1)) then Exit(ntExact);
-      Result:= ntLetters;
+      if Result = ntPlain then Result:= ntLetters;
+      if AText[I].IsLetterOrDigit then AMasked[I]:= LETTER_MASK
+      else if not InWord(I - 1) and not InWord(I + 1) then AMasked[I]:= if AText[I].IsWhiteSpace then ' ' else SIGN_MASK
+      else
+      begin
+        AMasked[I]:= LETTER_MASK;
+        Result    := ntExact;
+      end;
     end;
 end;
 
@@ -306,16 +329,23 @@ begin
   Result:= '(*UCP)' + APattern.Replace('A-Za-z0-9_', '\w').Replace('A-Za-z_', '\p{L}_').Replace('a-zA-Z_', '\p{L}_');
 end;
 
+{ The pattern for a kind of text. }
 function PatternOf(AKind: TNameText; const APattern: string): string;
 begin
   case AKind of
-    ntPlain  : Result:= APattern;
     ntLetters: Result:= LetterPattern(APattern);
+    ntExact  : Result:= NamePattern(APattern);
+    ntNever  : Result:= NEVER_FOUND;
   else
-    Result:= NamePattern(APattern);
+    Result:= APattern;
   end;
 end;
 
+{ Whether the masked text can stand for the text: the pattern has no letter outside ASCII and does not ask for the mask itself. }
+function CanSearchMasked(const APattern: string): Boolean;
+begin
+  Result:= IsPlainText(APattern) and not APattern.Contains('^_') and not APattern.Contains('\p') and not APattern.Contains('\P');
+end;
 { TNameRegEx }
 
 constructor TNameRegEx.Create(const APattern: string; AOptions: TRegExOptions);
@@ -325,14 +355,25 @@ begin
   FOptions:= AOptions;
 end;
 
-function TNameRegEx.ForText(const AText: string): TRegEx;
+function TNameRegEx.Compiled(AKind: Integer): TRegEx;
 begin
-  var Kind: TNameText:= KindOfText(AText);
-  if not FMade[Ord(Kind)] then FByKind[Ord(Kind)]:= TRegEx.Create(PatternOf(Kind, FPattern), FOptions);
-  FMade[Ord(Kind)]:= True;
-  Result:= FByKind[Ord(Kind)];
+  if not FMade[AKind] then
+  begin
+    FByKind[AKind]:= TRegEx.Create(PatternOf(TNameText(AKind), FPattern), FOptions);
+    FMade[AKind]  := True;
+  end;
+  Result:= FByKind[AKind];
 end;
 
+{ Most patterns are in no line of most texts, and the search as written is several times faster: it goes first, in the masked text. }
+function TNameRegEx.ForText(const AText: string): TRegEx;
+begin
+  if IsPlainText(AText) then Exit(Compiled(Ord(ntPlain)));
+  var Masked: string;
+  var Kind: TNameText:= KindOfText(AText, Masked);
+  if CanSearchMasked(FPattern) and not Compiled(Ord(ntPlain)).IsMatch(Masked) then Kind:= ntNever;
+  Result:= Compiled(Ord(Kind));
+end;
 function TNameRegEx.IsMatch(const AText: string): Boolean;
 begin
   Result:= ForText(AText).IsMatch(AText);
@@ -373,39 +414,42 @@ begin
   Result:= ForText(AText).Split(AText);
 end;
 
-class function TNameRegEx.PatternFor(const AText, APattern: string): string;
+class function TNameRegEx.PatternFor(const AText, APattern: string; AOptions: TRegExOptions): string;
 begin
-  Result:= PatternOf(KindOfText(AText), APattern);
+  if IsPlainText(AText) then Exit(APattern);
+  var Masked: string;
+  var Kind: TNameText:= KindOfText(AText, Masked);
+  if CanSearchMasked(APattern) and not TRegEx.IsMatch(Masked, APattern, AOptions) then Kind:= ntNever;
+  Result:= PatternOf(Kind, APattern);
 end;
-
 class function TNameRegEx.IsMatch(const AText, APattern: string; AOptions: TRegExOptions): Boolean;
 begin
-  Result:= TRegEx.IsMatch(AText, PatternFor(AText, APattern), AOptions);
+  Result:= TRegEx.IsMatch(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Match(const AText, APattern: string; AOptions: TRegExOptions): TMatch;
 begin
-  Result:= TRegEx.Match(AText, PatternFor(AText, APattern), AOptions);
+  Result:= TRegEx.Match(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Matches(const AText, APattern: string; AOptions: TRegExOptions): TMatchCollection;
 begin
-  Result:= TRegEx.Matches(AText, PatternFor(AText, APattern), AOptions);
+  Result:= TRegEx.Matches(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Replace(const AText, APattern, AReplacement: string; AOptions: TRegExOptions): string;
 begin
-  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern), AReplacement, AOptions);
+  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern, AOptions), AReplacement, AOptions);
 end;
 
 class function TNameRegEx.Replace(const AText, APattern: string; AEvaluator: TMatchEvaluator; AOptions: TRegExOptions): string;
 begin
-  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern), AEvaluator, AOptions);
+  Result:= TRegEx.Replace(AText, PatternFor(AText, APattern, AOptions), AEvaluator, AOptions);
 end;
 
 class function TNameRegEx.Split(const AText, APattern: string; AOptions: TRegExOptions): TArray<string>;
 begin
-  Result:= TRegEx.Split(AText, PatternFor(AText, APattern), AOptions);
+  Result:= TRegEx.Split(AText, PatternFor(AText, APattern, AOptions), AOptions);
 end;
 
 class function TNameRegEx.Escape(const AText: string): string;
