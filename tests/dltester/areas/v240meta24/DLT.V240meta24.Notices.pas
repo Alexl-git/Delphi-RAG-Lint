@@ -205,6 +205,8 @@ begin
   FFx.Put('cfg.json', '{ "vendored_folders": ["vendor"] }');
   FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  UApp in ''UApp.pas'',' + LF + '  UVend in ''vendor\UVend.pas'';' + LF +
     'begin' + LF + 'end.' + LF);
+  { 2.10: a unit that a .dpr without a .dproj names with a path is own, in a vendored folder too }
+  FFx.Put('M.dproj', '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><PropertyGroup><MainSource>M.dpr</MainSource></PropertyGroup></Project>' + LF);
   Assert.AreEqual(0, FFx.Run(['index', '--project', FFx.P('M.dpr'), '--db', FFx.P(DB), '--library-db', 'none']).Code, 'index');
 end;
 

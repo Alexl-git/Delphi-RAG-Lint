@@ -436,6 +436,7 @@ begin
   W('shared\one\One.dpr', 'program One;'#10#10'uses'#10'  UOne in ''UOne.pas'';'#10#10'begin'#10'end.'#10);
   W('shared\two\UTwo.pas', OwnSrc('UTwo'));
   W('shared\two\Two.dpr', 'program Two;'#10#10'uses'#10'  UTwo in ''UTwo.pas'','#10'  UVendored in ''..\third_party\UVendored.pas'';'#10#10'begin'#10'end.'#10);
+  W('shared\two\Two.dproj', DprojOf('Two'));
   FDb:= FFx.P('sharedidx\All.sqlite');
   TDirectory.CreateDirectory(TPath.GetDirectoryName(FDb));
   var Ki: string:= Run(['index', Shared, '--db', FDb]);
