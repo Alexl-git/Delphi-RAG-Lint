@@ -8,7 +8,7 @@ scope: project
 
 The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.
 
-Off by default: 13 findings in 24 sets of real source are too few to judge the rule (10 read, 10 right and worth a change).
+Off by default: 12 findings in 24 sets of real source are too few to judge the rule (12 read, 12 right and worth a change).
 
 ## Wrong
 

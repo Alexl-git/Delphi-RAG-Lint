@@ -159,21 +159,22 @@ const
 begin
   pText:= '';
   Result:= pPart <> '';
+  var Coded:= TRegEx.Create('^#(\$[0-9A-Fa-f]+|\d+)');
   var At:= 1;
   while At <= Length(pPart) do
     if pPart[At] = '''' then
     begin
       var Behind:= EndOfLiteral(pPart, At);
-      pText:= pText + Copy(pPart, At + 1, Behind - At - 2).Replace('''''', '''');
+      pText:= pText + Copy(pPart, At + 1, Behind - At - 2).Replace('''''', '''');  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
       At:= Behind;
     end
     else if pPart[At] = '#' then
     begin
-      var Match:= TRegEx.Match(Copy(pPart, At, MaxInt), '^#(\$[0-9A-Fa-f]+|\d+)');
+      var Match:= Coded.Match(Copy(pPart, At, MaxInt));
       if not Match.Success then
         Exit(False);
       var Code:= StrToIntDef(Match.Groups[1].Value, 0);
-      pText:= pText + (if Code < FIRST_PRINTABLE then ' ' else Char(Code));
+      pText:= pText + (if Code < FIRST_PRINTABLE then ' ' else Char(Code));  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
       Inc(At, Match.Length);
     end
     else if pPart[At].IsWhiteSpace then
@@ -194,6 +195,7 @@ begin
   FLine:= pLine;
   Result:= Read(pExpression);
 end;
+
 { The value of the constant the index binds the name to at this call. }
 function TMessageText.ConstantOf(const pName: string; out pText: string): Boolean;
 begin
@@ -215,7 +217,7 @@ begin
         Value:= ' '
       else if not LiteralOf(Part, Value) then
         Exit(False);
-      pText:= pText + Value;
+      pText:= pText + Value;  // dl:ok concat-in-loop -- REVIEWED 2026-12-27 UIRULES311: a short text of one message or one form, a handful of passes
     end;
   finally
     Query.Free;
@@ -230,6 +232,9 @@ const
 begin
   Result:= Default(TMessageWords);
   Result.IsWhole:= True;
+  var Wrapped_:= TRegEx.Create(WRAPPED, [roIgnoreCase, roSingleLine]);
+  var Formatted_:= TRegEx.Create(FORMATTED, [roIgnoreCase, roSingleLine]);
+  var Named:= TRegEx.Create('^(?:\w+\.)?\w+$');
   for var Part in PartsOf(pExpression) do
   begin
     Result.EndKnown:= True;
@@ -244,13 +249,13 @@ begin
       Result.Words:= Result.Words + ' ';
       Continue;
     end;
-    var Match:= TRegEx.Match(Part, WRAPPED, [roIgnoreCase, roSingleLine]);
+    var Match:= Wrapped_.Match(Part);
     var Inner:= '';
     if Match.Success then
       Inner:= Match.Groups[2].Value
     else
     begin
-      Match:= TRegEx.Match(Part, FORMATTED, [roIgnoreCase, roSingleLine]);
+      Match:= Formatted_.Match(Part);
       if Match.Success then
       begin
         var Arguments:= CallArguments(Match.Groups[1].Value);
@@ -265,7 +270,7 @@ begin
       Result.IsWhole:= Result.IsWhole and Deep.IsWhole;
       Result.EndKnown:= Deep.EndKnown;
     end
-    else if TRegEx.IsMatch(Part, '^(?:\w+\.)?\w+$') and ConstantOf(Part.Substring(Part.LastIndexOf('.') + 1), Literal) then
+    else if Named.IsMatch(Part) and ConstantOf(Part.Substring(Part.LastIndexOf('.') + 1), Literal) then
       Result.Words:= Result.Words + Literal
     else
     begin

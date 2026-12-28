@@ -8,7 +8,7 @@ library: yes
 
 The button shows a picture and says nothing. A new user has to press it to learn what it does, and a screen reader has nothing to read out.
 
-On by default. In 25 sets of real source 202 findings; 45 were read, 40 of them were right and worth a change.
+On by default. In 25 sets of real source 202 findings; 26 were read, 25 of them were right and worth a change.
 
 ## Wrong
 
@@ -23,6 +23,7 @@ object OrderForm: TOrderForm
     Height = 22
     Glyph.Data = {
       0A0B0C0D}
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -41,6 +42,7 @@ object OrderForm: TOrderForm
     Hint = 'Print the order'
     Glyph.Data = {
       0A0B0C0D}
+    OnClick = PrintButtonClick
   end
 end
 ```

@@ -8,7 +8,7 @@ library: yes
 
 The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.
 
-Off by default: 15 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+Off by default: 15 findings in 24 sets of real source are too few to judge the rule (4 read, 3 right and worth a change).
 
 ## Wrong
 
@@ -25,6 +25,7 @@ object PrintForm: TPrintForm
     Items.Strings = (
       'Portrait'
       'Landscape')
+    OnClick = PaperGroupClick
   end
 end
 ```
@@ -45,6 +46,7 @@ object PrintForm: TPrintForm
     Items.Strings = (
       'Portrait'
       'Landscape')
+    OnClick = PaperGroupClick
   end
 end
 ```

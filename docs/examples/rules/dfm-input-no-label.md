@@ -8,9 +8,43 @@ library: yes
 
 The second field stands alone. Only the programmer knows that it is for the city.
 
-Off by default: of 30 findings read in real source 16 were right and worth a change. The others are search and filter fields, or fields that the text of a neighbour explains.
+Off by default: of 20 findings read in real source 5 were right and worth a change. The others are fields that the row, the column or the control beside them explains, and forms of demos.
 
 ## Wrong
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameLabel: TLabel;
+    NameEdit: TEdit;
+    CityEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+    procedure CityEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption:= NameEdit.Text;
+end;
+
+procedure TOrderForm.CityEditChange(Sender: TObject);
+begin
+  Hint:= CityEdit.Text;
+end;
+
+end.
+```
 
 ```dfm
 object OrderForm: TOrderForm
@@ -28,17 +62,54 @@ object OrderForm: TOrderForm
     Top = 8
     Width = 150
     Height = 21
+    OnChange = NameEditChange
   end
   object CityEdit: TEdit
     Left = 60
     Top = 60
     Width = 150
     Height = 21
+    OnChange = CityEditChange
   end
 end
 ```
 
 ## Right
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameLabel: TLabel;
+    NameEdit: TEdit;
+    CityLabel: TLabel;
+    CityEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+    procedure CityEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption:= NameEdit.Text;
+end;
+
+procedure TOrderForm.CityEditChange(Sender: TObject);
+begin
+  Hint:= CityEdit.Text;
+end;
+
+end.
+```
 
 ```dfm
 object OrderForm: TOrderForm
@@ -56,6 +127,7 @@ object OrderForm: TOrderForm
     Top = 8
     Width = 150
     Height = 21
+    OnChange = NameEditChange
   end
   object CityLabel: TLabel
     Left = 8
@@ -69,6 +141,7 @@ object OrderForm: TOrderForm
     Top = 60
     Width = 150
     Height = 21
+    OnChange = CityEditChange
   end
 end
 ```

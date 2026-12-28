@@ -72,7 +72,7 @@ type
   TUiCheck = class
   strict private
     FCtx: TV151ProjectCtx;
-    FHold: IVisualRunHold;  // dl:ok field-could-be-local -- REVIEWED 2026-12-27 UIRULES311: the interface reference keeps the shared run alive as long as the check uses it
+    FHold: IVisualRunHold; { keeps the shared run alive as long as the check uses it }
     FCode: TFormCode;
     FDialogs: TDialogRules;
     FLabels: TLabelRules;

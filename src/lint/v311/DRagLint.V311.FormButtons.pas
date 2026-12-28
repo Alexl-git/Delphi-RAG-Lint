@@ -96,7 +96,7 @@ const
 
 function IsDialogButton(const pObj: TVisualObject): Boolean;
 begin
-  Result:= (pObj.Facts.Role = vrButton) and (pObj.Shown = vsShown) and 
+  Result:= (pObj.Facts.Role = vrButton) and (pObj.Shown = vsShown) and
     ((pObj.Facts.Publishes('Cancel') = vaYes) or ((pObj.Facts.Publishes('Cancel') = vaNotKnown) and pObj.Has('ModalResult')));
 end;
 
@@ -154,7 +154,7 @@ type
     Meaning: TButtonMeaning;
   end;
 
-function MeaningByText(const pObj: TVisualObject; const pCaption: string): TButtonMeaning;
+function MeaningByText(const pObj: TVisualObject; const pCaption: string): TButtonMeaning;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-27 UIRULES311: a table of words, one line and one Exit per meaning
 const
   BY_KIND: array[0..5] of TByName = ((Name: 'bkOK'; Meaning: bmOk), (Name: 'bkYes'; Meaning: bmYes), (Name: 'bkNo'; Meaning: bmNo),
     (Name: 'bkCancel'; Meaning: bmCancel), (Name: 'bkClose'; Meaning: bmClose), (Name: 'bkHelp'; Meaning: bmHelp));

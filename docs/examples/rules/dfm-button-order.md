@@ -8,7 +8,7 @@ library: yes
 
 In the dialogs of Windows OK stands left of Cancel. Who works with the mouse does not read the captions every time, and presses the wrong button here.
 
-Off by default: of 24 findings read in real source 4 were right and worth a change. All 24 put Cancel left of OK, but 20 of them come from programs that do so everywhere.
+Off by default: of 24 findings read in real source 2 were right and worth a change. All 24 put Cancel left of OK, but 22 of them come from related programs that do so nearly everywhere.
 
 ## Wrong
 

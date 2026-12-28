@@ -23,6 +23,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Search'
     Default = True
+    OnClick = SearchButtonClick
   end
   object PrintButton: TButton
     Left = 89
@@ -31,6 +32,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Print'
     Default = True
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -48,6 +50,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Search'
     Default = True
+    OnClick = SearchButtonClick
   end
   object PrintButton: TButton
     Left = 89
@@ -55,6 +58,7 @@ object SearchForm: TSearchForm
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```

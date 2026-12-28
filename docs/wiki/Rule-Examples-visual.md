@@ -45,7 +45,7 @@ end;
 
 A program with DevExpress controls sets a VCL style; the vendor calls the two not compatible; lint-all only
 
-The buttons are drawn by the skin engine of DevExpress, everything else by the VCL style. Colours and borders do not match, and DevExpress says that the two are not compatible (docs.devexpress.com/VCL/405027).  Off by default: 4 findings in 24 sets of real source are too few to judge the rule (4 read, 4 right and worth a change).
+The buttons are drawn by the skin engine of DevExpress, everything else by the VCL style. Colours and borders do not match, and DevExpress says that the two are not compatible (docs.devexpress.com/VCL/405027).  Off by default: 4 findings in 24 sets of real source are too few to judge the rule (3 read, 3 right and worth a change).
 
 Default: OFF, hint.
 
@@ -76,11 +76,17 @@ uses
 type
   TOrderMain = class(TForm)
     PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
 
 end.
 ```
@@ -95,6 +101,7 @@ object OrderMain: TOrderMain
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -125,11 +132,17 @@ uses
 type
   TOrderMain = class(TForm)
     PrintButton: TcxButton;
+    procedure PrintButtonClick(Sender: TObject);
   end;
 
 implementation
 
 {$R *.dfm}
+
+procedure TOrderMain.PrintButtonClick(Sender: TObject);
+begin
+  Print;
+end;
 
 end.
 ```
@@ -144,6 +157,7 @@ object OrderMain: TOrderMain
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -238,7 +252,7 @@ end
 
 Most controls of a form can be reached with Alt and a letter, a few cannot: one finding per form; lint-all only
 
-Four buttons answer to Alt and a letter. The fifth was added later, and who works without the mouse cannot reach it as fast.  On by default. In 25 sets of real source 41 findings; 28 were read, 26 of them were right and worth a change.
+Four buttons answer to Alt and a letter. The fifth was added later, and who works without the mouse cannot reach it as fast.  On by default. In 25 sets of real source 35 findings; 35 were read, 33 of them were right and worth a change.
 
 Default: ON, hint.
 
@@ -254,6 +268,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Add'
+    OnClick = AddButtonClick
   end
   object EditButton: TButton
     Left = 84
@@ -261,6 +276,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Edit'
+    OnClick = EditButtonClick
   end
   object FindButton: TButton
     Left = 160
@@ -268,6 +284,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Find'
+    OnClick = FindButtonClick
   end
   object NextButton: TButton
     Left = 236
@@ -275,6 +292,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Next'
+    OnClick = NextButtonClick
   end
   object PrintButton: TButton
     Left = 8
@@ -282,6 +300,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -298,6 +317,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Add'
+    OnClick = AddButtonClick
   end
   object EditButton: TButton
     Left = 84
@@ -305,6 +325,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Edit'
+    OnClick = EditButtonClick
   end
   object FindButton: TButton
     Left = 160
@@ -312,6 +333,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Find'
+    OnClick = FindButtonClick
   end
   object NextButton: TButton
     Left = 236
@@ -319,6 +341,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Next'
+    OnClick = NextButtonClick
   end
   object PrintButton: TButton
     Left = 8
@@ -326,6 +349,7 @@ object OrderForm: TOrderForm
     Width = 70
     Height = 25
     Caption = '&Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -398,7 +422,7 @@ end
 
 The buttons of a dialog are not in the order of Windows: OK, Cancel, Apply, Help; lint-all only
 
-In the dialogs of Windows OK stands left of Cancel. Who works with the mouse does not read the captions every time, and presses the wrong button here.  Off by default: of 24 findings read in real source 4 were right and worth a change. All 24 put Cancel left of OK, but 20 of them come from programs that do so everywhere.
+In the dialogs of Windows OK stands left of Cancel. Who works with the mouse does not read the captions every time, and presses the wrong button here.  Off by default: of 24 findings read in real source 2 were right and worth a change. All 24 put Cancel left of OK, but 22 of them come from related programs that do so nearly everywhere.
 
 Default: OFF, hint.
 
@@ -1128,6 +1152,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Search'
     Default = True
+    OnClick = SearchButtonClick
   end
   object PrintButton: TButton
     Left = 89
@@ -1136,6 +1161,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Print'
     Default = True
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -1153,6 +1179,7 @@ object SearchForm: TSearchForm
     Height = 25
     Caption = 'Search'
     Default = True
+    OnClick = SearchButtonClick
   end
   object PrintButton: TButton
     Left = 89
@@ -1160,6 +1187,7 @@ object SearchForm: TSearchForm
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -1185,6 +1213,7 @@ object CustomerForm: TCustomerForm
     Height = 25
     Caption = 'Delete'
     Default = True
+    OnClick = DeleteButtonClick
   end
   object KeepButton: TButton
     Left = 89
@@ -1192,6 +1221,7 @@ object CustomerForm: TCustomerForm
     Width = 75
     Height = 25
     Caption = 'Keep'
+    OnClick = KeepButtonClick
   end
 end
 ```
@@ -1208,6 +1238,7 @@ object CustomerForm: TCustomerForm
     Width = 75
     Height = 25
     Caption = 'Delete'
+    OnClick = DeleteButtonClick
   end
   object KeepButton: TButton
     Left = 89
@@ -1216,6 +1247,7 @@ object CustomerForm: TCustomerForm
     Height = 25
     Caption = 'Keep'
     Default = True
+    OnClick = KeepButtonClick
   end
 end
 ```
@@ -1224,11 +1256,39 @@ end
 
 Enter does nothing in a dialog with an OK button: no button has Default = True; lint-all only
 
-The user types a name and presses Enter. The dialog stays open, and he has to take the mouse or the Tab key to reach OK.  On by default. In 25 sets of real source 30 findings; 29 were read, 26 of them were right and worth a change.
+The user types a name and presses Enter. The dialog stays open, and he has to take the mouse or the Tab key to reach OK.  On by default. In 25 sets of real source 31 findings; 29 were read, 26 of them were right and worth a change.
 
 Default: ON, hint.
 
 **Wrong**
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRenameDialog.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled:= NameEdit.Text <> '';
+end;
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog
@@ -1241,6 +1301,7 @@ object RenameDialog: TRenameDialog
     Width = 300
     Height = 21
     TextHint = 'New name'
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 152
@@ -1264,6 +1325,34 @@ end
 
 **Right**
 
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRenameDialog.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled:= NameEdit.Text <> '';
+end;
+
+end.
+```
+
 ```dfm
 object RenameDialog: TRenameDialog
   BorderStyle = bsDialog
@@ -1275,6 +1364,7 @@ object RenameDialog: TRenameDialog
     Width = 300
     Height = 21
     TextHint = 'New name'
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 152
@@ -1301,11 +1391,32 @@ end
 
 Esc does nothing in a dialog: no button has Cancel = True and no code looks at the key; lint-all only
 
-Everybody presses Esc to leave a dialog without a change. Here nothing happens: `ModalResult = 2` says what a click means, only `Cancel = True` makes the button hear the key.  On by default. In 25 sets of real source 118 findings; 30 were read, 29 of them were right and worth a change.
+Everybody presses Esc to leave a dialog without a change. Here nothing happens: `ModalResult = 2` says what a click means, only `Cancel = True` makes the button hear the key.  On by default. In 25 sets of real source 123 findings; 30 were read, 27 of them were right and worth a change.
 
 Default: ON, hint.
 
 **Wrong**
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog
@@ -1333,6 +1444,27 @@ end
 ```
 
 **Right**
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    OkButton: TButton;
+    CancelButton: TButton;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog
@@ -1627,7 +1759,7 @@ end
 
 The text of a control is smaller than 8 points; lint-all only
 
-Six points can be read on the screen of the programmer, but not by everybody who has to read the terms.  Off by default: 16 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+Six points can be read on the screen of the programmer, but not by everybody who has to read the terms.  Off by default: 16 findings in 24 sets of real source are too few to judge the rule (16 read, 14 right and worth a change).
 
 Default: OFF, hint.
 
@@ -1726,7 +1858,7 @@ end
 
 A button shows a picture without a caption and has no hint; lint-all only
 
-The button shows a picture and says nothing. A new user has to press it to learn what it does, and a screen reader has nothing to read out.  On by default. In 25 sets of real source 202 findings; 45 were read, 40 of them were right and worth a change.
+The button shows a picture and says nothing. A new user has to press it to learn what it does, and a screen reader has nothing to read out.  On by default. In 25 sets of real source 202 findings; 26 were read, 25 of them were right and worth a change.
 
 Default: ON, hint.
 
@@ -1743,6 +1875,7 @@ object OrderForm: TOrderForm
     Height = 22
     Glyph.Data = {
       0A0B0C0D}
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -1761,6 +1894,7 @@ object OrderForm: TOrderForm
     Hint = 'Print the order'
     Glyph.Data = {
       0A0B0C0D}
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -1769,11 +1903,45 @@ end
 
 An edit, combo box or similar input has no label beside or above it and no TextHint; lint-all only
 
-The second field stands alone. Only the programmer knows that it is for the city.  Off by default: of 30 findings read in real source 16 were right and worth a change. The others are search and filter fields, or fields that the text of a neighbour explains.
+The second field stands alone. Only the programmer knows that it is for the city.  Off by default: of 20 findings read in real source 5 were right and worth a change. The others are fields that the row, the column or the control beside them explains, and forms of demos.
 
 Default: OFF, hint.
 
 **Wrong**
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameLabel: TLabel;
+    NameEdit: TEdit;
+    CityEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+    procedure CityEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption:= NameEdit.Text;
+end;
+
+procedure TOrderForm.CityEditChange(Sender: TObject);
+begin
+  Hint:= CityEdit.Text;
+end;
+
+end.
+```
 
 ```dfm
 object OrderForm: TOrderForm
@@ -1791,17 +1959,54 @@ object OrderForm: TOrderForm
     Top = 8
     Width = 150
     Height = 21
+    OnChange = NameEditChange
   end
   object CityEdit: TEdit
     Left = 60
     Top = 60
     Width = 150
     Height = 21
+    OnChange = CityEditChange
   end
 end
 ```
 
 **Right**
+
+```pascal
+unit OrderForms;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameLabel: TLabel;
+    NameEdit: TEdit;
+    CityLabel: TLabel;
+    CityEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+    procedure CityEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption:= NameEdit.Text;
+end;
+
+procedure TOrderForm.CityEditChange(Sender: TObject);
+begin
+  Hint:= CityEdit.Text;
+end;
+
+end.
+```
 
 ```dfm
 object OrderForm: TOrderForm
@@ -1819,6 +2024,7 @@ object OrderForm: TOrderForm
     Top = 8
     Width = 150
     Height = 21
+    OnChange = NameEditChange
   end
   object CityLabel: TLabel
     Left = 8
@@ -1832,6 +2038,7 @@ object OrderForm: TOrderForm
     Top = 60
     Width = 150
     Height = 21
+    OnChange = CityEditChange
   end
 end
 ```
@@ -2032,7 +2239,7 @@ end
 
 A radio group opens without a selected option, and no code selects one; lint-all only
 
-The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+The group opens with nothing chosen. The user goes on without noticing it, and the program works with `ItemIndex = -1`.  Off by default: 15 findings in 24 sets of real source are too few to judge the rule (4 read, 3 right and worth a change).
 
 Default: OFF, hint.
 
@@ -2051,6 +2258,7 @@ object PrintForm: TPrintForm
     Items.Strings = (
       'Portrait'
       'Landscape')
+    OnClick = PaperGroupClick
   end
 end
 ```
@@ -2071,6 +2279,7 @@ object PrintForm: TPrintForm
     Items.Strings = (
       'Portrait'
       'Landscape')
+    OnClick = PaperGroupClick
   end
 end
 ```
@@ -2141,7 +2350,7 @@ end
 
 A shortcut Ctrl+Alt and a letter or digit: on many keyboards that is AltGr and types a character; lint-all only
 
-Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (11 read, 11 right and worth a change).
+Ctrl+Alt is the same as AltGr. On a German keyboard AltGr+E types the euro sign; in this program it opens a window instead.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (13 read, 13 right and worth a change).
 
 Default: OFF, hint.
 
@@ -2151,10 +2360,12 @@ Default: OFF, hint.
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export...'
       ShortCut = 49221
+      OnClick = ExportItemClick
     end
   end
 end
@@ -2166,10 +2377,12 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export...'
       ShortCut = 24645
+      OnClick = ExportItemClick
     end
   end
 end
@@ -2300,11 +2513,13 @@ Default: OFF, hint.
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export...'
       object PdfItem: TMenuItem
         Caption = 'PDF'
+        OnClick = PdfItemClick
       end
     end
   end
@@ -2317,11 +2532,13 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export'
       object PdfItem: TMenuItem
         Caption = 'PDF'
+        OnClick = PdfItemClick
       end
     end
   end
@@ -2505,7 +2722,7 @@ end
 
 Controls of a form cannot be reached with the keyboard: TabStop = False and no Alt key, one finding per form; lint-all only
 
-The Tab key passes the button by, and it has no Alt key either. Who cannot use a mouse cannot print.  Off by default: 19 findings in 24 sets of real source are too few to judge the rule (18 read, 9 right and worth a change). The others are fields that the program calculates, left out of the Tab order on purpose.
+The Tab key passes the button by, and it has no Alt key either. Who cannot use a mouse cannot print.  Off by default: 19 findings in 24 sets of real source are too few to judge the rule (19 read, 11 right and worth a change). The others are fields that the program fills, left out of the Tab order on purpose.
 
 Default: OFF, hint.
 
@@ -2522,6 +2739,7 @@ object OrderForm: TOrderForm
     Height = 25
     Caption = 'Print'
     TabStop = False
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -2538,6 +2756,7 @@ object OrderForm: TOrderForm
     Width = 75
     Height = 25
     Caption = 'Print'
+    OnClick = PrintButtonClick
   end
 end
 ```
@@ -2546,7 +2765,7 @@ end
 
 A button is smaller than 16 x 16 pixels at 96 dpi and hard to hit; lint-all only
 
-A target of 12 pixels is hard to hit with a mouse and impossible with a finger.  Off by default: 5 findings in 24 sets of real source are too few to judge the rule (1 read, 1 right and worth a change).
+A target of 12 pixels is hard to hit with a mouse and impossible with a finger.  Off by default: 5 findings in 24 sets of real source are too few to judge the rule (5 read, 5 right and worth a change).
 
 Default: OFF, hint.
 
@@ -2562,6 +2781,7 @@ object OrderForm: TOrderForm
     Width = 12
     Height = 12
     Hint = 'Next order'
+    OnClick = NextButtonClick
   end
 end
 ```
@@ -2578,6 +2798,7 @@ object OrderForm: TOrderForm
     Width = 23
     Height = 22
     Hint = 'Next order'
+    OnClick = NextButtonClick
   end
 end
 ```
@@ -2817,7 +3038,7 @@ end
 
 A message box asks before something is deleted or overwritten, and Enter answers Yes; lint-all only
 
-Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 34 were read, 32 of them were right and worth a change.
+Without another word in the call, Enter answers Yes. Who presses Enter by habit has deleted the order.  On by default. In 25 sets of real source 56 findings; 56 were read, 53 of them were right and worth a change.
 
 Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 
@@ -2871,7 +3092,7 @@ end;
 
 A message box asks a question and offers OK and Cancel instead of Yes and No; lint-all only
 
-A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 48 findings; 32 were read, 32 of them were right and worth a change.
+A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?  On by default. In 25 sets of real source 44 findings; 44 were read, 42 of them were right and worth a change.
 
 Default: ON, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 
@@ -2899,7 +3120,7 @@ end;
 
 The buttons of a message box do not fit its text: a statement with Yes and No, or Yes and Cancel without No; lint-all only
 
-The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 13 findings in 24 sets of real source are too few to judge the rule (10 read, 10 right and worth a change).
+The text tells something, and the user has to answer Yes or No. He cannot know what Yes does.  Off by default: 12 findings in 24 sets of real source are too few to judge the rule (12 read, 12 right and worth a change).
 
 Default: OFF, hint. The code uses `System.SysUtils, System.Classes, System.UITypes, Vcl.Dialogs`.
 

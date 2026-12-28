@@ -17,8 +17,10 @@ type
   TCustomRadioGroup = class(TWinControl)
   private
     FItemIndex: Integer;
+    FItems: TStrings;
   published
     property ItemIndex: Integer read FItemIndex write FItemIndex default -1;
+    property Items: TStrings read FItems write FItems;
   end;
 
   TRadioGroup = class(TCustomRadioGroup)

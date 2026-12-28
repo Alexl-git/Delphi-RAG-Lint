@@ -8,7 +8,7 @@ library: yes
 
 Six points can be read on the screen of the programmer, but not by everybody who has to read the terms.
 
-Off by default: 16 findings in 24 sets of real source are too few to judge the rule (13 read, 10 right and worth a change).
+Off by default: 16 findings in 24 sets of real source are too few to judge the rule (16 read, 14 right and worth a change).
 
 ## Wrong
 

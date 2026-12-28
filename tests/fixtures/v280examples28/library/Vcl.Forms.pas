@@ -8,10 +8,12 @@ uses
   System.Classes, Vcl.Controls, Vcl.Menus;
 
 type
+  TFormBorderStyle = (bsNone, bsSingle, bsSizeable, bsDialog, bsToolWindow, bsSizeToolWin);
   TPosition = (poDesigned, poDefault, poDefaultPosOnly, poDefaultSizeOnly, poScreenCenter, poDesktopCenter, poMainFormCenter, poOwnerFormCenter);
 
   TCustomForm = class(TWinControl)
   private
+    FBorderStyle: TFormBorderStyle;
     FClientHeight: Integer;
     FClientWidth: Integer;
     FMenu: TMainMenu;
@@ -21,6 +23,7 @@ type
     procedure Close;
     function ShowModal: Integer; virtual;
   published
+    property BorderStyle: TFormBorderStyle read FBorderStyle write FBorderStyle default bsSizeable;
     property ClientHeight: Integer read FClientHeight write FClientHeight;
     property ClientWidth: Integer read FClientWidth write FClientWidth;
     property Menu: TMainMenu read FMenu write FMenu;

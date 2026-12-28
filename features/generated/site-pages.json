@@ -1960,12 +1960,8 @@
     "version": "2.9.0"
   },
   "features/v311-ui-guideline-rules.md": {
-    "hash": "f1f88777a5c4d48d70b739b8b54deb908878b3a937f04c44ec7e6991b1b1bf05",
-    "version": "2.10.0"
-  },
-  "features/v311-ui-wording-layout.md": {
-    "hash": "b062d93eccdc69cc2af5280f3b08bc620c1dc9d9eca4a8494342390cf85560bb",
-    "version": "2.10.0"
+    "hash": "1035cb7d2d2d19eea136fecf70f5e4b581576a0930fb8f702c35a11ca149c9f9",
+    "version": "2.9.0"
   },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",

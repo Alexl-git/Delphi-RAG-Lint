@@ -16,11 +16,13 @@ Off by default: 2 findings in 24 sets of real source are too few to judge the ru
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export...'
       object PdfItem: TMenuItem
         Caption = 'PDF'
+        OnClick = PdfItemClick
       end
     end
   end
@@ -33,11 +35,13 @@ end
 object OrderForm: TOrderForm
   ClientHeight = 120
   ClientWidth = 320
+  Menu = MainMenu
   object MainMenu: TMainMenu
     object ExportItem: TMenuItem
       Caption = 'Export'
       object PdfItem: TMenuItem
         Caption = 'PDF'
+        OnClick = PdfItemClick
       end
     end
   end

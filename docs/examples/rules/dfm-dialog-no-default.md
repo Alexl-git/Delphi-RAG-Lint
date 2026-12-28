@@ -8,9 +8,37 @@ library: yes
 
 The user types a name and presses Enter. The dialog stays open, and he has to take the mouse or the Tab key to reach OK.
 
-On by default. In 25 sets of real source 30 findings; 29 were read, 26 of them were right and worth a change.
+On by default. In 25 sets of real source 31 findings; 29 were read, 26 of them were right and worth a change.
 
 ## Wrong
+
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRenameDialog.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled:= NameEdit.Text <> '';
+end;
+
+end.
+```
 
 ```dfm
 object RenameDialog: TRenameDialog
@@ -23,6 +51,7 @@ object RenameDialog: TRenameDialog
     Width = 300
     Height = 21
     TextHint = 'New name'
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 152
@@ -46,6 +75,34 @@ end
 
 ## Right
 
+```pascal
+unit RenameDialogs;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TRenameDialog = class(TForm)
+    NameEdit: TEdit;
+    OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRenameDialog.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled:= NameEdit.Text <> '';
+end;
+
+end.
+```
+
 ```dfm
 object RenameDialog: TRenameDialog
   BorderStyle = bsDialog
@@ -57,6 +114,7 @@ object RenameDialog: TRenameDialog
     Width = 300
     Height = 21
     TextHint = 'New name'
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 152

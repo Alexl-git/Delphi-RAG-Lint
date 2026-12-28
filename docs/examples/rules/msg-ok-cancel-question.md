@@ -8,7 +8,7 @@ scope: project
 
 A question for yes or no, and the buttons are OK and Cancel. Does Cancel mean "do not sort" or "stop everything"?
 
-On by default. In 25 sets of real source 48 findings; 32 were read, 32 of them were right and worth a change.
+On by default. In 25 sets of real source 44 findings; 44 were read, 42 of them were right and worth a change.
 
 ## Wrong
 
