@@ -1988,7 +1988,8 @@ var
   end;
 
 { Count every identifier occurrence (lowercased) in the subtree. A declared
-    local's own declaration counts as one; any use raises it above one. }
+    local's own declaration counts as one; any use raises it above one.
+    2.11: the words of an asm block are no identifier nodes, but FSTCW ControlWord uses the variable. }
   procedure CountIdents(const N: TTSNode; AMap: TDictionary<string, Integer>);
   var
     I: Integer;
@@ -2002,7 +2003,24 @@ var
       if T <> '' then
         if AMap.TryGetValue(T, C) then AMap[T]:= C + 1 else AMap.Add(T, 1);
     end;
+    if N.NodeType = 'asm' then
+    begin
+      for var Word: TMatch in TRegEx.Matches(LowerCase(NodeStr(N)), '[a-z_]\w*') do
+        if AMap.TryGetValue(Word.Value, C) then AMap[Word.Value]:= C + 1 else AMap.Add(Word.Value, 1);
+      Exit;
+    end;
     for I:= 0 to N.NamedChildCount - 1 do CountIdents(N.NamedChild(I), AMap);
+  end;
+
+  { 2.11: a branch of an IFDEF that this build leaves out names the variable: without it the other build breaks. The source as it
+    stands names it more often than the text that was parsed. }
+  function InOtherBranch(const ARoutine: TTSNode; const AName: string): Boolean;
+  begin
+    var First: Integer:= Integer(ARoutine.StartByte);
+    var Count: Integer:= Integer(ARoutine.EndByte) - First;
+    if (Count <= 0) or (First + Count > Length(PF.RawSrc)) then Exit(False);
+    var Name: TRegEx:= TRegEx.Create('(?<![\w.])' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+    Result:= Name.Matches(TEncoding.UTF8.GetString(PF.RawSrc, First, Count)).Count > Name.Matches(NodeStr(ARoutine)).Count;
   end;
 
   procedure CheckProc(const ADefProc: TTSNode);
@@ -2066,7 +2084,7 @@ var
             if LowerName = '' then Continue;
             Cnt:= 0;
             Counts.TryGetValue(LowerName, Cnt);
-            if Cnt <= 1 then { only the declaration occurrence -> unused }
+            if (Cnt <= 1) and not InOtherBranch(ADefProc, DisplayName) then { only the declaration occurrence -> unused }
             begin
               P:= NameId.StartPoint;
               F:= Default(TLintFinding);
@@ -7996,6 +8014,7 @@ var
     if (N.NodeType = 'declVars') and IsNotSharedVarBlock(N) then Exit;
     if N.NodeType = 'declVars' then
     begin
+      var DllEntry: TRegEx:= TRegEx.Create('\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine]);
       for J:= 0 to N.NamedChildCount - 1 do
       begin
         DV:= N.NamedChild(J);
@@ -8013,8 +8032,7 @@ var
           P:= NameId.StartPoint;
           if IsDfmFormVariable(VarName, Trim(NodeStr(DVType))) then Continue;
           { 2.11: the entry point of a DLL function, bound when the DLL is loaded: a declaration, not state }
-          if TRegEx.IsMatch(NodeStr(DV), '\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine])
-            or TRegEx.IsMatch(NodeStr(DVType), '\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine]) then Continue;
+          if DllEntry.IsMatch(NodeStr(DV)) or DllEntry.IsMatch(NodeStr(DVType)) then Continue;
           { a type that follows text the parser did not understand reads as a variable: it has no colon }
           if not NodeStr(DV).Contains(':') then Continue;
           if WrittenOnlyInInitialization(VarName, Integer(P.Row) + 1) then Continue;

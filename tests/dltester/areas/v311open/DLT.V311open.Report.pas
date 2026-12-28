@@ -19,7 +19,7 @@ type
     /// <param name="pFolder">Folder below tests\lint-project.</param>
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
-    [TestCase('reads of one variable', 'o31_reads,7')]
+    [TestCase('reads of one variable', 'o31_reads,9')]
     [TestCase('units, forms, packages, tables', 'o31_whole,24')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>Five equal findings of one file are one printed line; four are four; JSON and the count keep all.</summary>
@@ -83,7 +83,8 @@ begin
         var Place: string:= LowerCase(F.GetValue<string>('file_path', '')) + ':' + F.GetValue<Integer>('start_line', 0).ToString + ' '
           + F.GetValue<string>('rule', '');
         Found.AddOrSetValue(Place, F.GetValue<string>('message', ''));
-        Found.AddOrSetValue(TPath.GetFileName(Place), F.GetValue<string>('message', '')); { for a mark with @file:line }
+        { for a mark with @file:line; TPath.GetFileName would cut at the colon before the line }
+        Found.AddOrSetValue(Place.Substring(Place.LastIndexOf('\') + 1), F.GetValue<string>('message', ''));
       end;
     finally
       Doc.Free;
@@ -144,10 +145,10 @@ begin
       '--output', TPath.Combine(Work, 'report.txt'), '--rule', 'raise-bare-exception'], Work).StdOut;
     Assert.AreEqual(1, TRegEx.Matches(Printed, 'uFive\.pas:\d+:\d+ +\[').Count, 'one line for five equal findings: ' + Printed);
     Assert.AreEqual(FOUR, TRegEx.Matches(Printed, 'uFour\.pas:\d+:\d+ +\[').Count, 'four are printed one by one');
-    Assert.Contains(Printed, '(the same at lines 14, 15, 16 and 1 more)');
+    Assert.Contains(Printed, '(the same at lines 15, 16, 17 and 1 more)');
     Assert.Contains(Printed, 'lint-all: 9 finding(s)');
     Assert.Contains(Printed, 'note: 4 of the findings stand in the line of another one');
-    Assert.Contains(TFile.ReadAllText(TPath.Combine(Work, 'report.txt')), '(the same at lines 14, 15, 16 and 1 more)');
+    Assert.Contains(TFile.ReadAllText(TPath.Combine(Work, 'report.txt')), '(the same at lines 15, 16, 17 and 1 more)');
     var Json: string:= TDLEngine.Run(['lint-all', '--db', Db, '--library-db', Lib, '--rules-dir', TDLPaths.Repo('rules'), '--json', '--quiet',
       '--rule', 'raise-bare-exception'], Work).StdOut;
     Assert.AreEqual(FIVE + FOUR, TRegEx.Matches(Json, '"rule": *"raise-bare-exception"').Count, 'JSON keeps every finding');

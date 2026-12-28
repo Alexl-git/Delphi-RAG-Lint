@@ -6391,7 +6391,7 @@ begin
             nothing in the index references or calls -- likely dead public API.
             Restricted to unit-level routines (not class methods) so DFM-wired
             event handlers and virtual/override methods are not false positives. }
-          if RefSetsKnown and WantRule('unused-public-symbol') and not Packaged.Contains(AStore.GetFilePath(Sym.FileId)) and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if RefSetsKnown and WantRule('unused-public-symbol') and not Packaged.Contains(AStore.GetFilePath(Sym.FileId)) and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97d0 -- REVIEWED 2026-12-28 OPEN311: one operator more, the units of a package are left out; REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);

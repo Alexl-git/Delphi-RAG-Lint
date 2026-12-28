@@ -889,9 +889,10 @@ begin
         if DcuStems.ContainsKey(NormUnit(U.UnitName)) then Continue;
         { 2.11: a missing unit is one fault, however many files use it: the first gets the finding, which counts the others }
         var MissingKey: string := NormUnit(U.UnitName);
-        if FirstUse.ContainsKey(MissingKey) then
+        var FirstAt: Integer;
+        if FirstUse.TryGetValue(MissingKey, FirstAt) then
         begin
-          if not SameText(SrcPath, Findings[FirstUse[MissingKey]].FilePath) and (Users[MissingKey].IndexOf(SrcPath) < 0) then Users[MissingKey].Add(SrcPath);
+          if not SameText(SrcPath, Findings[FirstAt].FilePath) and (Users[MissingKey].IndexOf(SrcPath) < 0) then Users[MissingKey].Add(SrcPath);
           Continue;
         end;
         FirstUse.Add(MissingKey, Findings.Count);
