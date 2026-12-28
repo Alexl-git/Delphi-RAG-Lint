@@ -134,6 +134,7 @@ function RenderCheckJson(const pFindings: TArray<TFrCheckFinding>): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
@@ -1100,7 +1101,7 @@ begin
       Add(pOut, fcsError, CODE_VIEW_EVENT_UNKNOWN, VWhere, 'no handler signature is known for this view event');
     if Trim(VEvent.Code) = '' then
       Add(pOut, fcsError, CODE_VIEW_EVENT_EMPTY, VWhere, 'the row holds no code');
-    if pConn.ExecSQLScalar(SQL_VIEW_COLUMNS, [VEvent.FormName, VEvent.ViewName]) = 0 then
+    if ScalarWide(pConn, SQL_VIEW_COLUMNS, [VEvent.FormName, VEvent.ViewName]) = 0 then
       Add(pOut, fcsWarn, CODE_VIEW_EVENT_ORPHAN, VWhere, 'DL_GRID_COLUMNS holds no column of this view');
   end;
 end;

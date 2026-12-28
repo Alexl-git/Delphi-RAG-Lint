@@ -82,6 +82,7 @@ function ApplyOrmRead(pRepo: TFDConnection; const pPlan: TFrOrmReadPlan; const p
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.IOUtils,
   System.StrUtils,
@@ -528,7 +529,7 @@ begin
     FTable := ReadRepoTable(FRepo, pTable);
     FEnums := nil;
     VQuery.Connection := FRepo;
-    VQuery.Open(SQL_ENUM_COLUMNS, [pTable]);
+    OpenWide(VQuery, SQL_ENUM_COLUMNS, [pTable]);
     while not VQuery.Eof do
     begin
       FEnums := FEnums + [VQuery.Fields[0].AsString];
@@ -772,7 +773,7 @@ var
   VPosition: Integer;
 begin
   VPosition := if pChange.Op = fcoAddColumn then NextFieldPosition(pQuery.Connection as TFDConnection, pItem.TableName) else -1;
-  pQuery.Open(SQL_ROW, [pItem.TableName, pItem.FieldName]);
+  OpenWide(pQuery, SQL_ROW, [pItem.TableName, pItem.FieldName]);
   if (pChange.Op = fcoAddColumn) <> pQuery.Eof then
     raise EFrOrmReadError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);

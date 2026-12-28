@@ -37,6 +37,7 @@ const
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.Classes,
   System.Hash,
@@ -476,7 +477,7 @@ end;
 
 class function TRepoCopyRun.TableExists(pConn: TFDConnection; const pName: string): Boolean;
 begin
-  Result := pConn.ExecSQLScalar(SQL_TABLE_EXISTS, [pName]) > 0;
+  Result := ScalarWide(pConn, SQL_TABLE_EXISTS, [pName]) > 0;
 end;
 
 function TRepoCopyRun.ReadRow: TRepoRow;
@@ -508,9 +509,9 @@ var
 begin
   VQuery := NewQuery(FConn, SQL_WRITE_ROW);
   try
-    VQuery.ParamByName('state').AsString := pRow.State;
+    BindText(VQuery.ParamByName('state'), pRow.State);
     VQuery.ParamByName('path').AsWideMemo := pRow.Path;
-    VQuery.ParamByName('sha').AsString := pRow.Sha;
+    BindText(VQuery.ParamByName('sha'), pRow.Sha);
     VQuery.ParamByName('size').AsLargeInt := pRow.Size;
     VQuery.ParamByName('mtime').AsLargeInt := pRow.MTime;
     VQuery.ParamByName('ver').AsInteger := pRow.Version;
@@ -632,10 +633,10 @@ end;
 
 class procedure TRepoCopyRun.InsertText(pQuery: TFDQuery; const pPlace, pKind, pTable, pField, pText: string; pUses: Integer);
 begin
-  pQuery.ParamByName('place').AsString := pPlace;
-  pQuery.ParamByName('kind').AsString := pKind;
-  pQuery.ParamByName('t').AsString := pTable;
-  pQuery.ParamByName('f').AsString := pField;
+  BindText(pQuery.ParamByName('place'), pPlace);
+  BindText(pQuery.ParamByName('kind'), pKind);
+  BindText(pQuery.ParamByName('t'), pTable);
+  BindText(pQuery.ParamByName('f'), pField);
   pQuery.ParamByName('text').AsWideMemo := pText;
   pQuery.ParamByName('uses').AsInteger := pUses;
   pQuery.ExecSQL;
@@ -653,10 +654,10 @@ var
 
   procedure InsertField(const pField: TRepoField);
   begin
-    VFieldQuery.ParamByName('t').AsString := pField.Table;
-    VFieldQuery.ParamByName('f').AsString := pField.Field;
+    BindText(VFieldQuery.ParamByName('t'), pField.Table);
+    BindText(VFieldQuery.ParamByName('f'), pField.Field);
     VFieldQuery.ParamByName('caption').AsWideMemo := pField.Caption;
-    VFieldQuery.ParamByName('type').AsString := pField.TypeText;
+    BindText(VFieldQuery.ParamByName('type'), pField.TypeText);
     VFieldQuery.ParamByName('kind').DataType := ftInteger;
     if pField.HasKind then
       VFieldQuery.ParamByName('kind').AsInteger := pField.Kind
@@ -1119,7 +1120,7 @@ begin
   VQuery := NewQuery(FConn, SQL_LITERAL_ARGS);
   try
     VQuery.ParamByName('arg').AsInteger := FIRST_ARGUMENT;
-    VQuery.ParamByName('kind').AsString := CLA_KIND_STRING;
+    BindText(VQuery.ParamByName('kind'), CLA_KIND_STRING);
     VQuery.Open;
     while not VQuery.Eof do
     begin
@@ -1178,20 +1179,20 @@ procedure TRepoCopyRun.AddLink(const pLink: TLink);
   end;
 
 begin
-  FLinkQuery.ParamByName('kind').AsString := pLink.Kind;
-  FLinkQuery.ParamByName('conf').AsString := if pLink.Resolved then CONF_RESOLVED else CONF_BY_NAME;
-  FLinkQuery.ParamByName('t').AsString := pLink.Table;
-  FLinkQuery.ParamByName('f').AsString := pLink.Field;
+  BindText(FLinkQuery.ParamByName('kind'), pLink.Kind);
+  BindText(FLinkQuery.ParamByName('conf'), if pLink.Resolved then CONF_RESOLVED else CONF_BY_NAME);
+  BindText(FLinkQuery.ParamByName('t'), pLink.Table);
+  BindText(FLinkQuery.ParamByName('f'), pLink.Field);
   FLinkQuery.ParamByName('file').AsLargeInt := pLink.FileId;
   FLinkQuery.ParamByName('line').AsInteger := pLink.Line;
   FLinkQuery.ParamByName('col').AsInteger := pLink.Col;
-  FLinkQuery.ParamByName('form').AsString := pLink.FormName;
-  FLinkQuery.ParamByName('class').AsString := pLink.FormClass;
-  FLinkQuery.ParamByName('comp').AsString := pLink.Component;
-  FLinkQuery.ParamByName('ds').AsString := pLink.Dataset;
+  BindText(FLinkQuery.ParamByName('form'), pLink.FormName);
+  BindText(FLinkQuery.ParamByName('class'), pLink.FormClass);
+  BindText(FLinkQuery.ParamByName('comp'), pLink.Component);
+  BindText(FLinkQuery.ParamByName('ds'), pLink.Dataset);
   SetId('sym', pLink.SymbolId);
   SetId('encl', pLink.EnclosingId);
-  FLinkQuery.ParamByName('via').AsString := pLink.Via;
+  BindText(FLinkQuery.ParamByName('via'), pLink.Via);
   FLinkQuery.ParamByName('caption').AsWideMemo := pLink.Caption;
   FLinkQuery.ExecSQL;
   Inc(FResult.Links);
@@ -1248,7 +1249,7 @@ var
   VFiles: TList<TPair<Int64, string>>;
   VFile: TPair<Int64, string>;
 begin
-  FConn.ExecSQL(SQL_DELETE_TEXTS, [PLACE_PROJECT]);
+  ExecWide(FConn, SQL_DELETE_TEXTS, [PLACE_PROJECT]);
   FConn.ExecSQL(SQL_DELETE_LINKS);
   LoadCaptions;
   FTextUses.Clear;
@@ -1361,7 +1362,7 @@ begin
     if VCopyRepo or VDropRepo then
     begin
       FConn.ExecSQL(SQL_DELETE_FIELDS);
-      FConn.ExecSQL(SQL_DELETE_TEXTS, [PLACE_REPOSITORY]);
+      ExecWide(FConn, SQL_DELETE_TEXTS, [PLACE_REPOSITORY]);
     end;
     if VCopyRepo then
     begin

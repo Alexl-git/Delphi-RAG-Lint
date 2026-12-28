@@ -42,6 +42,7 @@ function OpenFirebirdProvider(const pConnection: string): IFrDbProvider;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
@@ -447,7 +448,7 @@ begin
   try
     Result.Connection := FConn;
     Result.Transaction := FRead;
-    Result.Open(pSql, pParams);
+    OpenWide(Result, pSql, pParams);
   except
     Result.Free;
     raise;

@@ -61,6 +61,7 @@ function OlderIndexSentence(const pDbPath: string; pSchema: Integer; const pFing
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.StrUtils,
   System.Variants,
@@ -140,7 +141,7 @@ end;
 { '' when the row or the table is absent. }
 function TIndexAgeGuard.Stamp(pConn: TFDConnection; const pKey: string): string;
 begin
-  Result:= VarToStrDef(pConn.ExecSQLScalar('SELECT value FROM schema_meta WHERE key = ?', [pKey]), '');
+  Result:= VarToStrDef(ScalarWide(pConn, 'SELECT value FROM schema_meta WHERE key = ?', [pKey]), '');
 end;
 
 procedure TIndexAgeGuard.ConnectionError(pSender, pInitiator: TObject; var pException: Exception);

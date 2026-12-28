@@ -150,6 +150,7 @@ const
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes
   , System.Math
   , FireDAC.Comp.Client
@@ -320,7 +321,7 @@ begin
   try
     VQuery.Connection := pRepo;
     VQuery.SQL.Text := 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :n';
-    VQuery.ParamByName('n').AsString := pName;
+    BindText(VQuery.ParamByName('n'), pName);
     VQuery.Open;
     Result := not VQuery.Eof;
   finally
@@ -405,7 +406,7 @@ begin
   try
     VQuery.Connection := IndexConnection(pStore);
     VQuery.SQL.Text := 'SELECT id FROM symbols WHERE kind = ''enum'' AND name = :n COLLATE NOCASE';
-    VQuery.ParamByName('n').AsString := pEnum;
+    BindText(VQuery.ParamByName('n'), pEnum);
     VQuery.Open;
     if VQuery.Eof then
       Exit;

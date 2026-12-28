@@ -1913,6 +1913,7 @@ function OrmJoinLines(const pLines: TStrings): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   DRagLint.Core.OutputEncoding,
   DRagLint.FieldRepo.FbTypes,
@@ -3267,11 +3268,11 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FRepo;
-    Rows:= FRepo.ExecSQLScalar('SELECT COUNT(*) FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T', [pTableName]);
+    Rows:= ScalarWide(FRepo, 'SELECT COUNT(*) FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T', [pTableName]);
     { 2.6 ORMBIND26: DOMAIN_NAME came with schema 2 }
     SchemaVersion:= RepoSchemaVersion(FRepo);
     { 2.6 ORMSAVE26: CHARSET came with schema 8; a column of a domain may have it in DL_DOMAINS only }
-    Q.Open(Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
+    OpenWide(Q, Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
       if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
@@ -7851,7 +7852,7 @@ begin
   try
     Q.Connection:= pRepo;
     Q.SQL.Text:= Format(SQL_COLUMNS, [pCondition]);
-    Q.ParamByName('T').AsString:= pTable;
+    BindText(Q.ParamByName('T'), pTable);
     Q.Open;
     while not Q.Eof do
     begin

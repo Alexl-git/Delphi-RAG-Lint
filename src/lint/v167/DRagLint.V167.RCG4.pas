@@ -147,6 +147,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.StrUtils
   , System.RegularExpressions
@@ -278,7 +279,7 @@ begin
   if APath = '' then Exit;
   Q:= NewQuery(AStore, 'SELECT id FROM files WHERE LOWER(path) = LOWER(:p)');
   try
-    Q.ParamByName('p').AsString:= ExpandFileName(APath);
+    BindText(Q.ParamByName('p'), ExpandFileName(APath));
     Q.Open;
     if not Q.Eof then Result:= Q.Fields[0].AsLargeInt;
   finally
@@ -338,8 +339,8 @@ begin
       'AND depth = 1 AND obj_kind = :k AND parent_name = :p COLLATE NOCASE ORDER BY ordinal');
     try
       Q.ParamByName('f').AsLargeInt:= DfmId;
-      Q.ParamByName('k').AsString  := KIND_OBJECT;
-      Q.ParamByName('p').AsString  := RootName;
+      BindText(Q.ParamByName('k'), KIND_OBJECT);
+      BindText(Q.ParamByName('p'), RootName);
       Q.Open;
       while not Q.Eof do
       begin
@@ -472,8 +473,8 @@ begin
   begin
     Q:= NewQuery(FCtx.LibStore, 'SELECT directives FROM symbols WHERE qualified_name = :q COLLATE NOCASE AND kind = :k');
     try
-      Q.ParamByName('q').AsString:= ATarget;
-      Q.ParamByName('k').AsString:= KIND_PROP;
+      BindText(Q.ParamByName('q'), ATarget);
+      BindText(Q.ParamByName('k'), KIND_PROP);
       Q.Open;
       Result:= not Q.Eof;
       while Result and not Q.Eof do
@@ -505,7 +506,7 @@ begin
     'FROM refs WHERE file_id = :f AND kind = :k ORDER BY start_line, start_col');
   try
     Q.ParamByName('f').AsLargeInt:= FCtx.FileId;
-    Q.ParamByName('k').AsString  := REF_MEMBER;
+    BindText(Q.ParamByName('k'), REF_MEMBER);
     Q.Open;
     while not Q.Eof do
     begin
@@ -648,7 +649,7 @@ begin
     'WHERE r.file_id = :f AND r.kind = :k');
   try
     Q.ParamByName('f').AsLargeInt:= FCtx.FileId;
-    Q.ParamByName('k').AsString  := REF_CALL;
+    BindText(Q.ParamByName('k'), REF_CALL);
     Q.Open;
     while not Q.Eof do
     begin
@@ -972,11 +973,11 @@ begin
     'UNION ALL SELECT 1 FROM refs WHERE symbol_id = :sid ' +
     'UNION ALL SELECT 1 FROM refs WHERE name_text = :n2 COLLATE NOCASE AND symbol_id IS NULL LIMIT 1');
   try
-    Q.ParamByName('c').AsString    := FRootClass;
-    Q.ParamByName('n').AsString    := AObj.Name;
-    Q.ParamByName('k').AsString    := KIND_FIELD;
+    BindText(Q.ParamByName('c'), FRootClass);
+    BindText(Q.ParamByName('n'), AObj.Name);
+    BindText(Q.ParamByName('k'), KIND_FIELD);
     Q.ParamByName('sid').AsLargeInt:= AObj.SymbolId;
-    Q.ParamByName('n2').AsString   := AObj.Name;
+    BindText(Q.ParamByName('n2'), AObj.Name);
     Q.Open;
     Result:= not Q.Eof;
   finally

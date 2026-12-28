@@ -333,6 +333,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes
   , System.StrUtils
   , System.Generics.Defaults
@@ -441,6 +442,7 @@ begin
   try
     Result.DriverName:= 'SQLite';
     Result.Params.Values['Database']:= AFile;
+    Result.Params.Values['StringFormat']:= 'Unicode'; { the VARCHAR columns of a field repository }
     { read-write on purpose: a WAL file cannot be opened SQLITE_OPEN_READONLY without its -shm; nothing here writes }
     Result.LoginPrompt:= False;
     Result.Connected:= True;
@@ -452,7 +454,7 @@ end;
 
 function HasTable(ADb: TFDConnection; const ATable: string): Boolean;
 begin
-  Result:= Integer(ADb.ExecSQLScalar('SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n',
+  Result:= Integer(ScalarWide(ADb, 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = :n',
     [ATable])) > 0;
 end;
 

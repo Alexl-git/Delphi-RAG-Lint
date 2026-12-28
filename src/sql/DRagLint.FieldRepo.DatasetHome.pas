@@ -120,6 +120,7 @@ function LoadDatasetHomes(pRepo: TFDConnection): TArray<TFrDatasetHome>;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -166,7 +167,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
-    VQuery.Open(SQL_HOME_ROW, [pName]);
+    OpenWide(VQuery, SQL_HOME_ROW, [pName]);
     Result := not VQuery.Eof;
     if Result then
       pHome := HomeOfRow(VQuery);

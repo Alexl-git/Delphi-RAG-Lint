@@ -96,6 +96,7 @@ function FieldUseKinds(pProjectDb: TFDConnection; const pFieldName: string): TFi
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils,
   FireDAC.Stan.Param;
 
@@ -107,7 +108,7 @@ begin
   try
     VQuery.Connection := pDb;
     VQuery.SQL.Text := 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :n';
-    VQuery.ParamByName('n').AsString := pTable;
+    BindText(VQuery.ParamByName('n'), pTable);
     VQuery.Open;
     Result := not VQuery.Eof;
   finally
@@ -126,7 +127,7 @@ begin
   try
     VQuery.Connection := pDb;
     VQuery.SQL.Text := pSql;
-    VQuery.ParamByName('f').AsString := pField;
+    BindText(VQuery.ParamByName('f'), pField);
     VQuery.Open;
     while not VQuery.Eof do
     begin

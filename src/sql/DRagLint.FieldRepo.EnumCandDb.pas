@@ -50,6 +50,7 @@ type
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.Classes
   , FireDAC.Stan.Intf
@@ -110,7 +111,7 @@ procedure AddDbColumns(AQuery: TFDQuery; var ACand: TEnumCandidate);
 var
   LCol: TEnumCandColumn;
 begin
-  AQuery.ParamByName('f').AsString:= ACand.FieldName;
+  BindText(AQuery.ParamByName('f'), ACand.FieldName);
   AQuery.Open;
   try
     while not AQuery.Eof do

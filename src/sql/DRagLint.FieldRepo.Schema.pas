@@ -683,6 +683,7 @@ procedure MigrateRepoRows(pConnection: TFDConnection; pFrom: Integer; pTo: Integ
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.Classes,
   System.IOUtils,
   System.StrUtils,
@@ -1468,7 +1469,7 @@ end;
 
 procedure SetRepoMeta(pConnection: TFDConnection; const pKey, pValue: string);
 begin
-  pConnection.ExecSQL('INSERT OR REPLACE INTO ' + QuoteRepoIdent(REPO_META_TABLE)
+  ExecWide(pConnection, 'INSERT OR REPLACE INTO ' + QuoteRepoIdent(REPO_META_TABLE)
     + ' ("META_KEY", "META_VALUE") VALUES (:k, :v)', [pKey, pValue]);
 end;
 
@@ -1479,7 +1480,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := pConnection;
-    Q.Open('SELECT "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :k', [pKey]);
+    OpenWide(Q, 'SELECT "META_VALUE" FROM ' + QuoteRepoIdent(REPO_META_TABLE) + ' WHERE "META_KEY" = :k', [pKey]);
     Result := if Q.Eof then '' else Q.Fields[0].AsString;
   finally
     Q.Free;

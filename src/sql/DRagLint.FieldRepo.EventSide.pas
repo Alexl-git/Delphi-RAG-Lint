@@ -196,6 +196,7 @@ function EventSideSchemaNote(pRepo: TFDConnection; const pPath: string): string;
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   DRagLint.Core.Encoding,
   DRagLint.Core.RuleFiles, { RuleDataFile }
   System.IOUtils,
@@ -824,12 +825,12 @@ end;
 
 procedure DeleteSide(pRepo: TFDConnection; const pEvent: TFrEventSide);
 begin
-  pRepo.ExecSQL(SQL_DELETE, [pEvent.Owner, pEvent.Item, pEvent.Scope, pEvent.Event]);
+  ExecWide(pRepo, SQL_DELETE, [pEvent.Owner, pEvent.Item, pEvent.Scope, pEvent.Event]);
 end;
 
 procedure InsertSide(pRepo: TFDConnection; const pEvent: TFrEventSide);
 begin
-  pRepo.ExecSQL(SQL_INSERT, [pEvent.Owner, pEvent.Item, pEvent.Scope, pEvent.Event, pEvent.Side, pEvent.Source, pEvent.Reason]);
+  ExecWide(pRepo, SQL_INSERT, [pEvent.Owner, pEvent.Item, pEvent.Scope, pEvent.Event, pEvent.Side, pEvent.Source, pEvent.Reason]);
 end;
 
 procedure StoreEventSides(pRepo: TFDConnection; const pChanges: TArray<TFrEventSideChange>);

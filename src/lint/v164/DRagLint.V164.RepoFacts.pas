@@ -627,6 +627,7 @@ function RepoFormOf(const pStore: ISymbolStore; pDfmFileId: Int64; const pFacts:
 implementation
 
 uses
+  DRagLint.Sql.WideBind,
   System.SysUtils
   , System.IOUtils
   , System.DateUtils
@@ -796,7 +797,7 @@ begin
   try
     VQuery.Connection := pRepo;
     VQuery.SQL.Text := 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = :n';
-    VQuery.ParamByName('n').AsString := pName;
+    BindText(VQuery.ParamByName('n'), pName);
     VQuery.Open;
     Result := not VQuery.Eof;
   finally
