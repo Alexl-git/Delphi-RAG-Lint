@@ -56,7 +56,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Generics.Collections
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

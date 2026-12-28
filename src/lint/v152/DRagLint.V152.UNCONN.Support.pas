@@ -147,6 +147,7 @@ function UcControlsReferenced(const AStore: ISymbolStore; const APath, AFormClas
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , System.StrUtils
   , System.Math
@@ -267,7 +268,7 @@ end;
 /// True for A-Z, a-z, 0-9 and underscore.
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result:= CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result:= IsNameChar(C);
 end;
 
 function UcCountIdents(const AText: string): TUcIdentCounts;

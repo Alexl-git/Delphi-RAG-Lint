@@ -20,7 +20,7 @@ autotest__run_fieldrepo_ormgen_run	S6: the uses clauses computed with the index 
 autotest__run_fieldrepo_ormgen_run	S6: update-orm with the index removes the unused TableTools units and keeps a hand-written one	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
 autotest__run_fieldrepo_ormgen_run	S6: update-orm without an index leaves the uses clauses alone (control)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
 autotest__run_fieldrepo_ormgen_run	lint control: <*> fires on LintBad.pas	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
-autotest__run_fieldrepo_ormgen_run	lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_run	lint control: markers stripped, uMicOrmRegister fires component-palette-icon (one finding for the 3 classes), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	check-for-check
 autotest__run_fieldrepo_ormgen_run	<*>: program built	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
 autotest__run_fieldrepo_ormgen_run	lint: a Win64 library DB is given (-LibraryDb)	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm
 autotest__run_fieldrepo_ormgen_run	lint: the library is not being re-parsed	TDLT170atFieldrepoOrmgenRunTest.T170atFieldrepoOrmgenRunCheck	exe	skip-arm

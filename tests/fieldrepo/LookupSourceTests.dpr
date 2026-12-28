@@ -19,6 +19,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.FieldRepo.OrmNames in '..\..\src\sql\DRagLint.FieldRepo.OrmNames.pas',
   DRagLint.FieldRepo.LookupTier in '..\..\src\sql\DRagLint.FieldRepo.LookupTier.pas',
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',

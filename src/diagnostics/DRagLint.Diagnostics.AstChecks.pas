@@ -862,6 +862,8 @@ type
       /// 2.1 N10: `FreeAndNil(Result)` or `FreeAndNil(<var/out parameter>)` counts as the Result/parameter
       /// assignment above (the caller receives nil); an `on [E:] X do;` clause with no statement runs no
       /// code, so with an explanatory comment it is the documented deliberate swallow and is not reported.
+      /// 2.11: a call of a routine of the program whose name ends in Error or Dlg, the text of GetExceptMessage, and
+      /// Check / Fail of a unit test count as reporting.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddDeclaredNames, AddValueArgs, CollectAssignedNames, CollectHandlingAssignTargets, CollectOwnLocals, Copy, Default, Delete, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+26 more)</para>
@@ -1181,6 +1183,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
@@ -1729,10 +1732,10 @@ begin
       Continue;
     end;
 
-    if CharInSet(C, ['A'..'Z', 'a'..'z', '_']) then
+    if IsNameStart(C) then
     begin
       WordStart:= I;
-      while (I <= Len) and CharInSet(Source[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+      while (I <= Len) and IsNameChar(Source[I]) do Inc(I);
       Word:= Copy(Source, WordStart, I - WordStart);
 
       if (I <= Len) and not CharInSet(Source[I], [#0..#32, '(', ')', ',', ';', '.', '[', ']', ':', '=', '+', '-', '*', '/', '@', '^', '{', '}', #39]) then
@@ -1747,7 +1750,7 @@ begin
       var IsName: Boolean:= (WordStart > 1) and CharInSet(Source[WordStart - 1], ['&', '.', '@']);
       if (not IsName) and SameText(Word, 'end') then
       begin
-        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not CharInSet(Source[I + 1], ['A'..'Z', 'a'..'z', '_', '&', '.'])) then
+        if (I <= Len) and (Source[I] = '.') and ((I = Len) or not (IsNameStart(Source[I + 1]) or CharInSet(Source[I + 1], ['.', '&']))) then
         begin
           { the end of the file: it closes the main block of a program, and in a unit only the old "begin" initialization }
           if (Opened <> nil) and ((not IsUnit) or (InitBlock and (Length(Opened) = 1))) then Delete(Opened, High(Opened), 1);
@@ -1986,7 +1989,8 @@ var
   end;
 
 { Count every identifier occurrence (lowercased) in the subtree. A declared
-    local's own declaration counts as one; any use raises it above one. }
+    local's own declaration counts as one; any use raises it above one.
+    2.11: the words of an asm block are no identifier nodes, but FSTCW ControlWord uses the variable. }
   procedure CountIdents(const N: TTSNode; AMap: TDictionary<string, Integer>);
   var
     I: Integer;
@@ -2000,7 +2004,24 @@ var
       if T <> '' then
         if AMap.TryGetValue(T, C) then AMap[T]:= C + 1 else AMap.Add(T, 1);
     end;
+    if N.NodeType = 'asm' then
+    begin
+      for var Word: TMatch in TRegEx.Matches(LowerCase(NodeStr(N)), '[a-z_]\w*') do
+        if AMap.TryGetValue(Word.Value, C) then AMap[Word.Value]:= C + 1 else AMap.Add(Word.Value, 1);
+      Exit;
+    end;
     for I:= 0 to N.NamedChildCount - 1 do CountIdents(N.NamedChild(I), AMap);
+  end;
+
+  { 2.11: a branch of an IFDEF that this build leaves out names the variable: without it the other build breaks. The source as it
+    stands names it more often than the text that was parsed. }
+  function InOtherBranch(const ARoutine: TTSNode; const AName: string): Boolean;
+  begin
+    var First: Integer:= Integer(ARoutine.StartByte);
+    var Count: Integer:= Integer(ARoutine.EndByte) - First;
+    if (Count <= 0) or (First + Count > Length(PF.RawSrc)) then Exit(False);
+    var Name: TRegEx:= TRegEx.Create('(?<![\w.])' + TRegEx.Escape(AName) + '\b', [roIgnoreCase]);
+    Result:= Name.Matches(TEncoding.UTF8.GetString(PF.RawSrc, First, Count)).Count > Name.Matches(NodeStr(ARoutine)).Count;
   end;
 
   procedure CheckProc(const ADefProc: TTSNode);
@@ -2064,7 +2085,7 @@ var
             if LowerName = '' then Continue;
             Cnt:= 0;
             Counts.TryGetValue(LowerName, Cnt);
-            if Cnt <= 1 then { only the declaration occurrence -> unused }
+            if (Cnt <= 1) and not InOtherBranch(ADefProc, DisplayName) then { only the declaration occurrence -> unused }
             begin
               P:= NameId.StartPoint;
               F:= Default(TLintFinding);
@@ -3776,7 +3797,7 @@ var
       if L.IsNull or MatchStr(L.NodeType, ['if', 'ifElse']) then Exit;
       var Txt: string:= LowerCase(Trim(NodeStr(L)));
       for var W: string in EXIT_WORDS do
-        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not CharInSet(Txt[Length(W) + 1], ['a'..'z', '0'..'9', '_'])) then
+        if StartsStr(W, Txt) and ((Length(Txt) = Length(W)) or not IsNameChar(Txt[Length(W) + 1])) then
           Exit(True);
     end;
 
@@ -4342,8 +4363,8 @@ var
     while P > 0 do
     begin
       var After: Integer:= P + Length(Nm);
-      if ((P = 1) or not CharInSet(Body[P - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']))
-         and ((After > Length(Body)) or not CharInSet(Body[After], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+      if ((P = 1) or not (IsNameChar(Body[P - 1]) or (Body[P - 1] = '.')))
+         and ((After > Length(Body)) or not IsNameChar(Body[After])) then
       begin
         var Asg: Integer:= PosEx(':=', Body, After);
         var Semi: Integer:= PosEx(';', Body, After);
@@ -5909,7 +5930,7 @@ var
   begin
     T:= Trim(S);
     I:= 1;
-    while (I <= Length(T)) and CharInSet(T[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+    while (I <= Length(T)) and IsNameChar(T[I]) do Inc(I);
     Result:= Copy(T, 1, I - 1);
   end;
 
@@ -7330,7 +7351,7 @@ var
     Result:= Trim(AText);
     if Result = '' then Exit;
     for I:= 1 to Length(Result) do
-      if not CharInSet(Result[I], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) then Exit('');
+      if not (IsNameChar(Result[I]) or (Result[I] = '.')) then Exit('');
   end;
 
   procedure CheckProc(const ADefProc: TTSNode);
@@ -7991,6 +8012,7 @@ var
     if (N.NodeType = 'declVars') and IsNotSharedVarBlock(N) then Exit;
     if N.NodeType = 'declVars' then
     begin
+      var DllEntry: TRegEx:= TRegEx.Create('\b(function|procedure)\b.*\b(stdcall|cdecl|winapi|safecall)\b', [roIgnoreCase, roSingleLine]);
       for J:= 0 to N.NamedChildCount - 1 do
       begin
         DV:= N.NamedChild(J);
@@ -8007,6 +8029,10 @@ var
           if VarName = '' then Continue;
           P:= NameId.StartPoint;
           if IsDfmFormVariable(VarName, Trim(NodeStr(DVType))) then Continue;
+          { 2.11: the entry point of a DLL function, bound when the DLL is loaded: a declaration, not state }
+          if DllEntry.IsMatch(NodeStr(DV)) or DllEntry.IsMatch(NodeStr(DVType)) then Continue;
+          { a type that follows text the parser did not understand reads as a variable: it has no colon }
+          if not NodeStr(DV).Contains(':') then Continue;
           if WrittenOnlyInInitialization(VarName, Integer(P.Row) + 1) then Continue;
           var Writer: string:= SoleWriterRoutine(VarName, Integer(P.Row) + 1);
           F:= Default(TLintFinding);
@@ -8095,7 +8121,7 @@ begin
   Result:= LowerCase(Trim(ALhs));
   if StartsStr('self.', Result) then Result:= Copy(Result, Length('self.') + 1, MaxInt);
   for var I:= 1 to Length(Result) do
-    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+    if not IsNameChar(Result[I]) then Exit(Copy(Result, 1, I - 1));
 end;
 
 { True when an identifier under N is ARoot (lowercase). }
@@ -11241,6 +11267,11 @@ var
       end;
       { 2.8 PREC28-B: RaiseStError(..), RaiseLastOSError, HandleError, the VCL idiom Error(SText): the name says what happens }
       if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^(raise(?!d$)\w+|handle\w*error|error)$') and RunsHere(N, Use) then Exit(True);
+      { 2.11: SendError(..), InternalError(..), the text of GetExceptMessage, a dialog of the program (PumpDlg(..)), and the
+        Check(..) / Fail(..) of a test, which expects the exception. GetLastError and ClearError tell nobody. }
+      if (N.NodeType = 'identifier') and TRegEx.IsMatch(T, '^((?!get|clear|reset)\w*error|check(true|false|equals)?|fail|\w+dlg)$')
+        and RunsHere(N, Use) then Exit(True);
+      if (N.NodeType = 'identifier') and (T = 'getexceptmessage') then Exit(True);
       { 2.8 PREC28-B: a message routine of the project: ShowErrorMessage(..), ShowErr.., Dlg.ShowMessageBox(..). }
       if (N.NodeType = 'identifier') and T.StartsWith('show') and (T.Contains('error') or T.Contains('message')) and RunsHere(N, Use) then Exit(True);
       { v(2026-08-13): a MODAL DIALOG carrying the exception is reporting, and it

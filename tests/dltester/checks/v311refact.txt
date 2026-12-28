@@ -96,11 +96,28 @@ TDLV311ReworkTest.Backup_OfTheSameBytesIsOne
 TDLV311ReworkTest.DisableLine_NeedsAFinding
 TDLV311ReworkTest.DisableLine_RenewsAMarker
 TDLV311ReworkTest.DisableLine_TakesTheLineOfTheFinding
+@TDLV311ReworkTest.MoveToClass_IsWholeOrRefused
+	.a type below the class
+	.a type below the class, declared forward
+	.a unit name with a dot
+	.a var parameter on a line of its own
+	.the first name of a declaration
+	.the last name of a declaration
 TDLV311ReworkTest.RenamedLocal_LeavesTheDocumentation
 @TDLV311ReworkTest.RenamedParameter_IsRenamedInItsDocumentation
 	.from the body
 	.from the class
 	.from the implementation
+@TDLV311ReworkTest.SafeDelete_AndObjectFiles
+	.an object file
+	.another directive
+	.the long form
+@TDLV311ReworkTest.WideName_GivesTheSameFindings
+	.a chain of ifs
+	.a field without F
+	.a raise without the inner one
+	.an index loop
+	.code in a comment
 TDLV311StressTest.EnumHelper_OfTheImplementationStandsBelow
 TDLV311StressTest.EnumHelper_QualifiesScopedMembers
 @TDLV311StressTest.Extract_CallChangesNoFixedVariable

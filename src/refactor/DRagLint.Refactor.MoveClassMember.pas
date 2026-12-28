@@ -189,11 +189,12 @@ type
     function StrictPrivateUser: string;
     function CrossUnitUser: string;
     procedure CheckVisibility;
-    procedure AddNeed(pFileId: Int64; const pPath: string; pUnitFileId: Int64; const pSection: string);
+    procedure AddNeed(pFileId: Int64; const pUnit: string; pUnitFileId: Int64; const pSection: string);
     function TargetChain: TList<Int64>;
     function NeedsNothing(const pRef: TCmRef): Boolean;
     procedure TakeRef(const pRef: TCmRef; pChain: TList<Int64>; const pSection: string);
     procedure AddUnresolvedNeeds(pInDecl, pInBody: Boolean; const pDeclSection: string);
+    procedure CheckOrder;
     procedure CollectNeeds;
     function TargetBodyAnchor: Integer;
     procedure MoveBody(const pHeader: string; pFrom: Integer; pDelete: Boolean);
@@ -908,6 +909,11 @@ function TCmPlanner.DeclTextLo: Integer;
 begin
   if Trim(Copy(LineOf(FMember.StartLine), 1, FMember.StartCol - 1)) <> '' then
     Refuse(mmrUnparsedSite, '%s shares its line with another declaration', [Place(FMember.StartLine)]);
+  { 2.11: `A,` and `B: T` on two lines are one declaration }
+  var Above:= FMember.StartLine - 1;
+  while (Above > 1) and (Trim(FMasked[Above - 1]) = '') do Dec(Above);
+  if (Above > 0) and Trim(FMasked[Above - 1]).EndsWith(',') then
+    Refuse(mmrUnparsedSite, '%s shares its declaration with the name above it', [Place(FMember.StartLine)]);
   var Tail:= Trim(Copy(FMasked[FMember.EndLine - 1], FMember.EndCol, MaxInt));
   if Tail.Replace(';', '').Trim <> '' then
     Refuse(mmrUnparsedSite, '%s holds more than %s', [Place(FMember.EndLine), FMember.Name]);
@@ -974,11 +980,11 @@ begin
   Result:= Copy(S, 1, I - 1);
 end;
 
-procedure TCmPlanner.AddNeed(pFileId: Int64; const pPath: string; pUnitFileId: Int64; const pSection: string);
+procedure TCmPlanner.AddNeed(pFileId: Int64; const pUnit: string; pUnitFileId: Int64; const pSection: string);
 begin
   var N: TMoveMemberNeed;
   N.FileId:= pFileId;
-  N.UnitName:= UnitOfPath(pPath);
+  N.UnitName:= pUnit;
   N.UnitFileId:= pUnitFileId;
   N.Section:= pSection;
   FNeeds.Add(N);
@@ -1033,7 +1039,7 @@ begin
   if not SameText(ExtractFileExt(pRef.Path), '.pas') then
     Refuse(mmrUnparsedSite, '%s names %s, declared in %s (not a unit); the planner cannot name its unit', [FReq.Symbol,
       pRef.Name, ExtractFileName(pRef.Path)]);
-  AddNeed(FTarget.FileId, pRef.Path, pRef.FileId, pSection);
+  AddNeed(FTarget.FileId, UnitOfPath(pRef.Path), pRef.FileId, pSection);
 end;
 
 { An unresolved name may come from any library unit the member's unit uses there: the target gains the ones it lacks
@@ -1052,6 +1058,23 @@ begin
         AddNeed(FTarget.FileId, Q.Fields[0].AsString, 0, CImplSection);
       Q.Next;
     end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ A declaration sees what stands above it only: what the member's declaration names must stand above the target class. }
+procedure TCmPlanner.CheckOrder;
+begin
+  var Q:= Query('SELECT r.name_text, d.start_line FROM refs r JOIN symbols d ON d.id = r.symbol_id JOIN symbols p ON p.id = d.parent_id ' +
+    'WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c AND d.file_id = :d AND p.kind = ''unit'' AND d.id <> :e AND d.start_line > :f ' +
+    'AND NOT EXISTS (SELECT 1 FROM symbols x WHERE x.file_id = d.file_id AND x.parent_id = d.parent_id AND x.name = d.name COLLATE NOCASE ' +
+    'AND x.start_line < :f) ORDER BY r.start_line, r.start_col LIMIT 1',
+    [FMember.FileId, FMember.StartLine, FMember.EndLine, FTarget.FileId, FTarget.Id, FTarget.StartLine]);
+  try
+    if not Q.Eof then
+      Refuse(mmrNotVisible, '%s names %s, declared below %s (%s:%d); a declaration sees only what stands above it', [FReq.Symbol,
+        Q.Fields[0].AsString, FTarget.Name, ExtractFileName(FTgtPath), Q.Fields[1].AsInteger]);
   finally
     Q.Free;
   end;
@@ -1108,7 +1131,7 @@ begin
   if FMode <> CModeDelegate then Exit;
   var S:= Query('SELECT COALESCE(section, '''') FROM symbols WHERE id = :a', [FSource.Id]);
   try
-    AddNeed(FSource.FileId, FTgtPath, FTarget.FileId,
+    AddNeed(FSource.FileId, UnitOfPath(FTgtPath), FTarget.FileId,
       if (not S.Eof) and SameText(S.Fields[0].AsString, CImplSection) then CImplSection else CIntfSection);
   finally
     S.Free;
@@ -1168,6 +1191,12 @@ begin
   else AddEdit(FPath, tekReplaceLines, FMember.ImplStart, FMember.ImplStart, Requalified(Old), Old, 0);
 end;
 
+{ The brackets a masked line opens less those it closes. }
+function BracketsOf(const pLine: string): Integer;
+begin
+  Result:= pLine.CountChar('(') - pLine.CountChar(')');
+end;
+
 procedure TCmPlanner.PlanDelegate;
 begin
   CheckImpl(FMember, FReq.Symbol);
@@ -1176,10 +1205,14 @@ begin
   var Decl:= IndentOf(FTgtLines[EndL - 1]) + CPublic;
   for var L:= Lo to FMember.EndLine do Decl:= Decl + CCrLf + LineOf(L);  // dl:ok concat-in-loop@5a18 -- REVIEWED 2026-12-21 v210 INT21h: one moved member's declaration lines, built once per plan
   AddEdit(FTgtPath, tekInsertLines, EndL - 1, 0, Decl, 'end', EndL);
-  { the header runs to the first line that starts a declaration block or the body }
+  { the header runs to the first line that starts a declaration block or the body; a var or const between the brackets is a parameter }
   var HeaderEnd:= FMember.ImplStart;
-  while (HeaderEnd < FMember.ImplEnd) and not MatchText(FirstWord(Trim(FMasked[HeaderEnd])), CHeaderEnders) do
+  var Depth:= BracketsOf(FMasked[HeaderEnd - 1]);
+  while (HeaderEnd < FMember.ImplEnd) and ((Depth > 0) or not MatchText(FirstWord(Trim(FMasked[HeaderEnd])), CHeaderEnders)) do
+  begin
     Inc(HeaderEnd);
+    Inc(Depth, BracketsOf(FMasked[HeaderEnd - 1]));
+  end;
   if (HeaderEnd >= FMember.ImplEnd) or not StartsText('end', Trim(LineOf(FMember.ImplEnd))) then
     Refuse(mmrUnparsedSite, '%s: the planner cannot find where the body of %s starts and ends', [Place(FMember.ImplStart),
       FMember.Name]);
@@ -1246,6 +1279,7 @@ begin
   CheckVisibility;
   CheckClash;
   CheckSelfUse;
+  CheckOrder;
   CollectNeeds;
   if FMode = CModePullUp then PlanPullUp else PlanDelegate;
   pPlan.Visibility:= FWidened;

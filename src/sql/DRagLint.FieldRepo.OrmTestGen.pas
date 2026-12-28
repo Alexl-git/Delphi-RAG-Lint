@@ -45,6 +45,8 @@ uses
 /// with a column region 19 cannot stream (its u unit does not compile either; no unit is planned for that table), and
 /// '&lt;file&gt;: no SERVER Load test: ...' for a table without a key or with a key column of another kind than an
 /// integer or a string.</param>
+/// <param name="pDomainBinds">Domain bindings of this run; each replaces the saved one of its domain; nil = the saved ones.</param>
+/// <param name="pForm">Switches for the form of the generated code (TOrmFormOptions); [] = the form used before the switches.</param>
 /// <returns>One entry per planned unit, new, changed or unchanged against the file on disk (OrmPlanFile).</returns>
 /// <exception cref="EOrmGenError">A name in pTables is not a table of the repository.</exception>
 /// <remarks>
@@ -874,7 +876,7 @@ begin
       FileName:= TPath.Combine(pTestsDir, TEST_UNIT_PREFIX + OrmIdentifier(T) + TEST_FILE_EXT);
       if RefuseTable(pRepo, T, FileName, pSkipped) then
         Continue;
-      Gen.LoadTable(T);  // dl:ok query-in-loop@7279 -- REVIEWED 2026-12-04 v166 ORMT2-C (re-stamped v167 ORM167): one LoadTable per --table is the generator's unit of work (PlanGenOrm / PlanUpdateOrm load the same way); BinFields is built from the field list LoadTable fills
+      Gen.LoadTable(T);
       Fields:= Gen.BinFields;
       Unstreamed:= '';
       for Field in Fields do

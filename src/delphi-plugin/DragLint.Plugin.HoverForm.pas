@@ -1727,8 +1727,8 @@ begin
       SectionBreak;
       Emit('PARAMETERS', GetSyntaxColor(srSection), True);
       MaxNameLen:= 0;
-      for I:= 0 to High(AModel.Params) do
-        MaxNameLen:= Max(MaxNameLen, Length(AModel.Params[I].Name));
+      for var Entry in AModel.Params do
+        MaxNameLen:= Max(MaxNameLen, Length(Entry.Name));
       for var Elem in AModel.Params do
       begin
         P:= Elem;

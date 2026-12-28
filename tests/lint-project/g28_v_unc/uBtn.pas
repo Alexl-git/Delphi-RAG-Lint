@@ -3,7 +3,7 @@ interface
 uses System.Classes, Vcl.Forms, Vcl.StdCtrls;
 type
   TFBtn = class(TForm)
-    btnSave: TButton; // HIT unconnected-control
+    btnSave: TButton; // HIT command-does-nothing
     btnOther: TButton;
     chkFast: TCheckBox; // OK unconnected-control
     rbLate: TRadioButton; // OK unconnected-control

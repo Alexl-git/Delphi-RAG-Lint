@@ -10,9 +10,7 @@ unit DRagLint.Lint.UsesAudit;
 interface
 
 uses
-  System.SysUtils
-  , System.Classes
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   ;
@@ -256,6 +254,8 @@ type
 implementation
 
 uses
+  System.Classes,
+  System.SysUtils,
   System.StrUtils,
   DRagLint.Core.Encoding,
   DRagLint.Core.FileTime;

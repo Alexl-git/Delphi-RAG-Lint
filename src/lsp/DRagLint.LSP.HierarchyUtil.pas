@@ -96,6 +96,7 @@ function HierRange(ASLine, ASCol, AELine, AECol: Integer): TJSONObject;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
   , DRagLint.Core.LiveDocs
   ;
@@ -170,8 +171,8 @@ begin
     var P: Integer:= Pos(Want, Line, From);
     if P = 0 then Exit;
     var After: Integer:= P + Length(Want);
-    var BeforeOk: Boolean:= (P = 1) or not CharInSet(Line[P - 1], ['a'..'z', '0'..'9', '_']);
-    var AfterOk : Boolean:= (After > Length(Line)) or not CharInSet(Line[After], ['a'..'z', '0'..'9', '_']);
+    var BeforeOk: Boolean:= (P = 1) or not IsNameChar(Line[P - 1]);
+    var AfterOk : Boolean:= (After > Length(Line)) or not IsNameChar(Line[After]);
     if BeforeOk and AfterOk then Exit(P - 1);
     From:= P + 1;
   end;

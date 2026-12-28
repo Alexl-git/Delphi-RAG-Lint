@@ -98,9 +98,11 @@ function LineHeightOf(const pObj: TVisualObject; pPixelsPerInch: Integer; out pW
 /// <param name="pObj">The object, after TVisualForm.Calculate.</param>
 /// <param name="pPixelsPerInch">TVisualForm.PixelsPerInch.Value.</param>
 /// <param name="pDefault">The font of a form that stores none.</param>
+/// <param name="pGuess">For a caller that says that the answer is not certain: place a place holder as it stands in the form file, a label of an own class as a
+/// TLabel, and a text whose font is not installed with the font Windows takes instead.</param>
 /// <returns>Not known, with the reason, for: another role, a place holder as caption, a font that is not known or not installed,
 /// a place or padding that is not known. Whether code sets the caption is not looked at here.</returns>
-function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualTextPlace;
+function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer; pGuess: Boolean = False): TVisualTextPlace;
 
 implementation
 
@@ -320,14 +322,14 @@ begin
 end;
 
 { Why the text of an object cannot be placed, before anything is measured; '' = it can. }
-function Obstacle(const pObj: TVisualObject; pAutoSize: Boolean): string;
+function Obstacle(const pObj: TVisualObject; pAutoSize, pGuess: Boolean): string;
 begin
   Result:= '';
   if pObj.Facts.Role not in [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup] then
     Result:= 'the text of ' + pObj.ClsName + ' is not looked at'
-  else if IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
+  else if not pGuess and IsPlaceholderCaption(pObj.Text('Caption'), pObj.ObjName, pObj.ClsName) then
     Result:= 'the caption is a place holder, the text at run time is not known'
-  else if not pObj.Facts.TextPaddingKnown then
+  else if not pObj.Facts.TextPaddingKnown and not (pGuess and (pObj.Facts.Role = vrLabel)) then
     Result:= 'the distance between border and text of ' + pObj.ClsName + ' is not known'
   else if (pObj.Facts.Role = vrCheck) and SameText(pObj.Text('Properties.Alignment'), 'taLeftJustify') then
     Result:= 'the text left of the box of ' + pObj.ClsName + ' was not measured'
@@ -344,12 +346,12 @@ begin
   Result:= if pSize.Status = vtFontMissing then 'font ' + pFont.Name + ' is not installed on this machine' else 'Windows could not measure the text';
 end;
 
-function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer): TVisualTextPlace;
+function PlaceText(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch: Integer; const pDefault: TVisualFontAnswer; pGuess: Boolean): TVisualTextPlace;
 begin
   Result:= Default(TVisualTextPlace);
   Result.Text:= pObj.Text('Caption');
   Result.AutoSize:= pObj.Flag('AutoSize') = vaYes;
-  Result.Why:= Obstacle(pObj, Result.AutoSize);
+  Result.Why:= Obstacle(pObj, Result.AutoSize, pGuess);
   if Result.Why <> '' then
     Exit;
   Result.Font:= EffectiveFont(pObj, pPixelsPerInch, pDefault);
@@ -358,6 +360,7 @@ begin
     Exit;
   var Padding:= PaddingOf(pObj);
   Result.Style:= StyleOf(pObj, pObj.Width.Value - Padding.Left - Padding.Right);
+  Result.Style.AnyFont:= pGuess;
   if Result.AutoSize and Result.Style.WordWrap and not pObj.Width.Known then
   begin
     Result.Why:= pObj.Width.Why;

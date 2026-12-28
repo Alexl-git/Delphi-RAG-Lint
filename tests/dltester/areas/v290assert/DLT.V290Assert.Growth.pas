@@ -384,9 +384,10 @@ begin
   var Db: string:= FFx.Work + '\' + AFolder + '.sqlite';
   var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P(AFolder), '--db', Db, '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
-  RunInStep(['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--no-budget', '--jobs', '1', '--rule', ARule,
+  Ran:= RunInStep(['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--no-budget', '--jobs', '1', '--rule', ARule,
     '--output', FFx.Work + '\' + AFolder + '.txt'], AFolder, ALine);
-  Assert.AreEqual(AHits, Integer(Length(TFile.ReadAllText(FFx.Work + '\' + AFolder + '.txt').Split([' ' + ARule + ': ']))) - 1);
+  { 2.11: the text report prints the same words once per file, the total counts every finding }
+  Assert.Contains(Ran.Both, Format('lint-all: %d finding(s)', [AHits]));
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ManyConstructorsDeepClasses_Ends;
