@@ -112,8 +112,8 @@
     "version": "2.3.0"
   },
   "features/circular-uses-report-cycles-fix-plan.md": {
-    "hash": "ff46d7d853f4849b95fe334e2ab9b8d94418fb04e0d71f892737859f2908fbf6",
-    "version": "2.7.0"
+    "hash": "8d057f0671500de61c616bc881bac5cb06341ae46029d5d22defd17be8dacbd8",
+    "version": "2.11.0"
   },
   "features/class-surface.md": {
     "hash": "afad1ff6e4960e326aef94afc3be6ac4d305e7c57e88d24d7491574b827647d9",
@@ -316,8 +316,8 @@
     "version": "2.9.0"
   },
   "features/cycles-fix.md": {
-    "hash": "41778a5a126698709eb12819d0ad0f0b3fe75154425efc182d8f4e2796b0b791",
-    "version": "2.10.0"
+    "hash": "5ed2ee16ae7a84038eb2cc22aa9f52e0913156217e2af671fb54b7f29253a960",
+    "version": "2.11.0"
   },
   "features/data-clump.md": {
     "hash": "dea59e84fef5ea2be416249b3d0936a2731fedf7ba8842d1e75c0e695d829934",
@@ -996,8 +996,8 @@
     "version": "2.6.0"
   },
   "features/output-encoding.md": {
-    "hash": "882a8e071a7f41a2ce2a0f7d28bf166388ea60ae156d2b37569b44fc3e5b5db1",
-    "version": "2.8.0"
+    "hash": "08d09afe18687e4ba25883ce7f1aeaf60436520cfe07b2608dee1b23cb228db3",
+    "version": "2.11.0"
   },
   "features/own-rules.md": {
     "hash": "9137de7865ba6e4c30f677d7a81ea8571ae1cd716e1fea616f2ee3b85c21ce39",
@@ -1392,8 +1392,8 @@
     "version": "2.8.0"
   },
   "features/sql.md": {
-    "hash": "85f588045d30c037bc8ed0e97a1312595c2f5aba65aac90c6cdfd4bfb09203ca",
-    "version": "2.8.0"
+    "hash": "644120ba0cd18490d7cec84616b82b3a46cfef651884c18b1a3b1e05ded29d77",
+    "version": "2.11.0"
   },
   "features/stream-buffer-after-free.md": {
     "hash": "80133e195149fc6990ff2df305524fae277040dd6a12c03f70627d689d72773c",
@@ -1596,8 +1596,8 @@
     "version": "2.11.0"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "7e6c556d191a266e5437f055284ecb61b796e010d24a2472cab81b29d44c94a0",
-    "version": "2.10.0"
+    "hash": "af584072774f3c94564b8b4465ea66a4ba6026080f652360b7a1d27964f62bc9",
+    "version": "2.11.0"
   },
   "features/v1511-ext-fixes.md": {
     "hash": "de351be1cbeac2244bea01e301beaba12949720ec90e69573cbf1124d7e657a8",

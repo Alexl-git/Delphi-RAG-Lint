@@ -4259,7 +4259,7 @@
       "title": "sql",
       "about": "Runs one read-only SQL statement against an index database and prints the result set",
       "wikiPage": "sql",
-      "usage": "sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]",
+      "usage": "sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N | --max-rows N] [--timeout-ms N] [--output <file>]",
       "summary": "(guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms (a statement still running 0.5 s after it ends the process, exit 2); ask `schema --format json` for the columns)",
       "params": [
         {
@@ -4304,6 +4304,12 @@
           "kind": "int"
         },
         {
+          "name": "--max-rows",
+          "arg": "N",
+          "help": "the same as --limit, under the name other commands use; --limit wins.",
+          "kind": "int"
+        },
+        {
           "name": "--timeout-ms",
           "arg": "N",
           "help": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own.",
@@ -4317,6 +4323,12 @@
         }
       ],
       "exclusive": [
+        {
+          "alternatives": [
+            ["--limit"],
+            ["--max-rows"]
+          ]
+        },
         {
           "required": true,
           "alternatives": [
@@ -14577,7 +14589,7 @@
         {
           "name": "--library-db",
           "arg": "<file.sqlite>",
-          "help": "the index of the component libraries, or none; without it the one of the settings is used.",
+          "help": "the index of the component libraries, or none; without it the one of the settings is used, and without any the standard controls are known by name.",
           "kind": "db"
         },
         {

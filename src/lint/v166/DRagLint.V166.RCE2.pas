@@ -569,7 +569,15 @@ begin
   end;
 end;
 
-{ Every read of a calculated field of dataset ADs that comes before the routine's first assignment to that field. }
+{ Where the assignment that starts at AAt ends: its `;`, or the word that ends the statement without one. }
+function EndOfAssignment(const AMasked: string; AAt: Integer): Integer;
+begin
+  Result := AMasked.Length;
+  var LEnd: TMatch := TRegEx.Create('(?s).+?(?=;|\b(?:end|else|until|except|finally)\b)', RX_OPTS).Match(AMasked, AAt);
+  if LEnd.Success then Result := LEnd.Index + LEnd.Length;
+end;
+
+{ Every read of a calculated field of dataset ADs that comes before the routine's first assignment to that field, or stands on its right side. }
 function TRce2Run.EarlyReadsOf(const ARoutine: TRceRoutine; const ADfm: TRceDfm; ADs: Integer): TArray<TRceEarlyCalcRead>;
 begin
   Result := nil;
@@ -600,7 +608,7 @@ begin
             if RceGroup(M, 1) <> '' then LFirstWrite := Min(LFirstWrite, M.Index) else LReads.Add(M.Index);
       end;
       if LFirstWrite = MaxInt then Continue;  // never assigned here: another rule's business, not an order fault
-      if LReads.Count > 0 then LFirstWrite := Min(LFirstWrite, CalledWriterAt(ARoutine, O.Name));
+      if LReads.Count > 0 then LFirstWrite := Min(EndOfAssignment(ARoutine.Masked, LFirstWrite), CalledWriterAt(ARoutine, O.Name));
       for var R: Integer in LReads do
         if R < LFirstWrite then
         begin

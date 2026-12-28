@@ -41,6 +41,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
 - The rule cache after an index of a project with the same routine names in many units is filled in seconds instead of minutes.
 - `index --workers N`: the resolve pass takes about as long as with one worker; small memory blocks come from a stock per thread.
+- `index --rebuild` removes all rows of files that no longer exist. `index --library-db none` with nothing changed does nothing; before, it resolved every call again.
 
 ### Forms (Form Check)
 - **Form Check finds more texts that do not fit:** labels of fixed size and `TDBText` that are too low, labels under a neighbour, edits, data fields, picture buttons and grid titles. Of 63 labels that lose lines it names 56 (2.10: 36), of 27 data texts all (2.10: none). It counts the texts it could not measure and says why.
@@ -50,6 +51,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A class in the implementation section of another unit no longer hides the right one. `font-replace` no longer takes a damaged form for one that another program holds.
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
 - With several forms of one class name (`TForm1`) the rules of 2.11 that compare a form with its code read the unit of that form.
+- Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
 - Fifteen lint rules for faults the user of a form meets, made with old programs in mind (Delphi 5: only a .dpr, binary form files, no library index). On by default: command-does-nothing, dfm-control-never-on, dfm-default-caption, dfm-resize-leaves-empty, input-text-not-checked, message-box-in-loop, date-order-fixed-on-screen. Off: dfm-button-wrong-result, dfm-command-text-twice, dfm-form-off-screen, dfm-form-not-scaled, item-index-not-checked, ampersand-in-caption, modal-form-not-freed, modal-result-ignored.
@@ -63,6 +65,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `lint-all --rule X` takes about half the time for a cheap rule. A marker rule alone runs only the rules the markers name.
 - All rules on very large projects need much less time and memory; the JSON report is written row by row.
 - `lint <file>` without an index reports `object-leak` for well-known classes of the run-time library (`TStringList`, `TFileStream`, ...).
+- `component-missing-free-notification` knows all standard components without a library index. `public-field` does not report strict private nested classes. `calc-field-read-before-calculated` sees the read in `X.Value := X.Value + 1`.
 
 ### Refactoring
 - Tried at random places of five public code bases, every change compiled and undone: 36 of about 600 runs of 2.10 left code that did not compile, now none does.
@@ -76,6 +79,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ### Colours
 - New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
 - The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.
+- `form-colours` works without a library index: it knows the controls that come with Delphi by name, and names the classes it does not know. `--apply` with nothing to change says so.
 
 ### Charts
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
@@ -102,6 +106,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
 - DL Console, started from the Tools menu of an old Delphi, says when the IDE sent no word, file, line or column. Line and Column always show the place it works with. The parameters for Delphi 5 to 7 are now `--file $EDNAME --line $ROW --column $COL` (tried in Delphi 5).
 - The library of an old Delphi is found for a project with only a `.dpr`, `.dpk` or `.bdsproj`. A library section takes `targetCompiler`, so that a Delphi 5 library serves the Delphi 5 projects only. When no library is found, the message names the line to add. `index --project App.bdsproj` reads the main source of the project.
+- A project older than Delphi XE2 no longer gets the library index of a new Delphi when no other one is configured. One line says so and how to make an own one. Before, findings named units and routines the old Delphi does not have.
+- `query --text` finds a text that is one emoji or sign. `find-unit` says `place=library` for a library hit. `sql --max-rows N` works as `--limit N`; before, it was ignored.
+- `cycles --fix --hub-surface` refuses in the plan a main class of TObject, TPersistent or TInterfacedObject (`hub-class-base`).
 
 ### Forms and conversion
 - New: `component-report` -- which component classes are on the forms, how many, which properties and events are really set, classes created only

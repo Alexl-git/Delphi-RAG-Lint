@@ -76,6 +76,7 @@ type
     FChains: IDfmClassChains;
     FTable : TVisualClassTable;
     FFacts : TDictionary<string, TVisualClassFacts>;
+    FKnowsStandard: Boolean;
     function FactsOfChain(const pClass: string; const pChain: TDfmClassChain): TVisualClassFacts;
     function Merged(const pAll: TArray<TVisualClassFacts>): TVisualClassFacts;
   public
@@ -83,7 +84,9 @@ type
     /// <param name="pStore">The project index.</param>
     /// <param name="pLibStore">The platform library index; nil leaves the library classes to the table.</param>
     /// <param name="pTable">The exception table; the reader owns it. nil: no exceptions.</param>
-    constructor Create(const pStore, pLibStore: ISymbolStore; const pTable: TVisualClassTable);
+    /// <param name="pKnowsStandard">A chain no index can follow goes on with the ancestors of the components that come with Delphi. Their
+    /// published properties stay unknown and count as not there.</param>
+    constructor Create(const pStore, pLibStore: ISymbolStore; const pTable: TVisualClassTable; pKnowsStandard: Boolean = False);
     /// <summary>Frees the table.</summary>
     destructor Destroy; override;
     /// <summary>What a class is, see IVisualClasses.FactsOf.</summary>
@@ -103,7 +106,8 @@ uses
   System.IOUtils,
   System.JSON,
   DRagLint.Core.Encoding,
-  DRagLint.Core.RuleFiles;
+  DRagLint.Core.RuleFiles,
+  DRagLint.Visual.StandardClasses;
 
 type
   TBaseRole = record
@@ -336,9 +340,10 @@ end;
 
 { TVisualClassFactsReader }
 
-constructor TVisualClassFactsReader.Create(const pStore, pLibStore: ISymbolStore; const pTable: TVisualClassTable);
+constructor TVisualClassFactsReader.Create(const pStore, pLibStore: ISymbolStore; const pTable: TVisualClassTable; pKnowsStandard: Boolean);
 begin
   inherited Create;
+  FKnowsStandard:= pKnowsStandard;
   FTable := if pTable <> nil then pTable else TVisualClassTable.Create;
   FFacts := TDictionary<string, TVisualClassFacts>.Create;
   FChains:= NewDfmClassChains(pStore, pLibStore, SUB_OBJECTS);
@@ -481,6 +486,23 @@ begin
     end;
 end;
 
+{ Follows a chain that ends at a class no index has, when that is a component of Delphi. }
+procedure AddStandardAncestors(var pChain: TDfmClassChain);
+begin
+  if pChain.Known then Exit;
+  var Name: string:= if pChain.Missing <> '' then pChain.Missing else pChain.Names[High(pChain.Names)];
+  var Parent: string:= StandardAncestor(Name);
+  if Parent = '' then Exit;
+  if pChain.Missing <> '' then pChain.Names:= pChain.Names + [Name.Substring(Name.LastIndexOf('.') + 1)];
+  while Parent <> '' do
+  begin
+    pChain.Names:= pChain.Names + [Parent];
+    Parent:= StandardAncestor(Parent);
+  end;
+  pChain.Known  := True;
+  pChain.Missing:= '';
+end;
+
 function TVisualClassFactsReader.FactsOf(const pClass, pFormPath: string): TVisualClassFacts;
 begin
   var Key: string:= LowerCase(pFormPath + '|' + pClass);
@@ -488,6 +510,8 @@ begin
   var Chains: TArray<TDfmClassChain>:= FChains.ChainsOf(pClass, pFormPath);
   if Chains = nil then
     Chains:= [ChainAlone(pClass)]; { the table may know a class that no index has }
+  if FKnowsStandard then
+    for var I: Integer:= 0 to High(Chains) do AddStandardAncestors(Chains[I]);
   var All: TArray<TVisualClassFacts>:= nil;
   for var C: TDfmClassChain in Chains do All:= All + [FactsOfChain(pClass, C)];
   Result:= Merged(All);
