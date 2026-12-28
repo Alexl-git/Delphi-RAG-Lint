@@ -21,6 +21,7 @@ type
   protected
     /// <summary>The steps of the driver.</summary>
     procedure Drive; override;
+    function NeedsModal: Boolean; override;
   public
     /// <summary>Reports one check of the run.</summary>
     /// <param name="pId">Its name.</param>
@@ -237,6 +238,11 @@ begin
     Check('popup.empty.nothing.row.bound', (Length(Items) > DELETE_AT) and Items[0].StartsWith('[off] Swap') and Items[DELETE_AT].StartsWith('[off] Delete'), string.Join(' | ', Items));
   end;
   Escape(pEd, Menu);
+end;
+
+function TV311GuiUnitRulesTest.NeedsModal: Boolean;
+begin
+  Result:= True; // a popup menu takes its keys only while it is visible
 end;
 
 procedure TV311GuiUnitRulesTest.Drive;

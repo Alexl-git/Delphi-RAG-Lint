@@ -6,3 +6,7 @@ charts/src/Test-*.ps1	self tests of the PowerShell chart code; they go together 
 tools/grammar/run_tsblank_selfcheck.ps1	part of the grammar tool set (needs the grammar work trees); still to be ported
 sdk/pascal/tests/*.ps1	started by hand from the documents of the client library; its Delphi test is DLT.T5as5.RepoDescribe (9 verdicts), so it can go with those documents
 sdk/pascal/lookup/tests/*.ps1	started by hand from the documents of the client library; its Delphi test is DLT.T5as5.LookupConformance (5 verdicts), so it can go with those documents
+src/tools/convrules-editor/tests/gui/drive-convert-tab.ps1	3 of its 35 checks (n1.*: a click that Windows drops) are not made by DLT.V311guiconv.ConvertWhole yet, because such a click rings at the person at the machine; goes with 2.12
+src/tools/convrules-editor/tests/gui/gui-lock.ps1	runs drive-convert-tab.ps1; goes with it
+src/tools/convrules-editor/tests/gui/gui-run.ps1	runs drive-convert-tab.ps1; goes with it
+src/tools/convrules-editor/tests/gui/vcl-atoms.ps1	part of drive-convert-tab.ps1; goes with it
