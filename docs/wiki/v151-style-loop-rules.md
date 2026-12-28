@@ -32,7 +32,7 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
   branch. A jump on the line after the then still fires.
 * **redundant-begin-end** -- begin..end around one statement in those positions. A then-branch
   of an if..else whose lone statement is itself an if / loop is left alone (dangling else).
-  It is on by default and stands down while missing-begin-end is enabled (the two ask for opposite
+  Since 2.11 it is off by default and belongs to `--profile style`; it stands down while missing-begin-end is enabled (the two ask for opposite
   spellings, and switching the off rule on is the style choice); `rules --json` reports this as
   `"yields_to": "missing-begin-end"`. With every rule on, the bracketed body is clean.
 * **prefer-case** -- three or more links of an if / else-if chain compare the same plain name

@@ -545,7 +545,7 @@
 	.param-name-prefix default DISABLED (2.8: 29 of 34 right)
 	.registry has >= 55 built-ins
 	.reserved-word-casing category naming
-	.reserved-word-casing default enabled
+	.reserved-word-casing off by default
 	.reserved-word-casing present
 	.resolve: auto without a .dproj refuses
 	.resolve: bad config token refuses and names its source

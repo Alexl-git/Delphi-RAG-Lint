@@ -41,8 +41,8 @@ uses
   DLT.T2i1.Common;
 
 const
-  OnByDefault: array[0..5] of string = ('dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'disallowed-dfm-property', 'dfm-default-component-name');  // dfm-default-component-name: ON since 1.67 (DEFAULTS167)
-  OffByDefault: array[0..1] of string = ('db-component-on-form', 'dfm-hint-inactive');
+  OnByDefault: array[0..4] of string = ('dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'disallowed-dfm-property');
+  OffByDefault: array[0..2] of string = ('db-component-on-form', 'dfm-hint-inactive', 'dfm-default-component-name'); { the last one: on in 1.67 to 2.10, off since 2.11 }
   NameRule = 'dfm-default-component-name';
   PolicyRule = 'disallowed-dfm-property';
   PolicyFindings = 2;
@@ -113,11 +113,11 @@ begin
       Ids:= Ids + [A.Substring(A.IndexOf(' ') + 1)];
     for var R: string in OnByDefault do
       FRec.Add('on:' + R, TT2i.Has(Ids, R), R + ' is not ON by default: ' + TT2i.Join(TT2i.Uniq(Ids)));
-    // dfm-default-component-name (ON since 1.67, DEFAULTS167): a plain run (no --rule, no --enable) reports exactly the opt-in lines
+    // dfm-default-component-name (off since 2.11): a run of all rules that switches it on in the config reports exactly these lines
     var WantName: TArray<string>:= nil;
     for var W: string in ['NameForm.dfm:3', 'NameForm.dfm:12', 'NameForm.dfm:18', 'HintCode.dfm:3'] do
       WantName:= WantName + [W + ' ' + NameRule];
-    var GotName: TArray<string>:= TT2i.OfRule(All, NameRule);
+    var GotName: TArray<string>:= TT2i.OfRule(GetFound('', OnCfg), NameRule);
     FRec.Add('name:plain', (Length(TT2i.Minus(WantName, GotName)) = 0) and (Length(TT2i.Minus(GotName, WantName)) = 0),
       'plain run of ' + NameRule + ': got ' + TT2i.Join(GotName));
     for var R: string in OffByDefault do

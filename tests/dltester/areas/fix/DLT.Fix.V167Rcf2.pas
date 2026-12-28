@@ -2,7 +2,7 @@ unit DLT.Fix.V167Rcf2;
 
 /// <summary>Twin of tests\autotest\run_v167_RCF2.ps1 (lane v167 RC-F2): superfluous-semicolon, tab-character and
 /// trailing-whitespace -- three text / token rules, each with a coded fixer routed through the compile gate.
-/// tab-character is OFF by default; superfluous-semicolon and trailing-whitespace are ON by default since 1.67
+/// tab-character is OFF by default, trailing-whitespace again since 2.11; superfluous-semicolon is ON by default since 1.67
 /// (DEFAULTS167).</summary>
 /// <remarks>Rules (tests\lint\&lt;rule&gt;.pas + .config.json): rules --json lists the id fixable and with the default_enabled
 /// above; the fixture config gives the EXACT line:col findings; the same file with no config gives none for tab-character
@@ -91,10 +91,10 @@ begin
   Assert.AreEqual(0, R.ExitCode, pTag + ': index of the copy: ' + R.Both);
 end;
 
-{ rules ON by default since 1.67 (DEFAULTS167); tab-character stays OFF }
+{ ON by default since 1.67 (DEFAULTS167); trailing-whitespace is OFF again since 2.11 (OPTIONS311); tab-character stays OFF }
 function OnByDefault(const pRule: string): Boolean;
 begin
-  Result:= (pRule = 'superfluous-semicolon') or (pRule = 'trailing-whitespace');
+  Result:= pRule = 'superfluous-semicolon';
 end;
 
 { the findings of pRule in a lint --json stdout, as 'line:col' in source order joined with spaces }
@@ -141,7 +141,7 @@ begin
         if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('id', '') = pRule) then Row:= TJSONObject(E);
     Assert.IsNotNull(Row, pRule + ': R1 rules --json lists the id');
     Assert.AreEqual(OnByDefault(pRule), Row.GetValue<Boolean>('default_enabled', not OnByDefault(pRule)),
-      pRule + ': R1 default_enabled (ON since 1.67 DEFAULTS167 for superfluous-semicolon and trailing-whitespace, OFF for tab-character)');
+      pRule + ': R1 default_enabled (ON since 1.67 for superfluous-semicolon, OFF for tab-character and, since 2.11, trailing-whitespace)');
     Assert.IsTrue(Row.GetValue<Boolean>('fixable', False), pRule + ': R1 fixable');
   finally
     Cat.Free;

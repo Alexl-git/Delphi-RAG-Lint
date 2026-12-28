@@ -264,11 +264,11 @@ begin
   TFile.WriteAllBytes(VTmp, TEncoding.ASCII.GetBytes(VText));
   try
     if TFile.Exists(pFileName) then
-      TFile.Delete(pFileName);  // dl:ok stat-gated-destructive@dba7 -- REVIEWED BK-Q 2026-11-27: the file is our own backup target and TFile.Move needs the name free; a failed stat only skips the delete and the move then raises
+      TFile.Delete(pFileName);  // REVIEWED BK-Q 2026-11-27: the file is our own backup target and TFile.Move needs the name free; a failed stat only skips the delete and the move then raises
     TFile.Move(VTmp, pFileName);
   except
     if TFile.Exists(VTmp) then
-      TFile.Delete(VTmp);  // dl:ok stat-gated-destructive@aac8 -- REVIEWED LINTFIX-B 2026-11-27: removes our own half-written temp file on the failure path; a failed stat only leaves the temp file behind and the original error is re-raised
+      TFile.Delete(VTmp);  // REVIEWED LINTFIX-B 2026-11-27: removes our own half-written temp file on the failure path; a failed stat only leaves the temp file behind and the original error is re-raised
     raise;
   end;
 end;

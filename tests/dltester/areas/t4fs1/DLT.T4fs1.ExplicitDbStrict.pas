@@ -139,7 +139,7 @@ procedure ResetGhosts(pW: TWorld);
 begin
   for var G: string in [pW.Ghost, pW.Ghost2] do
     if TFile.Exists(G) then
-      TFile.Delete(G);  // dl:ok stat-gated-destructive@f918 -- REVIEWED 2026-12-06 DTEST4F: deletes only a ghost / stale DB inside the twin own scratch folder to reset the fixture, as the runner does
+      TFile.Delete(G);  // REVIEWED 2026-12-06 DTEST4F: deletes only a ghost / stale DB inside the twin own scratch folder to reset the fixture, as the runner does
 end;
 
 /// <summary>The runner's Run-Verb: ghosts reset before and after, creators recorded.</summary>
@@ -186,7 +186,7 @@ procedure ResetStale(pW: TWorld);
 begin
   for var S: string in [pW.DbV12, pW.DbV12 + '-wal', pW.DbV12 + '-shm'] do
     if TFile.Exists(S) then
-      TFile.Delete(S);  // dl:ok stat-gated-destructive@e913 -- REVIEWED 2026-12-06 DTEST4F: deletes only a ghost / stale DB inside the twin own scratch folder to reset the fixture, as the runner does
+      TFile.Delete(S);  // REVIEWED 2026-12-06 DTEST4F: deletes only a ghost / stale DB inside the twin own scratch folder to reset the fixture, as the runner does
   var Sql: string:= StaleDdl;
   var I: Integer:= 0;
   for var F: string in [pW.FileA, pW.Fx.P('a\uForm.pas')] do

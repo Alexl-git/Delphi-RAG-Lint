@@ -2,6 +2,7 @@
   "id": "collapsible-if",
   "category": "refactoring",
   "severity": "hint",
+  "enabled": false,
   "message": "Nested if without else can be collapsed into one condition: if A and B then ...",
   "warn_capture": "warn",
   "fix": [

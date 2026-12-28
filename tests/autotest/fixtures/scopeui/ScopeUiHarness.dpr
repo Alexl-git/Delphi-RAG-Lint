@@ -6,8 +6,8 @@ program ScopeUiHarness;
   Exit 0 = all pass, 1 = any failure. }
 {$APPTYPE CONSOLE}
 uses
-  Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils,
-  Vcl.Forms, Vcl.Controls, Vcl.StdCtrls,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.IOUtils,
+  Vcl.Forms, Vcl.Controls,
   DRagLint.Lint.Config,
   DragLint.Plugin.PlugUiCore,
   DragLint.Plugin.LintOptionsFrame;
@@ -39,68 +39,34 @@ begin
   end;
 end;
 
-{ The rule checkbox of one rule id, nil when it is not rendered (filtered out). }
-function FindRuleCB(const AId: string): TCheckBox;
-var
-  I, J: Integer;
-  GB  : TGroupBox;
-begin
-  Result:= nil;
-  for I:= 0 to F.FScroll.ControlCount - 1 do
-    if F.FScroll.Controls[I] is TGroupBox then
-    begin
-      GB:= TGroupBox(F.FScroll.Controls[I]);
-      for J:= 0 to GB.ControlCount - 1 do
-        { a rule checkbox is captioned '<id> - <title>'; category headers are not }
-        if (GB.Controls[J] is TCheckBox) and (Pos(AId + ' - ', TCheckBox(GB.Controls[J]).Caption) = 1) then
-          Exit(TCheckBox(GB.Controls[J]));
-    end;
-end;
-
-{ The refill runs in the debounce timer: wait until it has fired, not for a time (on a full machine it came after the time was over). }
-procedure SetSearch(const AText: string);
-const
-  LIMIT_MS = 60000;
-var
-  T0: UInt64;
-begin
-  F.FEdtSearch.Text:= AText;
-  T0:= GetTickCount64;
-  while F.FSearchTimer.Enabled and (GetTickCount64 - T0 < LIMIT_MS) do PumpFor(20);
-  Check('the debounce timer fired', not F.FSearchTimer.Enabled);
-  PumpFor(50);
-end;
-
 procedure TestToggleSurvivesRefill;
-var
-  CB: TCheckBox;
-  Was: Boolean;
+const
+  RULE = 'char-count-as-bytes';
 begin
-  Writeln('== unsaved rule toggle survives a search refill (B36) ==');
+  Writeln('== unsaved rule toggle survives a search (B36) ==');
   F.ShowCatalog(0, Json);
   PumpFor(100);
-  CB:= FindRuleCB('char-count-as-bytes');
-  Check('rule is rendered', CB <> nil);
-  if CB = nil then Exit;
-  Was:= CB.Checked;
-  CB.Checked:= not Was;           { a user click: RuleChecked marks the frame dirty }
-  Check('toggle marks the frame dirty', F.FDirty);
+  var At: Integer:= F.FModel.IndexOf(RULE);
+  Check('rule is in the list', At >= 0);
+  if At < 0 then Exit;
+  var Was: Boolean:= F.FModel.Checked[At];
+  F.FEdtSearch.Text:= RULE;
+  F.FList.Pick(At);
+  F.FList.Perform(WM_KEYDOWN, VK_SPACE, 0);
+  Check('Space switches it', F.FModel.Checked[At] <> Was);
+  Check('toggle marks the frame dirty', F.Dirty);
 
-  SetSearch('address-of-local');  { filters char-count-as-bytes OUT, refilling from the saved config }
-  Check('the toggled rule is filtered out', FindRuleCB('char-count-as-bytes') = nil);
-  Check('the refill keeps the unsaved marker', F.FDirty);
-  SetSearch('');                  { all rules back }
-  CB:= FindRuleCB('char-count-as-bytes');
-  Check('the rule is back', CB <> nil);
-  if CB <> nil then Check('its unsaved toggle was kept', CB.Checked = (not Was), 'checked=' + BoolToStr(CB.Checked, True));
-  Check('still dirty after the second refill', F.FDirty);
-
-  SetSearch('char-count');        { toggled rule stays visible: the refill must not undo it either }
-  CB:= FindRuleCB('char-count-as-bytes');
-  if CB <> nil then Check('visible through a narrowing refill too', CB.Checked = (not Was));
-  SetSearch('');
+  F.FEdtSearch.Text:= 'address-of-local';
+  F.FList.Pick(At);
+  Check('the toggled rule is filtered out', F.FList.Picked.Rule <> At);
+  Check('the search keeps the unsaved marker', F.Dirty);
+  F.FEdtSearch.Text:= '';
+  Check('its unsaved toggle was kept', F.FModel.Checked[At] <> Was);
+  Check('still dirty after the second search', F.Dirty);
+  F.FEdtSearch.Text:= 'char-count';
+  Check('visible through a narrowing search too', F.FModel.Checked[At] <> Was);
+  F.FEdtSearch.Text:= '';
 end;
-
 procedure TestOverrideCaptions;
 var
   R: TRuleOverride;
@@ -131,7 +97,7 @@ begin
     TestToggleSurvivesRefill;
     TestOverrideCaptions;
   finally
-    F.FDirty:= False;
+    F.FModel.DropEdits;
     F.Free;
   end;
   if Failed > 0 then

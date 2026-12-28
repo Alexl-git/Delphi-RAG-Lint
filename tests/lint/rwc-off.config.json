@@ -1,1 +1,1 @@
-{ "naming": { "keyword_case": "" } }
+{ "enabled": ["reserved-word-casing"], "naming": { "keyword_case": "" } }

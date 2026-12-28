@@ -227,7 +227,7 @@
 	.UsagesForm applies the IDE theme
 	.UsagesForm draws rows with themed colours
 	.custom draw has no bare system colours
-	.frame has clear button, timer, wait cursor
+	.frame has clear button, filters at once
 	.harness all pass
 @TDLT4e9RenameB23GateTest.TT4e9RenameB23GateCheck
 	.s1 apply through the gate: exit 0; TA declaration, header and body renamed

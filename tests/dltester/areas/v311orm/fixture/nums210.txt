@@ -1,0 +1,960 @@
+=== iNUMS.PAS
+unit iNUMS;
+
+interface
+
+uses
+  IuMicObject,
+  Data.FmtBcd;
+
+type
+
+  /// <summary>One row of table NUMS.</summary>
+  ImcNUMS = interface(IMicObject)
+    ['{ED432AE4-D14A-46FA-862D-9E8E13D38EAC}']
+    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>
+    /// <param name="pValue">The row to copy from; must not be nil.</param>
+    procedure Assign(const pValue: ImcNUMS);
+{$REGION 'DB-RAD 2 hash=88e4c32b9e4aaa74'}
+    function GetBIG                      : Int64;
+    procedure SetBIG(const Value: Int64);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.BIG.
+/// </summary>
+{$ENDREGION}
+    property BIG                      : Int64                     read GetBIG                       write SetBIG                      ;
+    function GetD380                     : TBCD;
+    procedure SetD380(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.D380.
+/// </summary>
+{$ENDREGION}
+    property D380                     : TBCD                      read GetD380                      write SetD380                     ;
+    function GetDBL                      : double;
+    procedure SetDBL(const Value: double);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DBL.
+/// </summary>
+{$ENDREGION}
+    property DBL                      : double                    read GetDBL                       write SetDBL                      ;
+    function GetDF16                     : TBCD;
+    procedure SetDF16(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DF16.
+/// </summary>
+{$ENDREGION}
+    property DF16                     : TBCD                      read GetDF16                      write SetDF16                     ;
+    function GetDF34                     : TBCD;
+    procedure SetDF34(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DF34.
+/// </summary>
+{$ENDREGION}
+    property DF34                     : TBCD                      read GetDF34                      write SetDF34                     ;
+    function GetFLAG                     : Boolean;
+    procedure SetFLAG(const Value: Boolean);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.FLAG.
+/// </summary>
+{$ENDREGION}
+    property FLAG                     : Boolean                   read GetFLAG                      write SetFLAG                     ;
+    function GetFLT                      : double;
+    procedure SetFLT(const Value: double);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.FLT.
+/// </summary>
+{$ENDREGION}
+    property FLT                      : double                    read GetFLT                       write SetFLT                      ;
+    function GetHUGE                     : TBCD;
+    procedure SetHUGE(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.HUGE.
+/// </summary>
+{$ENDREGION}
+    property HUGE                     : TBCD                      read GetHUGE                      write SetHUGE                     ;
+    function GetID                       : integer;
+    procedure SetID(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.ID, part of the primary key.
+/// </summary>
+{$ENDREGION}
+    property ID                       : integer                   read GetID                        write SetID                       ;
+    function GetINT32                    : integer;
+    procedure SetINT32(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.INT32.
+/// </summary>
+{$ENDREGION}
+    property INT32                    : integer                   read GetINT32                     write SetINT32                    ;
+    function GetN1818                    : TBCD;
+    procedure SetN1818(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N1818.
+/// </summary>
+{$ENDREGION}
+    property N1818                    : TBCD                      read GetN1818                     write SetN1818                    ;
+    function GetN182                     : TBCD;
+    procedure SetN182(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N182.
+/// </summary>
+{$ENDREGION}
+    property N182                     : TBCD                      read GetN182                      write SetN182                     ;
+    function GetN3838                    : TBCD;
+    procedure SetN3838(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N3838.
+/// </summary>
+{$ENDREGION}
+    property N3838                    : TBCD                      read GetN3838                     write SetN3838                    ;
+    function GetN42                      : TBCD;
+    procedure SetN42(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N42.
+/// </summary>
+{$ENDREGION}
+    property N42                      : TBCD                      read GetN42                       write SetN42                      ;
+    function GetN92                      : TBCD;
+    procedure SetN92(const Value: TBCD);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N92.
+/// </summary>
+{$ENDREGION}
+    property N92                      : TBCD                      read GetN92                       write SetN92                      ;
+    function GetSMALL                    : integer;
+    procedure SetSMALL(const Value: integer);
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.SMALL.
+/// </summary>
+{$ENDREGION}
+    property SMALL                    : integer                   read GetSMALL                     write SetSMALL                    ;
+{$ENDREGION 'DB-RAD 2'}
+end;
+
+implementation
+
+end.
+=== uNUMS.PAS
+unit uNUMS;
+
+interface
+
+uses
+  System.Classes,
+  uMicObjectBase,
+  iNUMS,
+  Data.FmtBcd,
+  uMicBinaryStream;
+
+{$M+}
+
+type
+  /// <summary>One row of table NUMS: the stored columns and their stream form.</summary>
+ [ComponentPlatformsAttribute(pidWin32 or pidWin64)]
+  TmcNUMS = class(TMicObjectBase<ImcNUMS>, ImcNUMS)
+  private
+{$REGION 'DB-RAD 1 hash=c688685765ba5e3a'}
+    fBIG                      : Int64     ;
+    fD380                     : TBCD      ;
+    fDBL                      : double    ;
+    fDF16                     : TBCD      ;
+    fDF34                     : TBCD      ;
+    fFLAG                     : Boolean   ;
+    fFLT                      : double    ;
+    fHUGE                     : TBCD      ;
+    fID                       : integer   ;
+    fINT32                    : integer   ;
+    fN1818                    : TBCD      ;
+    fN182                     : TBCD      ;
+    fN3838                    : TBCD      ;
+    fN42                      : TBCD      ;
+    fN92                      : TBCD      ;
+    fSMALL                    : integer   ;
+{$ENDREGION 'DB-RAD 1'}
+{$REGION 'DB-RAD 1A hash=59bab54a05523032'}
+    function GetBIG                      : Int64;
+    procedure SetBIG(const Value: Int64);
+    function GetD380                     : TBCD;
+    procedure SetD380(const Value: TBCD);
+    function GetDBL                      : double;
+    procedure SetDBL(const Value: double);
+    function GetDF16                     : TBCD;
+    procedure SetDF16(const Value: TBCD);
+    function GetDF34                     : TBCD;
+    procedure SetDF34(const Value: TBCD);
+    function GetFLAG                     : Boolean;
+    procedure SetFLAG(const Value: Boolean);
+    function GetFLT                      : double;
+    procedure SetFLT(const Value: double);
+    function GetHUGE                     : TBCD;
+    procedure SetHUGE(const Value: TBCD);
+    function GetID                       : integer;
+    procedure SetID(const Value: integer);
+    function GetINT32                    : integer;
+    procedure SetINT32(const Value: integer);
+    function GetN1818                    : TBCD;
+    procedure SetN1818(const Value: TBCD);
+    function GetN182                     : TBCD;
+    procedure SetN182(const Value: TBCD);
+    function GetN3838                    : TBCD;
+    procedure SetN3838(const Value: TBCD);
+    function GetN42                      : TBCD;
+    procedure SetN42(const Value: TBCD);
+    function GetN92                      : TBCD;
+    procedure SetN92(const Value: TBCD);
+    function GetSMALL                    : integer;
+    procedure SetSMALL(const Value: integer);
+{$ENDREGION 'DB-RAD 1A'}
+  protected
+
+     procedure AssignTo(pDest: TPersistent); override;
+{$REGION 'DB-RAD 16 hash=d37f54a06491d5ce'}
+     procedure DefineProperties(pFiler: TFiler); override;
+     procedure ReadD380Data(pStream: TStream);
+     procedure WriteD380Data(pStream: TStream);
+     procedure ReadDF16Data(pStream: TStream);
+     procedure WriteDF16Data(pStream: TStream);
+     procedure ReadDF34Data(pStream: TStream);
+     procedure WriteDF34Data(pStream: TStream);
+     procedure ReadHUGEData(pStream: TStream);
+     procedure WriteHUGEData(pStream: TStream);
+     procedure ReadN1818Data(pStream: TStream);
+     procedure WriteN1818Data(pStream: TStream);
+     procedure ReadN182Data(pStream: TStream);
+     procedure WriteN182Data(pStream: TStream);
+     procedure ReadN3838Data(pStream: TStream);
+     procedure WriteN3838Data(pStream: TStream);
+     procedure ReadN42Data(pStream: TStream);
+     procedure WriteN42Data(pStream: TStream);
+     procedure ReadN92Data(pStream: TStream);
+     procedure WriteN92Data(pStream: TStream);
+{$ENDREGION 'DB-RAD 16'}
+{$REGION 'DB-RAD 18 hash=fc6bf2c66e1fd308'}
+     procedure BinWrite(AWriter: TMicBinaryWriter); override;
+     procedure BinRead(AReader: TMicBinaryReader); override;
+{$ENDREGION 'DB-RAD 18'}
+  public
+     constructor Create(Owner: TComponent); override;
+  published
+{$REGION 'DB-RAD 12 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 12'}
+     destructor Destroy; override;
+    /// <summary>Copies every column when the argument is a row of the same class; any other argument goes to the inherited Assign.</summary>
+    /// <param name="pSource">The object to copy from.</param>
+     procedure Assign(pSource: TPersistent); overload; override;
+     procedure Initialize; override;
+    /// <summary>Class name of this row object.</summary>
+    /// <returns>The name.</returns>
+     function __GetClassName:string;
+  public
+    /// <summary>Copies every column of the given row into this one; an owned list or stream is copied by content.</summary>
+    /// <param name="Value">The row to copy from; must not be nil.</param>
+     procedure Assign(const Value: ImcNUMS); reintroduce; overload;
+  published
+
+{$REGION 'DB-RAD 2 hash=61c499114ed7a057'}
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.BIG.
+/// </summary>
+{$ENDREGION}
+    property BIG                      : Int64 read GetBIG write SetBIG;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.D380.
+/// </summary>
+{$ENDREGION}
+    property D380                     : TBCD read GetD380 write SetD380;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DBL.
+/// </summary>
+{$ENDREGION}
+    property DBL                      : double read GetDBL write SetDBL;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DF16.
+/// </summary>
+{$ENDREGION}
+    property DF16                     : TBCD read GetDF16 write SetDF16;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.DF34.
+/// </summary>
+{$ENDREGION}
+    property DF34                     : TBCD read GetDF34 write SetDF34;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.FLAG.
+/// </summary>
+{$ENDREGION}
+    property FLAG                     : Boolean read GetFLAG write SetFLAG;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.FLT.
+/// </summary>
+{$ENDREGION}
+    property FLT                      : double read GetFLT write SetFLT;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.HUGE.
+/// </summary>
+{$ENDREGION}
+    property HUGE                     : TBCD read GetHUGE write SetHUGE;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.ID, part of the primary key.
+/// </summary>
+{$ENDREGION}
+    property ID                       : integer read GetID write SetID;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.INT32.
+/// </summary>
+{$ENDREGION}
+    property INT32                    : integer read GetINT32 write SetINT32;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N1818.
+/// </summary>
+{$ENDREGION}
+    property N1818                    : TBCD read GetN1818 write SetN1818;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N182.
+/// </summary>
+{$ENDREGION}
+    property N182                     : TBCD read GetN182 write SetN182;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N3838.
+/// </summary>
+{$ENDREGION}
+    property N3838                    : TBCD read GetN3838 write SetN3838;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N42.
+/// </summary>
+{$ENDREGION}
+    property N42                      : TBCD read GetN42 write SetN42;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.N92.
+/// </summary>
+{$ENDREGION}
+    property N92                      : TBCD read GetN92 write SetN92;
+{$REGION 'Documentation'}
+/// <summary>
+/// Column NUMS.SMALL.
+/// </summary>
+{$ENDREGION}
+    property SMALL                    : integer read GetSMALL write SetSMALL;
+{$ENDREGION 'DB-RAD 2'}
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+
+
+
+{$REGION 'DB-RAD 7 hash=f82234099ada5944'}
+function TmcNUMS.GetBIG: Int64;
+begin
+  result:= fBIG;
+end;
+
+procedure TmcNUMS.SetBIG(const Value: Int64);
+begin
+  fBIG:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetD380: TBCD;
+begin
+  result:= fD380;
+end;
+
+procedure TmcNUMS.SetD380(const Value: TBCD);
+begin
+  fD380:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetDBL: double;
+begin
+  result:= fDBL;
+end;
+
+procedure TmcNUMS.SetDBL(const Value: double);
+begin
+  fDBL:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetDF16: TBCD;
+begin
+  result:= fDF16;
+end;
+
+procedure TmcNUMS.SetDF16(const Value: TBCD);
+begin
+  fDF16:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetDF34: TBCD;
+begin
+  result:= fDF34;
+end;
+
+procedure TmcNUMS.SetDF34(const Value: TBCD);
+begin
+  fDF34:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetFLAG: Boolean;
+begin
+  result:= fFLAG;
+end;
+
+procedure TmcNUMS.SetFLAG(const Value: Boolean);
+begin
+  fFLAG:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetFLT: double;
+begin
+  result:= fFLT;
+end;
+
+procedure TmcNUMS.SetFLT(const Value: double);
+begin
+  fFLT:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetHUGE: TBCD;
+begin
+  result:= fHUGE;
+end;
+
+procedure TmcNUMS.SetHUGE(const Value: TBCD);
+begin
+  fHUGE:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetID: integer;
+begin
+  result:= fID;
+end;
+
+procedure TmcNUMS.SetID(const Value: integer);
+begin
+  fID:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetINT32: integer;
+begin
+  result:= fINT32;
+end;
+
+procedure TmcNUMS.SetINT32(const Value: integer);
+begin
+  fINT32:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetN1818: TBCD;
+begin
+  result:= fN1818;
+end;
+
+procedure TmcNUMS.SetN1818(const Value: TBCD);
+begin
+  fN1818:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetN182: TBCD;
+begin
+  result:= fN182;
+end;
+
+procedure TmcNUMS.SetN182(const Value: TBCD);
+begin
+  fN182:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetN3838: TBCD;
+begin
+  result:= fN3838;
+end;
+
+procedure TmcNUMS.SetN3838(const Value: TBCD);
+begin
+  fN3838:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetN42: TBCD;
+begin
+  result:= fN42;
+end;
+
+procedure TmcNUMS.SetN42(const Value: TBCD);
+begin
+  fN42:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetN92: TBCD;
+begin
+  result:= fN92;
+end;
+
+procedure TmcNUMS.SetN92(const Value: TBCD);
+begin
+  fN92:= Value;
+  fModified:= True;
+end;
+
+function TmcNUMS.GetSMALL: integer;
+begin
+  result:= fSMALL;
+end;
+
+procedure TmcNUMS.SetSMALL(const Value: integer);
+begin
+  fSMALL:= Value;
+  fModified:= True;
+end;
+
+{$ENDREGION 'DB-RAD 7'}
+
+procedure TmcNUMS.AssignTo(pDest: TPersistent);
+begin
+  if pDest is not TmcNUMS then
+    inherited
+  else
+  begin
+{$REGION 'DB-RAD 6 hash=c3939c5141790244'}
+      var LDest: TmcNUMS:= TmcNUMS(pDest);
+      LDest.BIG                      := Self.fBIG                      ;
+      LDest.D380                     := Self.fD380                     ;
+      LDest.DBL                      := Self.fDBL                      ;
+      LDest.DF16                     := Self.fDF16                     ;
+      LDest.DF34                     := Self.fDF34                     ;
+      LDest.FLAG                     := Self.fFLAG                     ;
+      LDest.FLT                      := Self.fFLT                      ;
+      LDest.HUGE                     := Self.fHUGE                     ;
+      LDest.ID                       := Self.fID                       ;
+      LDest.INT32                    := Self.fINT32                    ;
+      LDest.N1818                    := Self.fN1818                    ;
+      LDest.N182                     := Self.fN182                     ;
+      LDest.N3838                    := Self.fN3838                    ;
+      LDest.N42                      := Self.fN42                      ;
+      LDest.N92                      := Self.fN92                      ;
+      LDest.SMALL                    := Self.fSMALL                    ;
+{$ENDREGION 'DB-RAD 6'}
+    end;
+
+end;
+
+{$REGION 'DB-RAD 17 hash=5e1348f0f5f36196'}
+procedure TmcNUMS.DefineProperties(pFiler: TFiler);
+begin
+  inherited DefineProperties(pFiler);
+  pFiler.DefineBinaryProperty('D380Data', ReadD380Data, WriteD380Data, True);
+  pFiler.DefineBinaryProperty('DF16Data', ReadDF16Data, WriteDF16Data, True);
+  pFiler.DefineBinaryProperty('DF34Data', ReadDF34Data, WriteDF34Data, True);
+  pFiler.DefineBinaryProperty('HUGEData', ReadHUGEData, WriteHUGEData, True);
+  pFiler.DefineBinaryProperty('N1818Data', ReadN1818Data, WriteN1818Data, True);
+  pFiler.DefineBinaryProperty('N182Data', ReadN182Data, WriteN182Data, True);
+  pFiler.DefineBinaryProperty('N3838Data', ReadN3838Data, WriteN3838Data, True);
+  pFiler.DefineBinaryProperty('N42Data', ReadN42Data, WriteN42Data, True);
+  pFiler.DefineBinaryProperty('N92Data', ReadN92Data, WriteN92Data, True);
+end;
+
+procedure TmcNUMS.ReadD380Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fD380, SizeOf(fD380));
+end;
+
+procedure TmcNUMS.WriteD380Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fD380, SizeOf(fD380));
+end;
+
+procedure TmcNUMS.ReadDF16Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fDF16, SizeOf(fDF16));
+end;
+
+procedure TmcNUMS.WriteDF16Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fDF16, SizeOf(fDF16));
+end;
+
+procedure TmcNUMS.ReadDF34Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fDF34, SizeOf(fDF34));
+end;
+
+procedure TmcNUMS.WriteDF34Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fDF34, SizeOf(fDF34));
+end;
+
+procedure TmcNUMS.ReadHUGEData(pStream: TStream);
+begin
+  pStream.ReadBuffer(fHUGE, SizeOf(fHUGE));
+end;
+
+procedure TmcNUMS.WriteHUGEData(pStream: TStream);
+begin
+  pStream.WriteBuffer(fHUGE, SizeOf(fHUGE));
+end;
+
+procedure TmcNUMS.ReadN1818Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fN1818, SizeOf(fN1818));
+end;
+
+procedure TmcNUMS.WriteN1818Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fN1818, SizeOf(fN1818));
+end;
+
+procedure TmcNUMS.ReadN182Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fN182, SizeOf(fN182));
+end;
+
+procedure TmcNUMS.WriteN182Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fN182, SizeOf(fN182));
+end;
+
+procedure TmcNUMS.ReadN3838Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fN3838, SizeOf(fN3838));
+end;
+
+procedure TmcNUMS.WriteN3838Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fN3838, SizeOf(fN3838));
+end;
+
+procedure TmcNUMS.ReadN42Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fN42, SizeOf(fN42));
+end;
+
+procedure TmcNUMS.WriteN42Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fN42, SizeOf(fN42));
+end;
+
+procedure TmcNUMS.ReadN92Data(pStream: TStream);
+begin
+  pStream.ReadBuffer(fN92, SizeOf(fN92));
+end;
+
+procedure TmcNUMS.WriteN92Data(pStream: TStream);
+begin
+  pStream.WriteBuffer(fN92, SizeOf(fN92));
+end;
+{$ENDREGION 'DB-RAD 17'}
+
+{$REGION 'DB-RAD 19 hash=0edb41e98068fdc8'}
+procedure TmcNUMS.BinWrite(AWriter: TMicBinaryWriter);
+begin
+  AWriter.Write(fBIG);
+  AWriter.WriteBcd(fD380);
+  AWriter.Write(fDBL);
+  AWriter.WriteBcd(fDF16);
+  AWriter.WriteBcd(fDF34);
+  AWriter.Write(fFLAG);
+  AWriter.Write(fFLT);
+  AWriter.WriteBcd(fHUGE);
+  AWriter.Write(fID);
+  AWriter.Write(fINT32);
+  AWriter.WriteBcd(fN1818);
+  AWriter.WriteBcd(fN182);
+  AWriter.WriteBcd(fN3838);
+  AWriter.WriteBcd(fN42);
+  AWriter.WriteBcd(fN92);
+  AWriter.Write(fSMALL);
+end;
+
+procedure TmcNUMS.BinRead(AReader: TMicBinaryReader);
+begin
+  fBIG  := AReader.ReadInt64;
+  fD380 := AReader.ReadBcd;
+  fDBL  := AReader.ReadDouble;
+  fDF16 := AReader.ReadBcd;
+  fDF34 := AReader.ReadBcd;
+  fFLAG := AReader.ReadBoolean;
+  fFLT  := AReader.ReadDouble;
+  fHUGE := AReader.ReadBcd;
+  fID   := AReader.ReadInt32;
+  fINT32:= AReader.ReadInt32;
+  fN1818:= AReader.ReadBcd;
+  fN182 := AReader.ReadBcd;
+  fN3838:= AReader.ReadBcd;
+  fN42  := AReader.ReadBcd;
+  fN92  := AReader.ReadBcd;
+  fSMALL:= AReader.ReadInt32;
+end;
+{$ENDREGION 'DB-RAD 19'}
+
+constructor TmcNUMS.Create(Owner: TComponent);
+begin
+  inherited Create(Owner);
+{$REGION 'DB-RAD 14 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 14'}
+end;
+
+destructor TmcNUMS.Destroy;
+begin
+{$REGION 'DB-RAD 15 hash=e3b0c44298fc1c14'}
+{$ENDREGION 'DB-RAD 15'}
+  inherited Destroy;
+end;
+
+procedure TmcNUMS.Assign(pSource: TPersistent);
+begin
+  if pSource is not TmcNUMS then
+    inherited
+  else
+  begin
+{$REGION 'DB-RAD 4 hash=98f1e1aacd91129c'}
+      var LSource: TmcNUMS:= TmcNUMS(pSource);
+      Self.fBIG                      := LSource.BIG                      ;
+      Self.fD380                     := LSource.D380                     ;
+      Self.fDBL                      := LSource.DBL                      ;
+      Self.fDF16                     := LSource.DF16                     ;
+      Self.fDF34                     := LSource.DF34                     ;
+      Self.fFLAG                     := LSource.FLAG                     ;
+      Self.fFLT                      := LSource.FLT                      ;
+      Self.fHUGE                     := LSource.HUGE                     ;
+      Self.fID                       := LSource.ID                       ;
+      Self.fINT32                    := LSource.INT32                    ;
+      Self.fN1818                    := LSource.N1818                    ;
+      Self.fN182                     := LSource.N182                     ;
+      Self.fN3838                    := LSource.N3838                    ;
+      Self.fN42                      := LSource.N42                      ;
+      Self.fN92                      := LSource.N92                      ;
+      Self.fSMALL                    := LSource.SMALL                    ;
+{$ENDREGION 'DB-RAD 4'}
+    end;
+
+end;
+
+procedure TmcNUMS.Initialize;
+begin
+{$REGION 'DB-RAD 3 hash=7f55bb90506c453e'}
+    fBIG                      := 0;
+    fD380                     := NullBcd;
+    fDBL                      := 0;
+    fDF16                     := NullBcd;
+    fDF34                     := NullBcd;
+    fFLAG                     := False;
+    fFLT                      := 0;
+    fHUGE                     := NullBcd;
+    fID                       := 0;
+    fINT32                    := 0;
+    fN1818                    := NullBcd;
+    fN182                     := NullBcd;
+    fN3838                    := NullBcd;
+    fN42                      := NullBcd;
+    fN92                      := NullBcd;
+    fSMALL                    := 0;
+{$ENDREGION 'DB-RAD 3'}
+
+end;
+
+function TmcNUMS.__GetClassName: string;
+begin
+  result:= 'TmcNUMS';
+end;
+
+
+
+
+procedure TmcNUMS.Assign(const Value: ImcNUMS);
+begin
+{$REGION 'DB-RAD 5 hash=2ec99e167e929000'}
+    if not Assigned(Value) then
+      raise EConvertError.Create('TmcNUMS.Assign: the source row is nil');
+    fBIG                      := Value.BIG                      ;
+    fD380                     := Value.D380                     ;
+    fDBL                      := Value.DBL                      ;
+    fDF16                     := Value.DF16                     ;
+    fDF34                     := Value.DF34                     ;
+    fFLAG                     := Value.FLAG                     ;
+    fFLT                      := Value.FLT                      ;
+    fHUGE                     := Value.HUGE                     ;
+    fID                       := Value.ID                       ;
+    fINT32                    := Value.INT32                    ;
+    fN1818                    := Value.N1818                    ;
+    fN182                     := Value.N182                     ;
+    fN3838                    := Value.N3838                    ;
+    fN42                      := Value.N42                      ;
+    fN92                      := Value.N92                      ;
+    fSMALL                    := Value.SMALL                    ;
+{$ENDREGION 'DB-RAD 5'}
+
+end;
+
+end.
+=== uNUMS_SERVER.PAS
+unit uNUMS_SERVER;
+
+// NUMS SERVER-side data service: IDataService<ImcNUMS> through FireDAC on TMicServerDataService
+// (uMicServerDataService), which owns the connection, the transactions, the logging and the
+// Load / Save / NextID flow. This unit holds the per-table parts only.
+
+interface
+
+uses
+  uMicServerDataService,
+  iNUMS,
+  IuMicObject,
+  iLoggingServiceP;
+
+type
+  /// <summary>Server-side data service of table NUMS.</summary>
+  TDataService_NUMS_SERVER = class(TMicServerDataService<ImcNUMS>)
+  protected
+    procedure PrepareLoadSql; override;
+    procedure PrepareSaveSql; override;
+    procedure LoadKeys(const pObj: ImcNUMS); override;
+    procedure ReadRow(const pObj: ImcNUMS); override;
+    procedure SaveKeys(const pObj: ImcNUMS); override;
+    procedure WriteParams(const pObj: ImcNUMS); override;
+  public
+    /// <summary>The service on a connection holder.</summary>
+    /// <param name="pThreadStorage">Connection and transactions of the calling thread.</param>
+    /// <param name="ALog">The log.</param>
+    constructor Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+  end;
+
+implementation
+
+uses
+  System.Classes,
+  FireDAC.Stan.Param,
+  Data.FmtBcd;
+
+procedure TDataService_NUMS_SERVER.PrepareLoadSql;
+begin
+{$REGION 'DB-RAD 8A hash=508a172189b31865'}
+     FQryLoad.SQL.Add('SELECT ');
+     FQryLoad.SQL.Add('  BIG AS BIG,  D380 AS D380,  DBL AS DBL,  DF16 AS DF16,  DF34 AS DF34,  FLAG AS FLAG,  FLT AS FLT,  HUGE AS HUGE,  ID AS ID,  INT32 AS INT32,  N1818 AS N1818,  N182 AS N182,  N3838 AS N3838,  N42 AS N42,  N92 AS N92,  SMALL AS SMALL');
+     FQryLoad.SQL.Add('FROM NUMS');
+     FQryLoad.SQL.Add('  WHERE ( (ID = :ID)  )');
+      FQryLoad.Prepare;
+{$ENDREGION 'DB-RAD 8A'}
+end;
+
+procedure TDataService_NUMS_SERVER.PrepareSaveSql;
+begin
+{$REGION 'DB-RAD 9A hash=8d00e41b52d2a163'}
+    FQrySave.CommandText.Add('UPDATE OR INSERT INTO NUMS');
+    FQrySave.CommandText.Add('  (BIG, D380, DBL, DF16, DF34, FLAG, FLT, HUGE, ID, INT32, N1818, N182, N3838, N42, N92, SMALL)');
+    FQrySave.CommandText.Add('  VALUES (:BIG, :D380, :DBL, :DF16, :DF34, :FLAG, :FLT, :HUGE, :ID, :INT32, :N1818, :N182, :N3838, :N42, :N92, :SMALL)');
+      FQrySave.Prepare;
+{$ENDREGION 'DB-RAD 9A'}
+end;
+
+procedure TDataService_NUMS_SERVER.LoadKeys(const pObj: ImcNUMS);
+begin
+{$REGION 'DB-RAD 8K hash=2719ae2470dc3d24'}
+  CheckKeys(['ID'], [pObj.ID > 0], 'Load from');
+  FQryLoad.ParamByName('ID').AsInteger:= pObj.ID;
+{$ENDREGION 'DB-RAD 8K'}
+end;
+
+procedure TDataService_NUMS_SERVER.ReadRow(const pObj: ImcNUMS);
+begin
+{$REGION 'DB-RAD 8 hash=62c5ecb80343a33a'}
+      pObj.BIG:= FQryLoad.Fields[0].AsLargeInt ;
+      pObj.D380:= FQryLoad.Fields[1].AsBCD ;
+      pObj.DBL:= FQryLoad.Fields[2].AsFloat ;
+      pObj.DF16:= FQryLoad.Fields[3].AsBCD ;
+      pObj.DF34:= FQryLoad.Fields[4].AsBCD ;
+      pObj.FLAG:= FQryLoad.Fields[5].AsBoolean ;
+      pObj.FLT:= FQryLoad.Fields[6].AsSingle ;
+      pObj.HUGE:= FQryLoad.Fields[7].AsBCD ;
+      pObj.ID:= FQryLoad.Fields[8].AsInteger ;
+      pObj.INT32:= FQryLoad.Fields[9].AsInteger ;
+      pObj.N1818:= FQryLoad.Fields[10].AsBCD ;
+      pObj.N182:= FQryLoad.Fields[11].AsBCD ;
+      pObj.N3838:= FQryLoad.Fields[12].AsBCD ;
+      pObj.N42:= FQryLoad.Fields[13].AsBCD ;
+      pObj.N92:= FQryLoad.Fields[14].AsBCD ;
+      pObj.SMALL:= FQryLoad.Fields[15].AsInteger ;
+{$ENDREGION 'DB-RAD 8'}
+end;
+
+procedure TDataService_NUMS_SERVER.SaveKeys(const pObj: ImcNUMS);
+begin
+{$REGION 'DB-RAD 9K hash=422ba01a53c8371d'}
+  CheckKeys(['ID'], [pObj.ID > 0], 'Save to');
+{$ENDREGION 'DB-RAD 9K'}
+end;
+
+procedure TDataService_NUMS_SERVER.WriteParams(const pObj: ImcNUMS);
+begin
+{$REGION 'DB-RAD 9 hash=d45426dd398fe375'}
+      FQrySave.Params[0].Value:= pObj.BIG ;
+      FQrySave.Params[1].AsFMTBCD:= pObj.D380 ;
+      FQrySave.Params[2].Value:= pObj.DBL ;
+      FQrySave.Params[3].AsFMTBCD:= pObj.DF16 ;
+      FQrySave.Params[4].AsFMTBCD:= pObj.DF34 ;
+      FQrySave.Params[5].Value:= pObj.FLAG ;
+      FQrySave.Params[6].Value:= pObj.FLT ;
+      FQrySave.Params[7].AsFMTBCD:= pObj.HUGE ;
+      FQrySave.Params[8].Value:= pObj.ID ;
+      FQrySave.Params[9].Value:= pObj.INT32 ;
+      FQrySave.Params[10].AsFMTBCD:= pObj.N1818 ;
+      FQrySave.Params[11].AsFMTBCD:= pObj.N182 ;
+      FQrySave.Params[12].AsFMTBCD:= pObj.N3838 ;
+      FQrySave.Params[13].Value:= VarFMTBcdCreate(pObj.N42) ;
+      FQrySave.Params[14].Value:= VarFMTBcdCreate(pObj.N92) ;
+      if SmallInt(pObj.SMALL) <> pObj.SMALL then System.Error(reRangeError);
+      FQrySave.Params[15].Value:= pObj.SMALL ;
+{$ENDREGION 'DB-RAD 9'}
+end;
+
+constructor TDataService_NUMS_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);
+begin
+  inherited Create(pThreadStorage, ALog, 'NUMS', 'NUMS', '');
+end;
+
+end.

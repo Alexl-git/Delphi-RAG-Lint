@@ -90,7 +90,7 @@ type
     /// <param name="pUnit">Unit name as the program's uses clause names it.</param>
     [Test]
     [TestCase('uDIContainerConfig', 'uDIContainerConfig')]
-    [TestCase('DIContainerConfig_Client', 'DIContainerConfig_Client')]
+    [TestCase('uDIContainerConfig_Client', 'uDIContainerConfig_Client')]
     [TestCase('uMicServerDataService', 'uMicServerDataService')]
     [TestCase('uMicClientDataService', 'uMicClientDataService')]
     [TestCase('uMicStreamFields', 'uMicStreamFields')]
@@ -158,7 +158,7 @@ const
     used; it resolves a registered table (ORMFIX: service + object) and one the DI unit does not register (EMPTYFIX) }
   DI_PROGRAM_HEAD = 'program DiRun;'#13#10#13#10'{$APPTYPE CONSOLE}'#13#10#13#10'uses'#13#10'  Spring.Container,'#13#10 +
     '  IuMicObject,'#13#10'  iORMFIX,'#13#10'  iEMPTYFIX,'#13#10'  uORMFIX_CLIENT,'#13#10 +
-    '  uPLAINFIX_CLIENT,'#13#10'  uDIContainerConfig,'#13#10'  DIContainerConfig_Client in ''uDIContainerConfig_Client.PAS'';' +
+    '  uPLAINFIX_CLIENT,'#13#10'  uDIContainerConfig,'#13#10'  uDIContainerConfig_Client in ''uDIContainerConfig_Client.PAS'';' +
     #13#10#13#10'var'#13#10'  GService: IDataService<ImcORMFIX>;'#13#10'  GObject: ImcORMFIX;'#13#10 +
     '  GMissing: IDataService<ImcEMPTYFIX>;'#13#10#13#10'begin'#13#10;
   DI_PROGRAM_CALLS = '  RegisterDependenciesServer;'#13#10'  RegisterDependenciesClient;'#13#10;

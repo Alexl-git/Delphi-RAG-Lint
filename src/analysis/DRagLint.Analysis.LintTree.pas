@@ -1481,7 +1481,7 @@ begin
           it is harmless but must not be invisible -- an empty except here is the
           shape this repo's own empty-except rule exists to flag. }
         try
-          if TFile.Exists(ProbePath) then TFile.Delete(ProbePath); // dl:ok stat-gated-destructive@bbc8 -- ProbePath is a file THIS function just wrote into its own temp shadow dir; nothing else can win the race, and the except below reports it if the delete fails anyway
+          if TFile.Exists(ProbePath) then TFile.Delete(ProbePath); // ProbePath is a file THIS function just wrote into its own temp shadow dir; nothing else can win the race, and the except below reports it if the delete fails anyway
         except
           on E: Exception do
             AShadowUsed:= AShadowUsed + ' (probe not removed: ' + E.Message + ')';

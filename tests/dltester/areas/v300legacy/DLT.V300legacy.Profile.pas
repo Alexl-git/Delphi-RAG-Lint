@@ -23,9 +23,9 @@ type
     [Setup] procedure Setup;
     /// <summary>Deletes the scratch folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>--profile legacy drops the style findings and keeps the with statements; without it both are reported.</summary>
+    /// <summary>--profile legacy drops the style findings and keeps the with statements; --profile style reports both.</summary>
     [Test] procedure ProfileDropsStyleOnly;
-    /// <summary>Every rule of the profile exists and is on by default: the list has no dead entry.</summary>
+    /// <summary>Every rule of the profile exists and is on by default or in the profile style: the list has no dead entry.</summary>
     [Test] procedure ProfileNamesDefaultRules;
     /// <summary>The wiki page decides about every default rule of naming, structure, refactoring and modernize, and says the same as the profile.</summary>
     [Test] procedure WikiDecidesEveryRule;
@@ -94,7 +94,7 @@ end;
 
 procedure TDLTV300LegacyProfileTest.ProfileDropsStyleOnly;
 begin
-  CheckText(Lint([]), True);
+  CheckText(Lint(['--profile', 'style']), True);
   CheckText(Lint(['--profile', 'legacy']), False);
 end;
 
@@ -113,8 +113,15 @@ begin
   end;
 end;
 
-function LegacyRules: TArray<string>;
+{ The rules of style that profile style switches on; they are off by default since 2.11. }
+function StyleRules: TArray<string>;
 begin
+  var Cfg: TLintConfig:= TLintConfig.Load('', '');
+  Assert.IsTrue(Cfg.ApplyHouseProfile(TDLPaths.Repo(RULES_DIR + '\' + HOUSE_PROFILES_FILE), 'style'));
+  Result:= Cfg.EnabledIds;
+end;
+
+function LegacyRules: TArray<string>;begin
   var Cfg: TLintConfig:= TLintConfig.Load('', '');
   Assert.IsTrue(Cfg.ApplyHouseProfile(TDLPaths.Repo(RULES_DIR + '\' + HOUSE_PROFILES_FILE), 'legacy'));
   Result:= Cfg.ExplicitlyDisabledIds;
@@ -125,7 +132,8 @@ begin
   var Rules: TDictionary<string, string>:= DefaultRules(FWork);
   try
     Assert.IsTrue(Length(LegacyRules) > 30);
-    for var Id: string in LegacyRules do Assert.IsTrue(Rules.ContainsKey(Id), Id + ' is no default-on rule');
+    for var Id: string in LegacyRules do
+      Assert.IsTrue(Rules.ContainsKey(Id) or MatchStr(Id, StyleRules), Id + ' is neither on by default nor in the profile style');
   finally
     Rules.Free;
   end;
@@ -161,7 +169,7 @@ end;
 
 procedure TDLTV300LegacyProfileTest.KeyIsTheLastChoice;
 begin
-  FWork.Put(CONFIG, '{"profile":"legacy","profiles":{"mine":{"disabled":["empty-except"]}}}');
+  FWork.Put(CONFIG, '{"profile":"legacy","profiles":{"mine":{"disabled":["empty-except"],"enabled":["trailing-whitespace","reserved-word-casing"]}}}');
   CheckText(Lint(['--profile', 'mine']), True);
   FWork.Put('_D-RAG\drag-lint-project.json', '{"lint":{"profile":"mine"}}');
   CheckText(Lint([]), True);

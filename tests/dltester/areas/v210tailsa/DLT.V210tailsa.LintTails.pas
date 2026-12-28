@@ -386,10 +386,10 @@ end;
 
 procedure TDLV210TailsATest.BeginEndPairDoesNotFlip;
 begin
-  var LBoth: string:= LintFixture('TailBe2', FixtureBe2, ['--enable', 'missing-begin-end']);
+  var LBoth: string:= LintFixture('TailBe2', FixtureBe2, ['--enable', 'missing-begin-end,redundant-begin-end']);
   Assert.IsFalse(Has(LBoth, 'TailBe2', BE_BODY, 'redundant-begin-end'), 'missing-begin-end on: redundant-begin-end silent: ' + LBoth);
-  var LDefault: string:= LintFixture('TailBe2', FixtureBe2, []);
-  Assert.IsTrue(Has(LDefault, 'TailBe2', BE_BODY, 'redundant-begin-end'), 'positive control, default rules: ' + LDefault);
+  var LAlone: string:= LintFixture('TailBe2', FixtureBe2, ['--enable', 'redundant-begin-end']);
+  Assert.IsTrue(Has(LAlone, 'TailBe2', BE_BODY, 'redundant-begin-end'), 'positive control, without missing-begin-end: ' + LAlone);
   var LBare: string:= LintFixture('TailBe', FixtureBe, ['--enable', 'missing-begin-end']);
   Assert.IsTrue(Has(LBare, 'TailBe', BE_BODY, 'missing-begin-end'), 'positive control, bare body: ' + LBare);
 end;
