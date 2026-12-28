@@ -52,7 +52,6 @@ implementation
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Math
   , DragLint.Plugin.SymbolRow
   , Vcl.Forms
@@ -60,7 +59,6 @@ uses
   , Vcl.StdCtrls
   , Vcl.ExtCtrls
   , Winapi.Windows
-  , ToolsAPI
   , DragLint.Plugin.HoverForm
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.Settings

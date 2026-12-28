@@ -319,7 +319,7 @@ function FindChild(pParent: TMenuItem; const pCaption: string): TMenuItem;
 begin
   Result:= nil;
   for var i:= 0 to pParent.Count - 1 do
-    if SameText(StripHotkey(pParent.Items[i].Caption), StripHotkey(pCaption)) then Exit(pParent.Items[i]);
+    if SameText(StripHotkey(pParent[i].Caption), StripHotkey(pCaption)) then Exit(pParent[i]);
 end;
 
 { Walks / creates the submenu chain; every submenu created is added to pCreated. }
@@ -347,7 +347,7 @@ function HasVisibleChild(pItem: TMenuItem): Boolean;
 begin
   Result:= False;
   for var i:= 0 to pItem.Count - 1 do
-    if pItem.Items[i].Visible then Exit(True);
+    if pItem[i].Visible then Exit(True);
 end;
 
 procedure BuildCmd152Menu(pRoot: TMenuItem; const pTable: TArray<TCmd152Command>;
@@ -380,7 +380,7 @@ procedure DumpLevel(pItem: TMenuItem; pVisibleOnly: Boolean; const pIndent: stri
 begin
   for var i:= 0 to pItem.Count - 1 do
   begin
-    var Child: TMenuItem:= pItem.Items[i];
+    var Child: TMenuItem:= pItem[i];
     if pVisibleOnly and not Child.Visible then Continue;
     pOut.Append(pIndent).Append(Child.Caption);
     if not Child.Visible then pOut.Append(HIDDEN_SUFFIX);

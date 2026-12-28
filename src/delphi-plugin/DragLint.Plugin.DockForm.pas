@@ -146,7 +146,6 @@ uses
   , System.Generics.Collections
   , Winapi.Windows
   , Winapi.Messages
-  , Winapi.ShellAPI
   , Vcl.Controls
   , Vcl.Forms
   , Vcl.StdCtrls
@@ -168,7 +167,6 @@ uses
     DragLint.Plugin.UsagesForm
   , DragLint.Plugin.SearchForm
   , DragLint.Plugin.GraphWindow
-  , DragLint.Plugin.DbResolver
   , DragLint.Plugin.EditViewNotifier
   , { v0.47: ForceGutterRepaint }
     DragLint.Plugin.Settings
@@ -207,7 +205,6 @@ type
   TDragLintDockFrame = class(TCustomFrame)
     private
       FPages         : TPageControl;
-      FStatusBar     : TDragLintStatusBar; { v0.65.1: R2 job-queue status strip (alBottom) }
       FHelpLine      : TDLHelpLine       ; { 2026-10-23: help line (alTop), spec ide-help-line 3.4 }
       FStructure     : TForm       ; { embedded TDragLintStructureForm }
       FTabStruct          : TTabSheet   ;
@@ -233,7 +230,6 @@ type
       FGraphNodeItem : TMenuItem   ; { 1.69 SHOW-GRAPH: "Show <routine> as Graph", re-captioned on popup }
       FInited        : Boolean     ;
       FInitTimer     : TTimer      ; { v0.42: defers the embed off the ctor }
-      FWatchTimer    : TTimer      ; { v0.46: auto-refresh Structure on code-tab switch }
       FLastStructFile: string      ;
       FLastDiagCount : Integer     ; { v0.46: refresh Diagnostics node when cache changes }
       FLastDiagSig   : Cardinal    ; { 2026-10-13: content signature -- a same-count change refreshes too }
@@ -347,13 +343,16 @@ begin
 end;
 
 constructor TDragLintDockFrame.Create(AOwner: TComponent);
+var
+  WatchTimer: TTimer;
+  StatusBar: TDragLintStatusBar;
 begin
   inherited;
 
   { v0.65.1: R2 job-queue status strip along the bottom, visible across all tabs.
     Created before the page control so the alClient pages fill the area above it. }
-  FStatusBar:= TDragLintStatusBar.Create(Self);
-  FStatusBar.Parent:= Self;
+  StatusBar:= TDragLintStatusBar.Create(Self);
+  StatusBar.Parent:= Self;
 
   { 2026-10-23: the help line along the top (alTop), created before the page
     control for the same reason as the strip: alClient fills what is left. }
@@ -401,10 +400,10 @@ begin
 
   { v0.46: auto-refresh the Structure tab when the active code unit changes
     (switching editor tabs), not only when the Structure tab is re-selected. }
-  FWatchTimer:= TTimer.Create(Self);
-  FWatchTimer.Interval:= 400;
-  FWatchTimer.OnTimer := HandleWatchTimer;
-  FWatchTimer.Enabled := True;
+  WatchTimer:= TTimer.Create(Self);
+  WatchTimer.Interval:= 400;
+  WatchTimer.OnTimer := HandleWatchTimer;
+  WatchTimer.Enabled := True;
 end; // constructor
 
 destructor TDragLintDockFrame.Destroy;
@@ -463,14 +462,16 @@ procedure TDragLintDockFrame.PopulateButterfly(const AQName, ACallersJson, ACall
     if AArr = nil then Exit;
     for i:= 0 to AArr.Count - 1 do
     begin
-      if not (AArr.Items[i] is TJSONObject) then Continue;
-      Obj:= AArr.Items[i] as TJSONObject;
+      if (AArr[i] is not TJSONObject) then Continue;
+      Obj:= AArr[i] as TJSONObject;
       QN := Obj.GetValue<string>('qname', '');
       F  := Obj.GetValue<string>('file', '');
       Ln := Obj.GetValue<Integer>('line', 0);
-      Cyc:= False; Obj.TryGetValue<Boolean>('cycle', Cyc);
+      Cyc:= False;
+      Obj.TryGetValue<Boolean>('cycle', Cyc);
       if Cyc then QN:= QN + ' (cycle)';
-      Nav := TNav.Create(F, Ln); FNavList.Add(Nav);
+      Nav := TNav.Create(F, Ln);
+      FNavList.Add(Nav);
       Nav.FQName:= Obj.GetValue<string>('qname', '');
       Node:= FButterflyTree.Items.AddChildObject(AParent, QN, Nav);
       if (not Cyc) and Obj.TryGetValue<TJSONArray>('callers', Kids) then
@@ -494,7 +495,8 @@ begin
     try CallersV:= TJSONObject.ParseJSONValue(ACallersJson); except CallersV:= nil; end;
     try CalleesV:= TJSONObject.ParseJSONValue(ACalleesJson); except CalleesV:= nil; end;
     try
-      CallersRoot:= nil; CalleesRoot:= nil;
+      CallersRoot:= nil;
+      CalleesRoot:= nil;
       if CallersV is TJSONObject then TJSONObject(CallersV).TryGetValue<TJSONObject>('root', CallersRoot);
       if CalleesV is TJSONObject then TJSONObject(CalleesV).TryGetValue<TJSONObject>('root', CalleesRoot);
 
@@ -633,7 +635,7 @@ var
 begin
   N:= FButterflyTree.Selected;
   if N = nil then Exit;
-  if not (TObject(N.Data) is TNav) then Exit;
+  if (TObject(N.Data) is not TNav) then Exit;
   Nav:= TNav(N.Data);
   if (Nav.FFile <> '') and (Nav.FLine > 0) and Assigned(GButterflyNav) then
     GButterflyNav(Nav.FFile, Nav.FLine);

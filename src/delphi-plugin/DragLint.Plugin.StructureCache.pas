@@ -372,8 +372,8 @@ begin
         Arr:= TJSONArray(Root);
         for i:= 0 to Arr.Count - 1 do
         begin
-          if not (Arr.Items[i] is TJSONObject) then Continue;
-          Obj:= TJSONObject(Arr.Items[i]);
+          if (Arr[i] is not TJSONObject) then Continue;
+          Obj:= TJSONObject(Arr[i]);
           S:= Default(TSymbolInfo);
           S.KindStr:= Obj.GetValue<string>('kind', '');
           S.Kind:= ParseKind(S.KindStr);

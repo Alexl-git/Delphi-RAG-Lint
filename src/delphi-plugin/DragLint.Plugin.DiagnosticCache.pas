@@ -287,7 +287,10 @@ var
   D                : TDragLintDiagnostic;
   nE, nW, nH, nI   : Integer            ;
 begin
-  nE:= 0; nW:= 0; nH:= 0; nI:= 0;
+  nE:= 0;
+  nW:= 0;
+  nH:= 0;
+  nI:= 0;
   for D in ADiags do
     case D.Severity of
       dlsError  : Inc(nE);
@@ -346,15 +349,15 @@ var
   List    : TList<TDragLintDiagnostic> ;
   Prev    : TArray<TDragLintDiagnostic>;
 begin
-  if not (AParams is TJSONObject) then Exit;
+  if (AParams is not TJSONObject) then Exit;
   if not (AParams as TJSONObject).TryGetValue<TJSONArray>('diagnostics', DiagsArr) then Exit;
 
   List:= TList<TDragLintDiagnostic>.Create;
   try
     for i:= 0 to DiagsArr.Count - 1 do
     begin
-      if not (DiagsArr.Items[i] is TJSONObject) then Continue;
-      Obj:= DiagsArr.Items[i] as TJSONObject;
+      if (DiagsArr[i] is not TJSONObject) then Continue;
+      Obj:= DiagsArr[i] as TJSONObject;
 
       D.Line    := 0;
       D.StartCol:= 0;

@@ -428,7 +428,7 @@ begin
     { Tier 1 has just refreshed the index; tell the fan-out, which uses a save
       as its forcing trigger for tier 3 and as the reset for its back-off. }
     if Assigned(GAfterSaveFanOutHook) then
-    try GAfterSaveFanOutHook(SavedFile); except on E: Exception do begin end; end;
+    try GAfterSaveFanOutHook(SavedFile); except on E: Exception do DLT('save', 'fan-out: ' + E.ClassName + ': ' + E.Message); end;
   except
     { Silent -- never propagate into the IDE save path. }
   end; // try
@@ -592,7 +592,7 @@ GRegLock:= TObject.Create;
 finalization
 UnregisterAllSaveNotifiers;
 if GRegistrations   <> nil then FreeAndNil(GRegistrations  );
-if GRegLock         <> nil then FreeAndNil(GRegLock        );
+FreeAndNil(GRegLock        );
 if GLastReindexTick <> nil then FreeAndNil(GLastReindexTick);
 
 end.

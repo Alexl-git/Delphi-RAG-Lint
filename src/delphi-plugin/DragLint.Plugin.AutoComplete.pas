@@ -111,7 +111,9 @@ begin
     if Reader = nil then Exit;
 
     { Walk to the caret line's start (buffer is character-addressed). }
-    LineStartPos:= 0; CurRow:= 1; Pos:= 0;
+    LineStartPos:= 0;
+    CurRow:= 1;
+    Pos:= 0;
     while CurRow < CaretRow do
     begin
       Read:= Reader.GetText(Pos, Buf, SizeOf(Buf));
@@ -133,7 +135,7 @@ begin
     Read:= Reader.GetText(LineStartPos, Buf, SizeOf(Buf));
     if Read <= 0 then Exit;
     EolIdx:= 0;
-    while (EolIdx < Read) and not (Buf[EolIdx] in [#10, #13]) do Inc(EolIdx);
+    while (EolIdx < Read) and (Buf[EolIdx] not in [#10, #13]) do Inc(EolIdx);
     SetString(LineText, PAnsiChar(@Buf[0]), EolIdx);
 
     { char immediately before the caret = LineText[CaretCol - 1] (1-based) }

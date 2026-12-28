@@ -4,7 +4,6 @@ interface
 
 uses
   System.SysUtils
-  , System.Classes
   , ToolsAPI
   , DragLint.Plugin   .Settings
   , DragLint.Plugin   .DbResolver
@@ -53,7 +52,7 @@ type
       /// <seealso cref="DragLint.Plugin.ProjectNotifier.TDragLintProjectNotifier.BeforeSave"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      class function ResolveExePath(const ACfgExePath: string): string; static;
+      class function ResolveExePath: string; static;
     public
       { IOTANotifier }
       procedure AfterSave;
@@ -173,11 +172,9 @@ begin
   end;
 end; // procedure
 
-class function TDragLintProjectNotifier.ResolveExePath( const ACfgExePath: string): string;
+class function TDragLintProjectNotifier.ResolveExePath: string;
 begin
-  { v0.86: ACfgExePath is ignored in favor of the shared resolver -- its value
-    came from the same Settings the shared unit already reads, and centralizing
-    keeps ONE Win64-default policy for every spawn site. }
+  { v0.86: the shared resolver reads the settings; one Win64-default policy for every spawn site. }
   Result:= EngineExeOrEmpty;
 end;
 
@@ -276,7 +273,7 @@ begin
   { LOCK28: a manifest that could not be read does not say which index is the project's own: nothing is written, the Messages window says why }
   if (DbPath = '') and (Unread = '') then DbPath:= ResolveDbPath(Cfg.DbPathTemplate, ProjDir, ProjName);
 
-  ExePath:= if DbPath = '' then '' else ResolveExePath(Cfg.ExePath);
+  ExePath:= if DbPath = '' then '' else ResolveExePath;
   if ExePath = '' then Exit; { no usable engine: ENGINE_NOT_FOUND_MSG; nothing to spawn }
 
   { Post "indexing..." message to IDE Messages pane from main thread }

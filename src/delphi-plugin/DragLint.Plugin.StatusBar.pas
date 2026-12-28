@@ -11,7 +11,6 @@ interface
 uses
   System.Classes
   , System.SysUtils
-  , System.StrUtils
   , Vcl.Controls
   , Vcl.ExtCtrls
   , Vcl.StdCtrls
@@ -41,7 +40,6 @@ type
       under the one-line strip. Hidden, and the strip one row high, while no
       job waits -- the strip then looks exactly as before. }
     FLinesLbl: TLabel      ;
-    FTimer   : TTimer      ;
     FLast    : TQueueState ;
     FHasLast : Boolean     ;
     { Engine-hold announcement. FHoldText is what WE last wrote, so the clear
@@ -279,6 +277,8 @@ begin
 end;
 
 constructor TDragLintStatusBar.Create(AOwner: TComponent);
+var
+  Timer: TTimer;
 begin
   inherited Create(AOwner);
   if GBars = nil then GBars:= TList<TDragLintStatusBar>.Create;
@@ -340,10 +340,10 @@ begin
     property) in the ctor forces handle creation while the panel still has no
     parent -> "control has no parent window". Layout happens in Resize, which the
     VCL calls after the dock frame parents + aligns us. }
-  FTimer:= TTimer.Create(Self);
-  FTimer.Interval:= 200;
-  FTimer.OnTimer := HandleTimer;
-  FTimer.Enabled := True;
+  Timer:= TTimer.Create(Self);
+  Timer.Interval:= 200;
+  Timer.OnTimer := HandleTimer;
+  Timer.Enabled := True;
 end;
 
 destructor TDragLintStatusBar.Destroy;

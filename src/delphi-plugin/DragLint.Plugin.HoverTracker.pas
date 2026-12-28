@@ -499,14 +499,12 @@ begin
     var WasFirst : Boolean:= FInflightAnnounced;
     FInflightAnnounced:= False;
     FInflightSecond   := False;
-    case AStatus of
-      hvsUnsupported:
-        begin
-          { An engine without the bundle: ask the plain hover now, still async. }
-          FInflightId:= RequestHoverTextAsync(FInflightUri, FInflightRow, FInflightCol, OnHoverTextAnswer);
-          if FInflightId = 0 then FInflightClient:= nil;
-          Exit;
-        end;
+    if AStatus = hvsUnsupported then
+    begin
+      { An engine without the bundle: ask the plain hover now, still async. }
+      FInflightId:= RequestHoverTextAsync(FInflightUri, FInflightRow, FInflightCol, OnHoverTextAnswer);
+      if FInflightId = 0 then FInflightClient:= nil;
+      Exit;
     end;
     { v152 ASYNC (ruling B9c): the FAST first step of a deferred hover. Show it
       at once -- the 'computing...' line stands where the facts, Raises: and
@@ -682,14 +680,13 @@ begin
   SetDragLintNote('');   { the popup below IS the answer }
   if GotModel then
   begin
-    SetLength(Model.Diagnostics, 0);
+    SetLength(Model.Diagnostics, Length(ADiags));
     for var MDI:= 0 to High(ADiags) do
     begin
       var MMsg: string:= ADiags[MDI].Message;
       if ADiags[MDI].Code <> '' then MMsg:= '[' + ADiags[MDI].Code + '] ' + MMsg;
       if System.Pos('add unit ', LowerCase(ADiags[MDI].Message)) > 0 then MMsg:= MMsg + '   <-- click to add';
-      SetLength(Model.Diagnostics, Length(Model.Diagnostics) + 1);
-      Model.Diagnostics[High(Model.Diagnostics)]:= MMsg;
+      Model.Diagnostics[MDI]:= MMsg;
     end;
     { v0.42: dwell popups dismiss against the original mouse point. }
     ShowDragLintHover(Model, ACallers, APos.X, APos.Y + MulDiv(POPUP_BELOW_PX, PPIAt(APos), Screen.DefaultPixelsPerInch), True, APos.X, APos.Y);
@@ -809,7 +806,7 @@ begin
       on E: Exception do
         { Isolated from the tooltip path deliberately: a fault in the panel
           link must not take the tooltip down with it, and vice versa. }
-        ;
+        DLT('hover', 'caret selection: ' + E.ClassName + ': ' + E.Message);
     end;
 
     { WATCHDOG (2026-10-29): an engine silent for 60 s with requests pending is

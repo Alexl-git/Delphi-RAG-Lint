@@ -160,7 +160,7 @@ begin
   Result := nil;
   if pArray <> nil then
     for VI := 0 to pArray.Count - 1 do
-      Result := Result + [pArray.Items[VI].Value];
+      Result := Result + [pArray[VI].Value];
 end;
 
 function ComposeGpdHunks(const pBefore: TArray<string>; const pHunks: TArray<TGpdHunk>): TArray<string>;
@@ -240,7 +240,7 @@ begin
     if VChanges <> nil then
       for VI := 0 to VChanges.Count - 1 do
       begin
-        VItem := VChanges.Items[VI] as TJSONObject;
+        VItem := VChanges[VI] as TJSONObject;
         VRow := Default(TGpdRow);
         VRow.Id := IntOf(VItem, 'id');
         VRow.Op := StrOf(VItem, 'op');
@@ -251,7 +251,7 @@ begin
         VRow.Repository := StrOf(VItem, 'new');
         VRow.Blocked := StrOf(VItem, 'blocked');
         if (VNotes <> nil) and (VI < VNotes.Count) then
-          VRow.Note := VNotes.Items[VI].Value;
+          VRow.Note := VNotes[VI].Value;
         FRows := FRows + [VRow];
         FTicked := FTicked + [(VRow.Blocked = '') and (VItem.GetValue('checked') is TJSONBool)
           and TJSONBool(VItem.GetValue('checked')).AsBoolean];
@@ -259,7 +259,7 @@ begin
     if VProps <> nil then
       for VI := 0 to VProps.Count - 1 do
       begin
-        VItem := VProps.Items[VI] as TJSONObject;
+        VItem := VProps[VI] as TJSONObject;
         VAt := IndexOf(IntOf(VItem, 'id'));
         if VAt < 0 then
           Continue;
@@ -279,7 +279,7 @@ begin
         VRow.Requires := nil;
         if VIds <> nil then
           for VJ := 0 to VIds.Count - 1 do
-            VRow.Requires := VRow.Requires + [VIds.Items[VJ].AsType<Integer>];
+            VRow.Requires := VRow.Requires + [VIds[VJ].AsType<Integer>];
         FRows[VAt] := VRow;
         FTicked[VAt] := False;
       end;
@@ -287,7 +287,7 @@ begin
     if VTexts <> nil then
       for VI := 0 to VTexts.Count - 1 do
       begin
-        VItem := VTexts.Items[VI] as TJSONObject;
+        VItem := VTexts[VI] as TJSONObject;
         VText := Default(TGpdText);
         VText.ObjectName := StrOf(VItem, 'object');
         VText.ObjClass := StrOf(VItem, 'class');
@@ -296,7 +296,7 @@ begin
         if VHunks <> nil then
           for VJ := 0 to VHunks.Count - 1 do
           begin
-            VHunkItem := VHunks.Items[VJ] as TJSONObject;
+            VHunkItem := VHunks[VJ] as TJSONObject;
             VHunk.Id := IntOf(VHunkItem, 'id');
             VHunk.From := IntOf(VHunkItem, 'from');
             VHunk.LineTo := IntOf(VHunkItem, 'to');

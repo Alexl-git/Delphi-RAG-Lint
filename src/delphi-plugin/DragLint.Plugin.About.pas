@@ -260,7 +260,7 @@ begin
             if Slice <> '' then
               try JVal:= TJSONObject.ParseJSONValue(Slice); except JVal:= nil; end;
             try
-              if (JVal = nil) or not (JVal is TJSONObject) then
+              if (JVal = nil) or (JVal is not TJSONObject) then
               begin
                 var Snippet: string:= Copy(Output, 1, 120);
                 Block:= FormatErrorBlock(ResolvedExe, 'unparseable response: ' + Snippet);

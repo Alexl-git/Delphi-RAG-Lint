@@ -341,7 +341,7 @@ begin
   SetLength(Result, 0);
   if (AObj = nil) or not AObj.TryGetValue<TJSONArray>(AName, Arr) then Exit;
   SetLength(Result, Arr.Count);
-  for I:= 0 to Arr.Count - 1 do Result[I]:= Arr.Items[I].Value;
+  for I:= 0 to Arr.Count - 1 do Result[I]:= Arr[I].Value;
 end;
 
 { msbuild appends " [<the .dproj>]" to every dcc line; the status line has room
@@ -380,9 +380,9 @@ var
 begin
   if not AObj.TryGetValue<TJSONArray>('refusals', Arr) then Exit;
   for I:= 0 to Arr.Count - 1 do
-    if Arr.Items[I] is TJSONObject then
+    if Arr[I] is TJSONObject then
       AOutcome.Refusals:= AOutcome.Refusals
-        + [RefusalText(TJSONObject(Arr.Items[I]), AOutcome.BaselineErr)];
+        + [RefusalText(TJSONObject(Arr[I]), AOutcome.BaselineErr)];
 end;
 
 { ---- SCC rows --------------------------------------------------------------- }
@@ -402,12 +402,12 @@ begin
   V:= ParseFrom(AText, '[{');
   if V = nil then V:= ParseFrom(AText, '[]');
   try
-    if not (V is TJSONArray) then Exit;
+    if (V is not TJSONArray) then Exit;
     Arr:= TJSONArray(V);
     for I:= 0 to Arr.Count - 1 do
     begin
-      if not (Arr.Items[I] is TJSONObject) then Continue;
-      It := TJSONObject(Arr.Items[I]);
+      if (Arr[I] is not TJSONObject) then Continue;
+      It := TJSONObject(Arr[I]);
       Row:= Default(TCycleRow);
       { POSITION, not a field: the engine numbers --cycle by list order (its own
         `fix.dry_run` line says so), and the document carries no `n` here. }
@@ -450,8 +450,8 @@ begin
   AOutcome.Verified:= Arr.Count > 0;
   for I:= 0 to Arr.Count - 1 do
   begin
-    if not (Arr.Items[I] is TJSONObject) then Continue;
-    Cy:= TJSONObject(Arr.Items[I]);
+    if (Arr[I] is not TJSONObject) then Continue;
+    Cy:= TJSONObject(Arr[I]);
     if Cy.GetValue<string>('verdict', '') <> '' then
       Verdicts:= Verdicts + [Cy.GetValue<string>('verdict', '')];
     AddRefusals(Cy, AOutcome);
@@ -474,7 +474,7 @@ begin
   Result:= Default(TCycleFixOutcome);
   V:= ParseFrom(AText, '{');
   try
-    if not (V is TJSONObject) then Exit;
+    if (V is not TJSONObject) then Exit;
     Doc:= TJSONObject(V);
     { Another verb's document is not an outcome of this one -- reading its
       `applied` as ours is how a tab reports a write that never happened. }

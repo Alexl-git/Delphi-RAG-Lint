@@ -41,14 +41,12 @@ uses
   System.SysUtils
   , System.Classes
   , Vcl.Menus
-  , Vcl.Dialogs
   , Winapi.Windows
   , ToolsAPI
   , DragLint.Plugin.Settings
   , DragLint.Plugin.Editor
   , DragLint.Plugin.EditViewNotifier
   , DragLint.Plugin.RefactorForm
-  , DragLint.Plugin.Telemetry
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload

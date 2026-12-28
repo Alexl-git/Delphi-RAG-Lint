@@ -441,13 +441,13 @@ type
       /// <param name="pMetric">SM_CXVSCROLL or SM_CYHSCROLL.</param>
       /// <returns>Pixels.</returns>
       function BarSize(pMetric: Integer): Integer;
-      /// <summary>True when the pointer is on the popup or near it.</summary>
-      /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
-      /// <returns>The answer now.</returns>
       { The IDE's Help Insight window; empty while none shows. }
       function HelpInsightBounds: TRect;
       { Moves the pop-up off Help Insight. Where no side has room, Help Insight lies on top. False = the pop-up may take the top. }
       function MakeRoomForHelpInsight: Boolean;
+      /// <summary>True when the pointer is on the popup or near it.</summary>
+      /// <param name="pMargin">How near, in pixels at 96 dpi.</param>
+      /// <returns>The answer now.</returns>
       function IsPointerNear(pMargin: Integer): Boolean;
       /// <summary>Widest of ALines rendered in the body font, in pixels.</summary>
       /// <param name="ALines">Logical (unwrapped) lines the body will show.</param>
@@ -1272,10 +1272,18 @@ begin
   begin
     P:= 0;
     for I:= Length(Result) downto 1 do
-      if Result[I] = '.' then begin P:= I; Break; end;
+      if Result[I] = '.' then
+      begin
+        P:= I;
+        Break;
+      end;
     P2:= 0;
     for I:= P - 1 downto 1 do
-      if Result[I] = '.' then begin P2:= I; Break; end;
+      if Result[I] = '.' then
+      begin
+        P2:= I;
+        Break;
+      end;
     if (P2 > 0) and (P2 + 1 <= Length(Result)) and CharInSet(Result[P2 + 1], ['T','I','E']) then Result:= Copy(Result, 1, P2 - 1)
     else Result:= Copy(Result, 1, P - 1);
   end
@@ -1459,7 +1467,7 @@ var
   DashAt: Integer;
 begin
   Result:= False;
-  if Pos('add unit ', LowerCase(ALineText)) > 0 then Exit(True);
+  if LowerCase(ALineText).Contains('add unit ') then Exit(True);
   { FB3: a structured popup's "Result := <expr>" return line is clickable (jumps
     to that value's source line) -> show the hand cursor over it. }
   if FStructured and (ReturnLineForBodyLine(ALineText) > 0) then Exit(True);
@@ -1489,7 +1497,11 @@ begin
   Pt.X:= X;
   Pt.Y:= Y;
   CharIdx:= SendMessage(FBody.Handle, EM_CHARFROMPOS, 0, LPARAM(@Pt));
-  if CharIdx < 0 then begin FBody.Cursor:= crDefault; Exit; end;
+  if CharIdx < 0 then
+  begin
+    FBody.Cursor:= crDefault;
+    Exit;
+  end;
   { EM_EXLINEFROMCHAR: char index -> zero-based line index (rich edit). }
   LineIdx:= SendMessage(FBody.Handle, EM_EXLINEFROMCHAR, 0, CharIdx);
   if FStructured then
@@ -1577,7 +1589,10 @@ begin
       { identifier / keyword run }
       Tok:= '';
       while (I <= N) and CharInSet(ASignature[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do
-      begin Tok:= Tok + ASignature[I]; Inc(I); end;
+      begin
+        Tok:= Tok + ASignature[I];
+        Inc(I);
+      end;
       if MatchText(Tok, KEYWORDS) then Emit(Tok, GetSyntaxColor(srKeyword), True)
       else Emit(Tok, GetSyntaxColor(srName), True);
     end
@@ -1585,7 +1600,10 @@ begin
     begin
       Tok:= '';
       while (I <= N) and CharInSet(ASignature[I], ['0'..'9', '.', 'x', 'X', 'a'..'f', 'A'..'F', '$']) do
-      begin Tok:= Tok + ASignature[I]; Inc(I); end;
+      begin
+        Tok:= Tok + ASignature[I];
+        Inc(I);
+      end;
       Emit(Tok, GetSyntaxColor(srLiteralNum), True);
     end
     else if Ch = '''' then
@@ -1596,7 +1614,11 @@ begin
       while (I <= N) do
       begin
         Tok:= Tok + ASignature[I];
-        if ASignature[I] = '''' then begin Inc(I); Break; end;
+        if ASignature[I] = '''' then
+        begin
+          Inc(I);
+          Break;
+        end;
         Inc(I);
       end;
       Emit(Tok, GetSyntaxColor(srLiteralStr), True);
@@ -1879,7 +1901,7 @@ procedure TDragLintHoverForm.LayoutAt(  // dl:ok too-many-parameters@1803 -- REV
   X, Y: Integer; const AHeader, ASummary: string; const ACallers: TArray<TDragLintCallerInfo>; AAnchorDismiss: Boolean; AAnchorX, AAnchorY: Integer);
 const
   { pixels at 96 dpi }
-  HEADER_H = 22;
+  TITLE_ROW_H = 22;
   MIN_PART = 60;
   MAX_PART = 200;
   GRID_PAD = 28;
@@ -1984,7 +2006,7 @@ begin
     v0.46: size to the CLEANED text (fewer blank lines after the trim).
     v0.94 Task 7: size to the DISPLAYED row count (capped) + trailer, not the
     full untruncated count, so a huge caller list doesn't oversize the popup. }
-  HeaderH:= ScaleValue(HEADER_H);
+  HeaderH:= ScaleValue(TITLE_ROW_H);
   if Length(ACallers) = 0 then
   begin
     FCallers.Visible:= False;

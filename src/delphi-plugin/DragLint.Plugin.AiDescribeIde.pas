@@ -46,9 +46,6 @@ uses
   , System.SysUtils
   , System.Classes
   , Vcl.Forms
-  , Vcl.Controls
-  , Vcl.StdCtrls
-  , Vcl.ExtCtrls
   , DRagLint.Core.Encoding
   , DRagLint.Core.JobObject
   , DragLint.Plugin.Dialogs

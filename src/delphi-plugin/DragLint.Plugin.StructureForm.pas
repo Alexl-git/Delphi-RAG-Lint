@@ -198,8 +198,6 @@ type
   TDragLintStructureForm = class(TForm)
     private
       FTree       : TTreeView                  ;
-      FBtnRefresh : TButton                    ;
-      FBtnDiag    : TButton                    ; { v0.47: scroll to the top Diagnostics message }
       FLblFile    : TLabel                     ;
       FSearch     : TEdit                      ; { v0.42: on-the-fly filter }
       FRegex      : TCheckBox                  ; { v0.42: treat filter as regex }
@@ -207,7 +205,6 @@ type
       FSyms       : TArray<TSymbolInfo>        ; { cached so filtering doesn't re-shell }
       FSymsAsked  : Boolean                    ; { the engine's answer for FCurrentFile is still out }
       FDiags      : TArray<TDragLintDiagnostic>;
-      FPopup      : TPopupMenu                 ; { v0.43: right-click nav menu }
       { v0.88 AutoFix: right-click Fix menu state. }
       FItemFixIt      : TMenuItem   ; { 'Fix it' -- single fixable finding }
       FItemFixUnit    : TMenuItem   ; { 'Fix all in unit' -- Diagnostics root }
@@ -619,6 +616,8 @@ const
   REGEX_W          = 64;
   NEW_ONLY_W       = 76;
 var
+  BtnDiag: TButton;
+  BtnRefresh: TButton;
   PanelFile  : TPanel;
   PanelSearch: TPanel;
   LblFilter  : TLabel;
@@ -641,26 +640,26 @@ begin
   PanelFile.Height    := FitHeight(PanelFile, FILE_ROW_H, FILE_ROW_EXTRA);
   PanelFile.BevelOuter:= bvNone;
 
-  FBtnRefresh:= TButton.Create(PanelFile);
-  FBtnRefresh.Parent := PanelFile;
-  FBtnRefresh.Caption:= 'Refresh';
-  FBtnRefresh.Align  := alRight;
-  FBtnRefresh.Width  := FitWidth(FBtnRefresh, [FBtnRefresh.Caption], REFRESH_W, BUTTON_EXTRA);
-  FBtnRefresh.Hint   := 'Re-read this unit, then reindex the project and re-lint it';
-  FBtnRefresh.ShowHint:= True;
-  FBtnRefresh.OnClick:= BtnRefreshClick;
+  BtnRefresh:= TButton.Create(PanelFile);
+  BtnRefresh.Parent := PanelFile;
+  BtnRefresh.Caption:= 'Refresh';
+  BtnRefresh.Align  := alRight;
+  BtnRefresh.Width  := FitWidth(BtnRefresh, [BtnRefresh.Caption], REFRESH_W, BUTTON_EXTRA);
+  BtnRefresh.Hint   := 'Re-read this unit, then reindex the project and re-lint it';
+  BtnRefresh.ShowHint:= True;
+  BtnRefresh.OnClick:= BtnRefreshClick;
 
   { v0.47: jump to Diagnostics. A refresh leaves the tree scrolled to Code
     Elements, hiding the Diagnostics section above the visible area; this scrolls
     it back so the top message is visible + selected. Docks left of Refresh. }
-  FBtnDiag:= TButton.Create(PanelFile);
-  FBtnDiag.Parent  := PanelFile;
-  FBtnDiag.Caption := 'Diag';
-  FBtnDiag.Hint    := 'Scroll to the top Diagnostics message';
-  FBtnDiag.ShowHint:= True;
-  FBtnDiag.Align   := alRight;
-  FBtnDiag.Width   := FitWidth(FBtnDiag, [FBtnDiag.Caption], DIAG_W, BUTTON_EXTRA);
-  FBtnDiag.OnClick := BtnDiagClick;
+  BtnDiag:= TButton.Create(PanelFile);
+  BtnDiag.Parent  := PanelFile;
+  BtnDiag.Caption := 'Diag';
+  BtnDiag.Hint    := 'Scroll to the top Diagnostics message';
+  BtnDiag.ShowHint:= True;
+  BtnDiag.Align   := alRight;
+  BtnDiag.Width   := FitWidth(BtnDiag, [BtnDiag.Caption], DIAG_W, BUTTON_EXTRA);
+  BtnDiag.OnClick := BtnDiagClick;
 
   FLblFile:= TLabel.Create(PanelFile);
   FLblFile.Parent          := PanelFile;
@@ -732,61 +731,61 @@ begin
 
   { v0.43: right-click navigation menu. Single/double-click stays as the
     primary "go to declaration"; the secondary actions live here. }
-  FPopup:= TPopupMenu.Create(Self);
-  AddPopupItem(FPopup, 'Go to &Declaration'          , GoToDeclarationClick   );
-  AddPopupItem(FPopup, 'Go to &Implementation (body)', GoToImplementationClick);
-  AddPopupItem(FPopup, 'Find &Usages'                , FindUsagesClick        );
-  AddPopupItem(FPopup, 'Show in Call &Graph'         , ShowInButterflyClick   );
+  var NodeMenu: TPopupMenu:= TPopupMenu.Create(Self);
+  AddPopupItem(NodeMenu, 'Go to &Declaration'          , GoToDeclarationClick   );
+  AddPopupItem(NodeMenu, 'Go to &Implementation (body)', GoToImplementationClick);
+  AddPopupItem(NodeMenu, 'Find &Usages'                , FindUsagesClick        );
+  AddPopupItem(NodeMenu, 'Show in Call &Graph'         , ShowInButterflyClick   );
   { v0.90 AutoDocument: 'Document it' acts on a symbol node (like Find Usages),
     so it is grouped with the symbol nav items. Enablement is set per-popup. }
-  AddPopupItem(FPopup, '&Document it'                , DocumentItClick        );
-  FItemDocIt:= FPopup.Items[FPopup.Items.Count - 1];
+  AddPopupItem(NodeMenu, '&Document it'                , DocumentItClick        );
+  FItemDocIt:= NodeMenu.Items[NodeMenu.Items.Count - 1];
   { ADF T10 AutoDocument: whole-file / whole-project batch. Unlike 'Document it'
     these do not need a symbol node -- they act on the active editor file / the
     active .dproj regardless of what is clicked, so enablement is "always on"
     (guarded only by having an active file/project at all; see PopupPopup). }
-  AddPopupItem(FPopup, 'Document &unit'              , DocumentUnitClick      );
-  FItemDocUnit:= FPopup.Items[FPopup.Items.Count - 1];
-  AddPopupItem(FPopup, 'Document &project'           , DocumentProjectClick   );
-  FItemDocProject:= FPopup.Items[FPopup.Items.Count - 1];
+  AddPopupItem(NodeMenu, 'Document &unit'              , DocumentUnitClick      );
+  FItemDocUnit:= NodeMenu.Items[NodeMenu.Items.Count - 1];
+  AddPopupItem(NodeMenu, 'Document &project'           , DocumentProjectClick   );
+  FItemDocProject:= NodeMenu.Items[NodeMenu.Items.Count - 1];
   { Task 8 enum-helper: 'Create helper class' acts on a symbol node (an enum or
     one of its values), so it is grouped with the other symbol-scoped items.
     Enablement is set per-popup in PopupPopup. }
-  AddPopupItem(FPopup, 'Create &helper class'        , CreateEnumHelperClick  );
-  FItemEnumHelper:= FPopup.Items[FPopup.Items.Count - 1];
-  AddPopupItem(FPopup, '-'                           , nil                    ); { separator }
+  AddPopupItem(NodeMenu, 'Create &helper class'        , CreateEnumHelperClick  );
+  FItemEnumHelper:= NodeMenu.Items[NodeMenu.Items.Count - 1];
+  AddPopupItem(NodeMenu, '-'                           , nil                    ); { separator }
   { The 'Ctrl+C' is caption text, not a ShortCut: TreeKeyDown owns the key,
     and a ShortCut too would copy twice when both see it. }
-  AddPopupItem(FPopup, '&Copy'#9'Ctrl+C'             , CopySelectedDiagnosticsClick);
-  FItemCopySel:= FPopup.Items[FPopup.Items.Count - 1];
-  AddPopupItem(FPopup, 'Copy &All Diagnostics'       , CopyDiagnosticsClick  );
-  AddPopupItem(FPopup, '&Rescan this unit'           , RescanUnitClick       );
-  FItemRescan:= FPopup.Items[FPopup.Items.Count - 1];
+  AddPopupItem(NodeMenu, '&Copy'#9'Ctrl+C'             , CopySelectedDiagnosticsClick);
+  FItemCopySel:= NodeMenu.Items[NodeMenu.Items.Count - 1];
+  AddPopupItem(NodeMenu, 'Copy &All Diagnostics'       , CopyDiagnosticsClick  );
+  AddPopupItem(NodeMenu, '&Rescan this unit'           , RescanUnitClick       );
+  FItemRescan:= NodeMenu.Items[NodeMenu.Items.Count - 1];
   { v0.88 AutoFix: run the CLI fix verbs on the clicked node. Enablement is set
     per-popup by PopupPopup, so we keep references to the three items. }
-  AddPopupItem(FPopup, '-'                           , nil                    ); { separator }
-  AddPopupItem(FPopup, '&Fix it'                     , FixItClick             );
-  AddPopupItem(FPopup, 'Fix all in &unit'            , FixAllInUnitClick      );
-  AddPopupItem(FPopup, 'Fix all in &project'         , FixAllInProjectClick   );
-  FItemFixIt     := FPopup.Items[FPopup.Items.Count - 3];
-  FItemFixUnit   := FPopup.Items[FPopup.Items.Count - 2];
-  FItemFixProject:= FPopup.Items[FPopup.Items.Count - 1];
+  AddPopupItem(NodeMenu, '-'                           , nil                    ); { separator }
+  AddPopupItem(NodeMenu, '&Fix it'                     , FixItClick             );
+  AddPopupItem(NodeMenu, 'Fix all in &unit'            , FixAllInUnitClick      );
+  AddPopupItem(NodeMenu, 'Fix all in &project'         , FixAllInProjectClick   );
+  FItemFixIt     := NodeMenu.Items[NodeMenu.Items.Count - 3];
+  FItemFixUnit   := NodeMenu.Items[NodeMenu.Items.Count - 2];
+  FItemFixProject:= NodeMenu.Items[NodeMenu.Items.Count - 1];
   { E18 T15b: a circular-uses finding is fixed by `cycles --fix`, a verb of its own; shown
     (and 'Fix it' hidden) only on such a node, see PopupPopup }
-  AddPopupItem(FPopup, '-'                           , nil                    ); { separator }
-  FItemCycleSep  := FPopup.Items[FPopup.Items.Count - 1];
-  AddPopupItem(FPopup, 'Fix this &cycle (dry run)...', CycleFixDryRunClick    );
-  FItemCycleDry  := FPopup.Items[FPopup.Items.Count - 1];
-  AddPopupItem(FPopup, 'Appl&y cycle fix...'         , CycleFixApplyClick     );
-  FItemCycleApply:= FPopup.Items[FPopup.Items.Count - 1];
+  AddPopupItem(NodeMenu, '-'                           , nil                    ); { separator }
+  FItemCycleSep  := NodeMenu.Items[NodeMenu.Items.Count - 1];
+  AddPopupItem(NodeMenu, 'Fix this &cycle (dry run)...', CycleFixDryRunClick    );
+  FItemCycleDry  := NodeMenu.Items[NodeMenu.Items.Count - 1];
+  AddPopupItem(NodeMenu, 'Appl&y cycle fix...'         , CycleFixApplyClick     );
+  FItemCycleApply:= NodeMenu.Items[NodeMenu.Items.Count - 1];
   { 'Allow this message' sits with the fix verbs because it is the other answer
     to a finding: fix the code, or record that a human looked and accepted it.
     Deliberately LAST, and deliberately not the default -- suppression should
     take one more deliberate movement than fixing. }
-  AddPopupItem(FPopup, '&Allow this message'         , AllowClick             );
-  FItemAllow:= FPopup.Items[FPopup.Items.Count - 1];
-  FPopup.OnPopup := PopupPopup;
-  FTree.PopupMenu:= FPopup;
+  AddPopupItem(NodeMenu, '&Allow this message'         , AllowClick             );
+  FItemAllow:= NodeMenu.Items[NodeMenu.Items.Count - 1];
+  NodeMenu.OnPopup := PopupPopup;
+  FTree.PopupMenu:= NodeMenu;
   if GLiveStructureForms = nil then GLiveStructureForms:= TList<TDragLintStructureForm>.Create;
   GLiveStructureForms.Add(Self);
   ThemeForm(Self, TDragLintStructureForm);
@@ -2496,7 +2495,7 @@ begin
 
   if not GStructureForm.Visible then GStructureForm.Show;
 
-  GStructureForm.RefreshForFile( (GStructureForm as TDragLintStructureForm).GetActiveFilePath);
+  GStructureForm.RefreshForFile(GStructureForm.GetActiveFilePath);
   GStructureForm.BringToFront;
 end;
 
@@ -2523,7 +2522,7 @@ finalization
   FreeAndNil(GDbForFileMemo);
 GJobQueueBusyHook:= nil;
 if JobQueueBusy then Screen.Cursor:= crDefault;
-if GStructureForm <> nil then FreeAndNil(GStructureForm);
+FreeAndNil(GStructureForm);
 FreeAndNil(GLiveStructureForms);
 
 end.

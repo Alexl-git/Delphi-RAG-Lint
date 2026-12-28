@@ -245,7 +245,11 @@ begin
           Move(Buf[0], Acc[I], Read);
           { stop as soon as we have the LF terminator }
           for I:= 0 to Integer(Read) - 1 do
-            if Buf[I] = TERM then begin GotTerm:= True; Break; end;
+            if Buf[I] = TERM then
+            begin
+              GotTerm:= True;
+              Break;
+            end;
         end;
 
         if Length(Acc) > 0 then

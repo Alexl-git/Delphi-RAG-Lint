@@ -555,8 +555,8 @@ end;
 
 function DiagSetSignature(const ADiags: TArray<TDragLintDiagnostic>): Cardinal;
 const
-  CFnvOffset = 2166136261;
-  CFnvPrime  = 16777619;
+  CFnvOffset = 2_166_136_261;
+  CFnvPrime  = 16_777_619;
 var
   D: TDragLintDiagnostic;
   S: string;
@@ -569,6 +569,7 @@ begin
     for C in S do
     begin
       Result:= Result xor Ord(C);
+      { the FNV hash wraps on purpose: no overflow check }
       {$Q-}
       Result:= Result * CFnvPrime;
       {$Q+}
@@ -651,7 +652,7 @@ begin
   P:= Pos('{', AOutput);
   if P = 0 then Exit;
   Root:= TJSONObject.ParseJSONValue(Copy(AOutput, P, MaxInt));
-  if not (Root is TJSONObject) then
+  if (Root is not TJSONObject) then
   begin
     Root.Free;
     Exit;
@@ -963,7 +964,7 @@ begin
   Result:= nil;
   if not ARoot.TryGetValue<TJSONArray>('cycles', Arr) then Exit;
   if Arr.Count = 0 then Exit;
-  if Arr.Items[Arr.Count - 1] is TJSONObject then Result:= TJSONObject(Arr.Items[Arr.Count - 1]);
+  if Arr[Arr.Count - 1] is TJSONObject then Result:= TJSONObject(Arr[Arr.Count - 1]);
 end;
 
 { The strings of a JSON array field of AObj, '' entries kept. }
@@ -985,7 +986,7 @@ begin
   if AObj = nil then Exit;
   if not AObj.TryGetValue<TJSONArray>('refusals', Arr) then Exit;
   if Arr.Count = 0 then Exit;
-  if Arr.Items[0] is TJSONObject then Result:= TJSONObject(Arr.Items[0]);
+  if Arr[0] is TJSONObject then Result:= TJSONObject(Arr[0]);
 end;
 
 { '<s> s' with one decimal from AObj.<AField>.seconds; '' when absent. }
@@ -1037,7 +1038,7 @@ end;
 { 'rolled back: <reason>' from a top-level error 'rolled back, project not changed: <reason>'. }
 function RolledBackText(const AError: string): string;
 begin
-  Result:= CCycleFixRolled + ': ' + (if Pos(': ', AError) > 0 then Copy(AError, Pos(': ', AError) + 2, MaxInt) else AError);
+  Result:= CCycleFixRolled + ': ' + (if AError.Contains(': ') then Copy(AError, Pos(': ', AError) + 2, MaxInt) else AError);
 end;
 
 { 'rolled back: <reason>' for a group whose rolled_back is true: the first compile error, else

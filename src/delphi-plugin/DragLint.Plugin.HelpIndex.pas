@@ -411,10 +411,10 @@ var
 begin
   Result:= nil;
   Value:= pObj.GetValue(pName);
-  if not (Value is TJSONArray) then Exit;
+  if (Value is not TJSONArray) then Exit;
   Arr:= TJSONArray(Value);
   SetLength(Result, Arr.Count);
-  for var I:= 0 to Arr.Count - 1 do Result[I]:= Arr.Items[I].Value;
+  for var I:= 0 to Arr.Count - 1 do Result[I]:= Arr[I].Value;
 end; // function
 
 function StringOf(const pObj: TJSONObject; const pName: string): string;
@@ -449,14 +449,14 @@ begin
     StatFile(pPath, FFileSize, FFileTime);
     Root:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
     try
-      if not (Root is TJSONArray) then
+      if (Root is not TJSONArray) then
         raise EJSONException.Create('not a JSON array of feature rows');
       Rows:= TJSONArray(Root);
       SetLength(FEntries, Rows.Count);
       Count:= 0;
       for var Item in Rows do
       begin
-        if not (Item is TJSONObject) then Continue;
+        if (Item is not TJSONObject) then Continue;
         Entry:= Default(TDLHelpEntry);
         Entry.Id      := StringOf(TJSONObject(Item), 'id');
         Entry.Title   := StringOf(TJSONObject(Item), 'title');

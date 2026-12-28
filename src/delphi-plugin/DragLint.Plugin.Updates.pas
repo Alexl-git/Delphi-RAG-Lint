@@ -438,7 +438,11 @@ var
 begin
   Result:= '';
   AError:= '';
-  if ARepo = '' then begin AError:= 'no repository configured'; Exit; end;
+  if ARepo = '' then
+  begin
+    AError:= 'no repository configured';
+    Exit;
+  end;
   try
     Http:= THTTPClient.Create;
     try
@@ -452,7 +456,11 @@ begin
       Http.CustomHeaders['Accept']:= 'application/vnd.github+json';
 
       Resp:= Http.Get('https://api.github.com/repos/' + ARepo + '/releases/latest');
-      if Resp = nil then begin AError:= 'no response'; Exit; end;
+      if Resp = nil then
+      begin
+        AError:= 'no response';
+        Exit;
+      end;
       if Resp.StatusCode <> 200 then
       begin
         { 404 = no releases yet or renamed repo; 403 = rate limited. Both are
@@ -467,7 +475,11 @@ begin
     end;
 
     Obj:= TJSONObject.ParseJSONValue(Body) as TJSONObject;
-    if Obj = nil then begin AError:= 'unreadable response'; Exit; end;
+    if Obj = nil then
+    begin
+      AError:= 'unreadable response';
+      Exit;
+    end;
     try
       Result:= Obj.GetValue<string>('tag_name', '');
       if Result = '' then AError:= 'no tag_name in the response';

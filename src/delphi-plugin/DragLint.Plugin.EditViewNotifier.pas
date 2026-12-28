@@ -958,12 +958,12 @@ finalization
   DLT('teardown', 'EditViewNotifier: finalization BEGIN');
 { v0.40: drop our hint window + timer first so the IDE doesn't try to
     paint into objects we've freed }
-if GHintTimer  <> nil then FreeAndNil(GHintTimer );
-if GHintWindow <> nil then FreeAndNil(GHintWindow);
+  FreeAndNil(GHintTimer);
+  FreeAndNil(GHintWindow);
 { Then remove every per-view notifier (the BPL is about to be unloaded) }
-UnregisterAllViewNotifiers;
-if GViewRegistrations <> nil then FreeAndNil(GViewRegistrations);
-if GViewRegLock       <> nil then FreeAndNil(GViewRegLock      );
+  UnregisterAllViewNotifiers;
+  FreeAndNil(GViewRegistrations);
+  FreeAndNil(GViewRegLock);
 
   DLT('teardown', 'EditViewNotifier: finalization END');
 

@@ -529,7 +529,8 @@ begin
       end
       else
       begin
-        Rule:= ''; Msg:= Rest;
+        Rule:= '';
+        Msg:= Rest;
       end;
 
       D:= Default(TDragLintDiagItem);
@@ -620,8 +621,8 @@ begin
         try
           for i:= 0 to JArr.Count - 1 do
           begin
-            JObj:= JArr.Items[i];
-            if not (JObj is TJSONObject) then Continue;
+            JObj:= JArr[i];
+            if (JObj is not TJSONObject) then Continue;
             DObj:= TJSONObject(JObj);
             { 1.69: an error of ANOTHER file (the compile stopped there) is not an error of this unit: one note on line 1 names that file. }
             if IsOtherFileRow(TJSONObject(JObj), ACtx.FilePath) then Continue;
@@ -722,7 +723,8 @@ var
   Chunk : array[0..8191] of AnsiChar;
   SB    : TStringBuilder            ;
 begin
-  Result:= ''; AFilePath:= '';
+  Result:= '';
+  AFilePath:= '';
   if not Supports(BorlandIDEServices, IOTAEditorServices, ES) then Exit;
   Buf:= ES.TopBuffer;
   if Buf = nil then Exit;

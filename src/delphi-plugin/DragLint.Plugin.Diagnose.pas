@@ -316,7 +316,6 @@ uses
   , System.JSON
   , System.Generics.Collections
   , Winapi.Windows
-  , ToolsAPI
   , DragLint.Plugin.Updates
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ExeResolver
@@ -630,9 +629,13 @@ begin
   try
     Val:= TJSONObject.ParseJSONValue(Slice);
   except
-    on E: Exception do begin Val:= nil; DebugLog('diagnose: info JSON parse failed -- ' + E.Message); end;
+    on E: Exception do
+    begin
+      Val:= nil;
+      DebugLog('diagnose: info JSON parse failed -- ' + E.Message);
+    end;
   end;
-  if not (Val is TJSONObject) then
+  if (Val is not TJSONObject) then
   begin
     Val.Free;
     AError:= 'info output was not a JSON object';
@@ -1056,7 +1059,7 @@ begin
     <projname> predates that move and resolves to a file that no longer exists,
     so project-DB resolution quietly falls through to the manifest or the
     ancestor walk. }
-  if Pos('<projname>', Settings.DbPathTemplate) = 0 then Sev:= dsWarn else Sev:= dsOk;
+  if not Settings.DbPathTemplate.Contains('<projname>') then Sev:= dsWarn else Sev:= dsOk;
   if Sev = dsWarn then
   begin
     Add(Result, Line('DB path template', Settings.DbPathTemplate, Sev, dfDbTemplate));

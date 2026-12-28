@@ -301,7 +301,6 @@ uses
   , Vcl.Dialogs
   , Vcl.Graphics
   , DragLint.Plugin.HostContext { R18: GetActiveProjDir }
-  , DragLint.Plugin.Settings
   , DragLint.Plugin.UnsavedPolicy
   , DRagLint.Lint.ConfigWriter
   , DragLint.Plugin.ExeResolver
@@ -1088,7 +1087,7 @@ begin
       Exit;
     end;
   end; // try
-  if not (Parsed is TJSONObject) then
+  if (Parsed is not TJSONObject) then
   begin
     Parsed.Free;
     ShowReadState(TSettingsStamp.Take(Path, PAGE_KEYS).WhyNotShown); { '' for a file with nothing in it }
@@ -1107,9 +1106,9 @@ begin
       begin
         Arr:= TJSONArray(ObjVal);
         for i:= 0 to Arr.Count - 1 do
-          if Arr.Items[i] is TJSONObject then
+          if Arr[i] is TJSONObject then
           begin
-            Obj:= TJSONObject(Arr.Items[i]);
+            Obj:= TJSONObject(Arr[i]);
             NameVal:= Obj.GetValue('name');
             if NameVal is TJSONString then
               P.Name:= NameVal.Value
@@ -1180,9 +1179,9 @@ begin
     begin
       Arr:= TJSONArray(PresetsVal);
       for i:= 0 to Arr.Count - 1 do
-        if Arr.Items[i] is TJSONObject then
+        if Arr[i] is TJSONObject then
         begin
-          ExistingObj:= TJSONObject(Arr.Items[i]);
+          ExistingObj:= TJSONObject(Arr[i]);
           NameVal:= ExistingObj.GetValue('name');
           if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
           if not SameText(Nm, APreset.Name) then
@@ -1236,7 +1235,7 @@ begin
   try
     var Text: string:= TSourceFile.ReadSettings(Path); { 2.9 W3-6: a held file raises, as in WriteNamingPreset: the user hears that nothing was deleted }
     Parsed:= TJSONObject.ParseJSONValue(Text);
-    if not (Parsed is TJSONObject) then
+    if (Parsed is not TJSONObject) then
     begin
       Parsed.Free;
       Exit;
@@ -1244,19 +1243,19 @@ begin
     Root:= TJSONObject(Parsed);
 
     NamingVal:= Root.GetValue('naming');
-    if not (NamingVal is TJSONObject) then Exit; { no "naming" object: nothing to delete }
+    if (NamingVal is not TJSONObject) then Exit; { no "naming" object: nothing to delete }
     Naming:= TJSONObject(NamingVal);
 
     PresetsVal:= Naming.GetValue('presets');
-    if not (PresetsVal is TJSONArray) then Exit; { no presets array: nothing to delete }
+    if (PresetsVal is not TJSONArray) then Exit; { no presets array: nothing to delete }
     Arr:= TJSONArray(PresetsVal);
 
     { Rebuild "presets" minus the named entry; do NOT append. }
     NewArr:= TJSONArray.Create;
     for i:= 0 to Arr.Count - 1 do
-      if Arr.Items[i] is TJSONObject then
+      if Arr[i] is TJSONObject then
       begin
-        ExistingObj:= TJSONObject(Arr.Items[i]);
+        ExistingObj:= TJSONObject(Arr[i]);
         NameVal:= ExistingObj.GetValue('name');
         if NameVal is TJSONString then Nm:= NameVal.Value else Nm:= '';
         if not SameText(Nm, AName) then

@@ -26,7 +26,6 @@ uses
   , Vcl.Controls
   , Vcl.Graphics
   , Vcl.StdCtrls
-  , Vcl.ExtCtrls
   , Vcl.Dialogs
   , Vcl.Samples.Spin
   , DragLint.Plugin.Settings
@@ -202,23 +201,16 @@ type
   /// </remarks>
   TDLGeneralOptionsFrame = class(TDLPageFrame)
   private
-    FGrpPaths    : TGroupBox;
     FEdExe       : TEdit    ;
-    FBtnBrowse   : TButton  ;
     FEdDb        : TEdit    ;
     FOpenDlg     : TOpenDialog;
-    FGrpWorkspace: TGroupBox;
     FCbWorkspace : TCheckBox;
-    FGrpCompile  : TGroupBox;
     FCbCompileOnSave    : TCheckBox;
     FCbCompileBuffer    : TCheckBox;
     FCbCompileOnStartup : TCheckBox;
     FCbCompileOnSwitch  : TCheckBox;
     FCbJumpToDiagnostics: TCheckBox;
-    FGrpHelp     : TGroupBox;
-    FGrpRepo     : TGroupBox;
     FEdHelpRoot  : TEdit    ;
-    FBtnHelpTest : TButton  ;
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -304,17 +296,13 @@ type
   /// </remarks>
   TDLIndexerOptionsFrame = class(TDLPageFrame)
   private
-    FGrpAutoIndex   : TGroupBox;
     FCbAutoIndex    : TCheckBox;
     FCbAutoReindex  : TCheckBox;
     FCbScanLibraries: TCheckBox;
-    FGrpDbs         : TGroupBox;
     FCbIncludeLib   : TCheckBox;
     FMemoIndexDbs   : TMemo;
-    FGrpLibIndex    : TGroupBox;
     FCbLibScope     : TComboBox;
     FMemoLibPaths   : TMemo;
-    FLblLibWarning  : TLabel;
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -409,20 +397,15 @@ type
   /// </remarks>
   TDLLinterOptionsFrame = class(TDLPageFrame)
   private
-    FGrpDiag     : TGroupBox;
     FCbDiag      : TCheckBox;
     FCbAutoDiag  : TCheckBox;
-    FGrpMarkers  : TGroupBox;
     FCbInline    : TCheckBox;
     FCbErrInline : TCheckBox;
     FCbWarnInline: TCheckBox;
     FCbHintInline: TCheckBox;
     FCbInfoInline: TCheckBox;
-    FGrpDocs     : TGroupBox;
     FEdMaxReturnCases: TSpinEdit;
     FReadMaxReturnCases: Integer; { the value Load showed }
-    FGrpRules    : TGroupBox;
-    FBtnEditRules: TButton;
     /// <summary>Asks the host (DLHostContext.ShowRuleCatalog) for the rule catalog; in the IDE that opens the drag-lint dock focused on the "Lint Options" tab, where
     /// the full rule catalog (enable/disable, severity, auto-fix) is edited
     /// per project. The catalog is too large/dynamic for the Options dialog, so
@@ -603,7 +586,6 @@ type
   /// </remarks>
   TDLEditorOptionsFrame = class(TDLPageFrame)
   private
-    FGrpFeatures   : TGroupBox;
     FCbHover       : TCheckBox;
     FCbHoverTooltip: TCheckBox;
     FCbCompletion  : TCheckBox;
@@ -849,6 +831,13 @@ const
   BTN_GAP      = 4;
   CAPTION_INSET= 4; { first row sits this far above the group's caption height }
 var
+  BtnHelpTest: TButton;
+  GrpRepo: TGroupBox;
+  GrpHelp: TGroupBox;
+  GrpCompile: TGroupBox;
+  GrpWorkspace: TGroupBox;
+  BtnBrowse: TButton;
+  GrpPaths: TGroupBox;
   Y : Integer;
   GY: Integer;
   GW: Integer;
@@ -858,71 +847,75 @@ begin
   Y     := GM;
 
   { --- Paths --- }
-  FGrpPaths:= DLNewGroup(Self, 'Paths', Y, GH + EH + 8 + EH + 28);
-  GW:= FGrpPaths.Width - LM * 2;
+  GrpPaths:= DLNewGroup(Self, 'Paths', Y, GH + EH + 8 + EH + 28);
+  GW:= GrpPaths.Width - LM * 2;
   GY:= GH - 4;
 
-  DLNewLabel(FGrpPaths, 'drag-lint.exe:', LM, GY);
+  DLNewLabel(GrpPaths, 'drag-lint.exe:', LM, GY);
   Inc(GY, 16);
-  FEdExe:= DLNewEdit(FGrpPaths, LM, GY, GW - 72);
+  FEdExe:= DLNewEdit(GrpPaths, LM, GY, GW - 72);
 
-  FBtnBrowse:= TButton.Create(FGrpPaths);
-  FBtnBrowse.Parent := FGrpPaths;
-  FBtnBrowse.Caption:= 'Browse...';
-  FBtnBrowse.Left   := FEdExe.Left + FEdExe.Width + 4;
-  FBtnBrowse.Top    := GY;
-  FBtnBrowse.Width  := 68;
-  FBtnBrowse.Height := EH;
-  FBtnBrowse.Anchors:= [akTop, akRight];
-  FBtnBrowse.OnClick:= BtnBrowseClick;
+  BtnBrowse:= TButton.Create(GrpPaths);
+  BtnBrowse.Parent := GrpPaths;
+  BtnBrowse.Caption:= 'Browse...';
+  BtnBrowse.Left   := FEdExe.Left + FEdExe.Width + 4;
+  BtnBrowse.Top    := GY;
+  BtnBrowse.Width  := 68;
+  BtnBrowse.Height := EH;
+  BtnBrowse.Anchors:= [akTop, akRight];
+  BtnBrowse.OnClick:= BtnBrowseClick;
   Inc(GY, EH + 6);
 
-  DLNewLabel(FGrpPaths, 'Database template (use <projdir>):', LM, GY);
+  DLNewLabel(GrpPaths, 'Database template (use <projdir>):', LM, GY);
   Inc(GY, 16);
-  FEdDb:= DLNewEdit(FGrpPaths, LM, GY, GW);
+  FEdDb:= DLNewEdit(GrpPaths, LM, GY, GW);
 
   FOpenDlg:= TOpenDialog.Create(Self);
   FOpenDlg.Filter:= 'drag-lint.exe|drag-lint.exe|All files|*.*';
 
   { --- Workspace --- }
-  FGrpWorkspace:= DLNewGroup(Self, 'Workspace', Y, GH + CH + 4);
+  GrpWorkspace:= DLNewGroup(Self, 'Workspace', Y, GH + CH + 4);
   GY:= GH - 4;
-  FCbWorkspace:= DLNewCheck(FGrpWorkspace, LM, GY, 'Enable workspace mode (auto-detect .drag-lint-workspace.json)');
+  FCbWorkspace:= DLNewCheck(GrpWorkspace, LM, GY, 'Enable workspace mode (auto-detect .drag-lint-workspace.json)');
 
   { --- Auto-compile --- }
-  FGrpCompile:= DLNewGroup(Self, 'Auto-compile', Y, GH + CH * 5 + 4);
+  GrpCompile:= DLNewGroup(Self, 'Auto-compile', Y, GH + CH * 5 + 4);
   GY:= GH - 4;
-  FCbCompileOnSave    := DLNewCheck(FGrpCompile, LM, GY, 'Compile-check on save (out-of-process)'); Inc(GY, CH);
-  FCbCompileBuffer    := DLNewCheck(FGrpCompile, LM, GY, 'Compile the unsaved buffer on idle (ghost-check)'); Inc(GY, CH);
-  FCbCompileOnStartup := DLNewCheck(FGrpCompile, LM, GY, 'Compile once when the project opens'); Inc(GY, CH);
-  FCbCompileOnSwitch  := DLNewCheck(FGrpCompile, LM, GY, 'Compile when switching to a .pas file'); Inc(GY, CH);
-  FCbJumpToDiagnostics:= DLNewCheck(FGrpCompile, LM, GY, 'Jump to Diagnostics in Structure tree after compile');
+  FCbCompileOnSave    := DLNewCheck(GrpCompile, LM, GY, 'Compile-check on save (out-of-process)');
+  Inc(GY, CH);
+  FCbCompileBuffer    := DLNewCheck(GrpCompile, LM, GY, 'Compile the unsaved buffer on idle (ghost-check)');
+  Inc(GY, CH);
+  FCbCompileOnStartup := DLNewCheck(GrpCompile, LM, GY, 'Compile once when the project opens');
+  Inc(GY, CH);
+  FCbCompileOnSwitch  := DLNewCheck(GrpCompile, LM, GY, 'Compile when switching to a .pas file');
+  Inc(GY, CH);
+  FCbJumpToDiagnostics:= DLNewCheck(GrpCompile, LM, GY, 'Jump to Diagnostics in Structure tree after compile');
 
   { --- Help (spec 2026-10-23 ide-help-line 3.1): a group on this page, not a
     fifth page -- no new frame class, so no HOWTO trap is re-entered. --- }
-  FGrpHelp:= DLNewGroup(Self, 'Help', Y, GH + LABEL_H + EH + ROW_GAP + LABEL_H + GM);
-  GW:= FGrpHelp.Width - LM * 2;
+  GrpHelp:= DLNewGroup(Self, 'Help', Y, GH + LABEL_H + EH + ROW_GAP + LABEL_H + GM);
+  GW:= GrpHelp.Width - LM * 2;
   GY:= GH - CAPTION_INSET;
-  DLNewLabel(FGrpHelp, 'Help root (URL or folder):', LM, GY);
+  DLNewLabel(GrpHelp, 'Help root (URL or folder):', LM, GY);
   Inc(GY, LABEL_H);
-  FEdHelpRoot:= DLNewEdit(FGrpHelp, LM, GY, GW - BTN_W - BTN_GAP);
-  FBtnHelpTest:= TButton.Create(FGrpHelp);
-  FBtnHelpTest.Parent := FGrpHelp;
-  FBtnHelpTest.Caption:= 'Test';
-  FBtnHelpTest.Left   := FEdHelpRoot.Left + FEdHelpRoot.Width + BTN_GAP;
-  FBtnHelpTest.Top    := GY;
-  FBtnHelpTest.Width  := BTN_W;
-  FBtnHelpTest.Height := EH;
-  FBtnHelpTest.Anchors:= [akTop, akRight];
-  FBtnHelpTest.OnClick:= BtnHelpTestClick;
+  FEdHelpRoot:= DLNewEdit(GrpHelp, LM, GY, GW - BTN_W - BTN_GAP);
+  BtnHelpTest:= TButton.Create(GrpHelp);
+  BtnHelpTest.Parent := GrpHelp;
+  BtnHelpTest.Caption:= 'Test';
+  BtnHelpTest.Left   := FEdHelpRoot.Left + FEdHelpRoot.Width + BTN_GAP;
+  BtnHelpTest.Top    := GY;
+  BtnHelpTest.Width  := BTN_W;
+  BtnHelpTest.Height := EH;
+  BtnHelpTest.Anchors:= [akTop, akRight];
+  BtnHelpTest.OnClick:= BtnHelpTestClick;
   Inc(GY, EH + ROW_GAP);
-  DLNewLabel(FGrpHelp, 'Default ' + DL_DEFAULT_HELP_ROOT + ' -- or a folder holding an offline copy of help\dl', LM, GY);
+  DLNewLabel(GrpHelp, 'Default ' + DL_DEFAULT_HELP_ROOT + ' -- or a folder holding an offline copy of help\dl', LM, GY);
   { --- Field Repository (1.63 LK-MENU K7): a read-only line, the tier itself is a project setting. --- }
-  FGrpRepo:= DLNewGroup(Self, 'Field Repository', Y, GH + LABEL_H + LABEL_H + GM);
+  GrpRepo:= DLNewGroup(Self, 'Field Repository', Y, GH + LABEL_H + LABEL_H + GM);
   GY:= GH - CAPTION_INSET;
-  DLNewLabel(FGrpRepo, 'Lookup tier: key fieldrepo.lookup.tier of drag-lint-project.json', LM, GY);
+  DLNewLabel(GrpRepo, 'Lookup tier: key fieldrepo.lookup.tier of drag-lint-project.json', LM, GY);
   Inc(GY, LABEL_H);
-  DLNewLabel(FGrpRepo, '1 = TFDTable, 2 = TFDQuery, 3 = lookup layer; shown in the field dialog', LM, GY);
+  DLNewLabel(GrpRepo, '1 = TFDTable, 2 = TFDQuery, 3 = lookup layer; shown in the field dialog', LM, GY);
 end; // procedure
 
 procedure TDLGeneralOptionsFrame.LoadControls;
@@ -975,6 +968,10 @@ const
   MH = 90;  { IndexDbs memo height }
   LH = 320; { library-paths memo height: ~20 lines at the default font (grows with the window via akBottom) }
 var
+  LblLibWarning: TLabel;
+  GrpLibIndex: TGroupBox;
+  GrpDbs: TGroupBox;
+  GrpAutoIndex: TGroupBox;
   Y : Integer;
   GY: Integer;
 begin
@@ -983,24 +980,27 @@ begin
   Y     := GM;
 
   { --- Auto-index --- }
-  FGrpAutoIndex:= DLNewGroup(Self, 'Auto-index', Y, GH + CH * 3 + 4);
+  GrpAutoIndex:= DLNewGroup(Self, 'Auto-index', Y, GH + CH * 3 + 4);
   GY:= GH - 4;
-  FCbAutoIndex    := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-index project when .dproj opens'); Inc(GY, CH);
-  FCbAutoReindex  := DLNewCheck(FGrpAutoIndex, LM, GY, 'Auto-reindex on file save (.pas, .dpr, .dfm)'); Inc(GY, CH);
-  FCbScanLibraries:= DLNewCheck(FGrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index');
+  FCbAutoIndex    := DLNewCheck(GrpAutoIndex, LM, GY, 'Auto-index project when .dproj opens');
+  Inc(GY, CH);
+  FCbAutoReindex  := DLNewCheck(GrpAutoIndex, LM, GY, 'Auto-reindex on file save (.pas, .dpr, .dfm)');
+  Inc(GY, CH);
+  FCbScanLibraries:= DLNewCheck(GrpAutoIndex, LM, GY, 'Scan libraries (RTL + DevExpress + browsing paths) on index');
 
   { --- Index databases --- }
-  FGrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@af1b -- REVIEWED 2026-12-18 LSPMANIFEST: bottom padding in pixels, as on every group of this page
+  GrpDbs:= DLNewGroup(Self, 'Index Databases', Y, GH + CH + MH + 12);  // dl:ok magic-literal@af1b -- REVIEWED 2026-12-18 LSPMANIFEST: bottom padding in pixels, as on every group of this page
   GY:= GH - 4;
-  FCbIncludeLib  := DLNewCheck(FGrpDbs, LM, GY, 'Include exe-relative library database'); Inc(GY, CH);
+  FCbIncludeLib  := DLNewCheck(GrpDbs, LM, GY, 'Include exe-relative library database');
+  Inc(GY, CH);
 
-  DLNewLabel(FGrpDbs, 'Additional index databases (one path per line):', LM, GY);
+  DLNewLabel(GrpDbs, 'Additional index databases (one path per line):', LM, GY);
   Inc(GY, 16);
-  FMemoIndexDbs:= TMemo.Create(FGrpDbs);
-  FMemoIndexDbs.Parent    := FGrpDbs;
+  FMemoIndexDbs:= TMemo.Create(GrpDbs);
+  FMemoIndexDbs.Parent    := GrpDbs;
   FMemoIndexDbs.Left      := LM;
   FMemoIndexDbs.Top       := GY;
-  FMemoIndexDbs.Width     := FGrpDbs.Width - LM * 2;
+  FMemoIndexDbs.Width     := GrpDbs.Width - LM * 2;
   FMemoIndexDbs.Height    := MH;
   FMemoIndexDbs.ScrollBars:= ssVertical;
   FMemoIndexDbs.WordWrap  := False;
@@ -1008,24 +1008,24 @@ begin
 
   { --- Library indexing (read-only folders + scope + time warning) --- }
   Height:= Height + GH + EH + 16 + LH + 40 + GM;
-  FGrpLibIndex:= DLNewGroup(Self, 'Library indexing', Y, GH + EH + 16 + LH + 40 + 4);
+  GrpLibIndex:= DLNewGroup(Self, 'Library indexing', Y, GH + EH + 16 + LH + 40 + 4);
   { The IDE Options dialog hosts the frame with Align=alClient, so the frame
     grows with the window. This LAST group takes the rest of the frame, and its margins and
     align what is in it. Net effect: the resolved-folders list resizes with the window. }
-  FGrpLibIndex.AlignWithMargins:= True;
-  FGrpLibIndex.Margins.SetBounds(GM, FGrpLibIndex.Top, GM, GM);
-  FGrpLibIndex.Align:= alClient;
+  GrpLibIndex.AlignWithMargins:= True;
+  GrpLibIndex.Margins.SetBounds(GM, GrpLibIndex.Top, GM, GM);
+  GrpLibIndex.Align:= alClient;
   { Regression fix (Batch E): without a floor, the IDE Options dialog (a short
     ~450px client area) can shrink this LAST group below its design height,
     crushing the folder memo inside it to ~0 height. Floor the
     group at its own design height (GH + EH + 16 + LH + 40 + 4, same expression
     used to size it above) so it can grow but never collapse. }
-  FGrpLibIndex.Constraints.MinHeight := GH + EH + 16 + LH + 40 + 4;
+  GrpLibIndex.Constraints.MinHeight := GH + EH + 16 + LH + 40 + 4;
   GY:= GH - 4;
 
-  DLNewLabel(FGrpLibIndex, 'Scope:', LM, GY + 4);
-  FCbLibScope:= TComboBox.Create(FGrpLibIndex);
-  FCbLibScope.Parent    := FGrpLibIndex;
+  DLNewLabel(GrpLibIndex, 'Scope:', LM, GY + 4);
+  FCbLibScope:= TComboBox.Create(GrpLibIndex);
+  FCbLibScope.Parent    := GrpLibIndex;
   FCbLibScope.Left      := LM + 48;
   FCbLibScope.Top       := GY;
   FCbLibScope.Width     := ScaleValue(SCOPE_WIDTH); { fixed: an anchor to the right does not work in this aligned group, see the list below }
@@ -1036,10 +1036,10 @@ begin
   FCbLibScope.OnChange  := CbLibScopeChange;
   Inc(GY, EH);
 
-  DLNewLabel(FGrpLibIndex, 'Resolved folders for the selected scope (read-only):', LM, GY);
+  DLNewLabel(GrpLibIndex, 'Resolved folders for the selected scope (read-only):', LM, GY);
   Inc(GY, 16);
-  FMemoLibPaths:= TMemo.Create(FGrpLibIndex);
-  FMemoLibPaths.Parent    := FGrpLibIndex;
+  FMemoLibPaths:= TMemo.Create(GrpLibIndex);
+  FMemoLibPaths.Parent    := GrpLibIndex;
   { Aligned, not anchored: with anchors the IDE Options window left the list without a height and put the warning above the
     page (2.9 W4-1). The warning stands above the list, where a low window does not cut it off. }
   FMemoLibPaths.AlignWithMargins:= True;
@@ -1049,15 +1049,15 @@ begin
   FMemoLibPaths.ScrollBars:= ssBoth;
   FMemoLibPaths.WordWrap  := False;
 
-  FLblLibWarning:= TWarningLabel.Create(FGrpLibIndex);
-  FLblLibWarning.Parent    := FGrpLibIndex;
-  FLblLibWarning.Caption   := 'Indexing the full library (RTL + DevExpress + browsing paths) can take several minutes.';
-  FLblLibWarning.Font.Style:= [fsBold];
-  FLblLibWarning.WordWrap  := True;
-  FLblLibWarning.AlignWithMargins:= True;
+  LblLibWarning:= TWarningLabel.Create(GrpLibIndex);
+  LblLibWarning.Parent    := GrpLibIndex;
+  LblLibWarning.Caption   := 'Indexing the full library (RTL + DevExpress + browsing paths) can take several minutes.';
+  LblLibWarning.Font.Style:= [fsBold];
+  LblLibWarning.WordWrap  := True;
+  LblLibWarning.AlignWithMargins:= True;
   { the rows above keep their place; the box has its own caption line of about 16 }
-  FLblLibWarning.Margins.SetBounds(LM, GY - LM * 2 + LM div 2, LM, 0);
-  FLblLibWarning.Align     := alTop;
+  LblLibWarning.Margins.SetBounds(LM, GY - LM * 2 + LM div 2, LM, 0);
+  LblLibWarning.Align     := alTop;
 end; // procedure
 
 procedure TDLIndexerOptionsFrame.LoadControls;
@@ -1149,6 +1149,11 @@ const
   CH = 22;
   EH = 24;
 var
+  BtnEditRules: TButton;
+  GrpRules: TGroupBox;
+  GrpDocs: TGroupBox;
+  GrpMarkers: TGroupBox;
+  GrpDiag: TGroupBox;
   Y : Integer;
   GY: Integer;
 begin
@@ -1157,28 +1162,33 @@ begin
   Y     := GM;
 
   { --- Diagnostics --- }
-  FGrpDiag:= DLNewGroup(Self, 'Diagnostics', Y, GH + CH * 2 + 4);
+  GrpDiag:= DLNewGroup(Self, 'Diagnostics', Y, GH + CH * 2 + 4);
   GY:= GH - 4;
-  FCbDiag    := DLNewCheck(FGrpDiag, LM, GY, 'Enable Run Diagnostics'); Inc(GY, CH);
-  FCbAutoDiag:= DLNewCheck(FGrpDiag, LM, GY, 'Run diagnostics automatically on save');
+  FCbDiag    := DLNewCheck(GrpDiag, LM, GY, 'Enable Run Diagnostics');
+  Inc(GY, CH);
+  FCbAutoDiag:= DLNewCheck(GrpDiag, LM, GY, 'Run diagnostics automatically on save');
 
   { --- Inline Markers --- }
-  FGrpMarkers:= DLNewGroup(Self, 'Inline Markers', Y, GH + CH * 5 + 4);
+  GrpMarkers:= DLNewGroup(Self, 'Inline Markers', Y, GH + CH * 5 + 4);
   GY:= GH - 4;
-  FCbInline    := DLNewCheck(FGrpMarkers, LM, GY, 'Enable inline markers (gutter + underline)'); Inc(GY, CH);
-  FCbErrInline := DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show errors inline'); Inc(GY, CH);
-  FCbWarnInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show warnings inline'); Inc(GY, CH);
-  FCbHintInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show hints inline'); Inc(GY, CH);
-  FCbInfoInline:= DLNewCheck(FGrpMarkers, LM + 16, GY, 'Show info inline');
+  FCbInline    := DLNewCheck(GrpMarkers, LM, GY, 'Enable inline markers (gutter + underline)');
+  Inc(GY, CH);
+  FCbErrInline := DLNewCheck(GrpMarkers, LM + 16, GY, 'Show errors inline');
+  Inc(GY, CH);
+  FCbWarnInline:= DLNewCheck(GrpMarkers, LM + 16, GY, 'Show warnings inline');
+  Inc(GY, CH);
+  FCbHintInline:= DLNewCheck(GrpMarkers, LM + 16, GY, 'Show hints inline');
+  Inc(GY, CH);
+  FCbInfoInline:= DLNewCheck(GrpMarkers, LM + 16, GY, 'Show info inline');
 
   { --- Doc generation (drag-lint.json) --- }
   Height:= Height + GH + EH + GM;
-  FGrpDocs:= DLNewGroup(Self, DOC_GROUP_CAPTION, Y, GH + EH + 4);  // dl:ok magic-literal@386a -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
+  GrpDocs:= DLNewGroup(Self, DOC_GROUP_CAPTION, Y, GH + EH + 4);  // dl:ok magic-literal@386a -- REVIEWED 2026-12-18 v170b PLUGIN: the group's bottom inset, as on every DLNewGroup line of this frame; only the caption changed
   GY:= GH - 4;
-  DLNewLabel(FGrpDocs, 'Max return cases (docs.max_return_cases):', LM, GY);
-  FEdMaxReturnCases:= TSpinEdit.Create(FGrpDocs);
-  FEdMaxReturnCases.Parent  := FGrpDocs;
-  FEdMaxReturnCases.Left    := FGrpDocs.Width - LM - 80;
+  DLNewLabel(GrpDocs, 'Max return cases (docs.max_return_cases):', LM, GY);
+  FEdMaxReturnCases:= TSpinEdit.Create(GrpDocs);
+  FEdMaxReturnCases.Parent  := GrpDocs;
+  FEdMaxReturnCases.Left    := GrpDocs.Width - LM - 80;
   FEdMaxReturnCases.Top     := GY - 2;
   FEdMaxReturnCases.Width   := 80;
   FEdMaxReturnCases.MinValue:= 0;
@@ -1187,20 +1197,20 @@ begin
   FEdMaxReturnCases.Anchors := [akTop, akRight];
 
   { --- Lint rules (routes to the dock; the rule catalog is per-project) --- }
-  FGrpRules:= DLNewGroup(Self, 'Lint rules', Y, GH + 34 + EH + 4);
+  GrpRules:= DLNewGroup(Self, 'Lint rules', Y, GH + 34 + EH + 4);
   GY:= GH - 4;
-  DLNewLabel(FGrpRules,
+  DLNewLabel(GrpRules,
     'The full list of lint rules -- enable/disable, severity, and auto-fix --', LM, GY); Inc(GY, LABEL_ROW_H);
-  DLNewLabel(FGrpRules,
+  DLNewLabel(GrpRules,
     'is edited per project on the drag-lint dock''s Lint Options tab.', LM, GY); Inc(GY, 22);
-  FBtnEditRules:= TButton.Create(FGrpRules);
-  FBtnEditRules.Parent := FGrpRules;
-  FBtnEditRules.Left   := LM;
-  FBtnEditRules.Top    := GY;
-  FBtnEditRules.Width  := 180;
-  FBtnEditRules.Height := EH;
-  FBtnEditRules.Caption:= 'Edit lint rules...';
-  FBtnEditRules.OnClick:= BtnEditRulesClick;
+  BtnEditRules:= TButton.Create(GrpRules);
+  BtnEditRules.Parent := GrpRules;
+  BtnEditRules.Left   := LM;
+  BtnEditRules.Top    := GY;
+  BtnEditRules.Width  := 180;
+  BtnEditRules.Height := EH;
+  BtnEditRules.Caption:= 'Edit lint rules...';
+  BtnEditRules.OnClick:= BtnEditRulesClick;
 end; // procedure
 
 procedure TDLLinterOptionsFrame.LoadControls;
@@ -1276,13 +1286,13 @@ begin
     except
       Exit; { malformed manifest: show the default rather than raising in Options UI }
     end; // try
-    if not (Root is TJSONObject) then Exit;
+    if (Root is not TJSONObject) then Exit;
     { Both casts are LOAD-BEARING -- see the note in LintOptionsFrame.ParseCatalog.
       Root and Docs are statically TJSONValue, whose GetValue is GENERIC; the
       `is TJSONObject` guards narrow the value, not the static type. An autofix
       removed all three of these in 41134be and left the package unbuildable. }
     Docs:= TJSONObject(Root).GetValue('docs');
-    if not (Docs is TJSONObject) then Exit;
+    if (Docs is not TJSONObject) then Exit;
     Num:= TJSONObject(Docs).GetValue('max_return_cases');
     if Num is TJSONNumber then Result:= TJSONNumber(Num).AsInt;
   finally
@@ -1401,14 +1411,19 @@ begin
   Height:= 220;
   Y     := GM;
 
-  FGrpFeatures:= DLNewGroup(Self, 'Feature Toggles', Y, GH + CH * 6 + 4);
+  var GrpFeatures: TGroupBox:= DLNewGroup(Self, 'Feature Toggles', Y, GH + CH * 6 + 4);
   GY:= GH - 4;
-  FCbHover       := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Hover at Cursor'); Inc(GY, CH);
-  FCbHoverTooltip:= DLNewCheck(FGrpFeatures, LM, GY, 'Enable hover tooltip (caret-based, 600ms dwell)'); Inc(GY, CH);
-  FCbCompletion  := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Completion'); Inc(GY, CH);
-  FCbSignature   := DLNewCheck(FGrpFeatures, LM, GY, 'Enable Show Signature Help'); Inc(GY, CH);
-  FCbCodeLens    := DLNewCheck(FGrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)'); Inc(GY, CH);
-  FCbBarGuard    := DLNewCheck(FGrpFeatures, LM, GY, 'Protect the editor''s status bar while it paints (off: after a restart)');
+  FCbHover       := DLNewCheck(GrpFeatures, LM, GY, 'Enable Hover at Cursor');
+  Inc(GY, CH);
+  FCbHoverTooltip:= DLNewCheck(GrpFeatures, LM, GY, 'Enable hover tooltip (caret-based, 600ms dwell)');
+  Inc(GY, CH);
+  FCbCompletion  := DLNewCheck(GrpFeatures, LM, GY, 'Enable Show Completion');
+  Inc(GY, CH);
+  FCbSignature   := DLNewCheck(GrpFeatures, LM, GY, 'Enable Show Signature Help');
+  Inc(GY, CH);
+  FCbCodeLens    := DLNewCheck(GrpFeatures, LM, GY, 'Enable inline code lens ([N callers] next to method declarations)');
+  Inc(GY, CH);
+  FCbBarGuard    := DLNewCheck(GrpFeatures, LM, GY, 'Protect the editor''s status bar while it paints (off: after a restart)');
 end; // procedure
 
 procedure TDLEditorOptionsFrame.LoadControls;

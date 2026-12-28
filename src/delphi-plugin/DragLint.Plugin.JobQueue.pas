@@ -77,7 +77,6 @@ type
   /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TJobLine   = TProc<string>;          { worker thread, per output line }
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DragLint.Plugin.JobQueue.pas), DragLint.Plugin.JobQueue.TDragLintJobQueue.RunOne (DragLint.Plugin.JobQueue.pas)</para>
@@ -101,7 +100,6 @@ type
     TimeoutMs  : Integer   ;
     Streaming  : Boolean   ; { true -> RunCaptureStreaming + % parse; false -> RunCaptureStdout }
     OnPreRun   : TJobPreRun;
-    OnLine     : TJobLine  ;
     OnDone     : TJobDone  ;
     { true -> a USER-started job that edits source (Fix it / Fix all): counted
       by JobQueueBusy from Enqueue until it is superseded, cancelled, or has
@@ -546,7 +544,6 @@ const
     under this; anything slower is abandoned rather than holding bds.exe open. }
   JOB_QUEUE_JOIN_MS = 2000;
 
-const
   { How long the worker sleeps between re-checks while the engine is held.
     Short enough that a released hold is picked up promptly, long enough
     that a 120 s hold costs 24 cheap file stats rather than thousands.
@@ -652,8 +649,6 @@ begin
   FWake    := TEvent.Create(nil, False { auto-reset }, False, '');
   FCancel  := TEvent.Create(nil, True { manual-reset }, False, '');
   FRunCancel:= TEvent.Create(nil, True { manual-reset }, False, '');
-  FShutdown:= False;
-  FDeferredLogged:= False;
   FHeldDbs := TList<string>.Create;
   FState.Running   := False;
   FState.Percent   := -1;
@@ -952,15 +947,14 @@ begin
             P:= Pos('%', ALine);
             if P > 1 then
             begin
-              E:= P - 1; B:= E;
+              E:= P - 1;
+              B:= E;
               while (B >= 1) and CharInSet(ALine[B], ['0'..'9']) do Dec(B);
               Pct:= StrToIntDef(Copy(ALine, B + 1, E - B), -1);
               Phase:= Trim(Copy(ALine, P + 1, MaxInt));
             end;
           end;
           if Pct >= 0 then SetPercent(Pct, Phase);
-          if Assigned(AJob.OnLine) then
-            try AJob.OnLine(ALine) except end;
         end,
         ExitCode, AJob.TimeoutMs, FCancel.Handle);
       Output:= SB.ToString;

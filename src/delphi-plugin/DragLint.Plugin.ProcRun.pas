@@ -493,8 +493,8 @@ const
   begin
     for var I: Integer:= pRows.Count - 1 downto 0 do
     begin
-      if pRows.Items[I] is not TJSONObject then Continue;
-      var Row: TJSONObject:= TJSONObject(pRows.Items[I]);
+      if pRows[I] is not TJSONObject then Continue;
+      var Row: TJSONObject:= TJSONObject(pRows[I]);
       if not SameText(Row.GetValue<string>('rule', ''), ROW_RULE) then Continue;
       AUnread:= [TPair<string, string>.Create(Row.GetValue<string>('file_path', ''), Row.GetValue<string>('message', ''))] + AUnread;
       if pTake then pRows.Remove(I).Free;
@@ -854,13 +854,11 @@ var
   SI        : TStartupInfoW      ;
   PI        : TProcessInformation;
   Buf       : array[0..PROCRUN_PIPE_CHUNK - 1] of AnsiChar;
-  BytesRead : DWORD              ;
   ExitCode  : DWORD              ;
   WideCmd   : string             ;
   SB        : TStringBuilder     ;
   Raw       : TBytesStream       ;
   Job       : THandle            ;
-  Avail     : DWORD              ;
   Deadline  : UInt64             ;
   Stop      : Integer            ; { 0, PROCRUN_TIMED_OUT_EXIT_CODE or PROCRUN_CANCELLED_EXIT_CODE }
   Registered: Boolean            ;
@@ -932,6 +930,8 @@ var
   { Reads what APipe holds right now: as one chunk to ASink when one is given, else into ARaw. False when nothing was read;
     AOpen goes False at EOF -- a failed peek or read is the broken pipe: every writer has closed it. }
   function Drain(APipe: THandle; ARaw: TBytesStream; const ASink: TChunkProc; var AOpen: Boolean): Boolean;
+  var
+    Avail, BytesRead: DWORD;
   begin
     Result:= False;
     Avail:= 0;
@@ -1086,7 +1086,7 @@ begin
       if Stop <> 0 then
       begin
         KillTree(PI.hProcess, Job, PROCRUN_KILL_WAIT_MS);
-        if (SB.Length > 0) and (SB.Chars[SB.Length - 1] <> #10) then SB.AppendLine;
+        if (SB.Length > 0) and (SB[SB.Length - 1] <> #10) then SB.AppendLine;
         if Stop = PROCRUN_TIMED_OUT_EXIT_CODE then SB.Append(TimedOutText(ATimeoutMs, BeatSeen))
         else if StandDown <> nil then SB.Append(StandDownKilledText(AStandDownGraceMs))
         else SB.Append(CancelledText);

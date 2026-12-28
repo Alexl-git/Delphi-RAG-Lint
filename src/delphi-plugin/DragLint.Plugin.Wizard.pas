@@ -4,7 +4,6 @@ interface
 
 uses
   System.SysUtils
-  , System.Classes
   , ToolsAPI
   ;
 
@@ -70,8 +69,7 @@ procedure Register;
 implementation
 
 uses
-  Vcl.Dialogs
-  , DragLint.Plugin.FanOut
+  DragLint.Plugin.FanOut
   , DragLint.Plugin.Editor
   , DragLint.Plugin.Options
   , DragLint.Plugin.ProjectMenu

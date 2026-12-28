@@ -39,7 +39,6 @@ uses
   , DragLint.Plugin.Telemetry
   , { TEMP debug telemetry }
     DragLint.Plugin.Settings
-  , DRagLint.Plugin.DbProbe
   , DRagLint.Index.Manifest
   ;
 
@@ -414,6 +413,7 @@ uses
   , DragLint.Plugin.ReferenceDb
   , DragLint.Plugin.ProcRun { GUnreadFileHook }
   , DragLint.Plugin.SettingsStamp
+  , DRagLint.Plugin.DbProbe
   ;
 
 function ActiveProjectWriteDb(out AProjectFile, AWhy: string): string;
@@ -899,23 +899,16 @@ begin
   while (Dir <> '') and TDirectory.Exists(Dir) do
   begin
     DirName:= ExtractFileName(Dir); // heuristic <projname> when no .dproj is known at this level
-    SetLength(Candidates, 0);
-    if ASettings.DbPathTemplate <> '' then
-    begin
-      SetLength(Candidates, 1);
-      Candidates[0]:= ResolveDbPath(ASettings.DbPathTemplate, Dir, DirName);
-    end;
+    Candidates:= if ASettings.DbPathTemplate <> '' then [ResolveDbPath(ASettings.DbPathTemplate, Dir, DirName)] else nil;
     { Always also try the canonical default (in case the user's template
       is misconfigured or legacy). No <projname> substitution -- this is the
       pre-relocation flat filename, which never had one. }
-    SetLength(Candidates, Length(Candidates) + 1);
-    Candidates[High(Candidates)]:= ResolveDbPath(CANONICAL_TEMPLATE, Dir);
+    Candidates:= Candidates + [ResolveDbPath(CANONICAL_TEMPLATE, Dir)];
 
     { v0.95+ Code-Elements-0 fix: also try the project-name file at this
       level (<dirname>.sqlite), matching PickProjectDb's by-name candidate
       so an ancestor DB named after its own directory is found on the walk-up. }
-    SetLength(Candidates, Length(Candidates) + 1);
-    Candidates[High(Candidates)]:= IncludeTrailingPathDelimiter(Dir) + DirName + '.sqlite';
+    Candidates:= Candidates + [IncludeTrailingPathDelimiter(Dir) + DirName + '.sqlite'];
 
     for C in Candidates do
       if (C <> '') and TFile.Exists(C) then Exit(C);

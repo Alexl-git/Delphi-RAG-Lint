@@ -15,7 +15,6 @@ implementation
 uses
   System.SysUtils,
   System.Classes,
-  System.StrUtils,
   System.UITypes,
   Vcl.Dialogs,
   ToolsAPI,
