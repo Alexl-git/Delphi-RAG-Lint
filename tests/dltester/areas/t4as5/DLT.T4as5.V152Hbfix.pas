@@ -76,7 +76,7 @@ begin
     Mk('H1 twin setter outside MAY', 'fields-property', 'fpProps.TNamed.FName', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-NAMED=MAY-BE-UNSET|*no-declared-ctor*']),
     Mk('H1 twin property never written', 'fields-property', 'fpProps.TUnwritten.FNever', 'NEVER-SET', 1, ['fpProps.pas#USE-UNWRITTEN=NEVER-SET|']),
     Mk('H1 twin read-only property', 'fields-property', 'fpProps.TReadOnly.FRo', 'NEVER-SET', 1, ['fpProps.pas#USE-READONLY=NEVER-SET|', 'fpProps.pas#USE-READONLY-PROP=NEVER-SET|']),
-    Mk('H1 property write on a dictionary value', 'fields-property', 'fpProps.TSideHolder.FSide', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-SIDE=MAY-BE-UNSET|*no-declared-ctor*'], '', 'FieldsProperty.dpr#B.Side:='),
+    Mk('H1 property write on a dictionary value', 'fields-property', 'fpProps.TSideHolder.FSide', 'MAY-BE-UNSET', 1, ['fpProps.pas#USE-SIDE=MAY-BE-UNSET|*no-declared-ctor*'], '', 'FieldsProperty.dpr#B.Side:= ''x'''),
     Mk('same-method write; foreign read MAY', 'fields-samewrite', 'fsRun.TRun.FSecs', 'MAY-BE-UNSET', 1, ['fsRun.pas#USE-SAME=SET|', 'fsRun.pas#USE-PEEK=MAY-BE-UNSET|*ctor-misses-field*',
       'fsRun.pas#USE-COND=MAY-BE-UNSET|*ctor-misses-field*', 'fsRun.pas#USE-OTHER=MAY-BE-UNSET|*receiver-unproven*']),
     Mk('F5 unit var never read', 'fields-samewrite', 'fsRun.GUnread', 'SET', 0, [], 'Limit=no-judged-use~Summary=*no judged use*'),
