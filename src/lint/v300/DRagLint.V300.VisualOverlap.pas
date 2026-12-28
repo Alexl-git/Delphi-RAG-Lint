@@ -882,11 +882,11 @@ end;
 
 { ---------- dfm-controls-same-place ---------- }
 
-{ A control on a panel is meant to be there; a panel that is wholly covered is not. }
+{ A control on a panel is meant to be there; a panel that is wholly covered is not. A bevel is a frame around what stands in it. }
 function TakesPlace(const pLower, pUpper: TItem): Boolean;
 begin
   var AreTexts: Boolean:= pUpper.HasText and pLower.HasText and not pUpper.IsData and not pLower.IsData;
-  if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) or MayCover(pLower.Obj) then
+  if not IsAbove(pUpper, pLower) or not (pUpper.IsBox or AreTexts) or MayCover(pLower.Obj) or (pLower.Lines <> nil) then
     Exit(False);
   var Place:= if pLower.HasText then pLower.Ink else pLower.Box;
   var Cover:= if AreTexts then pUpper.Ink else pUpper.Box;
