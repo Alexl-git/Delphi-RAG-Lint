@@ -1,0 +1,102 @@
+unit DLT.V311forms.Scale;
+
+/// <summary>The pages of the form commands on a screen of 100, 150 and 200 %: drawn by a headless Edge at that scale, in a window of 1000 pixels
+/// of the screen, nothing sticks out of the page.</summary>
+/// <remarks>The scale of the page only: what RAD Studio does around it at that scale is not shown here. Skips without Edge. Category v311forms.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>Asks the browser how wide the page got.</summary>
+  [TestFixture]
+  [Category('v311forms')]
+  TDLTV311ScaleTest = class
+  strict private
+    FWork: string;
+  public
+    /// <summary>Writes and indexes a project with one form of a long name.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Removes the work folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>The page has the width of the window at each scale, and the browser did use the scale.</summary>
+    [TestCase('FormCheck', 'form-check')]
+    [TestCase('Realign', 'form-realign')]
+    [TestCase('Fonts', 'font-report')]
+    procedure ThePageFitsAtEveryScale(const pVerb: string);
+  end;
+
+implementation
+
+uses
+  System.IOUtils,
+  System.RegularExpressions,
+  System.SysUtils,
+  DLT.Paths,
+  DLT.Process,
+  DLT.WorkDir;
+
+const
+  AREA = 'v311scale';
+  FIXTURE = 'tests\lint-project\visualrealign\';
+  PROJECT = 'app';
+  LIBRARY_NAME = 'lib';
+  LONG_NAME = 'CustomerAddressSelectionBeforeTheOrderIsSentToTheWarehouseForm';
+  EDGE = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'; // dl:ok hardcoded-absolute-path
+  SCREEN_WIDTH = 1000;
+  LIMIT_MS = 300000;
+  { opens what can be opened, then writes into the title what the browser measured }
+  PROBE = '<script>addEventListener("load",()=>{for(const d of document.querySelectorAll("details"))d.open=true;const e=document.documentElement;' +
+    'document.title="SCALE "+devicePixelRatio+" "+e.scrollWidth+" "+e.clientWidth;});</script>';
+  BODY_END = '</body>';
+
+procedure TDLTV311ScaleTest.SetupFixture;
+begin
+  FWork:= TDLWorkDir.New(AREA);
+  for var Folder in [PROJECT, LIBRARY_NAME] do
+    TDirectory.Copy(TDLPaths.Repo(FIXTURE + Folder), TPath.Combine(FWork, Folder));
+  for var Extension in ['.pas', '.dfm'] do
+    TFile.WriteAllText(TPath.Combine(FWork, PROJECT + '\u' + LONG_NAME + Extension),
+      TFile.ReadAllText(TPath.Combine(FWork, PROJECT + '\uGrow' + Extension)).Replace('GrowForm', LONG_NAME).Replace('uGrow', 'u' + LONG_NAME), TEncoding.ASCII);
+  for var Folder in [LIBRARY_NAME, PROJECT] do
+    TDLProcess.Run(TDLPaths.EngineExe, ['index', TPath.Combine(FWork, Folder), '--db', TPath.Combine(FWork, Folder + '.sqlite')], FWork);
+end;
+
+procedure TDLTV311ScaleTest.TearDownFixture;
+begin
+  TDLWorkDir.Drop(FWork);
+end;
+
+procedure TDLTV311ScaleTest.ThePageFitsAtEveryScale(const pVerb: string);
+begin
+  if not FileExists(EDGE) then
+    Assert.Pass('SKIP: Edge is not installed');
+  var Page:= TPath.Combine(FWork, pVerb + '.html');
+  var What:= if pVerb = 'font-report' then ['--root', TPath.Combine(FWork, PROJECT)]
+    else ['--db', TPath.Combine(FWork, PROJECT + '.sqlite'), '--library-db', TPath.Combine(FWork, LIBRARY_NAME + '.sqlite')];
+  What:= What + (if pVerb = 'form-check' then ['--html', Page] else ['--html', '--output', Page]);
+  var Ran:= TDLProcess.Run(TDLPaths.EngineExe, [pVerb] + What, FWork);
+  Assert.IsTrue(FileExists(Page), Ran.Both);
+  var Text:= TFile.ReadAllText(Page, TEncoding.UTF8);
+  Assert.Contains(Text, LONG_NAME);
+  Assert.Contains(Text, BODY_END);
+  TFile.WriteAllText(Page, Text.Replace(BODY_END, PROBE + BODY_END), TEncoding.UTF8);
+  for var Percent in [100, 150, 200] do
+  begin
+    var Shown:= TDLProcess.Run(EDGE, ['--headless=new', '--disable-gpu', '--no-first-run', '--user-data-dir=' + TPath.Combine(FWork, 'edge'),
+      Format('--force-device-scale-factor=%d.%.2d', [Percent div 100, Percent mod 100]), Format('--window-size=%d,%d', [SCREEN_WIDTH * 100 div Percent, 800]),
+      '--virtual-time-budget=10000', '--dump-dom', 'file:///' + Page.Replace('\', '/')], FWork, LIMIT_MS);
+    var Title:= TRegEx.Match(Shown.Both, '<title>SCALE ([\d.]+) (\d+) (\d+)</title>');
+    Assert.IsTrue(Title.Success, 'the page did not say its size: ' + Shown.StdErr);
+    Assert.AreEqual(Percent / 100, StrToFloat(Title.Groups[1].Value, TFormatSettings.Invariant), 0.01, 'the scale the page was drawn with');
+    Assert.IsTrue(StrToInt(Title.Groups[2].Value) <= StrToInt(Title.Groups[3].Value),
+      Format('%d %%: the page is %s wide, the window %s', [Percent, Title.Groups[2].Value, Title.Groups[3].Value]));
+  end;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TDLTV311ScaleTest);
+
+end.

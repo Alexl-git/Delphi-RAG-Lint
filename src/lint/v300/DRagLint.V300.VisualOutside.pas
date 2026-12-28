@@ -69,7 +69,7 @@ const
   DESIGN_SIZE = 'DesignSize';
   { a single column or row is the edge of a border }
   PIXELS_OUTSIDE = 2;
-  { a tab sheet whose file stores no DesignSize; the calculated size was up to 8 px smaller than that of an aligned child }
+  { a tab sheet whose size is assumed: the tabs stand at a side, or a value of the page control is not known }
   PAGE_DOUBT = 8;
   { the controls of a frame a message names }
   NAMES_SHOWN = 3;

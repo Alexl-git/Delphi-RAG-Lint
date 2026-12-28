@@ -64,6 +64,8 @@ type
     [Test] procedure RealignWritesOnlyWholeForms;
     /// <summary>A UTF-16 form that names the font is refused with that reason, once.</summary>
     [Test] procedure FontReplaceRefusesUtf16;
+    /// <summary>Text, JSON and page of form-realign say which rules are counted: Form Check has more.</summary>
+    [Test] procedure RealignSaysWhatItCounts;
   end;
 
 implementation
@@ -326,7 +328,24 @@ begin
   Assert.AreNotEqual(Before[2], BytesOf('Whole'), 'Whole');
 end;
 
+procedure TDLTV311FilesTest.RealignSaysWhatItCounts;
+begin
+  for var Form in TArray<string>.Create('', '--json', '--html') do
+  begin
+    var Said:= Run(Arguments('form-realign', SOUND) + (if Form = '' then [] else [Form]), 0);
+    for var Rule in TArray<string>.Create('dfm-text-cut', 'dfm-caption-cut', 'dfm-label-overlap') do
+      Assert.Contains(Said, Rule, Form);
+  end;
+end;
+
 procedure TDLTV311FilesTest.FontReplaceRefusesUtf16;
+>>>>@@FILE docs\wiki\form-realign.md
+<<<<
+- `dfm-label-overlap`: a label whose text runs under the field beside it.
+====
+- `dfm-label-overlap`: a label whose text runs under the field beside it.
+
+The numbers of a report count these three rules. [Form Check](form-check) has more rules, about fonts, colours and the tab order for example: "0 findings" here does not mean that Form Check is silent. Every report names the rules it counts; JSON has them in `rules`.
 begin
   var Said:= Run(['font-replace', '--root', TPath.Combine(FWork, SOUND), '--from', 'Tahoma', '--to', 'Arial', '--json'], 2);
   { once in the answer, once on stderr }

@@ -54,7 +54,8 @@ uses
   DLT.V300FormV1.Classes,
   DLT.WorkDir,
   DRagLint.Report.FormTree,
-  DRagLint.Visual.Merge;
+  DRagLint.Visual.Merge,
+  DRagLint.Visual.TextPlace;
 
 const
   AREA = 'v311forms';
@@ -197,7 +198,61 @@ begin
   end;
 end;
 
+{ ---------- the font of a DevExpress control ---------- }
+
+{ The numbers are those of the real controls of DevExpress for Delphi 13: TcxLabel, TcxCheckBox and TcxTextEdit answer the same. }
+procedure TDLTV311LayoutTest.FontOfADevExpressControl(const pCase, pLines, pFont: string; pHeight, pParent: Integer);
+const
+  DELPHI_13 = 37;
+begin
+  var Path:= TPath.Combine(FWork, 'uFont.dfm');
+  TFile.WriteAllText(Path, 'object Host: TForm'#13#10 + Lines(Format('ClientHeight = 300'#10'ClientWidth = 400'#10'Font.Height = %d'#10'Font.Name = ''Tahoma'''#10'PixelsPerInch = 96', [pParent]), '  ') +
+    '  object WithFont: TcxEditStyleController'#13#10 + Lines('Style.Font.Height = -19'#10'Style.Font.Name = ''Verdana''', '    ') + '  end'#13#10 +
+    '  object NoFont: TcxEditStyleController'#13#10'  end'#13#10 +
+    '  object Def: TcxDefaultEditStyleController'#13#10 + Lines('Style.Font.Height = -16'#10'Style.Font.Name = ''Arial''', '    ') + '  end'#13#10 +
+    '  object Shown: TcxLabel'#13#10 + Lines(pLines.Replace(';', #10), '    ') + '  end'#13#10'end'#13#10, TEncoding.ASCII);
+  var Tree:= TFormTree.Create([Path]);
+  var Merge:= TVisualMerge.Create(Tree, TDLVisualTable.Create);
+  var Form:= Merge.Read(Path);
+  try
+    var Shown:= Form.Find('Shown');
+    if pCase.StartsWith('default') then
+      Shown.DefaultController:= Form.Find('Def');
+    var Font:= EffectiveFont(Shown, 96, DefaultFormFont(DELPHI_13));
+    Assert.AreEqual(pFont, Font.Font.Name);
+    Assert.AreEqual(pHeight, Font.Font.Height);
+  finally
+    Form.Free;
+    Merge.Free;
+    Tree.Free;
+  end;
+end;
+
 { ---------- docking ---------- }
+>>>><<<<
+    [Test] procedure PageOfAnHeir;
+  end;
+====
+    [Test] procedure PageOfAnHeir;
+    /// <summary>Which font a DevExpress control takes: its own, else that of its style controller, else that of the default one, else that of the parent.</summary>
+    /// <param name="pCase">The case; 'default' at the start: the program has a TcxDefaultEditStyleController with Arial.</param>
+    /// <param name="pLines">What the control stores, ';' between the lines.</param>
+    /// <param name="pFont">The font the real control had.</param>
+    /// <param name="pHeight">Its height.</param>
+    /// <param name="pParent">The font height of the form, Tahoma.</param>
+    [TestCase('Parent', 'plain|TabOrder = 0|Tahoma|-16|-16', '|')]
+    [TestCase('Own', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-16', '|')]
+    [TestCase('OwnAndController', 'own|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New'';Style.StyleController = WithFont|Courier New|-24|-16', '|')]
+    [TestCase('Controller', 'controller|Style.StyleController = WithFont|Verdana|-19|-16', '|')]
+    [TestCase('ControllerWithoutFont', 'controller|Style.StyleController = NoFont|Tahoma|-16|-16', '|')]
+    [TestCase('Default', 'default|TabOrder = 0|Arial|-16|-11', '|')]
+    [TestCase('DefaultAndOwn', 'default|ParentFont = False;Style.Font.Height = -24;Style.Font.Name = ''Courier New''|Courier New|-24|-11', '|')]
+    [TestCase('DefaultAndController', 'default|Style.StyleController = WithFont|Verdana|-19|-11', '|')]
+    [TestCase('DefaultAndEmptyController', 'default|Style.StyleController = NoFont|Arial|-16|-11', '|')]
+    [TestCase('DefaultWithoutParentFont', 'default|ParentFont = False|Arial|-16|-11', '|')]
+    [TestCase('NoParentFont', 'none|ParentFont = False|Segoe UI|-12|-16', '|')]
+    procedure FontOfADevExpressControl(const pCase, pLines, pFont: string; pHeight, pParent: Integer);
+  end;
 
 function TDLTV311LayoutTest.MergedForm(const pFile: string): TVisualForm;
 begin

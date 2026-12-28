@@ -45,6 +45,10 @@ type
     After: TRealignPicture;
   end;
 
+/// <summary>The rules whose findings form-realign repairs. Form Check has more rules; a report of the plan says that they were not looked at.</summary>
+/// <returns>Rule ids.</returns>
+function RealignRules: TArray<string>;
+
 /// <summary>Plans the repairs of all forms of a project.</summary>
 /// <param name="pCtx">The project; Store must be a SQLite index.</param>
 /// <param name="pLimits">How far a form may grow.</param>
@@ -494,6 +498,11 @@ begin
 end;
 
 { ---------- findings and ways ---------- }
+
+function RealignRules: TArray<string>;
+begin
+  Result:= [RULE_TEXT_CUT, RULE_CAPTION_CUT, RULE_LABEL_OVERLAP];
+end;
 
 function BothWays(pAcross, pDown: Integer): TRealignWay;
 begin

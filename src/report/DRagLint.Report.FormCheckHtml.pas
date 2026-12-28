@@ -43,7 +43,7 @@ const
     'svg a:target .mark{fill-opacity:.35;stroke-width:4}' + LF +
     'ol{list-style:none;margin:0;padding:0}li{padding:6px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}li:target{background:var(--hit)}' + LF +
     '.no{display:inline-block;min-width:22px;padding:0 5px;margin-right:8px;border-radius:4px;background:#d1242f;color:#fff;font-weight:600;text-align:center}' + LF +
-    '.rule{color:var(--muted);font-size:13px}table{border-collapse:collapse}th,td{text-align:left;padding:3px 18px 3px 0;border-bottom:1px solid var(--line)}td.num{text-align:right}';
+    '.rule{color:var(--muted);font-size:13px}.wide{overflow-x:auto}table{border-collapse:collapse}th,td{text-align:left;padding:3px 18px 3px 0;border-bottom:1px solid var(--line)}td.num{text-align:right}';
 
 type
   TFormCheckPage = class
@@ -123,7 +123,7 @@ procedure TFormCheckPage.AddOverview;
 begin
   if IsAlone then
     Exit;
-  FText.Append('<section><h2>Forms with findings</h2><table><tr><th>Form</th><th>Findings</th><th>File</th></tr>' + LF);
+  FText.Append('<section><h2>Forms with findings</h2><div class="wide"><table><tr><th>Form</th><th>Findings</th><th>File</th></tr>' + LF);
   var Clean:= 0;
   for var I:= 0 to High(FReport.Forms) do
   begin
@@ -134,7 +134,7 @@ begin
       FText.AppendFormat('<tr><td><a href="#f%d">%s</a></td><td class="num">%d</td><td>%s</td></tr>' + LF, [I + 1, HtmlEscape(Form.Name), Length(Form.Findings),
         HtmlEscape(ExtractFileName(Form.Path))]);
   end;
-  FText.AppendFormat('</table><p class="muted">Without findings: %s.</p></section>' + LF, [Counted(Clean, 'form', 'forms')]);
+  FText.AppendFormat('</table></div><p class="muted">Without findings: %s.</p></section>' + LF, [Counted(Clean, 'form', 'forms')]);
 end;
 
 procedure TFormCheckPage.AddFinding(const pForm: TFormCheckForm; const pFinding: TFormCheckFinding; pFormNo: Integer);
@@ -212,10 +212,10 @@ end;
 
 procedure TFormCheckPage.AddRules;
 begin
-  FText.Append('<section><h2>Rules</h2><table><tr><th>Rule</th><th>Reports</th><th>In lint-all</th></tr>' + LF);
+  FText.Append('<section><h2>Rules</h2><div class="wide"><table><tr><th>Rule</th><th>Reports</th><th>In lint-all</th></tr>' + LF);
   for var Rule in FReport.Rules do
     FText.AppendFormat('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' + LF, [HtmlEscape(Rule.Id), HtmlEscape(Rule.Title), if Rule.OnByDefault then 'on' else 'off']);
-  FText.Append('</table></section>' + LF);
+  FText.Append('</table></div></section>' + LF);
 end;
 
 function TFormCheckPage.Build: string;

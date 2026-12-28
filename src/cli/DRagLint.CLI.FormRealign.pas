@@ -304,6 +304,7 @@ begin
   try
     Text.AppendFormat('%s: %s', [VERB_NAME, pArgs.Source]).AppendLine;
     Text.AppendFormat('findings: %d in %d form(s), %d can be repaired, %d not', [pRun.Findings, Length(pRun.Plans), pRun.Repaired, pRun.Findings - pRun.Repaired]).AppendLine;
+    Text.AppendFormat('counted: %s; form-check has more rules, their findings are not repaired here', [string.Join(', ', RealignRules)]).AppendLine;
     for var Gap in pRun.Gaps do
       Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Form in pRun.Plans do
@@ -352,6 +353,10 @@ begin
   try
     Root.AddPair('schema', SCHEMA).AddPair('source', pArgs.Source).AddPair('applied', TJSONBool.Create(pRun.Applied));
     Root.AddPair('findings', TJSONNumber.Create(pRun.Findings)).AddPair('repaired', TJSONNumber.Create(pRun.Repaired));
+    var Rules:= TJSONArray.Create;
+    Root.AddPair('rules', Rules);
+    for var Rule in RealignRules do
+      Rules.Add(Rule);
     var Forms:= TJSONArray.Create;
     var Backups:= TJSONArray.Create;
     Root.AddPair('forms', Forms).AddPair('backups', Backups);
