@@ -1574,6 +1574,8 @@ uses
   DLT.V290resolve29.Memo in 'areas\v290resolve29\DLT.V290resolve29.Memo.pas',
   DLT.Area.V290resolve29 in 'areas\v290resolve29\DLT.Area.V290resolve29.pas',
   DLT.Area.V300rules in 'areas\v300rules\DLT.Area.V300rules.pas',
+  DLT.Area.V311uifaults in 'areas\v311uifaults\DLT.Area.V311uifaults.pas',
+  DLT.V311uifaults.Rules in 'areas\v311uifaults\DLT.V311uifaults.Rules.pas',
   DLT.V300rules.OwnFaults in 'areas\v300rules\DLT.V300rules.OwnFaults.pas',
   DLT.Area.V290w38 in 'areas\v290w38\DLT.Area.V290w38.pas',
   DLT.V290w38.Rules in 'areas\v290w38\DLT.V290w38.Rules.pas',

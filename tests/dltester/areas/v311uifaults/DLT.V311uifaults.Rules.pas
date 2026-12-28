@@ -49,6 +49,8 @@ type
     [TestCase('MessageLoop', 'message-box-in-loop')]
     [TestCase('ModalKept', 'modal-form-not-freed')]
     [TestCase('ResultIgnored', 'modal-result-ignored')]
+    [TestCase('DeadCommand', 'command-does-nothing')]
+    [TestCase('DeadControl', 'unconnected-control')]
     procedure CodeFindings(const pRule: string);
     /// <summary>Without a setting only the rules that are ON report, and each has a row in rules --json.</summary>
     [Test]
@@ -73,9 +75,10 @@ const
   LIBRARY_NAME = 'lib';
   SHOWN = 200;
   MARK = '// hit ';
-  ALL_RULES: array[0..13] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
+  ALL_RULES: array[0..15] of string = ('dfm-button-wrong-result', 'dfm-control-never-on', 'dfm-default-caption', 'dfm-command-text-twice',
     'dfm-resize-leaves-empty', 'dfm-form-off-screen', 'dfm-form-not-scaled', 'input-text-not-checked', 'item-index-not-checked', 'ampersand-in-caption',
-    'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored');
+    'date-order-fixed-on-screen', 'message-box-in-loop', 'modal-form-not-freed', 'modal-result-ignored', 'command-does-nothing',
+    'unconnected-control');
   ON_RULES: TArray<string> = [];
 
 function TDLTV311UiFaultsTest.LintAll(const pEnable, pLibrary: Boolean): string;

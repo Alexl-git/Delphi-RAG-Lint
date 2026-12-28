@@ -8,6 +8,7 @@ address-of-local-returned	0	any
 address-of-nested-routine	23	text	(Win64 shifts the arguments; reading an outer local fails)	(reading an outer local fails)
 alloc-size-from-data	0	any
 ambiguous-unit-reference	0	any
+ampersand-in-caption	0	any
 ancestor-not-in-project	0	any
 anonymous-thread-not-started	22	silent
 application-terminate-in-library	0	any
@@ -119,6 +120,7 @@ dataset-event-reenters	0	any
 dataset-loop-without-disablecontrols	0	any
 dataset-open-without-close	0	any
 dataset-shared-by-unrelated-forms	0	any
+date-order-fixed-on-screen	0	any
 db-component-on-form	0	any
 db-transport-not-secured	0	any
 dead-store-before-out-arg	0	any
@@ -136,20 +138,26 @@ destroy-called-directly	0	any
 destructor-not-nil-safe	0	any
 destructor-without-override	0	any
 dfm-action-and-onclick	0	any
+dfm-button-wrong-result	0	any
 dfm-circular-datasource	0	any
 dfm-class-not-component	0	any
 dfm-caption-cut	0	any
+dfm-command-text-twice	0	any
 dfm-component-unused	0	any
 dfm-conflicting-accelerator	0	any
 dfm-conflicting-shortcut	0	any
 dfm-control-field-type-mismatch	0	any
+dfm-control-never-on	0	any
 dfm-control-outside-parent	0	any
 dfm-control-overlap	0	any
 dfm-controls-same-place	0	any
+dfm-default-caption	0	any
 dfm-default-component-name	0	any
 dfm-duplicate-binding	0	any
 dfm-duplicate-tab-order	0	any
 dfm-event-handler-missing	0	any
+dfm-form-not-scaled	0	any
+dfm-form-off-screen	0	any
 dfm-god-handler	0	any
 dfm-hardcoded-credential	0	any
 dfm-hint-inactive	0	any
@@ -160,6 +168,7 @@ dfm-master-without-fields	0	any
 dfm-password-edit-unmasked	0	any
 dfm-property-not-declared	0	any
 dfm-required-field-without-control	0	any
+dfm-resize-leaves-empty	0	any
 dfm-tab-order-not-visual	0	any
 dfm-text-cut	0	any
 dfm-accelerator-twice	0	any
@@ -380,6 +389,7 @@ inline-body-after-call	0	any
 inline-declaration-captured-by-anonymous	33	silent
 inline-declaration-explicit-type	33	silent
 inline-on-large-routine	0	any
+input-text-not-checked	0	any
 insecure-temp-file	21	text	Use TPath.GetTempFileName	Use GetTempPath and GetTempFileName of the Windows API
 instability	0	any
 integer-division-to-float	0	any
@@ -397,6 +407,7 @@ is-always-true	0	any
 is-never-true	0	any
 is-not-operator	37	silent
 is-prefix-not-boolean	0	any
+item-index-not-checked	0	any
 kdf-low-iterations	0	any
 label-accelerator-without-focuscontrol	0	any
 large-magic-number	0	any
@@ -450,6 +461,7 @@ maybe-used-before-assignment	0	any
 member-could-be-private	0	any
 member-hides-ancestor-member	0	any
 memory-op-count-exceeds-buffer	0	any
+message-box-in-loop	0	any
 message-chain	0	any
 message-handler-without-inherited	0	any
 method-could-be-static	0	any
@@ -469,6 +481,8 @@ missing-inherited-ctor	0	any
 missing-inherited-dtor	0	any
 mixed-and-or-without-brackets	0	any
 mixed-case-hex	0	any
+modal-form-not-freed	0	any
+modal-result-ignored	0	any
 modal-window-in-synchronize	0	any
 money-as-float	0	any
 monitor-wait-not-in-loop	20	silent

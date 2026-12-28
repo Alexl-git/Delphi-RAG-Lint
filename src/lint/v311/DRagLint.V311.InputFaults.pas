@@ -290,6 +290,9 @@ begin
 end;
 
 procedure TInputFaults.CheckFormats;
+const
+  { a date format of a database or of a file, not of the screen }
+  NOT_SHOWN = 'Settings|Connection|Session|Database|Import|Export|Batch';
 begin
   var First: TVisualObject:= nil;
   var Line:= 0;
@@ -297,7 +300,8 @@ begin
   var Format_:= '';
   for var Obj in FForm.Objects do
     for var Prop in Obj.Props do
-      if SameText(Prop.Path, FForm.Path) and TRegEx.IsMatch(Prop.Name, '(?:^|\.)(?:DisplayFormat|EditFormat|DateFormat|Format)$', [roIgnoreCase]) and IsFixedOrder(Prop.Text) then
+      if SameText(Prop.Path, FForm.Path) and TRegEx.IsMatch(Prop.Name, '(?:^|\.)(?:DisplayFormat|EditFormat|DateFormat|Format)$', [roIgnoreCase]) and IsFixedOrder(Prop.Text) and
+        not TRegEx.IsMatch(Obj.ClsName, NOT_SHOWN, [roIgnoreCase]) then
       begin
         Inc(Count);
         if First <> nil then
@@ -307,8 +311,8 @@ begin
         Format_:= Prop.Text;
       end;
   if First <> nil then
-    FReport(RULE_DATE_ORDER, FForm.Path, Line, 1, Format('%s shows dates as %s, %d such format(s) in this form: day and month stand in a fixed order, in another country 03/04 is another day.',
-      [First.Key, Format_, Count]));
+    FReport(RULE_DATE_ORDER, FForm.Path, Line, 1, Format('%s shows dates as %s%s: day and month stand in a fixed order, in another country 03/04 is another day.',
+      [First.Key, Format_, if Count = 1 then '' else Format(' (%d formats of this kind in the form)', [Count])]));
 end;
 
 { ---------- the run ---------- }

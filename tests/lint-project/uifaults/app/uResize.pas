@@ -7,7 +7,7 @@ uses
 
 type
   TResizeForm = class(TForm)
-    HitGrid: TStringGrid;
+    HitGrid: TStringGrid; // hit unconnected-control
 
   end;
 

@@ -55,6 +55,7 @@ type
     procedure CheckResize(const pForm: TVisualForm);
     procedure CheckPlace(const pForm: TVisualForm);
     procedure NoteScaled(const pForm: TVisualForm);
+    function IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
     function IsCovered(const pObj: TVisualObject): Boolean;
     function CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
   public
@@ -170,6 +171,15 @@ begin
   Result:= if MatchText(pValue, ['2', 'mrCancel', '3', 'mrAbort', '7', 'mrNo', 'mrNoToAll', 'bkCancel', 'bkNo', 'bkAbort']) then awNo else awOther;
 end;
 
+{ The only button that closes the form: whoever opened it has no use for the answer, and OK with mrCancel lets Esc close an About box. }
+function ClosesAlone(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  Result:= True;
+  for var Other in pForm.Objects do
+    if (Other <> pObj) and ((AnswerOfResult(Other.Text('ModalResult')) <> awOther) or (AnswerOfResult(Other.Text('Kind')) <> awOther)) then
+      Exit(False);
+end;
+
 procedure TFormFaults.CheckResult(const pForm: TVisualForm; const pObj: TVisualObject);
 const
   BY_TEXT: array[TButtonMeaning] of TAnswer = (awOther, awOther, awYes, awYes, awNo, awNo, awOther, awOther, awOther);
@@ -180,7 +190,7 @@ begin
   if (Answer = awOther) or (pObj.Shown <> vsShown) or not CaptionOf(pForm, pObj, Caption) or (Caption = '') then
     Exit;
   var Meaning:= BY_TEXT[MeaningByText(pObj, Caption)];
-  if (Meaning = awOther) or (Meaning = Answer) then
+  if (Meaning = awOther) or (Meaning = Answer) or ClosesAlone(pForm, pObj) then
     Exit;
   if FCode.Sets(pForm, pObj, ['modalresult', 'caption', 'kind']) or FCode.HandedOn(pForm, pObj) then
     Exit;
@@ -198,11 +208,19 @@ begin
   Result:= (pObj.Text('Action') <> '') or pObj.Has('DataSource') or pObj.Has('DataField') or pObj.Has('DataBinding.DataField') or pObj.Has('DataBinding.DataSource');
 end;
 
+{ The form file writes inherited for it. The kind of the merged object is the one of the ancestor. }
+function TFormFaults.IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+begin
+  var Line:= LineInForm(pForm, pObj);
+  Result:= SameText(pObj.Kind, 'inherited') or FCode.Index.TextOf(pForm.Path).RawOf(Line, Line).TrimLeft.StartsWith('inherited ', True);
+end;
+
 procedure TFormFaults.CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
 const
   ROLES = [vrButton, vrCheck, vrEdit, vrGroup, vrPanel, vrWindowed, vrPages, vrLabel, vrGraphic];
 begin
-  if pObj.Parent = nil then
+  { an heir that hides a control of its ancestor leaves it out on purpose }
+  if (pObj.Parent = nil) or IsOfAncestor(pForm, pObj) then
     Exit;
   var IsMenuItem: Boolean:= SameText(pObj.ClsName, 'TMenuItem');
   var IsHidden: Boolean:= SameText(pObj.Text('Visible'), 'False');
@@ -384,7 +402,7 @@ begin
     Exit;
   var Left:= Root.Number('Left').Value;
   var Top:= Root.Number('Top').Value;
-  var Width:= if Root.Width.Known then Root.Width.Value else 0;
+  var Width:= if Root.Width.Known then Root.Width.Value else WIDEST;
   if (Left + Width >= LEAST_SEEN) and (Left < WIDEST) and (Top >= LEAST_TITLE) and (Top < HIGHEST) then
     Exit;
   if FCode.HasHeirs(pForm) or not FUse.KnowsAncestors(pForm) or CodeHas(pForm, MOVES_FORM) then

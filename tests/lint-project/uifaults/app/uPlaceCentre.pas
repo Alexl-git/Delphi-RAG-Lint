@@ -7,8 +7,8 @@ uses
 
 type
   TCentreForm = class(TForm)
-
-
+    { the only button: nobody asks for its answer }
+    OkAbout: TButton;
   end;
 
 implementation

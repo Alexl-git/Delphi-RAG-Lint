@@ -13,10 +13,10 @@ type
     HitList: TListBox;
     OkNamed: TButton;
     OkGrey: TLabel;
-    OkNoHandler: TButton;
+    OkNoHandler: TButton; // hit command-does-nothing
     MainMenu: TMainMenu;
     HitItem: TMenuItem;
-    OkHeading: TMenuItem;
+    OkHeading: TMenuItem; // hit command-does-nothing
     procedure OffClick(Sender: TObject);
     procedure FormShow(Sender: TObject);
   end;

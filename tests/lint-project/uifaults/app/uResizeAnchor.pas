@@ -7,7 +7,7 @@ uses
 
 type
   TAnchorForm = class(TForm)
-    OkGrid: TStringGrid;
+    OkGrid: TStringGrid; // hit unconnected-control
 
   end;
 

@@ -7,7 +7,7 @@ uses
 
 type
   TFixedForm = class(TForm)
-    OkGrid: TStringGrid;
+    OkGrid: TStringGrid; // hit unconnected-control
 
   end;
 
