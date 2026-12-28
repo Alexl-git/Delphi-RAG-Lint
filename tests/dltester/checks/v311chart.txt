@@ -1,6 +1,7 @@
 # The checks of one DLTester category. One that is listed here and has no result makes the run red.
 # Written by DLBattery.exe run --update-checks --categories <category>; read the diff before you commit it.
 TDLV311chartBranchesTest.ABranchThatComesBackIsASideBranch
+TDLV311chartBranchesTest.AConstantNamesTheTable
 TDLV311chartBranchesTest.ARequestInTheCallIsQuoted
 TDLV311chartBranchesTest.ARequestThatNamesTheKeyKeepsTheBranch
 @TDLV311chartBranchesTest.AStepBehindAConditionSaysSo
@@ -13,6 +14,13 @@ TDLV311chartBranchesTest.ThePictureShowsTheSideBranch
 TDLV311chartBranchesTest.TheSameConditionIsSaidOnce
 TDLV311chartBranchesTest.WhatIsNotCertainIsOnlyMarked
 TDLV311chartBranchesTest.WhatTheRequestCannotReachIsLeftOut
+TDLV311chartCallersTest.AnAmbiguousEdgeProvesNothing
+TDLV311chartCallersTest.ThePathNamesTheCondition
+@TDLV311chartCallersTest.ThePostIsACallerOfItsHandler
+	.Code
+	.FormFile
+TDLV311chartCallersTest.WhatItCallsNamesTheCondition
+TDLV311chartCallersTest.WhoCallsNamesTheCondition
 TDLV311chartMessagesTest.AMissingPairNamesAPlaceOfTheUser
 TDLV311chartMessagesTest.NoTextNamesAFileOfTheSourceTree
 TDLV311chartMessagesTest.TheIndexBesideTheProjectIsTaken
