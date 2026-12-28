@@ -23,6 +23,7 @@ type
     [TestCase('two copies of a unit', 'p31_cyc,1')]
     [TestCase('events that every caller tests', 'p31_evt,3')]
     [TestCase('writes through an address, flags, objects from a method', 'p31_def,5')]
+    [TestCase('names in IF directives and include files', 'p312_if,12')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>A generic record of the library is started by its own method: Value.Reset is no read of Value.</summary>
     [Test]

@@ -210,6 +210,7 @@ uses
   DRagLint.Lint.SwitchGroups in '..\lint\DRagLint.Lint.SwitchGroups.pas',
   DRagLint.Lint.AncestorNotInProject in '..\lint\DRagLint.Lint.AncestorNotInProject.pas',
   DRagLint.Lint.UsesAudit in '..\lint\DRagLint.Lint.UsesAudit.pas',
+  DRagLint.Lint.DirectiveNames in '..\lint\DRagLint.Lint.DirectiveNames.pas',
   DRagLint.Lint.RuleCache in '..\lint\DRagLint.Lint.RuleCache.pas',
   DRagLint.Lint.Autofix in '..\lint\DRagLint.Lint.Autofix.pas',
   DRagLint.Lint.FixProof in '..\lint\DRagLint.Lint.FixProof.pas',

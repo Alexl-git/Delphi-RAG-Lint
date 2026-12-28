@@ -245,6 +245,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.SwitchGroups.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.AncestorNotInProject.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.UsesAudit.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.DirectiveNames.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RuleCache.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Autofix.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.FixProof.pas"/>

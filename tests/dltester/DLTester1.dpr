@@ -1618,6 +1618,7 @@ uses
   DLT.V311prec.Rules in 'areas\v311prec\DLT.V311prec.Rules.pas',
   DLT.Area.V312prec in 'areas\v312prec\DLT.Area.V312prec.pas',
   DLT.V312prec.Defaults in 'areas\v312prec\DLT.V312prec.Defaults.pas',
+  DLT.V312prec.HiddenNames in 'areas\v312prec\DLT.V312prec.HiddenNames.pas',
   DLT.Area.V290w37 in 'areas\v290w37\DLT.Area.V290w37.pas',
   DLT.V290w37.Rules in 'areas\v290w37\DLT.V290w37.Rules.pas',
   DLT.Area.V290other29 in 'areas\v290other29\DLT.Area.V290other29.pas',

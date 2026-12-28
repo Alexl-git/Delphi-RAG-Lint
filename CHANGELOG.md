@@ -51,6 +51,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Forms of the same class name in two units are kept apart in the rules for ShowModal and the main form.
 
 ### Rules
+- **No repair takes away what an `{$IF}` needs.** Delphi reports no error for an unknown name in `{$IF LEVEL > 1}`, `{$ELSEIF}`, `Declared(X)` or `SizeOf(X)` there; it takes the other branch. Until now `unused-unit-in-uses` removed a unit that only such a directive, or an include file, needs: the program was built and did something else. Such a unit counts as used now, also for `uses-movable-to-implementation`, `uses-audit` and `uses-fix`; `unused-local` and `unused-private-member` count such a variable or member as used, and no repair deletes one. When an include file is not found the finding says `POSSIBLE` (`include-not-found`) and has no repair. **If you ran one of these repairs with an earlier version, look for units with `{$IF}` among the files it changed.**
 - Fewer wrong findings, found on our own source: `path-concat-without-delimiter` (text in front of a path), `undocumented-check-suppression` (the reason stands beside the switched-off check), `unused-enum-value` (the value 0), evaluation order of `D[E.K]`, a second `FreeAndNil`, calls in one branch of a loop, a loop that an event stops, and `index-loop-to-for-in` (a call changes the element).
 - `lint-all` no longer calls the review marker of a switched-off project rule unused.
 - `doc-drift` takes about a fifth less time; `lint-all` gives the parse trees of a large project back after each phase.
