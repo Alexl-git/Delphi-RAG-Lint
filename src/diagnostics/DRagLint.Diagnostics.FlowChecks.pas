@@ -7867,6 +7867,13 @@ var
     Result := (One <> Two) and MatchStr(One, ['true', 'false']) and MatchStr(Two, ['true', 'false']);
   end;
 
+  function ObjectCare: TObjectCare;
+  begin
+    if Care = nil then
+      Care := if AStore = nil then TObjectCare.CreateForSource(TEncoding.UTF8.GetString(PF.Src)) else TObjectCare.Create(AStore, ALibStore, AFileId);
+    Result := Care;
+  end;
+
   { True when ATypeName (as written) is a class whose discarded construction is
     a certain leak: a class (not a record / interface), and not one whose
     lifetime is managed elsewhere -- a thread (the self-freeing idiom), a
@@ -7901,8 +7908,12 @@ var
       if Guard > SL_MAX_CHAIN then Exit;
       { Cls is now an ancestor this unit does not declare: the index decides }
     end;
-    { 2. the index: a class symbol, no managed ancestor in either store }
-    if AStore = nil then Exit;
+    { 2. the index: a class symbol, no managed ancestor in either store. 2.11: without one, a well-known class }
+    if AStore = nil then
+    begin
+      var Known: string := ObjectCare.KnownWithoutIndex(ATypeName);
+      Exit((Known <> '') and not TKnownClasses.IsComponent(Known));
+    end;
     IsCls := False;
     Syms := NamedInReach(AStore, AFileId, Cls);
     if (Length(Syms) = 0) and (ALibStore <> nil) then Syms := ALibStore.FindSymbolsByExactName(Cls);
@@ -7949,19 +7960,13 @@ var
     Result := UnassignedProved(Read);
   end;
 
-  function ObjectCare: TObjectCare;
-  begin
-    if Care = nil then Care := TObjectCare.Create(AStore, ALibStore, AFileId);
-    Result := Care;
-  end;
-
   { 2.9 FLOWPREC29: the finding goes out as object-leak when LeakProof proves it, else as maybe-object-leak. }
   procedure EmitLeak(ACfg: TCfg; AVars: TRoutineVarTable; AIdx: Integer; const AProc: TTSNode; ARow, ACol: Integer);
   begin
     var Name: string := AVars.Get(AIdx).Name;
     var Line: Integer := 0;
     var Proof: TLeakProof := lpNone;
-    if (AStore <> nil) and not UsedInInactiveCode(AProc, Name, AFile) then Proof := LeakProof(ACfg, AVars, AIdx, PF.Src, ObjectCare, OwnsOracle, Line);
+    if not UsedInInactiveCode(AProc, Name, AFile) then Proof := LeakProof(ACfg, AVars, AIdx, PF.Src, ObjectCare, OwnsOracle, Line);
     case Proof of
       lpNever : Emit(RULE_LEAK, 'warning', Format('Object "%s" is never freed: nothing after its creation frees it, stores it or hands it over.', [Name]), Line,
                   if Line = ARow then ACol else 1);
@@ -7989,7 +7994,7 @@ var
         TypeName := SlDiscardedCreateType(A1, PF.Src);
         if (TypeName <> '') and (AVars.IndexOf(LowerCase(TypeName)) < 0)
            and SlLeakingClass(TypeName) then
-          Emit(if (AStore <> nil) and ObjectCare.MakerMustFree(TypeName, 'Create') then RULE_LEAK else RULE_MAYBE_LEAK, 'warning',
+          Emit(if ObjectCare.MakerMustFree(TypeName, 'Create') then RULE_LEAK else RULE_MAYBE_LEAK, 'warning',
             Format('Object of class "%s" is constructed and immediately lost: the result of Create ' +
                    'is not stored, so nothing can ever free it.', [TypeName]),
             Integer(A1.StartPoint.Row) + 1, Integer(A1.StartPoint.Column) + 1);

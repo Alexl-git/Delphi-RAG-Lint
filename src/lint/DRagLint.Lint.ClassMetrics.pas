@@ -825,7 +825,7 @@ var
     ProcByLine: TDictionary<Integer, TTSNode>;
     ProcNodes : TList<TTSNode>            ;
     IdSets    : TArray<TDictionary<string, Boolean>>;
-    N, I, J   : Integer                   ;
+    N, I      : Integer                   ;
     UF        : TArray<Integer>           ;
     Roots     : TDictionary<Integer, Boolean>;
 
@@ -884,19 +884,41 @@ var
       if Rx <> Ry then UF[Rx]:= Ry;
     end;
 
-    function Connected(A, B: Integer): Boolean;
+    { Joins the methods that share a field, and those of which one names the other. Each name is looked at once for each
+      method that holds it: comparing every pair of methods took minutes on classes with thousands of them. }
+    procedure JoinConnected;
     var
-      K: string;
+      ByField, ByName: TDictionary<string, Integer>;  { lower-case name -> the first method that holds the field / bears the name }
+      Other: Integer;
     begin
-      Result:= False;
-      { shared field access }
-      for K in IdSets[A].Keys do
-        if FieldNames.ContainsKey(K) and IdSets[B].ContainsKey(K) then Exit(True);
-      { A calls B or B calls A (by method name) }
-      if IdSets[A].ContainsKey(LowerCase(BodyM[B].Name)) then Exit(True);
-      if IdSets[B].ContainsKey(LowerCase(BodyM[A].Name)) then Exit(True);
+      ByField:= TDictionary<string, Integer>.Create;
+      ByName := TDictionary<string, Integer>.Create;
+      var Next: TArray<Integer>; { the next method of the same name (overloads); -1 = none }
+      SetLength(Next, N);
+      try
+        for var A: Integer:= 0 to N - 1 do
+        begin
+          var Nm: string:= LowerCase(BodyM[A].Name);
+          if not ByName.TryGetValue(Nm, Next[A]) then Next[A]:= -1;
+          ByName.AddOrSetValue(Nm, A);
+        end;
+        for var A: Integer:= 0 to N - 1 do
+          for var K: string in IdSets[A].Keys do
+          begin
+            if FieldNames.ContainsKey(K) then
+              if ByField.TryGetValue(K, Other) then Union(A, Other) else ByField.Add(K, A);
+            if not ByName.TryGetValue(K, Other) then Continue;
+            while Other >= 0 do
+            begin
+              Union(A, Other);
+              Other:= Next[Other];
+            end;
+          end;
+      finally
+        ByName.Free;
+        ByField.Free;
+      end;
     end;
-
   begin
     BodyM:= nil;
     for M in AInfo.Methods do
@@ -928,9 +950,8 @@ var
           CollectIdentifiers(Node, Node, IdSets[I]);
       end;
 
-      for I:= 0 to N - 2 do
-        for J:= I + 1 to N - 1 do
-          if Connected(I, J) then Union(I, J);
+      JoinConnected;
+
 
       Roots:= TDictionary<Integer, Boolean>.Create;
       try

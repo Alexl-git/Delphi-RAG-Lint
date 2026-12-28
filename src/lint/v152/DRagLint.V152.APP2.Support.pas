@@ -145,15 +145,41 @@ type
     Name: string;   // the call as written, unit qualifier and blanks dropped
   end;
 
+  /// <summary>The place of a dialog call in a unit's section.</summary>
+  TApp2Place = record
+    Line, Col: Integer;
+  end;
+
   /// <summary>1.67 IB-D: a unit whose initialization / finalization section runs in an entry program.</summary>
   TApp2InitUnit = record
     Path    : string;
     Name    : string;   // the unit's file base name
-    Src     : TAppSrc;  // owned by the run's unit map
     InitLine: Integer;  // 1-based line of the first section keyword
     FinLine : Integer;  // 1-based line of finalization; 0 when there is none
+    Dialogs : TArray<TApp2Place>;  // the dialog calls of its sections, in the order of the text
     Runs    : string;   // RUNS_CONSOLE | RUNS_SERVICE
   end;
+
+  /// <summary>2.11: a unit of the run, read when a program's uses closure first comes to it. Its text is not kept: the
+  /// texts of all units of a large library took 2 GB.</summary>
+  TApp2Unit = class
+  strict private
+    FPaths: TArray<string>;
+    FRead : Boolean;
+    FUsed : TArray<string>;
+    FInit : TApp2InitUnit;
+    procedure Read;
+  public
+    { One more file of this unit name. The last one that can be read is the unit. }
+    procedure AddPath(const APath: string);
+    { The lower-case names of its uses clauses. }
+    function Used: TArray<string>;
+    { Its sections; InitLine = 0 when it has none. Runs is not set. }
+    function Init: TApp2InitUnit;
+  end;
+
+  /// <summary>Lower-case unit name to unit.</summary>
+  TApp2Units = TObjectDictionary<string, TApp2Unit>;
 
   /// <summary>1.67 IB-D: the entry points of the reachability walk; the run owns every container.</summary>
   TApp2Entries = record
@@ -176,14 +202,18 @@ begin
       if not SameText(W.Value, 'in') then AOut.Add(LowerCase(W.Value));
 end;
 
-function ClosureOf(const AProgram: TAppSrc; const AUnits: TDictionary<string, TApp2File>): TList<string>;
+{ The units of the run that AProgram uses, directly or not, in the order the walk comes to them. }
+function ClosureOf(const AProgram: TAppSrc; const AUnits: TApp2Units): TList<string>;
 var
   Todo: TStack<string>;
+  Seen: TDictionary<string, Boolean>;
   Name, Used: string;
   Direct: TList<string>;
+  U: TApp2Unit;
 begin
   Result:= TList<string>.Create;
   Todo:= TStack<string>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
   Direct:= TList<string>.Create;
   try
     UsesOf(AProgram, Direct);
@@ -191,18 +221,16 @@ begin
     while Todo.Count > 0 do
     begin
       Name:= Todo.Pop;
-      if Result.Contains(Name) or not AUnits.ContainsKey(Name) then Continue;
+      if not AUnits.TryGetValue(Name, U) or not Seen.TryAdd(Name, True) then Continue;
       Result.Add(Name);
-      Direct.Clear;
-      UsesOf(AUnits[Name].Src, Direct);
-      for Used in Direct do Todo.Push(Used);
+      for Used in U.Used do Todo.Push(Used);
     end;
   finally
     Direct.Free;
+    Seen.Free;
     Todo.Free;
   end;
 end;
-
 function ShortQName(const AQName: string): string;
 var
   Parts: TArray<string>;
@@ -213,43 +241,44 @@ end;
 
 function AnyLineIn(const ALines: TArray<Integer>; AFirst, ALast: Integer): Boolean; forward;
 
-{ 1.68 LINTPERF3: 1-based lines of ALines that hold a dialog call outside a // comment, read once per
+type
+  { What the search for dialog calls keeps of a file: not its text. }
+  TPlainFile = record
+    Count: Integer;           // its number of lines
+    Lines: TArray<Integer>;   // the 1-based lines with a dialog call outside a // comment
+  end;
+
+{ The source lines of APath; nil when it cannot be read. }
+function ReadLines(const APath: string): TArray<string>;
+begin
+  try
+    Result:= ReadSourceFileLines(APath);
+  except  // dl:ok bare-except@8ac3 -- REVIEWED 2026-11-27 v156 G62R: one unreadable source file must cost its own findings, never abort the lint run
+    Result:= nil;
+  end;
+end;
+
+{ 1.68 LINTPERF3: the lines of a file that hold a dialog call outside a // comment, read once per
   file with one compiled ARe. The per-routine test below compiled DIALOG_RE once per body LINE
   (TRegEx.IsMatch class form) -- on ORM3 SERVER most of the v151 project phase. }
-function DialogLinesOf(ACache: TDictionary<string, TArray<Integer>>; const APath: string;
-  const ALines: TArray<string>; const ARe: TRegEx): TArray<Integer>;
+function PlainFileOf(ACache: TDictionary<string, TPlainFile>; const APath: string; const ARe: TRegEx): TPlainFile;
 var
   I: Integer;
 begin
   if ACache.TryGetValue(APath, Result) then Exit;
-  Result:= nil;
-  for I:= 0 to High(ALines) do
-    if not Trim(ALines[I]).StartsWith('//') and ARe.IsMatch(ALines[I]) then Result:= Result + [I + 1];
+  var Lines: TArray<string>:= ReadLines(APath);
+  Result.Count:= Length(Lines);
+  Result.Lines:= nil;
+  for I:= 0 to High(Lines) do
+    if ((Pos('(', Lines[I]) > 0) or (Pos('.', Lines[I]) > 0)) and not Trim(Lines[I]).StartsWith('//') and ARe.IsMatch(Lines[I]) then  { every dialog call has one of the two } Result.Lines:= Result.Lines + [I + 1];
   ACache.Add(APath, Result);
 end;
 
-{ True when the routine's body (ImplStartLine..ImplEndLine) holds a dialog call outside a // comment.
-  ADialogLines: DialogLinesOf the same file's ALines. }
-function BodyShowsDialog(const ALines: TArray<string>; const ADialogLines: TArray<Integer>; const ASym: TSymbol): Boolean;
+{ True when the routine's body (ImplStartLine..ImplEndLine) holds a dialog call outside a // comment. }
+function BodyShowsDialog(const AFile: TPlainFile; const ASym: TSymbol): Boolean;
 begin
-  Result:= False;
-  if (ALines = nil) or (ASym.ImplStartLine <= 0) or (ASym.ImplEndLine > Length(ALines)) then Exit;
-  Result:= AnyLineIn(ADialogLines, ASym.ImplStartLine, ASym.ImplEndLine);
+  Result:= (ASym.ImplStartLine > 0) and (ASym.ImplEndLine <= AFile.Count) and AnyLineIn(AFile.Lines, ASym.ImplStartLine, ASym.ImplEndLine);
 end;
-
-function SourceLinesOf(ACache: TDictionary<string, TArray<string>>; const APath: string): TArray<string>;
-begin
-  if not ACache.TryGetValue(APath, Result) then
-  begin
-    try
-      Result:= ReadSourceFileLines(APath);
-    except  // dl:ok bare-except@8ac3 -- REVIEWED 2026-11-27 v156 G62R: one unreadable source file must cost its own findings, never abort the lint run
-      Result:= nil;
-    end;
-    ACache.Add(APath, Result);
-  end;
-end;
-
 function IsServiceMethod(AServices: TDictionary<string, Boolean>; const ASym: TSymbol): Boolean;
 var
   Parts: TArray<string>;
@@ -317,7 +346,7 @@ end;
   The plain text test (BodyShowsDialog) decides membership; 1.67 IB-D marks Real by the masked text. 2.5
   UICALLREACH25: a routine whose code makes a dialog call is a Dialog seed (the host rule's), led by that call,
   even when it also carries a ui_affinity; otherwise a ui_affinity makes it a UI seed (the reach rule's only). }
-function CollectSeeds(const AStore: ISymbolStore; ALines: TDictionary<string, TArray<string>>): TList<TApp2Seed>;
+function CollectSeeds(const AStore: ISymbolStore): TList<TApp2Seed>;
 var
   SF: TSymbolFacts;
   U: TSymbol;
@@ -325,15 +354,14 @@ var
   Path: string;
   Call: string;
   Masked: TDictionary<string, TArray<TApp2Hit>>;
-  Plain: TDictionary<string, TArray<Integer>>;
+  Plain: TDictionary<string, TPlainFile>;
   Paths: TDictionary<Int64, string>;
   Re: TRegEx;
-  Src: TArray<string>;
   Shows: Boolean;
 begin
   Result:= TList<TApp2Seed>.Create;
   Masked:= TDictionary<string, TArray<TApp2Hit>>.Create;
-  Plain:= TDictionary<string, TArray<Integer>>.Create;
+  Plain:= TDictionary<string, TPlainFile>.Create;
   Paths:= TDictionary<Int64, string>.Create;
   Re:= TRegEx.Create(DIALOG_RE, [roIgnoreCase]);
   try
@@ -346,8 +374,7 @@ begin
         Path:= AStore.GetFilePath(U.FileId);
         Paths.Add(U.FileId, Path);
       end;
-      Src:= SourceLinesOf(ALines, Path);
-      Shows:= BodyShowsDialog(Src, DialogLinesOf(Plain, Path, Src, Re), U);
+      Shows:= BodyShowsDialog(PlainFileOf(Plain, Path, Re), U);
       Call:= if Shows then FirstHitIn(MaskedDialogHits(Masked, Path), U.ImplStartLine, U.ImplEndLine) else '';
       if Call <> '' then
       begin
@@ -413,26 +440,69 @@ begin
   Result:= -1;
 end;
 
+procedure TApp2Unit.AddPath(const APath: string);
+begin
+  FPaths:= FPaths + [APath];
+end;
+
+procedure TApp2Unit.Read;
+begin
+  if FRead then Exit;
+  FRead:= True;
+  for var I: Integer:= High(FPaths) downto 0 do
+  begin
+    var Text: string:= ReadAppSource(FPaths[I]);
+    if Text = '' then Continue;
+    var Names: TList<string>:= TList<string>.Create;
+    var Src: TAppSrc:= TAppSrc.Create(Text);
+    try
+      UsesOf(Src, Names);
+      FUsed:= Names.ToArray;
+      SectionLines(Src, FInit.InitLine, FInit.FinLine);
+      FInit.Path:= FPaths[I];
+      FInit.Name:= TPath.GetFileNameWithoutExtension(FPaths[I]);
+      if FInit.InitLine > 0 then
+        for var M: TMatch in TRegEx.Matches(Src.Masked, DIALOG_RE, [roIgnoreCase]) do
+        begin
+          var Place: TApp2Place;
+          Place.Line:= Src.LineOf(M.Index + 1);
+          Place.Col := Src.ColOf(M.Index + 1);
+          if Place.Line >= FInit.InitLine then FInit.Dialogs:= FInit.Dialogs + [Place];
+        end;
+    finally
+      Src.Free;
+      Names.Free;
+    end;
+    Exit;
+  end;
+end;
+
+function TApp2Unit.Used: TArray<string>;
+begin
+  Read;
+  Result:= FUsed;
+end;
+
+function TApp2Unit.Init: TApp2InitUnit;
+begin
+  Read;
+  Result:= FInit;
+end;
+
 { 1.67 IB-D: appends every unit of AProgram's uses closure that has an initialization / finalization section. }
-procedure AddInitUnits(const AProgram: TAppSrc; const AUnits: TDictionary<string, TApp2File>; const ARuns: string;
+procedure AddInitUnits(const AProgram: TAppSrc; const AUnits: TApp2Units; const ARuns: string;
   AInits: TList<TApp2InitUnit>);
 var
   Closure: TList<string>;
   Name: string;
-  U: TApp2File;
   Init: TApp2InitUnit;
 begin
   Closure:= ClosureOf(AProgram, AUnits);
   try
     for Name in Closure do
     begin
-      if not AUnits.TryGetValue(Name, U) or (IndexOfInit(AInits, U.Path) >= 0) then Continue;
-      Init:= Default(TApp2InitUnit);
-      SectionLines(U.Src, Init.InitLine, Init.FinLine);
-      if Init.InitLine = 0 then Continue;
-      Init.Path:= U.Path;
-      Init.Name:= TPath.GetFileNameWithoutExtension(U.Path);
-      Init.Src := U.Src;
+      Init:= AUnits[Name].Init;
+      if (Init.InitLine = 0) or (IndexOfInit(AInits, Init.Path) >= 0) then Continue;
       Init.Runs:= ARuns;
       AInits.Add(Init);
     end;
@@ -458,18 +528,6 @@ begin
   if ACaller.CallSiteCol <= 1 then Exit(TRegEx.IsMatch(Line, '\b' + KW_INHERITED + '\b', [roIgnoreCase]));
   Result:= TRegEx.IsMatch(Copy(Line, 1, ACaller.CallSiteCol - 1), INHERITED_TAIL_RE, [roIgnoreCase]) or
     Copy(Line, ACaller.CallSiteCol, MaxInt).StartsWith(KW_INHERITED, True);
-end;
-
-{ 2.3 UIREACH23: the simple name of the class, record or interface that declares the routine AId; '' when it has none. }
-function OwnerClassOf(const AStore: ISymbolStore; AId: Int64): string;
-var
-  S: TSymbol;
-begin
-  Result:= '';
-  S:= AStore.GetSymbolById(AId);
-  if (S.Id = 0) or (S.ParentId = 0) then Exit;
-  S:= AStore.GetSymbolById(S.ParentId);
-  if (S.Id <> 0) and (S.Kind in [skClass, skRecord, skInterface]) then Result:= S.Name;
 end;
 
 { 2.3 UIREACH23: the class a constructor call site builds, read from its source line -- 'TFoo' for `TFoo.Create(..)`;
@@ -515,7 +573,12 @@ type
   strict private
     FStore   : ISymbolStore;
     FEntries : TApp2Entries;
-    FLines   : TDictionary<string, TArray<string>>;
+    FLines   : TDictionary<string, TArray<string>>;  // files read of late -- see LinesOf
+    FLineSize: Int64;                                // characters in FLines
+    FBuilds  : TList<string>;                        // lower-case classes built by a constructor call that leads to an entry
+    FBases   : TList<string>;                        // those of an `inherited` call
+    FAlike   : TDictionary<string, Integer>;         // see AlikeClass
+    FAlikeOf : TDictionary<string, Integer>;
     FLinks   : TDictionary<Int64, TArray<TDispatchLink>>;
     FSites   : TDictionary<Int64, TArray<TReachSite>>;
     FSymbols : TDictionary<Int64, TSymbol>;
@@ -524,14 +587,23 @@ type
     FServices: TDictionary<Int64, Boolean>;  // routine -> it is a method of a service
     { 2.3 UIREACH23: True when AClass is AAncestor or one of its transitive descendants. }
     function InFamily(const AClass, AAncestor: string): Boolean;
+    function FamilyOf(const AAncestor: string): TDictionary<string, Boolean>;
+    { The source lines of a file. Only some files are kept: all of a large library take more than 1 GB. }
+    function LinesOf(const APath: string): TArray<string>;
+    { Fills ASite.Build. }
+    procedure SeeBuild(var ASite: TReachSite; const ACtorName: string);
+    { Fills FBuilds and FBases from the constructors that lead to an entry. }
+    procedure FindBuilds;
   public
-    constructor Create(const AStore: ISymbolStore; const AEntries: TApp2Entries; ALines: TDictionary<string, TArray<string>>);
+    constructor Create(const AStore: ISymbolStore; const AEntries: TApp2Entries);
     destructor Destroy; override;
     { The certain links from a routine to the ones it overrides or implements. }
     function BasesOf(AId: Int64): TArray<TDispatchLink>;
     { The certain calls of a routine; an address taken (2.5: P:= AskLater) is no call. The array is the memo's own. }
     function SitesOf(AId: Int64): TArray<TReachSite>;
     function SymbolOf(AId: Int64): TSymbol;
+    { 2.3 UIREACH23: the simple name of the class, record or interface that declares the routine AId; '' when it has none. }
+    function OwnerClassOf(AId: Int64): string;
     function IsInherited(var ASite: TReachSite): Boolean;
     { 2.3 UIREACH23: False when the constructor call ASite cannot build an object of class ANeed (the walk must not
       follow it); otherwise ANewNeed is the class still required above the site ('' when the site builds an ANeed). }
@@ -542,14 +614,22 @@ type
       cannot give a finding, so the walk leaves them out. Every routine and call is looked at once. }
     procedure FindLeads(ASeeds: TList<TApp2Seed>);
     function LeadsToEntry(AId: Int64): Boolean;
+    { 2.11: a number that is the same for two classes exactly when CanBuild answers the same for both at every constructor
+      call of the walk. What a walk finds for one of them, it finds for the other: a routine is visited once for both.
+      Never 0 (no class). Valid until the next FindLeads. }
+    function AlikeClass(const ANeed: string): Integer;
   end;
 
-constructor TReachMemo.Create(const AStore: ISymbolStore; const AEntries: TApp2Entries; ALines: TDictionary<string, TArray<string>>);
+constructor TReachMemo.Create(const AStore: ISymbolStore; const AEntries: TApp2Entries);
 begin
   inherited Create;
   FStore   := AStore;
   FEntries := AEntries;
-  FLines   := ALines;
+  FLines   := TDictionary<string, TArray<string>>.Create;
+  FBuilds  := TList<string>.Create;
+  FBases   := TList<string>.Create;
+  FAlike   := TDictionary<string, Integer>.Create;
+  FAlikeOf := TDictionary<string, Integer>.Create;
   FLinks   := TDictionary<Int64, TArray<TDispatchLink>>.Create;
   FSites   := TDictionary<Int64, TArray<TReachSite>>.Create;
   FSymbols := TDictionary<Int64, TSymbol>.Create;
@@ -566,6 +646,11 @@ begin
   FSymbols.Free;
   FSites.Free;
   FLinks.Free;
+  FAlikeOf.Free;
+  FAlike.Free;
+  FBases.Free;
+  FBuilds.Free;
+  FLines.Free;
   inherited;
 end;
 
@@ -602,44 +687,126 @@ begin
   FSymbols.Add(AId, Result);
 end;
 
+function TReachMemo.OwnerClassOf(AId: Int64): string;
+var
+  S: TSymbol;
+begin
+  Result:= '';
+  S:= SymbolOf(AId);
+  if (S.Id = 0) or (S.ParentId = 0) then Exit;
+  S:= SymbolOf(S.ParentId);
+  if (S.Id <> 0) and (S.Kind in [skClass, skRecord, skInterface]) then Result:= S.Name;
+end;
+
 function TReachMemo.IsInherited(var ASite: TReachSite): Boolean;
 begin
   if not ASite.InhKnown then
   begin
-    ASite.Inh     := IsInheritedCall(SourceLinesOf(FLines, ASite.Call.FullPath), ASite.Call);
+    ASite.Inh     := IsInheritedCall(LinesOf(ASite.Call.FullPath), ASite.Call);
     ASite.InhKnown:= True;
   end;
   Result:= ASite.Inh;
 end;
 
-function TReachMemo.InFamily(const AClass, AAncestor: string): Boolean;
-var
-  Family: TDictionary<string, Boolean>;
+function TReachMemo.LinesOf(const APath: string): TArray<string>;
+const
+  MOST_CHARS = 60000000;
 begin
-  var Key: string:= LowerCase(AAncestor);
-  if not FFamilies.TryGetValue(Key, Family) then
+  if FLines.TryGetValue(APath, Result) then Exit;
+  Result:= ReadLines(APath);
+  if FLineSize > MOST_CHARS then
   begin
-    Family:= TDictionary<string, Boolean>.Create;
-    FFamilies.Add(Key, Family);
-    Family.Add(Key, True);
-    for var N: string in FStore.FindDescendantNames(AAncestor) do Family.AddOrSetValue(LowerCase(N), True);
+    FLines.Clear;
+    FLineSize:= 0;
   end;
-  Result:= Family.ContainsKey(LowerCase(AClass));
+  for var S: string in Result do Inc(FLineSize, Length(S));
+  FLines.Add(APath, Result);
 end;
 
-function TReachMemo.CanBuild(var ASite: TReachSite; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
+function TReachMemo.FamilyOf(const AAncestor: string): TDictionary<string, Boolean>;
+begin
+  var Key: string:= LowerCase(AAncestor);
+  if FFamilies.TryGetValue(Key, Result) then Exit;
+  Result:= TDictionary<string, Boolean>.Create;
+  FFamilies.Add(Key, Result);
+  Result.Add(Key, True);
+  for var N: string in FStore.FindDescendantNames(AAncestor) do Result.AddOrSetValue(LowerCase(N), True);
+end;
+
+function TReachMemo.InFamily(const AClass, AAncestor: string): Boolean;
+begin
+  Result:= FamilyOf(AAncestor).ContainsKey(LowerCase(AClass));
+end;
+
+procedure TReachMemo.SeeBuild(var ASite: TReachSite; const ACtorName: string);
 var
   Inh: Boolean;
 begin
-  ANewNeed:= ANeed;
-  if not ASite.BuildSeen then
-  begin
-    ASite.Build:= ConstructedClassAt(SourceLinesOf(FLines, ASite.Call.FullPath), ASite.Call, ACtorName, Inh);
-    if Inh and (ASite.Call.EnclosingSymbolId <> 0) then ASite.Build:= OwnerClassOf(FStore, ASite.Call.EnclosingSymbolId);
-    if (ASite.Build <> '') and (InReach(FStore, FStore.FindFileIdByPath(ASite.Call.FullPath),
-      FStore.FindSymbolsByNameOfKinds(ASite.Build, [skClass])) = nil) then ASite.Build:= '';
-    ASite.BuildSeen:= True;
+  if ASite.BuildSeen then Exit;
+  ASite.Build:= ConstructedClassAt(LinesOf(ASite.Call.FullPath), ASite.Call, ACtorName, Inh);
+  if Inh and (ASite.Call.EnclosingSymbolId <> 0) then ASite.Build:= OwnerClassOf(ASite.Call.EnclosingSymbolId);
+  if (ASite.Build <> '') and (InReach(FStore, FStore.FindFileIdByPath(ASite.Call.FullPath),
+    FStore.FindSymbolsByNameOfKinds(ASite.Build, [skClass])) = nil) then ASite.Build:= '';
+  ASite.BuildSeen:= True;
+end;
+
+procedure TReachMemo.FindBuilds;
+var
+  Seen: TDictionary<string, Boolean>;
+begin
+  FBuilds.Clear;
+  FBases.Clear;
+  FAlike.Clear;
+  FAlikeOf.Clear;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for var Id: Int64 in FLeads.Keys do
+    begin
+      var Ctor: TSymbol:= SymbolOf(Id);
+      if Ctor.Kind <> skConstructor then Continue;
+      var Sites: TArray<TReachSite>:= SitesOf(Id);
+      for var I: Integer:= 0 to High(Sites) do
+      begin
+        SeeBuild(Sites[I], Ctor.Name);
+        if Sites[I].Build = '' then Continue;
+        var Build: string:= LowerCase(Sites[I].Build);
+        if Seen.TryAdd(Build, True) then FBuilds.Add(Build);
+        if IsInherited(Sites[I]) and Seen.TryAdd('^' + Build, True) then FBases.Add(Build);
+      end;
+    end;
+  finally
+    Seen.Free;
   end;
+end;
+
+function TReachMemo.AlikeClass(const ANeed: string): Integer;
+begin
+  var Need: string:= LowerCase(ANeed);
+  if FAlikeOf.TryGetValue(Need, Result) then Exit;
+  var Family: TDictionary<string, Boolean>:= FamilyOf(ANeed);
+  var Text: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var I: Integer:= 0 to FBuilds.Count - 1 do
+      if Family.ContainsKey(FBuilds[I]) then Text.Append(I).Append(',');
+    Text.Append('|');
+    for var I: Integer:= 0 to FBases.Count - 1 do
+      if FamilyOf(FBases[I]).ContainsKey(Need) then Text.Append(I).Append(',');
+    var Key: string:= Text.ToString;
+    if not FAlike.TryGetValue(Key, Result) then
+    begin
+      Result:= FAlike.Count + 1;
+      FAlike.Add(Key, Result);
+    end;
+  finally
+    Text.Free;
+  end;
+  FAlikeOf.Add(Need, Result);
+end;
+
+function TReachMemo.CanBuild(var ASite: TReachSite; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
+begin
+  ANewNeed:= ANeed;
+  SeeBuild(ASite, ACtorName);
   if ASite.Build = '' then Exit(True);
   if InFamily(ASite.Build, ANeed) then
   begin
@@ -728,6 +895,7 @@ begin
     while Todo.Count > 0 do
       if From.TryGetValue(Todo.Dequeue, Origins) then
         for Id in Origins do Mark(Id);
+    FindBuilds;
   finally
     Ends.Free;
     Todo.Free;
@@ -749,6 +917,7 @@ end;
   walk for all seeds with one visited set, no hop cap: a routine is expanded once for each class the object must have
   (2.3), so only routines that lead to an entry point are visited, and a step holds a link, not its text. ASkip: sites another
   rule already reported in this run. AStore / ASeeds nil = part (1) only.
+  2.11: classes for which no constructor call of the walk makes a difference share a visit (TReachMemo.AlikeClass).
   2.3 UIREACH23 (FP-20): crossing a dispatch link from an override of class X records X as the class the object must
   have. A constructor call of such a step is followed only when it can build an X: `TFoo.Create` when TFoo is X or a
   descendant (the constraint is then met), `inherited Create` in a constructor of TFoo when TFoo is X, a descendant
@@ -768,19 +937,18 @@ type
     Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
   end;
 const
-  NEED_BITS = 24;  // the visited key: symbol id above, number of the class below
+  NEED_BITS = 24;  // the visited key: symbol id above, AlikeClass below
 var
   Visited: TDictionary<Int64, Boolean>;  // symbol and class -> reached directly (False: only as a dispatch base)
   Steps  : TList<TReachStep>;            // all steps in the order of the walk
   Emitted: TDictionary<string, Boolean>;
   Needs  : TList<string>;
   NeedIds: TDictionary<string, Integer>; // lower-case class name -> its place in Needs
+  Alike  : TList<Integer>;               // for each of Needs: AlikeClass, 0 for no class
   Init   : TApp2InitUnit;
   Step   : TReachStep;
   L      : TDispatchLink;
-  M      : TMatch;
   Direct, IsCtor: Boolean;
-  Line   : Integer;
   Where, Entry, Need, StepName: string;
 
   function NeedId(const ANeed: string): Integer;
@@ -789,11 +957,12 @@ var
     if NeedIds.TryGetValue(LowerCase(ANeed), Result) then Exit;
     Result:= Needs.Add(ANeed);
     NeedIds.Add(LowerCase(ANeed), Result);
+    Alike.Add(if ANeed = '' then 0 else AMemo.AlikeClass(ANeed));
   end;
 
   function VisitKey(AId: Int64; ANeed: Integer): Int64;
   begin
-    Result:= (AId shl NEED_BITS) or ANeed;
+    Result:= (AId shl NEED_BITS) or Alike[ANeed];
   end;
 
   procedure Push(AId: Int64; AFrom: Integer; ADispatch: Boolean; ANeed: Integer);
@@ -871,18 +1040,16 @@ begin
   Steps  := TList<TReachStep>.Create;
   Needs  := TList<string>.Create;
   NeedIds:= TDictionary<string, Integer>.Create;
+  Alike  := TList<Integer>.Create;
   try
     for Init in AEntries.Inits do
-      for M in TRegEx.Matches(Init.Src.Masked, DIALOG_RE, [roIgnoreCase]) do
-      begin
-        Line:= Init.Src.LineOf(M.Index + 1);
-        if Line >= Init.InitLine then
-          Report(Init.Path, Line, Init.Src.ColOf(M.Index + 1), 'A dialog is shown in ' +
-            SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
-      end;
+      for var Place: TApp2Place in Init.Dialogs do
+        Report(Init.Path, Place.Line, Place.Col, 'A dialog is shown in ' +
+          SectionWhere(Init, (Init.FinLine > 0) and (Place.Line >= Init.FinLine)) + NO_DESKTOP);
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
     Needs.Add('');  // number 0
     NeedIds.Add('', 0);
+    Alike.Add(0);
     Step:= Default(TReachStep);
     AMemo.FindLeads(ASeeds);
     for var I: Integer:= 0 to ASeeds.Count - 1 do
@@ -894,7 +1061,7 @@ begin
       Need:= Needs[Step.Need];
       for L in AMemo.BasesOf(Step.SymId) do
       begin
-        if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
+        if Need = '' then Need:= AMemo.OwnerClassOf(Step.SymId);
         Push(L.OtherId, Head, True, NeedId(Need));
       end;
       IsCtor:= (Step.Need <> 0) and (AMemo.SymbolOf(Step.SymId).Kind = skConstructor);
@@ -922,6 +1089,7 @@ begin
       Inc(Head);
     end;
   finally
+    Alike.Free;
     NeedIds.Free;
     Needs.Free;
     Steps.Free;
@@ -933,18 +1101,18 @@ end;
 class function TApp2CrossUnit.Run(const AFilePaths: TArray<string>; const AProjectPath: string;
   const AProgramHasConsole: TProgramConsoleProbe; const AStore: ISymbolStore; AHost, AReach: Boolean): TArray<TLintFinding>;
 var
-  Units: TDictionary<string, TApp2File>;
+  Units: TApp2Units;
+  U: TApp2Unit;
   Programs, SvcPrograms: TList<TApp2File>;
   Acc: TList<TLintFinding>;
   Services, Skip: TDictionary<string, Boolean>;
   Entries: TApp2Entries;
-  Lines: TDictionary<string, TArray<string>>;
   Memo: TReachMemo;
   Seeds: TList<TApp2Seed>;
   Dialogs: TList<TApp2Seed>;  // 2.5: the Dialog seeds, the host walk's
   S: TApp2Seed;
   P, Text, ProjBase, Name: string;
-  Item, Prev: TApp2File;
+  Item: TApp2File;
   F: TLintFinding;
   Mine: Boolean;
 begin
@@ -953,7 +1121,7 @@ begin
   ProjBase:= if AProjectPath = '' then '' else UnitOf(AProjectPath);
   Seeds:= nil;
   Dialogs:= nil;
-  Units:= TDictionary<string, TApp2File>.Create;
+  Units:= TApp2Units.Create([doOwnsValues]);
   Programs:= TList<TApp2File>.Create;
   SvcPrograms:= TList<TApp2File>.Create;
   Acc:= TList<TLintFinding>.Create;
@@ -962,26 +1130,29 @@ begin
   Entries.Services:= Services;
   Entries.Programs:= TDictionary<string, string>.Create;
   Entries.Inits:= TList<TApp2InitUnit>.Create;
-  Lines:= TDictionary<string, TArray<string>>.Create;
-  Memo:= TReachMemo.Create(AStore, Entries, Lines);
+  Memo:= TReachMemo.Create(AStore, Entries);
   try
     try
       for P in AFilePaths do
       begin
-        if not (SameText(ExtractFileExt(P), '.pas') or SameText(ExtractFileExt(P), '.dpr')) then Continue;
+        if SameText(ExtractFileExt(P), '.pas') then
+        begin
+          // L4-PRODSMALL-167 T3-03: a second file of the same unit name replaces the first
+          if not Units.TryGetValue(UnitOf(P), U) then
+          begin
+            U:= TApp2Unit.Create;
+            Units.Add(UnitOf(P), U);
+          end;
+          U.AddPath(P);
+        end;
+        if not SameText(ExtractFileExt(P), '.dpr') then Continue;
         Text:= ReadAppSource(P);
         if Text = '' then Continue;
         Item.Path:= P;
         Item.Src := TAppSrc.Create(Text);
         Mine:= (ProjBase = '') or (UnitOf(P) = ProjBase);
-        if not SameText(ExtractFileExt(P), '.dpr') then
-        begin
-          // L4-PRODSMALL-167 T3-03: a second file of the same unit name replaces the first; free the replaced source
-          if Units.TryGetValue(UnitOf(P), Prev) then Prev.Src.Free;
-          Units.AddOrSetValue(UnitOf(P), Item);
-        end
         // 1.54.1 INT: the writeln-in-gui-app decision (directives, not raw text; DCC_ConsoleTarget via the probe)
-        else if Mine and (ProgramSrcHasConsole(Item.Src, '', '', '') or
+        if Mine and (ProgramSrcHasConsole(Item.Src, '', '', '') or
           (Assigned(AProgramHasConsole) and AProgramHasConsole())) then
           Programs.Add(Item)
         // 1.67 IB-D: a non-console program that uses SvcMgr is a service program, an entry of the reachability walk
@@ -994,7 +1165,7 @@ begin
       begin
         for Name in AStore.FindDescendantNames(SERVICE_BASE) do Services.AddOrSetValue(LowerCase(Name), True);
         Services.Remove(LowerCase(SERVICE_BASE));
-        if (Services.Count > 0) or (Programs.Count > 0) or (SvcPrograms.Count > 0) then Seeds:= CollectSeeds(AStore, Lines);
+        if (Services.Count > 0) or (Programs.Count > 0) or (SvcPrograms.Count > 0) then Seeds:= CollectSeeds(AStore);
       end;
       for Item in Programs do
         Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE + TPath.GetFileNameWithoutExtension(Item.Path));
@@ -1019,13 +1190,11 @@ begin
     finally
       for Item in Programs do Item.Src.Free;
       for Item in SvcPrograms do Item.Src.Free;
-      for Item in Units.Values do Item.Src.Free;
     end;
   finally
     Dialogs.Free;
     Seeds.Free;
     Memo.Free;
-    Lines.Free;
     Entries.Inits.Free;
     Entries.Programs.Free;
     Skip.Free;
