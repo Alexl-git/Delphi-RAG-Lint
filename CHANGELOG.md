@@ -5,6 +5,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.11.0 -- unreleased
 
+### Index
+- **Every index is built again, once:** 2.11 binds more names than 2.10 and stores paths outside the code page of the machine correctly. The first `lint` or `index` of a project does it; for the platform libraries use `drag-lint > Index & Maintenance > Rebuild Library Index`.
+- More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
+- `index --deep` does not read a unit again that was read with its bodies.
+
 ### Forms (Form Check)
 - Eleven rules from the public UI guidelines, category `visual`, lint-all only. On: `dfm-dialog-position` (a dialog opens where it stood in the designer, not over its owner). Off: `dfm-window-too-big`, `dfm-tabs-single`, `dfm-ellipsis-dots`, `dfm-command-no-ellipsis`, `dfm-shortcut-alt-letter`, `dfm-shortcut-known-key`, `dfm-hint-too-long`, `dfm-radio-count`, `msg-wording`, `msg-icon`.
 
