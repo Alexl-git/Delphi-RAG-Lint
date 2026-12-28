@@ -60,6 +60,7 @@ type
     procedure AddLines(const pHeading: string; const pLines: TArray<string>);
     procedure AddForm(pIndex: Integer);
     procedure AddNamed(const pHeading: string; const pItems: TArray<string>);
+    procedure AddGaps;
     procedure AddRules;
   public
     constructor Create(const pReport: TFormCheckReport; pOnly: Integer);
@@ -199,6 +200,16 @@ begin
   FText.Append('</ol></section>' + LF);
 end;
 
+{ On the page of one form only its own gap. }
+procedure TFormCheckPage.AddGaps;
+begin
+  var Lines: TArray<string>:= nil;
+  for var Gap in FReport.Gaps do
+    if (FOnly = ALL_FORMS) or SameText(Gap.Path, FReport.Forms[FOnly].Path) then
+      Lines:= Lines + [Gap.Path + ': ' + Gap.Reason];
+  AddNamed('Forms that could not be read, or only partly', Lines);
+end;
+
 procedure TFormCheckPage.AddRules;
 begin
   FText.Append('<section><h2>Rules</h2><table><tr><th>Rule</th><th>Reports</th><th>In lint-all</th></tr>' + LF);
@@ -221,8 +232,7 @@ begin
   for var I:= 0 to High(FReport.Forms) do
     if (FOnly = ALL_FORMS) or (FOnly = I) then
       AddForm(I);
-  if FOnly = ALL_FORMS then
-    AddNamed('Forms that could not be read', FReport.NotRead);
+  AddGaps;
   AddNamed('Notes', FReport.Notes);
   AddRules;
   FText.Append('</main></body></html>' + LF);

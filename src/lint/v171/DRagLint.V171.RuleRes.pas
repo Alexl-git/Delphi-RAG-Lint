@@ -82,6 +82,7 @@ uses
   , DRagLint.Analysis.Flow.Lattices
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Lint.InReach
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
   , DRagLint.V169.RcH2
@@ -543,12 +544,13 @@ begin
   end;
 end;
 
-{ The unit declares the symbol or uses the unit that does (Graphics finds Vcl.Graphics). }
+{ The unit declares the symbol or uses the unit that does in its interface (Graphics finds Vcl.Graphics). }
 function TResScan.SeesUnitOf(const ASymbol: TSymbol): Boolean;
 begin
   if ASymbol.QualifiedName = '' then Exit(False);
   var LUnit: string:= LowerCase(ChangeFileExt(ExtractFileName(FCtx.Path), ''));
   if StartsText(LUnit + '.', ASymbol.QualifiedName) then Exit(True);
+  if IsHiddenFrom(ASymbol, IN_LIBRARY) then Exit(False);
   LUnit:= LowerCase(ASymbol.QualifiedName).Substring(0, ASymbol.QualifiedName.Length - ASymbol.Name.Length - 1);
   Result:= FUsedUnits.ContainsKey(LUnit) or FUsedUnits.ContainsKey(Copy(LUnit, Pos('.', LUnit) + 1, MaxInt));
 end;

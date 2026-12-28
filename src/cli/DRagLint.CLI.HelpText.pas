@@ -991,7 +991,7 @@ begin
   Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
   Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
   Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
-  Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
+  Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint font-report        (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]');
   Writeln('                               which fonts the forms and the code set, and where: fonts with units, places, sizes and styles; per unit its fonts (read-only, no index)');
   Writeln('                               Reads text and binary .dfm files (Font, TitleFont, Style.Font, any property that ends in Font.Name or FontName) and code');
@@ -1004,7 +1004,7 @@ begin
   Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
   Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
   Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
-  Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+  Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint form-check (<form.dfm|unit.pas> | --project <x.dproj> | --db <file.sqlite>) [--form <name>] [--library-db <file.sqlite|none>] [--font-change "<Old[:size]=New[:size]>"] [--scale <percent>] [--text-growth <percent>] [--html <file>] [--pages <folder>] [--json]');
   Writeln('                               check how the forms look without starting them: every rule of the category visual, also the ones that are off in lint-all (read-only, needs the index)');
   Writeln('                               --html <file> writes one page: each form drawn from its .dfm (text or binary), each finding a numbered frame, a page of a page control that is not open in a picture of its own.');
@@ -1012,7 +1012,8 @@ begin
   Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
   Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
   Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
+  Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag;');
+  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -1043,7 +1044,8 @@ begin
   Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
   Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
   Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+  Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag;');
+  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
   Writeln('  drag-lint team-export        --project <x.dproj> [--db <db>] --output <store folder> [--revision <rev>] [--commit-time <iso time>]');
   Writeln('                               [--branch <name>] [--name <project>] [--author] [--no-messages] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes its result as one zip per project and revision into a shared folder; team-site makes pages of it.');
@@ -2774,7 +2776,7 @@ begin
     Writeln('                               --apply writes all files or none and leaves a backup beside each. Encoding, line ends and the binary form of a .dfm stay.');
     Writeln('                               --json (schema font-replace/1), --preview-json (refactor-preview/1), --html (one page with a box per place).');
     Writeln('                               Exit 0 = shown or applied; 1 = writing failed, the files have their old content; 2 = usage, or nothing written because a file is held,');
-    Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag.');
+    Writeln('                               read-only or cannot be changed safely (each is named); 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'font-report' then
@@ -2791,7 +2793,7 @@ begin
     Writeln('                               --places adds one line per place to the text; --json (schema font-report/1) and --html always hold all of them. --html is one page:');
     Writeln('                               font, units, places, light and dark; a place opens in the IDE through draglint:// and shows path:line everywhere else.');
     Writeln('                               Not read: CreateFont / LOGFONT calls, .fmx forms, report files outside the .dfm. drag-lint does not know the licence of a font.');
-    Writeln('                               Exit 0 = written (a file that cannot be read is named); 1 = the output cannot be written; 2 = usage; 3 = unknown flag.');
+    Writeln('                               Exit 0 = written; 1 = the output cannot be written; 2 = usage; 3 = unknown flag; also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'form-check' then
@@ -2803,7 +2805,8 @@ begin
     Writeln('                               --font-change "Tahoma:8=Segoe UI:9", --scale 150, --text-growth 30: what if. Nothing is written; each finding is new, kept or unsure (not judged before), and the pictures show the changed forms.');
     Writeln('                               A what-if looks at the forms of the project itself with the rules that can compare; the others are named in the notes. --pages <folder> writes one page for each form.');
     Writeln('                               --json (schema form-check/1): forms[] with findings[] {no, rule, severity, control, class, line, message, frame} -- frame in pixels of the form, null when not known; page with --pages; what_if, new_findings, change, touched, gone, notes with a what-if.');
-    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag.');
+    Writeln('                               Exit 0 = checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no index, no such form; 3 = unknown flag;');
+  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'map-report' then
@@ -2846,7 +2849,8 @@ begin
     Writeln('                               --form looks at these forms only (path or file name). --html draws each form before and after. --json: schema form-realign/1; with --html it needs --output, which gets the page. --preview-json: the changed lines, schema refactor-preview/1.');
     Writeln('                               --apply writes all forms or none, with a backup beside each, and compares every value with the plan afterwards. A binary .dfm stays binary.');
     Writeln('                               --undo gives the forms of the last --apply their old bytes; it refuses when one was changed since.');
-    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag.');
+    Writeln('                               Exit 0 = shown, applied or taken back, also with refused findings; 1 = nothing written: a file is held, changed or not safe to write; 2 = usage or no index; 3 = unknown flag;');
+  Writeln('                               also 2 = a form was not read, or not to its end: it is named, the answer is about the others.');
     Exit;
   end;
   if pVerb = 'team-export' then

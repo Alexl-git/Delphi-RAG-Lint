@@ -76,6 +76,15 @@ names each form file and asks; only these files are written, each with a backup 
 Without `--html` and `--json` the findings are printed as text. The exit code is 0 with and without findings, 1 when the check could not run, 2 for a wrong call, a missing index
 or an unknown form, 3 for an unknown flag.
 
+## Forms that cannot be read
+
+A form file is read as text in ANSI, UTF-8 or UTF-16, and as a binary form of every Delphi version from 5 on. A file that is empty, cut off or damaged is named with the
+reason, in the text, on the page, in the JSON (`not_read`, `partly_read`) and on stderr, and the exit code is 2. The other forms are checked all the same. *Only partly read*
+means that a part is missing: a line of the form is damaged, or the form inherits from a form (or carries a frame) that was not read to its end. Findings on such a form can be
+missing or wrong.
+
+Delphi itself cannot load a form in UTF-16. It is checked here, but no command writes it: save it as ANSI or UTF-8 first.
+
 ## Which rules
 
 All rules of the category `visual`, also those that are off in `lint-all`: `drag-lint rules --category visual` lists them, and the page names them at its end. The findings are the

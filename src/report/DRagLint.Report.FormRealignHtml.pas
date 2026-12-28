@@ -7,14 +7,16 @@ unit DRagLint.Report.FormRealignHtml;
 interface
 
 uses
-  DRagLint.Refactor.FormRealignProject;
+  DRagLint.Refactor.FormRealignProject,
+  DRagLint.Report.FormSource;
 
 /// <summary>Writes the page.</summary>
 /// <param name="pSource">The project or index, for the heading.</param>
 /// <param name="pPlans">The plans.</param>
+/// <param name="pGaps">Forms that were not read or only partly; named at the top.</param>
 /// <returns>A complete page in 7-bit ASCII, with light and dark colours. Its button "Write these changes..." is hidden in a browser and sends
 /// {v:1, kind:"realign-forms"} to the viewer elsewhere; the receiver asks the user before it writes.</returns>
-function RealignToHtml(const pSource: string; const pPlans: TArray<TRealignFormPlan>): string;
+function RealignToHtml(const pSource: string; const pPlans: TArray<TRealignFormPlan>; const pGaps: TArray<TFormGap>): string;
 
 implementation
 
@@ -107,7 +109,7 @@ begin
   pText.Append('</table></details>' + LF);
 end;
 
-function RealignToHtml(const pSource: string; const pPlans: TArray<TRealignFormPlan>): string;
+function RealignToHtml(const pSource: string; const pPlans: TArray<TRealignFormPlan>; const pGaps: TArray<TFormGap>): string;
 begin
   var Text:= TStringBuilder.Create;
   try
@@ -123,6 +125,8 @@ begin
     Text.Append('<!DOCTYPE html>' + LF + '<html lang="en"><head><meta charset="utf-8"><title>Realign forms</title><style>' + LF).Append(PAGE_STYLE);
     Text.AppendFormat('</style></head>' + LF + '<body><h1>Realign forms</h1><p class="muted">%s: %d findings in %d forms, %d can be repaired. A preview: nothing is written. ' +
       'Blue: what changes. Texts that code sets are not drawn; a height that the form file does not store is drawn as the usual one.</p>' + LF, [HtmlEscape(pSource), Findings, Length(pPlans), Repaired]);
+    for var Gap in pGaps do
+      Text.AppendFormat('<p class="bad">%s: %s</p>' + LF, [HtmlEscape(Gap.Path), HtmlEscape((if Gap.Partly then '' else 'not read: ') + Gap.Reason)]);
     if Changes > 0 then
       Text.Append(WRITE_BUTTON);
     for var Item in pPlans do

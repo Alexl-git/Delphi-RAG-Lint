@@ -17,6 +17,7 @@ uses
   System.SysUtils,
   DRagLint.Core.Interfaces,
   DRagLint.Report.FormPicture,
+  DRagLint.Report.FormSource,
   DRagLint.Visual.Model,
   DRagLint.Visual.Simulate;  // dl:unit DRagLint.Visual.Simulate accepted -- the names of these constants belong to that unit
 
@@ -127,8 +128,9 @@ type
     Rules: TArray<TFormCheckRule>;
     /// <summary>The forms and frames, in the order of the index. Data modules have no picture and are left out.</summary>
     Forms: TArray<TFormCheckForm>;
-    /// <summary>Forms that could not be read, or whose ancestor could not; nothing is known about them.</summary>
-    NotRead: TArray<string>;
+    /// <summary>Forms that could not be read (nothing is known about them), and forms of which a part is missing: findings on these can be
+    /// missing or wrong.</summary>
+    Gaps: TArray<TFormGap>;
     /// <summary>What else lint-all said: a rule that did not run, a finding that is on no form.</summary>
     Notes: TArray<string>;
     /// <summary>The changes that were tried; nil in a check of the forms as they are.</summary>
@@ -184,10 +186,10 @@ type
     FChecks: TArray<IVisualCheck>;
     FSeverity: TDictionary<string, string>; { by rule }
     FRaw: TObjectDictionary<string, TList<TRawFinding>>; { by form file, lower case }
-    FSeen: TDictionary<string, Boolean>;
-    FFormFiles: TArray<string>;
+
     procedure ReadRules;
     procedure ReadFindings;
+    function GapPaths: TArray<string>;
     function MakeContext: TV151ProjectCtx;
     function IsAsked(const pPath, pName: string): Boolean;
     function Findings(const pForm: TVisualForm; const pRaw: TArray<TRawFinding>; out pMarks: TArray<TFormMark>): TArray<TFormCheckFinding>;
@@ -224,7 +226,7 @@ begin
   FOptions:= pOptions;
   FReport.DbPath:= pOptions.DbPath;
   FRaw:= TObjectDictionary<string, TList<TRawFinding>>.Create([doOwnsValues]);
-  FSeen:= TDictionary<string, Boolean>.Create;
+
   FSeverity:= TDictionary<string, string>.Create;
 end;
 
@@ -233,7 +235,7 @@ begin
   FChecks:= nil; { they use the run }
   FHold:= nil;
   FSeverity.Free;
-  FSeen.Free;
+
   FRaw.Free;
   inherited;
 end;
@@ -260,6 +262,13 @@ begin
     FReport.Notes:= FReport.Notes + ['these rules cannot compare a form with a change and were left out: ' + string.Join(', ', Others)];
 end;
 
+function TFormCheck.GapPaths: TArray<string>;
+begin
+  Result:= nil;
+  for var Gap in FRun.Tree.Gaps do
+    Result:= Result + [Gap.Path];
+end;
+
 { A finding on a form goes to that form, any other becomes a note of a check of the whole project. }
 procedure TFormCheck.ReadFindings;
 begin
@@ -272,6 +281,7 @@ begin
   var Note: string;
   var Items:= RunLintAllFindings(FOptions.DbPath, '', Note, nil, More);
   try
+    Note:= NoteWithoutFiles(Note, GapPaths);
     if Note <> '' then
       FReport.Notes:= FReport.Notes + [Note];
     for var Item in Items do
@@ -308,11 +318,7 @@ begin
   var Files: TArray<string>:= nil;
   for var Stamp in FOptions.Store.GetAllFileStamps do
     if SameText(ExtractFileExt(Stamp.Path), UNIT_EXTENSION) then
-    begin
       Files:= Files + [Stamp.Path];
-      if FileExists(ChangeFileExt(Stamp.Path, FORM_EXTENSION)) then
-        FFormFiles:= FFormFiles + [ChangeFileExt(Stamp.Path, FORM_EXTENSION)];
-    end;
   Result:= TV151ProjectCtx.Make(FOptions.Store, FOptions.LibStore, Default(TLintConfig), '', Files, '');
 end;
 
@@ -435,7 +441,7 @@ end;
 
 procedure TFormCheck.Visit(const pForm: TVisualForm);
 begin
-  FSeen.AddOrSetValue(LowerCase(pForm.Path), True);
+
   if not IsAsked(pForm.Path, pForm.Root.ObjName) then
     Exit;
   var Form: TFormCheckForm:= Default(TFormCheckForm);
@@ -458,12 +464,17 @@ begin
   FReport.Forms:= FReport.Forms + [Form];
 end;
 
+{ A form asked for by the name of its object, not of its file, is known by the forms that were checked. }
 procedure TFormCheck.NameTheRest;
 begin
-  for var Path in FFormFiles do
-    if not FSeen.ContainsKey(LowerCase(Path)) and IsAsked(Path, '') then
-      FReport.NotRead:= FReport.NotRead + [Path];
-  if (FOptions.Form <> '') and (FReport.Forms = nil) and (FReport.NotRead = nil) then
+  FReport.Gaps:= NameFormGaps(FRun.Tree.Gaps,
+    function(pPath: string): Boolean
+    begin
+      Result:= IsAsked(pPath, '');
+      for var Form in FReport.Forms do
+        Result:= Result or SameText(Form.Path, pPath);
+    end);
+  if (FOptions.Form <> '') and (FReport.Forms = nil) and (FReport.Gaps = nil) then
     raise EFormNotFound.CreateFmt('no form %s in %s', [FOptions.Form, FOptions.DbPath]);
 end;
 

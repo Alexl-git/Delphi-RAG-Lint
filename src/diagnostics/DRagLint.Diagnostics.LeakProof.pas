@@ -371,7 +371,8 @@ function TObjectCare.ChainFrom(const AStore: ISymbolStore; const ASym: TSymbol):
       var Hits: Integer := 0;
       if Assigned(FLibStore) and (AFrom <> FLibStore) then
         for var Sym: TSymbol in FLibStore.FindSymbolsByExactName(Bare) do
-          if (Sym.Kind = skClass) and not Sym.IsHelper and IsReadable(Sym) and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
+          if (Sym.Kind = skClass) and not Sym.IsHelper and not IsHiddenFrom(Sym, IN_LIBRARY) and IsReadable(Sym)
+            and UnitIsSeen(AFrom, AWhat.FileId, FLibStore.GetFilePath(Sym.FileId)) then
           begin
             Inc(Hits);
             if Hits = 1 then Climb(FLibStore, Sym);
@@ -395,14 +396,15 @@ end;
 { The candidates for a type name: the one class the project resolves it to, else every class of that name in the library
   that this file can name (TBitmap is one of the VCL and one of FMX); an answer has to hold for all of them. A class of a
   unit this file does not use, or with another number of type parameters, is not the one that is meant: TMock<T> of one
-  library is a record, TMock of another a class. }
+  library is a record, TMock of another a class. Nor is one in the implementation section of another unit. }
 function TObjectCare.ChainsOf(const ATypeName: string): TArray<TChain>;
 var
   Arity: Integer;
 
   function IsMeant(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
   begin
-    Result := (GenericArity(ASym.GenericParams) = Arity) and UnitIsSeen(FStore, FFileId, AStore.GetFilePath(ASym.FileId));
+    Result := (GenericArity(ASym.GenericParams) = Arity) and not IsHiddenFrom(ASym, if AStore = FStore then FFileId else IN_LIBRARY)
+      and UnitIsSeen(FStore, FFileId, AStore.GetFilePath(ASym.FileId));
   end;
 
 begin
@@ -413,7 +415,7 @@ begin
   Bare := Bare.Substring(Bare.LastIndexOf('.') + 1);
   var Open: Integer := ATypeName.IndexOf('<');
   Arity := if Open < 0 then 0 else GenericArity(ATypeName.Substring(Open + 1, ATypeName.LastIndexOf('>') - Open - 1));
-  var Own: TSymbol := FStore.ResolveTypeNameToClass(Bare, FFileId);
+  var Own: TSymbol := ClassInReach(FStore, Bare, FFileId);
   if (Own.Id > 0) and not IsMeant(FStore, Own) then Own.Id := 0;
   if (Own.Id > 0) and (Own.Kind = skClass) then Result := [ChainFrom(FStore, Own)]
   else if (Own.Id <= 0) and Assigned(FLibStore) then

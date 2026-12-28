@@ -899,7 +899,7 @@ begin
     end;
 end;
 
-{ The form reader finds no font in a UTF-16 form. Changing the code beside it alone would be half a change; with --select the user
+{ Delphi cannot load a UTF-16 form, so none is written. Changing the code beside it alone would be half a change; with --select the user
   chose the places. }
 procedure TPlanner.RefuseUtf16Forms;
 begin
@@ -914,8 +914,12 @@ begin
         Continue;
       var Problem: TFontFileProblem;
       Problem.FilePath:= Path;
-      Problem.Why:= 'the form is UTF-16 and names the font; forms are read as ANSI or UTF-8: save it as one of these first';
-      FPlan.RefusedFiles:= FPlan.RefusedFiles + [Problem];
+      Problem.Why:= 'the form is UTF-16 and names the font; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first';
+      var Known:= False;
+      for var Refused in FPlan.RefusedFiles do { the editor of the values may have said so already }
+        Known:= Known or SameText(Refused.FilePath, Path);
+      if not Known then
+        FPlan.RefusedFiles:= FPlan.RefusedFiles + [Problem];
     end;
 end;
 

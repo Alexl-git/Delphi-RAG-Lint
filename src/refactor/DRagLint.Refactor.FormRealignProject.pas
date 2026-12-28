@@ -9,6 +9,7 @@ uses
   System.SysUtils,
   System.Types,
   DRagLint.Refactor.FormRealign,
+  DRagLint.Report.FormSource,
   DRagLint.V151.Api,
   DRagLint.Visual.Text;
 
@@ -49,9 +50,12 @@ type
 /// <param name="pLimits">How far a form may grow.</param>
 /// <param name="pOnly">A form file or its name without path, more than one with a semicolon between them; '' for all forms.</param>
 /// <param name="pIsOurs">Says whether a form belongs to the project and not to a library it uses; nil = every form does.</param>
-/// <returns>One plan for every form with a finding. Nothing is written.</returns>
+/// <param name="pGaps">Receives those of the forms asked for that were not read or only partly. They are named by NameFormGaps too.</param>
+/// <returns>One plan for every form with a finding. Nothing is written. In a form with a gap and in one that Delphi cannot load nothing
+/// is repaired.</returns>
 /// <exception cref="EVisualClassTable">rules\visual-classes.json is missing or damaged.</exception>
-function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>): TArray<TRealignFormPlan>;
+function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>;
+  out pGaps: TArray<TFormGap>): TArray<TRealignFormPlan>;
 
 implementation
 
@@ -144,6 +148,7 @@ type
     constructor Create(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>);
     destructor Destroy; override;
     function Plans: TArray<TRealignFormPlan>;
+    function Gaps: TArray<TFormGap>;
   end;
 
 { ---------- the code of the project ---------- }
@@ -321,6 +326,10 @@ begin
   Result:= TRealignRefusal.None;
   FPlaced.Clear;
   FSized:= '';
+  if FRun.Tree.HasGap(pForm.Path) then
+    Exit(TRealignRefusal.Make(rrFormFile, 'the form file was not read to its end, so what else is in the form is not known'));
+  if FRun.Tree.FormOf(pForm.Path).Utf16 then
+    Exit(TRealignRefusal.Make(rrFormFile, 'the form is UTF-16; Delphi loads a form in ANSI or UTF-8 only: save it as one of these first'));
   var Placed:= Default(TPlacedInCode);
   var Units:= UnitsOf(pForm);
   for var CodeUnit in Units do
@@ -734,17 +743,28 @@ begin
   FPlans.Add(Item);
 end;
 
+function TProject.Gaps: TArray<TFormGap>;
+begin
+  Result:= NameFormGaps(FRun.Tree.Gaps,
+    function(pPath: string): Boolean
+    begin
+      Result:= IsAsked(pPath) and (not Assigned(FIsOurs) or FIsOurs(pPath));
+    end);
+end;
+
 function TProject.Plans: TArray<TRealignFormPlan>;
 begin
   FRun.ForEach(PlanForm);
   Result:= FPlans.ToArray;
 end;
 
-function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>): TArray<TRealignFormPlan>;
+function PlanProjectRealign(const pCtx: TV151ProjectCtx; const pLimits: TRealignLimits; const pOnly: string; const pIsOurs: TPredicate<string>;
+  out pGaps: TArray<TFormGap>): TArray<TRealignFormPlan>;
 begin
   var Project:= TProject.Create(pCtx, pLimits, pOnly, pIsOurs);
   try
     Result:= Project.Plans;
+    pGaps:= Project.Gaps;
   finally
     Project.Free;
   end;

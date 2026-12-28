@@ -175,6 +175,8 @@ uses
 const
   KIND_CLASS = 'class';
   ROOT_CLASS = 'TObject';
+  { 2.11: a class in an implementation section is no class of a form file, nor the ancestor of one in another unit }
+  NOT_HIDDEN = ' AND COALESCE(section, '''') <> ''implementation''';
 
 function IsSql(const AStore: ISymbolStore): Boolean;
 begin
@@ -321,7 +323,8 @@ function TFormClassWalker.MeansLibraryClass(const AName: string; const AUses: TA
   begin
     AFound:= False;
     Result:= False;
-    var Q: TFDQuery:= OpenQuery(AStore, 'SELECT qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
+    var Q: TFDQuery:= OpenQuery(AStore, 'SELECT CASE WHEN COALESCE(section, '''') = ''implementation'' THEN '''' ELSE qualified_name END ' +
+      'FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
     try
       Q.ParamByName('n').AsString:= AName;
       Q.ParamByName('k').AsString:= KIND_CLASS;
@@ -359,7 +362,7 @@ begin
   Any    := TList<Int64>.Create;
   try
     var Near: TArray<Int64>:= nil; { 2.8: of several classes of the project, those that the uses clause reaches }
-    Q:= OpenQuery(FStore, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
+    Q:= OpenQuery(FStore, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k' + NOT_HIDDEN);
     try
       Q.ParamByName('n').AsString:= AName;
       Q.ParamByName('k').AsString:= KIND_CLASS;
@@ -381,7 +384,7 @@ begin
     if (Project.Count > 0) and MeansLibraryClass(AName, AUses) then Project.Clear;
     if (Project.Count = 0) and (FLib <> nil) then
     begin
-      Q:= OpenQuery(FLib, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k');
+      Q:= OpenQuery(FLib, 'SELECT id, qualified_name FROM symbols WHERE name = :n COLLATE NOCASE AND kind = :k' + NOT_HIDDEN);
       try
         Q.ParamByName('n').AsString:= AName;
         Q.ParamByName('k').AsString:= KIND_CLASS;

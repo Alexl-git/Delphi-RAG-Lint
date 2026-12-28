@@ -57,7 +57,12 @@ If a plan does not hold, its changes are taken back and the finding is listed as
 | `tied-by-anchor` | A label is held by `AnchorX` or `AnchorY`. |
 | `form-too-small` | The form would have to grow and no limit was given, or the limit is too small. |
 | `not-solved` | No step was enough. |
-| `new-finding` | The repair would cut or cover something else. |
+| `new-finding` | The repair would cut or cover something else. 
+| `form-file` | The form was read only in part, or it is UTF-16, which Delphi cannot load. |
+
+## Forms that cannot be read
+
+A form that was not read, or not to its end, is named with the reason, and the exit code is 2. The other forms are planned and, with `--apply`, written. See [form-check](form-check).
 
 ## In RAD Studio
 

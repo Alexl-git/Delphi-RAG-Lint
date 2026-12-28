@@ -675,6 +675,7 @@ uses
   DRagLint.Report.FormRealignHtml in '..\report\DRagLint.Report.FormRealignHtml.pas',
   DRagLint.CLI.FormRealign in 'DRagLint.CLI.FormRealign.pas',
   DRagLint.Report.FormTree in '..\report\DRagLint.Report.FormTree.pas',
+  DRagLint.Report.FormSource in '..\report\DRagLint.Report.FormSource.pas',
   DRagLint.Visual.Model in '..\visual\DRagLint.Visual.Model.pas',
   DRagLint.Visual.Text in '..\visual\DRagLint.Visual.Text.pas',
   DRagLint.Visual.TextPlace in '..\visual\DRagLint.Visual.TextPlace.pas',

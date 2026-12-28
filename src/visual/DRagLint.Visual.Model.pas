@@ -405,7 +405,8 @@ uses
   System.Math,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
-  DRagLint.Report.FormTree;
+  DRagLint.Report.FormTree,
+  DRagLint.Visual.TextPlace; { how high a line of the tabs is }
 
 { ---------- values ---------- }
 
@@ -786,7 +787,9 @@ type
     class function StoredArea(const pObj: TVisualObject; out pSize: TPoint): Boolean; static;
     class function PageWithArea(const pPage: TVisualObject; out pSize: TPoint): TVisualObject; static;
     class function StoredPage(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect; static;
-    function PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;
+    class function TabCount(const pPages: TVisualObject): Integer; static;
+    function TabHeight(const pPages: TVisualObject; pAtSide: Boolean; out pWhy: string): Integer;
+    function PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin; out pWhy: string): TVisualRect;
     function ClientOf(const pObj: TVisualObject): TVisualRect;
     function InnerOf(const pObj: TVisualObject): TVisualRect;
     class function BarsAppear(const pObj: TVisualObject; const pClient: TRect): Boolean; static;
@@ -872,8 +875,8 @@ begin
   if (pObj.Facts.Role = vrPage) and not (pObj.Has(PROP_WIDTH) and pObj.Has(PROP_HEIGHT)) then
   begin
     var Origin: TVisualOrigin;
-    pObj.Bounds:= PageBounds(pObj, Origin);
-    var Why:= if Origin = voAssumed then 'the height of the tabs is taken from the class table' else '';
+    var Why: string;
+    pObj.Bounds:= PageBounds(pObj, Origin, Why);
     if pObj.Bounds.Known then
     begin
       pObj.Left:= TVisualValue.Make(pObj.Bounds.Rect.Left, Origin, Why);
@@ -952,14 +955,60 @@ begin
   Result:= TVisualRect.Make(TRect.Create(Point(Side, Top), Size.X, Size.Y));
 end;
 
+{ How many tabs are drawn. }
+class function TVisualCalculator.TabCount(const pPages: TVisualObject): Integer;
+begin
+  Result:= 0;
+  for var Page in pPages.Children do
+    if (Page.Facts.Role = vrPage) and not SameText(Page.Text('TabVisible'), 'False') then
+      Inc(Result);
+end;
+
+{ The height of one tab of a TPageControl, measured on Windows 11 with and without a theme in four fonts from 8 to 24 points: the line and 5 pixels, 7 when
+  the tabs stand at a side, 8 when they are buttons; a picture and 3 pixels when that is more. 0 when no tab is drawn. -1 = not known. }
+function TVisualCalculator.TabHeight(const pPages: TVisualObject; pAtSide: Boolean; out pWhy: string): Integer;
+const
+  AT_TOP = 5;
+  AT_SIDE = 7;
+  AS_BUTTON = 8;
+  AT_PICTURE = 3;
+  PICTURE = 16; { TCustomImageList omits it }
+begin
+  pWhy:= '';
+  if TabCount(pPages) = 0 then
+    Exit(0);
+  var Given:= NumberOrZero(pPages, 'TabHeight');
+  if Given.Known and (Given.Value > 0) then
+    Exit(Given.Value);
+  var Line:= LineHeightOf(pPages, FForm.PixelsPerInch.Value, pWhy);
+  if Line = 0 then
+    Exit(-1);
+  if (pWhy = '') and (FForm.PixelsPerInch.Value <> DEFAULT_PPI) then
+    pWhy:= Format('the height of the tabs was measured at %d pixels per inch only', [DEFAULT_PPI]);
+  if pAtSide and (pWhy = '') then
+    pWhy:= 'the letters of tabs at a side are turned: their line can be 4 pixels higher or lower';
+  var IsTab: Boolean:= not pPages.Has('Style') or SameText(pPages.Text('Style'), 'tsTabs');
+  Result:= Line + if not IsTab then AS_BUTTON else if pAtSide then AT_SIDE else AT_TOP;
+  if pPages.Text('Images') = '' then
+    Exit;
+  var Images:= FForm.Find(pPages.Text('Images'));
+  if pAtSide or not IsTab or (Images = nil) then
+  begin
+    pWhy:= Format('the pictures of the tabs of %s have a size that is not known', [pPages.ObjName]);
+    Exit(-1);
+  end;
+  Result:= Max(Result, StrToIntDef(Images.Text(PROP_HEIGHT), PICTURE) + AT_PICTURE);
+end;
+
 { A page fills its page control but for the tabs. }
-function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin): TVisualRect;  // dl:ok too-many-exit-points@4a44 -- REVIEWED 2026-12-27 FORM-V8: one guard for each reason why it is not known
+function TVisualCalculator.PageBounds(const pPage: TVisualObject; out pOrigin: TVisualOrigin; out pWhy: string): TVisualRect;  // dl:ok too-many-exit-points@4a44 -- REVIEWED 2026-12-27 FORM-V8: one guard for each reason why it is not known
 const
   CX_SIDES: array[0..3] of string = ('ClientRectLeft', 'ClientRectTop', 'ClientRectRight', 'ClientRectBottom');
-  { what moves the tabs or changes their height; the table row is for the default of each }
-  TAB_PROPS: array[0..5, 0..1] of string = (('TabPosition', 'tpTop'), ('MultiLine', 'False'), ('TabHeight', '0'),
-    ('Style', 'tsTabs'), ('Images', ''), ('RaggedRight', 'False'));
+  AROUND = 4;     { the edge at the sides without tabs }
+  BESIDE = 4;     { between the tabs and the page }
+  BELOW_TOP = 6;  { the same for tabs at the top }
 begin
+  pWhy:= '';
   var Pages:= pPage.Parent;
   if Pages.Has(CX_SIDES[2]) then { the cx page control stores the area of its pages; it omits a side that is 0 }
   begin
@@ -979,21 +1028,31 @@ begin
     Exit(TVisualRect.NotKnown(Pages.Client.Why));
   if not Pages.Facts.ClientInsetKnown then
     Exit(TVisualRect.NotKnown('the height of the tabs of ' + Pages.ClsName + ' is not known'));
-  for var I:= Low(TAB_PROPS) to High(TAB_PROPS) do
-  begin
-    var Name:= TAB_PROPS[I, 0];
-    if Pages.Has(Name) and not SameText(Pages.Text(Name), TAB_PROPS[I, 1]) then
-      Exit(TVisualRect.NotKnown(Format('%s = %s of %s changes the tabs', [Name, Pages.Text(Name), Pages.ObjName])));
-  end;
+  var Side:= if Pages.Has('TabPosition') then IndexText(Pages.Text('TabPosition'), ['tpTop', 'tpBottom', 'tpLeft', 'tpRight']) else 0;
+  var AtSide: Boolean:= Side > 1;
+  if (AtSide or (Pages.Flag('MultiLine') = vaYes)) and (TabCount(Pages) > 1) then
+    Exit(TVisualRect.NotKnown(Format('the tabs of %s can stand in more than one row', [Pages.ObjName])));
   var Ppi:= FForm.PixelsPerInch;
   if not Ppi.Known then
     Exit(TVisualRect.NotKnown(Ppi.Why));
-  var Inset:= Pages.Facts.ClientInset;
+  if Pages.Facts.ClientInset.Top = 0 then { a class without tabs: TNotebook }
+  begin
+    pOrigin:= voCalculated;
+    Exit(Pages.Client);
+  end;
+  var Tab:= TabHeight(Pages, AtSide, pWhy);
+  if (Side < 0) or (Tab < 0) then
+    Exit(TVisualRect.NotKnown(if pWhy <> '' then pWhy else 'TabPosition = ' + Pages.Text('TabPosition') + ' is not known'));
+  pOrigin:= if pWhy = '' then voCalculated else voAssumed;
   var Area:= Pages.Client.Rect;
-  Inc(Area.Left, MulDiv(Inset.Left, Ppi.Value, DEFAULT_PPI));
-  Inc(Area.Top, MulDiv(Inset.Top, Ppi.Value, DEFAULT_PPI));
-  Dec(Area.Right, MulDiv(Inset.Right, Ppi.Value, DEFAULT_PPI));
-  Dec(Area.Bottom, MulDiv(Inset.Bottom, Ppi.Value, DEFAULT_PPI));
+  Area.Inflate(-AROUND, -AROUND);
+  case Side of
+    0: Area.Top:= Tab + BELOW_TOP;
+    1: Area.Bottom:= Pages.Client.Rect.Bottom - Tab - BESIDE;
+    2: Area.Left:= Tab + BESIDE;
+  else
+    Area.Right:= Pages.Client.Rect.Right - Tab - BESIDE;
+  end;
   if (Area.Width < 0) or (Area.Height < 0) then
     Exit(TVisualRect.NotKnown(Pages.ObjName + ' is smaller than its tabs'));
   Result:= TVisualRect.Make(Area);

@@ -212,6 +212,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , DRagLint.Core.Model
+  , DRagLint.Lint.InReach
   , DRagLint.Analysis.Cfg
   , DRagLint.Analysis.DataFlow
   , DRagLint.V151.CMP.Support
@@ -409,7 +410,7 @@ begin
   CollectNames(FRoot);
 end;
 
-{ True when a project unit that this unit names declares a routine, constant or enum value AName. }
+{ True when this unit declares a routine, constant or enum value AName, or a project unit that this unit names does in its interface. }
 function TNumUnit.HiddenByProject(const AName: string): Boolean;
 begin
   Result:= False;
@@ -417,7 +418,9 @@ begin
   if FText = '' then FText:= TextOf(FSrc);
   for var S: TSymbol in FStore.FindSymbolsByNameOfKinds(AName, [skFunction, skProcedure, skConstDecl, skEnumValue]) do
   begin
-    var LUnit: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(S.FileId)), ''));
+    var LPath: string:= FStore.GetFilePath(S.FileId);
+    if IsHiddenFrom(S, IN_LIBRARY) and not SameText(LPath, FPath) then Continue;
+    var LUnit: string:= LowerCase(ChangeFileExt(ExtractFileName(LPath), ''));
     if (LUnit <> '') and TRegEx.IsMatch(FText, '\b' + TRegEx.Escape(LUnit) + '\b') then Exit(True);
   end;
 end;

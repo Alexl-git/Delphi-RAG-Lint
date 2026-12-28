@@ -961,6 +961,7 @@
         <DCCReference Include="..\report\DRagLint.Report.FormRealignHtml.pas"/>
         <DCCReference Include="DRagLint.CLI.FormRealign.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormTree.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.FormSource.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Model.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.Text.pas"/>
         <DCCReference Include="..\visual\DRagLint.Visual.TextPlace.pas"/>

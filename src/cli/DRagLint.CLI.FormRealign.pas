@@ -17,7 +17,8 @@ const
 
 /// <summary>Runs the `form-realign` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the plan was printed, applied or taken back, also when findings are refused; 1 = nothing was written because a file is
-/// held, changed or cannot be written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag.</returns>
+/// held, changed or cannot be written safely; 2 = usage error, no index or a refused --preview-json; 3 = unknown flag. The command line
+/// makes 2 of the 0 when a form was not read to its end (NameFormGaps).</returns>
 function RunFormRealignVerb: Integer;
 
 implementation
@@ -42,6 +43,7 @@ uses
   DRagLint.Refactor.FormRealignProject,
   DRagLint.Refactor.Preview,
   DRagLint.Report.FormRealignHtml,
+  DRagLint.Report.FormSource,
   DRagLint.V151.Api;
 
 const
@@ -74,6 +76,7 @@ type
   { what a run did }
   TRunResult = record
     Plans: TArray<TRealignFormPlan>;
+    Gaps: TArray<TFormGap>;
     Backups: TArray<string>;
     Applied: Boolean;
     function Findings: Integer;
@@ -236,7 +239,7 @@ begin
       'Name one with --library-db. ', Why);
 end;
 
-function MakePlans(const pArgs: TRealignArgs; const pStore: ISymbolStore): TArray<TRealignFormPlan>;
+function MakePlans(const pArgs: TRealignArgs; const pStore: ISymbolStore; out pGaps: TArray<TFormGap>): TArray<TRealignFormPlan>;
 begin
   var Own:= TOwnRoots.Load(if rfProject in pArgs.Given then ExtractFilePath(pArgs.Source) else AnchorDirForDb(pArgs.DbPath));
   if Own.Error <> '' then
@@ -260,7 +263,7 @@ begin
     function(pPath: string): Boolean
     begin
       Result:= Own.IsOurs(pPath);
-    end);
+    end, pGaps);
 end;
 
 function OnlyPlans(const pForms: TArray<TRealignFormPlan>): TArray<TRealignPlan>;
@@ -301,6 +304,8 @@ begin
   try
     Text.AppendFormat('%s: %s', [VERB_NAME, pArgs.Source]).AppendLine;
     Text.AppendFormat('findings: %d in %d form(s), %d can be repaired, %d not', [pRun.Findings, Length(pRun.Plans), pRun.Repaired, pRun.Findings - pRun.Repaired]).AppendLine;
+    for var Gap in pRun.Gaps do
+      Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Form in pRun.Plans do
       AddForm(Text, Form.Plan);
     Text.AppendLine;
@@ -354,6 +359,7 @@ begin
       Forms.AddElement(FormJson(Form.Plan));
     for var Backup in pRun.Backups do
       Backups.Add(Backup);
+    AddGapsToJson(Root, pRun.Gaps);
     Result:= JsonDocText(Root, JSON_INDENT) + sLineBreak;
   finally
     Root.Free;
@@ -427,15 +433,15 @@ begin
     if not Opened then
       Exit(EXIT_USAGE);
     var Run:= Default(TRunResult);
-    Run.Plans:= MakePlans(pArgs, Store);
-    if (rfForm in pArgs.Given) and (Run.Plans = nil) then
+    Run.Plans:= MakePlans(pArgs, Store, Run.Gaps);
+    if (rfForm in pArgs.Given) and (Run.Plans = nil) and (Run.Gaps = nil) then
       Writeln(ErrOutput, 'note: no form named ', pArgs.Values[rfForm], ' with a finding that can be looked at');
     if rfApply in pArgs.Given then
     begin
       Run.Backups:= ApplyRealign(OnlyPlans(Run.Plans), pArgs.Journal);
       Run.Applied:= Run.Backups <> nil;
     end;
-    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
+    var Text:= if rfHtml in pArgs.Given then RealignToHtml(pArgs.Source, Run.Plans, Run.Gaps) else if rfPreviewJson in pArgs.Given then PreviewText(pArgs, Run, Result)
       else if rfJson in pArgs.Given then PlanJson(pArgs, Run) else PlanText(pArgs, Run);
     if [rfJson, rfHtml] <= pArgs.Given then
     begin

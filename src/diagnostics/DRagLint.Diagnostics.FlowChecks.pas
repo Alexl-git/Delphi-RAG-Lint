@@ -4784,11 +4784,12 @@ begin
   if FLib <> nil then Result:= Result + FLib.FindSymbolsByExactName(AName);
 end;
 
-{ AMethod belongs to AOwner (Unit.THelper) in a unit that this file does not use: a helper there changes no call here.
+{ AMethod belongs to AOwner (Unit.THelper) in a unit that this file does not use, or in its implementation section: a helper there changes no call here.
   A file without a uses clause (an include file) is not judged. }
 function TMethodArgModes.IsOwnerUnseen(const AMethod: TSymbol; const AOwner: string): Boolean;
 begin
-  Result:= (AMethod.FileId <> FFileId) and (UnitRank(AOwner.Substring(0, Max(AOwner.LastIndexOf('.'), 0))) = RANK_NOT_VISIBLE) and (FRank.Count > 0);
+  Result:= (AMethod.FileId <> FFileId) and (UnitRank(AOwner.Substring(0, Max(AOwner.LastIndexOf('.'), 0))) = RANK_NOT_VISIBLE) and (FRank.Count > 0)
+    or IsHiddenFrom(AMethod, FFileId);
 end;
 
 function TMethodArgModes.HelperTargets(const AName: string): TArray<string>;
@@ -4853,7 +4854,7 @@ var
     if AFrom = nil then Exit;
     for var S: TSymbol in AFrom.FindSymbolsByExactName(ATypeLeaf) do
     begin
-      if S.Kind not in [skClass, skInterface, skRecord] then Continue;
+      if (S.Kind not in [skClass, skInterface, skRecord]) or IsHiddenFrom(S, if AProject then FFileId else IN_LIBRARY) then Continue;
       var Q: string:= WithoutTypeArgs(S.QualifiedName);
       var Tail: string:= '.' + WithoutTypeArgs(S.Name);
       if not Q.EndsWith(Tail, True) then Continue;
@@ -4998,7 +4999,8 @@ begin
       if FReader.Descends(ATypeLeaf, Targets[0]) = tdNo then Continue else Exit;
     var UnitName: string:= string.Join('.', Parts, 0, Length(Parts) - 2);
     var M: TParamMode;
-    if (S.FileId <> FFileId) and (UnitRank(UnitName) = RANK_NOT_VISIBLE) then Continue; { 2.9: not in scope, so it is not called }
+    { 2.9: not in scope, so it is not called }
+    if (S.FileId <> FFileId) and (IsHiddenFrom(S, FFileId) or (UnitRank(UnitName) = RANK_NOT_VISIBLE)) then Continue;
     { with overload the type's own method stays callable beside the helper's }
     if ContainsText(S.Signature, 'overload') or not TakesArguments(S.Signature, AIndex, AArgCount, M) then Exit;
     if (M = pmUnknown) or ((Seen <> pmUnknown) and (M <> Seen)) then Exit;

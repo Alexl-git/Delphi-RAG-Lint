@@ -62,7 +62,7 @@ type
     /// <summary>Frees the forms.</summary>
     destructor Destroy; override;
     /// <summary>Calls pVisit for every form, frame and data module that could be read, in the order of the files. A form file that
-    /// cannot be read, and a form whose ancestor cannot be read, is left out.</summary>
+    /// cannot be read is left out: Tree.Gaps names it, and the forms of which a part is missing.</summary>
     /// <param name="pVisit">Gets the form with its layout calculated. It is freed afterwards, or after KeepForms given to the next
     /// ForEach: a rule that changes a form must put it back.</param>
     procedure ForEach(const pVisit: TVisualVisit);
@@ -127,6 +127,7 @@ implementation
 uses
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
+  DRagLint.Report.FormSource,
   DRagLint.Visual.ClassFacts;
 
 const
@@ -540,6 +541,7 @@ begin
   begin
     Result.Run.KeepForms;
     GShared:= Result;
+    NameFormGaps(Result.Run.Tree.Gaps, nil); { once for all rules of the lint-all; other callers know which forms they were asked for }
   end;
 end;
 

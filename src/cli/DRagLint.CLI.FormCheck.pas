@@ -17,7 +17,7 @@ const
 
 /// <summary>Runs the `form-check` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = the forms were checked, with or without findings; 1 = the check did not run or the page cannot be written; 2 = usage, no
-/// index, or no such form; 3 = unknown flag.</returns>
+/// index, or no such form; 3 = unknown flag. The command line makes 2 of the 0 when a form was not read to its end (NameFormGaps).</returns>
 function RunFormCheckVerb: Integer;
 
 implementation
@@ -38,6 +38,7 @@ uses
   DRagLint.CLI.HelpText,
   DRagLint.CLI.Support,
   DRagLint.Report.FormCheckHtml,
+  DRagLint.Report.FormSource,
   DRagLint.Report.FormCheckName,  // dl:unit DRagLint.Report.FormCheckName accepted -- the names of these constants belong to that unit
   DRagLint.Report.FormCheck,
   DRagLint.Visual.Simulate;
@@ -300,7 +301,8 @@ begin
     Root.AddPair('forms', Forms);
     for var Form in pReport.Forms do
       Forms.AddElement(FormJson(Form, pReport.WhatIf <> nil));
-    Root.AddPair('not_read', TextsJson(pReport.NotRead)).AddPair('notes', TextsJson(pReport.Notes));
+    AddGapsToJson(Root, pReport.Gaps);
+    Root.AddPair('notes', TextsJson(pReport.Notes));
     Result:= JsonDocText(Root) + sLineBreak;
   finally
     Root.Free;
@@ -332,8 +334,8 @@ begin
         Text.Append('  note: ').AppendLine(Note);
       Text.AppendLine;
     end;
-    for var Path in pReport.NotRead do
-      Text.Append('could not be read: ').AppendLine(Path);
+    for var Gap in pReport.Gaps do
+      Text.AppendFormat('%s: %s: %s', [if Gap.Partly then 'not read to its end' else 'could not be read', Gap.Path, Gap.Why]).AppendLine;
     for var Note in pReport.Notes do
       Text.Append('note: ').AppendLine(Note);
     Text.AppendLine(SummaryLine(pReport));
