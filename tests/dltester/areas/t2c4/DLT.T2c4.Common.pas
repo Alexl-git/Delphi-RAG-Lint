@@ -370,7 +370,7 @@ end;
 
 procedure TC4Rec.Timed(const pName: string; const pGroup: TProc<TC4Rec>);
 begin
-  TDLUnderLoad.Measure(pName,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: the reds of the last run are in the recorder
+  TDLUnderLoad.Measure(pName,  // the result is not needed: the reds of the last run are in the recorder
     function: string
     begin
       var Part: TC4Rec:= TC4Rec.Create;

@@ -445,16 +445,24 @@ end;
 
 procedure TRun.Go2;
 begin
-  // warm-up, untimed: the first open of a fresh copy pays the file cache / on-access scan
-  var S: Double;
-  Go(['query', '--name', 'GBeat', '--db', FDb], S);
-  var Txt: string;
-  Timed(['query', '--name', 'GBeat', '--db', FDb], FBase, Txt);
-  UnderLimit('hover cap', CappedHovers);
-  UnderLimit('check-init cap', CappedCheckInit);
+  TDLProcess.AtNormalPriority(
+    procedure
+    begin
+      // warm-up, untimed: the first open of a fresh copy pays the file cache / on-access scan
+      var S: Double;
+      Go(['query', '--name', 'GBeat', '--db', FDb], S);
+      var Txt: string;
+      Timed(['query', '--name', 'GBeat', '--db', FDb], FBase, Txt);
+      UnderLimit('hover cap', CappedHovers);
+      UnderLimit('check-init cap', CappedCheckInit);
+    end);
   Verdicts;
   Profile;
-  UnderLimit('hover totals', HoverTotals);
+  TDLProcess.AtNormalPriority(
+    procedure
+    begin
+      UnderLimit('hover totals', HoverTotals);
+    end);
   Cache;
 end;
 

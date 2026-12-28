@@ -179,7 +179,7 @@ begin
     begin
       var U: string:= if P.ByTest then C else C.Split(['.'])[0];
       if Seen.Contains('|' + U + '|') then Continue;
-      Seen:= Seen + U + '|';
+      Seen:= Seen + U + '|';  // dl:ok concat-in-loop@f28f -- REVIEWED 2026-12-28 TESTS311: the names of a few units
       Inc(Units);
     end;
     if P.Parts > Units then Bad:= Bad + Format('%s: %d parts for %d; ', [N, P.Parts, Units]);
@@ -215,7 +215,7 @@ begin
     ['--categories', 'hyg,lint,fix,timing,selftest,misc', '--plan-only']);
   Assert.AreEqual(0, R.ExitCode, R.Both);
   var Order: string:= '';
-  for var M: TMatch in TRegEx.Matches(R.StdOut, 'PLAN shard=(\S+)') do Order:= Order + M.Groups[1].Value + ' ';
+  for var M: TMatch in TRegEx.Matches(R.StdOut, 'PLAN shard=(\S+)') do Order:= Order + M.Groups[1].Value + ' ';  // dl:ok concat-in-loop@f68e -- REVIEWED 2026-12-28 TESTS311: the names of a few shards
   Assert.AreEqual('misc fix.1of2 fix.2of2 selftest hyg lint timing ', Order, R.Both);
   Assert.Contains(R.StdOut, '--part:2/2');
 end;

@@ -137,7 +137,7 @@ begin
         if L.StartsWith('PASS ') then
           Inc(Passes);
         if L.StartsWith('FAIL ') then
-          Red:= Red + ' | ' + L;  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-27 TESTS311: a handful of lines of one test program
+          Red:= Red + ' | ' + L;
         if L.StartsWith('SUMMARY ') then
           Sum:= L;
       end;

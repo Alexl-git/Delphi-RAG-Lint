@@ -54,7 +54,7 @@ const
   ID_D = '(d) vsix does not hold @vscode/vsce';
   ID_EXC = 'no exception';
   EXT = 'editors\vscode\drag-lint';
-  PACK_MS = 1800000; { only against a hang: npm installs from its cache here, which took 560 s on a full machine }
+  PACK_MS = 1_800_000; { only against a hang: npm installs from its cache here, which took 560 s on a full machine }
 
 function Entries(const pVsix: string): TArray<string>;
 begin

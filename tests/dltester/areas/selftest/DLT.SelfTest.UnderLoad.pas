@@ -94,7 +94,7 @@ const
 begin
   var Span: TDLCpuSpan:= TDLCpuSpan.Start;
   var Until_: UInt64:= GetTickCount64 + BUSY_MS;
-  while GetTickCount64 < Until_ do;
+  while GetTickCount64 < Until_ do;  // dl:ok empty-loop-body@440a -- REVIEWED 2026-12-28 TESTS311: it has to keep a processor busy
   var P: Double:= Span.Percent;
   Assert.IsTrue((P > 0) and (P <= 100), FloatToStr(P));
 end;

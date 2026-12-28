@@ -565,7 +565,7 @@ end;
 
 { TT4fPipe }
 
-function MakePipe(out pRead, pWrite: THandle; pBufferBytes: Cardinal; pChildReads: Boolean): Boolean;  // dl:ok boolean-flag-parameter@6bad -- REVIEWED 2026-12-07 TWINLINT: a private two-way switch between the two stdio wire formats; both callers name the format
+function MakePipe(out pRead, pWrite: THandle; pBufferBytes: Cardinal; pChildReads: Boolean): Boolean;  // dl:ok boolean-flag-parameter@7f86 -- REVIEWED 2026-12-07 TWINLINT: a private two-way switch between the two stdio wire formats; both callers name the format
 var
   Sa: TSecurityAttributes;
 begin

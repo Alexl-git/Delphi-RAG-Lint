@@ -108,7 +108,7 @@ begin
   var Seen: string:= '';
   var Code: Integer:= -1;
   { looks at the live engine until it shows its step or has ended; when no look came in time the step is held longer }
-  HoldUntilSeen(FIRST_HOLD_MS,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: P3 asserts what was seen
+  HoldUntilSeen(FIRST_HOLD_MS,  // the result is not needed: P3 asserts what was seen
     function(pHoldMs: Integer): Boolean
     begin
       SetEnvironmentVariable('DRAGLINT_TEST_RESOLVE_DELAY_MS', PChar(IntToStr(pHoldMs)));
@@ -143,7 +143,7 @@ begin
   var Counted: Integer:= 0;
   var First: string:= '';
   { the heartbeat thread gets no processor in a short stage on a full machine: then the stage gets more work }
-  HoldUntilSeen(FIRST_CALLS,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: P4 asserts what was seen
+  HoldUntilSeen(FIRST_CALLS,  // the result is not needed: P4 asserts what was seen
   function(CALLS: Integer): Boolean
   begin
   var Body: TStringBuilder:= TStringBuilder.Create;
@@ -175,7 +175,7 @@ begin
   var K: TDLProcResult;
   var Pur: Integer:= 0;
   var Sea: Integer:= 0;
-  HoldUntilSeen(BulkN,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: P5 asserts what was seen
+  HoldUntilSeen(BulkN,  // the result is not needed: P5 asserts what was seen
   function(pRows: Integer): Boolean
   begin
   pFx.Put('bulk\ProgBulk.pas', UnitText('ProgBulk', pRows, 'Bulk', False) + 'end.'#13#10);

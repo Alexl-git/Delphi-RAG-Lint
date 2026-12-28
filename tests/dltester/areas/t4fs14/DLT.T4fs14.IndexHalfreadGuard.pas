@@ -98,7 +98,7 @@ begin
       var Work: string:= Fx.Work;
       var V: TDLProcResult;
       { A sample counts when it ended before the engine did; the pass is held longer until there are enough of them. }
-      HoldUntilSeen(DelayMs,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: HR1 asserts the number of samples
+      HoldUntilSeen(DelayMs,  // the result is not needed: HR1 asserts the number of samples
         function(pHoldMs: Integer): Boolean
         begin
           var Ended: Boolean:= False;

@@ -80,7 +80,7 @@ begin
     // when it ended before the engine did; the pass is held longer until there are enough of them.
     var Samples: TList<Integer>:= TList<Integer>.Create;
     var Resolve: TDLProcResult;
-    HoldUntilSeen(DELAY_MS,  // dl:ok function-result-ignored@0000 -- REVIEWED 2026-12-27 TESTS311: HR1 asserts the number of samples
+    HoldUntilSeen(DELAY_MS,  // the result is not needed: HR1 asserts the number of samples
       function(pHoldMs: Integer): Boolean
       begin
         var Ended: Boolean:= False;

@@ -126,7 +126,7 @@ begin
         OutDir, HARNESS_TIMEOUT_MS);
       var Red: string:= '';
       for var M: TMatch in TRegEx.Matches(H.Both, '\[FAIL\][^\r\n]*') do
-        Red:= Red + ' ' + M.Value;  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-27 TESTS311: a handful of lines of one test program
+        Red:= Red + ' ' + M.Value;  // dl:ok concat-in-loop@1ba9 -- REVIEWED 2026-12-27 TESTS311: a handful of lines of one test program
       FRec.Add(C_PASS, H.ExitCode = 0, 'exit ' + H.ExitCode.ToString + Red + ' ' + TT4e9.Tail(H.Both, TAIL_LINES));
     except
       on Ex: Exception do

@@ -136,7 +136,7 @@ begin
   finally
     Seen.Free;
   end;
-  Result:= Result + TT4e10.Tail(pOut, 6);  // dl:ok magic-literal@aa85 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
+  Result:= Result + TT4e10.Tail(pOut, 6);
 end;
 
 /// one region mutation: drops the line of column pCol from the region DB-RAD pRegion

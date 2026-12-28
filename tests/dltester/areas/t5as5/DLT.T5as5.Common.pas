@@ -162,7 +162,7 @@ function RunBat(const pBat, pBody, pWork: string): TDLProcResult;
 begin
   TFile.WriteAllText(pBat, '@echo off'#13#10'call "' + T5_RSVARS + '"'#13#10 + pBody + #13#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
-  var Slot: IT4eSlot:= T5S5.Gate; { held until the end of this routine }
+  var Slot: IT4eSlot:= T5S5.Gate; // dl:ok write-only-local@943e -- REVIEWED 2026-12-28 TESTS311: the interface holds the slot until the end of this routine
   Result:= TDLProcess.Run('cmd.exe', ['/c', pBat], pWork, T5_BUILD_TIMEOUT_MS);
 end;
 
@@ -183,7 +183,7 @@ end;
 
 class function T5S5.GatedEng(const pArgs: array of string; const pWork: string): TDLProcResult;
 begin
-  var Slot: IT4eSlot:= Gate; { held until the end of this routine }
+  var Slot: IT4eSlot:= Gate; // dl:ok write-only-local@a051 -- REVIEWED 2026-12-28 TESTS311: the interface holds the slot until the end of this routine
   Result:= TDLProcess.Run(TDLPaths.EngineExe, pArgs, pWork, T5_BUILD_TIMEOUT_MS);
 end;
 

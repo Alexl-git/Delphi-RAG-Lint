@@ -748,7 +748,7 @@ begin
       if (Code = 0) and (Secs < Best) then
         Best:= Secs;
     end;
-    pRec.Add((if Mode = 'json' then IdBj else IdBt), Best < LimitS, 'best=' + IntToStr(Round(Best * 1000)) + ' ms; exit codes: ' + Codes);  // dl:ok magic-literal@9767 -- REVIEWED 2026-12-09 DTEST4F: the expected count, offset or literal of the runner own check, transcribed 1:1 for parity
+    pRec.Add((if Mode = 'json' then IdBj else IdBt), Best < LimitS, 'best=' + IntToStr(Round(Best * 1000)) + ' ms; exit codes: ' + Codes);
   end);
   var L4: TArray<string>:= ['proptree', '--qname', QTfdQuery, '--depth', '4', '--refs-as-leaves', '--no-write-back', '--json', '--db', pLib];
   var Sep: TOsRaw:= Raw(FExe, L4);
