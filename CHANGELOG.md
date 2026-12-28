@@ -20,7 +20,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - DL Console: the settings pages ask the engine given with `--engine`; before, the one from the settings of the plugin.
 
 ### Index
-- More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
+- More references are linked to what they name, about 133,000 more in eight large code bases and 169,000 more in the library index of Delphi 13, where 24 wrong links are gone: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
 - `with Canvas do` in a class derived from a VCL class: names inside it are linked, to the member of the target or to the local variable, parameter or
   method around it. Before, all of them stayed open.
 - Inline variables, handler variables (`on E: Exception do`) and the parameters of anonymous methods in `initialization`, `finalization` and the main
