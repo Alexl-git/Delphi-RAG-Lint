@@ -3098,6 +3098,16 @@ type
     /// <param name="ADepth">Aliases already followed; callers leave it 0.</param>
     /// <returns>vkUnknown, with the name as Key, for a type this index does not hold.</returns>
     function TypeFact(const AText: string; AFile, AScope: Int64; AIsParam: Boolean = False; ADepth: Integer = 0): TValueFact;
+    /// <summary>2.12: the class or routine whose type parameter ALc is at a scope.</summary>
+    /// <param name="AScopeId">The innermost scope.</param>
+    /// <param name="ALc">The name in lower case.</param>
+    /// <returns>0 when no scope around it has such a type parameter.</returns>
+    function GenericOwnerOf(AScopeId: Int64; const ALc: string): Int64;
+    /// <summary>2.12: TypeFactKey with each type parameter marked by its owner: `T` of two classes is two types.</summary>
+    /// <param name="AText">A type as it is written.</param>
+    /// <param name="AScope">The scope that wrote it.</param>
+    /// <returns>`tarray&lt;t@12&gt;` for `TArray&lt;T&gt;` in the class with the id 12.</returns>
+    function ScopedTypeKey(const AText: string; AScope: Int64): string;
     /// <summary>2.12: what the type ATypeId is to overload choice.</summary>
     /// <param name="ATypeId">A type symbol of this index.</param>
     /// <param name="ADepth">Aliases already followed; callers leave it 0.</param>
@@ -3115,6 +3125,13 @@ type
     /// <param name="ADepth">As in ArgumentFact.</param>
     /// <returns>vkUnknown where the type is not proven.</returns>
     function DesignatorFact(const AText: string; AForRoutine: Boolean; ADepth: Integer): TValueFact;
+    /// <summary>2.12: the number that Length, High or SizeOf is to overload choice.</summary>
+    /// <param name="AHead">The name of the intrinsic.</param>
+    /// <param name="AInner">Its argument.</param>
+    /// <param name="ADepth">Nesting of the text.</param>
+    /// <returns>Integer for a string, NativeInt for a dynamic or an open array. No type for a fixed array and for SizeOf: those are
+    /// constants, and the value of a constant decides which types are near to it.</returns>
+    function NumOfSize(const AHead, AInner: string; ADepth: Integer): TNumArgType;
     /// <summary>2.12: ArgumentFact for a constant or an enumeration value.</summary>
     /// <param name="AName">A bare name that no variable, parameter or member of the site has.</param>
     /// <param name="AFound">Out: True when the name is one of the two, also when its type stays unknown.</param>
@@ -9284,13 +9301,21 @@ begin
 end;
 
 { 2.2 EXPRTYPE: `Head(...)` the designator typing did not read -- a cast to a built-in numeric or Boolean type, or
-  an intrinsic of a fixed result type (Length / SizeOf Integer, Round / Trunc Int64). }
+  an intrinsic of a fixed result type (Round / Trunc Int64). }
 function NumOfCallHead(const AHead: string): TNumArgType;
 begin
   Result:= NumOfTypeKey(AHead);
   if Result.Kind <> nkNone then Exit;
-  if MatchText(AHead, ['Length', 'SizeOf']) then Result:= NumOfIntIndex(NUM_INTEGER)
-  else if MatchText(AHead, ['Round', 'Trunc']) then Result:= NumOfIntIndex(NUM_INT64);
+  if MatchText(AHead, ['Round', 'Trunc']) then Result:= NumOfIntIndex(NUM_INT64);
+end;
+
+function TCallResolver.NumOfSize(const AHead, AInner: string; ADepth: Integer): TNumArgType;
+begin
+  Result:= NumNone;
+  if SameText(AHead, 'SizeOf') then Exit;
+  var Kind: TValueKind:= ArgumentFact(AInner, False, ADepth + 1).Kind;
+  if Kind in [vkString, vkAnsiString, vkRawString, vkWideString] then Result:= NumOfIntIndex(NUM_INTEGER)
+  else if Kind in [vkDynArray, vkOpenArray] then Result:= NumOfIntIndex(NUM_NATIVE);
 end;
 
 function TCallResolver.NumOperandType(const S: string; ADepth: Integer): TNumArgType;
@@ -9320,6 +9345,7 @@ begin
     if not Declined then Result:= NumOfTypeKey(StringReplace(Key, ' ', '', [rfReplaceAll]));
     Result.IsVar:= Result.Kind <> nkNone;
   end
+  else if SplitCallText(S, Head, Inner) and MatchText(Head, ['Length', 'High', 'SizeOf']) then Result:= NumOfSize(Head, Inner, ADepth)
   else
   begin
     Key:= '';
@@ -13585,6 +13611,16 @@ begin
   AFact.Params:= ParamTypeKey(Text);
 end;
 
+function TCallResolver.ScopedTypeKey(const AText: string; AScope: Int64): string;
+begin
+  Result:= TypeFactKey(AText);
+  for var Name: string in Result.Split(['<', '>', ','], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Owner: Int64:= if IsValidIdent(Name) then GenericOwnerOf(AScope, Name) else 0;
+    if Owner > 0 then Result:= TRegEx.Replace(Result, '(?<![\w.@])' + Name + '(?![\w.@])', Name + '@' + Owner.ToString);
+  end;
+end;
+
 function TCallResolver.TypeSymbolFact(ATypeId: Int64; ADepth: Integer): TValueFact;
 begin
   Result:= Default(TValueFact);
@@ -13630,7 +13666,7 @@ function TCallResolver.TypeFact(const AText: string; AFile, AScope: Int64; AIsPa
     var Element: TValueFact:= TypeFact(AElement, AFile, AScope, False, ADepth + 1);
     Result.ElementKind:= Element.Kind;
     Result.ElementKey := if Element.TypeId > 0 then Element.TypeId.ToString + ':' + Element.Key else Element.Key;
-    Result.IsGeneric  := Element.IsGeneric or ((Element.Kind = vkUnknown) and (Element.Key = ''));
+    Result.IsGeneric  := Element.IsGeneric;
   end;
 
 begin
@@ -13643,7 +13679,7 @@ begin
     Exit;
   end;
   if StartsText('packed ', Text) then Text:= Trim(Copy(Text, Length('packed ') + 1, MaxInt));
-  Result.Key:= TypeFactKey(Text);
+  Result.Key:= ScopedTypeKey(Text, AScope);
   if Text[1] = '^' then
   begin
     Result.Kind:= vkTypedPointer;
@@ -13696,7 +13732,11 @@ begin
     Exit;
   end;
   if (Lt = 0) and not IsValidIdent(Text, True) then Exit(Default(TValueFact)); { a subrange, an enumeration without a name }
-  if (Lt = 0) and ScopeNamesGeneric(AScope, Result.Key) then Exit(Default(TValueFact)); { a type parameter }
+  if (Lt = 0) and Result.Key.Contains('@') then
+  begin { a type parameter: the same as itself, nothing else is known }
+    Result.IsGeneric:= True;
+    Exit;
+  end;
   var Key    : string    := Result.Key;
   var Builtin: TValueFact;
   if (Lt = 0) and BuiltinFact(Key, Builtin) then Result:= Builtin;
@@ -13875,6 +13915,7 @@ begin
       Result.Kind:= vkTypeInfo;
       Exit;
     end;
+    if MatchText(Head, ['Length', 'High', 'SizeOf']) then Exit; { ArgumentFact reads them as numbers }
     if MatchText(Head, ['Assigned', 'Odd']) or BuiltinFact(LowerCase(Head), Result) then
       Exit(if Result.Kind = vkUnknown then TypeFact('Boolean', 0, 0) else Result);
     if SameText(Head, 'Chr') then Exit(TypeFact('Char', 0, 0));
@@ -13910,6 +13951,22 @@ begin
   var Id: Int64:= TypeReceiverCore(FSiteRef, AText, Txt);
   FWith.Stats:= Saved;
   if (Txt.Pending <> '') or ((Id <= 0) and (Txt.Text = '')) then Exit;
+  { a field says it itself: the ladder drops the type argument of TArray<X> }
+  var Dot: Integer:= AText.LastIndexOf('.') + 1;
+  if (Dot > 1) and IsValidIdent(AText, True) then
+  begin
+    Saved:= FWith.Stats;
+    var Field: TSymbol:= FindChildOfKind(TypeReceiver(FSiteRef, Copy(AText, 1, Dot - 1)), Copy(AText, Dot + 1, MaxInt), [skField]);
+    FWith.Stats:= Saved;
+    if Field.Id > 0 then
+    begin
+      Field:= SymbolById(Field.Id);
+      if Field.Signature <> '' then Exit(TypeFact(Field.Signature, Field.FileId, Field.ParentId));
+    end;
+  end;
+  { no value has the class TArray for its type: it is TArray<X> without its argument }
+  if SameText(NormalizeTypeLeaf(if Txt.RawText <> '' then Txt.RawText else if Id > 0 then SymbolById(Id).Name else Txt.Text), 'TArray')
+     and not (Txt.RawText + Txt.Args).Contains('<') then Exit;
   Result:=
     if Txt.RawText <> '' then TypeFact(Txt.RawText, Txt.RawFile, Txt.RawScope)
     else if Id > 0 then TypeSymbolFact(Id)
@@ -13984,7 +14041,7 @@ var
 
   function OfNumber(const AExpr: string): TValueFact;
   const
-    INT_KEYS  : array[0..7] of string = ('shortint', 'byte', 'smallint', 'word', 'integer', 'cardinal', 'int64', 'uint64');
+    INT_KEYS  : array[0..9] of string = ('shortint', 'byte', 'smallint', 'word', 'integer', 'cardinal', 'int64', 'uint64', 'nativeint', 'nativeuint');
     FLOAT_KEYS: array[1..3] of string = ('single', 'double', 'extended');
   begin
     Result:= Default(TValueFact);
@@ -14085,6 +14142,7 @@ function TCallResolver.NarrowByTypeFacts(AFit: TList<TSymbol>; AArgCount: Intege
 var
   Lo, Hi: Integer;
   Params: TArray<TArray<TValueFact>>;
+  Texts : TArray<TArray<string>>;
   Args  : TArray<TValueFact>;
   Fits  : TArray<TArray<TArgumentFit>>;
 
@@ -14098,14 +14156,25 @@ var
           Result:= Result or (TypeDistance(Params[C][AArg], Params[D][AArg]) < 0) and (TypeDistance(Params[D][AArg], Params[C][AArg]) < 0);
   end;
 
+  { A parameter that each candidate writes alike decides nothing. }
+  function SameForAll(AArg: Integer): Boolean;
+  begin
+    Result:= True;
+    for var C: Integer:= 1 to High(Params) do
+      Result:= Result and (Params[C][AArg].Kind = Params[0][AArg].Kind) and (Params[C][AArg].TypeId = Params[0][AArg].TypeId)
+        and (Texts[C][AArg] = Texts[0][AArg]) and ((Params[0][AArg].Key <> '') or (AFit[C].ParentId = AFit[0].ParentId));
+  end;
+
 begin
   Result:= False;
   if (AFit.Count < 2) or (FSiteShapesState <> 1) or (Length(FSiteArgTexts) <> AArgCount) then Exit;
+  SetLength(Texts, AFit.Count);
   SetLength(Params, AFit.Count);
   for var C: Integer:= 0 to AFit.Count - 1 do
   begin
     var Keys: TArray<string>:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
     if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Keys) <> Hi) or (AArgCount > Hi) then Exit;
+    Texts[C]:= Keys;
     for var I: Integer:= 0 to AArgCount - 1 do
     begin
       var Param: TValueFact:= TypeFact(ParamTypeOfKey(Keys[I]), AFit[C].FileId, AFit[C].Id, True);
@@ -14130,15 +14199,19 @@ begin
   for var I: Integer:= 0 to AArgCount - 1 do
   begin
     var NoOrder: Boolean:= (Args[I].Kind in [vkClass, vkRoot]) and UnrelatedFaces(I);
+    var Alike  : Boolean:= SameForAll(I);
     for var C: Integer:= 0 to High(Params) do
     begin
       var Fit: TArgumentFit:= FitOf(Args[I], Params[C][I], TypeDistance(Args[I], Params[C][I]));
       if NoOrder and (Params[C][I].Kind = vkInterface) and (Fit.Kind = fkLevel) then Fit.Kind:= fkDoubt;
+      if Alike then Fit:= Default(TArgumentFit);
+      if Alike then Fit.Kind:= fkLevel;
       Fits[C]:= Fits[C] + [Fit];
     end;
   end;
   var Winner: Integer:= ProvenCandidate(Fits);
-  if Winner < 0 then Exit(not HasDoubt(Fits));
+  { over several arguments the compiler also weighs what this order leaves open: Max(I, 1) }
+  if Winner < 0 then Exit((AArgCount = 1) and not HasDoubt(Fits));
   Result:= True;
   var Kept: TSymbol:= AFit[Winner];
   AFit.Clear;
@@ -17720,14 +17793,19 @@ end;
 
 function TCallResolver.ScopeNamesGeneric(AScopeId: Int64; const ALc: string): Boolean;
 begin
-  Result:= False;
+  Result:= GenericOwnerOf(AScopeId, ALc) > 0;
+end;
+
+function TCallResolver.GenericOwnerOf(AScopeId: Int64; const ALc: string): Int64;
+begin
+  Result:= 0;
   var Cur: Int64:= AScopeId;
   var Depth: Integer:= 0;
   while (Cur > 0) and (Depth < MAX_LEXICAL_DEPTH) do
   begin
     Inc(Depth);
     var S: TSymbol:= SymbolById(Cur);
-    if NamesGenericParam(S.GenericParams, ALc) then Exit(True);
+    if NamesGenericParam(S.GenericParams, ALc) then Exit(S.Id);
     Cur:= S.ParentId;
   end;
 end;
