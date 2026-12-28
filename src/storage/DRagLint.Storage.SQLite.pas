@@ -20126,7 +20126,9 @@ type
     FRefs: array[TRawRefCol] of Integer;
     FKind    : string;       { the last kind text mapped: rows come in runs of one kind }
     FKindEnum: TSymbolKind;
+    FLast    : array[TRawSymbolCol] of string; { the texts of the row before, see RowText }
     function Text(ACol: Integer): string;
+    function RowText(ACol: TRawSymbolCol): string;
     function Int(ACol: Integer): Int64;
     function Int32Of(ACol: Integer): Integer;
     function ReadRow: TSymbol;
@@ -20236,6 +20238,18 @@ begin
   SetString(Result, PChar(P), FLib.Fsqlite3_column_bytes(FStmt, ACol) div SizeOf(Char)); { *_text first: it converts to UTF-16 }
 end;
 
+{ 2.11: the text of a symbol column; the string of the row before when it says the same. The rows of a whole index repeat few texts
+  (section, modifiers, directives, the name asked for), and a rule may keep them all. }
+function TRawStatement.RowText(ACol: TRawSymbolCol): string;
+begin
+  if FCols[ACol] < 0 then Exit('');
+  var P: PByte:= FLib.Fsqlite3_column_text(FStmt, FCols[ACol]);
+  if P = nil then Exit('');
+  var Len: Integer:= FLib.Fsqlite3_column_bytes(FStmt, FCols[ACol]) div SizeOf(Char); { *_text first: it converts to UTF-16 }
+  if (Len <> Length(FLast[ACol])) or not CompareMem(P, PChar(FLast[ACol]), Len * SizeOf(Char)) then SetString(FLast[ACol], PChar(P), Len);
+  Result:= FLast[ACol];
+end;
+
 function TRawStatement.Int(ACol: Integer): Int64;
 begin
   Result:= if ACol < 0 then 0 else FLib.Fsqlite3_column_int64(FStmt, ACol); { NULL reads 0, as AsInteger does }
@@ -20258,25 +20272,25 @@ begin
   Result.Id    := Int(FCols[rcId]);
   Result.FileId:= Int(FCols[rcFileId]);
   Result.ParentId:= if IsNull(rcParentId) then -1 else Int(FCols[rcParentId]);
-  var K: string:= Text(FCols[rcKind]);
+  var K: string:= RowText(rcKind);
   if (FKind = '') or (K <> FKind) then
   begin
     FKindEnum:= TSymbolKind.FromText(K);
     FKind    := K;
   end;
   Result.Kind         := FKindEnum;
-  Result.Name         := Text(FCols[rcName]);
-  Result.QualifiedName:= Text(FCols[rcQName]);
-  Result.Signature    := Text(FCols[rcSignature]);
-  Result.Modifiers    := Text(FCols[rcModifiers]);
-  Result.Section      := Text(FCols[rcSection]);
-  Result.Heritage     := Text(FCols[rcHeritage]);
+  Result.Name         := RowText(rcName);
+  Result.QualifiedName:= RowText(rcQName);
+  Result.Signature    := RowText(rcSignature);
+  Result.Modifiers    := RowText(rcModifiers);
+  Result.Section      := RowText(rcSection);
+  Result.Heritage     := RowText(rcHeritage);
   Result.IsVirtual    := Int(FCols[rcIsVirtual]) <> 0;
   Result.IsHelper     := Int(FCols[rcIsHelper]) <> 0;
-  Result.PropAccess   := Text(FCols[rcPropAccess]);
-  Result.Directives   := Text(FCols[rcDirectives]);
+  Result.PropAccess   := RowText(rcPropAccess);
+  Result.Directives   := RowText(rcDirectives);
   Result.VisExplicit  := IsNull(rcVisExplicit) or (Int(FCols[rcVisExplicit]) <> 0);
-  Result.GenericParams:= Text(FCols[rcGenericParams]);
+  Result.GenericParams:= RowText(rcGenericParams);
   Result.IsClassMethod:= Int(FCols[rcIsClassMethod]) <> 0;
   Result.StartLine    := Int32Of(FCols[rcStartLine]);
   Result.StartCol     := Int32Of(FCols[rcStartCol]);

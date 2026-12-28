@@ -329,6 +329,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Clear;
+    /// <summary>2.11: Clear when the kept files hold more than 32 MB of source, else nothing. For a rule that walks a whole index: it calls
+    /// this where it holds no tree and no node. The trees of all files of a large library take 2 GB.</summary>
+    class procedure ClearAbove;
     /// <summary>1.71 PARWALK: Clear, then frees the calling thread's map. A worker thread calls it as it ends.</summary>
     /// <remarks>The map is per thread (the indexer's extraction workers each parse their own file); the
     /// other settings of this class are process-wide and read only while workers run.</remarks>
@@ -352,6 +355,7 @@ threadvar
   { 1.71 PARWALK: the cache of the calling thread (was a class var). An object reference: a threadvar of a
     managed type is not finalized, this one is freed by ReleaseThread / the unit's finalization. }
   GMap: TDictionary<string, TParsedFile>;
+  GSourceBytes: Int64; { 2.11: of the files in GMap, see ClearAbove }
 
 { DECLARED HERE, NOT IN THE INTERFACE, and that is the point rather than a
   tidiness preference. DRagLint.Parser.Delphi13 already exports this same
@@ -516,6 +520,7 @@ begin
     end;
   end;
   GMap.Add(Key, PF);
+  Inc(GSourceBytes, Length(PF.RawSrc));
   Result:= PF;
 end;
 
@@ -671,6 +676,14 @@ begin
   for PF in GMap.Values do
     if PF.Tree <> nil then PF.Tree.Free;
   GMap.Clear;
+  GSourceBytes:= 0;
+end;
+
+class procedure TAstParseCache.ClearAbove;
+const
+  MOST_SOURCE_BYTES = 32 * 1024 * 1024;
+begin
+  if GSourceBytes > MOST_SOURCE_BYTES then Clear;
 end;
 
 class procedure TAstParseCache.ReleaseThread;

@@ -58,6 +58,8 @@ type
     /// <summary>PERF3.1 (1.62): &gt; 0 = only the routines declared in this file id (lint &lt;file&gt;'s scope;
     /// each routine is decided on its own, so the file's answers do not change); 0 = no file bound.</summary>
     OnlyFileId: Int64;
+    /// <summary>2.11: leave Refused empty; for a caller that reports the fixes alone (a text for each parameter of a library is much memory).</summary>
+    FixesOnly: Boolean;
   end;
 
   /// <summary>One parameter the planner decided.</summary>
@@ -878,6 +880,7 @@ end;
 
 procedure TNarrowPlanner.AddRefused(const pR: TRoutineRow; const pParam: TParamRow; const pKind, pReason: string);
 begin
+  if FOpts.FixesOnly then Exit;
   var S:= Default(TNarrowSite);
   S.FilePath:= pR.Path;
   S.Line    := pR.StartLine;
