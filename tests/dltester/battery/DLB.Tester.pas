@@ -705,7 +705,7 @@ begin
   Say(Format('FATAL: %s shard=%s %s', [FOpt.Tester, pShard.Name, pWhy]));
   var Lines: TArray<string>:= nil;
   for var F: string in [pShard.Log, pShard.Log + '.err'] do
-    if TFile.Exists(F) then Lines:= Lines + TFile.ReadAllLines(F);
+    Lines:= Lines + TDLBChild.ReadLog(F).Replace(#13, '').TrimRight([#10]).Split([#10], TStringSplitOptions.ExcludeEmpty);
   for var I: Integer:= Max(0, Length(Lines) - TAIL_LINES) to High(Lines) do Say('  ' + Lines[I]);
   Say(Format('[FAIL] %s shard=%s  %s: its tests did not run (counted as 1 failed test)', [FOpt.Tester, pShard.Name, pWhy]));
 end;
@@ -742,7 +742,7 @@ begin
     Dead(pShard, STATE_FAIL, Format('exit=%s, wrote no %sXML', [pShard.ExitCode, if Xml = '' then '' else 'complete ']));
     Exit;
   end;
-  var Err: string:= TFile.ReadAllText(pShard.Log + '.err', TEncoding.UTF8);
+  var Err: string:= TDLBChild.ReadLog(pShard.Log + '.err');
   pShard.Cases:= TDLBTestXml.Cases(Xml, Err);
   CompareChecks(pShard);
   for var C: TDLBTestCase in pShard.Cases do
@@ -853,7 +853,7 @@ begin
     S.State:= STATE_FAIL;
     S.Fail:= 1;
     Say(Format('[FAIL] %s areareg: an area ran 0 tests in this run (see AREAREG-ALLOW.tsv)', [FOpt.Tester]));
-    for var L: string in TFile.ReadAllLines(S.Log) do
+    for var L: string in TDLBChild.ReadLog(S.Log).Replace(#13, '').Split([#10]) do
       if L.Contains('Message:') then Say('  ' + L.Trim);
     FShards.Add(S);
     S:= nil;

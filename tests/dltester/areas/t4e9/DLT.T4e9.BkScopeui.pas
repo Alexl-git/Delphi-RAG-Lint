@@ -124,7 +124,10 @@ begin
       end;
       var H: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'ScopeUiHarness.exe'), [TPath.Combine(Fix, 'rules-sample.json')],
         OutDir, HARNESS_TIMEOUT_MS);
-      FRec.Add(C_PASS, H.ExitCode = 0, 'exit ' + H.ExitCode.ToString + ' ' + TT4e9.Tail(H.Both, TAIL_LINES));
+      var Red: string:= '';
+      for var M: TMatch in TRegEx.Matches(H.Both, '\[FAIL\][^\r\n]*') do
+        Red:= Red + ' ' + M.Value;  // dl:ok concat-in-loop@0000 -- REVIEWED 2026-12-27 TESTS311: a handful of lines of one test program
+      FRec.Add(C_PASS, H.ExitCode = 0, 'exit ' + H.ExitCode.ToString + Red + ' ' + TT4e9.Tail(H.Both, TAIL_LINES));
     except
       on Ex: Exception do
         TT4e9.NotReached(FRec, Ids, FRec.Count, Ex.ClassName + ': ' + Ex.Message);

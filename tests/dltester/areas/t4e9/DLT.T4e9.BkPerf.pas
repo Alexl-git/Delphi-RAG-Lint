@@ -99,8 +99,13 @@ begin
           TT4e9.SetEnv(DELAY_ENV, '');
         end;
         try
-          TThread.Sleep(SETTLE_MS);   // well inside the scan (40 files x 300 ms)
-          var Sd: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['shutdown', '--db', Db, '--wait', SHUTDOWN_WAIT_S], Fx.Work);
+          { asked again until the engine is found or has ended: on a full machine the first question came before the engine had announced itself, and with
+            --no-stand-down that made the run pass without having been asked at all }
+          var Sd: TDLProcResult;
+          repeat
+            TThread.Sleep(SETTLE_MS);
+            Sd:= TDLProcess.Run(TDLPaths.EngineExe, ['shutdown', '--db', Db, '--wait', SHUTDOWN_WAIT_S], Fx.Work);
+          until not C4Rx(Sd.Both, 'no running drag-lint engine') or Run.WaitFor(0);
           var Done: Boolean:= Run.WaitFor(RUN_WAIT_MS);
           var Code: Integer:= NOT_DONE;
           if Done then

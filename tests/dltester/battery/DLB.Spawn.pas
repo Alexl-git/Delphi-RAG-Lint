@@ -52,6 +52,12 @@ type
     /// <param name="pName">File name such as 'pwsh.exe'.</param>
     /// <returns>Full path; '' when not found.</returns>
     class function FindOnPath(const pName: string): string;
+    /// <summary>The text of a child's log, also while a process of a killed tree still has it open for writing.</summary>
+    /// <param name="pPath">The log.</param>
+    /// <returns>'' when there is no such file.</returns>
+    /// <exception cref="EFOpenError">The file is there and cannot be opened.</exception>
+    /// <remarks>Closing the job ends a tree, but Windows does not wait for it: a plain read then failed and ended the whole battery.</remarks>
+    class function ReadLog(const pPath: string): string; static;
     /// <summary>Quotes one argument for a Windows command line (MSVC rules).</summary>
     /// <param name="pArg">The raw argument.</param>
     /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
@@ -71,6 +77,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.IOUtils;
 
 const
@@ -151,6 +158,20 @@ begin
   if FJob <> 0 then CloseHandle(FJob); { KILL_ON_JOB_CLOSE: whatever the child left running dies here }
   if FProcessHandle <> 0 then CloseHandle(FProcessHandle);
   inherited;
+end;
+
+class function TDLBChild.ReadLog(const pPath: string): string;
+begin
+  if not TFile.Exists(pPath) then Exit('');
+  var S: TFileStream:= TFileStream.Create(pPath, fmOpenRead or fmShareDenyNone);
+  try
+    var B: TBytes;
+    SetLength(B, S.Size);
+    if Length(B) > 0 then S.ReadBuffer(B[0], Length(B));
+    Result:= TEncoding.UTF8.GetString(B);
+  finally
+    S.Free;
+  end;
 end;
 
 class function TDLBChild.FindOnPath(const pName: string): string;

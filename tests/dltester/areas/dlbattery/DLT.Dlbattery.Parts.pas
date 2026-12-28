@@ -37,6 +37,8 @@ type
     [Test] procedure DriverIsCurrentByContent;
     /// <summary>With DL_BUILD_GATE a build goes through that script and a build inside it does not ask again; a gate that is not there is an error.</summary>
     [Test] procedure BuildGoesThroughTheGate;
+    /// <summary>A log that a dying child still has open is read. Control: the plain read of the RTL fails on it.</summary>
+    [Test] procedure HeldLogIsRead;
   end;
 
 implementation
@@ -44,6 +46,7 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.Classes,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -52,6 +55,7 @@ uses
   DLB.Discover,
   DLB.Plan,
   DLB.SelfCheck,
+  DLB.Spawn,
   DLT.Parts,
   DLT.Paths,
   DLT.T4e.BuiltExes,
@@ -71,6 +75,27 @@ begin
     '--exe', TDLPaths.EngineExe, '--checks-dir', pDir, '--plan-file', Plan];
   for var S: string in pMore do A:= A + [S];
   Result:= RunDLBattery(A, '', RUN_LIMIT_MS);
+end;
+
+procedure TDLTDlbatteryPartsTest.HeldLogIsRead;
+const
+  LAST_LINE = 'last line';
+begin
+  var Log: string:= TPath.Combine(TDLTemp.NewTestDir('DlbParts', 'heldlog'), 'console.log');
+  var Writer: TFileStream:= TFileStream.Create(Log, fmCreate or fmShareDenyNone);
+  try
+    var B: TBytes:= TEncoding.UTF8.GetBytes(LAST_LINE);
+    Writer.WriteBuffer(B[0], Length(B));
+    Assert.WillRaiseAny(
+      procedure
+      begin
+        TFile.ReadAllLines(Log);
+      end, 'control');
+    Assert.AreEqual(LAST_LINE, TDLBChild.ReadLog(Log));
+  finally
+    Writer.Free;
+  end;
+  Assert.AreEqual('', TDLBChild.ReadLog(Log + '.none'), 'no file');
 end;
 
 procedure TDLTDlbatteryPartsTest.PartIsReadOrRefused;
