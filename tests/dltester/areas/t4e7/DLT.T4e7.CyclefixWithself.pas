@@ -175,7 +175,7 @@ begin
       var C: TWsCopy:= NewCopy(Fx, 'c', '');
       FRec.Add(C_C0, C.IndexExit = 0, 'exit=' + C.IndexExit.ToString);
       var F: TDLProcResult:= TT4eDcc.GatedRun(TDLPaths.EngineExe, ['cycles', '--fix', '--build-timeout', '1800', '--project',
-        C.Dproj, '--db', C.Db, '--library-db', Stub, '--cycle', '1', '--apply', '--no-backup', '--shadow-out', Fx.P('c-shadow')],
+        C.Dproj, '--db', C.Db, '--library-db', Stub, '--cycle', '1', '--apply', '--build-in-project', '--no-backup', '--shadow-out', Fx.P('c-shadow')],
         Fx.Work);
       FRec.Add(C_C1, F.ExitCode = 0, 'exit=' + F.ExitCode.ToString + ' ' + TT4e7.Tail(F.Both, TAIL_LINES));
       Fx.IndexProj(C.Dproj, C.Db, []);

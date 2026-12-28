@@ -499,7 +499,7 @@ begin
   var PC: TCycPlan:= PlanFile(TPath.Combine(FolC, PROJ), 'fix-compare', DbC);
   Follow(PC.FilePath, FolC);
   var Err: string;
-  var R: TDLProcResult:= RunFix(TPath.Combine(FxA, PROJ), DbA, ['--apply', '--no-backup'], '', Err);
+  var R: TDLProcResult:= RunFix(TPath.Combine(FxA, PROJ), DbA, ['--apply', '--build-in-project', '--no-backup'], '', Err);
   FRec.Add('f1 --fix --apply exits 0', R.ExitCode = 0, 'exit=' + R.ExitCode.ToString);
   FRec.Add('f2 compile ok and verified', (JsonText(R.StdOut, 'cycles[0].compile.status') = 'ok') and
     (JsonText(R.StdOut, 'cycles[0].verified') = 'true'));
