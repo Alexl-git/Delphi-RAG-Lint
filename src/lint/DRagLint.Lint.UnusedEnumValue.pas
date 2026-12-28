@@ -26,7 +26,8 @@ unit DRagLint.Lint.UnusedEnumValue;
       never reported;
     * every finding carries the type's declaration as its SCOPE (ScopeFile /
       ScopeLine), so ONE `// dl:ok unused-enum-value -- <reason>` on the type
-      line reviews every value of it (DRagLint.CLI.ApplyLineMarkers). }
+      line reviews every value of it (DRagLint.CLI.ApplyLineMarkers).
+  2.11 SELF311: the value with ordinal 0 is never reported -- a new object, a Default(T) and a global hold it unnamed. }
 
 interface
 
@@ -116,6 +117,7 @@ const
   KIND_TYPE     = 'type';
   NAME_GET_ENUMERATOR = 'getenumerator';
   NO_ORDINAL    = -1;
+  ZERO_ORDINAL  = '0';
   { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
   COLLAPSE_MIN_VALUES = 5;
   { FPFIX25-10B: the routine kinds an `external` import is declared as, and the directive word }
@@ -525,7 +527,8 @@ begin
         var Unused: TList<TSymbol>:= TList<TSymbol>.Create;
         try
           for var V in Pair.Value do
-            if not (Named.ContainsKey(V.Id) or InRange.ContainsKey(V.Id) or Spelled.ContainsKey(LowerCase(V.Name)) or IsOrdinalFiller(V)) then
+            if not (Named.ContainsKey(V.Id) or InRange.ContainsKey(V.Id) or Spelled.ContainsKey(LowerCase(V.Name)) or IsOrdinalFiller(V)
+              or (Trim(V.Signature) = ZERO_ORDINAL)) then { 2.11: what every variable and field of the type holds before it is set }
               Unused.Add(V);
           if Unused.Count >= COLLAPSE_MIN_VALUES then
           begin

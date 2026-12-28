@@ -103,7 +103,6 @@ type
     FClasses  : TDictionary<string, TThrClass>;
     FTypeDefs : TDictionary<string, Integer>;
     FThreadMemo: TDictionary<string, Boolean>;
-    FImplIdx  : Integer;
     FStore    : ISymbolStore;
     FFileId   : Int64;
     /// <param name="AIdx"><!-- drag-lint:auto type -->Integer</param>
@@ -1228,14 +1227,15 @@ end;
 
 procedure TThrScan.Parse;
 var
+  ImplIdx: Integer;
   I, N: Integer;
 begin
   N:= Length(FToks);
-  FImplIdx:= -1;
+  ImplIdx:= -1;
   for I:= 0 to N - 1 do
     if (FToks[I].Kind = ttkIdent) and (FToks[I].Low = 'implementation') then
     begin
-      FImplIdx:= I;
+      ImplIdx:= I;
       Break;
     end;
   // type table: Name = <definition>
@@ -1246,7 +1246,7 @@ begin
   while I < N do
   begin
     if (FToks[I].Kind = ttkIdent) and IsTypeOpener(I) then I:= ParseClassDecl(I)
-    else if ((FImplIdx < 0) or (I > FImplIdx)) and IsRoutineStart(I) then I:= ParseRoutine(I)
+    else if ((ImplIdx < 0) or (I > ImplIdx)) and IsRoutineStart(I) then I:= ParseRoutine(I)
     else Inc(I);
   end;
 end;
@@ -1312,11 +1312,12 @@ end;
 
 function TThrScan.EvalRecord(AFirst, ADepth: Integer): Boolean;
 var
-  K, N, Nest, PD, ChunkStart, ColonAt: Integer;
+  K, N, Nest, PD, ChunkStart: Integer;
   W: string;
 
   function ChunkManaged(AFrom, ATo: Integer): Boolean;
   var
+    ColonAt: Integer;
     Q, Dd: Integer;
   begin
     Result:= False;
@@ -1640,6 +1641,12 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
       end;
   end;
 
+  // 2.11: while Stop.WaitFor(T) = wrTimeout do ..: the event that ends the wait ends the loop
+  function WaitsForStop(AFrom, ATo: Integer): Boolean;
+  begin
+    Result:= AScan.HasAnyWord(AFrom, ATo, ['waitfor', 'waitforsingleobject']) and AScan.HasAnyWord(AFrom, ATo, ['wrtimeout', 'wait_timeout']);
+  end;
+
   procedure CheckLoops(ABeg, AEnd: Integer; const AOwnerLow: string);
   var
     K, M, D, BodyFrom, BodyTo, CondFrom, CondTo, Depth: Integer;
@@ -1702,7 +1709,8 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
       end;
       SeesTerm:= AScan.HasAnyWord(CondFrom, CondTo, ['terminated', 'checkterminated', 'terminate'])
         or AScan.HasAnyWord(BodyFrom, BodyTo, ['terminated', 'checkterminated', 'terminate'])
-        or CallAsksTerminated(CondFrom, CondTo, AOwnerLow);
+        or CallAsksTerminated(CondFrom, CondTo, AOwnerLow)
+        or WaitsForStop(CondFrom, CondTo);
       Exits:= AScan.HasAnyWord(BodyFrom, BodyTo, ['break', 'exit', 'raise', 'abort', 'halt']);
       Blocking:= AScan.HasAnyWord(CondFrom, BodyTo, ['sleep', 'sleepex', 'waitfor', 'waitforsingleobject', 'waitformultipleobjects']);
       if (not SeesTerm) and ((Infinite and not Exits) or ((not Infinite) and Blocking and not Exits)) then  // dl:ok boolean-expression-complexity@e45e -- REVIEWED 2026-11-13 v151 THR-A: flat lookahead over adjacent tokens; splitting it would hide the pattern
@@ -1785,7 +1793,6 @@ var
   Idx, K, M, Q: Integer;
   R: TThrRoutine;
   Name: string;
-  Fired: Boolean;
 
   { ATo stands in the statement that begins at AElse + 1; ATail: in the rest of the case that AElse belongs to }
   function InElsePart(AElse, ATo: Integer; ATail: Boolean): Boolean;
@@ -1867,9 +1874,8 @@ begin
         if not ((AScan.L(M) = Name) and (AScan.L(M - 1) <> '.') and (AScan.L(M + 1) = '.')
           and ((AScan.L(M + 2) = 'start') or (AScan.L(M + 2) = 'resume'))) then Continue;
         if InOtherBranch(K + 3, M) then Break;  // dl:ok magic-literal@6e0a -- REVIEWED 2026-12-25 INT28: position of a parameter or token in a fixed pattern
-        Fired:= False;
         Q:= M + 3;  // dl:ok magic-literal@419d -- REVIEWED 2026-11-13 v151 THR-A: token lookahead offset in a fixed pattern, or a documented bound
-        while (Q < R.BodyEnd) and not Fired do
+        while Q < R.BodyEnd do
         begin
           if (AScan.L(Q) = Name) and (AScan.L(Q - 1) <> '.') then
           begin
@@ -1877,7 +1883,7 @@ begin
             if (AScan.L(Q + 1) = '.') and not (MatchStr(AScan.L(Q + 2), ['start', 'resume']) and StartsInstead(M, Q)) then
             begin
               ReportAccess(Q);
-              Fired:= True;
+              Break;
             end;
           end;
           Inc(Q);

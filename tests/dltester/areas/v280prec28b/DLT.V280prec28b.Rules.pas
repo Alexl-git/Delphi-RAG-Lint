@@ -119,7 +119,7 @@ type
     [TestCase('used in asm, called Dummy', 'unused-parameter,prec28b_small,uParams.pas,1')]
     [TestCase('the number of an index property', 'unused-parameter,prec28b_small,uIndexed.pas,1')]
     [TestCase('console: a buffer and its size', 'writeln-in-gui-app,prec28b_small,uBuffer.pas,1')]
-    [TestCase('a condition that asks Terminated', 'thread-loop-without-terminated,prec28b_small,uStops.pas,1')]
+    [TestCase('a condition that asks Terminated', 'thread-loop-without-terminated,prec28b_small,uStops.pas,2')]
     [TestCase('the try behind the constructor frees it', 'object-leak,prec28b_small,uGuardedNew.pas,1')]
     [TestCase('a routine that only refuses', 'unused-parameter,prec28b_small,uStubs.pas,1')]
     [TestCase('with on an element writes the field', 'referenced-never-set,prec28b_small,uStubFields.pas,1')]
