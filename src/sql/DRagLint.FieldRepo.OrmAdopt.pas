@@ -169,9 +169,11 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmLegacyForm,
   DRagLint.FieldRepo.OrmNames,
   DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmRun;
 
 const
@@ -679,6 +681,9 @@ begin
       end;
       VMasked := MaskedMember(VModel, VMember, VRegions);
       VMatched := False;
+      { 2.11: the member as the generator writes it now, and as 2.10 wrote it }
+      for VText in VForms.ToArray do
+        VForms.AddRange([OrmWithBlocks(VText), OrmTextOf210(VText)]);
       for VText in VForms do
         if Normalized(VText) = Normalized(VMasked) then
           VMatched := True;

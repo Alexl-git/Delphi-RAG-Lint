@@ -90,7 +90,7 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 
 * `uMicOrmRegister.PAS` -- the only `Register`: `RegisterComponents('Micronite', [TmcA, TmcB, ...])` over every `Tmc<T>` of the folder once the run is applied (the units already there and this run's, so `--table X` keeps the others registered). The classes share as few lines as `line-too-long` (1020) allows, usually one, and each line carries ONE generator `dl:ok component-palette-icon` review (the palette bitmap is the package's asset), instead of one per table. A unit generated before 2.0 that still declares its own `Register` is contained but not registered a second time.
 * `dclMicOrm.dpk` -- `{$DESIGNONLY}`, `requires rtl, vcl, dbrtl, FireDACCommon, FireDACCommonDriver, FireDAC` (the IDE loads those itself: an implicitly imported FireDAC unit would collide at load), `contains uMicOrmRegister` and every `i<T>` / `u<T>` pair. There is no runtime ORM package to require; the hand-written common units the generated code uses (`MStreams`, `uMicObjectBase`, ...) are imported implicitly (W1033). Add the package to the ORM project group for the palette and a compile check; the client and the server never list `uMicOrmRegister`.
-`gen-dataservice` writes the SERVER DI unit `uDIContainerConfig.PAS` (`RegisterDependenciesServer`: three fixed registrations, then per table one flat generic `GlobalContainer.RegisterType<T>.Implements<I>` line for the data service and one for the data object -- since 1.69, so the DI lint rules (`di-resolve-unregistered`, `di-duplicate-registration`, `di-impl-not-implementing`) check them; 1.66-1.68 used a `RegisterOnce(PTypeInfo, ...)` helper they could not read) and the CLIENT DI unit `uDIContainerConfig_Client.PAS`, whose registrations are a comment for the ViewModel to copy; since 1.69 the CLIENT unit has no uses clause, because its body names no unit (owner ruling 4: a correct uses list). Lint the DI units in a project that CALLS `RegisterDependenciesServer` at start-up, as a typical server does: a project that never calls it gets `di-registration-unreachable` on the entry routine.
+`gen-dataservice` writes the SERVER DI unit `uDIContainerConfig.PAS` (`RegisterDependenciesServer`: three fixed registrations, then per table one flat generic `GlobalContainer.RegisterType<T>.Implements<I>` line for the data service and one for the data object -- since 1.69, so the DI lint rules (`di-resolve-unregistered`, `di-duplicate-registration`, `di-impl-not-implementing`) check them; 1.66-1.68 used a `RegisterOnce(PTypeInfo, ...)` helper they could not read) and the CLIENT DI unit `uDIContainerConfig_Client.PAS` (`unit uDIContainerConfig_Client;` since 2.11, before it had a name the compiler refuses), whose registrations are a comment for the ViewModel to copy; since 1.69 the CLIENT unit has no uses clause, because its body names no unit (owner ruling 4: a correct uses list). Lint the DI units in a project that CALLS `RegisterDependenciesServer` at start-up, as a typical server does: a project that never calls it gets `di-registration-unreachable` on the entry routine.
 
 `update-orm` pairs region markers by id with a Pascal scan (1.53.1; 1.54 reads `DLFR n` as `DB-RAD n`). A region whose id it does not
 generate (`DB-RAD 99`, `DB-RAD notes`, `DLFR 99`) is hand code (1.55): it is kept byte for byte, whatever its markers look
@@ -347,8 +347,36 @@ line ends as most lines of the unit do.
 A run that writes the binary form stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader`
 as `abstract` (a class without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`. Change the
 base unit, or keep the older form with `--stream-form both`. The two units are looked for in the folders of the run and the
-folder above each; when one is in neither, the output says `not checked:` and names it (`unchecked_base_units` in `--json`).
+folder above each, and since 2.11 through the index (`--db <project index>`) in any other folder. When one is found nowhere,
+the output says `not checked:` and names it (`unchecked_base_units` in `--json`).
 
+### What a generated unit does with a value (2.11)
+
+- **A value the column cannot hold is refused** before the statement runs, with a message that names the column: a number
+  above its precision (NUMERIC, DECFLOAT(16), DECFLOAT(34), FLOAT) and a letter outside the ANSI code page in a text column of character set OCTETS. Until 2.10
+  Firebird or the driver refused some of them and rounded or replaced others. The connection stays usable.
+- **A computed column** (`COMPUTED BY`) is read, not saved.
+- **A table without a key** is saved with `INSERT INTO`; there is no row to update.
+- **A time stamp with time zone without a value** is stored as NULL in the legacy save form too.
+- **The key a client sends** can be of any type; numbers, dates and texts travel in one notation, whatever the settings of Windows are.
+- **Letters of every alphabet are kept**, as values and in keys, when the connection has `CharacterSet=UTF8`; the generated units need
+  that setting. With another character set the driver refuses to save a text BLOB (FireDAC -338).
+
+A region edited by hand is kept and named; the next `update-orm` rewrites the others where their text changed.
+
+### `begin` and `end` around one statement: `--begin-end on` (2.11)
+
+Two lint rules ask for opposite things: `redundant-begin-end` (on by default) for `if A then B;`, `missing-begin-end` (off by
+default) for `begin` and `end` around `B`. `gen-orm`, `update-orm`, `gen-dataservice` and `gen-orm-tests` write the first form;
+with `--begin-end on` they write the second. Take the one your lint profile asks for: then the generated units have no finding,
+except those the schema itself causes (a class with as many members as its table has columns, the same SQL text for two tables).
+
+```
+drag-lint repo update-orm --repo sample.dlrepo --code-dir orm --server-dir orm --begin-end on --save --apply
+```
+
+`--save --apply` stores it as the repository setting `begin_end`; `off` clears it. `update-orm` changes the regions nobody edited.
+Lines beside the regions are yours and stay as they are.
 ### Stored field events in the units: `--field-events on` (2.9)
 
 The repository stores event code: `OnValidate`, `OnChange`, calculations, dataset events. Without a form nothing runs it, so a

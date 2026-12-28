@@ -112,6 +112,8 @@ type
     FNotNull: Boolean;
     FFbType: Integer;
     FOctets: Boolean;
+    FScale: Integer;
+    FReadOnly: Boolean;
     FDomainName: string;
     FBind: TOrmDomainBind;
     FBindKnown: Boolean;
@@ -193,6 +195,14 @@ type
     /// <summary>2.6 ORMSAVE26: the column is a CHAR / VARCHAR CHARACTER SET OCTETS, BINARY or VARBINARY (FbIsOctets); LoadTable sets it
     /// after Create. False when the repository knows neither the sub type nor the character set.</summary>
     property Octets: Boolean read FOctets write FOctets;
+    /// <summary>2.11: the digits behind the point (FIELD_SCALE without its sign); LoadTable sets it after Create. -1 when the repository
+    /// does not know them.</summary>
+    property Scale: Integer read FScale write FScale;
+    /// <summary>2.11: a COMPUTED BY column (COMPUTED_SOURCE); Load reads it and Save leaves it out. LoadTable sets it after Create.</summary>
+    property ReadOnly: Boolean read FReadOnly write FReadOnly;
+    /// <summary>2.11: whether the row holds a DECFLOAT column as TBcd.</summary>
+    /// <returns>True for FIELD_TYPE 24 or 25 with VAR_TYPE TBcd.</returns>
+    function IsDecFloatBcd: Boolean;
     /// <summary>2.6 ORMBIND26: takes the domain of the column and its binding from the bindings in force.</summary>
     /// <param name="pDomainName">DOMAIN_NAME; '' = none.</param>
     /// <param name="pBinds">The bindings in force.</param>
@@ -1704,6 +1714,12 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 
+/// <summary>--begin-end on: one statement behind then, else and do stands between begin and end (2.11).</summary>
+/// <param name="pPlan">The planned units.</param>
+/// <param name="pOnlyNew">True for update-orm: a unit that exists has hand code, there the regions are bracketed alone.</param>
+/// <returns>The plan with the new text and the hashes of its regions.</returns>
+function OrmBeginEndPlan(const pPlan: TArray<TOrmFileChange>; pOnlyNew: Boolean): TArray<TOrmFileChange>;
+
 /// <summary>2.5 ORMENUMTYPED25: the enumeration source of the ORM units -- MSCTYPES.PAS in the first of pDirs that holds
 /// it, else in the parent folder of that dir (ORM3: --code-dir COMMON\OBJECTS finds COMMON\MSCTYPES.PAS).</summary>
 /// <param name="pDirs">The folders to look in, in order; '' entries are skipped.</param>
@@ -1833,6 +1849,13 @@ procedure PlanPublicUnits(const pUnits: array of string; const pDirs: TArray<str
 /// <param name="pResolver">The index; a uMicFieldHelpers it holds counts as present. nil = none.</param>
 /// <param name="pPlan">The plan so far; receives the unit.</param>
 procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+
+/// <summary>2.11: plans uMicColumnValues when a unit of the plan uses it and it is absent.</summary>
+/// <param name="pDirs">As PlanPublicUnits.</param>
+/// <param name="pResolver">The index; a uMicColumnValues it holds counts as present. nil = none.</param>
+/// <param name="pPlan">The plan so far; receives the unit.</param>
+procedure PlanColumnValuesUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
 /// with the first free n (TableTools CreateBackupFile). Each file is written to a temporary file beside it and renamed
@@ -1920,6 +1943,7 @@ uses
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- DOMAIN_NAME exists above the first schema version, which that unit owns
   DRagLint.FieldRepo.OrmNames,
+  DRagLint.FieldRepo.OrmBlocks,
   DRagLint.FieldRepo.OrmPublicBase,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
@@ -1963,6 +1987,8 @@ const
     ('TMicStreamResult', STREAM_TYPES_UNIT), ('msfBinary', STREAM_TYPES_UNIT),
     ('TMemoryStream', 'System.Classes'), ('TFiler', 'System.Classes'),
     ('NullBcd', 'Data.FmtBcd'));
+  { 2.11: the routines of uMicColumnValues }
+  COLUMN_VALUE_ROUTINES: array [0 .. 6] of string = ('FitBcd', 'FitSingle', 'FitDec16', 'FitDec34', 'CheckAnsi', 'DecFloatToBcd', 'ClearClientError');
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -2289,11 +2315,15 @@ begin
   Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
-{ SetNAME hides the virtual TComponent.SetName (W1010): the class declaration says so.
-  TableTools renamed both accessors to GetZNAME / SetZNAME instead. }
-function SetterDirective(const pFieldName: string): string;
+{ SetNAME hides the virtual TComponent.SetName, GetOWNER the virtual TComponent.GetOwner (W1010): the class declaration says so.
+  TableTools renamed both accessors to GetZNAME / SetZNAME instead. pAccessor = 'SetNAME'. }
+function AccessorDirective(const pAccessor: string): string;
+const
+  { the virtual methods of TPersistent and TComponent with the name of an accessor }
+  HIDDEN: array [0 .. 9] of string = ('GetChildOwner', 'GetChildParent', 'GetChildren', 'GetDeltaStreams', 'GetNamePath',
+    'GetOwner', 'GetParentComponent', 'SetChildOrder', 'SetName', 'SetParentComponent');
 begin
-  Result:= if SameText(pFieldName, 'NAME') then ' reintroduce;' else '';
+  Result:= if MatchText(pAccessor, HIDDEN) then ' reintroduce;' else '';
 end;
 
 { TableTools ToolsAPIHelper.ToLiteral: a Pascal string literal, split into '+'-joined
@@ -2824,6 +2854,11 @@ begin
   Result:= FOctets and not FIsEnum and SameText(FVarType, 'string') and MatchText(FFieldAsType, ['AsString', 'AsWideString']);
 end;
 
+function TOrmField.IsDecFloatBcd: Boolean;
+begin
+  Result:= FbIsDecFloat(FFbType) and SameText(FVarType, 'TBcd');
+end;
+
 procedure TOrmField.SetDomain(const pDomainName: string; const pBinds: TArray<TOrmDomainBind>);
 begin
   FDomainName:= pDomainName;
@@ -3224,13 +3259,15 @@ const
   FC_DOMAIN = 17;
   FC_SUBTYPE = 18;
   FC_CHARSET = 19;
+  FC_SCALE = 20;
+  FC_COMPUTED = 21;
 
   SQL_CHARSET =
     'COALESCE(NULLIF(TRIM(CHARSET), ''''), (SELECT D.CHARSET FROM DL_DOMAINS D WHERE D.DOMAIN_NAME = DL_FIELDS_INFO.DOMAIN_NAME))';
 
   SQL_FIELDS =
     'SELECT FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, ENUMTYPE, DEFAULTVAL, ISENUM, FIELD_SIZE, ' +
-    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s ' +
+    'DOC_SUMMARY, DOC_REMARKS, ISCALCULATED, ISLOOKUP, PRIMARY_KEY, SEQUENCE_NAME, DISPLAY_LABEL, DOCUMENTATION, NULL_FLAG, FIELD_TYPE, %s, FIELD_SUBTYPE, %s, FIELD_SCALE, %s ' +
     'FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ORDER BY FIELD_NAME';
 var
   Q: TFDQuery;
@@ -3273,7 +3310,8 @@ begin
     SchemaVersion:= RepoSchemaVersion(FRepo);
     { 2.6 ORMSAVE26: CHARSET came with schema 8; a column of a domain may have it in DL_DOMAINS only }
     OpenWide(Q, Format(SQL_FIELDS, [if SchemaVersion > REPO_SCHEMA_MIN_VERSION then 'DOMAIN_NAME' else 'NULL',
-      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL']), [pTableName]);
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then SQL_CHARSET else 'NULL',
+      if SchemaVersion >= REPO_SCHEMA_VERSION_REGEN then REPO_COL_COMPUTED_SOURCE else 'NULL']), [pTableName]);
     while not Q.Eof do
     begin
       { calculated / lookup fields have no real column: they never enter the list (TableTools 2026-05-19) }
@@ -3291,6 +3329,8 @@ begin
           RemarksOfRow);
         Field.NotNull:= Q.Fields[FC_NULL].AsInteger = 1;
         Field.FbType:= Q.Fields[FC_TYPE].AsInteger;
+        Field.ReadOnly:= Q.Fields[FC_COMPUTED].AsString.Trim <> '';
+        Field.Scale:= if Q.Fields[FC_SCALE].IsNull then -1 else Abs(Q.Fields[FC_SCALE].AsInteger);
         Field.Octets:= FbIsOctets(Field.FbType, Q.Fields[FC_SUBTYPE].AsInteger, Q.Fields[FC_CHARSET].AsString.Trim);
         Field.SetDomain(Q.Fields[FC_DOMAIN].AsString.TrimRight, FDomainBinds);
         FFieldList.Add(Field);
@@ -4420,8 +4460,9 @@ begin
       FmtSpec:= '%d';
       ArgExpr:= 'A' + FieldN;
     end
-    else if CurField.FIELD_AS_TYPE.ToLower = 'aslargeint' then
+    else if CurField.ISENUM or SameText(CurField.FIELD_AS_TYPE, 'aslargeint') or SameText(CurField.VAR_TYPE, 'Byte') then
     begin
+      { 2.11: a BuildKeyPayload that takes a Byte formats a number, as ClientKeyStrings does }
       FmtSpec:= '%d';
       ArgExpr:= 'A' + FieldN;
     end
@@ -4586,6 +4627,8 @@ begin
         a CHAR with, except in a CHAR(8) (it could be RDB$DB_KEY) }
       pCode.Add(Format('      Obj.%s:= string(QRYLoad.Fields[%d].AsAnsiString)%s ;', [CurField.StoredName, I,
         if FbIsVarying(CurField.FbType) then '' else '.TrimRight([#0])']))
+    else if CurField.IsDecFloatBcd then
+      pCode.Add(Format('      Obj.%s:= DecFloatToBcd(QRYLoad.Fields[%d]) ;', [CurField.StoredName, I]))
     else
       pCode.Add(Format('      Obj.%s:= QRYLoad.Fields[%d].%s ;', [CurField.StoredName, I, CurField.FIELD_AS_TYPE]));
     Inc(I);
@@ -4611,13 +4654,13 @@ end;
 { The line before a SMALLINT parameter is set: FireDAC cuts a number .Value gives it to 16 bits without an error, so Save would
   store another number and Load read another row. System.Error raises ERangeError and needs no uses entry (a thin unit does
   not use System.SysUtils). 2.6 ORMSAVE26: the same for text in OCTETS, where FireDAC stores '?' or a similar letter for a
-  character the ANSI code page does not have. No line for a column of another type. }
+  character the ANSI code page does not have (since 2.11 CheckAnsi, which names the column). No line for a column of another type. }
 procedure AddRangeCheck(pCode: TStringList; pField: TOrmField; const pIndent, pName: string);
 begin
   if SameText(pField.FIELD_AS_TYPE, 'AsInteger') and (ParamAccessor(pField) = 'Value') then
     pCode.Add(Format('%0:sif SmallInt(Obj.%1:s) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]))
   else if pField.IsOctetsText then
-    pCode.Add(Format('%0:sif string(AnsiString(Obj.%1:s)) <> Obj.%1:s then System.Error(reRangeError);', [pIndent, pName]));
+    pCode.Add(Format('%0:sCheckAnsi(Obj.%1:s, ''%1:s'');', [pIndent, pName]));
 end;
 
 { 2.6 ORMSAVE26: the statement that binds a TBytes column. The project's SetBytes makes the parameter ftBytes and fills it up to
@@ -4636,12 +4679,24 @@ begin
     else Format('Set1Byte(%s, Obj.%s);', [pParam, pName]);
 end;
 
+{ 2.11: the TBcd a column gets. FireDAC stores a NUMERIC that is too large with its upper bits cut off, so with another sign, and
+  writes a DECFLOAT of more than 61 digits behind the end of its buffer. No check when the repository does not know the scale. }
+function FittedBcd(pField: TOrmField; const pName: string): string;
+begin
+  Result:= 'Obj.' + pName;
+  if FbIsDecFloat(pField.FbType) then
+    Exit(Format('FitDec%d(%s, ''%s'')', [FbDecFloatDigits(pField.FbType), Result, pName]));
+  var Largest: string:= if pField.Scale >= 0 then FbLargestNumber(pField.FbType, pField.Scale) else '';
+  if Largest <> '' then
+    Result:= Format('FitBcd(%s, ''%s'', ''%s'')', [Result, pName, Largest]);
+end;
+
 { 2.6 INTORM26: the statement that binds a TBcd column. FireDAC types the parameter of a NUMERIC / DECIMAL of up to 9 digits
   ftCurrency, which .AsFMTBCD would change (-338). }
 function BindBcd(pField: TOrmField; const pParam, pName: string): string;  // dl:ok data-clump@2e46 -- REVIEWED 2026-12-24 SELFLZ26: field, name and parameter of one emitted line, shared by the small emitters of this method
 begin
-  Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') then Format('%s.Value:= VarFMTBcdCreate(Obj.%s) ;', [pParam, pName])
-    else Format('%s.AsFMTBCD:= Obj.%s ;', [pParam, pName]);
+  Result:= if FbAccessorRetypes(pField.FbType, 'AsFMTBCD') then Format('%s.Value:= VarFMTBcdCreate(%s) ;', [pParam, FittedBcd(pField, pName)])
+    else Format('%s.AsFMTBCD:= %s ;', [pParam, FittedBcd(pField, pName)]);
 end;
 
 { 2.6 INTORM26: the statement that binds a key column whose FIELD_AS_TYPE is no setter of its Delphi type: .AsBCD takes a
@@ -4705,7 +4760,7 @@ begin
       Tests:= Tests + [Test];
     end;
   end;
-  pCode.Add(CheckKeysLine(Names, Tests, 'Load from'));
+  pCode.Add(CheckKeysLine(Names, Tests, 'Load'));
   for var LItem in FKeyFields do
   begin
     CurField:= LocateField(LItem);
@@ -4751,7 +4806,7 @@ begin
     end;
   end;
   if (Length(Names) > 0) or (pCode.Count = 0) then
-    pCode.Add(CheckKeysLine(Names, Tests, 'Save to'));
+    pCode.Add(CheckKeysLine(Names, Tests, 'Save'));
 end;
 
 function TOrmGenerator.UnitMap: TOrmUnitMap;
@@ -4782,6 +4837,8 @@ begin
   { 2.6 ORMBIND26: so do the type and the routines of a domain binding }
   for var Ref: string in BoundRefs do
     Result.AddOrSetValue(BindRefName(Ref), BindRefUnit(Ref));
+  for var Name: string in COLUMN_VALUE_ROUTINES do
+    Result.AddOrSetValue(Name, ORM_COLUMN_VALUES_UNIT);
   if ofoBinaryServices in FForm then
     for var I: Integer:= 0 to High(FORM_UNITS) do
       Result.AddOrSetValue(FORM_UNITS[I, 0], FORM_UNITS[I, 1]);
@@ -4807,7 +4864,7 @@ begin
   begin
     if ofoBinaryServices in FForm then
     begin
-      pText:= OrmBinaryServiceText(pText, Notes);
+      pText:= OrmBinaryServiceText(pText, FForm, Notes);
       FFormChanges:= Notes.Done;
       FStreamNotes:= FStreamNotes + Notes.Refused;
     end;
@@ -4833,6 +4890,12 @@ begin
   FDrafts:= Drafts;
 end;
 
+{ a stream column in the binary form: the class of the RTL, whose CopyFrom takes everything when it gets no count }
+function OwnStreamText(const pText: string): string;
+begin
+  Result:= TRegEx.Replace(pText.Replace(STPicture, 'TMemoryStream'), '(\.CopyFrom\([\w.&]+), 0\);', '$1);');
+end;
+
 procedure TOrmGenerator.FinishUses(pUnit: TStrings);
 var
   Map: TOrmUnitMap;
@@ -4847,7 +4910,7 @@ begin
     if FStreamNotes <> nil then
       raise EOrmGenError.CreateFmt('%s: the new unit has no binary form: %s', [FLoadedTable, FStreamNotes[0]]);
     if ofoBinaryObjects in FForm then
-      Text:= Text.Replace(STPicture, 'TMemoryStream');
+      Text:= OwnStreamText(Text);
     pUnit.Text:= if ofoPublicBase in FForm then OrmPublicText(Text) else Text;
   end;
   Map:= UnitMap;
@@ -4942,6 +5005,12 @@ begin
   end;
 end;
 
+{ '' for a table without a key: Pascal writes a routine without parameters without brackets }
+function InBrackets(const pList: string): string;
+begin
+  Result:= if pList = '' then '' else '(' + pList + ')';
+end;
+
 { v159 ORMGEN2 S4: a thin _CLIENT unit -- key check, key payload and key text over TMicClientDataService }
 procedure TOrmGenerator.GenerateThinClientObject(const pTable: string; pOut: TStringList);
 var
@@ -5004,11 +5073,11 @@ begin
     pOut.Add('    /// <summary>The cmdLoad / cmdDelete payload of a key.</summary>');
     AddKeyParamDocs;
     pOut.Add('    /// <returns>TABLE=...|KEY=v|... as UTF-8.</returns>');
-    pOut.Add(Format('    function BuildKeyPayload(%s): TBytes;', [Sig]));
+    pOut.Add(Format('    function BuildKeyPayload%s: TBytes;', [InBrackets(Sig)]));
     pOut.Add('    /// <summary>Deletes the row of a key.</summary>');
     AddKeyParamDocs;
     pOut.Add('    /// <returns>True when the server deleted it.</returns>');
-    pOut.Add(Format('    function Delete(%s): Boolean;', [Sig]));
+    pOut.Add(Format('    function Delete%s: Boolean;', [InBrackets(Sig)]));
     pOut.Add('  end;');
     pOut.Add('');
     pOut.Add('implementation');
@@ -5016,7 +5085,7 @@ begin
     Body(Format('KeyError(const Obj: Imc%s): string', [TableId]), 'CL-LOAD');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyPayload(const Obj: Imc%s): TBytes;', [TableId, TableId]));
     pOut.Add('begin');
-    pOut.Add(Format('  Result := BuildKeyPayload(%s);', [ArgObj]));
+    pOut.Add(Format('  Result := BuildKeyPayload%s;', [InBrackets(ArgObj)]));
     pOut.Add('end;');
     pOut.Add('');
     pOut.Add(Format('function TDataService_%s_CLIENT.KeyText(const Obj: Imc%s): string;', [TableId, TableId]));
@@ -5031,9 +5100,9 @@ begin
     pOut.Add('end;');
     pOut.Add('');
     Body('NextID: Int64', 'CL-NEXTID');
-    Body(Format('BuildKeyPayload(%s): TBytes', [Sig]), 'CL-KEY');
-    Body(Format('Delete(%s): Boolean', [Sig]), 'CL-DEL',
-      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), ''%s'');', [ArgDir, LogFmt])
+    Body(Format('BuildKeyPayload%s: TBytes', [InBrackets(Sig)]), 'CL-KEY');
+    Body(Format('Delete%s: Boolean', [InBrackets(Sig)]), 'CL-DEL',
+      if LogDir = '' then Format('  Result := DeleteByKey(Missing, BuildKeyPayload%s, ''%s'');', [InBrackets(ArgDir), LogFmt])
       else Format('  Result := DeleteByKey(Missing, BuildKeyPayload(%s), Format(''%s'', [%s]));', [ArgDir, LogFmt, LogDir]));
     pOut.Add('end.');
     ApplyParamNames(pOut);
@@ -5115,6 +5184,27 @@ begin
   end;
 end;
 
+{ 2.11: a key column as the argument of BuildKeyPayload: a number and a text as they are, every other type as a text that no
+  setting of the computer changes }
+function KeyArgument(pField: TOrmField; const pValue: string): string;
+const
+  FORMATS: array [0 .. 5] of array [0 .. 1] of string = (
+    ('tsqltimestamp', 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', %s)'),
+    ('tsqltimestampoffset', 'SQLTimeStampOffsetToStr(''YYYY-MM-DD HH:NN:SS TZH:TZM'', %s)'),
+    ('tbcd', 'BcdToStr(%s, TFormatSettings.Invariant)'), ('double', 'FloatToStr(%s, TFormatSettings.Invariant)'),
+    ('boolean', 'BoolToStr(%s, True)'), ('tbytes', 'THash.DigestAsString(%s)'));
+begin
+  if pField.ISENUM then
+    Exit(Format('Byte(%s)', [pValue]));
+  if SameText(pField.VAR_TYPE, 'TDateTime') then
+    Exit(Format('FormatDateTime(''%s'', %s, TFormatSettings.Invariant)',
+      [if FbIsDate(pField.FbType) then 'yyyy-mm-dd' else 'hh:nn:ss.zzz', pValue]));
+  for var I: Integer:= Low(FORMATS) to High(FORMATS) do
+    if SameText(pField.VAR_TYPE, FORMATS[I, 0]) then
+      Exit(Format(FORMATS[I, 1], [pValue]));
+  Result:= pValue;
+end;
+
 { v159 ORMGEN2 S4: the key strings of a _CLIENT unit (fat and thin); moved out of GenerateNewClientObject }
 procedure TOrmGenerator.ClientKeyStrings(out pSig, pArgObj, pArgDir, pLogFmt, pLogObj, pLogDir: string; out pTimestamp: Boolean);
 var
@@ -5143,7 +5233,7 @@ begin
       ParamType:= 'Int64';
       FmtSpec  := '%d';
     end
-    else if CurField.ISENUM or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
+    else if CurField.ISENUM or SameText(CurField.VAR_TYPE, 'Byte') then
     begin
       ParamType:= 'Byte';
       FmtSpec  := '%d';
@@ -5163,22 +5253,10 @@ begin
       pLogDir := pLogDir  + ', ';  // dl:ok concat-in-loop@59b6 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
     end;
     pSig:= pSig + 'const A' + FieldN + ': ' + ParamType;
-    if SameText(CurField.VAR_TYPE, 'TSQLTimeStamp') then
-    begin
-      pTimestamp:= True;
-      pArgObj:= pArgObj + 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', Obj.' + FieldN + ')';
-      pLogObj := pLogObj  + 'SQLTimeStampToStr(''YYYY-MM-DD HH:NN:SS'', Obj.' + FieldN + ')';
-    end
-    else if CurField.ISENUM then
-    begin
-      pArgObj:= pArgObj + 'Byte(Obj.' + FieldN + ')';
-      pLogObj := pLogObj  + 'Byte(Obj.' + FieldN + ')';
-    end
-    else
-    begin
-      pArgObj:= pArgObj + 'Obj.' + FieldN;
-      pLogObj := pLogObj  + 'Obj.' + FieldN;
-    end;
+    pTimestamp:= pTimestamp or SameText(CurField.VAR_TYPE, 'TSQLTimeStamp');
+    var Value: string:= KeyArgument(CurField, 'Obj.' + FieldN);
+    pArgObj:= pArgObj + Value;  // dl:ok concat-in-loop@ae4b -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
+    pLogObj:= pLogObj + Value;  // dl:ok concat-in-loop@eb06 -- REVIEWED 2026-12-27 v311 ORM311: a handful of key fields, as the other strings of this loop
     pArgDir:= pArgDir + 'A' + FieldN;
     pLogFmt:= pLogFmt + FieldN + '=' + FmtSpec;
     pLogDir:= pLogDir + 'A' + FieldN;
@@ -5661,9 +5739,10 @@ begin
   for CurField in FFieldList do
   begin
     RealType:= CurField.PropertyType;
-    SectionCode.Add(Format('    function Get%s: %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType]));
+    SectionCode.Add(Format('    function Get%s: %s;%s',
+      [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, AccessorDirective('Get' + CurField.GetCurrentFieldName)]));
     SectionCode.Add(Format('    procedure Set%s(const Value: %s);%s',
-      [CurField.GetCurrentFieldName, RealType, SetterDirective(CurField.GetCurrentFieldName)]));
+      [CurField.GetCurrentFieldName, RealType, AccessorDirective('Set' + CurField.GetCurrentFieldName)]));
     if CurField.Bind.Converted then
     begin
       SectionCode.Add(Format('    function Get%s: %s;', [CurField.StoredName.PadRight(PAD_NAME), CurField.VAR_TYPE]));
@@ -5970,7 +6049,7 @@ begin
   pCode.Add(Format('  if %s(Value, %s(f%s)) then', [BindRefName(pField.Bind.SameRef), ReadName, Name]));
   pCode.Add('    Exit;');
   pCode.Add(Format('  f%s:= %s(Value);', [Name, BindRefName(pField.Bind.WriteRef)]));
-  pCode.Add('  fModified:= True;');
+  pCode.Add('  FModified:= True;');
   pCode.Add('end;');
   pCode.Add(' ');
   pCode.Add(Format('function %s.Get%s: %s;', [pClass, pField.StoredName, pField.VAR_TYPE]));
@@ -5981,7 +6060,7 @@ begin
   pCode.Add(Format('procedure %s.Set%s(const Value: %s);', [pClass, pField.StoredName, pField.VAR_TYPE]));
   pCode.Add('begin');
   pCode.Add(Format('  f%s:= Value;', [Name]));
-  pCode.Add('  fModified:= True;');
+  pCode.Add('  FModified:= True;');
   pCode.Add('end;');
   pCode.Add(' ');
 end;
@@ -6013,7 +6092,7 @@ begin
       SectionCode.Add(Format('  f%s:= Copy(Value);', [CurField.GetCurrentFieldName]))
     else
       SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
-    SectionCode.Add('  fModified:= True;');
+    SectionCode.Add('  FModified:= True;');
     SectionCode.Add('end;'               );
     SectionCode.Add(' '                  );
   end; // for
@@ -6041,13 +6120,16 @@ begin
       end;
       SBKeys.Append(' )');
     end;
+    SectionCode.Add('     QRYLoad.SQL.Clear;');
     SectionCode.Add('     QRYLoad.SQL.Add(''SELECT '');');
 
     for CurField in FFieldList do
     begin
       if SBFields.Length > 1 then
         SBFields.Append(', ');
-      SBFields.Append(Format(' %s AS %s', [SqlName(CurField.FIELD_NAME), SqlName(CurField.GetCurrentFieldName)]));
+      { 2.11: FireDAC reads the exponent of a DECFLOAT as a part of nothing, so 1E-7 came back as another number }
+      SBFields.Append(Format(if CurField.IsDecFloatBcd then ' CAST(%s AS VARCHAR(42)) AS %s' else ' %s AS %s',
+        [SqlName(CurField.FIELD_NAME), SqlName(CurField.GetCurrentFieldName)]));
     end;
     if SBFields.Length <= MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('     QRYLoad.SQL.Add(''%s'');', [SBFields.ToString]))
@@ -6178,6 +6260,8 @@ begin
   Result:= False;
   for var Field: TOrmField in FFieldList do
   begin
+    if Field.ReadOnly then
+      Continue;
     var Name: string:= SqlName(Field.FIELD_NAME);
     Result:= Result or (IsInstant(Field) and not IsKey(Field));
     Sources:= Sources + [Format('CAST(:%s AS TYPE OF COLUMN %s.%s) AS %2:s', [Field.GetCurrentFieldName, SqlName(pTable), Name])];
@@ -6234,6 +6318,8 @@ begin
 
     for CurField in FFieldList do
     begin
+      if CurField.ReadOnly then
+        Continue;
       if SBFields.Length > 1 then
         SBFields.Append(', ');
       if SBValues.Length > Length(VALUES_OPEN) then
@@ -6244,7 +6330,9 @@ begin
     SBFields.Append(')');
     SBValues.Append(')');
 
-    SectionCode.Add(Format('    QRYSave.CommandText.Add(''UPDATE OR INSERT INTO %s'');', [SqlName(TableName0)]));
+    { 2.11: Firebird refuses UPDATE OR INSERT for a table without a key, so each Save of such a row adds one }
+    SectionCode.Add(Format('    QRYSave.CommandText.Add(''%sINSERT INTO %s'');',
+      [if FKeyFields.Count > 0 then 'UPDATE OR ' else '', SqlName(TableName0)]));
     if SBFields.Length < MAX_LITERAL_CHUNK then
       SectionCode.Add(Format('    QRYSave.CommandText.Add(''  %s'');', [SBFields.ToString]))
     else
@@ -6334,6 +6422,8 @@ begin
   I:= 0;
   for CurField in FFieldList do
   begin
+    if CurField.ReadOnly then
+      Continue;
     if CurField.VAR_TYPE = STPicture then
     begin
       { 2.7: a parameter is no TField -- the cast to TBlobField of 2.6 made Save fail with an access violation. An empty stream is
@@ -6363,9 +6453,10 @@ begin
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStamp:= Obj.%s;', [I, CurField.StoredName]));
     end
-    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') and (FSaveForm <> osfLegacy) then
+    else if SameText(CurField.VAR_TYPE, 'TSQLTimeStampOffset') then
     begin
-      { 2.6 ORMINST26: '.Value:=' takes no TSQLTimeStampOffset (E2010); a zero record is no moment, as for a TSQLTimeStamp }
+      { 2.6 ORMINST26: '.Value:=' takes no TSQLTimeStampOffset (E2010); a zero record is no moment, as for a TSQLTimeStamp.
+        2.11: in the legacy form too, for --timestamp-bind takes no such column }
       SectionCode.Add(Format('      if Obj.%s.Year = 0 then QRYSave.Params[%d].Clear', [CurField.StoredName, I]));
       SectionCode.Add(Format('      else QRYSave.Params[%d].AsSQLTimeStampOffset:= Obj.%s;', [I, CurField.StoredName]));
     end
@@ -6386,8 +6477,10 @@ begin
       { B33 (1.52): the FIELD_AS_TYPE accessor (TableTools before 2026-05-19), the form every
         ORM3 _SERVER unit carries, so update-orm leaves them unchanged -- except a DATE / TIME / SMALLINT column (ParamAccessor) }
       AddRangeCheck(SectionCode, CurField, '      ', CurField.StoredName);
-      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s ;',
-        [I, if FSaveForm = osfLegacy then ParamAccessor(CurField) else 'Value', CurField.StoredName]));
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= %s ;',
+        [I, if FSaveForm = osfLegacy then ParamAccessor(CurField) else 'Value',
+        if FbIsSingle(CurField.FbType) and SameText(CurField.VAR_TYPE, 'double') then Format('FitSingle(Obj.%0:s, ''%0:s'')', [CurField.StoredName])
+        else 'Obj.' + CurField.StoredName]));
     end;
     Inc(I);
   end; // for
@@ -7011,7 +7104,7 @@ var
 
   { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
     hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
-  function KeepsForeign(const pId, pOld, pNew: string): Boolean;
+  function KeepsForeign(const pId, pOld, pNew, pShort: string): Boolean;
   var
     Foreign: TOrmForeignRegion;
     Columns: TArray<string>;
@@ -7020,10 +7113,12 @@ var
     for var Field in FFieldList do
       Columns:= Columns + [Field.FIELD_NAME];
     Foreign.Id:= pId;
-    { 2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region) }
-    var Generated: TArray<string>:= [pNew, pNew.Replace('&', '').Replace('"', '')];
-    { 2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
-    Generated:= Generated + [OldNilForm(pNew)];
+    var Generated: TArray<string>:= nil;
+    { 2.11: with and without begin .. end around one statement; up to 2.10 no number was checked for its column.
+      2.7: an older generator wrote a reserved word as it is, without '&' and quotes (they stand nowhere else in a region).
+      2.9: up to 2.8 regions 4 .. 7 compared with nil and left the type of a local variable out }
+    for var Older: string in [pShort, OrmTextOf210(pShort), OrmWithBlocks(pShort)] do
+      Generated:= Generated + [Older, Older.Replace('&', '').Replace('"', ''), OldNilForm(Older)];
     if pId = '3' then  // dl:ok used-as-enum@b519 -- REVIEWED 2026-12-24 SELFLZ26: region ids as they are written in the generated units
       Generated:= Generated + [OldDateDefaultLines(FFieldList)];
     { the current save form writes .Value for every column of region 9, so there an old accessor line is no proof of generator output }
@@ -7088,7 +7183,10 @@ begin
       TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       if ofoBinaryObjects in FForm then
-        Body:= Body.Replace(STPicture, 'TMemoryStream');
+        Body:= OwnStreamText(Body);
+      var Short: string:= Body;
+      if ofoBeginEnd in FForm then
+        Body:= OrmWithBlocks(Short);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
       if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
@@ -7102,7 +7200,7 @@ begin
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
-        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body) then
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body, Short) then
       begin
         AddDraft(Region.Id, OldBody, Body, {pKept=}True);
         Continue;
@@ -7133,7 +7231,7 @@ begin
           begin
             Result:= '';
           end;
-        AddOnly:= ORM_REGION_UNITS;
+        AddOnly:= ORM_REGION_UNITS + [ORM_COLUMN_VALUES_UNIT];
         { 2.10: the units of the column types; a unit whose first bytes column is new did not compile }
         var TypeUnits: TStringList:= TStringList.Create;
         try
@@ -7306,18 +7404,29 @@ begin
   end;
 end;
 
-procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+{ plans pUnit when a unit of the plan names it and it is neither in a folder nor in the index }
+procedure PlanHelperUnit(const pUnit: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
 var
   Needed: Boolean;
 begin
   Needed:= False;
   for var Change: TOrmFileChange in pPlan do
-    Needed:= Needed or ContainsText(Change.NewText, ORM_FIELD_HELPER_UNIT);
+    Needed:= Needed or ContainsText(Change.NewText, pUnit);
   for var Change: TOrmFileChange in pPlan do
-    Needed:= Needed and not SameText(TPath.GetFileNameWithoutExtension(Change.FileName), ORM_FIELD_HELPER_UNIT);
-  if not Needed or (Assigned(pResolver) and (pResolver(ORM_UNIT_QUERY + ORM_FIELD_HELPER_UNIT) <> '')) then
+    Needed:= Needed and not SameText(TPath.GetFileNameWithoutExtension(Change.FileName), pUnit);
+  if not Needed or (Assigned(pResolver) and (pResolver(ORM_UNIT_QUERY + pUnit) <> '')) then
     Exit;
-  PlanPublicUnits([ORM_FIELD_HELPER_UNIT], pDirs, pPlan, nil);
+  PlanPublicUnits([pUnit], pDirs, pPlan, nil);
+end;
+
+procedure PlanFieldHelperUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+begin
+  PlanHelperUnit(ORM_FIELD_HELPER_UNIT, pDirs, pResolver, pPlan);
+end;
+
+procedure PlanColumnValuesUnit(const pDirs: TArray<string>; const pResolver: TOrmUnitResolver; pPlan: TList<TOrmFileChange>);
+begin
+  PlanHelperUnit(ORM_COLUMN_VALUES_UNIT, pDirs, pResolver, pPlan);
 end;
 
 procedure PlanEnumHelperUnit(pGen: TOrmGenerator; const pCodeDir: string; pPlan: TList<TOrmFileChange>);
@@ -7536,7 +7645,7 @@ begin
   try
     { with ofoKeepOld no unit changes its form, so the base units need not fit the other one }
     if ofoKeepOld not in pForm then
-      CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm);
+      CheckOrmFormBase([pCodeDir, pServerDir, pClientDir], pForm, pResolver);
     Gen.DomainBinds:= MergeDomainBinds(LoadDomainBinds(pRepo), pDomainBinds);
     for T in CheckedTables(Gen, pTables) do
     begin
@@ -7592,6 +7701,7 @@ begin
     end;
     if ofoBinaryServices in pForm then
       PlanFieldHelperUnit([pCodeDir, pServerDir], pResolver, L);
+    PlanColumnValuesUnit([pCodeDir, pServerDir], pResolver, L);
     PlanEnumHelperUnit(Gen, pCodeDir, L);
     Result:= L.ToArray;
   finally
@@ -7801,6 +7911,18 @@ begin
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
   Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);
+end;
+
+function OrmBeginEndPlan(const pPlan: TArray<TOrmFileChange>; pOnlyNew: Boolean): TArray<TOrmFileChange>;
+begin
+  Result:= pPlan;
+  for var I: Integer:= 0 to High(Result) do
+    if (Result[I].Kind = ockNew) or not pOnlyNew then
+    begin
+      var Kept: Boolean:= Result[I].FormKept;
+      Result[I]:= ChangeOf(Result[I].FileName, Result[I].OldText, StampOrmRegions(OrmWithBlocks(Result[I].NewText)), Result[I].Kind <> ockNew);
+      Result[I].FormKept:= Kept;
+    end;
 end;
 
 { v161 ORMGEN4.2: the names pOld declares ('<name> =' at the start of a line) in its interface section outside the
@@ -8236,7 +8358,7 @@ begin
   Intf:= TStringList.Create;
   Pas:= TStringList.Create;
   try
-    CheckOrmFormBase([pCodeDir], pForm);
+    CheckOrmFormBase([pCodeDir], pForm, pResolver);
     Gen.Form:= pForm;
     Gen.GuidProvider:= pGuidProvider;
     Gen.UnitResolver:= pResolver;

@@ -238,7 +238,7 @@ begin
   Expect(['LONGBYTES|refused|0807', 'LONGTEXT|refused|4E45570000000000']);
   for var Output: string in [FLegacy, FCurrent] do
     for var Step: string in ['lossy', 'lossy2'] do
-      Assert.IsTrue(TRegEx.IsMatch(Output, 'SAVE ' + Step + '\|refused [^|]*Range check error[^|]*' + TRegEx.Escape(UNCHANGED)), Step + ': ' + Copy(Output, 1, MSG_LEN));
+      Assert.IsTrue(TRegEx.IsMatch(Output, 'SAVE ' + Step + '\|refused C10: the text has a character outside the ANSI code page[^|]*' + TRegEx.Escape(UNCHANGED)), Step + ': ' + Copy(Output, 1, MSG_LEN));
 end;
 
 procedure TDLV260OrmSave26.KeyOfThreeColumns;

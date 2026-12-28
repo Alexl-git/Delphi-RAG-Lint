@@ -32,6 +32,11 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
 
+### Field repository and ORM generator
+- **Generated ORM units keep every value.** Borders of all numeric types, DECFLOAT, dates from year 1 to 9999, long texts and BLOBs survive save, stream and load; a value the column cannot hold is refused with the name of the column. Computed columns are not saved, tables without a key are inserted, keys can have any type.
+- **They have no lint finding** of any rule, on or off by default, except what the schema causes. With `--begin-end on` they are clean under all rules, without it under the default set. Hand code stays.
+- `gen-orm --db` checks the base units in any folder the index knows. The client registration unit has a name that compiles.
+
 ### Programs
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
