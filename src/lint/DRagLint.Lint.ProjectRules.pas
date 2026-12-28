@@ -1095,13 +1095,17 @@ begin
   Result:= CollectCycleEdgeInInclude(AStore, Groups);
 end;
 
-{ True for a unit that exists to pull others into the program: it names nothing itself (a list of all units of a library), or
-  Lazarus wrote it for a package. Every unit it lists would read as unused. }
+{ True for a unit that exists to pull others into the program: it names nothing and declares nothing itself (a list of all
+  units of a library, or a unit whose code this build leaves out), or Lazarus wrote it for a package. Every unit it lists
+  would read as unused. }
 function OnlyCollectsUnits(const AStore: ISymbolStore; AFileId: Int64; const AUses: TArray<TUnitUse>): Boolean;
 begin
   for var U: TUnitUse in AUses do
     if SameText(U.UnitName, 'LazarusPackageIntf') then Exit(True);
-  Result:= Length(AStore.GetReferencesFromFile(AFileId)) = 0;
+  if Length(AStore.GetReferencesFromFile(AFileId)) > 0 then Exit(False);
+  for var S: TSymbol in AStore.FindSymbolsByFile(AStore.GetFilePath(AFileId)) do
+    if S.Kind <> skUnit then Exit(False);
+  Result:= True;
 end;
 
 { duplicate-unit-on-search-path (clippy-parity L11). Two indexed .pas files that
