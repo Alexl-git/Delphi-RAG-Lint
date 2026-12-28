@@ -29,7 +29,7 @@ type
     /// <summary>A batch that starts with StudioCall finds the compiler of bin64 first and tells msbuild the same. Control: rsvars.bat alone finds the
     /// one of bin first.</summary>
     [Test] procedure StudioCall_TakesTheCompilerOfBin64;
-    /// <summary>No batch file of ours calls rsvars.bat itself: build\rsvars64.bat does it and puts bin64 first. Control: the scan finds that file.</summary>
+    /// <summary>No batch file or script of ours calls rsvars.bat itself: build\rsvars64.bat does it and puts bin64 first. Control: the scan finds that file.</summary>
     [Test] procedure OnlyRsvars64CallsRsvars;
     /// <summary>No test unit names a compiler in bin or calls rsvars.bat itself: DLT.Compiler has StudioCall, STUDIO_BIN64 and STUDIO_DCC64. Control: each
     /// forbidden shape is found in a planted line, an allowed one is not.</summary>
@@ -192,11 +192,11 @@ end;
 procedure TDLTDlbatteryBuildTest.OnlyRsvars64CallsRsvars;
 begin
   var Found: TArray<string> := [];
-  for var Folder: string in ['build', 'src', 'tests', 'tools'] do
-    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.bat', TSearchOption.soAllDirectories) do
+  for var Folder: string in ['build', 'sdk', 'src', 'tests', 'tools'] do
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.bat', TSearchOption.soAllDirectories) + TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.ps1', TSearchOption.soAllDirectories) do
       if not F.ToLower.Contains('\fixtures\') and not F.ToLower.Contains('\win64\') and TFile.ReadAllText(F, TEncoding.ANSI).ToLower.Contains('\bin\rsvars.bat') then
         Found := Found + [F.Substring(Length(TDLPaths.Repo('')))];
-  Assert.AreEqual('build\rsvars64.bat', string.Join(' ', Found).TrimLeft(['\']), 'a batch file calls rsvars.bat itself and so starts the 32-bit compiler; call build\rsvars64.bat');
+  Assert.AreEqual('build\rsvars64.bat', string.Join(' ', Found).TrimLeft(['\']), 'a batch file or script calls rsvars.bat itself and so starts the 32-bit compiler; call build\rsvars64.bat');
 end;
 
 { True = the text starts, or can start, the 32-bit compiler of RAD Studio. }

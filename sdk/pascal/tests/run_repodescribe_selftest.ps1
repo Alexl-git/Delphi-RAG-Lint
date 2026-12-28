@@ -32,7 +32,7 @@ foreach ($plat in 'Win32', 'Win64') {
   $dcu = Join-Path $Work "dcu-$plat"; $bin = Join-Path $Work "bin-$plat"
   [IO.Directory]::CreateDirectory($dcu) | Out-Null; [IO.Directory]::CreateDirectory($bin) | Out-Null
   $bat = Join-Path $Work "build-$plat.bat"
-  $lines = @('@echo off', 'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"', "cd /D `"$here`"",
+  $lines = @('@echo off', "call `"$((Resolve-Path (Join-Path $here '..\..\..\build\rsvars64.bat')).Path)`"", "cd /D `"$here`"",
     "$dccExe -B -NU`"$dcu`" -E`"$bin`" `"-NSSystem;Winapi;System.Win;Data;FireDAC;Vcl`" RepoDescribeParity.dpr", 'echo BUILD_EXITCODE=%errorlevel%')
   [IO.File]::WriteAllText($bat, ($lines -join "`r`n") + "`r`n")
   $log = Join-Path $Work "build-$plat.log"
