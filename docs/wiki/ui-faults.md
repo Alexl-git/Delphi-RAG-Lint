@@ -13,11 +13,11 @@ A wrong and a right example of each rule: `drag-lint explain <id>`.
 |---|---|---|---|---|---|
 | `command-does-nothing` | warning | ON | 620 | 65 | 52 |
 | `dfm-default-caption` | hint | ON | 318 | 62 | 62 |
-| `input-text-not-checked` | hint | ON | 136 | 44 | 38 |
 | `message-box-in-loop` | hint | ON | 97 | 36 | 29 |
 | `dfm-resize-leaves-empty` | hint | ON | 65 | 40 | 38 |
 | `dfm-control-never-on` | hint | ON | 51 | 51 | 45 |
 | `date-order-fixed-on-screen` | hint | ON | 25 | 25 | 23 |
+| `input-text-not-checked` | hint | OFF | 136 | 44, a second reader 20 | 38, second reader 14 |
 | `dfm-form-not-scaled` | hint | OFF | 136 | 24 | 14 |
 | `ampersand-in-caption` | hint | OFF | 31 | 28 | 17 |
 | `dfm-command-text-twice` | hint | OFF | 22, of these 21 in one code base | 1 | 1 |
@@ -93,6 +93,10 @@ reported: the VCL scales each of them for itself.
 
 `StrToInt(Edit1.Text)`, also for floating-point numbers, dates and currency, with no `try..except` around it and no test of the text before it. Silent
 for an edit that takes digits only, for a key filter, and for a control the user cannot type into.
+
+Off by default. Two readers did not agree how many places are worth a change: the VCL shows the user a message by itself, and often nothing is half done then.
+Switch it on for a program where a click saves data or starts work before it reads its numbers.
+
 The older, wider rule [`unchecked-conversion`](v151-rtlstr-rules) (off by default) leaves these places to this rule when both are on, and reports them itself when this one is
 off. A review mark that names `unchecked-conversion` is valid for both.
 

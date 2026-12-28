@@ -16,7 +16,7 @@ implementation
 
 uses
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 const

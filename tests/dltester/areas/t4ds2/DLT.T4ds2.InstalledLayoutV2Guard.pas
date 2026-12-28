@@ -66,8 +66,8 @@ const
   V2 = 'DRAGLINT_LAYOUT=v2';
   /// <summary>2.1 N40: layout v2 is the default, so "switch OFF" is the explicit way back.</summary>
   V1 = 'DRAGLINT_LAYOUT=v1';
-  BAD_FLAG = 'query';
-  BAD_FLAG2 = '--no-such-flag-for-the-guard';
+  { a folder where a file is to be written: a fault whose text names the path. An unknown option leaves nothing in the fatal log since 2.11 }
+  FATAL_MARK = 'folder-for-the-guard';
 
 /// <summary>The runners' New-Manifest: src\Only.pas and a drag-lint.json with one section (relative outDir OUT) in a folder.</summary>
 function NewManifest(const pDir, pSection: string): string;
@@ -100,7 +100,8 @@ begin
   try
     Lay.ScratchChecks(FRec, Fx.Work, IDS[0], IDS[1]);
     var SrcDir: string:= ExtractFileDir(TT3.Exe);
-    var BadFlag: string:= BAD_FLAG2 + '-' + GetCurrentProcessId.ToString;
+    var FolderName: string:= FATAL_MARK + '-' + GetCurrentProcessId.ToString;
+    var BadFlag: string:= FolderName + '"'; // in quotes only on the first line of an entry, the run-time library repeats the path below
     var RealBefore: string:= Lay.Fingerprint(SrcDir, BadFlag);
     var EngineDir: string:= Fx.P('engine');
     var FakeRoam: string:= Fx.P('fake-appdata');
@@ -116,12 +117,18 @@ begin
     var FatalBesideExe: string:= TPath.Combine(EngineDir, 'drag-lint-fatal.log');
     var FatalInLogs: string:= TPath.Combine(Lay.Local, 'drag-lint\logs\drag-lint-fatal.log');
 
+    var IndexFile: string:= Fx.P('only.sqlite');
+    var Target: string:= Fx.P(FolderName);
+    TDirectory.CreateDirectory(Target);
+    Lay.Run(Copy, FakeRoam, ['index', TPath.Combine(Other, 'src\Only.pas'), '--db', IndexFile, '--library-db', 'none'], [V1]);
+    var FatalRun: TArray<string>:= ['export', 'enums', '--db', IndexFile, '--out', Target];
+
     // O: switch OFF is today's behaviour
     var P1: TPlan:= Lay.Plan(Copy, FakeRoam, [V1]);
     FRec.Add(IDS[2], NamesText(P1.Names) = 'FromExe', P1.Raw);
     P1:= Lay.Plan(Copy, FakeRoam, ['DRAGLINT_LAYOUT=v3']);
     FRec.Add(IDS[3], NamesText(P1.Names) = 'FromExe', P1.Raw);
-    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BadFlag], [V1]);
+    Lay.Run(Copy, FakeRoam, FatalRun, [V1]);
     FRec.Add(IDS[4], TFile.Exists(FatalBesideExe) and not TFile.Exists(FatalInLogs), '');
 
     // M1: where creates nothing
@@ -145,7 +152,7 @@ begin
     finally
       W.Free;
     end;
-    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BadFlag], [V2]);
+    Lay.Run(Copy, FakeRoam, FatalRun, [V2]);
     FRec.Add(IDS[9], TFile.Exists(FatalInLogs), '');
     var Hidden: string:= RoamManifest + '.guard-hidden';
     TFile.Move(RoamManifest, Hidden);

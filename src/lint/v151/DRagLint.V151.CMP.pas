@@ -213,11 +213,12 @@ uses
   System.StrUtils
   , System.Classes
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
   , DRagLint.V151.CMP.Support
+  , DRagLint.Diagnostics.OncePerCause
   ;
 
 const
@@ -931,6 +932,8 @@ var
 begin
   Loaded:= False;
   AnyFile:= False;
+  var Missing: TArray<string>:= nil; { 2.11: one .dcr repairs them all, so the unit gets one finding }
+  var First: TTSNode:= Default(TTSNode);
   var NoIcon: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     for var Call: TTSNode in FCalls do
@@ -953,16 +956,19 @@ begin
         for var R: string in Names do
           if (R = Nm) or (StartsStr(Nm, R) and CharInSet(R[Length(Nm) + 1], ['_', '0'..'9'])) then Found:= True;
         if Found then Continue;
-        if AnyFile then
-          Emit(CMP_PALETTE_ICON_RULE, SEV_HINT,
-            Format('Component %s is registered, but no resource the unit includes is named %s: the Tool Palette shows ' +
-              'the default icon. Add a %s bitmap to the .dcr', [Txt(X), Nm, Nm]), X, X)
-        else
-          Emit(CMP_PALETTE_ICON_RULE, SEV_HINT,
-            Format('Component %s is registered, but the unit includes no .dcr / .res (and none sits next to it): the Tool ' +
-              'Palette shows the default icon. Add {$R *.dcr} with a %s bitmap', [Txt(X), Nm]), X, X);
+        if Missing = nil then First:= X;
+        Missing:= Missing + [Txt(X)];
       end;
     end;
+    if Missing = nil then Exit;
+    var Who: string:= if Length(Missing) = 1 then Format('Component %s is registered', [Missing[0]])
+      else Format('%d components are registered (%s)', [Length(Missing), FewNames(Missing)]);
+    if AnyFile then
+      Emit(CMP_PALETTE_ICON_RULE, SEV_HINT, Who + Format(', but no resource the unit includes has the name %s: the Tool Palette shows ' +
+        'the default icon. Add a bitmap with the name of the class to the .dcr', [UpperCase(CmpLeaf(Missing[0]))]), First, First)
+    else
+      Emit(CMP_PALETTE_ICON_RULE, SEV_HINT, Who + Format(', but the unit includes no .dcr / .res (and none sits next to it): the Tool ' +
+        'Palette shows the default icon. Add {$R *.dcr} with a bitmap %s', [UpperCase(CmpLeaf(Missing[0]))]), First, First);
   finally
     NoIcon.Free;
   end;

@@ -37,6 +37,9 @@ Preview disables Apply until you Preview again, and Apply refuses while a file i
 editor (save it first; the dialog never saves for you). Apply runs the preview's own command line, so a rename of a unit that
 several projects compile covers every owner, as the CLI does.
 
+**A unit is not renamed.** The verb takes the symbols inside a unit; the name of a unit is the name of its file, and `rename` refuses it. Use File > Save As
+in the IDE.
+
 **One rename after the other (2.9).** Apply writes the source files, not the index, so the plugin queues an index run for
 the project right after it. A Rename Symbol asked for while that run is open waits for it: the status bar shows
 *Rename Symbol waits until the index knows the last change...* and the dialog opens as soon as the index is ready (after

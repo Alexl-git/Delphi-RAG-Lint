@@ -268,7 +268,7 @@ uses
   System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.RuleFiles, { RuleDataFile }
-  System.IOUtils, System.JSON, System.RegularExpressions;
+  System.IOUtils, System.JSON, System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   RE_CWE   = '^CWE-\d+$';

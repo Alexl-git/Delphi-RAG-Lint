@@ -38,7 +38,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , TreeSitter
   , DRagLint.Analysis.Cfg

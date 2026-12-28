@@ -22,6 +22,7 @@ begin
   if not (Total(D) <> 2) then Writeln('double same');
   if not (S = '') then Writeln('text');
   if not (I in [1, 2]) then Writeln('not in');
+  if I not in [3] then Writeln('new operator');
 end;
 
 procedure Run;

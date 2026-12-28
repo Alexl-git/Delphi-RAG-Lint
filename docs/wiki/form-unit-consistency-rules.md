@@ -16,7 +16,7 @@ They run in `lint <file.pas>` (the sibling `.dfm` with the same base name is rea
 | `form-access-before-create` | see below | the constructor, AfterConstruction or OnCreate handler of an auto-created module reads the global variable of a module the `.dpr` creates later |
 | `form-unit-not-marked` | on (hint), 2.9 | the `.dpr` lists the unit of a form, frame or data module without `{OrderForm}` behind the file name, or the `.dproj` lists it without its `Form` element. Programs only, no packages |
 | `form-mark-without-form-file` | on (hint), 2.9 | the `.dpr`, `.dpk` or `.dproj` marks a unit as the unit of a form, and no form file stands beside it |
-| `foreign-form-control-access` | on since 1.52 | code reaches a control of another unit's form through its global variable (`Form2.Edit1.Text`) |
+| `foreign-form-control-access` | on since 1.52 | code reaches a control of another unit's form through its global variable (`Form2.Edit1.Text`); one finding per unit and form with the names of the controls (2.11) |
 | `unit-missing-from-uses` (form file side) | on (host rule) | a `.dfm` property points at a component of another module (`DataSet = dmMain.qryItems`) whose unit is not in the uses clause |
 
 ## Form marks of a program file

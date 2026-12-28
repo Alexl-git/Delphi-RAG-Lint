@@ -34,7 +34,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Lint.FixPlace
   , DRagLint.Lint.FixProof
   ;

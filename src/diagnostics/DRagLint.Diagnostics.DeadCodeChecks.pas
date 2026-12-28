@@ -231,8 +231,9 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , DRagLint.Core.PascalText { SamePascalText -- identical-then-else }
   , DRagLint.Hover.Renderer { ParseSignatureParams }
   , DRagLint.Analysis.Flow.Lattices
@@ -676,14 +677,14 @@ var
         Dec(Depth);
         if Depth = 0 then Break;
       end
-      else if Chr(C) in ['A'..'Z', 'a'..'z', '0'..'9', '_'] then HasArg:= True
+      else if IsNameByte(C) then HasArg:= True
       else if not (C in BLANKS + [Ord('.'), Ord(',')]) then Exit;  // dl:ok nonminimal-bool@9e3e -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
       Dec(P);
     end;
     if (P <= 0) or (Depth <> 0) or (not HasArg) then Exit;
     Dec(P);
     while (P >= 0) and (Src[P] in BLANKS) do Dec(P);
-    Result:= (P >= 0) and (Chr(Src[P]) in ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+    Result:= (P >= 0) and IsNameByte(Src[P]);
   end;
 
   { Emit one finding pointing at ANode. Severity defaults to 'warning'; pass
@@ -783,7 +784,7 @@ var
     comparisons (not a set-range literal) so the tree-sitter self-parser is happy. }
   function IsIdentStartCh(const C: Char): Boolean;
   begin
-    Result:= ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z')) or (C = '_');
+    Result:= IsNameStart(C);
   end;
 
   { True if C can continue an idpath (ident chars plus digits and '.'). }
@@ -1542,7 +1543,7 @@ var
       begin
         J:= I + 1;
         while (J < Length(ARaw))
-              and (AnsiChar(ARaw[J]) in ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(J);
+              and (IsNameByte(ARaw[J]) or (ARaw[J] = Ord('.'))) do Inc(J);
         if J > I + 1 then
         begin
           Nm    := LowerCase(TEncoding.UTF8.GetString(ARaw, I + 1, J - I - 1));

@@ -20,6 +20,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.RegularExpressions,
   DRagLint.Core.DelphiName;
 
@@ -27,8 +28,8 @@ function DocParamPlaces(const ALines: TArray<string>; AHeadingLine: Integer; con
 begin
   Result:= nil;
   var L: Integer:= AHeadingLine - 1;
-  while (L >= 1) and (L <= Length(ALines)) and TNameRegEx.IsMatch(ALines[L - 1], '^\s*\[.*\]\s*$') do Dec(L);
-  while (L >= 1) and (L <= Length(ALines)) and ALines[L - 1].TrimLeft.StartsWith('///') do
+  while InRange(L, 1, Length(ALines)) and TNameRegEx.IsMatch(ALines[L - 1], '^\s*\[.*\]\s*$') do Dec(L);
+  while InRange(L, 1, Length(ALines)) and ALines[L - 1].TrimLeft.StartsWith('///') do
   begin
     for var Hit: TMatch in TNameRegEx.Matches(ALines[L - 1], '<param(?:ref)?\s+name\s*=\s*["'']\s*(' + TNameRegEx.Escape(AName) + ')\s*["'']', [roIgnoreCase]) do
       Result:= Result + [TPoint.Create(Hit.Groups[1].Index, L)];

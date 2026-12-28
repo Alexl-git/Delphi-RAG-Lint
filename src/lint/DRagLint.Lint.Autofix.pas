@@ -545,7 +545,7 @@ uses
   , System.IOUtils
   , System.StrUtils
   , System.Math
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Collections
   , System.Generics.Defaults
   , DRagLint.Diagnostics.AstChecks
@@ -1231,9 +1231,9 @@ var
   Depth: Integer                          ;
   C    : Char                             ;
   function IsIdentStart(Ch: Char): Boolean;  // dl:ok param-name-prefix@736a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  begin Result:= CharInSet(Ch, ['A'..'Z','a'..'z','_']); end;
+  begin Result:= IsNameStart(Ch); end;
   function IsIdentChar(Ch: Char): Boolean;  // dl:ok param-name-prefix@3a72 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-  begin Result:= CharInSet(Ch, ['A'..'Z','a'..'z','_','0'..'9']); end;
+  begin Result:= IsNameChar(Ch); end;
 begin
   T:= Trim(S);
   if T = '' then Exit(False);
@@ -1921,7 +1921,6 @@ type
   TInside = (inCode, inBrace, inParen, inText);
 const
   BLANKS = [#0..' '];
-  WORD_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   TEXT_QUOTE = '''''''';   { opens and closes a multi-line string }
 var
   Inside : TInside;
@@ -1991,10 +1990,10 @@ begin
           if Q = 0 then Break;   { a doubled quote reads as two strings in a row: the same token }
           P:= Q + 1;
         end
-        else if CharInSet(S[P], WORD_CHARS) then
+        else if IsNameChar(S[P]) then
         begin
           Q:= P;
-          while (Q <= Length(S)) and CharInSet(S[Q], WORD_CHARS) do Inc(Q);
+          while (Q <= Length(S)) and IsNameChar(S[Q]) do Inc(Q);
           { &begin is a name, not the word }
           Token((if Tok = '&' then '&' else '') + LowerCase(Copy(S, P, Q - P)));
           P:= Q;

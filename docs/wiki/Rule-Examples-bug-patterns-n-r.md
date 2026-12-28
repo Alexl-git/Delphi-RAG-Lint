@@ -1171,7 +1171,7 @@ A property's read/write accessor is the property itself -- infinite recursion
 
 The property reads itself again and again until the stack overflows.
 
-Default: OFF, warning.
+Default: ON, warning.
 
 **Wrong**
 

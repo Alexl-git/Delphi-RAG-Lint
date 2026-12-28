@@ -265,7 +265,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Math,
   System.IOUtils,
   DRagLint.Core.Encoding,

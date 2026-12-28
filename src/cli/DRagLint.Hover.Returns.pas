@@ -120,6 +120,7 @@ function MineReturnExpressionsEx(const ABodyLines: TArray<string>;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils, System.StrUtils, System.Generics.Collections;
 
 const
@@ -147,7 +148,7 @@ const
 
 function IsIdentStart(C: Char): Boolean;
 begin
-  Result:= (C = '_') or ((C >= 'A') and (C <= 'Z')) or ((C >= 'a') and (C <= 'z'));
+  Result:= IsNameStart(C);
 end;
 
 function IsIdentCh(C: Char): Boolean;
@@ -881,8 +882,8 @@ begin
     if P = 0 then Exit;
     // word boundary on both sides: not part of a longer identifier
     // (MyResult, Result2, ResultSet, ...).
-    PrevOk:= (P = 1) or not CharInSet(Low[P - 1], ['a'..'z', 'A'..'Z', '0'..'9', '_']);
-    NextOk:= (P + 6 > Length(Low)) or not CharInSet(Low[P + 6], ['a'..'z', 'A'..'Z', '0'..'9', '_']);  // dl:ok magic-literal@36bb -- REVIEWED 2026-11-22 SLZ-S02: magic-literal 6 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
+    PrevOk:= (P = 1) or not IsNameChar(Low[P - 1]);
+    NextOk:= (P + 6 > Length(Low)) or not IsNameChar(Low[P + 6]);  // dl:ok magic-literal@52db -- REVIEWED 2026-11-22 SLZ-S02: magic-literal 6 used once here, its meaning is stated by the expression it sits in; a named constant is kept for repeated literals only (Q10 a)
     if PrevOk and NextOk then
     begin
       // require ':=' immediately (tolerating spaces) after this 'result'.
@@ -917,7 +918,7 @@ begin
   if Length(Low) > Length('exit') then
   begin
     var NextCh: Char:= Low[Length('exit') + 1];
-    if CharInSet(NextCh, ['a'..'z', '0'..'9', '_']) then Exit;
+    if IsNameChar(NextCh) then Exit;
   end;
   P:= Pos('(', T);
   if P = 0 then Exit; // bare Exit; -- no value
