@@ -30,7 +30,7 @@ uses
 /// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldEntries, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Calls: DRagLint.CLI.Shutdown.HoldsJson, DRagLint.Core.EngineHold.EngineHoldEntries, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, DRagLint.Core.JsonFile.JsonDocText, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.Format/2, System.SysUtils.SameText/2, Writeln</para>
 /// <para>Returns: 0; 1</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 112 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Shutdown.HoldsJson"/>
@@ -65,14 +65,14 @@ function DoIdeRelease(const AArgs: TArgs): Integer;
 /// docs\PLAN-maintenance-shutdown-channel.md.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId, DRagLint.Core.ControlChannel.CurrentUserSidString, DRagLint.Core.ControlChannel.ListControlPipesForThisUser (+14 more)</para>
+/// <para>Calls: Cardinal, CloseHandle, Copy, DRagLint.CLI.Shutdown.CanonicalFolder, DRagLint.CLI.Shutdown.DoShutdown.DbList, DRagLint.CLI.Shutdown.DoShutdown.WaitGone, DRagLint.CLI.Shutdown.PipesOfFolder, DRagLint.Core.ControlChannel.BeatDisplayText, DRagLint.Core.ControlChannel.ControlRequest, DRagLint.Core.ControlChannel.CurrentSessionId (+19 more)</para>
 /// <para>Returns: EXIT_STOPNOW_REFUSED; 0; if Failed then 1</para>
-/// <para>Complexity: 34 (cyclomatic, outer body), 207 lines (full implementation)</para>
+/// <para>Complexity: 40 (cyclomatic, outer body), 227 lines (full implementation)</para>
+/// <seealso cref="DRagLint.CLI.Shutdown.CanonicalFolder"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.DbList"/>
 /// <seealso cref="DRagLint.CLI.Shutdown.DoShutdown.WaitGone"/>
+/// <seealso cref="DRagLint.CLI.Shutdown.PipesOfFolder"/>
 /// <seealso cref="DRagLint.Core.ControlChannel.BeatDisplayText"/>
-/// <seealso cref="DRagLint.Core.ControlChannel.ControlRequest"/>
-/// <seealso cref="DRagLint.Core.ControlChannel.CurrentSessionId"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoShutdown(const AArgs: TArgs): Integer;
@@ -294,7 +294,7 @@ begin
     if SameText(ExeFolderOfPid(PidFromControlPipeLeaf(Pipe.Substring(Pipe.LastIndexOf('\') + 1))), AFolder) then Result:= Result + [Pipe];
 end;
 
-function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@1019 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 41, the reason stands; REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
+function DoShutdown(const AArgs: TArgs): Integer;  // dl:ok cyclomatic-complexity@858a -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 41, the reason stands; REVIEWED 2026-11-22 SLZ-S02: cyclomatic-complexity measured cyclomatic complexity 32 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: grew by the stop-now --all refusal and the status-reply timeout; still one verb routine, deferral stands
 const
   CONNECT_TIMEOUT_MS = 2000; { WaitNamedPipe: the engine serves one connection at a time }
   KILL_WAIT_MS       = 5000; { after TerminateProcess, how long to wait for the handle to signal }

@@ -23,7 +23,7 @@ uses
 /// <remarks>
 /// Set by the fix-all run (lint --fix without --fix-rule) around BuildAutofixEdits and cleared after. Not thread-safe; call from the run thread only. The caller keeps ownership of the store.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetFixWithLibrary(const pLib: ISymbolStore);

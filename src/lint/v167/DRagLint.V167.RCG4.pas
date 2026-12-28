@@ -150,7 +150,7 @@ uses
   DRagLint.Sql.WideBind,
   DRagLint.Lint.InReach,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , Data.DB
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
@@ -164,6 +164,7 @@ uses
   , DRagLint.V151.CMP.Support
   , DRagLint.V167.RCG4.Support
   , DRagLint.V290.ActingComponents
+  , DRagLint.V167.DataModule { RULE_DM_COMPONENT_UNUSED }
   ;
 
 const
@@ -788,6 +789,7 @@ type
     FLoaded   : string;  { the form file the F* form fields hold }
     FShared   : TSharedScope;
     FSiblings : TObjectDictionary<Pointer, TUnusedRun>;
+    FDataSaid : TDictionary<string, Boolean>;  { what datamodule-component-unused reports; nil until it is asked for }
     procedure LoadProjectNames;
     function UsedInSibling(const ASibling: ISymbolStore; const APath, AName: string): Boolean;
     function UsedByOtherProject(const APath: string; const AObj: TFormObject): Boolean;
@@ -795,6 +797,7 @@ type
     procedure LoadForm(AFileId: Int64; const APath: string);
     function OwnedClass(const AClass: string): TDescent;
     function IsControl(const AClass: string): Boolean;
+    function DataRuleSaysIt(AFileId: Int64; const AName: string): Boolean;
     function CodeNames(const AObj: TFormObject): Boolean;
     function ActsAlone(const AObj: TFormObject): Boolean;
     function UsedHere(AIndex: Integer): Boolean;
@@ -831,6 +834,7 @@ end;
 
 destructor TUnusedRun.Destroy;
 begin
+  FDataSaid.Free;
   FSiblings.Free;
   FShared.Free;
   FControl.Free;
@@ -985,7 +989,8 @@ begin
   end;
 end;
 
-{ 2.9: the object works without being named, see DRagLint.V290.ActingComponents. }
+{ 2.9: the object works without being named, see DRagLint.V290.ActingComponents. 2.11: so does one that names a control of
+  its form (TreeView = ContactsTreeView): it works on that control. }
 function TUnusedRun.ActsAlone(const AObj: TFormObject): Boolean;
 var
   Q: TFDQuery;
@@ -1005,6 +1010,9 @@ begin
   finally
     Q.Free;
   end;
+  for var V: string in Values do
+    for var O: TFormObject in FObjs do
+      if (O.Depth > 0) and V.EndsWith('=' + O.Name, True) and IsControl(O.ClsName) then Exit(True);
   Result:= ActsByItself(AObj.ClsName, Values,
     function(const ABase: string): Boolean
     begin
@@ -1074,12 +1082,26 @@ begin
   Result:= Verdict in [svUsedElsewhere, svUndecided];
 end;
 
+{ datamodule-component-unused reports this component of a data module. Not every one: it takes each use of the same name in
+  the program for a use, where this rule asks whose name it is. }
+function TUnusedRun.DataRuleSaysIt(AFileId: Int64; const AName: string): Boolean;
+begin
+  if FDataSaid = nil then
+  begin
+    FDataSaid:= TDictionary<string, Boolean>.Create;
+    TV167DataModuleRules.AddUnused(FCtx, FDataSaid);
+  end;
+  Result:= FDataSaid.ContainsKey(TV167DataModuleRules.UnusedKey(AFileId, AName));
+end;
+
 procedure TUnusedRun.CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
 var
   Chain: TList<Integer>;
 begin
   LoadForm(AFileId, APath);
   if (FObjs.Count < 2) or (FObjs[0].Depth <> 0) then Exit;
+  { 2.11: the code of a C++ form is not read, so "named by no code" is not known }
+  if not FileExists(ChangeFileExt(APath, '.pas')) then Exit;
   { InControl[I]: an object between I and the root is a control -- I is a part of that control (a grid view,
     column or level, a layout item, a ribbon tab) and belongs to the control's domain, like the control itself }
   var InControl: TArray<Boolean>;
@@ -1096,7 +1118,7 @@ begin
       Chain.Add(I);
       if not SameText(O.Kind, KIND_OBJECT) or InControl[I] or (OwnedClass(O.ClsName) <> tdNo) or SubtreeUsed(I) then
         Continue;
-      if UsedByOtherProject(APath, O) then Continue;
+      if UsedByOtherProject(APath, O) or DataRuleSaysIt(AFileId, O.Name) then Continue;
       AOut.Add(NewFinding(FCtx.Cfg, RULE_DFM_UNUSED, SEV_HINT, Spot(APath, AFileId, O.Line, O.Col, Length(O.Name)),
         Format('%s: %s is not linked by any form-file property, binds no event, is named by no code and looked up ' +
           'by no string (FindComponent) -- remove it from %s or wire it up.', [O.Name, O.ClsName, FObjs[0].Name])));

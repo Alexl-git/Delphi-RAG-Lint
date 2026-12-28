@@ -100,7 +100,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V167.RCG3.TV167RCG3Rules.CheckFile (DRagLint.V167.RCG3.pas)</para>
-    /// <para>Calls: DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.Squash, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.IsConditionVariable, LastSegment, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Calls: Declares, DRagLint.V151.CMP.Support.CmpFinding, DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCG3.NodesOf, DRagLint.V167.RCG3.Squash, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.InLoop, DRagLint.V167.RCG3.TRcg3Checks.MonitorWait.IsConditionVariable, LastSegment, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpFinding"/>
@@ -230,7 +230,7 @@ type
 implementation
 
 uses
-  System.RegularExpressions
+  System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support

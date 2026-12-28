@@ -109,14 +109,14 @@ type
 /// Case and spacing are not differences (ORM3 tbltdistrcount `integer` / `Integer`; `[1 .. 43]` / `[1..43]`): an
 /// escalation over a formatter's habit teaches the reader to distrust it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.FirstDifference (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.RoutineTextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.TextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CompareSites (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.GetChars, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
+/// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.FirstDifference (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.RoutineTextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.DeclBody.TDeclBodyReader.TextOf (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.CollectLibraryMasking.LibSameSignature (DRagLint.Lint.ProjectRules.pas) (+1 more)</para>
+/// <para>Calls: DRagLint.Core.Encoding.IsNameChar, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.GetChars, System.SysUtils.TStringBuilder.GetLength, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
 /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
-/// <seealso cref="System.SysUtils.TStringBuilder.GetChars"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NormSig(const AText: string): string;
@@ -130,8 +130,9 @@ function NormSig(const AText: string): string;
 /// each unit.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.DeclBody.TDeclBodyReader.Load (DRagLint.Lint.DeclBody.pas), DRagLint.Lint.ProjectRules.CollectDuplicateGlobalDecls.RefsOfSite (DRagLint.Lint.ProjectRules.pas)</para>
-/// <para>Calls: Copy, DRagLint.Lint.DeclBody.WithName, System.StrUtils.IndexText, System.SysUtils.CharInSet/2</para>
+/// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, DRagLint.Lint.DeclBody.WithName, System.StrUtils.IndexText, System.SysUtils.CharInSet/2</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 25 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
 /// <seealso cref="DRagLint.Lint.DeclBody.WithName"/>
 /// <seealso cref="System.StrUtils.IndexText"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
@@ -153,7 +154,6 @@ uses
   DRagLint.Core.Encoding;
 
 const
-  WORD_CHARS  = ['a'..'z', 'A'..'Z', '0'..'9', '_'];
   SPACE_CHARS = [' ', #9, #13, #10];
   NAME_SEP    = ', ';
   KNOWN_WORDS: array[0..43] of string = ('integer', 'string', 'boolean', 'byte', 'word', 'cardinal',
@@ -173,7 +173,7 @@ begin
       if CharInSet(Ch, SPACE_CHARS) and not InText then Gap:= True
       else
       begin
-        if Gap and (SB.Length > 0) and CharInSet(SB[SB.Length - 1], WORD_CHARS) and CharInSet(Ch, WORD_CHARS) then SB.Append(' ');
+        if Gap and (SB.Length > 0) and IsNameChar(SB[SB.Length - 1]) and IsNameChar(Ch) then SB.Append(' ');
         Gap:= False;
         if InText then SB.Append(Ch) else SB.Append(LowerCase(Ch));
         if Ch = '''' then InText:= not InText;
@@ -200,7 +200,7 @@ begin
   I:= 1;
   while I <= Length(ASig) do
   begin
-    if not CharInSet(ASig[I], WORD_CHARS) then
+    if not IsNameChar(ASig[I]) then
     begin
       if CharInSet(ASig[I], ['[', '<']) then Inc(Depth)
       else if CharInSet(ASig[I], [']', '>']) and (Depth > 0) then Dec(Depth);
@@ -208,7 +208,7 @@ begin
       Continue;
     end;
     S:= I;
-    while (I <= Length(ASig)) and CharInSet(ASig[I], WORD_CHARS) do Inc(I);
+    while (I <= Length(ASig)) and IsNameChar(ASig[I]) do Inc(I);
     var W: string:= Copy(ASig, S, I - S);
     if CharInSet(W[1], ['0'..'9']) or ((S > 1) and (ASig[S - 1] = '$')) or (IndexText(W, KNOWN_WORDS) >= 0) then Continue;
     Nx:= I;
@@ -280,10 +280,10 @@ begin
         I:= PosEx('''', ANorm, I + 1) + 1;
         if I <= S then Break;  { an unclosed literal }
       end
-      else if not CharInSet(ANorm[I], WORD_CHARS) then Inc(I)
+      else if not IsNameChar(ANorm[I]) then Inc(I)
       else
       begin
-        while (I <= Length(ANorm)) and CharInSet(ANorm[I], WORD_CHARS) do Inc(I);
+        while (I <= Length(ANorm)) and IsNameChar(ANorm[I]) do Inc(I);
         if CharInSet(ANorm[S], ['0'..'9']) or ((S > 1) and CharInSet(ANorm[S - 1], ['.', '$', '#'])) then Continue;
         Seen.TryAdd(Copy(ANorm, S, I - S), True);
       end;

@@ -95,10 +95,10 @@ function NormUnitQualified(const AName: string): string;
 /// <returns><!-- drag-lint:auto -->string -- Observed: ASrc.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas), DRagLint.FormsMap.ReadPasLinesScrubbed (DRagLint.FormsMap.pas), DRagLint.Index.Closure.TClosureResolver.ParseDprUses (DRagLint.Index.Closure.pas), DRagLint.Lint.InitSections.BodyFreesParam (DRagLint.Lint.InitSections.pas) (+7 more)</para>
-/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout.Blank</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 62 lines (full implementation)</para>
-/// <para>Effect-free (proven)</para>
+/// <para>Called from: DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.ExampleCheck.IsWholeFile (DRagLint.Doc.ExampleCheck.pas), DRagLint.Doc.ExampleCheck.WriteExample (DRagLint.Doc.ExampleCheck.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas), DRagLint.FormsMap.ReadPasLinesScrubbed (DRagLint.FormsMap.pas) (+15 more)</para>
+/// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout.Blank</para>
+/// <para>Complexity: 23 (cyclomatic, outer body), 63 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout.Blank"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -132,9 +132,10 @@ function ParseUsesFromContent(const AContent: string; out AUsesStartLine: Intege
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas)</para>
-/// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.ParseUsesFromContent</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Lint.ProjectChecks.Parse.ParseUsesFromContent</para>
 /// <para>Mutates: AUsesStartLine (out)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.ParseUsesFromContent"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -145,14 +146,14 @@ function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Intege
 /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.VerifyEdit.ProjectUnits (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
-/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.VerifyEdit.ProjectUnits (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.UnitsListedBy (DRagLint.Lint.SharedScope.pas)</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>
-/// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadDCCReferences(const ADprojPath: string): TArray<string>;
@@ -162,7 +163,7 @@ function ReadDCCReferences(const ADprojPath: string): TArray<string>;
 /// <returns><!-- drag-lint:auto -->string -- Observed: ''.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
+/// <para>Called from: DRagLint.Lint.ProjectChecks.TProjectChecks.CheckNonUsesLinks (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.UnitsListedBy (DRagLint.Lint.SharedScope.pas)</para>
 /// <para>Calls: System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
@@ -231,6 +232,7 @@ function ResolveUsedUnit(const AUnitName: string;
 implementation
 
 uses
+  DRagLint.Core.NameRegEx,
   System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.TextBlocks;

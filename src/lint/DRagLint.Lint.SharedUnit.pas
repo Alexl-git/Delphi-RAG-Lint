@@ -45,9 +45,9 @@ type
   /// is 7-bit ASCII and the file's original line endings are preserved -- only
   /// the single marker line is ever rewritten.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.SharedFacts.Participates (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.SeenElsewhere (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas), [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas) ?, [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas),
-  /// [drag-lint]DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), [drag-lint]DRagLint.V152.ATLB.Support.TMemberPrivacy.Find (DRagLint.V152.ATLB.Support.pas), [drag-lint]DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter (DRagLint.V152.ATLB.Support.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.Facts, DRagLint.Doc.SharedFacts, DRagLint.Doc.SharedWiring, DRagLint.Fix.Store, DRagLint.Lint.ProjectRules, DRagLint.Lint.SharedScope, DRagLint.Lint.UnusedGlobal, DRagLint.V152.ATLB.Support</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DeriveSharedPeers (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.OtherVerbs.DoSharedUnit (DRagLint.CLI.OtherVerbs.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.BeginRunMemo (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Drift.TDocDrift.EndRunMemo (DRagLint.Doc.Drift.pas), [drag-lint]DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas), [drag-lint]DRagLint.Doc.SharedFacts.Participates (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas), [drag-lint]DRagLint.Doc.SharedWiring.SeenElsewhere (DRagLint.Doc.SharedWiring.pas), [drag-lint]DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas),
+  /// [drag-lint]DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas), [drag-lint]DRagLint.Lint.UnusedGlobal.CollectUnusedGlobal (DRagLint.Lint.UnusedGlobal.pas), [drag-lint]DRagLint.V152.ATLB.Support.TMemberPrivacy.Find (DRagLint.V152.ATLB.Support.pas), [drag-lint]DRagLint.V152.ATLB.Support.TMemberPrivacy.FindTighter (DRagLint.V152.ATLB.Support.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.CLI.OtherVerbs, [drag-lint]DRagLint.Doc.Drift, [drag-lint]DRagLint.Doc.Facts, [drag-lint]DRagLint.Doc.SharedFacts, [drag-lint]DRagLint.Doc.SharedWiring, [drag-lint]DRagLint.Fix.Store, [drag-lint]DRagLint.Lint.ProjectRules, [drag-lint]DRagLint.Lint.SharedScope, [drag-lint]DRagLint.Lint.UnusedGlobal, [drag-lint]DRagLint.V152.ATLB.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSharedUnit = class
@@ -64,13 +64,13 @@ type
     /// compiler-magic-comments.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Facts.DemoteForeignSummary (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.UnitIsShared (DRagLint.Doc.Facts.pas), DRagLint.Doc.SharedFacts.Participates (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.SeenElsewhere (DRagLint.Doc.SharedWiring.pas) (+1 more)</para>
-    /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.IsSharedText</para>
+    /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.IsSharedText, System.Classes.TThread.GetCurrentThread, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ReadUnitText"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsSharedText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProject"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf"/>
+    /// <seealso cref="System.Classes.TThread.GetCurrentThread"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsShared(const AUnitPath: string): Boolean;
@@ -91,7 +91,7 @@ type
     /// when the marker carries no names.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ApplyLineMarkers (DRagLint.CLI.pas), DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas) (+3 more)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.ApplyLineMarkers (DRagLint.CLI.LintRun.pas), DRagLint.Fix.Store.IsDeletableRoutine (DRagLint.Fix.Store.pas), DRagLint.Lint.ProjectRules.CollectDependentProjectNotRecompiled (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Lint.SharedScope.TSharedScope.ResolvePath (DRagLint.Lint.SharedScope.pas) (+3 more)</para>
     /// <para>Calls: DRagLint.Lint.SharedUnit.ReadUnitText, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText</para>
     /// <para>Returns: ProjectsOfText(ReadUnitText(AUnitPath))</para>
     /// <para>Pure</para>
@@ -99,7 +99,7 @@ type
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProject"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
+    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.BeginRunMemo"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function ProjectsOf(const AUnitPath: string): TArray<string>;
@@ -123,9 +123,9 @@ type
     /// <para>Mutates: ANewText (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ReadUnitText"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
+    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.EndRunMemo"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsSharedText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function AddProject(const AUnitPath, AProject: string; out ANewText: string): Boolean;
@@ -139,14 +139,14 @@ type
     /// temp file just to ask this question is the kind of round-trip that goes
     /// stale.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.IsShared (DRagLint.Lint.SharedUnit.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoSharedUnit (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.SharedUnit.TSharedUnit.IsShared (DRagLint.Lint.SharedUnit.pas)</para>
     /// <para>Calls: DRagLint.Lint.SharedUnit.ScanHeader</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ScanHeader"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProject"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
-    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf"/>
+    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.BeginRunMemo"/>
+    /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.EndRunMemo"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsSharedText(const AText: string): Boolean;
@@ -157,7 +157,7 @@ type
     /// Names.ToArray.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DeriveSharedPeers (DRagLint.CLI.pas), DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText (DRagLint.Lint.SharedUnit.pas), DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (DRagLint.Lint.SharedUnit.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DeriveSharedPeers (DRagLint.CLI.LintRun.pas), DRagLint.CLI.OtherVerbs.DoSharedUnit (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProjectToText (DRagLint.Lint.SharedUnit.pas), DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (DRagLint.Lint.SharedUnit.pas)</para>
     /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.LineRangeAt"/>
@@ -184,9 +184,8 @@ type
     /// (`// dl:shared P // note`), because the reader accepts the tag only as
     /// the first token of a comment.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoSharedUnit (DRagLint.CLI.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProject (DRagLint.Lint.SharedUnit.pas)</para>
+    /// <para>Called from: DRagLint.CLI.OtherVerbs.DoSharedUnit (DRagLint.CLI.OtherVerbs.pas), DRagLint.Lint.SharedUnit.TSharedUnit.AddProject (DRagLint.Lint.SharedUnit.pas)</para>
     /// <para>Calls: Copy, DRagLint.Lint.SharedUnit.LineRangeAt, DRagLint.Lint.SharedUnit.ScanHeader, DRagLint.Lint.SharedUnit.SplitCommentTail, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOfText, System.SysUtils.SameText/2, System.SysUtils.Trim, System.SysUtils.TrimLeft, System.SysUtils.TrimRight</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 63 lines (full implementation)</para>
     /// <para>Mutates: ANewText (out)</para>
     /// <seealso cref="DRagLint.Lint.SharedUnit.LineRangeAt"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.ScanHeader"/>
@@ -208,7 +207,6 @@ uses
   ;
 
 const
-  IDENT_CHARS = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
   EOL_CHARS   = [#13, #10];
   BLANK_CHARS = [' ', #9, #13, #10];
 
@@ -254,9 +252,9 @@ var
   begin
     Result:= False;
     if not AtText(AWord) then Exit;
-    if (I > 1) and CharInSet(AText[I - 1], IDENT_CHARS) then Exit;
+    if (I > 1) and IsNameChar(AText[I - 1]) then Exit;
     E:= I + Length(AWord);
-    if (E <= N) and CharInSet(AText[E], IDENT_CHARS) then Exit;
+    if (E <= N) and IsNameChar(AText[E]) then Exit;
     Result:= True;
   end;
 

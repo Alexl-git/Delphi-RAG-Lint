@@ -40,8 +40,7 @@ unit DRagLint.Charts.Trace.Anchor;
 interface
 
 uses
-  System.SysUtils
-  , System.Generics.Collections
+  System.Generics.Collections
   , DRagLint.Charts.Index  // dl:unit DRagLint.Charts.Index accepted -- the resolver reads the Delphi index directly; the SQL text escaper and TIndexRow travel with TChartsIndex
   , DRagLint.Charts.Source
   , DRagLint.Charts.Sql
@@ -60,8 +59,8 @@ type
   /// <summary>The anchor dataset field (the PS $Ds).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.ChainOfDataSet (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.DataSetOfChain (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.DataSetOfRow (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet (DRagLint.Charts.Trace.Anchor.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.LandsWhere.pas) ?, declaration (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.DataSetOfChain (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.DataSetOfRow (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.MemberDataSet (DRagLint.Charts.Trace.Anchor.pas) (+22 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.LandsWhere, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTraceDataSet = record
@@ -142,7 +141,7 @@ type
   /// <summary>One event of the anchor dataset wired to a handler. Port of a Get-EventWiring row.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas), declaration (DRagLint.Charts.Trace.Anchor.pas), declaration (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Anchor.SortWirings (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring (DRagLint.Charts.Trace.Anchor.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.SortWirings (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring (DRagLint.Charts.Trace.Anchor.pas) ? (+3 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -173,7 +172,7 @@ type
   /// <remarks>
   /// Port of the New-AnchorResult object. Owns Items and Calc. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowDirectChain (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveTraceAnchor (DRagLint.Charts.Trace.Anchor.pas) (+6 more)</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowOwnDataSet (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveTraceAnchor (DRagLint.Charts.Trace.Anchor.pas) (+7 more)</para>
   /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -243,8 +242,8 @@ type
   /// Nothing passed in is owned: the index, reader, walker, catalogue and table set must outlive
   /// the resolver. Source overrides (a stale-file test) live on the reader. Not thread-safe.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Calc.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.Create (DRagLint.Charts.Trace.Calc.pas) ?, DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.LandsWhere.pas) ?, declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.LandsWhere, DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTraceAnchorResolver = class
@@ -255,11 +254,11 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Used by: declaration (DRagLint.Charts.Trace.Anchor.pas) ?, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.PropertyReadField (DRagLint.Charts.Trace.Anchor.pas)</para>
       /// <para>Used in units: DRagLint.Charts.Trace.Anchor</para>
+      /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings"/>
       /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn"/>
       /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl"/>
       /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote"/>
-      /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet"/>
+      /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.BesideTable"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       TPropField = record
@@ -310,12 +309,12 @@ type
     /// <exception cref="EChartsIndex"><!-- drag-lint:auto exc -->via DRagLint.Charts.Columns.SqlColumnState: Get-SqlColumnState: no table %s in the SQL index -- the caller checks the table first</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowDirectChain (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals, DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Anchor.ChainOfDataSet, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2, System.SysUtils.UpperCase/1</para>
-    /// <para>SQL: reads REFS, SYMBOLS</para>
-    /// <seealso cref="DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals"/>
+    /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowDirectChain (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowOwnDataSet (DRagLint.Charts.Trace.Anchor.pas)</para>
+    /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Columns.WhyNotChecked, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableOfDataSet (+8 more)</para>
+    /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Columns.SqlColumnState"/>
     /// <seealso cref="DRagLint.Charts.Columns.TServerSqlHit.None"/>
+    /// <seealso cref="DRagLint.Charts.Columns.WhyNotChecked"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
     /// <!-- drag-lint:auto END -->
@@ -328,7 +327,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Chain.ControlDataSourceSql, DRagLint.Charts.Chain.TChainWalker.DataSourceChain, DRagLint.Charts.Chain.TChainWalker.RePointChain, DRagLint.Charts.Chain.TChainWalker.RePointPick, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Trace.Anchor.DataSetOfChain, DRagLint.Charts.Trace.Anchor.HopGrade, DRagLint.Charts.Trace.Anchor.RePointVerb (+15 more)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Chain.ControlDataSourceSql, DRagLint.Charts.Chain.TChainWalker.DataSourceChain, DRagLint.Charts.Chain.TChainWalker.RePointChain, DRagLint.Charts.Chain.TChainWalker.RePointPick, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Trace.Anchor.DataSetOfChain, DRagLint.Charts.Trace.Anchor.HopGrade, DRagLint.Charts.Trace.Anchor.RePointVerb (+16 more)</para>
     /// <para>Complexity: 22 (cyclomatic, outer body), 134 lines (full implementation)</para>
     /// <para>SQL: reads FILES, STRING_LITERALS, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Chain.ControlDataSourceSql"/>
@@ -348,7 +347,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.FieldVarPairs, DRagLint.Charts.Trace.Anchor.FieldVarSiteGrade, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FieldVarWriteRows, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText (+6 more)</para>
+    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.FieldVarPairs, DRagLint.Charts.Trace.Anchor.FieldVarSiteGrade, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FieldVarWriteRows, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.Shim.TraceAnchorText (+7 more)</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
@@ -365,12 +364,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.Format/2</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.I, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.I"/>
+    /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Sql.TSqlTableSet.Table"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.DataSetOfRow"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.TableDataSetRows"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Shim.TraceAnchorText"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure AnchorFromColumn(const pTable, pCol: string; pR: TAnchorResult);
@@ -380,7 +379,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveTraceAnchor (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.Generics.Collections.TList.GetItem, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2, System.SysUtils.IntToStr/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1, System.SysUtils.UpperCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar, DRagLint.Charts.Trace.Shim.TraceAnchorText, System.Generics.Collections.TList.GetItem, System.SysUtils.Exception.Create/1 (+6 more)</para>
     /// <para>Complexity: 12 (cyclomatic, outer body), 52 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
@@ -401,8 +400,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas)</para>
-    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.ChainVerb, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.HopGrade, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.PropertyReadField (+9 more)</para>
-    /// <para>Complexity: 20 (cyclomatic, outer body), 85 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.ChainVerb, DRagLint.Charts.Trace.Anchor.DataSetOfRow, DRagLint.Charts.Trace.Anchor.HopGrade, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowOwnDataSet (+10 more)</para>
+    /// <para>Complexity: 21 (cyclomatic, outer body), 87 lines (full implementation)</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
@@ -434,13 +433,13 @@ type
     /// <param name="pSet">The SQL table set (the PS $SqlSet); not owned.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.Create (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Walk.TTraceWalker.Create (DRagLint.Charts.Trace.Walk.pas)</para>
     /// <para>constructor</para>
+    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.CompleteAnchorFromDataSet"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.BesideTable"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(pIndex: TChartsIndex; pReader: TSourceReader; pWalker: TChainWalker; pCatalog: TSqlCatalog;
@@ -453,14 +452,14 @@ type
     /// <remarks>
     /// Port of Resolve-TraceAnchor (Trace.Walk.ps1:364).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas)</para>
+    /// <para>Called from: DRagLint.Charts.Q.LandsWhere.TLandsWhereChart.ResolveThroughForm (DRagLint.Charts.Q.LandsWhere.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas)</para>
     /// <para>Calls: DRagLint.Charts.Trace.Anchor.TAnchorResult.Create, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto, System.SysUtils.FreeAndNil</para>
     /// <para>Returns: TAnchorResult.Create</para>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TAnchorResult.Create"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto"/>
     /// <seealso cref="System.SysUtils.FreeAndNil"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveTraceAnchor(const pTarget: string): TAnchorResult;
@@ -474,7 +473,7 @@ type
     /// not exactly one method with an implementation in the dataset's class is skipped.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkWrite (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadWirings (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.SortWirings, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext (+6 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Text.ShortName, DRagLint.Charts.Text.UnitNameOf, DRagLint.Charts.Trace.Anchor.LastSegment, DRagLint.Charts.Trace.Anchor.SortWirings, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings, System.Generics.Collections.TList.Add (+7 more)</para>
     /// <para>Returns: Out_.ToArray</para>
     /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
@@ -497,8 +496,8 @@ type
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.DataSetTypeSql"/>
+    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AddDesignerWirings"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromColumn"/>
-    /// <seealso cref="DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TableDataSetRows(const pTable: string): TObjectList<TIndexRow>;
@@ -511,14 +510,14 @@ type
     /// the TField-variable anchor and the calc-field check (Part 6).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromFieldVar (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadBindings (DRagLint.Charts.Trace.Calc.pas)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Trace.Anchor.DataSetTypeSql, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.ToArray, System.SysUtils.IntToStr/1</para>
+    /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.AllRows, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlInList, DRagLint.Charts.Trace.Anchor.DataSetTypeSql, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.TEnumerator.GetCurrent, System.Generics.Collections.TList.TEnumerator.MoveNext, System.Generics.Collections.TList.ToArray, System.SysUtils.IntToStr/1, System.SysUtils.TStringHelper.Join/2</para>
     /// <para>Returns: Out_.ToArray</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlInList"/>
     /// <seealso cref="DRagLint.Charts.Trace.Anchor.DataSetTypeSql"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FieldVarWriteRows(pClassId: Integer; const pWhere: string): TArray<TFieldVarWrite>;
@@ -589,8 +588,9 @@ function FieldVarPairs(const pRows: TArray<TFieldVarWrite>): TFieldVarPairs;
 /// Port of Get-FieldVarLineGrade (Trace.Walk.ps1:247). Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Anchor.FieldVarSiteGrade (DRagLint.Charts.Trace.Anchor.pas)</para>
-/// <para>Calls: DRagLint.Charts.Sql.SortUniqueNames</para>
+/// <para>Calls: DRagLint.Charts.Sql.SortUniqueNames, System.SysUtils.TStringHelper.Join/2</para>
 /// <seealso cref="DRagLint.Charts.Sql.SortUniqueNames"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FieldVarLineGrade(pFieldByName, pBound: Boolean; const pCalls: TArray<string>; const pDsName: string): TFieldVarGrade;
@@ -620,7 +620,7 @@ function IsMemoryDataSet(const pTypeName: string): Boolean;
 implementation
 
 uses
-  System.Generics.Defaults
+  System.SysUtils
   , System.RegularExpressions
   , DRagLint.Charts.Text
   , DRagLint.Charts.Trace.Shim

@@ -217,7 +217,7 @@ type
   /// <summary>One SOURCE catalogue row (rules\taint-sources.json "sources"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.ChainTailHit (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.Trusts (DRagLint.Lint.TaintRules.pas) ? (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SourceTitle (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.Trusts (DRagLint.Lint.TaintRules.pas) ? (+5 more)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -270,7 +270,7 @@ type
   /// <summary>One SINK catalogue row (rules\taint-sinks.json "sinks"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.V156.TAINTEXC.TExcRun.AddSink (DRagLint.V156.TAINTEXC.pas) (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.SinkShapeMatches (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.V156.TAINTEXC.TExcRun.AddSink (DRagLint.V156.TAINTEXC.pas) (+8 more)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -337,7 +337,7 @@ type
   /// <summary>One SANITIZER row (rules\taint-propagators.json "sanitizers"[]).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendPropagators (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ?</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendPropagators (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.ArgvQuoted (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintWalker.EvalRef (DRagLint.Lint.TaintRules.pas) ?</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -352,7 +352,7 @@ type
   /// object of the lint config (see the unit remarks for the JSON shape).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+10 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSinks (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.AppendSources (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintConfig.Defaults (DRagLint.Lint.TaintRules.pas), DRagLint.Lint.TaintRules.TTaintRules.LoadConfig (DRagLint.Lint.TaintRules.pas) (+11 more)</para>
   /// <para>Used in units: DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -407,8 +407,8 @@ type
   /// `taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, N ms`.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check (DRagLint.Lint.TaintRules.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
+  /// <para>Used by: declaration (DRagLint.Lint.TaintRules.pas) ?, DRagLint.CLI.LintRun.RunTaintRules (DRagLint.CLI.LintRun.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check/5 (DRagLint.Lint.TaintRules.pas) ?, DRagLint.Lint.TaintRules.TTaintRules.Check/6 (DRagLint.Lint.TaintRules.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Lint.TaintRules, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintStats = record
@@ -446,9 +446,9 @@ type
     /// <returns>`taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, row queries N, N ms`.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.RunTaintRules (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: System.SysUtils.Format/2</para>
-    /// <para>Reads: Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, ElapsedMs</para>
+    /// <para>Reads: Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, RowQueries (+3 more)</para>
     /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
@@ -520,8 +520,8 @@ type
   /// <summary>The three taint rules over a store's data_flows facts.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.V156.TAINTEXC</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.FinalizeAndOutput.RulesNotEvaluableHere (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.RunTaintRules (DRagLint.CLI.LintRun.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.V156.TAINTEXC</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTaintRules = class
@@ -543,17 +543,17 @@ type
       /// ONE stderr note per process naming it, so an empty catalogue never reads as a clean
       /// run.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
-      /// <para>Calls: DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, ParamStr, System.StrUtils.IfThen, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetUTF8, Writeln</para>
+      /// <para>Called from: DRagLint.CLI.LintRun.RunTaintRules (DRagLint.CLI.LintRun.pas), DRagLint.V156.TAINTEXC.TV156TaintExc.Check (DRagLint.V156.TAINTEXC.pas)</para>
+      /// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadSettings, DRagLint.Core.RuleFiles.RuleDataFile, DRagLint.Lint.TaintRules.AppendEntries, DRagLint.Lint.TaintRules.ApplyScalars, DRagLint.Lint.TaintRules.InStrs, DRagLint.Lint.TaintRules.ParseObject, DRagLint.Lint.TaintRules.TTaintConfig.Defaults, System.StrUtils.IfThen, System.SysUtils.SameText/2, Writeln</para>
       /// <para>Returns: TTaintConfig.Defaults</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 78 lines (full implementation)</para>
+      /// <para>Complexity: 13 (cyclomatic, outer body), 83 lines (full implementation)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadSettings"/>
+      /// <seealso cref="DRagLint.Core.RuleFiles.RuleDataFile"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.AppendEntries"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.ApplyScalars"/>
       /// <seealso cref="DRagLint.Lint.TaintRules.InStrs"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.ParseObject"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintConfig.Defaults"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadConfig(const ARulesDir: string; const AOverrides: TArray<string>): TTaintConfig; static;
@@ -581,15 +581,14 @@ type
       /// ACfg.MaxRounds times until nothing grows (AStats.PartialKeys counts sinks still
       /// growing at the cap). Not thread-safe.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas), DRagLint.V156.TAINTEXC.TExcRun.Execute (DRagLint.V156.TAINTEXC.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows, DRagLint.Lint.TaintRules.MergeExcFindings, DRagLint.Lint.TaintRules.TTaintWalker.Create, DRagLint.Lint.TaintRules.TTaintWalker.Run, DRagLint.V156.TAINTEXC.TV156TaintExc.Check, DRagLint.V156.TAINTEXC.TV156TaintExc.UseConfig</para>
-      /// <para>Mutates: AStats (out)</para>
-      /// <para>Directives: static</para>
-      /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.HasDataFlows"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.MergeExcFindings"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Create"/>
-      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintWalker.Run"/>
-      /// <seealso cref="DRagLint.V156.TAINTEXC.TV156TaintExc.Check"/>
+      /// <para>Called from: DRagLint.CLI.LintRun.RunTaintRules (DRagLint.CLI.LintRun.pas)</para>
+      /// <para>Calls: DRagLint.Lint.TaintRules.TTaintRules.Check/6</para>
+      /// <para>Returns: Check(AStore, ALibStore, AScopeFileIds, ACfg, AStats, nil)</para>
+      /// <para>Overload 1 of 2</para>
+      /// <para>Directives: overload; static</para>
+      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.Check"/>
+      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.LoadConfig"/>
+      /// <seealso cref="DRagLint.Lint.TaintRules.TTaintRules.RulesWithoutCatalogue"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
@@ -618,7 +617,7 @@ uses
   , System.IOUtils
   , System.StrUtils
   , System.Diagnostics
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , FireDAC.Comp.Client
   , DRagLint.Lint.Config
   , DRagLint.Lint.RefTypeRules
@@ -2329,7 +2328,7 @@ function WordAt(const S: string; AIndex: Integer; const AWord: string): Boolean;
 begin
   var After: Integer:= AIndex + Length(AWord);
   Result:= SameText(Copy(S, AIndex, Length(AWord)), AWord)
-    and ((After > Length(S)) or not CharInSet(S[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+    and ((After > Length(S)) or not IsNameChar(S[After]));
 end;
 
 { 2.5 TAINTGUARD26: the `and` parts of the condition ACond (outer brackets already dropped); nil when a top-level `or` /
@@ -2344,7 +2343,7 @@ begin
   for var I: Integer:= 1 to Length(ACond) do
     if ACond[I] = '(' then Inc(Depth)
     else if ACond[I] = ')' then Dec(Depth)
-    else if (Depth = 0) and ((I = 1) or not CharInSet(ACond[I - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_'])) then
+    else if (Depth = 0) and ((I = 1) or not IsNameChar(ACond[I - 1])) then
       if WordAt(ACond, I, 'or') or WordAt(ACond, I, 'xor') then Exit(nil)
       else if WordAt(ACond, I, KW_AND) then
       begin
@@ -2992,7 +2991,7 @@ begin
   if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
   S:= Lines[ALine - 1];
   P:= ACol;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(P);
+  while (P <= Length(S)) and (IsNameChar(S[P]) or (S[P] = '.')) do Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   if (P > Length(S)) or not CharInSet(S[P], ['(', '[']) then Exit; { 2.4 TAINTTAIL24: X.Values['Key'] := V is an index write }
   Start:= P + 1;
@@ -3023,7 +3022,7 @@ begin
   if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
   var S: string:= Lines[ALine - 1];
   var P: Integer:= ACol;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   while (P <= Length(S)) and CharInSet(S[P], ['(', '[']) do
   begin
@@ -3042,7 +3041,7 @@ begin
   Inc(P);
   while (P <= Length(S)) and (S[P] = ' ') do Inc(P);
   var Start: Integer:= P;
-  while (P <= Length(S)) and CharInSet(S[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+  while (P <= Length(S)) and IsNameChar(S[P]) do Inc(P);
   if P = Start then Exit;
   ATail := Copy(S, Start, P - Start);
   Result:= Start;

@@ -60,7 +60,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Math,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V270.Support;
 
 const

@@ -17,9 +17,10 @@ uses
 /// <returns>The text; '' when the value is not a string literal (a list, a number, an identifier).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.VisibleAccelerator (DRagLint.V154.DFM.pas), DRagLint.V230.LabelFocus.TV230LabelFocusRules.CheckDfm (DRagLint.V230.LabelFocus.pas)</para>
 /// <para>Calls: Char, Copy, System.StrUtils.IfThen, System.SysUtils.CharInSet/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 41 lines (full implementation)</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.StrUtils.IfThen"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>
 /// <seealso cref="System.SysUtils.StrToIntDef"/>
@@ -33,7 +34,7 @@ function DecodeDfmString(const AValue: string): string;
 /// <returns>The upper-case letter or digit; #0 when the caption has none.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.VisibleAccelerator (DRagLint.V154.DFM.pas), DRagLint.V230.LabelFocus.TV230LabelFocusRules.CheckDfm (DRagLint.V230.LabelFocus.pas), DRagLint.V300.VisualIdeas.LetterOf (DRagLint.V300.VisualIdeas.pas), DRagLint.V311.ControlRules.TControlRules.CheckTabStops (DRagLint.V311.ControlRules.pas) (+1 more)</para>
 /// <para>Calls: UpCase</para>
 /// <para>Returns: #0</para>
 /// <!-- drag-lint:auto END -->
@@ -45,7 +46,7 @@ function AcceleratorOf(const ACaption: string): Char;
 /// <returns>The last dotted segment.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HasDefaultName (DRagLint.V154.DFM.Support.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabVisual (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas) (+8 more)</para>
 /// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: Copy(AClass, LastDelimiter('.', AClass) + 1, MaxInt)</para>
 /// <para>Effect-free (proven)</para>
@@ -59,7 +60,7 @@ function ClassLeaf(const AClass: string): string;
 /// <returns>True for a class that renders an '&amp;' as an underlined key.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.VisibleAccelerator (DRagLint.V154.DFM.pas), DRagLint.V300.VisualIdeas.ReportedElsewhere (DRagLint.V300.VisualIdeas.pas)</para>
 /// <para>Calls: DRagLint.V154.DFM.Support.ClassLeaf, System.StrUtils.ContainsText</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
@@ -78,7 +79,7 @@ function IsStoredDataClass(const AClass: string): Boolean;
 /// <returns>False for data sources, in-memory tables and data-aware controls.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V290.NewaActiveData.OpeningProperty (DRagLint.V290.NewaActiveData.pas)</para>
 /// <para>Calls: DRagLint.V154.DFM.Support.ClassLeaf, DRagLint.V154.DFM.Support.IsStoredDataClass, System.StrUtils.ContainsText, System.StrUtils.MatchText, System.StrUtils.StartsText</para>
 /// <para>Returns: False; MatchText(C, ['TFDTable', 'TADOTable', 'TIBTable', 'TTable', 'TDatabase', 'TIBDatabase', 'TIBSQL', 'TUniTable', 'TSQLTable'])</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>
@@ -111,7 +112,7 @@ function HasDefaultName(const AObj: TDfmObj): Boolean;
 /// <returns>True when the property is stored with that value.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HintIsInactive (DRagLint.V154.DFM.Support.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HintIsInactive (DRagLint.V154.DFM.Support.pas) (+4 more)</para>
 /// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.Has, DRagLint.V151.DFMB.Support.TDfmObj.Val, System.StrUtils.IfThen, System.SysUtils.SameText/2, System.SysUtils.Trim</para>
 /// <para>Returns: AObj.Has(AName) and SameText(Trim(AObj.Val(AName)), IfThen(AValue, 'True', 'False'))</para>
 /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Has"/>
@@ -141,7 +142,7 @@ function HintIsInactive(const AObj: TDfmObj): Boolean;
 /// <returns>For example Ctrl+S or Shift+F5; the number itself for a key this helper does not name.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckShortcuts (DRagLint.V154.DFM.pas), DRagLint.V311.CaptionRules.TCaptionRules.CheckShortCut (DRagLint.V311.CaptionRules.pas), DRagLint.V311.ControlRules.TControlRules.CheckShortCut (DRagLint.V311.ControlRules.pas)</para>
 /// <para>Calls: Char, System.Math.InRange/3, System.SysUtils.CharInSet/2, System.SysUtils.IntToStr/1</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 17 lines (full implementation)</para>
 /// <seealso cref="System.Math.InRange"/>
@@ -157,10 +158,11 @@ function ShortCutName(AShortCut: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas)</para>
-/// <para>Calls: System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
-/// <para>Returns: ''; TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath))</para>
+/// <para>Calls: DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+/// <para>Returns: ''; TEncoding.ANSI.GetString(TSourceFile.ReadAllBytes(APath))</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetANSI"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
@@ -226,7 +228,7 @@ uses
   , System.Character
   , System.Math
   , System.IOUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Generics.Defaults
   ;
 

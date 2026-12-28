@@ -66,15 +66,16 @@ type
     /// changes the emitted date.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
-    /// <para>Calls: DRagLint.Doc.GitSince.ParsePorcelainAuthorDate, DRagLint.Doc.GitSince.SpawnGit, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, System.SysUtils.Trim</para>
-    /// <para>Returns: ''; ParsePorcelainAuthorDate(Output)</para>
+    /// <para>Calls: DRagLint.Doc.GitSince.ParsePorcelainAuthorDate, DRagLint.Doc.GitSince.SayLeftOut, DRagLint.Doc.GitSince.SpawnGit, DRagLint.Doc.GitSince.THgDays.DayOf, DRagLint.Query.Vcs.FindWorkingCopy, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.GetCurrentDir, System.SysUtils.Trim</para>
+    /// <para>Returns: ''; THgDays.DayOf(WorkingCopy, System.SysUtils.ExpandFileName(AFile), ALine); ParsePorcelainAuthorDate(Output)</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 60 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Doc.GitSince.ParsePorcelainAuthorDate"/>
+    /// <seealso cref="DRagLint.Doc.GitSince.SayLeftOut"/>
     /// <seealso cref="DRagLint.Doc.GitSince.SpawnGit"/>
-    /// <seealso cref="System.SysUtils.ExtractFileDir"/>
-    /// <seealso cref="System.SysUtils.ExtractFileName"/>
-    /// <seealso cref="System.SysUtils.Format"/>
+    /// <seealso cref="DRagLint.Doc.GitSince.THgDays.DayOf"/>
+    /// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FirstCommitDate(const ARepoDir, AFile: string; ALine: Integer): string;

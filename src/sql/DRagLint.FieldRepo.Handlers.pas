@@ -26,8 +26,8 @@ type
   /// <summary>A persistent field of the dataset a handler belongs to.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmWritePlan.pas) ?, DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.HandlerFields (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.FindDataset (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FindDataset (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas) (+20 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridEventRegion, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers</para>
+  /// <para>Used by: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.HandlerFields (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.FindDataset (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FindDataset (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.NamedFieldsOf (DRagLint.FieldRepo.Handlers.pas) (+29 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridEventRegion, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.OrmCalc</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrhField = record
@@ -60,7 +60,7 @@ type
   /// <summary>One region to bring up to date in one method.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.EventGen.ApplyEventGen (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanCalc (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas) (+21 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanCalc (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanDatasetEvent (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas) (+23 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridEventRegion, DRagLint.FieldRepo.GridWrite, DRagLint.FieldRepo.Handlers</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -95,8 +95,8 @@ type
   /// <summary>One region of a plan.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Report (DRagLint.FieldRepo.Handlers.pas) (+18 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.GridEventRegion, DRagLint.FieldRepo.Handlers</para>
+  /// <para>Used by: DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.ApplyHandlerJob (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.ApplyMaxLen (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Report (DRagLint.FieldRepo.Handlers.pas) (+19 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.GridEventRegion, DRagLint.FieldRepo.Handlers</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrhItem = record
@@ -129,8 +129,8 @@ type
   /// <summary>The planned change of one unit.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.PlanUnits (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.Handlers</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoHandlers.pas) ?, DRagLint.CLI.RepoHandlers.PlanRenumber (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.PlanUnits (DRagLint.CLI.RepoHandlers.pas), DRagLint.CLI.RepoHandlers.RefusedPlan (DRagLint.CLI.RepoHandlers.pas), DRagLint.FieldRepo.Handlers.PlanMaxLen (DRagLint.FieldRepo.Handlers.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoHandlers, DRagLint.FieldRepo.CalcGen, DRagLint.FieldRepo.EventSync, DRagLint.FieldRepo.Handlers</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrhPlan = record
@@ -182,8 +182,8 @@ const
 /// <remarks>
 /// A field that reads itself is no cycle. A macro in a string or a comment is text.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.TFormPlan.RunCalc (DRagLint.FieldRepo.Handlers.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.ExpandBody, DRagLint.FieldRepo.Handlers.Rx, DRagLint.FieldRepo.Handlers.TCalcOrder.Create, DRagLint.FieldRepo.Handlers.TCalcOrder.Order, DRagLint.FieldRepo.HandlersRegions.ScanPascal</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanCalcEvent (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.TFormPlan.RunCalc (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Calls: DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.ExpandBody, DRagLint.FieldRepo.Handlers.Rx, DRagLint.FieldRepo.Handlers.TCalcOrder.Create, DRagLint.FieldRepo.Handlers.TCalcOrder.Order, DRagLint.FieldRepo.HandlersRegions.ScanPascal, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pContent (out), pReason (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.BlockText"/>
@@ -210,7 +210,7 @@ function CalcFieldOrder(const pFields: TArray<TFrhField>; out pCycle: string): T
 /// <returns>False as CalcRegionContent.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.Content (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEntryUpdates (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.NewHandlerRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.Content (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEntryUpdates (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.Handlers.NewHandlerRegion (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanDatasetEvent (DRagLint.FieldRepo.Handlers.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.ExpandBody</para>
 /// <para>Returns: ExpandBody(pFields, pBody, VCode, pReason)</para>
 /// <para>Mutates: pContent (out)</para>
@@ -234,13 +234,15 @@ function EventRegionContent(const pFields: TArray<TFrhField>; const pBody: strin
 /// <remarks>
 /// Used by repo write-dfm (Q1 A, 1.55): a later `repo handlers` run finds the region current.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanHandler (DRagLint.FieldRepo.GridWrite.pas) (+1 more)</para>
-/// <para>Calls: DRagLint.FieldRepo.Handlers.EventRegionContent, DRagLint.FieldRepo.Handlers.IndentLines, DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion, DRagLint.FieldRepo.HandlersRegions.RenderVolatileRegion, System.StrUtils.MatchText</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanColumnEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanDatasetEvent (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.DfmWritePlan.TDfmWritePlanner.PlanEvents (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas) (+2 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.DatasetEvents.DatasetEventParams, DRagLint.FieldRepo.Handlers.EventRegionContent, DRagLint.FieldRepo.Handlers.IndentLines, DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion, DRagLint.FieldRepo.HandlersRegions.RenderVolatileRegion, System.StrUtils.MatchText</para>
 /// <para>Returns: EventRegionContent(pFields, pBody, VContent, pReason)</para>
 /// <para>Mutates: pText (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.DatasetEvents.DatasetEventParams"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.EventRegionContent"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.IndentLines"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.RenderDlfrRegion"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.RenderVolatileRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NewHandlerRegion(const pFields: TArray<TFrhField>; const pComponent, pEvent, pBody, pEol: string;
@@ -304,7 +306,7 @@ function FieldEventParams(const pEvent: string): string;
 /// between words and comments aside.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Handlers.SplitHandCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.Handlers.SplitHandCode (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanDatasetEvent (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.Handlers.TFormPlan.PlanEvent (DRagLint.FieldRepo.Handlers.pas)</para>
 /// <para>Calls: Copy, DRagLint.FieldRepo.Handlers.BlockHolds, DRagLint.FieldRepo.Handlers.BlockText, DRagLint.FieldRepo.Handlers.CanonicalCode, DRagLint.FieldRepo.Handlers.WithMethodBlock, DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable, DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion, DRagLint.FieldRepo.HandlersRegions.ScanPascal, DRagLint.FieldRepo.HandlersRegions.TPasDirective.Finish, System.SysUtils.Trim</para>
 /// <para>Returns: False; VHolds</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.BlockHolds"/>
@@ -334,9 +336,9 @@ function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const
 /// <para>Mutates: pItem (out)</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.EditHandler"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.FillNotes"/>
+/// <seealso cref="DRagLint.FieldRepo.Handlers.IsCalcRegion"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.VolatileNote"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable"/>
-/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;
@@ -359,6 +361,7 @@ function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pI
 /// <seealso cref="DRagLint.FieldRepo.Handlers.MaxLenContent"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.UnitConsts"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.WithoutRegion"/>
+/// <seealso cref="DRagLint.FieldRepo.HandlersRegions.FindDlfrRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLength>; out pItem: TFrhItem): string;
@@ -374,7 +377,7 @@ function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLen
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoHandlers.PlanForms (DRagLint.CLI.RepoHandlers.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
 /// <para>Returns: VPlan.Execute(if pDataset = '' then nil else [pDataset])</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Execute"/>
@@ -409,7 +412,7 @@ function PlanHandlersWith(pRepo: TFDConnection; const pDfm: string; const pOptio
 /// OnCalcFields job of a handler that holds a volatile region.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.CalcGen.CalcGenTextFor (DRagLint.FieldRepo.CalcGen.pas), DRagLint.FieldRepo.CalcGen.PlanCalcGen (DRagLint.FieldRepo.CalcGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.TFormPlan.Create, DRagLint.FieldRepo.Handlers.TFormPlan.Execute</para>
 /// <para>Returns: VPlan.Execute(pDatasets)</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.TFormPlan.Execute"/>
@@ -426,11 +429,12 @@ function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoHandlers.PlanLengths (DRagLint.CLI.RepoHandlers.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.ApplyMaxLen, DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit, DRagLint.FieldRepo.SchemaFacts.ColumnCharLength</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.Handlers.ApplyMaxLen, DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit, DRagLint.FieldRepo.SchemaFacts.ColumnCharLength, DRagLint.Sql.WideBind.OpenWide</para>
 /// <para>Returns: Default(TFrhPlan)</para>
 /// <seealso cref="DRagLint.FieldRepo.Handlers.ApplyMaxLen"/>
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.LoadAsciiUnit"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.ColumnCharLength"/>
+/// <seealso cref="DRagLint.Sql.WideBind.OpenWide"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanMaxLen(pRepo: TFDConnection; const pFile, pTable: string): TFrhPlan;

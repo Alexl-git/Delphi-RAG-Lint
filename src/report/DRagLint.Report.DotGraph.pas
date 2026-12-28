@@ -147,13 +147,13 @@ type
     /// Repeatable: every call emits the same text (a TTextSource may run twice).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Graph.DoGraph (DRagLint.CLI.Graph.pas), DRagLint.Report.DotGraph.TDotGraph.Render (DRagLint.Report.DotGraph.pas)</para>
-    /// <para>Calls: DotEscape, DotProvenanceName, DotShortLabel, DRagLint.Report.DotGraph.DotQuote, DRagLint.Report.DotGraph.HtmlEscape, DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitEdge, DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitNode, DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitPiece, DRagLint.Report.DotGraph.TDotGraph.UnitColour, Format (+15 more)</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 113 lines (full implementation)</para>
+    /// <para>Calls: DotEscape, DotProvenanceName, DotShortLabel, DRagLint.Report.DotGraph.DotQuote, DRagLint.Report.DotGraph.DotShortNote, DRagLint.Report.DotGraph.HtmlEscape, DRagLint.Report.DotGraph.TDotGraph.KeptEdges, DRagLint.Report.DotGraph.TDotGraph.KeptNodes, DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitEdge, DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitNode (+20 more)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 132 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Report.DotGraph.DotQuote"/>
+    /// <seealso cref="DRagLint.Report.DotGraph.DotShortNote"/>
     /// <seealso cref="DRagLint.Report.DotGraph.HtmlEscape"/>
-    /// <seealso cref="DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitEdge"/>
-    /// <seealso cref="DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitNode"/>
-    /// <seealso cref="DRagLint.Report.DotGraph.TDotGraph.RenderTo.EmitPiece"/>
+    /// <seealso cref="DRagLint.Report.DotGraph.TDotGraph.KeptEdges"/>
+    /// <seealso cref="DRagLint.Report.DotGraph.TDotGraph.KeptNodes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RenderTo(const pEmit: TTextEmit);

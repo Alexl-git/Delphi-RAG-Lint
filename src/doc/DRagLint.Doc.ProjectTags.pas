@@ -94,8 +94,8 @@ type
   /// already carries tags -- the legacy lines no project claims. Tag names
   /// match case-insensitively, the same leniency the writer uses.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.CLI.DocForgetOptions (DRagLint.CLI.pas), DRagLint.CLI.DoDocForget (DRagLint.CLI.pas) ?, DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.Doc.ProjectTags.ForgetTags (DRagLint.Doc.ProjectTags.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.ProjectTags</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.Support.pas) ?, [drag-lint]declaration (DRagLint.Doc.ProjectTags.pas) ?, [drag-lint]DRagLint.CLI.DocVerbs.DoDocForget (DRagLint.CLI.DocVerbs.pas) ?, [drag-lint]DRagLint.CLI.Support.DocForgetOptions (DRagLint.CLI.Support.pas), [drag-lint]DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas) ?, [drag-lint]DRagLint.Doc.ProjectTags.ForgetTags (DRagLint.Doc.ProjectTags.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.CLI.Support, DRagLint.Doc.ProjectTags</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocForgetOptions = record
@@ -110,8 +110,8 @@ type
   /// <summary>Counts reported by one `doc-forget` pass over one text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.CLI.DoDocForget (DRagLint.CLI.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.Doc.ProjectTags.ForgetTags (DRagLint.Doc.ProjectTags.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Doc.ProjectTags</para>
+  /// <para>Used by: declaration (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.CLI.DocVerbs.DoDocForget (DRagLint.CLI.DocVerbs.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas) ?, DRagLint.Doc.ProjectTags.ForgetTags (DRagLint.Doc.ProjectTags.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.DocVerbs, DRagLint.Doc.ProjectTags</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDocForgetStats = record
@@ -154,10 +154,14 @@ function SplitEntries(const AContent: string): TArray<string>;
 /// separator: an entry is an interface TYPE, which may be a generic of several
 /// arguments.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.SplitTopLevel, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Called from: DRagLint.Doc.ProjectTags.ParseFactLine (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedWiring.FileNamesOtherProject (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.ReconcileWiring (DRagLint.Doc.SharedWiring.pas), DRagLint.Doc.SharedWiring.WithPresentWiringSpelling (DRagLint.Doc.SharedWiring.pas)</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.IsUnitName, DRagLint.Doc.ProjectTags.SplitTopLevel, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Last, System.Generics.Collections.TList.SetItem, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Returns: Merged.ToArray</para>
+/// <seealso cref="DRagLint.Doc.ProjectTags.IsUnitName"/>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTopLevel"/>
-/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
+/// <seealso cref="System.Generics.Collections.TList.Add"/>
+/// <seealso cref="System.Generics.Collections.TList.Create"/>
+/// <seealso cref="System.Generics.Collections.TList.Last"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SplitWiringEntries(const AContent: string): TArray<string>;
@@ -171,9 +175,10 @@ function SplitWiringEntries(const AContent: string): TArray<string>;
 /// yields no tags and itself.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.AnyTagged (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.BareEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.ProjectTags.ListTags (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas) (+6 more)</para>
-/// <para>Calls: Copy, Pos, System.SysUtils.Trim</para>
+/// <para>Calls: Copy, Pos, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Mutates: ATags (out), ABare (out)</para>
 /// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SplitTagged(const AEntry: string; out ATags: TArray<string>; out ABare: string);
@@ -183,7 +188,7 @@ procedure SplitTagged(const AEntry: string; out ATags: TArray<string>; out ABare
 /// <returns>The bare entry, trimmed.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.SharedFacts.EntryKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryQName (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryUnitKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.PlausibleEntry (DRagLint.Doc.SharedFacts.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.Doc.SharedFacts.CalleeVouchable (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryQName (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.EntryUnitKey (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.KeepUsedInClassesText (DRagLint.Doc.SharedFacts.pas) (+4 more)</para>
 /// <para>Calls: DRagLint.Doc.ProjectTags.SplitTagged</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.SplitTagged"/>
 /// <!-- drag-lint:auto END -->
@@ -226,7 +231,7 @@ function WithoutTag(const ATags: TArray<string>; const AName: string): TArray<st
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.ProjectTags.ForgetEntry (DRagLint.Doc.ProjectTags.pas), DRagLint.Doc.SharedFacts.EntryNorm (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.ReconcileContent (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedFacts.StripOwnTag (DRagLint.Doc.SharedFacts.pas), DRagLint.Doc.SharedWiring.MergedEntries (DRagLint.Doc.SharedWiring.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.HasTag, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.HasTag, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.Sort/1, System.Generics.Collections.TList.ToArray, System.SysUtils.CompareText/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: TAG_OPEN + string.Join(',', L.ToArray) + TAG_CLOSE + ABare</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.HasTag"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -303,8 +308,8 @@ function TryWindowHiddenCount(const AContent: string; out ACount: Integer): Bool
 /// ending on every line it emits, and "deleted whole" means every physical
 /// line of it (LinesDropped still counts one).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoDocForget (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Doc.ProjectTags.AddWrappedFact, DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ForgetEntry, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.Regions.FoldFactLine, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.EndsStr, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Called from: DRagLint.CLI.DocVerbs.DoDocForget (DRagLint.CLI.DocVerbs.pas)</para>
+/// <para>Calls: Default, DRagLint.Doc.ProjectTags.AddWrappedFact, DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ForgetEntry, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.Regions.FoldFactLine, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Clear, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.EndsStr, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: string.Join(#10, Kept.ToArray)</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 58 lines (full implementation)</para>
 /// <para>Mutates: AStats (out)</para>
@@ -330,8 +335,8 @@ function ForgetTags(const AText: string; const AOptions: TDocForgetOptions;
 /// v(1.20.5): reads LOGICAL fact lines, so the entries on the continuation
 /// lines of a wrapped list are listed too.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DocForgetListTags (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.Regions.FoldFactLine, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Called from: DRagLint.CLI.Support.DocForgetListTags (DRagLint.CLI.Support.pas)</para>
+/// <para>Calls: DRagLint.Doc.ProjectTags.FenceCarriesTags, DRagLint.Doc.ProjectTags.ParseFactLine, DRagLint.Doc.ProjectTags.SplitTagged, DRagLint.Doc.Regions.FoldFactLine, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.AddRange/1, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="DRagLint.Doc.ProjectTags.FenceCarriesTags"/>
 /// <seealso cref="DRagLint.Doc.ProjectTags.ParseFactLine"/>

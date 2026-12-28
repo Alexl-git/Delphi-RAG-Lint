@@ -1655,7 +1655,6 @@ procedure TDragLintHoverForm.RenderModel(const AModel: TDragLintHoverModel; ACal
 var
   Svcs     : INTACodeEditorServices;
   MaxNameLen: Integer              ;
-  I         : Integer              ;
   P         : TDragLintHoverParam  ;
   NamePad   : string               ;
   HasReturns: Boolean              ;
@@ -1727,8 +1726,8 @@ begin
       SectionBreak;
       Emit('PARAMETERS', GetSyntaxColor(srSection), True);
       MaxNameLen:= 0;
-      for I:= 0 to High(AModel.Params) do
-        MaxNameLen:= Max(MaxNameLen, Length(AModel.Params[I].Name));
+      for var Entry in AModel.Params do
+        MaxNameLen:= Max(MaxNameLen, Length(Entry.Name));
       for var Elem in AModel.Params do
       begin
         P:= Elem;
@@ -2276,7 +2275,7 @@ begin
   for I:= 0 to High(AModel.DocLines) do BodyCands:= BodyCands + [AModel.DocLines[I]];
   if Length(AModel.Returns) = 1 then BodyCands:= BodyCands + ['RETURNS: ' + AModel.ReturnType + '   =   Result := ' + AModel.Returns[0]]
   else
-    for I:= 0 to High(AModel.Returns) do BodyCands:= BodyCands + ['    Result := ' + AModel.Returns[I]];
+    for var Text in AModel.Returns do BodyCands:= BodyCands + ['    Result := ' + Text];
   for var Elem in AModel.Facts do BodyCands:= BodyCands + ['    ' + Elem];
   { THE LINE THAT WAS NEVER MEASURED (owner, 2026-08-19). The DIAGNOSTICS
     section is drawn by the body -- see the Emit block above -- but its lines

@@ -20,15 +20,15 @@ interface
 /// section: missing-doc skips a published handler before it asks this routine.
 /// The scan is textual (comments skipped), so it needs no index.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc (DRagLint.Lint.DocRules.pas)</para>
-/// <para>Calls: DRagLint.V152.DOCPOL.Support.BodyHasCode, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.Classes.TStrings.LoadFromFile/1, System.SysUtils.FileExists</para>
+/// <para>Called from: DRagLint.Lint.DocRules.TDocSurface.RoutineNeedsDoc (DRagLint.Lint.DocRules.pas)</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.Match/3, DRagLint.Core.Encoding.TSourceFile.LoadLines, DRagLint.V152.DOCPOL.Support.BodyHasCode, System.Classes.TStringList.Create/0, System.Classes.TStrings.GetTextStr, System.SysUtils.FileExists</para>
 /// <para>Returns: False</para>
 /// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Match"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.LoadLines"/>
 /// <seealso cref="DRagLint.V152.DOCPOL.Support.BodyHasCode"/>
 /// <seealso cref="System.Classes.TStringList.Create"/>
-/// <seealso cref="System.Classes.TStrings.GetTextStr"/>
-/// <seealso cref="System.Classes.TStrings.LoadFromFile"/>
-/// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MethodImplHasCode(const AFilePath, AMethodName: string): Boolean;
@@ -39,8 +39,9 @@ function MethodImplHasCode(const AFilePath, AMethodName: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckFile (DRagLint.V152.DOCPOL.pas)</para>
-/// <para>Calls: DRagLint.V152.DOCPOL.Support.CleanSummary</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V152.DOCPOL.Support.CleanSummary</para>
 /// <para>Returns: TRegEx.IsMatch(CleanSummary(ASummary), '^summary\s+here\b', [roIgnoreCase])</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.V152.DOCPOL.Support.CleanSummary"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -53,7 +54,8 @@ function IsPlaceholderSummary(const ASummary: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.DOCPOL.TV152DOCPOLRules.CheckFile (DRagLint.V152.DOCPOL.pas)</para>
-/// <para>Calls: DRagLint.V152.DOCPOL.Support.CleanSummary</para>
+/// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.V152.DOCPOL.Support.CleanSummary</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
 /// <seealso cref="DRagLint.V152.DOCPOL.Support.CleanSummary"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -65,7 +67,7 @@ uses
   DRagLint.Core.Encoding, { TSourceFile }
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   ;
 
 function CleanSummary(const ASummary: string): string;
@@ -121,7 +123,7 @@ begin
   Result:= SameText(Copy(AText, AAt, Length(AWord)), AWord);
   if not Result then Exit;
   After:= AAt + Length(AWord);
-  Result:= (After > Length(AText)) or not (CharInSet(AText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+  Result:= (After > Length(AText)) or not (IsNameChar(AText[After]));
 end;
 
 { True when the routine whose header starts at AHeaderEnd (just after its name) has real code. }

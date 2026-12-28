@@ -214,6 +214,7 @@ function DecodeStringLiteral(const pText: string; out pValue: string): Boolean;
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils
 , System.StrUtils
 , System.Math

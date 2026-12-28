@@ -22,8 +22,8 @@ type
   /// Stateless; class methods only. A method that has nothing to check returns nil.
   /// Findings for ids not declared in Catalog are a lane bug: --rule would never reach them.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <para>Used by: DRagLint.Report.CodeLists.TCodeListReader.ReadVarParams (DRagLint.Report.CodeLists.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.Report.CodeLists, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TV154FLOWRules = class
@@ -49,7 +49,7 @@ type
     /// <returns>Findings; nil when none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Called from: DRagLint.Report.CodeLists.TCodeListReader.ReadVarParams (DRagLint.Report.CodeLists.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: DRagLint.V154.FLOW.Support.TFlowRun.CheckArguments, DRagLint.V154.FLOW.Support.TFlowRun.CheckConstants, DRagLint.V154.FLOW.Support.TFlowRun.CheckFieldInits, DRagLint.V154.FLOW.Support.TFlowRun.CheckNestedAddresses, DRagLint.V154.FLOW.Support.TFlowRun.CheckOverlays, DRagLint.V154.FLOW.Support.TFlowRun.CheckResults, DRagLint.V154.FLOW.Support.TFlowRun.CheckValueParams, DRagLint.V154.FLOW.Support.TFlowRun.CheckVarParams, DRagLint.V154.FLOW.Support.TFlowRun.Findings, DRagLint.V154.FLOW.TV154FLOWRules.CheckFile.Wanted, MatchStr, SameText</para>
     /// <para>Returns: nil; Run.Findings</para>
     /// <para>Complexity: 10 (cyclomatic, outer body), 27 lines (full implementation)</para>

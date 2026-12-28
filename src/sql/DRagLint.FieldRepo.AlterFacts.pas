@@ -18,14 +18,14 @@ uses
 /// the length of a character column; STRING_SIZE stands in when CHAR_LENGTH is NULL; two different values mark the
 /// row inconsistent.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.AlterFacts.ReadColumn, DRagLint.FieldRepo.AlterFacts.ReadDomains, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFacts.SchemaInfo, System.SysUtils.Exception.Create/1, System.SysUtils.TStringHelper.ToUpper/0</para>
+/// <para>Called from: DRagLint.CLI.RepoAlter.ReadRepository (DRagLint.CLI.RepoAlter.pas), DRagLint.FieldRepo.OrmReadBack.TOrmReader.ReadTable (DRagLint.FieldRepo.OrmReadBack.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.AlterFacts.ReadColumn, DRagLint.FieldRepo.AlterFacts.ReadDomains, DRagLint.FieldRepo.Schema.RepoSchemaVersion, DRagLint.FieldRepo.SchemaFacts.HasSchema, DRagLint.FieldRepo.SchemaFacts.SchemaInfo, DRagLint.Sql.WideBind.OpenWide, System.SysUtils.Exception.Create/1, System.SysUtils.Format/2, System.SysUtils.TStringHelper.ToUpper/0</para>
 /// <para>Returns: Default(TFrRepoTable)</para>
 /// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadColumn"/>
 /// <seealso cref="DRagLint.FieldRepo.AlterFacts.ReadDomains"/>
+/// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.HasSchema"/>
 /// <seealso cref="DRagLint.FieldRepo.SchemaFacts.SchemaInfo"/>
-/// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReadRepoTable(pRepo: TFDConnection; const pTable: string): TFrRepoTable;

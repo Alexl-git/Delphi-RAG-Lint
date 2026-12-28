@@ -29,9 +29,9 @@ const
 /// member of that name (an inherited member would win over both units).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V156.OOA1.TV156OOA1Rules.CheckProject (DRagLint.V156.OOA1.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOA1.Support.HasMemberNamed, DRagLint.V156.OOA1.Support.IsBenignGroup, DRagLint.V156.OOA1.Support.MakeFinding, DRagLint.V156.OOA1.Support.MemberAccessPositions, DRagLint.V156.OOA1.Support.PositionKey (+17 more)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitUsesForFile, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V156.OOA1.Support.HasMemberNamed, DRagLint.V156.OOA1.Support.IsBenignGroup, DRagLint.V156.OOA1.Support.MakeFinding, DRagLint.V156.OOA1.Support.MemberAccessPositions, DRagLint.V156.OOA1.Support.PositionKey (+20 more)</para>
 /// <para>Returns: nil; Found.ToArray</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 119 lines (full implementation)</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 120 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindFileIdByPath"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>

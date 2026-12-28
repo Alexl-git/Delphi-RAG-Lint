@@ -13,10 +13,13 @@ type
   [Category('v311chart')]
   TDLV311chartUnknownOptionTest = class
   public
+    [SetupFixture] procedure SetupFixture;
     /// <summary>All verbs of features\entries, one run each.</summary>
     [Test] procedure EveryVerbNamesTheOptionAndListsItsOwn;
     /// <summary>An option another verb takes.</summary>
     [Test] procedure AnOptionOfAnotherVerb;
+    /// <summary>An option the verb takes, without its value: at the end of the command line.</summary>
+    [Test] procedure WithoutItsValue;
     /// <summary>With --json one object: error, message, flag, options.</summary>
     [Test] procedure AsJson;
   end;
@@ -29,7 +32,8 @@ uses
   System.JSON,
   System.Generics.Collections,
   DLT.Engine,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Temp;
 
 const
   BOGUS = '--no-such-option';
@@ -37,6 +41,14 @@ const
   EXIT_USAGE = 2;
   { they read their own command line and answer 2 with their usage text }
   USAGE_VERBS: array[0..6] of string = ('ai-credential', 'ask', 'describe', 'init', 'mcp-config', 'migrate-reports', 'protocol');
+
+var
+  WorkFolder: string; // the current directory of the runs
+
+procedure TDLV311chartUnknownOptionTest.SetupFixture;
+begin
+  WorkFolder:= TDLTemp.NewTestDir('v311chart', 'UnknownOption');
+end;
 
 { verb -> its options }
 function RegistryVerbs: TObjectDictionary<string, TList<string>>;
@@ -77,11 +89,11 @@ begin
   var Args: TArray<string>:= [pVerb, BOGUS];
   if pVerb = 'protocol' then
     Args:= [pVerb, 'status', BOGUS];
-  var R: TDLRunResult:= TDLEngine.Run(Args, TPath.GetTempPath);
+  var R: TDLRunResult:= TDLEngine.Run(Args, WorkFolder);
   var Own: Boolean:= TArray.IndexOf<string>(USAGE_VERBS, pVerb) >= 0;
   if R.ExitCode <> (if Own then EXIT_USAGE else EXIT_UNKNOWN) then
     Exit(Format('exit %d', [R.ExitCode]));
-  if not R.StdErr.Contains(Format('unknown option %s for %s', [BOGUS, pVerb])) then { protocol: or protocol status }
+  if not R.StdErr.Contains(Format('unknown option %s for %s', [BOGUS, pVerb])) then { protocol: for protocol status }
     Exit('no sentence');
   if R.Both.Contains('FATAL') then
     Exit('FATAL');
@@ -115,15 +127,25 @@ end;
 
 procedure TDLV311chartUnknownOptionTest.AnOptionOfAnotherVerb;
 begin
-  var R: TDLRunResult:= TDLEngine.Run(['font-report', '--db', 'x.sqlite'], TPath.GetTempPath);
+  var R: TDLRunResult:= TDLEngine.Run(['font-report', '--db', 'x.sqlite'], WorkFolder);
   Assert.AreEqual(EXIT_UNKNOWN, R.ExitCode);
   Assert.Contains(R.StdErr, 'error[unknown-flag]: unknown option --db for font-report' + sLineBreak +
     'options of font-report: --project, --root, --places, --json, --html, --output');
 end;
 
+procedure TDLV311chartUnknownOptionTest.WithoutItsValue;
+const
+  WANTED = 'error[unknown-flag]: option --db of query needs a value';
+begin
+  var R: TDLRunResult:= TDLEngine.Run(['query', '--name', 'X', '--db'], WorkFolder);
+  Assert.AreEqual(EXIT_UNKNOWN, R.ExitCode);
+  Assert.Contains(R.StdErr, WANTED);
+  Assert.DoesNotContain(R.StdErr, 'unknown option');
+end;
+
 procedure TDLV311chartUnknownOptionTest.AsJson;
 begin
-  var R: TDLRunResult:= TDLEngine.Run(['font-report', '--json', BOGUS], TPath.GetTempPath);
+  var R: TDLRunResult:= TDLEngine.Run(['font-report', '--json', BOGUS], WorkFolder);
   Assert.AreEqual(EXIT_UNKNOWN, R.ExitCode);
   Assert.AreEqual('', R.StdOut.Trim);
   var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdErr);

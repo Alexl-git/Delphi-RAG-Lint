@@ -61,7 +61,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.Character,
-  System.RegularExpressions;
+  System.RegularExpressions, DRagLint.Core.NameRegEx;
 
 const
   LINE_ENDS: array[0..4] of string = ('sLineBreak', 'CRLF', 'CR', 'LF', 'NewLine');

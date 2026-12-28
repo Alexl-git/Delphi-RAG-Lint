@@ -88,7 +88,7 @@ uses
   System.StrUtils,
   System.Math,
   System.Generics.Defaults,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.V311.FormButtons;
 
 const

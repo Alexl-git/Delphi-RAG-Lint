@@ -35,7 +35,7 @@ type
   /// srOwn = it is not left out. srExcludePaths is decided by the caller
   /// (TLintConfig.IsPathExcluded) and only counted here.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.OutsideFixScope (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Judge (DRagLint.Lint.OwnFilter.pas) (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.Lint.OwnFilter.OutsideFixScope (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Classify (DRagLint.Lint.OwnFilter.pas), DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas) (+7 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSkipReason = (srOwn, srExcludePaths, srExcludeRoots, srOutsideOwnRoots, srVendoredFolder, srLibraryPath, srOutsideFixScope,
@@ -44,8 +44,8 @@ type
   /// <summary>The library folders the run knows, split by how sure they are.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.pas) ?, declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas) ?, DRagLint.CLI.SetOwnFilterCallbacks (DRagLint.CLI.pas) ?, DRagLint.Lint.OwnFilter.MakeLibraryScope (DRagLint.Lint.OwnFilter.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <para>Used by: declaration (DRagLint.CLI.LintRun.pas) ?, declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.LintRun.OwnFilterLibraryScope (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.LintRun.SetOwnFilterCallbacks (DRagLint.CLI.LintRun.pas) ?, DRagLint.Lint.OwnFilter.MakeLibraryScope (DRagLint.Lint.OwnFilter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Lint.OwnFilter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TLibraryScope = record
@@ -64,8 +64,8 @@ type
   /// <remarks>
   /// Not thread-safe; one instance per run. Reference-counted, so it needs no Free.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.Lint.OwnFilter.MakeOwnFilter (DRagLint.Lint.OwnFilter.pas)</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <para>Used by: declaration (DRagLint.CLI.LintRun.pas), declaration (DRagLint.Lint.OwnFilter.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas), DRagLint.Lint.OwnFilter.MakeOwnFilter (DRagLint.Lint.OwnFilter.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.Lint.OwnFilter</para>
   /// <para>Implemented by: TOwnFilter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -76,12 +76,12 @@ type
     /// <returns>srOwn for every file when the project has no anchor or the run shows third-party code.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AFilePath: string): TSkipReason;
@@ -98,12 +98,12 @@ type
     /// <param name="AReason">srExcludePaths, or what Judge answered.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NoteFile(const AFilePath: string; AReason: TSkipReason);
@@ -113,12 +113,12 @@ type
     /// <param name="AReason">srExcludePaths, or what Judge answered.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NoteFinding(const AFilePath, ARuleId: string; AReason: TSkipReason);
@@ -126,12 +126,12 @@ type
     /// <returns>nil when nothing was skipped.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SummaryLines: TArray<string>;
@@ -139,12 +139,12 @@ type
     /// <returns>'' when no third-party file was skipped.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SummarySuffix: string;
@@ -152,12 +152,12 @@ type
     /// <returns>A new object the caller owns, or nil when no third-party file or finding was skipped.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function JsonRow: TJSONObject;
@@ -165,12 +165,12 @@ type
     /// <returns>0 when the own roots are declared.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function KeptOutside: Integer;
@@ -181,12 +181,12 @@ type
     /// <returns>'' when the file is absent, readable, or the roots are declared: a malformed file silently defaults to the project folder, which widens the report.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedRow"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MalformedNote: string;
@@ -194,12 +194,12 @@ type
     /// <returns>A new object the caller owns, or nil when MalformedNote is ''.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.FinalizeAndOutput (DRagLint.CLI.LintRun.pas)</para>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.JsonRow"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.Judge"/>
+    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptByName"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.KeptOutside"/>
     /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.MalformedNote"/>
-    /// <seealso cref="DRagLint.Lint.OwnFilter.IOwnFilter.NoteFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function MalformedRow: TJSONObject;
@@ -208,8 +208,8 @@ type
   /// <summary>What a lint run hands to the filter.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.SetOwnFilterCallbacks (DRagLint.CLI.pas) ?, DRagLint.Lint.OwnFilter.MakeOwnFilter (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.Lint.OwnFilter.TOwnFilter.Create (DRagLint.Lint.OwnFilter.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Lint.OwnFilter</para>
+  /// <para>Used by: declaration (DRagLint.CLI.OldPrograms.pas) ?, declaration (DRagLint.Lint.OwnFilter.pas) ?, DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.SetOwnFilterCallbacks (DRagLint.CLI.LintRun.pas) ?, DRagLint.CLI.OldPrograms.ScopeOldProgram (DRagLint.CLI.OldPrograms.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun, DRagLint.CLI.OldPrograms, DRagLint.Lint.OwnFilter</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOwnFilterSetup = record
@@ -250,7 +250,7 @@ function ProgramNamedFolders(const AProgram: string): TArray<string>;
 /// <returns>A fresh filter with zero counts.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <para>Calls: DRagLint.Lint.OwnFilter.TOwnFilter.Create</para>
 /// <para>Returns: TOwnFilter.Create(ASetup)</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -267,15 +267,15 @@ function MakeOwnFilter(const ASetup: TOwnFilterSetup): IOwnFilter;
 /// <returns>The scope for TOwnFilterSetup.Libraries.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.OwnFilterLibraryScope (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.Lint.OwnFilter.AddListedDir, DRagLint.Lint.OwnFilter.TryReadText, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.CLI.LintRun.OwnFilterLibraryScope (DRagLint.CLI.LintRun.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.Lint.OwnFilter.AddListedDir, DRagLint.Lint.OwnFilter.TryReadText, System.StrUtils.MatchText, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.ExtractFilePath, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TLibraryScope)</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
 /// <seealso cref="DRagLint.Lint.OwnFilter.AddListedDir"/>
 /// <seealso cref="DRagLint.Lint.OwnFilter.TryReadText"/>
 /// <seealso cref="System.StrUtils.MatchText"/>
 /// <seealso cref="System.SysUtils.ChangeFileExt"/>
-/// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MakeLibraryScope(const AAll, ADeclared: TArray<string>; const AProjectFile: string): TLibraryScope;
@@ -286,7 +286,7 @@ uses
   System.Classes,
   System.Generics.Defaults,
   System.IOUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.StrUtils,
   Winapi.Windows,
   DRagLint.Core.Encoding,

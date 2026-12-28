@@ -57,16 +57,15 @@ type
     /// another file names inside an inactive conditional branch is dropped. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.HasAttributeAbove (+14 more)</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 132 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Encoding.TSourceFile.ReadAllLines/1, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf (+19 more)</para>
+    /// <para>Complexity: 34 (cyclomatic, outer body), 146 lines (full implementation)</para>
     /// <para>Catches: Exception (swallowed)</para>
-    /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllLines"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAttributes"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
-    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Find(const AStore, ALibStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;
@@ -90,8 +89,8 @@ type
     /// Reads the store, never writes it. Meant for lint-all only.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+19 more)</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 130 lines (full implementation)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAttributes, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.HasAttributes, DRagLint.Lint.SharedUnit.TSharedUnit.ProjectsOf, DRagLint.V152.ATLB.Support.GatherTightRefs, DRagLint.V152.ATLB.Support.HasExemptDirective (+23 more)</para>
+    /// <para>Complexity: 32 (cyclomatic, outer body), 130 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds"/>
@@ -149,7 +148,7 @@ uses
   System.SysUtils,
   DRagLint.Lint.InReach,  // dl:unit DRagLint.Lint.InReach accepted -- IN_LIBRARY is an argument of the lookups of that unit
   System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils                  { MatchText }
   , DRagLint.Core.Encoding          { EnsureUtf8Bytes }
   , DRagLint.Diagnostics.ParseCache  { TAstParseCache.ApplyPreprocess -- the transform the rules read }
@@ -279,7 +278,7 @@ end;
 function IsPlainWord(const AName: string): Boolean;
 begin
   for var C: Char in AName do
-    if not CharInSet(C, ['a'..'z', 'A'..'Z', '0'..'9', '_']) then Exit(False);
+    if not IsNameChar(C) then Exit(False);
   Result:= AName <> '';
 end;
 
@@ -293,7 +292,7 @@ begin
   while I <= Length(ALower) do
   begin
     var First: Integer:= I;
-    while (I <= Length(ALower)) and CharInSet(ALower[I], ['a'..'z', '0'..'9', '_']) do Inc(I);
+    while (I <= Length(ALower)) and IsNameChar(ALower[I]) do Inc(I);
     if I = First then Inc(I)
     else
     begin
@@ -578,9 +577,9 @@ begin
     if Close = 0 then Exit;
     var Body: string:= Trim(Copy(ATemplate, I + 1, Close - I - 1));
     var J: Integer:= 1;
-    while (J <= Length(Body)) and CharInSet(Body[J], ['A'..'Z', 'a'..'z', '_', '0'..'9']) do Inc(J);
+    while (J <= Length(Body)) and IsNameChar(Body[J]) do Inc(J);
     var Ident: string:= Copy(Body, 1, J - 1);
-    if (Ident <> '') and CharInSet(Ident[1], ['A'..'Z', 'a'..'z', '_']) then Result:= Result + [Ident];
+    if (Ident <> '') and IsNameStart(Ident[1]) then Result:= Result + [Ident];
     I:= Close + 1;
   end;
 end;

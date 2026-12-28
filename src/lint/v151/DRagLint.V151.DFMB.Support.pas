@@ -18,8 +18,8 @@ type
   /// <summary>One object / inherited / inline block of a text form file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.ParseHeader (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Add (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Create (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Find (DRagLint.V151.DFMB.Support.pas) ? (+38 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.ParamArray.Prepare, DRagLint.Index.RepoCopy, DRagLint.V151.DFMB.Support, DRagLint.V154.DFM, DRagLint.V154.DFM.Support, DRagLint.V156.DFMR.Support</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.ParseHeader (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Add (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Create (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Find (DRagLint.V151.DFMB.Support.pas) ? (+49 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.ParamArray.Prepare, DRagLint.Index.RepoCopy, DRagLint.V151.DFMB.Support, DRagLint.V154.DFM, DRagLint.V154.DFM.Support, DRagLint.V156.DFMR.Support, DRagLint.V230.LabelFocus, DRagLint.V290.NewaActiveData</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmObj = class
@@ -73,7 +73,7 @@ type
     /// <returns>Index into Props, or -1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.BindFieldLine (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Has (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Val (DRagLint.V151.DFMB.Support.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.BindFieldLine (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Has (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Val (DRagLint.V151.DFMB.Support.pas) (+5 more)</para>
     /// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0 to Props.Count - 1 do; -1</para>
     /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
@@ -89,7 +89,7 @@ type
     /// <returns>The value text, '' when the property is absent.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.BindField (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.BindSource (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckDupBinding (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas) (+11 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.BindField (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.BindSource (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckDupBinding (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas) (+17 more)</para>
     /// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp, System.Generics.Collections.TList.GetItem</para>
     /// <para>Returns: if I &lt; 0 then ''</para>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp"/>
@@ -105,7 +105,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: IndexOfProp(AName) &gt;= 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.IsPersistentField (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckHintInactive (DRagLint.V154.DFM.pas) (+5 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.DataSetOfField (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.EntersByGrid (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas) (+10 more)</para>
     /// <para>Calls: DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp</para>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.IndexOfProp"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmObj.Create"/>
@@ -119,8 +119,8 @@ type
   /// <summary>The parsed text form file; owns every object.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.V151.DFMB.Support, DRagLint.V154.DFM, DRagLint.V156.DFMR, DRagLint.V156.DFMR.Support</para>
+  /// <para>Used by: DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas), DRagLint.V230.LabelFocus.TV230LabelFocusRules.CheckDfm (DRagLint.V230.LabelFocus.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.V151.DFMB.Support, DRagLint.V154.DFM, DRagLint.V156.DFMR, DRagLint.V156.DFMR.Support, DRagLint.V230.LabelFocus, DRagLint.V290.NewaActiveData</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmModel = class
@@ -159,7 +159,7 @@ type
     /// <returns>The model; owned by the caller. Never nil; empty for a binary form.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas), DRagLint.V230.LabelFocus.TV230LabelFocusRules.CheckDfm (DRagLint.V230.LabelFocus.pas), DRagLint.V290.NewaActiveData.CheckActiveData (DRagLint.V290.NewaActiveData.pas)</para>
     /// <para>Calls: Copy, DRagLint.V151.DFMB.Support.ParseHeader, DRagLint.V151.DFMB.Support.ScanSegment, DRagLint.V151.DFMB.Support.StartsWordCI, DRagLint.V151.DFMB.Support.TDfmModel.Add, DRagLint.V151.DFMB.Support.TDfmModel.Create, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+9 more)</para>
     /// <para>Returns: TDfmModel.Create</para>
     /// <para>Complexity: 17 (cyclomatic, outer body), 62 lines (full implementation)</para>
@@ -180,7 +180,7 @@ type
     /// <returns>The object or nil.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckTypeMismatch (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.CheckCircular.Visit (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckTypeMismatch (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.CheckActionOnClick (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckBarLinks (DRagLint.V154.DFM.pas) (+1 more)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.LowerCase/1, System.SysUtils.Trim</para>
     /// <para>Returns: nil</para>
     /// <para>Reads: FByName</para>
@@ -200,6 +200,9 @@ type
     /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FRoots, FAll, FByName</para>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Destroy"/>
     /// <!-- drag-lint:auto END -->
@@ -225,15 +228,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V151.DFMB.TV151DFMBRules.CheckDfm (DRagLint.V151.DFMB.pas)</para>
-    /// <para>Calls: AWants, DRagLint.V151.DFMB.Support.CheckCircular, DRagLint.V151.DFMB.Support.CheckDisallowed, DRagLint.V151.DFMB.Support.CheckDupBinding, DRagLint.V151.DFMB.Support.CheckMasterFields, DRagLint.V151.DFMB.Support.CheckRequired, DRagLint.V151.DFMB.Support.CheckTypeMismatch, DRagLint.V151.DFMB.Support.CodeBoundFields, DRagLint.V151.DFMB.Support.TDfmModel.Parse, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
+    /// <para>Calls: AWants, DRagLint.Core.FormText.ReadFormBytes, DRagLint.Lint.Config.TLintConfig.ApplySeverity, DRagLint.Lint.Linter.DfmCredentialFindings, DRagLint.V151.DFMB.Support.CheckCircular, DRagLint.V151.DFMB.Support.CheckDisallowed, DRagLint.V151.DFMB.Support.CheckDupBinding, DRagLint.V151.DFMB.Support.CheckMasterFields, DRagLint.V151.DFMB.Support.CheckRequired, DRagLint.V151.DFMB.Support.CheckTypeMismatch (+7 more)</para>
     /// <para>Returns: nil; Found.ToArray</para>
     /// <para>Touches: file system</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.FormText.ReadFormBytes"/>
+    /// <seealso cref="DRagLint.Lint.Config.TLintConfig.ApplySeverity"/>
+    /// <seealso cref="DRagLint.Lint.Linter.DfmCredentialFindings"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.CheckCircular"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.CheckDisallowed"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.CheckDupBinding"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.CheckMasterFields"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.CheckRequired"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Run(const ACfg: TLintConfig; const ADfmPath: string;
@@ -257,7 +260,7 @@ uses
   System.Classes
   , System.IOUtils
   , System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , TreeSitter
   , DRagLint.Core.Encoding
   , DRagLint.LSP.SyntaxTree

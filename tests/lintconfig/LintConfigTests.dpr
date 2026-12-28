@@ -3,6 +3,8 @@ program LintConfigTests;
 {$APPTYPE CONSOLE}
 
 uses
+  DRagLint.Core.DelphiName in '..\..\src\core\DRagLint.Core.DelphiName.pas',
+  DRagLint.Core.NameRegEx in '..\..\src\core\DRagLint.Core.NameRegEx.pas',
   DRagLint.Core.JsonFile in '..\..\src\core\DRagLint.Core.JsonFile.pas',
   System.SysUtils, System.IOUtils,
   DRagLint.Core.Encoding in '..\..\src\core\DRagLint.Core.Encoding.pas',

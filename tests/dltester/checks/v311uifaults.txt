@@ -11,6 +11,8 @@
 	.Default
 	.NewOff
 	.NewOffMarked
+	.NewOnly
+	.OnlyOldOn
 TDLTV311OldMarkTest.EditorAgrees
 TDLTV311OldMarkTest.OldNameIsStillChecked
 TDLTV311OldMarkTest.OnePlaceOneFinding

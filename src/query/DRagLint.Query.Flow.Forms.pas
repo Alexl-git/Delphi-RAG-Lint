@@ -70,7 +70,7 @@ begin
     LBytes:= if IsBinaryDfmBytes(APath, LBytes) then TEncoding.UTF8.GetBytes(DfmBinaryText(LBytes)) else EnsureUtf8Bytes(LBytes);
     var LParser: IParser:= TDFMParser.Create;
     LForm:= LParser.Parse(LBytes, '');
-  except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-12-25 FLOW28: a locked or damaged form is reported to the user as not in the index
+  except  // a locked or damaged form is reported to the user as not in the index
     on EStreamError do Exit;
     on EInOutError do Exit;
   end;

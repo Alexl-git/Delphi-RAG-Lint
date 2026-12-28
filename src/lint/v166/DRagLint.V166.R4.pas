@@ -62,16 +62,16 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.IfCondition (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.CookieWithoutSecure (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.FixedCipherIv (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.RsaKeyTooShort (DRagLint.V166.R4.pas), DRagLint.V166.R4.TR4Checks.UnusedLabels (DRagLint.V166.R4.pas) (+1 more)</para>
-    /// <para>Calls: System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.ToCharArray/0</para>
+    /// <para>Calls: DRagLint.Core.TextBlocks.HideTextBlocks, System.SysUtils.CharInSet/2, System.SysUtils.TStringHelper.Create/1, System.SysUtils.TStringHelper.ToCharArray/0</para>
     /// <para>Returns: string.Create(LChars)</para>
     /// <para>Complexity: 30 (cyclomatic, outer body), 57 lines (full implementation)</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.TextBlocks.HideTextBlocks"/>
     /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="System.SysUtils.TStringHelper.Create"/>
     /// <seealso cref="System.SysUtils.TStringHelper.ToCharArray"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.CookieWithoutSecure"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.NegatedWithElse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Strip(const AText: string): string; static;
@@ -82,14 +82,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TrimLeft</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.Escape, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.SysUtils.Format/2, System.SysUtils.Trim, System.SysUtils.TrimLeft</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Escape"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
-    /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="System.SysUtils.Format"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function UnusedLabels(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -100,14 +100,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize, DRagLint.V166.R4.TR4Checks.Strip, Format, MakeFinding, System.SysUtils.TryStrToInt</para>
+    /// <para>Calls: DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report, DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize, DRagLint.V166.R4.TR4Checks.Strip, Format, MakeFinding, System.SysUtils.TryStrToInt</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.Report"/>
     /// <seealso cref="DRagLint.V166.R4.TR4Checks.RsaKeyTooShort.ShortSize"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="System.SysUtils.TryStrToInt"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RsaKeyTooShort(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -118,14 +118,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V166.R4.CloseParen, DRagLint.V166.R4.SplitArgs, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv, DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report, DRagLint.V166.R4.TR4Checks.Strip, MakeFinding, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2, Trim, TrimLeft</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V166.R4.CloseParen, DRagLint.V166.R4.SplitArgs, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv, DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report, DRagLint.V166.R4.TR4Checks.Strip, MakeFinding (+6 more)</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V166.R4.CloseParen"/>
     /// <seealso cref="DRagLint.V166.R4.SplitArgs"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv.IsConstantIv"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.FixedCipherIv.Report"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FixedCipherIv(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -137,14 +137,14 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V166.R4.TV166R4Rules.CheckFile (DRagLint.V166.R4.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.SysUtils.Format/2</para>
+    /// <para>Calls: Copy, DRagLint.Core.DelphiName.TNameRegEx.IsMatch/3, DRagLint.Core.DelphiName.TNameRegEx.Matches/3, DRagLint.V166.R4.MakeFinding, DRagLint.V166.R4.TLineIndex.Create, DRagLint.V166.R4.TLineIndex.Locate, DRagLint.V166.R4.TR4Checks.Strip, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.EndsText, System.StrUtils.IfThen, System.StrUtils.StartsText, System.SysUtils.Format/2, System.SysUtils.TrimRight</para>
     /// <para>Returns: nil</para>
     /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.IsMatch"/>
+    /// <seealso cref="DRagLint.Core.DelphiName.TNameRegEx.Matches"/>
     /// <seealso cref="DRagLint.V166.R4.MakeFinding"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Create"/>
     /// <seealso cref="DRagLint.V166.R4.TLineIndex.Locate"/>
-    /// <seealso cref="DRagLint.V166.R4.TR4Checks.Strip"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CookieWithoutSecure(const AFile, AText: string): TArray<TLintFinding>; static;
@@ -288,8 +288,9 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   DRagLint.Core.TextBlocks
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -684,7 +685,7 @@ end;
 
 function IsIdentChar(C: Char): Boolean;
 begin
-  Result := CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+  Result := IsNameChar(C);
 end;
 
 { The condition text of an `if` statement: from after `if` up to the first top-level `then`; '' when none. }

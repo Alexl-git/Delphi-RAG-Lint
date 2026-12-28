@@ -102,7 +102,7 @@ uses
   System.StrUtils,
   System.Character,
   System.Math,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   DRagLint.Lint.RuleCatalog,
   DRagLint.Storage.SQLite,
   DRagLint.V270.Support,

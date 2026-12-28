@@ -71,10 +71,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas)</para>
-    /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1</para>
+    /// <para>Calls: Copy, DRagLint.Core.Encoding.IsNameChar, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: False</para>
+    /// <para>Effect-free (proven)</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.SysUtils.CharInSet"/>
+    /// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
     /// <seealso cref="System.SysUtils.LowerCase"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.Check"/>
     /// <seealso cref="DRagLint.V164.Sonar.TSonarChecks.FormatIsInjectable"/>
@@ -202,8 +203,9 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.StrUtils
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.NameRegEx
   , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
@@ -410,7 +412,7 @@ begin
   var LStart: Integer:= 0;
   var LText: string:= LowerCase(AText) + ' ';
   for var I: Integer:= 1 to Length(LText) do
-    if CharInSet(LText[I], ['a'..'z', '0'..'9', '_']) then
+    if IsNameChar(LText[I]) then
     begin
       if LStart = 0 then LStart:= I;
     end

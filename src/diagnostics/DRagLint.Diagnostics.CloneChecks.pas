@@ -41,8 +41,8 @@ type
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoLint (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoLintAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
-  /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.Query.Metrics</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), [drag-lint]DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas), [drag-lint]DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
+  /// <para>Used in units: [drag-lint]DRagLint.CLI.LintRun, [drag-lint]DRagLint.LSP.Completion, [drag-lint]DRagLint.Query.Metrics</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCloneChecker = class
@@ -53,7 +53,7 @@ type
     /// <returns>One info finding per maximal clone pair, sorted by (FilePath, StartLine).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.LSP.Completion.TLspCompletion.BuildDiagnostics/4 (DRagLint.LSP.Completion.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.CloneChecks.RunEngine</para>
     /// <para>Returns: RunEngine([AFile], AMinTokens)</para>
     /// <para>Pure</para>
@@ -69,7 +69,7 @@ type
     /// <returns>One info finding per maximal clone pair, sorted by (FilePath, StartLine).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.CloneChecks.RunEngine</para>
     /// <para>Returns: RunEngine(AFiles, AMinTokens)</para>
     /// <para>Pure</para>
@@ -84,16 +84,17 @@ type
     /// <param name="AMinTokens">Minimum clone length in normalized tokens.</param>
     /// <returns>Pairs, distinct duplicated lines and files with duplication; all 0 when nothing is cloned.</returns>
     /// <remarks>
-    /// Same engine and thresholds as CheckProject, so the count agrees with the duplicate-code findings. Not thread-safe.
+    /// Same engine and thresholds as CheckProject. Blocks shared by two files of the same name (copies of one unit) are counted
+    /// here, while duplicate-code leaves them to duplicate-unit-on-search-path. Not thread-safe.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
-    /// <para>Calls: Default, DRagLint.Diagnostics.CloneChecks.RunEngine, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.CloneChecks.RunEngine, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys, System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator, System.Generics.Collections.TDictionary.TKeyEnumerator.GetCurrent, System.Generics.Collections.TDictionary.TKeyEnumerator.MoveNext</para>
     /// <para>Returns: Default(TCloneStats)</para>
     /// <seealso cref="DRagLint.Diagnostics.CloneChecks.RunEngine"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
-    /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.TKeyCollection.GetEnumerator"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Measure(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TCloneStats;
@@ -353,6 +354,8 @@ var
       AStats.AddOrSetValue(-Int64(Seen.Count), True);
     end;
 
+    { 2.11: two copies of one unit: duplicate-unit-on-search-path says it once for the whole file }
+    if (Anchor.FileI <> Other.FileI) and SameText(ExtractFileName(AFiles[Anchor.FileI]), ExtractFileName(AFiles[Other.FileI])) then Exit;
     F := Default(TLintFinding);
     F.RuleId    := 'duplicate-code';
     F.Severity  := 'info';

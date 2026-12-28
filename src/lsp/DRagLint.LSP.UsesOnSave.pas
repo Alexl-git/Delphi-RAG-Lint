@@ -214,7 +214,7 @@ type
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas), DRagLint.LSP.UsesOnSave.TUsesOnSave.RemoveUnusedQuickfixes (DRagLint.LSP.UsesOnSave.pas)</para>
     /// <para>Calls: Copy, DRagLint.Fix.ProjectWide.RemoveUsesEntry, DRagLint.Fix.ProjectWide.WithCharColumns, DRagLint.Refactor.TextEdit.TTextEditApplier.ApplyToText, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey (+10 more)</para>
     /// <para>Returns: AText; TTextEditApplier.ApplyToText(APath, AText, All.ToArray)</para>
-    /// <para>Complexity: 14 (cyclomatic, outer body), 40 lines (full implementation)</para>
+    /// <para>Complexity: 18 (cyclomatic, outer body), 44 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Fix.ProjectWide.RemoveUsesEntry"/>
     /// <seealso cref="DRagLint.Fix.ProjectWide.WithCharColumns"/>
@@ -232,11 +232,11 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildRemoveUnusedSourceAction (DRagLint.LSP.Server.pas)</para>
-    /// <para>Calls: Default, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2, TJSONArray, TJSONObject</para>
+    /// <para>Calls: Default, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, System.JSON.TJSONValue.GetValue/1, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.ExpandFileName, System.SysUtils.SameText/2, TJSONArray, TJSONObject</para>
     /// <para>Directives: static</para>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-    /// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
     /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+    /// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+    /// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
     /// <seealso cref="System.JSON.TJSONValue.GetValue"/>
     /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
     /// <!-- drag-lint:auto END -->
@@ -313,11 +313,12 @@ type
 implementation
 
 uses
+  DRagLint.Core.Encoding,
   System.SysUtils,
   System.Classes,
   System.Hash,
   System.StrUtils,
-  System.RegularExpressions,
+  System.RegularExpressions, DRagLint.Core.NameRegEx,
   System.Generics.Collections,
   System.Math,
   DRagLint.Index.Freshness,
@@ -414,8 +415,6 @@ begin
 end;
 
 class function TUsesOnSave.UsesClauseHasDirectiveAt(const AText: string; ALine: Integer): Boolean;
-const
-  IDENT_CHARS: TSysCharSet = ['A'..'Z', 'a'..'z', '0'..'9', '_'];
 begin
   Result:= False;
   if ALine < 1 then Exit;
@@ -429,10 +428,10 @@ begin
     var IsDirective: Boolean;
     if SkipTrivia(AText, I, Line, IsDirective) then
       ClauseDirective:= ClauseDirective or (InClause and IsDirective)
-    else if CharInSet(AText[I], IDENT_CHARS) then
+    else if IsNameChar(AText[I]) then
     begin
       var S: Integer:= I;
-      while (I <= Length(AText)) and CharInSet(AText[I], IDENT_CHARS) do Inc(I);
+      while (I <= Length(AText)) and IsNameChar(AText[I]) do Inc(I);
       if (not InClause) and SameText(Copy(AText, S, I - S), 'uses') then
       begin
         InClause:= True;

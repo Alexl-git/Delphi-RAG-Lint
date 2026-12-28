@@ -17,7 +17,7 @@ interface
 /// drag-lint.json beside the running exe. An unreadable or malformed config or manifest is treated as
 /// absent, never raised.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.TableRelations.TTableRelations.LocateRepository (DRagLint.Charts.Q.TableRelations.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas), DRagLint.CLI.ProjectRulesNotRun (DRagLint.CLI.pas), DRagLint.CLI.Repo.ResolveRepoPath (DRagLint.CLI.Repo.pas) (+3 more)</para>
+/// <para>Called from: DRagLint.Charts.Q.FieldJourney.TFieldJourney.Run (DRagLint.Charts.Q.FieldJourney.pas), DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.ProjectRulesNotRun (DRagLint.CLI.LintRun.pas), DRagLint.CLI.Repo.ResolveRepoPath (DRagLint.CLI.Repo.pas) (+4 more)</para>
 /// <para>Calls: DRagLint.FieldRepo.Locate.LocateFieldRepository/3</para>
 /// <para>Returns: LocateFieldRepository(pProjectFile, pExplicit, '')</para>
 /// <para>Overload 1 of 2</para>
@@ -40,7 +40,7 @@ function ProjectOfIndex(const pProject, pDbPath: string): string;
 /// <returns>See the two-argument overload.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.FieldRepo.Locate.LocateFieldRepository/2 (DRagLint.FieldRepo.Locate.pas)</para>
+/// <para>Called from: DRagLint.CLI.OtherVerbs.DoResolveDbsList (DRagLint.CLI.OtherVerbs.pas), DRagLint.FieldRepo.Locate.LocateFieldRepository/2 (DRagLint.FieldRepo.Locate.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Locate.FromManifest, DRagLint.FieldRepo.Locate.FromProjectConfig, System.SysUtils.ExpandFileName</para>
 /// <para>Returns: ExpandFileName(pExplicit); ''; FromProjectConfig(pProjectFile); FromManifest(pProjectFile, pManifestFile)</para>
 /// <para>Overload 2 of 2</para>

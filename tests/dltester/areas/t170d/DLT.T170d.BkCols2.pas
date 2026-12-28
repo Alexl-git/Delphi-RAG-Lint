@@ -133,7 +133,7 @@ begin
     var Exe: string:= TT3.Exe;
     var Eacute: string:= Char($E9);  // dl:ok magic-literal@098d -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
     var Cases: TArray<TColCase>:= [CC(18, 'unused-local', 9, 16), CC(19, 'unused-local', 3, 10), CC(24, 'raise-in-finally', 11, 16), CC(28, 'raise-in-finally', 5, 10),  // dl:ok large-magic-number@d46f -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
-      CC(30, 'with-statement', 9, 25), CC(31, 'with-statement', 3, 19), CC(30, 'used-before-assignment', 14, 0), CC(31, 'used-before-assignment', 8, 0),  // dl:ok large-magic-number@40b6 -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
+      CC(30, 'with-statement', 9, 25), CC(31, 'with-statement', 3, 19), CC(30, 'used-before-assignment', 14, 0), { 2.11: line 31 is the second read of L, counted by line 30 }  // dl:ok large-magic-number@40b6 -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
       CC(32, 'multiple-statements-per-line', 17, 25), CC(33, 'multiple-statements-per-line', 11, 19), CC(34, 'empty-except', 13, 19),  // dl:ok large-magic-number@c0f3 -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
       CC(35, 'empty-except', 7, 13), CC(40, 'deprecated-rtl-function', 38, 54), CC(41, 'deprecated-rtl-function', 32, 48)];  // dl:ok large-magic-number@f3eb -- REVIEWED 2026-12-18 TESTCONVD: expected column / line / count literal copied from the runner check
     for var Enc: string in ['cp1252', 'utf8'] do
@@ -289,7 +289,7 @@ function Ids: TArray<string>;
 begin
   Result:= nil;
   var Cases: TArray<string>:= ['unused-local line 18 at 9-16', 'unused-local line 19 at 3-10', 'raise-in-finally line 24 at 11-16', 'raise-in-finally line 28 at 5-10',
-    'with-statement line 30 at 9-25', 'with-statement line 31 at 3-19', 'used-before-assignment line 30 at 14', 'used-before-assignment line 31 at 8',
+    'with-statement line 30 at 9-25', 'with-statement line 31 at 3-19', 'used-before-assignment line 30 at 14',
     'multiple-statements-per-line line 32 at 17-25', 'multiple-statements-per-line line 33 at 11-19', 'empty-except line 34 at 13-19', 'empty-except line 35 at 7-13',
     'deprecated-rtl-function line 40 at 38-54', 'deprecated-rtl-function line 41 at 32-48'];
   for var Enc: string in ['cp1252', 'utf8'] do

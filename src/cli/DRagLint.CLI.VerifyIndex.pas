@@ -135,11 +135,11 @@ function VerifySampleSql(pSample, pSeed: Integer): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.VerifyIndex.AskDefinition (DRagLint.CLI.VerifyIndex.pas)</para>
-/// <para>Calls: DRagLint.CLI.VerifyIndex.LocationOf, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, TJSONArray, TJSONObject</para>
+/// <para>Calls: DRagLint.CLI.VerifyIndex.LocationOf, System.JSON.TJSONArray.GetEnumerator, System.JSON.TJSONArray.TEnumerator.GetCurrent, System.JSON.TJSONArray.TEnumerator.MoveNext, TJSONArray, TJSONObject</para>
 /// <seealso cref="DRagLint.CLI.VerifyIndex.LocationOf"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.GetCurrent"/>
+/// <seealso cref="System.JSON.TJSONArray.TEnumerator.MoveNext"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLocation>;

@@ -49,9 +49,10 @@ uses
 /// Callers apply it only when the symbol's own Signature is empty.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Completion.TLspCompletion.MakeCompletionItem (DRagLint.LSP.Completion.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: DRagLint.Symbol.Describe.EnumMembersPreview</para>
-/// <para>Returns: ''; 'helper for ' + ASym.Heritage; ASym.Heritage; EnumMembersPreview(ASym, AStore)</para>
+/// <para>Calls: DRagLint.Core.Model.HelpedTypeText, DRagLint.Symbol.Describe.EnumMembersPreview</para>
+/// <para>Returns: ''; 'helper for ' + HelpedTypeText(ASym.Heritage); ASym.Heritage; EnumMembersPreview(ASym, AStore)</para>
 /// <para>Pure</para>
+/// <seealso cref="DRagLint.Core.Model.HelpedTypeText"/>
 /// <seealso cref="DRagLint.Symbol.Describe.EnumMembersPreview"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

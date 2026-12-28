@@ -121,7 +121,7 @@ function IsImportText(pFieldType, pSubType: Integer): Boolean;
 /// <param name="pCharLength">Receives the length in characters (0 for the BLOB).</param>
 /// <param name="pCharset">Receives UTF8.</param>
 /// <param name="pChars">Characters, 1..IMPORT_MAX_TEXT_CHARS; 0 = BLOB SUB_TYPE TEXT.</param>
-procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok primitive-obsession@f66f -- REVIEWED 2026-12-24 SELFLZ26: sets the five system-table numbers of a text column
+procedure SetImportTextType(out pFieldType, pSubType, pLength, pCharLength: Integer; out pCharset: string;  // dl:ok primitive-obsession@c729 -- REVIEWED 2026-12-24 SELFLZ26: sets the five system-table numbers of a text column
   pChars: Integer);
 
 /// <summary>Reports the generators of the repository that do not have the name GEN_&lt;TABLE&gt;_&lt;FIELD&gt; (report only:

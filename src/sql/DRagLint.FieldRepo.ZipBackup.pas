@@ -44,14 +44,14 @@ procedure BackupRepositoryZip(const pRepoPath, pFileName: string);
 /// an older archive gives an older-schema repository (open it with `repo migrate`).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoBackup.RunRepoFormatRestore (DRagLint.CLI.RepoBackup.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository, DRagLint.FieldRepo.ZipBackup.DeleteIfThere, System.SysUtils.Exception.Create/1, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TStringHelper.StartsWith/1</para>
-/// <para>Catches: ERepoBackupFormatError (re-raise); Exception (raises ERepoBackupFormatError)</para>
+/// <para>Calls: DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository, DRagLint.FieldRepo.ZipBackup.DeleteIfThere, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.TEncoding.GetASCII, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Catches: ERepoBackupFormatError (re-raise); Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.CheckExtractedRepository"/>
 /// <seealso cref="DRagLint.FieldRepo.ZipBackup.DeleteIfThere"/>
 /// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <seealso cref="System.SysUtils.Exception.RaiseOuterException"/>
 /// <seealso cref="System.SysUtils.TEncoding.GetASCII"/>
-/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure RestoreRepositoryZip(const pFileName, pRepoPath: string; pReplace: Boolean);
