@@ -32,10 +32,12 @@ type
 implementation
 
 uses
+  System.IOUtils,
   System.SysUtils;
 
 const
   FIXTURES  = 'tests\dltester\areas\v312links\fixtures\';
+  LIBRARY_FOLDER = 'lib'; { fixture folder + lib = the library that folder sees }
   SHOWN_OUT = 7000;   { characters of the tool output in a failure message }
 
   { check id = unit, line and name of a reference, then the line of the declaration it is bound to, ? for a choice that
@@ -77,6 +79,22 @@ const
     'choice-ancestor-argument-array=Choice 117 Add Choice.TBag.Add 50',
     'choice-exact-array=Vectors 21 Equals Vectors.Vector.Equals 14'];
 
+  { the type of a call that has overloads: the number of arguments leaves one result type, or the step stays open }
+  CT_STEPS: TArray<string> = [
+    'step-escaped-name=Loops 34 Run Loops.ILoop.Run 12',
+    'step-plain-name=Loops 35 Tasks Loops.ILoop.Tasks 11',
+    'step-behind-step=Loops 35 Run Loops.ILoop.Run 12',
+    'step-next-line=Loops 37 Tasks Loops.ILoop.Tasks 11',
+    'step-open-two-results=Loops 38 Run - 0',
+    'step-escaped-overload=Loops 34 &For Loops.Par.&For 21'];
+
+  { a helper in the project for an ancestor of a library class; a class reference of the project }
+  CT_HEIRS: TArray<string> = [
+    'heir-helped-type=Heirs 26 PutInt Heirs.TFlowHelper.PutInt 10',
+    'heir-descendant=Heirs 27 PutInt Heirs.TFlowHelper.PutInt 10',
+    'heir-nearer-member=Heirs 28 Lock Flows.TFileFlow.Lock 0',
+    'heir-class-reference=Heirs 29 ClassName System.TObject.ClassName 0'];
+
 function IdsOf(const ARows: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -87,10 +105,16 @@ end;
 procedure TDLTV312linksCallsTest.CheckFolder(AFx: TC4Fx; const AFolder: string; const ARows: TArray<string>);
 begin
   AFx.CopyFixture(FIXTURES + AFolder, AFolder);
-  AFx.Run(['index', AFx.P(AFolder), '--db', AFx.P(AFolder + '.sqlite'), '--deep']);
+  var Lib: string:= 'none';
+  if TDirectory.Exists(AFx.P(AFolder + LIBRARY_FOLDER)) then
+  begin
+    Lib:= AFx.P(AFolder + LIBRARY_FOLDER + '.sqlite');
+    AFx.Run(['index', AFx.P(AFolder + LIBRARY_FOLDER), '--db', Lib, '--deep']);
+  end;
+  AFx.Run(['index', AFx.P(AFolder), '--db', AFx.P(AFolder + '.sqlite'), '--deep', '--library-db', Lib]);
   var Answer: string:= AFx.Run(['sql', '--db', AFx.P(AFolder + '.sqlite'), '--limit', '0', '--query',
     'SELECT ''['' || replace(replace(f.path, ''' + AFx.P(AFolder) + '\'', ''''), ''.pas'', '''') || '' '' || r.start_line || '' '' || r.name_text || '' '' || ' +
-    'COALESCE(s.qualified_name, ''-'') || '' '' || COALESCE(s.start_line, 0) || CASE c.confidence WHEN ''ambiguous'' THEN '' ?'' ELSE '''' END || '']'' AS r ' +
+    'COALESCE(s.qualified_name, r.external_target, ''-'') || '' '' || COALESCE(s.start_line, 0) || CASE c.confidence WHEN ''ambiguous'' THEN '' ?'' ELSE '''' END || '']'' AS r ' +
     'FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN call_edges c ON c.ref_id = r.id LEFT JOIN symbols s ON s.id = COALESCE(c.target_symbol_id, r.symbol_id)']).Out;
   for var Row: string in ARows do
   begin
@@ -106,6 +130,9 @@ begin
   try
     CheckFolder(Fx, 'nested', CT_NESTED);
     CheckFolder(Fx, 'choice', CT_CHOICE);
+    CheckFolder(Fx, 'steps', CT_STEPS);
+    Fx.CopyFixture(FIXTURES + 'heirs' + LIBRARY_FOLDER, 'heirs' + LIBRARY_FOLDER);
+    CheckFolder(Fx, 'heirs', CT_HEIRS);
   finally
     Fx.Free;
   end;
@@ -122,7 +149,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE));
+  TC4Registry.Add('V312linksCallsCheck', IdsOf(CT_NESTED + CT_CHOICE + CT_STEPS + CT_HEIRS));
   TDUnitX.RegisterTestFixture(TDLTV312linksCallsTest);
 
 end.

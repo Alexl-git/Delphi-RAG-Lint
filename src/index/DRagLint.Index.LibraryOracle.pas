@@ -695,6 +695,11 @@ type
     /// <param name="ARows">Out: QName and Kind of each.</param>
     /// <returns>False when the type is not found or one of its ancestors has no row.</returns>
     function AncestorRows(const AQName: string; out ARows: TArray<TLibraryTypeRow>): Boolean;
+    /// <summary>2.12: a library type declares a member of the name AMember itself, whatever its visibility.</summary>
+    /// <param name="AQName">The qualified name of the type.</param>
+    /// <param name="AMember">The name of the member.</param>
+    /// <returns>False also when the type is not found.</returns>
+    function TypeDeclares(const AQName, AMember: string): Boolean;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -2032,6 +2037,16 @@ begin
           else if not IsRootAncestorName(A.Name) then Result:= False;
       Exit;
     end;
+end;
+
+function TLibraryOracle.TypeDeclares(const AQName, AMember: string): Boolean;
+begin
+  Result:= False;
+  for var C: TLibCand in Cached(FTypes, Copy(AQName, AQName.LastIndexOf('.') + 2, MaxInt), TYPE_KINDS, True) do
+    if SameText(C.QName, AQName) and not C.ClassRef then
+      for var Id: Int64 in C.Ids do
+        for var Kid: TSymbol in Kids(C.Store, Id) do
+          if SameText(Kid.Name, AMember) then Exit(True);
 end;
 
 function TLibraryOracle.PickTypeName(const AName: string; ASiteGeneric: Integer;

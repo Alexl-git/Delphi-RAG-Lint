@@ -801,6 +801,8 @@ type
     FSiteInstanceState: Integer;
     // 2.12: the units a library declaration sees while LibraryTypeFact reads it.
     FLibraryUses      : TArray<string>;
+    // 2.12: LibraryLineOf by type name and unit.
+    FLibraryLines     : TDictionary<string, TArray<string>>;
     FSiteShapes     : TArray<TArgShape>;
     // 151 RB-B: per argument of the same site, the declared type key (lower
     // case, no blanks) of a plain identifier whose type is known -- since G79
@@ -1189,9 +1191,10 @@ type
     /// and declines.</param>
     /// <param name="AFile">Receives the file the text is written in.</param>
     /// <param name="AScope">Receives the level the text is written at.</param>
+    /// <param name="AArgs">2.12: the argument list, `(1, 10)`; overloads that do not take that many are left out.</param>
     /// <returns>MemberResultText, and also the result of an overload set of one class whose members all write
     /// the same type; '' otherwise.</returns>
-    function ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64): string;
+    function ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64; const AArgs: string = ''): string;
     /// <summary>1.70 EXT170-B: the declared type text of the selector chain AExpr at ASite.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
     /// <param name="AExpr">The chain: `A.B.C`, `A.F(x).G`, `A.B[i]`.</param>
@@ -3113,6 +3116,19 @@ type
     /// <param name="AScope">The scope that wrote it.</param>
     /// <returns>`tarray&lt;t@12&gt;` for `TArray&lt;T&gt;` in the class with the id 12.</returns>
     function ScopedTypeKey(const AText: string; AScope: Int64): string;
+    /// <summary>2.12: AName is the name the current reference is written with; `&For` and `For` are one name.</summary>
+    /// <param name="AName">The name of a candidate.</param>
+    /// <returns>False for a call inside the receiver, whose arguments are not those of the site.</returns>
+    function IsNameAtSite(const AName: string): Boolean;
+    /// <summary>2.12: the class that class of names, for the class reference ATypeId.</summary>
+    /// <param name="ATypeId">A type of this index.</param>
+    /// <returns>ATypeId itself when it is no class reference; 0 when the class is not in this index.</returns>
+    function ClassBehindReference(ATypeId: Int64): Int64;
+    /// <summary>2.12: a library class and its library ancestors, nearest first.</summary>
+    /// <param name="ATypeText">The name of the class.</param>
+    /// <param name="AFile">The unit that names it.</param>
+    /// <returns>Qualified names; nil when the project has no helper for one of the ancestors.</returns>
+    function LibraryLineOf(const ATypeText: string; AFile: Int64): TArray<string>;
     /// <summary>2.12: TypeFact for a type that only a library index holds.</summary>
     /// <param name="AText">The type as it is written.</param>
     /// <param name="AFile">The unit that wrote it; -1 for a text of the library, read with FLibraryUses.</param>
@@ -6787,6 +6803,7 @@ begin
   Scanned:= 0;
 
   { 1. step over the callee identifier itself. }
+  if Cur[Ci] = '&' then Inc(Ci); { 2.12: `Parallel.&For(1, 10)` }
   while (Ci <= Length(Cur)) and IsIdentPart(Cur[Ci]) do Inc(Ci);
   var TypeArgs: string;
   Ci:= SkipTypeArgs(Cur, Ci, TypeArgs); { 2.12: `Sort<Integer>(A, C)` has two arguments }
@@ -7078,6 +7095,7 @@ begin
   FSiteUsesFile:= -1; { 1.69 PERF-INDEX3: no file cached yet }
   FDprUses   := [];
   FDprLoaded := False;
+  FLibraryLines:= TDictionary<string, TArray<string>>.Create;
   FLibTypeHelpers:= TDictionary<string, TArray<THelperEdge>>.Create;
   FTypeHelpers   := TDictionary<Int64, TArray<THelperEdge>>.Create;
   FHelpedChain   := TDictionary<Int64, Boolean>.Create;
@@ -7223,6 +7241,7 @@ destructor TCallResolver.Destroy;
 begin
   FAnonByFile.Free;
   FKeptRefs.Free;
+  FLibraryLines.Free;
   FLibTypeHelpers.Free;
   FTypeHelpers.Free;
   FHelpedChain.Free;
@@ -8940,6 +8959,11 @@ begin
   Result:= (TypeId > 0) and ((Kind = skEnum) or ((Kind = skRecord) and (FindChildOfKind(TypeId, 'Implicit', METHOD_KINDS).Id <= 0)));
 end;
 
+function TCallResolver.IsNameAtSite(const AName: string): Boolean;
+begin
+  Result:= SameText(AName.TrimLeft(['&']), FSiteRef.NameText.TrimLeft(['&']));
+end;
+
 procedure TCallResolver.NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
 var
   Shapes  : TArray<TArgShape>;
@@ -8955,7 +8979,7 @@ begin
     not have chosen, so an Integer-vs-Double tie on a literal 5 stays a tie. }
   if AFit.Count < 2 then Exit;
   { 2.12: the arguments are those of the call at the site, not of another call in its receiver }
-  if not SameText(AFit[0].Name, FSiteRef.NameText) then Exit;
+  if not IsNameAtSite(AFit[0].Name) then Exit;
   if not SiteArgShapes(AArgCount, Shapes) then Exit;
   if NarrowByTypeFacts(AFit, AArgCount) then Exit; { 2.12 }
   Keep:= TList<TSymbol>.Create;
@@ -9824,7 +9848,7 @@ end;
 function TCallResolver.SiteTypeArgCount(const AName: string): Integer;
 begin
   Result:= -1;
-  if (FSiteLines = nil) or (FSiteRef.StartLine < 1) or (FSiteRef.StartLine > FSiteLines.Count) or not SameText(AName, FSiteRef.NameText)
+  if (FSiteLines = nil) or (FSiteRef.StartLine < 1) or (FSiteRef.StartLine > FSiteLines.Count) or not IsNameAtSite(AName)
      or not SameText(Copy(FSiteLines[FSiteRef.StartLine - 1], FSiteRef.StartCol, Length(AName)), AName) then Exit;
   Result:= Length(SiteTypeArgs);
 end;
@@ -15471,7 +15495,7 @@ var
   { The type the LAST segment ASeg yields as a member of AOwner. Item 4: AStepText
     is the member's declared type text / the method's return type text; AFound
     False when the owner's chain has no such member (an inherited library one). }
-  function ChainStep(AOwner: Int64; const ASeg: string; out AStepText: string): Int64;
+  function ChainStep(AOwner: Int64; const ASegment: string; out AStepText: string): Int64;
   var
     P   : Integer;
     Conf: string ;
@@ -15479,6 +15503,7 @@ var
     Result   := 0;
     AStepText:= '';
     Found    := False;
+    var ASeg: string:= ASegment.TrimLeft(['&']); { 2.12: `Parallel.&For(1, 10)` }
     P:= 1;
     while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
     if (P = 1) or not IsIdentStart(ASeg[1]) then Exit;
@@ -15517,7 +15542,7 @@ var
     if (Target > 0) and (Conf <> 'certain') then
     begin
       var SharedFile, SharedScope: Int64;
-      var Shared: string:= ChainMemberText(AOwner, Name, True, SharedFile, SharedScope);
+      var Shared: string:= ChainMemberText(AOwner, Name, True, SharedFile, SharedScope, Args);
       if Shared = '' then Exit;
       AStepText:= NormalizeTypeLeaf(Shared);
       Exit(DerefPointerAlias(ResolveTypeNameInScope(Shared, SharedFile, SharedScope)));
@@ -19271,7 +19296,22 @@ begin
   if AText.Pending <> '' then Result:= 0;
 end;
 
-function TCallResolver.ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64): string;
+{ 2.12: the overloads of AMatches that take as many arguments as the list AArgs (`(1, 10)`) has; all of them when it cannot be read. }
+procedure KeepArity(AMatches: TList<TSymbol>; const AArgs: string);
+var
+  Args  : TArray<string>;
+  Lo, Hi: Integer;
+begin
+  if not LexCallArguments([AArgs], 1, 1, Args) then Exit;
+  var Fit: TArray<TSymbol>:= [];
+  for var M: TSymbol in AMatches do
+    if not SignatureArityRange(M.Signature, Lo, Hi) or InRange(Length(Args), Lo, Hi) then Fit:= Fit + [M];
+  if Fit = nil then Exit;
+  AMatches.Clear;
+  AMatches.AddRange(Fit);
+end;
+
+function TCallResolver.ChainMemberText(AOwnerId: Int64; const AName: string; AIsCall: Boolean; out AFile, AScope: Int64; const AArgs: string = ''): string;
 var
   Matches: TList<TSymbol>;
 begin
@@ -19287,6 +19327,7 @@ begin
       if not AIsCall then Result:= MemberResultText(AOwnerId, AName, AFile, AScope);
       Exit;
     end;
+    if (AArgs <> '') and (Matches.Count > 1) then KeepArity(Matches, AArgs);
     var Text: string:= SignatureReturnType(Matches[0].Signature);
     for var M: TSymbol in Matches do
       if (Matches.Count > 1) and ((M.GenericParams <> '') or (M.ParentId <> Matches[0].ParentId)
@@ -21631,6 +21672,12 @@ begin
   Result:= FOracle.Stats;
 end;
 
+function TCallResolver.ClassBehindReference(ATypeId: Int64): Int64;
+begin
+  var S: TSymbol:= SymbolById(ATypeId);
+  Result:= if S.Kind = skClassRef then ResolveTypeNameInScope(S.Heritage, S.FileId, S.Id) else ATypeId;
+end;
+
 function TCallResolver.ImplicitRootOf(ATypeId: Int64): Int64;
 var
   Roots: TList<TSymbol>;
@@ -21973,7 +22020,7 @@ begin
     if First = '' then Exit; { 1.63 F5: `[]` first -- the element of a PROJECT type is the project's to answer }
     var Anc: string:= FirstUnresolvedAncestorName(ProjId);
     { A class whose chain is complete ends at the root no ancestor row records. }
-    if (Anc = '') and (SymbolById(ProjId).Kind = skClass) then Anc:= IMPLICIT_ROOT_CLASS;
+    if (Anc = '') and (SymbolById(ClassBehindReference(ProjId)).Kind = skClass) then Anc:= IMPLICIT_ROOT_CLASS;
     { Wave-146 b7 leftover: a GENERIC alias (`TAccountList = TList<TAccountInfo>`) records no
       ancestor row; the type text it declares is the library type it names, unless the
       generic's name is a project type (then this index, not the library, owns the answer). }
@@ -22778,6 +22825,39 @@ begin
   AConfidence:= '';
   var Active: Int64:= ActiveTypeHelper(ACallRef, ATypeText);
   if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+  if Result > 0 then Exit;
+  { 2.12: a helper of an ancestor, unless the type or an ancestor before it declares the name itself }
+  for var Level: string in LibraryLineOf(ATypeText, ACallRef.FileId) do
+  begin
+    Active:= ActiveTypeHelper(ACallRef, Level.Substring(Level.LastIndexOf('.') + 1));
+    if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+    if (Result > 0) or FOracle.TypeDeclares(Level, ACallRef.NameText) then Exit;
+  end;
+end;
+
+function TCallResolver.LibraryLineOf(const ATypeText: string; AFile: Int64): TArray<string>;
+var
+  Row : TLibraryTypeRow;
+  Line: TArray<TLibraryTypeRow>;
+begin
+  if (Length(FExtraStores) = 0) or not IsValidIdent(ATypeText) then Exit(nil);
+  var Key: string:= LowerCase(ATypeText) + '|' + IntToStr(AFile);
+  if FLibraryLines.TryGetValue(Key, Result) then Exit;
+  Result:= nil;
+  if FOracle.FindTypeRow(ATypeText, 0, FileUsesUnits(AFile), FileOwnUses(AFile), Row) and (Row.Kind = skClass) then
+  begin
+    FOracle.AncestorRows(Row.QName, Line);
+    var Helped: Boolean:= False;
+    Result:= [Row.QName];
+    for var A: TLibraryTypeRow in Line do
+      if A.Kind = skClass then
+      begin
+        Result:= Result + [A.QName];
+        Helped:= Helped or (NamedHelperEdges(A.QName) <> nil);
+      end;
+    if not Helped then Result:= nil;
+  end;
+  FLibraryLines.Add(Key, Result);
 end;
 
 function TCallResolver.LibraryTypeHelpedBy(AHelperId: Int64): TRcvTypeText;
