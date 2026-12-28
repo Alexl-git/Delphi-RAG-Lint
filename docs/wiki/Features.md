@@ -427,6 +427,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [font-replace](font-replace) | `font-replace` |  |
+| [form-colours](form-colours) | `form-colours` | experimental |
 | [form-realign](form-realign) | drag-lint > Form Check > Realign preview; `form-realign` | experimental |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
 | [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |

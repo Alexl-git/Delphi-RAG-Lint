@@ -1636,6 +1636,8 @@ uses
   DLT.Area.V311uirulesb in 'areas\v311uirulesb\DLT.Area.V311uirulesb.pas',
   DLT.V300formv13.Ideas in 'areas\v300formv13\DLT.V300formv13.Ideas.pas',
   DLT.Area.V300formv13 in 'areas\v300formv13\DLT.Area.V300formv13.pas',
+  DLT.V311style.Repair in 'areas\v311style\DLT.V311style.Repair.pas',
+  DLT.Area.V311style in 'areas\v311style\DLT.Area.V311style.pas',
   DLT.V300style.Colours in 'areas\v300style\DLT.V300style.Colours.pas',
   DLT.Area.V300style in 'areas\v300style\DLT.Area.V300style.pas',
   DLT.V300formv9.Simulate in 'areas\v300formv9\DLT.V300formv9.Simulate.pas',

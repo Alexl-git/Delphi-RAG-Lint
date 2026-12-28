@@ -15,6 +15,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Five new rules about what a class promises, lint-all only. On: `event-never-fired` (no code calls the event) and `assign-misses-property` (`Assign`, `AssignTo`, `CopyFrom` or `Clone` leaves out a published property). Off: `property-replaces-owned-object`, `arguments-in-swapped-order` and `dataset-field-unknown`. See docs/wiki/class-contract-rules.md.
 - Nineteen new rules from the UI guidelines for Windows, lint-all only. On: `dfm-dialog-no-escape`, `dfm-dialog-no-default`, `dfm-icon-button-no-hint`, `dfm-access-key-missing`, `msg-ok-cancel-question` (a question with OK and Cancel), `msg-destructive-default` (Enter confirms a deletion). Off: `dfm-default-twice`, `dfm-destructive-default`, `dfm-button-order`, `dfm-button-heights`, `dfm-input-no-label`, `dfm-tabstop-off`, `dfm-shortcut-ctrl-alt`, `dfm-submenu-ellipsis`, `dfm-radio-none-selected`, `dfm-target-too-small`, `dfm-font-too-small`, `msg-question-buttons`, `devexpress-with-vcl-style`. The measured share of right findings of each rule stands in `drag-lint explain <id>`.
 
+### Colours
+- New command `form-colours`: a fixed white, black or light grey that stands for the window, the text or the face of a control becomes `clWindow`, `clWindowText` or `clBtnFace`, in form files and with `--code` in units. It shows a preview; `--apply` writes with a backup, `--undo` takes it back. A colour that means something, one that code reads and one whose surroundings are not known stay, each with its reason (`--all`). A program with a VCL style and controls with a DevExpress skin are named, not changed.
+- The colour rules know which colours a control really shows, measured with and without a VCL style: a combo box, a check box, a button and a themed grid no longer give findings for colours nobody sees, and a combo box under a style is found when its text takes the colour of the style.
+
 ## v2.10.0 -- 2026-12-28
 
 ### Read this first
