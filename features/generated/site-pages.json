@@ -428,7 +428,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "52669ab3683131ccf243efa945042a3e947e88c38da3fb9ef2611f4ae65b57c2",
+    "hash": "42becb77906288a804a90744827d2367333e9672d0ae85b2dc4f65a387888dbb",
     "version": "2.9.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -584,7 +584,7 @@
     "version": "2.5.0"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "618cf03662f8e125590d3a4690a0c75c977160e922a8ae5284c94ad980c1b8b7",
+    "hash": "5c383d3f5e1a6f343b6858f2964f0d59cdcc6c1f0fccae549916809d02699c32",
     "version": "2.9.0"
   },
   "features/fix-all-reliability.md": {
@@ -592,7 +592,7 @@
     "version": "2.8.0"
   },
   "features/fix-it.md": {
-    "hash": "239614b60103efd87292d8b58341f416620aff976ae683f297534f03a1beadc4",
+    "hash": "5b55d7d006b66334c8ee610a03656cc0806e0cb6f67ac4bd013b5a5714de7bb7",
     "version": "2.9.0"
   },
   "features/flow-out-arg-rules.md": {
@@ -848,7 +848,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "d196e524ace17a4dcd4f1ccdcfc44e0e00c8cf2c5b0d81ca2ae76f66f88af1dd",
+    "hash": "da95bab69fe92f136daeef1468cb1a45296f5e7bfba0e4d46337a54d58b06bbc",
     "version": "2.9.0"
   },
   "features/lint-tree.md": {
@@ -1288,7 +1288,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "7af26478dfeac93bce9b61381c187527557e3b300a384dd7d61c12409d78fb54",
+    "hash": "dee98888b822ffea835ee8dd00968e187f541864f1d0d1bb9a592927ad949c5d",
     "version": "2.9.0"
   },
   "features/safe-delete.md": {
@@ -1420,7 +1420,7 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "cb4e469e948d080af4f651ced666aadc900262031f4d4f1bdb27896a3e3de1b9",
+    "hash": "9011800cda1c63bef229644e70b59a4eeb82dd95e8fa0bc0a5a4ff49c28d49aa",
     "version": "2.9.0"
   },
   "features/team-export.md": {
@@ -1936,11 +1936,7 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "d2d3d8ce3ff999dbb185cc2d088c4ff876ccabf5e42ea534911905329c329f1e",
-    "version": "2.9.0"
-  },
-  "features/v300-visual-colours.md": {
-    "hash": "39075e726de6f7394ba3cdba150f20ca1fd7eb85acd0e59e046e14e8797cc91e",
+    "hash": "157ee2a0aced5dc481006b260e9add6f49315e80bc6ad37b81b8acccebc18973",
     "version": "2.9.0"
   },
   "features/v300-visual-cut.md": {
@@ -1957,6 +1953,10 @@
   },
   "features/v300-visual-overlap.md": {
     "hash": "5f2e36c05fd1857437f5e79f4c2d4121da15eadbc4ed4b33b276ef342fa7c7ca",
+    "version": "2.9.0"
+  },
+  "features/v311-ui-guideline-rules.md": {
+    "hash": "1f040e12ab4ac2ad9857713c7a1bf187987839d4d3899b1bb38b086a89842ec3",
     "version": "2.9.0"
   },
   "features/verify-before-write.md": {

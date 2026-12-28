@@ -180,24 +180,30 @@ begin
     Exit;
   var Best: TVisualObject:= nil;
   var Rank:= 0;
+  { a button ends the dialog, but its text does not say Cancel, Close, No or OK: it is not named as the one for Esc }
+  var Ends:= False;
   for var Obj in pForm.Objects do
   begin
     if (IsCancelButton(Obj) and Works(pForm, Obj)) or (Obj.Text('ShortCut') = ESC_KEY) then
       Exit;
+    { there is one, but it does not work }
+    if IsCancelButton(Obj) then
+    begin
+      Rank:= MaxInt;
+      Best:= Obj;
+    end;
     var Caption: string;
     if not IsDialogButton(Obj) or not CaptionOf(pForm, Obj, Caption) then
       Continue;
     var Mine:= 0;
-    if MeaningByText(Obj, Caption) = bmOk then
-      Mine:= 1
-    else
-      case MeaningOf(Obj, Caption) of
-        bmCancel: Mine:= 4;
-        bmClose: Mine:= 3;
-        bmNo: Mine:= 2;
-      end;
-    if IsCancelButton(Obj) then
-      Mine:= 5;
+    var Says:= if Caption.Trim = '' then MeaningOf(Obj, Caption) else MeaningByText(Obj, Caption);
+    case Says of
+      bmCancel: Mine:= 4;
+      bmClose: Mine:= 3;
+      bmNo: Mine:= 2;
+      bmOk: Mine:= 1;
+    end;
+    Ends:= Ends or (MeaningOf(Obj, Caption) in [bmCancel, bmClose, bmNo, bmOk]);
     if Mine > Rank then
     begin
       Rank:= Mine;
@@ -207,18 +213,23 @@ begin
   if HasForeignButtons(pForm) or FCode.Mentions(pForm, EscExpression) or MakesButtons(pForm) then
     Exit;
   { a window for work that is opened with ShowModal and has no button that ends it is no dialog }
-  if (Best = nil) and not SameText(pForm.Root.Text('BorderStyle'), 'bsDialog') then
+  if (Best = nil) and not Ends and not SameText(pForm.Root.Text('BorderStyle'), 'bsDialog') then
     Exit;
   if Best = nil then
     FReport(RULE_NO_ESCAPE, pForm, pForm.Root.Line, Format('Esc does not close the dialog %s: no button has Cancel = True and no code looks at the key.', [pForm.Root.ObjName]))
   else if IsCancelButton(Best) then
     FReport(RULE_NO_ESCAPE, pForm, LineInForm(pForm, Best), Format('Esc does not close the dialog %s: %s has Cancel = True, but a hidden or disabled button does not hear the key.',
       [pForm.Root.ObjName, ButtonName(pForm, Best)]))
+  else if Rank = 1 then
+    FReport(RULE_NO_ESCAPE, pForm, LineInForm(pForm, Best), Format('Esc does not close the dialog %s: it has no Cancel button, and %s has no Cancel = True.', [pForm.Root.ObjName, ButtonName(pForm, Best)]))
   else
     FReport(RULE_NO_ESCAPE, pForm, LineInForm(pForm, Best), Format('Esc does not close the dialog %s: set Cancel = True on %s.', [pForm.Root.ObjName, ButtonName(pForm, Best)]));
 end;
 
 procedure TDialogRules.CheckNoDefault(const pForm: TVisualForm);
+const
+  { Enter is a new line there }
+  MANY_LINES = 'memo|rich|synedit|editor';
 begin
   if not FCode.IsModal(pForm) or not FCode.ChainKnown(pForm) or FCode.HasHeirs(pForm) or FCode.OnlyInherits(pForm, [vrButton]) then
     Exit;
@@ -228,10 +239,10 @@ begin
   begin
     if IsDefaultButton(Obj) then
       Exit;
-    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) then
+    if (Obj.Shown = vsShown) and (Obj.Facts.Role in [vrEdit, vrCheck]) and not TRegEx.IsMatch(Obj.ClsName, MANY_LINES, [roIgnoreCase]) then
       Inc(Fields);
     var Caption: string;
-    if (Best = nil) and IsDialogButton(Obj) and CaptionOf(pForm, Obj, Caption) and (MeaningOf(Obj, Caption) = bmOk) and not IsDestructive(PlainCaption(Caption)) then
+    if (Best = nil) and IsDialogButton(Obj) and CaptionOf(pForm, Obj, Caption) and (MeaningByText(Obj, Caption) = bmOk) and not IsDestructive(PlainCaption(Caption)) then
       Best:= Obj;
   end;
   { a button with the focus hears Enter: in a dialog with buttons only one of them has it }

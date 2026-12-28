@@ -191,10 +191,18 @@ begin
   Result:= False;
 end;
 
-{ The only input of a group, a page or a panel with a text is named by it. }
-function NamedByParent(const pObj: TVisualObject): Boolean;
+{ The only input of a group, a page or a panel with a text is named by it, the only one of a form by its title. }
+function NamedByParent(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
 begin
   Result:= False;
+  if (pObj.Parent = pForm.Root) and (pForm.Root.Text('Caption') <> '') then
+  begin
+    var All:= 0;
+    for var Other in pForm.Objects do
+      if IsInput(Other) and (Other.Shown = vsShown) then
+        Inc(All);
+    Exit(All = 1);
+  end;
   if (pObj.Parent = nil) or not HasRole(pObj.Parent, [vrGroup, vrPage, vrPanel]) or (pObj.Parent.Text('Caption').Trim = '') then
     Exit;
   var Inputs:= 0;
@@ -220,7 +228,7 @@ begin
     if ((Obj.Align <> 'alNone') and (Obj.Align <> '')) or (Obj.Bounds.Rect.Right <= 0) or (Obj.Bounds.Rect.Bottom <= 0) then
       Continue;
     if SameText(Obj.Text('Enabled'), 'False') or SameText(Obj.Text('ReadOnly'), 'True') or SameText(Obj.Text('Properties.ReadOnly'), 'True') or
-      TRegEx.IsMatch(Obj.ClsName, 'memo|rich|synedit|editor|labeled|drivecombo|filtercombo|fontcombo|fontname|colorbox|colorcombo', [roIgnoreCase]) or MatchText(Obj.ObjName, Targets) or NamedByParent(Obj) then
+      TRegEx.IsMatch(Obj.ClsName, 'memo|rich|synedit|editor|labeled|searchbox|drivecombo|filtercombo|fontcombo|fontname|colorbox|colorcombo', [roIgnoreCase]) or MatchText(Obj.ObjName, Targets) or NamedByParent(pForm, Obj) then
       Continue;
     var Named:= False;
     for var Name in NAMES_ITSELF do
@@ -289,8 +297,8 @@ begin
       Names:= Names + [Format('%s ("%s", %s is free)', [Obj.Key, Caption, Letter])];
   end;
   if Names <> nil then
-    FReport(RULE_ACCESS_KEY_MISSING, pForm, LineInForm(pForm, Missing[0]), Format('%d controls of %s can be reached with Alt and a letter, %d cannot: %s.',
-      [With_, pForm.Root.ObjName, Length(Missing), string.Join(', ', Names)]));
+    FReport(RULE_ACCESS_KEY_MISSING, pForm, LineInForm(pForm, Missing[0]), Format('%d controls of %s can be reached with Alt and a letter, %d cannot%s: %s.',
+      [With_, pForm.Root.ObjName, Length(Missing), if Length(Names) < Length(Missing) then ', for example' else '', string.Join(', ', Names)]));
 end;
 
 end.

@@ -2140,6 +2140,7 @@ Described in:
 * [Letters, colours and fonts of a form (four rules)](../../docs/wiki/visual-ideas.md)
 * [Controls that reach outside their parent (rule)](../../docs/wiki/visual-outside.md)
 * [Controls that overlap (three rules)](../../docs/wiki/visual-overlap.md)
+* [Rules from the UI guidelines for Windows (nineteen rules)](../../docs/wiki/ui-guideline-rules.md)
 
 ### lint-project
 

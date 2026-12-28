@@ -14,6 +14,16 @@ type
   TPanel = class(TCustomPanel)
   end;
 
+  TCustomRadioGroup = class(TWinControl)
+  private
+    FItemIndex: Integer;
+  published
+    property ItemIndex: Integer read FItemIndex write FItemIndex default -1;
+  end;
+
+  TRadioGroup = class(TCustomRadioGroup)
+  end;
+
   TTimer = class(TComponent)
   private
     FEnabled: Boolean;

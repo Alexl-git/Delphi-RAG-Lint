@@ -1,6 +1,6 @@
 # Run Lint All (Full Report)
 
-Runs the full rule catalog (818 rules, 475 on by default across 23 categories,
+Runs the full rule catalog (830 rules, 479 on by default across 23 categories,
 166 auto-fixable) against a project's indexed code and reports every surviving
 finding. Reach for it as the overall project health check.
 
