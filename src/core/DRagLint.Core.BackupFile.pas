@@ -32,7 +32,8 @@ function KeepBackupOf(const APath: string): string;
 implementation
 
 uses
-  System.IOUtils;
+  System.IOUtils,
+  DRagLint.Core.Encoding;
 
 const
   BACKUP_EXTENSION = '.bak';
@@ -73,7 +74,7 @@ end;
 function KeepBackup(const APath: string; const AOldBytes: TBytes): string;
 begin
   var Number: Integer:= NewestNumber(APath);
-  var Kept: Boolean:= (Number > 0) and SameBytes(TFile.ReadAllBytes(BackupName(APath, Number)), AOldBytes);
+  var Kept: Boolean:= (Number > 0) and SameBytes(TSourceFile.ReadAllBytes(BackupName(APath, Number)), AOldBytes);
   if not Kept then Inc(Number);
   Result:= BackupName(APath, Number);
   if not Kept then TFile.WriteAllBytes(Result, AOldBytes);
@@ -83,7 +84,7 @@ end;
 
 function KeepBackupOf(const APath: string): string;
 begin
-  Result:= KeepBackup(APath, TFile.ReadAllBytes(APath));
+  Result:= KeepBackup(APath, TSourceFile.ReadAllBytes(APath));
 end;
 
 end.
