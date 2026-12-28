@@ -149,7 +149,7 @@ begin
       if not IsQueue(LRoutine, LCall) then Continue;
       var LWay: string:= QueuedWay(LRoutine, LNode);
       if (LWay = '') or LShown.Contains(sLineBreak + LWay + sLineBreak) then Continue;
-      LShown:= LShown + LWay + sLineBreak;
+      LShown:= LShown + LWay + sLineBreak;  // dl:ok concat-in-loop -- one short line for each reported way of a routine, a few
       var LFinding: TLintFinding:= Default(TLintFinding);
       LFinding.RuleId:= RULE_QUEUED_WINDOW;
       LFinding.Severity:= FScope.Paths.Ctx.Cfg.ApplySeverity(RULE_QUEUED_WINDOW, V210_WARNING);

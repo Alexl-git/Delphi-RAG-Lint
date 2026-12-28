@@ -7357,7 +7357,7 @@ begin
       every row they could return would be about a same-named routine. }
     if not LocalScoped then
       for var CallStore: ISymbolStore in Search do
-        ResolvedRows:= ResolvedRows + HoverResolvedCallers(CallStore, BareName, Comp.Sel);  // dl:ok concat-in-loop@79c9 -- arrays of rows, one joined block per open index (two or three), no string
+        ResolvedRows:= ResolvedRows + HoverResolvedCallers(CallStore, BareName, Comp.Sel);
     LapHoverTiming(HT, 'bundle-resolved-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
     for var CallStore: ISymbolStore in Search do
@@ -7370,7 +7370,7 @@ begin
           if R.EnclosingSymbolId = Comp.Sel.ParentId then NameRows:= NameRows + [R];
       end
       else
-        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);  // dl:ok concat-in-loop@8159 -- arrays of rows, one joined block per open index (two or three), no string
+        NameRows:= NameRows + NameCallersForName(CallStore, BareName, 1);
     LapHoverTiming(HT, 'bundle-name-callers');
     if not HoverStillWanted(AId, RunSerial) then Exit;
     if Length(ResolvedRows) > BUNDLE_MAX_CALLERS then Res.AddPair('resolvedCallersTotal', TJSONNumber.Create(Length(ResolvedRows)));
