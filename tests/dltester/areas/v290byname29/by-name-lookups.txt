@@ -53,7 +53,6 @@ Lint.RefTypeRules | TRefTypeScan.ClassNeverConstructed | 1 | harmless -- IsOutOf
 Lint.SchemaRules | TSchemaScan.TableExists | 1 | harmless -- limited to one form file
 Lint.SchemaRules | TSchemaScan.FormFields | 1 | harmless -- limited to one form file
 Lint.TaintRules | TTaintWalker.SymbolsNamed | 1 | harmless -- a cache; the callers ask InReach, or take the descendants of one class
-Lint.ThreadGuard | TThreadGuard.Watched | 1 | harmless -- takes only the class of the file itself
 Lint.UsesAudit | TUsesAuditor.UnitsDefining | 1 | harmless -- lists the units that declare the name; the audit compares them with the uses clause
 Lint.UsesCertainty | LookUp | 1 | harmless -- lists the units that declare the name; the check compares them with the uses clause
 V151.CMP | TCmpRun.OwnsRefCount | 1 | limit -- descent is known by class names only; a stranger with the name of an ancestor and an _AddRef silences interface-holder-of-non-refcounted
