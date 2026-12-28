@@ -62,7 +62,7 @@ begin
   var Filter: HWND:= WorkFilter(pEd);
   var List: HWND:= WorkGrid(pEd);
   if not Check('worklist.controls', List <> 0) then Exit;
-  var States: string:= string.Join(',', TGuiWin.ListTexts(Filter));
+  var States: string:= string.Join(',', TGuiWin.ListTexts(if Planted('otherbox') then List else Filter));
   Check('worklist.filter.statuses', States = 'unmapped,global-dangling,cast-refused,not-rewritten,same-name,mapped,(other)', States);
   Check('worklist.grid.unmapped', (JoinedColumn(List, COL_MEMBER) = 'Layout,WordWrap') and (JoinedColumn(List, COL_STATE) = 'unmapped,unmapped'),
     JoinedColumn(List, COL_MEMBER) + ' ' + JoinedColumn(List, COL_STATE));

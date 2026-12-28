@@ -98,7 +98,7 @@ end;
 
 procedure TV311GuiUnitHarvestTest.HeldClipboard(pEd: TGuiEditor; pButton: HWND);
 begin
-  if not Check('busy.clipboard.held', OpenClipboard(0)) then Exit;
+  if not Check('busy.clipboard.held', not Planted('notheld') and OpenClipboard(0)) then Exit;
   var Line: string;
   try
     if Planted('free') then CloseClipboard;

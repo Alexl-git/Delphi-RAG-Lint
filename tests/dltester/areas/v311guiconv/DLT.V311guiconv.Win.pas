@@ -41,7 +41,7 @@ type
     class var Fixture: string;
     /// <summary>Whether a fault is planted, so that checks are seen red.</summary>
     /// <param name="pName">Name of the fault.</param>
-    /// <returns>True when DLTESTER_PLANT_GUI holds the name, or fixture:name of the fixture that runs. Known to every fixture: nomain, nomenu, deaf (clicks and keys are lost), blind (contents cannot be read).</returns>
+    /// <returns>True when DLTESTER_PLANT_GUI holds the name, or fixture:name of the fixture that runs. Known to every fixture: nomain, nomenu, deaf (clicks and keys are lost), blind (contents cannot be read), noindex (no project index), hide_TEdit and the like (no control of the class is there).</returns>
     class function Planted(const pName: string): Boolean; static;
     /// <summary>Whether any fault is planted.</summary>
     /// <returns>True when DLTESTER_PLANT_GUI holds a fault for every fixture or for the one that runs.</returns>
@@ -420,6 +420,7 @@ end;
 class function TGuiWin.Find(pParent: HWND; const pCls, pText: string): TWnds;
 begin
   Result:= nil;
+  if Planted('hide_' + pCls) then Exit;
   for var H: HWND in Kids(pParent) do
     if SameText(Cls(H), pCls) and ((pText = ANY_TEXT) or (Txt(H) = pText)) then Result:= Result + [H];
 end;

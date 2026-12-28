@@ -23,6 +23,9 @@ const
   ABSENT_SEC = 3;
 
 type
+  /// <summary>The time of a run with a planted fault is up.</summary>
+  EGuiPlantedEnd = class(Exception);
+
   /// <summary>One launched ConvRulesEditor.exe.</summary>
   TGuiEditor = class
   strict private
@@ -37,6 +40,8 @@ type
   public
     /// <summary>True: the editor uses the atom table of the tester, for a test that looks into the table.</summary>
     class var SharesAtoms: Boolean;
+    /// <summary>When a run with a planted fault gives up at its next wait; 0 = never. What it checked before stays, the rest counts as not reached.</summary>
+    class var PlantedUntil: UInt64;
     /// <summary>Starts the editor and waits for its main window.</summary>
     /// <param name="pArgs">Its command line.</param>
     /// <exception cref="EOSError">It could not be started.</exception>
@@ -252,6 +257,7 @@ uses
 
 const
   PLANT_SEC = 150;
+  PLANTED_RUN_MS = 600_000;
   POLL_MS = 100;
   SKIPPED = 'SKIP: ';
   MS_PER_SEC = 1_000;
@@ -351,6 +357,11 @@ begin
   repeat
     Result:= pCond();
     if Result or (GetTickCount64 >= Stop) then Exit;
+    if (PlantedUntil > 0) and (GetTickCount64 > PlantedUntil) then
+    begin
+      PlantedUntil:= 0; // the editor is still closed the ordinary way
+      raise EGuiPlantedEnd.Create('the time of a run with a planted fault is up');
+    end;
     Sleep(POLL_MS);
   until False;
 end;
@@ -414,6 +425,7 @@ end;
 
 function TGuiEditor.Idle(pSec: Double; pQuietMs: Integer): Boolean;
 begin
+  if FMain = 0 then Exit(False);
   var Since: UInt64:= 0;
   Result:= Wait(pSec,
     function: Boolean
@@ -736,6 +748,7 @@ begin
     FSkip:= 'SKIP: it writes to the clipboard, and here that is the clipboard of the user; run it with --own-station';
     Exit;
   end;
+  TGuiEditor.PlantedUntil:= if TGuiWin.AnyPlanted and not (NeedsModal and not TDLGuiStop.Interactive) then GetTickCount64 + PLANTED_RUN_MS else 0;
   if NeedsModal and not TDLGuiStop.Interactive then
   begin
     TakeOver;

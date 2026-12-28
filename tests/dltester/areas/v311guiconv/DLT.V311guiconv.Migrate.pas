@@ -136,7 +136,7 @@ var
 begin
   { another book is open: the rule must go into the one that converted the row }
   pEd.Menu('File|Open...');
-  Why:= pEd.OpenFrom(Put('Other.rules', '#convert Vcl.StdCtrls.TButton -> Vcl.StdCtrls.TBitBtn, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10));
+  Why:= pEd.OpenFrom(Put(if Planted('otherbook') then 'Another.rules' else 'Other.rules', '#convert Vcl.StdCtrls.TButton -> Vcl.StdCtrls.TBitBtn, Vcl.StdCtrls'#13#10'#link Caption <- Caption'#13#10));
   var Line: string:= pEd.WaitStatus('^Loaded Other\.rules', STEP_SEC);
   Check('migrate.d6.other.open', (Why = '') and Line.StartsWith('Loaded Other.rules'), Why + ' ' + Line);
   pEd.Idle;

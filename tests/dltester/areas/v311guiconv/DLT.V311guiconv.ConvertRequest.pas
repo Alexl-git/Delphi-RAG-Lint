@@ -131,7 +131,7 @@ begin
       Ed.Menu('File|New');
       TGuiWin.ChooseCombo(TGuiWin.First(TGuiWin.Find(Ed.Main, 'TComboBox')), 1);
     end;
-    Ed.Menu('File|Exit');
+    if not Planted('stay') then Ed.Menu('File|Exit');
     Check('req.exit', Ed.Ended(ABSENT_SEC * 10), Ed.Forms);
   finally
     Ed.Free;

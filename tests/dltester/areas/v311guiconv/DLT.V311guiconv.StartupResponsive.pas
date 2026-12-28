@@ -138,7 +138,7 @@ begin
   var Req: string:= P('req.json');
   TFile.WriteAllText(Req, Request(Dir, Db, P('rules')), TEncoding.ASCII);
   { the library is the index that takes long; the small project index answers at once }
-  TGuiStage.Slow('any*library-Win', LOAD_MS);
+  TGuiStage.Slow(if Planted('slowproject') then 'any' else 'any*library-Win', if Planted('unsettled') then 100 * LOAD_MS else LOAD_MS);
   var Since: UInt64:= GetTickCount64;
   var Ed: TGuiEditor:= TGuiEditor.Create(['--convert-request', Req, '--form', TPath.Combine(Dir, 'FixUnit.pas'), '--project-db', Db]);
   try
