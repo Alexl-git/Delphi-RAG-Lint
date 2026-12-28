@@ -123,11 +123,12 @@ function JoinParts(const pShards: TArray<TShard>; out pBroken: string): TArray<T
 begin
   Result:= nil;
   pBroken:= '';
+  var PartRx: TRegEx:= TRegEx.Create('^(.*) --part:(\d+)/(\d+)(?::test)?$');
   var Parts: TDictionary<string, string>:= TDictionary<string, string>.Create;
   try
     for var S: TShard in pShards do
     begin
-      var M: TMatch:= TRegEx.Match(S.Argv, '^(.*) --part:(\d+)/(\d+)(?::test)?$');
+      var M: TMatch:= PartRx.Match(S.Argv);
       if not M.Success then
       begin
         Result:= Result + [S];
@@ -146,10 +147,10 @@ begin
     for var P: TPair<string, string> in Parts do
     begin
       var Last: Integer:= StrToInt(P.Value.TrimRight.Split(['/'])[P.Value.CountChar('/')]);
-      var Want: string:= '';
+      var Want: TArray<string>:= [];
       for var I: Integer:= 1 to Last do
-        Want:= Want + Format('%d/%d ', [I, Last]);
-      if P.Value <> Want then
+        Want:= Want + [Format('%d/%d', [I, Last])];
+      if P.Value.TrimRight <> string.Join(' ', Want) then
         pBroken:= pBroken + P.Key + ' (' + P.Value.TrimRight + ') ';
     end;
   finally

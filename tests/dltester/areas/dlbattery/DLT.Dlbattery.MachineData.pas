@@ -55,7 +55,7 @@ const
   HASH_CHARS = 16;
   PUBLISHED = 'tests\dltester\areas\dlbattery\published-names.txt';
   { a digit, or a capital behind the first letter: a name somebody made up, no ordinary word }
-  MADE_UP = '^(?=.*\d|.+[A-Z])\w[\w.-]*$';
+  MADE_UP_NAME = '^(?=.*\d|.+[A-Z])\w[\w.-]*$';
   ORDINARY: array[0..7] of string = ('administrator', 'developer', 'runneradmin', 'localhost', 'default', 'public', 'system', 'someone');
 
 { True = specific enough to be looked for as a word in source text. }
@@ -116,6 +116,7 @@ end;
 function NeighbourNames(const pRoot, pOwn: string): TArray<string>;
 begin
   Result := [];
+  var MadeUp: TRegEx := TRegEx.Create(MADE_UP_NAME);
   for var Folder: string in TDirectory.GetDirectories(pRoot) do
   begin
     if SameText(TPath.GetFileName(Folder), pOwn) then
@@ -125,11 +126,11 @@ begin
       for var Proj: string in TDirectory.GetFiles(Folder, '*.dproj') do
         Names := Names + [TPath.GetFileNameWithoutExtension(Proj)];
     except
-      on EDirectoryNotFoundException do; { a link to nowhere }
-      on EInOutError do;                 { a folder this user may not read }
+      on EDirectoryNotFoundException do; // dl:ok empty-on-handler@eda5 -- REVIEWED 2026-12-28 TESTS311: a link to nowhere has no projects
+      on EInOutError do;                 // dl:ok empty-on-handler@59cd -- REVIEWED 2026-12-28 TESTS311: a folder this user may not read
     end;
     for var Name: string in Names do
-      if (Length(Name) >= MIN_NAME_CHARS) and TRegEx.IsMatch(Name, MADE_UP) and not MatchText(Name, Result) then
+      if (Length(Name) >= MIN_NAME_CHARS) and MadeUp.IsMatch(Name) and not MatchText(Name, Result) then
         Result := Result + [Name];
   end;
 end;
