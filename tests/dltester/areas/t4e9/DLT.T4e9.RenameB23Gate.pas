@@ -107,7 +107,7 @@ begin
           Hdr:= I + 1;
       var R: TDLProcResult:= TT4eDcc.GatedRun(TDLPaths.EngineExe, ['rename', '--kind', 'param', '--in', Pas, '--line', Hdr.ToString,
         '--col', HEADER_COL.ToString, '--to', 'pY', '--db', Db, '--project', Proj, '--build-timeout', BUILD_TIMEOUT_S.ToString,
-        '--apply', '--no-backup'], Fx.Work);
+        '--build-in-project', '--apply', '--no-backup'], Fx.Work);
       var T: string:= TFile.ReadAllText(Pas);
       FRec.Add(C_S1, (R.ExitCode = 0) and T.Contains('    function Go(pY: Integer): Integer;') and
         T.Contains('function TA.Go(pY: Integer): Integer;') and T.Contains('Result:= pY + 1;'), 'exit ' + R.ExitCode.ToString + ' ' + R.Both);
