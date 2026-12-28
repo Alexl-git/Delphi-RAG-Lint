@@ -6902,6 +6902,23 @@ begin
   BuildMaps;
 end;
 
+{ How many type arguments AText carries: 2 for `TPair<string, TList<Integer>>`, 0 for a text without them. }
+function GenericArgCount(const AText: string): Integer;
+begin
+  var Lt: Integer:= AText.IndexOf('<');
+  if Lt < 0 then Exit(0);
+  Result:= 1;
+  var Depth: Integer:= 0;
+  for var C: Char in AText.Substring(Lt + 1) do
+    if C = '<' then Inc(Depth)
+    else if C = '>' then
+    begin
+      Dec(Depth);
+      if Depth < 0 then Break; { the list is closed }
+    end
+    else if (C = ',') and (Depth = 0) then Inc(Result);
+end;
+
 function TCallResolver.HasLibraryStore: Boolean;
 begin
   Result:= Length(FExtraStores) > 0;
@@ -7683,7 +7700,8 @@ var
     candidate is a forward when it has no heritage and no members and a LATER candidate of the same kind in
     the same file completes it. Answers the one candidate left after dropping forwards, or 0 (still ambiguous,
     or nothing was a forward). AInScopeOnly: consider only candidates the declaring file can see. }
-  function FullDeclOverForward(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean): Int64;
+  { AArity: only a type of so many type parameters counts; 0 = any. }
+  function FullDeclOf(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean; AArity: Integer): Int64;
   var
     Seen: TList<TSymbol>;
     Left: Integer;
@@ -7694,7 +7712,8 @@ var
     try
       for var C: TSymbol in ACands do
         if ((not AInScopeOnly) or CandInScope(AFile, C.FileId))
-           and ((Trim(SymbolById(C.Id).GenericParams) <> '') = ASiteGeneric) then // 150-RS2 (7): not the generic twin
+           and ((Trim(SymbolById(C.Id).GenericParams) <> '') = ASiteGeneric) // 150-RS2 (7): not the generic twin
+           and ((AArity = 0) or (Length(GenericParamNames(SymbolById(C.Id).GenericParams)) = AArity)) then
           Seen.Add(SymbolById(C.Id));
       for var C: TSymbol in Seen do
       begin
@@ -7711,6 +7730,13 @@ var
     finally
       Seen.Free;
     end;
+  end;
+
+  { 2.11: `TTree<K, V>` beside a `TTree<T>` -- where several are left, the number of arguments in the text tells. }
+  function FullDeclOverForward(ACands: TList<TSymbol>; AFile: Int64; AInScopeOnly, ASiteGeneric: Boolean): Int64;
+  begin
+    Result:= FullDeclOf(ACands, AFile, AInScopeOnly, ASiteGeneric, 0);
+    if (Result = 0) and ASiteGeneric then Result:= FullDeclOf(ACands, AFile, AInScopeOnly, True, GenericArgCount(ATypeText));
   end;
 
   { No candidate is in scope: the one global definition (plus its forward, 149-RB1) is a guess by name. FP170 K4:
@@ -13398,15 +13424,10 @@ begin
   if (Lt <= 0) or not Sig.EndsWith('>') then Exit;
   var Head: string:= Trim(Sig.Substring(0, Lt));
   if not IsValidIdent(Head, True) then Exit; { `Unit1.TBag<Integer>` too }
-  var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Head, AAlias.FileId));
+  { 2.11: with its arguments: `TSync = TSync<string>` names the generic type, not itself }
+  var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Sig, AAlias.FileId));
   if (Decl.Id <= 0) or (Decl.Kind = skTypeAlias) or (Decl.GenericParams = '') then Exit;
-  var Depth: Integer:= 0;
-  var Arity: Integer:= 1;
-  for var C: Char in Sig.Substring(Lt + 1, Sig.Length - Lt - 2) do
-    if C = '<' then Inc(Depth)
-    else if C = '>' then Dec(Depth)
-    else if (C = ',') and (Depth = 0) then Inc(Arity);
-  if Arity = Length(GenericParamNames(Decl.GenericParams)) then Result:= Decl.Id;
+  if GenericArgCount(Sig) = Length(GenericParamNames(Decl.GenericParams)) then Result:= Decl.Id;
 end;
 
 { X1: split a receiver at its TOP-LEVEL dots only -- `A[I.J].K` is the two

@@ -17,6 +17,7 @@ type
   strict private
     FRec: TC4Rec;
     procedure CheckNames(AFx: TC4Fx);
+    procedure CheckTwins(AFx: TC4Fx);
     procedure CheckDepth(AFx: TC4Fx);
     procedure CheckWalk(AFx: TC4Fx);
   public
@@ -56,6 +57,11 @@ const
     'ancestor-method=UseNames 36 call Inc Lib.Base.TLibCounter.Inc ',
     'intrinsic-beside-method=UseNames 35 call Assigned System.@intrinsic.Assigned intrinsic',
     'unit-routine=UseOdd 14 call Assigned Lib.Odd.Assigned '];
+  { Twins.pas: an alias that has the name of its generic type; two types of one name with one and with two parameters }
+  CT_TWINS: TArray<string> = [
+    'alias-of-own-name=41 Signal 8',
+    'one-parameter=42 Add 15',
+    'two-parameters=43 Add 20'];
   CT_DEPTH: TArray<string> = ['depth-stored', 'depth-second-deep-run', 'depth-shallow-run', 'depth-shallow-again', 'depth-old-rows'];
   CT_WALK: TArray<string> = ['walk-certain', 'walk-guess', 'walk-guess-exists'];
 
@@ -74,6 +80,18 @@ begin
     ''' '' || COALESCE(r.external_target, ''-'') || '' '' || COALESCE(r.external_kind, '''') || '']'' AS r FROM refs r JOIN files f ON f.id = r.file_id ' +
     'WHERE r.kind IN (''call'', ''read'', ''raise'', ''handle'') ORDER BY 1']).Out;
   for var Row: string in CT_NAMES do
+  begin
+    var Parts: TArray<string>:= Row.Split(['=']);
+    FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
+  end;
+end;
+
+procedure TDLTV311resolveLinksTest.CheckTwins(AFx: TC4Fx);
+begin
+  AFx.Run(['index', AFx.P('twins'), '--db', AFx.P('twins.sqlite'), '--deep']);
+  var Answer: string:= AFx.Run(['sql', '--db', AFx.P('twins.sqlite'), '--query', 'SELECT ''['' || r.start_line || '' '' || r.name_text || '' '' || t.start_line || '']'' AS r ' +
+    'FROM call_edges c JOIN refs r ON r.id = c.ref_id JOIN symbols t ON t.id = c.target_symbol_id WHERE c.confidence = ''certain''']).Out;
+  for var Row: string in CT_TWINS do
   begin
     var Parts: TArray<string>:= Row.Split(['=']);
     FRec.Add(Parts[0], Answer.Contains('[' + Parts[1] + ']'), 'wanted [' + Parts[1] + '] in ' + Copy(Answer, 1, SHOWN_OUT));
@@ -142,8 +160,9 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v311resolvelinks');
   try
-    for var Folder: string in ['lib', 'names', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
+    for var Folder: string in ['lib', 'names', 'twins', 'walk', 'depth'] do Fx.CopyFixture(FIXTURES + Folder, Folder);
     CheckNames(Fx);
+    CheckTwins(Fx);
     CheckDepth(Fx);
     CheckWalk(Fx);
   finally
@@ -162,7 +181,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + CT_DEPTH + CT_WALK);
+  TC4Registry.Add('V311resolveLinksCheck', IdsOf(CT_NAMES) + IdsOf(CT_TWINS) + CT_DEPTH + CT_WALK);
   TDUnitX.RegisterTestFixture(TDLTV311resolveLinksTest);
 
 end.
