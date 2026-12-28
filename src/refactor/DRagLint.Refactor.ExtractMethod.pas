@@ -633,7 +633,7 @@ end;
   ResolveExtractSelection
   --------------------------------------------------------------------------- }
 
-function ResolveExtractSelection(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-exit-points@13b7, cyclomatic-complexity@b2aa -- too-many-exit-points: measured 16 Exits (max 5), cyclomatic-complexity: measured 37 (max 30); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function ResolveExtractSelection(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-exit-points@aad2, cyclomatic-complexity@2976 -- too-many-exit-points: measured 16 Exits (max 5), cyclomatic-complexity: measured 37 (max 30); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   out ASel: TExtractSelection; out ARefuse: string): TExtractOutcome;
 var
   PF        : TParsedFile;
@@ -1110,9 +1110,9 @@ var
     C:= TList<Integer>.Create;
     try
       CollectReadsAndCallDefs(AExpr, ASrc, AVars, R, C);
-      for J:= 0 to R.Count - 1 do
+      for var Elem in R do
       begin
-        Ix:= R[J];
+        Ix:= Elem;
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
       end;
       for var LItem in C do
@@ -1281,16 +1281,7 @@ var
           FinN:= AStmt.NamedChild(J);
           Break;
         end;
-      if not FinN.IsNull then
-      begin
-        { try-finally: code after the try only runs when the try body
-          completed normally (an exception propagates out of the routine),
-          so the body's must-defs hold downstream, and the finally always
-          runs -- mirrors the CFG builder's normal-completion-only edge }
-        ProcessStmt(TryN, AMust);
-        ProcessStmt(FinN, AMust);
-      end
-      else
+      if FinN.IsNull then
       begin
         { try-except: downstream code runs after EITHER the body or a
           handler; conservative merge = keep only the pre-try must-state }
@@ -1307,6 +1298,15 @@ var
             MBranch:= Copy(AMust);
             ProcessStmt(AStmt.NamedChild(J), MBranch);
           end;
+      end
+      else
+      begin
+        { try-finally: code after the try only runs when the try body
+          completed normally (an exception propagates out of the routine),
+          so the body's must-defs hold downstream, and the finally always
+          runs -- mirrors the CFG builder's normal-completion-only edge }
+        ProcessStmt(TryN, AMust);
+        ProcessStmt(FinN, AMust);
       end;
       Exit;
     end;
@@ -1355,8 +1355,8 @@ begin
 
     { ----- pass 2: live-out + Outputs = Defs INTERSECT live-out ----- }
     LiveOut:= LiveOutOfRun(ASel, ACfg, AVars, ASrc);
-    for I:= 0 to Defs.Count - 1 do
-      if LiveOut[Defs[I]] then Outputs.Add(Defs[I]);
+    for var Item in Defs do
+      if LiveOut[Item] then Outputs.Add(Item);
 
     if Outputs.Count >= 2 then
     begin
@@ -1725,7 +1725,7 @@ begin
   ToMove:= TList<Integer>.Create;
   DeclVarsList:= TList<TTSNode>.Create;
   try
-    for I:= 0 to High(ACV.Internals) do ToMove.Add(ACV.Internals[I]);
+    for var Item in ACV.Internals do ToMove.Add(Item);
     CollectDeclVars(ASel.Proc);
 
     for DV in DeclVarsList do
@@ -1978,7 +1978,7 @@ begin
   Result:= HiddenInInterface(AStore, Source, Types);
 end;
 
-class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@bc7c, too-many-exit-points@bef0 -- REVIEWED 2026-12-27 INT29: now too-many-locals 27, more branches of the same kind, the reason stands; too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+class function TExtractMethodRefactoring.Build(const AFile: string; AFromLine, AToLine: Integer;  // dl:ok too-many-locals@a387, too-many-exit-points@53ce -- REVIEWED 2026-12-27 INT29: now too-many-locals 27, more branches of the same kind, the reason stands; too-many-locals: measured 26 locals (max 25), too-many-exit-points: measured 9 Exits (max 5); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
   const ANewName: string; out ARefuse: string; const AStore: ISymbolStore): TArray<TTextEdit>;
 var
   Sel     : TExtractSelection;
@@ -2077,7 +2077,7 @@ begin
     end
     else
     begin
-      DeclClass:= Default(TTSNode);  // dl:ok overwrite-before-read@7df8 -- defensive reset of the node before the branch that fills it; kept for readability -- SLZ-S10 2026-11-22
+      DeclClass:= Default(TTSNode);
       PrivEndLine:= -1;
       NewSection := False;
       if UnitHasFreeRoutineNamed(PF.Tree.RootNode, ANewName, Src) then

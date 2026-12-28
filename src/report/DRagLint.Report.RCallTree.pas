@@ -3,8 +3,8 @@ unit DRagLint.Report.RCallTree;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces;
+  System.Generics.Collections,
+  DRagLint.Core.Interfaces;
 
 type
   /// <summary>One node of the reverse (upward) call tree: a symbol, its call
@@ -120,6 +120,10 @@ function BuildForwardCallTree(const AStore: ISymbolStore; ARootId: Int64;
   const AOpts: TRCallOptions): TRCallTree;
 
 implementation
+
+uses
+  DRagLint.Core.Model,
+  System.SysUtils;
 
 
 function BuildReverseCallTree(const AStore: ISymbolStore; ARootId: Int64;

@@ -468,7 +468,6 @@ uses
   , FireDAC.Comp.Client
   , TreeSitter
   , DRagLint.Core.ForwardStub { C2.5: PairForwardStubs/HasChildInSet -- `outline` tags a forward stub row (S6) }
-  , DRagLint.Lint.RefTypeRules { REF_TYPE_RULES, RefTypeRuleDefaultOff: the opt-in defaults of lint-all / lint-project }
   , DRagLint.Lint.RuleCache
   , DRagLint.Index.LibraryOracle { TLibraryOracle -- find-callees binds a value receiver typed by name to a library routine (item 4) }
   , DRagLint.Lint.Autofix { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }
@@ -506,7 +505,6 @@ uses
   , DRagLint.Project.OwnRoots
   , DRagLint.Project.Facts
   , DRagLint.Project.DefineProfile
-  , Vcl.Graphics // v0.95 Task 1: clBlack/clRed for DoContrastSelfTest
   , DRagLint.Context.Bundler
   , DRagLint.Refactor.Rename
   , DRagLint.Refactor.RenameProof // dl:ok uses-global-census@61f3 -- lane 144 item 3: its consts and routines are the public surface; every rename occurrence proved, then the compile gate
@@ -531,7 +529,6 @@ uses
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: edge census, [lsp] attribution, edge-mode guard of baselines }
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.V151.Api { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.Core.Notices { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Index.Manifest
@@ -674,7 +671,11 @@ begin
     begin
       var Already: Boolean:= False;
       for var Have: string in Merged do
-        if SameText(Have, Prev) then begin Already:= True; Break; end;
+        if SameText(Have, Prev) then
+        begin
+          Already:= True;
+          Break;
+        end;
       if not Already then
       begin
         SetLength(Merged, Length(Merged) + 1);
@@ -967,9 +968,18 @@ var
   JArr : TJSONArray         ;
   JObj : TJSONObject        ;
 begin
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint slice --qname <Foo.TBar> ' + '[--db <path>] [--format text|json]'); Exit(2); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint slice --qname <Foo.TBar> ' + '[--db <path>] [--format text|json]');
+    Exit(2);
+  end;
   if NoDbResolved(AArgs.DbPath, 'slice') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Writeln('Run "drag-lint index <path>" first.');
+    Exit (2 );
+  end;
 
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
@@ -1005,7 +1015,11 @@ begin
   end // if
   else
   begin
-    for C in Slice do begin Writeln('--- ', C.Kind, ' ---'); Writeln(C.Text); end;
+    for C in Slice do
+    begin
+      Writeln('--- ', C.Kind, ' ---');
+      Writeln(C.Text);
+    end;
   end;
   Result:= 0;
 end; // function
@@ -1050,19 +1064,34 @@ var
     PA: TJSONArray; Q: TRuleParam; PO: TJSONObject;
   begin
     PA:= TJSONArray.Create;
-    for Q in AParams do begin PO:= TJSONObject.Create; PO.AddPair('name' , Q.Name ); PO.AddPair('type' , Q.ParamType ); PO.AddPair('default', Q.DefaultVal); PA.AddElement(PO); end;
+    for Q in AParams do
+    begin
+      PO:= TJSONObject.Create;
+      PO.AddPair('name' , Q.Name );
+      PO.AddPair('type' , Q.ParamType );
+      PO.AddPair('default', Q.DefaultVal);
+      PA.AddElement(PO);
+    end;
     AObj.AddPair('params', PA);
   end;
 begin
   { rules reads only the command line (and --project for auto): it names no file, so it has no config to discover }
   if not ApplyRunTargetCompiler(AArgs, '') then Exit(2);
   Cat:= TRuleCatalog.BuildCatalog(AArgs.RulesDir, AArgs.RuleCategory);
-  if TRuleCatalog.ComplianceError <> '' then begin Writeln(ErrOutput, 'drag-lint: ' + TRuleCatalog.ComplianceError); Exit(2); end;
+  if TRuleCatalog.ComplianceError <> '' then
+  begin
+    Writeln(ErrOutput, 'drag-lint: ' + TRuleCatalog.ComplianceError);
+    Exit(2);
+  end;
   var CompDummy: string;
   if TComplianceTable.Shared(AArgs.RulesDir, CompDummy).Missing then Writeln(ErrOutput, 'drag-lint: note: rules\compliance.json not found; compliance labels are empty');
   if AArgs.RuleStandard <> '' then
   begin
-    if not MatchText(AArgs.RuleStandard, ['cwe', 'cert', 'misra']) then begin Writeln(ErrOutput, 'drag-lint: --standard must be cwe, cert or misra'); Exit(2); end;
+    if not MatchText(AArgs.RuleStandard, ['cwe', 'cert', 'misra']) then
+    begin
+      Writeln(ErrOutput, 'drag-lint: --standard must be cwe, cert or misra');
+      Exit(2);
+    end;
     Cat:= ComplianceFilter(Cat, AArgs.RuleStandard);
   end;
   { v1511 R9: --rule <id> / --rule a,b filters the catalog (it was ignored and the whole
@@ -1166,7 +1195,12 @@ begin
     CurCat:= #1; { sentinel so the first real category prints a header }
     for R in Cat do
     begin
-      if R.Category <> CurCat then begin CurCat:= R.Category; Sb.AppendLine(''); Sb.AppendLine('[' + CurCat + ']'); end;
+      if R.Category <> CurCat then
+      begin
+        CurCat:= R.Category;
+        Sb.AppendLine('');
+        Sb.AppendLine('[' + CurCat + ']');
+      end;
       var Flags: string:= R.DefaultSeverity;
       if not R.DefaultEnabled then Flags:= Flags + ', off';
       { 1.38: only under a non-default --target-compiler, so a default run prints what it always did }
@@ -1175,7 +1209,11 @@ begin
       if Length(R.Params) > 0 then
       begin
         var Names: string:= '';
-        for P in R.Params do begin if Names <> '' then Names:= Names + ','; Names:= Names + P.Name + '=' + P.DefaultVal; end;
+        for P in R.Params do
+        begin
+          if Names <> '' then Names:= Names + ',';
+          Names:= Names + P.Name + '=' + P.DefaultVal;
+        end;
         Flags:= Flags + '; ' + Names;
       end;
       Sb.AppendLine(Format('  %-34s %-8s (%s%s)', [R.Id, R.Source, Flags, TgtSuffix]) + R.Compliance.Suffix);
@@ -1641,11 +1679,19 @@ var
   IncImpl   : Boolean       ;
   Oracle    : TLibraryOracle;
 begin
-  if AArgs.Task = '' then begin Writeln('Usage: drag-lint context --task "verb qname" [--db PATH] ' + '[--format md|json|raw] [--library-db LIBRARY]'); Exit(2); end;
+  if AArgs.Task = '' then
+  begin
+    Writeln('Usage: drag-lint context --task "verb qname" [--db PATH] ' + '[--format md|json|raw] [--library-db LIBRARY]');
+    Exit(2);
+  end;
   if NoDbResolved(AArgs.DbPath, 'context') then Exit(2);
   var ProjectDb: string:= AArgs.DbPath;
   var LibraryDb: string:= FindCalleesLibraryDb(AArgs, ProjectDb);
-  if not TFile.Exists(ProjectDb) then begin Writeln(Format('Database not found: %s', [ProjectDb])); Exit(2); end;
+  if not TFile.Exists(ProjectDb) then
+  begin
+    Writeln(Format('Database not found: %s', [ProjectDb]));
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(ProjectDb, RoOk);
   if not RoOk then Exit(2); // stale schema: 2 like every bad --db -- 1 is reserved for an EMPTY answer
@@ -1738,7 +1784,11 @@ var
   Count         : Integer                    ;
 begin
   if NoDbResolved(AArgs.DbPath, 'bench-context') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
 
   N:= AArgs.BenchN;
   if N <= 0 then N:= 20;
@@ -1749,7 +1799,11 @@ begin
 
   // Fetch documented symbols (clamped to N).
   Syms:= Store.ListDocumentedSymbols(N);
-  if Length(Syms) = 0 then begin Writeln('No documented symbols found in: ', AArgs.DbPath); Exit(1); end;
+  if Length(Syms) = 0 then
+  begin
+    Writeln('No documented symbols found in: ', AArgs.DbPath);
+    Exit(1);
+  end;
 
   FileCache:= TDictionary<string, string>.Create;
   TotalBundle  := 0;
@@ -1787,7 +1841,11 @@ begin
     FileCache.Free;
   end; // try
 
-  if Count = 0 then begin Writeln('No valid symbols with accessible source files.'); Exit (1 ); end;
+  if Count = 0 then
+  begin
+    Writeln('No valid symbols with accessible source files.');
+    Exit (1 );
+  end;
 
   var AvgBundle  := TotalBundle   / Count;
   var AvgBaseline:= TotalBaseline / Count;
@@ -1815,7 +1873,11 @@ begin
     Exit(2);
   end;
   DbPath:= if Length(AArgs.DbPaths) > 0 then AArgs.DbPaths[0] else AArgs.DbPath;
-  if DbPath = '' then begin Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required'); Exit(2); end;
+  if DbPath = '' then
+  begin
+    Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required');
+    Exit(2);
+  end;
   { 1.40 IDX-LOCK: this verb writes the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('fb-snapshot', AArgs, '') then Exit(2);
   if ForeignDbWriteRefused('fb-snapshot', DbPath) then Exit(2); { 2.4 ISOWRITE: isolated copy vs a machine-manifest DB }
@@ -1830,7 +1892,11 @@ begin
           [Stats.Relations, Stats.Columns, Stats.FieldInfos, Stats.Datasets, Stats.EnumValues, Stats.SnapshotAt]));
       Result:= 0;
     except
-      on E: Exception do begin Writeln(ErrOutput, 'fb-snapshot FAILED: ', E.ClassName, ': ', E.Message); Result:= 3; end;
+      on E: Exception do
+      begin
+        Writeln(ErrOutput, 'fb-snapshot FAILED: ', E.ClassName, ': ', E.Message);
+        Result:= 3;
+      end;
     end;
   finally
     Store.Free;
@@ -1842,7 +1908,11 @@ function DoLinkOrm(const AArgs: TArgs): Integer;
 var
   Stats: TOrmLinkerStats;
 begin
-  if Length(AArgs.DbPaths) < 1 then begin Writeln(ErrOutput, 'link-orm: pass each project + sql DB as --db <path>'); Exit(2); end;
+  if Length(AArgs.DbPaths) < 1 then
+  begin
+    Writeln(ErrOutput, 'link-orm: pass each project + sql DB as --db <path>');
+    Exit(2);
+  end;
   if not ExplicitDbsExist(AArgs, 'link-orm') then Exit(2); { 2.8 ASK28: never an empty index at a wrong path }
   try
     Stats:= TOrmLinker.Run(AArgs.DbPaths);
@@ -1851,7 +1921,11 @@ begin
         [Stats.ClassLinks, Stats.IfaceLinks, Stats.FieldLinks, Length(AArgs.DbPaths), AArgs.DbPaths[High(AArgs.DbPaths)]]));
     Result:= 0;
   except
-    on E: Exception do begin Writeln(ErrOutput, 'link-orm FAILED: ', E.ClassName, ': ', E.Message); Result:= 3; end;
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'link-orm FAILED: ', E.ClassName, ': ', E.Message);
+      Result:= 3;
+    end;
   end;
 end; // function
 
@@ -2726,14 +2800,26 @@ var
   Fmt  : TDocStubFormat;
   Stub : string        ;
 begin
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint generate-docs --qname X [--format xmldoc|pasdoc] [--db PATH]'); Exit (2 ); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint generate-docs --qname X [--format xmldoc|pasdoc] [--db PATH]');
+    Exit (2 );
+  end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-docs', AArgs.DbPath) then Exit(2);
   Fmt:= if SameText(AArgs.Format, 'pasdoc') then dsfPasDoc else dsfXmlDoc;
   Stub:= TDocStubGenerator.Generate(Store, AArgs.QName, Fmt);
-  if Stub = '' then begin Writeln(Format('No stub generated for %s (symbol not found)', [AArgs.QName])); Exit(1); end;
+  if Stub = '' then
+  begin
+    Writeln(Format('No stub generated for %s (symbol not found)', [AArgs.QName]));
+    Exit(1);
+  end;
   Writeln(Stub);
   Result:= 0;
 end; // function
@@ -2753,7 +2839,11 @@ var
   Token: string;
   T    : string;
 begin
-  if Trim(ACsv) = '' then begin AMethods:= cAllMethods; Exit(True); end;
+  if Trim(ACsv) = '' then
+  begin
+    AMethods:= cAllMethods;
+    Exit(True);
+  end;
   AMethods:= [];
   for Token in ACsv.Split([',']) do
   begin
@@ -2793,9 +2883,17 @@ begin
   end;
   if SameText(AArgs.EnumToString, 'case') then ToStrMode:= tsmCase
   else if (AArgs.EnumToString = '') or SameText(AArgs.EnumToString, 'rtti') then ToStrMode:= tsmRtti
-  else begin Writeln(ErrOutput, Format('ERROR: --tostring must be rtti or case, got "%s"', [AArgs.EnumToString])); Exit(2); end;
+  else
+  begin
+    Writeln(ErrOutput, Format('ERROR: --tostring must be rtti or case, got "%s"', [AArgs.EnumToString]));
+    Exit(2);
+  end;
 
-  if not FileExists(AArgs.DbPath) then begin Writeln(ErrOutput, Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(ErrOutput, Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
 
@@ -2873,14 +2971,14 @@ begin
   end;
   if GateRefused then Exit(1);  { the compile gate refused: said on stderr, nothing written }
 
-  if not AArgs.Apply then
+  if AArgs.Apply then
+    Writeln(Format('create-enum-helper: %s helper built, %d edit(s) applied%s',
+      [Res.EnumName, Length(Res.Edits), (if AArgs.NoBackup then '' else if GatedWrite then ' (.BCK backup written)' else ' (.bak written)')]))
+  else
   begin
     Writeln(TTextEditApplier.RenderDryRun(Res.Edits));
     Writeln(Format('create-enum-helper: %d edit(s) for %s -- pass --apply to write', [Length(Res.Edits), Res.EnumName]));
-  end
-  else
-    Writeln(Format('create-enum-helper: %s helper built, %d edit(s) applied%s',
-      [Res.EnumName, Length(Res.Edits), (if AArgs.NoBackup then '' else if GatedWrite then ' (.BCK backup written)' else ' (.bak written)')]));
+  end;
   Result:= 0;
 end; // function
 
@@ -3006,8 +3104,16 @@ begin
   if AArgs.PreviewJson then
     Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)
       else EmitEditsPreview('safe-delete', AArgs.Name, Edits));
-  if Reason <> '' then begin Writeln('REFUSED: ' + Reason); Exit(2); end;
-  if Length(Edits) = 0 then begin Writeln('No edit computed.'); Exit(1); end;
+  if Reason <> '' then
+  begin
+    Writeln('REFUSED: ' + Reason);
+    Exit(2);
+  end;
+  if Length(Edits) = 0 then
+  begin
+    Writeln('No edit computed.');
+    Exit(1);
+  end;
   if AArgs.AsJson then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
@@ -3024,7 +3130,12 @@ begin
     finally Arr.Free; end;
     Exit(0);
   end;
-  if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(Edits)); Writeln(Format('Dry run: delete "%s". Pass --apply to write.', [AArgs.Name])); Exit(0); end;
+  if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun(Edits));
+    Writeln(Format('Dry run: delete "%s". Pass --apply to write.', [AArgs.Name]));
+    Exit(0);
+  end;
   { 1.62 OWED-FIX: through the compile gate by default (see DoFindUnit); the project must build before and after. }
   var Touched: Integer;
   if not WriteFixerEdits(Edits, 'safe-delete', AArgs, Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then Exit;
@@ -3058,8 +3169,16 @@ begin
     Exit(if Refuse <> '' then EmitRefusedPreview('extract-method', Target, 'extract-method-refused', Refuse)
       else EmitEditsPreview('extract-method', Target, Edits));
   end;
-  if Refuse <> '' then begin Writeln(ErrOutput, 'REFUSED: ' + Refuse); Exit(2); end;
-  if Length(Edits) = 0 then begin Writeln(ErrOutput, 'No edit computed.'); Exit(1); end;
+  if Refuse <> '' then
+  begin
+    Writeln(ErrOutput, 'REFUSED: ' + Refuse);
+    Exit(2);
+  end;
+  if Length(Edits) = 0 then
+  begin
+    Writeln(ErrOutput, 'No edit computed.');
+    Exit(1);
+  end;
   if AArgs.AsJson then
   begin
     var Arr: TJSONArray:= TJSONArray.Create;
@@ -3241,7 +3360,11 @@ var
   Store  : ISymbolStore   ;
   Symbols: TArray<TSymbol>;
 begin
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'find-deadcode', AArgs.DbPath) then Exit(2);
@@ -3562,7 +3685,7 @@ begin
   Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
 end;
 
-function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@a7a5, cyclomatic-complexity@f682, cognitive-complexity@cc92 -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
+function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@cd23, cyclomatic-complexity@0e3d, cognitive-complexity@da9d -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Store: ISymbolStore;
   Proof: TRenameProof;
@@ -3801,7 +3924,11 @@ begin
   if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('compile-check', 'db', AArgs.DbConfigFile) then Exit(2);
   Target:= AArgs.Target;
   if Target = '' then Target:= AArgs.QName; // fallback: --qname used as target
-  if Target = '' then begin Writeln('Usage: drag-lint compile-check <target.dproj or target.pas> ' + '[--db PATH] [--format json|text]'); Exit(2); end;
+  if Target = '' then
+  begin
+    Writeln('Usage: drag-lint compile-check <target.dproj or target.pas> ' + '[--db PATH] [--format json|text]');
+    Exit(2);
+  end;
 
   Writeln('Compiling: ', Target);
   { bl139: dcc64 handed a RELATIVE target with a dir part ('proj\uGreet.pas')
@@ -3816,7 +3943,9 @@ begin
     a forward-slash target (else bare project findings absolutize to CWD). }
   Res.Findings:= NormalizeFindings(Res.Findings, ExtractFilePath(FullTarget));
 
-  ErrCount:= 0; WarnCount:= 0; HintCount:= 0;
+  ErrCount:= 0;
+  WarnCount:= 0;
+  HintCount:= 0;
   for F in Res.Findings do
   begin
     if SameText(F.Severity, 'Error') then Inc(ErrCount)
@@ -4001,7 +4130,11 @@ begin
   DragDir:= TPath.Combine(Root, DRAG_HOME_DIR);
   Recovered:= 0;
   Failed:= 0;
-  if not TDirectory.Exists(DragDir) then begin Writeln('ghost-recover: nothing pending.'); Exit (0 ); end;
+  if not TDirectory.Exists(DragDir) then
+  begin
+    Writeln('ghost-recover: nothing pending.');
+    Exit (0 );
+  end;
   try
     Journals:= TDirectory.GetFiles(DragDir, '*.ghost-journal');
   except  // dl:ok try-except-swallowed@63e5, bare-except@63e5 -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
@@ -4009,7 +4142,11 @@ begin
   end;
   for J in Journals do
   begin
-    UnitPath:= ''; OrigBak:= ''; MtimeStr:= ''; FtStr:= ''; OvlFtStr:= '';
+    UnitPath:= '';
+    OrigBak:= '';
+    MtimeStr:= '';
+    FtStr:= '';
+    OvlFtStr:= '';
     try
       Lines:= TSourceFile.ReadAllLines(J);
       for Ln in Lines do
@@ -4089,14 +4226,26 @@ var
   Framework: TTestFramework;
   Stub     : string        ;
 begin
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint generate-test --qname X [--framework dunitx|dunit] [--db PATH]'); Exit (2 ); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint generate-test --qname X [--framework dunitx|dunit] [--db PATH]');
+    Exit (2 );
+  end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-test', AArgs.DbPath) then Exit(2);
   Framework:= if SameText(AArgs.TestFramework, 'dunit') then tfDUnit else tfDUnitX;
   Stub:= TTestStubGenerator.Generate(Store, AArgs.QName, Framework);
-  if Stub = '' then begin Writeln(Format('No stub generated for %s', [AArgs.QName])); Exit(1); end;
+  if Stub = '' then
+  begin
+    Writeln(Format('No stub generated for %s', [AArgs.QName]));
+    Exit(1);
+  end;
   Writeln(Stub);
   Result:= 0;
 end; // function
@@ -4117,7 +4266,11 @@ begin
     Writeln('Usage: drag-lint check-ast <file> [--db PATH] [--rule <id>] [--format text|json]');
     Exit(2);
   end;
-  if not TFile.Exists(AArgs.Target) then begin Writeln('ERROR: file not found: ', AArgs.Target); Exit(2); end;
+  if not TFile.Exists(AArgs.Target) then
+  begin
+    Writeln('ERROR: file not found: ', AArgs.Target);
+    Exit(2);
+  end;
   if NoDbResolved(AArgs.DbPath, 'check-ast') then Exit(2);
   if TFile.Exists(AArgs.DbPath) then
   begin
@@ -4170,14 +4323,26 @@ var
   R     : TReference        ;
   EnclNm: string            ;
 begin
-  if AArgs.Target = '' then begin Writeln('Usage: drag-lint dump-refs <file> --db PATH'); Exit (2 ); end;
-  if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
+  if AArgs.Target = '' then
+  begin
+    Writeln('Usage: drag-lint dump-refs <file> --db PATH');
+    Exit (2 );
+  end;
+  if not FileExists(AArgs.DbPath) then
+  begin
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]));
+    Exit(2);
+  end;
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2); // stale schema: 2 like every bad --db -- 1 is reserved for an EMPTY answer
   FileId:= Store.FindFileIdByPath(TPath.GetFullPath(AArgs.Target));
   if FileId <= 0 then FileId:= Store.FindFileIdByPath(AArgs.Target);
-  if FileId <= 0 then begin Writeln(Format('File not indexed: %s', [AArgs.Target])); Exit(2); end;
+  if FileId <= 0 then
+  begin
+    Writeln(Format('File not indexed: %s', [AArgs.Target]));
+    Exit(2);
+  end;
   Refs:= Store.GetReferencesFromFile(FileId);
   for R in Refs do
   begin
@@ -4195,8 +4360,16 @@ var
   KindS : string            ;
   Esc   : string            ;
 begin
-  if AArgs.InFile = '' then begin Writeln('Usage: drag-lint dump-pp-lex --file PATH'); Exit(2); end;
-  if not FileExists(AArgs.InFile) then begin Writeln(Format('File not found: %s', [AArgs.InFile])); Exit(2); end;
+  if AArgs.InFile = '' then
+  begin
+    Writeln('Usage: drag-lint dump-pp-lex --file PATH');
+    Exit(2);
+  end;
+  if not FileExists(AArgs.InFile) then
+  begin
+    Writeln(Format('File not found: %s', [AArgs.InFile]));
+    Exit(2);
+  end;
   Src:= ReadSourceFileText(AArgs.InFile);
   Chunks:= LexDirectives(Src);
   for C in Chunks do
@@ -4302,7 +4475,11 @@ begin
     Writeln('Usage: drag-lint preprocess-file --file PATH [--define SYM]... [--numeric K=V]... [--include-mode off|defines-only] [--no-near-search] [--tolerances] [--include-sites]');
     Exit(2);
   end;
-  if not FileExists(AArgs.InFile) then begin Writeln(Format('File not found: %s', [AArgs.InFile])); Exit(2); end;
+  if not FileExists(AArgs.InFile) then
+  begin
+    Writeln(Format('File not found: %s', [AArgs.InFile]));
+    Exit(2);
+  end;
 
   InBytes:= TSourceFile.ReadAllBytes(AArgs.InFile);
 
@@ -5003,7 +5180,11 @@ begin
 
       // Pick platform: CLI --platform > .dproj detection > manifest defaultPlatform.
       if AArgs.CheckPlatform <> '' then Platform:= AArgs.CheckPlatform
-      else begin Platform:= DetectPlatformFromDproj(Manifest, GetCurrentDir); if Platform = '' then Platform:= Manifest.Settings.DefaultPlatform; end;
+      else
+      begin
+        Platform:= DetectPlatformFromDproj(Manifest, GetCurrentDir);
+        if Platform = '' then Platform:= Manifest.Settings.DefaultPlatform;
+      end;
       ChooseLibrarySections(Manifest, AArgs, Platform);
 
       Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
@@ -5103,8 +5284,16 @@ var
   P         : string                                    ;
 begin
   ConfigPath:= AArgs.WorkspaceConfig;
-  if ConfigPath = '' then begin Writeln(ErrOutput, 'selftest dbselect requires --config <path>'); Exit(2); end;
-  if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'selftest dbselect: config not found: ', ConfigPath); Exit(2); end;
+  if ConfigPath = '' then
+  begin
+    Writeln(ErrOutput, 'selftest dbselect requires --config <path>');
+    Exit(2);
+  end;
+  if not TFile.Exists(ConfigPath) then
+  begin
+    Writeln(ErrOutput, 'selftest dbselect: config not found: ', ConfigPath);
+    Exit(2);
+  end;
 
   Platform:= AArgs.CheckPlatform;
   if Platform = '' then
@@ -5199,7 +5388,11 @@ function DoSelfTestGlob: Integer;
 
   procedure Expect(const ADesc: string; AActual, AExpected: Boolean);
   begin
-    if AActual <> AExpected then begin Writeln('GLOB-FAIL: ', ADesc); Halt(1); end;  // dl:ok halt-in-library@d10b -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+    if AActual <> AExpected then
+    begin
+      Writeln('GLOB-FAIL: ', ADesc);
+      Halt(1);
+    end; // dl:ok halt-in-library@d10b -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
   end;
 
 begin
@@ -5231,12 +5424,20 @@ var
 
   procedure Assert(const ADesc: string; AActual, AExpected: Boolean);
   begin
-    if AActual <> AExpected then begin Writeln('IGNORE-FAIL: ', ADesc, ' (expected=', BoolToStr(AExpected, True), ' got=', BoolToStr(AActual, True), ')'); Halt(1); end;  // dl:ok halt-in-library@85ee -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+    if AActual <> AExpected then
+    begin
+      Writeln('IGNORE-FAIL: ', ADesc, ' (expected=', BoolToStr(AExpected, True), ' got=', BoolToStr(AActual, True), ')');
+      Halt(1);
+    end; // dl:ok halt-in-library@85ee -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
   end;
 
 begin
   ProjDir:= AArgs.Path;
-  if ProjDir = '' then begin Writeln('IGNORE-FAIL: --dir <proj> required'); Halt (1 ); end;  // dl:ok halt-in-library@a660 -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
+  if ProjDir = '' then
+  begin
+    Writeln('IGNORE-FAIL: --dir <proj> required');
+    Halt (1 );
+  end; // dl:ok halt-in-library@a660 -- REVIEWED 2026-11-19 SLZ-MARK: self-test verb: Halt(1) on the first failed check is the contract
   SubDir:= TPath.Combine(ProjDir, 'sub');
 
   Stack:= TIgnoreStack.Create;
@@ -5275,7 +5476,11 @@ var
   F           : string                                    ;
   W           : string                                    ;
 begin
-  if AArgs.ProjectPath = '' then begin Writeln('ERROR: selftest closure requires --project <dpr/.dproj>'); Exit (2 ); end;
+  if AArgs.ProjectPath = '' then
+  begin
+    Writeln('ERROR: selftest closure requires --project <dpr/.dproj>');
+    Exit (2 );
+  end;
   var Tail: TArray<string>;
   ProjResolver:= ResolveTargetStudio(AArgs.ProjectPath).OpenResolver;
   try
@@ -5315,10 +5520,18 @@ var
   Path   : string       ;
 begin
   if NoDbResolved(AArgs.DbPath, 'self-test-files') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   Store:= TSQLiteSymbolStore.CreateReadable(AArgs.DbPath, {AReadOnly=}False);
   FileIds:= Store.GetAllFileIds;
-  for Id in FileIds do begin Path:= Store.GetFilePath(Id); if Path <> '' then Writeln(Path); end;
+  for Id in FileIds do
+  begin
+    Path:= Store.GetFilePath(Id);
+    if Path <> '' then Writeln(Path);
+  end;
   Result:= 0;
 end; // function
 
@@ -5335,7 +5548,11 @@ var
   WF      : TWalkFilter   ;
 begin
   if NoDbResolved(AArgs.DbPath, 'self-test-drift') then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
   WF:= TWalkFilter.Create;
   WF.SectionExclude:= AArgs.ExcludeGlobs;
   Missing:= AnalyzeLibraryDrift(AArgs.DbPath, AArgs.Roots, WF, Excluded);
@@ -5363,10 +5580,22 @@ var
   Line      : string                                    ;
 begin
   ConfigPath:= AArgs.WorkspaceConfig;
-  if ConfigPath = '' then begin Writeln(ErrOutput, 'selftest coverage requires --config <path>'); Exit(2); end;
-  if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'selftest coverage: config not found: ', ConfigPath); Exit(2); end;
+  if ConfigPath = '' then
+  begin
+    Writeln(ErrOutput, 'selftest coverage requires --config <path>');
+    Exit(2);
+  end;
+  if not TFile.Exists(ConfigPath) then
+  begin
+    Writeln(ErrOutput, 'selftest coverage: config not found: ', ConfigPath);
+    Exit(2);
+  end;
 
-  if Length(AArgs.Roots) = 0 then begin Writeln(ErrOutput, 'selftest coverage requires --root <dir>'); Exit(2); end;
+  if Length(AArgs.Roots) = 0 then
+  begin
+    Writeln(ErrOutput, 'selftest coverage requires --root <dir>');
+    Exit(2);
+  end;
   RootDir:= AArgs.Roots[0];
 
   Content:= TSourceFile.ReadAllText(ConfigPath);
@@ -5438,7 +5667,11 @@ begin
   Docs:= Default(TDocConfig);
 
   try
-    if not BuildPlanItem(Item, Docs) then begin Writeln('FAIL recreate: first build failed'); Exit (1 ); end;
+    if not BuildPlanItem(Item, Docs) then
+    begin
+      Writeln('FAIL recreate: first build failed');
+      Exit (1 );
+    end;
     // Create() only connects; Migrate() prepares the count statements (and is
     // idempotent against the already-built schema).
     Store:= TSQLiteSymbolStore.Create(DbPath);
@@ -5446,23 +5679,43 @@ begin
     Count1:= Store.CountSymbols;
     Store:= nil; // close before second build deletes the file
 
-    if not BuildPlanItem(Item, Docs) then begin Writeln('FAIL recreate: second build failed'); Exit (1 ); end;
+    if not BuildPlanItem(Item, Docs) then
+    begin
+      Writeln('FAIL recreate: second build failed');
+      Exit (1 );
+    end;
     Store:= TSQLiteSymbolStore.Create(DbPath);
     Store.Migrate;
     Count2:= Store.CountSymbols;
     Store:= nil;
 
     { Build 3: the OTHER mode, over the same DB. }
-    if not BuildPlanItem(Item, Docs, True, False, True { ARebuild }) then begin Writeln('FAIL recreate: third build failed'); Exit (1 ); end;
+    if not BuildPlanItem(Item, Docs, True, False, True { ARebuild }) then
+    begin
+      Writeln('FAIL recreate: third build failed');
+      Exit (1 );
+    end;
     Store:= TSQLiteSymbolStore.Create(DbPath);
     Store.Migrate;
     Count3:= Store.CountSymbols;
     Store:= nil;
 
     Writeln(Format('recreate: build1=%d build2(recompile)=%d build3(rebuild)=%d symbols', [Count1, Count2, Count3]));
-    if Count1 = 0 then begin Writeln('FAIL recreate: no symbols indexed (parser/setup issue)'); Result:= 1; end
-    else if Count1 <> Count2 then begin Writeln(Format('FAIL recreate: symbol count changed on a recompile into the existing DB (%d -> %d)', [Count1, Count2])); Result:= 1; end
-    else if Count2 <> Count3 then begin Writeln(Format('FAIL recreate: the two modes disagree about content (recompile=%d rebuild=%d)', [Count2, Count3])); Result:= 1; end
+    if Count1 = 0 then
+    begin
+      Writeln('FAIL recreate: no symbols indexed (parser/setup issue)');
+      Result:= 1;
+    end
+    else if Count1 <> Count2 then
+    begin
+      Writeln(Format('FAIL recreate: symbol count changed on a recompile into the existing DB (%d -> %d)', [Count1, Count2]));
+      Result:= 1;
+    end
+    else if Count2 <> Count3 then
+    begin
+      Writeln(Format('FAIL recreate: the two modes disagree about content (recompile=%d rebuild=%d)', [Count2, Count3]));
+      Result:= 1;
+    end
     else Writeln('PASS recreate: stable symbol count across both modes');
   finally
     Store:= nil;
@@ -5494,7 +5747,9 @@ begin
     'begin'#13#10 + '  UsedY := AParam;'#13#10 + '  AlsoUsed := UsedY + 2;'#13#10 + '  if AlsoUsed > 0 then ;'#13#10 + 'end;'#13#10 + 'end.'#13#10);
   try
     Findings:= DRagLint.Diagnostics.AstChecks.TAstChecker.CheckUnusedLocals(PasFile);
-    GotX:= False; GotZ:= False; FalsePos:= False;
+    GotX:= False;
+    GotZ:= False;
+    FalsePos:= False;
     for F in Findings do
     begin
       if F.Message.Contains('UnusedX') then GotX:= True
@@ -5533,7 +5788,11 @@ begin
         Q.Connection:= Conn;
         Q.Sql.Text:= 'SELECT rowid FROM t WHERE t MATCH ''older'''; // substring
         Q.Open;
-        if (not Q.Eof) and (Q.FieldByName('rowid').AsInteger = 1) then begin Writeln('FTS5+trigram OK'); Result:= 0; end
+        if (not Q.Eof) and (Q.FieldByName('rowid').AsInteger = 1) then
+        begin
+          Writeln('FTS5+trigram OK');
+          Result:= 0;
+        end
         else Writeln('FTS5 present but trigram match failed');
       finally
         Q.Free;
@@ -5562,7 +5821,11 @@ begin
         Q.Connection:= Conn;
         Q.Sql.Text:= 'SELECT name FROM sqlite_master WHERE type IN (''table'',''view'') ORDER BY name';
         Q.Open;
-        while not Q.Eof do begin Write(Q.Fields[0].AsString, ' '); Q.Next; end;
+        while not Q.Eof do
+        begin
+          Write(Q.Fields[0].AsString, ' ');
+          Q.Next;
+        end;
         Writeln;
         Result:= 0;
       finally
@@ -5588,9 +5851,17 @@ var
   Finding: TCompilerFinding;
 begin
   Result:= 1;
-  if AArgs.DbPath = '' then begin Writeln('ERROR: test-store-freshness requires --db'); Exit(2); end;
+  if AArgs.DbPath = '' then
+  begin
+    Writeln('ERROR: test-store-freshness requires --db');
+    Exit(2);
+  end;
   if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('test-store-freshness', 'db', AArgs.DbConfigFile) then Exit(2);
-  if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
+  if not TFile.Exists(AArgs.DbPath) then
+  begin
+    Writeln('ERROR: database not found: ', AArgs.DbPath);
+    Exit(2);
+  end;
 
   Store:= TSQLiteSymbolStore.Create(AArgs.DbPath);
   Store.Migrate;
@@ -5718,25 +5989,37 @@ begin
   S.Include:= ['C:\Projects\YADF\YADF.dproj'];  // dl:ok hardcoded-absolute-path@b955 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
   Got      := ExpandSectionDb(M, S);
   if not SameText(Got, 'C:\Projects\YADF\_D-RAG\YADF.sqlite') then  // dl:ok hardcoded-absolute-path@3b93 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-    begin Writeln('SECTIONDB-FAIL: derived ', Got); Exit(1); end;
+    begin
+      Writeln('SECTIONDB-FAIL: derived ', Got);
+      Exit(1);
+    end;
 
   S.Name   := 'YADFOT';
   S.Include:= ['C:\Projects\YADF\YADFOT.dproj'];  // dl:ok hardcoded-absolute-path@f905 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
   Got      := ExpandSectionDb(M, S);
   if not SameText(Got, 'C:\Projects\YADF\_D-RAG\YADFOT.sqlite') then  // dl:ok hardcoded-absolute-path@e3ec -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-    begin Writeln('SECTIONDB-FAIL: same-folder second project got ', Got); Exit(1); end;
+    begin
+      Writeln('SECTIONDB-FAIL: same-folder second project got ', Got);
+      Exit(1);
+    end;
 
   S.Db:= 'C:\elsewhere\pinned.sqlite';  // dl:ok hardcoded-absolute-path@33b9 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
   Got := ExpandSectionDb(M, S);
   if not SameText(Got, 'C:\elsewhere\pinned.sqlite') then  // dl:ok hardcoded-absolute-path@ca9c -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-    begin Writeln('SECTIONDB-FAIL: explicit db did not win, got ', Got); Exit(1); end;
+    begin
+      Writeln('SECTIONDB-FAIL: explicit db did not win, got ', Got);
+      Exit(1);
+    end;
 
   S        := Default(TIndexSection);
   S.Name   := 'Library';
   S.Include:= ['C:\Projects\SomeFolder'];  // dl:ok hardcoded-absolute-path@d137 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
   Got      := ExpandSectionDb(M, S);
   if not SameText(Got, 'C:\out\Library.sqlite') then  // dl:ok hardcoded-absolute-path@8016 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-    begin Writeln('SECTIONDB-FAIL: folder section got ', Got); Exit(1); end;
+    begin
+      Writeln('SECTIONDB-FAIL: folder section got ', Got);
+      Exit(1);
+    end;
 
   { A .dpr and a .dpk anchor a project just as a .dproj does -- DragLint-Tests
     and the Graph packages are configured that way. }
@@ -5745,7 +6028,10 @@ begin
   S.Include:= ['C:\Projects\X\tests\Edge.dpr'];  // dl:ok hardcoded-absolute-path@acd1 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
   Got      := ExpandSectionDb(M, S);
   if not SameText(Got, 'C:\Projects\X\tests\_D-RAG\Edge.sqlite') then  // dl:ok hardcoded-absolute-path@e6ec -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-    begin Writeln('SECTIONDB-FAIL: .dpr anchor got ', Got); Exit(1); end;
+    begin
+      Writeln('SECTIONDB-FAIL: .dpr anchor got ', Got);
+      Exit(1);
+    end;
 
   Writeln('SECTIONDB-OK');
   Result:= 0;
@@ -5785,7 +6071,10 @@ begin
   TManifestIO.Save(M, Path);
   Before:= TSourceFile.ReadAllText(Path);
   if not Before.Contains('Sentinel') then
-    begin Writeln('SAVEATOMIC-FAIL: initial save did not persist'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: initial save did not persist');
+      Exit;
+    end;
 
   { THE FORM OF THE FILE IS PART OF THE CONTRACT, not decoration.
     drag-lint.json is hand-maintained and lives in a git repository, so a
@@ -5803,9 +6092,15 @@ begin
   RawBytes:= TSourceFile.ReadAllBytes(Path);
   if (Length(RawBytes) >= 3) and (RawBytes[0] = $EF) and (RawBytes[1] = $BB) and
      (RawBytes[2] = $BF) then
-    begin Writeln('SAVEATOMIC-FAIL: manifest was written with a UTF-8 BOM'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: manifest was written with a UTF-8 BOM');
+      Exit;
+    end;
   if not Before.Contains(#10) then
-    begin Writeln('SAVEATOMIC-FAIL: manifest was minified onto one line'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: manifest was minified onto one line');
+      Exit;
+    end;
 
   { Force the atomic swap to fail -- deterministically, no timing required:
     Windows refuses to replace/rename onto a read-only destination. }
@@ -5819,7 +6114,10 @@ begin
       Raised:= True;   { expected: the swap must fail, loudly }
     end;
     if not Raised then
-      begin Writeln('SAVEATOMIC-FAIL: Save did not raise against a read-only target'); Exit; end;
+      begin
+        Writeln('SAVEATOMIC-FAIL: Save did not raise against a read-only target');
+        Exit;
+      end;
   finally
     TFile.SetAttributes(Path, []);
   end;
@@ -5832,9 +6130,15 @@ begin
 
   After:= TSourceFile.ReadAllText(Path);
   if After <> Before then
-    begin Writeln('SAVEATOMIC-FAIL: original content was altered by a failed save'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: original content was altered by a failed save');
+      Exit;
+    end;
   if After.Contains('ChangedButShouldNotLand') then
-    begin Writeln('SAVEATOMIC-FAIL: the failed save''s new content leaked into the target'); Exit; end;
+    begin
+      Writeln('SAVEATOMIC-FAIL: the failed save''s new content leaked into the target');
+      Exit;
+    end;
 
   TFile.Delete(Path);
   Writeln('SAVEATOMIC-OK');
@@ -5906,7 +6210,11 @@ begin
   { --dir lands in TArgs.Path, not a field called Dir (see the parser at :980) --
     the same field `selftest ignore --dir` reads. }
   Fx:= AArgs.Path;
-  if Fx = '' then begin Writeln('OWNROOTS-FAIL: pass --dir <fixtures\own-roots>'); Exit(1); end;
+  if Fx = '' then
+  begin
+    Writeln('OWNROOTS-FAIL: pass --dir <fixtures\own-roots>');
+    Exit(1);
+  end;
   { Normalized ONCE, here, to an absolute path: AnchorDirForDb always calls
     ExpandFileName internally (so its answer is always absolute), so comparing
     it against an un-normalized Fx-relative expected value below would fail
@@ -5916,37 +6224,73 @@ begin
   Fx:= TPath.GetFullPath(Fx);
 
   Own:= TOwnRoots.Load(TPath.Combine(Fx, 'proj'));
-  if not Own.Declared then begin Writeln('OWNROOTS-FAIL: declaration not read'); Exit(1); end;
-  if Own.Error <> '' then begin Writeln('OWNROOTS-FAIL: ', Own.Error); Exit(1); end;
+  if not Own.Declared then
+  begin
+    Writeln('OWNROOTS-FAIL: declaration not read');
+    Exit(1);
+  end;
+  if Own.Error <> '' then
+  begin
+    Writeln('OWNROOTS-FAIL: ', Own.Error);
+    Exit(1);
+  end;
   if not Own.IsOurs(TPath.Combine(Fx, 'proj\App.pas')) then
-    begin Writeln('OWNROOTS-FAIL: own file not ours'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: own file not ours');
+      Exit(1);
+    end;
   if not Own.IsOurs(TPath.Combine(Fx, 'shared\Shared.pas')) then
-    begin Writeln('OWNROOTS-FAIL: relative root "..\shared" not honoured'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: relative root "..\shared" not honoured');
+      Exit(1);
+    end;
   if Own.IsOurs(TPath.Combine(Fx, 'vendor\Vendor.pas')) then
-    begin Writeln('OWNROOTS-FAIL: vendor file counted as ours'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: vendor file counted as ours');
+      Exit(1);
+    end;
   { Sibling-name prefix collision (review round 1): "proj" must not own
     "projExtra\..." merely because "projExtra" starts with the string "proj". }
   if Own.IsOurs(TPath.Combine(Fx, 'projExtra\Extra.pas')) then
-    begin Writeln('OWNROOTS-FAIL: sibling name prefix "projExtra" wrongly counted as ours'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: sibling name prefix "projExtra" wrongly counted as ours');
+      Exit(1);
+    end;
 
   { An undeclared project owns exactly its own folder. }
   Own:= TOwnRoots.Load(TPath.Combine(Fx, 'vendor'));
-  if Own.Declared then begin Writeln('OWNROOTS-FAIL: vendor has no declaration'); Exit(1); end;
+  if Own.Declared then
+  begin
+    Writeln('OWNROOTS-FAIL: vendor has no declaration');
+    Exit(1);
+  end;
   if not Own.IsOurs(TPath.Combine(Fx, 'vendor\Vendor.pas')) then
-    begin Writeln('OWNROOTS-FAIL: default root must be the project folder'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: default root must be the project folder');
+      Exit(1);
+    end;
   if Own.IsOurs(TPath.Combine(Fx, 'proj\App.pas')) then
-    begin Writeln('OWNROOTS-FAIL: default root leaked to a sibling'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: default root leaked to a sibling');
+      Exit(1);
+    end;
 
   { No anchor at all: filtering must be OFF, not empty. }
   Own:= TOwnRoots.Load('');
   if not Own.IsOurs(TPath.Combine(Fx, 'vendor\Vendor.pas')) then
-    begin Writeln('OWNROOTS-FAIL: an anchorless run must not filter'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: an anchorless run must not filter');
+      Exit(1);
+    end;
 
   { An explicit "ownRoots": [] is a declared-but-unusable Error -- scoping to
     nothing would silently report a clean project (review round 1). }
   Own:= TOwnRoots.Load(TPath.Combine(Fx, 'empty-decl'));
   if Own.Error = '' then
-    begin Writeln('OWNROOTS-FAIL: empty "ownRoots" must set Error'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: empty "ownRoots" must set Error');
+      Exit(1);
+    end;
 
   { Malformed (unparseable) JSON is NOT an Error -- it defaults exactly like a
     missing declaration (review round 1). NOTE: ParseJSONValue's default
@@ -5956,11 +6300,20 @@ begin
     below for that. }
   Own:= TOwnRoots.Load(TPath.Combine(Fx, 'malformed-decl'));
   if Own.Declared then
-    begin Writeln('OWNROOTS-FAIL: malformed JSON must not count as declared'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: malformed JSON must not count as declared');
+      Exit(1);
+    end;
   if Own.Error <> '' then
-    begin Writeln('OWNROOTS-FAIL: malformed JSON must default, not error'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: malformed JSON must default, not error');
+      Exit(1);
+    end;
   if not Own.IsOurs(TPath.Combine(Fx, 'malformed-decl\Whatever.pas')) then
-    begin Writeln('OWNROOTS-FAIL: malformed JSON must still default to the anchor folder'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: malformed JSON must still default to the anchor folder');
+      Exit(1);
+    end;
 
   { Syntactically VALID JSON whose root is not an object ("ownRoots" is
     unreachable, but there is no parse failure either). This is the actual
@@ -5971,7 +6324,10 @@ begin
     exercise this). Same contract as malformed JSON: default, never error. }
   Own:= TOwnRoots.Load(TPath.Combine(Fx, 'non-object-decl'));
   if Own.Declared then
-    begin Writeln('OWNROOTS-FAIL: non-object JSON root must not count as declared'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: non-object JSON root must not count as declared');
+      Exit(1);
+    end;
   if Own.Error <> '' then
     begin
       Writeln('OWNROOTS-FAIL: non-object JSON root must default, not error');
@@ -5989,9 +6345,15 @@ begin
   if ExFail <> '' then Exit(OwnRootsFail(ExFail));
   if not SameText(AnchorDirForDb(TPath.Combine(Fx, 'proj\_D-RAG\App.sqlite')),
                   ExcludeTrailingPathDelimiter(TPath.Combine(Fx, 'proj'))) then
-    begin Writeln('OWNROOTS-FAIL: AnchorDirForDb did not resolve the _D-RAG parent'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: AnchorDirForDb did not resolve the _D-RAG parent');
+      Exit(1);
+    end;
   if AnchorDirForDb(TPath.Combine(Fx, 'proj\App.sqlite')) <> '' then
-    begin Writeln('OWNROOTS-FAIL: a DB outside a _D-RAG has no anchor'); Exit(1); end;
+    begin
+      Writeln('OWNROOTS-FAIL: a DB outside a _D-RAG has no anchor');
+      Exit(1);
+    end;
 
   Writeln('OWNROOTS-OK');
   Result:= 0;
@@ -6018,8 +6380,16 @@ begin
     and a test spelling out the expected rsvars composition names one too -- so
     keeping it in the owning unit avoids exempting CLI.pas from the very guard
     this verb exists to serve. }
-  if TStudioEnv.SelfTest(Failure) then begin Writeln('STUDIOROOT-OK'); Result:= 0; end
-  else begin Writeln('STUDIOROOT-FAIL: ', Failure); Result:= 1; end;
+  if TStudioEnv.SelfTest(Failure) then
+  begin
+    Writeln('STUDIOROOT-OK');
+    Result:= 0;
+  end
+  else
+  begin
+    Writeln('STUDIOROOT-FAIL: ', Failure);
+    Result:= 1;
+  end;
 end; // function
 
 // selftest fact-wrap: the WrapFactLine / FoldFactLine / FactLinePrefix
@@ -6119,7 +6489,11 @@ begin
 
   if ConfigPath <> '' then
   begin
-    if not TFile.Exists(ConfigPath) then begin Writeln(ErrOutput, 'library-drift: config not found: ', ConfigPath); Exit(2); end;
+    if not TFile.Exists(ConfigPath) then
+    begin
+      Writeln(ErrOutput, 'library-drift: config not found: ', ConfigPath);
+      Exit(2);
+    end;
     var Content:= TSourceFile.ReadAllText(ConfigPath);
     var RootDir:= ExtractFilePath(TPath.GetFullPath(ConfigPath));
     Manifest:= TManifestIO.ParseText(Content, RootDir);
@@ -6127,7 +6501,11 @@ begin
   else Manifest:= TManifestIO.Load(EngineDir, GetCurrentDir);
 
   // Build platform filter from --platform arg.
-  if AArgs.CheckPlatform <> '' then begin SetLength(PFilter, 1); PFilter[0]:= AArgs.CheckPlatform; end
+  if AArgs.CheckPlatform <> '' then
+  begin
+    SetLength(PFilter, 1);
+    PFilter[0]:= AArgs.CheckPlatform;
+  end
   else PFilter:= nil;
 
   Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;

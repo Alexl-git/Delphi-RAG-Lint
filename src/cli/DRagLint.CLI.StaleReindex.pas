@@ -17,7 +17,6 @@ unit DRagLint.CLI.StaleReindex;
 interface
 
 uses
-  System.SysUtils,
   System.JSON,
   DRagLint.CLI.Common,
   DRagLint.Core.Notices; // dl:unit DRagLint.Core.Notices accepted
@@ -63,6 +62,7 @@ function MissingIndexedNoteRows: TArray<TJSONObject>;
 implementation
 
 uses
+  System.SysUtils,
   System.Classes,
   System.Generics.Collections,
   System.IOUtils,
