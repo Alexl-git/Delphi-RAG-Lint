@@ -17,7 +17,9 @@ of the indexed files with the files on disk. When at least one file changed, or 
    drag-lint: notice: stale-index -- 1 of 214 indexed file(s) had changed since the index was built; reindexing now, before linting (index --project "C:\App\App.dproj" --db "C:\App\_D-RAG\App.sqlite"). --no-reindex lints the index as it is.
    ```
 2. It runs an incremental `drag-lint index --project <P> --db <db>` in a child engine (only the changed files are
-   parsed again). `<P>` is the `--project` you passed, else the project the index was built from.
+   parsed again). `<P>` is the `--project` you passed, else the project the index was built from. Since 2.11 the command
+   repeats the `--platform`, `--build-config`, `--target-compiler` and `--no-preprocess` the index was built with.
+   Before, such an index was read again as a whole for the other build, and once more by your next `index`.
 3. It prints the result on stderr:
 
    ```
@@ -40,6 +42,9 @@ With `--notices-file <path>`, the notices file carries the same fact as a notice
 If an engine with an older **extractor** built the index, the refresh cannot stop at the changed files: every file is
 read again, once. The first line then says `Extractor 2.6.0 built this index and this engine has 2.7.0, so every file is
 read again: this can take minutes.`, and the result line says `reindexed completely`.
+
+The same happens, as it should, when the `.dproj` itself names other defines, another platform or another Delphi version than
+at the last index run: each file can then have other active `{$IFDEF}` branches.
 
 Since 2.8:
 
@@ -70,6 +75,15 @@ drag-lint: notice: stale-index -- 1 of 900 indexed file(s) had changed since the
 
 The commands of the RAD Studio plugin pass `--reindex-limit 600`, so that no menu item blocks the job queue for longer.
 **Lint All** shows the progress in the status bar of the drag-lint window and the notice above in the Messages view.
+
+## The library stays the same
+
+An index built with `--library-db` keeps the name of that library (`schema_meta.external_stores`). The refresh uses it
+again when the run names none, or names `none` (that is about what lint reads). Without it every call into the library
+would have to be resolved anew by the next `index` run. The same holds for `uses-fix`, `rename`, `convert-apply`, the
+language server and the MCP tool `reindex`. An index whose library comes from `libraryResolve` in `drag-lint.json` takes it
+from there.
+
 ## When it does NOT reindex
 
 The index is only reported, never written, when:
@@ -78,6 +92,7 @@ The index is only reported, never written, when:
 |---|---|
 | `--no-reindex` was passed | `--no-reindex` |
 | no project file is known (no `--project`, and the index names no single project source on this machine) | `no project file is known for this index; pass --project <file.dproj>` |
+| no `--library-db` was given, and the library the index was resolved with is gone | `its library <file> does not exist any more; name another one with --library-db` |
 | the index file is read-only (a frozen copy) | `the index file is read-only` |
 | the index file cannot be opened for writing | `the index file cannot be opened for writing: ...` |
 | the incremental index failed (for example another run holds the index) | `the incremental index failed, see the line above` |

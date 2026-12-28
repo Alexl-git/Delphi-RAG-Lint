@@ -30,6 +30,8 @@ type
     Confidence: string;
     Callers : TArray<TRCallNode>;
     CallRefs: TArray<Int64>;     // forward tree: refs.id of every call site in the parent that means this node; else empty
+    /// <summary>The condition the call runs under, `only when FVerbose`; empty when it always runs or nobody asked for conditions.</summary>
+    Only    : string;
   end;
 
   /// <summary>Whole-tree totals.</summary>

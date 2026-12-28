@@ -155,6 +155,7 @@ uses
   DRagLint.Core.DirWalk,
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
+  DRagLint.Console.FormCheckData,
   DRagLint.Console.Model,
   DRagLint.Console.OpenAt,
   DRagLint.Console.Show,
@@ -196,13 +197,14 @@ const
   CHOSEN_FILE = 'font-replace-chosen.txt';
   FLAG_APPLY = '--apply';
   GROUP_NAMES: array[TReportTargetKind] of string = ('Routine', 'Field', 'Type', 'Unit', 'Project', 'Table');
-  PAGES: array[0..8] of TPageCommand = (
+  PAGES: array[0..9] of TPageCommand = (
     (Caption: 'Project: Unit graph (interactive)'; Args: 'graph --format html --interactive --output %s'; Page: 'unit-graph.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Project explorer'; Args: 'explorer --output %s'; Page: 'explorer.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Health report (folder map)'; Args: 'report --render %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
     (Caption: 'Project: Repair order (where to start)'; Args: 'metrics --repair-order --html --output %s'; Page: 'repair-order.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Reference site'; Args: 'site --output %s'; Page: 'index.html'; ToFolder: True; FromFiles: False),
     (Caption: 'Project: Fonts'; Args: 'font-report --html --output %s'; Page: 'fonts.html'; ToFolder: False; FromFiles: True),
+    (Caption: 'Project: Components'; Args: 'component-report --html --output %s'; Page: 'components.html'; ToFolder: False; FromFiles: True),
     (Caption: 'Project: Replace a font'; Args: FONT_REPLACE + ' --html --output %s'; Page: 'font-replace.html'; ToFolder: False; FromFiles: True; TwoFonts: True),
     (Caption: 'Project: Code lists'; Args: 'code-list all --html --output %s'; Page: 'code-lists.html'; ToFolder: False; FromFiles: False),
     (Caption: 'Project: Maps'; Args: 'codemap list --html --output %s'; Page: 'codemaps.html'; ToFolder: False; FromFiles: False));
@@ -724,6 +726,13 @@ begin
   begin
     FRetryArgs := ''; { a refused step has its page, which says why }
     AnswerArrived;
+    Exit;
+  end;
+  if (pExit = FILES_NOT_READ) and FRunText.Contains(NOT_READ_MARK) and (FRunPage <> '') and FRunText.Contains('-> ' + FRunPage) then
+  begin
+    { the engine wrote the page and names the files it could not read }
+    AnswerArrived;
+    Status('shown: ' + FLastPage + '; not every file was read, see the text below the chart');
     Exit;
   end;
   if pExit = EXIT_STALE then

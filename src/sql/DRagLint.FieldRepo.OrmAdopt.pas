@@ -808,7 +808,7 @@ begin
         pSkipped.Add(VTable + ': no field row with FIELD_KIND = 1; units left unchanged');
         Continue;
       end;
-      if RefuseTypeless(pRepo, VTable, ORM_PAS_PREFIX + VIdent + ORM_FILE_EXT, pSkipped) then
+      if RefuseTable(pRepo, VTable, ORM_PAS_PREFIX + VIdent + ORM_FILE_EXT, pSkipped) then
         Continue;
       if pCodeDir <> '' then
       begin

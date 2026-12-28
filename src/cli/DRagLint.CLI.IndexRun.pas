@@ -2054,8 +2054,7 @@ var
   CondRun        : TCondSelectRun                            ; { 1.67 COND-SEL: the project-copy stage }
 begin
   // Ensure output directory exists before creating the SQLite file.
-  var DbDir:= ExtractFilePath(AItem.DbPath);
-  CreateFolderIfMissing(DbDir);  { parallel sections share the folder }
+  CreateFolderOf(AItem.DbPath);  { parallel sections share the folder }
 
   T0:= TStopwatch.StartNew;
   try
@@ -2589,6 +2588,14 @@ begin
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_PROJECT)
     else
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_LIBRARY);
+    if (AItem.Mode = smClosure) and not AResolveOnly then
+    begin
+      var Typed: TIndexBuildOptions:= Default(TIndexBuildOptions); { what a renewal has to repeat }
+      if Length(AItem.Roots) = 1 then Typed.ProjectExt:= ExtractFileExt(AItem.Roots[0]);
+      Typed.Config      := ABuildConfig;
+      Typed.NoPreprocess:= not APreprocess;
+      Store.SetMetaValue(INDEX_BUILD_META_KEY, Typed.AsMark);
+    end;
     { D27: the project tag, from the ONE project file a closure section roots at.
       A multi-root or folder section names no single project, so it records none
       and its readers fall back to the DB base name, as before.
@@ -4608,13 +4615,13 @@ begin
     does NOT exist yet, and SQLite answers 'unable to open database file' --
     measured 2026-08-26, and it reads like a permissions problem rather than a
     missing directory. }
-  var DbHome: string:= ExtractFilePath(ResolvedDb);
+
   { --dry-run MUST NOT TOUCH THE DISK (W5-C): no _D-RAG home, no DB file, no Migrate or
     fingerprint stamp on an existing one. The pipeline below needs a store to report what it
     would do, so a dry run gets a throw-away in-memory one. The cost: a dry run does not
     preview refusals that read the stored DB (project-tag conflict, engine older than DB). }
   StartWatchStep('index', 'checking the folder and the state of ' + ResolvedDb);
-  if not AArgs.DryRun then CreateFolderIfMissing(DbHome);
+  if not AArgs.DryRun then CreateFolderOf(ResolvedDb);
 
   { REFUSE A FOLDER INTO A PROJECT DATABASE BEFORE ANYTHING WRITES. The same
     refusal further down ran after Migrate, the fingerprint stamp and --rebuild's
@@ -5674,6 +5681,16 @@ begin
       Store.SetMetaValue(SCAN_TYPE_KEY, SCAN_TYPE_LIBRARY);
     { D27: a project scan also records WHICH project, the tag its doc facts
       carry -- same guard as the scope stamp above (a scope-establishing run). }
+    if (not AArgs.ResolveOnly) and IsProjectScopedTarget then
+    begin
+      var Typed: TIndexBuildOptions:= Default(TIndexBuildOptions); { what a renewal has to repeat }
+      Typed.ProjectExt    := ExtractFileExt(if AArgs.ProjectPath <> '' then AArgs.ProjectPath else AArgs.Path);
+      Typed.Platform      := AArgs.CheckPlatform;
+      Typed.Config        := AArgs.BuildConfig;
+      Typed.TargetCompiler:= Trim(AArgs.TargetCompiler);
+      Typed.NoPreprocess  := AArgs.NoPreprocess;
+      Store.SetMetaValue(INDEX_BUILD_META_KEY, Typed.AsMark);
+    end;
     if (not AArgs.ResolveOnly) and IsProjectScopedTarget then
       Store.SetMetaValue(PROJECT_TAG_KEY, SanitizeProjectTag(TPath.GetFileNameWithoutExtension(
         if AArgs.ProjectPath <> '' then AArgs.ProjectPath else AArgs.Path)))

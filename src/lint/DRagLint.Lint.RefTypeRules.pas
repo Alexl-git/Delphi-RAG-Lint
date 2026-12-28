@@ -1328,6 +1328,10 @@ begin
     FromLib:= True;
     Rows   := TypeRows(True, ALeaf);
   end;
+  var Open: TArray<TSymbol>:= nil;
+  for var S: TSymbol in Rows do
+    if not IsHiddenFrom(S, if FromLib then IN_LIBRARY else FFileId) then Open:= Open + [S];
+  Rows:= Open;
   { Delphi's order: a written qualifier; else the unit itself (a project row only), then the uses
     entry listed LAST, back to System. }
   var Names: TArray<string>:= nil;
@@ -1995,6 +1999,7 @@ begin
   begin
     if not IsOwnClass(S) then Continue;
     if S.QualifiedName.StartsWith(FFileUnit + DOT_SEP, {IgnoreCase=}True) then Exit(True);
+    if IsHiddenFrom(S, FFileId) then Continue;
     for var U: string in FFileUses do
       if UnitNamed(UnitOfRow(S), U) then Exit(True);
   end;
@@ -2015,7 +2020,7 @@ begin
     var RowUnit: string:= UnitOfRow(S);
     if (S.FileId = FFileId) or not SameText(RowUnit, ChangeFileExt(ExtractFileName(FStore.GetFilePath(S.FileId)), '')) then Result:= False;
     for var U: string in FFileUses do
-      Result:= Result and not UnitNamed(RowUnit, U);
+      Result:= Result and (IsHiddenFrom(S, FFileId) or not UnitNamed(RowUnit, U));
     if not Result then Break;
   end;
   Result:= Result and SourceNames('\b' + TRegEx.Escape(ALeaf) + '\b');

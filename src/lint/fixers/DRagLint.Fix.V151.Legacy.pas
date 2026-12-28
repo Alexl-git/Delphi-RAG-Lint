@@ -33,7 +33,7 @@ implementation
 uses
   System.SysUtils
   , System.Classes
-  , System.RegularExpressions
+  , System.RegularExpressions, DRagLint.Core.DelphiName
   , TreeSitter
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
@@ -212,13 +212,13 @@ var
 begin
   Result:= nil;
   if ALines = nil then Exit;
-  M:= TRegEx.Match(AFinding.Message, '^Local "(\w+)"');
+  M:= TNameRegEx.Match(AFinding.Message, '^Local "(\w+)"');
   if not M.Success then Exit;
   Nm:= M.Groups[1].Value;
   if (AFinding.StartLine < 1) or (AFinding.StartLine > ALines.Count)
      or (Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, Length(Nm)) <> Nm) then Exit;
   NewNm:= LOCAL_PREFIX + Nm;
-  if TRegEx.IsMatch(ALines.Text, '(?<![\w&])' + NewNm + '(?!\w)', [roIgnoreCase]) then Exit;
+  if TNameRegEx.IsMatch(ALines.Text, '(?<![\w&])' + NewNm + '(?!\w)', [roIgnoreCase]) then Exit;
   Proof:= ProveLocalRename(AutofixStore, AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, NewNm, rcCharacter);
   if (not Proof.Found) or (Length(Proof.Refusals) > 0) or (Length(Proof.Edits) = 0) then Exit;
   for RE in Proof.Edits do

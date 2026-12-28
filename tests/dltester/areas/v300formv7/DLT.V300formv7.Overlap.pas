@@ -156,7 +156,7 @@ end;
 procedure TDLTV300VisualOverlapTest.SamePlace;
 begin
   // positive-control: dfm-controls-same-place
-  Assert.AreEqual('OverlapForm.AlG OverlapForm.BtnA uBoxForm.HitHasInside uBoxForm.HitHidden uBoxForm.HitSame uBoxForm.HitTextGone uBoxForm.HitTwice uLabelForm.OkWhollyUnder',
+  Assert.AreEqual('OverlapForm.AlG OverlapForm.BtnA OverlapForm.LstM uBoxForm.HitHasInside uBoxForm.HitHidden uBoxForm.HitSame uBoxForm.HitTextGone uBoxForm.HitTwice uLabelForm.OkWhollyUnder',
     Reported(FAll, RULE_PLACE));
 end;
 
