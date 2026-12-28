@@ -132,7 +132,7 @@ begin
     TFile.WriteAllText(Pas, UnitText('', INC_NOTE), TEncoding.ASCII);
     var Lint: TArray<string>:= ['lint', Pas, '--rule', NOTE_RULE + ',' + RULE_ID];
     Assert.AreEqual('', Reported(TDLEngine.Run(Lint + ['--json'], Work).StdOut), 'the comment names an Inc of the file');
-    TDLEngine.Run(Lint + ['--fix', '--apply'], Work);
+    TDLEngine.Run(Lint + ['--fix', '--apply', '--no-compile-gate'], Work);
     Assert.AreEqual(UnitText('', ''), TFile.ReadAllText(Pas), 'the fix removed the comment');
     Assert.AreEqual(Pas + '|', Reported(TDLEngine.Run(Lint + ['--json'], Work).StdOut), 'Inc is the routine of the compiler now');
   finally

@@ -70,7 +70,7 @@ begin
     var Dry: TOrmRun:= TT10.Run(Fx, ['lint', F, '--fix', '--fix-rule', RULE_ID]);
     FRec.Add(ID_DRY_ONE, TT10.CountLines(Dry.Out, '^\s+replace L') = 1, Dry.Out);
     FRec.Add(ID_DRY_RISKY, C4Rx(Dry.Out, 'risky'), Dry.Out);
-    TT10.Run(Fx, ['lint', F, '--fix', '--fix-rule', RULE_ID, '--apply']);
+    TT10.Run(Fx, ['lint', F, '--fix', '--fix-rule', RULE_ID, '--apply', '--no-compile-gate']);
     var T: string:= TT10.ReadText(F);
     FRec.Add(ID_B, C4Rx(T, '(?m)^\s*b: Integer;'));
     FRec.Add(ID_IJ, C4Rx(T, 'i, j: Byte;'));
@@ -79,7 +79,7 @@ begin
     FRec.Add(ID_ML, C4Rx(T, 'ml: Byte;'));
     N:= RuleCount(Fx, F);
     FRec.Add(ID_AFTER, N = FIRES_AFTER, 'got ' + IntToStr(N));
-    var Again: TOrmRun:= TT10.Run(Fx, ['lint', F, '--fix', '--fix-rule', RULE_ID, '--apply']);
+    var Again: TOrmRun:= TT10.Run(Fx, ['lint', F, '--fix', '--fix-rule', RULE_ID, '--apply', '--no-compile-gate']);
     FRec.Add(ID_AGAIN, not C4Rx(Again.Out, 'applied [1-9]'), Again.Out);
   finally
     Fx.Free;

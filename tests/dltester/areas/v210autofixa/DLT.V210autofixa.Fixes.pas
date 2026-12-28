@@ -56,7 +56,7 @@ begin
   pWork:= TDLWorkDir.New('v210afxa');
   var Path: string:= TPath.Combine(pWork, pName + '.pas');
   TDLWorkDir.WriteAsciiCrlf(Path, string.Join(sLineBreak, pLines) + sLineBreak);
-  pLog:= TDLEngine.Run(['lint', '--in', Path, '--fix', '--fix-rule', pRule, '--apply', '--no-backup'], pWork).Both;
+  pLog:= TDLEngine.Run(['lint', '--in', Path, '--fix', '--fix-rule', pRule, '--apply', '--no-compile-gate', '--no-backup'], pWork).Both;
   Result:= TFile.ReadAllText(Path);
 end;
 

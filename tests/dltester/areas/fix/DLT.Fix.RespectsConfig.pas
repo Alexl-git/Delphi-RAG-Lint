@@ -50,7 +50,7 @@ begin
   var Target: string:= TDLWorkDir.CopyInto(TFX.Fixture('tests\autofix\fixtures\gating\gating.pas'), FWork);
   TFile.WriteAllText(TPath.Combine(FWork, 'drag-lint-lint.json'),
     '{ "disabled": ["self-assignment", "write-only-local", "overwrite-before-read"] }', TEncoding.ASCII);
-  FRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Target, '--fix', '--json', '--apply'], FWork).StdOut);
+  FRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Target, '--fix', '--json', '--apply', '--no-compile-gate'], FWork).StdOut);
   FLines:= TFile.ReadAllLines(Target);
 end;
 

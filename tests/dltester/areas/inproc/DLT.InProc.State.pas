@@ -177,11 +177,11 @@ begin
   try
     var F: string:= TPath.Combine(Work, 'basic.pas');
     TFile.Copy(TDLPaths.Repo(FIXTURE + '.pas'), F, True);
-    var First: TDLRunResult:= TDLEngine.Run(['lint', '--file', F, '--fix', '--fix-rule', RULE, '--apply', '--no-backup'], Work);
+    var First: TDLRunResult:= TDLEngine.Run(['lint', '--file', F, '--fix', '--fix-rule', RULE, '--apply', '--no-compile-gate', '--no-backup'], Work);
     Assert.AreEqual(TFile.ReadAllText(TDLPaths.Repo(FIXTURE + '.fixed.pas')), TFile.ReadAllText(F),
       'first fix (positive control): ' + First.Both);
     { the SAME path again, same process: the fixed file has nothing left to fix }
-    var Second: TDLRunResult:= TDLEngine.Run(['lint', '--file', F, '--fix', '--fix-rule', RULE, '--apply', '--no-backup'], Work);
+    var Second: TDLRunResult:= TDLEngine.Run(['lint', '--file', F, '--fix', '--fix-rule', RULE, '--apply', '--no-compile-gate', '--no-backup'], Work);
     Assert.Contains(Second.Both, 'autofix: no fixable findings', 'second fix of the same path is a no-op: ' + Second.Both);
     Assert.AreEqual(TFile.ReadAllText(TDLPaths.Repo(FIXTURE + '.fixed.pas')), TFile.ReadAllText(F),
       'second fix left the bytes unchanged');

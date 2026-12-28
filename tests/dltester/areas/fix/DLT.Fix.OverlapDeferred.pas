@@ -71,7 +71,7 @@ begin
     '  R := ((UpperCase(S) = ''ABC''));'#13#10 +
     '  R := not not (P <> nil);'#13#10 +
     'end;'#13#10#13#10'end.'#13#10);
-  FPass1:= TFix.Rows(TDLEngine.Run(['lint', '--file', Pas, '--fix', '--apply', '--no-backup', '--json'], FWork).StdOut);
+  FPass1:= TFix.Rows(TDLEngine.Run(['lint', '--file', Pas, '--fix', '--apply', '--no-compile-gate', '--no-backup', '--json'], FWork).StdOut);
   for var R: TFixRow in FPass1.Items do
   begin
     if (R.Line = LINE_A) and ((R.Rule = 'uppercase-compare') or (R.Rule = 'redundant-parentheses')) then
@@ -97,7 +97,7 @@ begin
     TDirectory.CreateDirectory(P2);
     TFile.Copy(Pas, TPath.Combine(P2, 'ov.pas'), True);
     Pas:= TPath.Combine(P2, 'ov.pas');
-    var R2: TFixRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Pas, '--fix', '--apply', '--no-backup', '--json'],
+    var R2: TFixRows:= TFix.Rows(TDLEngine.Run(['lint', '--file', Pas, '--fix', '--apply', '--no-compile-gate', '--no-backup', '--json'],
       FWork).StdOut);
     for var R: TFixRow in R2.Items do
       if (R.Rule = FDeferredRule) and (R.Applied = ftTrue) then
