@@ -9,6 +9,9 @@ type
   TNormalForm = class(TForm)
     HitFaint: TEdit;
     OkLarge: TEdit;
+    OkName: TPanel;
+    OkNoCaption: TPanel;
+    HitCaption: TPanel;
     OkOff: TEdit;
   end;
 

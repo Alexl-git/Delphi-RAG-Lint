@@ -14,6 +14,7 @@ interface
 
 uses
   System.Generics.Collections,
+  DRagLint.Core.Interfaces,
   DRagLint.V151.Api,
   DRagLint.V300.VisualColours,
   DRagLint.V300.VisualRun,
@@ -35,16 +36,19 @@ type
   TColourSource = (csSystem, csVclStyle);
 
   /// <summary>Which programs of a project set a VCL style.</summary>
-  /// <remarks>Reads the project options once, in Create. A style that only code sets is not known.</remarks>
+  /// <remarks>Reads the project options and the calls of the index once, in Create.</remarks>
   TStylePrograms = class
   strict private
     FStyled: TDictionary<string, Boolean>; { by the folder of a program: does every program in it set a VCL style? }
     procedure AddProgram(const pPath: string);
+    procedure AddCalls(const pStore: ISymbolStore);
   public
-    /// <summary>Reads the .dproj beside every program.</summary>
+    /// <summary>Reads the .dproj beside every program, and which unit calls TStyleManager.SetStyle or TrySetStyle.</summary>
     /// <param name="pProject">The project of the run; may be empty.</param>
     /// <param name="pFiles">The files of the index; only .dpr counts.</param>
-    constructor Create(const pProject: string; const pFiles: TArray<string>);
+    /// <param name="pStore">The index. A call counts for the program in the folder of the unit or in the nearest one above; from any other folder only
+    /// when there is one program.</param>
+    constructor Create(const pProject: string; const pFiles: TArray<string>; const pStore: ISymbolStore);
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
     /// <summary>Who changes the colours of a unit or form.</summary>
@@ -101,6 +105,17 @@ type
     function OwnSkins(const pForm: TVisualForm): TArray<TColourHit>;
   end;
 
+/// <summary>Whether a TcxStyle serves only places without a text: the background and the indicator of a grid.</summary>
+/// <param name="pForm">The form or data module with the style; uses in other forms are not seen.</param>
+/// <param name="pStyle">The style.</param>
+/// <returns>False when nothing in this form uses it.</returns>
+function StyleWithoutText(const pForm: TVisualForm; const pStyle: TVisualObject): Boolean;
+
+/// <summary>Whether a panel shows a caption that somebody wrote.</summary>
+/// <param name="pPanel">The panel.</param>
+/// <returns>False without a caption, with ShowCaption = False, and when the caption is still the name the designer gave.</returns>
+function ShowsCaption(const pPanel: TVisualObject): Boolean;
+
 implementation
 
 uses
@@ -133,6 +148,10 @@ const
   { of C:\ }
   ROOT_LENGTH = 3;
   EXT_PROJECT = '.dproj';
+  STYLE_MANAGER = 'TStyleManager';
+  THEMES_UNITS: array[0..1] of string = ('Vcl.Themes', 'Themes');
+  { lower case, as FindRefsNamingInFiles wants them }
+  SET_STYLE: TArray<string> = ['trysetstyle', 'setstyle'];
 
 function Hit(const pObj: TVisualObject; pLine: Integer; const pText: string): TColourHit;
 begin
@@ -160,6 +179,20 @@ begin
   Result:= pObj.Find(pName, Prop) and SameText(Prop.Path, pForm.Path);
 end;
 
+function ShowsCaption(const pPanel: TVisualObject): Boolean;
+begin
+  var Caption:= Trim(pPanel.Text('Caption'));
+  Result:= (Caption <> '') and not SameText(Caption, pPanel.ObjName) and not SameText(pPanel.Text('ShowCaption'), 'False');
+end;
+
+{ A panel as a line or a frame has no text whose colour could clash or get lost. }
+function PanelWithoutText(const pObj: TVisualObject): Boolean;
+begin
+  Result:= SameText(pObj.ClsName, 'TPanel') and not ShowsCaption(pObj);
+  for var Child in pObj.Children do
+    Result:= Result and not ((Child.Shown = vsShown) and MatchText(Child.ClsName, TEXTS_ON_IT));
+end;
+
 procedure TStylePrograms.AddProgram(const pPath: string);
 const
   STYLES_TAG = '<Custom_Styles>';
@@ -175,7 +208,33 @@ begin
   FStyled.AddOrSetValue(Folder, Styled and (not FStyled.TryGetValue(Folder, Known) or Known));
 end;
 
-constructor TStylePrograms.Create(const pProject: string; const pFiles: TArray<string>);
+{ TStyleManager.TrySetStyle('...') in a unit: its program has a style, whatever the project options say. }
+procedure TStylePrograms.AddCalls(const pStore: ISymbolStore);
+begin
+  { only a unit that uses the unit of TStyleManager can call it: few files, so no search over all references }
+  var Users: TArray<Int64>:= nil;
+  for var Id in pStore.GetAllFileIds do
+    for var Used in pStore.GetUnitUsesForFile(Id) do
+      if MatchText(Used.UnitName, THEMES_UNITS) then
+      begin
+        Users:= Users + [Id];
+        Break;
+      end;
+  for var Call in pStore.FindRefsNamingInFiles(Users, SET_STYLE) do
+  begin
+    if not MatchText(Call.NameText, SET_STYLE) or not EndsText(STYLE_MANAGER, Call.ReceiverText) then
+      Continue;
+    var Folder:= LowerCase(ExtractFilePath(pStore.GetFilePath(Call.FileId)));
+    while (Folder.Length > ROOT_LENGTH) and not FStyled.ContainsKey(Folder) do
+      Folder:= ExtractFilePath(ExcludeTrailingPathDelimiter(Folder));
+    if FStyled.ContainsKey(Folder) then
+      FStyled[Folder]:= True
+    else if FStyled.Count = 1 then
+      FStyled[FStyled.Keys.ToArray[0]]:= True;
+  end;
+end;
+
+constructor TStylePrograms.Create(const pProject: string; const pFiles: TArray<string>; const pStore: ISymbolStore);
 begin
   inherited Create;
   FStyled:= TDictionary<string, Boolean>.Create;
@@ -184,6 +243,8 @@ begin
   for var Path in pFiles do
     if SameText(ExtractFileExt(Path), '.dpr') then
       AddProgram(Path);
+  if (pStore <> nil) and (FStyled.Count > 0) then
+    AddCalls(pStore);
 end;
 
 destructor TStylePrograms.Destroy;
@@ -216,7 +277,7 @@ begin
   inherited Create;
   FRun:= pRun;
   FChanges:= pChanges;
-  FPrograms:= TStylePrograms.Create(pCtx.ProjectPath, pCtx.FilePaths);
+  FPrograms:= TStylePrograms.Create(pCtx.ProjectPath, pCtx.FilePaths, pCtx.Store);
   ReadControllers;
 end;
 
@@ -334,7 +395,7 @@ class function TColourPairs.StyledHalf(const pForm: TVisualForm; const pObj: TVi
 begin
   Result:= False;
   var IsLabel:= SameText(pObj.ClsName, 'TLabel');
-  if not (IsLabel or MatchText(pObj.ClsName, TEXT_FIELDS) or MatchText(pObj.ClsName, STYLED_TEXTS)) then
+  if not (IsLabel or MatchText(pObj.ClsName, TEXT_FIELDS) or MatchText(pObj.ClsName, STYLED_TEXTS)) or PanelWithoutText(pObj) then
     Exit;
   var Elements:= pObj.Text(STYLE_ELEMENTS);
   var ClientOn: Boolean:= not pObj.Has(STYLE_ELEMENTS) or ContainsText(Elements, 'seClient');
@@ -419,8 +480,7 @@ begin
   end;
 end;
 
-{ Is the style used in this form only for places without a text? }
-function WithoutText(const pForm: TVisualForm; const pStyle: TVisualObject): Boolean;
+function StyleWithoutText(const pForm: TVisualForm; const pStyle: TVisualObject): Boolean;
 const
   NO_TEXT: array[0..1] of string = ('Background', '.Indicator');
 begin
@@ -445,7 +505,7 @@ begin
   begin
     if SameText(Obj.ClsName, CX_STYLE) then
     begin
-      if SameText(Obj.Path, pForm.Path) and CxHalf(Obj, '', One) and not Changed(pForm, Obj) and not WithoutText(pForm, Obj) then
+      if SameText(Obj.Path, pForm.Path) and CxHalf(Obj, '', One) and not Changed(pForm, Obj) and not StyleWithoutText(pForm, Obj) then
         Result:= Result + [One];
       Continue;
     end;
@@ -502,7 +562,7 @@ begin
       if (Name = COLOUR) and MatchText(Obj.ClsName, ['TLabel', 'TDBText']) then
         Continue;
       if not IsOwn(pForm, Obj, Name) or (Obj.Has(STYLE_ELEMENTS) and not ContainsText(Elements, Element)) or not FixedColour(Obj.Text(Name), Value) or
-        IsGrey(Value) then
+        IsGrey(Value) or ((Name = FONT_COLOUR) and PanelWithoutText(Obj)) then
         Continue;
       Result:= Result + [Hit(Obj, LineOf(pForm, Obj, Name), Format('%s.%s = %s (%s is in StyleElements)', [NameOf(Obj), Name, Obj.Text(Name), Element]))];
       Break;
