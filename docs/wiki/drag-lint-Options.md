@@ -38,7 +38,7 @@ database.
 One list holds all rules of the catalog, in groups. Each group line shows how many of its rules are on. The box
 in the group line switches the whole group; during a search it switches only the rules you see. A click on the
 arrow opens or closes a group.
-A group with more than 60 rules, such as Bug patterns, has a second level by subject: Exceptions, Threads and
+A big group (more than sixty entries), such as Bug patterns, has a second level by subject: Exceptions, Threads and
 locks, SQL and data access and so on. The subject comes from the words in the name of the rule; it is only for the
 eye and stands in no setting.
 
