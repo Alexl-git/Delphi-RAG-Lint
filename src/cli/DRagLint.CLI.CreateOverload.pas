@@ -26,6 +26,10 @@ type
     BodyArgs: string;
     /// <summary>The folders the plan may edit; empty = no bound.</summary>
     Roots: TArray<string>;
+    /// <summary>--line: a line of the routine, for an overload; 0 = not given.</summary>
+    Line: Integer;
+    /// <summary>The search path of the project; empty when no project is known.</summary>
+    SearchPath: TArray<string>;
     /// <summary>--apply: write the plan (through the callback); False = --plan.</summary>
     Apply: Boolean;
     /// <summary>--json: print a create-overload/1 document instead of the text plan.</summary>
@@ -112,6 +116,12 @@ begin
     end;
     O.AddPair('edits', TJSONNumber.Create(Length(pPlan.Edits)));
     O.AddPair('call_sites', TJSONNumber.Create(Length(pPlan.CallSites)));
+    if pPlan.NotSeen <> nil then
+    begin
+      var NotSeen:= TJSONArray.Create;
+      O.AddPair('not_seen', NotSeen);
+      for var Line: string in pPlan.NotSeen do NotSeen.Add(Line);
+    end;
     if pApplyTried then O.AddPair('applied', TJSONBool.Create(pApplied));
     Result:= O.ToJSON;
   finally
@@ -127,6 +137,8 @@ begin
   Req.NewParams:= pOpts.Signature;
   Req.Args:= SplitBodyArgs(pOpts.BodyArgs);
   Req.Roots:= pOpts.Roots;
+  Req.Line:= pOpts.Line;
+  Req.SearchPath:= pOpts.SearchPath;
   Req.LibraryStore:= pLib;
   var Plan:= PlanCreateOverload(pStore, Req);
   var Hint: string:= if Plan.Refused then HintForRefusal(CreateOverloadRefusalCode(Plan.Refusal), pOpts.Hint) else '';
@@ -153,6 +165,7 @@ begin
   end
   else if Tried then
   begin
+    for var Line: string in Plan.NotSeen do Writeln('not seen: ' + Line);
     if Applied then Writeln(Format('%s: applied %s beside %s. Reindex the project.', [VERB, Plan.NewList, Plan.Existing]))
     else Writeln(Format('%s: not applied (the compile gate refused or rolled back; see above).', [VERB]));
   end

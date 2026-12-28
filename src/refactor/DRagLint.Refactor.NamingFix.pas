@@ -1548,7 +1548,7 @@ begin
       proof or not at all: the proof's columns are the identifier tokens', so no finding span overrides them. }
     if (ASkipped = 0) and (Edits.Count > 0) and not SameText(ATarget.OldName, ANewName) then
     begin
-      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, RenLine, RenCol, ANewName, rcCharacter)
+      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, RenLine, RenCol, ANewName, rcCharacter, ALibraries)
                                 else ProveRename(AStore, ALibraries, ATarget.QName, ANewName);
       Edits.Clear;
       if Length(Proof.Refusals) > 0 then

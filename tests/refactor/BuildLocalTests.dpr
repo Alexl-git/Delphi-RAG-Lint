@@ -5,6 +5,7 @@ uses
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.Interfaces in '..\..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Diagnostics.ParseCache in '..\..\src\diagnostics\DRagLint.Diagnostics.ParseCache.pas',
+  DRagLint.Refactor.LocalScope in '..\..\src\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\..\src\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Analysis.Cfg in '..\..\src\analysis\DRagLint.Analysis.Cfg.pas',

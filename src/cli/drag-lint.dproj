@@ -330,6 +330,8 @@
         <DCCReference Include="DRagLint.Hover.Returns.pas"/>
         <DCCReference Include="..\context\DRagLint.Context.Bundler.pas"/>
         <DCCReference Include="..\resolver\DRagLint.Resolver.TypeAt.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.UnitGap.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.LocalScope.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DocParamName.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Rename.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.RenameProof.pas"/>

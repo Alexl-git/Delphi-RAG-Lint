@@ -152,6 +152,12 @@ begin
       O.AddPair('text', E.Text);
       Edits.AddElement(O);
     end;
+    if pPlan.NotSeen <> nil then
+    begin
+      var NotSeen:= TJSONArray.Create;
+      Doc.AddPair('notSeen', NotSeen);
+      for var Line: string in pPlan.NotSeen do NotSeen.Add(Line);
+    end;
     Result:= Doc.Format(CIndent);
   finally
     Doc.Free;

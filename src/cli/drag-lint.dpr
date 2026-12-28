@@ -886,6 +886,8 @@ uses
   DRagLint.Hover.Returns in 'DRagLint.Hover.Returns.pas',
   DRagLint.Context.Bundler in '..\context\DRagLint.Context.Bundler.pas',
   DRagLint.Resolver.TypeAt in '..\resolver\DRagLint.Resolver.TypeAt.pas',
+  DRagLint.Refactor.UnitGap in '..\refactor\DRagLint.Refactor.UnitGap.pas',
+  DRagLint.Refactor.LocalScope in '..\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Refactor.RenameProof in '..\refactor\DRagLint.Refactor.RenameProof.pas',

@@ -275,6 +275,7 @@ uses
   DRagLint.Refactor.GateBaselineCache in '..\..\src\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.MultiProjectRename in '..\..\src\refactor\DRagLint.Refactor.MultiProjectRename.pas',
   DRagLint.Refactor.NamingFix in '..\..\src\refactor\DRagLint.Refactor.NamingFix.pas',
+  DRagLint.Refactor.LocalScope in '..\..\src\refactor\DRagLint.Refactor.LocalScope.pas',
   DRagLint.Refactor.DocParamName in '..\..\src\refactor\DRagLint.Refactor.DocParamName.pas',
   DRagLint.Refactor.Rename in '..\..\src\refactor\DRagLint.Refactor.Rename.pas',
   DRagLint.Refactor.RenameProof in '..\..\src\refactor\DRagLint.Refactor.RenameProof.pas',

@@ -211,6 +211,8 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <param name="pCol">1-based column of the declaration identifier.</param>
 /// <param name="pNewName">The new name.</param>
 /// <param name="pColumn">How pCol is counted.</param>
+/// <param name="pLibraries">Platform libraries: they tell whether the target of a with could have a member named pNewName. Without one
+/// a use under a with refuses with CRefuseNoLibrary.</param>
 /// <returns>The proof; Found = False when no local is declared there. With rcEither, when pCol read as bytes and read as characters
 /// names two different locals, Found = True, no edit and one CRefuseColumnAmbiguous refusal.</returns>
 /// <remarks>
@@ -228,7 +230,7 @@ function ProveRename(const pStore: ISymbolStore; const pLibraries: TArray<ISymbo
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn; const pLibraries: TArray<ISymbolStore> = nil): TRenameProof;
 
 /// <summary>One refusal as a line: `file:line:col: refused [kind]: why`.</summary>
 /// <param name="pRefusal">The refusal.</param>
@@ -2945,8 +2947,24 @@ begin
   end;
 end;
 
+{ True when a type of that index has a member of that name. }
+function HasMember(const pStore: ISymbolStore; const pName: string): Boolean;
+begin
+  if pStore is not TSQLiteSymbolStore then Exit(True);
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= (pStore as TSQLiteSymbolStore).GetConnection;
+    Q.SQL.Text:= 'SELECT 1 FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE AND p.kind IN (' + CTypeKinds + ') LIMIT 1';
+    Q.ParamByName('n').AsWideString:= pName;
+    Q.Open;
+    Result:= not Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+
 function ProveLocalRename(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer;
-  const pNewName: string; pColumn: TRenameColumn): TRenameProof;
+  const pNewName: string; pColumn: TRenameColumn; const pLibraries: TArray<ISymbolStore> = nil): TRenameProof;
 var
   WithSites, NewSites: TArray<TRenameEdit>;
   ColumnNote: string;
@@ -3030,6 +3048,9 @@ begin
           Q.Open;
           MemberNew:= not Q.Eof;
           Q.Close;
+          { the target may be of a library class: its members are not in this index }
+          var NoLibrary: Boolean:= (pLibraries = nil) and not (IsUnderTemp(pFile) and (GetEnvironmentVariable(CSeamVar) = '1'));
+          for var Lib: ISymbolStore in pLibraries do MemberNew:= MemberNew or HasMember(Lib, pNewName);
           Q.SQL.Text:= 'SELECT symbol_id FROM refs WHERE file_id = :f AND start_line = :l AND start_col = :c';
           Q.ParamByName('f').DataType:= ftLargeint;
           Q.ParamByName('l').DataType:= ftInteger;
@@ -3052,7 +3073,9 @@ begin
             end;
             if ToTarget and not ToOther then
             begin
-              if MemberNew then
+              if NoLibrary and not MemberNew then
+                AddRefusal(CRefuseNoLibrary, Site, Format('this occurrence is inside a `with`; whether a member of its target is named "%s" only a library index can tell, and none is open: pass --library-db', [pNewName]))
+              else if MemberNew then
                 AddRefusal(CRefuseShadowedInWith, Site, Format('this occurrence is inside a `with`, and a member named "%s" exists: its target may answer first', [pNewName]))
               else
               begin
