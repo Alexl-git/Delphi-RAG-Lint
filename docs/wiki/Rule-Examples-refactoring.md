@@ -813,7 +813,7 @@ end;
 
 The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch.
 
-A line added later under the if looks as if it belonged to it, but runs always. The opposite opinion, redundant-begin-end, is on by default; a project chooses one of the two. Checked with this lint configuration: `{"disabled": ["redundant-begin-end"]}`.
+A line added later under the if looks as if it belonged to it, but runs always. The opposite opinion, redundant-begin-end, belongs to the profile style; a project chooses one of the two. Checked with this lint configuration: `{"disabled": ["redundant-begin-end"]}`.
 
 Default: OFF, hint.
 

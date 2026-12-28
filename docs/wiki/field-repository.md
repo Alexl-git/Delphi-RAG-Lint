@@ -366,7 +366,7 @@ A region edited by hand is kept and named; the next `update-orm` rewrites the ot
 
 ### `begin` and `end` around one statement: `--begin-end on` (2.11)
 
-Two lint rules ask for opposite things: `redundant-begin-end` (on by default) for `if A then B;`, `missing-begin-end` (off by
+Two lint rules ask for opposite things: `redundant-begin-end` (in the profile `style`) for `if A then B;`, `missing-begin-end` (off by
 default) for `begin` and `end` around `B`. `gen-orm`, `update-orm`, `gen-dataservice` and `gen-orm-tests` write the first form;
 with `--begin-end on` they write the second. Take the one your lint profile asks for: then the generated units have no finding,
 except those the schema itself causes (a class with as many members as its table has columns, the same SQL text for two tables).
