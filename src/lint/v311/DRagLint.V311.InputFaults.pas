@@ -51,8 +51,6 @@ type
     function ControlOf(const pName: string): TVisualObject;
     function EventsOf(const pRoutine: string): TArray<string>;
     function CallersTry: Boolean;
-    function Changes(const pStatement: TTSNode): Boolean;
-    function HasChangedBefore(const pCall: TTSNode): Boolean;
     function IsReached(const pObj: TVisualObject): Boolean;
     function TypeOfName(const pName: string): string;
   public
@@ -91,18 +89,6 @@ begin
       for var I:= 0 to Up.NamedChildCount - 1 do
         if (Up.NamedChild(I).NodeType = 'kExcept') and (pNode.StartByte < Up.NamedChild(I).StartByte) then
           Exit(True);
-    Up:= Up.Parent;
-  end;
-end;
-
-{ Inside with, a bare name can be a property of that object. }
-function IsInWith(const pNode: TTSNode): Boolean;
-begin
-  Result:= False;
-  var Up:= pNode.Parent;
-  while not Up.IsNull and not Result and not MatchStr(Up.NodeType, [V210_ROUTINE, V210_LAMBDA]) do
-  begin
-    Result:= Up.NodeType = 'with';
     Up:= Up.Parent;
   end;
 end;
@@ -170,52 +156,6 @@ end;
 
 { ---------- StrToInt(Edit1.Text) ---------- }
 
-{ pStatement leaves a trace when what follows it fails: a routine is called as a statement, or a property is set. A local variable, the
-  result and a field of the form are no trace: the next click sets them again. }
-function TInputFaults.Changes(const pStatement: TTSNode): Boolean;
-const
-  NO_TRACE: array[0..5] of string = ('Inc', 'Dec', 'SetLength', 'Assert', 'FillChar', 'Exit');
-begin
-  Result:= False;
-  var Nodes:= TList<TTSNode>.Create;
-  try
-    V210Collect(pStatement, V210_ASSIGN, Nodes);
-    for var Assign in Nodes do
-    begin
-      var Target:= FUnit.Text(Assign.ChildByField(V210_F_LHS)).Trim;
-      var Root:= TRegEx.Match(Target, '^\w+').Value;
-      if not SameText(Root, 'Result') and not FRoutine.HasLocal(Root) and (Target.Contains('.') or IsInWith(Assign)) then
-        Exit(True);
-    end;
-    Nodes.Clear;
-    V210Collect(pStatement, V210_STATEMENT, Nodes);
-    for var Statement in Nodes do
-      if (Statement.NamedChildCount = 1) and MatchStr(Statement.NamedChild(0).NodeType, [V210_CALL, V210_DOT, V210_IDENT]) and
-        not MatchText(FUnit.Text(V210Leaf(Statement.NamedChild(0))), NO_TRACE) then
-        Exit(True);
-  finally
-    Nodes.Free;
-  end;
-end;
-
-{ Something stands changed when the conversion raises: a statement that ran before it in the same routine left a trace. The other branch of
-  an if or a case did not run. }
-function TInputFaults.HasChangedBefore(const pCall: TTSNode): Boolean;
-begin
-  Result:= False;
-  var Inner:= pCall;
-  var Outer:= pCall.Parent;
-  while not Outer.IsNull and not MatchStr(Inner.NodeType, [V210_ROUTINE, V210_LAMBDA]) do
-  begin
-    if not StartsText('if', Outer.NodeType) and not StartsText('case', Outer.NodeType) then
-      for var I:= 0 to Outer.NamedChildCount - 1 do
-        if (Outer.NamedChild(I).EndByte <= Inner.StartByte) and Changes(Outer.NamedChild(I)) then
-          Exit(True);
-    Inner:= Outer;
-    Outer:= Outer.Parent;
-  end;
-end;
-
 { The user can type letters into it: no list to choose from, no mask, no control for numbers or dates. }
 function TakesAnyText(const pControl: TVisualObject): Boolean;
 const
@@ -249,10 +189,7 @@ begin
   if UnitHas('\b(?:TryStrTo\w+|StrTo\w+Def|Val|\w*(?:Valid|IsNum|IsInt|IsFloat|IsDigit|IsDate|Check|Verify|Test)\w*)\s*\([^;]*' + Id) or
     UnitHas(Id + '\s*\.\s*(?:NumbersOnly|ReadOnly|OnKeyPress|OnExit|OnChange)\s*:=') or IsInTryExcept(pCall) or CallersTry then
     Exit;
-  { nothing is half done yet: the user reads that the text is no number, corrects it and clicks again }
-  if not HasChangedBefore(pCall) then
-    Exit;
-  Report(RULE_INPUT_RAW, pCall, Format('%s(%s): the user types into %s, and a letter or an empty text raises EConvertError there; what the routine has already changed stays half done. Use %s before the first change, or catch it.',
+  Report(RULE_INPUT_RAW, pCall, Format('%s(%s): the user types into %s, and a letter or an empty text raises EConvertError there. Use %s and say what is wrong, or catch it.',
     [Name, FUnit.Text(Arguments[0]), Control.ObjName, if MatchText(Name, ['StrToBCD']) then 'TryStrToBCD' else 'Try' + Name]));
 end;
 
