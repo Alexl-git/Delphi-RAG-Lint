@@ -353,6 +353,7 @@ uses
   System.Generics.Defaults,
   Data.DB,
   FireDAC.Comp.Client,
+  FireDAC.Stan.Param,
   TreeSitter,
   DRagLint.Core.Encoding, // 1.52 EXTGAPS2: Utf8ByteColToCharCol
   DRagLint.Diagnostics.ParseCache,
@@ -3008,15 +3009,16 @@ begin
           Q.Close;
           { the local's symbol: the row a declaration identifier sits on; a parameter has one for the heading and one for the implementation }
           Q.SQL.Text:= 'SELECT id FROM symbols WHERE file_id = :f AND name = :n COLLATE NOCASE AND kind IN (' + CNotLocal + ') AND start_line = :l';
+          Q.ParamByName('f').AsLargeInt:= Fid;
+          Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
+          var AtLine: TFDParam:= Q.ParamByName('l');
           var LastLine: Integer:= 0;
           for var At: TRenameEdit in Base do
           begin
             if At.Line = LastLine then Continue; { Base is sorted by line }
             LastLine:= At.Line;
-            Q.ParamByName('f').AsLargeInt:= Fid;
-            Q.ParamByName('n').AsWideString:= WithSites[0].OldName;
-            Q.ParamByName('l').AsInteger:= At.Line;
-            Q.Open;
+            AtLine.AsInteger:= At.Line;
+            Q.Open;  // dl:ok query-in-loop@225d -- one row by key for each declaration line of one local, mostly one or two
             var Found: Int64:= 0;
             if not Q.Eof then Found:= Q.Fields[0].AsLargeInt;
             Q.Next;

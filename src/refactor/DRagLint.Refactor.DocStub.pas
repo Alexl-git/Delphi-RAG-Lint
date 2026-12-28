@@ -6,7 +6,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.Generics.Collections { ParseParamDecls' accumulator }
-  , System.RegularExpressions, DRagLint.Core.DelphiName
+  , System.RegularExpressions
   , DRagLint.Core.Interfaces
   ;
 
@@ -265,7 +265,7 @@ uses
   , System.Math                 { Min -- SignatureWithoutComments' line window }
   , DRagLint.Analysis.Purity    { StripCommentsAndStrings -- the one comment masker }
   , DRagLint.Core.Model
-  ;
+  , DRagLint.Core.DelphiName;
 
 // ---------------------------------------------------------------------------
 // Signature parser helpers

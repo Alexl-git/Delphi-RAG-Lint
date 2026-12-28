@@ -176,7 +176,7 @@ end;
 
 function SameLibraryUnit(const AOne, AOther: string): Boolean;
 begin
-  Result:= SameText(AOne, AOther) or ((Pos('.', AOne) = 0) and EndsText('.' + AOne, AOther)) or ((Pos('.', AOther) = 0) and EndsText('.' + AOther, AOne));
+  Result:= SameText(AOne, AOther) or (not AOne.Contains('.') and EndsText('.' + AOne, AOther)) or (not AOther.Contains('.') and EndsText('.' + AOther, AOne));
 end;
 
 function HeritageTypes(const AHeritage: string): TArray<string>;

@@ -2099,9 +2099,9 @@ begin
     if (F.ScopeLine = AMarkLine) and SameText(ExpandFileName(F.ScopeFile), ExpandFileName(AFile)) then Exit(''); { the type of an enum value }
     if not SameText(ExpandFileName(F.FilePath), ExpandFileName(AFile)) then Continue;
     var Last: Integer:= Max(F.EndLine, F.StartLine);
-    if (F.StartLine >= 1) and (F.StartLine <= Length(Lines)) then
+    if InRange(F.StartLine, 1, Length(Lines)) then
       Last:= Max(Last, DRagLint.Lint.RuleCatalog.DocCommentMarkerLine(Lines, F.StartLine));
-    if (AMarkLine >= F.StartLine) and (AMarkLine <= Last) then AAnchor:= Max(AAnchor, F.StartLine);
+    if InRange(AMarkLine, F.StartLine, Last) then AAnchor:= Max(AAnchor, F.StartLine);
     var Shown: string:= IntToStr(F.StartLine);
     if not MatchStr(Shown, Elsewhere) then Elsewhere:= Elsewhere + [Shown];
   end;

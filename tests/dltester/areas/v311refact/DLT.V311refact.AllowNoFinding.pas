@@ -52,7 +52,7 @@ uses
 
 const
   AREA = 'v311refact';
-  LINE_CODE   = 9;   { x:= 47; }
+  LINE_CODE   = 9;   { the assignment of 47 }
   LINE_EXCEPT = 10;  { except }
   CODE = 'unit Alw;~interface~procedure P(var x: Integer);~implementation~procedure P(var x: Integer);~begin~  x:= 0;~  try~    x:= 47;~  except~  end;~end;~end.~';
   RULE = 'empty-except';

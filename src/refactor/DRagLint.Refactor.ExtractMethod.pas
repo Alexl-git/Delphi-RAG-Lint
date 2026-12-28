@@ -1436,15 +1436,11 @@ function FindDeclClass(const ARoot: TTSNode; const AOwner: string; const ASrc: T
 
   { `<...>` taken out, also a nested one. }
   function WithoutTypeParams(const AText: string): string;
+  const
+    CInnerTypeParams = '<[^<>]*>';
   begin
-    Result:= '';
-    var Depth: Integer:= 0;
-    for var C: Char in AText do
-    begin
-      if C = '<' then Inc(Depth);
-      if Depth = 0 then Result:= Result + C;
-      if C = '>' then Dec(Depth);
-    end;
+    Result:= AText;
+    while TRegEx.IsMatch(Result, CInnerTypeParams) do Result:= TRegEx.Replace(Result, CInnerTypeParams, '');
     Result:= Trim(Result);
   end;
 
@@ -1903,7 +1899,7 @@ begin
 end;
 
 /// <summary>What of the enclosing routine the selection needs and a new routine cannot have; '' when nothing.</summary>
-function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@0000 -- guard clauses, each refusal exits with its own text
+function RoutineScopeFault(const ASel: TExtractSelection; const ADeclClass: TTSNode; AVars: TRoutineVarTable; const ACV: TExtractVars; const ASrc: TBytes): string;  // dl:ok too-many-exit-points@f37e -- guard clauses, each refusal exits with its own text
 const
   NO_NAME = '^\s*(?:packed\b|array\s*(?:\[|of\b)|set\s+of\b|record\b|class\b|file\b|reference\s+to\b|procedure\b|function\b|\^|\(|string\s*\[|[^<(]*\.\.)';
   OPEN_ARRAY = '^\s*array\s+of\b';
@@ -2102,8 +2098,8 @@ begin
     { The new method's locals = the classified Internals, PLUS the output var
       when it is a local (not also an input): an in+out var is a value
       parameter (assignable in Delphi), so it needs no local declaration. }
-    for I:= 0 to High(CV.Internals) do
-      if not InRange(Vars.Get(CV.Internals[I]).ScopeStart, FirstByte, LastByte) then Locals.Add(CV.Internals[I]); { an inline one brings its declaration along }
+    for var Internal: Integer in CV.Internals do
+      if not InRange(Vars.Get(Internal).ScopeStart, FirstByte, LastByte) then Locals.Add(Internal); { an inline one brings its declaration along }
     if IsFunc and (not CV.OutputIsInput) and not SameText(OutName, RESULT_NAME) then Locals.Add(CV.OutputIdx);
 
     { ----- signature header text ----- SigBody is the unqualified declaration

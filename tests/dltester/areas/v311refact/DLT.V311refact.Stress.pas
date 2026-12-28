@@ -188,7 +188,7 @@ procedure TDLV311StressTest.Extract(const pFrom, pTo: string; pExitCode: Integer
 
   function LineOf(const pText: string): string;
   begin
-    Assert.IsTrue(Pos(pText, FBefore) > 0, 'the fixture has no ' + pText);
+    Assert.IsTrue(FBefore.Contains(pText), 'the fixture has no ' + pText);
     Result:= IntToStr(Length(Copy(FBefore, 1, Pos(pText, FBefore)).Split([LINE_BREAK])));
   end;
 

@@ -60,6 +60,9 @@ Exit code 2, nothing written, with the reason:
 | needs a value whose type has no name (`array[0..1] of Integer`) | a parameter cannot have it |
 | reads `Result` before it sets it | the new function has a `Result` of its own |
 | stands in a method with type parameters of its own (`procedure Put<T>`) | the new routine would not know `T` |
+| has an `inherited` call, or a bare `raise` | it means something else, or nothing, in another routine |
+| calls a constructor of the object itself | only a constructor may do that so |
+| has an `{$IFDEF}` without its `{$ENDIF}`, or the reverse | one half of the condition would stay behind |
 | gives back more than one value | only one result is written |
 
 ## Compile gate (opt-in) and Cancel

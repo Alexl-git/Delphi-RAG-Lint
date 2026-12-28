@@ -15,8 +15,8 @@ type
   TDLV311NamesTest = class
   strict private
     FWork: string;
-    procedure PutProject(const pDir: string; pWide: Boolean);
-    function PlanOf(const pDir: string; const pArgs: TArray<string>; pWide: Boolean): string;
+    class procedure PutProject(const pDir: string; pWide: Boolean);
+    class function PlanOf(const pDir: string; const pArgs: TArray<string>; pWide: Boolean): string;
   public
     /// <summary>Makes the folder.</summary>
     [Setup] procedure Setup;
@@ -169,10 +169,12 @@ const
   OWN = '\bTRegEx\s*\.|''a''\s*\.\.\s*''z''.*''_''|\bIsValidIdent\s*\(';
 begin
   Result:= '';
+  var LineComment: TRegEx:= TRegEx.Create('(^|\s)//.*$');
+  var OwnPattern: TRegEx:= TRegEx.Create(OWN);
   for var Line: string in pText.Replace(#13, '').Split([#10]) do
   begin
-    var Code: string:= TRegEx.Replace(Line, '(^|\s)//.*$', '');  // dl:ok regex-created-in-loop@32ec -- a guard over a few dozen units
-    if not Code.Contains('NamePattern(') and TRegEx.IsMatch(Code, OWN) then Exit(Line.Trim);  // dl:ok regex-created-in-loop@1c15 -- a guard over a few dozen units
+    var Code: string:= LineComment.Replace(Line, '');
+    if not Code.Contains('NamePattern(') and OwnPattern.IsMatch(Code) then Exit(Line.Trim);
   end;
 end;
 
@@ -190,12 +192,12 @@ begin
   for var Path: string in Paths do
   begin
     var Line: string:= OwnCheck(TFile.ReadAllText(Path));
-    if Line <> '' then Bad:= Bad + sLineBreak + ExtractFileName(Path) + ': ' + Line;  // dl:ok concat-in-loop@35c0 -- the message of a red test
+    if Line <> '' then Bad:= Bad + sLineBreak + ExtractFileName(Path) + ': ' + Line;
   end;
   Assert.AreEqual('', Bad, 'use TNameRegEx, IsNameChar and IsDelphiName');
 end;
 
-procedure TDLV311NamesTest.PutProject(const pDir: string; pWide: Boolean);
+class procedure TDLV311NamesTest.PutProject(const pDir: string; pWide: Boolean);
 
   procedure Put(const pName, pText: string);
   begin
@@ -214,7 +216,7 @@ begin
 end;
 
 { The answer of the verb with the names of the plain project; what depends on the bytes of a name is left out. }
-function TDLV311NamesTest.PlanOf(const pDir: string; const pArgs: TArray<string>; pWide: Boolean): string;
+class function TDLV311NamesTest.PlanOf(const pDir: string; const pArgs: TArray<string>; pWide: Boolean): string;
 begin
   var Args: TArray<string>:= nil;
   for var Arg: string in pArgs do Args:= Args + [Lettered(Arg, pWide).Replace('{D}', pDir)];

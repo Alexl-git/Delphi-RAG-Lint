@@ -1260,7 +1260,7 @@ var
   begin
     if N.IsNull then Exit;
     if N.NodeType = 'identifier' then ASeen.AddOrSetValue(Format('%d:%d', [NLine(N), NCharCol(N)]), True);
-    if (not (N = OwnerProc)) and (N.NodeType = 'defProc') and NestedRedeclares(N) then  // dl:ok nonminimal-bool@0000 -- TTSNode defines = but no <>
+    if (not (N = OwnerProc)) and (N.NodeType = 'defProc') and NestedRedeclares(N) then  // dl:ok nonminimal-bool@a2de -- TTSNode defines = but no <>
       AHidden.Add(TPoint.Create(NLine(N), Integer(N.EndPoint.Row) + 1));
     for var I: Integer:= 0 to N.NamedChildCount - 1 do NoteSeen(N.NamedChild(I), ASeen, AHidden);
   end;
@@ -1315,7 +1315,7 @@ var
   var Depth, Params: Integer;
   begin
     Result:= LowerCase(AText.Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, ''));
-    if Pos('<', Result) = 0 then Exit;
+    if not Result.Contains('<') then Exit;
     var Text:= Result;
     Result:= '';
     Depth:= 0;
@@ -1330,9 +1330,9 @@ var
       else if C = '>' then
       begin
         Dec(Depth);
-        if Depth = 0 then Result:= Result + Format('<%d>', [Params]);
+        if Depth = 0 then Result:= Result + Format('<%d>', [Params]);  // dl:ok concat-in-loop@3d70 -- the heading of one type, some characters long
       end
-      else if Depth = 0 then Result:= Result + C
+      else if Depth = 0 then Result:= Result + C  // dl:ok concat-in-loop@3d5c -- the heading of one type, some characters long
       else if (Depth = 1) and CharInSet(C, [',', ';']) then Inc(Params);
     end;
   end;
@@ -1399,7 +1399,7 @@ var
   begin
     if N.IsNull or (N.StartByte > AId.StartByte) or (N.EndByte < AId.EndByte) then Exit;
     var Path:= APath;
-    if N.NodeType = 'declProc' then
+    if N.NodeType = 'declProc' then  // dl:ok string-if-chain@49bf -- three kinds of tree nodes, each with work of its own
     begin
       AHeading:= N;
       AHeadPath:= APath;
@@ -1653,7 +1653,7 @@ begin
   Result:= '';
   if IsReservedWord(ANewName) then
     Exit(Format('"%s" is a reserved word', [ANewName]));
-  Result:= DelphiNameFault(ANewName, Pos('.', ANewName) > 0);
+  Result:= DelphiNameFault(ANewName, ANewName.Contains('.'));
   if Result <> '' then Exit;
   Syms:= AStore.FindSymbolsByQualifiedName(AQName);
   if Length(Syms) = 0 then Exit;

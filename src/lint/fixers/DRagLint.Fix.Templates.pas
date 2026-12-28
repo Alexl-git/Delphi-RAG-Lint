@@ -71,7 +71,7 @@ begin
   Open:= Pos('(', AText);
   if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
   for I:= 1 to Open - 1 do
-    if not ((IsNameChar(AText[I]) or (AText[I] = '.'))) then Exit;
+    if not (IsNameChar(AText[I]) or (AText[I] = '.')) then Exit;
   Depth:= 0;
   for I:= Open to Length(AText) do
   begin
