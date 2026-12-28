@@ -12,7 +12,7 @@ existing `.dproj` (1.47-1.50: opt-in with `--compile-gate`). It is the gate `unw
    by file, code and message text, never by line number, because the fix moves lines.
 
 ```
-drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]
+drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]
 ```
 
 stderr, for a fix that removes `LCount:= LCount;`:
@@ -28,7 +28,7 @@ compile gate: 2 warning(s)/hint(s) of build 1 are gone
 `--no-compile-gate` writes without building; `--compile-gate` together with it is exit 2. `--fix-rule` with `with-statement`,
 `nested-with`, `with-hides-outer-symbol` or `redundant-cast` is always built and refuses `--no-compile-gate` with exit 2.
 The same holds for every command that writes sources (2.10): a flag about the build, the backup or the dry run that the command would ignore
-(`--no-compile-gate`, `--no-compile`, `--compile-gate`, `--rsvars`, `--build-timeout`, `--no-backup`, `--dry-run`, `--plan`, `--diff`) is refused with
+(`--no-compile-gate`, `--no-compile`, `--compile-gate`, `--rsvars`, `--build-timeout`, `--build-in-project`, `--no-backup`, `--dry-run`, `--plan`, `--diff`) is refused with
 `ERROR: <command> cannot take <flag>: <reason>. Nothing written` and exit 2. Other verbs that write through
 the gate (`create-enum-helper`, `extract-method`) print the same `compile gate:` lines.
 
@@ -37,6 +37,33 @@ build): `REFUSED (compile-error)` and every dcc error line on stderr, every file
 `--compile-gate` needs `--fix` and an existing `--project <X.dproj>`; `--compile-gate` with `--no-compile-gate`.
 
 Without `--project` (or with one that is not an existing `.dproj`) nothing builds, as before.
+
+## Where a check build writes (2.12)
+
+The builds of this gate, and of every other command that checks a rewrite with a build (`cycles --fix`, `rename`, `unwith`, `move-member`, ...),
+write into temporary folders that are deleted afterwards. Your own exe, bpl, dcp, dcu and C++ files stay as your last build left them. Before 2.12
+each check replaced them, ran your build events, and could count up the build number in the `.dproj`.
+
+| Output | In a check build |
+|---|---|
+| exe, dll, bpl, dcp, bpi, dcu, hpp, obj, xml docs, `.res` | go to a temporary folder |
+| `<Project>.dres`, `<Project>Resource.rc`, `.tlb` | msbuild insists on the project folder: they are put back with their old content and time, or deleted when there was none |
+| pre-build, pre-link and post-build events | do not run; one line on stderr names them |
+| build number (`auto increment`) | not counted up |
+
+A package that needs another package of yours still finds its `.dcp` in your folders. When one run builds several projects, the later ones use what
+the earlier ones have just built.
+
+Two things cannot be moved, and then **nothing is built and nothing is written**; the command stops with `REFUSED (own-output)` and names the place:
+
+* a compiler switch with a folder in *Additional options to pass to the compiler*: `-E`, `-LE`, `-LN`, `-N0` and the like;
+* a build step written into the project file by hand: a `<Target>` that copies, deletes or runs something and belongs to the build.
+
+`--build-in-project` builds as the project says: its own folders, its events, its steps. Use it when you are asked to, or when the check build misses
+a file that a pre-build event makes; the message says so. It overwrites your output like a build in RAD Studio.
+
+A `.dpr` or `.dpk` alone cannot be built by msbuild: `X.dpr has no .dproj beside it, and the check build needs one`. Open the program in RAD Studio
+once, it writes the file. A project of Delphi 5 to 2006 (`.dof`, `.bdsproj`) needs the same step.
 
 ## One file that does not compile (2.1)
 

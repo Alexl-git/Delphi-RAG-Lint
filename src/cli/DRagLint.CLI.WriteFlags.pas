@@ -13,7 +13,7 @@ uses
 /// <param name="pArgs">The parsed command line.</param>
 /// <returns>The error line; '' when the run writes no source, the command is not in the table or every flag is obeyed.</returns>
 /// <remarks>Judged are --dry-run, --plan and --diff (beside --apply), --no-backup, --no-compile, --compile-gate, --no-compile-gate,
-/// --rsvars and --build-timeout. A run that writes nothing is never refused. --compile-gate passes on a command that always builds.
+/// --rsvars, --build-timeout and --build-in-project. A run that writes nothing is never refused. --compile-gate passes on a command that always builds.
 /// The commands that parse their own flags (font-replace, form-realign, form-colours, datamodule, uses-recover) refuse an unknown one themselves.</remarks>
 function IgnoredWriteFlag(const pArgs: TArgs): string;
 
@@ -21,10 +21,11 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils;
+  System.StrUtils,
+  DRagLint.Refactor.BuildOutputs;
 
 type
-  TWriteFlag = (wfDryRun, wfPlan, wfDiff, wfNoBackup, wfNoCompile, wfCompileGate, wfNoCompileGate, wfRsVars, wfBuildTimeout);
+  TWriteFlag = (wfDryRun, wfPlan, wfDiff, wfNoBackup, wfNoCompile, wfCompileGate, wfNoCompileGate, wfRsVars, wfBuildTimeout, wfBuildInProject);
   TWriteFlags = set of TWriteFlag;
 
   TWriter = record
@@ -34,8 +35,8 @@ type
 
 const
   FLAG_NAMES: array[TWriteFlag] of string = ('--dry-run', '--plan', '--diff', '--no-backup', '--no-compile', '--compile-gate',
-    '--no-compile-gate', '--rsvars', '--build-timeout');
-  BUILD = [wfRsVars, wfBuildTimeout, wfCompileGate]; { always built, or built unless --no-compile-gate says not }
+    '--no-compile-gate', '--rsvars', '--build-timeout', CBuildInProjectFlag);
+  BUILD = [wfRsVars, wfBuildTimeout, wfBuildInProject, wfCompileGate]; { always built, or built unless --no-compile-gate says not }
   GATED = BUILD + [wfNoBackup, wfNoCompileGate];
   PROVED = BUILD + [wfNoBackup, wfNoCompile];
   LINT_FIX = GATED;
@@ -103,6 +104,7 @@ begin
   if pArgs.NoCompileGate then Include(Result, wfNoCompileGate);
   if pArgs.CycleRsVars <> '' then Include(Result, wfRsVars);
   if pArgs.CycleBuildTimeout <> '' then Include(Result, wfBuildTimeout);
+  if GBuildInProject then Include(Result, wfBuildInProject);
 end;
 
 { format, rename and rules disable / enable write without --apply; the lint commands write with --fix only. }

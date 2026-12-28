@@ -151,8 +151,7 @@ begin
   Run(['index', '--project', Path('hub\HubSurface.dproj'), '--db', Path('h.sqlite'), '--library-db', 'none']);
   var Said:= Run(['cycles', '--fix', '--hub-surface', '--project', Path('hub\HubSurface.dproj'), '--db', Path('h.sqlite'), '--library-db', 'none', '--cycle', '1',
     '--no-compile']);
-  Assert.Contains(Said, 'has no interface uses clause');
-  Assert.DoesNotContain(Said, 'Verdict: mechanical');
+  Assert.Contains(Said, 'Verdict: mechanical');  { 2.12: the plan adds the clause; DLT.V312cycles.HubSurface compiles it }
 end;
 
 initialization

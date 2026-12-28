@@ -15,6 +15,7 @@ interface
 uses
   System.SysUtils, System.Classes, Winapi.Windows,
   DRagLint.Core.ControlChannel,  // dl:ok uses-global-census@dbdf -- CONTROL_MSG_SHUTDOWN is the stand-down contract the gate's control channel answers; it travels with the channel class
+  DRagLint.Refactor.BuildOutputs,
   DRagLint.Core.Model;  // dl:ok uses-global-census@1abd -- version and ref-kind constants of the model; a small unit of its own would add nothing (146 int); TCompilerFinding moved it to the interface (v151 GATE)
 
 const
@@ -38,6 +39,9 @@ const
   /// rewritten unit (a unit outside the project, or a same-named unit found first on its search path), so it proves
   /// nothing for the rewrite; rolled back.</summary>
   CGateNotCompiled = 'not-compiled';
+  /// <summary>Refusal kind (2.12): the build of the project writes to a place that cannot be moved (a compiler switch or a build step of the
+  /// project's own). No build ran, nothing is written; --build-in-project allows it.</summary>
+  CGateOwnOutput = 'own-output';
   /// <summary>Refusal kind (2.2 D07): a file the rewrite would CREATE (TGateRequest.NewFiles) exists already, is named
   /// twice, or is also a changed file. Checked first: no build runs, nothing is written.</summary>
   CGateFileExists = 'file-exists';
@@ -78,6 +82,9 @@ type
     /// <summary>The msbuild log as read; empty when the build did not run or was killed. ApplyGated reads the
     /// build proof (TGateProof) from it.</summary>
     Log: string;
+    /// <summary>Not empty: no build ran, because it would overwrite the project's own output at a place that cannot be moved; the text
+    /// names it and the switch that allows it. It is the only entry of Errors then.</summary>
+    OwnOutput: string;
   end;
 
   /// <summary>One bounded repair (R4) the compile gate made; an item of `repairs[]` in cycle-fix/1.</summary>
@@ -305,10 +312,7 @@ var
   GProgressDb : string; // the run's --db, expanded: the progress lines name the `stop-now --db` that cancels it
   /// <summary>The verb the progress lines name.</summary>
   GGateVerb: string = 'cycles --fix';
-  /// <summary>GATE-B (1.66): '' (the default) = every gate build writes where the project says; else the exe, dcu, bpl
-  /// and dcp outputs of every gate build go to this folder (ProveInScratch: a mirror build must never overwrite the real
-  /// project's output through an absolute output path). Set and reset by the caller; not thread-safe.</summary>
-  GGateOutputDir: string = '';
+
 
 /// <summary>Builds a whole project with msbuild, the recipe of tools\score-cycle-playbook.ps1
 /// Invoke-Build: a generated `.bat` calls rsvars.bat, changes to the project folder and runs
@@ -318,13 +322,15 @@ var
 /// <param name="pLogPath">The build log; the `.bat` is written next to it (same name, .bat).
 /// Its folder is created; neither file is in the project.</param>
 /// <param name="pWhat">The step the progress names, e.g. 'baseline build'.</param>
+/// <param name="pFolders">Where the output goes; nil = folders for this build alone. The caller frees them.</param>
 /// <returns>Ok, the distinct `error E`/`fatal F` lines and the seconds taken. A missing rsvars.bat
 /// gives Ok = False with one line saying so (CompilerAvailable tells beforehand).</returns>
 /// <exception cref="ECompileGateCancelled">A stand-down request arrived on the run's control channel while
 /// the build ran: the build's process tree was killed.</exception>
 /// <remarks>
-/// The build writes what any build of the project writes (dcu, exe) into the project's
-/// own output folders; it writes no source file. The build is UNBOUNDED by default (owner ruling
+/// The build writes into pFolders (without them: folders of its own, deleted at the end), never into the folders of the project; its
+/// build events do not run, which is said once on stderr. A project whose build writes to a place that cannot be moved is not built:
+/// OwnOutput names the place. --build-in-project (GBuildInProject) builds as the project says. The build is UNBOUNDED by default (owner ruling
 /// 2026-10-26); --build-timeout &lt;s&gt; bounds it: a run past the limit is killed with its whole process tree
 /// (a job object) and returns Ok = False, TimedOut = True and one `build-timeout` line. The test seam
 /// DRAGLINT_CYCLEFIX_BUILD_TIMEOUT_MS (milliseconds, so a test can force an instant timeout) overrides
@@ -344,7 +350,7 @@ var
 /// <seealso cref="DRagLint.Refactor.CompileGate.DccErrorLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string = 'build'): TBuildOutcome;
+function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string = 'build'; pFolders: TCheckFolders = nil): TBuildOutcome;
 
 /// <summary>True when the RAD Studio rsvars.bat RunMsBuild calls exists.</summary>
 /// <returns>False when no Studio root resolves (TStudioEnv: $BDS, the registry, the fallback) or
@@ -654,6 +660,7 @@ function GateMessageReport(const pOutcome: TGateOutcome): TArray<string>;
 /// <param name="pPlatform">As RunMsBuild.</param>
 /// <param name="pLogDir">Folder for the .bat and logs (after-1.log, after-2.log).</param>
 /// <param name="pRepair">The repair pass; nil = none.</param>
+/// <param name="pFolders">As RunMsBuild.</param>
 /// <returns>Ok, the last build's errors, the repairs and the build count and time.</returns>
 /// <remarks>
 /// Rolls nothing back: on not Ok the caller restores the transaction.
@@ -666,7 +673,7 @@ function GateMessageReport(const pOutcome: TGateOutcome): TArray<string>;
 /// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const pRepair: TGateRepairFunc): TCompileAfterResult;
+function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const pRepair: TGateRepairFunc; pFolders: TCheckFolders = nil): TCompileAfterResult;
 
 /// <summary>Undoes WriteAll byte-identically.</summary>
 /// <param name="pTx">The transaction WriteAll returned.</param>
@@ -1070,16 +1077,56 @@ begin
   end;
 end;
 
-{ GATE-B (1.66): the msbuild properties that move every output into GGateOutputDir; '' when it is not set. }
-function OutputDirProps: string;
+{ The batch file of every gate build: the environment of RAD Studio, the folder of the project, msbuild with its output in pLog. }
+procedure WriteBuildBat(const pBat, pProject, pSwitches, pLog: string);
 begin
-  Result:= '';
-  if GGateOutputDir = '' then Exit;
-  Result:= Format(' "/p:DCC_ExeOutput=%0:s" "/p:DCC_DcuOutput=%0:s" "/p:DCC_BplOutput=%0:s" "/p:DCC_DcpOutput=%0:s"',
-    [ExcludeTrailingPathDelimiter(GGateOutputDir)]);
+  TFile.WriteAllText(pBat, string.Join(#13#10, [
+    '@echo off',
+    Format('call "%s"', [BuildEnvBat]),
+    Format('cd /d "%s"', [ExcludeTrailingPathDelimiter(ExtractFilePath(pProject))]),
+    Format('msbuild %s > "%s" 2>&1', [pSwitches, pLog]),
+    { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
+    Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [pLog])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
 end;
 
-function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string = 'build'): TBuildOutcome;
+var
+  GOutputs: TDictionary<string, TProjectOutputs>;  // dl:ok mutable-global-variable -- what msbuild said about each project of this run, so that it is asked once
+
+{ What the project says about its output: asked from msbuild once per project, platform and content of the project file. }
+function OutputsOf(const pProject, pPlatform, pLogDir: string): TProjectOutputs;
+const
+  READ_LIMIT_MS = 5 * 60 * 1000;  // msbuild reads a project in about a second
+begin
+  var Stamp: TDateTime;
+  if not FileAge(pProject, Stamp) then Stamp:= 0;
+  var Key:= LowerCase(pProject) + '|' + pPlatform + '|' + FloatToStr(Stamp) + '|' + BuildEnvBat;
+  if GOutputs.TryGetValue(Key, Result) then Exit;
+  var Dir:= TPath.Combine(pLogDir, 'outputs');
+  TryCreateFolder(Dir);
+  var Probe  := TPath.Combine(Dir, ExtractFileName(pProject));
+  var OutFile:= TPath.Combine(Dir, 'outputs.txt');
+  var Bat    := TPath.Combine(Dir, 'outputs.bat');
+  if TFile.Exists(OutFile) then TFile.Delete(OutFile);
+  TFile.WriteAllText(Probe, ProbeText(pProject, OutFile), TEncoding.UTF8);
+  WriteBuildBat(Bat, Probe, Format('/t:%s /p:Config=Debug /p:Platform=%s /v:minimal "%s"', [CProbeTarget, pPlatform, Probe]), TPath.Combine(Dir, 'outputs.log'));
+  var TimedOut: Boolean;
+  RunBounded('output folders of ' + ExtractFileName(pProject), 'cmd.exe /c ""' + Bat + '""', '', READ_LIMIT_MS, TimedOut);
+  Result:= ReadOutputs(pProject, Dir, OutFile);
+  GOutputs.Add(Key, Result);
+  if (Length(Result.Events) > 0) and (Length(Result.Fixed) = 0) then
+    Writeln(ErrOutput, Format('%s: note: the check builds of %s do not run its build events (%s) and write into temporary folders; %s builds as the project says',
+      [GGateVerb, ExtractFileName(pProject), string.Join(', ', Result.Events), CBuildInProjectFlag]));
+end;
+
+{ Did the build miss a file or package it may only find when it writes where the project says, or an event makes? }
+function MissesAFile(const pErrors: TArray<string>): Boolean;
+begin
+  for var S in pErrors do
+    if TNameRegEx.IsMatch(S, '\b(E1026|F1026|E2202|F2613|F2063|E2225)\b') then Exit(True);
+  Result:= False;
+end;
+
+function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string; pFolders: TCheckFolders): TBuildOutcome;
 begin
   Result:= Default(TBuildOutcome);
   if not CompilerAvailable then
@@ -1088,26 +1135,57 @@ begin
     Exit;
   end;
   var Project:= ExpandFileName(pProject);
-  if SameText(ExtractFileExt(Project), '.dpr') and TFile.Exists(ChangeFileExt(Project, '.dproj')) then
+  if not EndsText('proj', Project) then
+  begin
+    var Missing:= NoProjectFile(Project);
+    if Missing <> '' then
+    begin
+      Result.Errors:= [Missing];
+      Exit;
+    end;
     Project:= ChangeFileExt(Project, '.dproj');
+  end;
   var Log:= ExpandFileName(pLogPath);
   var Bat:= ChangeFileExt(Log, '.bat');
   TryCreateFolder(ExtractFilePath(Log));
   System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
-  TFile.WriteAllText(Bat, string.Join(#13#10, [
-    '@echo off',
-    Format('call "%s"', [BuildEnvBat]),
-    Format('cd /d "%s"', [ExcludeTrailingPathDelimiter(ExtractFilePath(Project))]),
-    { DCC_Hints=true (GATE-A): a project that hides hints still shows them here, so the build proof's hints reach the
-      log, and build 1 and build 2 report the same kind of messages }
-    Format('msbuild /t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal%s "%s" > "%s" 2>&1',
-      [MsBuildPlatform(pPlatform), OutputDirProps, Project, Log]),
-    { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
-    Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [Log])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
+  { DCC_Hints=true (GATE-A): a project that hides hints still shows them here, so the build proof's hints reach the
+    log, and build 1 and build 2 report the same kind of messages }
+  var Switches:= Format('/t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal "%s"', [MsBuildPlatform(pPlatform), Project]);
   TStudioEnv.PreferCompiler64(BuildEnvBat);
   var Watch:= TStopwatch.StartNew;
   var Limit:= BuildTimeoutMs(Project);
-  RunBounded(pWhat, 'cmd.exe /c ""' + Bat + '""', '', Limit, Result.TimedOut);
+  if GBuildInProject then
+  begin
+    WriteBuildBat(Bat, Project, Switches, Log);
+    RunBounded(pWhat, 'cmd.exe /c ""' + Bat + '""', '', Limit, Result.TimedOut);
+  end
+  else
+  begin
+    var Outputs:= OutputsOf(Project, MsBuildPlatform(pPlatform), ExtractFilePath(Log));
+    if Length(Outputs.Fixed) > 0 then
+    begin
+      Result.OwnOutput:= Format('the build of %s writes to a place of its own that a check cannot move: %s; %s builds as the project says and overwrites it',
+        [ExtractFileName(Project), string.Join(', ', Outputs.Fixed), CBuildInProjectFlag]);
+      Result.Errors:= [Result.OwnOutput];
+      Exit;
+    end;
+    var Folders:= if pFolders <> nil then pFolders else TCheckFolders.Create(ChangeFileExt(Log, '') + '-out');
+    try
+      { the search path alone can be longer than a command line: a response file }
+      var Response:= ChangeFileExt(Log, '.rsp');
+      TFile.WriteAllText(Response, string.Join(#13#10, Folders.Switches(Project, Outputs)) + #13#10, TEncoding.UTF8);
+      WriteBuildBat(Bat, Project, Format('"@%s" %s', [Response, Switches]), Log);
+      Folders.HoldBeside(Project);
+      try
+        RunBounded(pWhat, 'cmd.exe /c ""' + Bat + '""', '', Limit, Result.TimedOut);
+      finally
+        Folders.PutBack;
+      end;
+    finally
+      if pFolders = nil then Folders.Free;
+    end;
+  end;
   Result.Seconds:= Watch.Elapsed.TotalSeconds;
   if Result.TimedOut then
   begin
@@ -1120,7 +1198,11 @@ begin
   Result.Log:= Text;
   Result.Ok:= ContainsStr(Text, 'BUILD_EXITCODE=0') and (Length(Result.Errors) = 0);
   if not Result.Ok and (Length(Result.Errors) = 0) then
+    for var M in TNameRegEx.Matches(Text, '^.*\berror MSB\d+\b.*$', [roMultiLine]) do Result.Errors:= Result.Errors + [Trim(M.Value)];
+  if not Result.Ok and (Length(Result.Errors) = 0) then
     Result.Errors:= ['msbuild failed without a dcc error line' + CiteScratch(Log, '; see %s')];
+  if not GBuildInProject and MissesAFile(Result.Errors) then
+    Result.Errors:= Result.Errors + [Format('(the check build writes into temporary folders and runs no build event; if the missing file comes from there, use %s)', [CBuildInProjectFlag])];
 end;
 
 function DccMessages(const pLog: string): TArray<TCompilerFinding>;
@@ -1554,11 +1636,11 @@ begin
   end;
 end;
 
-function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const pRepair: TGateRepairFunc): TCompileAfterResult;
+function CompileAfterWith(const pBuildProject, pPlatform, pLogDir: string; const pRepair: TGateRepairFunc; pFolders: TCheckFolders): TCompileAfterResult;
 begin
   Result:= Default(TCompileAfterResult);
   var Dir:= IncludeTrailingPathDelimiter(pLogDir);
-  var B:= RunMsBuild(pBuildProject, pPlatform, Dir + 'after-1.log', 'build after the edit');
+  var B:= RunMsBuild(pBuildProject, pPlatform, Dir + 'after-1.log', 'build after the edit', pFolders);
   Result.Builds := 1;
   Result.Seconds:= B.Seconds;
   if not B.Ok and Assigned(pRepair) then
@@ -1566,7 +1648,7 @@ begin
     Result.Repairs:= pRepair(B.Errors);
     if Length(Result.Repairs) > 0 then
     begin
-      B:= RunMsBuild(pBuildProject, pPlatform, Dir + Format('after-%d.log', [CGateSecondBuild]), 'build after the repairs');
+      B:= RunMsBuild(pBuildProject, pPlatform, Dir + Format('after-%d.log', [CGateSecondBuild]), 'build after the repairs', pFolders);
       Result.Builds := CGateSecondBuild;
       Result.Seconds:= Result.Seconds + B.Seconds;
     end;
@@ -1649,6 +1731,23 @@ var
   Outcome: TGateOutcome;
   Marks: TDictionary<string, Integer>;  // changed source file (lower, expanded) -> its proof token's index (1..)
   Tag: string;                          // this run's proof tag
+  Folders: TCheckFolders;               // the output of build 1, then of build 2; a project built later finds the packages of the earlier ones
+
+  { a build with --build-in-project says nothing about one without }
+  function CacheKey: string;
+  begin
+    Result:= GateBaselineKey(pReq.Project, pReq.Platform) + (if GBuildInProject then '-in-project' else '');
+  end;
+
+  { No build ran: the project's own output would have been overwritten. }
+  function IsOwnOutput(const pBuild: TBuildOutcome): Boolean;
+  begin
+    Result:= pBuild.OwnOutput <> '';
+    if not Result then Exit;
+    Outcome.Baseline:= pBuild;
+    Outcome.Refusal:= CGateOwnOutput;
+    Outcome.Detail := pBuild.OwnOutput + '; nothing written';
+  end;
 
   { A refusal after the write: every file goes back. }
   procedure RollBackAs(const pKind, pWhy: string);
@@ -1710,6 +1809,7 @@ begin
   var Created: TArray<string>:= nil;
   var Wanted:= TDictionary<string, TBytes>.Create;
   Marks:= TDictionary<string, Integer>.Create;
+  Folders:= TCheckFolders.Create(Dir + 'out-before');
   Tag:= LowerCase(Copy(TGUID.NewGuid.ToString, CTagFrom, CTagLen));
   try
     for var F in pReq.Files do
@@ -1740,11 +1840,12 @@ begin
       end;
       { 2.2 FIXERGATE: build 1 is the last gated run's build 2 when no source file changed since (GateBaselineCache) }
       CacheFile:= if Length(pReq.AlsoProjects) = 0 then GateCacheFile(pReq.Project, pReq.Platform) else '';
-      if CacheFile <> '' then Print:= GateBaselineKey(pReq.Project, pReq.Platform);
+      if CacheFile <> '' then Print:= CacheKey;
       Outcome.BaselineCached:= (CacheFile <> '') and TryLoadGateBaseline(CacheFile, Print, Outcome.Baseline);
       if not Outcome.BaselineCached then
       begin
-        Outcome.Baseline:= RunMsBuild(pReq.Project, pReq.Platform, Dir + 'baseline.log', 'baseline build');
+        Outcome.Baseline:= RunMsBuild(pReq.Project, pReq.Platform, Dir + 'baseline.log', 'baseline build', Folders);
+        if IsOwnOutput(Outcome.Baseline) then Exit(Outcome);
         if CacheFile <> '' then StoreGateBaseline(CacheFile, Print, Outcome.Baseline);
       end;
       Outcome.BeforeBuilt   := not Outcome.Baseline.TimedOut;
@@ -1759,7 +1860,8 @@ begin
       { The other projects that compile these units: one that is already broken would make the after build mean nothing. }
       for var I:= 0 to High(pReq.AlsoProjects) do
       begin
-        var Also:= RunMsBuild(pReq.AlsoProjects[I], pReq.Platform, Dir + Format('also%d\baseline.log', [I + 1]), 'baseline build of ' + ExtractFileName(pReq.AlsoProjects[I]));
+        var Also:= RunMsBuild(pReq.AlsoProjects[I], pReq.Platform, Dir + Format('also%d\baseline.log', [I + 1]), 'baseline build of ' + ExtractFileName(pReq.AlsoProjects[I]), Folders);
+        if IsOwnOutput(Also) then Exit(Outcome);
         Outcome.Baseline.Seconds:= Outcome.Baseline.Seconds + Also.Seconds;
         if Also.Ok then Continue;
         Outcome.Baseline:= Also;
@@ -1807,12 +1909,14 @@ begin
                        else 'write failed (' + Outcome.Tx.Error + ') and the rollback FAILED: ' + Outcome.Tx.RollbackFailure;
       Exit(Outcome);
     end;
+    FreeAndNil(Folders);
+    Folders:= TCheckFolders.Create(Dir + 'out-after');
     var ProofLog: string;  // the after-builds' logs, every project's: a unit is proved when any of them compiled it
     try
       if (GetEnvironmentVariable(CTestBreakVar) = '1') and IsUnderTemp(pReq.Project) and (Length(Outcome.Tx.Written) > 0) then
         { at the top: dcc reads nothing after the final end. }
         TFile.WriteAllBytes(Outcome.Tx.Written[0], TEncoding.ASCII.GetBytes(CTestBreakLine) + TFile.ReadAllBytes(Outcome.Tx.Written[0]));
-      Outcome.After:= CompileAfterWith(pReq.Project, pReq.Platform, Dir, pReq.Repair);
+      Outcome.After:= CompileAfterWith(pReq.Project, pReq.Platform, Dir, pReq.Repair, Folders);
       ProofLog:= Outcome.After.Log;
       Outcome.After.Messages:= WithoutProofMessages(Outcome.After.Messages);
       Outcome.AfterBuilt   := not Outcome.After.TimedOut;
@@ -1820,7 +1924,7 @@ begin
       if Outcome.After.Ok then
         for var I:= 0 to High(pReq.AlsoProjects) do
         begin
-          var Also:= CompileAfterWith(pReq.AlsoProjects[I], pReq.Platform, Dir + Format('also%d', [I + 1]), nil);
+          var Also:= CompileAfterWith(pReq.AlsoProjects[I], pReq.Platform, Dir + Format('also%d', [I + 1]), nil, Folders);
           ProofLog:= ProofLog + Also.Log;  // dl:ok concat-in-loop@b5d0 -- one log per AlsoProject (a handful), read once by ProofRefused
           Also.Messages:= WithoutProofMessages(Also.Messages);
           Also.Builds := Also.Builds + Outcome.After.Builds;
@@ -1860,10 +1964,11 @@ begin
       var Built:= Default(TBuildOutcome);
       Built.Ok:= True;
       Built.Messages:= Outcome.AfterMessages;
-      StoreGateBaseline(CacheFile, GateBaselineKey(pReq.Project, pReq.Platform), Built);
+      StoreGateBaseline(CacheFile, CacheKey, Built);
     end;
     Outcome.NewMessages:= NewCompilerMessages(Outcome.BeforeMessages, Outcome.AfterMessages, Outcome.GoneMessages);
   finally
+    Folders.Free;
     Marks.Free;
     Wanted.Free;
   end;
@@ -1894,4 +1999,11 @@ begin
   Ctl.StandDownComplete;
   Ctl.Free;
 end;
+
+initialization
+  GOutputs:= TDictionary<string, TProjectOutputs>.Create;
+
+finalization
+  FreeAndNil(GOutputs);
+
 end.

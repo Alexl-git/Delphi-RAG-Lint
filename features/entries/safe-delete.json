@@ -67,7 +67,7 @@
         }
       ],
       "helpOrder": 67,
-      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
+      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]   - delete a symbol iff it has zero references"]
     },
     {
       "type": "ide-menu",

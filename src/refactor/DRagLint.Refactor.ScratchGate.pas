@@ -163,33 +163,10 @@ begin
   end;
 end;
 
-// The msbuild run on the mirror: the gate's recipe, with the outputs forced into the scratch.
-function BuildMirror(const pProject, pPlatform, pScratch, pTag: string): TArray<string>;
-const
-  CDccError = '\b(error E\d+|fatal F\d+|E\d{4}\b.*\[dcc|error MSB\d+)';
+// The gate's build, run on the mirror. Its output goes into the scratch, also where the project names an absolute folder.
+function BuildMirror(const pProject, pPlatform, pScratch, pTag: string): TBuildOutcome;
 begin
-  Result:= nil;
-  var Platform:= if pPlatform = '' then 'Win64' else pPlatform;
-  var Out_:= TPath.Combine(pScratch, 'out_' + pTag);
-  CreateFolderIfMissing(Out_);
-  var Bat:= TPath.Combine(pScratch, pTag + '.bat');
-  var Log:= TPath.Combine(pScratch, pTag + '.log');
-  var Text:= '@echo off'#13#10 + 'call "' + BuildEnvBat + '"'#13#10 + 'cd /d "' + ExtractFilePath(pProject) + '"'#13#10 +
-    'msbuild /t:Build /p:Config=Debug /p:Platform=' + Platform + ' /v:minimal' +
-    ' "/p:DCC_ExeOutput=' + Out_ + '" "/p:DCC_DcuOutput=' + Out_ + '" "/p:DCC_BplOutput=' + Out_ + '" "/p:DCC_DcpOutput=' + Out_ + '"' +
-    ' "' + ExtractFileName(pProject) + '"'#13#10 + 'exit /b %ERRORLEVEL%'#13#10;
-  TFile.WriteAllText(Bat, Text, TEncoding.ASCII);
-  var TimedOut: Boolean;
-  var Code:= RunBounded('scratch build', 'cmd.exe /c "' + Bat + '"', Log, BuildTimeoutMs(pProject), TimedOut);
-  if TimedOut then
-  begin
-    Result:= ['the scratch build ran past --build-timeout'];
-    Exit;
-  end;
-  if TFile.Exists(Log) then
-    for var L in TFile.ReadAllLines(Log) do
-      if TNameRegEx.IsMatch(L, CDccError, [roIgnoreCase]) then Result:= Result + [Trim(L)];
-  if (Code <> 0) and (Length(Result) = 0) then Result:= [Format('msbuild exited %d; see %s', [Code, Log])];
+  Result:= RunMsBuild(pProject, pPlatform, TPath.Combine(pScratch, pTag + '.log'), 'scratch build');
 end;
 
 function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TGateOutcome;
@@ -238,14 +215,20 @@ begin
         Created:= Created + [Into];
       end;
       var MirrorProj:= TPath.Combine(Mirror, Copy(ExpandFileName(pReq.Project), Length(Root) + 1, MaxInt));
-      var Errors:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-after');
-      if Length(Errors) > 0 then
+      var Built:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-after');
+      if Built.OwnOutput <> '' then
+      begin
+        Result.Refusal:= CGateOwnOutput;
+        Result.Detail := Built.OwnOutput + '; nothing written';
+        Exit;
+      end;
+      if not Built.Ok then
       begin
         for var Pair in Originals do TFile.WriteAllBytes(Pair.Key, Pair.Value);
         for var P in Created do TFile.Delete(P);
         var Plain:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-baseline');
-        Result.Refusal:= if Length(Plain) = 0 then CScratchCompileError else CScratchUnusable;
-        Result.Detail := Format('the scratch build refused (%d line(s), first: %s); nothing written', [Length(Errors), Errors[0]]);
+        Result.Refusal:= if Plain.Ok then CScratchCompileError else CScratchUnusable;
+        Result.Detail := Format('the scratch build refused (%d line(s), first: %s); nothing written', [Length(Built.Errors), Built.Errors[0]]);
         Exit;
       end;
     finally
@@ -269,7 +252,6 @@ begin
 end;
 
 const
-  CProofMirrorFolder = 'out';  // the mirror builds' exe / dcu / bpl / dcp folder, inside the scratch
   CProofGateFolder   = 'gate'; // the gate's own .bat files and logs, inside the scratch
 
 // pPath under pRoot, moved under pMirror; '' when it does not lie under pRoot.
@@ -314,12 +296,7 @@ begin
         Result.Detail := 'the project and its files have no common folder (two drives?), so no mirror keeps their relative paths; nothing written';
         Exit;
       end;
-      GGateOutputDir:= TPath.Combine(Scratch, CProofMirrorFolder);
-      try
-        Result:= ApplyGated(MReq);
-      finally
-        GGateOutputDir:= '';
-      end;
+      Result:= ApplyGated(MReq);
       Result.Detail:= OutOfMirror(Result.Detail, Root, Mirror);
       for var I:= 0 to High(Result.Proved) do Result.Proved[I]:= OutOfMirror(Result.Proved[I], Root, Mirror);
       for var I:= 0 to High(Result.Unproved) do Result.Unproved[I]:= OutOfMirror(Result.Unproved[I], Root, Mirror);

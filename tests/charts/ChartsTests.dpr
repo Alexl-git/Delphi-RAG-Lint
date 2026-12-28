@@ -270,6 +270,7 @@ uses
   DRagLint.Query.Metrics in '..\..\src\query\DRagLint.Query.Metrics.pas',
   DRagLint.Query.Vcs in '..\..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Refactor.CompileGate in '..\..\src\refactor\DRagLint.Refactor.CompileGate.pas',
+  DRagLint.Refactor.BuildOutputs in '..\..\src\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.DocStub in '..\..\src\refactor\DRagLint.Refactor.DocStub.pas',
   DRagLint.Refactor.GateBaselineCache in '..\..\src\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.MultiProjectRename in '..\..\src\refactor\DRagLint.Refactor.MultiProjectRename.pas',

@@ -190,6 +190,7 @@ uses
   DRagLint.Query.Vcs in '..\src\query\DRagLint.Query.Vcs.pas',
   DRagLint.Symbol.Describe in '..\src\query\DRagLint.Symbol.Describe.pas',
   DRagLint.Refactor.CompileGate in '..\src\refactor\DRagLint.Refactor.CompileGate.pas',
+  DRagLint.Refactor.BuildOutputs in '..\src\refactor\DRagLint.Refactor.BuildOutputs.pas',
   DRagLint.Refactor.DocStub in '..\src\refactor\DRagLint.Refactor.DocStub.pas',
   DRagLint.Refactor.ExtractMethod in '..\src\refactor\DRagLint.Refactor.ExtractMethod.pas',
   DRagLint.Refactor.GateBaselineCache in '..\src\refactor\DRagLint.Refactor.GateBaselineCache.pas',

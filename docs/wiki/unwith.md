@@ -8,7 +8,7 @@ names still compiles, and then reads the wrong thing.
 
 ```
 drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>)
-                 [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--json]
+                 [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--json]
 ```
 
 `--plan` writes nothing: for every `with` in the file (or, without `--in`, the project) it prints `candidate` or

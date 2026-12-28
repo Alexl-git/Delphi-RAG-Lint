@@ -19,7 +19,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections,
-  DRagLint.Core.Interfaces, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.TextEdit, DRagLint.Refactor.CompileGate; // dl:unit DRagLint.Report.CyclePlan accepted -- uses-global-census counts one shared const (CCycleNone, the no-cycle line both print); the unit is needed anyway for the planner itself (TCyclePlanView, TRefusal, VisitCyclePlans), so the const stays with the planner it belongs to
+  DRagLint.Core.Interfaces, DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.TextEdit, DRagLint.Refactor.BuildOutputs, DRagLint.Refactor.CompileGate; // dl:unit DRagLint.Report.CyclePlan accepted -- uses-global-census counts one shared const (CCycleNone, the no-cycle line both print); the unit is needed anyway for the planner itself (TCyclePlanView, TRefusal, VisitCyclePlans), so the const stays with the planner it belongs to
 
 type
   /// <summary>The `cycles --fix` flags, as DoCycles parsed them.</summary>
@@ -1912,7 +1912,9 @@ begin
   Result:= pGate.Baseline.Ok;
   if not (Result or pGate.Baseline.TimedOut) then pGate.F2047Unit:= F2047OnlyUnit(pGate.Baseline.Errors);
   if pGate.F2047Unit <> '' then Exit(True); // A4: each group decides (BaselineGroupRefusals)
-  if pGate.Baseline.TimedOut then
+  if pGate.Baseline.OwnOutput <> '' then
+    ReportGateRefusal(pOpts, pGate, MakeRefusal(CGateOwnOutput, pOpts.Project, pGate.Baseline.OwnOutput, 0))
+  else if pGate.Baseline.TimedOut then
     ReportGateRefusal(pOpts, pGate, MakeRefusal(CKindBuildTimeout, pOpts.Project,
       'the baseline build ' + pGate.Baseline.Errors[0], 0))
   else if not Result then
@@ -2175,6 +2177,7 @@ begin
   if pOpts.NoBackup then Result:= Result + ' --no-backup';
   if pOpts.BuildTimeout <> '' then Result:= Result + ' --build-timeout ' + Quoted(pOpts.BuildTimeout);
   if CycleCtorWide then Result:= Result + ' --ctor-wide';
+  if GBuildInProject then Result:= Result + ' ' + CBuildInProjectFlag;
 end;
 
 // pFile holds the child's stdout and stderr (merged); a stderr note can sit in front of the JSON on the same

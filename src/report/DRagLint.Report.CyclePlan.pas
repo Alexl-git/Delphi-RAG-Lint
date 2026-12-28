@@ -1292,6 +1292,7 @@ type
       const pSlots: TArray<TObjSlot>): string;
     function TryAdd(const pSym: TSymbol; const pCut: TArray<Int64>; out pWhy: string): Boolean;
     function AddDependencies(const pItem: TMoveItem; out pWhy: string): Boolean;
+    function LeavesHiddenUse(const pItem: TMoveItem; out pWhy: string): Boolean;
     function AddCompanions(const pItem: TMoveItem; out pWhy: string): Boolean;
     procedure NotePulledBy(const pSym, pBy: TSymbol);
     procedure Rollback(pSnap: Integer);
@@ -4350,7 +4351,46 @@ begin
   end;
   FItems.Add(pSym.Id, Item);
   FOrder.Add(pSym.Id);
-  Result:= AddDependencies(Item, pWhy) and AddCompanions(Item, pWhy);
+  Result:= AddDependencies(Item, pWhy) and AddCompanions(Item, pWhy) and not LeavesHiddenUse(Item, pWhy);
+end;
+
+{ 2.12: a private member is open to its whole unit, a protected one to the unit and to descendants. Code that stays behind while the class moves
+  loses that (E2361, E2003), so the class cannot move without it. }
+function TCyclePlanner.LeavesHiddenUse(const pItem: TMoveItem; out pWhy: string): Boolean;
+
+  function StaysBehind(pLine: Integer): Boolean;
+  begin
+    for var Id in FOrder do
+    begin
+      var Other:= FItems[Id];
+      if (Other.Sym.FileId = pItem.Sym.FileId) and (Other.Kind in [mvDecl, mvWithBodies]) and InRanges(pLine, MovedRanges(Other)) then Exit(False);
+    end;
+    Result:= True;
+  end;
+
+  function InDescendant(const pFile: TPlanFile; pLine: Integer): Boolean;
+  begin
+    var Routine:= RoutineAt(pFile, pLine);
+    for var S in pFile.Syms do
+      if (Routine.Id > 0) and (S.Id = Routine.ParentId) then Exit(FStore.IsDescendantOf(S.Name, pItem.Sym.Name, S.FileId));
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if not (pItem.Sym.Kind in [skClass, skRecord]) or not (pItem.Kind in [mvDecl, mvWithBodies]) then Exit;
+  var F:= GetFile(pItem.Sym.FileId);
+  for var M in FStore.FindAllChildSymbols(pItem.Sym.Id) do
+  begin
+    var Vis:= VisibilityOfModifiers(M.Modifiers);
+    if not M.VisExplicit or not MatchText(Vis, ['private', 'protected']) then Continue;
+    for var R in F.Refs do
+      if (R.SymbolId = M.Id) and StaysBehind(R.StartLine) and not (SameText(Vis, 'protected') and InDescendant(F, R.StartLine)) then
+      begin
+        pWhy:= Format('its %s member `%s` is used at line %d by code that stays in the unit', [LowerCase(Vis), M.Name, R.StartLine]);
+        Exit(True);
+      end;
+  end;
 end;
 
 function TCyclePlanner.AddDependencies(const pItem: TMoveItem; out pWhy: string): Boolean;

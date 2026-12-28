@@ -119,6 +119,7 @@ uses
   , DRagLint.Index.Plan
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
+  , DRagLint.Refactor.BuildOutputs
   , DRagLint.Report.CyclePlan
   , DRagLint.Query.Callers { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
@@ -1544,6 +1545,7 @@ begin
       Result.CycleRsVars:= ParamStr(i);
     end
     else if A = '--ctor-wide' then SetCycleCtorWide(True) // cycles --plan / --fix: the wider constructor-inversion whitelist; process-wide, default off
+    else if A = CBuildInProjectFlag then GBuildInProject:= True // every command with a check build; process-wide, default off
     else if (A = '--reindex-limit') and (i < ParamCount) then
     begin
       Inc(i);

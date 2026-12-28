@@ -1361,12 +1361,14 @@ categories, shown as `"certainty"` in `--json`: `certain` -- the fixer removes o
 another unit of the project is `certain`: removing one entry drops none of its initialization.
 
 `lint` / `lint-all` / `lint-project` / `check-ast` `--fix --apply --project <X.dproj>
-[--platform <p>] [--rsvars <path>] [--build-timeout <s>]` writes through the compile gate (1.47 opt-in with
+[--platform <p>] [--rsvars <path>] [--build-timeout <s>] [--build-in-project]` writes through the compile gate (1.47 opt-in with
 `--compile-gate`; the default with an existing `.dproj` since 1.51, `--no-compile-gate` opts out, naming renames
 stay gated): build 1 before the write keeps every message and any error stops the run, nothing written; build 2
 after the write rolls every edited file back on an error, so the run is all or nothing. stderr gives the error,
 warning and hint counts of both builds, every error line, and the warnings / hints build 2 added
-(`compile gate: new: ...`).
+(`compile gate: new: ...`). The builds of every command that checks a rewrite write into temporary folders and hold the build events
+back (2.12): your exe, bpl, dcp and dcu files stay as they are. A project that names an output folder in a place that cannot be moved is refused
+(`own-output`); `--build-in-project` builds as the project says.
 
 #### Docs
 

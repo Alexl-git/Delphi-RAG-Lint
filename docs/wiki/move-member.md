@@ -14,7 +14,7 @@ see [Moving a class member](#moving-a-class-member---to-class) below.
 drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility])
                       (--plan | --apply [--project <X.dproj>] | --preview-json)
                       --db <db> [--json|--format json] [--no-backup] [--no-compile-gate]
-                      [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
+                      [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project] [--library-db <L>|none]
 ```
 
 Give exactly one of `--to-unit` and `--to-class`; `--via` and `--widen-visibility` only with `--to-class`.

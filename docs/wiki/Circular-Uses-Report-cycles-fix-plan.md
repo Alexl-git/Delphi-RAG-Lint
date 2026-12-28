@@ -20,7 +20,7 @@ follow the `--plan` playbook (measured below), but that is optional.
    `drag-lint cycles --fix --project <X.dproj> --db <db> [--unit <stem>]`. Exit 0 = the engine can do it, 1 = refused with a named kind (see
    [Refusal kinds](#refusal-kinds)).
 4. Apply: the same command plus `--apply` (every touched file is first backed up as `<file>.BCK<n>`; a compile
-   error rolls everything back; after a rollback rebuild the project). Then run `drag-lint cycles --db <db>`: it
+   error rolls everything back). Then run `drag-lint cycles --db <db>`: it
    prints what the plan predicted, and the next group is the next run.
 5. A refused group: `drag-lint cycles --db <db> --plan > cycle-plan.md` prints the by-hand playbook.
 ## Running it from the CLI
@@ -101,7 +101,9 @@ byte for byte what `--no-hub-surface` prints.
   says `part` `r3` and `recipe` `hub-surface`; a group R3 plans but cannot break is refused
   `hub-surface-group-stays`, one it does not plan keeps R3's reason (`not-hub-shaped`; `hub-class-base`:
   the hub class descends from `TObject`, `TPersistent` or `TInterfacedObject`, so it cannot implement the interface or would be freed by it,
-  use `TComponent`; ...). `--part`
+  use `TComponent`. Since 2.12 a class that brings `_Release` itself is judged by it, and a library class without interfaces, such as
+  `TStringList`, is refused too; ...). A hub without a uses clause in its interface gets one (2.12); a clause under `{$IFDEF}` is refused as
+  `manual-edit`. `--part`
   does not combine with it. The `--causes --format json --hub-surface` fix object names these gated
   commands. The new unit is not added to the `.dpr` / `.dproj`: it sits beside the hub, where dcc finds it.
 
@@ -153,8 +155,9 @@ Not planned: cycle(s) 2, 3 -- this run plans one group; add --cycle <n> to plan 
 **Dry run (the default).** Plans the group, checks the plan against the files on disk, stages
 the result in a shadow tree (`C:\TEMP\draglint_cyclefix_<pid>\`, or `--shadow-out <dir>`) and
 prints the verdict. No source file of the project is written -- but the dry run **builds the
-project by default** (the baseline gate), and that build writes what any build writes (dcu,
-exe). `--no-compile` skips it. Exit 0 mechanical, 1 refused, 2 error (bad flags, no such group).
+project by default** (the baseline gate). Since 2.12 that build writes into temporary folders, not into
+the folders of the project (see [Where a check build writes](lint-fix-compile-gate#where-a-check-build-writes-212)).
+`--no-compile` skips it. Exit 0 mechanical, 1 refused, 2 error (bad flags, no such group).
 
 **Builds.** Every build is `msbuild /p:Config=Debug` of the project for `--platform` (default:
 the project's active platform from its `.dproj`, else `win32` -- a Delphi 7 `.dpr` or a
@@ -176,9 +179,8 @@ still exists after the run.
    `recovery.txt`, unless `--no-backup`;
 3. the edits are written and the project is built in place; one bounded repair (R4: a cast
    through the plan's ancestor, a missing leaf unit in `uses`, a re-emitted pointer type) is
-   tried on a compile error, otherwise every file is rolled back. The rollback restores the
-   sources byte for byte but not the DCUs the failed build wrote: **rebuild the project after a
-   rollback** before you trust its output;
+   tried on a compile error, otherwise every file is rolled back byte for byte. The build does not touch your
+   exe, bpl, dcp or dcu files, so after an apply they are those of your last own build;
 4. the project is re-indexed (unless `--no-reindex`) and `cycles` re-run: the output must
    equal the plan's prediction. The note that library-bound edges are pending is reported but not
    compared: it is about calls into the platform library, not about the uses graph.
@@ -225,7 +227,8 @@ The engine never guesses; every kind it can give:
 * **Run and gate:** `dirty-baseline` (the project does not build before any edit),
   `no-compiler` (rsvars.bat missing; name it with `--rsvars <rsvars.bat>` for a Studio the registry /
   BDS does not name, or use `--no-compile` for a dry run), `compile-error` (the
-  project does not build after the edit; rolled back), `build-timeout` (a build exceeded the `--build-timeout <s>` you set; rolled back), `cancelled` (the engine was asked to stand down -- IDE Cancel or `drag-lint shutdown --db <db>`; rolled back, exit 1), `build-error` (the build itself failed to run; rolled back, exit 2),
+  project does not build after the edit; rolled back), `own-output` (2.12: the build writes to a place that a check cannot move -- a compiler
+  switch with a folder, a build step of the project's own -- so no build ran; `--build-in-project` allows it), `build-timeout` (a build exceeded the `--build-timeout <s>` you set; rolled back), `cancelled` (the engine was asked to stand down -- IDE Cancel or `drag-lint shutdown --db <db>`; rolled back, exit 1), `build-error` (the build itself failed to run; rolled back, exit 2),
   `write-failed` (a write failed part-way; rolled back, exit 2), `stale-file` (a file changed
   after it was indexed: a dry run or `--apply --no-reindex` refuses -- reindex and retry;
   `--apply` re-indexes once, re-plans and reports `reindex_before`, and refuses only a file

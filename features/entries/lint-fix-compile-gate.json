@@ -11,7 +11,7 @@
     "what": "`drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj>` writes autofixes through the compile gate: the project builds before and after the write, every rewritten unit must be proved by the second build (1.66), and since 2.1 a file that fails is retried without. A fix that breaks the build is rolled back.",
     "when": "Use it before letting `--fix` write into a project you cannot afford to break.",
     "example": "```text\ndrag-lint lint src\\Orders.pas --rule magic-literal --fix\nautofix: no fixable findings (of 0 finding(s))\n```\n\nRun on 2.3.0 on a scratch unit with no magic-literal finding, so only the no-op answer is shown. The gated form, `drag-lint lint --in src\\Orders.pas --db <db> --fix --apply --project Orders.dproj`, builds, writes the fixes, builds again and keeps them only if the build holds, with a .bak beside each file; it writes files and was not run.",
-    "flags": "--fix and --apply write (otherwise a preview); --project `<X.dproj>` names the build; --compile-gate forces the gate and --no-compile-gate opts out; --fix-line `<L>` with --fix-rule `<id>` fixes one finding; --no-backup skips the .bak; --platform, --rsvars and --build-timeout drive the build."
+    "flags": "--fix and --apply write (otherwise a preview); --project `<X.dproj>` names the build; --compile-gate forces the gate and --no-compile-gate opts out; the builds write into temporary folders, --build-in-project lets them write where the project says (2.12); --fix-line `<L>` with --fix-rule `<id>` fixes one finding; --no-backup skips the .bak; --platform, --rsvars and --build-timeout drive the build."
   },
   "wikiPage": "lint-fix-compile-gate",
   "surfaces": [
@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj>",
-      "usage": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]",
+      "usage": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]",
       "flags": [
         {
           "name": "--in",
@@ -79,13 +79,25 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+        },
+        {
+          "name": "--build-in-project",
+          "summary": "build as the project says: its own output folders and build events (2.12; default: temporary folders, your exe, bpl, dcp and dcu files stay)."
         }
       ],
-      "help": ["  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)"]
+      "help": ["  drag-lint lint  --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--project <X.dproj> [--compile-gate | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--build-in-project]]   (AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)"]
     }
   ],
   "audience": "both",
   "questions": [
+    {
+      "ask": "Does the compile gate overwrite my exe, bpl or dcu files?",
+      "command": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj>"
+    },
+    {
+      "ask": "The gate says REFUSED (own-output): how do I let it build in my project's own folders?",
+      "command": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> --build-in-project"
+    },
     {
       "ask": "How do I make lint --fix check that the project still builds?",
       "command": "drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> --compile-gate"
