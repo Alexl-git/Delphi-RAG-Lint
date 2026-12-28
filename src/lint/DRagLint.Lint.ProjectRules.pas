@@ -251,6 +251,9 @@ uses
   System.Math,
   System.RegularExpressions, DRagLint.Core.NameRegEx, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
+  DRagLint.Lint.PackagedUnits,
+  DRagLint.Lint.SchemaRules, { IndexRecordedProject }
+  DRagLint.Diagnostics.OncePerCause, { FewNames }
   DRagLint.V270.ClassChain,
   DRagLint.Lint.ReviewMarker,
   DRagLint.Lint.SwitchGroups,
@@ -1092,6 +1095,19 @@ begin
   Result:= CollectCycleEdgeInInclude(AStore, Groups);
 end;
 
+{ True for a unit that exists to pull others into the program: it names nothing and declares nothing itself (a list of all
+  units of a library, or a unit whose code this build leaves out), or Lazarus wrote it for a package. Every unit it lists
+  would read as unused. }
+function OnlyCollectsUnits(const AStore: ISymbolStore; AFileId: Int64; const AUses: TArray<TUnitUse>): Boolean;
+begin
+  for var U: TUnitUse in AUses do
+    if SameText(U.UnitName, 'LazarusPackageIntf') then Exit(True);
+  if Length(AStore.GetReferencesFromFile(AFileId)) > 0 then Exit(False);
+  for var S: TSymbol in AStore.FindSymbolsByFile(AStore.GetFilePath(AFileId)) do
+    if S.Kind <> skUnit then Exit(False);
+  Result:= True;
+end;
+
 { duplicate-unit-on-search-path (clippy-parity L11). Two indexed .pas files that
   share a unit stem (case-insensitive) are both on the search path: the compiler
   takes the first it finds and silently ignores the other.
@@ -1101,10 +1117,24 @@ end;
   directory index admits both, and FindUnitFile's first-file-wins only decides
   which file a `uses` clause resolves to. So the DB really holds both rows and
   this pass can see the collision by grouping file paths on their stem.
-  One finding per file in a group, naming the other file(s); dotted unit names
-  keep their dots (Vcl.Forms is one stem). Guarded by
+  One finding per name (2.11: it was one per file), at the first file, naming the others; dotted unit names
+  keep their dots (Vcl.Forms is one stem). In the index of a folder, copies that each lie beside a program of their own
+  (the Unit1 of every demo) are no conflict (2.11). Guarded by
   tests\autotest\run_duplicate_unit_on_search_path.ps1. }
 function CollectDuplicateUnits(const AStore: ISymbolStore): TArray<TLintFinding>;
+
+  { every folder of the list holds a program file: each copy is compiled by its own program }
+  function EachIsOfItsOwnProgram(const APaths: TList<string>): Boolean;
+  begin
+    for var P: string in APaths do
+    try
+      if Length(TDirectory.GetFiles(ExtractFilePath(P), '*.dpr')) = 0 then Exit(False);
+    except
+      on EInOutError do Exit(False); { a folder that cannot be listed proves nothing }
+    end;
+    Result:= True;
+  end;
+
 var
   Groups: TObjectDictionary<string, TList<string>>;
   Paths : TList<string>;
@@ -1118,6 +1148,7 @@ var
 begin
   Result:= nil;
   Groups:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
+  var OfFolder: Boolean:= IndexRecordedProject(AStore.DbPath) = ''; { an index of a project holds what one program compiles }
   try
     for FileId in AStore.GetAllFileIds do
     begin
@@ -1133,8 +1164,9 @@ begin
     end;
     for Pair in Groups do
     begin
-      if Pair.Value.Count < 2 then Continue;
-      for P in Pair.Value do
+      if (Pair.Value.Count < 2) or (OfFolder and EachIsOfItsOwnProgram(Pair.Value)) then Continue;
+      Pair.Value.Sort;
+      P:= Pair.Value[0];
       begin
         Other:= TList<string>.Create;
         try
@@ -1148,8 +1180,8 @@ begin
           F.StartCol := 1;
           F.EndLine  := 1;
           F.EndCol   := 1;
-          F.Message  := Format('Unit %s also exists as %s -- two files with the same unit name are on the search path; the compiler uses the first one it finds',
-            [ChangeFileExt(ExtractFileName(P), ''), string.Join(', ', Other.ToArray)]);
+          F.Message  := Format('Unit %s also exists as %s -- the files have the same unit name; the compiler uses the one it finds first on the search path',
+            [ChangeFileExt(ExtractFileName(P), ''), FewNames(Other.ToArray)]);
           Result:= Result + [F];
         finally
           Other.Free;
@@ -4990,6 +5022,7 @@ class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: 
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
   const AIdeRequiredUnits: TArray<string>; const ACounterpartStore: ISymbolStore): TArray<TLintFinding>;
 var
+  Packaged      : TPackagedUnits           ; { 2.11: units a .dpk of the index publishes }
   Shared        : TSharedScope             ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
   Findings      : TList<TLintFinding>         ;
   FileIds       : TArray<Int64>               ;
@@ -5768,6 +5801,7 @@ begin
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
+  Packaged   := TPackagedUnits.Create(AStore);
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
   Certainty  := TUsesCertainty.Create(AStore, ALibraryStore, Shared); { 2.5 UNUSEDXPROJ25: judges shared hosts per project }
   Prof:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
@@ -6077,7 +6111,7 @@ begin
          not (SameText(ExtractFileExt(Path), '.dpr') or SameText(ExtractFileExt(Path), '.dpk')) then
       begin
         UsesList:= AStore.GetUnitUsesForFile(Fid);
-        if Length(UsesList) > 0 then
+        if (Length(UsesList) > 0) and not OnlyCollectsUnits(AStore, Fid, UsesList) then
         begin
           { Build the set of unit stems referenced from this file.
             Mirror the uses-audit approach: map each ref's NameText via
@@ -6367,7 +6401,7 @@ begin
             nothing in the index references or calls -- likely dead public API.
             Restricted to unit-level routines (not class methods) so DFM-wired
             event handlers and virtual/override methods are not false positives. }
-          if RefSetsKnown and WantRule('unused-public-symbol') and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97af -- REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+          if RefSetsKnown and WantRule('unused-public-symbol') and not Packaged.Contains(AStore.GetFilePath(Sym.FileId)) and (Sym.Section = 'interface') and (Sym.Kind in [skFunction, skProcedure]) and (Sym.ParentId > 0) and  // dl:ok boolean-expression-complexity@97d0 -- REVIEWED 2026-12-28 OPEN311: one operator more, the units of a package are left out; REVIEWED 2026-12-25: one operator more, the unit is judged only when the reference sets are known; REVIEWED 2026-11-21 SLZ-S05: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);
@@ -6530,6 +6564,7 @@ begin
     Result:= Findings.ToArray;
   finally
     Shared     .Free;
+    Packaged   .Free;
     RefdNames  .Free;
     RefdIds    .Free;
     UnitIndexed.Free;

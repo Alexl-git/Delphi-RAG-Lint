@@ -21,7 +21,7 @@
 	.lint control: is-not-operator fires on LintBad.pas
 	.lint control: locale-sensitive-conversion fires on LintBad.pas
 	.lint control: magic-literal fires on LintBad.pas
-	.lint control: markers stripped, uMicOrmRegister fires component-palette-icon (3: one per class, one line), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding
+	.lint control: markers stripped, uMicOrmRegister fires component-palette-icon (one finding for the 3 classes), uORMFIX no rtti-unavailable (v240: DefineProperties streams it) and no palette finding
 	.lint control: param-name-prefix fires on LintBad.pas
 	.lint control: property-accessor-name fires on LintBad.pas
 	.lint control: raise-bare-exception fires on LintBad.pas

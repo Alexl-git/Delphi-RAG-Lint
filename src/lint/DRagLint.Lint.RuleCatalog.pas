@@ -155,7 +155,7 @@ const
     { 2.9: fewer than 80 of 100 findings are right, 20 or more read in the source for each rule; the figures are DefaultReasonFor(id) }
     'win64-pointer-cast', 'unsafe-shellexecute',
     'type-name-prefix', 'too-many-locals',
-    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit', 'property-references-itself',
+    'taint-sql-injection', 'stat-gated-destructive', 'redundant-continue-exit',
     'overwrite-before-read', 'not-assigned-interface', 'nil-check-after-dereference', 'missing-inherited-ctor',
     'local-shadows-field', 'is-always-true', 'interface-holder-of-non-refcounted',
     'high-response', 'hardcoded-absolute-path', 'global-form-variable', 'free-of-parameter',
@@ -622,7 +622,7 @@ const
     MEASURE-ON (1.67) counts on DB copies of DL, YADF, ORM3 CLIENT and ORM3 SERVER (1.19 M lines). }
   { 2.11 (owner 2026-12-27): the end of the reason of the ten rules of style }
   STYLE_WAY_BACK = '--profile style switches the ten rules of style on again';
-  DEFAULT_REASONS: array[0..116] of TDefaultReason = (
+  DEFAULT_REASONS: array[0..115] of TDefaultReason = (
     (Id: 'ampersand-in-caption';
      Why: 'OFF since 2.11: 31 findings in 25 sets of real source; 28 were read, all true, but only 17 worth a change: the others show the name for a moment'),
     (Id: 'dfm-button-wrong-result';
@@ -697,8 +697,6 @@ const
      Why: 'OFF since 2.9: 28 read in the source, 9 right; of the others 3 wrong, 5 true but not worth a change'),
     (Id: 'public-field';
      Why: 'OFF since 2.9: 32 read in the source, 7 right; of the others 25 true but not worth a change'),
-    (Id: 'property-references-itself';
-     Why: 'OFF since 2.9: 25 read in the source, 3 right; of the others 20 wrong'),
     (Id: 'overwrite-before-read';
      Why: 'OFF since 2.9: 32 read in the source, 21 right; of the others 2 wrong, 9 true but not worth a change'),
     (Id: 'null-compare';
@@ -1076,7 +1074,7 @@ begin
     B('exception-constructed-but-not-raised', 'bug-patterns', 'warning', 'Exception E...Create(...) constructed as a statement but never raised');
     B('duplicate-exception-handler',   'bug-patterns', 'warning', 'Two ''on <Class>'' handlers for the same class in one try -- the second is unreachable');
     B('repeated-else-if-condition',    'bug-patterns', 'warning', 'The same condition repeats in an if/else-if chain -- the later branch is unreachable');
-    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', False);
+    B('property-references-itself',    'bug-patterns', 'warning', 'A property''s read/write accessor is the property itself -- infinite recursion', True);
     B('exhaustive-enum-case',          'bug-patterns', 'warning', 'case on an enum type omits some members and has no else (store-aware; same-file enums covered without a DB)', False); { OFF by default -- a case handling a subset with no else is common; opt in via "enabled" }
     B('lossy-cast',                    'bug-patterns', 'info',    'Ansi-narrowing cast of a Unicode string -- characters outside the code page are lost (W1057)', False);
 

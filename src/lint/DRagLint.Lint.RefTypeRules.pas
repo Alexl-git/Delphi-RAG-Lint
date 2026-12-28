@@ -1977,6 +1977,8 @@ begin
     if (ArgW = 0) or (ParamW = 0) then Continue;
     if (ArgW > WIDTH_FLOAT_BASE) <> (ParamW > WIDTH_FLOAT_BASE) then Continue;
     if ArgW <= ParamW then Continue;
+    { 2.11: Double handed to a Single parameter loses digits, no value is cut off: how drawing code calls GDI+ and FMX }
+    if ArgW > WIDTH_FLOAT_BASE then Continue;
     { FPFIX25-7: TComponent.Tag is a NativeInt only so a pointer fits (4 bytes on Win32); a Tag handed to an Integer
       parameter carries a small index in practice and does not narrow there. }
     if SameText(Arg.TypeQName, 'NativeInt') and SameText(LeafOf(Text(ArgN)), 'Tag') then Continue;

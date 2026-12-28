@@ -304,6 +304,7 @@ uses
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.FixWrite { 2.10: what a fix pass left in the files }  // dl:unit DRagLint.CLI.FixWrite accepted -- the names of these constants belong to that unit
   , DRagLint.Refactor.CompileGate  // dl:unit DRagLint.Refactor.CompileGate accepted -- gbuildtimeoutms, grsvars, cgatecompileerror belong to the interface of that unit; this unit only reads or sets them there
+  , DRagLint.Diagnostics.OncePerCause { ForReading }
   , DRagLint.Diagnostics.AstChecks
   , DRagLint.Diagnostics.NamingChecks
   , DRagLint.Diagnostics.DeadCodeChecks
@@ -9773,6 +9774,12 @@ begin
         else if SameText(FF.Severity, 'hint') then Inc(HC)
         else Inc(IC);
       RepairSurv:= ASurv;
+      { 2.11: a rule that says the same words many times in one file gets one line; the counts, JSON and SARIF keep every finding }
+      var Printed: TArray<TLintFinding>:= ForReading(ASurv);
+      var FoldNote: string:= '';
+      if Length(Printed) < Length(ASurv) then
+        FoldNote:= Format('lint-all: note: %d of the findings stand in the line of another one ("the same at lines ..."); --json lists each.',
+          [Length(ASurv) - Length(Printed)]);
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
         + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else '') { 1.67 TAILS167-LINT T1 }
@@ -9850,8 +9857,9 @@ begin
         end;
         OL.AppendLine('');
 
-        for FF in ASurv do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+        for FF in Printed do OL.AppendLine(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
         OL.AppendLine(Summary);
+        if FoldNote <> '' then OL.AppendLine(FoldNote);
         if not LibNotRun.IsEmpty then OL.AppendLine(LibNotRun.NoteLine); { 1.70 LIBWARN: the rules, by name }
         if Length(ProgNotRun.Ids) > 0 then OL.AppendLine(ProgNotRun.NoteLine); { 2.5 DPRLESSRULES25 }
         if Withheld.Total > 0 then OL.AppendLine(Withheld.NoteLine); { 1.71 DOCFIX: rules and projects, by name }
@@ -9883,8 +9891,9 @@ begin
       finally
         OL.Free;
       end;
-      for FF in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
+      for FF in Printed do Writeln(Format('%s:%d:%d  [%s] %s: %s', [FF.FilePath, FF.StartLine, FF.StartCol, FF.Severity, FF.RuleId, FF.Message]));
       Writeln(Summary + Format(' -- report: %s', [OutPath]));
+      if FoldNote <> '' then Writeln(FoldNote);
       for var Tip: string in ManyFindingsAdvice(AArgs, ASurv) do Writeln(Tip);
     end,
     Store, { ADF Task 8: enables the store-backed doc-drift --fix path }

@@ -184,7 +184,7 @@ begin
 
     Fx.Put('TcProbe.pas', Lns(['unit TcProbe;', '', 'interface', '', 'implementation', '', 'uses Classes;', '', 'procedure P(O: TObject; A, B: Integer);',
       'var', '  X: Integer;', 'begin', '  if not (O is TStrings) then', '    Exit;', '  if A > B then X := A else X := B;', '  if not (A in [1, 2]) then',
-      '    Exit;', '  if not (A = B) then', '    Exit;', '  if X = 0 then', '    Exit;', 'end;', '', 'end.']));
+      '    Exit;', '  if not (A = B) then', '    Exit;', '  if X not in [0] then', '    Exit;', 'end;', '', 'end.']));
     var Probe: string:= Fx.P('TcProbe.pas');
     var E37, E36, E3, ECfg, EProf, ECli: string;
     var C37, C36, C3, CCfg, CProf, CCli: Integer;
