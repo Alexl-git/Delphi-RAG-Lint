@@ -30,10 +30,15 @@
 	.choice-type-argument
 	.choice-type-argument-two
 	.choice-word-beside-bytes
+	.heir-array-beside-library
 	.heir-class-reference
 	.heir-descendant
+	.heir-dictionary-pair
+	.heir-dictionary-value
 	.heir-helped-type
+	.heir-library-interface
 	.heir-nearer-member
+	.heir-own-ancestor-beside-library
 	.nested-alias-of-generic-nested
 	.nested-cast
 	.nested-cast-pointer-to-alias
