@@ -100,6 +100,8 @@ type
     Installed: Boolean;
     /// <summary>The font Windows shows instead of a name it only knows as a substitute; else ''.</summary>
     Substitute: string;
+    /// <summary>The font Windows draws on this machine for one that is neither installed nor replaced by name; else ''.</summary>
+    DrawnWith: string;
     /// <summary>The other spellings of the name: they differ in case or spaces only.</summary>
     Alike: TArray<string>;
     /// <summary>Number of units with a place.</summary>
@@ -192,6 +194,7 @@ uses
 , DRagLint.Core.Encoding
 , DRagLint.Core.Model
 , DRagLint.Report.FormSource
+, DRagLint.Report.FontsInstalled
 , DRagLint.Report.FontOrigin // dl:unit DRagLint.Report.FontOrigin accepted -- the fixed keys of the origins
   ;
 
@@ -611,7 +614,12 @@ begin
       FindFont(Pair.Key, Known);
       Row.OriginKey:= FONT_ORIGIN_NAMES[Known.Origin];
       Row.PlaceNos:= Pair.Value.ToArray;
-      Row.Installed:= not Assigned(pLookup) or pLookup(Pair.Key, Row.Substitute);
+      var Here:= LookAtFont(pLookup, Pair.Key);
+      Row.Installed:= Here.State = fstInstalled;
+      if Here.State = fstAlias then
+        Row.Substitute:= Here.DrawnWith
+      else
+        Row.DrawnWith:= Here.DrawnWith;
       for var Other in ByKey[FontKey(Pair.Key)] do
         if Other <> Pair.Key then
           Row.Alike:= Row.Alike + [Other];

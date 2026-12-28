@@ -8,6 +8,30 @@ interface
 uses
   DRagLint.Report.Fonts;
 
+type
+  /// <summary>Is a font on this PC?</summary>
+  TFontState = (
+    /// <summary>Installed, for the user or for all; also under its name in another language.</summary>
+    fstInstalled,
+    /// <summary>A name Windows itself keeps for another font (MS Shell Dlg, Helv), and that font is there.</summary>
+    fstAlias,
+    /// <summary>Not here: Windows draws another font.</summary>
+    fstMissing);
+
+  /// <summary>A font name on this PC.</summary>
+  TFontOnThisPC = record
+    /// <summary>Is it here?</summary>
+    State: TFontState;
+    /// <summary>The font Windows draws for it; '' for fstInstalled, and when Windows does not tell.</summary>
+    DrawnWith: string;
+  end;
+
+/// <summary>Says whether a font is on this PC, and which one Windows draws when it is not.</summary>
+/// <param name="pLookup">Says whether a font is installed; nil = every font is.</param>
+/// <param name="pName">The font name; an @ in front, for vertical text, does not count.</param>
+/// <returns>The answer. The one place that decides it: font-report, Form Check and the lint rule use it.</returns>
+function LookAtFont(const pLookup: TFontLookup; const pName: string): TFontOnThisPC;
+
 /// <summary>Reads the installed fonts once and answers from that list.</summary>
 /// <returns>The lookup. It compares names without case, on the 31 characters Windows keeps of a font name.</returns>
 function InstalledFontLookup: TFontLookup;
@@ -48,6 +72,64 @@ type
 function FaceKey(const pName: string): string;
 begin
   Result:= AnsiLowerCase(Copy(pName, 1, LF_FACESIZE - 1));
+end;
+
+{ A family can also be asked for by its name in another language, which the list does not hold. }
+function OnAnyFont(var pFont: TLogFont; var pMetric: TTextMetric; pType: Integer; pFound: LPARAM): Integer; stdcall;
+begin
+  PBoolean(pFound)^:= True;
+  Result:= 0;
+end;
+
+function WindowsFinds(const pName: string): Boolean;
+begin
+  Result:= False;
+  if pName = '' then
+    Exit; { an empty name asks for all fonts }
+  var Wanted:= Default(TLogFont);
+  Wanted.lfCharSet:= DEFAULT_CHARSET;
+  StrPLCopy(Wanted.lfFaceName, pName, LF_FACESIZE - 1);
+  var DC:= CreateCompatibleDC(0);
+  try
+    EnumFontFamiliesEx(DC, Wanted, @OnAnyFont, LPARAM(@Result), 0);
+  finally
+    DeleteDC(DC);
+  end;
+end;
+
+{ The font Windows takes for a name. }
+function DrawnFont(const pName: string): string;
+begin
+  Result:= '';
+  var DC:= CreateCompatibleDC(0);
+  var Wanted:= Default(TLogFont);
+  Wanted.lfHeight:= -12;
+  Wanted.lfCharSet:= DEFAULT_CHARSET;
+  StrPLCopy(Wanted.lfFaceName, pName, LF_FACESIZE - 1);
+  var Font:= CreateFontIndirect(Wanted);
+  var Before:= SelectObject(DC, Font);
+  try
+    var Face: array[0..LF_FACESIZE - 1] of Char;
+    if (Before <> 0) and (GetTextFace(DC, LF_FACESIZE, Face) > 0) then
+      Result:= Face;
+  finally
+    if Before <> 0 then
+      SelectObject(DC, Before);
+    DeleteObject(Font);
+    DeleteDC(DC);
+  end;
+end;
+
+function LookAtFont(const pLookup: TFontLookup; const pName: string): TFontOnThisPC;
+begin
+  Result:= Default(TFontOnThisPC);
+  var Name:= pName.TrimLeft(['@']);
+  var Unused: string;
+  if not Assigned(pLookup) or pLookup(Name, Result.DrawnWith) then
+    Exit;
+  Result.State:= if (Result.DrawnWith <> '') and pLookup(Result.DrawnWith, Unused) then fstAlias else fstMissing;
+  if Result.State = fstMissing then
+    Result.DrawnWith:= DrawnFont(Name);
 end;
 
 function OnFont(var pFont: TLogFont; var pMetric: TTextMetric; pType: Integer; pNames: LPARAM): Integer; stdcall;
@@ -102,8 +184,8 @@ function TInstalledFonts.Has(const pName: string; out pSubstitute: string): Bool
 begin
   pSubstitute:= '';
   Result:= FNames.ContainsKey(FaceKey(pName));
-  if not Result then
-    FSubstitutes.TryGetValue(FaceKey(pName), pSubstitute);
+  if not Result and not FSubstitutes.TryGetValue(FaceKey(pName), pSubstitute) then
+    Result:= WindowsFinds(pName);
 end;
 
 function InstalledFontLookup: TFontLookup;

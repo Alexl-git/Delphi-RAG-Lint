@@ -52,6 +52,20 @@ type
     ConstPos: Integer;
   end;
 
+  /// <summary>One statement that sets the size of a font to a number.</summary>
+  TFontSizePlace = record
+    /// <summary>The code before the font property, or `Self`.</summary>
+    Component: string;
+    /// <summary>The font property.</summary>
+    Prop: string;
+    /// <summary>The number as written, with its sign.</summary>
+    Value: Integer;
+    /// <summary>True for Font.Height, False for Font.Size.</summary>
+    IsHeight: Boolean;
+    /// <summary>1-based line of the assignment.</summary>
+    Line: Integer;
+  end;
+
   /// <summary>The kinds of Pascal token this reader tells apart.</summary>
   TFontTokenKind = (ftkWord, ftkString, ftkOther);
 
@@ -125,6 +139,7 @@ type
     procedure SetValue(var pPlace: TFontCodePlace; pFirst: Integer; const pConstants: TFontConstants);
     function PlaceAt(pIndex: Integer; const pConstants: TFontConstants; out pPlace: TFontCodePlace): Boolean;
     function AssignCallAt(pIndex: Integer; out pPlace: TFontCodePlace): Boolean;
+    function SizeAt(pIndex: Integer; out pPlace: TFontSizePlace): Boolean;
     function ArgumentEnd(pOpen: Integer): Integer;
     function PartAt(var pIndex: Integer; const pConstants: TFontConstants; out pValue: string): Boolean;
     function IsFontCheck(pIndex: Integer): Boolean;
@@ -139,6 +154,9 @@ type
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
     /// <returns>The places.</returns>
     function FontPlaces(const pConstants: TFontConstants): TArray<TFontCodePlace>;
+    /// <summary>The statements that set the size or height of a font to a number, in file order.</summary>
+    /// <returns>The places. A size that is worked out or a constant is left out.</returns>
+    function SizePlaces: TArray<TFontSizePlace>;
     /// <summary>The fonts the code asks Windows for before it uses them: Screen.Fonts.IndexOf('X'), and a call of a routine whose name
     /// holds Font and Exist, Install or Avail: FontExists('X').</summary>
     /// <param name="pConstants">The constants of all files that were read; not owned.</param>
@@ -224,6 +242,8 @@ const
   WORD_FONT = 'Font';
   WORD_FONT_NAME = 'FontName';
   WORD_NAME = 'Name';
+  WORD_SIZE = 'Size';
+  WORD_HEIGHT = 'Height';
   WORD_ASSIGN = 'Assign';
   SELF_NAME = 'Self';
   ASSIGN_SIGN = ':=';
@@ -882,6 +902,55 @@ begin
   begin
     var Place: TFontCodePlace;
     if (Tok(I) = ASSIGN_SIGN) and PlaceAt(I, pConstants, Place) or AssignCallAt(I, Place) then
+      Result:= Result + [Place];
+  end;
+end;
+
+{ pIndex is `:=`: `Label1.Font.Size:= 7`, and `Size:= 7` inside `with Label1.Font do`. }
+function TFontCodeUnit.SizeAt(pIndex: Integer; out pPlace: TFontSizePlace): Boolean;
+begin
+  pPlace:= Default(TFontSizePlace);
+  var Last:= pIndex - 1;
+  if not MatchText(Tok(Last), [WORD_SIZE, WORD_HEIGHT]) then
+    Exit(False);
+  var NumberAt:= pIndex + 1;
+  var Sign:= 1;
+  if Tok(NumberAt) = '-' then
+  begin
+    Sign:= -1;
+    Inc(NumberAt);
+  end;
+  var Value: Integer;
+  if not TryStrToInt(Tok(NumberAt), Value) or not MatchText(Tok(NumberAt + 1), [';', 'end', 'else', 'until', 'except', 'finally']) then
+    Exit(False);
+  pPlace.Value:= Sign * Value;
+  pPlace.IsHeight:= SameText(Tok(Last), WORD_HEIGHT);
+  pPlace.Line:= FTokens[Last].Line;
+  var First:= ChainStart(Last);
+  var Region: TWithRegion;
+  Result:= True;
+  if (Tok(Last - 1) = '.') and EndsText(WORD_FONT, Tok(Last - DOT_STEP)) then
+  begin
+    pPlace.Prop:= Tok(Last - DOT_STEP);
+    pPlace.Component:= Owner(First, Last - DOT_STEP - DOT_STEP);
+  end
+  else if (First = Last) and WithAt(Last, Region) and EndsText(WORD_FONT, Region.Tail) then
+  begin
+    pPlace.Prop:= Region.Tail;
+    pPlace.Component:= if Region.Target.EndsWith('.' + Region.Tail)
+      then Region.Target.Substring(0, Region.Target.Length - Region.Tail.Length - 1) else SELF_NAME;
+  end
+  else
+    Result:= False;
+end;
+
+function TFontCodeUnit.SizePlaces: TArray<TFontSizePlace>;
+begin
+  Result:= nil;
+  for var I:= 0 to High(FTokens) do
+  begin
+    var Place: TFontSizePlace;
+    if (Tok(I) = ASSIGN_SIGN) and SizeAt(I, Place) then
       Result:= Result + [Place];
   end;
 end;

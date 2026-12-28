@@ -12,12 +12,12 @@ uses
 
 type
   /// <summary>The flags `font-report` accepts.</summary>
-  TFontReportFlag = (frfProject, frfRoot, frfJson, frfHtml, frfOutput, frfPlaces, frfHelp, frfOutputEncoding);
+  TFontReportFlag = (frfProject, frfRoot, frfJson, frfHtml, frfOutput, frfPlaces, frfHelp, frfOutputEncoding, frfAllowedFonts);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's accepted-flag set.</summary>
   FONT_REPORT_FLAG_NAMES: array[TFontReportFlag] of string = ('--project', '--root', '--json', '--html', '--output', '--places',
-    '--help', '--output-encoding');
+    '--help', '--output-encoding', '--allowed-fonts');
 
 /// <summary>Runs the `font-report` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = report written, also when a file could not be read (it is named in the report); 1 = the output file cannot be
@@ -50,6 +50,8 @@ uses
 , DRagLint.CLI.HelpText
 , DRagLint.Index.Closure
 , DRagLint.Project.TargetStudio
+, DRagLint.Report.FontMeter
+, DRagLint.Report.FontSizesUsed
 , DRagLint.Report.FontsHtml
 , DRagLint.Report.FontsInstalled
   ;
@@ -63,8 +65,8 @@ const
   FIRST_ARG = 2; { ParamStr(1) is the verb }
   JSON_INDENT = 2;
   SCHEMA = 'font-report/1';
-  USAGE_LINE = 'usage: drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>]';
-  FONT_VALUE_FLAGS = [frfProject, frfRoot, frfOutput, frfOutputEncoding];
+  USAGE_LINE = 'usage: drag-lint font-report (--project <x.dproj|x.dpr|x.dpk> | --root <folder>) [--places] [--json | --html] [--output <file>] [--allowed-fonts <file>]';
+  FONT_VALUE_FLAGS = [frfProject, frfRoot, frfOutput, frfOutputEncoding, frfAllowedFonts];
   CODE_EXTENSIONS: array[0..3] of string = ('.pas', '.dpr', '.dpk', '.inc');
   FORM_EXTENSION = '.dfm';
   PROJECT_EXTENSIONS: array[0..2] of string = ('.dproj', '.dpr', '.dpk');
@@ -72,6 +74,7 @@ const
   COPY_FOLDERS: array[0..1] of string = ('__history', '__recovery');
   KIND_NAMES: array[TFontPlaceKind] of string = ('named', 'computed', 'copied', 'no-name');
   NOT_SET = '-';
+  THOUSAND = 1000;
 
 type
   { The parsed command line of one run. }
@@ -79,6 +82,7 @@ type
     Project: string;
     Root: string;
     OutFile: string;
+    AllowedFile: string;
     AsJson: Boolean;
     AsHtml: Boolean;
     Places: Boolean;
@@ -137,6 +141,7 @@ begin
       frfProject: pArgs.Project:= ExpandFileName(Value);
       frfRoot: pArgs.Root:= ExcludeTrailingPathDelimiter(ExpandFileName(Value));
       frfOutput: pArgs.OutFile:= ExpandFileName(Value);
+      frfAllowedFonts: pArgs.AllowedFile:= ExpandFileName(Value);
       frfJson: pArgs.AsJson:= True;
       frfHtml: pArgs.AsHtml:= True;
       frfPlaces: pArgs.Places:= True;
@@ -253,12 +258,36 @@ begin
   Result:= TJSONObject.Create;
   Result.AddPair('name', pFont.Name).AddPair('units', TJSONNumber.Create(pFont.Units)).AddPair('places', TJSONNumber.Create(Length(pFont.PlaceNos)));
   Result.AddPair('origin', pFont.OriginKey).AddPair('origin_text', pFont.Origin);
-  Result.AddPair('installed', TJSONBool.Create(pFont.Installed)).AddPair('substitute', pFont.Substitute);
+  Result.AddPair('installed', TJSONBool.Create(pFont.Installed)).AddPair('substitute', pFont.Substitute).AddPair('drawn_with', pFont.DrawnWith);
+  Result.AddPair('with_every_windows', TJSONBool.Create(ComesWithWindows(pFont)));
   Result.AddPair('alike', TextsJson(pFont.Alike)).AddPair('one_place', TJSONBool.Create(Length(pFont.PlaceNos) = 1));
   var Sizes:= TJSONArray.Create;
   Result.AddPair('sizes', Sizes);
   for var Row in pFont.Sizes do
     Sizes.AddElement(TJSONObject.Create.AddPair('size', Row.Size).AddPair('style', Row.Style).AddPair('places', TJSONNumber.Create(Row.Places)));
+end;
+
+function LettersJson(const pReport: TFontReport): TJSONArray;
+const
+  NUMBERS: array[TFontNumbers] of string = ('none', 'measured', 'table');
+begin
+  Result:= TJSONArray.Create;
+  var Meter:= TFontMeter.Create;
+  try
+    for var Use in FontSizesUsed(pReport, Meter) do
+    begin
+      var Heights:= TJSONObject.Create;
+      for var I:= Low(FONT_SCREENS) to High(FONT_SCREENS) do
+        Heights.AddPair(FONT_SCREENS[I].ToString, TJSONNumber.Create(Use.SmallLetters[I]));
+      Result.AddElement(TJSONObject.Create.AddPair('font', Use.Font).AddPair('points', TJSONNumber.Create(Use.Points)).AddPair('places', TJSONNumber.Create(Use.Places))
+        .AddPair('numbers', NUMBERS[Use.Letters.Numbers]).AddPair('small_letters', Heights).AddPair('capitals', TJSONNumber.Create(Use.Letters.Capital))
+        .AddPair('stroke', TJSONNumber.Create(Use.Stroke)).AddPair('line', TJSONNumber.Create(Use.Letters.Line)).AddPair('inner_leading', TJSONNumber.Create(Use.Letters.InnerLeading))
+        .AddPair('sample_width', TJSONNumber.Create(Round(Use.Traits.SampleWidth * PixelsOfPoints(Use.Points, FONT_STANDARD_PIXELS) / THOUSAND)))
+        .AddPair('unsmoothed_to', TJSONNumber.Create(Use.Traits.UnsmoothedTo)).AddPair('better', TJSONNumber.Create(Use.Better)).AddPair('remark', Use.Remark));
+    end;
+  finally
+    Meter.Free;
+  end;
 end;
 
 function UnitJson(const pUnit: TFontUnitRow): TJSONObject;
@@ -286,6 +315,7 @@ begin
     Root.AddPair('fonts', Fonts);
     for var Font in pReport.Fonts do
       Fonts.AddElement(FontJson(Font));
+    Root.AddPair('letters', LettersJson(pReport));
     var Units:= TJSONArray.Create;
     Root.AddPair('by_unit', Units);
     for var Row in pReport.Units do
@@ -315,7 +345,8 @@ function FontMarks(const pFont: TFontRow): string;
 begin
   Result:= '';
   if not pFont.Installed then
-    Result:= if pFont.Substitute = '' then '  [not installed here]' else '  [not installed here, Windows shows ' + pFont.Substitute + ']';
+    Result:= if pFont.Substitute <> '' then '  [not installed here, Windows shows ' + pFont.Substitute + ']'
+      else '  [not installed here' + (if pFont.DrawnWith = '' then '' else ', Windows draws ' + pFont.DrawnWith) + ']';
   if Length(pFont.Alike) > 0 then
     Result:= Result + '  [same as ' + string.Join(', ', pFont.Alike) + ' but for case or spaces]';
   if Length(pFont.PlaceNos) = 1 then
@@ -328,6 +359,29 @@ begin
   for var Row in pFont.Sizes do
     Result:= Result + Format('%s%s %s x%d', [if Result = '' then '' else ', ', if Row.Size = '' then NOT_SET else Row.Size,  // dl:ok concat-in-loop@2389 -- 2026-12-24 FONTS27: the few sizes of one font
       if Row.Style = '' then NOT_SET else Row.Style, Row.Places]);
+end;
+
+{ The height of the letters in each size, and the fonts others may not have. }
+procedure AddLetters(const pReport: TFontReport; const pText: TStringBuilder);
+begin
+  pText.AppendLine.AppendLine('letters (height of the small letters in pixels at 96, 120, 144 and 192 dpi; Tahoma 8 has 6 at 96)');
+  var Meter:= TFontMeter.Create;
+  try
+    for var Use in FontSizesUsed(pReport, Meter) do
+      if Use.Letters.Numbers = fnNone then
+        pText.AppendFormat('  %s %d: %s', [Use.Font, Use.Points, Use.Remark]).AppendLine
+      else
+        pText.AppendFormat('  %s %d: %d %d %d %d%s%s', [Use.Font, Use.Points, Use.SmallLetters[0], Use.SmallLetters[1], Use.SmallLetters[2], Use.SmallLetters[3],
+          if Use.Remark = '' then '' else '  [' + Use.Remark + ']', if (Use.Letters.Numbers = fnTable) and not Use.Traits.Bitmap then '  [from the table: not on this PC]' else ''])
+          .AppendLine;
+  finally
+    Meter.Free;
+  end;
+  pText.AppendLine.AppendLine('fonts your colleagues need (they do not come with every Windows)');
+  for var Font in pReport.Fonts do
+    if not ComesWithWindows(Font) then
+      pText.AppendFormat('  %s: %s; on this PC: %s; %d unit(s), %d place(s)', [Font.Name, Font.Origin, if Font.Installed then 'yes' else 'no', Font.Units, Length(Font.PlaceNos)])
+        .AppendLine;
 end;
 
 function ReportText(const pReport: TFontReport; pPlaces: Boolean): string;
@@ -347,6 +401,7 @@ begin
         for var No in Font.PlaceNos do
           SB.AppendLine(PlaceLine(pReport.Places[No]));
     end;
+    AddLetters(pReport, SB);
     SB.AppendLine.AppendLine('by unit');
     for var Row in pReport.Units do
     begin
@@ -368,6 +423,21 @@ begin
   end;
 end;
 
+{ Writes the list of agreed fonts once. A settings file that is there is the user's: it is not changed, the text to add is shown. }
+procedure WriteAllowedFonts(const pReport: TFontReport; const pFile: string);
+begin
+  var Text:= AllowedFontsJson(pReport);
+  if FileExists(pFile) then
+  begin
+    Writeln(ErrOutput, Format('%s: %s is there and was not changed. Add this to it:', [VERB_NAME, pFile]));
+    Writeln(ErrOutput, Text);
+    Exit;
+  end;
+  CreateFolderOf(pFile);
+  TFile.WriteAllBytes(pFile, TEncoding.UTF8.GetBytes(Text));
+  Writeln(ErrOutput, Format('%s: list of fonts written: %s', [VERB_NAME, pFile]));
+end;
+
 function Execute(const pArgs: TFontReportArgs): Integer;
 begin
   Result:= EXIT_OK;
@@ -376,6 +446,8 @@ begin
       else ReadFontReport(pArgs.Root, FolderFiles(pArgs.Root), InstalledFontLookup());
     var Text:= if pArgs.AsJson then ReportJson(Report) + sLineBreak else if pArgs.AsHtml then FontReportHtml(Report)
       else ReportText(Report, pArgs.Places);
+    if pArgs.AllowedFile <> '' then
+      WriteAllowedFonts(Report, pArgs.AllowedFile);
     if pArgs.OutFile = '' then
       Write(Text)
     else
