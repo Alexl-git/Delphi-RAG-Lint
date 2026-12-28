@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.52.0-alpha",
-  "summary": "Warns on an input control that nothing wires, on a button or menu item that does nothing, and on an event-handler-shaped method that no form binds and no code assigns or calls",
+  "summary": "Warns on an input control nothing wires, on a button or menu item that does nothing, and on an event handler that no form binds and no code calls",
   "intro": "Read this to see which controls and handlers the form rules report, what counts as a connection, and how the index widens the evidence beyond the unit.",
   "help": {
     "what": "Three `drag-lint lint` rules for forms: `unconnected-control` warns on an input control that nothing wires up (no event, no code, no data link), `command-does-nothing` on a button or menu item the user clicks in vain, and `hanging-handler` on a method shaped like an event handler that no form binds and no code assigns or calls. With an index the evidence widens beyond the unit.",
@@ -95,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-23",
+    "date": "2026-12-27",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+    "build": "2.9.0",
+    "surfaceHash": "f18d4e428845fc47cae737587ebb17105d680eb53f2e3a66fbcf6b3bb4995721"
   }
 }
