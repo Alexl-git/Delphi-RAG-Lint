@@ -2002,7 +2002,8 @@ begin
       Built from the SAME filtered list, so the cloud roots that stalled dcc for
       13 minutes when -I was first attempted cannot return through this door. }
     for P in Keep do
-      IncPath:= if IncPath = '' then P else IncPath + ';' + P;
+      { MSG312: dcc cuts the message of an include file with a long folder too }
+      IncPath:= if IncPath = '' then ShortDirIfLong(P, Shortened) else IncPath + ';' + ShortDirIfLong(P, Shortened);
   finally
     Keep.Free;
   end;

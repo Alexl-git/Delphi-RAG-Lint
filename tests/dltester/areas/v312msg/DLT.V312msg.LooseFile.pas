@@ -98,6 +98,7 @@ end;
 procedure TDLTV312msgLooseFileTest.Lint_FindingsFirstThenOneNote;
 begin
   PutUnit('', '  N := N + 1;');
+  FFx.Put('.drag-lint.json', '{ "indexes": { "sections": [] } }'); { an installed engine has a manifest: no line about a missing one }
   var Lines: TArray<string>:= TT43.ViaCmd(FFx, ['lint', FFx.P(NAME)], True).Trim.Split([#10]);
   Assert.IsTrue(Length(Lines) >= 3, string.Join(#10, Lines));
   Assert.Contains(Lines[0], NAME, string.Join(#10, Lines));
