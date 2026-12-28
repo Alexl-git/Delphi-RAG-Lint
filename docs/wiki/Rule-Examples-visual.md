@@ -2,6 +2,45 @@
 
 All groups: [Rule examples](Rule-Examples).
 
+## colour-fixed-in-code
+
+Code gives a control black, white or grey where a system colour fits, or a real background colour without a text colour: a dark style or a high-contrast theme makes the text unreadable
+
+In a dark style the background stays yellow and the text turns white. Where one colour is set, the other belongs beside it.
+
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure ShowRequired;
+  end;
+
+procedure TOrderForm.ShowRequired;
+begin
+  NameEdit.Color:= clYellow;
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure ShowRequired;
+  end;
+
+procedure TOrderForm.ShowRequired;
+begin
+  NameEdit.Color:= clYellow;
+  NameEdit.Font.Color:= clBlack;
+end;
+```
+
 ## dfm-accelerator-twice
 
 Two controls in different containers of a form, or in a form and its ancestor or frame, answer to the same Alt key; siblings are reported by dfm-conflicting-accelerator; lint-all only
@@ -138,7 +177,7 @@ end
 
 ## dfm-colour-fixed
 
-A form stores colours that do not follow the colours of Windows: one finding per form with the counts; lint-all only
+A form stores black, white or grey where a system colour fits (clWindow, clBtnFace, clWindowText): one finding per form with the first places; lint-all only
 
 The edit stays white when Windows uses a dark or a high-contrast theme, and the text in it, which follows the theme, turns white too.
 
@@ -178,6 +217,273 @@ object OrderForm: TOrderForm
     Height = 21
     Color = clWindow
     OnChange = NameEditChange
+  end
+end
+```
+
+## dfm-colour-half-pair
+
+A control has a fixed background and a text colour that follows Windows, the style or the skin, or the reverse: in a dark style the text cannot be read; one finding per form; lint-all only
+
+The edit stays yellow in a dark style, skin or high-contrast theme, but its text turns white: white on yellow cannot be read. Set both colours, or neither.
+
+Default: ON, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    OnChange = NameEditChange
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    Font.Color = clBlack
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+    OnChange = NameEditChange
+  end
+end
+```
+
+## dfm-colour-ignored-by-style
+
+The program sets a VCL style and a control has a colour that the style never shows, because StyleElements holds seClient or seFont; one finding per form; lint-all only
+
+The style draws the edit in its own colours: nobody sees the yellow, and the hint it should give is lost. Take seClient and seFont out of StyleElements and set both colours.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+var
+  OrderForm: TOrderForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption := NameEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    OnChange = NameEditChange
+  end
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"><Form>OrderForm</Form></DCCReference>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Orders in 'Orders.pas' {OrderForm};
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.CreateForm(TOrderForm, OrderForm);
+  Application.Run;
+end.
+```
+
+```pascal
+unit Orders;
+
+interface
+
+uses
+  Vcl.Forms, Vcl.StdCtrls;
+
+type
+  TOrderForm = class(TForm)
+    NameEdit: TEdit;
+    procedure NameEditChange(Sender: TObject);
+  end;
+
+var
+  OrderForm: TOrderForm;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOrderForm.NameEditChange(Sender: TObject);
+begin
+  Caption := NameEdit.Text;
+end;
+
+end.
+```
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object NameEdit: TEdit
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Color = clYellow
+    Font.Color = clBlack
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentFont = False
+    StyleElements = [seBorder]
+    OnChange = NameEditChange
+  end
+end
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Orders.pas"><Form>OrderForm</Form></DCCReference>
+  </ItemGroup>
+</Project>
+```
+
+## dfm-colour-pair-mixed
+
+A control has the background of one pair of system colours and the text colour of another, for example clHighlight without clHighlightText; one finding per form; lint-all only
+
+Windows promises contrast only inside a pair. In another theme the normal text colour on the selection colour can be hard to read.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SelectedPanel: TPanel
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Selected'
+    Color = clHighlight
+    ParentBackground = False
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SelectedPanel: TPanel
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Selected'
+    Color = clHighlight
+    Font.Color = clHighlightText
+    Font.Height = -11
+    Font.Name = 'Tahoma'
+    ParentBackground = False
+    ParentFont = False
   end
 end
 ```
@@ -540,6 +846,61 @@ object OrderForm: TOrderForm
 end
 ```
 
+## dfm-skin-differs
+
+A DevExpress control has its own SkinName, NativeStyle or Kind, different from the skin controller of the program; one finding per form; lint-all only
+
+The user chooses another skin, and this one button keeps the old one.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SkinController: TdxSkinController
+    NativeStyle = False
+    SkinName = 'WXI'
+  end
+  object SaveButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Save'
+    LookAndFeel.SkinName = 'Office2019Black'
+    OnClick = SaveButtonClick
+  end
+end
+```
+
+**Right**
+
+```dfm
+object OrderForm: TOrderForm
+  ClientHeight = 120
+  ClientWidth = 320
+  Font.Height = -11
+  Font.Name = 'Tahoma'
+  object SkinController: TdxSkinController
+    NativeStyle = False
+    SkinName = 'WXI'
+  end
+  object SaveButton: TcxButton
+    Left = 8
+    Top = 8
+    Width = 121
+    Height = 21
+    Caption = 'Save'
+    OnClick = SaveButtonClick
+  end
+end
+```
+
 ## dfm-tab-order-not-visual
 
 The Tab key goes from one control to the control above it in the same column, or to the left of it in the same row
@@ -716,7 +1077,7 @@ end
 
 ## dfm-text-low-contrast
 
-The colour of a text is so close to its background that it is hard to read (contrast below 3 : 1); lint-all only
+The colour of a text is so close to its background that it is hard to read: contrast below 3 : 1, below 4.5 : 1 for text of normal size when the form fixes both colours; lint-all only
 
 Yellow on light grey is there, but nobody reads it.
 
@@ -861,6 +1222,169 @@ object Search: TSearch
     OnChange = edtNameChange
   end
 end
+```
+
+## paint-colour-half-pair
+
+An owner-draw or custom-draw handler sets a fixed background and leaves the text colour to the control, or the reverse: with a dark style or skin the text cannot be read
+
+With a dark style the control prepares a white text colour; the handler puts yellow behind it, and the line cannot be read.
+
+Default: OFF, hint. The code uses `System.Types, Vcl.Controls, Vcl.Graphics, Vcl.Forms, Vcl.StdCtrls`.
+
+**Wrong**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+**Right**
+
+```pascal
+type
+  TOrderForm = class(TForm)
+    OrderList: TListBox;
+    procedure OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+  end;
+
+procedure TOrderForm.OrderListDrawItem(Control: TWinControl; Index: Integer; Rect: TRect; State: TOwnerDrawState);
+begin
+  OrderList.Canvas.Brush.Color:= clYellow;
+  OrderList.Canvas.Font.Color:= clBlack;
+  OrderList.Canvas.TextRect(Rect, Rect.Left, Rect.Top, OrderList.Items[Index]);
+end;
+```
+
+## paint-colour-not-styled
+
+A program with a VCL style paints with a system colour (clWindow, clBtnFace) without StyleServices.GetSystemColor: Windows gives its own colour, not the one of the style
+
+clWindow is the colour of Windows. Under a dark style the badge is a white box between dark controls.
+
+Default: OFF, hint.
+
+**Wrong**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= clWindow;
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
+```
+
+**Right**
+
+```pascal
+program Demo;
+
+uses
+  Vcl.Forms,
+  Vcl.Themes,
+  Vcl.Styles,
+  Badges in 'Badges.pas';
+
+begin
+  TStyleManager.TrySetStyle('Windows Modern Dark');
+  Application.Run;
+end.
+```
+
+```pascal
+unit Badges;
+
+interface
+
+uses
+  Vcl.Controls;
+
+type
+  TBadge = class(TCustomControl)
+  protected
+    procedure Paint; override;
+  end;
+
+implementation
+
+uses
+  Vcl.Graphics, Vcl.Themes;
+
+procedure TBadge.Paint;
+begin
+  Canvas.Brush.Color:= StyleServices.GetSystemColor(clWindow);
+  Canvas.FillRect(ClientRect);
+end;
+
+end.
+```
+
+```text
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>Demo.dpr</MainSource>
+    <Custom_Styles>&quot;Windows Modern Dark|VCLSTYLE|$(BDSCOMMONDIR)\Styles\WindowsModernDark.vsf&quot;</Custom_Styles>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="Badges.pas"/>
+  </ItemGroup>
+</Project>
 ```
 
 *Generated by `featuregen build --all` from `docs\examples\rules\`; do not edit by hand.*

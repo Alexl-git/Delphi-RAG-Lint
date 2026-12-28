@@ -255,6 +255,7 @@ function TSqlLexer.FormatSpecLength: Integer;
 const
   LONGEST = 16;
 begin
+  if Peek(0) <> '%' then Exit(0);
   var M: TMatch:= TRegEx.Match(Copy(FSql, FPos, LONGEST), FORMAT_SPEC);
   Result:= if M.Success then M.Length else 0;
 end;

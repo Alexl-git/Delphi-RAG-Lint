@@ -26,7 +26,10 @@ compile gate: 2 warning(s)/hint(s) of build 1 are gone
 ```
 
 `--no-compile-gate` writes without building; `--compile-gate` together with it is exit 2. `--fix-rule` with `with-statement`,
-`nested-with`, `with-hides-outer-symbol` or `redundant-cast` is always built and refuses `--no-compile-gate` with exit 2. Other verbs that write through
+`nested-with`, `with-hides-outer-symbol` or `redundant-cast` is always built and refuses `--no-compile-gate` with exit 2.
+The same holds for every command that writes sources (2.10): a flag about the build, the backup or the dry run that the command would ignore
+(`--no-compile-gate`, `--no-compile`, `--compile-gate`, `--rsvars`, `--build-timeout`, `--no-backup`, `--dry-run`, `--plan`, `--diff`) is refused with
+`ERROR: <command> cannot take <flag>: <reason>. Nothing written` and exit 2. Other verbs that write through
 the gate (`create-enum-helper`, `extract-method`) print the same `compile gate:` lines.
 
 Exit: 0 applied and built, or nothing to fix. 1 the gate refused (a baseline that does not build, or a fix that breaks the

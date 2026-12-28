@@ -630,7 +630,7 @@ end;
 { TFoo<T>.TBar -> TFoo.TBar }
 function WithoutGenerics(const AName: string): string;
 begin
-  Result:= TRegEx.Replace(AName, '<[^<>]*>', '');
+  Result:= if AName.Contains('<') then TRegEx.Replace(AName, '<[^<>]*>', '') else AName;
 end;
 
 function LooksLikeClass(const AName: string): Boolean;

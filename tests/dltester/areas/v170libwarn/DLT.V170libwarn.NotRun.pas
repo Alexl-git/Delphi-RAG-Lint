@@ -39,7 +39,7 @@ type
     /// <summary>Positive control: with --library-db the rule finds the data module's reach into the form, and no
     /// library-rules-not-run row is written.</summary>
     [Test] procedure WithLibraryFindsAndSaysNothing;
-    /// <summary>No library (isolated engine) --json: the note row names datamodule-form-global "degraded" and
+    /// <summary>No library (isolated engine) --json: the note row names datamodule-form-global, object-leak and hides-ancestor-virtual "degraded" and
     /// ancestor-not-in-project "not-run"; no datamodule-form-global finding. --library-db none writes no row.</summary>
     [Test] procedure NoLibraryJsonRowNamesTheRules;
     /// <summary>--library-db none (text): the summary suffix counts the rules, the report names them, the console
@@ -179,6 +179,8 @@ begin
   Assert.AreEqual(0, RowCount(FDefault, RULE), 'without the library the form is unknown');
   Assert.AreEqual(1, RowCount(FDefault, ROW), 'one note row');
   Assert.AreEqual('degraded', StatusOf(FDefault, RULE));
+  Assert.AreEqual('degraded', StatusOf(FDefault, 'object-leak'), 'without a library it knows the well-known classes only');
+  Assert.AreEqual('degraded', StatusOf(FDefault, 'hides-ancestor-virtual'));
   Assert.AreEqual('not-run', StatusOf(FDefault, GATED));
   Assert.AreEqual(0, RowCount(FNoneJson, ROW), '--library-db none declares no library: the document stays as it was');
   Assert.AreEqual(0, RowCount(FNoneJson, RULE));

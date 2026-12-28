@@ -91,4 +91,15 @@ begin
   end;
 end;
 
+procedure RegisterMethod(AMethod: Pointer; const AName: string);
+begin
+  Writeln(AName, AMethod = nil);
+end;
+
+procedure Declare;
+begin
+  RegisterMethod(@TGuardedList.Enter, 'Enter'); // OK begin-end-pair-not-in-finally
+  RegisterMethod(@TGuardedList.Work, 'Work');
+end;
+
 end.
