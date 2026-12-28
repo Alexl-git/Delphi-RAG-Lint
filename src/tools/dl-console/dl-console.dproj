@@ -181,6 +181,8 @@
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.RuleFiles.pas"/>
+        <DCCReference Include="..\..\lint\DRagLint.Lint.Compliance.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

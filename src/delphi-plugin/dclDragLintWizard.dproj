@@ -300,6 +300,8 @@
         <DCCReference Include="DragLint.Plugin.Cmd.DmSplit.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
+        <DCCReference Include="..\core\DRagLint.Core.RuleFiles.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.Compliance.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

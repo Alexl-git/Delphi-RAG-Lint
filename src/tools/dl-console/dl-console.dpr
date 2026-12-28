@@ -130,7 +130,9 @@ uses
   DragLint.Plugin.SettingsStamp in '..\..\delphi-plugin\DragLint.Plugin.SettingsStamp.pas',
   DragLint.Plugin.UnreadStrip in '..\..\delphi-plugin\DragLint.Plugin.UnreadStrip.pas',
   DragLint.Plugin.TreeSelection in '..\..\delphi-plugin\DragLint.Plugin.TreeSelection.pas',
-  DragLint.Plugin.MessageLoop in '..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas';
+  DragLint.Plugin.MessageLoop in '..\..\delphi-plugin\DragLint.Plugin.MessageLoop.pas',
+  DRagLint.Core.RuleFiles in '..\..\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Lint.Compliance in '..\..\lint\DRagLint.Lint.Compliance.pas';
 
 {$R 'dl-console-app.res'}
 

@@ -244,6 +244,8 @@ contains
   DragLint.Plugin.Cmd.ExtractSuperclass in 'DragLint.Plugin.Cmd.ExtractSuperclass.pas',
   DragLint.Plugin.DmSplitSpec in 'DragLint.Plugin.DmSplitSpec.pas',
   DragLint.Plugin.Cmd.DmSplit in 'DragLint.Plugin.Cmd.DmSplit.pas',
-  DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
+  DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas',
+  DRagLint.Core.RuleFiles in '..\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Lint.Compliance in '..\lint\DRagLint.Lint.Compliance.pas';
 
 end.
