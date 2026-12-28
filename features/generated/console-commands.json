@@ -9265,7 +9265,7 @@
         {
           "name": "--base-units",
           "arg": "on|off",
-          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9426,7 +9426,7 @@
         {
           "name": "--base-units",
           "arg": "on|off",
-          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9668,7 +9668,7 @@
         {
           "name": "--base-units",
           "arg": "on|off",
-          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },
@@ -9783,7 +9783,7 @@
         {
           "name": "--base-units",
           "arg": "on|off",
-          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current, and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
+          "help": "2.7: on writes the public base units that are absent (uMicStreamTypes, uMicBinaryStream, IuMicObject, uMicObjectBase; for data services also CommonExceptions, uMicFieldHelpers, iLoggingServiceP, uMicThreadStorage), so the units compile with what Delphi comes with. It means --stream-form binary and --save-form current (2.11: a --save-form legacy you name is kept, with a warning), and writes no _CLIENT, Spring4D or design-time unit. With --save --apply it becomes the repository setting base_units; off clears it.",
           "kind": "enum",
           "values": ["on", "off"]
         },

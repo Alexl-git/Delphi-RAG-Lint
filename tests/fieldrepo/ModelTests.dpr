@@ -763,6 +763,8 @@ begin
   Check('S3e a line that is neither id nor all raises', RaisedClass(procedure begin SelectChanges(vSet, ['two']); end) = 'EFrChangeSetError');
   Check('S3f an empty file selects nothing (control)', Length(SelectChanges(vSet, ['# only a comment'])) = 0);
   Check('S4 the itemised log line', ApplyLogLine(vSet.Changes[1]) = 'replacing 10 with 12');
+  Check('S4b a new row names its row', ApplyLogLine(vSet.Changes[0]) = 'replacing nothing with new row in DL_FIELDS_INFO MSCLIST|DIMNAME', ApplyLogLine(vSet.Changes[0]));
+  Check('S4c a deleted row too', ApplyLogLine(vSet.Changes[2]) = 'replacing gone with nothing in DL_FIELDS_INFO MSCLIST|OLD', ApplyLogLine(vSet.Changes[2]));
 end;
 
 begin

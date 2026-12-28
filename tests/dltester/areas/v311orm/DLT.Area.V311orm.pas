@@ -10,6 +10,6 @@ uses
   DLT.V311orm.Values,  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.V311orm.BaseUnits,
   DLT.V311orm.Lint,
-  DLT.V311orm.Hand;
+  DLT.V311orm.Hand, DLT.V311orm.Keys;
 
 end.
