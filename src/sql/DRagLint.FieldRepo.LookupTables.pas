@@ -42,7 +42,7 @@ type
 /// Reads; never writes. No size cap (E1).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoLookup.Run (DRagLint.CLI.RepoLookup.pas), DRagLint.FieldRepo.LookupLayerOrm3Server.RegisteredTables (DRagLint.FieldRepo.LookupLayerOrm3Server.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+11 more)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.LookupTables.CountRows, DRagLint.FieldRepo.LookupTables.InNameList, DRagLint.FieldRepo.LookupTables.ReadLookupRows, DRagLint.FieldRepo.LookupTables.RepoPrimaryKey, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+17 more)</para>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.CountRows"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.InNameList"/>
 /// <seealso cref="DRagLint.FieldRepo.LookupTables.ReadLookupRows"/>

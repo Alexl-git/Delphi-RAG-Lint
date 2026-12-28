@@ -130,7 +130,7 @@ function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnect
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoImportFb (DRagLint.CLI.Repo.pas), DRagLint.CLI.RepoRegen.ReadSource (DRagLint.CLI.RepoRegen.pas), DRagLint.CLI.RepoSchema.ReadModel (DRagLint.CLI.RepoSchema.pas), DRagLint.FieldRepo.DbProviderFb.TFrFirebirdProvider.Create (DRagLint.FieldRepo.DbProviderFb.pas), DRagLint.FieldRepo.FbBackup.OpenLocal (DRagLint.FieldRepo.FbBackup.pas) (+3 more)</para>
-/// <para>Calls: Copy, DRagLint.Sql.FbConnString.FbDialectRefusal, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Assign, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOfName, System.Classes.TStrings.GetValue, System.SysUtils.Exception.Create/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
+/// <para>Calls: Copy, DRagLint.Sql.FbConnString.FbDialectRefusal, DRagLint.Sql.FbConnString.RequireFbConnectionSafe, Pos, System.Classes.TStringList.Add, System.Classes.TStringList.Assign, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOfName, System.Classes.TStrings.GetValue, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
 /// <para>Returns: TFDConnection.Create(nil)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Mutates: pDatabase (out)</para>

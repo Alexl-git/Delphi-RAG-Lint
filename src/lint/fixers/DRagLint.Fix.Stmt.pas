@@ -37,7 +37,7 @@ uses
 /// side-effect free -- the same trade the autofix plan states for
 /// identical-then-else. Shared with G9's block-shaped identical-then-else.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.Stmt.DeadAssignment (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.FixCaseFewBranches (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.FixIdenticalAssignmentBranches (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.IsSideEffectFree (DRagLint.Fix.Stmt.pas)</para>
+/// <para>Called from: DRagLint.Fix.Stmt.FixCaseFewBranches (DRagLint.Fix.Stmt.pas), DRagLint.Fix.Stmt.IsSideEffectFree (DRagLint.Fix.Stmt.pas)</para>
 /// <para>Calls: DRagLint.Fix.Stmt.IsKeywordType, DRagLint.Fix.Stmt.IsSideEffectFree, System.StrUtils.MatchStr, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Returns: True</para>
 /// <para>Recursive</para>
@@ -65,9 +65,9 @@ function IsSideEffectFree(const ANode: TTSNode): Boolean;  // dl:ok unused-publi
 /// rule id is registered.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Diagnostics.ParityExtChecks.FixIdenticalBranches (DRagLint.Diagnostics.ParityExtChecks.pas)</para>
-/// <para>Calls: DRagLint.Fix.Stmt.AncestorAt, DRagLint.Fix.Stmt.BlockInner, DRagLint.Fix.Stmt.DeclaresInline, DRagLint.Fix.Stmt.EnsureSemi, DRagLint.Fix.Stmt.ERow, DRagLint.Fix.Stmt.IsList, DRagLint.Fix.Stmt.IsSideEffectFree, DRagLint.Fix.Stmt.ListMember, DRagLint.Fix.Stmt.NodeLines, DRagLint.Fix.Stmt.OpenFx (+18 more)</para>
+/// <para>Calls: DRagLint.Fix.Stmt.AncestorAt, DRagLint.Fix.Stmt.BlockInner, DRagLint.Fix.Stmt.DeclaresInline, DRagLint.Fix.Stmt.EnsureSemi, DRagLint.Fix.Stmt.ERow, DRagLint.Fix.Stmt.IsList, DRagLint.Fix.Stmt.ListMember, DRagLint.Fix.Stmt.NodeLines, DRagLint.Fix.Stmt.OpenFx, DRagLint.Fix.Stmt.ReplaceRows (+19 more)</para>
 /// <para>Returns: nil; [ReplaceSpan(Fx, N, StripSemi(Fx.Txt(ThenN)) + TrailSemi(Fx, N))]; [ReplaceRows(Fx, Row(N), ERow(ElseN), Part)]</para>
-/// <para>Complexity: 18 (cyclomatic, outer body), 33 lines (full implementation)</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 39 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Fix.Stmt.AncestorAt"/>
 /// <seealso cref="DRagLint.Fix.Stmt.BlockInner"/>
 /// <seealso cref="DRagLint.Fix.Stmt.DeclaresInline"/>

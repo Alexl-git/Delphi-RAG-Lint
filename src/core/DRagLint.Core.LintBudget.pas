@@ -101,7 +101,7 @@ type
   /// <summary>One rule (or lane key) that overran the budget on one file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetEndFile (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetNoteMessage (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.CloseSlice (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Create (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Skips (DRagLint.Core.LintBudget.pas), [drag-lint]DRagLint.V151.Dispatch.CloseBudget (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used by: [dclDragLintWizard,drag-lint]declaration (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetEndFile (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.RuleBudgetNoteMessage (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.CloseSlice (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Create (DRagLint.Core.LintBudget.pas), [drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.LeaveOut (DRagLint.Core.LintBudget.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.LintBudget.TRuleBudgetClock.Skips (DRagLint.Core.LintBudget.pas), [drag-lint]DRagLint.V151.Dispatch.CloseBudget (DRagLint.V151.Dispatch.pas)</para>
   /// <para>Used in units: DRagLint.Core.LintBudget, DRagLint.V151.Dispatch</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -160,7 +160,7 @@ function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array
 /// <remarks>
 /// Set once before linting starts; not meant to change while files are linted.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure SetRuleBudgetDisabled(pDisabled: Boolean);
@@ -197,7 +197,7 @@ function RuleBudgetConfiguredMs(pConfigMs: Integer; pConfigGiven: Boolean): Inte
 /// <remarks>
 /// Reads the environment on every call; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
+/// <para>Called from: DRagLint.CLI.RuleWatch.WatchRules (DRagLint.CLI.RuleWatch.pas), DRagLint.Diagnostics.BoundsNilChecks.TBnRun.CheckIndexFlow (DRagLint.Diagnostics.BoundsNilChecks.pas), DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
 /// <para>Calls: System.SysUtils.GetEnvironmentVariable, System.SysUtils.Trim</para>
 /// <para>Returns: pConfigMs</para>
 /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
@@ -234,8 +234,7 @@ function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 /// threadvar read. Pair with RuleBudgetEndFile in a try-finally.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.Dispatch.TV151Dispatch.CheckFile (DRagLint.V151.Dispatch.pas)</para>
-/// <para>Calls: DRagLint.Core.LintBudget.TestSleepSeam, DRagLint.Core.LintBudget.TRuleBudgetClock.Create, System.SysUtils.FreeAndNil</para>
-/// <seealso cref="DRagLint.Core.LintBudget.TestSleepSeam"/>
+/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.Create, System.SysUtils.FreeAndNil</para>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.Create"/>
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
@@ -249,10 +248,10 @@ procedure RuleBudgetBeginFile(pBudgetMs: Integer; const pFile: string = '');
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.Dispatch.Budgeted (DRagLint.V151.Dispatch.pas)</para>
-/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped, DRagLint.Core.LintBudget.TRuleBudgetClock.Switch</para>
+/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.BeginCall, DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped</para>
 /// <para>Returns: True</para>
+/// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.BeginCall"/>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped"/>
-/// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.Switch"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RuleBudgetBeginCall(const pLane: string): Boolean;
@@ -265,12 +264,11 @@ function RuleBudgetBeginCall(const pLane: string): Boolean;
 /// Closes the time slice of the rule entered before; applies the test seam.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.Api.TV151FileCtx.Wants (DRagLint.V151.Api.pas)</para>
-/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped, DRagLint.Core.LintBudget.TRuleBudgetClock.SleepFor, DRagLint.Core.LintBudget.TRuleBudgetClock.Switch, System.Classes.TThread.Sleep</para>
-/// <para>Returns: not GClock.IsSkipped(pRuleId)</para>
+/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.Delay, DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped, DRagLint.Core.LintBudget.TRuleBudgetClock.Switch</para>
+/// <para>Returns: True</para>
+/// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.Delay"/>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.IsSkipped"/>
-/// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.SleepFor"/>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.Switch"/>
-/// <seealso cref="System.Classes.TThread.Sleep"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RuleBudgetEnter(const pRuleId: string): Boolean;
@@ -304,12 +302,10 @@ function RuleBudgetIsSkipped(const pRuleId: string): Boolean;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.Dispatch.CloseBudget (DRagLint.V151.Dispatch.pas)</para>
-/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.EndCall, DRagLint.Core.LintBudget.TRuleBudgetClock.Skips, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.FreeAndNil</para>
+/// <para>Calls: DRagLint.Core.LintBudget.TRuleBudgetClock.EndCall, DRagLint.Core.LintBudget.TRuleBudgetClock.Skips, System.SysUtils.FreeAndNil</para>
 /// <para>Returns: nil; GClock.Skips</para>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.EndCall"/>
 /// <seealso cref="DRagLint.Core.LintBudget.TRuleBudgetClock.Skips"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -322,8 +318,11 @@ function RuleBudgetEndFile: TArray<TRuleBudgetSkip>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.Dispatch.CloseBudget (DRagLint.V151.Dispatch.pas)</para>
-/// <para>Calls: System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.Core.LintBudget.StoppedText, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
+/// <para>Returns: string.Join('; ', Ended)</para>
+/// <seealso cref="DRagLint.Core.LintBudget.StoppedText"/>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RuleBudgetNoteMessage(const pSkips: TArray<TRuleBudgetSkip>; pBudgetMs: Integer): string;
@@ -418,7 +417,7 @@ procedure RuleTestDelay(const pRules: array of string);
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.AdmitFile (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: Int64</para>
 /// <para>Returns: (pSizeBytes &lt;= Limit) and (pSizeBytes * PERCENT_WHOLE &gt; Limit * (PERCENT_WHOLE - PARSE_LIMIT_WARN_PERCENT))</para>
 /// <para>Effect-free (proven)</para>
@@ -434,7 +433,7 @@ function IsNearParseLimit(pSizeBytes: Int64; pLimitKB: Integer): Boolean;
 /// <remarks>
 /// Pure; thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.AdmitFile (DRagLint.Core.Indexer.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2</para>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->

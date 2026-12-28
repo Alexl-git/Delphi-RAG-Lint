@@ -85,7 +85,7 @@ function FreshOptionsOf(const AArgs: TArgs): TFreshOptions;
 /// Writes nothing with --dry-run. Prints one progress line per running platform every
 /// ProgressSec seconds and a final line per platform. Not thread-safe; the CLI main thread.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.IndexRun.DoIndexAll (DRagLint.CLI.IndexRun.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.AcquireIndexLock, DRagLint.CLI.Common.ReleaseIndexLock, DRagLint.CLI.LibraryFresh.GatherLibraries, DRagLint.CLI.LibraryFresh.PlanJobs, DRagLint.CLI.LibraryFresh.PrintPlan, DRagLint.CLI.LibraryFresh.RunChildren, DRagLint.CLI.LibraryFresh.WriteSummary, DRagLint.Core.ControlChannel.BatchChannelClose, DRagLint.Core.ControlChannel.BatchChannelOpen, DRagLint.Core.ControlChannel.BatchStandDownTaken, SetEnvironmentVariable, System.SysUtils.Now, Writeln</para>
 /// <para>Returns: EXIT_REFUSED; WriteSummary(Libs, Runs, T0); CONTROL_EXIT_STOOD_DOWN</para>
 /// <seealso cref="DRagLint.CLI.Common.AcquireIndexLock"/>

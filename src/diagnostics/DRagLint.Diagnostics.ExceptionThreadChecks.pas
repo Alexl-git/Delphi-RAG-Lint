@@ -21,8 +21,8 @@ type
   /// Stateless; thread-safe. Called from DoLint and DoLintAll behind
   /// LintRuleWants(rule, LINT_GATE_EXCEPTION_THREAD).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.LintRun</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExceptionThreadChecker = class
@@ -36,9 +36,9 @@ type
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AddLoopAssigned, Canon, CharInSet, ContainsText, ContainsTryExcept, Copy, Default, Delete, DescentOf, DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.CheckAsyncLambda (+41 more)</para>
-    /// <para>Returns: nil; Findings.ToArray</para>
+    /// <para>Called from: DRagLint.CLI.LintRun.DoLint (DRagLint.CLI.LintRun.pas), DRagLint.CLI.LintRun.DoLintAll (DRagLint.CLI.LintRun.pas)</para>
+    /// <para>Calls: AddLoopAssigned, AddNames, AlwaysRaises, Canon, ContainsText, ContainsTryExcept, Copy, Default, Delete, DescentOf (+49 more)</para>
+    /// <para>Returns: False; nil; Findings.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.CheckAsyncLambda"/>
     /// <seealso cref="DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check.CheckClosure"/>

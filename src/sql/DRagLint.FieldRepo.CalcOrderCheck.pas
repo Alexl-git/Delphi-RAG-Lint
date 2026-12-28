@@ -84,6 +84,9 @@ type
 /// <para>Calls: Default, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileExt, System.SysUtils.Trim</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp"/>
+/// <seealso cref="System.SysUtils.ChangeFileExt"/>
+/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CalcHandlersOf(const pDfmBytes: TBytes; const pFileName: string): TArray<TFrCalcHandler>;
@@ -103,7 +106,7 @@ function CalcHandlersOf(const pDfmBytes: TBytes; const pFileName: string): TArra
 /// first set to a default and assigned again after the input (`A := Now; ... B := ...; A := f(B)`) is in order.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckCalcOrder (DRagLint.FieldRepo.Check.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.CalcOrderCheck.LineOf, DRagLint.FieldRepo.CalcOrderCheck.Masked, DRagLint.FieldRepo.CalcOrderCheck.MethodText, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+12 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.CalcOrderCheck.LineOf, DRagLint.FieldRepo.CalcOrderCheck.Masked, DRagLint.FieldRepo.CalcOrderCheck.MethodText, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.TryProp, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.GetKeys (+15 more)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 75 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.CalcOrderCheck.LineOf"/>
 /// <seealso cref="DRagLint.FieldRepo.CalcOrderCheck.Masked"/>

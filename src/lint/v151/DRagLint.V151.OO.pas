@@ -100,14 +100,15 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.V151.Api.TV151ProjectCtx.Wants, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetValues, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem (+10 more)</para>
+    /// <para>Calls: Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V151.OO.DescribesComInterface, DRagLint.V151.OO.IsTypeLibraryUnit, DRagLint.V151.OO.MayBeOneInterface, DRagLint.V151.OO.Support.IsSameInterface, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.GetValues (+17 more)</para>
     /// <para>Returns: nil; Found.ToArray</para>
+    /// <para>Complexity: 14 (cyclomatic, outer body), 64 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByKind"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
     /// <seealso cref="DRagLint.V151.Api.TV151ProjectCtx.Wants"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
-    /// <seealso cref="System.Generics.Collections.TDictionary.GetValues"/>
+    /// <seealso cref="DRagLint.V151.OO.DescribesComInterface"/>
+    /// <seealso cref="DRagLint.V151.OO.IsTypeLibraryUnit"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;

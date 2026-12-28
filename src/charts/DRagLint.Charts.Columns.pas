@@ -19,7 +19,7 @@ type
   /// <summary>Where the caller's own server SQL for T names the column (the PS -ServerSqlHit).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Columns.TServerSqlHit.None (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas) (+9 more)</para>
+  /// <para>Used by: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Columns.TServerSqlHit.None (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas) (+10 more)</para>
   /// <para>Used in units: DRagLint.Charts.Chain, DRagLint.Charts.Columns, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.FeedsFrom, DRagLint.Charts.Q.LandsWhere, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -36,7 +36,7 @@ type
     /// <returns>A record with Present False.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas) (+6 more)</para>
+    /// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas) (+7 more)</para>
     /// <para>Calls: Default</para>
     /// <para>Returns: Default(TServerSqlHit)</para>
     /// <para>Effect-free (proven)</para>
@@ -124,7 +124,7 @@ type
 /// <remarks>
 /// Port of Get-SqlColumnState (Emit-Common.ps1:1165).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.Charts.Chain.TBindingBuild.Outcome (DRagLint.Charts.Chain.pas), DRagLint.Charts.Columns.ColumnsNotHeld (DRagLint.Charts.Columns.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.RecheckColumn (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.ResolveTable (DRagLint.Charts.Q.Consumers.pas), DRagLint.Charts.Q.FeedsFrom.TFeedsFromChart.AddTableHop (DRagLint.Charts.Q.FeedsFrom.pas) (+7 more)</para>
 /// <para>Calls: Default, DRagLint.Charts.Columns.ApplyOlder, DRagLint.Charts.Columns.ColumnLine, DRagLint.Charts.Columns.FindQuotedColumn, DRagLint.Charts.Sql.TSqlTable.HasColumn, DRagLint.Charts.Sql.TSqlTableSet.Table, DRagLint.Charts.Text.FileNameOf, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
 /// <para>Returns: Default(TSqlColumnState)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 74 lines (full implementation)</para>
@@ -149,7 +149,7 @@ function SqlColumnState(pCatalog: TSqlCatalog; pSet: TSqlTableSet; const pTable,
 /// Port of Get-ColumnsNotHeld (Emit-Common.ps1:1129): the cheap test first, the source
 /// scan only for a name it rejects.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Chain.StepTable (DRagLint.Charts.Chain.pas)</para>
+/// <para>Called from: DRagLint.Charts.Chain.StepDesignerTable (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.StepTable (DRagLint.Charts.Chain.pas)</para>
 /// <para>Calls: DRagLint.Charts.Columns.SqlColumnState, DRagLint.Charts.Columns.TServerSqlHit.None, DRagLint.Charts.Sql.TSqlTable.IsColumn, DRagLint.Charts.Sql.TSqlTableSet.Table</para>
 /// <seealso cref="DRagLint.Charts.Columns.SqlColumnState"/>
 /// <seealso cref="DRagLint.Charts.Columns.TServerSqlHit.None"/>

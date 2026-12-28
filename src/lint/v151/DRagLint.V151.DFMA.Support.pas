@@ -30,7 +30,7 @@ type
   /// Empty (no nodes) for a damaged binary .dfm, an unreadable file or text that does not
   /// start with a node header -- every rule is silent then.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.CheckFieldsWithoutObject (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.RootClassIndex (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas) ? (+14 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.CheckFieldsWithoutObject (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.RootClassIndex (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.LoadDfm (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas) ? (+16 more)</para>
   /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN, DRagLint.V152.UNCONN.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -41,7 +41,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: Length(Nodes) = 0.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.RootClassIndex (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.TDfmDoc.RootHasProp (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.TDfmDoc.RootProp (DRagLint.V151.DFMA.Support.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckFmxResource (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.RootClassIndex (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.TDfmDoc.RootHasProp (DRagLint.V151.DFMA.Support.pas) (+3 more)</para>
     /// <para>Reads: Nodes</para>
     /// <para>Effect-free (proven)</para>
     /// <seealso cref="DRagLint.V151.DFMA.Support.TDfmDoc.HandlerNames"/>
@@ -189,8 +189,8 @@ type
   /// <summary>One routine implementation (defProc).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.OwnClassHasField (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.RoutineGuards (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.BuildPas (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.TPasBuilder.AddRoutine (DRagLint.V151.DFMA.Support.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.OwnClassHasField (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.RoutineGuards (DRagLint.V151.DFMA.pas) ?, DRagLint.V151.DFMA.Support.BuildPas (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.TPasBuilder.AddRoutine (DRagLint.V151.DFMA.Support.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN, DRagLint.V311.InputFaults, DRagLint.V311.ModalFaults</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPasRoutine = record
@@ -206,7 +206,7 @@ type
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ListHasName(Locals, AName).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas)</para>
+    /// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V311.InputFaults.TInputFaults.ControlOf (DRagLint.V311.InputFaults.pas)</para>
     /// <para>Calls: DRagLint.V151.DFMA.Support.ListHasName</para>
     /// <para>Reads: Locals</para>
     /// <seealso cref="DRagLint.V151.DFMA.Support.ListHasName"/>
@@ -220,8 +220,8 @@ type
   /// The nodes point into the shared TAstParseCache tree and are valid until
   /// that cache is cleared; use a TPasUnit within one check only.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.BuildPas (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.DeclNames (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadPas (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.LoadPasSummary (DRagLint.V151.DFMA.Support.pas) (+31 more)</para>
-  /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.BuildPas (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.DeclNames (DRagLint.V151.DFMA.Support.pas) ?, DRagLint.V151.DFMA.Support.LoadPas (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.LoadPasSummary (DRagLint.V151.DFMA.Support.pas) (+35 more)</para>
+  /// <para>Used in units: DRagLint.V151.DFMA, DRagLint.V151.DFMA.Support, DRagLint.V152.UNCONN, DRagLint.V311.InputFaults, DRagLint.V311.ModalFaults</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TPasUnit = record
@@ -243,7 +243,7 @@ type
     /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMA.AssignedNames (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CreateCallClass (DRagLint.V151.DFMA.pas) (+9 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMA.AssignedNames (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CreateCallClass (DRagLint.V151.DFMA.pas) (+19 more)</para>
     /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Reads: Src</para>
     /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
@@ -259,7 +259,7 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: -1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMA.AncestorHandlers (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.ForeignFormsOf (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.OwnClassHasField (DRagLint.V151.DFMA.pas) (+4 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMA.AncestorHandlers (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.ForeignFormsOf (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.OwnClassHasField (DRagLint.V151.DFMA.pas) (+5 more)</para>
     /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Reads: Classes</para>
     /// <seealso cref="System.SysUtils.SameText"/>
@@ -391,17 +391,16 @@ type
 /// <returns>The doc; empty for a binary or unreadable form file.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TObjectList.Create/1, System.Generics.Collections.TStack.Create/0 (+12 more)</para>
+/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckFmxResource (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.LoadDfmHead (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.FormText.ReadFormBytes, DRagLint.Parser.DfmNav.DfmNavLinesFromBytes, Pos, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem, System.Generics.Collections.TList.ToArray, System.Generics.Collections.TObjectList.Create/1 (+13 more)</para>
 /// <para>Returns: Default(TDfmDoc)</para>
 /// <para>Complexity: 45 (cyclomatic, outer body), 126 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
-/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Core.FormText.ReadFormBytes"/>
 /// <seealso cref="DRagLint.Parser.DfmNav.DfmNavLinesFromBytes"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
-/// <seealso cref="System.Generics.Collections.TList.ToArray"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadDfm(const APath: string): TDfmDoc;
@@ -411,7 +410,7 @@ function LoadDfm(const APath: string): TDfmDoc;
 /// <returns>Ok = False when the file cannot be parsed.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckFile (DRagLint.V151.DFMA.pas), DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas)</para>
+/// <para>Called from: DRagLint.V151.DFMA.CheckFmxResource (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckDfm (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.TV151DFMARules.CheckFile (DRagLint.V151.DFMA.pas), DRagLint.V152.UNCONN.TV152UNCONNRules.CheckDfm (DRagLint.V152.UNCONN.pas), DRagLint.V311.ControlUse.TControlUse.KnowsAncestors (DRagLint.V311.ControlUse.pas) (+2 more)</para>
 /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.DFMA.Support.BuildPas, System.SysUtils.FileExists</para>
 /// <para>Returns: Default(TPasUnit); BuildPas(APath, PF.Src, PF.RawSrc, PF.Tree)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -433,15 +432,15 @@ function LoadPas(const APath: string): TPasUnit;
 /// branch of a conditional, as the grammar does.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.AncestorHandlers (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.ForeignFormsOf (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Parser.Delphi13.tree_sitter_delphi13, DRagLint.V151.DFMA.Support.BuildPas, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.FileExists, System.SysUtils.LowerCase/1, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.Parse, TreeSitter.TTSParser.SetLanguage</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, DRagLint.Parser.Delphi13.tree_sitter_delphi13, DRagLint.V151.DFMA.Support.BuildPas, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.FileExists, System.SysUtils.LowerCase/1, TreeSitter.TTSParser.Create, TreeSitter.TTSParser.Parse, TreeSitter.TTSParser.SetLanguage</para>
 /// <para>Returns: Default(TPasUnit); nil; Copy(Src, AByteIndex, Remaining); BuildPas(APath, Src, Src, Tree)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Encoding.EnsureUtf8Bytes"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
 /// <seealso cref="DRagLint.Parser.Delphi13.tree_sitter_delphi13"/>
 /// <seealso cref="DRagLint.V151.DFMA.Support.BuildPas"/>
 /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
-/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function LoadPasSummary(const APath: string): TPasUnit;
@@ -487,7 +486,7 @@ function LoadDfmHead(const APath: string): TDfmHead;
 /// <returns><!-- drag-lint:auto -->Integer -- Observed: Integer(N.StartPoint.row) + 1.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckSelfFree (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.TPasBuilder.AddClass (DRagLint.V151.DFMA.Support.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckSelfFree (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.TPasBuilder.AddClass (DRagLint.V151.DFMA.Support.pas) (+7 more)</para>
 /// <para>Calls: Integer, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <seealso cref="TreeSitter.TTSNodeHelper.StartPoint"/>
 /// <!-- drag-lint:auto END -->
@@ -500,7 +499,7 @@ function NodeLine(const N: TTSNode): Integer;
 /// <returns>Integer -- the 1-based character column of N's start, from TAstParseCache.CharCol (not the tree-sitter byte column).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckSelfFree (DRagLint.V151.DFMA.pas)</para>
+/// <para>Called from: DRagLint.V151.DFMA.CheckAccessBeforeCreate (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckAutocreateAndManual (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckForeignFormAccess (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckSelfFree (DRagLint.V151.DFMA.pas), DRagLint.V311.InputFaults.TInputFaults.Report (DRagLint.V311.InputFaults.pas) (+1 more)</para>
 /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: TAstParseCache.CharCol(APath, N.StartPoint)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -518,11 +517,11 @@ function NodeCol(const APath: string; const N: TTSNode): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.AncestorHandlers (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.ForeignForms (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.SysUtils.FileExists</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, System.SysUtils.ExtractFilePath, System.SysUtils.FileExists</para>
 /// <para>Returns: ''; AStore.GetFilePath(S.FileId); Cand</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
 /// <seealso cref="System.SysUtils.FileExists"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
@@ -565,15 +564,15 @@ function FindDprFor(const APath, AUnitName: string; const AStore: ISymbolStore; 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckObjectsWithoutField (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.ForeignFormsOf (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.IsFormClass (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: DRagLint.V151.DFMA.Support.ClassChain.FromStore, DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex, LastSegment, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, UniqueClass</para>
+/// <para>Calls: DRagLint.V151.DFMA.Support.ClassChain.FromStore, DRagLint.V151.DFMA.Support.FileOf, DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex, LastSegment, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.LowerCase/1, UniqueClass</para>
 /// <para>Returns: nil; Names.ToArray</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 66 lines (full implementation)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 74 lines (full implementation)</para>
 /// <para>Mutates: AComplete (out), ALeftProject (out)</para>
 /// <seealso cref="DRagLint.V151.DFMA.Support.ClassChain.FromStore"/>
+/// <seealso cref="DRagLint.V151.DFMA.Support.FileOf"/>
 /// <seealso cref="DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex"/>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Contains"/>
-/// <seealso cref="System.Generics.Collections.TList.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ClassChain(const AClass: string; const ALocal: TPasUnit; const AStore, ALib: ISymbolStore;
@@ -588,7 +587,8 @@ function ClassChain(const AClass: string; const ALocal: TPasUnit; const AStore, 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas)</para>
-/// <para>Calls: DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex, DRagLint.V151.DFMA.Support.UniqueClass</para>
+/// <para>Calls: DRagLint.V151.DFMA.Support.FileOf, DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex, DRagLint.V151.DFMA.Support.UniqueClass</para>
+/// <seealso cref="DRagLint.V151.DFMA.Support.FileOf"/>
 /// <seealso cref="DRagLint.V151.DFMA.Support.TPasUnit.ClassIndex"/>
 /// <seealso cref="DRagLint.V151.DFMA.Support.UniqueClass"/>
 /// <!-- drag-lint:auto END -->
@@ -601,9 +601,10 @@ function IsProjectClass(const AClass: string; const ALocal: TPasUnit; const ASto
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.DFMA.CheckDfmReferenceUnits (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.TDfmDoc.HandlerNames (DRagLint.V151.DFMA.Support.pas)</para>
-/// <para>Calls: System.SysUtils.CharInSet/2</para>
+/// <para>Calls: DRagLint.Core.Encoding.IsNameChar, DRagLint.Core.Encoding.IsNameStart</para>
 /// <para>Effect-free (proven)</para>
-/// <seealso cref="System.SysUtils.CharInSet"/>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameChar"/>
+/// <seealso cref="DRagLint.Core.Encoding.IsNameStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPascalIdent(const S: string): Boolean;
@@ -613,8 +614,9 @@ function IsPascalIdent(const S: string): Boolean;
 /// <returns><!-- drag-lint:auto type -->string</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.DFMA.CheckDfmReferenceUnits (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.IsBarOrLayoutClass (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.ClassChain.FromStore (DRagLint.V151.DFMA.Support.pas), DRagLint.V151.DFMA.Support.DprScan (DRagLint.V151.DFMA.Support.pas) (+10 more)</para>
+/// <para>Called from: DRagLint.V151.DFMA.AncestorMembers (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckDfmReferenceUnits (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.CheckFieldTypes (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.IsBarOrLayoutClass (DRagLint.V151.DFMA.pas), DRagLint.V151.DFMA.Support.ClassChain.FromStore (DRagLint.V151.DFMA.Support.pas) (+11 more)</para>
 /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.Trim</para>
+/// <para>Effect-free (proven)</para>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.Trim"/>
 /// <!-- drag-lint:auto END -->
@@ -642,7 +644,7 @@ function MakeFinding(const ARule, APath: string; ALine, ACol: Integer; const ASe
 /// <remarks>
 /// 1.66 INPROC: an in-process host opens a new store where an old one lived; DRagLint.CLI.Run calls this after every command. Not thread-safe.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Run (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.RunAndCleanUp (DRagLint.CLI.pas)</para>
 /// <para>Calls: System.Generics.Collections.TDictionary.Clear</para>
 /// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
 /// <!-- drag-lint:auto END -->

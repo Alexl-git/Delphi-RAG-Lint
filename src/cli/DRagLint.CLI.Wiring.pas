@@ -36,7 +36,7 @@ function DoWiring(const AArgs: TArgs): Integer;
 /// ambiguous target or missing/stale db.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQuery (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.Query.Implementors.BuildImplementorsReport, DRagLint.Query.Implementors.ImplementorsReportToChart, DRagLint.Query.Implementors.ImplementorsReportToJson, DRagLint.Query.Implementors.ImplementorsReportToText (+6 more)</para>
 /// <para>Returns: 2; if E.Ambiguous then 2 else 1; 0; RenderGraphBundle(OutText, AArgs.RenderDir, 'Interface Implementors ' + Target)</para>
 /// <para>Complexity: 24 (cyclomatic, outer body), 67 lines (full implementation)</para>
@@ -63,16 +63,16 @@ function DoImplementors(const AArgs: TArgs): Integer;
 /// database while the answer came from all of them.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Common.IndexSectionCommand, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.Validate, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create, DRagLint.Query.CrossImpact.BuildCrossImpact, DRagLint.Query.CrossImpact.CrossImpactToJson (+9 more)</para>
+/// <para>Calls: Default, DRagLint.CLI.Common.IndexSectionCommand, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.Core.Encoding.TSourceFile.ReadAllText/1, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Index.Manifest.TManifestIO.Load, DRagLint.Index.Manifest.TManifestIO.ParseText, DRagLint.Index.Manifest.TManifestIO.Validate, DRagLint.Index.Plan.ResolvePlan, DRagLint.Project.Resolver.TProjectResolver.Create (+10 more)</para>
 /// <para>Returns: 2; 1; if Report.Found then 0</para>
 /// <para>Complexity: 11 (cyclomatic, outer body), 73 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.IndexSectionCommand"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFoundFor"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllText"/>
+/// <seealso cref="DRagLint.Core.JsonFile.JsonDocText"/>
 /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Load"/>
-/// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ParseText"/>
-/// <seealso cref="DRagLint.Index.Manifest.TManifestIO.Validate"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoImpactAllProjects(const AArgs: TArgs): Integer;
@@ -87,9 +87,9 @@ function DoImpactAllProjects(const AArgs: TArgs): Integer;
 /// non-routine target (a type, a variable) keeps the by-name walk. Pinned by tests\autotest\run_v152_GH14.ps1.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.LastSegmentAfter, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers (+16 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.LastSegmentAfter, DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Wiring.ResolvedImpactLevels, DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindTransitiveCallers (+17 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 143 lines (full implementation)</para>
+/// <para>Complexity: 30 (cyclomatic, outer body), 147 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.LastSegmentAfter"/>
 /// <seealso cref="DRagLint.CLI.Common.NoDbResolved"/>
@@ -114,7 +114,7 @@ function DoImpact(const AArgs: TArgs): Integer;
 /// once, at the first level that reaches it; a site with no enclosing routine counts once per file and is not
 /// walked on. Read-only. Pinned by tests\autotest\run_v152_GH14.ps1.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoUsages (DRagLint.CLI.QueryVerbs.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: DRagLint.Wiring.WalkResolvedImpact</para>
 /// <para>Returns: DRagLint.Wiring.WalkResolvedImpact(AStore, ASyms, ADepth, ALevels)</para>
 /// <seealso cref="DRagLint.Wiring.WalkResolvedImpact"/>
@@ -128,7 +128,7 @@ function ResolvedImpactLevels(const AStore: ISymbolStore; const ASyms: TArray<TS
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Model.TSymbolKindHelper.ToText, System.JSON.TJSONAncestor.Format/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+6 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.JsonFile.JsonDocText, DRagLint.Core.Model.TSymbolKindHelper.ToText, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0 (+6 more)</para>
 /// <para>Returns: 2; 1; 0</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 116 lines (full implementation)</para>
 /// <para>Touches: file system</para>

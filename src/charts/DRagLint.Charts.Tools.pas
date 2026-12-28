@@ -32,8 +32,8 @@ type
   /// <summary>A tool or database the charts need could not be located, or was refused.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) ?, DRagLint.Charts.Tools.CloneDb (DRagLint.Charts.Tools.pas), DRagLint.Charts.Tools.ResolveChartTool (DRagLint.Charts.Tools.pas)</para>
-  /// <para>Used in units: DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Tools</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Tools.pas) ?, DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas) ?, DRagLint.Charts.Q.KnowledgeMap.Emit (DRagLint.Charts.Q.KnowledgeMap.pas) ?, DRagLint.Charts.Tools.CloneDb (DRagLint.Charts.Tools.pas), DRagLint.Charts.Tools.ResolveChartTool (DRagLint.Charts.Tools.pas)</para>
+  /// <para>Used in units: DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Q.KnowledgeMap, DRagLint.Charts.Tools</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EChartsTool = class(Exception);
@@ -78,7 +78,7 @@ type
 /// <remarks>
 /// Port of Get-DragLintSettingsPath (Emit-Common.ps1:98).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Question.TQuestionArgs.Dot (DRagLint.Charts.Question.pas), DRagLint.CLI.Explorer.WriteWiki (DRagLint.CLI.Explorer.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Called from: DRagLint.Ai.Remarks.AiRemarksRefusal (DRagLint.Ai.Remarks.pas), DRagLint.Ai.Verbs.RunDescribeVerbFromCommandLine (DRagLint.Ai.Verbs.pas), DRagLint.CLI.Explorer.WriteWiki (DRagLint.CLI.Explorer.pas), DRagLint.CLI.GraphRender.RenderGraphBundle (DRagLint.CLI.GraphRender.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas) (+3 more)</para>
 /// <para>Calls: DRagLint.Charts.Tools.JoinPath, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: if AppData &lt;&gt; '' then JoinPath(AppData, SETTINGS_SUBPATH)</para>
 /// <seealso cref="DRagLint.Charts.Tools.JoinPath"/>
@@ -103,16 +103,15 @@ function DragLintSettingsPath: string;
 /// Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Tools.ResolveGraphvizDot (DRagLint.Charts.Tools.pas)</para>
-/// <para>Calls: DRagLint.Charts.Tools.IsBlank, DRagLint.Charts.Tools.IsLeaf, DRagLint.Charts.Tools.JsonValueText, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetBufferEncoding/3, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
+/// <para>Calls: DRagLint.Charts.Tools.IsBlank, DRagLint.Charts.Tools.IsLeaf, DRagLint.Charts.Tools.JsonValueText, DRagLint.Core.Encoding.TSourceFile.ReadAllBytes, System.JSON.TJSONObject.GetEnumerator, System.JSON.TJSONObject.TEnumerator.GetCurrent, System.JSON.TJSONObject.TEnumerator.MoveNext, System.JSON.TJSONString.Value, System.JSON.TJSONValue.ParseJSONValue/3, System.SysUtils.Format/2, System.SysUtils.SameText/2, System.SysUtils.TEncoding.GetBufferEncoding/3, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TJSONObject</para>
 /// <para>Returns: ''; JsonValueText(Pair.JsonValue)</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <para>Mutates: pWhySkipped (out)</para>
-/// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Tools.IsBlank"/>
 /// <seealso cref="DRagLint.Charts.Tools.IsLeaf"/>
 /// <seealso cref="DRagLint.Charts.Tools.JsonValueText"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
-/// <seealso cref="System.Generics.Collections.TEnumerator.MoveNext"/>
+/// <seealso cref="DRagLint.Core.Encoding.TSourceFile.ReadAllBytes"/>
+/// <seealso cref="System.JSON.TJSONObject.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DragLintSetting(const pSettingsPath, pKey: string; out pWhySkipped: string): string;
@@ -132,12 +131,13 @@ function DragLintSetting(const pSettingsPath, pKey: string; out pWhySkipped: str
 /// is tested, and the full path is returned.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Tools.ResolveGraphvizDot (DRagLint.Charts.Tools.pas)</para>
-/// <para>Calls: DRagLint.Charts.Tools.IsLeaf, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.Format/2</para>
+/// <para>Calls: DRagLint.Charts.Tools.IsLeaf, System.SysUtils.Exception.CreateFmt, System.SysUtils.ExpandFileName, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Join/2</para>
 /// <para>Returns: X</para>
 /// <seealso cref="DRagLint.Charts.Tools.IsLeaf"/>
 /// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
 /// <seealso cref="System.SysUtils.Format"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Join"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveChartTool(const pWhat, pParamName, pExplicit: string; const pSteps: TArray<TToolStep>;
@@ -187,7 +187,7 @@ function ResolveGraphvizDot(const pExplicit, pSettingsPath, pChartsRoot, pScript
 /// (2026-10-18): the engine ships no PowerShell, so the folder is found by layout, never by a
 /// script in it. Reads the environment; otherwise pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Pairs.ResolveReportPairsFile (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
+/// <para>Called from: DRagLint.Charts.Pairs.RefuseUnpaired (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Pairs.ResolveReportPairsFile (DRagLint.Charts.Pairs.pas), DRagLint.Charts.Producer.Delphi.TDelphiProducer.Produce (DRagLint.Charts.Producer.Delphi.pas)</para>
 /// <para>Calls: DRagLint.Charts.Tools.ScriptFolderOf, ParamStr, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileDir, System.SysUtils.ExtractFilePath, System.SysUtils.GetEnvironmentVariable</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pChartsRoot (out), pScriptDir (out), pWhy (out)</para>

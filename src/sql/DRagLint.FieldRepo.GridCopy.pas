@@ -922,7 +922,7 @@ begin
       try
         FUnitDoc := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
         FUnitDoc.Declarations(FFormClass);
-      except  // dl:ok try-except-swallowed@4259 -- GCP-M: not swallowed -- the message becomes the Blocked reason of every new column of the plan (UnitProblem)
+      except  // GCP-M: not swallowed -- the message becomes the Blocked reason of every new column of the plan (UnitProblem)
         on E: EDfmWriteError do
           FUnitProblem := E.Message;
       end;

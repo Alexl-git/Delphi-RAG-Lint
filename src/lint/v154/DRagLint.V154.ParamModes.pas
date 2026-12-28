@@ -117,13 +117,13 @@ type
 /// Pure; safe from any thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V154.ParamModes.V154RoutineParams (DRagLint.V154.ParamModes.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.V154.ParamModes.ApplyMutates, DRagLint.V154.ParamModes.BareName, DRagLint.V154.ParamModes.ModeOfModifier, DRagLint.V154.ParamModes.Refuse, DRagLint.V154.ParamModes.TSignatureText.Scan, Pos, System.SysUtils.IsValidIdent, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
+/// <para>Calls: Copy, Default, DRagLint.Core.DelphiName.HasNameForm, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.V154.ParamModes.ApplyMutates, DRagLint.V154.ParamModes.BareName, DRagLint.V154.ParamModes.ModeOfModifier, DRagLint.V154.ParamModes.Refuse, DRagLint.V154.ParamModes.TSignatureText.Scan, Pos, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1</para>
 /// <para>Returns: Default(TV154ParamList); Refuse(Conflict)</para>
+/// <seealso cref="DRagLint.Core.DelphiName.HasNameForm"/>
 /// <seealso cref="DRagLint.Hover.Renderer.ParseSignatureParams"/>
 /// <seealso cref="DRagLint.V154.ParamModes.ApplyMutates"/>
 /// <seealso cref="DRagLint.V154.ParamModes.BareName"/>
 /// <seealso cref="DRagLint.V154.ParamModes.ModeOfModifier"/>
-/// <seealso cref="DRagLint.V154.ParamModes.Refuse"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function V154ParamsOf(const ASignature, AMutatesParams: string; AFactsKnown: Boolean): TV154ParamList;

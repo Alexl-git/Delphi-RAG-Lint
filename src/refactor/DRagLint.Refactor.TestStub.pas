@@ -36,15 +36,15 @@ uses
 type
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Refactor.TestStub.pas), DRagLint.CLI.DoGenerateTest (DRagLint.CLI.pas), DRagLint.Refactor.TestStub.TTestStubGenerator.Generate (DRagLint.Refactor.TestStub.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Refactor.TestStub.pas), DRagLint.CLI.OtherVerbs.DoGenerateTest (DRagLint.CLI.OtherVerbs.pas), DRagLint.Refactor.TestStub.TTestStubGenerator.Generate (DRagLint.Refactor.TestStub.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTestFramework = (tfDUnitX, tfDUnit);
 
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.DoGenerateTest (DRagLint.CLI.pas)</para>
-  /// <para>Used in units: DRagLint.CLI</para>
+  /// <para>Used by: DRagLint.CLI.OtherVerbs.DoGenerateTest (DRagLint.CLI.OtherVerbs.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.OtherVerbs</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTestStubGenerator = class
@@ -61,8 +61,8 @@ type
       /// The emitted test FAILS until a human writes it. That is
       /// deliberate -- see the unit header on invented assertions.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoGenerateTest (DRagLint.CLI.pas)</para>
-      /// <para>Calls: DRagLint.Refactor.TestStub.ResolveTarget, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.TrimLeft/1</para>
+      /// <para>Called from: DRagLint.CLI.OtherVerbs.DoGenerateTest (DRagLint.CLI.OtherVerbs.pas)</para>
+      /// <para>Calls: DRagLint.Refactor.TestStub.ResolveTarget, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.AppendLine/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0, System.SysUtils.TStringHelper.Join/2, System.SysUtils.TStringHelper.TrimLeft/1</para>
       /// <para>Returns: ''; Sb.ToString</para>
       /// <para>Complexity: 19 (cyclomatic, outer body), 129 lines (full implementation)</para>
       /// <para>Pure</para>

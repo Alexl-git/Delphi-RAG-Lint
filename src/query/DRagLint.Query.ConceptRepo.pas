@@ -17,8 +17,8 @@ type
   /// <summary>One `query --concept` request, as DRagLint.CLI parsed it.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas), DRagLint.Query.ConceptRepo.TConceptRun.Create (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.Query.ConceptRepo.TryRunConceptRepoQuery (DRagLint.Query.ConceptRepo.pas) ?</para>
-  /// <para>Used in units: DRagLint.CLI, DRagLint.Query.ConceptRepo</para>
+  /// <para>Used by: declaration (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.CLI.QueryVerbs.DoQueryConcept (DRagLint.CLI.QueryVerbs.pas), DRagLint.Query.ConceptRepo.TConceptRun.Create (DRagLint.Query.ConceptRepo.pas) ?, DRagLint.Query.ConceptRepo.TryRunConceptRepoQuery (DRagLint.Query.ConceptRepo.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI.QueryVerbs, DRagLint.Query.ConceptRepo</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TConceptRepoQuery = record
@@ -62,7 +62,7 @@ type
 /// Read-only: the databases are opened read-only and the live repository file is only
 /// STATed (size, modification time), never opened. Hits go to stdout, note lines to stderr.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoQueryConcept (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.QueryVerbs.DoQueryConcept (DRagLint.CLI.QueryVerbs.pas)</para>
 /// <para>Calls: DRagLint.Query.ConceptRepo.TConceptRun.Create, DRagLint.Query.ConceptRepo.TConceptRun.Run</para>
 /// <para>Returns: Run.Run(pExitCode)</para>
 /// <para>Mutates: pExitCode (out)</para>

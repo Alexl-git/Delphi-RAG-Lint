@@ -30,15 +30,15 @@ uses
 /// itself wrapped in one parenthesis pair, the doubled pair is collapsed
 /// (`(not (A = B))` becomes `(A &lt;&gt; B)`, never `((A &lt;&gt; B))`). Pure.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.Expr.FixNonminimalBool (DRagLint.Fix.Expr.pas), DRagLint.Fix.Templates.initialization (DRagLint.Fix.Templates.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Fix.Templates.IsAtomicCall, DRagLint.Fix.Templates.IsGroupedSpan, DRagLint.Fix.Templates.IsWrappedInParens, DRagLint.Lint.Autofix.DeleteStatement, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Replace/2</para>
+/// <para>Called from: DRagLint.Fix.Expr.FixIfThenBothBranches (DRagLint.Fix.Expr.pas), DRagLint.Fix.Expr.FixNonminimalBool (DRagLint.Fix.Expr.pas), DRagLint.Fix.Templates.FixCollapsibleIf (DRagLint.Fix.Templates.pas), DRagLint.Fix.Templates.initialization (DRagLint.Fix.Templates.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.Fix.Templates.IsAtomicCall, DRagLint.Fix.Templates.IsGroupedSpan, DRagLint.Fix.Templates.IsWrappedInParens, DRagLint.Lint.Autofix.DeleteStatement, DRagLint.Lint.Autofix.NoteFixRefused, DRagLint.Lint.FixProof.CallPartsRunNoCode, DRagLint.Lint.FixProof.ElseFollows, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.EndsWith/1, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: nil; [E]</para>
-/// <para>Complexity: 22 (cyclomatic, outer body), 57 lines (full implementation)</para>
+/// <para>Complexity: 25 (cyclomatic, outer body), 61 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Fix.Templates.IsAtomicCall"/>
 /// <seealso cref="DRagLint.Fix.Templates.IsGroupedSpan"/>
 /// <seealso cref="DRagLint.Fix.Templates.IsWrappedInParens"/>
 /// <seealso cref="DRagLint.Lint.Autofix.DeleteStatement"/>
-/// <seealso cref="System.Classes.TStrings.Get"/>
+/// <seealso cref="DRagLint.Lint.Autofix.NoteFixRefused"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildSidecarFixEdits(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;

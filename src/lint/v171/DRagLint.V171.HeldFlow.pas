@@ -54,7 +54,7 @@ type
   /// Names are lower case. Sites maps the start byte of an assignment node to its site number (0-based); an
   /// assignment to the variable that is not listed there stores something unknown.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V171.HeldFlow.pas) ?, declaration (DRagLint.V171.RuleRes.pas) ?, DRagLint.V171.HeldFlow.THeldFlow.Create (DRagLint.V171.HeldFlow.pas) ?, DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.FieldSubject (DRagLint.V171.RuleRes.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.V171.HeldFlow.pas) ?, DRagLint.V171.HeldFlow.THeldFlow.Create (DRagLint.V171.HeldFlow.pas) ?, DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.FieldSubject (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.ParamReplaced (DRagLint.V171.RuleRes.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -74,7 +74,7 @@ type
   /// Not thread-safe. Does not own THeldSubject.Sites, which must outlive the solve. Bottom is 0: a block no path
   /// reaches keeps it, and a question about it answers "nothing known".
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V171.RuleRes.pas) ?, DRagLint.V171.RuleRes.TResScan.CheckField (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.OwnedAtExit (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.TouchesOfField (DRagLint.V171.RuleRes.pas) (+2 more)</para>
+  /// <para>Used by: DRagLint.V171.RuleRes.TResScan.CheckField (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.CheckVarArguments (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.OwnedAtExit (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.ParamReplaced (DRagLint.V171.RuleRes.pas) (+4 more)</para>
   /// <para>Used in units: DRagLint.V171.RuleRes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

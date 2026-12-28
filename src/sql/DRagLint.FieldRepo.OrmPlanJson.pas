@@ -27,12 +27,12 @@ uses
 /// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.ReportPlan (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmAdopt.ReportAdoptPlan (DRagLint.FieldRepo.OrmAdopt.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine, DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson, System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONBool.Create, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine, DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson, DRagLint.FieldRepo.OrmUnitSet.IsOrmSetRefusal, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONArray.GetCount (+6 more)</para>
 /// <para>Returns: TJSONObject.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.IsRefusedLine"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmPlanJson.OrmUnitJson"/>
-/// <seealso cref="System.Classes.TStrings.GetCount"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUnitSet.IsOrmSetRefusal"/>
 /// <seealso cref="System.Classes.TStrings.GetEnumerator"/>
 /// <seealso cref="System.Classes.TStringsEnumerator.GetCurrent"/>
 /// <!-- drag-lint:auto END -->

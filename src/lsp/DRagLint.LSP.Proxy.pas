@@ -66,7 +66,7 @@ type
   /// stdio.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Proxy.Merge.pas), declaration (DRagLint.LSP.Proxy.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Proxy.Merge.pas) ?, declaration (DRagLint.LSP.Proxy.pas) ?, DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create (DRagLint.LSP.Proxy.Merge.pas) ?, DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy, DRagLint.LSP.Proxy.Merge</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -209,7 +209,7 @@ const
 /// 32-bit one (CodeInsightUse64BitBinary = False), so proxying also moves the
 /// Pascal LSP to x64, which is the build that copes with a large project.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.VerifyEdit.ReadOptions (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.ResolveSetup (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
+/// <para>Called from: DRagLint.CLI.TypeFacts.RunTypeFacts (DRagLint.CLI.TypeFacts.pas), DRagLint.CLI.VerifyEdit.ReadOptions (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.ResolveSetup (DRagLint.CLI.VerifyIndex.pas), DRagLint.LSP.Proxy.RunLspProxy (DRagLint.LSP.Proxy.pas)</para>
 /// <para>Calls: DRagLint.Core.StudioEnv.TStudioEnv.TryRoot, DRagLint.LSP.Proxy.StdErrLine, System.SysUtils.FileExists</para>
 /// <para>Returns: ''; Root + '\' + Sub + '\DelphiLSP.exe'</para>
 /// <para>Pure</para>
@@ -239,16 +239,16 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// JSON-RPC stream and desynchronise the client.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AProc, CloseHandle, CreatePipe, CreateProcess, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.WaitForAnswers (+23 more)</para>
+/// <para>Calls: AProc, CloseHandle, CreatePipe, DRagLint.Core.JobObject.AssignToDragLintJob, DRagLint.Core.JobObject.CreateProcessOwnHandles, DRagLint.LSP.Proxy.Facts.FactsDrainMs, DRagLint.LSP.Proxy.Facts.LspIdentity, DRagLint.LSP.Proxy.Facts.TProxyFactsCollector.Create, DRagLint.LSP.Proxy.Facts.TProxyFactsCollector.Summary, DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (+30 more)</para>
 /// <para>Returns: EXIT_SPAWN_FAILED; Integer(Code); 0</para>
-/// <para>Complexity: 29 (cyclomatic, outer body), 246 lines (full implementation)</para>
+/// <para>Complexity: 32 (cyclomatic, outer body), 273 lines (full implementation)</para>
 /// <para>Pure</para>
 /// <para>Catches: Exception (swallowed)</para>
 /// <seealso cref="DRagLint.Core.JobObject.AssignToDragLintJob"/>
-/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer"/>
-/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Create"/>
-/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.FinishServerFrame"/>
-/// <seealso cref="DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Intercept"/>
+/// <seealso cref="DRagLint.Core.JobObject.CreateProcessOwnHandles"/>
+/// <seealso cref="DRagLint.LSP.Proxy.Facts.FactsDrainMs"/>
+/// <seealso cref="DRagLint.LSP.Proxy.Facts.LspIdentity"/>
+/// <seealso cref="DRagLint.LSP.Proxy.Facts.TProxyFactsCollector.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;
