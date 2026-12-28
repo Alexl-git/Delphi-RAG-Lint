@@ -299,13 +299,12 @@ var
 function SplitHeritage(const AHeritage: string): TArray<string>;
 var
   Parts: TArray<string>;
-  I    : Integer       ;
 begin
   Result:= nil;
   if Trim(AHeritage) = '' then Exit;
   Parts:= AHeritage.Split([',']);
-  for I:= 0 to High(Parts) do
-    if Trim(Parts[I]) <> '' then Result:= Result + [Trim(Parts[I])];
+  for var Item in Parts do
+    if Trim(Item) <> '' then Result:= Result + [Trim(Item)];
 end;
 
 class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@01d6, routine-nesting-depth@2f46 -- REVIEWED 2026-12-26 SELFLZ29: grown to cyclomatic-complexity 43, the reason stands; REVIEWED 2026-12-21 SPECGEN23: re-measured 34 after the nested IsFormShapedClass leaf-form guard (2 loops, 2 ifs); REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: design-level finding on a routine whose cyclomatic-complexity deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: 22 nested rule routines of one pass over the same class table; same deferral

@@ -3454,8 +3454,8 @@ begin
               SetLength(Parts, Length(Path));
               for I:= 0 to High(Path) do Parts[I]:= HopText(Builder.Edges[Path[I]], ClassToNode, I = 0);
               // R1: the tester walks every hop, so every hop's precondition counts.
-              for I:= 0 to High(Path) do
-                if (Builder.Edges[Path[I]].Hint <> '') and (Hints.IndexOf(Builder.Edges[Path[I]].Hint) < 0) then Hints.Add(Builder.Edges[Path[I]].Hint);
+              for var Current in Path do
+                if (Builder.Edges[Current].Hint <> '') and (Hints.IndexOf(Builder.Edges[Current].Hint) < 0) then Hints.Add(Builder.Edges[Current].Hint);
               How:= string.Join(' -> ', Parts);
               E:= Builder.Edges[Path[High(Path)]];
               HasEdge:= True;

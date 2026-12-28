@@ -6,7 +6,6 @@ uses
   System.SysUtils
   , System.Classes
   , System.IOUtils
-  , System.Math
   , System.Types
   , System.Generics.Collections
   , TreeSitter
@@ -456,6 +455,7 @@ function DfmCredentialFindings(const AFilePath: string): TArray<TLintFinding>;
 implementation
 
 uses
+  System.Math,
   DRagLint.Core.Encoding,
   DRagLint.Core.FormText,
   DRagLint.Parser.Delphi13,
@@ -1240,16 +1240,16 @@ begin
     if not CharInSet(T[I], ['a'..'z', '0'..'9']) then T[I]:= ' ';
   Parts:= T.Split([' '], TStringSplitOptions.ExcludeEmpty);
   SetLength(Keep, 0);
-  for I:= 0 to High(Parts) do
+  for var Item in Parts do
   begin
     Skip:= False;
     for K:= Low(STOPWORDS) to High(STOPWORDS) do
-      if Parts[I] = STOPWORDS[K] then
+      if Item = STOPWORDS[K] then
       begin
         Skip:= True;
         Break;
       end;
-    if not Skip then Keep:= Keep + [Parts[I]];
+    if not Skip then Keep:= Keep + [Item];
   end;
   Result:= string.Join(' ', Keep);
 end;
@@ -1972,10 +1972,10 @@ begin
       end;
     Cls:= '';
     if Key <> '' then
-      for K:= 0 to High(FExcCand) do
-        if FExcCand[K].Msg = Key then
+      for var Item in FExcCand do
+        if Item.Msg = Key then
         begin
-          Cls:= FExcCand[K].ClsName;
+          Cls:= Item.ClsName;
           Break;
         end;
     if Cls <> '' then

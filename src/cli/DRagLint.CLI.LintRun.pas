@@ -957,8 +957,10 @@ var
     H.RuleId   := ARule;
     H.Severity := 'hint';
     H.FilePath := AFile;
-    H.StartLine:= ALine; H.StartCol:= 1;
-    H.EndLine  := ALine; H.EndCol  := 1;
+    H.StartLine:= ALine;
+    H.StartCol:= 1;
+    H.EndLine  := ALine;
+    H.EndCol  := 1;
     H.Message  := AMsg;
     Extra.Add(H);
     if (AccountOut <> '') and (ARule = 'review-marker-stale') then
@@ -1625,7 +1627,10 @@ begin
   Meta:= Holder.Map;
   for R in DRagLint.Lint.RuleCatalog.TRuleCatalog.BuildCatalog(ARulesDir, '') do
   begin
-    M.Title:= R.Title; M.Category:= R.Category; M.Severity:= R.DefaultSeverity; M.Labels:= R.Compliance;
+    M.Title:= R.Title;
+    M.Category:= R.Category;
+    M.Severity:= R.DefaultSeverity;
+    M.Labels:= R.Compliance;
     Meta.AddOrSetValue(R.Id, M);
   end;
   Result:=
@@ -2002,7 +2007,10 @@ begin
   begin
     var P2: string:= AStore.GetFilePath(Fid);
     if SameText(TPath.GetFileNameWithoutExtension(P2), Cfg.ExceptionsUnit) and TFile.Exists(P2) then
-      begin UnitPath:= P2; Break; end;
+      begin
+        UnitPath:= P2;
+        Break;
+      end;
   end;
   if UnitPath = '' then
   begin
@@ -2025,9 +2033,15 @@ begin
   LineCache:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   Linter  := DRagLint.Lint.Linter.TLinter.Create(AArgs.RulesDir);
   try
-    Files.Duplicates:= dupIgnore; Files.Sorted:= True; Files.CaseSensitive:= False;
-    UsesDone.Duplicates:= dupIgnore; UsesDone.Sorted:= True; UsesDone.CaseSensitive:= False;
-    Skip.Duplicates:= dupIgnore; Skip.Sorted:= True; Skip.CaseSensitive:= False;
+    Files.Duplicates:= dupIgnore;
+    Files.Sorted:= True;
+    Files.CaseSensitive:= False;
+    UsesDone.Duplicates:= dupIgnore;
+    UsesDone.Sorted:= True;
+    UsesDone.CaseSensitive:= False;
+    Skip.Duplicates:= dupIgnore;
+    Skip.Sorted:= True;
+    Skip.CaseSensitive:= False;
     for I:= 0 to High(Entries) do
       if (Entries[I].Key <> '') and (not Map.ContainsKey(Entries[I].Key)) then
         Map.Add(Entries[I].Key, Entries[I].Name);
@@ -2103,7 +2117,10 @@ begin
           Low:= LowerCase(Lines[J]);
           if (Pos(LowerCase(Cfg.ExceptionsUnit), Low) > 0) and
              ((Low.Contains('uses')) or (Trim(Lines[J]).StartsWith(Cfg.ExceptionsUnit, True))) then
-            begin K:= J; Break; end;
+            begin
+              K:= J;
+              Break;
+            end;
         end;
         if K < 0 then
         begin
@@ -2192,7 +2209,9 @@ begin
   if not WalkClosure(AArgs, AStore, InClosure) then Exit;
   Dropped:= TStringList.Create;
   try
-    Dropped.Sorted:= True; Dropped.Duplicates:= dupIgnore; Dropped.CaseSensitive:= False;
+    Dropped.Sorted:= True;
+    Dropped.Duplicates:= dupIgnore;
+    Dropped.CaseSensitive:= False;
     Result:= nil;
     for F in AFindings do
       if InClosure.ContainsKey(LowerCase(ExpandFileName(F.FilePath))) then Result:= Result + [F]
@@ -2220,7 +2239,9 @@ begin
     edit is the half that writes. }
   Dropped:= TStringList.Create;
   try
-    Dropped.Sorted:= True; Dropped.Duplicates:= dupIgnore; Dropped.CaseSensitive:= False;
+    Dropped.Sorted:= True;
+    Dropped.Duplicates:= dupIgnore;
+    Dropped.CaseSensitive:= False;
     Result:= nil;
     for E in AEdits do
       if InClosure.ContainsKey(LowerCase(ExpandFileName(E.FilePath))) then Result:= Result + [E]
@@ -3234,7 +3255,11 @@ begin
   begin
     var Dup: Boolean:= False;
     for var KS: string in WalkSkipped do
-      if SameText(KS, PS) then begin Dup:= True; Break; end;
+      if SameText(KS, PS) then
+      begin
+        Dup:= True;
+        Break;
+      end;
     if not Dup then WalkSkipped:= WalkSkipped + [PS];
   end;
   if Length(WalkSkipped) > 0 then
@@ -3758,7 +3783,11 @@ begin
       var WantMissingDoc: Boolean:= False;
       if IsTargetedFix then
         for F in FixSet do
-          if SameText(F.RuleId, 'missing-doc') and IsSingleFixOnlyRule(F.RuleId) then begin WantMissingDoc:= True; Break; end;
+          if SameText(F.RuleId, 'missing-doc') and IsSingleFixOnlyRule(F.RuleId) then
+          begin
+            WantMissingDoc:= True;
+            Break;
+          end;
       if WantMissingDoc then
       begin
         var MDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc(
@@ -3887,7 +3916,11 @@ begin
     begin
       var WantExcFix: Boolean:= False;
       for F in FixSet do
-        if SameText(F.RuleId, 'raise-bare-exception') then begin WantExcFix:= True; Break; end;
+        if SameText(F.RuleId, 'raise-bare-exception') then
+        begin
+          WantExcFix:= True;
+          Break;
+        end;
       if WantExcFix then
       begin
         var ExcCount: Integer            := 0  ;
@@ -4257,7 +4290,11 @@ begin
       Write(TTextEditApplier.RenderDryRun(Edits));
       var HasRisky: Boolean:= False;
       for F in Targeted do
-        if IsRiskyFixRule(F.RuleId) then begin HasRisky:= True; Break; end;
+        if IsRiskyFixRule(F.RuleId) then
+        begin
+          HasRisky:= True;
+          Break;
+        end;
       if HasRisky then Writeln('[risky] one or more fixes are behaviour-changing -- review before --apply.');
       Writeln(Format('autofix: %d fixable finding(s)%s%s%s%s -- pass --apply to write', [FixCount, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix]) + PossibleNote);
     end;
@@ -5736,7 +5773,11 @@ begin
     every path check below so the whole `lint` command honours --file, not just
     the fix path. }
   EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
-  if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
+  if (EffPath = '') and (AArgs.ProjectPath = '') then
+  begin
+    ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>');
+    Exit(2);
+  end;
   if TFile.Exists(EffPath) then
   begin
     if SkipUnreadable(EffPath) then { 2.6 LOCKENABLE26: nothing to analyse; the wrapper exits 2 }
@@ -6053,8 +6094,12 @@ begin
           they drift. }
         var KeepList : TStringList:= TStringList.Create;
         try
-          SkipList.Sorted:= True; SkipList.Duplicates:= dupIgnore; SkipList.CaseSensitive:= False;
-          KeepList.Sorted:= True; KeepList.Duplicates:= dupIgnore; KeepList.CaseSensitive:= False;
+          SkipList.Sorted:= True;
+          SkipList.Duplicates:= dupIgnore;
+          SkipList.CaseSensitive:= False;
+          KeepList.Sorted:= True;
+          KeepList.Duplicates:= dupIgnore;
+          KeepList.CaseSensitive:= False;
           var HaveClosure: Boolean:= WalkClosure(AArgs, Store, InClosure);
           { ALWAYS assigned now, where it used to be assigned only when a
             closure existed. With no closure the predicate returns True for
@@ -6068,7 +6113,11 @@ begin
               if HaveClosure then
               begin
                 Result:= InClosure.ContainsKey(LowerCase(ExpandFileName(AFile)));
-                if not Result then begin SkipList.Add(AFile); Exit; end;
+                if not Result then
+                begin
+                  SkipList.Add(AFile);
+                  Exit;
+                end;
               end
               else
                 Result:= True;
@@ -6088,7 +6137,11 @@ begin
           InClosure.Free;
         end;
       end
-      else begin ReportNotFound(AArgs, 'ERROR: path does not exist: ' + EffPath); Exit(2); end;
+      else
+      begin
+        ReportNotFound(AArgs, 'ERROR: path does not exist: ' + EffPath);
+        Exit(2);
+      end;
       if NarrowRule <> '' then
       begin
         var KeptQ: TArray<TLintFinding>:= nil;
@@ -6258,7 +6311,10 @@ begin
         end;
         for var FlowC: string in DirConsumers do
           if TFile.Exists(FlowC) and LintDirDbContains(DirProbes, FlowC, FlowAbs) then
-          begin FlowDb:= FlowC; Break; end;
+          begin
+            FlowDb:= FlowC;
+            Break;
+          end;
       end;
       if (FlowDb <> '') and TFile.Exists(FlowDb) then
       begin
@@ -7685,7 +7741,11 @@ begin
     if (Parent = '') or SameText(Parent, Dir) then Break;   { drive root }
     Blocked:= False;
     for R in AOwn.Roots do
-      if StartsText(IncludeTrailingPathDelimiter(Parent), R) then begin Blocked:= True; Break; end;
+      if StartsText(IncludeTrailingPathDelimiter(Parent), R) then
+      begin
+        Blocked:= True;
+        Break;
+      end;
     if Blocked then Break;
     Result:= Parent;
   end;
@@ -8485,7 +8545,10 @@ begin
   if (LibDb = '') and (Length(AArgs.DbPaths) > 1) then
     for var D in AArgs.DbPaths do
       if TFile.Exists(D) and (not SameText(ExpandFileName(D), ExpandFileName(ProjectDb))) then
-        begin LibDb:= D; Break; end;
+        begin
+          LibDb:= D;
+          Break;
+        end;
   { Last resort: ask the MANIFEST for this run's library index.
 
     Reached when ResolveConsumerDbs returned no library slot, which happens
@@ -8520,7 +8583,11 @@ begin
       'a type whose ancestry lives there stays unknown -- rules that need a known type stay silent on it, rules that ' +
       'stand down only on a known type (dataset-open-without-close) still fire. ' +
       'Say --library-db <lib.sqlite>, or --library-db none if that is meant. ' + MissingLibraryHint(AArgs));
-  if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
+  if ProjectDb = '' then
+  begin
+    EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.');
+    Exit (2 );
+  end;
 
   { Open project store }
   var Timer: ILintPhaseTimer:= NewPhaseTimer(AArgs.Timings,
@@ -8595,7 +8662,11 @@ begin
     here -- before the scan, so an out-of-scope file never reaches the scanner
     and the banner counts what was actually scanned. }
   var Own: TOwnRoots:= TOwnRoots.Load(LintAnchorDir(AArgs, ProjectDb));
-  if Own.Error <> '' then begin EmitStatusLine(AArgs, 'ERROR: ' + Own.Error); Exit(2); end;
+  if Own.Error <> '' then
+  begin
+    EmitStatusLine(AArgs, 'ERROR: ' + Own.Error);
+    Exit(2);
+  end;
   { X-10 (INBOX-2026-09-29 item 3): AN UNANCHORED PROJECT INDEX IS LINTED
     UNSCOPED, AND MUST SAY SO. A project DB at an ad-hoc path (no _D-RAG parent,
     no manifest section) gives LintAnchorDir nothing, so ownership filtering is
@@ -8679,7 +8750,7 @@ begin
       if not Present then
       begin
         Inc(MissingFiles);
-        if Length(MissingExample) = 0 then MissingExample:= PasPath;
+        if MissingExample = '' then MissingExample:= PasPath;
       end;
     end;
     if Present then
@@ -9148,7 +9219,9 @@ begin
       for var B:= A + 1 to High(Ord) do
         if GScanT[Ord[B]] > GScanT[Ord[A]] then
         begin
-          var Tmp: Integer:= Ord[A]; Ord[A]:= Ord[B]; Ord[B]:= Tmp;
+          var Tmp: Integer:= Ord[A];
+          Ord[A]:= Ord[B];
+          Ord[B]:= Tmp;
         end;
     for var K in Ord do
       if GScanT[K] > 0 then
@@ -9767,7 +9840,10 @@ begin
     var
       FF: TLintFinding; EC, WC, IC, HC: Integer; OL: TStringBuilder; Summary: string;
     begin
-      EC:= 0; WC:= 0; IC:= 0; HC:= 0;
+      EC:= 0;
+      WC:= 0;
+      IC:= 0;
+      HC:= 0;
       for FF in ASurv do
         if SameText(FF.Severity, 'error') then Inc(EC)
         else if SameText(FF.Severity, 'warning') then Inc(WC)
@@ -10134,9 +10210,12 @@ begin
     { RQ-6b: the library is the --db a manifest library SECTION names, not a `library-` file-name prefix. }
     var LibDbs2: TArray<string>:= nil;
     if Length(AArgs.DbPaths) > 0 then LibDbs2:= ManifestLibraryDbs; // an unreadable manifest names no library: the positional fallback below applies
-    for var DbI := 0 to High(AArgs.DbPaths) do
-      if IsLibrarySectionDb(LibDbs2, AArgs.DbPaths[DbI]) then
-      begin LibDbPath2 := AArgs.DbPaths[DbI]; Break; end;
+    for var Item in AArgs.DbPaths do
+      if IsLibrarySectionDb(LibDbs2, Item) then
+      begin
+        LibDbPath2 := Item;
+        Break;
+      end;
     if (LibDbPath2 = '') and (Length(AArgs.DbPaths) > 1) then LibDbPath2 := AArgs.DbPaths[High(AArgs.DbPaths)];
     if LibDbPath2 = '' then LibDbPath2 := UsedUnitLibraryDb(AArgs);
     DropUnreadableLibraryDb(LibDbPath2, {AQuiet=}True); // the run has named it already

@@ -12,7 +12,6 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
   , DRagLint.Refactor.TextEdit
-  , System.StrUtils { ContainsText -- visibility test in CheckWithHiding }
   ;
 
 type
@@ -1190,6 +1189,7 @@ function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer;
 implementation
 
 uses
+  System.StrUtils, { ContainsText -- visibility test in CheckWithHiding }
   DRagLint.Core.NameRegEx,
   System.Types, { TPoint }
   DRagLint.Core.Encoding, { TSourceFile }
@@ -1812,12 +1812,10 @@ var
 
   // Returns True when ALine falls inside any conditional compilation region.
   function IsInConditionalRegion(ALine: Integer): Boolean;
-  var
-    I: Integer;
   begin
     Result:= False;
-    for I:= 0 to Length(ConditionalRanges) - 1 do
-      if InRange(ALine, ConditionalRanges[I].StartLine, ConditionalRanges[I].EndLine) then
+    for var Elem in ConditionalRanges do
+      if InRange(ALine, Elem.StartLine, Elem.EndLine) then
         Exit(True);
   end;
 
@@ -1826,12 +1824,10 @@ var
   // separate {$IF}..{$IFEND} blocks still suppresses a node straddling a middle
   // one, not only one spanning the entire first..last span.
   function StraddlesConditionalRegion(AStart, AEnd: Integer): Boolean;
-  var
-    I: Integer;
   begin
     Result:= False;
-    for I:= 0 to Length(ConditionalRanges) - 1 do
-      if (AStart < ConditionalRanges[I].StartLine) and (AEnd > ConditionalRanges[I].EndLine) then
+    for var Item in ConditionalRanges do
+      if (AStart < Item.StartLine) and (AEnd > Item.EndLine) then
         Exit(True);
   end;
 
@@ -2441,11 +2437,11 @@ var
             Continue;
           end;
           Keep:= '';
-          for K:= 0 to High(Names) do
-            if not Flagged.ContainsKey(NodeKey(Names[K])) then
+          for var Item in Names do
+            if not Flagged.ContainsKey(NodeKey(Item)) then
             begin
               if Keep <> '' then Keep:= Keep + ', ';  // dl:ok concat-in-loop@5070 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-              Keep:= Keep + NStr(Names[K]);  // dl:ok concat-in-loop@0eed -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              Keep:= Keep + NStr(Item);  // dl:ok concat-in-loop@0eed -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
             end;
           if Trim(Keep) = '' then begin AnyKept:= True;
           Continue; end;
@@ -4409,7 +4405,7 @@ var
     Result:= False;
     if N.IsNull or (N.NodeType <> 'identifier') then Exit;
     var Txt: string:= Trim(NodeStr(N));
-    if (Length(Txt) < 4) and (Pos('_', Txt) = 0) then Exit;  // S1 / S2 are variables, not tag constants
+    if (Length(Txt) < 4) and (not Txt.Contains('_')) then Exit;  // S1 / S2 are variables, not tag constants
     if not CharInSet(Txt[1], ['A'..'Z']) then Exit;
     for var C in Txt do
       if not CharInSet(C, ['A'..'Z', '0'..'9', '_']) then Exit;
@@ -10173,7 +10169,6 @@ var
   var
     Syms : TArray<TSymbol>;
     RSym : TSymbol        ;
-    I    : Integer        ;
     CalleeFid: Int64      ;
     Have, Ambig: Boolean  ;
     CPath: string         ;
@@ -10188,17 +10183,17 @@ var
     Ambig:= False;
     CalleeFid:= -1;
     RSym := Default(TSymbol);
-    for I:= 0 to High(Syms) do
-      if Syms[I].Kind in [skProcedure, skFunction, skMethod] then
+    for var Item in Syms do
+      if Item.Kind in [skProcedure, skFunction, skMethod] then
       begin
         if not Have then
         begin
-          CalleeFid:= Syms[I].FileId;
-          RSym     := Syms[I];
+          CalleeFid:= Item.FileId;
+          RSym     := Item;
           Have     := True;
         end
-        else if Syms[I].FileId <> CalleeFid then Ambig:= True;
-        if Syms[I].ImplStartLine > 0 then RSym:= Syms[I]; { prefer the bodied one }
+        else if Item.FileId <> CalleeFid then Ambig:= True;
+        if Item.ImplStartLine > 0 then RSym:= Item; { prefer the bodied one }
       end;
     if (not Have) or Ambig or (RSym.ImplStartLine <= 0) then Exit;
     CPath:= AStore.GetFilePath(RSym.FileId);

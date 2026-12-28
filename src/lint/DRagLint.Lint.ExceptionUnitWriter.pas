@@ -389,8 +389,8 @@ begin
       Taken:= Taken + [AExisting[I].Name];
       if AExisting[I].Key <> '' then Keys.Add(AExisting[I].Key);
     end;
-    for I:= 0 to High(ACandidates) do
-      if ACandidates[I].ClsName <> '' then Taken:= Taken + [ACandidates[I].ClsName];
+    for var Elem in ACandidates do
+      if Elem.ClsName <> '' then Taken:= Taken + [Elem.ClsName];
     { a message a hand-written class already carries needs no generated one --
       raise-bare-exception's enrichment already points the site at that class }
     for var Known in ACandidates do

@@ -3,7 +3,7 @@ unit DRagLint.Doc.Facts;  // dl:ok unit-too-large@aab5 -- REVIEWED 2026-11-22 SL
 interface
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.Math,
+  System.SysUtils, System.Classes, System.IOUtils, 
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions,
   DRagLint.Core.Model, DRagLint.Core.Interfaces;
 
@@ -1211,6 +1211,7 @@ function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
 implementation
 
 uses
+  System.Math,
   DRagLint.Core.FileTime, // SourceStampOf
   DRagLint.Doc.GitSince, // uses-movable: only the implementation reads it (SLZ-S07 owed, INT-W2b)
   DRagLint.Hover.Returns,

@@ -14,7 +14,6 @@ interface
 
 uses
   System.SysUtils
-  , System.StrUtils
   , System.Classes
   , System.IOUtils
   , System  .Generics.Collections
@@ -164,6 +163,7 @@ type
 implementation
 
 uses
+  System.StrUtils,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.FormText, { ReadFormBytes }
   FireDAC.Comp.Client

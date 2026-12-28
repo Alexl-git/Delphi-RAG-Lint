@@ -2027,7 +2027,7 @@ end;
 
 procedure ThrCheckFreeAndNilOnFreeOnTerminate(const AScan: TThrScan; const APath, AHostRuleId: string; const AOut: TList<TLintFinding>);  // dl:ok cyclomatic-complexity@5cff, cognitive-complexity@880f -- REVIEWED 2026-11-13 v151 THR-A: single-pass token scanner; the branches are the grammar of the construct
 var
-  Idx, K, M, Q, LastTok, VarTok: Integer;
+  K, M, Q, LastTok, VarTok: Integer;
   R: TThrRoutine;
   Name: string;
   Dead: Boolean;
@@ -2056,9 +2056,9 @@ begin
             Break;
           end;
     end;
-    for Idx:= 0 to AScan.Routines.Count - 1 do
+    for var Item in AScan.Routines do
     begin
-      R:= AScan.Routines[Idx];
+      R:= Item;
       if R.BodyBeg < 0 then Continue;
       for K:= R.BodyBeg + 1 to R.BodyEnd - 1 do
       begin

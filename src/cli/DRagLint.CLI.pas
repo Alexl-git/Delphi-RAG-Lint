@@ -69,9 +69,7 @@ uses
   , System.JSON
   , System.StrUtils
   , System.DateUtils
-  , System.RegularExpressions
   , System.Generics.Collections
-  , System.Diagnostics { TStopwatch -- DRAGLINT_PROFILE per-phase lint-all timing }
   , System.SyncObjs { TEvent -- the resolve-stage heartbeat's interruptible wait }
   , FireDAC.Phys.SQLite
   , FireDAC.Stan.Async
@@ -85,16 +83,10 @@ uses
   , DRagLint.Project.TargetStudio { GH #13: the library path of the project's Delphi }
   { DRagLint.Core.Model moved to the INTERFACE uses (for DRAGLINT_VERSION); it
     must not be listed twice. }
-  , DRagLint.Core.Interfaces
   , DRagLint.Core.Indexer
   , DRagLint.Storage.SQLite  // dl:unit DRagLint.Storage.SQLite accepted -- casesensitivelookups, gfiletxgate belong to the interface of that unit; this unit only reads or sets them there
   , DRagLint.Storage.IndexAge { EIndexTooOld: the sentence for an index of an older version }
   , DRagLint.Storage.FileMembership { DbContainsFile: membership probe for resolve-dbs --in; ConnectReadOnly: the raw reader open }  // dl:unit DRagLint.Storage.FileMembership accepted -- gdlonlyedgeshadow belong to the interface of that unit; this unit only reads or sets them there
-  , DRagLint.Parser.Delphi13
-  , DRagLint.Parser.DFM
-  , DRagLint.Parser.Sql
-  , DRagLint.Parser.Markdown
-  , DRagLint.Parser.TextDoc
   , DRagLint.Core.ControlChannel // dl:unit DRagLint.Core.ControlChannel accepted -- the wire constants travel with the pipe: the channel behind `stop-now`, and the lsp-only gate
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
   , DRagLint.CLI.Bookmarks { bookmarks-strip / bookmarks-restore (E-BOOKMARKS phase 2) }
@@ -119,7 +111,6 @@ uses
   , DRagLint.Preprocess.Profile
   , DRagLint.Report.Overview
   , DRagLint.Report.CyclePlan
-  , DRagLint.Query.Callers { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts.AskVerb { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai.Verbs { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
   , DRagLint.Core.ProtocolReg { RunProtocolVerbFromCommandLine: the `protocol` verb }

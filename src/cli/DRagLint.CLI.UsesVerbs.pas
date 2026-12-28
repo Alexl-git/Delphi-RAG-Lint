@@ -643,9 +643,9 @@ begin
               Writeln(ErrOutput, 'ghost-check: WARNING: could not write the shadow copy of ', E.RealPath, ' (', Ex.Message, '); the compile may run on a stale file.');
           end;
         end;
-        for i:= 0 to Entries.Count - 1 do
+        for var Item in Entries do
         begin
-          E:= Entries[i];
+          E:= Item;
           if BytesSame(E.BufBytes, E.OrigBytes) then Continue;
           { Only source files are compiled. A .dfm (or .inc) is staged above for the units that read it; given to dcc
             by itself it always fails, and since 1.69 a failed compile is an Error finding (DLX0001). }

@@ -12,7 +12,6 @@ interface
 uses
   System.SysUtils
   , System.Classes
-  , System.StrUtils { StartsText / PosEx -- the .dfm text scan in global-only-uses-edge }
   , System.DateUtils { DateTimeToUnix / UnixToDateTime -- R2 dates against the CURRENT disk mtime, not the stored one }
   , System.IOUtils
   , System.JSON
@@ -21,15 +20,7 @@ uses
   , System.Generics.Defaults
   , DRagLint.Core.Model
   , DRagLint.Core.Interfaces
-  , DRagLint.Lint.SharedUnit { ProjectsOf -- unused-public-symbol must not call a
-                               shared unit's API dead on one project's index }
   , DRagLint.Lint.SharedScope { TSharedScope -- a shared unit is judged by every project that lists it }
-  , DRagLint.Analysis.Purity { TEffectSummary.Decode + the effect flags -- the
-                               purity v2 rules read the STORED summary and
-                               re-derive nothing }
-  , DRagLint.Refactor.DocStub { SignatureDeclaresReturn -- "is this indexed
-                                signature value-returning", the shape test that
-                                a parameterless function needs }
   ;
 
 type
@@ -247,6 +238,10 @@ function WithCycleFixPointer(const pMessage, pProject, pStem: string): string;
 implementation
 
 uses
+  DRagLint.Refactor.DocStub,
+  DRagLint.Analysis.Purity,
+  DRagLint.Lint.SharedUnit,
+  System.StrUtils, { StartsText / PosEx -- the .dfm text scan in global-only-uses-edge }
   System.Math,
   System.RegularExpressions, DRagLint.Core.NameRegEx, { TRegEx -- EndsInIfExpression in discarded-effect-free-result }
   DRagLint.Lint.InReach,
@@ -1428,7 +1423,6 @@ var
   function Rendered(const ACsv: string; out ACount: Integer): string;
   var
     SL: TStringList;
-    I : Integer;
   begin
     Result:= '';
     ACount:= 0;
@@ -1439,8 +1433,8 @@ var
       SL.StrictDelimiter:= True;
       SL.DelimitedText:= ACsv;
       SL.Sort;
-      for I:= 0 to SL.Count - 1 do
-        if Trim(SL[I]) <> '' then Inc(ACount);
+      for var Item in SL do
+        if Trim(Item) <> '' then Inc(ACount);
       var Shown: Integer:= 0;
       for var LItem in SL do
       begin
@@ -3204,7 +3198,7 @@ var
     SL, Names: TStringList;
     Dfm, Line: string     ;
     Lo       : string     ;
-    I, P, Q, E: Integer   ;
+    P, Q, E: Integer   ;
   begin
     Result:= nil;
     if ARoot = '' then Exit;
@@ -3224,9 +3218,9 @@ var
       Names.Sorted       := True;
       Names.Duplicates   := dupIgnore;
       Lo:= LowerCase(ARoot) + '.';
-      for I:= 0 to SL.Count - 1 do
+      for var Item in SL do
       begin
-        Line:= StripQuoted(SL[I]);
+        Line:= StripQuoted(Item);
         P   := 1;
         while True do
         begin
@@ -3761,7 +3755,6 @@ var
   end;
 
 var
-  Idx   : Integer         ;
   Splitter: TSwitchGroups ;
   Sites : TList<TSwitchSite>;
   Sorted: TList<TSwitchSite>;
@@ -3798,9 +3791,9 @@ begin
     { 2) deterministic order: sort the group keys, then within each qualifying group
          sort sites by (file, line). Emit one finding per site. }
     KeyOrder.Sort;
-    for Idx:= 0 to KeyOrder.Count - 1 do
+    for var Item in KeyOrder do
     begin
-      if not Groups.TryGetValue(KeyOrder[Idx], Sites) then Continue;
+      if not Groups.TryGetValue(Item, Sites) then Continue;
       if CountDistinctMethods(Sites) < MIN_DISTINCT_METHODS then Continue;
       { 2.9: one selector text may stand for fields of different types: each type is counted for itself }
       var LabelsOfSites: TArray<TArray<string>>:= nil;
