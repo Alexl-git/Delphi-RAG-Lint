@@ -341,9 +341,13 @@ the text of an edited region together with the method; the other cases are not c
 `Reader` in another unit of the given folders is listed as `hand code <file>(<line>): calls ...`. When something else in
 a unit still needs `MStreams`, the unit stays in the `uses` clause.
 
+`update-orm` keeps the line ends of a unit (2.10): in a unit with LF or mixed ends every old line ends as before, and a new
+line ends as most lines of the unit do.
+
 A run that writes the binary form stops before it writes anything when `uMicObjectBase` still declares `Writer` / `Reader`
 as `abstract` (a class without them could not be created), or when `IMicObject` has no `WriteTo` / `ReadFrom`. Change the
-base unit, or keep the older form with `--stream-form both`.
+base unit, or keep the older form with `--stream-form both`. The two units are looked for in the folders of the run and the
+folder above each; when one is in neither, the output says `not checked:` and names it (`unchecked_base_units` in `--json`).
 
 ### Stored field events in the units: `--field-events on` (2.9)
 

@@ -540,7 +540,7 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "208bb99414bddd6de767c606d1bd75441980f85ca5f1d04ad4bbf0039811959d",
+    "hash": "80027787eeb9fc11c8afb70d1009ae7d1e6b6c56149b35a137cdc55e4652d477",
     "version": "2.9.0"
   },
   "features/fieldrepo-describe.md": {
@@ -1232,7 +1232,7 @@
     "version": "2.7.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "a1a4b838b7116116fa9a6d5b70d02ec241f9a222d9d5abb385cc7b4c2e2f0b0e",
+    "hash": "353ba1a789ee70b4550fa15bdff2bca874b8b4e10a0a11023431039925fa2852",
     "version": "2.9.0"
   },
   "features/repo-sync-events.md": {
@@ -1240,8 +1240,8 @@
     "version": "2.8.0"
   },
   "features/repo-verify-preserve.md": {
-    "hash": "1a120afe62c9bc04ad8a8842696d3edd4cf0b7ed41672a7257f6411493db82e8",
-    "version": "2.8.0"
+    "hash": "6e144627f837003f76e2520880cd1ea02425e600fa33939782c52a91025d0f13",
+    "version": "2.9.0"
   },
   "features/repo-write-dfm.md": {
     "hash": "82bef4ab6840489c8185cf1da04b07d56015d23aae3a1d47a740a24c28bb5ed6",

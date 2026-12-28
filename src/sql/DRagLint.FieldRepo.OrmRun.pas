@@ -293,7 +293,7 @@ begin
     end;
     pRun.Manifest := TPath.Combine(VFolder, ORM_RUN_MANIFEST);
     pRun.Files := N;
-    TFile.WriteAllText(pRun.Manifest, VRoot.Format, TEncoding.ASCII);
+    TFile.WriteAllBytes(pRun.Manifest, TEncoding.UTF8.GetBytes(VRoot.Format)); { 2.10: UTF-8 without a mark; ASCII lost letters of a path }
   finally
     VRoot.Free;
   end;
@@ -343,7 +343,7 @@ var
   VEntry: TRunEntry;
 begin
   Result := [];
-  VValue := TJSONObject.ParseJSONValue(TFile.ReadAllText(pManifest, TEncoding.ASCII));
+  VValue := TJSONObject.ParseJSONValue(TEncoding.UTF8.GetString(TFile.ReadAllBytes(pManifest)));
   try
     if (VValue is not TJSONObject) or not TJSONObject(VValue).TryGetValue<TJSONArray>('files', VFiles) then
       raise EOrmRunError.CreateFmt('%s is not a run manifest', [pManifest]);
@@ -364,6 +364,16 @@ begin
   end;
 end;
 
+const
+  E_LOST_LETTERS = 'the manifest names a folder that does not exist (moved, deleted, or its name has letters outside ASCII: ' +
+    'drag-lint 2.9 or older wrote ? or a similar letter for them)';
+
+{ '' = the folder of the entry exists; else why its file cannot be found }
+function LostFolder(const pEntry: TRunEntry): string;
+begin
+  Result := if TDirectory.Exists(ExtractFileDir(pEntry.FileName)) then '' else E_LOST_LETTERS;
+end;
+
 function OrmRunPreserveInputs(const pManifest: string): TArray<TOrmPreserveInput>;
 var
   VEntry: TRunEntry;
@@ -373,6 +383,8 @@ begin
   Result := [];
   for VEntry in ReadRun(pManifest, VId) do
   begin
+    if LostFolder(VEntry) <> '' then
+      raise EOrmRunError.Create(VEntry.FileName + ': ' + LostFolder(VEntry));
     VItem := Default(TOrmPreserveInput);
     VItem.Name := VEntry.FileName;
     VItem.HasBefore := VEntry.Existed and TFile.Exists(VEntry.Snapshot);
@@ -390,7 +402,9 @@ function PlanEntry(const pEntry: TRunEntry; out pReason: string): TRestoreAction
 var
   VCurrent, VBack: string;
 begin
-  pReason := '';
+  pReason := LostFolder(pEntry);
+  if pReason <> '' then
+    Exit(raRefused);
   VCurrent := if TFile.Exists(pEntry.FileName) then Sha256Hex(TSourceFile.ReadAllBytes(pEntry.FileName)) else '';
   { the bytes the file has once restored: the before-bytes, or none for a file the run created }
   VBack := if pEntry.Existed then pEntry.BeforeSha else '';

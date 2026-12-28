@@ -1295,6 +1295,8 @@ uses
   DLT.V300orm.Carry in 'areas\v300orm\DLT.V300orm.Carry.pas',
   DLT.V300orm.Texts in 'areas\v300orm\DLT.V300orm.Texts.pas',
   DLT.V300orm.ParamArray in 'areas\v300orm\DLT.V300orm.ParamArray.pas',
+  DLT.V300orm.Paths in 'areas\v300orm\DLT.V300orm.Paths.pas',
+  DLT.V300orm.LineEnds in 'areas\v300orm\DLT.V300orm.LineEnds.pas',
   DLT.V280xproj28.Fixture in 'areas\v280xproj28\DLT.V280xproj28.Fixture.pas',
   DLT.V280xproj28.Callers in 'areas\v280xproj28\DLT.V280xproj28.Callers.pas',
   DLT.V280xproj28.Servers in 'areas\v280xproj28\DLT.V280xproj28.Servers.pas',
