@@ -371,7 +371,6 @@ TDLCrForinAnonArrayFieldTest.PlainStaysUnbound
 	.NF4 a generic class, not an array
 	.NF5 array of array: the element is no plain type name
 	.NF6 a multi-dimensional array
-	.NF7 array of const
 	.NF8 a with target declares the collection's name
 	.NF9 a self reference, which must also terminate
 	.NI10 a self reference
@@ -405,6 +404,7 @@ TDLCrForinElementBindTest.IndexBuilt
 	.I8 an element type outside the project
 	.I9 an element type outside the project
 	.NF14 a method of the class shadows the unit var: its own element type, which has no Bar
+	.NF7 array of const: the element is a TVarRec, which has no such member
 	.NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)
 	.NI4 a member after the subscript: TInner, which has no Bar (1.70)
 	.R12 an element type outside the project

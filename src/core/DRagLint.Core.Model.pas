@@ -4521,6 +4521,10 @@ const
   /// external_target is the dotted name up to and including the segment -- a unit or a namespace prefix
   /// of one the file's uses clause names (2.2 X3).</summary>
   EXTERNAL_KIND_NAMESPACE = 'namespace';
+  /// <summary>refs.external_kind of a ref that names a LIBRARY type (1.67 EXT-CATCH TYU-1): a `type_use`, and since 2.11 a `read`
+  /// (`TStringList.Create`), a `raise` / `handle` and a `call` that is a hard cast (`TRect(R)`). external_target names
+  /// the type.</summary>
+  EXTERNAL_KIND_TYPE      = 'type';
   /// <summary>The synthetic built-in target prefix of a compiler intrinsic written with the `System.`
   /// qualifier (`System.Length`, `System.FillChar`): followed by the intrinsic's name. A NAME, never a
   /// symbol row -- the compiler declares these routines nowhere (2.2 X4).</summary>
@@ -5124,6 +5128,7 @@ implementation
 
 uses
   System.Math,
+  System.StrUtils,
   System.SysUtils,
   System.Generics.Defaults
   ;
@@ -5677,13 +5682,13 @@ end;
 
 function ExternalKindIsNoRoutine(const AKind: string): Boolean;
 begin
-  Result:= SameText(AKind, EXTERNAL_KIND_INTRINSIC) or SameText(AKind, EXTERNAL_KIND_NAMESPACE);
+  Result:= MatchText(AKind, [EXTERNAL_KIND_INTRINSIC, EXTERNAL_KIND_NAMESPACE, EXTERNAL_KIND_TYPE]);
 end;
 
 function ExternalRoutineOnlySql(const ARefAlias: string): string;
 begin
-  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s))',
-    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE)]);
+  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s, %s))',
+    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE), QuotedStr(EXTERNAL_KIND_TYPE)]);
 end;
 
 function SqlTablesDisplay(const ACsv: string): string;
