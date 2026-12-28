@@ -23,6 +23,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - More references are linked to what they name, about 133,000 more in eight large code bases and none lost: compiler routines such as `Assigned` in a class with a library ancestor, library types in casts, `raise` and `on E:`, names behind a short unit name (`Windows.TRect`), escaped names (`Parallel.For`), elements of `array of const`, class references of the library, and units that a project holds in several copies.
 - A generic type goes to the declaration with the same number of parameters; `TFoo<X>` beside `TFoo` went to the first one before.
 - `index --deep` does not read a unit again that was read with its bodies.
+- Paths, names and texts outside the code page of the machine (for example Cyrillic letters on a Western Windows) are stored and found correctly. A project with such paths needs a new index file: delete the old one once.
 - A refresh before a lint, and one by uses-fix, rename, convert-apply, the language server or the MCP tool, reads the changed files only, also when the index was built with `--platform`, `--build-config`, `--target-compiler` or `--no-preprocess`, or from a `.dproj` of another Delphi version. Before, every file was read, twice.
 - Such a refresh uses the library the index was built with. When that library is gone, the index is not renewed and one line says so.
 - `--db`, `--library-db` and `--project` take forward slashes; a missing folder is made. A database file without an index is no longer called old.
