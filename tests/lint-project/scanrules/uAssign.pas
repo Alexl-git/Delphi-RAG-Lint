@@ -6,6 +6,9 @@ uses
   System.Classes;
 
 type
+  TPreviewControl = class(TCustomControl)
+  end;
+
   TFontData = class(TPersistent)
   private
     FName: string;
@@ -15,6 +18,8 @@ type
     FUsed: Integer;
     FNote: string;
     FTag: Integer;
+    FHost: TPreviewControl;
+    FMenu: TPopupMenu;
     FOnChange: TNotifyEvent;
   public
     procedure Assign(Source: TPersistent); override;
@@ -29,6 +34,9 @@ type
     property Used: Integer read FUsed write FUsed;
     { the comment in Assign names it }
     property Note: string read FNote write FNote;
+    { references: the copy may stand on another form }
+    property Host: TPreviewControl read FHost write FHost;
+    property Menu: TPopupMenu read FMenu write FMenu;
     property Tag: Integer read FTag write FTag;
     property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;

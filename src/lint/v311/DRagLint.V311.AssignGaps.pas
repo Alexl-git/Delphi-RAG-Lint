@@ -46,7 +46,8 @@ const
   { routines that set a start value or read it back: they do not make a field a state }
   LOADERS: array[0..5] of string = ('Load', 'Read', 'Reset', 'Clear', 'Init', 'Default');
   VISIBLE: array[0..1] of string = ('public', 'published');
-  FROM_COMPONENT: array[0..5] of string = ('TComponent', 'TControl', 'TWinControl', 'TCustomControl', 'TGraphicControl', 'TDataSet');
+  { a class with such a name lives on a form or belongs to somebody else: the property is a reference to it }
+  REFERENCE_ENDS: array[0..12] of string = ('Control', 'Component', 'Menu', 'MenuItem', 'ImageList', 'DataSource', 'DataSet', 'Timer', 'Form', 'Frame', 'Panel', 'TObject', 'Pointer');
   EVENT_HEAD = 'On';
   EVENT_END = 'Event';
   MSG = '%s copies %d properties of %s and leaves out %s: the copy keeps its old value. Copy it as well, or say in a comment why not';
@@ -58,6 +59,7 @@ type
     FScope: TFlowScope;
     FOfClass: TObjectDictionary<Int64, TList<TClassProperty>>;
     function IsSetting(const AProperty: TClassProperty): Boolean;
+    function IsReference(const ATypeName: string): Boolean;
     function IsState(const AProperty: TClassProperty): Boolean;
     function RawText(ARoutine: TPathRoutine): string;
     function CopiedText(ARoutine: TPathRoutine; AClassId: Int64): string;
@@ -107,7 +109,7 @@ end;
 function TGapRun.IsSetting(const AProperty: TClassProperty): Boolean;
 begin
   if not AProperty.ReadsField or (AProperty.WriteId = 0) or not MatchText(AProperty.Visibility, VISIBLE) or MatchText(AProperty.Name, NO_SETTINGS) then Exit(False);
-  if StartsStr(EVENT_HEAD, AProperty.Name) and EndsText(EVENT_END, AProperty.TypeName) then Exit(False);
+  if EndsText(EVENT_END, AProperty.TypeName) or (StartsStr(EVENT_HEAD, AProperty.Name) and CharInSet(AProperty.Name.Chars[Length(EVENT_HEAD)], ['A'..'Z'])) then Exit(False);
   { a property with an index has as many values as the index }
   var LLines: TArray<string>:= FMembers.Lines(AProperty.Path);
   if (AProperty.Line <= Length(LLines)) and
@@ -115,19 +117,23 @@ begin
   Result:= True;
 end;
 
+{ The type is an interface, or a class that by its own name or by the class it comes from is no value of the owner. }
+function TGapRun.IsReference(const ATypeName: string): Boolean;
+begin
+  if (Length(ATypeName) > 1) and (ATypeName[1] = 'I') and CharInSet(ATypeName[2], ['A'..'Z']) and not StartsText('Int', ATypeName) then Exit(True);
+  var LType: TFlowType:= FScope.TypeNamed(ATypeName, 0);
+  var LOutside: string:= if LType.ClassId = 0 then '' else FScope.OutsideOf(LType.ClassId);
+  for var LEnd: string in REFERENCE_ENDS do
+    if EndsText(LEnd, ATypeName) or EndsText(LEnd, LOutside) then Exit(True);
+  Result:= False;
+end;
+
 { A reference to somebody else, or a value the class itself changes while it works. }
 function TGapRun.IsState(const AProperty: TClassProperty): Boolean;
 var
   LRoutine: TPathRoutine;
 begin
-  var LType: TFlowType:= FScope.TypeNamed(AProperty.TypeName, 0);
-  if LType.ClassId <> 0 then
-  begin
-    var LOutside: string:= FScope.OutsideOf(LType.ClassId);
-    if MatchText(LOutside, FROM_COMPONENT) or StartsText('TCustom', LOutside) then Exit(True);
-  end;
-  if MatchText(AProperty.TypeName, FROM_COMPONENT) or ((Length(AProperty.TypeName) > 1) and (AProperty.TypeName[1] = 'I') and
-    CharInSet(AProperty.TypeName[2], ['A'..'Z']) and not StartsText('Int', AProperty.TypeName)) then Exit(True);
+  if IsReference(AProperty.TypeName) then Exit(True);
   for var LUse: TMemberUse in FMembers.UsesOf(AProperty.ReadId) do
   begin
     if not LUse.IsWrite and (LUse.Mode <> 'readwrite') and (LUse.Mode <> 'var') then Continue;
