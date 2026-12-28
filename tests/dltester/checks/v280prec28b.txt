@@ -97,6 +97,7 @@ TDLTV280Prec28BStoredFlowTest.OverlayKeepsTheFieldAsOrigin
 	.getter: an effect further down is not its own
 	.handed over when there is one
 	.hooks: TObject has an empty one
+	.index loop: an element that a call changes
 	.interface local: nil test, equal condition, as
 	.interface method in a private section, address through the class, second body
 	.label: a jump of an asm block

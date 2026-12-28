@@ -16,7 +16,7 @@ uses
   ;
 
 type
-  /// <summary>Checker for the index-loop-to-for-in rules. Flags ascending zero-based index loops that only read Items[I].</summary>
+  /// <summary>Checker for the index-loop-to-for-in rules. Flags ascending zero-based index loops that only read Items[I]; an element handed to a var or out parameter, or a record whose method is called, is no read.</summary>
   /// <remarks>
   /// Stateless; thread-safe. Called from DoLint and DoLintAll behind
   /// LintRuleWants(rule, LINT_GATE_MODERNIZE).
@@ -55,6 +55,8 @@ uses
   , System.StrUtils
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Analysis.Flow.Lattices
+  , DRagLint.Diagnostics.FlowChecks { MakeParamModeLookup }
   ;
 
 const
@@ -67,6 +69,7 @@ const
   MUTATOR_METHODS: array[0..9] of string = ('add', 'addrange', 'insert', 'delete', 'deleterange',
     'remove', 'removeat', 'extract', 'clear', 'setcount');
   { RTL routines that resize or edit their first argument in place. }
+  STEP_ROUTINES: array[0..3] of string = ('inc', 'dec', 'include', 'exclude'); { change their first argument, declared nowhere }
   MUTATOR_ROUTINES: array[0..2] of string = ('setlength', 'delete', 'insert');
 
 type
@@ -76,6 +79,8 @@ type
     LoopVar  : string ;
     Container: string ;
     UseCount : Integer;
+    Store    : ISymbolStore; { nil: linted without an index }
+    ParamMode: TParamModeLookup; { what a callee does with its Nth argument }
     Bad      : Boolean;
   end;
 
@@ -151,6 +156,45 @@ begin
   Result:= (not P.IsNull) and (P.NodeType = 'assignment') and SameSpan(P.ChildByField('lhs'), Cur);
 end;
 
+{ True when the subscript N is a record whose own method is called: C[I].Add(X) changes the element, on the variable of a
+  for-in loop it changes a copy and the change is lost without a word. Without an index only a call that stands alone counts. }
+function CallsRecordMethod(const N: TTSNode; const ACtx: TLoopCtx): Boolean;
+var
+  P: TTSNode;
+  Name: string;
+begin
+  Result:= False;
+  P:= N.Parent;
+  if P.IsNull or (P.NodeType <> 'exprDot') or not SameSpan(P.ChildByField('lhs'), N) then Exit;
+  if ACtx.Store = nil then Exit((not P.Parent.IsNull) and (P.Parent.NodeType = 'exprCall') and (not P.Parent.Parent.IsNull) and (P.Parent.Parent.NodeType = 'statement'));
+  Name:= NodeText(ACtx.Src, P.ChildByField('rhs'));
+  for var S: TSymbol in ACtx.Store.FindSymbolsByNameOfKinds(Name, [skMethod, skProcedure, skFunction]) do
+    if (S.ParentId > 0) and (ACtx.Store.GetSymbolById(S.ParentId).Kind = skRecord) then Exit(True);
+end;
+
+{ True when the subscript N (possibly under .Field / [..] chains) is handed to a var or out parameter: Inc(C[I].Total),
+  Fill(C[I]). The element is changed through it, while the variable of a for-in loop is a copy that cannot be passed so. }
+function IsChangedByCallee(const N: TTSNode; const ACtx: TLoopCtx): Boolean;
+var
+  Cur, P: TTSNode;
+  Callee: string;
+begin
+  Result:= False;
+  Cur:= N;
+  P:= Cur.Parent;
+  while (not P.IsNull) and ((P.NodeType = 'exprDot') or (P.NodeType = 'exprSubscript')) do
+  begin
+    Cur:= P;
+    P:= Cur.Parent;
+  end;
+  if P.IsNull or (P.NodeType <> 'exprArgs') or P.Parent.IsNull or (P.Parent.NodeType <> 'exprCall') then Exit;
+  Callee:= Squash(NodeText(ACtx.Src, P.Parent.ChildByField('entity')));
+  Callee:= Copy(Callee, LastDelimiter('.', Callee) + 1, MaxInt);
+  for var I:= 0 to P.NamedChildCount - 1 do
+    if SameSpan(P.NamedChild(I), Cur) then
+      Exit(((I = 0) and MatchStr(Callee, STEP_ROUTINES)) or (ACtx.ParamMode(Callee, I) in [pmVar, pmOut]));
+end;
+
 { True when the call/expression N resizes or edits the loop's container: C.Add(..),
   C.Delete(..), C.Clear, SetLength(C, ..). Such a body can raise or skip items when
   rewritten as for-in, so the loop is left alone. }
@@ -206,7 +250,7 @@ begin
       and SameText(NodeText(ACtx.Src, Args.NamedChild(0)), ACtx.LoopVar);
     if IsIdx and ((Ent = ACtx.Container) or (Ent = ACtx.Container + ITEMS_SUFFIX)) then
     begin
-      if IsWriteTarget(N) then ACtx.Bad:= True else Inc(ACtx.UseCount);
+      if IsWriteTarget(N) or IsChangedByCallee(N, ACtx) or CallsRecordMethod(N, ACtx) then ACtx.Bad:= True else Inc(ACtx.UseCount);
       Exit;
     end;
   end;
@@ -237,7 +281,8 @@ end;
 class function TModernizeChecker.Check(const AFile: string; const ACfg: TLintConfig; // dl:ok unused-parameter@2dbb -- fixed signature shared by every built-in checker; this rule is AST-only
   const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>; // dl:ok unused-parameter@255c -- fixed checker signature
 var
-  PF      : TParsedFile;
+  PF       : TParsedFile;
+  ParamMode: TParamModeLookup;
   Findings: TArray<TLintFinding>;
 
   procedure CheckFor(const F: TTSNode); // dl:ok too-many-exit-points@5aac -- a chain of shape guards; each Exit is a distinct 'not our pattern' bail-out
@@ -271,6 +316,9 @@ var
     if Lhs.NodeType <> 'identifier' then Exit;
     Ctx.LoopVar:= NodeText(PF.Src, Lhs);
     BodyN:= F.ChildByField('body');
+    if not Assigned(ParamMode) then ParamMode:= MakeParamModeLookup(AStore, nil, AFileId, PF.Src);
+    Ctx.ParamMode:= ParamMode;
+    Ctx.Store:= AStore;
     ScanBody(BodyN, Ctx);
     if Ctx.Bad or (Ctx.UseCount = 0) then Exit;
     if not IsInline then

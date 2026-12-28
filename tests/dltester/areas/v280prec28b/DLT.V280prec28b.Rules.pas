@@ -98,6 +98,7 @@ type
     [TestCase('before assignment: a record of arrays starts empty, TryParse of a number', 'used-before-assignment,prec28b_uba,uUbaEmpty.pas,3')]
     [TestCase('children: one class per kind of error', 'too-many-children,prec28b_small,uManyKinds.pas,1')]
     [TestCase('sorted from an option, duplicates accepted', 'stringlist-unsorted,prec28b_small,uSortedNames.pas,1')]
+    [TestCase('index loop: an element that a call changes', 'index-loop-to-for-in,prec28b_small,uAddsUp.pas,1')]
     [TestCase('a record and an enum of one name', 'rtti-unavailable,prec28b_small,uSideView.pas,1')]
     [TestCase('with opens the record', 'read-never-assigned,prec28b_rna,uProfile.pas,3')]
     [TestCase('cast inside a with', 'redundant-cast,prec28b_with,uWithCast.pas,1')]
