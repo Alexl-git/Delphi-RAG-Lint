@@ -4211,10 +4211,13 @@ var
       if AOwnField then Result:= TRegEx.Replace(Result, '^F_?(?=[A-Z])', '');
     end;
     { 2.11: one property of two objects (Target.LineSpacing = Source.LineSpacing, FScaleX = AInfo.ScaleX): "is it the same setting?"
-      asks about two stored copies }
+      asks about two stored copies. Places in a drawing (P1.X = P2.X, A.Radius = B.Radius) are worked out, unless one is the new
+      value of a setter }
     function IsOnePropertyOfTwo: Boolean;
     begin
       var OfL: string:= MemberName(L, L.NodeType = 'identifier');
+      if MatchText(OfL, ['X', 'Y', 'Z', 'Center', 'Radius', 'Left', 'Top', 'Right', 'Bottom', 'Width', 'Height'])
+        and not (StartsText('Value.', Trim(NodeStr(L))) or StartsText('Value.', Trim(NodeStr(R)))) then Exit(False);
       Result:= (OfL <> '') and SameText(OfL, MemberName(R, R.NodeType = 'identifier')) and ((L.NodeType = 'exprDot') or (R.NodeType = 'exprDot'));
     end;
     { 2.11: both ends of one range: USL and LSL, AMax and AMin, HighLimit and LowLimit. They are the same number when the range was
@@ -4247,9 +4250,8 @@ var
       while MatchStr(Up.NodeType, ['exprBinary', 'exprParens']) do Up:= Up.Parent;
       if not MatchStr(Up.NodeType, ['if', 'ifElse']) then Exit(False);
       var Act: string:= NodeStr(Up.ChildByField('then'));
-      var IsNew: Boolean:= False;
-      for var Side: TTSNode in TArray<TTSNode>.Create(L, R) do
-        IsNew:= IsNew or (IsParamOf(AProc, Side) and TRegEx.IsMatch(Trim(NodeStr(Side)), '^[AP]?(?:New)?Value$', [roIgnoreCase]));  // dl:ok regex-created-in-loop@0000 -- two rounds
+      var ValueName: TRegEx:= TRegEx.Create('^[AP]?(?:New)?Value$', [roIgnoreCase]);
+      var IsNew: Boolean:= (IsParamOf(AProc, L) and ValueName.IsMatch(Trim(NodeStr(L)))) or (IsParamOf(AProc, R) and ValueName.IsMatch(Trim(NodeStr(R))));
       if (ABin.ChildByField('operator').NodeType = 'kEq') then
         Exit(IsNew and OwnName.StartsWith('Set', True) and TRegEx.IsMatch(Act, '^\s*(begin\s+)?exit\b(?!\s*\()', [roIgnoreCase]));
       Result:= TRegEx.IsMatch(Act, '^\s*(?:begin\s+)?[\w.]*(?:Change|Set|Assign)\w*\s*\(\s*(?:' + TRegEx.Escape(Trim(NodeStr(L))) + '|'
@@ -4277,8 +4279,8 @@ var
     var Rt: string:= TRegEx.Escape(Trim(NodeStr(R)));
     if (Lt = '') or (Rt = '') then Exit(False);
     { (e) 2.11: two stored copies of one number, the ends of one range, or one of the values that Max was given }
-    if IsPickedFrom(Proc, L, R) or IsPickedFrom(Proc, R, L)
-      or (not IsCalculated(Proc) and (IsOnePropertyOfTwo or AreEndsOfOneRange or IsHandedOn(Proc))) then Exit(True);
+    if IsPickedFrom(Proc, L, R) or IsPickedFrom(Proc, R, L) then Exit(True);
+    if not IsCalculated(Proc) and (IsOnePropertyOfTwo or AreEndsOfOneRange or IsHandedOn(Proc)) then Exit(True);
     { (d) 2.8: the change test of a setter -- `if FDate <> Value then FDate:= Value`: a copy compared with its source.
       2.9: `while X <> 1.0 do X:= X + 0.1; X:= 1.0` is no such test }
     var Copied: string:= '(?<![\w.])(' + Lt + '\s*:=\s*' + Rt + '|' + Rt + '\s*:=\s*' + Lt + ')\s*(;|\bend\b|\belse\b|$)';

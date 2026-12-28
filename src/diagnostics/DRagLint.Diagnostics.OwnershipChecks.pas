@@ -1345,6 +1345,8 @@ begin
       if K < 0 then Continue;
       { 2.8: Enter(List.Lock), List.Lock.Enter: a field that is named Lock, no call }
       if D.Parent.NodeType = 'exprArgs' then Continue;
+      { 2.11: RegisterMethod(@TStrings.BeginUpdate, 'BeginUpdate') takes the address of the method }
+      if (D.Parent.NodeType = 'exprUnary') and StartsStr('@', Trim(NodeStr(D.Parent))) then Continue;
       { 2.11: List.Lock.Acquire, Module.Lock.EndWrite: what is called is a method of the lock }
       if (Nm = 'lock') and (D.Parent.NodeType = 'exprDot') and (D.Parent.ChildByField('lhs').StartByte = D.StartByte)
         and MatchText(Trim(NodeStr(D.Parent.ChildByField('rhs'))), LOCK_METHODS) then Continue;

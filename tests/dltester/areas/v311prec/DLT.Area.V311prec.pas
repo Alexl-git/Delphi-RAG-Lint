@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V311prec.Variants;
+  DLT.V311prec.Rules;
 
 end.

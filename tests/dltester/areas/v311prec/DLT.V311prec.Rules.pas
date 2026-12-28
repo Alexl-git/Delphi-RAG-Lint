@@ -19,10 +19,10 @@ type
     /// <param name="pFolder">Folder below tests\lint-project.</param>
     /// <param name="pHits">Expected number of HIT marks, so that an unmarked fixture cannot pass by accident.</param>
     [Test]
-    [TestCase('locks, floats, properties, left out code, blocks, deletes', 'p31_a,14')]
+    [TestCase('locks, floats, properties, left out code, blocks, deletes', 'p31_a,16')]
     [TestCase('two copies of a unit', 'p31_cyc,1')]
     [TestCase('events that every caller tests', 'p31_evt,3')]
-    [TestCase('writes through an address, flags', 'p31_def,4')]
+    [TestCase('writes through an address, flags, objects from a method', 'p31_def,5')]
     procedure MarksAreMet(const pFolder: string; pHits: Integer);
     /// <summary>A generic record of the library is started by its own method: Value.Reset is no read of Value.</summary>
     [Test]

@@ -32,6 +32,7 @@ procedure ReadAll(AInfos: TThreadInfos);
 procedure ReadOne;
 procedure Forgotten(AInfos: TThreadInfos);
 procedure NoFinally;
+procedure Declare;
 
 implementation
 

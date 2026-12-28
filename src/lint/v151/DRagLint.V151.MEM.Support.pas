@@ -2245,7 +2245,7 @@ var
       var Names: TArray<string>:= nil;
       for var Group: string in Heads.Groups[1].Value.Split([';']) do
         for var Name: string in Group.Split([':'])[0].Split([',']) do
-          Names:= Names + [TRegEx.Match(Trim(Name), '\w+$').Value];  // dl:ok regex-created-in-loop@0000, concat-in-loop@0000 -- the parameters of one routine
+          Names:= Names + [Copy(Trim(Name), LastDelimiter(#9' ', Trim(Name)) + 1, MaxInt)];
       if (AIndex > High(Names)) or (AArgCount > Length(Names)) or (Names[AIndex] = '') then Exit;
       var Param: string:= TRegEx.Escape(Names[AIndex]);
       Result:= TRegEx.IsMatch(NodeStr(ARoutine.ChildByField('body')), '[.\]^]\s*\w*\s*:=\s*' + Param + '\s*(?:;|\bend\b|\belse\b)|\bF\w+\s*:=\s*' + Param

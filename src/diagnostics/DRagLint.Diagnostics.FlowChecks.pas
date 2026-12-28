@@ -7648,17 +7648,37 @@ begin
     end;
 end;
 
+{ 2.11: each method AName of the stores that has a parameter number AIndex may give it a new value. Which of them is called
+  needs no answer then. }
+function EveryMethodSets(const AStores: array of ISymbolStore; const AName: string; AIndex: Integer): Boolean;
+begin
+  Result := False;
+  for var St: ISymbolStore in AStores do
+    if St <> nil then
+      for var Sym: TSymbol in St.FindSymbolsByNameAnyCase(AName) do
+      begin
+        if not CanBeCallTarget(Sym.Kind) then Continue;
+        var Parts: TArray<TParamPart> := ParseSignatureParams(Sym.Signature);
+        if AIndex > High(Parts) then Continue;
+        if not MatchText(Parts[AIndex].Modifier, ['var', 'out']) then Exit(False);
+        Result := True;
+      end;
+end;
+
 { 2.6 FPFIX26-2: AInner, except that a call to a routine NOBODY declares -- not the project index, not the library index, not
   this unit -- counts as re-pointing its second and later arguments. `P.Free; LoadPlan(Id, P); P.Free;` with an unindexed
   LoadPlan is the reload idiom: a routine that only reads P would read a freed object. The first argument is left alone,
   because TFoo(P) of an unindexed type parses as such a call. Without a project index nothing is known to be undeclared. }
 function WithUndeclaredAsVar(const AInner: TParamModeLookup; const AStore, ALibStore: ISymbolStore; AFileId: Int64; const ASrc: TBytes): TParamModeLookup;
+
+
 begin
   Result := AInner;
   if AStore = nil then Exit;
   Result :=
     function(const ACalleeName: string; AIndex: Integer): TParamMode
     begin
+      if StartsStr('.', ACalleeName) then Exit(if EveryMethodSets([AStore, ALibStore], Copy(ACalleeName, 2, MaxInt), AIndex) then pmVar else pmUnknown);
       Result := AInner(ACalleeName, AIndex);
       if (Result <> pmUnknown) or (AIndex < 1) or (ACalleeName = '') then Exit;
       if (IntrinsicSignature(ACalleeName) <> '') or (Length(NamedInReach(AStore, AFileId, ACalleeName)) > 0) then Exit;

@@ -938,6 +938,7 @@ var
   function UnderTestOf(const AMention: TTSNode; const AName: string): Boolean;
   begin
     Result:= False;
+    var OtherWay: TRegEx:= TRegEx.Create('\b(?:not|or|xor)\b|=\s*nil\b|\bnil\s*=');
     var Below: TTSNode:= AMention;
     var Up: TTSNode:= AMention.Parent;
     while not Up.IsNull and not MatchStr(Up.NodeType, ['defProc', 'lambda']) do
@@ -946,7 +947,7 @@ var
       if MatchStr(Up.NodeType, ['if', 'ifElse']) and not Act.IsNull and (Act.StartByte = Below.StartByte) then
       begin
         var Cond: string:= Low(Up.ChildByField('condition'));
-        if Tests(Cond, AName) and not TRegEx.IsMatch(Cond, '\b(?:not|or|xor)\b|=\s*nil\b|\bnil\s*=') then Exit(True);  // dl:ok regex-created-in-loop@0000 -- the few nested ifs of one statement
+        if Tests(Cond, AName) and not OtherWay.IsMatch(Cond) then Exit(True);
       end;
       Below:= Up;
       Up:= Up.Parent;
@@ -958,6 +959,7 @@ var
   function EveryCallerTests(const AClassLow, AMethodLow, AFieldLow: string): Boolean;
   begin
     var IsPrivate: Boolean:= False;
+    var Replaceable: TRegEx:= TRegEx.Create('\b(?:virtual|dynamic|override|message)\b');
     for var Cls: TTSNode in AClasses do
     begin
       if ClassNameOfDecl(Cls) <> AClassLow then Continue;
@@ -972,7 +974,7 @@ var
             var Here: Boolean:= False;
             for var I: Integer:= 0 to Section.NamedChildCount - 1 do
               Here:= Here or (Section.NamedChild(I).NodeType = 'kPrivate');
-            if not Here or TRegEx.IsMatch(Low(P), '\b(?:virtual|dynamic|override|message)\b') then Exit(False);  // dl:ok regex-created-in-loop@0000 -- one method of the class
+            if not Here or Replaceable.IsMatch(Low(P)) then Exit(False);
             IsPrivate:= True;
           end;
       finally

@@ -31,7 +31,13 @@ type
     function Reached(ASource: TFormat): Boolean;
   end;
 
+type
+  TSpot = record
+    X, Y: Double;
+  end;
+
 function HueOf(R, G, B: Double): Integer;
+function Vertical(const AFrom, ATo: TSpot): Boolean;
 
 implementation
 
@@ -104,6 +110,13 @@ begin
     Result := 2;
   if B = Mean then // HIT float-equality-comparison
     Result := 3;
+end;
+
+function Vertical(const AFrom, ATo: TSpot): Boolean;
+begin
+  Result := False;
+  if AFrom.X = ATo.X then // HIT float-equality-comparison
+    Result := True;
 end;
 
 end.
