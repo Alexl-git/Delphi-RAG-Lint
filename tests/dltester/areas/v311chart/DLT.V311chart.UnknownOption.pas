@@ -18,6 +18,8 @@ type
     [Test] procedure EveryVerbNamesTheOptionAndListsItsOwn;
     /// <summary>An option another verb takes.</summary>
     [Test] procedure AnOptionOfAnotherVerb;
+    /// <summary>An option the verb takes, without its value: at the end of the command line.</summary>
+    [Test] procedure WithoutItsValue;
     /// <summary>With --json one object: error, message, flag, options.</summary>
     [Test] procedure AsJson;
   end;
@@ -129,6 +131,16 @@ begin
   Assert.AreEqual(EXIT_UNKNOWN, R.ExitCode);
   Assert.Contains(R.StdErr, 'error[unknown-flag]: unknown option --db for font-report' + sLineBreak +
     'options of font-report: --project, --root, --places, --json, --html, --output');
+end;
+
+procedure TDLV311chartUnknownOptionTest.WithoutItsValue;
+const
+  WANTED = 'error[unknown-flag]: option --db of query needs a value';
+begin
+  var R: TDLRunResult:= TDLEngine.Run(['query', '--name', 'X', '--db'], WorkFolder);
+  Assert.AreEqual(EXIT_UNKNOWN, R.ExitCode);
+  Assert.Contains(R.StdErr, WANTED);
+  Assert.DoesNotContain(R.StdErr, 'unknown option');
 end;
 
 procedure TDLV311chartUnknownOptionTest.AsJson;
