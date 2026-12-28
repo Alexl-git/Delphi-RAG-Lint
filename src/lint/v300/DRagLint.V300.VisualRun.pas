@@ -105,9 +105,6 @@ type
     /// <param name="pWanted">What the caller asks for.</param>
     /// <returns>The part of pWanted that was found. Where: see ChangedInCode.</returns>
     function ChangesInCode(const pForm: TVisualForm; const pObj: TVisualObject; pWanted: TCodeChanges): TCodeChanges;
-    /// <summary>The first of the changes in words.</summary>
-    /// <param name="pChanges">From ChangesInCode.</param>
-    /// <returns>A sentence without a full stop, 'code sets its text' for example; '' for an empty set.</returns>
     /// <summary>The texts code gives a control.</summary>
     /// <param name="pForm">The form.</param>
     /// <param name="pObj">The control.</param>
@@ -130,6 +127,14 @@ type
     /// <param name="pB">The second one.</param>
     /// <returns>stTogether when no code shows or hides them.</returns>
     function SeenTogether(const pForm: TVisualForm; const pA, pB: TVisualObject): TSeenTogether;
+    /// <summary>Does the user never see the control, because one with a window of its own lies wholly on it?</summary>
+    /// <param name="pForm">The form with its layout calculated.</param>
+    /// <param name="pObj">A control without a window.</param>
+    /// <returns>False also when code moves, shows or hides one of the two.</returns>
+    function IsCovered(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+    /// <summary>The first of the changes in words.</summary>
+    /// <param name="pChanges">From ChangesInCode.</param>
+    /// <returns>A sentence without a full stop, 'code sets its text' for example; '' for an empty set.</returns>
     class function InWords(pChanges: TCodeChanges): string; static;
     /// <summary>The place of the text of a control, when everything it depends on is known.</summary>
     /// <param name="pForm">The form.</param>
@@ -178,6 +183,7 @@ type
 implementation
 
 uses
+  System.RegularExpressions,
   System.StrUtils,
   DRagLint.FieldRepo.DfmRead,
   DRagLint.Report.FormSource,
@@ -193,6 +199,8 @@ const
   DEFAULT_PIXELS = '96';
   SELF_NAME = 'Self';
   GAP = '   ';
+  { a time of day, a binding in braces, a line of signs }
+  WRITTEN_LATER = '\d:\d\d|\{.+\}|^[^\w]*$|^_+$';
   { the classes whose text was compared with the drawn control; TDBCheckBox and TDBRadioGroup leave the drawing to the same ancestor as TCheckBox and TRadioGroup }
   MEASURED: array[0..14] of string = ('TLabel', 'TStaticText', 'TButton', 'TBitBtn', 'TSpeedButton', 'TCheckBox', 'TRadioButton', 'TGroupBox', 'TRadioGroup',
     'TDBCheckBox', 'TDBRadioGroup', 'TcxLabel', 'TcxButton', 'TcxCheckBox', 'TcxGroupBox');
@@ -353,7 +361,7 @@ begin
   try
     while not Query.Eof do
     begin
-      var Place: TShownWrite;
+      var Place:= Default(TShownWrite);
       Place.FilePath:= Query.Fields[0].AsString;
       Place.Name:= Query.Fields[2].AsString;
       Place.Line:= Query.Fields[3].AsInteger;
@@ -482,11 +490,14 @@ begin
   end;
 end;
 
-{ A name in another unit is this control only behind a name that is not another form of the project: `Form2.Label1`. }
+{ Behind the name of another form of the project the name is never this control: `Form2.Label1`. In another unit it needs a name before it. }
 function TVisualRun.IsAbout(const pWrite: TCodeWrite; const pForm: TVisualForm; const pUnits: TArray<string>): Boolean;
 begin
-  Result:= MatchText(pWrite.Place.FilePath, pUnits) or
-    (pWrite.Before <> '') and (SameText(pWrite.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(pWrite.Before));
+  var IsHere: Boolean:= MatchText(pWrite.Place.FilePath, pUnits);
+  if pWrite.Before = '' then
+    Exit(IsHere);
+  { a frame on this form can have the name of a form file }
+  Result:= SameText(pWrite.Before, pForm.Root.ObjName) or not FFormNames.ContainsKey(pWrite.Before) or IsHere and (pForm.Find(pWrite.Before) <> nil);
 end;
 
 function TVisualRun.WrittenFor(const pForm: TVisualForm; const pUnits: TArray<string>; const pObj: TVisualObject): TCodeChanges;
@@ -509,7 +520,11 @@ begin
   var Units:= UnitsOf(pObj, pForm);
   for var Write in Writes do
     if (Write.What in pWanted) and IsAbout(Write, pForm, Units) then
-      Result:= Result + [Write.Place];
+    begin
+      var Place:= Write.Place;
+      Place.IsUncertain:= (Write.Before <> '') and not SameText(Write.Before, pForm.Root.ObjName) and (pForm.Find(Write.Before) = nil);
+      Result:= Result + [Place];
+    end;
 end;
 
 function TVisualRun.TextsInCode(const pForm: TVisualForm; const pObj: TVisualObject; out pTexts: TArray<TShownText>): Boolean;
@@ -519,7 +534,7 @@ begin
   for var Write in WritesOf(pForm, pObj, [ccText]) do
   begin
     var Text: TShownText;
-    if FShown.TextOf(pObj.ObjName, Write, Text) then
+    if not Write.IsUncertain and FShown.TextOf(pObj.ObjName, Write, Text) then
       pTexts:= pTexts + [Text]
     else
       Result:= False;
@@ -564,10 +579,12 @@ end;
 { `Label24` with the caption Label24, and no code knows it: that is what the user sees. }
 procedure TVisualRun.FindCaptionsThatStay(const pForm: TVisualForm);
 begin
+  var Later:= TRegEx.Create(WRITTEN_LATER);
   for var Obj in pForm.Objects do
   begin
     if (Obj.Facts.Role not in [vrLabel, vrStaticText]) or (Obj.ObjName = '') or not IsPlaceholderCaption(Obj.Text('Caption'), Obj.ObjName, Obj.ClsName) or
-      Obj.Text('Caption').Trim.Contains(GAP) then { a hole between words is made for another control }
+      Obj.Text('Caption').Trim.Contains(GAP) or { a hole between words is made for another control }
+      Later.IsMatch(Obj.Text('Caption')) then
       Continue;
     var IsTouched: Boolean:= WritesOf(pForm, Obj, [ccText]) <> nil;
     for var CodeUnit in UnitsOf(Obj, pForm) do
@@ -617,6 +634,19 @@ begin
   if pWanted * [ccHanded, ccWith] <> [] then
     for var CodeUnit in Units do
       Result:= Result + HandedOn(CodeUnit, pObj.ObjName) * pWanted;
+end;
+
+function TVisualRun.IsCovered(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
+const
+  MOVES = [ccSize, ccPlace, ccShown, ccHanded, ccWith];
+begin
+  Result:= False;
+  if (pObj.Parent = nil) or (pObj.Facts.Windowed <> vaNo) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty or (ChangesInCode(pForm, pObj, MOVES) <> []) then
+    Exit;
+  for var Other in pObj.Parent.Children do
+    if (Other.Facts.Windowed = vaYes) and (Other.Shown = vsShown) and Other.Bounds.Known and Other.Bounds.Rect.Contains(pObj.Bounds.Rect) and
+      (ChangesInCode(pForm, Other, MOVES) = []) then
+      Exit(True);
 end;
 
 function TVisualRun.ChangedInCode(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;

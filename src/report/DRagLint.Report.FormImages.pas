@@ -69,6 +69,13 @@ const
   LIST_SIZE = 16; { the size that an image list omits }
   LARGEST = 64;   { a larger picture makes the page heavy }
   BYTES_PER_PIXEL = 4;
+  BITS_OF_A_BYTE = 8;
+  COLOURS_WITH_ALPHA = 6; { the kind of picture in a PNG }
+  { where a colour stands in a pixel }
+  BLUE = 0;
+  GREEN = 8;
+  RED = 16;
+  ROW_BITS = 32; { a row of a bitmap file ends at a multiple of them }
   ADDRESS = 'data:image/png;base64,';
   PNG_MARK: array[0..7] of Byte = ($89, $50, $4E, $47, $0D, $0A, $1A, $0A);
   OPAQUE_PIXEL = $FF000000;
@@ -82,8 +89,12 @@ end;
 
 procedure AddNumber(const pInto: TStream; pValue: Cardinal);
 begin
-  var Turned: Cardinal:= (pValue shl 24) or ((pValue and $FF00) shl 8) or ((pValue shr 8) and $FF00) or (pValue shr 24);
-  pInto.WriteBuffer(Turned, SizeOf(Turned));
+  { PNG has the high byte first }
+  for var I:= SizeOf(pValue) - 1 downto 0 do
+  begin
+    var One:= Byte(pValue shr (I * BITS_OF_A_BYTE));
+    pInto.WriteBuffer(One, SizeOf(One));
+  end;
 end;
 
 procedure AddChunk(const pInto: TStream; const pName: string; const pData: TBytes);
@@ -102,7 +113,7 @@ begin
   try
     AddNumber(Header, pWidth);
     AddNumber(Header, pHeight);
-    var Kind: TBytes:= [8, 6, 0, 0, 0]; { 8 bits, colours with alpha }
+    var Kind: TBytes:= [BITS_OF_A_BYTE, COLOURS_WITH_ALPHA, 0, 0, 0];
     Header.WriteBuffer(Kind[0], Length(Kind));
     var Raw: TBytes;
     SetLength(Raw, pHeight * (1 + pWidth * BYTES_PER_PIXEL));
@@ -161,7 +172,7 @@ begin
   Info.bmiHeader.biWidth:= pWidth;
   Info.bmiHeader.biHeight:= -pHeight;
   Info.bmiHeader.biPlanes:= 1;
-  Info.bmiHeader.biBitCount:= BYTES_PER_PIXEL * 8;
+  Info.bmiHeader.biBitCount:= BYTES_PER_PIXEL * BITS_OF_A_BYTE;
   var Memory: Pointer:= nil;
   Bitmap:= CreateDIBSection(DC, Info, DIB_RGB_COLORS, Memory, 0, 0);
   Bits:= Memory;
@@ -210,7 +221,7 @@ begin
     if Alpha = 0 then
       Continue;
     Result[I]:= Cardinal(Alpha) shl 24;
-    for var Shift in [0, 8, 16] do
+    for var Shift in [RED, GREEN, BLUE] do
       Result[I]:= Result[I] or Cardinal(Min(FULL, Integer(pOnBlack[I] shr Shift and $FF) * FULL div Alpha)) shl Shift;
   end;
 end;
@@ -356,7 +367,7 @@ begin
   if not InRange(PixelsAt, HEADER_AT, High(Bytes)) or (Info.bmiHeader.biSizeImage > Cardinal(Length(Bytes) - PixelsAt)) then
     Exit;
   { without a stored size the rows have to be there }
-  var RowSize:= (Whole * Info.bmiHeader.biBitCount + 31) div 32 * 4;
+  var RowSize:= (Whole * Info.bmiHeader.biBitCount + ROW_BITS - 1) div ROW_BITS * (ROW_BITS div BITS_OF_A_BYTE);
   if (Info.bmiHeader.biCompression = BI_RGB) and (RowSize * Result.Height > Length(Bytes) - PixelsAt) then
     Exit;
   var Memory: TCanvasInMemory;
@@ -382,7 +393,7 @@ end;
 function TFormImages.OfObject(const pObj: TVisualObject): TFormImage;
 begin
   Result:= Default(TFormImage);
-  if not (pObj.Facts.Role in [vrButton, vrPage]) then
+  if pObj.Facts.Role not in [vrButton, vrPage] then
     Exit;
   var Glyph: TVisualProp;
   var Index:= -1;

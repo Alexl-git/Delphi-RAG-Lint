@@ -314,8 +314,9 @@ begin
   Result:= Default(TVisualTextLoss);
   var IsRich:= MatchText(pObj.ClsName, RICH_EDITS);
   var Shown:= pObj.Text('Lines.Strings').TrimRight;
-  if not (IsRich or MatchText(pObj.ClsName, MEMOS)) or (Shown = '') or not SameText(pObj.Text('ReadOnly'), 'True') or not MatchText(pObj.Text('ScrollBars'), ['', 'ssNone']) or
-    not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
+  if (Shown = '') or not (IsRich or MatchText(pObj.ClsName, MEMOS)) then
+    Exit;
+  if not SameText(pObj.Text('ReadOnly'), 'True') or not MatchText(pObj.Text('ScrollBars'), ['', 'ssNone']) or not pObj.Bounds.Known or pObj.Bounds.Rect.IsEmpty then
     Exit;
   var Font: TVisualFontAnswer;
   if not FontOf(pObj, pPixelsPerInch, Result, Font) then
@@ -340,7 +341,7 @@ begin
   var Room:= Max(0, pObj.Bounds.Rect.Height - 2 * Border - (if IsRich then RICH_TOP else 0));
   var Hidden:= (Size.Height - Room) div Size.LineHeight;
   if Hidden > 0 then
-    Result.Text:= Format(': its text has %d lines and there is room for %d; it can only be read and has no scroll bar, so %d lines are not seen', [Size.Lines, Size.Lines - Hidden, Hidden]);
+    Result.Text:= Format(': its text has %d lines and there is room for %d; it can only be read and has no scroll bar, so %d %s not seen', [Size.Lines, Size.Lines - Hidden, Hidden, if Hidden = 1 then 'line is' else 'lines are']);
 end;
 
 class function TVisualFieldText.OfCells(const pMeter: TVisualTextMeter; const pObj: TVisualObject; pPixelsPerInch, pLimit: Integer): TVisualTextLoss;

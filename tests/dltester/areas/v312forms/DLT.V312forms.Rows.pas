@@ -35,6 +35,8 @@ type
     [TestCase('Dpi120', '120,MS Sans Serif,-14,31')]
     [TestCase('Dpi144', '144,Tahoma,-17,36')]
     procedure OtherScale(pPixels: Integer; const pFont: string; pHeight, pLost: Integer);
+    /// <summary>The rows of a descendant are not known, because it can place its tabs in its own way; those of TPageControl are.</summary>
+    [Test] procedure DescendantIsNotKnown;
     /// <summary>The room inside a form that stores its outer size: the frame and the scroll bar of Windows at the scale of the form.</summary>
     /// <param name="pPixels">Pixels per inch.</param>
     /// <param name="pWidth">The width that is left of 640.</param>
@@ -197,6 +199,24 @@ begin
     Assert.IsTrue(Page.Height.Origin = voCalculated, 'only assumed');
   finally
     Form.Free;
+  end;
+end;
+
+procedure TDLTV312RowsTest.DescendantIsNotKnown;
+begin
+  for var Name in ['TPageControl', 'TOwnPages'] do
+  begin
+    var Text:= 'object Host: TForm' + EOL + '  ClientWidth = 400' + EOL + '  ClientHeight = 300' + EOL + '  Font.Height = -11' + EOL + '  Font.Name = ''Tahoma''' + EOL + '  PixelsPerInch = 96' + EOL +
+      '  object Pages: ' + Name + EOL + '    Left = 0' + EOL + '    Top = 0' + EOL + '    Width = 300' + EOL + '    Height = 200' + EOL + '    MultiLine = True' + EOL + '    ActivePage = Page1' + EOL;
+    for var I:= 1 to 3 do
+      Text:= Text + Format('    object Page%d: TTabSheet'#13#10'      Caption = ''Page''', [I]) + EOL + '    end' + EOL;
+    var Form:= ReadForm(TPath.Combine(FWork, 'uOwn.dfm'), Text + '  end' + EOL + 'end' + EOL);
+    try
+      var Page:= Form.Find('Page1').Bounds;
+      Assert.AreEqual(Name = 'TPageControl', Page.Known, Page.Why);
+    finally
+      Form.Free;
+    end;
   end;
 end;
 

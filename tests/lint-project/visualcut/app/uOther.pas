@@ -25,7 +25,7 @@ uses
 procedure Prepare;
 begin
   OtherForm.HitNamesake.Caption := 'the label of this form, not that of the others';
-  TextForm.OkFromOther.Caption := 'from another unit';
+  TextForm.OkFromOther.Caption := ParamStr(1);
 end;
 
 end.

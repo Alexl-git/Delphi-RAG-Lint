@@ -828,7 +828,7 @@ begin
   Result:= nil;
   for var Text in pItems do
   begin
-    if not Text.HasText then
+    if not Text.HasText or FRun.IsCovered(pForm, Text.Obj) then
       Continue;
     for var Other in pItems do
     begin

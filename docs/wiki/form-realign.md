@@ -95,6 +95,8 @@ The written form is loaded again in the designer, and the page is drawn again wi
 
 ## Limits
 
+- A form that stores its outer size is given the room that Windows 10 and 11 leave inside it, at the scale of the form (96 to 192 pixels per inch), without the scroll bars that `AutoScroll`
+  brings. A repair never moves a control over that edge. Before 2.12 such a form was refused, and `AutoScroll` is the default of old Delphi versions.
 - Texts are measured with the fonts of this machine at 96 pixels per inch.
 - Texts that an inherited form changes itself are not checked again after a change of the ancestor.
 - An edit field without a stored height is taken as at most 40 pixels high when its `AutoSize` gives the height; every other control without one as reaching to the end of its parent.

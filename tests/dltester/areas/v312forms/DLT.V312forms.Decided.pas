@@ -35,6 +35,12 @@ type
     [TestCase('TextNotKnown', 'lblOpen|possible|', '|')]
     [TestCase('FloatFits', 'lblFloat|none|', '|')]
     [TestCase('TextOfAnOtherControl', 'lblShort|none|', '|')]
+    [TestCase('TextOfAnotherForm', 'lblMine|none|', '|')]
+    [TestCase('TextOfAFormNotKnown', 'lblWhose|possible|', '|')]
+    [TestCase('NumberThatStays', 'lblSum|found|''000000.00''', '|')]
+    [TestCase('TimeOfDay', 'lblClock|possible|', '|')]
+    [TestCase('LineOfSigns', 'lblLine|possible|', '|')]
+    [TestCase('NobodySeesIt', 'Label31|none|', '|')]
     [TestCase('NobodyKnowsIt', 'Label24|found|''Label24''', '|')]
     [TestCase('FoundByName', 'Label25|possible|', '|')]
     [TestCase('NotFoundByName', 'StaticText7|found|''StaticText7''', '|')]
@@ -178,6 +184,8 @@ const
     '  memHint.Tag:= 2;' + EOL +
     '  memLog.Lines.Add(''One line more'');' + EOL +
     '  grdCode.DefaultRowHeight:= Kind;' + EOL +
+    '  Names.lblMine.Caption:= ''A long text of the program'';' + EOL +
+    '  Someone.lblWhose.Caption:= ''A long text of the program'';' + EOL +
     '  lblTop.Caption:= ''0.00'';' + EOL +
     '  lblTopLong.Caption:= ''A long text of the program that no panel of this width can show'';' + EOL +
     '  lblHold.Caption:= ''Name'';' + EOL;
@@ -199,8 +207,17 @@ begin
   Main.Fixed('lblOpen', 'lblOpen', 20);
   Main.Fixed('lblFloat', 'lblFloat', 65);
   Main.Fixed('lblShort', 'lblShort', 20);
+  Main.Fixed('lblSum', '000000.00', 20);
+  Main.Fixed('lblClock', '00:00:00', 20);
+  Main.Fixed('lblLine', '---------------', 20);
+  Main.Fixed('lblMine', 'Mine', 30);
+  Main.Fixed('lblWhose', 'lblWhose', 20);
   Main.Fixed('lblCopy', 'lblShort', 20);
   Main.Fixed('Label24', 'Label24', 20);
+  { wholly under a panel }
+  Main.Add('Label31', 'TLabel', 'Label31', 8, 20, 13, True);
+  Main.Add('pnlOver', 'TPanel', '', 0, 100, 20, False);
+  Inc(Main.Top, ROW);
   Main.Fixed('lblBound', '{Binding of the customer}', 20);
   for var Name in ['TurnA', 'TurnB', 'TurnC', 'TurnD', 'Same', 'Often', 'Other', 'Blocks', 'Or', 'Gone', 'With', 'Moved'] do
     Main.Pair(Name);

@@ -249,7 +249,7 @@ type
     function BoxesKnown(const pParent: TVisualObject): Boolean;
     function MayTouch(const pObj: TVisualObject; pAxis: TRealignAxis): Boolean;
     function AreaOf(const pParent: TVisualObject; pWithEdge: Boolean): TVisualRect;
-    function CanLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
+    function RoomToLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
     function EndOfRoom(const pParent: TVisualObject; pAxis: TRealignAxis; const pBox: TRect; const pSelf: TVisualObject; out pEnd: TRoomEnd): Boolean;
     function GrowBack(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pBothSides: Boolean): Boolean;
     function Extend(const pObj: TVisualObject; pAxis: TRealignAxis; pPixels: Integer; pResize: Boolean): Boolean;
@@ -489,14 +489,14 @@ begin
   Result:= if pParent.Inner.Known and not pWithEdge then pParent.Inner else pParent.Client;
   if not Result.Known then
     Exit;
-  Dec(Result.Rect.Right, CanLose(pParent, raAcross));
-  Dec(Result.Rect.Bottom, CanLose(pParent, raDown));
+  Dec(Result.Rect.Right, RoomToLose(pParent, raAcross));
+  Dec(Result.Rect.Bottom, RoomToLose(pParent, raDown));
 end;
 
 { What Align takes away from a parent when the window opens with a larger frame than the form was drawn with. }
-function TPlanner.CanLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
+function TPlanner.RoomToLose(const pParent: TVisualObject; pAxis: TRealignAxis): Integer;
 begin
-  Result:= TWindowSize.OfForm(FForm).CanLose(pParent, if pAxis = raAcross then wsRight else wsBottom);
+  Result:= TWindowSize.OfForm(FForm).RoomToLose(pParent, if pAxis = raAcross then wsRight else wsBottom);
 end;
 
 { Up to where a control at pBox can reach: the edge of the parent, a docked control behind it, the end of a control it lies on. }
@@ -521,7 +521,7 @@ begin
       Stop.At:= Near(Box, pAxis);
       Stop.Moves:= SameText(Child.Align, FAR_DOCK[pAxis]);
       if Stop.Moves then
-        Dec(Stop.At, CanLose(pParent, pAxis)); { it comes nearer }
+        Dec(Stop.At, RoomToLose(pParent, pAxis)); { it comes nearer }
     end
     else if Box.Contains(pBox) then
     begin

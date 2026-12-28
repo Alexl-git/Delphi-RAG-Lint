@@ -1126,6 +1126,9 @@ begin
   var Area:= Pages.Client.Rect;
   if (Tab > 0) and (AtSide or (Pages.Flag('MultiLine') = vaYes)) then
   begin
+    { a descendant can put its tabs at a side by a property of its own }
+    if not SameText(Pages.ClsName, 'TPageControl') and (Length(TabsOf(Pages)) > 1) then
+      Exit(TVisualRect.NotKnown(Format('the tabs of %s can stand in more than one row, which was not measured for %s', [Pages.ObjName, Pages.ClsName])));
     var Why: string;
     var Rows:= TabRowsOf(Pages, TabsOf(Pages), Ppi.Value, if AtSide then Area.Height else Area.Width, AtSide, Why);
     if Rows = 0 then

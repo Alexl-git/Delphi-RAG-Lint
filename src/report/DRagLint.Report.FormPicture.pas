@@ -120,6 +120,7 @@ const
   LOOK_BUTTON = 'fill="#e1e4e9" stroke="#7a8494" rx="3"';
   LOOK_LABEL = 'fill="none" stroke="#c4cad3" stroke-dasharray="2 2"';
   LOOK_OTHER = 'fill="#e8ecf2" stroke="#9aa4b2"';
+  LOOK_FLAT = 'fill="#e8ecf2" fill-opacity=".3" stroke="#9aa4b2"'; { without a window: what lies below can show through }
   LOOK_MARK = 'fill="#d1242f" fill-opacity=".08" stroke="#d1242f" stroke-width="2"';
 
 { ---------- where things are ---------- }
@@ -332,7 +333,7 @@ begin
     vrGroup, vrPanel, vrLayout, vrRepeater, vrScroll, vrDecoration: AddRect(pArea, LOOK_PANEL);
     vrPages, vrPage: AddRect(pArea, LOOK_PAGE);
   else
-    AddRect(pArea, LOOK_OTHER);
+    AddRect(pArea, if pObj.Facts.Windowed = vaNo then LOOK_FLAT else LOOK_OTHER);
     if pObj.Children.Count = 0 then
       FText.AppendFormat('<svg ' + RECT_XML + ' viewBox="%0:d %1:d %2:d %3:d"><text x="%4:d" y="%5:d" font-family="sans-serif" font-size="%6:d" fill="%7:s" fill-opacity=".6">%8:s</text></svg>' + LF,
         [pArea.Left, pArea.Top, Max(0, pArea.Width), Max(0, pArea.Height), pArea.Left + TAB_WIDTH div 2, pArea.Top + TEXT_SIZE, TEXT_SIZE, INK, HtmlEscape(pObj.ClsName)]);

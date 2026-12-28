@@ -25,6 +25,8 @@ type
     RoutineLine: Integer;
     /// <summary>The property or method, lower case.</summary>
     Name: string;
+    /// <summary>True = the name before the control is not known, so it can be a control of another form.</summary>
+    IsUncertain: Boolean;
   end;
 
   /// <summary>A text the program gives a control.</summary>
@@ -108,6 +110,7 @@ const
   WITH_LINES = 200;
   ONE_DIGIT = '0';
   FIVE_DIGITS = '88888';
+  FLOAT_ARGUMENTS = 4; { value, format, precision, digits }
   IS_TRUE = 'true';
   IS_FALSE = 'false';
   { what a with statement can change of the look; a name behind a dot belongs to something else }
@@ -139,7 +142,8 @@ begin
   var Code:= Source.CodeOf(pWrite.Line, pWrite.Line + VALUE_LINES);
   var Start:= TRegEx.Match(Code, '\b' + pName + '\s*\.\s*' + pWrite.Name + '\s*:=', [roIgnoreCase]);
   { a second one in the same line is another write: which one is meant is not known }
-  if not Start.Success or (Pos(#10, Code) > 0) and (Start.Index > Pos(#10, Code)) then
+  var FirstLine:= Code.Split([#10])[0];
+  if not Start.Success or (Start.Index > FirstLine.Length) then
     Exit(False);
   var From:= Start.Index + Start.Length;
   var Finish:= TRegEx.Match(Code.Substring(From - 1), ';|\belse\b|\bend\b', [roIgnoreCase]);
@@ -156,10 +160,10 @@ end;
   VCL and another one than that of the object is taken as another one. }
 function MayBeA(const pClass, pAsked: string): Boolean;
 const
-  BASES: array[0..4] of string = ('TObject', 'TPersistent', 'TComponent', 'TControl', 'TWinControl');
+  BASES: array[0..5] of string = ('TObject', 'TPersistent', 'TComponent', 'TControl', 'TWinControl', 'TGraphicControl');
 begin
-  Result:= SameText(pClass, pAsked) or MatchText(pAsked, BASES) or SameText(pAsked, 'TGraphicControl') or StartsText('TCustom', pAsked) or
-    ContainsText(pAsked, pClass.Substring(1)) or ContainsText(pClass, pAsked.Substring(1));
+  var IsBase: Boolean:= MatchText(pAsked, BASES) or StartsText('TCustom', pAsked);
+  Result:= IsBase or SameText(pClass, pAsked) or ContainsText(pAsked, pClass.Substring(1)) or ContainsText(pClass, pAsked.Substring(1));
 end;
 
 function TShownByCode.Reaches(const pPath, pName, pClass: string): Boolean;
@@ -171,43 +175,49 @@ begin
   Result:= not Source.Readable;
   if Result then
     Exit;
+  var NameAsked:= TRegEx.Create('^\s*\(\s*(?:''(\w+)''\s*([+)])?)?');
   for var Place in Source.Places(BY_NAME) do
   begin
-    var Asked:= TRegEx.Match(Source.RawOf(Place.Line, Place.Line).Substring(Place.Col - 1 + BY_NAME.Length), '^\s*\(\s*(?:''(\w+)''\s*([+)])?)?');
+    var Asked:= NameAsked.Match(Source.RawOf(Place.Line, Place.Line).Substring(Place.Col - 1 + BY_NAME.Length));
     if Place.InText or not Asked.Success then
       Continue;
     { FindComponent('Edit' + ..) finds no Label1 }
     if (Asked.Groups.Count < 2) or (Asked.Groups[1].Value = '') or (if Asked.Groups[2].Value = ')' then SameText(pName, Asked.Groups[1].Value) else StartsText(Asked.Groups[1].Value, pName)) then
       Exit(True);
   end;
+  var ByNumber:= TRegEx.Create('^\s*\[');
+  var ClassBehind:= TRegEx.Create('^\s*\[[^\]]*\]\s*(?:is|as)\s+(\w+)', [roIgnoreCase]);
+  var ClassBefore:= TRegEx.Create('\b(T\w+)\s*\(\s*(?:\w+\s*\.\s*)?$', [roIgnoreCase]);
   for var Name in LISTS do
     for var Place in Source.Places(Name) do
     begin
       if Place.InText then
         Continue;
       var Code:= Source.CodeOf(Place.Line, Place.Line);
-      if not TRegEx.IsMatch(Code.Substring(Place.Col - 1 + Name.Length), '^\s*\[') then
+      if not ByNumber.IsMatch(Code.Substring(Place.Col - 1 + Name.Length)) then
         Continue;
-      var Asked:= TRegEx.Match(Code.Substring(Place.Col - 1 + Name.Length), '^\s*\[[^\]]*\]\s*(?:is|as)\s+(\w+)', [roIgnoreCase]);
+      var Asked:= ClassBehind.Match(Code.Substring(Place.Col - 1 + Name.Length));
       if not Asked.Success then
-        Asked:= TRegEx.Match(Code.Substring(0, Place.Col - 1), '\b(T\w+)\s*\(\s*(?:\w+\s*\.\s*)?$', [roIgnoreCase]);
+        Asked:= ClassBefore.Match(Code.Substring(0, Place.Col - 1));
       if not Asked.Success or MayBeA(pClass, Asked.Groups[1].Value) then
         Exit(True);
     end;
 end;
+
 function TShownByCode.IsUsed(const pPath, pName: string): Boolean;
 begin
   var Source:= FIndex.TextOf(pPath);
   Result:= not Source.Readable;
   if Result then
     Exit;
+  { Label1: TLabel;  Label1, Label2: TLabel;  Label1.Color }
+  var Harmless:= TRegEx.Create('^\w+(\s*,\s*\w+)*\s*:\s*[\w.]+\s*;|^\w+\s*\.');
   for var Place in Source.Places(pName) do
   begin
     if Place.InText then
       Continue;
     var Code:= Source.CodeOf(Place.Line, Place.Line + VALUE_LINES).Substring(Place.Col - 1);
-    { Label1: TLabel;  Label1, Label2: TLabel;  Label1.Color }
-    if not TRegEx.IsMatch(Code, '^\w+(\s*,\s*\w+)*\s*:\s*[\w.]+\s*;|^\w+\s*\.') then
+    if not Harmless.IsMatch(Code) then
       Exit(True);
   end;
 end;
@@ -216,9 +226,9 @@ function TShownByCode.ChangesLines(const pPath, pName: string): Boolean;
 begin
   Result:= False;
   var Source:= FIndex.TextOf(pPath);
+  var Change:= TRegEx.Create('^\w+\s*\.\s*(Lines|Text|Clear|SetTextBuf|Perform|Handle|SelText|PasteFromClipboard|ScrollBars|ReadOnly)\b', [roIgnoreCase]);
   for var Place in Source.Places(pName) do
-    Result:= Result or not Place.InText and
-      TRegEx.IsMatch(Source.CodeOf(Place.Line, Place.Line + 1).Substring(Place.Col - 1), '^\w+\s*\.\s*(Lines|Text|Clear|SetTextBuf|Perform|Handle|SelText|PasteFromClipboard|ScrollBars|ReadOnly)\b', [roIgnoreCase]);
+    Result:= Result or not Place.InText and Change.IsMatch(Source.CodeOf(Place.Line, Place.Line + 1).Substring(Place.Col - 1));
 end;
 
 { The statement behind `do`; '' = its end was not found. }
@@ -332,7 +342,7 @@ begin
     Exit(True);
   end;
   var Digits: Integer;
-  Result:= SameText(Name, 'FloatToStrF') and (Length(Arguments) > 3) and MatchText(Arguments[1], ['ffFixed', 'ffNumber', 'TFloatFormat.ffFixed']) and TryStrToInt(Arguments[3], Digits);
+  Result:= SameText(Name, 'FloatToStrF') and (Length(Arguments) = FLOAT_ARGUMENTS) and MatchText(Arguments[1], ['ffFixed', 'ffNumber', 'TFloatFormat.ffFixed']) and TryStrToInt(Arguments[3], Digits);
   if Result then
     AddText(pText, NumberWith(Digits, False), NumberWith(Digits, True));
 end;
@@ -407,7 +417,8 @@ function ConditionOf(const pText: string): TCondition;
 begin
   Result:= Default(TCondition);
   var Text:= WithoutBrackets(pText);
-  while TRegEx.IsMatch(Text, '^not\b', [roIgnoreCase]) and (Length(SplitAt(Text, 'or')) = 1) do
+  var StartsWithNot:= TRegEx.Create('^not\b', [roIgnoreCase]);
+  while StartsWithNot.IsMatch(Text) and (Length(SplitAt(Text, 'or')) = 1) do
   begin
     Result.IsNot:= not Result.IsNot;
     Text:= WithoutBrackets(Text.Substring('not'.Length));
@@ -460,8 +471,18 @@ begin
   if pA.Text = pB.Text then
     Exit(pA.IsNot <> pB.IsNot);
   { Kind = kdOne, Kind = kdTwo: two names of variables could be equal, two numbers or two constants with one prefix are not }
-  Result:= not pA.IsNot and not pB.IsNot and (pA.Left <> '') and (pA.Left = pB.Left) and IsFixedValue(pA.Right) and IsFixedValue(pB.Right) and
-    ((TRegEx.IsMatch(pA.Right, '^-?\d+$') and TRegEx.IsMatch(pB.Right, '^-?\d+$')) or (pA.Right.StartsWith('''') and pB.Right.StartsWith('''')));
+  if pA.IsNot or pB.IsNot or (pA.Left = '') or (pA.Left <> pB.Left) then
+    Exit(False);
+  var IsNumber:= TRegEx.Create('^-?\d+$');
+  var AreNumbers: Boolean:= IsNumber.IsMatch(pA.Right) and IsNumber.IsMatch(pB.Right);
+  var AreTexts: Boolean:= pA.Right.StartsWith('''') and pB.Right.StartsWith('''');
+  Result:= (AreNumbers or AreTexts) and IsFixedValue(pA.Right) and IsFixedValue(pB.Right);
+end;
+
+{ Is the one condition of pOf the whole of pText, turned round? }
+function IsReverse(const pOf: TArray<TCondition>; const pText: string): Boolean;
+begin
+  Result:= (Length(pOf) = 1) and pOf[0].IsNot and (ConditionOf('(' + pText + ')').Text = pOf[0].Text);
 end;
 
 function CompareConditions(const pA, pB: string): TSeenTogether;
@@ -475,7 +496,7 @@ begin
   { the whole of a longer condition turned round: X = (A and B), Y = not (A and B) }
   if TRegEx.Replace(LowerCase(WithoutBrackets(pA)), '\s+', '') = TRegEx.Replace(LowerCase(WithoutBrackets(pB)), '\s+', '') then
     Exit(stTogether);
-  if (Length(A) = 1) and A[0].IsNot and (ConditionOf('(' + pB + ')').Text = A[0].Text) or (Length(B) = 1) and B[0].IsNot and (ConditionOf('(' + pA + ')').Text = B[0].Text) then
+  if IsReverse(A, pB) or IsReverse(B, pA) then
     Exit(stNever);
   Result:= stNotKnown;
 end;
@@ -498,6 +519,8 @@ function TShownByCode.Compare(const pA, pB: string; const pWritesA, pWritesB: TA
 
   function Read(const pName: string; const pWrite: TShownWrite; out pValue: string): Boolean;
   begin
+    if pWrite.IsUncertain then
+      Exit(False);
     if pWrite.Name <> 'visible' then
     begin
       pValue:= if pWrite.Name = 'show' then IS_TRUE else IS_FALSE;
@@ -523,6 +546,7 @@ begin
     Exit(stNotKnown);
   end;
   Result:= stNotKnown;
+  var BlockEdge:= TRegEx.Create('\b(begin|end|else|then|exit|case|try)\b', [roIgnoreCase]);
   var AllApart:= True;
   for var Write in pWritesA do
   begin
@@ -539,7 +563,7 @@ begin
       if not Read(pA, OfA[I], ValueA) or not Read(pB, OfB[I], ValueB) then
         Exit(stNotKnown);
       var Between:= FIndex.TextOf(Write.FilePath).CodeOf(Min(OfA[I].Line, OfB[I].Line), Max(OfA[I].Line, OfB[I].Line));
-      var InOneBlock: Boolean:= not TRegEx.IsMatch(Between, '\b(begin|end|else|then|exit|case|try)\b', [roIgnoreCase]);
+      var InOneBlock: Boolean:= not BlockEdge.IsMatch(Between);
       if (IsConstant(ValueA) or IsConstant(ValueB)) and not InOneBlock then
       begin
         AllApart:= False;

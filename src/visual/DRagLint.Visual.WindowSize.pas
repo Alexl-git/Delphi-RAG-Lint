@@ -54,7 +54,7 @@ type
     /// <param name="pParent">A control with children, or the form.</param>
     /// <param name="pSide">The side.</param>
     /// <returns>0 when it keeps its size, and for a form that stores its inner size.</returns>
-    function CanLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
+    function RoomToLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
   end;
 
 /// <summary>The room inside a form that every Windows leaves: what a repair may fill.</summary>
@@ -254,7 +254,7 @@ begin
   Result:= Then_ >= 0;
 end;
 
-function TWindowSize.CanLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
+function TWindowSize.RoomToLose(const pParent: TVisualObject; pSide: TWindowSide): Integer;
 begin
   Result:= 0;
   if not Known then

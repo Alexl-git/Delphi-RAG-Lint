@@ -91,7 +91,7 @@ const
     '  Font.Style = []' + EOL + '  PixelsPerInch = 96' + EOL + '  TextHeight = 13' + EOL;
   SOURCE = 'unit uOld;' + EOL + 'interface' + EOL + 'uses Controls, Forms, StdCtrls;' + EOL + 'type' + EOL + '  TOldForm = class(TForm)' + EOL + '    TextByCode, TextFits, WideByCode, SizeByCode, Handed: TLabel;' + EOL +
     '    Filled, Hidden: TEdit;' + EOL + '    procedure Arrange;' + EOL + '  end;' + EOL + 'implementation' + EOL + 'procedure TOldForm.Arrange;' + EOL + 'begin' + EOL + '  TextByCode.Caption:= ''Betrag'';' + EOL +
-    '  TextFits.Caption:= ''Betrag'';' + EOL + '  WideByCode.Caption:= ''x'';' + EOL + '  SizeByCode.Height:= 20;' + EOL + '  Translate(Handed);' + EOL + '  Filled.Text:= '''';' + EOL + '  Hidden.Visible:= False;' + EOL +
+    '  TextFits.Caption:= ''Betrag'';' + EOL + '  WideByCode.Caption:= ''x'';' + EOL + '  SizeByCode.Height:= 20;' + EOL + '  (FindComponent(Name) as TLabel).Caption:= Name;' + EOL + '  Translate(Handed);' + EOL + '  Filled.Text:= '''';' + EOL + '  Hidden.Visible:= False;' + EOL +
     'end;' + EOL + 'end.' + EOL;
 begin
   FWork:= TDLWorkDir.New(AREA);

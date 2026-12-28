@@ -19,8 +19,9 @@ component libraries tells what a control is; without it the check says less.
 * A control outside its parent, or outside the form, is cut in the picture as on the screen; its frame is drawn whole.
 * When you check one form, its picture and all its pages are shown, even without a finding.
 
-The picture is drawn from the numbers in the form file: position, size, caption and font. Edit fields, grids and other controls are plain boxes, and colours, images and data are
-missing. A text whose font or place is not known is left out. A finding whose control has no known place stands in the list with the reason.
+The picture is drawn from the numbers in the form file: position, size, caption and font. Edit fields, grids and other controls are plain boxes, and colours, large images and data are
+missing. Since 2.12 buttons and tabs show their picture, from `Glyph` or from an image list (`TImageList`) of the same form; an empty frame stands for a picture that is not in the file.
+A text whose font or place is not known is left out. A finding whose control has no known place stands in the list with the reason.
 
 Text and binary `.dfm` files give the same picture. Inherited forms and frames are shown with everything their ancestors give them.
 
@@ -99,7 +100,8 @@ Form Check: 3 finding(s) in 2 form(s), 60 rule(s); 5 possible place(s) to look a
 
 The usual reasons:
 
-* code shows or hides the control, sets its size or its text, or hands it to a routine;
+* code shows or hides the control, sets its size or its text, or hands it to a routine. Since 2.12 the text and the condition are read where that is possible, and the place becomes
+  a finding or goes away;
 * the caption is a place holder that the program replaces;
 * the font is not installed on this computer, so another one was measured;
 * the control beside it has an unknown class, or draws without a window of its own, so it is not known what shows through.

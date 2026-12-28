@@ -82,7 +82,7 @@ const
   COLUMN = 'Columns = <;  item;    FieldName = ''NAME'';    Title.Caption = ''Alle Angaben des Kunden'';    Width = 30;    Visible = True;  end>';
   SOURCE = 'unit uOld;' + EOL + 'interface' + EOL + 'uses Controls, Forms, StdCtrls, DBGrids;' + EOL + 'type' + EOL + '  TOldForm = class(TForm)' + EOL + '    WideByCode, LowByCode, FitsByCode: TLabel;' + EOL +
     '    Hidden: TEdit;' + EOL + '    Press: TButton;' + EOL + '    Grid: TDBGrid;' + EOL + '    procedure Arrange;' + EOL + '  end;' + EOL + 'implementation' + EOL + 'procedure TOldForm.Arrange;' + EOL + 'begin' + EOL +
-    '  WideByCode.Caption:= ''x'';' + EOL + '  FitsByCode.Caption:= ''x'';' + EOL + '  LowByCode.Height:= 20;' + EOL + '  Press.Width:= 200;' + EOL + '  Grid.Width:= 200;' + EOL + '  Hidden.Visible:= False;' + EOL +
+    '  WideByCode.Caption:= ''x'';' + EOL + '  FitsByCode.Caption:= ''x'';' + EOL + '  LowByCode.Height:= 20;' + EOL + '  (FindComponent(Name) as TLabel).Caption:= Name;' + EOL + '  Press.Width:= 200;' + EOL + '  Grid.Width:= 200;' + EOL + '  Hidden.Visible:= False;' + EOL +
     'end;' + EOL + 'end.' + EOL;
 begin
   FWork:= TDLWorkDir.New(AREA);

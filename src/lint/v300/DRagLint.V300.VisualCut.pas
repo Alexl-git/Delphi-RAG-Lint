@@ -538,7 +538,7 @@ begin
     pNotJudged:= if MatchText(pObj.ClsName, PICTURE_BUTTONS) and SameText(Otherwise, 'Glyph.Data') or MatchText(Otherwise, ['Images', 'ImageIndex']) and (ListPicture(pForm, pObj) <> '') then '' else Format('how %s draws its text with %s was not measured', [pObj.ClsName, Otherwise]);
     Exit;
   end;
-  if not pGiven and not IsFixedText(pObj.Text('Caption')) then
+  if not pGiven and not pObj.CaptionStays and not IsFixedText(pObj.Text('Caption')) then
     pNotJudged:= RUN_TIME_TEXT;
   pPlace:= pRun.PlaceOf(pForm, pObj);
   if not pPlace.Known then
@@ -658,6 +658,9 @@ begin
     CheckInherited(pForm, pObj, pLook);
     Exit;
   end;
+  { nobody sees the text: dfm-controls-same-place names the control }
+  if FRun.IsCovered(pForm, pObj) then
+    Exit;
   if CheckUnknownText(pForm, pObj, pLook) or CheckTextsInCode(pForm, pObj, pLook) then
     Exit;
   var Place: TVisualTextPlace;

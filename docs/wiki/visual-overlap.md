@@ -38,6 +38,8 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 * Of a check box or radio button that lies below, only the box and its text count.
 * A strip of 2 pixels is not reported: there only the borders meet. The option `smallest_overlap` changes that; 1 reports every strip, 5 only the wider ones:
   `"params": {"dfm-control-overlap": {"smallest_overlap": 5}}` in the configuration.
+* Since 2.12 the conditions in the code are compared: two controls that are shown in turn (`A.Visible:= X; B.Visible:= not X`) are no finding, two that are shown together are one.
+  A text that code gives a label is measured as in [dfm-text-cut](visual-cut).
 * A control that also has a deep overlap is left out of `dfm-control-overlap`: two controls on one place are often shown in turn. [Form Check](form-check) names it under
   "not judged".
 * Each control has its own finding. When it covers several others, the finding names the first one and says how many more.
@@ -46,7 +48,7 @@ NameLabel (TLabel, AutoSize): 53 x 9 px of the text 'Name of the customer' lie u
 
 ## When the rules are silent
 
-* code moves, shows, hides or resizes one of the two controls, or names it in a `with` statement; for a label or check box also when code sets its text or font, or hands it to a
+* code moves or resizes one of the two controls, shows or hides one of them in a way that cannot be compared, or names it in a `with` statement; for a label or check box also when code sets its text or font, or hands it to a
   routine. Text that code writes into an edit changes nothing (before 2.11 every write kept the rule silent);
 * one of them is hidden, or they are on different pages;
 * both have an `Align`: the parent places them, or lays them over each other to show them in turn;
