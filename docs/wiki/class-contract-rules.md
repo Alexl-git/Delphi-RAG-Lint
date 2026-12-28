@@ -108,8 +108,13 @@ one library count once.
 | `assign-misses-property` | 55 | 45 | 45 | 43 | ON |
 | `property-replaces-owned-object` | 889 | 466 | 40, drawn at random | 40 describe the code correctly; nobody assigns a foreign object | OFF |
 | `arguments-in-swapped-order` | 15 | 15 | 15 | 1 | OFF |
-@SELF@
+| `self-assignment`, a property and its field | 325 | 23, and one generated family | 23, and 8 of the family | all | ON |
 | `dataset-field-unknown` | 6 | 3 | 3 | 3, all in one program | OFF |
+
+Of the 325 findings of `self-assignment`, 290 come from classes that one code generator wrote: there `Assign` and `AssignTo` copy nothing at all. The other
+23 places are in component libraries and tools, among them a constructor that loses its parameter and a "read from the server" branch that reads nothing.
+We also looked for an `Assign` that never reads its source in any other way and found 8. All 8 hand the source to the inherited method or are otherwise
+correct, so there is no rule for that.
 
 Twelve of the 20 events come from one of the code bases. The conditions of `assign-misses-property` were chosen after we had read these findings, so expect
 a little less in other code. The two wrong ones: a class that says in a comment that a dialog sets the options, and a number that is valid only inside the

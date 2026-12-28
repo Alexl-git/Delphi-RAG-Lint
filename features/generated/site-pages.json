@@ -1960,7 +1960,7 @@
     "version": "2.9.0"
   },
   "features/v311-class-contract-rules.md": {
-    "hash": "fc66cab2223c7feb4fc6cee332dbecd337154f54cc09db891bda86af21dffaaa",
+    "hash": "f3cc69507b76d8265017f71cac6584a21ae2074e6f6027671877a75be9116ae3",
     "version": "2.10.0"
   },
   "features/verify-before-write.md": {

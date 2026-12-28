@@ -35,6 +35,7 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.Math
+  , System.Character
   , System.RegularExpressions
   , System.Generics.Collections
   , TreeSitter
@@ -44,15 +45,19 @@ uses
   ;
 
 const
-  PAIR = '([A-Za-z_][\w.]*)\s*:=\s*([A-Za-z_][\w.]*)';
-  GETTER = '^begin result\s*:=\s*(\w+)\s*;? ?end$';
+  BECOMES = ':=';
+  { the whole getter, heading to end: no locals, no comment, one statement }
+  GETTER = '^function\s[^;]*;\s*begin\s+result\s*:=\s*(\w+)\s*;?\s*end;$';
+  GETTER_LINES = 8;
+  END_OF_ROUTINE = 'end;';
   WORD_SELF = 'self';
   WORD_RESULT = 'result';
-  ANY_FIELD = '*';
+  WORD_WITH = 'with';
   KIND_FIELD = 'field';
   { a method can be nested; the routine that holds the line starts at most so many routines before it }
   LOOK_BACK = 25;
   SQL_OPEN = 'SELECT id FROM symbols WHERE is_virtual = 1 OR directives LIKE ''%virtual%'' OR directives LIKE ''%dynamic%'' OR directives LIKE ''%override%''';
+  SQL_FIELDS = 'SELECT DISTINCT name FROM symbols WHERE kind = ''field''';
   SQL_HIDDEN = 'SELECT s.id, s.modifiers, f.path FROM symbols s JOIN files f ON f.id = s.file_id ' +
     'WHERE s.kind IN (''field'', ''property'') AND s.modifiers IN (''private'', ''strict private'', ''protected'', ''strict protected'')';
   { classes without a member that somebody would copy }
@@ -94,19 +99,28 @@ type
     FMembers: TClassMembers;
     FScope: TFlowScope;
     FProperties: TDictionary<Int64, TClassProperty>;
-    FNames: TDictionary<string, string>;  { property -> ;the fields it reads; or with ANY_FIELD: a getter }
+    FNames: TDictionary<string, string>;  { property -> ;the fields that properties of this name stand on; }
+    FGetters: TDictionary<string, TArray<TClassProperty>>;  { those of this name whose getter nobody has read yet }
+    FFields: TDictionary<string, Boolean>;  { the name of every field }
+    FBehind: TDictionary<Int64, TFlowMember>;  { property -> what its getter returns }
     FHidden: TDictionary<Int64, THidden>;
     FOpen: TDictionary<Int64, Boolean>;  { a descendant can replace it }
+    FPlain: TDictionary<string, Boolean>;  { a property of this name writes its field without a setter }
+    FFile: TArray<TPathRoutine>;  { of the file ScanFile reads }
+    FLines: TArray<string>;
     FFound: TList<TSelfCopy>;
     FIndexOf: TDictionary<string, Integer>;  { with statement -> its row in FFound }
     procedure LoadAccess;
     function IsVisible(ARoutine: TPathRoutine; const AMember: TFlowMember): Boolean;
+    procedure AddPair(const AProperty, AField: string);
     function MayPair(const AProperty, AField: string): Boolean;
     function BehindGetter(const AProperty: TClassProperty): TFlowMember;
     function PlaceOf(ARoutine: TPathRoutine; const ANode: TTSNode): TPlace;
     procedure SetField(const AMember: TFlowMember; var APlace: TPlace);
     function HolderOf(ARoutine: TPathRoutine; const ANode: TTSNode; const AName: string; out AMember: TFlowMember): TPlace;
     procedure Look(ARoutine: TPathRoutine; const ANode: TTSNode; ALine, ACol: Integer);
+    function IsHopeless(ANext, ALine: Integer; const ALeft, ARight: string; AIsBare: Boolean): Boolean;
+    procedure ScanPair(ANext, ALine: Integer; const AText: string; ABecomes: Integer);
     procedure ScanFile(const APath: string; const ARoutines: TArray<TPathRoutine>);
   public
     constructor Create(AMembers: TClassMembers);
@@ -121,18 +135,27 @@ begin
   FScope:= AMembers.Scope;
   FProperties:= TDictionary<Int64, TClassProperty>.Create;
   FNames:= TDictionary<string, string>.Create;
+  FGetters:= TDictionary<string, TArray<TClassProperty>>.Create;
+  FFields:= TDictionary<string, Boolean>.Create;
+  FBehind:= TDictionary<Int64, TFlowMember>.Create;
   FHidden:= TDictionary<Int64, THidden>.Create;
   FOpen:= TDictionary<Int64, Boolean>.Create;
+  FPlain:= TDictionary<string, Boolean>.Create;
   FFound:= TList<TSelfCopy>.Create;
   FIndexOf:= TDictionary<string, Integer>.Create;
   for var LProperty: TClassProperty in AMembers.Properties do
   begin
     if LProperty.ReadId = 0 then Continue;
     FProperties.AddOrSetValue(LProperty.Id, LProperty);
-    var LFields: string;
-    if not FNames.TryGetValue(LowerCase(LProperty.Name), LFields) then LFields:= ';';
-    var LField: string:= (if LProperty.ReadsField then LowerCase(LProperty.ReadName) else ANY_FIELD) + ';';
-    if not LFields.Contains(';' + LField) then FNames.AddOrSetValue(LowerCase(LProperty.Name), LFields + LField);
+    var LName: string:= LowerCase(LProperty.Name);
+    var LSame: TArray<TClassProperty>;
+    if LProperty.WritesField then FPlain.AddOrSetValue(LName, True);
+    if LProperty.ReadsField then AddPair(LName, LProperty.ReadName)
+    else
+    begin
+      if not FGetters.TryGetValue(LName, LSame) then LSame:= nil;
+      FGetters.AddOrSetValue(LName, LSame + [LProperty]);
+    end;
   end;
   LoadAccess;
 end;
@@ -141,8 +164,12 @@ destructor TSelfRun.Destroy;
 begin
   FIndexOf.Free;
   FFound.Free;
+  FPlain.Free;
   FOpen.Free;
   FHidden.Free;
+  FBehind.Free;
+  FFields.Free;
+  FGetters.Free;
   FNames.Free;
   FProperties.Free;
   inherited;
@@ -154,6 +181,11 @@ begin
     procedure(ARow: TArray<string>)
     begin
       FOpen.AddOrSetValue(StrToInt64(ARow[0]), True);
+    end);
+  PathQuery(FScope.Paths.Ctx, SQL_FIELDS,
+    procedure(ARow: TArray<string>)
+    begin
+      FFields.AddOrSetValue(LowerCase(ARow[0]), True);
     end);
   PathQuery(FScope.Paths.Ctx, SQL_HIDDEN,
     procedure(ARow: TArray<string>)
@@ -178,26 +210,46 @@ begin
   Result:= LHidden.IsProtected and (LOwn <> 0) and FScope.DescendsFrom(LOwn, AMember.ClassId);
 end;
 
-{ By the names alone: can AProperty stand on AField? }
-function TSelfRun.MayPair(const AProperty, AField: string): Boolean;
+procedure TSelfRun.AddPair(const AProperty, AField: string);
 var
   LFields: string;
 begin
-  Result:= FNames.TryGetValue(AProperty, LFields) and (LFields.Contains(';' + AField + ';') or LFields.Contains(ANY_FIELD));
+  if not FNames.TryGetValue(AProperty, LFields) then LFields:= ';';
+  FNames.AddOrSetValue(AProperty, LFields + LowerCase(AField) + ';');
 end;
 
-{ The field a getter returns when it does nothing else. }
+{ By the names alone: can AProperty stand on AField? A getter is read the first time somebody asks. }
+function TSelfRun.MayPair(const AProperty, AField: string): Boolean;
+var
+  LFields: string;
+  LSame: TArray<TClassProperty>;
+begin
+  if not FFields.ContainsKey(AField) then Exit(False);
+  if FGetters.TryGetValue(AProperty, LSame) then
+  begin
+    FGetters.Remove(AProperty);
+    for var LProperty: TClassProperty in LSame do AddPair(AProperty, BehindGetter(LProperty).Name);
+  end;
+  Result:= FNames.TryGetValue(AProperty, LFields) and LFields.Contains(';' + AField + ';');
+end;
+
+{ The field a getter returns when it does nothing else. Read as text: parsing the file of every getter took two thirds of the time of the check. }
 function TSelfRun.BehindGetter(const AProperty: TClassProperty): TFlowMember;
 var
   LRoutine: TPathRoutine;
 begin
+  if FBehind.TryGetValue(AProperty.Id, Result) then Exit;
   Result:= Default(TFlowMember);
+  FBehind.Add(AProperty.Id, Result);
   if FOpen.ContainsKey(AProperty.ReadId) or not FScope.Paths.Find(AProperty.ReadId, LRoutine) then Exit;
-  var LBody: TTSNode:= FScope.Paths.Body(LRoutine);
-  if LBody.IsNull then Exit;
-  var LMatch: TMatch:= TRegEx.Match(FScope.Text(LRoutine, LBody), GETTER, [roIgnoreCase]);
+  var LLines: TArray<string>:= FMembers.Lines(LRoutine.Path);
+  var LCount: Integer:= 1;
+  while (LCount < GETTER_LINES) and (LRoutine.Line + LCount <= Length(LLines)) and
+    not EndsText(END_OF_ROUTINE, LLines[LRoutine.Line + LCount - 2].TrimRight) do Inc(LCount);
+  var LMatch: TMatch:= TRegEx.Match(string.Join(' ', Copy(LLines, LRoutine.Line - 1, LCount)).Trim, GETTER, [roIgnoreCase]);
   if not LMatch.Success or not FScope.FindMember(AProperty.ClassId, LMatch.Groups[1].Value, Result) or (Result.Kind <> KIND_FIELD) then
     Result:= Default(TFlowMember);
+  FBehind.AddOrSetValue(AProperty.Id, Result);
 end;
 
 { The object a bare name belongs to. }
@@ -302,30 +354,76 @@ begin
   FIndexOf.AddOrSetValue(LKey, FFound.Add(LRow));
 end;
 
-{ Only the lines with a property name on one side are parsed. ARoutines: those of the file, in the order of their lines. }
+{ Without a with statement before the line the index alone rules out most places, and nobody has to parse the file. }
+function TSelfRun.IsHopeless(ANext, ALine: Integer; const ALeft, ARight: string; AIsBare: Boolean): Boolean;
+var
+  LOuter: TPathRoutine;
+  LLocal: TFlowLocal;
+begin
+  var LTop: Integer:= ANext - 1;
+  while (LTop > 0) and FScope.Paths.Find(FFile[LTop].OwnerId, LOuter) do Dec(LTop);
+  for var I: Integer:= FFile[LTop].Line - 1 to ALine - 1 do
+    if ContainsText(FLines[I], WORD_WITH) then Exit(False);
+  { the property has a setter }
+  if not MayPair(ARight, ALeft) and not FPlain.ContainsKey(ALeft) then Exit(True);
+  { a nested routine that ended above has other names }
+  Result:= AIsBare and (LTop = ANext - 1) and
+    (FScope.FindLocal(FFile[LTop], ALeft, LLocal) or FScope.FindLocal(FFile[LTop], ARight, LLocal));
+end;
+
+{ AText holds a `:=` at ABecomes. Only when a property and its field stand on both sides, the routine is parsed. FFile[ANext - 1] is the last
+  routine that starts before ALine. }
+procedure TSelfRun.ScanPair(ANext, ALine: Integer; const AText: string; ABecomes: Integer);
+
+  function IsPart(AIndex: Integer): Boolean;
+  begin
+    Result:= InRange(AIndex, 1, Length(AText)) and (AText[AIndex].IsLetterOrDigit or (AText[AIndex] = '_') or (AText[AIndex] = '.'));
+  end;
+
+  { the last name of A.B.C }
+  function LastName(AFrom, ATo: Integer): string;
+  begin
+    Result:= LowerCase(Copy(AText, AFrom, ATo - AFrom + 1));
+    Result:= Result.Substring(Result.LastIndexOf('.') + 1);
+  end;
+
+begin
+  var LEnd: Integer:= ABecomes - 1;
+  while (LEnd >= 1) and (AText[LEnd] <= ' ') do Dec(LEnd);
+  var LStart: Integer:= LEnd + 1;
+  while IsPart(LStart - 1) do Dec(LStart);
+  var LFrom: Integer:= ABecomes + Length(BECOMES);
+  while (LFrom <= Length(AText)) and (AText[LFrom] <= ' ') do Inc(LFrom);
+  var LTo: Integer:= LFrom - 1;
+  while IsPart(LTo + 1) do Inc(LTo);
+  var LLeft: string:= LastName(LStart, LEnd);
+  var LRight: string:= LastName(LFrom, LTo);
+  if (LLeft = '') or (LRight = '') or (LLeft = LRight) or not (MayPair(LLeft, LRight) or MayPair(LRight, LLeft)) then Exit;
+  if IsHopeless(ANext, ALine, LLeft, LRight, not Copy(AText, LStart, LTo - LStart + 1).Contains('.')) then Exit;
+  for var K: Integer:= ANext - 1 downto Max(0, ANext - LOOK_BACK) do
+  begin
+    var LNode: TTSNode:= FScope.Paths.NodeAt(FFile[K], ALine, LStart);
+    if LNode.IsNull then Continue;
+    Look(FFile[K], LNode, ALine, LStart);
+    Break;
+  end;
+end;
+
+{ ARoutines: those of the file, in the order of their lines. }
 procedure TSelfRun.ScanFile(const APath: string; const ARoutines: TArray<TPathRoutine>);
 begin
-  var LPair: TRegEx:= TRegEx.Create(PAIR, [roCompiled]);
-  var LLines: TArray<string>:= FMembers.Lines(APath);
+  FFile:= ARoutines;
+  FLines:= FMembers.Lines(APath);
   var LNext: Integer:= 0;
-  for var I: Integer:= 0 to High(LLines) do
+  for var I: Integer:= 0 to High(FLines) do
   begin
     while (LNext <= High(ARoutines)) and (ARoutines[LNext].Line <= I + 1) do Inc(LNext);
-    if (LNext = 0) or not LLines[I].Contains(':=') then Continue;
-    for var LMatch: TMatch in LPair.Matches(LLines[I]) do
+    if LNext = 0 then Continue;
+    var LAt: Integer:= Pos(BECOMES, FLines[I]);
+    while LAt > 0 do
     begin
-      var LLeft: string:= LowerCase(LMatch.Groups[1].Value);
-      var LRight: string:= LowerCase(LMatch.Groups[2].Value);
-      LLeft:= LLeft.Substring(LLeft.LastIndexOf('.') + 1);
-      LRight:= LRight.Substring(LRight.LastIndexOf('.') + 1);
-      if (LLeft = LRight) or not (MayPair(LLeft, LRight) or MayPair(LRight, LLeft)) then Continue;
-      for var K: Integer:= LNext - 1 downto Max(0, LNext - LOOK_BACK) do
-      begin
-        var LNode: TTSNode:= FScope.Paths.NodeAt(ARoutines[K], I + 1, LMatch.Index);
-        if LNode.IsNull then Continue;
-        Look(ARoutines[K], LNode, I + 1, LMatch.Index);
-        Break;
-      end;
+      ScanPair(LNext, I + 1, FLines[I], LAt);
+      LAt:= Pos(BECOMES, FLines[I], LAt + Length(BECOMES));
     end;
   end;
 end;
