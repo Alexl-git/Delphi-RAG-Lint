@@ -10,8 +10,10 @@ implementation
 uses
   DLT.V311chart.Branches,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V311chart.Callers,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
+  DLT.V311chart.ClosedPipe,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V311chart.Folded,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V311chart.OneIndex,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
+  DLT.V311chart.Servers,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V311chart.OneProgram,  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
   DLT.V311chart.Messages;  // dl:ok unused-unit-in-uses -- area manifest: linked for the unit's initialization
 

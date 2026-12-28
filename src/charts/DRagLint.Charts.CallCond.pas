@@ -24,6 +24,10 @@ function ChainWithin(const pInner, pOuter: TArray<TShimResult>): Boolean;
 /// <param name="pE">A branch around the step, or an early Exit before it.</param>
 /// <returns>The condition, negated where the step runs without it; '' for a loop and for `nothing was raised`.</returns>
 function StepCondText(const pE: TShimResult): string;
+/// <summary>The places of further conditions, for the end of a sentence.</summary>
+/// <param name="pPlaces">Unit.pas:12, one per condition.</param>
+/// <returns>`and 2 more, at A.pas:12, A.pas:9`; after three places `...`. The number is that of all.</returns>
+function MorePlaces(const pPlaces: TArray<string>): string;
 
 type
   /// <summary>Reads the conditions of calls from the sources of one index.</summary>
@@ -236,6 +240,15 @@ begin
   ReadExits(Result);
 end;
 
+function MorePlaces(const pPlaces: TArray<string>): string;
+const
+  PLACES_MAX = 3;
+begin
+  Result:= Format('and %d more, at %s', [Length(pPlaces), string.Join(', ', Copy(pPlaces, 0, PLACES_MAX))]);
+  if Length(pPlaces) > PLACES_MAX then
+    Result:= Result + ', ...';
+end;
+
 function TCallConditions.OnlyWhen(const pPath: string; pLine: Integer; const pName: string): string;
 begin
   Result:= '';
@@ -262,7 +275,7 @@ begin
     Exit;
   Result:= 'only when ' + TraceWord(Texts[0], WORDS_MAX);
   if Length(Texts) > 1 then
-    Result:= Format('%s, and %d more, at %s', [Result, Length(Texts) - 1, string.Join(', ', Copy(Places, 1, Length(Places) - 1))]);
+    Result:= Result + ', ' + MorePlaces(Copy(Places, 1, Length(Places) - 1));
 end;
 
 function TCallConditions.OnlyOfCalls(const pRefs: TArray<Int64>; const pName: string; out pAt: string): string;

@@ -308,6 +308,41 @@ begin
   end;
 end;
 
+/// <summary>Writes the conditions of the calls into a call tree.</summary>
+/// <param name="ADbPath">The index the tree was read from.</param>
+/// <param name="ATree">The tree.</param>
+/// <param name="ACallees">True for a tree of callees.</param>
+procedure MarkConditions(const ADbPath: string; var ATree: TRCallTree; ACallees: Boolean);
+begin
+  var Index: TChartsIndex:= TChartsIndex.Create(ADbPath);
+  var Conditions: TCallConditions:= TCallConditions.Create(Index);
+  try
+    ReadTreeConditions(Conditions, ATree.Root, ACallees);
+  finally
+    Conditions.Free;
+    Index.Free;
+  end;
+end;
+
+/// <summary>One call-tree node as text, its children indented below it.</summary>
+/// <param name="ANode">The node.</param>
+/// <param name="AIndent">The indent of its line.</param>
+/// <param name="ALines">Receives the lines.</param>
+procedure RenderNodeText(const ANode: TRCallNode; const AIndent: string; ALines: TStrings);
+var
+  Line : string;
+  Kid  : TRCallNode;
+begin
+  Line:= AIndent + ANode.QName;
+  if ANode.Site <> '' then Line:= Line + Format(' [%s]', [ANode.Site]);
+  if ANode.Cycle then Line:= Line + ' (cycle)';
+  if ANode.Only <> '' then Line:= Line + ' CONDITIONAL ' + ANode.Only;
+  ALines.Add(Line);
+  if ANode.Cycle then Exit; // already expanded elsewhere -- marker only, no recursion
+  for Kid in ANode.Callers do
+    RenderNodeText(Kid, AIndent + '  ', ALines);
+end;
+
 /// <summary>One call-tree node as JSON (reverse-calltree/1 and both butterfly wings), recursing into its
 /// children. 1.69 CHART-CONF (GDK-3): every non-root node carries the provenance of the edge into it --
 /// "provenance" EXTRACTED (a resolved fact) or INFERRED (name-only / heuristic), "confidence" (the
@@ -848,135 +883,141 @@ begin
     end;
   end;
 end; // function
-/// <summary>v14 (D5 T11): renders one node of the callgraph text tree (indented
-/// 2 spaces per level) and recurses to --depth in the chosen direction. Cycle
-/// policy is GLOBAL-VISITED: a symbol is expanded at most once across the whole
-/// traversal; a second encounter prints "&lt;qname&gt; (cycle)" and does NOT
-/// recurse, so the walk provably terminates (every recursion either hits the
-/// depth cap or a node not yet in the visited set, and the id space is finite).
-/// callees follows GetCallEdgesFromSymbol.TargetSymbolId; callers follows
-/// FindResolvedCallers.EnclosingSymbolId.</summary>
-/// <param name="AStore">Open store.</param>
-/// <param name="AId">Symbol id of this node.</param>
-/// <param name="ADepth">Remaining depth (0 = do not expand children).</param>
-/// <param name="ACallees">True = callees direction, False = callers.</param>
-/// <param name="AIndent">Current indent prefix.</param>
-/// <param name="AVisited">Global visited set (shared across the whole tree).</param>
-/// <param name="ACallsOnly">1.68 --calls-only: skip ADDRESS edges (GitHub #24); False walks them.</param>
-procedure RenderCallGraphText(const AStore: ISymbolStore; AId: Int64; ADepth: Integer;
-  ACallees: Boolean; const AIndent: string; AVisited: TDictionary<Int64,Boolean>; ACallsOnly: Boolean);
-var
-  QName    : string             ;
-  Edges    : TArray<TCallEdge>  ;
-  E        : TCallEdge          ;
-  Callers  : TArray<TResolvedCaller>;
-  C        : TResolvedCaller    ;
-  ChildIds : TList<Int64>       ;
-  Cid      : Int64              ;
-begin
-  QName:= AStore.GetSymbolById(AId).QualifiedName;
-  if AVisited.ContainsKey(AId) then
-  begin
-    Writeln(Format('%s%s (cycle)', [AIndent, QName]));
-    Exit; // already expanded elsewhere -- print marker, do not recurse
+
+type
+  /// <summary>What every node of one `callgraph` answer needs.</summary>
+  TCallGraphWalk = record
+    Store: ISymbolStore;
+    Conditions: TCallConditions;
+    /// <summary>The nodes printed so far; one that comes again is marked as a cycle and not expanded.</summary>
+    Visited: TDictionary<Int64, Boolean>;
+    Callees, CallsOnly: Boolean;
   end;
-  AVisited.Add(AId, True);
-  Writeln(Format('%s%s', [AIndent, QName]));
-  if ADepth <= 0 then Exit;
 
-  ChildIds:= TList<Int64>.Create;
-  try
-    if ACallees then
-    begin
-      Edges:= AStore.GetCallEdgesFromSymbol(AId);
-      Edges:= CallEdgesOnly(Edges, ACallsOnly);
-      for E in Edges do
-        if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
-          ChildIds.Add(E.TargetSymbolId);
-    end
-    else
-    begin
-      Callers:= AStore.FindResolvedCallers(AId);
-      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
-      for C in Callers do
-        if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
-          ChildIds.Add(C.EnclosingSymbolId);
-    end;
-    for Cid in ChildIds do
-      RenderCallGraphText(AStore, Cid, ADepth - 1, ACallees, AIndent + '  ', AVisited, ACallsOnly);
-  finally
-    ChildIds.Free;
-  end; // try
-end; // procedure
+  /// <summary>A routine one step away, and the condition it is called under; '' when one of its calls always runs.</summary>
+  TCallGraphStep = record
+    Id: Int64;
+    Only: string;
+  end;
 
-/// <summary>v14 (D5 T11): builds one JSON node {qname, children:[...]} of the
-/// callgraph, recursing to --depth with the SAME global-visited cycle policy as
-/// the text renderer (a re-encountered node emits {qname, cycle:true} with no
-/// children). Caller owns the returned TJSONObject.</summary>
-/// <param name="AStore">Open store.</param>
-/// <param name="AId">Symbol id of this node.</param>
-/// <param name="ADepth">Remaining depth.</param>
-/// <param name="ACallees">True = callees, False = callers.</param>
-/// <param name="AVisited">Global visited set.</param>
-/// <param name="ACallsOnly">1.68 --calls-only: skip ADDRESS edges (GitHub #24); False walks them.</param>
-/// <returns>A newly allocated JSON node the caller must free.</returns>
-function BuildCallGraphJson(const AStore: ISymbolStore; AId: Int64; ADepth: Integer;
-  ACallees: Boolean; AVisited: TDictionary<Int64,Boolean>; ACallsOnly: Boolean): TJSONObject;
-var
-  QName   : string             ;
-  Edges   : TArray<TCallEdge>  ;
-  E       : TCallEdge          ;
-  Callers : TArray<TResolvedCaller>;
-  C       : TResolvedCaller    ;
-  ChildIds: TList<Int64>       ;
-  Cid     : Int64              ;
-  Kids    : TJSONArray         ;
+/// <summary>The routines a routine calls, each once, in the order of their first call.</summary>
+/// <param name="AWalk">The walk.</param>
+/// <param name="AId">The caller.</param>
+/// <returns>The callees that are in the index.</returns>
+function CalleeSteps(const AWalk: TCallGraphWalk; AId: Int64): TArray<TCallGraphStep>;
 begin
-  QName:= AStore.GetSymbolById(AId).QualifiedName;
+  Result:= [];
+  var Refs: TDictionary<Int64, TArray<Int64>>:= TDictionary<Int64, TArray<Int64>>.Create;
+  try
+    for var E: TCallEdge in CallEdgesOnly(AWalk.Store.GetCallEdgesFromSymbol(AId), AWalk.CallsOnly) do
+    begin
+      if E.TargetSymbolId <= 0 then Continue;
+      var Known: TArray<Int64>;
+      if not Refs.TryGetValue(E.TargetSymbolId, Known) then
+      begin
+        var Step: TCallGraphStep:= Default(TCallGraphStep);
+        Step.Id:= E.TargetSymbolId;
+        Result:= Result + [Step];
+      end;
+      Refs.AddOrSetValue(E.TargetSymbolId, Known + [E.RefId]);
+    end;
+    for var K: Integer:= 0 to High(Result) do
+    begin
+      var At: string;
+      Result[K].Only:= AWalk.Conditions.OnlyOfCalls(Refs[Result[K].Id], BareName(AWalk.Store.GetSymbolById(Result[K].Id).QualifiedName), At);
+    end;
+  finally
+    Refs.Free;
+  end;
+end;
+
+/// <summary>The routines that call a routine, each once, in the order of their first call.</summary>
+/// <param name="AWalk">The walk.</param>
+/// <param name="AId">The called routine.</param>
+/// <param name="AName">Its bare name.</param>
+/// <returns>The callers.</returns>
+function CallerSteps(const AWalk: TCallGraphWalk; AId: Int64; const AName: string): TArray<TCallGraphStep>;
+begin
+  Result:= [];
+  var Places: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;
+  try
+    for var C: TResolvedCaller in ResolvedCallsOnly(AWalk.Store.FindResolvedCallers(AId), AWalk.CallsOnly) do
+    begin
+      if C.EnclosingSymbolId <= 0 then Continue;
+      var K: Integer;
+      if not Places.TryGetValue(C.EnclosingSymbolId, K) then
+      begin
+        var Step: TCallGraphStep;
+        Step.Id:= C.EnclosingSymbolId;
+        Step.Only:= AWalk.Conditions.OnlyWhen(C.FullPath, C.CallSiteLine, AName);
+        Places.Add(Step.Id, Length(Result));
+        Result:= Result + [Step];
+      end
+      else if (Result[K].Only <> '') and (AWalk.Conditions.OnlyWhen(C.FullPath, C.CallSiteLine, AName) = '') then
+        Result[K].Only:= '';
+    end;
+  finally
+    Places.Free;
+  end;
+end;
+
+/// <summary>The next nodes of a node of `callgraph`.</summary>
+/// <param name="AWalk">The walk; its direction decides.</param>
+/// <param name="AId">The node.</param>
+/// <param name="AQName">Its qualified name.</param>
+/// <returns>Callees or callers.</returns>
+function NextSteps(const AWalk: TCallGraphWalk; AId: Int64; const AQName: string): TArray<TCallGraphStep>;
+begin
+  Result:= if AWalk.Callees then CalleeSteps(AWalk, AId) else CallerSteps(AWalk, AId, BareName(AQName));
+end;
+
+/// <summary>v14 (D5 T11): prints one node of `callgraph` and, down to ADepth, what follows it. A node that was printed before gets `(cycle)` and is not
+/// expanded, so the walk ends.</summary>
+/// <param name="AWalk">The walk.</param>
+/// <param name="AStep">The node and the condition of the call that leads to it.</param>
+/// <param name="ADepth">Remaining depth; 0 = no children.</param>
+/// <param name="AIndent">The indent of its line.</param>
+procedure RenderCallGraphText(const AWalk: TCallGraphWalk; const AStep: TCallGraphStep; ADepth: Integer; const AIndent: string);
+begin
+  var QName: string:= AWalk.Store.GetSymbolById(AStep.Id).QualifiedName;
+  var Cycle: Boolean:= AWalk.Visited.ContainsKey(AStep.Id);
+  Writeln(AIndent + QName + (if Cycle then ' (cycle)' else '') + (if AStep.Only <> '' then ' CONDITIONAL ' + AStep.Only else ''));
+  if Cycle then Exit;
+  AWalk.Visited.Add(AStep.Id, True);
+  if ADepth <= 0 then Exit;
+  for var Step: TCallGraphStep in NextSteps(AWalk, AStep.Id, QName) do
+    RenderCallGraphText(AWalk, Step, ADepth - 1, AIndent + '  ');
+end;
+
+/// <summary>v14 (D5 T11): one node of `callgraph` as JSON: qname, only_when when its call runs under a condition, children; a node that was given before has
+/// cycle instead of children.</summary>
+/// <param name="AWalk">The walk.</param>
+/// <param name="AStep">The node and the condition of the call that leads to it.</param>
+/// <param name="ADepth">Remaining depth; 0 = no children.</param>
+/// <returns>A new object; the caller owns it.</returns>
+function BuildCallGraphJson(const AWalk: TCallGraphWalk; const AStep: TCallGraphStep; ADepth: Integer): TJSONObject;
+begin
+  var QName: string:= AWalk.Store.GetSymbolById(AStep.Id).QualifiedName;
   Result:= TJSONObject.Create;
   Result.AddPair('qname', QName);
-  if AVisited.ContainsKey(AId) then
+  if AStep.Only <> '' then Result.AddPair('only_when', AStep.Only);
+  if AWalk.Visited.ContainsKey(AStep.Id) then
   begin
     Result.AddPair('cycle', TJSONBool.Create(True));
     Exit;
   end;
-  AVisited.Add(AId, True);
-  Kids:= TJSONArray.Create;
+  AWalk.Visited.Add(AStep.Id, True);
+  var Kids: TJSONArray:= TJSONArray.Create;
   Result.AddPair('children', Kids);
   if ADepth <= 0 then Exit;
-
-  ChildIds:= TList<Int64>.Create;
-  try
-    if ACallees then
-    begin
-      Edges:= AStore.GetCallEdgesFromSymbol(AId);
-      Edges:= CallEdgesOnly(Edges, ACallsOnly);
-      for E in Edges do
-        if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
-          ChildIds.Add(E.TargetSymbolId);
-    end
-    else
-    begin
-      Callers:= AStore.FindResolvedCallers(AId);
-      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
-      for C in Callers do
-        if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
-          ChildIds.Add(C.EnclosingSymbolId);
-    end;
-    for Cid in ChildIds do
-      Kids.AddElement(BuildCallGraphJson(AStore, Cid, ADepth - 1, ACallees, AVisited, ACallsOnly));
-  finally
-    ChildIds.Free;
-  end; // try
-end; // function
-
+  for var Step: TCallGraphStep in NextSteps(AWalk, AStep.Id, QName) do
+    Kids.AddElement(BuildCallGraphJson(AWalk, Step, ADepth - 1));
+end;
 function DoCallGraph(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@311b -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 6 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Store  : ISymbolStore              ;
   RootIds: TArray<Int64>             ;
-  Visited: TDictionary<Int64,Boolean>;
   Dir    : string                    ;
-  Callees: Boolean                   ;
   Depth  : Integer                   ;
   Rid    : Int64                     ;
 begin
@@ -998,8 +1039,6 @@ begin
     Writeln(Format('ERROR: --direction must be callers|callees (got "%s")', [AArgs.Direction]));
     Exit(2);
   end;
-  Callees:= (Dir = 'callees');
-
   Depth:= AArgs.Depth;
   if Depth < 0 then Depth:= 0;
 
@@ -1027,33 +1066,37 @@ begin
     Exit(1);
   end;
 
-  if AArgs.AsJson or (Fmt = 'json') then
-  begin
-    var JRoots:= TJSONArray.Create;
-    try
-      for Rid in RootIds do
-      begin
-        Visited:= TDictionary<Int64,Boolean>.Create;
-        try
-          var JTree: TJSONObject:= BuildCallGraphJson(Store, Rid, Depth, Callees, Visited, AArgs.CallsOnly);
-          AddStalenessPairs(JTree, AArgs.DbPath); { ENG-3 }
-          JRoots.AddElement(JTree);
-        finally Visited.Free; end;
-      end;
-      // A single root prints the bare object; multiple (overloads) print an array.
-      if JRoots.Count = 1 then Writeln(JsonDocText(JRoots[0] as TJSONObject))
-      else Writeln(JsonDocText(JRoots));
-    finally JRoots.Free; end;
-  end
-  else
-  begin
+  var CondIndex: TChartsIndex:= TChartsIndex.Create(AArgs.DbPath);
+  var Walk: TCallGraphWalk;
+  Walk.Store:= Store;
+  Walk.Callees:= Dir = 'callees';
+  Walk.CallsOnly:= AArgs.CallsOnly;
+  Walk.Conditions:= TCallConditions.Create(CondIndex);
+  Walk.Visited:= TDictionary<Int64, Boolean>.Create;
+  var JRoots: TJSONArray:= TJSONArray.Create;
+  try
     for Rid in RootIds do
     begin
-      Visited:= TDictionary<Int64,Boolean>.Create;
-      try
-        RenderCallGraphText(Store, Rid, Depth, Callees, '', Visited, AArgs.CallsOnly);
-      finally Visited.Free; end;
+      Walk.Visited.Clear;
+      var Root: TCallGraphStep:= Default(TCallGraphStep);
+      Root.Id:= Rid;
+      if not (AArgs.AsJson or (Fmt = 'json')) then
+      begin
+        RenderCallGraphText(Walk, Root, Depth, '');
+        Continue;
+      end;
+      var JTree: TJSONObject:= BuildCallGraphJson(Walk, Root, Depth);
+      AddStalenessPairs(JTree, AArgs.DbPath); { ENG-3 }
+      JRoots.AddElement(JTree);
     end;
+    // A single root prints the bare object; multiple (overloads) print an array.
+    if JRoots.Count = 1 then Writeln(JsonDocText(JRoots[0] as TJSONObject))
+    else if JRoots.Count > 1 then Writeln(JsonDocText(JRoots));
+  finally
+    JRoots.Free;
+    Walk.Visited.Free;
+    Walk.Conditions.Free;
+    CondIndex.Free;
   end;
   Result:= 0;
 end; // function
@@ -1084,20 +1127,6 @@ var
     if (Result = '') or CharInSet(Result[1], ['0'..'9']) then Result:= '_' + Result;
   end;
 
-  procedure RenderNodeText(const ANode: TRCallNode; const AIndent: string; ALines: TStrings);
-  var
-    Line : string;
-    Kid  : TRCallNode;
-  begin
-    Line:= AIndent + ANode.QName;
-    if ANode.Site <> '' then Line:= Line + Format(' [%s]', [ANode.Site]);
-    if ANode.Cycle then Line:= Line + ' (cycle)';
-    if ANode.Only <> '' then Line:= Line + ' CONDITIONAL ' + ANode.Only;
-    ALines.Add(Line);
-    if ANode.Cycle then Exit; // already expanded elsewhere -- marker only, no recursion
-    for Kid in ANode.Callers do
-      RenderNodeText(Kid, AIndent + '  ', ALines);
-  end; // procedure
 
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
@@ -1245,18 +1274,11 @@ begin
       else
         Trees.Add(BuildReverseCallTree(Store, Rid, Opts));
 
-    var CondIndex: TChartsIndex:= TChartsIndex.Create(StoreDb);
-    var Conditions: TCallConditions:= TCallConditions.Create(CondIndex);
-    try
-      for var K: Integer:= 0 to Trees.Count - 1 do
-      begin
-        var Tree: TRCallTree:= Trees[K];
-        ReadTreeConditions(Conditions, Tree.Root, Dir = 'callees');
-        Trees[K]:= Tree;
-      end;
-    finally
-      Conditions.Free;
-      CondIndex.Free;
+    for var K: Integer:= 0 to Trees.Count - 1 do
+    begin
+      var Tree: TRCallTree:= Trees[K];
+      MarkConditions(StoreDb, Tree, Dir = 'callees');
+      Trees[K]:= Tree;
     end;
 
     if Fmt = 'dot' then
@@ -1359,19 +1381,6 @@ var
     if (Result = '') or CharInSet(Result[1], ['0'..'9']) then Result:= '_' + Result;
   end;
 
-  procedure RenderNodeText(const ANode: TRCallNode; const AIndent: string; ALines: TStrings);
-  var
-    Line : string;
-    Kid  : TRCallNode;
-  begin
-    Line:= AIndent + ANode.QName;
-    if ANode.Site <> '' then Line:= Line + Format(' [%s]', [ANode.Site]);
-    if ANode.Cycle then Line:= Line + ' (cycle)';
-    ALines.Add(Line);
-    if ANode.Cycle then Exit; // already expanded elsewhere -- marker only, no recursion
-    for Kid in ANode.Callers do
-      RenderNodeText(Kid, AIndent + '  ', ALines);
-  end; // procedure
 
 
   function BuildSummaryJson(const ASummary: TRCallSummary): TJSONObject;
@@ -1496,6 +1505,8 @@ begin
   RenderCode:= 0;
   ReverseTree:= BuildReverseCallTree(Store, RootIds[0], Opts);
   ForwardTree:= BuildForwardCallTree(Store, RootIds[0], Opts);
+  MarkConditions(StoreDb, ReverseTree, False);
+  MarkConditions(StoreDb, ForwardTree, True);
 
   if (Fmt = 'dot') or (Fmt = 'mermaid') then
   begin

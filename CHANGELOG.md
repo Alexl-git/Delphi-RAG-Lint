@@ -75,7 +75,8 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - A round trip chart leaves out the steps the request cannot reach and says so in one note, marks what runs only under a condition (`only when ...`) and draws side branches. It also works for a program without a server, and it finds calls without parentheses, datasets and private fields of the form, and a table named by a constant.
 - `who-calls`, `what-it-calls` and `path` name the condition of a call. `codemap related` lists a Post as a caller of its handler. `tested-by` and the view of callers follow certain edges only.
 - `ask lands-where` and `ask crosses-boundary` answer for a program without a server from its one index. `ask feeds-from` and `ask lands-where` no longer stop when a table is in no SQL script.
-- Traces no longer list the calls of the run-time library; the calling step counts them. `call-path` and `reverse-calltree` say under which condition a call runs.
+- Traces no longer list the calls of the run-time library; the calling step counts them. `call-path`, `reverse-calltree`, `butterfly`, `callgraph` and the MCP tools `call_tree` and `shortest_path` say under which condition a call runs.
+- `ask lands-where` follows the same datasets as `round-trip`, also with a client and a server index, and reads a server without TDataService classes by its SQL texts.
 - The place of the chart window is kept with the settings of the plugin.
 
 ### Field repository and ORM generator
@@ -90,6 +91,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `--base-units on` does not write a unit a second time that the index knows. `seeded-csprng` reports a constant seed only for a random generator.
 
 ### Programs
+- A reader that closes the output early (`| select -First 5`) gets one plain sentence instead of `FATAL: EInOutError: I/O error 232`; the exit code stays 3.
 - On a very busy computer DL Console and the chart viewer could hang at the start and never appear. They no longer do.
 - Compile checks use the 64-bit compiler of RAD Studio when it is installed; the 32-bit one is used otherwise.
 - DL Console, started from the Tools menu of an old Delphi, says when the IDE sent no word, file, line or column. Line and Column always show the place it works with. The parameters for Delphi 5 to 7 are now `--file $EDNAME --line $ROW --column $COL` (tried in Delphi 5).

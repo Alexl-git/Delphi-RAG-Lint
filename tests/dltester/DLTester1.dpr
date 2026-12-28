@@ -713,6 +713,8 @@ uses
   DLT.V311chart.Fixture in 'areas\v311chart\DLT.V311chart.Fixture.pas',
   DLT.V311chart.Folded in 'areas\v311chart\DLT.V311chart.Folded.pas',
   DLT.V311chart.OneIndex in 'areas\v311chart\DLT.V311chart.OneIndex.pas',
+  DLT.V311chart.Servers in 'areas\v311chart\DLT.V311chart.Servers.pas',
+  DLT.V311chart.ClosedPipe in 'areas\v311chart\DLT.V311chart.ClosedPipe.pas',
   DLT.V311chart.OneProgram in 'areas\v311chart\DLT.V311chart.OneProgram.pas',
   DLT.V311chart.Branches in 'areas\v311chart\DLT.V311chart.Branches.pas',
   DLT.V311chart.Callers in 'areas\v311chart\DLT.V311chart.Callers.pas',

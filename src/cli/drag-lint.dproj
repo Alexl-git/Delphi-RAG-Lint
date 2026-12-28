@@ -1244,6 +1244,7 @@
         <DCCReference Include="DRagLint.CLI.CallGraph.pas"/>
         <DCCReference Include="DRagLint.CLI.Flow.pas"/>
         <DCCReference Include="DRagLint.CLI.PathConditions.pas"/>
+        <DCCReference Include="DRagLint.CLI.ClosedPipe.pas"/>
         <DCCReference Include="DRagLint.CLI.Wiring.pas"/>
         <DCCReference Include="DRagLint.CLI.Format.pas"/>
         <DCCReference Include="DRagLint.CLI.ConvertApplyJson.pas"/>
