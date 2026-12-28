@@ -129,19 +129,19 @@ end;
 function ProbeText(const pProject, pOutFile: string): string;
 begin
   { a list is written one entry a line; the name of the property stands in brackets before its value }
-  var Xml: string:= '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'#13#10'<Import Project="' + Attribute(pProject) + '"/>'#13#10 +
-    '<Target Name="' + CProbeTarget + '">'#13#10;
+  var Xml: TArray<string>:= ['<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'#13#10'<Import Project="' + Attribute(pProject) + '"/>'#13#10 +
+    '<Target Name="' + CProbeTarget + '">'#13#10];
   var Overwrite:= 'true';
   var Names: TArray<string>:= [];
   for var Name in READ_PROPERTIES do Names:= Names + [Name];
   for var Name in EVENTS do Names:= Names + [Name];
   for var Name in Names do
   begin
-    Xml:= Xml + Format('<WriteLinesToFile File="%s" Lines="[%s]" Overwrite="%s"/>'#13#10 +
-      '<WriteLinesToFile File="%0:s" Lines="$(%1:s)" Condition="''$(%1:s)''!=''''"/>'#13#10, [Attribute(pOutFile), Name, Overwrite]);  // dl:ok concat-in-loop@37ba -- nine short pieces
+    Xml:= Xml + [Format('<WriteLinesToFile File="%s" Lines="[%s]" Overwrite="%s"/>'#13#10 +
+      '<WriteLinesToFile File="%0:s" Lines="$(%1:s)" Condition="''$(%1:s)''!=''''"/>'#13#10, [Attribute(pOutFile), Name, Overwrite])];
     Overwrite:= 'false';
   end;
-  Result:= Xml + '</Target>'#13#10'</Project>'#13#10;
+  Result:= string.Join('', Xml) + '</Target>'#13#10'</Project>'#13#10;
 end;
 
 function NoProjectFile(const pProject: string): string;
