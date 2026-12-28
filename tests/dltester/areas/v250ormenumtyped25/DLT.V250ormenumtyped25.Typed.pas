@@ -92,6 +92,7 @@ uses
   System.RegularExpressions,
   System.Win.Registry,
   Winapi.Windows,
+  DLT.Compiler,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.WorkDir;
@@ -110,7 +111,7 @@ const
   COMPILE_DPR = 'CompileEnt25.dpr.txt';
   ROUND_TRIP_DPR = 'EnumTyped25.dpr.txt';
   PAT_CHECK = 'if not \((\w+) in \[0, 1, 65, 255\]\) then\s+raise EMicStreamError\.CreateFmt\(''%s: enum byte %d is not a member of %s'', \[''ENT25\.STATUS'', \1, ''TSampleState''\]\);';
-  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@203b -- REVIEWED 2026-12-23 v250 ORMENUMTYPED25: the installed Delphi compiler, as in DLT.V250ormbindts25.EnumByte; the test fails naming it when absent
+  DCC = STUDIO_DCC64;
   BDS_DIR = 'C:\Program Files (x86)\Embarcadero\Studio\37.0';  // dl:ok hardcoded-absolute-path@d71b -- REVIEWED 2026-12-23 v250 ORMENUMTYPED25: expands $(BDS) of the IDE library path
   ORM_BASE_DIR = 'C:\Projects\DB\ORM3\COMMON';  // dl:ok hardcoded-absolute-path@cdd4 -- REVIEWED 2026-12-23 v250 ORMENUMTYPED25: the ORM base units, READ only (IuMicObject is copied without {$M+}, dcu output goes to a work folder); the test fails naming it when absent
   LIB_KEY = 'Software\Embarcadero\BDS\37.0\Library\Win64';

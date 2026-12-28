@@ -58,11 +58,11 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
-  System.Threading,
   DLT.V300writers.Compile,
   DLT.Process,
   DLT.Paths,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  DLT.Workers;
 
 const
   WORKERS = 12;
@@ -129,11 +129,8 @@ begin
   SetLength(Found, Length(pJobs));
   var Work: string:= TDLWorkDir.New('writers');
   var Exe: string:= TDLPaths.EngineExe;
-  var Pool: TThreadPool:= TThreadPool.Create;
   try
-    Pool.SetMaxWorkerThreads(WORKERS);
-    Pool.SetMinWorkerThreads(WORKERS);
-    TParallel.For(1, 0, High(pJobs),
+    TDLWorkers.Run(Length(pJobs), WORKERS,
       procedure(pIndex: Integer)
       begin
         try
@@ -141,11 +138,10 @@ begin
         except
           on E: Exception do Found[pIndex].Fault:= E.ClassName + ': ' + E.Message; // the test of the job shows it
         end;
-      end, Pool);
+      end);
     Result:= Found;
   finally
     TDLWorkDir.Drop(Work);
-    Pool.Free;
   end;
 end;
 

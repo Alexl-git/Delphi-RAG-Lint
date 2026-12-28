@@ -29,8 +29,11 @@ type
     /// <summary>A batch that starts with StudioCall finds the compiler of bin64 first and tells msbuild the same. Control: rsvars.bat alone finds the
     /// one of bin first.</summary>
     [Test] procedure StudioCall_TakesTheCompilerOfBin64;
-    /// <summary>No batch file of ours calls rsvars.bat itself: build\rsvars64.bat does it and puts bin64 first. Control: the scan finds that file.</summary>
+    /// <summary>No batch file or script of ours calls rsvars.bat itself: build\rsvars64.bat does it and puts bin64 first. Control: the scan finds that file.</summary>
     [Test] procedure OnlyRsvars64CallsRsvars;
+    /// <summary>No test unit names a compiler in bin or calls rsvars.bat itself: DLT.Compiler has StudioCall, STUDIO_BIN64 and STUDIO_DCC64. Control: each
+    /// forbidden shape is found in a planted line, an allowed one is not.</summary>
+    [Test] procedure OnlyTheSharedUnitNamesTheCompiler;
   end;
 
 implementation
@@ -41,6 +44,7 @@ uses
   System.IOUtils,
   System.SyncObjs,
   System.RegularExpressions,
+  System.StrUtils,
   DLB.Build,
   DLT.Compiler,
   DLT.Paths,
@@ -188,11 +192,35 @@ end;
 procedure TDLTDlbatteryBuildTest.OnlyRsvars64CallsRsvars;
 begin
   var Found: TArray<string> := [];
-  for var Folder: string in ['build', 'src', 'tests', 'tools'] do
-    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.bat', TSearchOption.soAllDirectories) do
+  for var Folder: string in ['build', 'sdk', 'src', 'tests', 'tools'] do
+    for var F: string in TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.bat', TSearchOption.soAllDirectories) + TDirectory.GetFiles(TDLPaths.Repo(Folder), '*.ps1', TSearchOption.soAllDirectories) do
       if not F.ToLower.Contains('\fixtures\') and not F.ToLower.Contains('\win64\') and TFile.ReadAllText(F, TEncoding.ANSI).ToLower.Contains('\bin\rsvars.bat') then
         Found := Found + [F.Substring(Length(TDLPaths.Repo('')))];
-  Assert.AreEqual('build\rsvars64.bat', string.Join(' ', Found).TrimLeft(['\']), 'a batch file calls rsvars.bat itself and so starts the 32-bit compiler; call build\rsvars64.bat');
+  Assert.AreEqual('build\rsvars64.bat', string.Join(' ', Found).TrimLeft(['\']), 'a batch file or script calls rsvars.bat itself and so starts the 32-bit compiler; call build\rsvars64.bat');
+end;
+
+{ True = the text starts, or can start, the 32-bit compiler of RAD Studio. }
+function NamesTheCompiler(const pSource: string): Boolean;
+const
+  A_PATH = '(?i)\\Studio\\37\.0\\bin\\(rsvars\.bat|dcc\d*(%d)?\.exe|'')';
+  A_CALL = '(?i)call "'' \+ \w*rsvars\w* \+';
+begin
+  Result := TRegEx.IsMatch(pSource, A_PATH) or TRegEx.IsMatch(pSource, A_CALL);
+end;
+
+procedure TDLTDlbatteryBuildTest.OnlyTheSharedUnitNamesTheCompiler;
+const
+  STUDIO = 'X = ''C:\RAD\Studio\37.0\';
+begin
+  for var Bad: string in [STUDIO + 'bin\rsvars.bat'';', STUDIO + 'bin\dcc64.exe'';', STUDIO + 'bin\'';', 'Put(''call "'' + T4E_RSVARS + ''"'');'] do
+    Assert.IsTrue(NamesTheCompiler(Bad), 'control: not found in ' + Bad);
+  for var Good: string in [STUDIO + 'bin64\dcc64.exe'';', STUDIO + 'bin\convert.exe'';', 'Put(''@echo off''#13#10 + StudioCall);'] do
+    Assert.IsFalse(NamesTheCompiler(Good), 'control: found in ' + Good);
+  var Found: TArray<string> := [];
+  for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\dltester'), 'DL*.pas', TSearchOption.soAllDirectories) do
+    if not MatchText(TPath.GetFileName(F), ['DLT.Compiler.pas', 'DLT.Dlbattery.Build.pas']) and NamesTheCompiler(TFile.ReadAllText(F, TEncoding.ANSI)) then
+      Found := Found + [TPath.GetFileName(F)];
+  Assert.AreEqual('', string.Join(' ', Found), 'use StudioCall, STUDIO_BIN64 or STUDIO_DCC64 of DLT.Compiler');
 end;
 
 procedure TDLTDlbatteryBuildTest.OnlyTheSharedHelperBuildsTheConsole;

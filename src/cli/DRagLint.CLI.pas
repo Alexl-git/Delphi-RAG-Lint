@@ -2784,7 +2784,7 @@ begin
     end
     else if Args.Command = 'warm-rule-cache' then Result:= DoWarmRuleCache(Args)
     else if Args.Command = 'query'             then Result:= DoQuery           (Args)
-    else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.RuleScope }
+    else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json'), LineJudgeFor(Args)) { 1.52 FRAME: DRagLint.CLI.RuleScope }
     else if Args.Command = 'rules'             then Result:= DoRules           (Args)
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
     else if Args.Command = 'lsp-stats'         then Result:= if NoDbResolved(Args.DbPath, 'lsp-stats') then 2 else RunLspStatsVerb(Args) { 2.2 LSPSTATS: DRagLint.CLI.LspStats }

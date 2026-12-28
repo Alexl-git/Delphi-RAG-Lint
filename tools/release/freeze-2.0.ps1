@@ -84,8 +84,8 @@ function Invoke-Build {
   $bat = Join-Path $env:TEMP ("freeze-build-{0}.bat" -f $PID)
   $log = Join-Path $env:TEMP ("freeze-build-{0}.log" -f $PID)
   $lines = @('@echo off',
-    'call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"',
     ('cd /d "{0}"' -f $Wt),
+    'call build\rsvars64.bat',
     'call build\build_draglint_win64.bat -NoStage',
     'echo BUILD_EXITCODE=%ERRORLEVEL%')
   [IO.File]::WriteAllText($bat, (($lines -join "`r`n") + "`r`n"), [Text.Encoding]::ASCII)

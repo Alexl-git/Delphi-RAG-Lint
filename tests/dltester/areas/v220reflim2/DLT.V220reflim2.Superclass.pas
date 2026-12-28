@@ -53,6 +53,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.StrUtils,
+  DLT.Compiler,
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
@@ -64,7 +65,7 @@ const
   SERVE_MS = 180000;
   CLI_MS = 60000;
   APPLY_MS = 600000;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-21 REFLIM2: the RAD Studio 37.0 rsvars.bat every DLTester gated apply needs; the test skips when it is absent (same constant as v210xsupverb)
+  RSVARS = STUDIO_RSVARS;
   R_INIT = 1;
   R_LIST = 2;
   R_PLAN = 3;

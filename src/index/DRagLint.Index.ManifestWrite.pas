@@ -40,8 +40,7 @@ unit DRagLint.Index.ManifestWrite;
 interface
 
 uses
-  System.SysUtils        ,
-  DRagLint.Index.Manifest;
+  System.SysUtils        ;
 
 type
   /// <summary>A manifest copy could not be parsed or understood well enough to
@@ -132,25 +131,6 @@ function RegisterProjectSection(const AEngineDir, AProjectFile, AName: string;
 /// <returns>0: registered, would register, or registered before; 2: a manifest that could not be parsed; 1: anything else.</returns>
 function RegisterExitCode(AOutcome: TRegisterOutcome): Integer;
 
-/// <summary>Every drag-lint.json that a normal install loads: the one beside the
-/// engine plus the one beside the design-time BPL.</summary>
-/// <param name="AEngineDir">Directory of the running engine.</param>
-/// <returns>Absolute paths of the manifest copies that exist.</returns>
-/// <remarks>
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
-/// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.ManifestWrite.FindManifestCopies.Consider, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray, System.SysUtils.ExcludeTrailingPathDelimiter</para>
-/// <para>Returns: []; [Located.Path]; Acc.ToStringArray</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
-/// <seealso cref="DRagLint.Index.ManifestWrite.FindManifestCopies.Consider"/>
-/// <seealso cref="System.Classes.TStringList.Create"/>
-/// <seealso cref="System.Classes.TStrings.ToStringArray"/>
-/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-function FindManifestCopies(const AEngineDir: string): TArray<string>;
-
 type
   /// <summary>What `manifest migrate` did or would do.</summary>
   /// <remarks>
@@ -218,6 +198,7 @@ function MigrateExeManifest(const AEngineDir: string; AApply: Boolean;
 implementation
 
 uses
+  DRagLint.Index.Manifest,
   DRagLint.Core.DirWalk,
   DRagLint.Core.Encoding, { TSourceFile }
   DRagLint.Core.JsonFile, { LockForUpdate, WriteFileAtomic }
@@ -229,6 +210,23 @@ const
   { The roaming manifest register-project creates when none exists (layout v2). }
   NEW_MANIFEST_TEXT = '{"settings":{},"indexes":{"sections":[]}}';
 
+/// <summary>Every drag-lint.json that a normal install loads: the one beside the
+/// engine plus the one beside the design-time BPL.</summary>
+/// <param name="AEngineDir">Directory of the running engine.</param>
+/// <returns>Absolute paths of the manifest copies that exist.</returns>
+/// <remarks>
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.ManifestWrite.RegisterProjectSection (DRagLint.Index.ManifestWrite.pas)</para>
+/// <para>Calls: DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation, DRagLint.Index.ManifestWrite.FindManifestCopies.Consider, System.Classes.TStringList.Create/0, System.Classes.TStrings.ToStringArray, System.SysUtils.ExcludeTrailingPathDelimiter</para>
+/// <para>Returns: []; [Located.Path]; Acc.ToStringArray</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Index.Manifest.TInstalledLayout.ManifestLocation"/>
+/// <seealso cref="DRagLint.Index.ManifestWrite.FindManifestCopies.Consider"/>
+/// <seealso cref="System.Classes.TStringList.Create"/>
+/// <seealso cref="System.Classes.TStrings.ToStringArray"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindManifestCopies(const AEngineDir: string): TArray<string>;
 var
   Acc   : TStringList;
@@ -468,9 +466,8 @@ begin
     try
       if AApply then Held:= LockAll(Copies);
       if (Created <> '') and SettledFileExists(Created) then Created:= ''; { another program created it since }
-      for var i:= 0 to High(Copies) do
+      for Current in Copies do
       begin
-        Current:= Copies[i];
         var OldText: string:= if SameText(Current, Created) then '' else TSourceFile.ReadAllText(Current);
         if ListsProject(OldText, TPath.GetDirectoryName(Current), ProjAbs) then Continue;
         NewTexts:= NewTexts + [AppendSectionToText(OldText, SectionOb)];
