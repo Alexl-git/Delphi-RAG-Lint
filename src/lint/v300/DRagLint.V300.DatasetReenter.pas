@@ -168,6 +168,7 @@ var
   LInner: TPathNode;
 begin
   Result:= '';
+  ANode:= Default(TPathNode);
   var LIsEdited: Boolean:= AHandler.Row.Event <> AFTER_POST;
   for var LNode: TPathNode in FScope.Paths.NodesOf(ARoutine) do
   begin

@@ -659,6 +659,7 @@ end;
 /// file). The cap is exact: every path left out is counted and disclosed in the Legend.</remarks>
 function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
+  Result:= Default(TChartResult);
   var ToQ:= pArgs.Command.Get('To');
   if ToQ = '' then
     raise EChartsQuestion.Create('path needs -To: the routine the path ends at (-Target is where it starts), both qualified (Unit.Class.Method)');

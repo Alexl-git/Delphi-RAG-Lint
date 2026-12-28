@@ -8,6 +8,7 @@ object StyledForm: TStyledForm
     Top = 8
     Width = 120
     Height = 21
+    Caption = 'Customer'
     Color = clCream
     ParentBackground = False
     StyleElements = [seFont, seBorder]
@@ -51,6 +52,41 @@ object StyledForm: TStyledForm
     Width = 120
     Height = 21
     Color = clYellow
+  end
+  object OkLine: TPanel
+    Left = 8
+    Top = 218
+    Width = 120
+    Height = 2
+    Color = clCream
+    ParentBackground = False
+    StyleElements = [seFont, seBorder]
+  end
+  object OkNoText: TPanel
+    Left = 8
+    Top = 228
+    Width = 120
+    Height = 21
+    Caption = 'Customer'
+    Font.Color = clNavy
+    ParentFont = False
+    ShowCaption = False
+  end
+  object HitBox: TPanel
+    Left = 8
+    Top = 258
+    Width = 160
+    Height = 41
+    Color = clCream
+    ParentBackground = False
+    StyleElements = [seFont, seBorder]
+    object OnBox: TCheckBox
+      Left = 8
+      Top = 8
+      Width = 97
+      Height = 17
+      Caption = 'Paid'
+    end
   end
   object OkWhite: TEdit
     Left = 8

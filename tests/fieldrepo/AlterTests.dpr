@@ -220,7 +220,8 @@ uses
   DRagLint.Storage.SQLite in '..\..\src\storage\DRagLint.Storage.SQLite.pas',
   TreeSitter in '..\..\third_party\delphi-tree-sitter\TreeSitter.pas',
   TreeSitter.Query in '..\..\third_party\delphi-tree-sitter\TreeSitter.Query.pas',
-  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas';
+  TreeSitterLib in '..\..\third_party\delphi-tree-sitter\TreeSitterLib.pas',
+  DRagLint.Charts.Diff in '..\..\src\charts\DRagLint.Charts.Diff.pas';
 
 const
   T_SMALL = 7;

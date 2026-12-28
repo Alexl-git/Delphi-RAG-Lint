@@ -2,5 +2,6 @@
 write-only-property 19
 !write-only-property 20
 !write-only-property 21
-write-only-property 27
-!write-only-property 32
+!write-only-property 22
+write-only-property 28
+!write-only-property 33

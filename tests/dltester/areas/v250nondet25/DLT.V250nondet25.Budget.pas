@@ -5,7 +5,7 @@ unit DLT.V250nondet25.Budget;
 /// budget (default 2000 ms per rule per file) skipped a rule on a loaded box and swapped its findings for a
 /// rule-skipped-budget note. lint-all now applies only a budget the lint config gives explicitly
 /// ("rule_time_budget_ms"); `lint` (the IDE's per-file path) keeps the default.</summary>
-/// <remarks>Load is simulated with the rule-sleep seam DRAGLINT_TEST_RULE_SLEEP_MS (deterministic). N1 and N2 are
+/// <remarks>Load is simulated with the rule-sleep seam DRAGLINT_TEST_RULE_WORK_MS (deterministic). N1 and N2 are
 /// RED on the 1b1b81e96 engine; C1 (explicit budget still skips in lint-all) and C2 (lint keeps the default budget)
 /// are the positive controls. Every engine call is a spawned process (GoEnv). Category v250nondet25.</remarks>
 
@@ -67,7 +67,7 @@ uses
 const
   RULE_NAME = 'dfm-default-component-name';
   RULE_NOTE = 'rule-skipped-budget';
-  SEAM_VAR = 'DRAGLINT_TEST_RULE_SLEEP_MS';
+  SEAM_VAR = 'DRAGLINT_TEST_RULE_WORK_MS';
   NAME_FORM = 'NameForm';
   NAME_FIXTURE = 'tests\fixtures\v154\DFM\';
   NAME_FINDINGS = 3;           // NameForm.dfm:3, :12, :18

@@ -12,7 +12,9 @@ uses
   DRagLint.Project.OwnRoots in '..\..\src\project\DRagLint.Project.OwnRoots.pas',
   DRagLint.Project.Settings in '..\..\src\project\DRagLint.Project.Settings.pas',
   DRagLint.Lint.Config in '..\..\src\lint\DRagLint.Lint.Config.pas',
-  DRagLint.Lint.ConfigWriter in '..\..\src\lint\DRagLint.Lint.ConfigWriter.pas';
+  DRagLint.Lint.ConfigWriter in '..\..\src\lint\DRagLint.Lint.ConfigWriter.pas',
+  DRagLint.Core.RuleFiles in '..\..\src\core\DRagLint.Core.RuleFiles.pas',
+  DRagLint.Lint.Compliance in '..\..\src\lint\DRagLint.Lint.Compliance.pas';
 
 var
   GPass, GFail: Integer;

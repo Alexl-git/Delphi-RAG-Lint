@@ -1272,8 +1272,7 @@ const
   DIRECT_CHILDREN = 8;    { below this index the native walk is as cheap as a lookup }
   CHILD_SLOTS     = 256;  { direct-mapped tables, a power of two each, made on first use }
   PARENT_SLOTS    = 1024;
-  PARENT_SLOTS_TOP= 65536; { 2.10 R6: the parent table grows to this while walks to the root keep missing (a long else-if or + chain) }
-  PARENT_GROWTH   = 4;
+  PARENT_MISSES   = 4096; { 2.10 R6: after so many misses every answer is kept (a long else-if or + chain) }
   ID_ALIGN_SHIFT  = 3;    { node ids are pointer-aligned }
 
 type
@@ -1293,9 +1292,13 @@ type
   strict private
     FChildren: array[Boolean] of TArray<TChildSlot>; { [named only?] }
     FParents : TArray<TParentSlot>;
-    FMisses  : Integer; { since the parent table got its size }
+    FMisses  : Integer;
+    { Every parent asked for after PARENT_MISSES misses, so no node is asked twice. The slots alone lose a node to any other
+      with the same place, and who shares a place depends on the addresses: one source took 16 s in one run, 45 s in the next. }
+    FAsked   : TDictionary<Pointer, TTSNode>;
   public
     Owner: Cardinal; { the thread that may use this object; 0 = nobody asked yet }
+    destructor Destroy; override;
     function Child(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
     function Parent(const ANode: TTSNode): TTSNode;
   end;
@@ -1348,21 +1351,25 @@ begin
   Result:= if AIndex < Length(S.Kids) then S.Kids[AIndex] else Default(TTSNode);
 end;
 
+destructor TNodeLists.Destroy;
+begin
+  FAsked.Free;
+  inherited;
+end;
+
 function TNodeLists.Parent(const ANode: TTSNode): TTSNode;
 begin
-  if FParents = nil then SetLength(FParents, PARENT_SLOTS)
-  else if (FMisses > PARENT_GROWTH * Length(FParents)) and (Length(FParents) < PARENT_SLOTS_TOP) then
-  begin
-    var Slots: Integer:= PARENT_GROWTH * Length(FParents);
-    FParents:= nil; { the old places do not fit the new size }
-    SetLength(FParents, Slots);
-    FMisses:= 0;
-  end;
-  var S: PParentSlot:= @FParents[(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and NativeUInt(High(FParents))];
+  if FParents = nil then SetLength(FParents, PARENT_SLOTS);
+  var S: PParentSlot:= @FParents[(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and (PARENT_SLOTS - 1)];
   if S.Id <> ANode.id then
   begin
     Inc(FMisses);
-    S.Parent:= ts_node_parent(ANode);
+    if FMisses = PARENT_MISSES then FAsked:= TDictionary<Pointer, TTSNode>.Create;
+    if (FAsked = nil) or not FAsked.TryGetValue(ANode.id, S.Parent) then
+    begin
+      S.Parent:= ts_node_parent(ANode);
+      if FAsked <> nil then FAsked.Add(ANode.id, S.Parent);
+    end;
     S.Id:= ANode.id;
   end;
   Result:= S.Parent;

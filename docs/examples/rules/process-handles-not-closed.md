@@ -16,7 +16,8 @@ var
   Info: TStartupInfo;
   Proc: TProcessInformation;
 begin
-  Command := '"' + ExtractFilePath(ParamStr(0)) + 'Convert.exe"';
+  Command := '"C:\Program Files\Acme\Convert.exe"';
+  UniqueString(Command);
   FillChar(Info, SizeOf(Info), 0);
   Info.cb := SizeOf(Info);
   if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then
@@ -36,7 +37,8 @@ var
   Info: TStartupInfo;
   Proc: TProcessInformation;
 begin
-  Command := '"' + ExtractFilePath(ParamStr(0)) + 'Convert.exe"';
+  Command := '"C:\Program Files\Acme\Convert.exe"';
+  UniqueString(Command);
   FillChar(Info, SizeOf(Info), 0);
   Info.cb := SizeOf(Info);
   if CreateProcess(nil, PChar(Command), nil, nil, False, 0, nil, nil, Info, Proc) then

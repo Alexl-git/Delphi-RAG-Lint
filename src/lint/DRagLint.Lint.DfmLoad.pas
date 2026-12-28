@@ -145,9 +145,9 @@ type
     /// <summary>The classes a name can mean in a form.</summary>
     /// <param name="AClass">The class as written in the form file.</param>
     /// <param name="AFormPath">The form file; the uses clauses of the .pas beside it say which units count. When that unit is
-    /// not indexed or sees no such class, every class of the name that is not FMX is a
+    /// not indexed, or sees no such class although every unit it uses is indexed, every class of the name that is not FMX is a
     /// candidate, the project before the library and the VCL before other units.</param>
-    /// <returns>One chain per candidate; empty when no index has the class.</returns>
+    /// <returns>One chain per candidate; empty when no index has the class, or when it can stand in a used unit that no index has.</returns>
     function ChainsOf(const AClass, AFormPath: string): TArray<TDfmClassChain>;
   end;
 
@@ -175,6 +175,7 @@ uses
 const
   SEV_WARNING = 'warning';
   KIND_LITERAL = 'literal';
+  SECTION_IMPLEMENTATION = 'implementation';
 
 type
   { One class of a chain, with what it declares itself. Parent = nil and not Broken: the chain ends in TObject here.
@@ -218,7 +219,7 @@ type
   end;
 
   { Classes, properties and types as a form unit sees them, over the project and the library index. }
-  TDfmClasses = class
+  TDfmClasses = class  // dl:ok high-response@e5d5 -- REVIEWED 2026-12-27 FORM-V8: every question a form asks of its classes over two indexes; one cache serves them all
   strict private
     FStore, FLib: ISymbolStore;
     FNodes      : TObjectDictionary<string, TClassNode>;
@@ -256,6 +257,7 @@ type
     function ClassSeen(const AName: string; const AUnits: TArray<string>): TClassNode;
     { ClassSeen for one form, remembered: a form names a handful of classes hundreds of times. }
     function ClassInForm(const AForm: TDfmFile; const AName: string): TClassNode;
+    function AllIndexed(const AUnits: TArray<string>): Boolean;
     { Every class AName can mean, see IDfmClassChains.ChainsOf. }
     function Candidates(const AName: string; const AUnits: TArray<string>): TArray<TClassNode>;
     { The word of the nearest `default` clause of a property; '' when there is none. }
@@ -561,6 +563,14 @@ end;
 function TDfmClasses.ClassBehindAlias(const AStore: ISymbolStore; AFileId: Int64; const AName: string; ADepth: Integer): TClassNode;
 const
   MAX_ALIASES = 8;
+
+  function OfOneUnit(const AIndex: ISymbolStore; const ATypes: TArray<TSymbol>): Boolean;
+  begin
+    Result:= True;
+    for var S: TSymbol in ATypes do
+      Result:= Result and SameText(AIndex.GetSymbolById(S.ParentId).Name, AIndex.GetSymbolById(ATypes[0].ParentId).Name);
+  end;
+
 begin
   Result:= nil;
   if (ADepth > MAX_ALIASES) or not IsTypeName(AName) then Exit;
@@ -575,7 +585,8 @@ begin
     for var S: TSymbol in All do
       if SameText(ExtractFilePath(St.GetFilePath(S.FileId)), Here) then Near:= Near + [S];
     if Near = nil then Near:= All;
-    if Length(Near) <> 1 then Exit;
+    { of two used units the one used last is meant, and the order is not looked at here }
+    if (Length(Near) <> 1) or not OfOneUnit(St, All) then Exit;
     if Near[0].Kind = skClass then Exit(NodeOf(St, Near[0]));
     if Near[0].Kind = skTypeAlias then Exit(ClassBehindAlias(St, Near[0].FileId, Trim(Near[0].Signature), ADepth + 1));
     Exit;
@@ -588,7 +599,8 @@ function TDfmClasses.HasAliasBeside(ANode: TClassNode; const AName: string): Boo
 begin
   var Here: string:= ExtractFilePath(ANode.Store.GetFilePath(ANode.Sym.FileId));
   for var S: TSymbol in ANode.Store.FindSymbolsByNameOfKinds(Copy(AName, LastDelimiter('.', AName) + 1), [skTypeAlias]) do
-    if SameText(ExtractFilePath(ANode.Store.GetFilePath(S.FileId)), Here) and
+    if ((S.FileId = ANode.Sym.FileId) or not SameText(S.Section, SECTION_IMPLEMENTATION)) and
+      SameText(ExtractFilePath(ANode.Store.GetFilePath(S.FileId)), Here) and
       MatchText(ChangeFileExt(ExtractFileName(ANode.Store.GetFilePath(S.FileId)), ''), UnitsOf(ANode.Store, ANode.Sym.FileId)) then Exit(True);
   Result:= False;
 end;
@@ -630,6 +642,16 @@ begin
   FInForm.Add(Key, Result);
 end;
 
+{ Is every unit of a uses clause in an index? The first two of AUnits are the asking unit and System, which nobody writes. }
+function TDfmClasses.AllIndexed(const AUnits: TArray<string>): Boolean;
+const
+  FIRST_WRITTEN = 2;
+begin
+  for var I: Integer:= FIRST_WRITTEN to High(AUnits) do
+    if not UnitIndexed(AUnits[I]) then Exit(False);
+  Result:= True;
+end;
+
 function TDfmClasses.Candidates(const AName: string; const AUnits: TArray<string>): TArray<TClassNode>;
 const
   FMX_SCOPE = 'FMX.';
@@ -642,6 +664,8 @@ begin
     for var St: ISymbolStore in [FStore, FLib] do
     begin
       if (St = nil) or (UnitsCount and (AUnits = nil)) then Continue;
+      { No used unit that is indexed has the class, but one that is not can have it: a class of the name elsewhere is a stranger. }
+      if not UnitsCount and not AllIndexed(AUnits) then Exit;
       var Vcl : TArray<TClassNode>:= nil;
       var Syms: TArray<TSymbol>;
       if UnitsCount then Syms:= TypeCandidates(St, Copy(AName, 1, Dot - 1), Copy(AName, Dot + 1), AUnits, nil)
@@ -667,15 +691,43 @@ function TDfmClasses.DefaultOf(ANode: TClassNode; const AName: string): string;
 const
   CLAUSE = '(?i)\bproperty\s+%s\b[^;]*?\b(?:(nodefault)|default\s+([\w\.\-]+|\[[^\]]*\]))\s*(?:;|$)';
 
+  { The constants the declaration AProp can mean: of its own class or unit, else of the used units. Without one all of the name, for the
+    file of an include is no used unit; none when a used unit is not indexed. }
+  function InSight(const AStore: ISymbolStore; const AProp: TSymbol; const AConsts: TArray<TSymbol>): TArray<TSymbol>;
+  begin
+    var Own, Used: TArray<TSymbol>;
+    Own := nil;
+    Used:= nil;
+    var Units: TArray<string>:= UnitsOf(AStore, AProp.FileId);
+    for var S: TSymbol in AConsts do
+    begin
+      if S.ParentId = AProp.ParentId then Exit(TArray<TSymbol>.Create(S));
+      var Owner: TSymbol:= AStore.GetSymbolById(S.ParentId);
+      if (Owner.Kind <> skUnit) or SameText(S.Section, SECTION_IMPLEMENTATION) then Continue;
+      if S.FileId = AProp.FileId then Own:= Own + [S]
+      else for var U: string in Units do
+        if TUsesText.SameUnit(U, Owner.Name) then
+        begin
+          Used:= Used + [S];
+          Break;
+        end;
+    end;
+    if Own <> nil then Exit(Own);
+    if Used <> nil then Exit(Used);
+    Result:= if AllIndexed(Units) then AConsts else nil;
+  end;
+
   { `default lblDefWordWrap`: a form file writes what the constant is; '' when that is not known. An enumeration value loses its
     qualifier. }
-  function ValueOf(const AStore: ISymbolStore; const AWord: string): string;
+  function ValueOf(const AStore: ISymbolStore; const AProp: TSymbol; const AWord: string): string;
   const
     EQUALS = '=';
   begin
     Result:= Copy(AWord, LastDelimiter('.', AWord) + 1);
     if not IsTypeName(Result) or MatchText(Result, ['True', 'False']) then Exit;
-    var Consts: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(Result, [skConstDecl]);
+    var Named: TArray<TSymbol>:= AStore.FindSymbolsByNameOfKinds(Result, [skConstDecl]);
+    var Consts: TArray<TSymbol>:= InSight(AStore, AProp, Named);
+    if (Named <> nil) and (Consts = nil) then Exit('');
     for var I: Integer:= 0 to High(Consts) do
     begin
       var At: Integer:= Pos(EQUALS, Consts[I].Signature);
@@ -691,7 +743,7 @@ begin
       if SameText(P.Name, AName) then
       begin
         var M: TMatch:= TRegEx.Match(string.Join(' ', SourceOf(ANode.Store, P)), Format(CLAUSE, [AName]));
-        if M.Success then Exit(if M.Groups[1].Length > 0 then '' else ValueOf(ANode.Store, M.Groups[2].Value));
+        if M.Success then Exit(if M.Groups[1].Length > 0 then '' else ValueOf(ANode.Store, P, M.Groups[2].Value));
       end;
     ANode:= ANode.Parent;
   end;

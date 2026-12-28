@@ -36,10 +36,11 @@ type
     [Test]
     procedure HalfPair;
     /// <summary>dfm-colour-half-pair with a VCL style, as a dark style draws it: a panel without seClient, a label that is not transparent, an edit without seFont.
-    /// Silent: a memo without seClient, which then takes the text colour from its Font too, and a panel without both.</summary>
+    /// Silent: a memo without seClient, which then takes the text colour from its Font too, and a panel without both, a panel without a text of its own or of a control on it.</summary>
     [Test]
     procedure HalfPairStyled;
-    /// <summary>dfm-colour-ignored-by-style reports a real colour the style never shows; white is no loss. Silent without a VCL style.</summary>
+    /// <summary>dfm-colour-ignored-by-style reports a real colour the style never shows; white is no loss. Silent without a VCL style, and for the font of a panel
+    /// that shows no text.</summary>
     [Test]
     procedure IgnoredByStyle;
     /// <summary>dfm-colour-pair-mixed reports clHighlight without clHighlightText. Silent: the right pair, and clWindowText on clBtnFace, which is the VCL default.</summary>
@@ -54,16 +55,26 @@ type
     /// <summary>The option meaning_names adds words to those that allow a colour.</summary>
     [Test]
     procedure MeaningNamesOption;
-    /// <summary>dfm-text-low-contrast wants 4.5 : 1 when the form fixes both colours. Silent: 3.0 : 1 in large text, a disabled control.</summary>
+    /// <summary>dfm-text-low-contrast wants 4.5 : 1 when the form fixes both colours. Silent: 3.0 : 1 in large text, a disabled control,
+    /// a TcxStyle with the same colour twice, which hides the text on purpose, a TcxStyle for the indicator, which has no text, and a panel whose caption is still its own name or is not shown.</summary>
     [Test]
     procedure ContrastOfNormalText;
+    /// <summary>A program that sets its VCL style in code (TStyleManager.TrySetStyle), without one in the project options, counts as styled. The same program with
+    /// a TrySetStyle of another class does not.</summary>
+    /// <param name="pProject">The project of the fixture.</param>
+    /// <param name="pIgnored">What dfm-colour-ignored-by-style names.</param>
+    /// <param name="pPaints">How often paint-colour-not-styled speaks.</param>
+    [Test]
+    [TestCase('Styled', 'coded,LostColour,1')]
+    [TestCase('Plain', 'plain,,0')]
+    procedure StyleSetInCode(const pProject, pIgnored: string; pPaints: Integer);
     /// <summary>Every line of uCode.pas and uPaint.pas with a `hit:` comment has exactly that finding, no other line has one.</summary>
     [Test]
     procedure Code;
     /// <summary>No control and no code line is named by two rules, with component-hardcoded-color switched on too.</summary>
     [Test]
     procedure OnePlaceOneRule;
-    /// <summary>The seven new rules are of the category visual; only dfm-colour-half-pair is ON.</summary>
+    /// <summary>The seven new rules are of the category visual; only dfm-colour-half-pair is ON; dfm-text-low-contrast is ON too.</summary>
     [Test]
     procedure VisualAndDefaults;
   end;
@@ -99,6 +110,8 @@ const
   LIBRARY_NAME = 'lib';
   APP = 'app';
   STYLED = 'styled';
+  CODED = 'coded';
+  PLAIN = 'plain';
   NO_OPTIONS = '{}';
   CONTROL_NAME = '\b(Hit|Ok|Low|Lost|Error)[A-Z]\w*';
 
@@ -117,7 +130,7 @@ procedure TDLTV300StyleTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New(AREA);
   TDirectory.Copy(TDLPaths.Repo(FIXTURE), TPath.Combine(FWork, 'src'));
-  for var Project in [LIBRARY_NAME, APP, STYLED] do
+  for var Project in [LIBRARY_NAME, APP, STYLED, CODED, PLAIN] do
     TDLEngine.Run(['index', TPath.Combine(FWork, 'src\' + Project), '--db', TPath.Combine(FWork, Project + '.sqlite')], FWork);
   FApp:= LintAll(APP, string.Join(',', ALL_RULES), NO_OPTIONS);
   FStyled:= LintAll(STYLED, string.Join(',', ALL_RULES), NO_OPTIONS);
@@ -197,6 +210,7 @@ end;
 procedure TDLTV300StyleTest.HalfPairStyled;
 begin
   Assert.AreEqual('HitLabel HitNoFont HitPanel', NamesIn(FStyled, RULE_HALF));
+  Assert.Contains(MessageOf(FStyled, RULE_HALF), '4 colour(s)', 'HitBox is the fourth, a message names three');
 end;
 
 procedure TDLTV300StyleTest.IgnoredByStyle;
@@ -232,7 +246,14 @@ end;
 
 procedure TDLTV300StyleTest.ContrastOfNormalText;
 begin
-  Assert.AreEqual('HitFaint LowStyle', NamesIn(FApp, RULE_CONTRAST));
+  Assert.AreEqual('HitCaption HitFaint LowStyle', NamesIn(FApp, RULE_CONTRAST));
+end;
+
+procedure TDLTV300StyleTest.StyleSetInCode(const pProject, pIgnored: string; pPaints: Integer);
+begin
+  var Json:= LintAll(pProject, string.Join(',', ALL_RULES), NO_OPTIONS);
+  Assert.AreEqual(pIgnored, NamesIn(Json, RULE_IGNORED));
+  Assert.AreEqual(pPaints, LinesOf(Json, 'uView.pas').CountChar(':'));
 end;
 
 procedure TDLTV300StyleTest.Code;
@@ -282,6 +303,7 @@ begin
   var Plain:= LintAll(APP, '', NO_OPTIONS) + LintAll(STYLED, '', NO_OPTIONS);
   for var Rule in NEW_RULES do
     Assert.AreEqual(Rule = RULE_HALF, Plain.Contains('"' + Rule + '"'), Rule);
+  Assert.IsTrue(Plain.Contains('"' + RULE_CONTRAST + '"'), RULE_CONTRAST);
 end;
 
 initialization

@@ -13,6 +13,10 @@ type
     OkMemo: TMemo;
     OkNone: TPanel;
     LostColour: TEdit;
+    OkLine: TPanel;
+    OkNoText: TPanel;
+    HitBox: TPanel;
+    OnBox: TCheckBox;
     OkWhite: TEdit;
   end;
 

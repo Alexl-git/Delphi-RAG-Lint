@@ -1,6 +1,6 @@
 index exits 0	static+runtime	1	
 <*> binds <*> to <*>	static+runtime	6	
-<*> <*> stays unbound	static+runtime	4	
+<*> <*> stays unbound	static+runtime	3	
 <*> <*> stays unbound or binds its own local const <*>	static+runtime	2	
 <*> <*> stays unbound (unlisted)	static+runtime	1	
 <*> <*> <*> binds the nearest in-scope declaration	static+runtime	9	

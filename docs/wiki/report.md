@@ -76,6 +76,7 @@ link weight that stays inside it), a label (the most used member's unit and the 
 members, most used first. `--limit` caps both the groups and the members of each. Folders are where the files sit;
 communities are what the code says belongs together, so the two views can disagree on purpose. An index without own
 units says `communities: not computed (...)` and the rest of the report stands. `--format dot` leaves the section out.
+The drawing shows at most 30 folders (`--limit N` sets another number) and says how many it left out.
 
 With communities the report also carries (all absent when they are not computed):
 

@@ -2353,11 +2353,11 @@ begin
   Assert.AreEqual('lands-where: uPipeClientConnection.TPipeClientConnection.Connected is on TPipeClientConnection -- ' + LW_NOT_ORM + '.',
     LwRefusal('uPipeClientConnection.TPipeClientConnection.Connected'));
   Assert.AreEqual('lands-where: no table named FIB_FIELDS_INFO in the SQL index (the scripts declare FIB$FIELDS_INFO) -- the name was ' +
-    'derived from TmcFIB_FIELDS_INFO by the Tmc<T> / Imc<T> naming convention. 5 live tables are not in the scripts (2026-09-23).',
+    'derived from TmcFIB_FIELDS_INFO by the Tmc<T> / Imc<T> naming convention; a table that no script creates is not known here.',
     LwRefusal('uFIB_FIELDS_INFO.TmcFIB_FIELDS_INFO.FIELD_NAME'));
   Assert.AreEqual('lands-where: no table named MEMCONTROLPLANNINGPRESETS in the SQL index (script-derived; the scripts may lag the live ' +
-    'schema) -- the name was derived from TmcMEMCONTROLPLANNINGPRESETS by the Tmc<T> / Imc<T> naming convention. 5 live tables are not ' +
-    'in the scripts (2026-09-23).', LwRefusal('uMEMCONTROLPLANNINGPRESETS.TmcMEMCONTROLPLANNINGPRESETS.OLDID'));
+    'schema) -- the name was derived from TmcMEMCONTROLPLANNINGPRESETS by the Tmc<T> / Imc<T> naming convention; a table that no ' +
+    'script creates is not known here.', LwRefusal('uMEMCONTROLPLANNINGPRESETS.TmcMEMCONTROLPLANNINGPRESETS.OLDID'));
   Assert.AreEqual('lands-where: frmCompGroupSetup2.tblCompTree.tblCompTreeName is a persistent FIELD (TStringField) of the dataset ' +
     'tblCompTree, not a data-aware control -- its dataset is not a datasource chain. Ask lands-where of the ORM property, or of a control ' +
     'bound to that column.', LwRefusal('frmCompGroupSetup2.tblCompTreeName'));
@@ -2542,7 +2542,7 @@ procedure TConsumersTests.SelectionRefusalsMatchPowerShell;
 begin
   Assert.AreEqual('consumers: -Column takes TABLE.COLUMN, got ''a.b.c''', CoRefusal('a.b.c', SERVER_CLONE));
   Assert.AreEqual('consumers: no table PDF_SCAN in the SQL index (script-derived; the scripts may lag the live schema) -- nearest: ' +
-    'PDF1. The index holds 135 table names from 252 declarations; 5 live tables are not in the scripts (2026-09-23).',
+    'PDF1. The index holds 135 table names from 252 declarations; a table that no script creates is not known here.',
     CoRefusal('PDF_SCAN', SERVER_CLONE));
   Assert.AreEqual('consumers: no column NOPE in CAUSFAIL: not extracted as a column by the SQL index (4 columns extracted from the ' +
     'newest of 2 declaration(s), MS1.SQL:1408); nor a quoted identifier in that declaration; no SQL for CAUSFAIL in ' +

@@ -26,6 +26,10 @@ The member in the middle and every routine that WRITES it, grouped by unit, with
 
 `member_accesses` rows with mode `write` -- the same bound accesses `query find-callers --resolved` lists for a property or field.
 
+A field that is given away to be changed counts as well (2.10): `Inc`, `Dec`, `Include`, `Exclude` and the other routines of the
+compiler that fill their argument, and an argument for an `out` parameter are writes; an argument for a `var` parameter is a read
+and a write. An argument for a value or `const` parameter stays a read.
+
 ## Parameters
 
 Row cap (default 20); hidden rows are counted in an explicit "+N more" row, never dropped silently.

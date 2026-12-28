@@ -52,6 +52,10 @@ uses
   , FireDAC.Phys.SQLiteWrapper
   ;
 
+const
+  /// <summary>A query with a limit in processor time is ended after this many times the limit in wall time.</summary>
+  SQL_WALL_FACTOR = 20;
+
 type
   /// <summary>Raised when the guard cannot install itself on a connection.</summary>
   /// <remarks>
@@ -89,6 +93,8 @@ type
       FNative     : TSQLiteDatabase;
       FClock      : TStopwatch     ;
       FTimeoutMs  : Integer        ;
+      FCpuTime    : Boolean        ;
+      FCpuStart   : Int64          ; { ThreadCpuTicks }
       FTimedOut   : Boolean        ;
       FDenied     : Boolean        ;
       FInSelect   : Boolean        ;
@@ -151,10 +157,12 @@ type
       /// <summary>Installs both hooks on AConn's native SQLite handle.</summary>
       /// <param name="AConn">A CONNECTED FireDAC SQLite connection. The caller
       /// keeps ownership; the guard only borrows it.</param>
-      /// <param name="ATimeoutMs">Wall-clock budget for the query, in
+      /// <param name="ATimeoutMs">Budget for the query, in
       /// milliseconds. Must be positive -- there is deliberately no "no cap"
       /// value, because an unbounded query against a multi-gigabyte index can
       /// wedge the IDE holding it open. Pass a large number instead.</param>
+      /// <param name="ACpuTime">False: the budget is wall time, for a person who waits. True: it is processor time of the calling
+      /// thread, which runs the query, so a busy machine changes no answer; SQL_WALL_FACTOR times the budget in wall time still ends it.</param>
       /// <exception cref="ESqlGuardError">Raised when the native handle cannot be
       /// reached (connection not open, or a non-SQLite driver). The guard
       /// FAILS CLOSED: the caller must abandon the query, not run it
@@ -172,7 +180,7 @@ type
       /// <seealso cref="DRagLint.Sql.Guarded.TSqlGuard.HandleAuthorize"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      constructor Create(AConn: TFDConnection; ATimeoutMs: Integer);
+      constructor Create(AConn: TFDConnection; ATimeoutMs: Integer; ACpuTime: Boolean = False);
 
       /// <summary>Removes both hooks and restores the previous progress
       /// granularity.</summary>
@@ -268,6 +276,7 @@ implementation
 
 uses
   FireDAC.Phys.SQLiteCli
+  , DRagLint.Core.LintBudget  // dl:unit DRagLint.Core.LintBudget accepted -- the names of these constants belong to that unit
   ;
 
 { Scalar functions refused regardless of the action code that carries them.
@@ -418,12 +427,14 @@ begin
   Result:= True;
 end;
 
-constructor TSqlGuard.Create(AConn: TFDConnection; ATimeoutMs: Integer);
+constructor TSqlGuard.Create(AConn: TFDConnection; ATimeoutMs: Integer; ACpuTime: Boolean);
 var
   Obj: Pointer;
 begin
   inherited Create;
   FTimeoutMs := ATimeoutMs;
+  FCpuTime   := ACpuTime;
+  FCpuStart  := ThreadCpuTicks;
   FTimedOut  := False;
   FDenied    := False;
   FDeniedCode:= 0;
@@ -487,7 +498,10 @@ end;
 
 function TSqlGuard.Expired: Boolean;
 begin
-  if FClock.ElapsedMilliseconds >= FTimeoutMs then FTimedOut:= True;
+  { one thread cannot use more processor time than has passed, so Windows is asked only after that }
+  var Passed: Int64:= FClock.ElapsedMilliseconds;
+  if not FTimedOut and (Passed >= FTimeoutMs) then
+    FTimedOut:= not FCpuTime or (Passed >= Int64(FTimeoutMs) * SQL_WALL_FACTOR) or (ThreadCpuTicks - FCpuStart >= Int64(FTimeoutMs) * CPU_TICKS_PER_MS);
   Result:= FTimedOut;
 end;
 

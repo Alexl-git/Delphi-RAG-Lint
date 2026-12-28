@@ -904,6 +904,8 @@ begin
     try
       var Msgs: TArray<string>;
       Result.Layout:= DotLayout(FArgs.Dot, ChartDot, FOutDir, FBase, Msgs);
+      if Result.Layout.Svg = '' then
+        ChartError:= FArgs.DotMissing;
     except
       on E: Exception do
       begin

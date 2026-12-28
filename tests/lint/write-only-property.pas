@@ -16,9 +16,10 @@ type
     function GetName: string;
     procedure SetName(const Value: string);
   public
-    property Password: string write SetPassword; { (+) }
+    property Caption: string write SetPassword; { (+) }
     property Name: string read GetName write SetName; { (-) }
     property Stored: string read FPassword; { (-) }
+    property Password: string write SetPassword; { (-) 2.10: a secret is not handed out again }
   end;
 
   IWriter = interface

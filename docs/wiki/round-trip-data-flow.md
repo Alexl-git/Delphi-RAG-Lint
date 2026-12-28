@@ -15,7 +15,13 @@ drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1OperationVName --mode d
 
 How to read the data-flow diagram:
 
-* Four lanes: CLIENT, PIPE (the process boundary), SERVER, DATABASE. The numbers
+* Begin at **START**, the box of the control. **SAVE starts here** marks the first
+  step of the way there (thick solid orange arrows, from the control to the
+  database), **LOAD starts here** the first step of the way back (thick dashed blue
+  arrows). The legend at the top shows the lines (since 2.10).
+* Four lanes: CLIENT, PIPE (the process boundary), SERVER, DATABASE. Each stands in
+  a column, the way there above, the way back below. An arrow leaves and enters at
+  the row of its step and never runs across a box. The numbers
   are the step numbers of the trace.
 * **A box row** is a step that holds or moves the value (`BINDS`, `SERIALIZES`,
   `CROSSES`, `RUNS`, `WRITES`, ...). Hover for the trace line, click for the source.

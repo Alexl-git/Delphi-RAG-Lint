@@ -37,7 +37,7 @@ implementation
 uses
   DRagLint.Core.DirWalk,
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.JSON, System.Generics.Collections,
-  System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
+  System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.BoxText, DRagLint.Charts.Dot,
   DRagLint.Query.Metrics, DRagLint.Core.Notices, DRagLint.Report.FindingsSource;
 
 const
@@ -482,9 +482,12 @@ begin
         Inc(FExpected);
         Url:= Format(', URL="%s"', [RowHref(T.Row.FilePath, T.Row.Line)]);
       end;
-      Sb.AppendLine(Format('  u%d [label="%s\n%s", fillcolor="%s", width=%s, height=%s, pos="%s,%s!", ' +
+      var BoxW:= Max(T.W - GAP, GAP);
+      var BoxH:= Max(T.H - GAP, GAP);
+      var Lbl:= FitBoxLabel(T.Row.Name, Counts, BoxW, BoxH);
+      Sb.AppendLine(Format('  u%d [label="%s"%s, fillcolor="%s", width=%s, height=%s, pos="%s,%s!", ' +
         'tooltip="%s: %d lines, %d findings (%d error, %d warning, %d info, %d hint), %d new, %d fixed%s"%s];',
-        [K, XmlText(T.Row.Name), Counts, FillOf(T.Band), Num(Max(T.W - GAP, GAP)), Num(Max(T.H - GAP, GAP)),
+        [K, Lbl.Text, Lbl.SizeAttr, FillOf(T.Band), Num(BoxW), Num(BoxH),
          Num(T.X + T.W / HALF), Num(CANVAS_H - T.Y - T.H / HALF), XmlText(T.Row.Name), T.Row.Lines, T.Findings,
          T.Errors, T.Warnings, T.Infos, T.Hints, T.NewCount, T.FixedCount,
          XmlText(if T.TopRules <> '' then ' -- ' + T.TopRules else ''), Url]));
@@ -498,6 +501,7 @@ end;
 
 function TFindingsMap.Run: TChartResult;
 begin
+  Result:= Default(TChartResult);
   FMode:= FArgs.Command.Get('Mode').ToLowerInvariant;
   if FMode = '' then
     FMode:= MODE_DENSITY;
@@ -589,6 +593,6 @@ begin
 end;
 
 initialization
-  RegisterChartQuestion(FINDINGS_MAP_ID, Emit);
+  RegisterChartQuestion(FINDINGS_MAP_ID, Emit, DEFAULT_CAP);
 
 end.

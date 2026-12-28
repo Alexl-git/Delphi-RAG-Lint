@@ -8,6 +8,7 @@ interface
 
 uses
   DUnitX.TestFramework,
+  DLT.Process,
   DLT.T2c4.Common;
 
 type
@@ -17,7 +18,10 @@ type
   TDLV290AssertGrowthTest = class
   private
     FFx: TC4Fx;
-    procedure RunRule(const AFolder, ARule: string; AHits: Integer);
+    { Runs AArgs and, as the reference load, a fresh index of AFolder; fails when AArgs needs more than ALine times the
+      processor time of the index run. Seconds alone say nothing: they change with the core and the load. }
+    function RunInStep(const AArgs: TArray<string>; const AFolder: string; ALine: Double): TDLProcResult;
+    procedure RunRule(const AFolder, ARule: string; AHits: Integer; ALine: Double);
   public
     [SetupFixture] procedure SetupFixture;
     [TearDownFixture] procedure TearDownFixture;
@@ -72,7 +76,7 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
-  DLT.Process,
+  System.Math,
   DLT.T3s1.Common;
 
 const
@@ -90,7 +94,17 @@ const
   KIDS   = 400; { classes, and calls in a row, in reach\ }
   HEIRS     = 2500;
   SHARED    = 700;    { constants of one unit, their names together longer than 32767 characters }
-  GROWTH_MS = 60000; { CPU time: repaired 13 s (29 s with EurekaLog) for the else-if chain, before 129 s }
+  GROWTH_RUNS = 3; { a run on a slow core of a full machine needs up to three times as long: the smallest of three counts }
+  { How much longer than the index run of the same source a rule may take. Measured: the engine after / before the repair. }
+  LINE_DOCS     = 0.25; { 0.03 / 2.3 }
+  LINE_CHAINIF  = 6.0;  { 2.1 / 40 to 71 }
+  LINE_HUGE     = 6.0;  { 0.6 / over 1000 }
+  LINE_INNER    = 16.0; { 1.6 / 169 }
+  LINE_DEEPC    = 12.0; { 1.3 / 138 }
+  LINE_HEIRS    = 3.5;  { 0.8 / about 14 }
+  LINE_INACTIVE = 9.0;  { 0.4 / about 200 }
+  LINE_REACH    = 10.0; { 1.0 / about 107 }
+  LINE_NONE     = 1000.0; { the case is not about time }
   LF        = #10;
   FAULT_ENV = 'DRAGLINT_TEST_FAULT';
   CRASH_ENV = 'DRAGLINT_TEST_LINT_SCAN_FAULT';
@@ -237,10 +251,9 @@ procedure TDLV290AssertGrowthTest.Lint_ManyUndocumentedMethods_Ends;
 begin
   var Made: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('docs'), '--db', FFx.P('docs.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Made.ExitCode, Made.StdErr);
-  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', FFx.P('docs.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet',
-    '--rule', 'missing-doc'], FFx.Work, RUN_MS);
+  var Ran: TDLProcResult:= RunInStep(['lint-all', '--db', FFx.P('docs.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet',
+    '--rule', 'missing-doc'], 'docs', LINE_DOCS);
   Assert.Contains(Ran.StdOut, 'Work8000', Ran.StdErr);
-  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
   Assert.DoesNotContain(Ran.StdOut, 'AfterConstruction');
 end;
 
@@ -248,18 +261,16 @@ procedure TDLV290AssertGrowthTest.Lint_LongElseIfChain_Ends;
 begin
   var Made: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P('chainif'), '--db', FFx.P('chainif.sqlite'), '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Made.ExitCode, Made.StdErr);
-  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', FFx.P('chainif.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet',
-    '--rule', 'prefer-case'], FFx.Work, RUN_MS);
+  var Ran: TDLProcResult:= RunInStep(['lint-all', '--db', FFx.P('chainif.sqlite'), '--library-db', 'none', '--no-reindex', '--quiet',
+    '--rule', 'prefer-case'], 'chainif', LINE_CHAINIF);
   Assert.Contains(Ran.StdOut, 'prefer-case', Ran.StdErr);
-  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
 end;
 
 procedure TDLV290AssertGrowthTest.Lint_HugeLiteral_Ends;
 begin
-  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', FFx.P('huge\Huge.pas'), '--rule', 'secret-read-not-decrypted', '--enable',
-    'secret-read-not-decrypted'], FFx.Work, RUN_MS);
+  var Ran: TDLProcResult:= RunInStep(['lint', FFx.P('huge\Huge.pas'), '--rule', 'secret-read-not-decrypted', '--enable',
+    'secret-read-not-decrypted'], 'huge', LINE_HUGE);
   Assert.Contains(Ran.StdOut, 'secret-read-not-decrypted', Ran.StdErr);
-  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
 end;
 
 procedure TDLV290AssertGrowthTest.Index_CppInclude_IsLeftOut;
@@ -345,46 +356,62 @@ end;
 
 procedure TDLV290AssertGrowthTest.Lint_NestedAnonymousMethods_Ends;
 begin
-  var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['lint', FFx.P('inner\Inner.pas'), '--no-budget', '--rule', 'contradictory-condition'], FFx.Work, RUN_MS);
+  var Ran: TDLProcResult:= RunInStep(['lint', FFx.P('inner\Inner.pas'), '--rule', 'contradictory-condition'], 'inner', LINE_INNER);
   Assert.Contains(Ran.StdOut, 'contradictory-condition: ', Ran.Both);
-  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
+end;
+
+function TDLV290AssertGrowthTest.RunInStep(const AArgs: TArray<string>; const AFolder: string; ALine: Double): TDLProcResult;
+begin
+  Result:= Default(TDLProcResult);
+  var Rule: Int64:= High(Int64);
+  var Load: Int64:= High(Int64);
+  for var I: Integer:= 1 to GROWTH_RUNS do
+  begin
+    Result:= TDLProcess.Run(TT3.Exe, ['index', FFx.P(AFolder), '--db', FFx.Work + '\' + AFolder + '.ref' + I.ToString + '.sqlite',
+      '--library-db', 'none'], FFx.Work, RUN_MS);
+    Assert.AreEqual(0, Result.ExitCode, Result.Both);
+    Load:= Min(Load, Int64(Result.CpuMs));
+    Result:= TDLProcess.Run(TT3.Exe, AArgs, FFx.Work, RUN_MS);
+    Rule:= Min(Rule, Int64(Result.CpuMs));
+    if Rule <= ALine * Load then Exit;
+  end;
+  Assert.Fail(Format('the rule took %d ms of processor time, the index run %d ms: %.1f times, the line is %.1f', [Rule, Load, Rule / Load, ALine]));
 end;
 
 { Indexes the folder and runs one rule over it; fails when it needs too much processor time. }
-procedure TDLV290AssertGrowthTest.RunRule(const AFolder, ARule: string; AHits: Integer);
+procedure TDLV290AssertGrowthTest.RunRule(const AFolder, ARule: string; AHits: Integer; ALine: Double);
 begin
   var Db: string:= FFx.Work + '\' + AFolder + '.sqlite';
   var Ran: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['index', FFx.P(AFolder), '--db', Db, '--library-db', 'none'], FFx.Work, RUN_MS);
   Assert.AreEqual(0, Ran.ExitCode, Ran.Both);
-  Ran:= TDLProcess.Run(TT3.Exe, ['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--no-budget', '--jobs', '1', '--rule', ARule,
-    '--output', FFx.Work + '\' + AFolder + '.txt'], FFx.Work, RUN_MS);
-  Assert.IsTrue(Ran.CpuMs < GROWTH_MS, Ran.CpuMs.ToString + ' ms of CPU');
+  RunInStep(['lint-all', '--db', Db, '--library-db', 'none', '--no-reindex', '--no-budget', '--jobs', '1', '--rule', ARule,
+    '--output', FFx.Work + '\' + AFolder + '.txt'], AFolder, ALine);
   Assert.AreEqual(AHits, Integer(Length(TFile.ReadAllText(FFx.Work + '\' + AFolder + '.txt').Split([' ' + ARule + ': ']))) - 1);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ManyConstructorsDeepClasses_Ends;
 begin
-  RunRule('deepc', 'virtual-method-in-constructor', LEAVES);
+  RunRule('deepc', 'virtual-method-in-constructor', LEAVES, LINE_DEEPC);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ManyInterfacesInOneUnit_Ends;
 begin
-  RunRule('heirs', 'speculative-generality', HEIRS);
+  RunRule('heirs', 'speculative-generality', HEIRS, LINE_HEIRS);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ManyNamesInInactiveCode_Ends;
 begin
-  RunRule('inactive', 'member-could-be-private', 1);
+  RunRule('inactive', 'member-could-be-private', 1, LINE_INACTIVE);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ManyOverridesLongCallChain_Ends;
 begin
-  RunRule('reach', 'ui-call-in-console-or-service', 1);
+  RunRule('reach', 'ui-call-in-console-or-service', 1, LINE_REACH);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_ServiceMethodShowsDialog_ReportedOnce;
 begin
-  RunRule('svc', 'ui-call-in-console-or-service', 1);
+  RunRule('svc', 'ui-call-in-console-or-service', 1, LINE_NONE);
 end;
 
 procedure TDLV290AssertGrowthTest.LintAll_OddFiles_NoRuleIsLost;
