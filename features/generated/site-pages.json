@@ -432,7 +432,7 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "d03196dfb7d31f343dad86eae73f7eee92a9dc7262fffaf6380f7b75a7ef089a",
+    "hash": "9e29e2efd97c7a1b79a4d166ccd5af1bccec8d01d4846605f5c41ca3e76d23c6",
     "version": "2.11.0"
   },
   "features/drag-lint-panel-dockable.md": {
@@ -544,8 +544,8 @@
     "version": "2.4.0"
   },
   "features/field-repository.md": {
-    "hash": "8ac356d1245e4d978db419ca03055affa572881696bc913f7ba7444f663ace4b",
-    "version": "2.10.0"
+    "hash": "da81c9be1840090fcd416fcddd297f0f45cf71b04661aac02836f2ef99ab8076",
+    "version": "2.11.0"
   },
   "features/fieldrepo-describe.md": {
     "hash": "d339098a09859822ae537876833540836f2ce82f3a031043ff9833de1d996539",
@@ -856,7 +856,7 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "ebe3462a8c34bf83719038b17c724fad3fd6ebe406c2d601ce02c7c36e4a7648",
+    "hash": "f99e6cd3b4f1cd9c277eb96036f04f42799d10ac0b59b11f19d25711a9798de8",
     "version": "2.11.0"
   },
   "features/lint-tree.md": {
@@ -1296,7 +1296,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "0da494465031d7f8a08973b36803d887ad49ed825b9bc3f375782e3772efac7c",
+    "hash": "66736e642d3b8b77cc4b2b1bc9e9850c90145b26adba03dd8314bef127999f11",
     "version": "2.11.0"
   },
   "features/safe-delete.md": {
@@ -1560,8 +1560,8 @@
     "version": "2.10.0"
   },
   "features/v151-sty-rules.md": {
-    "hash": "6d01ffd6ce995133d685168da66ca1cc808f75cf25fc934f1d5d624d38a1123c",
-    "version": "2.8.0"
+    "hash": "780b6e302791f876b6c49f88ad479b0ffb775655d24acb8f6b7bf06daadf1c34",
+    "version": "2.11.0"
   },
   "features/v151-thr-a-rules.md": {
     "hash": "8c7d18c1c406c2553af69dbaf9e0af181143f37618482b7883d47a90ec77a4da",
