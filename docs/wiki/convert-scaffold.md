@@ -8,13 +8,37 @@ rules file instead of writing one by hand.
 
 ## Running it from the CLI
 ```
-drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--surface dfm|pas] --db PATH [--db ...]
+drag-lint convert-scaffold --from <FromType> --to <ToType> [--output <file>] [--only-used [--project <x.dproj>]] [--all-paths] [--surface dfm|pas] --db PATH [--db ...]
 ```
 `--from`/`--to` name the source and target types. `--output <file>` is where the
 generated rules file is written. `--surface` picks the TO-side target bar:
 default `dfm` (published properties only) or `pas` (published + public,
 including public fields). A target with `is_writable=false` is never
 auto-linked on either surface. `--db PATH` is required and may be repeated.
+
+For form files the generated rules stop at `Parent`, `HostDockSite`, `Canvas` and `ActionLink`, because a form file sets
+nothing below them. `--all-paths` lists those paths too (this was the default before 2.11), and `--surface pas` always does.
+
+## Only what your project uses
+```
+drag-lint convert-scaffold --from Buttons.TSpeedButton --to cxButtons.TcxButton --only-used --project App.dpr --db <App.sqlite> --db <library.sqlite>
+```
+A full book for two visual controls has hundreds of lines or more. `--only-used` writes one entry for each property that the form files or the
+code of the project use:
+
+| Line | Meaning |
+|---|---|
+| `#link Caption <- Caption` | the target has it too |
+| `#link Options.GroupIndex <- GroupIndex` | the target has one property with this name and type at another path |
+| `#link Kind <- ???` and `#note CHECK Kind: ...` | the type, or the parameters of the event, differ: decide |
+| `#note DROPPED Flat (no T target; used in 11 component(s), ...)` | the target has nothing for it |
+
+Leave out `--db` when the project index and the library index are where drag-lint finds them. See what is used, and where, with
+[component-report](component-report).
+
+## When a class is not found
+`--from` and `--to` need the unit: `Buttons.TSpeedButton`. When you give only `TSpeedButton`, the message lists the full names of the classes
+with that name, ready to copy.
 
 ## Reaching it in the IDE
 No IDE surface -- this is a CLI-only feature.
