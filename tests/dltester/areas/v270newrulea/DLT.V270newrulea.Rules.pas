@@ -262,7 +262,7 @@ begin
     var Path: string:= TPath.Combine(Work, UNIT_GROUP);
     TFile.Copy(TDLPaths.Repo('tests\lint-project\' + FIX_FIELD + '\' + UNIT_GROUP), Path);
     for var Rule: string in TArray<string>.Create(RULE_FIELD, RULE_RESET, RULE_OVERRIDE) do
-      Assert.Contains(TDLEngine.Run(['lint', Path, '--rule', Rule, '--rules-dir', TDLPaths.Repo('rules')], Work).Both, 'did NOT run', Rule);
+      Assert.Contains(TDLEngine.Run(['lint', Path, '--rule', Rule, '--rules-dir', TDLPaths.Repo('rules')], Work).Both, 'did not run', Rule);
   finally
     TDLWorkDir.Drop(Work);
   end;

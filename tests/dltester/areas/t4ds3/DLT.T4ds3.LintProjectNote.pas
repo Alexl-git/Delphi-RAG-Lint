@@ -46,7 +46,7 @@ begin
     Fx.Put('App.dpr', 'program App;' + #13#10 + #13#10 + 'uses' + #13#10 + '  uA in ''uA.pas'';' + #13#10 + #13#10 + 'begin' + #13#10 + 'end.' + #13#10);
     var R:= TT3.Go(Fx, ['lint', '--project', Fx.P('App.dpr'), '--rule', 'unit-not-in-dpr']);
     FRec.Add('V2 POSITIVE CONTROL the rule ran and reported a unit-not-in-dpr finding', TT43.Rx(R.StdOut, 'unit-not-in-dpr:'), 'stdout=' + R.StdOut.Trim);
-    FRec.Add('no false "no index covers this file" claim', not TT43.Rx(R.StdErr, 'no index covers this file'), 'stderr=' + R.StdErr.Trim);
+    FRec.Add('no false "no index covers this file" claim', not TT43.Rx(R.StdErr, 'checked without an index|does not hold this file'), 'stderr=' + R.StdErr.Trim);
     FRec.Add('the note says it was a project-level run', TT43.Rx(R.StdErr, 'project-level run'), 'stderr=' + R.StdErr.Trim);
   finally
     Fx.Free;

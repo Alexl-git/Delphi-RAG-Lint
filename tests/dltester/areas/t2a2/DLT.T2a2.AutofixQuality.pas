@@ -159,6 +159,8 @@ begin
     '',
     'implementation',
     '',
+    'uses System.Math;', { the fix writes InRange and adds no unit }
+    '',
     'function Wrap(X: Boolean): Boolean;',
     'begin',
     '  Result:= X;',

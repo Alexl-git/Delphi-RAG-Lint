@@ -58,7 +58,7 @@ function SevOf(const pLines: TArray<string>; const pVar: string): string;
 begin
   Result:= 'none';
   for var L: string in pLines do
-    if L.Contains('"' + pVar + '"') then
+    if L.ToLower.Contains('"' + pVar.ToLower + '"') then
     begin
       var M: TMatch:= TRegEx.Match(L, '\[(error|warning|info|hint)\]');
       Exit(if M.Success then M.Groups[1].Value else 'unknown');
