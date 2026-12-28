@@ -823,7 +823,7 @@ end
 
 A command starts by asking for a file, colour or printer, and its caption has no ellipsis; lint-all only
 
-The user wants to look first and does not dare to press Export, because nothing says that a file name comes next and that Cancel is still possible. The three dots say it.
+The user wants to look first and does not dare to press Export, because nothing says that a file name comes next and that Cancel is still possible. The three dots say it.  Off by default: the finding is nearly always true (35 of 36 read), but it changes only how a menu looks.
 
 Default: OFF, hint.
 
@@ -835,7 +835,7 @@ unit ExportForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
 
 type
   TExportForm = class(TForm)
@@ -872,8 +872,6 @@ object ExportForm: TExportForm
     OnClick = ExportButtonClick
   end
   object SaveDialog: TSaveDialog
-    Left = 200
-    Top = 8
   end
 end
 ```
@@ -886,7 +884,7 @@ unit ExportForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
+  Vcl.StdCtrls, Vcl.Forms, Vcl.Dialogs;
 
 type
   TExportForm = class(TForm)
@@ -923,8 +921,6 @@ object ExportForm: TExportForm
     OnClick = ExportButtonClick
   end
   object SaveDialog: TSaveDialog
-    Left = 200
-    Top = 8
   end
 end
 ```
@@ -1368,7 +1364,7 @@ end
 
 A dialog opens at a fixed point of the screen instead of over its owner; lint-all only
 
-The program runs on the right screen, and its question appears on the left one, where the form stood in the designer. The user sees a program that does not answer.
+The program runs on the right screen, and its question appears on the left one, where the form stood in the designer. The user sees a program that does not answer.  On by default. In 23 sets of real source 92 findings; 40 were read, all of them opened where the form was drawn or where Windows put it.
 
 Default: ON, hint.
 
@@ -1380,12 +1376,14 @@ unit NameForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
 
 type
   TNameForm = class(TForm)
     NameEdit: TEdit;
     OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
   public
     class function Ask: Boolean; static;
   end;
@@ -1393,6 +1391,11 @@ type
 implementation
 
 {$R *.dfm}
+
+procedure TNameForm.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled := NameEdit.Text <> '';
+end;
 
 class function TNameForm.Ask: Boolean;
 begin
@@ -1420,6 +1423,7 @@ object NameForm: TNameForm
     Top = 8
     Width = 200
     Height = 21
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 8
@@ -1429,6 +1433,15 @@ object NameForm: TNameForm
     Caption = 'OK'
     Default = True
     ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 91
+    Top = 48
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
   end
 end
 ```
@@ -1441,12 +1454,14 @@ unit NameForms;
 interface
 
 uses
-  System.Classes, Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
+  Vcl.Controls, Vcl.StdCtrls, Vcl.Forms;
 
 type
   TNameForm = class(TForm)
     NameEdit: TEdit;
     OkButton: TButton;
+    CancelButton: TButton;
+    procedure NameEditChange(Sender: TObject);
   public
     class function Ask: Boolean; static;
   end;
@@ -1454,6 +1469,11 @@ type
 implementation
 
 {$R *.dfm}
+
+procedure TNameForm.NameEditChange(Sender: TObject);
+begin
+  OkButton.Enabled := NameEdit.Text <> '';
+end;
 
 class function TNameForm.Ask: Boolean;
 begin
@@ -1482,6 +1502,7 @@ object NameForm: TNameForm
     Top = 8
     Width = 200
     Height = 21
+    OnChange = NameEditChange
   end
   object OkButton: TButton
     Left = 8
@@ -1491,6 +1512,15 @@ object NameForm: TNameForm
     Caption = 'OK'
     Default = True
     ModalResult = 1
+  end
+  object CancelButton: TButton
+    Left = 91
+    Top = 48
+    Width = 75
+    Height = 25
+    Cancel = True
+    Caption = 'Cancel'
+    ModalResult = 2
   end
 end
 ```
@@ -1551,7 +1581,7 @@ end
 
 A caption ends in two or four dots instead of an ellipsis; lint-all only
 
-Two dots look like a full stop too many. Next to Open... and Print... the user sees that somebody did not look at the menu again.
+Two dots look like a full stop too many. Next to Open... and Print... the user sees that somebody did not look at the menu again.  Off by default: 5 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint.
 
@@ -1569,6 +1599,7 @@ object EditorForm: TEditorForm
     Width = 75
     Height = 25
     Caption = 'Font..'
+    OnClick = FontButtonClick
   end
 end
 ```
@@ -1587,6 +1618,7 @@ object EditorForm: TEditorForm
     Width = 75
     Height = 25
     Caption = 'Font...'
+    OnClick = FontButtonClick
   end
 end
 ```
@@ -1641,7 +1673,7 @@ end
 
 A hint has more than 25 words; lint-all only
 
-The VCL hides a hint after 2.5 seconds. The user is in the middle of the second line when the text goes away, and has to move the mouse out and in again.
+The VCL hides a hint after 2.5 seconds. The user is in the middle of the second line when the text goes away, and has to move the mouse out and in again.  Off by default: 6 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint.
 
@@ -1663,6 +1695,7 @@ object ExportForm: TExportForm
       't exists, but gives the old one another name with the date and th' +
       'e time at its end before it saves'
     Caption = 'Keep the old file'
+    OnClick = KeepBoxClick
     ShowHint = True
   end
 end
@@ -1683,6 +1716,7 @@ object ExportForm: TExportForm
     Height = 17
     Hint = 'Renames an existing file before it saves the new one'
     Caption = 'Keep the old file'
+    OnClick = KeepBoxClick
     ShowHint = True
   end
 end
@@ -1930,7 +1964,7 @@ end
 
 A single radio button, or more than seven in one group; lint-all only
 
-Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.
+Nine round buttons fill the window, and the eye has to go through all of them. A list takes one line and grows without a new layout.  Off by default: 28 findings in 23 sets of real source were read. All are true, but most stand in demo programs and few are worth a change.
 
 Default: OFF, hint.
 
@@ -1959,6 +1993,7 @@ object ColourForm: TColourForm
       'Grey'
       'Brown'
       'Orange')
+    OnClick = ColourChange
   end
 end
 ```
@@ -1988,6 +2023,7 @@ object ColourForm: TColourForm
       'Grey'
       'Brown'
       'Orange')
+    OnClick = ColourChange
   end
 end
 ```
@@ -2043,7 +2079,7 @@ end
 
 A shortcut Alt and a letter takes the key away from a menu or control with that underlined letter; lint-all only
 
-Alt+F opens the File menu in every program. Here it starts the filter, because a shortcut comes before the underlined letter, and who works with the keyboard cannot open the menu.
+Alt+F opens the File menu in every program. Here it starts the filter, because a shortcut comes before the underlined letter, and who works with the keyboard cannot open the menu.  Off by default: 4 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint.
 
@@ -2055,15 +2091,20 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object FilterAction: TAction
       Caption = 'Filter'
       ShortCut = 32838
+      OnExecute = FilterActionExecute
     end
   end
   object MainMenu: TMainMenu
     object FileMenu: TMenuItem
       Caption = '&File'
+      object FilterItem: TMenuItem
+        Action = FilterAction
+      end
     end
   end
 end
@@ -2077,15 +2118,20 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object FilterAction: TAction
       Caption = 'Filter'
       ShortCut = 24646
+      OnExecute = FilterActionExecute
     end
   end
   object MainMenu: TMainMenu
     object FileMenu: TMenuItem
       Caption = '&File'
+      object FilterItem: TMenuItem
+        Action = FilterAction
+      end
     end
   end
 end
@@ -2133,7 +2179,7 @@ end
 
 A shortcut everybody knows, Ctrl+C or Ctrl+S, does something else; lint-all only
 
-The hand presses Ctrl+P to print, and the transfer stops. Keys that mean the same in every program are pressed without thinking.
+The hand presses Ctrl+P to print, and the transfer stops. Keys that mean the same in every program are pressed without thinking.  Off by default: 40 findings in 23 sets of real source were read. All are true, but only about 24 are worth a change; the users of a program may know its keys.
 
 Default: OFF, hint.
 
@@ -2145,10 +2191,17 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object PauseAction: TAction
       Caption = 'Pause'
       ShortCut = 16464
+      OnExecute = PauseActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object PauseItem: TMenuItem
+      Action = PauseAction
     end
   end
 end
@@ -2162,10 +2215,17 @@ object OrderForm: TOrderForm
   ClientWidth = 320
   Font.Height = -11
   Font.Name = 'Tahoma'
+  Menu = MainMenu
   object Actions: TActionList
     object PauseAction: TAction
       Caption = 'Pause'
       ShortCut = 24656
+      OnExecute = PauseActionExecute
+    end
+  end
+  object MainMenu: TMainMenu
+    object PauseItem: TMenuItem
+      Action = PauseAction
     end
   end
 end
@@ -2400,7 +2460,7 @@ end
 
 A page control has a single tab, and no code adds another; lint-all only
 
-A single tab promises other pages. The user clicks on it, nothing happens, and the row costs height. Take a panel until there is a second page.
+A single tab promises other pages. The user clicks on it, nothing happens, and the row costs height. Take a panel until there is a second page.  Off by default: 9 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint.
 
@@ -2626,7 +2686,7 @@ end
 
 A window of fixed size does not fit on a screen of 1366 x 768; lint-all only
 
-On the screen of the developer the window fits. On a notebook the row with OK and Cancel is below the edge of the screen, and the border cannot be moved.
+On the screen of the developer the window fits. On a notebook the row with OK and Cancel is below the edge of the screen, and the border cannot be moved.  Off by default: 12 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint.
 
@@ -2785,7 +2845,7 @@ end;
 
 The icon of a message box contradicts its text: a failure with the icon for information, a success as an error; lint-all only
 
-The blue i says that all is well, so the user closes the box without reading it. The order was not loaded, and somebody notices it a day later.
+The blue i says that all is well, so the user closes the box without reading it. The order was not loaded, and somebody notices it a day later.  Off by default: 19 findings in 23 sets of real source, all true, are too few to judge the rule.
 
 Default: OFF, hint. The code uses `Vcl.Dialogs, System.UITypes`.
 
@@ -2867,7 +2927,7 @@ end;
 
 A message shouts (capital letters, several exclamation marks) or frightens (illegal, fatal, abort); lint-all only
 
-The user typed a zero, and the program speaks of something illegal. Say what is wrong and what helps, in a normal voice.
+The user typed a zero, and the program speaks of something illegal. Say what is wrong and what helps, in a normal voice.  Off by default: 25 findings in 23 sets of real source were read, about 20 are right. The wording of a message is partly taste.
 
 Default: OFF, hint. The code uses `Vcl.Dialogs`.
 

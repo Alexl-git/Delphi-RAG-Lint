@@ -428,8 +428,8 @@
     "version": "2.7.0"
   },
   "features/drag-lint-options.md": {
-    "hash": "be0c5d45065bf1bb0235147d5bdcc491549eafb132c7fde99a14a4e7b08de07f",
-    "version": "2.9.0"
+    "hash": "7225eb92d279e0c2481e47638e5805547c986fbc8073267f39721a1cc6e9070a",
+    "version": "2.10.0"
   },
   "features/drag-lint-panel-dockable.md": {
     "hash": "4aa37a51ec4f1defd1425e7f629d0d747e44db0514b89f9af859db891d4f8131",
@@ -848,8 +848,8 @@
     "version": "2.8.0"
   },
   "features/lint-rules.md": {
-    "hash": "1a99c18575334e8682d03f0ee463c9baf379192fab72ae159b7aedbbc5d974cd",
-    "version": "2.9.0"
+    "hash": "102764c0d55af47d9bf87f9406bb8e5af0236e5bef36b6c1f7404bff711dfaef",
+    "version": "2.10.0"
   },
   "features/lint-tree.md": {
     "hash": "fc757e9c36335f403d5ebf43d798861fe6151a18e79277bafd0dacd2ffb8b984",
@@ -1288,7 +1288,7 @@
     "version": "2.8.0"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "80287be5706428c7a57a4fa40b1b4d86baa1cb0a9b6d5f2f338efcf4bb7b6af4",
+    "hash": "de9bbee403878214bff076920726685df58ed0aebee9e0a2a61e8d9235c7bcc4",
     "version": "2.10.0"
   },
   "features/safe-delete.md": {
@@ -1420,8 +1420,8 @@
     "version": "2.7.0"
   },
   "features/target-compiler.md": {
-    "hash": "9011800cda1c63bef229644e70b59a4eeb82dd95e8fa0bc0a5a4ff49c28d49aa",
-    "version": "2.9.0"
+    "hash": "8207e1618c5e9c797ee430553f6131bbef0d25945e68bb15b084c2f5afd8c755",
+    "version": "2.10.0"
   },
   "features/team-export.md": {
     "hash": "db86a1ac7f66234881587c8eca10db7e2ec688e98ddd5ef03ad4aa3d9843116c",
@@ -1936,8 +1936,8 @@
     "version": "2.9.0"
   },
   "features/v300-visual-category.md": {
-    "hash": "a71b2273dd4d85a7a7f342c04fe7b6693ec2a3d64bfe3241120c63b189b2bb29",
-    "version": "2.9.0"
+    "hash": "f9af6b8205bb76cc3173f93fdc0b474fad066340f939c5bb86d25c8f4a483af0",
+    "version": "2.10.0"
   },
   "features/v300-visual-colours.md": {
     "hash": "a750bcade1607715f6b2056a09448093c239b68f99a9b3e02a435c2142e8dad6",
@@ -1960,12 +1960,12 @@
     "version": "2.9.0"
   },
   "features/v311-ui-guideline-rules.md": {
-    "hash": "5957021aecd0e8b2431643780563b4838bb2bda39e9c46468254552c5de711a2",
-    "version": "2.9.0"
+    "hash": "f1f88777a5c4d48d70b739b8b54deb908878b3a937f04c44ec7e6991b1b1bf05",
+    "version": "2.10.0"
   },
   "features/v311-ui-wording-layout.md": {
-    "hash": "c943400a04bbedd8fa0b7469904dd09fc84d58ba5426d13485fdcb1eaab5f255",
-    "version": "2.9.0"
+    "hash": "b062d93eccdc69cc2af5280f3b08bc620c1dc9d9eca4a8494342390cf85560bb",
+    "version": "2.10.0"
   },
   "features/verify-before-write.md": {
     "hash": "b2efddfddbf3ed762e3e0fbb015cb618df81448a72f9a5336dd3ba1c17fecdb9",
