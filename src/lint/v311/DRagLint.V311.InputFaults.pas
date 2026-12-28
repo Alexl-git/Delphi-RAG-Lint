@@ -64,11 +64,6 @@ type
     procedure CheckForm(const pForm: TVisualForm; const pWants: TUiWanted);
   end;
 
-/// <summary>Does an except of the same routine catch what the node raises?</summary>
-/// <param name="pNode">A node of a routine.</param>
-/// <returns>True when the node stands between try and except.</returns>
-function IsInTryExcept(const pNode: TTSNode): Boolean;
-
 implementation
 
 uses
@@ -161,6 +156,17 @@ end;
 
 { ---------- StrToInt(Edit1.Text) ---------- }
 
+{ The user can type letters into it: no list to choose from, no mask, no control for numbers or dates. }
+function TakesAnyText(const pControl: TVisualObject): Boolean;
+const
+  CHECKS_ITSELF = 'DB|Mask|Spin|Image|Lookup|Numeric|Number|Currency|Date|Calc|Float|Integer|IntEdit|RealEdit';
+begin
+  if not ((RoleOf(pControl) = vrEdit) or TRegEx.IsMatch(pControl.ClsName, 'Edit|Combo', [roIgnoreCase])) or TRegEx.IsMatch(pControl.ClsName, CHECKS_ITSELF, [roIgnoreCase]) then
+    Exit(False);
+  Result:= not SameText(pControl.Text('NumbersOnly'), 'True') and not MatchText(pControl.Text('Style'), ['csDropDownList', 'csOwnerDrawFixed']) and
+    not MatchText(pControl.Text('Properties.DropDownListStyle'), ['lsFixedList', 'lsEditFixedList']);
+end;
+
 procedure TInputFaults.CheckConversion(const pCall: TTSNode);
 const
   CONVERTS: array[0..8] of string = ('StrToInt', 'StrToInt64', 'StrToUInt', 'StrToFloat', 'StrToCurr', 'StrToDate', 'StrToTime', 'StrToDateTime', 'StrToBCD');
@@ -174,9 +180,7 @@ begin
   if not Match.Success then
     Exit;
   var Control:= ControlOf(Match.Groups[1].Value);
-  if not IsReached(Control) or not ((RoleOf(Control) = vrEdit) or TRegEx.IsMatch(Control.ClsName, 'Edit|Combo', [roIgnoreCase])) or
-    ContainsText(Control.ClsName, 'DB') or SameText(Control.Text('NumbersOnly'), 'True') or MatchText(Control.Text('Style'), ['csDropDownList', 'csOwnerDrawFixed']) or
-    MatchText(Control.Text('Properties.DropDownListStyle'), ['lsFixedList', 'lsEditFixedList']) or TRegEx.IsMatch(Control.ClsName, 'Mask|Spin|Image|Lookup|Numeric|Number|Currency|Date|Calc|Float|Integer|IntEdit|RealEdit', [roIgnoreCase]) then
+  if not IsReached(Control) or not TakesAnyText(Control) then
     Exit;
   for var Filter in FILTERS do
     if Control.Has(Filter) then
@@ -191,7 +195,7 @@ end;
 
 { ---------- Items[ItemIndex] ---------- }
 
-procedure TInputFaults.CheckIndex(const pPlace, pIndex: TTSNode; const pList: string);
+procedure TInputFaults.CheckIndex(const pPlace, pIndex: TTSNode; const pList: string);  // dl:ok too-many-exit-points@39e5 -- REVIEWED 2026-12-27 UIRULES311C: one guard clause per reason to stay silent, each says which
 begin
   var Match:= TRegEx.Match(FUnit.Text(pIndex), '^(?:Self\s*\.\s*)?(\w+)\s*\.\s*ItemIndex$', [roIgnoreCase]);
   if not Match.Success then
@@ -276,14 +280,16 @@ begin
   if (Length(Arguments) = 0) or not FUnit.Text(Arguments[0]).StartsWith('''') or not IsFixedOrder(FUnit.Text(Arguments[0])) then
     Exit;
   { where does it go? }
+  var Target:= TRegEx.Create('\.\s*(?:Caption|Text|SimpleText|Hint)$|\bCells\s*\[|\bPanels\s*\[', [roIgnoreCase]);
+  var Shows:= TRegEx.Create('^(?:ShowMessage\w*|MessageDlg\w*|.*\.\s*(?:MessageBox|TextOut|TextRect|(?:Items|Lines|SubItems)\s*\.\s*Add\w*))$', [roIgnoreCase]);
   var IsShown: Boolean:= False;
   var Up:= pCall.Parent;
   while not Up.IsNull and not IsShown and not MatchStr(Up.NodeType, ['block', V210_ROUTINE, V210_LAMBDA]) do
   begin
     if Up.NodeType = V210_ASSIGN then
-      IsShown:= TRegEx.IsMatch(FUnit.Text(Up.ChildByField(V210_F_LHS)), '\.\s*(?:Caption|Text|SimpleText|Hint)$|\bCells\s*\[|\bPanels\s*\[', [roIgnoreCase])
+      IsShown:= Target.IsMatch(FUnit.Text(Up.ChildByField(V210_F_LHS)))
     else if Up.NodeType = V210_CALL then
-      IsShown:= TRegEx.IsMatch(FUnit.Text(Up.ChildByField(V210_F_ENTITY)), '^(?:ShowMessage\w*|MessageDlg\w*|.*\.\s*(?:MessageBox|TextOut|TextRect|(?:Items|Lines|SubItems)\s*\.\s*Add\w*))$', [roIgnoreCase]);
+      IsShown:= Shows.IsMatch(FUnit.Text(Up.ChildByField(V210_F_ENTITY)));
     Up:= Up.Parent;
   end;
   if IsShown then
@@ -299,10 +305,12 @@ begin
   var Line:= 0;
   var Count:= 0;
   var Format_:= '';
+  var IsFormat:= TRegEx.Create('(?:^|\.)(?:DisplayFormat|EditFormat|DateFormat|Format)$', [roIgnoreCase]);
+  var NotShown:= TRegEx.Create(NOT_SHOWN, [roIgnoreCase]);
   for var Obj in FForm.Objects do
     for var Prop in Obj.Props do
-      if SameText(Prop.Path, FForm.Path) and TRegEx.IsMatch(Prop.Name, '(?:^|\.)(?:DisplayFormat|EditFormat|DateFormat|Format)$', [roIgnoreCase]) and IsFixedOrder(Prop.Text) and
-        not TRegEx.IsMatch(Obj.ClsName, NOT_SHOWN, [roIgnoreCase]) then
+      if SameText(Prop.Path, FForm.Path) and IsFormat.IsMatch(Prop.Name) and IsFixedOrder(Prop.Text) and
+        not NotShown.IsMatch(Obj.ClsName) then
       begin
         Inc(Count);
         if First <> nil then

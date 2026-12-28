@@ -53,12 +53,12 @@ type
     procedure CheckResult(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
     procedure CheckDefaultText(const pForm: TVisualForm; const pObj: TVisualObject);
+    procedure CheckDefaultTitle(const pForm: TVisualForm);
     procedure CheckTwice(const pForm: TVisualForm; const pParent: TVisualObject);
     procedure CheckResize(const pForm: TVisualForm);
     procedure CheckPlace(const pForm: TVisualForm);
     procedure NoteScaled(const pForm: TVisualForm);
     function IsOfAncestor(const pForm: TVisualForm; const pObj: TVisualObject): Boolean;
-    function IsCovered(const pObj: TVisualObject): Boolean;
     function FormText(const pPath: string; const pLine: Integer): string;
     function CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
   public
@@ -143,8 +143,9 @@ end;
 function TFormFaults.CodeHas(const pForm: TVisualForm; const pPattern: string): Boolean;
 begin
   Result:= False;
+  var Pattern:= TRegEx.Create(pPattern, [roIgnoreCase]);
   for var Path in FCode.UnitsOf(pForm) do
-    if TRegEx.IsMatch(FCode.Index.TextOf(Path).CodeOf(1, MaxInt), pPattern, [roIgnoreCase]) then
+    if Pattern.IsMatch(FCode.Index.TextOf(Path).CodeOf(1, MaxInt)) then
       Exit(True);
 end;
 
@@ -229,8 +230,9 @@ end;
 { The control or something inside it starts code. }
 function HasEvent(const pObj: TVisualObject): Boolean;
 begin
+  var Event:= TRegEx.Create('(?:^|\.)On[A-Z]');
   for var Prop in pObj.Props do
-    if TRegEx.IsMatch(Prop.Name, '(?:^|\.)On[A-Z]') then
+    if Event.IsMatch(Prop.Name) then
       Exit(True);
   for var Child in pObj.Children do
     if HasEvent(Child) then
@@ -245,6 +247,42 @@ begin
   Result:= SameText(pObj.Kind, 'inherited') or FormText(pForm.Path, Line).TrimLeft.StartsWith('inherited ', True);
 end;
 
+{ A parent is hidden, or grey like the control: the parent is the finding. }
+function ParentSaysIt(const pObj: TVisualObject; pIsHidden: Boolean): Boolean;
+begin
+  Result:= False;
+  var Up:= pObj.Parent;
+  while (Up.Parent <> nil) and not Result do
+  begin
+    Result:= SameText(Up.Text('Visible'), 'False') or (not pIsHidden and SameText(Up.Text('Enabled'), 'False'));
+    Up:= Up.Parent;
+  end;
+end;
+
+{ A disabled control nobody misses: a text to be read, a decoration, a heading of the menu. }
+function IsMeantGrey(const pObj: TVisualObject; pIsMenuItem: Boolean): Boolean;
+begin
+  { a memo or an edit that is grey from the start and holds a text is there to be read }
+  if (RoleOf(pObj) = vrEdit) and (pObj.Has('Lines.Strings') or (pObj.Text('Text') <> '')) then
+    Exit(True);
+  if (RoleOf(pObj) in [vrLabel, vrGraphic, vrPanel, vrGroup]) or IsBound(pObj) then
+    Exit(True);
+  { the menu shows a disabled item without a handler as a heading }
+  Result:= (pIsMenuItem or (RoleOf(pObj) = vrButton)) and not pObj.Has('OnClick');
+end;
+
+{ A hidden control nobody misses, or one that works all the same. }
+function IsMeantHidden(const pObj: TVisualObject; pIsMenuItem: Boolean): Boolean;
+begin
+  if pObj.Text('Action') <> '' then
+    Exit(True);
+  { the shortcut of a hidden menu item works; a disabled one has none }
+  if pIsMenuItem then
+    Exit(pObj.Has('ShortCut') and not SameText(pObj.Text('Enabled'), 'False'));
+  { a hidden label or panel without anything to use is a leftover that harms nobody }
+  Result:= (RoleOf(pObj) not in [vrButton, vrCheck, vrEdit]) and not HasEvent(pObj);
+end;
+
 procedure TFormFaults.CheckNeverOn(const pForm: TVisualForm; const pObj: TVisualObject);
 const
   ROLES = [vrButton, vrCheck, vrEdit, vrGroup, vrPanel, vrWindowed, vrPages, vrLabel, vrGraphic];
@@ -255,32 +293,11 @@ begin
   var IsMenuItem: Boolean:= SameText(pObj.ClsName, 'TMenuItem');
   var IsHidden: Boolean:= SameText(pObj.Text('Visible'), 'False');
   var IsOff: Boolean:= SameText(pObj.Text('Enabled'), 'False');
-  if not (IsHidden or IsOff) or not (IsMenuItem or (RoleOf(pObj) in ROLES)) then
+  var IsUsed: Boolean:= IsMenuItem or (RoleOf(pObj) in ROLES);
+  if not IsUsed or not (IsHidden or IsOff) then
     Exit;
-  { a hidden label or panel without anything to use is a leftover that harms nobody }
-  if IsHidden and not IsMenuItem and not (RoleOf(pObj) in [vrButton, vrCheck, vrEdit]) and not HasEvent(pObj) then
+  if (if IsHidden then IsMeantHidden(pObj, IsMenuItem) else IsMeantGrey(pObj, IsMenuItem)) or ParentSaysIt(pObj, IsHidden) then
     Exit;
-  { the shortcut of a hidden menu item works all the same }
-  if IsMenuItem and not IsOff and pObj.Has('ShortCut') then
-    Exit;
-  { a memo or an edit that is grey from the start and holds a text is there to be read }
-  if not IsHidden and (RoleOf(pObj) = vrEdit) and (pObj.Has('Lines.Strings') or (pObj.Text('Text') <> '')) then
-    Exit;
-  { a disabled label or panel is a decoration; the menu shows a disabled item without a handler as a heading }
-  if not IsHidden and ((RoleOf(pObj) in [vrLabel, vrGraphic, vrPanel, vrGroup]) or IsBound(pObj)) then
-    Exit;
-  if (IsMenuItem or (RoleOf(pObj) = vrButton)) and not IsHidden and not pObj.Has('OnClick') then
-    Exit;
-  if IsHidden and (pObj.Text('Action') <> '') then
-    Exit;
-  { the outer one is the finding }
-  var Up:= pObj.Parent;
-  while Up.Parent <> nil do
-  begin
-    if SameText(Up.Text('Visible'), 'False') or (IsOff and not IsHidden and SameText(Up.Text('Enabled'), 'False')) then
-      Exit;
-    Up:= Up.Parent;
-  end;
   if (pObj.ObjName = '') or FCode.HasHeirs(pForm) or not FUse.KnowsAncestors(pForm) or FUse.IsNamed(pForm, pObj) or FUse.WalksControls(pForm) then
     Exit;
   Report(RULE_NEVER_ON, pForm, pObj, if IsHidden
@@ -290,6 +307,19 @@ end;
 
 { ---------- text of the designer ---------- }
 
+{ The window title: a window without a title bar shows none. }
+procedure TFormFaults.CheckDefaultTitle(const pForm: TVisualForm);
+begin
+  var Root:= pForm.Root;
+  if not IsForm(pForm) or not SameText(Root.Text('Caption'), Root.ObjName) or SameText(Root.Text('BorderStyle'), 'bsNone') then
+    Exit;
+  if not TRegEx.IsMatch(Root.ObjName, '^Form\d+$', [roIgnoreCase]) or FCode.HasHeirs(pForm) then
+    Exit;
+  if CodeHas(pForm, '(?<![.\w])(?:Self\s*\.\s*)?Caption\s*:=') or CodeHas(pForm, '\b' + Root.ObjName + '\s*\.\s*Caption\s*:=') then
+    Exit;
+  Report(RULE_DEFAULT_CAPTION, pForm, Root, Format('%s still has the title "%s" from the designer.', [Root.ObjName, Root.Text('Caption')]));
+end;
+
 { TCxButton1 for TcxButton: the name the designer gives, also with a number behind the class of a third party. }
 function IsDesignerName(const pName, pClass: string): Boolean;
 begin
@@ -297,7 +327,7 @@ begin
   Result:= StartsText(Stem, pName) and TRegEx.IsMatch(pName.Substring(Length(Stem)), '^\d+$');
 end;
 
-function TFormFaults.IsCovered(const pObj: TVisualObject): Boolean;
+function IsCovered(const pObj: TVisualObject): Boolean;
 begin
   Result:= False;
   for var Child in pObj.Children do
@@ -305,17 +335,13 @@ begin
       Exit(True);
 end;
 
-procedure TFormFaults.CheckDefaultText(const pForm: TVisualForm; const pObj: TVisualObject);
+procedure TFormFaults.CheckDefaultText(const pForm: TVisualForm; const pObj: TVisualObject);  // dl:ok too-many-exit-points@efc5 -- REVIEWED 2026-12-27 UIRULES311C: one guard clause per reason to stay silent, each says which
 const
   WITH_CAPTION = [vrLabel, vrStaticText, vrButton, vrCheck, vrGroup, vrPanel, vrPage];
 begin
   if pObj.Parent = nil then
   begin
-    { a window without a title bar shows no caption }
-    if IsForm(pForm) and SameText(pObj.Text('Caption'), pObj.ObjName) and TRegEx.IsMatch(pObj.ObjName, '^Form\d+$', [roIgnoreCase]) and
-      not SameText(pObj.Text('BorderStyle'), 'bsNone') and not FCode.HasHeirs(pForm) and not CodeHas(pForm, '(?<![.\w])(?:Self\s*\.\s*)?Caption\s*:=') and
-      not CodeHas(pForm, '\b' + pObj.ObjName + '\s*\.\s*Caption\s*:=') then
-      Report(RULE_DEFAULT_CAPTION, pForm, pObj, Format('%s still has the title "%s" from the designer.', [pObj.ObjName, pObj.Text('Caption')]));
+    CheckDefaultTitle(pForm);
     Exit;
   end;
   if (pObj.Shown <> vsShown) or not IsDesignerName(pObj.ObjName, pObj.ClsName) then
@@ -371,11 +397,19 @@ procedure TFormFaults.CheckTwice(const pForm: TVisualForm; const pParent: TVisua
 
   function IsCommand(const pObj: TVisualObject): Boolean;
   begin
-    Result:= (CommandOf(pObj) <> '') and not SameText(pObj.Text('Visible'), 'False') and not SameText(pObj.Text('Enabled'), 'False') and
-      (SameText(pObj.ClsName, 'TMenuItem') or ((RoleOf(pObj) = vrButton) and (pObj.Shown = vsShown)));
+    if (CommandOf(pObj) = '') or SameText(pObj.Text('Visible'), 'False') or SameText(pObj.Text('Enabled'), 'False') then
+      Exit(False);
+    Result:= SameText(pObj.ClsName, 'TMenuItem') or ((RoleOf(pObj) = vrButton) and (pObj.Shown = vsShown));
+  end;
+
+  { code decides which of the two is there }
+  function IsSetInCode(const pObj: TVisualObject): Boolean;
+  begin
+    Result:= FCode.Sets(pForm, pObj, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or FCode.HandedOn(pForm, pObj) or ActionChanges(pObj);
   end;
 
 begin
+  var TwoLetters:= TRegEx.Create('[^\W\d_]{2}');
   for var I:= 1 to pParent.Children.Count - 1 do
   begin
     var Second:= pParent.Children[I];
@@ -383,7 +417,7 @@ begin
     if not SameText(Second.Path, pForm.Path) or not IsCommand(Second) or not CaptionOf(pForm, Second, Text) then
       Continue;
     Text:= PlainCaption(Text);
-    if not TRegEx.IsMatch(Text, '[^\W\d_]{2}') then
+    if not TwoLetters.IsMatch(Text) then
       Continue;
     var Twin: TVisualObject:= nil;
     for var K:= 0 to I - 1 do
@@ -400,8 +434,7 @@ begin
       { buttons in different places belong to different fields: Browse beside each of them }
       if (RoleOf(First) = vrButton) and (not InOneRow(First, Second) or not AreClose(First, Second) or not SameText(First.Text('Hint'), Second.Text('Hint'))) then
         Continue;
-      if FCode.Sets(pForm, First, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or FCode.Sets(pForm, Second, ['caption', 'visible', 'enabled', 'show', 'hide', 'action']) or
-        FCode.HandedOn(pForm, First) or FCode.HandedOn(pForm, Second) or ActionChanges(First) or ActionChanges(Second) then
+      if IsSetInCode(First) or IsSetInCode(Second) then
         Continue;
       Twin:= First;
     end;
@@ -416,21 +449,21 @@ end;
 procedure TFormFaults.CheckResize(const pForm: TVisualForm);
 begin
   var Root:= pForm.Root;
-  if (Root.GrowsWide <> vaYes) or Root.Has('OnResize') or Root.Has('OnCanResize') or SameText(Root.Text('AutoSize'), 'True') or
-    not Root.Client.Known or FCode.HasHeirs(pForm) then
+  var IsSizedInCode: Boolean:= Root.Has('OnResize') or Root.Has('OnCanResize') or SameText(Root.Text('AutoSize'), 'True');
+  if (Root.GrowsWide <> vaYes) or IsSizedInCode or not Root.Client.Known or FCode.HasHeirs(pForm) then
     Exit;
   { it can be pulled larger, but not on purpose: an old dialog that keeps the default border }
   var Area:= Root.Client.Rect.Width * Root.Client.Rect.Height;
   var Large: TVisualObject:= nil;
   var LargeArea:= 0;
+  var BigClass:= TRegEx.Create(BIG_CLASS, [roIgnoreCase]);
   for var Obj in pForm.Objects do
   begin
     if (Obj.Parent = nil) or (Obj.Shown <> vsShown) then
       Continue;
-    if KeepsSize(Obj) <> vaYes then
-      if (RoleOf(Obj) in [vrPanel, vrGroup, vrPages, vrPage, vrScroll, vrEdit, vrWindowed, vrUnknown, vrLayout]) then
-        Exit;
-    if not Obj.Bounds.Known or not TRegEx.IsMatch(Obj.ClsName, BIG_CLASS, [roIgnoreCase]) then
+    if (RoleOf(Obj) in [vrPanel, vrGroup, vrPages, vrPage, vrScroll, vrEdit, vrWindowed, vrUnknown, vrLayout]) and (KeepsSize(Obj) <> vaYes) then
+      Exit;
+    if not Obj.Bounds.Known or not BigClass.IsMatch(Obj.ClsName) then
       Continue;
     var Mine:= Obj.Bounds.Rect.Width * Obj.Bounds.Rect.Height;
     if Mine > LargeArea then
@@ -451,7 +484,9 @@ procedure TFormFaults.CheckPlace(const pForm: TVisualForm);
 begin
   var Root:= pForm.Root;
   if not MatchText(Root.Text('Position'), ['', 'poDesigned', 'poDefaultSizeOnly']) or MatchText(Root.Text('WindowState'), ['wsMaximized', 'wsMinimized']) or
-    SameText(Root.Text('FormStyle'), 'fsMDIChild') or not (Root.Has('Left') and Root.Has('Top')) or not Root.Number('Left').Known or not Root.Number('Top').Known then
+    SameText(Root.Text('FormStyle'), 'fsMDIChild') then
+    Exit;
+  if not (Root.Has('Left') and Root.Has('Top')) or not Root.Number('Left').Known or not Root.Number('Top').Known then
     Exit;
   var Left:= Root.Number('Left').Value;
   var Top:= Root.Number('Top').Value;
@@ -460,8 +495,9 @@ begin
     Exit;
   if FCode.HasHeirs(pForm) or not FUse.KnowsAncestors(pForm) or CodeHas(pForm, MOVES_FORM) then
     Exit;
+  var Restores:= TRegEx.Create('Placement|Storage|Position|PropSave|Persist|RegIni|Layout', [roIgnoreCase]);
   for var Obj in pForm.Objects do
-    if TRegEx.IsMatch(Obj.ClsName, 'Placement|Storage|Position|PropSave|Persist|RegIni|Layout', [roIgnoreCase]) then
+    if Restores.IsMatch(Obj.ClsName) then
       Exit;
   Report(RULE_OFF_SCREEN, pForm, Root, Format('%s opens at Left = %d, Top = %d, where it was saved in the designer: %s. Set Position = poScreenCenter or poOwnerFormCenter.',
     [Root.ObjName, Left, Top, if Top < LEAST_TITLE then 'its title bar is above the screen' else 'on a computer with one monitor nobody sees it']));

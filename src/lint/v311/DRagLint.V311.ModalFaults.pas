@@ -110,17 +110,18 @@ end;
 function TModalFaults.LeavesLoop(const pCall, pLoop: TTSNode): Boolean;
 begin
   Result:= False;
+  var Leaves_:= TRegEx.Create(LEAVES, [roIgnoreCase]);
   var Up:= pCall.Parent;
   while not Up.IsNull and not V210Same(Up, pLoop) do
   begin
     if MatchStr(Up.NodeType, ['block', 'caseCase', 'try', 'exceptionHandler', 'statements']) and
-      TRegEx.IsMatch(FUnit.Text(Up).Substring(Integer(pCall.EndByte - Up.StartByte)), LEAVES, [roIgnoreCase]) then
+      Leaves_.IsMatch(FUnit.Text(Up).Substring(Integer(pCall.EndByte - Up.StartByte))) then
       Exit(True);
     Up:= Up.Parent;
   end;
 end;
 
-procedure TModalFaults.CheckMessage(const pCall: TTSNode);
+procedure TModalFaults.CheckMessage(const pCall: TTSNode);  // dl:ok too-many-exit-points@3943 -- REVIEWED 2026-12-27 UIRULES311C: one guard clause per reason to stay silent, each says which
 begin
   var Name:= FUnit.Text(V210Leaf(pCall));
   if not MatchText(Name, ['ShowMessage', 'ShowMessageFmt', 'MessageDlg', 'MessageDlgPos', 'MessageBox']) or (pCall.Parent.NodeType <> V210_STATEMENT) then
@@ -167,11 +168,14 @@ begin
   Dialog.ClassName_:= pForm.Root.ClsName;
   Dialog.FreesItself:= False;
   var Decides: Boolean:= pForm.Root.Has('OnClose') or pForm.Root.Has('OnCloseQuery') or pForm.Root.Has('OnDestroy');
+  var Frees:= TRegEx.Create('\bcaFree\b|(?<![.\w])(?:Self\s*\.\s*)?(?:Release|Free)\s*;', [roIgnoreCase]);
+  var Answer:= TRegEx.Create('\bModalResult\b', [roIgnoreCase]);
+  var Input:= TRegEx.Create('Edit|Memo|Combo|CheckBox|Radio|ListBox|Grid|Picker', [roIgnoreCase]);
   for var Path in FCode.UnitsOf(pForm) do
   begin
     var Text:= FCode.Index.TextOf(Path).CodeOf(1, MaxInt);
-    Dialog.FreesItself:= Dialog.FreesItself or TRegEx.IsMatch(Text, '\bcaFree\b|(?<![.\w])(?:Self\s*\.\s*)?(?:Release|Free)\s*;', [roIgnoreCase]);
-    Decides:= Decides or TRegEx.IsMatch(Text, '\bModalResult\b', [roIgnoreCase]);
+    Dialog.FreesItself:= Dialog.FreesItself or Frees.IsMatch(Text);
+    Decides:= Decides or Answer.IsMatch(Text);
   end;
   var HasOk: Boolean:= False;
   var HasCancel: Boolean:= False;
@@ -188,7 +192,7 @@ begin
       HasCancel:= True;
       Decides:= Decides or Obj.Has('OnClick') or Obj.Has('Action');
     end;
-    HasInput:= HasInput or ((RoleOf(Obj) in [vrEdit, vrCheck]) or TRegEx.IsMatch(Obj.ClsName, 'Edit|Memo|Combo|CheckBox|Radio|ListBox|Grid|Picker', [roIgnoreCase])) and (Obj.Shown = vsShown);
+    HasInput:= HasInput or ((RoleOf(Obj) in [vrEdit, vrCheck]) or Input.IsMatch(Obj.ClsName)) and (Obj.Shown = vsShown);
   end;
   Dialog.AsksCaller:= HasOk and HasCancel and HasInput and not Decides and not FCode.HasHeirs(pForm);
   FDialogs.AddOrSetValue(LowerCase(pForm.Root.ClsName), Dialog);
@@ -232,13 +236,14 @@ procedure TModalFaults.CheckIgnored(const pText: string; pLine: Integer);
 const
   STATEMENT = '(?:;|\bbegin\b|\bthen\b|\belse\b|\bdo\b|\btry\b)\s*(\w+)\s*\.\s*ShowModal\s*(?:\(\s*\)\s*)?(?=;|\bend\b|\belse\b|\bfinally\b|\bexcept\b)';
 begin
+  if TRegEx.IsMatch(pText, '\bModalResult\b', [roIgnoreCase]) then
+    Exit;
   for var Match in TRegEx.Matches(pText, STATEMENT, [roIgnoreCase]) do
   begin
     var Name:= Match.Groups[1].Value;
     var Made:= TRegEx.Match(pText, '\b' + Name + '\s*:=\s*(?:\w+\s*\.\s*)?(T\w+)\s*\.\s*Create\b', [roIgnoreCase]);
     var Dialog: TDialog;
-    if not FDialogs.TryGetValue(LowerCase(if Made.Success then Made.Groups[1].Value else Name), Dialog) or not Dialog.AsksCaller or
-      TRegEx.IsMatch(pText, '\bModalResult\b', [roIgnoreCase]) then
+    if not FDialogs.TryGetValue(LowerCase(if Made.Success then Made.Groups[1].Value else Name), Dialog) or not Dialog.AsksCaller then
       Continue;
     FReport(RULE_RESULT_IGNORED, FUnit.Path, pLine + LineAt(pText, Match.Groups[1].Index), 1, Format('%s.ShowModal: %s has an OK and a Cancel button, but neither this call nor the form looks which one was pressed. Cancel does the same as OK.',
       [Name, Dialog.ClassName_]));

@@ -9,7 +9,26 @@ drag-lint lint-all --db App.sqlite --rule dfm-button-wrong-result,command-does-n
 
 A wrong and a right example of each rule: `drag-lint explain <id>`.
 
-@@TABLE@@
+| Rule | Severity | Default | Reports in 25 sets of source | Read | Right |
+|---|---|---|---|---|---|
+| `command-does-nothing` | warning | ON | 610 | 55 | 48 |
+| `dfm-default-caption` | hint | ON | 318 | 62 | 62 |
+| `input-text-not-checked` | hint | ON | 136 | 44 | 38 |
+| `message-box-in-loop` | hint | ON | 97 | 36 | 29 |
+| `dfm-resize-leaves-empty` | hint | ON | 65 | 40 | 38 |
+| `dfm-control-never-on` | hint | ON | 51 | 51 | 45 |
+| `date-order-fixed-on-screen` | hint | ON | 25 | 25 | 23 |
+| `dfm-form-not-scaled` | hint | OFF | 136 | 24 | 14 |
+| `ampersand-in-caption` | hint | OFF | 31 | 28 | 17 |
+| `dfm-command-text-twice` | hint | OFF | 22, of these 21 in one code base | 1 | 1 |
+| `item-index-not-checked` | warning | OFF | 14 | 14 | 11 |
+| `dfm-form-off-screen` | warning | OFF | 1 | 1 | 1 |
+| `modal-form-not-freed` | hint | OFF | 1 | 1 | 1 |
+| `modal-result-ignored` | warning | OFF | 1 | 1 | 1 |
+| `dfm-button-wrong-result` | warning | OFF | 0 | - | - |
+
+A rule is on when at least 20 of its reports were read, in three code bases or more, and 80 of 100 were right. A rule that is off is no bad rule: most of these found
+too few places to be judged. Switch it on with `--enable <id>`.
 
 `Read` and `right` come from open source code, demo programs and own programs. Right means: the report is true, and the place is worth a change.
 

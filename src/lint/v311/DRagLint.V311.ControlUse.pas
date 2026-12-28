@@ -121,8 +121,9 @@ function TControlUse.NamedIn(const pUnit, pName: string): Boolean;
 begin
   Result:= False;
   var Source:= FCode.Index.TextOf(pUnit);
+  var Declares:= TRegEx.Create('^[\s\w,]*:\s*[\w.]+\s*;\s*$');
   for var Place in Source.Places(pName) do
-    if Place.InText or not TRegEx.IsMatch(Source.CodeOf(Place.Line, Place.Line), '^[\s\w,]*:\s*[\w.]+\s*;\s*$') then
+    if Place.InText or not Declares.IsMatch(Source.CodeOf(Place.Line, Place.Line)) then
       Exit(True);
 end;
 
@@ -169,8 +170,9 @@ end;
 function TControlUse.WalksControls(const pForm: TVisualForm): Boolean;
 begin
   Result:= False;
+  var Walk:= TRegEx.Create(WALKS, [roIgnoreCase]);
   for var Path in FCode.UnitsOf(pForm) do
-    if TRegEx.IsMatch(FCode.Index.TextOf(Path).CodeOf(1, MaxInt), WALKS, [roIgnoreCase]) then
+    if Walk.IsMatch(FCode.Index.TextOf(Path).CodeOf(1, MaxInt)) then
       Exit(True);
 end;
 

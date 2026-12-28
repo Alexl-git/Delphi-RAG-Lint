@@ -227,7 +227,7 @@ begin
 end;
 
 /// True when the one property P of node N wires the node (see UcNodeWiredInDfm).
-function PropWires(const N: TDfmNode; const P: TDfmProp; const ALines: TArray<string>): Boolean;
+function PropWires(const N: TDfmNode; const P: TDfmProp; const ALines: TArray<string>): Boolean;  // dl:ok too-many-exit-points@97d7 -- REVIEWED 2026-12-27 UIRULES311C: one guard clause per property that wires a control
 begin
   var Name: string:= LowerCase(P.Name);
   var Last: string:= LowerCase(LastSegment(P.Name));
