@@ -8,6 +8,7 @@ TDLTV311ColourRepairTest.PreviewWritesNothing
 @TDLTV311ColourRepairTest.Stays
 	.AroundAPicture
 	.AroundUnknown
+	.BlackOnRedLabel
 	.BlackOnYellow
 	.Cast
 	.CodeCompares
