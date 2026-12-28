@@ -1,7 +1,7 @@
 {
   "product": "2.11.0",
-  "extractor": "2.10.0",
-  "resolver": "2.10.0",
+  "extractor": "2.11.0",
+  "resolver": "2.11.0",
   "schema": 30,
   "groups": [
     {
@@ -30034,8 +30034,8 @@
       "verified": {
         "date": "2026-12-28",
         "by": "ENGINE",
-        "build": "2.10.0",
-        "surfaceHash": "cdd6aeb777ef1510aae190e86698e854f16a480e4b15b05005ed76007fa58dcc"
+        "build": "2.11.0",
+        "surfaceHash": "4ebf216bfad41fde9ed67154995eee9e4358fd36410ea4b0a40a7f53d868d15a"
       }
     },
     {
@@ -32187,7 +32187,7 @@
         "date": "2026-12-28",
         "by": "ENGINE",
         "build": "2.11.0",
-        "surfaceHash": "233c1d52efb16997ba23e149bc01e1d794ae4de0473b01c76694174f843721fd"
+        "surfaceHash": "e795ce6101eabb3e97b59839e821ec51e25a67fdfc8a345637cc3312ee50a522"
       }
     },
     {
